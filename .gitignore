@@ -1,0 +1,14 @@
+node_modules
+dist
+dist-ssr
+server-dist
+.env
+.env.local
+*.local
+coverage
+*.tsbuildinfo
+.DS_Store
+oldeditor/node_modules
+oldeditor/dist
+oldeditor/server-dist
+oldeditor/coverage

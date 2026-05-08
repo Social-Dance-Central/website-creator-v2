@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main, prod]
+    paths-ignore: ["oldeditor/**"]
+  pull_request:
+    paths-ignore: ["oldeditor/**"]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Test with coverage
+        run: npm run test:coverage
+
+      - name: Build
+        run: npm run build
+
+      - name: Size limit
+        run: npm run size
+
+      - name: Audit
+        run: npm audit --audit-level=high

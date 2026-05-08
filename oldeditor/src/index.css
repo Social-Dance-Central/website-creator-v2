@@ -1,0 +1,530 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* SDC Brand Fonts */
+@font-face {
+  font-family: 'Unbounded';
+  src: url('/fonts/Unbounded-VariableFont.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Open Sans';
+  src: url('/fonts/OpenSans-VariableFont.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Open Sans';
+  src: url('/fonts/OpenSans-Italic-VariableFont.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Definition of the design system based on SDC Brand Kit
+   Colors: Energy Blue #1B62F3, Shine #37DBE0, Emotion #E992F0, Clarity #F5F1EE, Respect #333333
+   All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    /* SDC Brand Colors converted to HSL */
+    --background: 25 33% 95%;           /* Clarity #F5F1EE */
+    --foreground: 0 0% 20%;             /* Respect #333333 */
+
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 20%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 20%;
+
+    --primary: 222 90% 53%;             /* Energy Blue #1B62F3 */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 177 70% 55%;           /* Shine #37DBE0 */
+    --secondary-foreground: 0 0% 20%;
+
+    --muted: 25 20% 90%;
+    --muted-foreground: 0 0% 40%;
+
+    --accent: 295 78% 76%;              /* Emotion #E992F0 */
+    --accent-foreground: 0 0% 20%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 25 15% 85%;
+    --input: 25 15% 85%;
+    --ring: 222 90% 53%;
+
+    --radius: 0.75rem;
+    
+    /* Custom design tokens */
+    --gradient-primary: linear-gradient(135deg, hsl(295, 78%, 76%), hsl(177, 70%, 55%), hsl(222, 90%, 53%));
+    --gradient-hero: linear-gradient(135deg, hsl(295, 78%, 76%) 0%, hsl(177, 70%, 55%) 50%, hsl(222, 90%, 53%) 100%);
+    --shadow-elegant: 0 10px 40px -10px hsl(222 90% 53% / 0.3);
+    --shadow-card: 0 4px 16px -4px hsl(0 0% 20% / 0.1);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    --sidebar-background: 25 25% 97%;
+    --sidebar-foreground: 0 0% 20%;
+    --sidebar-primary: 222 90% 53%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 25 20% 93%;
+    --sidebar-accent-foreground: 0 0% 20%;
+    --sidebar-border: 25 15% 85%;
+    --sidebar-ring: 222 90% 53%;
+  }
+
+  .dark {
+    --background: 222 30% 10%;
+    --foreground: 25 33% 95%;
+
+    --card: 222 25% 15%;
+    --card-foreground: 25 33% 95%;
+
+    --popover: 222 25% 15%;
+    --popover-foreground: 25 33% 95%;
+
+    --primary: 222 90% 60%;             /* Energy Blue lighter for dark */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 177 70% 45%;           /* Shine adjusted for dark */
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 222 20% 20%;
+    --muted-foreground: 25 15% 65%;
+
+    --accent: 295 78% 70%;              /* Emotion adjusted for dark */
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 62% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 222 20% 20%;
+    --input: 222 20% 20%;
+    --ring: 222 90% 60%;
+    
+    --gradient-primary: linear-gradient(135deg, hsl(295, 78%, 65%), hsl(177, 70%, 45%), hsl(222, 90%, 55%));
+    --gradient-hero: linear-gradient(135deg, hsl(295, 78%, 65%) 0%, hsl(177, 70%, 45%) 50%, hsl(222, 90%, 55%) 100%);
+    --shadow-elegant: 0 10px 40px -10px hsl(222 90% 60% / 0.4);
+    --shadow-card: 0 4px 16px -4px hsl(0 0% 0% / 0.3);
+    
+    --sidebar-background: 222 25% 12%;
+    --sidebar-foreground: 25 33% 95%;
+    --sidebar-primary: 222 90% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 222 20% 18%;
+    --sidebar-accent-foreground: 25 33% 95%;
+    --sidebar-border: 222 20% 20%;
+    --sidebar-ring: 222 90% 60%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading, 'Unbounded'), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-weight: 700;
+  }
+}
+
+/* Editor chrome scope — pins editor UI to SDC brand colors regardless of page preview colors */
+[data-editor] {
+  --editor-bg: 25 33% 95%;
+  --editor-card: 0 0% 100%;
+  --editor-border: 25 15% 85%;
+  --editor-foreground: 0 0% 20%;
+  --editor-primary: 222 90% 53%;
+  --editor-muted: 25 20% 90%;
+  --editor-muted-fg: 0 0% 40%;
+
+  /* Override shared CSS vars so editor chrome is immune to page color changes */
+  --background: var(--editor-bg);
+  --foreground: var(--editor-foreground);
+  --card: var(--editor-card);
+  --card-foreground: var(--editor-foreground);
+  --popover: var(--editor-card);
+  --popover-foreground: var(--editor-foreground);
+  --primary: var(--editor-primary);
+  --primary-foreground: 0 0% 100%;
+  --secondary: 177 70% 55%;
+  --secondary-foreground: 0 0% 20%;
+  --muted: var(--editor-muted);
+  --muted-foreground: var(--editor-muted-fg);
+  --accent: 295 78% 76%;
+  --accent-foreground: 0 0% 20%;
+  --border: var(--editor-border);
+  --input: var(--editor-border);
+  --ring: var(--editor-primary);
+}
+
+@layer utilities {
+  /* Glow effect - Uses CSS variable for color. Opacity aligned with divider glow values. */
+  .card-glow-subtle {
+    box-shadow: 0 0 20px var(--glow-color, #1B62F3),
+                0 0 40px var(--glow-color, #1B62F3);
+  }
+
+  .card-glow-medium {
+    box-shadow: 0 0 30px var(--glow-color, #1B62F3),
+                0 0 60px var(--glow-color, #1B62F3);
+  }
+
+  .card-glow-strong {
+    box-shadow: 0 0 40px var(--glow-color, #1B62F3),
+                0 0 80px var(--glow-color, #1B62F3);
+  }
+
+  /* Hover-only glow utility (kept for optional use) */
+  .card-glow-hover {
+    box-shadow: 0 0 30px var(--glow-color, #1B62F3),
+                0 0 60px var(--glow-color, #1B62F3);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .card-glow-hover:hover {
+    box-shadow: 0 0 45px var(--glow-color, #1B62F3),
+                0 0 80px var(--glow-color, #1B62F3);
+    transform: translateY(-2px);
+  }
+
+  /* Enhanced glow with color-mix() for browsers that support it. Opacity: subtle=30%, medium=50%, strong=70% */
+  @supports (color: color-mix(in srgb, white, transparent)) {
+    .card-glow-subtle {
+      box-shadow: 0 0 20px color-mix(in srgb, var(--glow-color, hsl(var(--primary))) 30%, transparent),
+                  0 0 40px color-mix(in srgb, var(--glow-color, hsl(var(--primary))) 30%, transparent);
+    }
+
+    .card-glow-medium {
+      box-shadow: 0 0 30px color-mix(in srgb, var(--glow-color, hsl(var(--primary))) 50%, transparent),
+                  0 0 60px color-mix(in srgb, var(--glow-color, hsl(var(--primary))) 50%, transparent);
+    }
+
+    .card-glow-strong {
+      box-shadow: 0 0 40px color-mix(in srgb, var(--glow-color, hsl(var(--primary))) 70%, transparent),
+                  0 0 80px color-mix(in srgb, var(--glow-color, hsl(var(--primary))) 70%, transparent);
+    }
+
+    .card-glow-hover {
+      box-shadow: 0 0 30px color-mix(in srgb, var(--glow-color, hsl(var(--primary))) 50%, transparent),
+                  0 0 60px color-mix(in srgb, var(--glow-color, hsl(var(--primary))) 50%, transparent);
+    }
+    .card-glow-hover:hover {
+      box-shadow: 0 0 45px color-mix(in srgb, var(--glow-color, hsl(var(--primary))) 60%, transparent),
+                  0 0 80px color-mix(in srgb, var(--glow-color, hsl(var(--primary))) 60%, transparent);
+    }
+  }
+  
+  /* Subtle hover lift effect */
+  .hover-lift-effect {
+    transition: transform 0.3s ease;
+  }
+  
+  .hover-lift-effect:hover {
+    transform: translateY(-4px);
+  }
+  
+  /* Fade in up animation */
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .animate-fade-in-up {
+    animation: fadeInUp 0.6s ease-out forwards;
+    opacity: 0;
+  }
+
+  /* Shake animation */
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+    20%, 40%, 60%, 80% { transform: translateX(4px); }
+  }
+  
+  .animate-shake {
+    animation: shake 0.6s ease-in-out infinite;
+  }
+
+  /* Heartbeat animation */
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    14% { transform: scale(1.1); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.1); }
+    70% { transform: scale(1); }
+  }
+  
+  .animate-heartbeat {
+    animation: heartbeat 1.5s ease-in-out infinite;
+  }
+
+  /* Slide in from left */
+  @keyframes slideInLeft {
+    from {
+      opacity: 0;
+      transform: translateX(-50px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+  
+  .animate-slide-in-left {
+    animation: slideInLeft 0.6s ease-out forwards;
+    opacity: 0;
+  }
+
+  /* Slide in from right */
+  @keyframes slideInRight {
+    from {
+      opacity: 0;
+      transform: translateX(50px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+  
+  .animate-slide-in-right {
+    animation: slideInRight 0.6s ease-out forwards;
+    opacity: 0;
+  }
+
+  /* Zoom in animation */
+  @keyframes zoomIn {
+    from {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  
+  .animate-zoom-in {
+    animation: zoomIn 0.5s ease-out forwards;
+    opacity: 0;
+  }
+
+  /* Fade in animation */
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 0.6s ease-out forwards;
+    opacity: 0;
+  }
+
+  /* Pulse glow animation */
+  @keyframes pulseGlow {
+    0%, 100% {
+      box-shadow: 0 0 20px var(--glow-color, hsl(var(--primary) / 0.5));
+    }
+    50% {
+      box-shadow: 0 0 40px var(--glow-color, hsl(var(--primary) / 0.8));
+    }
+  }
+
+  .animate-pulse-glow {
+    animation: pulseGlow 2s ease-in-out infinite;
+  }
+
+  /* SDC pulse animation */
+  @keyframes sdcPulse {
+    0%, 100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.85;
+      transform: scale(1.08);
+    }
+  }
+
+  .animate-sdc-pulse {
+    animation: sdcPulse 1.5s ease-in-out infinite;
+  }
+
+  /* Animation speed modifiers */
+  .animation-slow {
+    animation-duration: 0.8s !important;
+  }
+
+  .animation-fast {
+    animation-duration: 0.2s !important;
+  }
+
+  /* Scroll-reveal: pause entrance animations until section is visible */
+  .scroll-reveal:not(.is-visible) .animate-fade-in-up,
+  .scroll-reveal:not(.is-visible) .animate-fade-in,
+  .scroll-reveal:not(.is-visible) .animate-slide-in-left,
+  .scroll-reveal:not(.is-visible) .animate-slide-in-right,
+  .scroll-reveal:not(.is-visible) .animate-zoom-in,
+  .scroll-reveal.animate-fade-in-up:not(.is-visible),
+  .scroll-reveal.animate-fade-in:not(.is-visible),
+  .scroll-reveal.animate-slide-in-left:not(.is-visible),
+  .scroll-reveal.animate-slide-in-right:not(.is-visible),
+  .scroll-reveal.animate-zoom-in:not(.is-visible) {
+    animation-play-state: paused;
+  }
+
+  .scroll-reveal.is-visible .animate-fade-in-up,
+  .scroll-reveal.is-visible .animate-fade-in,
+  .scroll-reveal.is-visible .animate-slide-in-left,
+  .scroll-reveal.is-visible .animate-slide-in-right,
+  .scroll-reveal.is-visible .animate-zoom-in,
+  .scroll-reveal.animate-fade-in-up.is-visible,
+  .scroll-reveal.animate-fade-in.is-visible,
+  .scroll-reveal.animate-slide-in-left.is-visible,
+  .scroll-reveal.animate-slide-in-right.is-visible,
+  .scroll-reveal.animate-zoom-in.is-visible {
+    animation-play-state: running;
+  }
+
+  /* Reduced motion: disable all entrance and infinite CTA animations */
+  @media (prefers-reduced-motion: reduce) {
+    .animate-fade-in-up,
+    .animate-fade-in,
+    .animate-slide-in-left,
+    .animate-slide-in-right,
+    .animate-zoom-in {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    .animate-shake,
+    .animate-heartbeat,
+    .animate-pulse-glow,
+    .animate-sdc-pulse {
+      animation: none !important;
+    }
+  }
+
+  /* Responsive embed containers for HTML Block sections */
+  .html-block-content iframe,
+  .html-block-content video,
+  .html-block-content embed,
+  .html-block-content object {
+    max-width: 100%;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  .html-block-content img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Rich text editor image sizing */
+  .rr-image-small { max-width: 25% !important; }
+  .rr-image-medium { max-width: 50% !important; }
+  .rr-image-large { max-width: 75% !important; }
+  .rr-image-full { max-width: 100% !important; }
+}
+
+/* Fallback for browsers that don't support overflow: clip (e.g. iOS Safari < 16) */
+@supports not (overflow: clip) {
+  .min-h-screen {
+    overflow-x: hidden;
+  }
+}
+
+/* Enhanced Gallery Section */
+.enhanced-gallery-strip {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.enhanced-gallery-strip::-webkit-scrollbar {
+  height: 6px;
+}
+
+.enhanced-gallery-strip::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.enhanced-gallery-strip::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted-foreground) / 0.3);
+  border-radius: 3px;
+}
+
+.enhanced-gallery-strip > * {
+  scroll-snap-align: start;
+  flex-shrink: 0;
+}
+
+.enhanced-gallery-masonry {
+  column-gap: inherit;
+}
+
+.enhanced-gallery-masonry > * {
+  break-inside: avoid;
+  margin-bottom: inherit;
+}
+
+.enhanced-gallery-justified {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.enhanced-gallery-justified > * {
+  flex-grow: 1;
+}
+
+/* Hover effects */
+.eg-hover-overlay::after {
+  content: attr(data-overlay-text);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+  color: white;
+  font-weight: 600;
+  font-size: 0.875rem;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.eg-hover-overlay:hover::after {
+  opacity: 1;
+}

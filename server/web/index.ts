@@ -1,0 +1,89 @@
+import express from "express";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import helmet from "helmet";
+import cors from "cors";
+import { env } from "./config/env.js";
+import { requestId } from "./middleware/request-id.js";
+import { globalLimiter } from "./middleware/rate-limit.js";
+import { errorHandler } from "./middleware/error-handler.js";
+import { healthRoutes } from "./routes/health.js";
+import { exportRoutes } from "./routes/exports.js";
+import { formRoutes } from "./routes/forms.js";
+import { mediaRoutes } from "./routes/media.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const app = express();
+const isDev = env.NODE_ENV !== "production";
+
+// Security headers
+app.use(helmet({
+  contentSecurityPolicy: isDev ? false : {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "https://cdn.tickettailor.com"],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      imgSrc: ["'self'", "https:", "data:"],
+      connectSrc: ["'self'", "https://*.supabase.co"],
+      frameSrc: ["https://www.tickettailor.com"],
+    },
+  },
+  strictTransportSecurity: { maxAge: 31536000, includeSubDomains: true },
+}));
+
+// CORS
+const allowedOrigins: (string | RegExp)[] = [
+  "http://localhost:8080",
+  "http://localhost:5173",
+];
+if (env.APP_ORIGIN) allowedOrigins.push(env.APP_ORIGIN);
+allowedOrigins.push(/\.up\.railway\.app$/);
+
+app.use(cors({ origin: isDev ? true : allowedOrigins }));
+
+// Core middleware
+app.use(requestId);
+app.use(globalLimiter);
+app.use(express.json({ limit: "10mb" }));
+
+// API routes
+app.use("/api/v1", healthRoutes);
+app.use("/api/v1", formRoutes);
+app.use("/api/v1", exportRoutes);
+app.use("/api/v1", mediaRoutes);
+
+// Error handler (must be last before static/SPA)
+app.use(errorHandler);
+
+async function start() {
+  if (isDev) {
+    const { createServer } = await import("vite");
+    const vite = await createServer({
+      server: { middlewareMode: true },
+      appType: "spa",
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distPath = path.resolve(__dirname, "../../dist");
+    app.use(express.static(distPath));
+    app.get("/{*splat}", (_req, res) => {
+      res.sendFile(path.join(distPath, "index.html"));
+    });
+  }
+
+  const server = app.listen(env.PORT, () => {
+    console.log(`[web] ${isDev ? "Dev" : "Prod"} server running on http://localhost:${String(env.PORT)}`);
+  });
+
+  // Graceful shutdown
+  const shutdown = (signal: string) => {
+    console.log(`[web] ${signal} received, shutting down gracefully`);
+    server.close(() => { process.exit(0); });
+    setTimeout(() => { process.exit(1); }, 10_000);
+  };
+
+  process.on("SIGTERM", () => { shutdown("SIGTERM"); });
+  process.on("SIGINT", () => { shutdown("SIGINT"); });
+}
+
+start().catch((err: unknown) => { console.error(err); process.exit(1); });

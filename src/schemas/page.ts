@@ -1,0 +1,134 @@
+import { z } from "zod";
+import { sectionSchema } from "./section";
+import { socialLinkSchema, footerLinkSchema } from "./common";
+import { translationSchema } from "./translation";
+
+export const pageSchema = z.object({
+  // Identity
+  id: z.string(),
+  owner_id: z.string(),
+  slug: z.string().optional(),
+  title: z.string().optional(),
+  tagline: z.string().optional(),
+  location_text: z.string().optional(),
+  start_date: z.string().optional(),
+  end_date: z.string().optional(),
+  status: z.string().optional(),
+  attributes: z.array(z.string()).optional(),
+
+  // Branding
+  logo: z.string().optional(),
+  favicon: z.string().optional(),
+  banner: z.string().optional(),
+  hero_image: z.string().optional(),
+  hero_video: z.string().optional(),
+  hero_background_type: z.string().optional(),
+  hero_layout: z.enum(["centered", "split", "left", "right", "stacked", "minimal"]).optional(),
+  hero_height: z.string().optional(),
+  show_media_card: z.boolean().optional(),
+  show_hero_logo: z.boolean().optional(),
+  show_hero_title: z.boolean().optional(),
+  show_hero_tagline: z.boolean().optional(),
+  show_hero_location: z.boolean().optional(),
+  show_hero_dates: z.boolean().optional(),
+  hero_blur: z.boolean().optional(),
+  hero_overlay_opacity: z.number().optional(),
+  hero_shadow_enabled: z.boolean().optional(),
+  hero_shadow_intensity: z.string().optional(),
+
+  // Colors
+  color_primary: z.string().optional(),
+  color_secondary: z.string().optional(),
+  color_accent: z.string().optional(),
+  color_background: z.string().optional(),
+  color_surface: z.string().optional(),
+  color_text: z.string().optional(),
+  color_text_secondary: z.string().optional(),
+  color_heading: z.string().optional(),
+  color_card: z.string().optional(),
+  color_card_text: z.string().optional(),
+  color_nav: z.string().optional(),
+  color_nav_text: z.string().optional(),
+  color_footer: z.string().optional(),
+  color_border: z.string().optional(),
+
+  // Typography
+  font_heading: z.string().optional(),
+  font_body: z.string().optional(),
+
+  // Animation / Effects
+  animation_style: z.string().optional(),
+  animation_speed: z.string().optional(),
+  cta_animation_type: z.string().optional(),
+  section_animation_type: z.string().optional(),
+  card_border_radius: z.string().optional(),
+  card_shadow_intensity: z.string().optional(),
+  card_glow_enabled: z.boolean().optional(),
+  card_effect_style: z.string().optional(),
+  gradient_direction: z.string().optional(),
+  button_style: z.string().optional(),
+
+  // Main CTA
+  main_cta_label: z.string().optional(),
+  main_cta_target: z.string().optional(),
+  main_cta_type: z.string().optional(),
+
+  // Bottom CTA
+  show_bottom_cta: z.boolean().optional(),
+  bottom_cta_label: z.string().optional(),
+  bottom_cta_target: z.string().optional(),
+  bottom_cta_type: z.string().optional(),
+  bottom_cta_heading: z.string().optional(),
+  bottom_cta_description: z.string().optional(),
+  bottom_cta_bg_type: z.string().optional(),
+  bottom_cta_bg_color: z.string().optional(),
+  bottom_cta_bg_gradient_start: z.string().optional(),
+  bottom_cta_bg_gradient_end: z.string().optional(),
+  bottom_cta_bg_image: z.string().optional(),
+  bottom_cta_all_pages: z.boolean().optional(),
+
+  // Floating CTA
+  show_floating_cta: z.boolean().optional(),
+  floating_cta_label: z.string().optional(),
+  floating_cta_target: z.string().optional(),
+  floating_cta_type: z.string().optional(),
+  floating_cta_all_pages: z.boolean().optional(),
+
+  // Footer / Business
+  business_name: z.string().optional(),
+  business_tagline: z.string().optional(),
+  business_description: z.string().optional(),
+  business_email: z.string().optional(),
+  business_phone: z.string().optional(),
+  business_address: z.string().optional(),
+  business_website: z.string().optional(),
+
+  // SEO
+  seo_title: z.string().optional(),
+  seo_description: z.string().optional(),
+  seo_keywords: z.string().optional(),
+  seo_image: z.string().optional(),
+  logo_alt: z.string().optional(),
+
+  // Content
+  sections: z.array(sectionSchema).optional(),
+  social_links: z.array(socialLinkSchema).optional(),
+  footer_links: z.array(footerLinkSchema).optional(),
+
+  // Metadata
+  page_views: z.number().optional(),
+  created_at: z.string().optional(),
+  updated_at: z.string().optional(),
+
+  // Multi-language
+  translations: z.record(translationSchema).optional(),
+  default_language: z.string().optional(),
+  enabled_languages: z.array(z.string()).optional(),
+  language_switcher_position: z.string().optional(),
+  language_switcher_style: z.string().optional(),
+  language_switcher_text_color: z.string().optional(),
+  language_switcher_bg_color: z.string().optional(),
+
+  // GitHub
+  github_repo_name: z.string().optional(),
+});

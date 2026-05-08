@@ -1,0 +1,226 @@
+import { createStore } from "zustand/vanilla";
+import { immer } from "zustand/middleware/immer";
+import { temporal } from "zundo";
+import type { Page, Section, BlogPost, SectionType } from "@/types";
+import { MAX_HISTORY } from "@/constants/limits";
+import { DEFAULT_SECTION_LABELS, DEFAULT_SECTION_LAYOUT } from "@/constants/defaults";
+
+type SaveStatus = "clean" | "dirty" | "saving" | "error";
+
+export interface EditorState {
+  page: Page | null;
+  blogPosts: BlogPost[];
+  saveStatus: SaveStatus;
+  lastSavedAt: Date | null;
+}
+
+export interface EditorActions {
+  setPage: (page: Page) => void;
+  setBlogPosts: (posts: BlogPost[]) => void;
+
+  // Section CRUD
+  addSection: (type: SectionType, afterSectionId?: string) => void;
+  removeSection: (sectionId: string) => void;
+  updateSection: (sectionId: string, updates: Partial<Omit<Section, 'type' | 'id'>>) => void;
+  updateSectionContent: (sectionId: string, contentUpdates: Record<string, unknown>) => void;
+  reorderSections: (sectionIds: string[]) => void;
+  toggleSectionVisibility: (sectionId: string) => void;
+
+  // Page updates
+  updatePage: (updates: Partial<Page>) => void;
+
+  // Save lifecycle
+  markDirty: () => void;
+  markSaving: () => void;
+  markSaved: () => void;
+  markError: () => void;
+}
+
+export type EditorStore = EditorState & EditorActions;
+
+function createNewSection(type: SectionType, sortOrder: number): Section {
+  const baseSection = {
+    id: crypto.randomUUID(),
+    label: DEFAULT_SECTION_LABELS[type],
+    show: true,
+    sort_order: sortOrder,
+    layout: DEFAULT_SECTION_LAYOUT,
+    content: {},
+  };
+  return { ...baseSection, type } as Section;
+}
+
+export function createEditorStore(initialState?: Partial<EditorState>) {
+  return createStore<EditorStore>()(
+    temporal(
+      immer((set) => ({
+        page: null,
+        blogPosts: [],
+        saveStatus: "clean" as SaveStatus,
+        lastSavedAt: null,
+        ...initialState,
+
+        setPage: (page) => {
+          set((state) => {
+            state.page = page;
+            state.saveStatus = "clean";
+          });
+        },
+
+        setBlogPosts: (posts) => {
+          set((state) => {
+            state.blogPosts = posts;
+          });
+        },
+
+        addSection: (type, afterSectionId) => {
+          set((state) => {
+            if (!state.page) return;
+            state.page.sections ??= [];
+
+            let insertIndex = state.page.sections.length;
+            if (afterSectionId !== undefined) {
+              const idx = state.page.sections.findIndex((s) => s.id === afterSectionId);
+              if (idx !== -1) insertIndex = idx + 1;
+            }
+
+            const newSection = createNewSection(type, insertIndex);
+            state.page.sections.splice(insertIndex, 0, newSection);
+
+            // Re-index sort_order
+            for (let i = 0; i < state.page.sections.length; i++) {
+              const s = state.page.sections[i];
+              if (s) s.sort_order = i;
+            }
+            state.saveStatus = "dirty";
+          });
+        },
+
+        removeSection: (sectionId) => {
+          set((state) => {
+            if (!state.page?.sections) return;
+            state.page.sections = state.page.sections.filter((s) => s.id !== sectionId);
+            // Re-index sort_order
+            for (let i = 0; i < state.page.sections.length; i++) {
+              const s = state.page.sections[i];
+              if (s) s.sort_order = i;
+            }
+            state.saveStatus = "dirty";
+          });
+        },
+
+        updateSection: (sectionId: string, updates: Partial<Omit<Section, 'type' | 'id'>>) => {
+          set((state) => {
+            if (!state.page?.sections) return;
+            const section = state.page.sections.find((s) => s.id === sectionId);
+            if (section) {
+              Object.assign(section, updates);
+              state.saveStatus = "dirty";
+            }
+          });
+        },
+
+        updateSectionContent: (sectionId, contentUpdates) => {
+          set((state) => {
+            if (!state.page?.sections) return;
+            const section = state.page.sections.find((s) => s.id === sectionId);
+            if (section) {
+              // section.content is typed per discriminant; cast to allow dynamic updates
+              Object.assign(section.content as Record<string, unknown>, contentUpdates);
+              state.saveStatus = "dirty";
+            }
+          });
+        },
+
+        reorderSections: (sectionIds) => {
+          set((state) => {
+            if (!state.page?.sections) return;
+            const sectionMap = new Map(state.page.sections.map((s) => [s.id, s]));
+            const reordered: Section[] = [];
+            for (const id of sectionIds) {
+              const section = sectionMap.get(id);
+              if (section) reordered.push(section);
+            }
+            // Append any sections not in the new order (safety net)
+            for (const section of state.page.sections) {
+              if (!sectionIds.includes(section.id)) reordered.push(section);
+            }
+            // Re-index
+            for (let i = 0; i < reordered.length; i++) {
+              const s = reordered[i];
+              if (s) s.sort_order = i;
+            }
+            state.page.sections = reordered;
+            state.saveStatus = "dirty";
+          });
+        },
+
+        toggleSectionVisibility: (sectionId) => {
+          set((state) => {
+            if (!state.page?.sections) return;
+            const section = state.page.sections.find((s) => s.id === sectionId);
+            if (section) {
+              section.show = !section.show;
+              state.saveStatus = "dirty";
+            }
+          });
+        },
+
+        updatePage: (updates) => {
+          set((state) => {
+            if (!state.page) return;
+            Object.assign(state.page, updates);
+            state.saveStatus = "dirty";
+          });
+        },
+
+        markDirty: () => {
+          set((state) => {
+            state.saveStatus = "dirty";
+          });
+        },
+        markSaving: () => {
+          set((state) => {
+            state.saveStatus = "saving";
+          });
+        },
+        markSaved: () => {
+          set((state) => {
+            state.saveStatus = "clean";
+            state.lastSavedAt = new Date();
+          });
+        },
+        markError: () => {
+          set((state) => {
+            state.saveStatus = "error";
+          });
+        },
+      })),
+      {
+        limit: MAX_HISTORY,
+        partialize: (state) => ({
+          page: state.page,
+        }),
+        equality: (a, b) => {
+          if (a === b) return true;
+          if (a.page === b.page) return true;
+          if (a.page == null || b.page == null) return a.page === b.page;
+          const pageA = a.page;
+          const pageB = b.page;
+          const keysA = Object.keys(pageA) as (keyof typeof pageA)[];
+          const keysB = Object.keys(pageB) as (keyof typeof pageB)[];
+          if (keysA.length !== keysB.length) return false;
+          return keysA.every((k) => {
+            const va = pageA[k];
+            const vb = pageB[k];
+            if (va === vb) return true;
+            if (typeof va !== typeof vb) return false;
+            return JSON.stringify(va) === JSON.stringify(vb);
+          });
+        },
+      },
+    ),
+  );
+}
+
+export type EditorStoreApi = ReturnType<typeof createEditorStore>;

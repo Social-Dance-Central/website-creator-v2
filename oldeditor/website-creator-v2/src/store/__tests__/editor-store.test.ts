@@ -1,0 +1,291 @@
+import { createEditorStore } from "@/store/editor-store";
+import type { Page } from "@/types";
+
+function createTestPage(sectionCount = 3): Page {
+  const sections = Array.from({ length: sectionCount }, (_, i) => ({
+    id: `section-${String(i)}`,
+    type: "about" as const,
+    label: `Section ${String(i)}`,
+    show: true,
+    sort_order: i,
+    layout: "card" as const,
+    content: { text: `Content ${String(i)}`, alignment: "left" as const },
+  }));
+
+  return {
+    id: "test-page-id",
+    owner_id: "test-owner-id",
+    title: "Test Page",
+    sections,
+  } as Page;
+}
+
+describe("editor-store", () => {
+  describe("initial state", () => {
+    it("has null page and clean saveStatus", () => {
+      const store = createEditorStore();
+      const state = store.getState();
+      expect(state.page).toBeNull();
+      expect(state.saveStatus).toBe("clean");
+      expect(state.blogPosts).toEqual([]);
+      expect(state.lastSavedAt).toBeNull();
+    });
+  });
+
+  describe("setPage", () => {
+    it("sets the page and resets saveStatus to clean", () => {
+      const store = createEditorStore();
+      const page = createTestPage();
+      store.getState().markDirty();
+      store.getState().setPage(page);
+      const state = store.getState();
+      expect(state.page).toEqual(page);
+      expect(state.saveStatus).toBe("clean");
+    });
+  });
+
+  describe("addSection", () => {
+    it("adds section at the end", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(2));
+      store.getState().addSection("highlights");
+      const sections = store.getState().page?.sections ?? [];
+      expect(sections).toHaveLength(3);
+      expect(sections[2]?.type).toBe("highlights");
+      expect(sections[2]?.sort_order).toBe(2);
+    });
+
+    it("inserts section after a specific section", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(3));
+      const firstSectionId = store.getState().page!.sections![0]!.id;
+      store.getState().addSection("video", firstSectionId);
+      const sections = store.getState().page?.sections ?? [];
+      expect(sections).toHaveLength(4);
+      expect(sections[1]?.type).toBe("video");
+      expect(sections[1]?.sort_order).toBe(1);
+    });
+
+    it("marks saveStatus dirty", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage());
+      store.getState().addSection("gallery");
+      expect(store.getState().saveStatus).toBe("dirty");
+    });
+
+    it("assigns correct sort_order after insert", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(2));
+      const firstId = store.getState().page!.sections![0]!.id;
+      store.getState().addSection("image", firstId);
+      const sections = store.getState().page!.sections!;
+      sections.forEach((s, i) => {
+        expect(s.sort_order).toBe(i);
+      });
+    });
+  });
+
+  describe("removeSection", () => {
+    it("removes section by ID", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(3));
+      const idToRemove = store.getState().page!.sections![1]!.id;
+      store.getState().removeSection(idToRemove);
+      const sections = store.getState().page!.sections!;
+      expect(sections).toHaveLength(2);
+      expect(sections.find((s) => s.id === idToRemove)).toBeUndefined();
+    });
+
+    it("re-indexes sort_order after removal", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(3));
+      const idToRemove = store.getState().page!.sections![1]!.id;
+      store.getState().removeSection(idToRemove);
+      const sections = store.getState().page!.sections!;
+      sections.forEach((s, i) => {
+        expect(s.sort_order).toBe(i);
+      });
+    });
+
+    it("marks saveStatus dirty", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(2));
+      const id = store.getState().page!.sections![0]!.id;
+      store.getState().removeSection(id);
+      expect(store.getState().saveStatus).toBe("dirty");
+    });
+  });
+
+  describe("updateSectionContent", () => {
+    it("updates content fields for a specific section", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(2));
+      const id = store.getState().page!.sections![0]!.id;
+      store.getState().updateSectionContent(id, { text: "Updated text" });
+      const section = store.getState().page!.sections!.find((s) => s.id === id);
+      expect((section?.content as Record<string, unknown>)["text"]).toBe("Updated text");
+    });
+
+    it("marks saveStatus dirty", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage());
+      const id = store.getState().page!.sections![0]!.id;
+      store.getState().updateSectionContent(id, { text: "hello" });
+      expect(store.getState().saveStatus).toBe("dirty");
+    });
+
+    it("does not affect other sections", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(3));
+      const sections = store.getState().page!.sections!;
+      const id0 = sections[0]!.id;
+      const id1 = sections[1]!.id;
+      store.getState().updateSectionContent(id0, { text: "changed" });
+      const s1 = store.getState().page!.sections!.find((s) => s.id === id1);
+      expect((s1?.content as Record<string, unknown>)["text"]).toBe("Content 1");
+    });
+  });
+
+  describe("updateSection", () => {
+    it("updates envelope fields (label, layout)", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage());
+      const id = store.getState().page!.sections![0]!.id;
+      store.getState().updateSection(id, { label: "New Label", layout: "full-width" });
+      const section = store.getState().page!.sections!.find((s) => s.id === id);
+      expect(section?.label).toBe("New Label");
+      expect(section?.layout).toBe("full-width");
+    });
+
+    it("marks saveStatus dirty", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage());
+      const id = store.getState().page!.sections![0]!.id;
+      store.getState().updateSection(id, { label: "X" });
+      expect(store.getState().saveStatus).toBe("dirty");
+    });
+  });
+
+  describe("reorderSections", () => {
+    it("reorders sections by ID array", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(3));
+      const sections = store.getState().page!.sections!;
+      const ids = sections.map((s) => s.id);
+      const reversed = [...ids].reverse();
+      store.getState().reorderSections(reversed);
+      const reordered = store.getState().page!.sections!;
+      expect(reordered.map((s) => s.id)).toEqual(reversed);
+    });
+
+    it("re-indexes sort_order", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(3));
+      const ids = store.getState().page!.sections!.map((s) => s.id).reverse();
+      store.getState().reorderSections(ids);
+      store.getState().page!.sections!.forEach((s, i) => {
+        expect(s.sort_order).toBe(i);
+      });
+    });
+
+    it("preserves sections not in the new order list", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(3));
+      const sections = store.getState().page!.sections!;
+      // Only pass first two IDs — third should be appended
+      const partialIds = [sections[1]!.id, sections[0]!.id];
+      store.getState().reorderSections(partialIds);
+      const result = store.getState().page!.sections!;
+      expect(result).toHaveLength(3);
+      expect(result[2]?.id).toBe(sections[2]!.id);
+    });
+  });
+
+  describe("toggleSectionVisibility", () => {
+    it("toggles the show field", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage());
+      const id = store.getState().page!.sections![0]!.id;
+      expect(store.getState().page!.sections![0]!.show).toBe(true);
+      store.getState().toggleSectionVisibility(id);
+      expect(store.getState().page!.sections!.find((s) => s.id === id)?.show).toBe(false);
+      store.getState().toggleSectionVisibility(id);
+      expect(store.getState().page!.sections!.find((s) => s.id === id)?.show).toBe(true);
+    });
+  });
+
+  describe("save lifecycle", () => {
+    it("markDirty → markSaving → markSaved sets lastSavedAt", () => {
+      const store = createEditorStore();
+      store.getState().markDirty();
+      expect(store.getState().saveStatus).toBe("dirty");
+      store.getState().markSaving();
+      expect(store.getState().saveStatus).toBe("saving");
+      store.getState().markSaved();
+      expect(store.getState().saveStatus).toBe("clean");
+      expect(store.getState().lastSavedAt).toBeInstanceOf(Date);
+    });
+
+    it("markError sets error status", () => {
+      const store = createEditorStore();
+      store.getState().markError();
+      expect(store.getState().saveStatus).toBe("error");
+    });
+  });
+
+  describe("undo/redo", () => {
+    it("undo restores previous state after changes", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(2));
+      const originalTitle = store.getState().page!.title;
+      store.getState().updatePage({ title: "Changed Title" });
+      store.getState().updatePage({ title: "Changed Again" });
+      expect(store.getState().page!.title).toBe("Changed Again");
+      store.temporal.getState().undo();
+      expect(store.getState().page!.title).toBe("Changed Title");
+      store.temporal.getState().undo();
+      expect(store.getState().page!.title).toBe(originalTitle);
+    });
+
+    it("redo restores next state after undo", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage());
+      store.getState().updatePage({ title: "First" });
+      store.getState().updatePage({ title: "Second" });
+      store.temporal.getState().undo();
+      expect(store.getState().page!.title).toBe("First");
+      store.temporal.getState().redo();
+      expect(store.getState().page!.title).toBe("Second");
+    });
+
+    it("respects the undo limit of 30", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage());
+      // Make 35 changes
+      for (let i = 0; i < 35; i++) {
+        store.getState().updatePage({ title: `Title ${String(i)}` });
+      }
+      // Undo 35 times — only 30 should be possible
+      for (let i = 0; i < 35; i++) {
+        store.temporal.getState().undo();
+      }
+      // After exhausting undo, pastStates should be empty
+      expect(store.temporal.getState().pastStates).toHaveLength(0);
+      // The title should be at most 5 steps from the start (35 - 30 = 5th change)
+      const title = store.getState().page!.title;
+      expect(title).toBe("Title 4");
+    });
+
+    it("saveStatus changes do not create undo entries", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage());
+      store.temporal.getState().clear();
+      // Only save status changes — no page mutations
+      store.getState().markDirty();
+      store.getState().markSaving();
+      store.getState().markSaved();
+      // partialize only snapshots page, so these should not add past states
+      expect(store.temporal.getState().pastStates).toHaveLength(0);
+    });
+  });
+});

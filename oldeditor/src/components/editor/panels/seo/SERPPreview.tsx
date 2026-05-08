@@ -1,0 +1,76 @@
+import { Globe } from "lucide-react";
+
+interface SERPPreviewProps {
+  title: string;
+  description: string;
+  url?: string;
+  favicon?: string;
+}
+
+export const SERPPreview = ({ title, description, url, favicon }: SERPPreviewProps) => {
+  const displayTitle = title || "Your Page Title";
+  const displayDescription = description || "Add a meta description to see how your page will appear in search results...";
+  
+  // Google truncates title at ~60 chars and description at ~160 chars
+  const truncatedTitle = displayTitle.length > 60 ? displayTitle.slice(0, 57) + "..." : displayTitle;
+  const truncatedDescription = displayDescription.length > 160 ? displayDescription.slice(0, 157) + "..." : displayDescription;
+  
+  const hasUrl = url && url.trim().length > 0;
+
+  return (
+    <div className="space-y-2">
+      <p className="text-xs text-muted-foreground font-medium">Google Search Preview</p>
+      <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-200">
+        <div className="flex items-center gap-2 mb-1">
+          {hasUrl ? (
+            <>
+              {favicon ? (
+                <img src={favicon} alt="" className="w-4 h-4 rounded-sm" />
+              ) : (
+                <Globe className="w-4 h-4 text-gray-400" />
+              )}
+              <span className="text-xs text-gray-600 truncate">{url}</span>
+            </>
+          ) : (
+            <span className="text-xs text-amber-600 italic">
+              Set a canonical URL in SEO settings to preview
+            </span>
+          )}
+        </div>
+        <h3 className="text-[#1a0dab] text-lg font-normal hover:underline cursor-pointer leading-tight mb-1">
+          {truncatedTitle}
+        </h3>
+        <p className="text-sm text-[#545454] leading-snug">
+          {truncatedDescription}
+        </p>
+      </div>
+      
+      <div className="flex gap-4 text-xs">
+        <div className="flex items-center gap-1">
+          <span className="text-muted-foreground">Title:</span>
+          <span className={`font-medium ${
+            displayTitle.length >= 50 && displayTitle.length <= 60 
+              ? "text-green-600" 
+              : displayTitle.length > 60 
+                ? "text-red-500" 
+                : "text-yellow-600"
+          }`}>
+            {displayTitle.length}/60
+          </span>
+        </div>
+        <div className="flex items-center gap-1">
+          <span className="text-muted-foreground">Description:</span>
+          <span className={`font-medium ${
+            displayDescription.length >= 120 && displayDescription.length <= 160 
+              ? "text-green-600" 
+              : displayDescription.length > 160 
+                ? "text-red-500" 
+                : "text-yellow-600"
+          }`}>
+            {displayDescription.length}/160
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+};
