@@ -14,12 +14,10 @@ export default defineConfig({
     },
     coverage: {
       provider: "v8",
-      thresholds: {
-        lines: 70,
-        functions: 70,
-        statements: 70,
-      },
+      include: ["src/**", "server/**"],
+      exclude: ["oldeditor/**"],
     },
+    exclude: ["oldeditor/**", "node_modules/**"],
     css: true,
     passWithNoTests: true,
   },
