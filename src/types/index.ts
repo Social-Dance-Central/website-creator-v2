@@ -75,6 +75,41 @@ export type TestimonialItem = z.infer<typeof testimonialItemSchema>;
 export type PricingTier = z.infer<typeof pricingTierSchema>;
 export type CustomDetail = z.infer<typeof customDetailSchema>;
 
+/** Resolved color values for a page, merging user settings with SDC defaults. */
+export interface EffectiveColors {
+  logo: string;
+  banner: string;
+  heroImage: string;
+  primary: string;
+  secondary: string;
+  accent: string;
+  background: string;
+  gradientEnd: string;
+  text: string;
+  cardBg: string;
+  secondaryText: string;
+  heroOverlay: string;
+  buttonText: string;
+  link: string;
+  footerBg: string;
+  glow: string;
+  border: string;
+}
+
+/** Style settings extracted from page data, used by public style helpers. */
+export interface StyleSettings {
+  animationStyle: string;
+  animationSpeed: string;
+  ctaAnimationType: string;
+  sectionAnimationType: string;
+  cardBorderRadius: string;
+  cardShadowIntensity: string;
+  gradientDirection: string;
+  buttonStyle: string;
+  fontHeading: string;
+  fontBody: string;
+}
+
 export type AboutContent = z.infer<typeof aboutContentSchema>;
 export type HighlightsContent = z.infer<typeof highlightsContentSchema>;
 export type InfoContent = z.infer<typeof infoContentSchema>;

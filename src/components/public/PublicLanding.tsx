@@ -1,0 +1,339 @@
+/**
+ * @file PublicLanding.tsx
+ * @description Main landing page renderer — orchestrates hero, sections, footer, CTAs.
+ * Groups half-width sections into HalfWidthRow, renders all visible sections.
+ */
+
+import { useMemo, useCallback } from "react";
+import { toCSS } from "@/lib/colors";
+import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
+import { SafeHtml } from "@/components/shared/SafeHtml";
+import { normalizeUrl } from "@/lib/public/url-utils";
+import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
+import { useStyleSettings } from "@/hooks/public/use-style-settings";
+import { usePublicStyles } from "@/hooks/public/use-public-styles";
+import { SectionWrapper } from "./SectionWrapper";
+import { SectionRenderer } from "./sections/SectionRenderer";
+import { HalfWidthRow } from "./HalfWidthRow";
+import { FooterSection } from "./FooterSection";
+import { BottomCTA } from "./BottomCTA";
+import { FloatingCTA } from "./FloatingCTA";
+import { CookieConsent } from "./CookieConsent";
+import { NavigationHeader } from "./navigation/NavigationHeader";
+import { HeroSection } from "./hero/HeroSection";
+import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
+
+function getAlignmentClasses(alignment?: "left" | "center" | "right"): string {
+  switch (alignment) {
+    case "center": return "text-center";
+    case "right":  return "text-right";
+    default:       return "text-left";
+  }
+}
+
+
+interface PublicLandingProps {
+  page: Page | null;
+  isPreview?: boolean;
+  onPreviewNavigate?: (slug: string | null) => void;
+  onSectionClick?: (sectionId: string) => void;
+  onBlogNavigate?: (slug: string) => void;
+}
+
+function renderContent(
+  section: Section,
+  page: Page,
+  colors: EffectiveColors,
+  styleSettings: StyleSettings,
+  isPreview: boolean,
+  isHalfWidth = false,
+  onBlogNavigate?: (slug: string) => void,
+) {
+  return (
+    <SectionRenderer
+      section={section}
+      effectiveColors={colors}
+      styleSettings={styleSettings}
+      pageId={page.id}
+      pageTitle={page.title}
+      isPreview={isPreview}
+      isHalfWidth={isHalfWidth}
+      onBlogNavigate={onBlogNavigate}
+    />
+  );
+}
+
+export function PublicLanding({
+  page,
+  isPreview = false,
+  onPreviewNavigate,
+  onSectionClick,
+  onBlogNavigate,
+}: PublicLandingProps) {
+  const colors = useEffectiveColors(page ?? {});
+  const styleSettings = useStyleSettings(page ?? {});
+  const {
+    getAnimationSpeedClass,
+    getSectionAnimationClass,
+    getBorderRadiusValue,
+    getShadowValue,
+  } = usePublicStyles(styleSettings, {
+    accent: colors.accent,
+    primary: colors.primary,
+    gradientEnd: colors.gradientEnd,
+    buttonText: colors.buttonText,
+  });
+
+  const sections = useMemo(
+    () => page?.sections ?? [],
+    [page],
+  );
+
+  const sortedSections = useMemo(
+    () =>
+      sections
+        .filter((s) => {
+          if (!s.show) return false;
+          if (s.navigation_mode === "page") return false;
+          if (s.navigation_mode === "hidden") {
+            return !s.hidden_location || s.hidden_location === "main";
+          }
+          return true;
+        })
+        .sort((a, b) => a.sort_order - b.sort_order),
+    [sections],
+  );
+
+  const allVisibleSections = useMemo(
+    () => sections.filter((s) => s.show).sort((a, b) => a.sort_order - b.sort_order),
+    [sections],
+  );
+
+  const renderHalfContent = useCallback(
+    (section: Section, isHalfWidth: boolean | undefined, resolvedPage: Page) =>
+      renderContent(section, resolvedPage, colors, styleSettings, isPreview, isHalfWidth, onBlogNavigate),
+    [colors, styleSettings, isPreview, onBlogNavigate],
+  );
+
+  const renderWrappedSection = useCallback(
+    (section: Section, resolvedPage: Page) => (
+      <SectionWrapper
+        key={section.id}
+        id={section.id}
+        layout={section.layout}
+        backgroundType={section.background_type ?? "default"}
+        backgroundColor={section.background_color}
+        gradientStart={section.gradient_start}
+        gradientEnd={section.gradient_end}
+        backgroundImage={section.background_image}
+        backgroundVideo={section.background_video}
+        overlayOpacity={section.overlay_opacity ?? 50}
+        primaryColor={toCSS(colors.primary)}
+        cardColor={toCSS(colors.cardBg)}
+        textColor={toCSS(colors.text)}
+        borderRadius={getBorderRadiusValue()}
+        boxShadow={getShadowValue()}
+        borderColor={toCSS(colors.border)}
+        dividerType={section.divider_type as "none" | "wave" | "slant" | "curve" | "triangle" | "glow" | "shadow" | undefined}
+        dividerColor={section.divider_color ? toCSS(section.divider_color) : toCSS(colors.background)}
+        dividerIntensity={section.divider_intensity}
+        glowColor={toCSS(colors.glow)}
+        cardEffectStyle={resolvedPage.card_effect_style}
+        cardStyle={section.card_style}
+        isPreview={isPreview}
+        onEditSection={onSectionClick}
+      >
+        <h2
+          className={`text-xl sm:text-2xl md:text-3xl font-bold ${section.description ? "mb-2" : "mb-6"} ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
+          style={{
+            animationDelay: "0s",
+            fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
+          }}
+        >
+          {section.label}
+        </h2>
+        {section.description && (
+          <SafeHtml
+            html={parseSimpleMarkdown(section.description)}
+            className={`text-sm sm:text-base md:text-lg opacity-80 mb-6 ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
+          />
+        )}
+        <div
+          className={`${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
+          style={{ animationDelay: "0.1s" }}
+        >
+          {renderContent(section, resolvedPage, colors, styleSettings, isPreview, false, onBlogNavigate)}
+        </div>
+      </SectionWrapper>
+    ),
+    [colors, styleSettings, isPreview, getBorderRadiusValue, getShadowValue, getSectionAnimationClass, getAnimationSpeedClass, onSectionClick, onBlogNavigate],
+  );
+
+  const sectionElements = useMemo(() => {
+    if (!page) return [];
+    const resolvedPage = page;
+    const elements: React.ReactNode[] = [];
+    let i = 0;
+    while (i < sortedSections.length) {
+      const section = sortedSections[i];
+      if (section.layout === "card-half") {
+        const group: Section[] = [section];
+        let j = i + 1;
+        while (j < sortedSections.length && sortedSections[j]?.layout === "card-half" && group.length < 2) {
+          group.push(sortedSections[j]);
+          j++;
+        }
+        const capturedPage = resolvedPage;
+        elements.push(
+          <HalfWidthRow
+            key={`half-row-${section.id}`}
+            sections={group}
+            colors={colors}
+            styleSettings={styleSettings}
+            borderRadius={getBorderRadiusValue()}
+            boxShadow={getShadowValue()}
+            borderColor={toCSS(colors.border)}
+            cardEffectStyle={resolvedPage.card_effect_style}
+            getSectionAnimationClass={getSectionAnimationClass}
+            getAnimationSpeedClass={getAnimationSpeedClass}
+            renderSection={(s, isHalfWidth) => renderHalfContent(s, isHalfWidth, capturedPage)}
+            isPreview={isPreview}
+            onSectionClick={onSectionClick}
+          />,
+        );
+        i = j;
+      } else {
+        elements.push(renderWrappedSection(section, resolvedPage));
+        i++;
+      }
+    }
+    return elements;
+  }, [
+    page,
+    sortedSections,
+    colors,
+    styleSettings,
+    getBorderRadiusValue,
+    getShadowValue,
+    getSectionAnimationClass,
+    getAnimationSpeedClass,
+    renderHalfContent,
+    renderWrappedSection,
+    isPreview,
+    onSectionClick,
+  ]);
+
+  if (!page) return null;
+
+  const bottomCtaLabel = page.bottom_cta_label ?? page.main_cta_label ?? "";
+  const floatingCtaLabel = page.floating_cta_label ?? page.main_cta_label ?? "";
+
+  const handleBottomCTA = () => {
+    const type = page.bottom_cta_type ?? page.main_cta_type;
+    const target = page.bottom_cta_target ?? page.main_cta_target;
+    if (!target || isPreview) return;
+    if (type === "scroll-to-section") {
+      document.getElementById(`section-${target}`)?.scrollIntoView({ behavior: "smooth" });
+    } else if (type === "whatsapp") {
+      window.open(`https://wa.me/${target.replace(/[^0-9]/g, "")}`, "_blank");
+    } else {
+      window.open(normalizeUrl(target), "_blank");
+    }
+  };
+
+  const handleFloatingCTA = () => {
+    const type = page.floating_cta_type ?? page.main_cta_type;
+    const target = page.floating_cta_target ?? page.main_cta_target;
+    if (!target || isPreview) return;
+    if (type === "scroll-to-section") {
+      document.getElementById(`section-${target}`)?.scrollIntoView({ behavior: "smooth" });
+    } else if (type === "whatsapp") {
+      window.open(`https://wa.me/${target.replace(/[^0-9]/g, "")}`, "_blank");
+    } else {
+      window.open(normalizeUrl(target), "_blank");
+    }
+  };
+
+  return (
+    <div
+      className="min-h-screen"
+      style={{
+        overflowX: "clip",
+        backgroundColor: toCSS(colors.background),
+        color: toCSS(colors.text),
+        fontFamily: `'${styleSettings.fontBody}', system-ui, sans-serif`,
+      } as React.CSSProperties}
+    >
+      <NavigationHeader
+        logo={colors.logo}
+        logoAlt={page.logo_alt}
+        sections={allVisibleSections}
+        backgroundColor={toCSS(colors.background)}
+        textColor={toCSS(colors.text)}
+        primaryColor={toCSS(colors.primary)}
+        isPreview={isPreview}
+        onPreviewNavigate={onPreviewNavigate}
+      />
+
+      <HeroSection
+        page={page}
+        effectiveColors={colors}
+        styleSettings={styleSettings}
+        sortedSections={sortedSections}
+        isPreview={isPreview}
+      />
+
+      {sectionElements}
+
+      {page.show_bottom_cta !== false && bottomCtaLabel && (
+        <BottomCTA
+          label={bottomCtaLabel}
+          ctaType={page.bottom_cta_type ?? page.main_cta_type}
+          ctaTarget={page.bottom_cta_target ?? page.main_cta_target}
+          heading={page.bottom_cta_heading ?? "Ready to Join?"}
+          description={page.bottom_cta_description ?? "Don't miss out on this amazing experience. Secure your spot now!"}
+          bgType={page.bottom_cta_bg_type ?? "default"}
+          bgColor={page.bottom_cta_bg_color ?? "#1F2937"}
+          bgGradientStart={page.bottom_cta_bg_gradient_start ?? "#3B82F6"}
+          bgGradientEnd={page.bottom_cta_bg_gradient_end ?? "#8B5CF6"}
+          bgImage={page.bottom_cta_bg_image}
+          primaryColor={toCSS(colors.accent)}
+          buttonTextColor={colors.buttonText}
+          onCTAClick={handleBottomCTA}
+        />
+      )}
+
+      {page.show_floating_cta && floatingCtaLabel && (
+        <FloatingCTA
+          label={floatingCtaLabel}
+          ctaType={page.floating_cta_type ?? page.main_cta_type}
+          ctaTarget={page.floating_cta_target ?? page.main_cta_target}
+          primaryColor={toCSS(colors.accent)}
+          buttonTextColor={colors.buttonText}
+          onCTAClick={handleFloatingCTA}
+        />
+      )}
+
+      <FooterSection
+        page={page}
+        effectiveColorFooterBg={toCSS(colors.footerBg)}
+        effectiveColorBorder={toCSS(colors.border)}
+        effectiveColorSecondaryText={toCSS(colors.secondaryText)}
+        effectiveColorLink={toCSS(colors.link)}
+        effectiveColorPrimary={toCSS(colors.primary)}
+        effectiveColorText={toCSS(colors.text)}
+        fontHeading={styleSettings.fontHeading}
+        isPreview={isPreview}
+        onPreviewNavigate={onPreviewNavigate}
+      />
+
+      <CookieConsent
+        effectiveColorPrimary={toCSS(colors.primary)}
+        effectiveColorFooterBg={toCSS(colors.footerBg)}
+        effectiveColorBorder={toCSS(colors.border)}
+        effectiveColorText={toCSS(colors.text)}
+        effectiveColorSecondaryText={toCSS(colors.secondaryText)}
+      />
+    </div>
+  );
+}
