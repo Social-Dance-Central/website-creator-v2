@@ -54,7 +54,7 @@ export function HeroSection({
   languageSwitcher,
   sections,
   sortedSections,
-  isPreview: _isPreview = false,
+
 }: HeroSectionProps) {
   const resolvedSections = sections ?? sortedSections ?? [];
   const {
