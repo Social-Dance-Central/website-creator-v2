@@ -1,0 +1,278 @@
+import type { ReactNode } from "react";
+import { Pencil } from "lucide-react";
+import { toCSS } from "@/lib/colors";
+import { useScrollReveal } from "@/hooks/public/use-scroll-reveal";
+import { SectionDivider } from "./SectionDivider";
+
+interface SectionWrapperProps {
+  id: string;
+  layout: "card" | "card-half" | "full-width";
+  backgroundType: "default" | "solid" | "gradient" | "image" | "video";
+  backgroundColor?: string;
+  gradientStart?: string;
+  gradientEnd?: string;
+  backgroundImage?: string;
+  backgroundVideo?: string;
+  overlayOpacity?: number;
+  primaryColor?: string;
+  glowColor?: string;
+  cardColor?: string;
+  textColor?: string;
+  borderRadius?: string;
+  boxShadow?: string;
+  borderColor?: string;
+  dividerType?: "none" | "wave" | "slant" | "curve" | "triangle" | "glow" | "shadow";
+  dividerColor?: string;
+  dividerIntensity?: "subtle" | "normal" | "strong";
+  /** Unified card effect style (e.g. "glow-medium", "shadow-strong", "none") */
+  cardEffectStyle?: string;
+  /** Card chrome style: default (bordered) or borderless */
+  cardStyle?: "default" | "borderless";
+  /** Preview mode — shows edit button on hover */
+  isPreview?: boolean;
+  /** Callback when edit button is clicked in preview mode */
+  onEditSection?: (sectionId: string) => void;
+  onClick?: () => void;
+  children: ReactNode;
+}
+
+function getBackgroundStyle(
+  backgroundType: SectionWrapperProps["backgroundType"],
+  backgroundColor?: string,
+  gradientStart?: string,
+  gradientEnd?: string,
+  backgroundImage?: string,
+  overlayOpacity?: number,
+): React.CSSProperties {
+  switch (backgroundType) {
+    case "solid":
+      return { backgroundColor: toCSS(backgroundColor) || "transparent" };
+    case "gradient":
+      return {
+        background: `linear-gradient(135deg, ${toCSS(gradientStart) || "#3B82F6"}, ${toCSS(gradientEnd) || "#EC4899"})`,
+      };
+    case "image": {
+      const imgOpacity = String((overlayOpacity ?? 50) / 100);
+      return backgroundImage
+        ? {
+            backgroundImage: `linear-gradient(rgba(0, 0, 0, ${imgOpacity}), rgba(0, 0, 0, ${imgOpacity})), url(${backgroundImage})`,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+          }
+        : {};
+    }
+    case "video":
+    case "default":
+    default:
+      return {};
+  }
+}
+
+function resolveEffectShadow(cardEffectStyle: string, boxShadow?: string): string | undefined {
+  if (cardEffectStyle.startsWith("glow-")) return undefined; // handled by CSS class
+  switch (cardEffectStyle) {
+    case "none":
+      return "none";
+    case "shadow-subtle":
+      return "0 2px 8px rgba(0,0,0,0.08)";
+    case "shadow-medium":
+      return "0 4px 16px rgba(0,0,0,0.12)";
+    case "shadow-strong":
+      return "0 8px 32px rgba(0,0,0,0.2)";
+    default:
+      return boxShadow ?? "0 4px 16px rgba(0,0,0,0.12)";
+  }
+}
+
+export function SectionWrapper({
+  id,
+  layout,
+  backgroundType,
+  backgroundColor,
+  gradientStart,
+  gradientEnd,
+  backgroundImage,
+  backgroundVideo,
+  overlayOpacity = 50,
+  primaryColor,
+  glowColor,
+  cardColor,
+  textColor,
+  borderRadius,
+  boxShadow,
+  borderColor,
+  dividerType,
+  dividerColor,
+  dividerIntensity,
+  cardEffectStyle,
+  cardStyle = "default",
+  isPreview = false,
+  onEditSection,
+  onClick,
+  children,
+}: SectionWrapperProps) {
+  const { ref: scrollRef, className: scrollClass } = useScrollReveal({ disabled: isPreview });
+
+  const isBorderless = cardStyle === "borderless";
+  const effectStyle = cardEffectStyle ?? "shadow-medium";
+  const isGlow = effectStyle.startsWith("glow-");
+  const glowIntensity = isGlow ? effectStyle.replace("glow-", "") : "";
+  const effectClass = isGlow ? `card-glow-${glowIntensity}` : "";
+  const effectShadow = resolveEffectShadow(effectStyle, boxShadow);
+
+  const bgStyle = getBackgroundStyle(
+    backgroundType,
+    backgroundColor,
+    gradientStart,
+    gradientEnd,
+    backgroundImage,
+    overlayOpacity,
+  );
+
+  const videoEl =
+    backgroundType === "video" && backgroundVideo ? (
+      <>
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover z-0"
+        >
+          <source src={backgroundVideo} type="video/mp4" />
+          <source src={backgroundVideo} type="video/webm" />
+        </video>
+        <div
+          className="absolute inset-0 bg-black z-[1]"
+          style={{ opacity: overlayOpacity / 100 }}
+        />
+      </>
+    ) : null;
+
+  const editButton =
+    isPreview && onEditSection ? (
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          onEditSection(id);
+        }}
+        className="absolute top-2 right-2 z-20 opacity-0 group-hover:opacity-100 transition-opacity bg-primary text-primary-foreground px-2 py-1 rounded-md text-xs font-medium shadow-lg hover:bg-primary/90 flex items-center gap-1"
+        aria-label="Edit section"
+      >
+        <Pencil className="h-3 w-3" />
+        Edit
+      </button>
+    ) : null;
+
+  const hasImageBg =
+    (backgroundType === "image" && !!backgroundImage) || backgroundType === "video";
+  const groupClass = isPreview && onEditSection ? "group" : "";
+
+  if (layout === "card-half") {
+    return (
+      <div
+        ref={scrollRef}
+        id={`section-${id}`}
+        className={`w-full sm:w-[calc(50%-12px)] scroll-mt-16 ${scrollClass} ${groupClass} ${onClick ? "cursor-pointer" : ""}`}
+        onClick={onClick}
+      >
+        <div
+          className={`h-full ${
+            isBorderless
+              ? "p-4 md:p-6"
+              : "backdrop-blur-sm border p-4 md:p-6 hover-lift-effect"
+          } animate-fade-in-up ${isBorderless ? "" : effectClass} relative overflow-hidden`}
+          style={
+            {
+              backgroundColor: isBorderless
+                ? "transparent"
+                : backgroundType === "video"
+                  ? "transparent"
+                  : cardColor
+                    ? `${toCSS(cardColor)}f0`
+                    : "hsl(var(--card) / 0.95)",
+              color: hasImageBg ? "white" : toCSS(textColor),
+              "--glow-color": glowColor ?? primaryColor,
+              animationDelay: "0s",
+              borderRadius: isBorderless ? "0" : (borderRadius ?? "16px"),
+              ...(isBorderless ? {} : { borderColor: borderColor ?? "rgba(255,255,255,0.1)" }),
+              ...(isBorderless || !effectShadow ? {} : { boxShadow: effectShadow }),
+              ...(!isBorderless && backgroundType !== "video" ? bgStyle : {}),
+            } as React.CSSProperties
+          }
+        >
+          {editButton}
+          {!isBorderless && videoEl}
+          <div className="relative z-[2]">{children}</div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <section
+        ref={scrollRef}
+        id={`section-${id}`}
+        className={`py-8 sm:py-12 md:py-16 scroll-mt-16 ${scrollClass} ${
+          backgroundType === "video" ? "relative overflow-hidden" : ""
+        } ${onClick ? "cursor-pointer" : ""}`}
+        onClick={onClick}
+        style={backgroundType !== "video" ? bgStyle : {}}
+      >
+        {videoEl}
+        <div
+          className={`${layout === "card" ? "container mx-auto px-4" : "w-full"} ${
+            backgroundType === "video" ? "relative z-[2]" : ""
+          }`}
+        >
+          {layout === "card" ? (
+            <div
+              className={`max-w-4xl mx-auto ${
+                isBorderless
+                  ? "p-4 sm:p-6 md:p-8"
+                  : "backdrop-blur-sm border p-4 sm:p-6 md:p-8 hover-lift-effect"
+              } animate-fade-in-up scroll-mt-24 ${isBorderless ? "" : effectClass} relative overflow-hidden ${groupClass}`}
+              style={
+                {
+                  backgroundColor: isBorderless
+                    ? "transparent"
+                    : cardColor
+                      ? `${toCSS(cardColor)}f0`
+                      : "hsl(var(--card) / 0.95)",
+                  color: toCSS(textColor),
+                  "--glow-color": glowColor ?? primaryColor,
+                  animationDelay: "0s",
+                  borderRadius: isBorderless ? "0" : (borderRadius ?? "16px"),
+                  ...(isBorderless ? {} : { borderColor: borderColor ?? "rgba(255,255,255,0.1)" }),
+                  ...(isBorderless || !effectShadow ? {} : { boxShadow: effectShadow }),
+                } as React.CSSProperties
+              }
+            >
+              {editButton}
+              {children}
+            </div>
+          ) : (
+            <div
+              className={`container mx-auto px-4 relative ${groupClass}`}
+              style={{
+                color: hasImageBg ? "white" : toCSS(textColor),
+              }}
+            >
+              {editButton}
+              {children}
+            </div>
+          )}
+        </div>
+      </section>
+      {dividerType && dividerType !== "none" && (
+        <SectionDivider
+          type={dividerType}
+          color={dividerColor}
+          intensity={dividerIntensity}
+          layout={layout}
+        />
+      )}
+    </>
+  );
+}

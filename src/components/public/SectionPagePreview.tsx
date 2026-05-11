@@ -1,0 +1,265 @@
+/**
+ * @file SectionPagePreview.tsx
+ * @description Renders a single section as its own page (navigation_mode="page").
+ * Full page layout: NavigationHeader → section content → FooterSection.
+ */
+
+import { useMemo, useCallback } from "react";
+import { toCSS } from "@/lib/colors";
+import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
+import { SafeHtml } from "@/components/shared/SafeHtml";
+import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
+import { useStyleSettings } from "@/hooks/public/use-style-settings";
+import { usePublicStyles } from "@/hooks/public/use-public-styles";
+import { SectionWrapper } from "./SectionWrapper";
+import { SectionRenderer } from "./sections/SectionRenderer";
+import { HalfWidthRow } from "./HalfWidthRow";
+import { FooterSection } from "./FooterSection";
+import { NavigationHeader } from "./navigation/NavigationHeader";
+import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
+
+function getAlignmentClasses(alignment?: "left" | "center" | "right"): string {
+  switch (alignment) {
+    case "center": return "text-center";
+    case "right":  return "text-right";
+    default:       return "text-left";
+  }
+}
+
+interface SectionPagePreviewProps {
+  page: Page | null;
+  slug: string;
+  onPreviewNavigate?: (path: string | null) => void;
+  onBlogNavigate?: (slug: string) => void;
+  onSectionClick?: (sectionId: string) => void;
+}
+
+function renderSectionContent(
+  section: Section,
+  page: Page,
+  colors: EffectiveColors,
+  styleSettings: StyleSettings,
+  isPreview: boolean,
+  isHalfWidth = false,
+  onBlogNavigate?: (slug: string) => void,
+) {
+  return (
+    <SectionRenderer
+      section={section}
+      effectiveColors={colors}
+      styleSettings={styleSettings}
+      pageId={page.id}
+      pageTitle={page.title}
+      isPreview={isPreview}
+      isHalfWidth={isHalfWidth}
+      onBlogNavigate={onBlogNavigate}
+    />
+  );
+}
+
+export function SectionPagePreview({
+  page,
+  slug,
+  onPreviewNavigate,
+  onBlogNavigate,
+  onSectionClick,
+}: SectionPagePreviewProps) {
+  const colors = useEffectiveColors(page ?? {});
+  const styleSettings = useStyleSettings(page ?? {});
+  const {
+    getAnimationSpeedClass,
+    getSectionAnimationClass,
+    getBorderRadiusValue,
+    getShadowValue,
+  } = usePublicStyles(styleSettings, {
+    accent: colors.accent,
+    primary: colors.primary,
+    gradientEnd: colors.gradientEnd,
+    buttonText: colors.buttonText,
+  });
+
+  const sections = useMemo(
+    () => page?.sections ?? [],
+    [page],
+  );
+
+  const allVisibleSections = useMemo(
+    () => sections.filter((s) => s.show).sort((a, b) => a.sort_order - b.sort_order),
+    [sections],
+  );
+
+  const mainSection = useMemo(
+    () =>
+      sections.find(
+        (s) =>
+          s.page_slug === slug &&
+          s.show &&
+          (s.navigation_mode === "page" ||
+            (s.navigation_mode === "hidden" && s.hidden_location === "page")),
+      ),
+    [sections, slug],
+  );
+
+  const childSections = useMemo(() => {
+    if (!mainSection) return [];
+    return sections
+      .filter(
+        (s) =>
+          s.show &&
+          s.navigation_mode === "hidden" &&
+          s.hidden_location === "parent" &&
+          s.hidden_parent_id === mainSection.id,
+      )
+      .sort((a, b) => a.sort_order - b.sort_order);
+  }, [sections, mainSection]);
+
+  const renderWrappedSection = useCallback(
+    (section: Section, resolvedPage: Page) => (
+      <SectionWrapper
+        key={section.id}
+        id={section.id}
+        layout={section.layout}
+        backgroundType={section.background_type ?? "default"}
+        backgroundColor={section.background_color}
+        gradientStart={section.gradient_start}
+        gradientEnd={section.gradient_end}
+        backgroundImage={section.background_image}
+        backgroundVideo={section.background_video}
+        overlayOpacity={section.overlay_opacity ?? 50}
+        primaryColor={toCSS(colors.primary)}
+        cardColor={toCSS(colors.cardBg)}
+        textColor={toCSS(colors.text)}
+        borderRadius={getBorderRadiusValue()}
+        boxShadow={getShadowValue()}
+        borderColor={toCSS(colors.border)}
+        dividerType={section.divider_type as "none" | "wave" | "slant" | "curve" | "triangle" | "glow" | "shadow" | undefined}
+        dividerColor={section.divider_color ? toCSS(section.divider_color) : toCSS(colors.background)}
+        dividerIntensity={section.divider_intensity}
+        glowColor={toCSS(colors.glow)}
+        cardEffectStyle={resolvedPage.card_effect_style}
+        cardStyle={section.card_style}
+        isPreview={true}
+        onClick={onSectionClick ? () => { onSectionClick(section.id); } : undefined}
+      >
+        <h2
+          className={`text-xl sm:text-2xl md:text-3xl font-bold ${section.description ? "mb-2" : "mb-6"} ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
+          style={{
+            animationDelay: "0s",
+            fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
+          }}
+        >
+          {section.label}
+        </h2>
+        {section.description && (
+          <SafeHtml
+            html={parseSimpleMarkdown(section.description)}
+            className={`text-sm sm:text-base md:text-lg opacity-80 mb-6 ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
+          />
+        )}
+        <div
+          className={`${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
+          style={{ animationDelay: "0.1s" }}
+        >
+          {renderSectionContent(section, resolvedPage, colors, styleSettings, true, false, onBlogNavigate)}
+        </div>
+      </SectionWrapper>
+    ),
+    [colors, styleSettings, getBorderRadiusValue, getShadowValue, getSectionAnimationClass, getAnimationSpeedClass, onSectionClick, onBlogNavigate],
+  );
+
+  const renderHalfContent = useCallback(
+    (section: Section, isHalfWidth: boolean | undefined, resolvedPage: Page) =>
+      renderSectionContent(section, resolvedPage, colors, styleSettings, true, isHalfWidth, onBlogNavigate),
+    [colors, styleSettings, onBlogNavigate],
+  );
+
+  if (!page) return null;
+
+  if (!mainSection) {
+    return (
+      <div
+        className="min-h-screen flex items-center justify-center"
+        style={{ backgroundColor: toCSS(colors.background), color: toCSS(colors.text) }}
+      >
+        <p>Section not found: /{slug}</p>
+      </div>
+    );
+  }
+
+  const resolvedPage = page;
+  const allSections = [mainSection, ...childSections];
+  const elements: React.ReactNode[] = [];
+  let i = 0;
+
+  while (i < allSections.length) {
+    const section = allSections[i];
+    if (section.layout === "card-half") {
+      const group: Section[] = [section];
+      let j = i + 1;
+      while (j < allSections.length && allSections[j]?.layout === "card-half" && group.length < 2) {
+        group.push(allSections[j]);
+        j++;
+      }
+      const capturedPage = resolvedPage;
+      elements.push(
+        <HalfWidthRow
+          key={`half-row-${section.id}`}
+          sections={group}
+          colors={colors}
+          styleSettings={styleSettings}
+          borderRadius={getBorderRadiusValue()}
+          boxShadow={getShadowValue()}
+          borderColor={toCSS(colors.border)}
+          cardEffectStyle={resolvedPage.card_effect_style}
+          getSectionAnimationClass={getSectionAnimationClass}
+          getAnimationSpeedClass={getAnimationSpeedClass}
+          renderSection={(s, isHalfWidth) => renderHalfContent(s, isHalfWidth, capturedPage)}
+          isPreview={true}
+          onSectionClick={onSectionClick}
+        />,
+      );
+      i = j;
+    } else {
+      elements.push(renderWrappedSection(section, resolvedPage));
+      i++;
+    }
+  }
+
+  return (
+    <div
+      className="min-h-screen"
+      style={{
+        overflowX: "clip",
+        backgroundColor: toCSS(colors.background),
+        color: toCSS(colors.text),
+        fontFamily: `'${styleSettings.fontBody}', system-ui, sans-serif`,
+      } as React.CSSProperties}
+    >
+      <NavigationHeader
+        logo={colors.logo}
+        logoAlt={page.logo_alt}
+        sections={allVisibleSections}
+        backgroundColor={toCSS(colors.background)}
+        textColor={toCSS(colors.text)}
+        primaryColor={toCSS(colors.primary)}
+        isPreview={true}
+        onPreviewNavigate={onPreviewNavigate}
+      />
+
+      {elements}
+
+      <FooterSection
+        page={page}
+        effectiveColorFooterBg={toCSS(colors.footerBg)}
+        effectiveColorBorder={toCSS(colors.border)}
+        effectiveColorSecondaryText={toCSS(colors.secondaryText)}
+        effectiveColorLink={toCSS(colors.link)}
+        effectiveColorPrimary={toCSS(colors.primary)}
+        effectiveColorText={toCSS(colors.text)}
+        fontHeading={styleSettings.fontHeading}
+        isPreview={true}
+        onPreviewNavigate={onPreviewNavigate}
+      />
+    </div>
+  );
+}

@@ -1,0 +1,178 @@
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { createPortal } from "react-dom";
+import { X, ChevronLeft, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import type { GalleryImage } from "@/types";
+
+interface GallerySectionProps {
+  images?: unknown[];
+  isHalfWidth?: boolean;
+}
+
+function normalizeImages(images: unknown[]): GalleryImage[] {
+  return images.map((img, index) => {
+    if (typeof img === "string") {
+      return { url: img, altText: `Gallery image ${String(index + 1)}` };
+    }
+    const obj = img as Record<string, unknown>;
+    return {
+      url: typeof obj.url === "string" ? obj.url : "",
+      altText:
+        typeof obj.altText === "string"
+          ? obj.altText
+          : `Gallery image ${String(index + 1)}`,
+      caption: typeof obj.caption === "string" ? obj.caption : undefined,
+      width: typeof obj.width === "number" ? obj.width : undefined,
+      height: typeof obj.height === "number" ? obj.height : undefined,
+    };
+  });
+}
+
+export default function GallerySection({ images = [], isHalfWidth = false }: GallerySectionProps) {
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const preloadedRef = useRef(new Set<string>());
+
+  const normalizedImages = useMemo(() => normalizeImages(images), [images]);
+
+  const preloadImage = useCallback((url: string) => {
+    if (!url || preloadedRef.current.has(url)) return;
+    preloadedRef.current.add(url);
+    const img = new Image();
+    img.src = url;
+  }, []);
+
+  useEffect(() => {
+    if (lightboxIndex === null) return;
+    const offsets = [-1, 0, 1, 2];
+    for (const offset of offsets) {
+      const idx = (lightboxIndex + offset + normalizedImages.length) % normalizedImages.length;
+      const imgUrl = normalizedImages[idx]?.url;
+      if (imgUrl) preloadImage(imgUrl);
+    }
+  }, [lightboxIndex, normalizedImages, preloadImage]);
+
+  const handleThumbnailHover = useCallback(
+    (url: string) => { preloadImage(url); },
+    [preloadImage],
+  );
+
+  const goToPrevious = useCallback(() => {
+    if (lightboxIndex === null) return;
+    setLightboxIndex((lightboxIndex - 1 + normalizedImages.length) % normalizedImages.length);
+  }, [lightboxIndex, normalizedImages.length]);
+
+  const goToNext = useCallback(() => {
+    if (lightboxIndex === null) return;
+    setLightboxIndex((lightboxIndex + 1) % normalizedImages.length);
+  }, [lightboxIndex, normalizedImages.length]);
+
+  useEffect(() => {
+    if (lightboxIndex === null) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { setLightboxIndex(null); }
+      else if (e.key === "ArrowLeft") { goToPrevious(); }
+      else if (e.key === "ArrowRight") { goToNext(); }
+    };
+
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "";
+    };
+  }, [lightboxIndex, goToNext, goToPrevious]);
+
+  if (!normalizedImages.length) {
+    return <p className="text-muted-foreground">No images added yet</p>;
+  }
+
+  const currentImage = lightboxIndex !== null ? normalizedImages[lightboxIndex] : null;
+
+  const lightboxContent = lightboxIndex !== null && currentImage && (
+    <div
+      className="fixed inset-0 z-[9999] bg-black/95 flex items-center justify-center p-4"
+      onClick={() => { setLightboxIndex(null); }}
+    >
+      <button
+        className="absolute top-4 right-4 text-white hover:text-white/80 z-10 p-2"
+        onClick={() => { setLightboxIndex(null); }}
+        aria-label="Close lightbox"
+      >
+        <X className="h-8 w-8" />
+      </button>
+
+      <div className="absolute top-4 left-4 text-white text-sm z-10 bg-black/50 px-3 py-1 rounded-full">
+        {lightboxIndex + 1} of {normalizedImages.length}
+      </div>
+
+      {normalizedImages.length > 1 && (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="absolute left-4 top-1/2 -translate-y-1/2 text-white hover:bg-white/10 z-10 h-12 w-12"
+          onClick={(e) => { e.stopPropagation(); goToPrevious(); }}
+          aria-label="Previous image"
+        >
+          <ChevronLeft className="h-8 w-8" />
+        </Button>
+      )}
+
+      <figure className="flex flex-col items-center max-w-full max-h-[90vh]">
+        <img
+          src={currentImage.url}
+          alt={currentImage.altText ?? `Gallery ${String(lightboxIndex + 1)}`}
+          title={currentImage.altText}
+          className="max-w-full max-h-[80vh] object-contain rounded-lg"
+          onClick={(e) => { e.stopPropagation(); }}
+        />
+        {currentImage.caption && (
+          <figcaption className="mt-4 text-white/90 text-center text-sm max-w-2xl px-4">
+            {currentImage.caption}
+          </figcaption>
+        )}
+      </figure>
+
+      {normalizedImages.length > 1 && (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="absolute right-4 top-1/2 -translate-y-1/2 text-white hover:bg-white/10 z-10 h-12 w-12"
+          onClick={(e) => { e.stopPropagation(); goToNext(); }}
+          aria-label="Next image"
+        >
+          <ChevronRight className="h-8 w-8" />
+        </Button>
+      )}
+    </div>
+  );
+
+  return (
+    <>
+      <div
+        className={`grid gap-2 sm:gap-3 md:gap-4 ${
+          isHalfWidth ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"
+        }`}
+      >
+        {normalizedImages.map((image, index) => (
+          <figure
+            key={`${image.url}-${String(index)}`}
+            className="aspect-square rounded-md md:rounded-lg overflow-hidden cursor-pointer group"
+            onClick={() => { setLightboxIndex(index); }}
+            onMouseEnter={() => { handleThumbnailHover(image.url); }}
+          >
+            <img
+              src={image.url}
+              alt={image.altText ?? `Gallery ${String(index + 1)}`}
+              title={image.altText}
+              className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-110"
+              loading="lazy"
+            />
+          </figure>
+        ))}
+      </div>
+
+      {lightboxIndex !== null && createPortal(lightboxContent, document.body)}
+    </>
+  );
+}
