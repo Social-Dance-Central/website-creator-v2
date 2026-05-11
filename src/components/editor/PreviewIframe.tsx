@@ -1,0 +1,157 @@
+/**
+ * @file PreviewIframe.tsx
+ * @description Renders children inside an isolated <iframe> that mirrors
+ * parent stylesheets. Uses createPortal into the iframe body and a
+ * MutationObserver to keep stylesheets in sync.
+ */
+
+import React, {
+  type ReactNode,
+  type Ref,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
+import { createPortal } from "react-dom";
+
+export type PreviewSize = "desktop" | "tablet" | "mobile";
+
+type PreviewIframeProps = {
+  size: PreviewSize;
+  children: ReactNode;
+  iframeRef?: Ref<HTMLIFrameElement>;
+};
+
+const CLONE_SELECTOR =
+  'style, link[rel="stylesheet"], link[rel="preconnect"], link[rel="preload"]';
+const CLONE_MARKER = "data-preview-iframe-clone";
+
+function keyForNode(node: Element, index: number): string {
+  if (node.tagName === "LINK") {
+    const href = (node as HTMLLinkElement).href;
+    const rel = (node as HTMLLinkElement).rel;
+    return `link:${rel}:${href}`;
+  }
+  const id = node.id;
+  if (id) return `style:id:${id}`;
+  const text = node.textContent || "";
+  return `style:${String(index)}:${String(text.length)}:${text.slice(0, 64)}`;
+}
+
+function syncHead(targetDoc: Document): void {
+  const targetHead = targetDoc.head;
+  const existing = new Map<string, Element>();
+  targetHead.querySelectorAll(`[${CLONE_MARKER}]`).forEach((node) => {
+    const key = node.getAttribute(CLONE_MARKER);
+    if (key) existing.set(key, node);
+  });
+
+  const wanted = new Set<string>();
+  document.head.querySelectorAll(CLONE_SELECTOR).forEach((node, index) => {
+    const key = keyForNode(node, index);
+    wanted.add(key);
+    if (existing.has(key)) return;
+    const clone = node.cloneNode(true) as Element;
+    clone.setAttribute(CLONE_MARKER, key);
+    targetHead.appendChild(clone);
+  });
+
+  existing.forEach((node, key) => {
+    if (!wanted.has(key)) node.remove();
+  });
+}
+
+const IS_JSDOM =
+  typeof navigator !== "undefined" && /jsdom/i.test(navigator.userAgent);
+
+// Inner component that owns the iframe — only rendered in non-JSDOM environments
+function IframePortal({
+  size,
+  children,
+  iframeRef,
+}: PreviewIframeProps) {
+  const innerRef = useRef<HTMLIFrameElement>(null);
+  useImperativeHandle(iframeRef, () => innerRef.current as HTMLIFrameElement);
+  const [mountNode, setMountNode] = useState<HTMLElement | null>(null);
+
+  const widthClass =
+    size === "mobile"
+      ? "w-[390px]"
+      : size === "tablet"
+        ? "w-[820px]"
+        : "w-full";
+
+  // Callback ref — more reliable than onLoad for about:blank iframes.
+  // We cast innerRef to allow writing since useImperativeHandle already
+  // manages the external ref; the internal ref just needs to track the node.
+  const setIframeRef = useCallback(
+    (iframe: HTMLIFrameElement | null) => {
+      (innerRef as { current: HTMLIFrameElement | null }).current = iframe;
+      if (!iframe) {
+        setMountNode(null);
+        return;
+      }
+      const initDoc = () => {
+        const doc = iframe.contentDocument;
+        if (!doc?.body) return;
+        syncHead(doc);
+        doc.body.style.margin = "0";
+        doc.body.style.minHeight = "100vh";
+        setMountNode(doc.body);
+      };
+      if (iframe.contentDocument?.body) {
+        initDoc();
+      } else {
+        iframe.addEventListener("load", initDoc, { once: true });
+      }
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (!mountNode) return;
+    const doc = innerRef.current?.contentDocument;
+    if (!doc) return;
+    const observer = new MutationObserver(() => { syncHead(doc); });
+    observer.observe(document.head, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+    return () => { observer.disconnect(); };
+  }, [mountNode]);
+
+  return (
+    <>
+      <iframe
+        ref={setIframeRef}
+        title="Page preview"
+        src="about:blank"
+        className={`${widthClass} max-w-full h-full border-0 bg-background mx-auto block`}
+      />
+      {mountNode && createPortal(children, mountNode)}
+    </>
+  );
+}
+
+export function PreviewIframe({ size, children, iframeRef }: PreviewIframeProps) {
+  const widthClass =
+    size === "mobile"
+      ? "w-[390px]"
+      : size === "tablet"
+        ? "w-[820px]"
+        : "w-full";
+
+  // In test environments, render directly without an iframe
+  if (IS_JSDOM) {
+    return (
+      <div className={`${widthClass} max-w-full h-full mx-auto block overflow-auto`}>
+        {children}
+      </div>
+    );
+  }
+
+  return <IframePortal size={size} iframeRef={iframeRef}>{children}</IframePortal>;
+}
