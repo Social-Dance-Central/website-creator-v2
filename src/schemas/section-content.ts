@@ -59,6 +59,7 @@ export const blogContentSchema = z.object({
 export const countdownContentSchema = z.object({
   countdownTargetDate: z.string().optional(),
   countdownTargetTime: z.string().optional(),
+  countdownTimezone: z.string().optional(),
   countdownExpiredText: z.string().optional(),
   countdownStyle: z.enum(["cards", "simple", "flip", "minimal", "circles", "underline"]).optional(),
   countdownAlignment: alignmentSchema,

@@ -11,5 +11,6 @@ export function sanitizeStrict(dirty: string): string {
 export function sanitizePermissive(dirty: string): string {
   return DOMPurify.sanitize(dirty, {
     USE_PROFILES: { html: true },
+    FORBID_TAGS: ["form", "input", "textarea", "select", "button", "iframe", "object", "embed"],
   });
 }
