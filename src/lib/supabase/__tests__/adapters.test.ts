@@ -1,0 +1,494 @@
+import { describe, it, expect } from "vitest";
+import { dbSectionToApp, appSectionToDb, rpcResponseToAppPage, appPageToDbWrites } from "../adapters";
+import type { DbSection, RpcFullPage } from "../adapters";
+import type { Section } from "@/types";
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+function makeDbSection(overrides: Partial<DbSection> = {}): DbSection {
+  return {
+    id: "sect-1",
+    page_id: "page-1",
+    type: "about",
+    layout: "card",
+    sort_order: 0,
+    visible: true,
+    label: "About",
+    description: null,
+    bg_type: "default",
+    bg_value: null,
+    content: { bio: "hello" },
+    design: {},
+    created_at: "2024-01-01T00:00:00Z",
+    updated_at: "2024-01-01T00:00:00Z",
+    ...overrides,
+  };
+}
+
+function makeRpcFullPage(sectionsOverride: RpcFullPage["sections"] = []): RpcFullPage {
+  return {
+    page: {
+      id: "page-1",
+      owner_id: "user-1",
+      slug: "my-event",
+      status: "draft",
+      default_locale: "en",
+      hero_layout: "centered",
+      hero_content: {
+        title: "My Event",
+        tagline: "The best event",
+        logo: "https://example.com/logo.png",
+      },
+      nav_mode: "menu",
+      nav_links: [],
+      social_links: [{ platform: "instagram", url: "https://instagram.com/me" }],
+      custom_css: null,
+      custom_head_html: null,
+      published_at: null,
+      created_at: "2024-01-01T00:00:00Z",
+      updated_at: "2024-01-01T00:00:00Z",
+      theme_id: null,
+    },
+    settings: {
+      meta_title: "SEO Title",
+      meta_description: "SEO Description",
+      og_image_url: "https://example.com/og.png",
+      favicon_url: null,
+      google_analytics_id: null,
+      custom_domain: null,
+      settings: {
+        color_primary: "#ff0000",
+        font_heading: "Inter",
+        business_name: "ACME",
+        github_repo_name: "my-org/my-repo",
+      },
+    },
+    sections: sectionsOverride,
+    translations: [
+      {
+        locale: "es",
+        hero_content: { title: "Mi Evento", tagline: "El mejor evento" },
+        meta_title: "SEO ES",
+        meta_description: "Descripción SEO",
+      },
+    ],
+    blog_posts: [],
+  };
+}
+
+// ---------------------------------------------------------------------------
+// dbSectionToApp
+// ---------------------------------------------------------------------------
+
+describe("dbSectionToApp", () => {
+  it("maps visible→show and drops page_id/created_at/updated_at", () => {
+    const db = makeDbSection({ visible: false });
+    const app = dbSectionToApp(db);
+    expect(app.show).toBe(false);
+    expect((app as Record<string, unknown>)["visible"]).toBeUndefined();
+    expect((app as Record<string, unknown>)["page_id"]).toBeUndefined();
+    expect((app as Record<string, unknown>)["created_at"]).toBeUndefined();
+    expect((app as Record<string, unknown>)["updated_at"]).toBeUndefined();
+  });
+
+  it("passes label and description through", () => {
+    const db = makeDbSection({ label: "My Section", description: "A description" });
+    const app = dbSectionToApp(db);
+    expect(app.label).toBe("My Section");
+    expect(app.description).toBe("A description");
+  });
+
+  it("bg_type=default: no background_type set", () => {
+    const db = makeDbSection({ bg_type: "default" });
+    const app = dbSectionToApp(db);
+    expect(app.background_type).toBeUndefined();
+  });
+
+  it("bg_type=solid: maps bg_value to background_color", () => {
+    const db = makeDbSection({ bg_type: "solid", bg_value: "#123456" });
+    const app = dbSectionToApp(db);
+    expect(app.background_type).toBe("solid");
+    expect(app.background_color).toBe("#123456");
+    expect(app.background_image).toBeUndefined();
+    expect(app.background_video).toBeUndefined();
+  });
+
+  it("bg_type=gradient: maps bg_value to background_color", () => {
+    const db = makeDbSection({ bg_type: "gradient", bg_value: "#aabbcc" });
+    const app = dbSectionToApp(db);
+    expect(app.background_type).toBe("gradient");
+    expect(app.background_color).toBe("#aabbcc");
+  });
+
+  it("bg_type=image: maps bg_value to background_image", () => {
+    const db = makeDbSection({ bg_type: "image", bg_value: "https://example.com/img.jpg" });
+    const app = dbSectionToApp(db);
+    expect(app.background_type).toBe("image");
+    expect(app.background_image).toBe("https://example.com/img.jpg");
+    expect(app.background_color).toBeUndefined();
+  });
+
+  it("bg_type=video: maps bg_value to background_video", () => {
+    const db = makeDbSection({ bg_type: "video", bg_value: "https://example.com/vid.mp4" });
+    const app = dbSectionToApp(db);
+    expect(app.background_type).toBe("video");
+    expect(app.background_video).toBe("https://example.com/vid.mp4");
+  });
+
+  it("extracts design fields from design jsonb", () => {
+    const db = makeDbSection({
+      design: {
+        card_style: "borderless",
+        title_alignment: "center",
+        gradient_start: "#fff",
+        gradient_end: "#000",
+        overlay_opacity: 0.5,
+        navigation_mode: "submenu",
+        parent_section_id: "parent-1",
+        page_slug: "about",
+        hidden_location: "main",
+        hidden_parent_id: "hp-1",
+        divider_type: "wave",
+        divider_color: "#eee",
+        divider_intensity: "subtle",
+      },
+    });
+    const app = dbSectionToApp(db);
+    expect(app.card_style).toBe("borderless");
+    expect(app.title_alignment).toBe("center");
+    expect(app.gradient_start).toBe("#fff");
+    expect(app.gradient_end).toBe("#000");
+    expect(app.overlay_opacity).toBe(0.5);
+    expect(app.navigation_mode).toBe("submenu");
+    expect(app.parent_section_id).toBe("parent-1");
+    expect(app.page_slug).toBe("about");
+    expect(app.hidden_location).toBe("main");
+    expect(app.hidden_parent_id).toBe("hp-1");
+    expect(app.divider_type).toBe("wave");
+    expect(app.divider_color).toBe("#eee");
+    expect(app.divider_intensity).toBe("subtle");
+  });
+
+  it("passes id, type, layout, sort_order, content through", () => {
+    const db = makeDbSection({ id: "s99", type: "highlights", layout: "full-width", sort_order: 5 });
+    const app = dbSectionToApp(db);
+    expect(app.id).toBe("s99");
+    expect(app.type).toBe("highlights");
+    expect(app.layout).toBe("full-width");
+    expect(app.sort_order).toBe(5);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// appSectionToDb
+// ---------------------------------------------------------------------------
+
+describe("appSectionToDb", () => {
+  function makeAppSection(overrides: Partial<Section> = {}): Section {
+    return {
+      id: "sect-app-1",
+      type: "about",
+      label: "About",
+      show: true,
+      sort_order: 0,
+      layout: "card",
+      content: { bio: "world" },
+      ...overrides,
+    } as Section;
+  }
+
+  it("maps show→visible", () => {
+    const db = appSectionToDb(makeAppSection({ show: false }));
+    expect(db.visible).toBe(false);
+  });
+
+  it("maps background_type→bg_type with default fallback", () => {
+    const db = appSectionToDb(makeAppSection());
+    expect(db.bg_type).toBe("default");
+  });
+
+  it("solid: picks background_color for bg_value", () => {
+    const db = appSectionToDb(makeAppSection({ background_type: "solid", background_color: "#abcdef" }));
+    expect(db.bg_type).toBe("solid");
+    expect(db.bg_value).toBe("#abcdef");
+  });
+
+  it("gradient: picks background_color for bg_value", () => {
+    const db = appSectionToDb(makeAppSection({ background_type: "gradient", background_color: "#112233" }));
+    expect(db.bg_type).toBe("gradient");
+    expect(db.bg_value).toBe("#112233");
+  });
+
+  it("image: picks background_image for bg_value", () => {
+    const db = appSectionToDb(makeAppSection({ background_type: "image", background_image: "https://img.example" }));
+    expect(db.bg_type).toBe("image");
+    expect(db.bg_value).toBe("https://img.example");
+  });
+
+  it("video: picks background_video for bg_value", () => {
+    const db = appSectionToDb(makeAppSection({ background_type: "video", background_video: "https://vid.example" }));
+    expect(db.bg_type).toBe("video");
+    expect(db.bg_value).toBe("https://vid.example");
+  });
+
+  it("packs design fields into design jsonb", () => {
+    const db = appSectionToDb(
+      makeAppSection({
+        card_style: "borderless",
+        title_alignment: "right",
+        divider_type: "zigzag",
+        divider_intensity: "strong",
+      }),
+    );
+    expect(db.design["card_style"]).toBe("borderless");
+    expect(db.design["title_alignment"]).toBe("right");
+    expect(db.design["divider_type"]).toBe("zigzag");
+    expect(db.design["divider_intensity"]).toBe("strong");
+  });
+
+  it("passes id, type, layout, sort_order, label, description, content through", () => {
+    const db = appSectionToDb(makeAppSection({ id: "s-42", sort_order: 3, label: "Highlights", description: "Desc" }));
+    expect(db.id).toBe("s-42");
+    expect(db.sort_order).toBe(3);
+    expect(db.label).toBe("Highlights");
+    expect(db.description).toBe("Desc");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Round-trip
+// ---------------------------------------------------------------------------
+
+describe("round-trip dbSectionToApp → appSectionToDb", () => {
+  it("preserves core fields for a solid background section", () => {
+    const original = makeDbSection({
+      bg_type: "solid",
+      bg_value: "#ff0000",
+      label: "Hero",
+      description: "A hero section",
+      design: { card_style: "borderless", overlay_opacity: 0.7 },
+    });
+
+    const app = dbSectionToApp(original);
+    const roundTripped = appSectionToDb(app);
+
+    expect(roundTripped.id).toBe(original.id);
+    expect(roundTripped.type).toBe(original.type);
+    expect(roundTripped.layout).toBe(original.layout);
+    expect(roundTripped.sort_order).toBe(original.sort_order);
+    expect(roundTripped.visible).toBe(original.visible);
+    expect(roundTripped.label).toBe(original.label);
+    expect(roundTripped.description).toBe(original.description);
+    expect(roundTripped.bg_type).toBe(original.bg_type);
+    expect(roundTripped.bg_value).toBe(original.bg_value);
+    expect(roundTripped.design["card_style"]).toBe("borderless");
+    expect(roundTripped.design["overlay_opacity"]).toBe(0.7);
+  });
+
+  it("preserves image background round-trip", () => {
+    const original = makeDbSection({ bg_type: "image", bg_value: "https://cdn.example/bg.jpg" });
+    const app = dbSectionToApp(original);
+    const db = appSectionToDb(app);
+    expect(db.bg_type).toBe("image");
+    expect(db.bg_value).toBe("https://cdn.example/bg.jpg");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// rpcResponseToAppPage
+// ---------------------------------------------------------------------------
+
+describe("rpcResponseToAppPage", () => {
+  it("produces a valid page structure from mock RPC data", () => {
+    const rpc = makeRpcFullPage([
+      {
+        section: makeDbSection(),
+        translations: [],
+      },
+    ]);
+
+    const page = rpcResponseToAppPage(rpc);
+
+    expect(page.id).toBe("page-1");
+    expect(page.owner_id).toBe("user-1");
+    expect(page.slug).toBe("my-event");
+    expect(page.status).toBe("draft");
+    expect(page.title).toBe("My Event");
+    expect(page.tagline).toBe("The best event");
+    expect(page.logo).toBe("https://example.com/logo.png");
+    expect(page.seo_title).toBe("SEO Title");
+    expect(page.seo_description).toBe("SEO Description");
+    expect(page.seo_image).toBe("https://example.com/og.png");
+    expect(page.color_primary).toBe("#ff0000");
+    expect(page.font_heading).toBe("Inter");
+    expect(page.business_name).toBe("ACME");
+    expect(page.github_repo_name).toBe("my-org/my-repo");
+    expect(page.default_language).toBe("en");
+    expect(page.sections).toHaveLength(1);
+    expect(page.social_links).toEqual([{ platform: "instagram", url: "https://instagram.com/me" }]);
+  });
+
+  it("converts translations array to record keyed by locale", () => {
+    const rpc = makeRpcFullPage();
+    const page = rpcResponseToAppPage(rpc);
+    expect(page.translations).toBeDefined();
+    expect(page.translations?.["es"]).toBeDefined();
+    expect(page.translations?.["es"]?.title).toBe("Mi Evento");
+    expect(page.translations?.["es"]?.seo_title).toBe("SEO ES");
+  });
+
+  it("handles null settings gracefully", () => {
+    const rpc: RpcFullPage = { ...makeRpcFullPage(), settings: null };
+    const page = rpcResponseToAppPage(rpc);
+    expect(page.seo_title).toBeUndefined();
+    expect(page.color_primary).toBeUndefined();
+  });
+
+  it("handles empty sections array", () => {
+    const rpc = makeRpcFullPage([]);
+    const page = rpcResponseToAppPage(rpc);
+    expect(page.sections).toHaveLength(0);
+  });
+
+  it("handles empty translations array", () => {
+    const rpc: RpcFullPage = { ...makeRpcFullPage(), translations: [] };
+    const page = rpcResponseToAppPage(rpc);
+    expect(page.translations).toBeUndefined();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// appPageToDbWrites
+// ---------------------------------------------------------------------------
+
+describe("appPageToDbWrites", () => {
+  function makeAppPage(): Parameters<typeof appPageToDbWrites>[0] {
+    return {
+      id: "page-1",
+      owner_id: "user-1",
+      slug: "my-event",
+      status: "published",
+      hero_layout: "centered",
+      title: "My Event",
+      tagline: "The best",
+      logo: "https://logo.example",
+      seo_title: "SEO Title",
+      seo_description: "SEO Desc",
+      seo_image: "https://og.example",
+      color_primary: "#aabbcc",
+      font_heading: "Roboto",
+      default_language: "en",
+      sections: [],
+    };
+  }
+
+  it("decomposes into page, settings, sections", () => {
+    const { page, settings, sections } = appPageToDbWrites(makeAppPage());
+    expect(page).toBeDefined();
+    expect(settings).toBeDefined();
+    expect(sections).toBeDefined();
+    expect(Array.isArray(sections)).toBe(true);
+  });
+
+  it("page object contains only pages_v2 columns (no seo_title etc.)", () => {
+    const { page } = appPageToDbWrites(makeAppPage());
+    expect(page["seo_title"]).toBeUndefined();
+    expect(page["color_primary"]).toBeUndefined();
+    expect(page["slug"]).toBe("my-event");
+    expect(page["status"]).toBe("published");
+    expect(page["default_locale"]).toBe("en");
+  });
+
+  it("packs hero fields into hero_content jsonb", () => {
+    const { page } = appPageToDbWrites(makeAppPage());
+    const heroContent = page["hero_content"] as Record<string, unknown>;
+    expect(heroContent["title"]).toBe("My Event");
+    expect(heroContent["tagline"]).toBe("The best");
+    expect(heroContent["logo"]).toBe("https://logo.example");
+  });
+
+  it("settings contains meta_title from seo_title", () => {
+    const { settings } = appPageToDbWrites(makeAppPage());
+    expect(settings["meta_title"]).toBe("SEO Title");
+    expect(settings["meta_description"]).toBe("SEO Desc");
+    expect(settings["og_image_url"]).toBe("https://og.example");
+  });
+
+  it("packs color and font fields into settings.settings jsonb", () => {
+    const { settings } = appPageToDbWrites(makeAppPage());
+    const inner = settings["settings"] as Record<string, unknown>;
+    expect(inner["color_primary"]).toBe("#aabbcc");
+    expect(inner["font_heading"]).toBe("Roboto");
+  });
+
+  it("maps sections through appSectionToDb", () => {
+    const appPage = makeAppPage();
+    appPage.sections = [
+      {
+        id: "s1",
+        type: "about",
+        label: "About",
+        show: true,
+        sort_order: 0,
+        layout: "card",
+        content: { bio: "" },
+      } as Parameters<typeof appPageToDbWrites>[0]["sections"][0],
+    ];
+    const { sections } = appPageToDbWrites(appPage);
+    expect(sections).toHaveLength(1);
+    expect(sections[0].id).toBe("s1");
+    expect(sections[0].visible).toBe(true);
+    expect((sections[0] as Record<string, unknown>)["show"]).toBeUndefined();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Edge cases: missing optional fields
+// ---------------------------------------------------------------------------
+
+describe("edge cases", () => {
+  it("dbSectionToApp handles empty design jsonb", () => {
+    const db = makeDbSection({ design: {} });
+    const app = dbSectionToApp(db);
+    expect(app.card_style).toBeUndefined();
+    expect(app.overlay_opacity).toBeUndefined();
+    expect(app.navigation_mode).toBeUndefined();
+  });
+
+  it("appSectionToDb handles missing optional fields gracefully", () => {
+    const minimal: Section = {
+      id: "s-min",
+      type: "about",
+      label: "",
+      show: true,
+      sort_order: 0,
+      layout: "card",
+      content: { bio: "" },
+    } as Section;
+    const db = appSectionToDb(minimal);
+    expect(db.description).toBeNull();
+    expect(db.bg_value).toBeNull();
+    expect(db.design).toEqual({});
+  });
+
+  it("rpcResponseToAppPage handles section with full design jsonb", () => {
+    const rpc = makeRpcFullPage([
+      {
+        section: makeDbSection({
+          bg_type: "gradient",
+          bg_value: "#ff0000",
+          design: { gradient_start: "#ff0000", gradient_end: "#0000ff", card_style: "borderless" },
+        }),
+        translations: [],
+      },
+    ]);
+    const page = rpcResponseToAppPage(rpc);
+    const section = page.sections?.[0];
+    expect(section?.background_type).toBe("gradient");
+    expect(section?.gradient_start).toBe("#ff0000");
+    expect(section?.gradient_end).toBe("#0000ff");
+    expect(section?.card_style).toBe("borderless");
+  });
+});
