@@ -2,23 +2,28 @@ import { getSupabaseClient } from "./client";
 import { pageSchema } from "@/schemas/page";
 import { blogPostSchema } from "@/schemas/blog";
 import { logger } from "@/lib/logger";
+import { rpcResponseToAppPage, appPageToDbWrites } from "./adapters";
+import type { RpcFullPage } from "./adapters";
 import type { Page, BlogPost } from "@/types";
 
-export async function fetchPage(pageId: string, userId: string): Promise<Page | null> {
+export async function fetchPage(pageId: string): Promise<Page | null> {
   const supabase = getSupabaseClient();
-  const response = await supabase
-    .from("pages_v2")
-    .select("*")
-    .eq("id", pageId)
-    .eq("owner_id", userId)
-    .single();
+  const response = await supabase.rpc("get_full_page", { p_page_id: pageId });
 
   if (response.error) {
     logger.error("Failed to fetch page", { pageId, error: response.error.message });
     return null;
   }
 
-  const result = pageSchema.safeParse(response.data as unknown);
+  const rpcData = response.data as RpcFullPage | null;
+  if (!rpcData) {
+    logger.warn("Page not found or not authorized", { pageId });
+    return null;
+  }
+
+  const appPage = rpcResponseToAppPage(rpcData);
+
+  const result = pageSchema.safeParse(appPage);
   if (!result.success) {
     logger.warn("Page data failed validation", { pageId, errors: result.error.flatten().fieldErrors });
     return null;
@@ -29,11 +34,14 @@ export async function fetchPage(pageId: string, userId: string): Promise<Page | 
 
 export async function savePage(page: Page): Promise<boolean> {
   const supabase = getSupabaseClient();
-  const { error } = await supabase
-    .from("pages_v2")
-    .update(page)
-    .eq("id", page.id)
-    .eq("owner_id", page.owner_id);
+  const { page: pagePayload, settings, sections } = appPageToDbWrites(page);
+
+  const { error } = await supabase.rpc("save_full_page", {
+    p_page_id: page.id,
+    p_page: pagePayload,
+    p_settings: settings,
+    p_sections: sections,
+  });
 
   if (error) {
     logger.error("Failed to save page", { pageId: page.id, error: error.message });
