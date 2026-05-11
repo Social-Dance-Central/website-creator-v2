@@ -8,6 +8,7 @@ import { useMemo, useCallback } from "react";
 import { toCSS } from "@/lib/colors";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
 import { SafeHtml } from "@/components/shared/SafeHtml";
+import { normalizeUrl } from "@/lib/public/url-utils";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
@@ -30,11 +31,6 @@ function getAlignmentClasses(alignment?: "left" | "center" | "right"): string {
   }
 }
 
-function normalizeCtaUrl(url: string): string {
-  if (!url) return "#";
-  if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("/")) return url;
-  return `https://${url}`;
-}
 
 interface PublicLandingProps {
   page: Page | null;
@@ -241,7 +237,7 @@ export function PublicLanding({
     } else if (type === "whatsapp") {
       window.open(`https://wa.me/${target.replace(/[^0-9]/g, "")}`, "_blank");
     } else {
-      window.open(normalizeCtaUrl(target), "_blank");
+      window.open(normalizeUrl(target), "_blank");
     }
   };
 
@@ -254,7 +250,7 @@ export function PublicLanding({
     } else if (type === "whatsapp") {
       window.open(`https://wa.me/${target.replace(/[^0-9]/g, "")}`, "_blank");
     } else {
-      window.open(normalizeCtaUrl(target), "_blank");
+      window.open(normalizeUrl(target), "_blank");
     }
   };
 

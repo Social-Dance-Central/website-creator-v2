@@ -57,14 +57,16 @@ export default function GallerySection({ images = [], isHalfWidth = false }: Gal
   );
 
   const goToPrevious = useCallback(() => {
-    if (lightboxIndex === null) return;
-    setLightboxIndex((lightboxIndex - 1 + normalizedImages.length) % normalizedImages.length);
-  }, [lightboxIndex, normalizedImages.length]);
+    setLightboxIndex(prev =>
+      prev === null ? null : (prev - 1 + normalizedImages.length) % normalizedImages.length,
+    );
+  }, [normalizedImages.length]);
 
   const goToNext = useCallback(() => {
-    if (lightboxIndex === null) return;
-    setLightboxIndex((lightboxIndex + 1) % normalizedImages.length);
-  }, [lightboxIndex, normalizedImages.length]);
+    setLightboxIndex(prev =>
+      prev === null ? null : (prev + 1) % normalizedImages.length,
+    );
+  }, [normalizedImages.length]);
 
   useEffect(() => {
     if (lightboxIndex === null) return;

@@ -24,7 +24,9 @@ export default function LocationSection({ venueName, address, city, country }: L
           <MapPin className="h-6 w-6 mt-1 flex-shrink-0" style={{ color: "var(--primary-color)" }} />
           <div className="opacity-80">
             {address && <p>{address}</p>}
-            <p>{[city, country].filter(Boolean).join(", ")}</p>
+            {[city, country].filter(Boolean).length > 0 && (
+              <p>{[city, country].filter(Boolean).join(", ")}</p>
+            )}
           </div>
         </div>
       )}

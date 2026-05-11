@@ -61,12 +61,13 @@ export default function DownloadsSection({ files = [] }: DownloadsSectionProps) 
       {items.map((file, index) => {
         const IconComponent = getFileIcon(file.fileType);
         const fileSize = formatFileSize(file.fileSize);
+        const displayName = file.name ?? file.fileName ?? file.url.split("/").pop() ?? "Download";
 
         return (
           <a
             key={`${file.url}-${String(index)}`}
             href={file.url}
-            download={file.fileName}
+            download={displayName}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-4 p-4 rounded-xl border border-border/50 bg-card/50 hover:bg-card hover:border-primary/30 hover:shadow-md transition-all group"

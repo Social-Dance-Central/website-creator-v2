@@ -125,6 +125,14 @@ export default function FormSection({
     setErrors({});
 
     try {
+      // TODO (security): The server currently trusts the client-supplied
+      // notificationEmail without validating it against the page config in
+      // Supabase (see server/web/routes/forms.ts — the TODO there). Until
+      // the server resolves notificationEmail from pageId via a DB lookup
+      // and ignores the client value, a malicious client can redirect form
+      // submissions to an arbitrary email address. Fix: implement the
+      // Supabase lookup in the server handler, then remove notificationEmail
+      // and emailSubject from this payload entirely.
       const payload = {
         formData,
         notificationEmail,

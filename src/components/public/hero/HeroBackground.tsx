@@ -23,21 +23,15 @@ export function HeroBackground({
 
   // Preload hero image for faster first paint
   useEffect(() => {
-    if (bgType === "image" && effectiveHeroImage) {
-      const existing = document.querySelector(
-        `link[rel="preload"][href="${CSS.escape(effectiveHeroImage)}"]`,
-      );
-      if (!existing) {
-        const link = document.createElement("link");
-        link.rel = "preload";
-        link.as = "image";
-        link.href = effectiveHeroImage;
-        document.head.appendChild(link);
-        return () => {
-          document.head.removeChild(link);
-        };
-      }
-    }
+    if (bgType !== "image" || !effectiveHeroImage) return;
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "image";
+    link.href = effectiveHeroImage;
+    document.head.appendChild(link);
+    return () => {
+      link.remove();
+    };
   }, [effectiveHeroImage, bgType]);
 
   const overlayOpacity = (page.hero_overlay_opacity ?? 50) / 100;

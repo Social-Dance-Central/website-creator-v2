@@ -113,7 +113,7 @@ export function NavigationHeader({
       const rounded = Math.round(clamped);
       if (rounded === lastValue) return;
       lastValue = rounded;
-      setScrollProgress(clamped);
+      setScrollProgress(rounded);
     };
 
     const handleScroll = () => {

@@ -104,7 +104,7 @@ export function HalfWidthRow({
           ))}
         </div>
       </div>
-      {lastSection.divider_type && lastSection.divider_type !== "none" && (
+      {lastSection?.divider_type && lastSection.divider_type !== "none" && (
         <SectionDivider
           type={lastSection.divider_type as "wave" | "slant" | "curve" | "triangle" | "glow" | "shadow"}
           color={lastSection.divider_color ? toCSS(lastSection.divider_color) : toCSS(colors.background)}

@@ -1,6 +1,9 @@
 import { useEffect, useRef } from "react";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 
+// SECURITY: shortcodeContent is executed as live <script> tags. Only authenticated
+// site owners must be allowed to populate this field via the editor.
+
 interface ShortcodeSectionProps {
   shortcodeContent?: string;
   alignment?: string;

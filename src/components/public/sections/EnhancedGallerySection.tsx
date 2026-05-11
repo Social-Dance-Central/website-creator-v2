@@ -133,14 +133,16 @@ export default function EnhancedGallerySection({
   }, [lightboxIndex, normalizedImages.length]);
 
   const goToPrevious = useCallback(() => {
-    if (lightboxIndex === null) return;
-    setLightboxIndex((lightboxIndex - 1 + normalizedImages.length) % normalizedImages.length);
-  }, [lightboxIndex, normalizedImages.length]);
+    setLightboxIndex(prev =>
+      prev === null ? null : (prev - 1 + normalizedImages.length) % normalizedImages.length,
+    );
+  }, [normalizedImages.length]);
 
   const goToNext = useCallback(() => {
-    if (lightboxIndex === null) return;
-    setLightboxIndex((lightboxIndex + 1) % normalizedImages.length);
-  }, [lightboxIndex, normalizedImages.length]);
+    setLightboxIndex(prev =>
+      prev === null ? null : (prev + 1) % normalizedImages.length,
+    );
+  }, [normalizedImages.length]);
 
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
     touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };

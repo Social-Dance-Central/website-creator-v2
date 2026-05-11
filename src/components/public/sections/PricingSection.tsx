@@ -35,8 +35,20 @@ function normalizeUrl(url: string): string {
 }
 
 function toTier(x: unknown): PricingTier {
-  if (typeof x === "object" && x !== null) return x as PricingTier;
-  return {};
+  if (typeof x !== "object" || x === null) return {};
+  const o = x as Record<string, unknown>;
+  return {
+    name: typeof o.name === "string" ? o.name : undefined,
+    price: typeof o.price === "number" ? o.price : undefined,
+    currency: typeof o.currency === "string" ? o.currency : undefined,
+    period: typeof o.period === "string" ? o.period : undefined,
+    features: Array.isArray(o.features)
+      ? (o.features as unknown[]).filter((f): f is string => typeof f === "string")
+      : [],
+    ctaLabel: typeof o.ctaLabel === "string" ? o.ctaLabel : undefined,
+    ctaTarget: typeof o.ctaTarget === "string" ? o.ctaTarget : undefined,
+    highlighted: typeof o.highlighted === "boolean" ? o.highlighted : undefined,
+  };
 }
 
 export default function PricingSection({ tiers = [] }: PricingSectionProps) {
