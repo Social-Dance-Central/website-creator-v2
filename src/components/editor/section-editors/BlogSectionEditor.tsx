@@ -7,7 +7,7 @@ interface BlogSectionEditorProps {
   onContentChange: (updates: Record<string, unknown>) => void;
 }
 
-export function BlogSectionEditor({ content, onContentChange }: BlogSectionEditorProps) {
+export default function BlogSectionEditor({ content, onContentChange }: BlogSectionEditorProps) {
   const blogLayout = typeof content.blogLayout === "string" ? content.blogLayout : "grid";
 
   return (

@@ -62,7 +62,7 @@ function StringList({
   );
 }
 
-export function DetailsEditor({ content, onContentChange }: DetailsEditorProps) {
+export default function DetailsEditor({ content, onContentChange }: DetailsEditorProps) {
   const danceStyles = Array.isArray(content.danceStyles) ? (content.danceStyles as string[]) : [];
   const instructors = Array.isArray(content.instructors) ? (content.instructors as string[]) : [];
   const djs = Array.isArray(content.djs) ? (content.djs as string[]) : [];

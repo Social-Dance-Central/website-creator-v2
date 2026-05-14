@@ -13,6 +13,17 @@ const VideoEditor = lazy(() => import("./VideoEditor") as Promise<{ default: Rea
 const LinksEditor = lazy(() => import("./LinksEditor") as Promise<{ default: React.ComponentType<EditorProps> }>);
 const ButtonEditor = lazy(() => import("./ButtonEditor") as Promise<{ default: React.ComponentType<EditorProps> }>);
 const DownloadsEditor = lazy(() => import("./DownloadsEditor") as Promise<{ default: React.ComponentType<EditorProps> }>);
+const GalleryEditor = lazy(() => import("./GalleryEditor") as Promise<{ default: React.ComponentType<EditorProps> }>);
+const EnhancedGalleryEditor = lazy(() => import("./EnhancedGalleryEditor") as Promise<{ default: React.ComponentType<EditorProps> }>);
+const CountdownEditor = lazy(() => import("./CountdownEditor") as Promise<{ default: React.ComponentType<EditorProps> }>);
+const DetailsEditor = lazy(() => import("./DetailsEditor") as Promise<{ default: React.ComponentType<EditorProps> }>);
+const PricingEditor = lazy(() => import("./PricingEditor") as Promise<{ default: React.ComponentType<EditorProps> }>);
+const FormEditor = lazy(() => import("./FormEditor") as Promise<{ default: React.ComponentType<EditorProps> }>);
+const BlogSectionEditor = lazy(() => import("./BlogSectionEditor") as Promise<{ default: React.ComponentType<EditorProps> }>);
+const HtmlBlockEditor = lazy(() => import("./HtmlBlockEditor") as Promise<{ default: React.ComponentType<EditorProps> }>);
+const ScriptEditor = lazy(() => import("./ScriptEditor") as Promise<{ default: React.ComponentType<EditorProps> }>);
+const ShortcodeEditor = lazy(() => import("./ShortcodeEditor") as Promise<{ default: React.ComponentType<EditorProps> }>);
+const TicketTailorEditor = lazy(() => import("./TicketTailorEditor") as Promise<{ default: React.ComponentType<EditorProps> }>);
 
 export interface EditorProps {
   sectionId: string;
@@ -61,6 +72,28 @@ export function SectionEditorRegistry({ sectionType, ...props }: SectionEditorRe
         return <ButtonEditor {...props} />;
       case SECTION_TYPE.DOWNLOADS:
         return <DownloadsEditor {...props} />;
+      case SECTION_TYPE.GALLERY:
+        return <GalleryEditor {...props} />;
+      case SECTION_TYPE.ENHANCED_GALLERY:
+        return <EnhancedGalleryEditor {...props} />;
+      case SECTION_TYPE.COUNTDOWN:
+        return <CountdownEditor {...props} />;
+      case SECTION_TYPE.DETAILS:
+        return <DetailsEditor {...props} />;
+      case SECTION_TYPE.PRICING:
+        return <PricingEditor {...props} />;
+      case SECTION_TYPE.FORM:
+        return <FormEditor {...props} />;
+      case SECTION_TYPE.BLOG:
+        return <BlogSectionEditor {...props} />;
+      case SECTION_TYPE.HTML_BLOCK:
+        return <HtmlBlockEditor {...props} />;
+      case SECTION_TYPE.SCRIPT:
+        return <ScriptEditor {...props} />;
+      case SECTION_TYPE.SHORTCODE:
+        return <ShortcodeEditor {...props} />;
+      case SECTION_TYPE.TICKET_TAILOR:
+        return <TicketTailorEditor {...props} />;
       default:
         return <UnknownEditor type={sectionType} />;
     }

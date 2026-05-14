@@ -27,7 +27,7 @@ const ALIGNMENTS: Array<{ value: Alignment; label: string }> = [
   { value: "right", label: "Right" },
 ];
 
-export function CountdownEditor({ content, onContentChange }: CountdownEditorProps) {
+export default function CountdownEditor({ content, onContentChange }: CountdownEditorProps) {
   const targetDate = typeof content.countdownTargetDate === "string" ? content.countdownTargetDate : "";
   const targetTime = typeof content.countdownTargetTime === "string" ? content.countdownTargetTime : "00:00";
   const expiredText = typeof content.countdownExpiredText === "string" ? content.countdownExpiredText : "Event Started!";

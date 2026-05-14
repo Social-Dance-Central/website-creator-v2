@@ -24,7 +24,7 @@ const normalizeImages = (raw: unknown): GalleryImage[] => {
   });
 };
 
-export function GalleryEditor({ content, onContentChange }: GalleryEditorProps) {
+export default function GalleryEditor({ content, onContentChange }: GalleryEditorProps) {
   const [urlInput, setUrlInput] = useState("");
 
   const images = normalizeImages(content.images);

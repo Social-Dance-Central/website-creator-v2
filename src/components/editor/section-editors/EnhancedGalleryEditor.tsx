@@ -27,7 +27,7 @@ const normalizeImages = (raw: unknown): GalleryImage[] => {
   );
 };
 
-export function EnhancedGalleryEditor({ content, onContentChange }: EnhancedGalleryEditorProps) {
+export default function EnhancedGalleryEditor({ content, onContentChange }: EnhancedGalleryEditorProps) {
   const [settingsOpen, setSettingsOpen] = useState(true);
   const [imagesOpen, setImagesOpen] = useState(true);
   const [urlInput, setUrlInput] = useState("");

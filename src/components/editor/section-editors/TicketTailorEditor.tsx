@@ -21,7 +21,7 @@ const ALIGNMENTS: Array<{ value: BlockAlignment; label: string; icon: ReactNode 
   { value: "right", label: "Right", icon: <AlignRight className="h-4 w-4" /> },
 ];
 
-export function TicketTailorEditor({ content, onContentChange }: TicketTailorEditorProps) {
+export default function TicketTailorEditor({ content, onContentChange }: TicketTailorEditorProps) {
   const shortcodeFromContent = typeof content.ticketTailorShortcode === "string" ? content.ticketTailorShortcode : "";
   const alignment: BlockAlignment = content.ticketTailorAlignment === "none" || content.ticketTailorAlignment === "left" || content.ticketTailorAlignment === "right" ? content.ticketTailorAlignment : "none";
 

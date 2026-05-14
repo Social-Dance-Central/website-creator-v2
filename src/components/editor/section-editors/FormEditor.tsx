@@ -154,7 +154,7 @@ function SortableField({ field, index, onUpdate, onRemove, onAddOption, onUpdate
   );
 }
 
-export function FormEditor({ content, onContentChange }: FormEditorProps) {
+export default function FormEditor({ content, onContentChange }: FormEditorProps) {
   const fields = Array.isArray(content.fields) ? (content.fields as FormField[]) : [];
   const formTitle = typeof content.formTitle === "string" ? content.formTitle : "";
   const formDescription = typeof content.formDescription === "string" ? content.formDescription : "";
