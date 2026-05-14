@@ -21,7 +21,7 @@ const ALIGNMENTS: Array<{ value: BlockAlignment; label: string; icon: ReactNode 
   { value: "right", label: "Right", icon: <AlignRight className="h-4 w-4" /> },
 ];
 
-export function HtmlBlockEditor({ content, onContentChange }: HtmlBlockEditorProps) {
+export default function HtmlBlockEditor({ content, onContentChange }: HtmlBlockEditorProps) {
   const title = typeof content.title === "string" ? content.title : "";
   const htmlContent = typeof content.htmlContent === "string" ? content.htmlContent : "";
   const alignment: BlockAlignment = content.htmlBlockAlignment === "none" || content.htmlBlockAlignment === "left" || content.htmlBlockAlignment === "right" ? content.htmlBlockAlignment : "center";

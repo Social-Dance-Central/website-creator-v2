@@ -33,7 +33,7 @@ const DEFAULT_TIER: PricingTier = {
   highlighted: false,
 };
 
-export function PricingEditor({ content, onContentChange }: PricingEditorProps) {
+export default function PricingEditor({ content, onContentChange }: PricingEditorProps) {
   const tiers = Array.isArray(content.tiers) ? (content.tiers as PricingTier[]) : [];
 
   const updateTiers = (updated: PricingTier[]) => { onContentChange({ tiers: updated }); };

@@ -20,7 +20,7 @@ const ALIGNMENTS: Array<{ value: BlockAlignment; label: string; icon: ReactNode 
   { value: "right", label: "Right", icon: <AlignRight className="h-4 w-4" /> },
 ];
 
-export function ScriptEditor({ content, onContentChange }: ScriptEditorProps) {
+export default function ScriptEditor({ content, onContentChange }: ScriptEditorProps) {
   const scriptContent = typeof content.scriptContent === "string" ? content.scriptContent : "";
   const alignment: BlockAlignment = content.scriptAlignment === "none" || content.scriptAlignment === "left" || content.scriptAlignment === "right" ? content.scriptAlignment : "center";
 
