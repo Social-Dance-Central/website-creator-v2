@@ -1,0 +1,316 @@
+/**
+ * @file SectionsPanel.tsx
+ * @description Section list with drag-and-drop reordering, add/delete, visibility
+ * toggle, and per-section editor via SectionEditorRegistry.
+ */
+
+import { useState, useCallback } from "react";
+import {
+  DndContext,
+  closestCenter,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import { Switch } from "@/components/ui/switch";
+import { Separator } from "@/components/ui/separator";
+import {
+  GripVertical,
+  Plus,
+  Trash2,
+  ChevronDown,
+  ChevronRight,
+} from "lucide-react";
+import { SectionEditorRegistry } from "@/components/editor/section-editors/SectionEditorRegistry";
+import { SectionBackgroundEditor } from "@/components/editor/shared/SectionBackgroundEditor";
+import { SECTION_TYPES_BY_CATEGORY } from "@/constants/section-types";
+import type { Section, SectionType } from "@/types";
+import type { EditorStoreApi } from "@/store";
+
+interface SectionsPanelProps {
+  storeApi: EditorStoreApi;
+  pageId: string;
+}
+
+// ── Sortable section card ──────────────────────────────────────────────────
+
+interface SortableSectionCardProps {
+  section: Section;
+  storeApi: EditorStoreApi;
+  pageId: string;
+}
+
+function SortableSectionCard({ section, storeApi, pageId }: SortableSectionCardProps) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: section.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  const handleContentChange = useCallback(
+    (updates: Record<string, unknown>) => {
+      storeApi.getState().updateSectionContent(section.id, updates);
+    },
+    [section.id, storeApi],
+  );
+
+  const handleBackgroundChange = useCallback(
+    (updates: Record<string, unknown>) => {
+      storeApi.getState().updateSectionContent(section.id, updates);
+    },
+    [section.id, storeApi],
+  );
+
+  const content = section.content as Record<string, unknown>;
+  const bgType = (content.background_type as string | undefined) ?? "default";
+
+  return (
+    <div ref={setNodeRef} style={style} data-section-id={section.id}>
+      <Card className="overflow-hidden">
+        {/* Card header row */}
+        <div className="flex items-center gap-2 px-3 py-2">
+          {/* Drag handle */}
+          <button
+            {...attributes}
+            {...listeners}
+            className="cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground flex-shrink-0 touch-none"
+            aria-label="Drag to reorder"
+          >
+            <GripVertical className="h-4 w-4" />
+          </button>
+
+          {/* Expand trigger */}
+          <Collapsible open={isOpen} onOpenChange={setIsOpen} className="flex-1 min-w-0">
+            <CollapsibleTrigger asChild>
+              <button className="flex items-center gap-2 flex-1 min-w-0 text-left">
+                {isOpen ? (
+                  <ChevronDown className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground" />
+                ) : (
+                  <ChevronRight className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground" />
+                )}
+                <span className="text-sm font-medium truncate flex-1">
+                  {section.label || section.type}
+                </span>
+                <Badge variant="secondary" className="text-[10px] px-1.5 py-0 flex-shrink-0">
+                  {section.type}
+                </Badge>
+              </button>
+            </CollapsibleTrigger>
+
+            <CollapsibleContent>
+              <Separator className="my-3" />
+              <div className="space-y-4 pb-3">
+                <SectionEditorRegistry
+                  sectionType={section.type}
+                  sectionId={section.id}
+                  content={content}
+                  onContentChange={handleContentChange}
+                />
+                <SectionBackgroundEditor
+                  backgroundType={bgType as "default" | "solid" | "gradient" | "image" | "video"}
+                  backgroundColor={content.background_color as string | undefined}
+                  gradientStart={content.gradient_start as string | undefined}
+                  gradientEnd={content.gradient_end as string | undefined}
+                  backgroundImage={content.background_image as string | undefined}
+                  backgroundVideo={content.background_video as string | undefined}
+                  overlayOpacity={content.overlay_opacity as number | undefined}
+                  pageId={pageId}
+                  onChange={handleBackgroundChange}
+                />
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
+
+          {/* Visibility toggle */}
+          <Switch
+            checked={section.show}
+            onCheckedChange={() => { storeApi.getState().toggleSectionVisibility(section.id); }}
+            className="flex-shrink-0"
+            aria-label={section.show ? "Hide section" : "Show section"}
+          />
+
+          {/* Delete button */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7 text-muted-foreground hover:text-destructive flex-shrink-0"
+            onClick={() => { storeApi.getState().removeSection(section.id); }}
+            aria-label="Delete section"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </Button>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+// ── Add Section Dialog ─────────────────────────────────────────────────────
+
+function AddSectionDialog({
+  open,
+  onOpenChange,
+  onAdd,
+}: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  onAdd: (type: SectionType) => void;
+}) {
+  const categories = Object.entries(SECTION_TYPES_BY_CATEGORY);
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Add Section</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 mt-2">
+          {categories.map(([category, types]) => (
+            <div key={category}>
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+                {category}
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {types.map((st) => (
+                  <button
+                    key={st.value}
+                    onClick={() => {
+                      onAdd(st.value as SectionType);
+                      onOpenChange(false);
+                    }}
+                    className="flex flex-col items-start gap-1 p-3 rounded-lg border bg-card hover:bg-accent hover:text-accent-foreground text-left transition-colors"
+                  >
+                    <span className="text-sm font-medium">{st.label}</span>
+                    <span className="text-xs text-muted-foreground">{st.description}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// ── Main SectionsPanel ─────────────────────────────────────────────────────
+
+export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
+  const [sections, setSections] = useState<Section[]>(
+    () => storeApi.getState().page?.sections ?? [],
+  );
+  const [addDialogOpen, setAddDialogOpen] = useState(false);
+
+  // Keep local sections in sync with store
+  useState(() => {
+    const unsub = storeApi.subscribe((state) => {
+      setSections(state.page?.sections ?? []);
+    });
+    return unsub;
+  });
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+  );
+
+  const handleDragEnd = useCallback(
+    (event: DragEndEvent) => {
+      const { active, over } = event;
+      if (!over || active.id === over.id) return;
+
+      const ids = sections.map((s) => s.id);
+      const oldIndex = ids.indexOf(active.id as string);
+      const newIndex = ids.indexOf(over.id as string);
+      if (oldIndex === -1 || newIndex === -1) return;
+
+      const reordered = [...ids];
+      reordered.splice(oldIndex, 1);
+      reordered.splice(newIndex, 0, active.id as string);
+      storeApi.getState().reorderSections(reordered);
+    },
+    [sections, storeApi],
+  );
+
+  const handleAdd = useCallback(
+    (type: SectionType) => {
+      storeApi.getState().addSection(type);
+    },
+    [storeApi],
+  );
+
+  if (sections.length === 0) {
+    return (
+      <div className="space-y-4">
+        <Card className="p-8 text-center">
+          <p className="text-muted-foreground mb-4">No sections yet</p>
+          <Button onClick={() => { setAddDialogOpen(true); }} variant="outline">
+            <Plus className="h-4 w-4 mr-2" />
+            Create Your First Section
+          </Button>
+        </Card>
+        <AddSectionDialog open={addDialogOpen} onOpenChange={setAddDialogOpen} onAdd={handleAdd} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <p className="text-xs text-muted-foreground">{sections.length} section{sections.length !== 1 ? "s" : ""}</p>
+        <Button size="sm" variant="outline" onClick={() => { setAddDialogOpen(true); }}>
+          <Plus className="h-4 w-4 mr-1" />
+          Add Section
+        </Button>
+      </div>
+
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <SortableContext items={sections.map((s) => s.id)} strategy={verticalListSortingStrategy}>
+          <div className="space-y-2">
+            {sections.map((section) => (
+              <SortableSectionCard
+                key={section.id}
+                section={section}
+                storeApi={storeApi}
+                pageId={pageId}
+              />
+            ))}
+          </div>
+        </SortableContext>
+      </DndContext>
+
+      <AddSectionDialog open={addDialogOpen} onOpenChange={setAddDialogOpen} onAdd={handleAdd} />
+    </div>
+  );
+}

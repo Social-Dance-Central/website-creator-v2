@@ -1,0 +1,310 @@
+/**
+ * @file ContentPanel.tsx
+ * @description Edits page-level hero content: title, tagline, location, dates,
+ * layout, height, display toggles, media and effects.
+ */
+
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import type { Page } from "@/types";
+import type { EditorStoreApi } from "@/store";
+
+interface ContentPanelProps {
+  page: Page;
+  storeApi: EditorStoreApi;
+}
+
+function ToggleRow({
+  id,
+  label,
+  description,
+  checked,
+  onCheckedChange,
+}: {
+  id: string;
+  label: string;
+  description?: string;
+  checked: boolean;
+  onCheckedChange: (v: boolean) => void;
+}) {
+  return (
+    <div className="flex items-center justify-between py-2 px-3 rounded-lg bg-muted/40">
+      <div className="space-y-0.5">
+        <Label htmlFor={id} className="text-sm font-medium cursor-pointer">{label}</Label>
+        {description && <p className="text-xs text-muted-foreground">{description}</p>}
+      </div>
+      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
+    </div>
+  );
+}
+
+export function ContentPanel({ page, storeApi }: ContentPanelProps) {
+  const up = (updates: Partial<Page>) => {
+    storeApi.getState().updatePage(updates);
+  };
+
+  const heroLayout = page.hero_layout ?? "centered";
+  const supportsMediaCard = ["split", "right", "stacked"].includes(heroLayout);
+
+  return (
+    <Accordion type="multiple" defaultValue={["hero-layout", "hero-text", "hero-display"]} className="w-full">
+      {/* Layout & Height */}
+      <AccordionItem value="hero-layout">
+        <AccordionTrigger className="text-sm font-medium">Layout & Height</AccordionTrigger>
+        <AccordionContent className="space-y-3">
+          <div className="space-y-2">
+            <Label htmlFor="hero_layout">Layout Style</Label>
+            <Select
+              value={heroLayout}
+              onValueChange={(v) => { up({ hero_layout: v as Page["hero_layout"] }); }}
+            >
+              <SelectTrigger id="hero_layout">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="centered">Centered (Classic)</SelectItem>
+                <SelectItem value="split">Split (Text Left)</SelectItem>
+                <SelectItem value="left">Left Aligned</SelectItem>
+                <SelectItem value="right">Right Aligned</SelectItem>
+                <SelectItem value="stacked">Stacked</SelectItem>
+                <SelectItem value="minimal">Minimal (No Media)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="hero_height">Hero Height</Label>
+            <Select
+              value={page.hero_height ?? "full"}
+              onValueChange={(v) => { up({ hero_height: v }); }}
+            >
+              <SelectTrigger id="hero_height">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="full">Full Screen</SelectItem>
+                <SelectItem value="large">Large (85%)</SelectItem>
+                <SelectItem value="medium">Medium (70%)</SelectItem>
+                <SelectItem value="small">Compact (50%)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </AccordionContent>
+      </AccordionItem>
+
+      {/* Text Content */}
+      <AccordionItem value="hero-text">
+        <AccordionTrigger className="text-sm font-medium">Text Content</AccordionTrigger>
+        <AccordionContent className="space-y-3">
+          <div className="space-y-2">
+            <Label htmlFor="title">Title</Label>
+            <Input
+              id="title"
+              value={page.title ?? ""}
+              onChange={(e) => { up({ title: e.target.value }); }}
+              placeholder="My Amazing Dance Event"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="tagline">Tagline</Label>
+            <Input
+              id="tagline"
+              value={page.tagline ?? ""}
+              onChange={(e) => { up({ tagline: e.target.value }); }}
+              placeholder="An unforgettable experience"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="location_text">Location</Label>
+            <Input
+              id="location_text"
+              value={page.location_text ?? ""}
+              onChange={(e) => { up({ location_text: e.target.value }); }}
+              placeholder="Barcelona, Spain"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-2">
+              <Label htmlFor="start_date">Start Date</Label>
+              <Input
+                id="start_date"
+                type="date"
+                value={page.start_date?.split("T")[0] ?? ""}
+                onChange={(e) => {
+                  up({ start_date: e.target.value ? new Date(e.target.value).toISOString() : undefined });
+                }}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="end_date">End Date</Label>
+              <Input
+                id="end_date"
+                type="date"
+                value={page.end_date?.split("T")[0] ?? ""}
+                onChange={(e) => {
+                  up({ end_date: e.target.value ? new Date(e.target.value).toISOString() : undefined });
+                }}
+              />
+            </div>
+          </div>
+        </AccordionContent>
+      </AccordionItem>
+
+      {/* Display Toggles */}
+      <AccordionItem value="hero-display">
+        <AccordionTrigger className="text-sm font-medium">Display Toggles</AccordionTrigger>
+        <AccordionContent className="space-y-2">
+          <ToggleRow
+            id="show_hero_title"
+            label="Show Title"
+            description="Display title in hero (hidden keeps SEO value)"
+            checked={page.show_hero_title ?? true}
+            onCheckedChange={(v) => { up({ show_hero_title: v }); }}
+          />
+          <ToggleRow
+            id="show_hero_tagline"
+            label="Show Tagline"
+            checked={page.show_hero_tagline ?? true}
+            onCheckedChange={(v) => { up({ show_hero_tagline: v }); }}
+          />
+          <ToggleRow
+            id="show_hero_location"
+            label="Show Location"
+            checked={page.show_hero_location ?? true}
+            onCheckedChange={(v) => { up({ show_hero_location: v }); }}
+          />
+          <ToggleRow
+            id="show_hero_dates"
+            label="Show Dates"
+            checked={page.show_hero_dates ?? true}
+            onCheckedChange={(v) => { up({ show_hero_dates: v }); }}
+          />
+          <ToggleRow
+            id="show_hero_logo"
+            label="Show Logo in Hero"
+            description="Display logo in hero (in addition to navbar)"
+            checked={page.show_hero_logo ?? false}
+            onCheckedChange={(v) => { up({ show_hero_logo: v }); }}
+          />
+          {supportsMediaCard && (
+            <ToggleRow
+              id="show_media_card"
+              label="Show Media Card"
+              description="Display hero image/video in a separate card"
+              checked={page.show_media_card ?? false}
+              onCheckedChange={(v) => { up({ show_media_card: v }); }}
+            />
+          )}
+        </AccordionContent>
+      </AccordionItem>
+
+      {/* Hero Media */}
+      <AccordionItem value="hero-media">
+        <AccordionTrigger className="text-sm font-medium">Hero Media</AccordionTrigger>
+        <AccordionContent className="space-y-3">
+          <div className="space-y-2">
+            <Label htmlFor="hero_background_type">Background Type</Label>
+            <Select
+              value={page.hero_background_type ?? "image"}
+              onValueChange={(v) => { up({ hero_background_type: v }); }}
+            >
+              <SelectTrigger id="hero_background_type">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="image">Image</SelectItem>
+                <SelectItem value="video">Video</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="hero_image">Hero Image URL</Label>
+            <Input
+              id="hero_image"
+              value={page.hero_image ?? ""}
+              onChange={(e) => { up({ hero_image: e.target.value }); }}
+              placeholder="https://..."
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="hero_video">Hero Video URL</Label>
+            <Input
+              id="hero_video"
+              value={page.hero_video ?? ""}
+              onChange={(e) => { up({ hero_video: e.target.value }); }}
+              placeholder="https://..."
+            />
+          </div>
+        </AccordionContent>
+      </AccordionItem>
+
+      {/* Hero Effects */}
+      <AccordionItem value="hero-effects">
+        <AccordionTrigger className="text-sm font-medium">Hero Effects</AccordionTrigger>
+        <AccordionContent className="space-y-3">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <Label>Overlay Opacity</Label>
+              <span className="text-xs text-muted-foreground">{page.hero_overlay_opacity ?? 50}%</span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={5}
+              value={page.hero_overlay_opacity ?? 50}
+              onChange={(e) => { up({ hero_overlay_opacity: Number(e.target.value) }); }}
+              className="w-full"
+            />
+          </div>
+
+          <ToggleRow
+            id="hero_shadow_enabled"
+            label="Bottom Shadow"
+            description="Gradient fade at the bottom of the hero"
+            checked={page.hero_shadow_enabled ?? true}
+            onCheckedChange={(v) => { up({ hero_shadow_enabled: v }); }}
+          />
+
+          {(page.hero_shadow_enabled ?? true) && (
+            <div className="space-y-2">
+              <Label htmlFor="hero_shadow_intensity">Shadow Intensity</Label>
+              <Select
+                value={page.hero_shadow_intensity ?? "normal"}
+                onValueChange={(v) => { up({ hero_shadow_intensity: v }); }}
+              >
+                <SelectTrigger id="hero_shadow_intensity">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="subtle">Subtle</SelectItem>
+                  <SelectItem value="normal">Normal</SelectItem>
+                  <SelectItem value="strong">Strong</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+}
