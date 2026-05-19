@@ -1,0 +1,78 @@
+/**
+ * @file DesignPanel.tsx
+ * @description Container that renders Colors, Typography, Animation and Effects
+ * sub-editors inside Accordion sections.
+ */
+
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Palette, Type, Sparkles, Square } from "lucide-react";
+import { ColorsEditor } from "./ColorsEditor";
+import { TypographyEditor } from "./TypographyEditor";
+import { AnimationEditor } from "./AnimationEditor";
+import { EffectsEditor } from "./EffectsEditor";
+import type { Page } from "@/types";
+import type { EditorStoreApi } from "@/store";
+
+interface DesignPanelProps {
+  page: Page;
+  storeApi: EditorStoreApi;
+}
+
+export function DesignPanel({ page, storeApi }: DesignPanelProps) {
+  return (
+    <Accordion type="multiple" defaultValue={["colors"]} className="w-full">
+      <AccordionItem value="colors">
+        <AccordionTrigger className="text-sm font-medium">
+          <span className="flex items-center gap-2">
+            <Palette className="h-4 w-4" />
+            Colors
+          </span>
+        </AccordionTrigger>
+        <AccordionContent>
+          <ColorsEditor page={page} storeApi={storeApi} />
+        </AccordionContent>
+      </AccordionItem>
+
+      <AccordionItem value="typography">
+        <AccordionTrigger className="text-sm font-medium">
+          <span className="flex items-center gap-2">
+            <Type className="h-4 w-4" />
+            Typography
+          </span>
+        </AccordionTrigger>
+        <AccordionContent>
+          <TypographyEditor page={page} storeApi={storeApi} />
+        </AccordionContent>
+      </AccordionItem>
+
+      <AccordionItem value="animations">
+        <AccordionTrigger className="text-sm font-medium">
+          <span className="flex items-center gap-2">
+            <Sparkles className="h-4 w-4" />
+            Animations
+          </span>
+        </AccordionTrigger>
+        <AccordionContent>
+          <AnimationEditor page={page} storeApi={storeApi} />
+        </AccordionContent>
+      </AccordionItem>
+
+      <AccordionItem value="effects">
+        <AccordionTrigger className="text-sm font-medium">
+          <span className="flex items-center gap-2">
+            <Square className="h-4 w-4" />
+            Effects
+          </span>
+        </AccordionTrigger>
+        <AccordionContent>
+          <EffectsEditor page={page} storeApi={storeApi} />
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+}

@@ -1,0 +1,345 @@
+/**
+ * @file CTAPanel.tsx
+ * @description Main CTA, Bottom CTA and Floating CTA editors in Accordion sections.
+ */
+
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import type { Page, Section } from "@/types";
+import type { EditorStoreApi } from "@/store";
+
+interface CTAPanelProps {
+  page: Page;
+  storeApi: EditorStoreApi;
+}
+
+function TargetInput({
+  ctaType,
+  value,
+  sections,
+  onChange,
+}: {
+  ctaType: string;
+  value: string;
+  sections: Section[];
+  onChange: (v: string) => void;
+}) {
+  if (ctaType === "scroll-to-section") {
+    return (
+      <Select value={value} onValueChange={onChange}>
+        <SelectTrigger>
+          <SelectValue placeholder="Select a section..." />
+        </SelectTrigger>
+        <SelectContent>
+          {sections.length === 0 ? (
+            <SelectItem value="__none__" disabled>No visible sections</SelectItem>
+          ) : (
+            sections.map((s) => (
+              <SelectItem key={s.id} value={s.id}>
+                {s.label || s.type}
+              </SelectItem>
+            ))
+          )}
+        </SelectContent>
+      </Select>
+    );
+  }
+
+  return (
+    <Input
+      value={value}
+      onChange={(e) => { onChange(e.target.value); }}
+      placeholder={ctaType === "whatsapp" ? "+1234567890" : "https://..."}
+    />
+  );
+}
+
+export function CTAPanel({ page, storeApi }: CTAPanelProps) {
+  const up = (updates: Partial<Page>) => {
+    storeApi.getState().updatePage(updates);
+  };
+
+  const visibleSections = (page.sections ?? []).filter((s: Section) => s.show);
+
+  const mainCtaType = page.main_cta_type ?? "url";
+  const bottomCtaType = page.bottom_cta_type ?? page.main_cta_type ?? "url";
+  const floatingCtaType = page.floating_cta_type ?? page.main_cta_type ?? "url";
+
+  return (
+    <Accordion type="multiple" defaultValue={["main-cta"]} className="w-full">
+      {/* Main CTA */}
+      <AccordionItem value="main-cta">
+        <AccordionTrigger className="text-sm font-medium">Main CTA Button</AccordionTrigger>
+        <AccordionContent className="space-y-3">
+          <div className="space-y-2">
+            <Label htmlFor="main_cta_label">Button Label</Label>
+            <Input
+              id="main_cta_label"
+              value={page.main_cta_label ?? ""}
+              onChange={(e) => { up({ main_cta_label: e.target.value }); }}
+              placeholder="Get Tickets"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="main_cta_type">Action Type</Label>
+            <Select
+              value={mainCtaType}
+              onValueChange={(v) => { up({ main_cta_type: v }); }}
+            >
+              <SelectTrigger id="main_cta_type">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="url">Website URL</SelectItem>
+                <SelectItem value="whatsapp">WhatsApp</SelectItem>
+                <SelectItem value="scroll-to-section">Scroll to Section</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label>{mainCtaType === "whatsapp" ? "Phone Number" : mainCtaType === "scroll-to-section" ? "Select Section" : "Target URL"}</Label>
+            <TargetInput
+              ctaType={mainCtaType}
+              value={page.main_cta_target ?? ""}
+              sections={visibleSections}
+              onChange={(v) => { up({ main_cta_target: v }); }}
+            />
+          </div>
+        </AccordionContent>
+      </AccordionItem>
+
+      {/* Bottom CTA */}
+      <AccordionItem value="bottom-cta">
+        <AccordionTrigger className="text-sm font-medium">Bottom CTA Section</AccordionTrigger>
+        <AccordionContent className="space-y-3">
+          <div className="flex items-center justify-between py-2 px-3 rounded-lg bg-muted/40">
+            <Label htmlFor="show_bottom_cta" className="cursor-pointer">Show Bottom CTA</Label>
+            <Switch
+              id="show_bottom_cta"
+              checked={page.show_bottom_cta ?? true}
+              onCheckedChange={(v) => { up({ show_bottom_cta: v }); }}
+            />
+          </div>
+
+          <div className="flex items-center justify-between py-2 px-3 rounded-lg bg-muted/40">
+            <Label htmlFor="bottom_cta_all_pages" className="cursor-pointer">Show on all pages</Label>
+            <Switch
+              id="bottom_cta_all_pages"
+              checked={page.bottom_cta_all_pages ?? false}
+              onCheckedChange={(v) => { up({ bottom_cta_all_pages: v }); }}
+              disabled={page.show_bottom_cta === false}
+            />
+          </div>
+
+          {page.show_bottom_cta !== false && (
+            <div className="space-y-3 pt-2 border-t">
+              <div className="space-y-2">
+                <Label>Heading</Label>
+                <Input
+                  value={page.bottom_cta_heading ?? ""}
+                  onChange={(e) => { up({ bottom_cta_heading: e.target.value }); }}
+                  placeholder="Ready to Join?"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label>Description</Label>
+                <Textarea
+                  value={page.bottom_cta_description ?? ""}
+                  onChange={(e) => { up({ bottom_cta_description: e.target.value }); }}
+                  placeholder="Don't miss out on this amazing experience."
+                  rows={2}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label>Button Label</Label>
+                <Input
+                  value={page.bottom_cta_label ?? ""}
+                  onChange={(e) => { up({ bottom_cta_label: e.target.value }); }}
+                  placeholder={page.main_cta_label ?? "Get Started"}
+                />
+                <p className="text-xs text-muted-foreground">Leave empty to use main CTA label</p>
+              </div>
+
+              <div className="space-y-2">
+                <Label>Action Type</Label>
+                <Select
+                  value={bottomCtaType}
+                  onValueChange={(v) => { up({ bottom_cta_type: v }); }}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="url">Open URL</SelectItem>
+                    <SelectItem value="whatsapp">WhatsApp</SelectItem>
+                    <SelectItem value="scroll-to-section">Scroll to Section</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label>Target</Label>
+                <TargetInput
+                  ctaType={bottomCtaType}
+                  value={page.bottom_cta_target ?? ""}
+                  sections={visibleSections}
+                  onChange={(v) => { up({ bottom_cta_target: v }); }}
+                />
+              </div>
+
+              <div className="space-y-2 pt-2 border-t">
+                <Label>Background Style</Label>
+                <Select
+                  value={page.bottom_cta_bg_type ?? "default"}
+                  onValueChange={(v) => { up({ bottom_cta_bg_type: v }); }}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="default">Default (Inherit)</SelectItem>
+                    <SelectItem value="solid">Solid Color</SelectItem>
+                    <SelectItem value="gradient">Gradient</SelectItem>
+                    <SelectItem value="image">Image</SelectItem>
+                  </SelectContent>
+                </Select>
+
+                {page.bottom_cta_bg_type === "solid" && (
+                  <div className="flex gap-2 mt-2">
+                    <Input
+                      type="color"
+                      value={page.bottom_cta_bg_color ?? "#1f2937"}
+                      onChange={(e) => { up({ bottom_cta_bg_color: e.target.value }); }}
+                      className="w-12 h-9 p-1 cursor-pointer"
+                    />
+                    <Input
+                      value={page.bottom_cta_bg_color ?? "#1f2937"}
+                      onChange={(e) => { up({ bottom_cta_bg_color: e.target.value }); }}
+                      placeholder="#1f2937"
+                    />
+                  </div>
+                )}
+
+                {page.bottom_cta_bg_type === "gradient" && (
+                  <div className="grid grid-cols-2 gap-2 mt-2">
+                    <div className="space-y-1">
+                      <Label className="text-xs">Start</Label>
+                      <div className="flex gap-1">
+                        <Input type="color" value={page.bottom_cta_bg_gradient_start ?? "#3b82f6"} onChange={(e) => { up({ bottom_cta_bg_gradient_start: e.target.value }); }} className="w-9 h-8 p-1" />
+                        <Input value={page.bottom_cta_bg_gradient_start ?? "#3b82f6"} onChange={(e) => { up({ bottom_cta_bg_gradient_start: e.target.value }); }} className="flex-1 text-xs" />
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs">End</Label>
+                      <div className="flex gap-1">
+                        <Input type="color" value={page.bottom_cta_bg_gradient_end ?? "#8b5cf6"} onChange={(e) => { up({ bottom_cta_bg_gradient_end: e.target.value }); }} className="w-9 h-8 p-1" />
+                        <Input value={page.bottom_cta_bg_gradient_end ?? "#8b5cf6"} onChange={(e) => { up({ bottom_cta_bg_gradient_end: e.target.value }); }} className="flex-1 text-xs" />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {page.bottom_cta_bg_type === "image" && (
+                  <Input
+                    className="mt-2"
+                    value={page.bottom_cta_bg_image ?? ""}
+                    onChange={(e) => { up({ bottom_cta_bg_image: e.target.value }); }}
+                    placeholder="https://... (image URL)"
+                  />
+                )}
+              </div>
+            </div>
+          )}
+        </AccordionContent>
+      </AccordionItem>
+
+      {/* Floating CTA */}
+      <AccordionItem value="floating-cta">
+        <AccordionTrigger className="text-sm font-medium">Floating CTA Button</AccordionTrigger>
+        <AccordionContent className="space-y-3">
+          <div className="flex items-center justify-between py-2 px-3 rounded-lg bg-muted/40">
+            <div>
+              <Label htmlFor="show_floating_cta" className="cursor-pointer">Show Floating CTA</Label>
+              <p className="text-xs text-muted-foreground">Fixed button in bottom-right corner</p>
+            </div>
+            <Switch
+              id="show_floating_cta"
+              checked={page.show_floating_cta ?? false}
+              onCheckedChange={(v) => { up({ show_floating_cta: v }); }}
+            />
+          </div>
+
+          <div className="flex items-center justify-between py-2 px-3 rounded-lg bg-muted/40">
+            <Label htmlFor="floating_cta_all_pages" className="cursor-pointer">Show on all pages</Label>
+            <Switch
+              id="floating_cta_all_pages"
+              checked={page.floating_cta_all_pages ?? false}
+              onCheckedChange={(v) => { up({ floating_cta_all_pages: v }); }}
+              disabled={!page.show_floating_cta}
+            />
+          </div>
+
+          {page.show_floating_cta && (
+            <div className="space-y-3 pt-2 border-t">
+              <div className="space-y-2">
+                <Label>Button Label</Label>
+                <Input
+                  value={page.floating_cta_label ?? ""}
+                  onChange={(e) => { up({ floating_cta_label: e.target.value }); }}
+                  placeholder={page.main_cta_label ?? "Get Started"}
+                />
+                <p className="text-xs text-muted-foreground">Leave empty to use main CTA label</p>
+              </div>
+
+              <div className="space-y-2">
+                <Label>Action Type</Label>
+                <Select
+                  value={floatingCtaType}
+                  onValueChange={(v) => { up({ floating_cta_type: v }); }}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="url">Open URL</SelectItem>
+                    <SelectItem value="whatsapp">WhatsApp</SelectItem>
+                    <SelectItem value="scroll-to-section">Scroll to Section</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label>Target</Label>
+                <TargetInput
+                  ctaType={floatingCtaType}
+                  value={page.floating_cta_target ?? ""}
+                  sections={visibleSections}
+                  onChange={(v) => { up({ floating_cta_target: v }); }}
+                />
+              </div>
+            </div>
+          )}
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+}

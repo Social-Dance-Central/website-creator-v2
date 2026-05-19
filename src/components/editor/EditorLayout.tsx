@@ -206,6 +206,7 @@ export function EditorLayout({ storeApi }: EditorLayoutProps) {
 
   const sidebarProps = {
     page,
+    storeApi,
     focusSectionId,
     onFocusHandled: handleFocusHandled,
     editorLanguage,

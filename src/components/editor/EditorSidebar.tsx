@@ -1,7 +1,7 @@
 /**
  * @file EditorSidebar.tsx
- * @description Editor sidebar with 6 tabs. Panel contents are placeholders
- * (Phase 8 will implement them). Reads active tab from useUIStore.
+ * @description Editor sidebar with 6 tabs. Blog, Settings, Advanced panels implemented
+ * in Phase 8. Content, Sections, Design tabs remain as placeholders for their agent.
  */
 
 import { useRef, useEffect } from "react";
@@ -12,10 +12,22 @@ import { useUIStore } from "@/store";
 import { useAuthStore } from "@/store";
 import { getLanguageByCode } from "@/lib/public/languages";
 import { LanguageFlag } from "@/lib/public/LanguageFlag";
+import { BlogPanel } from "./panels/BlogPanel";
+import { SettingsPanel } from "./panels/SettingsPanel";
+import { AdvancedPanel } from "./panels/AdvancedPanel";
+import { ContentPanel } from "./panels/ContentPanel";
+import { CTAPanel } from "./panels/CTAPanel";
+import { SocialLinksEditor } from "./panels/SocialLinksEditor";
+import { FooterLinksEditor } from "./panels/FooterLinksEditor";
+import { SectionsPanel } from "./panels/SectionsPanel";
+import { DesignPanel } from "./panels/DesignPanel";
 import type { Page } from "@/types";
+import type { EditorStoreApi } from "@/store";
 
 interface EditorSidebarProps {
   page: Page | null;
+  /** Store API for dispatching page updates */
+  storeApi: EditorStoreApi;
   /** When set, switches to Sections tab and scrolls to the section card */
   focusSectionId?: string | null;
   /** Callback after focus has been handled */
@@ -45,6 +57,7 @@ function PlaceholderPanel({ name }: { name: string }) {
 
 export function EditorSidebar({
   page,
+  storeApi,
   focusSectionId,
   onFocusHandled,
   editorLanguage,
@@ -52,6 +65,10 @@ export function EditorSidebar({
   const { activeTab, setActiveTab } = useUIStore();
   const { isAdmin } = useAuthStore();
   const viewportRef = useRef<HTMLDivElement>(null);
+
+  const updatePage = (updates: Partial<Page>) => {
+    storeApi.getState().updatePage(updates);
+  };
 
   const defaultLanguage = page?.default_language ?? "en";
   const isNonDefaultLanguage =
@@ -130,23 +147,58 @@ export function EditorSidebar({
 
         <ScrollArea className="flex-1 h-0" viewportRef={viewportRef}>
           <TabsContent value="content" className="m-0 p-4 sm:p-6">
-            <PlaceholderPanel name="Content" />
+            {page ? (
+              <div className="space-y-6">
+                <ContentPanel page={page} storeApi={storeApi} />
+                <CTAPanel page={page} storeApi={storeApi} />
+                <div className="space-y-2">
+                  <h3 className="font-semibold text-sm">Social Links</h3>
+                  <SocialLinksEditor page={page} storeApi={storeApi} />
+                </div>
+                <div className="space-y-2">
+                  <h3 className="font-semibold text-sm">Footer Links</h3>
+                  <FooterLinksEditor page={page} storeApi={storeApi} />
+                </div>
+              </div>
+            ) : (
+              <PlaceholderPanel name="Content" />
+            )}
           </TabsContent>
           <TabsContent value="sections" className="m-0 p-4 sm:p-6">
-            <PlaceholderPanel name="Sections" />
+            {page ? (
+              <SectionsPanel storeApi={storeApi} pageId={page.id} />
+            ) : (
+              <PlaceholderPanel name="Sections" />
+            )}
           </TabsContent>
           <TabsContent value="blog" className="m-0 p-4 sm:p-6">
-            <PlaceholderPanel name="Blog" />
+            {page ? (
+              <BlogPanel pageId={page.id} />
+            ) : (
+              <PlaceholderPanel name="Blog" />
+            )}
           </TabsContent>
           <TabsContent value="design" className="m-0 p-4 sm:p-6">
-            <PlaceholderPanel name="Design" />
+            {page ? (
+              <DesignPanel page={page} storeApi={storeApi} />
+            ) : (
+              <PlaceholderPanel name="Design" />
+            )}
           </TabsContent>
           <TabsContent value="settings" className="m-0 p-4 sm:p-6">
-            <PlaceholderPanel name="Settings" />
+            {page ? (
+              <SettingsPanel page={page} updatePage={updatePage} />
+            ) : (
+              <PlaceholderPanel name="Settings" />
+            )}
           </TabsContent>
           {isAdmin && (
             <TabsContent value="advanced" className="m-0 p-4 sm:p-6">
-              <PlaceholderPanel name="Advanced" />
+              {page ? (
+                <AdvancedPanel page={page} updatePage={updatePage} />
+              ) : (
+                <PlaceholderPanel name="Advanced" />
+              )}
             </TabsContent>
           )}
         </ScrollArea>
