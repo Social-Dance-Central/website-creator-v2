@@ -1,14 +1,62 @@
-// eslint-disable-next-line @typescript-eslint/require-await
-export async function handlePushToGitHub(jobId: string, targetRepo: string): Promise<string> {
+import { env } from "../config/env.js";
+import { getInstallationAccessToken, getInstallationOwner } from "../services/github-auth.js";
+import { pushToGitHub } from "../services/github-push.js";
+import { updateJobStatus } from "../services/job-status.js";
+import type { ExportFile } from "../services/github-push.js";
+
+export async function handlePushToGitHub(
+  jobId: string,
+  targetRepo: string,
+  files: ExportFile[]
+): Promise<string> {
   console.log(`[push-to-github] Starting push for job: ${jobId} to repo: ${targetRepo}`);
 
-  // Phase 9 will implement:
-  // 1. Get GitHub App installation token
-  // 2. Create/verify target repo
-  // 3. Stream files from R2
-  // 4. Create blobs, tree, commit
-  // 5. Update ref
+  await updateJobStatus(jobId, "pushing");
 
-  console.log(`[push-to-github] Push completed (stub)`);
-  return "https://github.com/stub/commit/abc123";
+  try {
+    const { GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY, GITHUB_APP_INSTALLATION_ID } = env;
+
+    // Get installation access token
+    console.log("[push-to-github] Getting installation access token...");
+    const token = await getInstallationAccessToken(
+      GITHUB_APP_ID,
+      GITHUB_APP_PRIVATE_KEY,
+      GITHUB_APP_INSTALLATION_ID
+    );
+
+    // Get owner from installation
+    console.log("[push-to-github] Getting installation owner...");
+    const owner = await getInstallationOwner(token);
+
+    // Push files to GitHub
+    const result = await pushToGitHub({
+      files,
+      repoName: targetRepo,
+      token,
+      owner,
+    });
+
+    if (!result.success) {
+      throw new Error(result.error ?? "Push failed with no error message");
+    }
+
+    const commitUrl = result.commitUrl ?? `https://github.com/${owner}/${targetRepo}`;
+
+    await updateJobStatus(jobId, "done", {
+      result: {
+        commitUrl,
+        repoUrl: result.repoUrl,
+        commitSha: result.commitSha,
+        fileCount: result.fileCount,
+      },
+    });
+
+    console.log(`[push-to-github] Push completed: ${commitUrl}`);
+    return commitUrl;
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : String(error);
+    console.error(`[push-to-github] Push failed for job ${jobId}:`, error);
+    await updateJobStatus(jobId, "failed", { error: msg });
+    throw error;
+  }
 }
