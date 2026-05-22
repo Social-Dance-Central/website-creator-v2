@@ -80,9 +80,9 @@ export function AdvancedPanel({ page, updatePage }: AdvancedPanelProps) {
                 </p>
               </div>
               <Switch
-                checked={(page as Record<string, unknown>).cookie_consent_enabled === true}
+                checked={page.cookie_consent_enabled === true}
                 onCheckedChange={(checked) => {
-                  updatePage({ cookie_consent_enabled: checked } as Partial<Page>);
+                  updatePage({ cookie_consent_enabled: checked });
                 }}
               />
             </div>
