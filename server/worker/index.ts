@@ -1,4 +1,6 @@
 import { workerEnvSchema } from "../shared/env.js";
+import { handleGenerateExport } from "./jobs/generate-export.js";
+import { handlePushToGitHub } from "./jobs/push-to-github.js";
 
 console.log("[worker] Starting worker service...");
 
@@ -36,21 +38,37 @@ if (!envResult.success) {
     // Register job handlers
     await boss.work(
       "generate-export",
-      // eslint-disable-next-line @typescript-eslint/require-await
       async (jobs) => {
         for (const job of jobs) {
           const data = job.data as { jobId: string };
-          console.log(`[worker] Processing export job: ${data.jobId}`);
-
-          // Stub: actual generation + push will be implemented in Phase 9
-          console.log(`[worker] Job ${data.jobId} completed (stub)`);
+          console.log(`[worker] Processing generate-export job: ${data.jobId}`);
+          try {
+            await handleGenerateExport(data.jobId);
+          } catch (err) {
+            console.error(`[worker] generate-export job ${data.jobId} failed:`, err);
+          }
         }
       },
     );
 
-    console.log("[worker] Listening for jobs: generate-export");
+    await boss.work(
+      "push-to-github",
+      async (jobs) => {
+        for (const job of jobs) {
+          const data = job.data as { jobId: string; targetRepo: string; files: Parameters<typeof handlePushToGitHub>[2] };
+          console.log(`[worker] Processing push-to-github job: ${data.jobId}`);
+          try {
+            await handlePushToGitHub(data.jobId, data.targetRepo, data.files);
+          } catch (err) {
+            console.error(`[worker] push-to-github job ${data.jobId} failed:`, err);
+          }
+        }
+      },
+    );
 
-    // Graceful shutdown
+    console.log("[worker] Listening for jobs: generate-export, push-to-github");
+
+    // Graceful shutdown — wait for in-flight jobs
     const shutdown = async (signal: string) => {
       console.log(`[worker] ${signal} received, shutting down gracefully`);
       await boss.stop({ graceful: true, timeout: 10_000 });
