@@ -4,7 +4,7 @@
  * toggle, and per-section editor via SectionEditorRegistry.
  */
 
-import { useState, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   DndContext,
   closestCenter,
@@ -234,12 +234,12 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
   const [addDialogOpen, setAddDialogOpen] = useState(false);
 
   // Keep local sections in sync with store
-  useState(() => {
+  useEffect(() => {
     const unsub = storeApi.subscribe((state) => {
       setSections(state.page?.sections ?? []);
     });
     return unsub;
-  });
+  }, [storeApi]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),

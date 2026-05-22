@@ -148,8 +148,8 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
             <p className="text-xs text-muted-foreground">Let search engines show this page</p>
           </div>
           <Switch
-            checked={(page as Record<string, unknown>).robots_index !== false}
-            onCheckedChange={(checked) => { updatePage({ robots_index: checked } as Partial<Page>); }}
+            checked={page.robots_index !== false}
+            onCheckedChange={(checked) => { updatePage({ robots_index: checked }); }}
           />
         </div>
       </div>

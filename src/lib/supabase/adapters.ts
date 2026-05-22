@@ -359,6 +359,8 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Omit<Page, never> {
     seo_keywords: settingsJsonb["seo_keywords"] as string | undefined,
     logo_alt: settingsJsonb["logo_alt"] as string | undefined,
     page_views: settingsJsonb["page_views"] as number | undefined,
+    robots_index: settingsJsonb["robots_index"] as boolean | undefined,
+    cookie_consent_enabled: settingsJsonb["cookie_consent_enabled"] as boolean | undefined,
 
     // Sections
     sections: sections.map((entry) => dbSectionToApp(entry.section)),
@@ -420,6 +422,7 @@ export function appPageToDbWrites(appPage: Page): PageDbWrites {
     "enabled_languages", "language_switcher_position", "language_switcher_style",
     "language_switcher_text_color", "language_switcher_bg_color",
     "github_repo_name", "footer_links", "seo_keywords", "logo_alt", "page_views",
+    "robots_index", "cookie_consent_enabled",
   ] as const;
   for (const field of settingsFields) {
     const val = (appPage as Record<string, unknown>)[field];

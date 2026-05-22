@@ -109,6 +109,10 @@ export const pageSchema = z.object({
   seo_keywords: z.string().optional(),
   seo_image: z.string().optional(),
   logo_alt: z.string().optional(),
+  robots_index: z.boolean().optional(),
+
+  // Privacy
+  cookie_consent_enabled: z.boolean().optional(),
 
   // Content
   sections: z.array(sectionSchema).optional(),
