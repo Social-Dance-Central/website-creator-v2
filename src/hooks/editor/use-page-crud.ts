@@ -28,55 +28,71 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
     try {
       const supabase = getSupabaseClient();
 
-      // Resolve the user's default page id from the pages table
-      const { data: rows, error: rowsError } = await supabase
-        .from("pages_v2")
-        .select("id, owner_id, updated_at")
-        .order("updated_at", { ascending: false })
-        .limit(10);
-
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Not authenticated");
 
-      // If query failed or no pages exist for this user, create a starter page
-      if (rowsError || rows.length === 0 || !rows.find((r: { owner_id: string }) => r.owner_id === user.id)) {
-        const { data: newPage, error: createError } = await supabase
-          .from("pages_v2")
-          .insert({
-            owner_id: user.id,
-            slug: "my-site",
-            status: "draft",
-            default_locale: "en",
-            hero_layout: "centered",
-            hero_content: { title: "My Website", tagline: "Welcome" },
-            social_links: [],
-          })
-          .select("id")
-          .single();
+      const { data: rows, error: rowsError } = await supabase
+        .from("pages_v2")
+        .select("id, owner_id, updated_at")
+        .eq("owner_id", user.id)
+        .order("updated_at", { ascending: false })
+        .limit(10);
 
-        if (createError) throw createError;
-
-        // Create the required page_settings row
-        await supabase
-          .from("page_settings")
-          .insert({ page_id: newPage.id, settings: {} });
-
-        const page = await fetchPage(String(newPage.id));
+      if (!rowsError && rows.length > 0) {
+        const page = await fetchPage(String(rows[0].id));
         if (page) {
           store.getState().setPage(page);
         } else {
-          setError("Failed to load page data after creation. Please try refreshing.");
+          setError("Failed to load page data. Please try refreshing.");
         }
         return;
       }
 
-      const ownedRow = rows.find((r: { owner_id: string }) => r.owner_id === user.id) ?? rows[0];
+      const { data: newPage, error: createError } = await supabase
+        .from("pages_v2")
+        .insert({
+          owner_id: user.id,
+          slug: "my-site",
+          status: "draft",
+          default_locale: "en",
+          hero_layout: "centered",
+          hero_content: { title: "My Website", tagline: "Welcome" },
+          social_links: [],
+        })
+        .select("id")
+        .single();
 
-      const page = await fetchPage((ownedRow as { id: string }).id);
+      if (createError) {
+        if (createError.code === "23505") {
+          const { data: existingRows } = await supabase
+            .from("pages_v2")
+            .select("id")
+            .eq("owner_id", user.id)
+            .order("updated_at", { ascending: false })
+            .limit(1);
+
+          if (existingRows && existingRows.length > 0) {
+            const page = await fetchPage(String(existingRows[0].id));
+            if (page) {
+              store.getState().setPage(page);
+              return;
+            }
+          }
+          setError("Failed to load page data. Please try refreshing.");
+          return;
+        }
+        throw createError;
+      }
+
+      await supabase
+        .from("page_settings")
+        .insert({ page_id: newPage.id, settings: {} });
+
+      const page = await fetchPage(String(newPage.id));
       if (page) {
         store.getState().setPage(page);
       } else {
-        setError("Failed to load page data. Please try refreshing.");
+        setError("Failed to load page data after creation. Please try refreshing.");
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : "Unknown error";
