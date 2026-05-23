@@ -21,6 +21,7 @@ import { SocialLinksEditor } from "./panels/SocialLinksEditor";
 import { FooterLinksEditor } from "./panels/FooterLinksEditor";
 import { SectionsPanel } from "./panels/SectionsPanel";
 import { DesignPanel } from "./panels/DesignPanel";
+import { SEOPanel } from "./panels/SEOPanel";
 import { PanelErrorBoundary } from "./PanelErrorBoundary";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
@@ -42,6 +43,7 @@ const TABS = [
   { value: "sections", label: "Sections" },
   { value: "blog", label: "Blog" },
   { value: "design", label: "Design" },
+  { value: "analytics", label: "Analytics" },
   { value: "settings", label: "Settings" },
 ] as const;
 
@@ -189,6 +191,15 @@ export function EditorSidebar({
                 <DesignPanel page={page} storeApi={storeApi} />
               ) : (
                 <PlaceholderPanel name="Design" />
+              )}
+            </PanelErrorBoundary>
+          </TabsContent>
+          <TabsContent value="analytics" className="m-0 p-4 sm:p-6">
+            <PanelErrorBoundary>
+              {page ? (
+                <SEOPanel page={page} updatePage={updatePage} />
+              ) : (
+                <PlaceholderPanel name="Analytics" />
               )}
             </PanelErrorBoundary>
           </TabsContent>
