@@ -25,7 +25,7 @@ export default function Edit() {
     storeApiRef.current = createEditorStore();
   }
 
-  const { isLoading: isPageLoading, loadPage } = usePageCrud(storeApiRef.current);
+  const { isLoading: isPageLoading, error: pageError, loadPage } = usePageCrud(storeApiRef.current);
 
   useEffect(() => {
     const supabase = getSupabaseClient();
@@ -81,6 +81,22 @@ export default function Edit() {
 
   if (!isAuthChecked || isPageLoading) {
     return <LoadingScreen message="Loading editor..." />;
+  }
+
+  if (pageError) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="text-center space-y-2">
+          <p className="text-destructive font-medium">{pageError}</p>
+          <button
+            className="text-sm text-muted-foreground underline"
+            onClick={() => void loadPage()}
+          >
+            Try again
+          </button>
+        </div>
+      </div>
+    );
   }
 
   return <EditorLayout storeApi={storeApiRef.current} />;

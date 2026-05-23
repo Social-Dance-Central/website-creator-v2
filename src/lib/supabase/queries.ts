@@ -2,6 +2,7 @@ import { getSupabaseClient } from "./client";
 import { pageSchema } from "@/schemas/page";
 import { blogPostSchema } from "@/schemas/blog";
 import { logger } from "@/lib/logger";
+import { parseSection } from "@/schemas/section";
 import { rpcResponseToAppPage, appPageToDbWrites } from "./adapters";
 import type { RpcFullPage } from "./adapters";
 import type { Page, BlogPost } from "@/types";
@@ -23,13 +24,41 @@ export async function fetchPage(pageId: string): Promise<Page | null> {
 
   const appPage = rpcResponseToAppPage(rpcData);
 
+  // Try strict parse first
   const result = pageSchema.safeParse(appPage);
-  if (!result.success) {
-    logger.warn("Page data failed validation", { pageId, errors: result.error.flatten().fieldErrors });
-    return null;
+  if (result.success) {
+    return result.data;
   }
 
-  return result.data;
+  // Strict parse failed — attempt lenient section-by-section recovery
+  logger.warn("Strict page validation failed, attempting lenient section parse", {
+    pageId,
+    errors: result.error.flatten().fieldErrors,
+  });
+
+  const rawSections = Array.isArray(appPage.sections) ? appPage.sections : [];
+  const parsedSections: ReturnType<typeof parseSection>[] = [];
+
+  for (const raw of rawSections) {
+    try {
+      parsedSections.push(parseSection(raw));
+    } catch (err) {
+      const id = (raw as Record<string, unknown>).id ?? "(unknown)";
+      logger.warn("Skipping section that failed even lenient parse", { pageId, sectionId: id, err });
+    }
+  }
+
+  const lenientResult = pageSchema.safeParse({ ...appPage, sections: parsedSections });
+  if (lenientResult.success) {
+    logger.warn("Page loaded via lenient section parse — some sections may be degraded", { pageId });
+    return lenientResult.data;
+  }
+
+  logger.error("Page data failed validation even after lenient section parse", {
+    pageId,
+    errors: lenientResult.error.flatten().fieldErrors,
+  });
+  return null;
 }
 
 export async function savePage(page: Page): Promise<boolean> {

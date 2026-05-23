@@ -21,6 +21,7 @@ import { SocialLinksEditor } from "./panels/SocialLinksEditor";
 import { FooterLinksEditor } from "./panels/FooterLinksEditor";
 import { SectionsPanel } from "./panels/SectionsPanel";
 import { DesignPanel } from "./panels/DesignPanel";
+import { PanelErrorBoundary } from "./PanelErrorBoundary";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -48,9 +49,7 @@ function PlaceholderPanel({ name }: { name: string }) {
   return (
     <div className="flex flex-col items-center justify-center py-12 text-center gap-3">
       <p className="text-muted-foreground font-medium">{name} panel</p>
-      <p className="text-xs text-muted-foreground/60">
-        Coming in Phase 8
-      </p>
+      <p className="text-xs text-muted-foreground/60">No page loaded</p>
     </div>
   );
 }
@@ -147,58 +146,70 @@ export function EditorSidebar({
 
         <ScrollArea className="flex-1 h-0" viewportRef={viewportRef}>
           <TabsContent value="content" className="m-0 p-4 sm:p-6">
-            {page ? (
-              <div className="space-y-6">
-                <ContentPanel page={page} storeApi={storeApi} />
-                <CTAPanel page={page} storeApi={storeApi} />
-                <div className="space-y-2">
-                  <h3 className="font-semibold text-sm">Social Links</h3>
-                  <SocialLinksEditor page={page} storeApi={storeApi} />
+            <PanelErrorBoundary>
+              {page ? (
+                <div className="space-y-6">
+                  <ContentPanel page={page} storeApi={storeApi} />
+                  <CTAPanel page={page} storeApi={storeApi} />
+                  <div className="space-y-2">
+                    <h3 className="font-semibold text-sm">Social Links</h3>
+                    <SocialLinksEditor page={page} storeApi={storeApi} />
+                  </div>
+                  <div className="space-y-2">
+                    <h3 className="font-semibold text-sm">Footer Links</h3>
+                    <FooterLinksEditor page={page} storeApi={storeApi} />
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <h3 className="font-semibold text-sm">Footer Links</h3>
-                  <FooterLinksEditor page={page} storeApi={storeApi} />
-                </div>
-              </div>
-            ) : (
-              <PlaceholderPanel name="Content" />
-            )}
+              ) : (
+                <PlaceholderPanel name="Content" />
+              )}
+            </PanelErrorBoundary>
           </TabsContent>
           <TabsContent value="sections" className="m-0 p-4 sm:p-6">
-            {page ? (
-              <SectionsPanel storeApi={storeApi} pageId={page.id} />
-            ) : (
-              <PlaceholderPanel name="Sections" />
-            )}
+            <PanelErrorBoundary>
+              {page ? (
+                <SectionsPanel storeApi={storeApi} pageId={page.id} />
+              ) : (
+                <PlaceholderPanel name="Sections" />
+              )}
+            </PanelErrorBoundary>
           </TabsContent>
           <TabsContent value="blog" className="m-0 p-4 sm:p-6">
-            {page ? (
-              <BlogPanel pageId={page.id} />
-            ) : (
-              <PlaceholderPanel name="Blog" />
-            )}
+            <PanelErrorBoundary>
+              {page ? (
+                <BlogPanel pageId={page.id} />
+              ) : (
+                <PlaceholderPanel name="Blog" />
+              )}
+            </PanelErrorBoundary>
           </TabsContent>
           <TabsContent value="design" className="m-0 p-4 sm:p-6">
-            {page ? (
-              <DesignPanel page={page} storeApi={storeApi} />
-            ) : (
-              <PlaceholderPanel name="Design" />
-            )}
+            <PanelErrorBoundary>
+              {page ? (
+                <DesignPanel page={page} storeApi={storeApi} />
+              ) : (
+                <PlaceholderPanel name="Design" />
+              )}
+            </PanelErrorBoundary>
           </TabsContent>
           <TabsContent value="settings" className="m-0 p-4 sm:p-6">
-            {page ? (
-              <SettingsPanel page={page} updatePage={updatePage} />
-            ) : (
-              <PlaceholderPanel name="Settings" />
-            )}
+            <PanelErrorBoundary>
+              {page ? (
+                <SettingsPanel page={page} updatePage={updatePage} />
+              ) : (
+                <PlaceholderPanel name="Settings" />
+              )}
+            </PanelErrorBoundary>
           </TabsContent>
           {isAdmin && (
             <TabsContent value="advanced" className="m-0 p-4 sm:p-6">
-              {page ? (
-                <AdvancedPanel page={page} updatePage={updatePage} />
-              ) : (
-                <PlaceholderPanel name="Advanced" />
-              )}
+              <PanelErrorBoundary>
+                {page ? (
+                  <AdvancedPanel page={page} updatePage={updatePage} />
+                ) : (
+                  <PlaceholderPanel name="Advanced" />
+                )}
+              </PanelErrorBoundary>
             </TabsContent>
           )}
         </ScrollArea>
