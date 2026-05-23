@@ -1,12 +1,7 @@
 [build]
 builder = "NIXPACKS"
-buildCommand = "npm ci && npm run build"
-
-[build.env]
-NPM_CONFIG_PRODUCTION = "false"
-
-[build.env]
-NODE_ENV = "development"
+buildCommand = "npm run build"
+nixpacksConfigPath = "nixpacks.toml"
 
 [deploy]
 startCommand = "npm run start:web"
@@ -15,6 +10,3 @@ healthcheckTimeout = 300
 numReplicas = 1
 restartPolicyType = "ON_FAILURE"
 restartPolicyMaxRetries = 10
-
-[deploy.env]
-NODE_ENV = "production"
