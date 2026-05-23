@@ -10,6 +10,7 @@ import { getSupabaseClient } from "@/lib/supabase/client";
 import { useAuthStore } from "@/store";
 import { createEditorStore } from "@/store";
 import { usePageCrud } from "@/hooks/editor/use-page-crud";
+import { checkIsAdmin } from "@/lib/supabase/queries";
 import { EditorLayout } from "@/components/editor/EditorLayout";
 import { LoadingScreen } from "@/components/shared/LoadingScreen";
 import type { EditorStoreApi } from "@/store";
@@ -43,6 +44,8 @@ export default function Edit() {
 
         setUser(session.user);
         setInitialized();
+        const isAdmin = await checkIsAdmin(session.user.id);
+        useAuthStore.getState().setAdmin(isAdmin);
         setIsAuthChecked(true);
       } catch {
         void navigate("/sign-in");

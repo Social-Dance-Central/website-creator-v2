@@ -71,9 +71,9 @@ const Blog = () => {
   const bgColor = page?.color_background || hslToCSS(SDC_DEFAULTS.colors.background);
   const textColor = page?.color_text || hslToCSS(SDC_DEFAULTS.colors.text);
   const primaryColor = page?.color_primary || hslToCSS(SDC_DEFAULTS.colors.primary);
-  const cardBg = page?.color_card_background || hslToCSS(SDC_DEFAULTS.colors.cardBackground);
-  const secondaryTextColor = page?.color_secondary_text || hslToCSS(SDC_DEFAULTS.colors.secondaryText);
-  const buttonTextColor = page?.color_button_text || hslToCSS(SDC_DEFAULTS.colors.buttonText);
+  const cardBg = page?.color_card || hslToCSS(SDC_DEFAULTS.colors.cardBackground);
+  const secondaryTextColor = page?.color_text_secondary || hslToCSS(SDC_DEFAULTS.colors.secondaryText);
+  const buttonTextColor = page?.color_primary || hslToCSS(SDC_DEFAULTS.colors.buttonText);
   const borderColor = page?.color_border || hslToCSS(SDC_DEFAULTS.colors.border);
 
   const effectiveColors = {

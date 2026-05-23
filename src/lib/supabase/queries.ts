@@ -24,9 +24,9 @@ export async function fetchPage(pageId: string): Promise<Page | null> {
     }
   }
 
-  // Fallback: load directly from the legacy flat pages table
+  // Fallback: load directly from pages_v2
   const { data, error } = await supabase
-    .from("pages")
+    .from("pages_v2")
     .select("*")
     .eq("id", pageId)
     .single();
@@ -38,8 +38,6 @@ export async function fetchPage(pageId: string): Promise<Page | null> {
 
   const result = pageSchema.safeParse(data);
   if (!result.success) {
-    // If strict validation fails, return the raw data cast as Page
-    // (legacy rows have extra/missing fields that Zod may reject)
     return data as unknown as Page;
   }
 
@@ -62,9 +60,9 @@ export async function savePage(page: Page): Promise<boolean> {
     return true;
   }
 
-  // Fallback: save directly to the legacy flat pages table
+  // Fallback: save directly to pages_v2
   const { error } = await supabase
-    .from("pages")
+    .from("pages_v2")
     .update(page as unknown as Record<string, unknown>)
     .eq("id", page.id);
 

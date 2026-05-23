@@ -15,7 +15,11 @@ import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 import { useUIStore } from "@/store";
 import { usePageCrud } from "@/hooks/editor/use-page-crud";
-import { getLatestBackup, isBackupNewer, saveBackup } from "@/lib/backup";
+import { getLatestBackup, isBackupNewer } from "@/lib/backup";
+import { useExport } from "@/hooks/editor/use-export";
+import { useBeforeUnload } from "@/hooks/editor/use-before-unload";
+import { useKeyboardShortcuts } from "@/hooks/editor/use-keyboard-shortcuts";
+import { useAutoBackup } from "@/hooks/editor/use-auto-backup";
 import { EditorToolbar } from "./EditorToolbar";
 import { EditorSidebar } from "./EditorSidebar";
 import { LivePreview } from "./LivePreview";
@@ -64,8 +68,13 @@ export function EditorLayout({ storeApi }: EditorLayoutProps) {
   const [focusSectionId, setFocusSectionId] = useState<string | null>(null);
   const [editorLanguage, setEditorLanguage] = useState<string>("en");
   const [isPublishing, setIsPublishing] = useState(false);
-  const [lastBackupTime, setLastBackupTime] = useState<Date | null>(null);
   const [recoverableBackup, setRecoverableBackup] = useState<BackupEntry | null>(null);
+
+  // Export / publish
+  const { startExport, isExporting } = useExport();
+
+  // Auto-backup (replaces inline setInterval)
+  const { lastBackupTime } = useAutoBackup(storeApi);
 
   // Subscribe to editor store directly
   const [page, setPageState] = useState<Page | null>(
@@ -110,17 +119,6 @@ export function EditorLayout({ storeApi }: EditorLayoutProps) {
     storeApi.temporal.getState().redo();
   }, [storeApi]);
 
-  // Escape exits fullscreen
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isFullScreenPreview) {
-        toggleFullScreenPreview();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => { window.removeEventListener("keydown", handleKeyDown); };
-  }, [isFullScreenPreview, toggleFullScreenPreview]);
-
   // Backup recovery: check once when page loads
   useEffect(() => {
     if (!page?.id) return;
@@ -129,18 +127,6 @@ export function EditorLayout({ storeApi }: EditorLayoutProps) {
       setRecoverableBackup(backup);
     }
   }, [page?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Auto-backup every 60 s when dirty
-  useEffect(() => {
-    if (!page?.id || !page.sections) return;
-    const interval = setInterval(() => {
-      if (storeApi.getState().saveStatus === "dirty") {
-        const result = saveBackup(page.id, page.sections ?? []);
-        if (result) setLastBackupTime(new Date(result.timestamp));
-      }
-    }, 60_000);
-    return () => { clearInterval(interval); };
-  }, [page?.id, page?.sections, storeApi]);
 
   /* v8 ignore start */
   const handleSidebarResize = (sizes: number[]) => {
@@ -175,15 +161,21 @@ export function EditorLayout({ storeApi }: EditorLayoutProps) {
     await savePage();
   }, [savePage]);
 
+  // Prevent tab close when there are unsaved changes
+  useBeforeUnload(storeApi);
+
+  // Keyboard shortcuts: Ctrl+S save, Ctrl+Z undo, Ctrl+Shift+Z redo, Escape exit fullscreen
+  useKeyboardShortcuts(storeApi, { onSave: () => { void handleSave(); } });
+
   const handlePublish = useCallback(async () => {
+    if (!page?.id) return;
     setIsPublishing(true);
     try {
-      // GitHub publish logic wired in Phase 7.
-      await Promise.resolve();
+      await startExport(page.id, page.github_repo_name ?? undefined);
     } finally {
       setIsPublishing(false);
     }
-  }, []);
+  }, [page?.id, page?.github_repo_name, startExport]);
 
   const handleRestoreBackup = useCallback(() => {
     if (!recoverableBackup) return;
@@ -213,7 +205,7 @@ export function EditorLayout({ storeApi }: EditorLayoutProps) {
         saveStatus={saveStatus}
         lastSavedAt={lastSavedAt}
         lastBackupTime={lastBackupTime}
-        isPublishing={isPublishing}
+        isPublishing={isPublishing || isExporting}
         canUndo={canUndo}
         canRedo={canRedo}
         historyCount={historyCount}

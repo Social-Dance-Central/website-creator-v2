@@ -88,7 +88,7 @@ function SortableSectionCard({ section, storeApi, pageId }: SortableSectionCardP
 
   const handleBackgroundChange = useCallback(
     (updates: Record<string, unknown>) => {
-      storeApi.getState().updateSectionContent(section.id, updates);
+      storeApi.getState().updateSection(section.id, updates);
     },
     [section.id, storeApi],
   );
