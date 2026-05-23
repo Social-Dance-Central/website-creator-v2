@@ -102,8 +102,8 @@ const BlogPost = ({
   const bgColor = page?.color_background || hslToCSS(SDC_DEFAULTS.colors.background);
   const textColor = page?.color_text || hslToCSS(SDC_DEFAULTS.colors.text);
   const primaryColor = page?.color_primary || hslToCSS(SDC_DEFAULTS.colors.primary);
-  const secondaryTextColor = page?.color_secondary_text || hslToCSS(SDC_DEFAULTS.colors.secondaryText);
-  const buttonTextColor = page?.color_button_text || hslToCSS(SDC_DEFAULTS.colors.buttonText);
+  const secondaryTextColor = page?.color_text_secondary || hslToCSS(SDC_DEFAULTS.colors.secondaryText);
+  const buttonTextColor = page?.color_primary || hslToCSS(SDC_DEFAULTS.colors.buttonText);
 
   const effectiveColors = {
     background: bgColor,
@@ -171,7 +171,7 @@ const BlogPost = ({
 
       {page?.show_bottom_cta !== false && page?.bottom_cta_all_pages && (page?.bottom_cta_label || page?.main_cta_label) && (
         <BottomCTA
-          ctaLabel={page.bottom_cta_label || page.main_cta_label || ""}
+          label={page.bottom_cta_label || page.main_cta_label || ""}
           onCTAClick={handleBottomCTA}
           primaryColor={toCSS(ctaColors.accent)}
           buttonTextColor={ctaColors.buttonText}
@@ -190,7 +190,7 @@ const BlogPost = ({
 
       {page?.show_floating_cta && page?.floating_cta_all_pages && (page?.floating_cta_label || page?.main_cta_label) && (
         <FloatingCTA
-          ctaLabel={page.floating_cta_label || page.main_cta_label || ""}
+          label={page.floating_cta_label || page.main_cta_label || ""}
           onCTAClick={handleFloatingCTA}
           primaryColor={toCSS(ctaColors.accent)}
           buttonTextColor={ctaColors.buttonText}

@@ -35,6 +35,7 @@ function getAlignmentClasses(alignment?: "left" | "center" | "right"): string {
 interface PublicLandingProps {
   page: Page | null;
   isPreview?: boolean;
+  previewLanguage?: string;
   onPreviewNavigate?: (slug: string | null) => void;
   onSectionClick?: (sectionId: string) => void;
   onBlogNavigate?: (slug: string) => void;
@@ -66,6 +67,7 @@ function renderContent(
 export function PublicLanding({
   page,
   isPreview = false,
+  previewLanguage,
   onPreviewNavigate,
   onSectionClick,
   onBlogNavigate,
@@ -271,6 +273,7 @@ export function PublicLanding({
         backgroundColor={toCSS(colors.background)}
         textColor={toCSS(colors.text)}
         primaryColor={toCSS(colors.primary)}
+        currentLanguage={previewLanguage}
         isPreview={isPreview}
         onPreviewNavigate={onPreviewNavigate}
       />

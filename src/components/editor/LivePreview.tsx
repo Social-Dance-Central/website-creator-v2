@@ -200,6 +200,7 @@ export function LivePreview({
               <SectionPagePreview
                 page={page}
                 slug={previewSlug}
+                previewLanguage={previewLanguage}
                 onPreviewNavigate={setPreviewSlug}
                 onSectionClick={onSectionClick ? handleSectionClick : undefined}
                 onBlogNavigate={handleBlogNavigate}
@@ -208,6 +209,7 @@ export function LivePreview({
               <PublicLanding
                 page={page}
                 isPreview={true}
+                previewLanguage={previewLanguage}
                 onPreviewNavigate={setPreviewSlug}
                 onSectionClick={onSectionClick ? handleSectionClick : undefined}
                 onBlogNavigate={handleBlogNavigate}

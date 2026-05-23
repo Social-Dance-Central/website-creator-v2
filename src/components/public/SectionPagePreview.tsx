@@ -29,6 +29,7 @@ function getAlignmentClasses(alignment?: "left" | "center" | "right"): string {
 interface SectionPagePreviewProps {
   page: Page | null;
   slug: string;
+  previewLanguage?: string;
   onPreviewNavigate?: (path: string | null) => void;
   onBlogNavigate?: (slug: string) => void;
   onSectionClick?: (sectionId: string) => void;
@@ -60,6 +61,7 @@ function renderSectionContent(
 export function SectionPagePreview({
   page,
   slug,
+  previewLanguage,
   onPreviewNavigate,
   onBlogNavigate,
   onSectionClick,
@@ -242,6 +244,7 @@ export function SectionPagePreview({
         backgroundColor={toCSS(colors.background)}
         textColor={toCSS(colors.text)}
         primaryColor={toCSS(colors.primary)}
+        currentLanguage={previewLanguage}
         isPreview={true}
         onPreviewNavigate={onPreviewNavigate}
       />

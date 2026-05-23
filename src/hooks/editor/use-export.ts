@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getSupabaseClient } from "@/lib/supabase/client";
 
@@ -64,7 +64,7 @@ export function useExport(): UseExportResult {
   const [error, setError] = useState<string | null>(null);
 
   // Poll for job status while in-progress
-  useQuery({
+  const { data: jobData, error: jobError } = useQuery({
     queryKey: ["export-job", jobId],
     queryFn: async (): Promise<ExportJobResponse> => {
       if (!jobId) throw new Error("No job ID");
@@ -80,22 +80,26 @@ export function useExport(): UseExportResult {
     },
     enabled: jobId != null && isInProgress(status),
     refetchInterval: 2000,
-    onSuccess(data: ExportJobResponse) {
-      setStatus(data.status);
-      if (data.status === "done") {
-        setResult(data.result);
-        setError(null);
-      } else if (data.status === "failed") {
-        setError(data.error);
-        setResult(null);
-      }
-    },
-    onError(err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      setError(msg);
-      setStatus("failed");
-    },
   });
+
+  useEffect(() => {
+    if (!jobData) return;
+    setStatus(jobData.status);
+    if (jobData.status === "done") {
+      setResult(jobData.result);
+      setError(null);
+    } else if (jobData.status === "failed") {
+      setError(jobData.error);
+      setResult(null);
+    }
+  }, [jobData]);
+
+  useEffect(() => {
+    if (!jobError) return;
+    const msg = jobError instanceof Error ? jobError.message : String(jobError);
+    setError(msg);
+    setStatus("failed");
+  }, [jobError]);
 
   const startExport = useCallback(async (pageId: string, targetRepo?: string) => {
     setStatus("queued");
