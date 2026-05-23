@@ -43,14 +43,13 @@ app.use(cors({ origin: isDev ? true : allowedOrigins }));
 
 // Core middleware
 app.use(requestId);
-app.use(globalLimiter);
 app.use(express.json({ limit: "10mb" }));
 
-// API routes
-app.use("/api/v1", healthRoutes);
-app.use("/api/v1", formRoutes);
-app.use("/api/v1", exportRoutes);
-app.use("/api/v1", mediaRoutes);
+// API routes (rate-limited; static assets are excluded)
+app.use("/api/v1", globalLimiter, healthRoutes);
+app.use("/api/v1", globalLimiter, formRoutes);
+app.use("/api/v1", globalLimiter, exportRoutes);
+app.use("/api/v1", globalLimiter, mediaRoutes);
 
 // Error handler (must be last before static/SPA)
 app.use(errorHandler);
