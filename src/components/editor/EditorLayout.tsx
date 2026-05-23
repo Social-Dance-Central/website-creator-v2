@@ -14,6 +14,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 import { useUIStore } from "@/store";
+import { usePageCrud } from "@/hooks/editor/use-page-crud";
 import { getLatestBackup, isBackupNewer, saveBackup } from "@/lib/backup";
 import { EditorToolbar } from "./EditorToolbar";
 import { EditorSidebar } from "./EditorSidebar";
@@ -56,6 +57,7 @@ interface EditorLayoutProps {
 export function EditorLayout({ storeApi }: EditorLayoutProps) {
   const { isFullScreenPreview, toggleFullScreenPreview, setActiveSectionId, activeSectionId } =
     useUIStore();
+  const { savePage } = usePageCrud(storeApi);
 
   const [mobileEditorOpen, setMobileEditorOpen] = useState(false);
   const [sidebarSize] = useState<number>(getInitialSidebarSize);
@@ -170,16 +172,8 @@ export function EditorLayout({ storeApi }: EditorLayoutProps) {
   }, []);
 
   const handleSave = useCallback(async () => {
-    storeApi.getState().markSaving();
-    try {
-      // Actual persistence logic will be wired by the page component (Phase 7).
-      // For now, optimistically mark saved.
-      await Promise.resolve();
-      storeApi.getState().markSaved();
-    } catch {
-      storeApi.getState().markError();
-    }
-  }, [storeApi]);
+    await savePage();
+  }, [savePage]);
 
   const handlePublish = useCallback(async () => {
     setIsPublishing(true);
