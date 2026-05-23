@@ -32,10 +32,41 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
         .limit(10);
 
       if (error) throw error;
-      if (rows.length === 0) return;
 
       const { data: { user } } = await supabase.auth.getUser();
-      const ownedRow = rows.find((r: { owner_id: string }) => r.owner_id === user?.id) ?? rows[0];
+      if (!user) throw new Error("Not authenticated");
+
+      // If no pages exist for this user, create a starter page
+      if (rows.length === 0 || !rows.find((r: { owner_id: string }) => r.owner_id === user.id)) {
+        const { data: newPage, error: createError } = await supabase
+          .from("pages_v2")
+          .insert({
+            owner_id: user.id,
+            slug: "my-site",
+            status: "draft",
+            default_locale: "en",
+            hero_layout: "centered",
+            hero_content: { title: "My Website", tagline: "Welcome" },
+            social_links: [],
+          })
+          .select("id")
+          .single();
+
+        if (createError) throw createError;
+
+        // Create the required page_settings row
+        await supabase
+          .from("page_settings")
+          .insert({ page_id: newPage.id, settings: {} });
+
+        const page = await fetchPage(newPage.id);
+        if (page) {
+          store.getState().setPage(page);
+        }
+        return;
+      }
+
+      const ownedRow = rows.find((r: { owner_id: string }) => r.owner_id === user.id) ?? rows[0];
 
       const page = await fetchPage((ownedRow as { id: string }).id);
       if (page) {
