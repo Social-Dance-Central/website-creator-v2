@@ -28,28 +28,28 @@ const PagePreview = () => {
           .select("*");
 
         if (error) {
-          console.error("Error fetching pages:", error);
+          // Error fetching pages
           setNotFound(true);
           setIsLoading(false);
           return;
         }
 
-        const matchedPage = data?.find((p: Record<string, unknown>) => generateSlug(p.title as string) === slug);
+        const matchedPage = (data as Record<string, unknown>[]).find((p) => generateSlug(p.title as string) === slug);
 
         if (matchedPage) {
           setPage(matchedPage as unknown as Page);
         } else {
           setNotFound(true);
         }
-      } catch (error) {
-        console.error("Error:", error);
+      } catch {
+        // Error fetching page
         setNotFound(true);
       } finally {
         setIsLoading(false);
       }
     };
 
-    fetchPage();
+    void fetchPage();
   }, [slug]);
 
   if (isLoading) {

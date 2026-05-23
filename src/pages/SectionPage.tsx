@@ -20,7 +20,7 @@ import { NavigationHeader } from "@/components/public/navigation/NavigationHeade
 import { FooterSection } from "@/components/public/FooterSection";
 import { BottomCTA } from "@/components/public/BottomCTA";
 import { FloatingCTA } from "@/components/public/FloatingCTA";
-import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
+import type { Page, Section } from "@/types";
 
 function getAlignmentClasses(alignment?: "left" | "center" | "right"): string {
   switch (alignment) {
@@ -64,11 +64,13 @@ const SectionPage = ({
     const fetchPage = async () => {
       setLoading(true);
 
-      const { data, error } = await supabase
+      const supaResult = await supabase
         .from("pages_v2")
         .select("*")
         .limit(1)
         .single();
+      const data: Record<string,unknown> | null = supaResult.data as Record<string,unknown> | null;
+      const error: { message: string } | null = supaResult.error as { message: string } | null;
 
       if (error || !data) {
         setNotFound(true);
@@ -80,7 +82,7 @@ const SectionPage = ({
       setLoading(false);
     };
 
-    fetchPage();
+    void fetchPage();
   }, [pageProp]);
 
   const sections = useMemo(() => page?.sections ?? [], [page]);
@@ -148,16 +150,16 @@ const SectionPage = ({
       : translatedPage?.seo_title || translatedPage?.title,
     description: mainSection?.description || translatedPage?.seo_description,
     favicon: page?.favicon,
-    ogTitle: mainSection?.label || translatedPage?.og_title || translatedPage?.title,
-    ogDescription: mainSection?.description || translatedPage?.og_description || translatedPage?.seo_description,
-    ogImage: translatedPage?.og_image,
-    ogImageAlt: translatedPage?.og_image_alt,
+    ogTitle: mainSection?.label ?? (translatedPage?.og_title as string | undefined) ?? translatedPage?.title,
+    ogDescription: mainSection?.description ?? (translatedPage?.og_description as string | undefined) ?? translatedPage?.seo_description,
+    ogImage: translatedPage?.og_image as string | undefined,
+    ogImageAlt: translatedPage?.og_image_alt as string | undefined,
     canonicalUrl: page?.canonical_url
-      ? `${page.canonical_url.replace(/\/+$/, '')}/${slug}`
+      ? `${String(page.canonical_url ?? '').replace(/\/+$/, '')}/${slug ?? ''}`
       : undefined,
-    robotsIndex: page?.robots_index,
-    robotsFollow: page?.robots_follow,
-    twitterCardType: page?.twitter_card_type,
+    robotsIndex: page != null ? (page as unknown as Record<string, unknown>).robots_index as boolean | undefined : undefined,
+    robotsFollow: page != null ? (page as unknown as Record<string, unknown>).robots_follow as boolean | undefined : undefined,
+    twitterCardType: page?.twitter_card_type as string | undefined,
     enabledLanguages,
     defaultLanguage,
     currentLanguage,

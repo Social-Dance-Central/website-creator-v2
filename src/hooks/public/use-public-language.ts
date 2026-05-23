@@ -28,7 +28,7 @@ interface UsePublicLanguageReturn {
 const detectBrowserLanguage = (enabledLanguages: string[]): string | null => {
   if (typeof navigator === "undefined") return null;
 
-  const browserLanguages = navigator.languages || [navigator.language];
+  const browserLanguages = navigator.languages.length > 0 ? navigator.languages : [navigator.language];
 
   for (const browserLang of browserLanguages) {
     const exactMatch = enabledLanguages.find(
@@ -134,7 +134,7 @@ export const usePublicLanguage = ({ page, forcedLanguage }: UsePublicLanguageOpt
     };
 
     window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
+    return () => { window.removeEventListener("popstate", handlePopState); };
   }, [enabledLanguages, defaultLanguage]);
 
   const isDefaultLanguage = currentLanguage === defaultLanguage;
@@ -170,8 +170,9 @@ export const usePublicLanguage = ({ page, forcedLanguage }: UsePublicLanguageOpt
       }
 
       const sectionTranslation = page.translations?.[currentLanguage]?.sections?.[sectionId];
-      if (sectionTranslation?.content && (sectionTranslation.content as Record<string, unknown>)[field] !== undefined) {
-        return (sectionTranslation.content as Record<string, unknown>)[field];
+      const stContent = sectionTranslation.content as Record<string, unknown>;
+      if (stContent[field] !== undefined) {
+        return stContent[field];
       }
 
       return (section.content as Record<string, unknown>)[field];
@@ -203,7 +204,7 @@ export const usePublicLanguage = ({ page, forcedLanguage }: UsePublicLanguageOpt
     };
 
     if (translation.sections && page.sections) {
-      translatedPage.sections = (page.sections as Section[]).map((section: Section) => {
+      translatedPage.sections = (page.sections ?? []).map((section: Section) => {
         const sectionTranslation = translation.sections?.[section.id];
         if (!sectionTranslation) return section;
 

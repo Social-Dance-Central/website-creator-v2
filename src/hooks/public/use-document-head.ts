@@ -29,14 +29,14 @@ export const useDocumentHead = (options: DocumentHeadOptions) => {
     }
 
     const faviconUrl = options.favicon || SDC_DEFAULTS.favicon;
-    let faviconLink = document.querySelector("link[rel='icon']") as HTMLLinkElement;
-    if (faviconLink) {
-      faviconLink.href = faviconUrl;
+    const existingFavicon = document.querySelector<HTMLLinkElement>("link[rel='icon']");
+    if (existingFavicon !== null) {
+      existingFavicon.href = faviconUrl;
     } else {
-      faviconLink = document.createElement("link");
-      faviconLink.rel = "icon";
-      faviconLink.href = faviconUrl;
-      document.head.appendChild(faviconLink);
+      const newFavicon = document.createElement("link");
+      newFavicon.rel = "icon";
+      newFavicon.href = faviconUrl;
+      document.head.appendChild(newFavicon);
     }
 
     if (options.themeColor) {
@@ -69,14 +69,14 @@ export const useDocumentHead = (options: DocumentHeadOptions) => {
     updateMetaTag("og:type", options.ogType || "website", true);
 
     if (options.canonicalUrl) {
-      let canonicalLink = document.querySelector("link[rel='canonical']") as HTMLLinkElement;
-      if (canonicalLink) {
-        canonicalLink.href = options.canonicalUrl;
+      const existingCanonical = document.querySelector<HTMLLinkElement>("link[rel='canonical']");
+      if (existingCanonical !== null) {
+        existingCanonical.href = options.canonicalUrl;
       } else {
-        canonicalLink = document.createElement("link");
-        canonicalLink.rel = "canonical";
-        canonicalLink.href = options.canonicalUrl;
-        document.head.appendChild(canonicalLink);
+        const newCanonical = document.createElement("link");
+        newCanonical.rel = "canonical";
+        newCanonical.href = options.canonicalUrl;
+        document.head.appendChild(newCanonical);
       }
     } else {
       const canonicalLink = document.querySelector("link[rel='canonical']");
@@ -94,7 +94,7 @@ export const useDocumentHead = (options: DocumentHeadOptions) => {
     updateMetaTag("twitter:card", twitterCardType);
 
     const existingHreflangs = document.querySelectorAll("link[rel='alternate'][hreflang]");
-    existingHreflangs.forEach((link) => link.remove());
+    existingHreflangs.forEach((link) => { link.remove(); });
 
     if (options.enabledLanguages && options.enabledLanguages.length > 1) {
       const baseUrl = options.canonicalUrl || window.location.origin + window.location.pathname;
@@ -120,7 +120,7 @@ export const useDocumentHead = (options: DocumentHeadOptions) => {
       updateMetaTag("og:locale", getOgLocale(currentLang), true);
 
       const existingLocaleAlternates = document.querySelectorAll('meta[property="og:locale:alternate"]');
-      existingLocaleAlternates.forEach((meta) => meta.remove());
+      existingLocaleAlternates.forEach((meta) => { meta.remove(); });
 
       options.enabledLanguages
         .filter((lang) => lang !== currentLang)
@@ -191,19 +191,19 @@ function updateMetaTag(name: string, content: string, isProperty = false) {
     ? `meta[property="${name}"]`
     : `meta[name="${name}"]`;
 
-  let meta = document.querySelector(selector) as HTMLMetaElement;
+  const existingMeta = document.querySelector<HTMLMetaElement>(selector);
 
-  if (meta) {
-    meta.content = content;
+  if (existingMeta !== null) {
+    existingMeta.content = content;
   } else {
-    meta = document.createElement("meta");
+    const newMeta = document.createElement("meta");
     if (isProperty) {
-      meta.setAttribute("property", name);
+      newMeta.setAttribute("property", name);
     } else {
-      meta.name = name;
+      newMeta.name = name;
     }
-    meta.content = content;
-    document.head.appendChild(meta);
+    newMeta.content = content;
+    document.head.appendChild(newMeta);
   }
 }
 

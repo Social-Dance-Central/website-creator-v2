@@ -59,7 +59,7 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
           .from("page_settings")
           .insert({ page_id: newPage.id, settings: {} });
 
-        const page = await fetchPage(newPage.id);
+        const page = await fetchPage(String(newPage.id));
         if (page) {
           store.getState().setPage(page);
         }

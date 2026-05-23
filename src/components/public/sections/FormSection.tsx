@@ -324,7 +324,7 @@ export default function FormSection({
                   id={field.id}
                   checked={!!value}
                   onCheckedChange={(checked) => {
-                    setFormData((prev) => ({ ...prev, [field.id]: checked === true }));
+                    setFormData((prev) => ({ ...prev, [field.id]: checked !== "indeterminate" && checked }));
                   }}
                   className="border-border bg-card data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                 />
