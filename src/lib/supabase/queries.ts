@@ -134,9 +134,8 @@ export async function checkIsAdmin(userId: string): Promise<boolean> {
     .from("user_roles")
     .select("role")
     .eq("user_id", userId)
-    .single();
+    .maybeSingle();
 
   if (response.error) return false;
-  const row = response.data as { role: string };
-  return row.role === "admin";
+  return response.data?.role === "admin";
 }
