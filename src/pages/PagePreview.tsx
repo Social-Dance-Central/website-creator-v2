@@ -24,7 +24,7 @@ const PagePreview = () => {
 
       try {
         const { data, error } = await supabase
-          .from("pages")
+          .from("pages_v2")
           .select("*");
 
         if (error) {

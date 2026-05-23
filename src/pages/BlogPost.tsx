@@ -53,7 +53,7 @@ const BlogPost = ({
 
     const fetchPageForStyling = async () => {
       const { data: pageData } = await supabase
-        .from("pages")
+        .from("pages_v2")
         .select("*")
         .limit(1)
         .maybeSingle();

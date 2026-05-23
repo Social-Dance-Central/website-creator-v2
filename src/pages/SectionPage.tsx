@@ -65,7 +65,7 @@ const SectionPage = ({
       setLoading(true);
 
       const { data, error } = await supabase
-        .from("pages")
+        .from("pages_v2")
         .select("*")
         .limit(1)
         .single();
