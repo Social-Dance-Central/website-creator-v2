@@ -26,7 +26,7 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
 
       // Resolve the user's default page id from the pages table
       const { data: rows, error } = await supabase
-        .from("pages")
+        .from("pages_v2")
         .select("id, owner_id, updated_at")
         .order("updated_at", { ascending: false })
         .limit(10);
