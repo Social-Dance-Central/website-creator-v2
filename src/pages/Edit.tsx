@@ -10,18 +10,8 @@ import { getSupabaseClient } from "@/lib/supabase/client";
 import { useAuthStore } from "@/store";
 import { createEditorStore } from "@/store";
 import { EditorLayout } from "@/components/editor/EditorLayout";
+import { LoadingScreen } from "@/components/shared/LoadingScreen";
 import type { EditorStoreApi } from "@/store";
-
-function LoadingScreen() {
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="flex flex-col items-center gap-3">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-        <p className="text-sm text-muted-foreground">Loading editor...</p>
-      </div>
-    </div>
-  );
-}
 
 export default function Edit() {
   const navigate = useNavigate();
@@ -78,7 +68,7 @@ export default function Edit() {
   }, [navigate, setUser, setLoading, setInitialized, isInitialized]);
 
   if (!isAuthChecked) {
-    return <LoadingScreen />;
+    return <LoadingScreen message="Loading editor..." />;
   }
 
   return <EditorLayout storeApi={storeApiRef.current} />;

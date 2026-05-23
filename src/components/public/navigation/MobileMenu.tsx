@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { ChevronDown } from "lucide-react";
 import { toCSS } from "@/lib/colors";
 import type { NavItem } from "./NavigationHeader";

@@ -1,0 +1,206 @@
+import { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router";
+import { getSupabaseClient } from "@/lib/supabase/client";
+import { LoadingScreen } from "@/components/shared/LoadingScreen";
+import { Button } from "@/components/ui/button";
+import type { BlogPost as BlogPostType, Page, Section } from "@/types";
+import { useDocumentHead } from "@/hooks/public/use-document-head";
+import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
+import { useStyleSettings } from "@/hooks/public/use-style-settings";
+import { toCSS } from "@/lib/colors";
+import { SDC_DEFAULTS, hslToCSS } from "@/lib/public/branding-defaults";
+import { NavigationHeader } from "@/components/public/navigation/NavigationHeader";
+import { BottomCTA } from "@/components/public/BottomCTA";
+import { FloatingCTA } from "@/components/public/FloatingCTA";
+import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
+import { BlogPostContent } from "@/components/public/blog/BlogPostContent";
+
+interface BlogPostProps {
+  page?: Page;
+  blogSlug?: string;
+  isPreview?: boolean;
+  onPreviewNavigate?: (slug: string | null) => void;
+}
+
+const BlogPost = ({
+  page: pageProp,
+  blogSlug,
+  isPreview = false,
+  onPreviewNavigate,
+}: BlogPostProps) => {
+  const params = useParams<{ slug: string }>();
+  const navigate = useNavigate();
+  const slug = blogSlug || params.slug;
+  const [post, setPost] = useState<BlogPostType | null>(null);
+  const [fetchedPage, setFetchedPage] = useState<Page | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const page = pageProp || fetchedPage;
+
+  useDocumentHead({
+    title: post?.seo_title || post?.title || "Blog Post",
+    description: post?.seo_description || post?.excerpt || "",
+    favicon: page?.favicon,
+    ogImage: post?.featured_image || undefined,
+    ogImageAlt: post?.featured_image_alt,
+    twitterCardType: page?.twitter_card_type,
+    themeColor: page?.color_background || hslToCSS(SDC_DEFAULTS.colors.background),
+  });
+
+  useEffect(() => {
+    if (pageProp) return;
+    const supabase = getSupabaseClient();
+
+    const fetchPageForStyling = async () => {
+      const { data: pageData } = await supabase
+        .from("pages")
+        .select("*")
+        .limit(1)
+        .maybeSingle();
+
+      if (pageData) {
+        setFetchedPage(pageData as unknown as Page);
+      }
+    };
+    fetchPageForStyling();
+  }, [pageProp]);
+
+  useEffect(() => {
+    const supabase = getSupabaseClient();
+    const fetchPost = async () => {
+      let query = supabase
+        .from("blog_posts")
+        .select("*")
+        .eq("slug", slug);
+
+      if (!isPreview) {
+        query = query.eq("published", true);
+      }
+
+      const { data: postData } = await query.maybeSingle();
+
+      if (postData) {
+        setPost(postData as unknown as BlogPostType);
+      }
+      setLoading(false);
+    };
+
+    if (slug) {
+      fetchPost();
+    }
+  }, [slug, isPreview]);
+
+  const formatDate = (dateString: string | null) => {
+    if (!dateString) return "";
+    return new Date(dateString).toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    });
+  };
+
+  const bgColor = page?.color_background || hslToCSS(SDC_DEFAULTS.colors.background);
+  const textColor = page?.color_text || hslToCSS(SDC_DEFAULTS.colors.text);
+  const primaryColor = page?.color_primary || hslToCSS(SDC_DEFAULTS.colors.primary);
+  const secondaryTextColor = page?.color_secondary_text || hslToCSS(SDC_DEFAULTS.colors.secondaryText);
+  const buttonTextColor = page?.color_button_text || hslToCSS(SDC_DEFAULTS.colors.buttonText);
+
+  const effectiveColors = {
+    background: bgColor,
+    text: textColor,
+    primary: primaryColor,
+    secondaryText: secondaryTextColor,
+  };
+
+  const ctaColors = useEffectiveColors(page || {});
+  const styleSettings = useStyleSettings(page || {});
+  const { handleBottomCTA, handleFloatingCTA } = useCTAHandlers({
+    page: page || ({} as Page),
+    isPreview,
+  });
+
+  if (loading) {
+    return (
+      <div
+        className="min-h-screen flex items-center justify-center"
+        style={{ backgroundColor: bgColor }}
+      >
+        <LoadingScreen />
+      </div>
+    );
+  }
+
+  if (!post) {
+    return (
+      <div
+        className="min-h-screen flex flex-col items-center justify-center gap-4"
+        style={{ backgroundColor: bgColor, color: textColor }}
+      >
+        <h1 className="text-2xl font-bold">Post Not Found</h1>
+        <p style={{ color: secondaryTextColor }}>
+          This blog post doesn't exist or isn't published.
+        </p>
+        <Button
+          style={{ backgroundColor: primaryColor, color: buttonTextColor }}
+          onClick={() => navigate("/blog")}
+        >
+          Back to Blog
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen" style={{ overflowX: 'clip', backgroundColor: bgColor, color: textColor } as React.CSSProperties}>
+      <NavigationHeader
+        logo={page?.logo || SDC_DEFAULTS.logo}
+        logoAlt={page?.logo_alt}
+        sections={(page?.sections || []) as Section[]}
+        backgroundColor={bgColor}
+        textColor={textColor}
+        primaryColor={primaryColor}
+        isPreview={isPreview}
+        onPreviewNavigate={onPreviewNavigate}
+      />
+
+      <BlogPostContent
+        post={post}
+        effectiveColors={effectiveColors}
+        formatDate={formatDate}
+      />
+
+      {page?.show_bottom_cta !== false && page?.bottom_cta_all_pages && (page?.bottom_cta_label || page?.main_cta_label) && (
+        <BottomCTA
+          ctaLabel={page.bottom_cta_label || page.main_cta_label || ""}
+          onCTAClick={handleBottomCTA}
+          primaryColor={toCSS(ctaColors.accent)}
+          buttonTextColor={ctaColors.buttonText}
+          animationType={styleSettings.ctaAnimationType}
+          buttonStyle={styleSettings.buttonStyle}
+          gradientEnd={toCSS(ctaColors.gradientEnd)}
+          heading={page.bottom_cta_heading || "Ready to Join?"}
+          description={page.bottom_cta_description || "Don't miss out on this amazing experience. Secure your spot now!"}
+          bgType={page.bottom_cta_bg_type || "default"}
+          bgColor={page.bottom_cta_bg_color || "#1F2937"}
+          bgGradientStart={page.bottom_cta_bg_gradient_start || "#3B82F6"}
+          bgGradientEnd={page.bottom_cta_bg_gradient_end || "#8B5CF6"}
+          bgImage={page.bottom_cta_bg_image}
+        />
+      )}
+
+      {page?.show_floating_cta && page?.floating_cta_all_pages && (page?.floating_cta_label || page?.main_cta_label) && (
+        <FloatingCTA
+          ctaLabel={page.floating_cta_label || page.main_cta_label || ""}
+          onCTAClick={handleFloatingCTA}
+          primaryColor={toCSS(ctaColors.accent)}
+          buttonTextColor={ctaColors.buttonText}
+          animationType={styleSettings.ctaAnimationType}
+          buttonStyle={styleSettings.buttonStyle}
+          gradientEnd={toCSS(ctaColors.gradientEnd)}
+        />
+      )}
+    </div>
+  );
+};
+
+export default BlogPost;
