@@ -1,6 +1,9 @@
 [build]
 builder = "NIXPACKS"
-buildCommand = "npm run build"
+buildCommand = "npm ci && npm run build"
+
+[build.env]
+NPM_CONFIG_PRODUCTION = "false"
 
 [build.env]
 NODE_ENV = "development"
