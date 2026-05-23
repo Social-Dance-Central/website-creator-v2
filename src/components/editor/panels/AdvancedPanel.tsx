@@ -12,8 +12,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Globe, GitBranch, Download, Cookie } from "lucide-react";
-import { SEOPanel } from "./SEOPanel";
+import { GitBranch, Download, Cookie } from "lucide-react";
 import type { Page } from "@/types";
 
 interface AdvancedPanelProps {
@@ -24,20 +23,7 @@ interface AdvancedPanelProps {
 export function AdvancedPanel({ page, updatePage }: AdvancedPanelProps) {
   return (
     <div className="space-y-2">
-      <Accordion type="multiple" defaultValue={["seo"]} className="space-y-2">
-
-        {/* SEO */}
-        <AccordionItem value="seo" className="border rounded-lg px-3">
-          <AccordionTrigger className="text-sm font-medium py-3 hover:no-underline">
-            <span className="flex items-center gap-2">
-              <Globe className="h-4 w-4 text-muted-foreground" />
-              SEO
-            </span>
-          </AccordionTrigger>
-          <AccordionContent className="pb-4">
-            <SEOPanel page={page} updatePage={updatePage} />
-          </AccordionContent>
-        </AccordionItem>
+      <Accordion type="multiple" defaultValue={["github"]} className="space-y-2">
 
         {/* GitHub */}
         <AccordionItem value="github" className="border rounded-lg px-3">

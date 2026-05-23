@@ -3,6 +3,7 @@
  * @description Settings tab — language management and switcher appearance.
  */
 
+import { FooterInfoEditor } from "./FooterInfoEditor";
 import { LanguageEditor } from "./LanguageEditor";
 import type { Page } from "@/types";
 
@@ -14,6 +15,7 @@ interface SettingsPanelProps {
 export function SettingsPanel({ page, updatePage }: SettingsPanelProps) {
   return (
     <div className="space-y-6">
+      <FooterInfoEditor page={page} updatePage={updatePage} />
       <LanguageEditor page={page} updatePage={updatePage} />
     </div>
   );

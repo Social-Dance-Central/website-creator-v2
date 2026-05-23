@@ -10,7 +10,8 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Palette, Type, Sparkles, Square } from "lucide-react";
+import { Palette, Type, Sparkles, Square, Paintbrush } from "lucide-react";
+import { ThemesEditor } from "./ThemesEditor";
 import { ColorsEditor } from "./ColorsEditor";
 import { TypographyEditor } from "./TypographyEditor";
 import { AnimationEditor } from "./AnimationEditor";
@@ -25,7 +26,19 @@ interface DesignPanelProps {
 
 export function DesignPanel({ page, storeApi }: DesignPanelProps) {
   return (
-    <Accordion type="multiple" defaultValue={["colors"]} className="w-full">
+    <Accordion type="multiple" defaultValue={["themes", "colors"]} className="w-full">
+      <AccordionItem value="themes">
+        <AccordionTrigger className="text-sm font-medium">
+          <span className="flex items-center gap-2">
+            <Paintbrush className="h-4 w-4" />
+            Themes
+          </span>
+        </AccordionTrigger>
+        <AccordionContent>
+          <ThemesEditor page={page} storeApi={storeApi} />
+        </AccordionContent>
+      </AccordionItem>
+
       <AccordionItem value="colors">
         <AccordionTrigger className="text-sm font-medium">
           <span className="flex items-center gap-2">
