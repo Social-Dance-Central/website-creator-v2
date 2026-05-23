@@ -39,7 +39,7 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
       if (!user) throw new Error("Not authenticated");
 
       // If query failed or no pages exist for this user, create a starter page
-      if (rowsError || rows.length === 0 || !rows.find((r: { owner_id: string }) => r.owner_id === user.id)) {
+      if (rowsError || !rows || rows.length === 0 || !rows.find((r: { owner_id: string }) => r.owner_id === user.id)) {
         const { data: newPage, error: createError } = await supabase
           .from("pages_v2")
           .insert({
