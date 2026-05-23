@@ -21,12 +21,12 @@ export function useCTAHandlers({ page, isPreview = false }: UseCTAHandlersProps)
 
     if (ctaType === "whatsapp") {
       if (isPreview) return;
-      window.open(`https://wa.me/${ctaTarget?.replace(/[^0-9]/g, "")}`, "_blank");
+      window.open(`https://wa.me/${(ctaTarget ?? "").replace(/[^0-9]/g, "")}`, "_blank");
     } else if (ctaType === "url") {
       if (isPreview) return;
       window.open(normalizeUrl(ctaTarget || ""), "_blank");
     } else if (ctaType === "scroll-to-section") {
-      const element = document.getElementById(`section-${ctaTarget}`);
+      const element = document.getElementById(`section-${ctaTarget ?? ""}`);
       if (element) {
         element.scrollIntoView({ behavior: "smooth" });
       }

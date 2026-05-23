@@ -20,13 +20,13 @@ const SignIn = () => {
     const checkUser = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
-        navigate("/edit");
+        void navigate("/edit");
       }
     };
-    checkUser();
+    void checkUser();
   }, [navigate]);
 
-  const handleMagicLink = async (e: React.FormEvent) => {
+  const handleMagicLink = async (e: React.SyntheticEvent) => {
     e.preventDefault();
     setIsLoading(true);
     const supabase = getSupabaseClient();
@@ -90,7 +90,7 @@ const SignIn = () => {
           variant="ghost"
           size="sm"
           className="absolute top-4 left-4"
-          onClick={() => navigate("/")}
+          onClick={() => { void navigate("/"); }}
         >
           <ArrowLeft className="h-4 w-4 mr-1" />
           Back
@@ -109,7 +109,7 @@ const SignIn = () => {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleMagicLink} className="space-y-4">
+          <form onSubmit={(e) => { void handleMagicLink(e); }} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input
@@ -117,7 +117,7 @@ const SignIn = () => {
                 type="email"
                 placeholder="you@example.com"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => { setEmail(e.target.value); }}
                 required
                 disabled={isLoading}
               />

@@ -12,7 +12,7 @@ const AuthCallback = () => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
         if (event === "SIGNED_IN" && session) {
-          navigate("/edit", { replace: true });
+          void navigate("/edit", { replace: true });
         }
       }
     );
@@ -21,10 +21,10 @@ const AuthCallback = () => {
     const error = hashParams.get("error_description");
     if (error) {
       toast.error(decodeURIComponent(error));
-      navigate("/sign-in", { replace: true });
+      void navigate("/sign-in", { replace: true });
     }
 
-    return () => subscription.unsubscribe();
+    return () => { subscription.unsubscribe(); };
   }, [navigate]);
 
   return (

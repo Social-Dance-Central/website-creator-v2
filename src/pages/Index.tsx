@@ -8,50 +8,50 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-[#0a0f1a] relative overflow-hidden">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(30)].map((_, i) => (
+        {Array.from({length:30}).map((_, i) => (
           <div
-            key={`bright-${i}`}
+            key={`bright-${String(i)}`}
             className="absolute rounded-full"
             style={{
               width: '2px',
               height: '2px',
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
+              left: `${String(Math.random() * 100)}%`,
+              top: `${String(Math.random() * 100)}%`,
               backgroundColor: 'white',
               boxShadow: '0 0 4px 1px rgba(255,255,255,0.6), 0 0 8px 2px rgba(55,219,224,0.3)',
-              animation: `pulse ${1.5 + Math.random() * 2}s ease-in-out infinite`,
-              animationDelay: `${Math.random() * 2}s`,
+              animation: `pulse ${String(1.5 + Math.random() * 2)}s ease-in-out infinite`,
+              animationDelay: `${String(Math.random() * 2)}s`,
             }}
           />
         ))}
-        {[...Array(60)].map((_, i) => (
+        {Array.from({length:60}).map((_, i) => (
           <div
-            key={`medium-${i}`}
+            key={`medium-${String(i)}`}
             className="absolute rounded-full"
             style={{
               width: '1.5px',
               height: '1.5px',
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
+              left: `${String(Math.random() * 100)}%`,
+              top: `${String(Math.random() * 100)}%`,
               backgroundColor: 'rgba(255,255,255,0.8)',
               boxShadow: '0 0 3px 0.5px rgba(255,255,255,0.5)',
-              animation: `pulse ${2 + Math.random() * 2}s ease-in-out infinite`,
-              animationDelay: `${Math.random() * 3}s`,
+              animation: `pulse ${String(2 + Math.random() * 2)}s ease-in-out infinite`,
+              animationDelay: `${String(Math.random() * 3)}s`,
             }}
           />
         ))}
-        {[...Array(80)].map((_, i) => (
+        {Array.from({length:80}).map((_, i) => (
           <div
-            key={`faint-${i}`}
+            key={`faint-${String(i)}`}
             className="absolute rounded-full"
             style={{
               width: '1px',
               height: '1px',
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
+              left: `${String(Math.random() * 100)}%`,
+              top: `${String(Math.random() * 100)}%`,
               backgroundColor: 'rgba(255,255,255,0.5)',
-              animation: `pulse ${2.5 + Math.random() * 2}s ease-in-out infinite`,
-              animationDelay: `${Math.random() * 4}s`,
+              animation: `pulse ${String(2.5 + Math.random() * 2)}s ease-in-out infinite`,
+              animationDelay: `${String(Math.random() * 4)}s`,
             }}
           />
         ))}
@@ -106,7 +106,7 @@ const Index = () => {
         </p>
 
         <Button
-          onClick={() => navigate("/sign-in")}
+          onClick={() => { void navigate("/sign-in"); }}
           size="lg"
           className="bg-[#1B62F3] hover:bg-[#1B62F3]/90 text-white px-8 py-6 text-lg font-semibold rounded-lg shadow-lg shadow-[#1B62F3]/30 transition-all duration-300 hover:shadow-xl hover:shadow-[#1B62F3]/40 hover:scale-105"
         >

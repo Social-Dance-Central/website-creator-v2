@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { LoadingScreen } from "@/components/shared/LoadingScreen";
-import type { BlogPost, Page, Section } from "@/types";
+import type { BlogPost, Page } from "@/types";
 import { useDocumentHead } from "@/hooks/public/use-document-head";
 import { SDC_DEFAULTS, hslToCSS } from "@/lib/public/branding-defaults";
 import { NavigationHeader } from "@/components/public/navigation/NavigationHeader";
@@ -13,7 +13,7 @@ const Blog = () => {
   const [loading, setLoading] = useState(true);
 
   useDocumentHead({
-    title: page ? `Blog - ${page.title}` : "Blog",
+    title: page ? `Blog - ${page.title ?? ""}` : "Blog",
     description: page?.seo_description || "Read our latest blog posts",
     favicon: page?.favicon,
     themeColor: page?.color_background || hslToCSS(SDC_DEFAULTS.colors.background),
@@ -22,17 +22,18 @@ const Blog = () => {
   useEffect(() => {
     const supabase = getSupabaseClient();
     const fetchPageForStyling = async () => {
-      const { data: pageData } = await supabase
+      const result = await supabase
         .from("pages_v2")
         .select("*")
         .limit(1)
         .maybeSingle();
+      const pageData: Record<string,unknown> | null = result.data as Record<string,unknown> | null;
 
       if (pageData) {
         setPage(pageData as unknown as Page);
       }
     };
-    fetchPageForStyling();
+    void fetchPageForStyling();
   }, []);
 
   useEffect(() => {
@@ -45,17 +46,17 @@ const Blog = () => {
         .select("*")
         .eq("page_id", page.id)
         .eq("published", true)
-        .order("published_at", { ascending: false });
+        .order("published_at", { ascending: false }) as { data: Record<string,unknown>[] | null };
 
-      setPosts((postsData || []) as unknown as BlogPost[]);
+      setPosts((postsData ?? []) as unknown as BlogPost[]);
       setLoading(false);
     };
 
     if (page) {
-      fetchPosts();
+      void fetchPosts();
     } else {
-      const timer = setTimeout(() => setLoading(false), 1000);
-      return () => clearTimeout(timer);
+      const timer = setTimeout(() => { setLoading(false); }, 1000);
+      return () => { clearTimeout(timer); };
     }
   }, [page]);
 
@@ -102,7 +103,7 @@ const Blog = () => {
       <NavigationHeader
         logo={page?.logo || SDC_DEFAULTS.logo}
         logoAlt={page?.logo_alt}
-        sections={(page?.sections || []) as Section[]}
+        sections={page?.sections ?? []}
         backgroundColor={bgColor}
         textColor={textColor}
         primaryColor={primaryColor}

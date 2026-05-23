@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { LoadingScreen } from "@/components/shared/LoadingScreen";
 import { Button } from "@/components/ui/button";
-import type { BlogPost as BlogPostType, Page, Section } from "@/types";
+import type { BlogPost as BlogPostType, Page } from "@/types";
 import { useDocumentHead } from "@/hooks/public/use-document-head";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { useStyleSettings } from "@/hooks/public/use-style-settings";
@@ -43,7 +43,7 @@ const BlogPost = ({
     favicon: page?.favicon,
     ogImage: post?.featured_image || undefined,
     ogImageAlt: post?.featured_image_alt,
-    twitterCardType: page?.twitter_card_type,
+    twitterCardType: page?.twitter_card_type as string | undefined,
     themeColor: page?.color_background || hslToCSS(SDC_DEFAULTS.colors.background),
   });
 
@@ -56,13 +56,13 @@ const BlogPost = ({
         .from("pages_v2")
         .select("*")
         .limit(1)
-        .maybeSingle();
+        .maybeSingle() as { data: Record<string,unknown> | null };
 
       if (pageData) {
         setFetchedPage(pageData as unknown as Page);
       }
     };
-    fetchPageForStyling();
+    void fetchPageForStyling();
   }, [pageProp]);
 
   useEffect(() => {
@@ -77,7 +77,7 @@ const BlogPost = ({
         query = query.eq("published", true);
       }
 
-      const { data: postData } = await query.maybeSingle();
+      const { data: postData } = await query.maybeSingle() as { data: Record<string,unknown> | null };
 
       if (postData) {
         setPost(postData as unknown as BlogPostType);
@@ -86,7 +86,7 @@ const BlogPost = ({
     };
 
     if (slug) {
-      fetchPost();
+      void fetchPost();
     }
   }, [slug, isPreview]);
 
@@ -142,7 +142,7 @@ const BlogPost = ({
         </p>
         <Button
           style={{ backgroundColor: primaryColor, color: buttonTextColor }}
-          onClick={() => navigate("/blog")}
+          onClick={() => { void navigate("/blog"); }}
         >
           Back to Blog
         </Button>
@@ -155,7 +155,7 @@ const BlogPost = ({
       <NavigationHeader
         logo={page?.logo || SDC_DEFAULTS.logo}
         logoAlt={page?.logo_alt}
-        sections={(page?.sections || []) as Section[]}
+        sections={page?.sections ?? []}
         backgroundColor={bgColor}
         textColor={textColor}
         primaryColor={primaryColor}
@@ -169,7 +169,7 @@ const BlogPost = ({
         formatDate={formatDate}
       />
 
-      {page?.show_bottom_cta !== false && page?.bottom_cta_all_pages && (page?.bottom_cta_label || page?.main_cta_label) && (
+      {page != null && page.show_bottom_cta !== false && page.bottom_cta_all_pages && (page.bottom_cta_label ?? page.main_cta_label) && (
         <BottomCTA
           label={page.bottom_cta_label || page.main_cta_label || ""}
           onCTAClick={handleBottomCTA}
@@ -188,7 +188,7 @@ const BlogPost = ({
         />
       )}
 
-      {page?.show_floating_cta && page?.floating_cta_all_pages && (page?.floating_cta_label || page?.main_cta_label) && (
+      {page != null && page.show_floating_cta && page.floating_cta_all_pages && (page.floating_cta_label ?? page.main_cta_label) && (
         <FloatingCTA
           label={page.floating_cta_label || page.main_cta_label || ""}
           onCTAClick={handleFloatingCTA}

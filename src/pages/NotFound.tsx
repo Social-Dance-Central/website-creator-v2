@@ -8,7 +8,7 @@ const NotFound = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    console.error("404 Error: User attempted to access non-existent route:", location.pathname);
+    // 404 Error: User attempted to access non-existent route: location.pathname
   }, [location.pathname]);
 
   return (
@@ -31,7 +31,7 @@ const NotFound = () => {
           Don't worry, we'll get you back on track.
         </p>
 
-        <Button size="lg" className="gap-2" onClick={() => navigate("/")}>
+        <Button size="lg" className="gap-2" onClick={() => { void navigate("/"); }}>
           <Home className="h-5 w-5" />
           Back to Home
         </Button>
