@@ -9,6 +9,7 @@ import { useNavigate } from "react-router";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { useAuthStore } from "@/store";
 import { createEditorStore } from "@/store";
+import { usePageCrud } from "@/hooks/editor/use-page-crud";
 import { EditorLayout } from "@/components/editor/EditorLayout";
 import { LoadingScreen } from "@/components/shared/LoadingScreen";
 import type { EditorStoreApi } from "@/store";
@@ -18,11 +19,12 @@ export default function Edit() {
   const { setUser, setLoading, setInitialized, isInitialized } = useAuthStore();
   const [isAuthChecked, setIsAuthChecked] = useState(false);
 
-  // Stable editor store instance — created once per mount
   const storeApiRef = useRef<EditorStoreApi | null>(null);
   if (!storeApiRef.current) {
     storeApiRef.current = createEditorStore();
   }
+
+  const { isLoading: isPageLoading, loadPage } = usePageCrud(storeApiRef.current);
 
   useEffect(() => {
     const supabase = getSupabaseClient();
@@ -67,7 +69,14 @@ export default function Edit() {
     };
   }, [navigate, setUser, setLoading, setInitialized, isInitialized]);
 
-  if (!isAuthChecked) {
+  // Load page data after auth succeeds
+  useEffect(() => {
+    if (isAuthChecked) {
+      void loadPage();
+    }
+  }, [isAuthChecked, loadPage]);
+
+  if (!isAuthChecked || isPageLoading) {
     return <LoadingScreen message="Loading editor..." />;
   }
 
