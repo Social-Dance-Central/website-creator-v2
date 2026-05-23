@@ -31,13 +31,11 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
         .order("updated_at", { ascending: false })
         .limit(10);
 
-      if (error) throw error;
-
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Not authenticated");
 
-      // If no pages exist for this user, create a starter page
-      if (rows.length === 0 || !rows.find((r: { owner_id: string }) => r.owner_id === user.id)) {
+      // If query failed or no pages exist for this user, create a starter page
+      if (error || !rows || rows.length === 0 || !rows.find((r: { owner_id: string }) => r.owner_id === user.id)) {
         const { data: newPage, error: createError } = await supabase
           .from("pages_v2")
           .insert({
