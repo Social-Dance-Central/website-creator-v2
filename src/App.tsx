@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route } from "react-router";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 import Index from "./pages/Index";
 import SignIn from "./pages/SignIn";
@@ -10,8 +11,11 @@ import PagePreview from "./pages/PagePreview";
 import SectionPage from "./pages/SectionPage";
 import NotFound from "./pages/NotFound";
 
+const queryClient = new QueryClient();
+
 function App() {
   return (
+    <QueryClientProvider client={queryClient}>
     <BrowserRouter>
       <Toaster />
       <Routes>
@@ -26,6 +30,7 @@ function App() {
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
+    </QueryClientProvider>
   );
 }
 
