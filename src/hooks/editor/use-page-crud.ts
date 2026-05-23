@@ -63,6 +63,7 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
         .single();
 
       if (createError) {
+        logger.error("Failed to create page", { code: createError.code, message: createError.message, details: createError.details, hint: createError.hint });
         if (createError.code === "23505") {
           const { data: existingRows } = await supabase
             .from("pages_v2")
@@ -95,7 +96,7 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
         setError("Failed to load page data after creation. Please try refreshing.");
       }
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Unknown error";
+      const message = err instanceof Error ? err.message : typeof err === "object" && err !== null && "message" in err ? String((err as { message: unknown }).message) : String(err);
       logger.error("Failed to load page", { error: message });
       setError("Failed to load page. Please try refreshing.");
     } finally {
