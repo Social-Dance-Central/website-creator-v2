@@ -1,0 +1,406 @@
+import { useParams } from "react-router";
+import { useState, useEffect, useMemo, useCallback } from "react";
+import { getSupabaseClient } from "@/lib/supabase/client";
+import { LoadingScreen } from "@/components/shared/LoadingScreen";
+import NotFound from "./NotFound";
+import { toCSS, toHSLValues } from "@/lib/colors";
+import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
+import { SafeHtml } from "@/components/shared/SafeHtml";
+import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
+import { useStyleSettings } from "@/hooks/public/use-style-settings";
+import { usePublicStyles } from "@/hooks/public/use-public-styles";
+import { useDocumentHead } from "@/hooks/public/use-document-head";
+import { useHashScroll } from "@/hooks/public/use-hash-scroll";
+import { usePublicLanguage } from "@/hooks/public/use-public-language";
+import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
+import { SectionWrapper } from "@/components/public/SectionWrapper";
+import { SectionRenderer } from "@/components/public/sections/SectionRenderer";
+import { HalfWidthRow } from "@/components/public/HalfWidthRow";
+import { NavigationHeader } from "@/components/public/navigation/NavigationHeader";
+import { FooterSection } from "@/components/public/FooterSection";
+import { BottomCTA } from "@/components/public/BottomCTA";
+import { FloatingCTA } from "@/components/public/FloatingCTA";
+import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
+
+function getAlignmentClasses(alignment?: "left" | "center" | "right"): string {
+  switch (alignment) {
+    case "center": return "text-center";
+    case "right":  return "text-right";
+    default:       return "text-left";
+  }
+}
+
+interface SectionPageProps {
+  page?: Page;
+  isPreview?: boolean;
+  previewSlug?: string;
+  previewLanguage?: string;
+  onPreviewNavigate?: (slug: string | null) => void;
+  onSectionClick?: (sectionId: string) => void;
+  onBlogNavigate?: (slug: string) => void;
+}
+
+const SectionPage = ({
+  page: pageProp,
+  isPreview = false,
+  previewSlug,
+  previewLanguage,
+  onPreviewNavigate,
+  onSectionClick,
+  onBlogNavigate,
+}: SectionPageProps) => {
+  const params = useParams<{ slug: string }>();
+  const slug = previewSlug || params.slug;
+  const [fetchedPage, setFetchedPage] = useState<Page | null>(null);
+  const [loading, setLoading] = useState(!pageProp);
+  const [notFound, setNotFound] = useState(false);
+
+  const page = pageProp || fetchedPage;
+
+  useEffect(() => {
+    if (pageProp) return;
+    const supabase = getSupabaseClient();
+
+    const fetchPage = async () => {
+      setLoading(true);
+
+      const { data, error } = await supabase
+        .from("pages")
+        .select("*")
+        .limit(1)
+        .single();
+
+      if (error || !data) {
+        setNotFound(true);
+        setLoading(false);
+        return;
+      }
+
+      setFetchedPage(data as unknown as Page);
+      setLoading(false);
+    };
+
+    fetchPage();
+  }, [pageProp]);
+
+  const sections = useMemo(() => page?.sections ?? [], [page]);
+
+  const mainSection = useMemo(
+    () =>
+      sections.find(
+        (s) =>
+          s.page_slug === slug &&
+          s.show &&
+          (s.navigation_mode === "page" ||
+            (s.navigation_mode === "hidden" && s.hidden_location === "page")),
+      ),
+    [sections, slug],
+  );
+
+  const childSections = useMemo(() => {
+    if (!mainSection) return [];
+    return sections
+      .filter(
+        (s) =>
+          s.show &&
+          s.navigation_mode === "hidden" &&
+          s.hidden_location === "parent" &&
+          s.hidden_parent_id === mainSection.id,
+      )
+      .sort((a, b) => a.sort_order - b.sort_order);
+  }, [sections, mainSection]);
+
+  useHashScroll(!loading && !!mainSection);
+
+  const {
+    currentLanguage,
+    setLanguage,
+    enabledLanguages,
+    getTranslatedPage,
+  } = usePublicLanguage({ page, forcedLanguage: previewLanguage });
+
+  const translatedPage = page ? getTranslatedPage() : null;
+  const defaultLanguage = page?.default_language || "en";
+
+  const colors = useEffectiveColors(page ?? {});
+  const styleSettings = useStyleSettings(page ?? {});
+
+  const {
+    getAnimationSpeedClass,
+    getSectionAnimationClass,
+    getBorderRadiusValue,
+    getShadowValue,
+  } = usePublicStyles(styleSettings, {
+    accent: colors.accent,
+    primary: colors.primary,
+    gradientEnd: colors.gradientEnd,
+    buttonText: colors.buttonText,
+  });
+
+  const { handleBottomCTA, handleFloatingCTA } = useCTAHandlers({
+    page: page || ({} as Page),
+    isPreview,
+  });
+
+  useDocumentHead({
+    title: mainSection?.label
+      ? `${mainSection.label} | ${translatedPage?.seo_title || translatedPage?.title || ""}`
+      : translatedPage?.seo_title || translatedPage?.title,
+    description: mainSection?.description || translatedPage?.seo_description,
+    favicon: page?.favicon,
+    ogTitle: mainSection?.label || translatedPage?.og_title || translatedPage?.title,
+    ogDescription: mainSection?.description || translatedPage?.og_description || translatedPage?.seo_description,
+    ogImage: translatedPage?.og_image,
+    ogImageAlt: translatedPage?.og_image_alt,
+    canonicalUrl: page?.canonical_url
+      ? `${page.canonical_url.replace(/\/+$/, '')}/${slug}`
+      : undefined,
+    robotsIndex: page?.robots_index,
+    robotsFollow: page?.robots_follow,
+    twitterCardType: page?.twitter_card_type,
+    enabledLanguages,
+    defaultLanguage,
+    currentLanguage,
+    fontHeading: styleSettings.fontHeading,
+    fontBody: styleSettings.fontBody,
+    themeColor: toCSS(colors.background),
+  });
+
+  const allVisibleSections = useMemo(
+    () => sections.filter((s) => s.show).sort((a, b) => a.sort_order - b.sort_order),
+    [sections],
+  );
+
+  const renderSectionContentNode = useCallback(
+    (section: Section, isHalfWidth = false) => (
+      <SectionRenderer
+        section={section}
+        effectiveColors={colors}
+        styleSettings={styleSettings}
+        pageId={page?.id || ""}
+        pageTitle={page?.title || ""}
+        isPreview={isPreview}
+        isHalfWidth={isHalfWidth}
+        onBlogNavigate={onBlogNavigate}
+      />
+    ),
+    [colors, styleSettings, page, isPreview, onBlogNavigate],
+  );
+
+  const renderWrappedSection = useCallback(
+    (sectionData: Section, isMainSection = false) => (
+      <SectionWrapper
+        key={sectionData.id}
+        id={sectionData.id}
+        layout={sectionData.layout}
+        backgroundType={sectionData.background_type ?? "default"}
+        backgroundColor={sectionData.background_color}
+        gradientStart={sectionData.gradient_start}
+        gradientEnd={sectionData.gradient_end}
+        backgroundImage={sectionData.background_image}
+        backgroundVideo={sectionData.background_video}
+        overlayOpacity={sectionData.overlay_opacity ?? 50}
+        primaryColor={toCSS(colors.primary)}
+        cardColor={toCSS(colors.cardBg)}
+        textColor={toCSS(colors.text)}
+        borderRadius={getBorderRadiusValue()}
+        boxShadow={getShadowValue()}
+        borderColor={toCSS(colors.border)}
+        dividerType={sectionData.divider_type as "none" | "wave" | "slant" | "curve" | "triangle" | "glow" | "shadow" | undefined}
+        dividerColor={sectionData.divider_color ? toCSS(sectionData.divider_color) : toCSS(colors.background)}
+        dividerIntensity={sectionData.divider_intensity}
+        glowColor={toCSS(colors.glow)}
+        cardEffectStyle={page?.card_effect_style}
+        cardStyle={sectionData.card_style}
+        isPreview={isPreview}
+        onClick={onSectionClick ? () => { onSectionClick(sectionData.id); } : undefined}
+      >
+        {isMainSection ? (
+          <h1
+            className={`text-2xl sm:text-3xl md:text-4xl font-bold ${sectionData.description ? 'mb-3' : 'mb-6'} ${getAlignmentClasses(sectionData.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
+            style={{
+              animationDelay: '0s',
+              fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
+            }}
+          >
+            {sectionData.label}
+          </h1>
+        ) : (
+          <h2
+            className={`text-xl sm:text-2xl md:text-3xl font-bold ${sectionData.description ? 'mb-2' : 'mb-6'} ${getAlignmentClasses(sectionData.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
+            style={{
+              animationDelay: '0s',
+              fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
+            }}
+          >
+            {sectionData.label}
+          </h2>
+        )}
+        {sectionData.description && (
+          <SafeHtml
+            html={parseSimpleMarkdown(sectionData.description)}
+            className={`${isMainSection ? 'text-base sm:text-lg md:text-xl' : 'text-sm sm:text-base md:text-lg'} opacity-80 mb-6 ${getAlignmentClasses(sectionData.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
+          />
+        )}
+        <div
+          className={`${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
+          style={{ animationDelay: '0.1s' }}
+        >
+          {renderSectionContentNode(sectionData)}
+        </div>
+      </SectionWrapper>
+    ),
+    [colors, styleSettings, page, isPreview, getBorderRadiusValue, getShadowValue, getSectionAnimationClass, getAnimationSpeedClass, onSectionClick, renderSectionContentNode],
+  );
+
+  if (loading) {
+    return <LoadingScreen />;
+  }
+
+  if (notFound || !page || !mainSection) {
+    if (isPreview) {
+      return (
+        <div
+          className="min-h-screen flex items-center justify-center"
+          style={{ backgroundColor: toCSS(colors.background), color: toCSS(colors.text) }}
+        >
+          <p>Section not found: /{slug}</p>
+        </div>
+      );
+    }
+    return <NotFound />;
+  }
+
+  const allSections = [mainSection, ...childSections];
+  const elements: React.ReactNode[] = [];
+  let i = 0;
+
+  while (i < allSections.length) {
+    const section = allSections[i];
+    if (section.layout === "card-half") {
+      const group: Section[] = [section];
+      let j = i + 1;
+      while (j < allSections.length && allSections[j]?.layout === "card-half" && group.length < 2) {
+        group.push(allSections[j]);
+        j++;
+      }
+      elements.push(
+        <HalfWidthRow
+          key={`half-row-${section.id}`}
+          sections={group}
+          colors={colors}
+          styleSettings={styleSettings}
+          borderRadius={getBorderRadiusValue()}
+          boxShadow={getShadowValue()}
+          borderColor={toCSS(colors.border)}
+          cardEffectStyle={page.card_effect_style}
+          getSectionAnimationClass={getSectionAnimationClass}
+          getAnimationSpeedClass={getAnimationSpeedClass}
+          renderSection={(s, isHalfWidth) => renderSectionContentNode(s, isHalfWidth)}
+          isPreview={isPreview}
+          onSectionClick={onSectionClick}
+        />,
+      );
+      i = j;
+    } else {
+      elements.push(renderWrappedSection(section, i === 0));
+      i++;
+    }
+  }
+
+  return (
+    <div
+      className="min-h-screen"
+      style={{
+        overflowX: 'clip',
+        backgroundColor: toCSS(colors.background),
+        color: toCSS(colors.text),
+        '--background': toHSLValues(colors.background),
+        '--foreground': toHSLValues(colors.text),
+        '--card': toHSLValues(colors.cardBg),
+        '--card-foreground': toHSLValues(colors.text),
+        '--primary': toHSLValues(colors.primary),
+        '--primary-foreground': toHSLValues(colors.buttonText) || '0 0% 100%',
+        '--muted': toHSLValues(colors.cardBg),
+        '--muted-foreground': toHSLValues(colors.secondaryText),
+        '--secondary': toHSLValues(colors.secondary),
+        '--secondary-foreground': toHSLValues(colors.buttonText) || '0 0% 20%',
+        '--accent': toHSLValues(colors.accent),
+        '--accent-foreground': toHSLValues(colors.buttonText) || '0 0% 100%',
+        '--border': toHSLValues(colors.border),
+        '--input': toHSLValues(colors.border),
+        '--glow-color': toCSS(colors.glow),
+        '--border-radius-card': getBorderRadiusValue(),
+        '--shadow-card-custom': getShadowValue(),
+        '--primary-color': toCSS(colors.primary),
+        '--link-color': toCSS(colors.link),
+        '--font-heading': `'${styleSettings.fontHeading}'`,
+        fontFamily: `'${styleSettings.fontBody}', system-ui, sans-serif`,
+      } as React.CSSProperties}
+    >
+      <NavigationHeader
+        logo={colors.logo}
+        logoAlt={page.logo_alt}
+        sections={allVisibleSections}
+        backgroundColor={toCSS(colors.background)}
+        textColor={toCSS(colors.text)}
+        primaryColor={toCSS(colors.primary)}
+        currentLanguage={currentLanguage}
+        enabledLanguages={enabledLanguages}
+        onLanguageChange={setLanguage}
+        isPreview={isPreview}
+        onPreviewNavigate={onPreviewNavigate}
+      />
+
+      <div className="pt-8">
+        {elements}
+      </div>
+
+      {page.show_bottom_cta !== false && page.bottom_cta_all_pages && (page.bottom_cta_label || page.main_cta_label) && (
+        <BottomCTA
+          ctaLabel={page.bottom_cta_label || page.main_cta_label || ""}
+          onCTAClick={handleBottomCTA}
+          primaryColor={toCSS(colors.accent)}
+          buttonTextColor={colors.buttonText}
+          animationType={styleSettings.ctaAnimationType}
+          buttonStyle={styleSettings.buttonStyle}
+          gradientEnd={toCSS(colors.gradientEnd)}
+          heading={page.bottom_cta_heading || "Ready to Join?"}
+          description={page.bottom_cta_description || "Don't miss out on this amazing experience. Secure your spot now!"}
+          bgType={page.bottom_cta_bg_type || "default"}
+          bgColor={page.bottom_cta_bg_color || "#1F2937"}
+          bgGradientStart={page.bottom_cta_bg_gradient_start || "#3B82F6"}
+          bgGradientEnd={page.bottom_cta_bg_gradient_end || "#8B5CF6"}
+          bgImage={page.bottom_cta_bg_image}
+        />
+      )}
+
+      {page.show_floating_cta && page.floating_cta_all_pages && (page.floating_cta_label || page.main_cta_label) && (
+        <FloatingCTA
+          ctaLabel={page.floating_cta_label || page.main_cta_label || ""}
+          onCTAClick={handleFloatingCTA}
+          primaryColor={toCSS(colors.accent)}
+          buttonTextColor={colors.buttonText}
+          animationType={styleSettings.ctaAnimationType}
+          buttonStyle={styleSettings.buttonStyle}
+          gradientEnd={toCSS(colors.gradientEnd)}
+        />
+      )}
+
+      <FooterSection
+        page={page}
+        effectiveColorFooterBg={toCSS(colors.footerBg)}
+        effectiveColorBorder={toCSS(colors.border)}
+        effectiveColorSecondaryText={toCSS(colors.secondaryText)}
+        effectiveColorLink={toCSS(colors.link)}
+        effectiveColorPrimary={toCSS(colors.primary)}
+        effectiveColorText={toCSS(colors.text)}
+        fontHeading={styleSettings.fontHeading}
+        isPreview={isPreview}
+        onPreviewNavigate={onPreviewNavigate}
+      />
+    </div>
+  );
+};
+
+export default SectionPage;
