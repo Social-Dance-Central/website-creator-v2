@@ -24,6 +24,7 @@ import { EditorToolbar } from "./EditorToolbar";
 import { EditorSidebar } from "./EditorSidebar";
 import { LivePreview } from "./LivePreview";
 import { BackupRecoveryDialog } from "./BackupRecoveryDialog";
+import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
 import type { EditorStoreApi } from "@/store";
 import type { BackupEntry } from "@/lib/backup";
 import type { Page } from "@/types";
@@ -199,7 +200,8 @@ export function EditorLayout({ storeApi }: EditorLayoutProps) {
   };
 
   return (
-    <div data-editor className="h-screen flex flex-col bg-background overflow-hidden">
+    <EditorLanguageProvider defaultLanguage={page?.default_language ?? "en"}>
+      <div data-editor className="h-screen flex flex-col bg-background overflow-hidden">
       <EditorToolbar
         pageTitle={page?.title ?? ""}
         saveStatus={saveStatus}
@@ -309,6 +311,7 @@ export function EditorLayout({ storeApi }: EditorLayoutProps) {
         value={editorLanguage}
         onChange={(e) => { setEditorLanguage(e.target.value); }}
       />
-    </div>
+      </div>
+    </EditorLanguageProvider>
   );
 }
