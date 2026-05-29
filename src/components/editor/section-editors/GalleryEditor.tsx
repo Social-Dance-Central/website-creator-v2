@@ -2,7 +2,9 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Plus, Trash2, ChevronUp, ChevronDown, Link } from "lucide-react";
+import { Plus, Trash2, ChevronUp, ChevronDown, Link, Upload, Loader2 } from "lucide-react";
+import { uploadImage } from "@/lib/media-upload";
+import { logger } from "@/lib/logger";
 
 interface GalleryImage {
   url: string;
@@ -14,6 +16,7 @@ interface GalleryEditorProps {
   sectionId: string;
   content: Record<string, unknown>;
   onContentChange: (updates: Record<string, unknown>) => void;
+  pageId?: string;
 }
 
 const normalizeImages = (raw: unknown): GalleryImage[] => {
@@ -24,10 +27,35 @@ const normalizeImages = (raw: unknown): GalleryImage[] => {
   });
 };
 
-export default function GalleryEditor({ content, onContentChange }: GalleryEditorProps) {
+export default function GalleryEditor({ content, onContentChange, pageId }: GalleryEditorProps) {
   const [urlInput, setUrlInput] = useState("");
+  const [isUploading, setIsUploading] = useState(false);
 
   const images = normalizeImages(content.images);
+
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files;
+    if (!files || files.length === 0) return;
+    setIsUploading(true);
+    try {
+      const path = pageId ? `pages/${pageId}` : "uploads";
+      const newImages: GalleryImage[] = [];
+      for (const file of Array.from(files)) {
+        const result = await uploadImage(file, path);
+        newImages.push({ url: result.url, altText: "", caption: "" });
+      }
+      onContentChange({ images: [...images, ...newImages] });
+    } catch (error) {
+      logger.error("Gallery image upload failed", { error });
+    } finally {
+      setIsUploading(false);
+      event.target.value = "";
+    }
+  };
+
+  const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    void handleFileUpload(e);
+  };
 
   const handleUrlSubmit = () => {
     const trimmed = urlInput.trim();
@@ -136,6 +164,30 @@ export default function GalleryEditor({ content, onContentChange }: GalleryEdito
             <Link className="h-4 w-4 mr-1" />
             Add
           </Button>
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <Label className="text-xs text-muted-foreground">Upload images</Label>
+        <div className="flex items-center gap-2">
+          <label className="flex-1 cursor-pointer">
+            <div className="flex items-center gap-2 px-3 py-2 border border-border rounded-md text-sm hover:bg-muted/50 transition-colors">
+              {isUploading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Upload className="h-4 w-4" />
+              )}
+              <span>{isUploading ? "Uploading..." : "Choose files"}</span>
+            </div>
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/gif,image/webp,image/svg+xml"
+              multiple
+              onChange={onFileChange}
+              disabled={isUploading}
+              className="sr-only"
+            />
+          </label>
         </div>
       </div>
 

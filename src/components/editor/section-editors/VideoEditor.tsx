@@ -2,14 +2,16 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { VideoUpload } from "@/components/editor/shared/VideoUpload";
 
 interface VideoEditorProps {
   sectionId: string;
   content: Record<string, unknown>;
   onContentChange: (updates: Record<string, unknown>) => void;
+  pageId?: string;
 }
 
-export default function VideoEditor({ content, onContentChange }: VideoEditorProps) {
+export default function VideoEditor({ content, onContentChange, pageId }: VideoEditorProps) {
   const videoType = typeof content.videoType === "string" ? content.videoType : "youtube";
   const videoUrl = typeof content.videoUrl === "string" ? content.videoUrl : "";
   const caption = typeof content.caption === "string" ? content.caption : "";
@@ -30,23 +32,30 @@ export default function VideoEditor({ content, onContentChange }: VideoEditorPro
         </Select>
       </div>
 
-      <div className="space-y-2">
-        <Label>{videoType === "youtube" ? "YouTube URL" : videoType === "vimeo" ? "Vimeo URL" : "Video URL"}</Label>
-        <Input
+      {videoType === "upload" ? (
+        <VideoUpload
           value={videoUrl}
-          onChange={(e) => { onContentChange({ videoUrl: e.target.value }); }}
-          placeholder={
-            videoType === "youtube"
-              ? "https://youtube.com/watch?v=..."
-              : videoType === "vimeo"
-              ? "https://vimeo.com/..."
-              : "https://example.com/video.mp4"
-          }
+          onChange={(url) => { onContentChange({ videoUrl: url }); }}
+          label="Video File"
+          pageId={pageId}
         />
-        <p className="text-xs text-muted-foreground">
-          {videoType === "upload" ? "MP4, WebM, or MOV URL" : `Paste the full ${videoType} video URL`}
-        </p>
-      </div>
+      ) : (
+        <div className="space-y-2">
+          <Label>{videoType === "youtube" ? "YouTube URL" : "Vimeo URL"}</Label>
+          <Input
+            value={videoUrl}
+            onChange={(e) => { onContentChange({ videoUrl: e.target.value }); }}
+            placeholder={
+              videoType === "youtube"
+                ? "https://youtube.com/watch?v=..."
+                : "https://vimeo.com/..."
+            }
+          />
+          <p className="text-xs text-muted-foreground">
+            {`Paste the full ${videoType} video URL`}
+          </p>
+        </div>
+      )}
 
       <div className="space-y-2">
         <Label>Caption (optional)</Label>
