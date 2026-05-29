@@ -111,6 +111,13 @@ export const pageSchema = z.object({
   seo_image: z.string().optional(),
   logo_alt: z.string().optional(),
   robots_index: z.boolean().optional(),
+  focus_keyword: z.string().optional(),
+  canonical_url: z.string().optional(),
+  robots_follow: z.boolean().optional(),
+  og_title: z.string().optional(),
+  og_description: z.string().optional(),
+  og_image_alt: z.string().optional(),
+  twitter_card_type: z.string().optional(),
 
   // Privacy
   cookie_consent_enabled: z.boolean().optional(),

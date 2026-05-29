@@ -361,6 +361,13 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Omit<Page, never> {
     logo_alt: settingsJsonb["logo_alt"] as string | undefined,
     page_views: settingsJsonb["page_views"] as number | undefined,
     robots_index: settingsJsonb["robots_index"] as boolean | undefined,
+    focus_keyword: settingsJsonb["focus_keyword"] as string | undefined,
+    canonical_url: settingsJsonb["canonical_url"] as string | undefined,
+    robots_follow: settingsJsonb["robots_follow"] as boolean | undefined,
+    og_title: settingsJsonb["og_title"] as string | undefined,
+    og_description: settingsJsonb["og_description"] as string | undefined,
+    og_image_alt: settingsJsonb["og_image_alt"] as string | undefined,
+    twitter_card_type: settingsJsonb["twitter_card_type"] as string | undefined,
     cookie_consent_enabled: settingsJsonb["cookie_consent_enabled"] as boolean | undefined,
 
     // Sections
@@ -424,6 +431,8 @@ export function appPageToDbWrites(appPage: Page): PageDbWrites {
     "language_switcher_text_color", "language_switcher_bg_color",
     "github_repo_name", "footer_links", "seo_keywords", "logo_alt", "page_views",
     "robots_index", "cookie_consent_enabled",
+    "focus_keyword", "canonical_url", "robots_follow",
+    "og_title", "og_description", "og_image_alt", "twitter_card_type",
   ] as const;
   for (const field of settingsFields) {
     const val = (appPage as Record<string, unknown>)[field];
