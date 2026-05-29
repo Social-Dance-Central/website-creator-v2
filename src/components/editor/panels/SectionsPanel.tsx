@@ -35,12 +35,35 @@ import {
 } from "@/components/ui/collapsible";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import {
   GripVertical,
   Plus,
   Trash2,
   ChevronDown,
   ChevronRight,
+  Copy,
+  ArrowUp,
+  ArrowDown,
 } from "lucide-react";
 import { SectionEditorRegistry } from "@/components/editor/section-editors/SectionEditorRegistry";
 import { SectionBackgroundEditor } from "@/components/editor/shared/SectionBackgroundEditor";
@@ -107,6 +130,26 @@ function SortableSectionCard({ section, page, storeApi, pageId }: SortableSectio
     [section.id, storeApi],
   );
 
+  const upSection = (updates: Partial<Omit<Section, "type" | "id">>) => {
+    storeApi.getState().updateSection(section.id, updates);
+  };
+
+  const sectionIndex = page.sections?.findIndex((s) => s.id === section.id) ?? -1;
+  const totalSections = page.sections?.length ?? 0;
+  const isFirst = sectionIndex <= 0;
+  const isLast = sectionIndex === -1 || sectionIndex >= totalSections - 1;
+
+  const move = (dir: -1 | 1) => {
+    const ids = (storeApi.getState().page?.sections ?? []).map((s) => s.id);
+    const i = ids.indexOf(section.id);
+    const j = i + dir;
+    if (i === -1 || j < 0 || j >= ids.length) return;
+    const swapped = ids[j];
+    ids[j] = ids[i];
+    ids[i] = swapped;
+    storeApi.getState().reorderSections(ids);
+  };
+
   // For the editor view, show the active language's content: each known content
   // field resolved through the translation (with fallback to the default value).
   const defaultContent = section.content as Record<string, unknown>;
@@ -160,6 +203,75 @@ function SortableSectionCard({ section, page, storeApi, pageId }: SortableSectio
             <CollapsibleContent>
               <Separator className="my-3" />
               <div className="space-y-4 pb-3">
+                {/* Section settings */}
+                <div className="space-y-3 rounded-lg border bg-muted/30 p-3">
+                  <div className="flex items-center gap-1">
+                    <Button variant="ghost" size="icon" className="h-7 w-7" disabled={isFirst} onClick={() => { move(-1); }} aria-label="Move up">
+                      <ArrowUp className="h-3.5 w-3.5" />
+                    </Button>
+                    <Button variant="ghost" size="icon" className="h-7 w-7" disabled={isLast} onClick={() => { move(1); }} aria-label="Move down">
+                      <ArrowDown className="h-3.5 w-3.5" />
+                    </Button>
+                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => { storeApi.getState().duplicateSection(section.id); }} aria-label="Duplicate section">
+                      <Copy className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor={`label-${section.id}`} className="text-xs">Section Label</Label>
+                    <Input
+                      id={`label-${section.id}`}
+                      value={section.label}
+                      onChange={(e) => { upSection({ label: e.target.value }); }}
+                      placeholder="Section title"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor={`desc-${section.id}`} className="text-xs">Subtitle</Label>
+                    <Input
+                      id={`desc-${section.id}`}
+                      value={section.description ?? ""}
+                      onChange={(e) => { upSection({ description: e.target.value }); }}
+                      placeholder="Optional subtitle (supports markdown)"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="space-y-1.5">
+                      <Label className="text-xs">Layout</Label>
+                      <Select value={section.layout} onValueChange={(v) => { upSection({ layout: v as Section["layout"] }); }}>
+                        <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="card">Card</SelectItem>
+                          <SelectItem value="card-half">Half Card</SelectItem>
+                          <SelectItem value="full-width">Full Width</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-xs">Title Alignment</Label>
+                      <Select value={section.title_alignment ?? "left"} onValueChange={(v) => { upSection({ title_alignment: v as "left" | "center" | "right" }); }}>
+                        <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="left">Left</SelectItem>
+                          <SelectItem value="center">Center</SelectItem>
+                          <SelectItem value="right">Right</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor={`borderless-${section.id}`} className="text-xs">Borderless card</Label>
+                    <Switch
+                      id={`borderless-${section.id}`}
+                      checked={section.card_style === "borderless"}
+                      onCheckedChange={(c) => { upSection({ card_style: c ? "borderless" : "default" }); }}
+                    />
+                  </div>
+                </div>
+
                 <SectionEditorRegistry
                   sectionType={section.type}
                   sectionId={section.id}
@@ -189,16 +301,36 @@ function SortableSectionCard({ section, page, storeApi, pageId }: SortableSectio
             aria-label={section.show ? "Hide section" : "Show section"}
           />
 
-          {/* Delete button */}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7 text-muted-foreground hover:text-destructive flex-shrink-0"
-            onClick={() => { storeApi.getState().removeSection(section.id); }}
-            aria-label="Delete section"
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-          </Button>
+          {/* Delete button (with confirmation) */}
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7 text-muted-foreground hover:text-destructive flex-shrink-0"
+                aria-label="Delete section"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete this section?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  “{section.label || section.type}” will be removed. You can still undo this with Ctrl+Z.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={() => { storeApi.getState().removeSection(section.id); }}
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                >
+                  Delete
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       </Card>
     </div>
