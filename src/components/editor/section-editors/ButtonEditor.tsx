@@ -8,9 +8,10 @@ interface ButtonEditorProps {
   sectionId: string;
   content: Record<string, unknown>;
   onContentChange: (updates: Record<string, unknown>) => void;
+  sections?: { id: string; label: string }[];
 }
 
-export default function ButtonEditor({ content, onContentChange }: ButtonEditorProps) {
+export default function ButtonEditor({ content, onContentChange, sections }: ButtonEditorProps) {
   const str = (key: string, fallback = "") => {
     const val = content[key];
     return typeof val === "string" ? val : fallback;
@@ -48,16 +49,34 @@ export default function ButtonEditor({ content, onContentChange }: ButtonEditorP
 
       <div className="space-y-2">
         <Label htmlFor="buttonTarget">
-          {buttonType === "url" ? "Target URL" : buttonType === "whatsapp" ? "WhatsApp Number" : "Section ID"}
+          {buttonType === "url" ? "Target URL" : buttonType === "whatsapp" ? "WhatsApp Number" : "Section"}
         </Label>
-        <Input
-          id="buttonTarget"
-          value={str("buttonTarget")}
-          onChange={(e) => { onContentChange({ buttonTarget: e.target.value }); }}
-          placeholder={buttonType === "url" ? "https://example.com" : buttonType === "whatsapp" ? "+1234567890" : "section-id"}
-        />
-        {buttonType === "whatsapp" && (
-          <p className="text-xs text-muted-foreground">Include country code</p>
+        {buttonType === "scroll" && sections && sections.length > 0 ? (
+          <Select
+            value={str("buttonTarget")}
+            onValueChange={(v) => { onContentChange({ buttonTarget: v }); }}
+          >
+            <SelectTrigger id="buttonTarget">
+              <SelectValue placeholder="Select a section" />
+            </SelectTrigger>
+            <SelectContent>
+              {sections.map((s) => (
+                <SelectItem key={s.id} value={s.id}>{s.label}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ) : (
+          <>
+            <Input
+              id="buttonTarget"
+              value={str("buttonTarget")}
+              onChange={(e) => { onContentChange({ buttonTarget: e.target.value }); }}
+              placeholder={buttonType === "url" ? "https://example.com" : buttonType === "whatsapp" ? "+1234567890" : "section-id"}
+            />
+            {buttonType === "whatsapp" && (
+              <p className="text-xs text-muted-foreground">Include country code</p>
+            )}
+          </>
         )}
       </div>
 

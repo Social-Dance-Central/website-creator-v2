@@ -14,9 +14,10 @@ interface LinksEditorProps {
   sectionId: string;
   content: Record<string, unknown>;
   onContentChange: (updates: Record<string, unknown>) => void;
+  sections?: { id: string; label: string }[];
 }
 
-export default function LinksEditor({ content, onContentChange }: LinksEditorProps) {
+export default function LinksEditor({ content, onContentChange, sections }: LinksEditorProps) {
   const links: LinkItem[] = Array.isArray(content.links) ? (content.links as LinkItem[]) : [];
 
   const save = (updated: LinkItem[]) => { onContentChange({ links: updated }); };
@@ -68,17 +69,33 @@ export default function LinksEditor({ content, onContentChange }: LinksEditorPro
                 </SelectContent>
               </Select>
 
-              <Input
-                value={link.target}
-                onChange={(e) => { updateLink(index, "target", e.target.value); }}
-                placeholder={
-                  link.type === "url"
-                    ? "https://example.com"
-                    : link.type === "whatsapp"
-                    ? "+1234567890"
-                    : "Section ID to scroll to"
-                }
-              />
+              {link.type === "scroll" && sections && sections.length > 0 ? (
+                <Select
+                  value={link.target}
+                  onValueChange={(v) => { updateLink(index, "target", v); }}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a section" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {sections.map((s) => (
+                      <SelectItem key={s.id} value={s.id}>{s.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <Input
+                  value={link.target}
+                  onChange={(e) => { updateLink(index, "target", e.target.value); }}
+                  placeholder={
+                    link.type === "url"
+                      ? "https://example.com"
+                      : link.type === "whatsapp"
+                      ? "+1234567890"
+                      : "Section ID to scroll to"
+                  }
+                />
+              )}
             </div>
           ))}
         </div>

@@ -278,6 +278,7 @@ function SortableSectionCard({ section, page, storeApi, pageId }: SortableSectio
                   pageId={pageId}
                   content={content}
                   onContentChange={handleContentChange}
+                  sections={page.sections?.map((s) => ({ id: s.id, label: s.label }))}
                 />
                 <SectionBackgroundEditor
                   backgroundType={bgType}
