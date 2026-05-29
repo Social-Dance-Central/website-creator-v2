@@ -20,7 +20,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import type { Page, Section } from "@/types";
+import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
+import type { Page, Section, Translation } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
 interface CTAPanelProps {
@@ -70,8 +71,22 @@ function TargetInput({
 }
 
 export function CTAPanel({ page, storeApi }: CTAPanelProps) {
+  const { isDefaultLanguage, getTranslatedValue, updateTranslation } = useEditorLanguage();
+
   const up = (updates: Partial<Page>) => {
     storeApi.getState().updatePage(updates);
+  };
+
+  // Translatable text fields (labels, headings, descriptions, targets).
+  const tv = (field: keyof Translation) =>
+    (getTranslatedValue(page, field) as string | undefined) ?? "";
+
+  const setT = (field: keyof Translation, value: string) => {
+    if (isDefaultLanguage) {
+      up({ [field]: value });
+    } else {
+      up({ translations: updateTranslation(page, field, value).translations });
+    }
   };
 
   const visibleSections = (page.sections ?? []).filter((s: Section) => s.show);
@@ -90,8 +105,8 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
             <Label htmlFor="main_cta_label">Button Label</Label>
             <Input
               id="main_cta_label"
-              value={page.main_cta_label ?? ""}
-              onChange={(e) => { up({ main_cta_label: e.target.value }); }}
+              value={tv("main_cta_label")}
+              onChange={(e) => { setT("main_cta_label", e.target.value); }}
               placeholder="Get Tickets"
             />
           </div>
@@ -117,9 +132,9 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
             <Label>{mainCtaType === "whatsapp" ? "Phone Number" : mainCtaType === "scroll-to-section" ? "Select Section" : "Target URL"}</Label>
             <TargetInput
               ctaType={mainCtaType}
-              value={page.main_cta_target ?? ""}
+              value={tv("main_cta_target")}
               sections={visibleSections}
-              onChange={(v) => { up({ main_cta_target: v }); }}
+              onChange={(v) => { setT("main_cta_target", v); }}
             />
           </div>
         </AccordionContent>
@@ -153,8 +168,8 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
               <div className="space-y-2">
                 <Label>Heading</Label>
                 <Input
-                  value={page.bottom_cta_heading ?? ""}
-                  onChange={(e) => { up({ bottom_cta_heading: e.target.value }); }}
+                  value={tv("bottom_cta_heading")}
+                  onChange={(e) => { setT("bottom_cta_heading", e.target.value); }}
                   placeholder="Ready to Join?"
                 />
               </div>
@@ -162,8 +177,8 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
               <div className="space-y-2">
                 <Label>Description</Label>
                 <Textarea
-                  value={page.bottom_cta_description ?? ""}
-                  onChange={(e) => { up({ bottom_cta_description: e.target.value }); }}
+                  value={tv("bottom_cta_description")}
+                  onChange={(e) => { setT("bottom_cta_description", e.target.value); }}
                   placeholder="Don't miss out on this amazing experience."
                   rows={2}
                 />
@@ -172,8 +187,8 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
               <div className="space-y-2">
                 <Label>Button Label</Label>
                 <Input
-                  value={page.bottom_cta_label ?? ""}
-                  onChange={(e) => { up({ bottom_cta_label: e.target.value }); }}
+                  value={tv("bottom_cta_label")}
+                  onChange={(e) => { setT("bottom_cta_label", e.target.value); }}
                   placeholder={page.main_cta_label ?? "Get Started"}
                 />
                 <p className="text-xs text-muted-foreground">Leave empty to use main CTA label</p>
@@ -200,9 +215,9 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
                 <Label>Target</Label>
                 <TargetInput
                   ctaType={bottomCtaType}
-                  value={page.bottom_cta_target ?? ""}
+                  value={tv("bottom_cta_target")}
                   sections={visibleSections}
-                  onChange={(v) => { up({ bottom_cta_target: v }); }}
+                  onChange={(v) => { setT("bottom_cta_target", v); }}
                 />
               </div>
 
@@ -303,8 +318,8 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
               <div className="space-y-2">
                 <Label>Button Label</Label>
                 <Input
-                  value={page.floating_cta_label ?? ""}
-                  onChange={(e) => { up({ floating_cta_label: e.target.value }); }}
+                  value={tv("floating_cta_label")}
+                  onChange={(e) => { setT("floating_cta_label", e.target.value); }}
                   placeholder={page.main_cta_label ?? "Get Started"}
                 />
                 <p className="text-xs text-muted-foreground">Leave empty to use main CTA label</p>
@@ -331,9 +346,9 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
                 <Label>Target</Label>
                 <TargetInput
                   ctaType={floatingCtaType}
-                  value={page.floating_cta_target ?? ""}
+                  value={tv("floating_cta_target")}
                   sections={visibleSections}
-                  onChange={(v) => { up({ floating_cta_target: v }); }}
+                  onChange={(v) => { setT("floating_cta_target", v); }}
                 />
               </div>
             </div>

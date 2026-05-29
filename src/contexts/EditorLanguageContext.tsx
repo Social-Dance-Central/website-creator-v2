@@ -2,6 +2,27 @@ import React, { createContext, useContext, useState, useCallback, useMemo } from
 import type { Page, Translation } from "@/types";
 
 type TranslationKey = keyof Translation;
+type TranslatablePageField = Exclude<TranslationKey, "sections">;
+
+/** Page-level fields that carry per-language translations (mirrors translationSchema). */
+const TRANSLATABLE_PAGE_FIELDS: TranslatablePageField[] = [
+  "title",
+  "tagline",
+  "location_text",
+  "main_cta_label",
+  "main_cta_target",
+  "bottom_cta_label",
+  "bottom_cta_target",
+  "bottom_cta_heading",
+  "bottom_cta_description",
+  "floating_cta_label",
+  "floating_cta_target",
+  "business_name",
+  "business_tagline",
+  "business_description",
+  "seo_title",
+  "seo_description",
+];
 
 interface EditorLanguageContextType {
   currentLanguage: string;
@@ -11,6 +32,12 @@ interface EditorLanguageContextType {
   getTranslatedSectionContent: (page: Page, sectionId: string, field: string) => unknown;
   updateTranslation: (page: Page, field: TranslationKey, value: unknown) => Page;
   updateSectionTranslation: (page: Page, sectionId: string, field: string, value: unknown) => Page;
+  /**
+   * Seed the current (non-default) language with every translatable page field and
+   * each section's label/description/content copied from the default language.
+   * Returns a new Page; callers persist `{ translations }`. No-op on default language.
+   */
+  copyFromDefault: (page: Page) => Page;
 }
 
 const EditorLanguageContext = createContext<EditorLanguageContextType | null>(null);
@@ -114,6 +141,39 @@ export function EditorLanguageProvider({
     [currentLanguage, isDefaultLanguage],
   );
 
+  const copyFromDefault = useCallback(
+    (page: Page): Page => {
+      if (isDefaultLanguage) return page;
+
+      const translations = { ...(page.translations ?? {}) };
+      const langTranslation: Translation = { ...(translations[currentLanguage] ?? {}) };
+
+      // Copy every translatable page-level field from the default values.
+      for (const field of TRANSLATABLE_PAGE_FIELDS) {
+        const val = (page as Record<string, unknown>)[field];
+        if (val !== undefined && val !== null && val !== "") {
+          (langTranslation as Record<string, unknown>)[field] = val;
+        }
+      }
+
+      // Copy each section's label/description/content into the nested shape.
+      const sectionsTranslation = { ...(langTranslation.sections ?? {}) };
+      for (const section of page.sections ?? []) {
+        sectionsTranslation[section.id] = {
+          ...(sectionsTranslation[section.id] ?? {}),
+          label: section.label,
+          description: section.description,
+          content: { ...(section.content as Record<string, unknown>) },
+        };
+      }
+      langTranslation.sections = sectionsTranslation;
+      translations[currentLanguage] = langTranslation;
+
+      return { ...page, translations };
+    },
+    [currentLanguage, isDefaultLanguage],
+  );
+
   const value = useMemo(
     () => ({
       currentLanguage,
@@ -123,6 +183,7 @@ export function EditorLanguageProvider({
       getTranslatedSectionContent,
       updateTranslation,
       updateSectionTranslation,
+      copyFromDefault,
     }),
     [
       currentLanguage,
@@ -132,6 +193,7 @@ export function EditorLanguageProvider({
       getTranslatedSectionContent,
       updateTranslation,
       updateSectionTranslation,
+      copyFromDefault,
     ],
   );
 

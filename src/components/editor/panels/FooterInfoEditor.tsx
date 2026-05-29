@@ -2,7 +2,8 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import type { Page } from "@/types";
+import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
+import type { Page, Translation } from "@/types";
 
 interface FooterInfoEditorProps {
   page: Page;
@@ -10,6 +11,19 @@ interface FooterInfoEditorProps {
 }
 
 export function FooterInfoEditor({ page, updatePage }: FooterInfoEditorProps) {
+  const { isDefaultLanguage, getTranslatedValue, updateTranslation } = useEditorLanguage();
+
+  const tv = (field: keyof Translation) =>
+    (getTranslatedValue(page, field) as string | undefined) ?? "";
+
+  const setT = (field: keyof Translation, value: string) => {
+    if (isDefaultLanguage) {
+      updatePage({ [field]: value });
+    } else {
+      updatePage({ translations: updateTranslation(page, field, value).translations });
+    }
+  };
+
   return (
     <div>
       <h3 className="font-semibold text-lg mb-4">Footer Information</h3>
@@ -18,8 +32,8 @@ export function FooterInfoEditor({ page, updatePage }: FooterInfoEditorProps) {
           <Label htmlFor="business_name">Business Name</Label>
           <Input
             id="business_name"
-            value={page.business_name ?? ""}
-            onChange={(e) => { updatePage({ business_name: e.target.value }); }}
+            value={tv("business_name")}
+            onChange={(e) => { setT("business_name", e.target.value); }}
             placeholder="Your Dance Studio"
           />
         </div>
@@ -28,8 +42,8 @@ export function FooterInfoEditor({ page, updatePage }: FooterInfoEditorProps) {
           <Label htmlFor="business_description">Description</Label>
           <Textarea
             id="business_description"
-            value={page.business_description ?? ""}
-            onChange={(e) => { updatePage({ business_description: e.target.value }); }}
+            value={tv("business_description")}
+            onChange={(e) => { setT("business_description", e.target.value); }}
             placeholder="A brief description of your business"
             rows={3}
           />

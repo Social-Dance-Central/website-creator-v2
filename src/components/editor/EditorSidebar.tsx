@@ -12,6 +12,8 @@ import { useUIStore } from "@/store";
 import { useAuthStore } from "@/store";
 import { getLanguageByCode } from "@/lib/public/languages";
 import { LanguageFlag } from "@/lib/public/LanguageFlag";
+import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
+import { LanguageSelectorInline } from "./panels/LanguageSelectorInline";
 import { BlogPanel } from "./panels/BlogPanel";
 import { SettingsPanel } from "./panels/SettingsPanel";
 import { AdvancedPanel } from "./panels/AdvancedPanel";
@@ -34,8 +36,6 @@ interface EditorSidebarProps {
   focusSectionId?: string | null;
   /** Callback after focus has been handled */
   onFocusHandled?: () => void;
-  /** Current editor language (for language indicator bar) */
-  editorLanguage?: string;
 }
 
 const TABS = [
@@ -61,22 +61,18 @@ export function EditorSidebar({
   storeApi,
   focusSectionId,
   onFocusHandled,
-  editorLanguage,
 }: EditorSidebarProps) {
   const { activeTab, setActiveTab } = useUIStore();
   const { isAdmin } = useAuthStore();
+  const { currentLanguage, isDefaultLanguage } = useEditorLanguage();
   const viewportRef = useRef<HTMLDivElement>(null);
 
   const updatePage = (updates: Partial<Page>) => {
     storeApi.getState().updatePage(updates);
   };
 
-  const defaultLanguage = page?.default_language ?? "en";
-  const isNonDefaultLanguage =
-    editorLanguage != null && editorLanguage !== defaultLanguage;
-  const currentLang = editorLanguage
-    ? getLanguageByCode(editorLanguage)
-    : undefined;
+  const isNonDefaultLanguage = !isDefaultLanguage;
+  const currentLang = getLanguageByCode(currentLanguage);
 
   // Handle focus request: switch to Sections tab and scroll to the section card
   useEffect(() => {
@@ -151,6 +147,7 @@ export function EditorSidebar({
             <PanelErrorBoundary>
               {page ? (
                 <div className="space-y-6">
+                  <LanguageSelectorInline page={page} storeApi={storeApi} />
                   <ContentPanel page={page} storeApi={storeApi} />
                   <CTAPanel page={page} storeApi={storeApi} />
                   <div className="space-y-2">

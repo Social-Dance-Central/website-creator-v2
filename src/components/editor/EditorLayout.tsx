@@ -67,7 +67,6 @@ export function EditorLayout({ storeApi }: EditorLayoutProps) {
   const [mobileEditorOpen, setMobileEditorOpen] = useState(false);
   const [sidebarSize] = useState<number>(getInitialSidebarSize);
   const [focusSectionId, setFocusSectionId] = useState<string | null>(null);
-  const [editorLanguage, setEditorLanguage] = useState<string>("en");
   const [isPublishing, setIsPublishing] = useState(false);
   const [recoverableBackup, setRecoverableBackup] = useState<BackupEntry | null>(null);
 
@@ -196,11 +195,13 @@ export function EditorLayout({ storeApi }: EditorLayoutProps) {
     storeApi,
     focusSectionId,
     onFocusHandled: handleFocusHandled,
-    editorLanguage,
   };
 
   return (
-    <EditorLanguageProvider defaultLanguage={page?.default_language ?? "en"}>
+    <EditorLanguageProvider
+      key={page?.id ?? "new"}
+      defaultLanguage={page?.default_language ?? "en"}
+    >
       <div data-editor className="h-screen flex flex-col bg-background overflow-hidden">
       <EditorToolbar
         pageTitle={page?.title ?? ""}
@@ -303,14 +304,6 @@ export function EditorLayout({ storeApi }: EditorLayoutProps) {
           <LivePreview key={page?.id} page={page} activeSectionId={null} isFullScreen />
         </div>
       )}
-
-      {/* Language switcher placeholder — Phase 9 will wire this */}
-      <input
-        type="hidden"
-        aria-hidden="true"
-        value={editorLanguage}
-        onChange={(e) => { setEditorLanguage(e.target.value); }}
-      />
       </div>
     </EditorLanguageProvider>
   );

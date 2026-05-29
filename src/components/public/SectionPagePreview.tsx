@@ -11,6 +11,7 @@ import { SafeHtml } from "@/components/shared/SafeHtml";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
+import { usePublicLanguage } from "@/hooks/public/use-public-language";
 import { SectionWrapper } from "./SectionWrapper";
 import { SectionRenderer } from "./sections/SectionRenderer";
 import { HalfWidthRow } from "./HalfWidthRow";
@@ -59,13 +60,23 @@ function renderSectionContent(
 }
 
 export function SectionPagePreview({
-  page,
+  page: rawPage,
   slug,
   previewLanguage,
   onPreviewNavigate,
   onBlogNavigate,
   onSectionClick,
 }: SectionPagePreviewProps) {
+  // Resolve the page to the selected language (see PublicLanding for details).
+  const { getTranslatedPage } = usePublicLanguage({
+    page: rawPage,
+    forcedLanguage: previewLanguage,
+  });
+  const page = useMemo(
+    () => (rawPage ? getTranslatedPage() : null),
+    [rawPage, getTranslatedPage],
+  );
+
   const colors = useEffectiveColors(page ?? {});
   const styleSettings = useStyleSettings(page ?? {});
   const {

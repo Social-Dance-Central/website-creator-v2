@@ -9,7 +9,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { Globe, Search } from "lucide-react";
-import type { Page } from "@/types";
+import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
+import type { Page, Translation } from "@/types";
 
 interface SEOPanelProps {
   page: Page;
@@ -51,8 +52,21 @@ function SERPPreview({ page }: { page: Page }) {
 }
 
 export function SEOPanel({ page, updatePage }: SEOPanelProps) {
-  const seoTitle = page.seo_title ?? "";
-  const seoDesc = page.seo_description ?? "";
+  const { isDefaultLanguage, getTranslatedValue, updateTranslation } = useEditorLanguage();
+
+  const tv = (field: keyof Translation) =>
+    (getTranslatedValue(page, field) as string | undefined) ?? "";
+
+  const setT = (field: keyof Translation, value: string) => {
+    if (isDefaultLanguage) {
+      updatePage({ [field]: value });
+    } else {
+      updatePage({ translations: updateTranslation(page, field, value).translations });
+    }
+  };
+
+  const seoTitle = tv("seo_title");
+  const seoDesc = tv("seo_description");
   const { label: scoreLabel, color: scoreColor } = getSeoScore(page);
 
   return (
@@ -82,7 +96,7 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
         <Input
           id="seo-title"
           value={seoTitle}
-          onChange={(e) => { updatePage({ seo_title: e.target.value }); }}
+          onChange={(e) => { setT("seo_title", e.target.value); }}
           placeholder={page.title ?? "Your Page Title"}
           maxLength={60}
         />
@@ -97,7 +111,7 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
         <Textarea
           id="seo-desc"
           value={seoDesc}
-          onChange={(e) => { updatePage({ seo_description: e.target.value }); }}
+          onChange={(e) => { setT("seo_description", e.target.value); }}
           placeholder="Describe your page in 1–2 sentences"
           maxLength={160}
           rows={3}

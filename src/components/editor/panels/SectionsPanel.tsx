@@ -45,7 +45,8 @@ import {
 import { SectionEditorRegistry } from "@/components/editor/section-editors/SectionEditorRegistry";
 import { SectionBackgroundEditor } from "@/components/editor/shared/SectionBackgroundEditor";
 import { SECTION_TYPES_BY_CATEGORY } from "@/constants/section-types";
-import type { Section, SectionType } from "@/types";
+import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
+import type { Page, Section, SectionType } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
 interface SectionsPanelProps {
@@ -57,12 +58,15 @@ interface SectionsPanelProps {
 
 interface SortableSectionCardProps {
   section: Section;
+  page: Page;
   storeApi: EditorStoreApi;
   pageId: string;
 }
 
-function SortableSectionCard({ section, storeApi, pageId }: SortableSectionCardProps) {
+function SortableSectionCard({ section, page, storeApi, pageId }: SortableSectionCardProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const { isDefaultLanguage, getTranslatedSectionContent, updateSectionTranslation } =
+    useEditorLanguage();
 
   const {
     attributes,
@@ -81,9 +85,19 @@ function SortableSectionCard({ section, storeApi, pageId }: SortableSectionCardP
 
   const handleContentChange = useCallback(
     (updates: Record<string, unknown>) => {
-      storeApi.getState().updateSectionContent(section.id, updates);
+      if (isDefaultLanguage) {
+        storeApi.getState().updateSectionContent(section.id, updates);
+        return;
+      }
+      // Non-default language: fold each field into the nested section translation
+      // and persist only the `translations` slice (keeps default content intact).
+      let newPage = page;
+      for (const [field, value] of Object.entries(updates)) {
+        newPage = updateSectionTranslation(newPage, section.id, field, value);
+      }
+      storeApi.getState().updatePage({ translations: newPage.translations });
     },
-    [section.id, storeApi],
+    [isDefaultLanguage, page, section.id, storeApi, updateSectionTranslation],
   );
 
   const handleBackgroundChange = useCallback(
@@ -93,7 +107,17 @@ function SortableSectionCard({ section, storeApi, pageId }: SortableSectionCardP
     [section.id, storeApi],
   );
 
-  const content = section.content as Record<string, unknown>;
+  // For the editor view, show the active language's content: each known content
+  // field resolved through the translation (with fallback to the default value).
+  const defaultContent = section.content as Record<string, unknown>;
+  const content = isDefaultLanguage
+    ? defaultContent
+    : Object.fromEntries(
+        Object.keys(defaultContent).map((field) => [
+          field,
+          getTranslatedSectionContent(page, section.id, field),
+        ]),
+      );
   // Background fields live on the section root (see schema + adapters), not in
   // `content`. handleBackgroundChange writes them via updateSection (root), so
   // they must be read from the section root too — otherwise the editor always
@@ -232,14 +256,16 @@ function AddSectionDialog({
 // ── Main SectionsPanel ─────────────────────────────────────────────────────
 
 export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
+  const [page, setPage] = useState<Page | null>(() => storeApi.getState().page);
   const [sections, setSections] = useState<Section[]>(
     () => storeApi.getState().page?.sections ?? [],
   );
   const [addDialogOpen, setAddDialogOpen] = useState(false);
 
-  // Keep local sections in sync with store
+  // Keep local page/sections in sync with store
   useEffect(() => {
     const unsub = storeApi.subscribe((state) => {
+      setPage(state.page);
       setSections(state.page?.sections ?? []);
     });
     return unsub;
@@ -302,10 +328,11 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <SortableContext items={sections.map((s) => s.id)} strategy={verticalListSortingStrategy}>
           <div className="space-y-2">
-            {sections.map((section) => (
+            {page && sections.map((section) => (
               <SortableSectionCard
                 key={section.id}
                 section={section}
+                page={page}
                 storeApi={storeApi}
                 pageId={pageId}
               />
