@@ -9,6 +9,7 @@ coverage
 *.tsbuildinfo
 .DS_Store
 .omc/
+.claude/
 oldeditor/node_modules
 oldeditor/dist
 oldeditor/server-dist
