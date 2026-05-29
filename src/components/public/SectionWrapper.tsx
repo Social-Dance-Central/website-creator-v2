@@ -190,7 +190,7 @@ export function SectionWrapper({
                   ? "transparent"
                   : cardColor
                     ? `${toCSS(cardColor)}f0`
-                    : "hsl(var(--card) / 0.95)",
+                    : "color-mix(in srgb, var(--card) 95%, transparent)",
               color: hasImageBg ? "white" : toCSS(textColor),
               "--glow-color": glowColor ?? primaryColor,
               animationDelay: "0s",
@@ -239,7 +239,7 @@ export function SectionWrapper({
                     ? "transparent"
                     : cardColor
                       ? `${toCSS(cardColor)}f0`
-                      : "hsl(var(--card) / 0.95)",
+                      : "color-mix(in srgb, var(--card) 95%, transparent)",
                   color: toCSS(textColor),
                   "--glow-color": glowColor ?? primaryColor,
                   animationDelay: "0s",

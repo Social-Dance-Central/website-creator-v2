@@ -137,7 +137,7 @@ export default function CountdownSection({
                         style={{
                           boxShadow: glowColor
                             ? `0 4px 20px ${glowColor}30`
-                            : "0 4px 20px hsl(var(--primary) / 0.2)",
+                            : "0 4px 20px color-mix(in srgb, var(--primary) 20%, transparent)",
                         }}
                       >
                         <div className="px-3 py-2 md:px-5 md:py-3 bg-card border-b border-border/30">
@@ -176,7 +176,7 @@ export default function CountdownSection({
               <span
                 className="text-5xl md:text-7xl font-bold font-heading tabular-nums"
                 style={{
-                  color: i === units.length - 1 ? glowColor ?? "hsl(var(--primary))" : undefined,
+                  color: i === units.length - 1 ? glowColor ?? "var(--primary)" : undefined,
                 }}
               >
                 {String(unit.value).padStart(2, "0")}
@@ -213,7 +213,7 @@ export default function CountdownSection({
                     cy={size / 2}
                     r={radius}
                     fill="none"
-                    stroke="hsl(var(--muted))"
+                    stroke="var(--muted)"
                     strokeWidth={strokeWidth}
                   />
                   <circle
@@ -221,7 +221,7 @@ export default function CountdownSection({
                     cy={size / 2}
                     r={radius}
                     fill="none"
-                    stroke={glowColor ?? "hsl(var(--primary))"}
+                    stroke={glowColor ?? "var(--primary)"}
                     strokeWidth={strokeWidth}
                     strokeLinecap="round"
                     strokeDasharray={circumference}
@@ -255,7 +255,7 @@ export default function CountdownSection({
             </span>
             <div
               className="w-full h-1 rounded-full mt-2"
-              style={{ backgroundColor: glowColor ?? "hsl(var(--primary))" }}
+              style={{ backgroundColor: glowColor ?? "var(--primary)" }}
             />
             <span className="mt-2 text-xs md:text-sm font-medium text-muted-foreground tracking-wider">
               {unit.label}
@@ -278,7 +278,7 @@ export default function CountdownSection({
                 style={{
                   background: glowColor
                     ? `linear-gradient(to bottom right, ${glowColor}80, ${glowColor}40)`
-                    : "linear-gradient(to bottom right, hsl(var(--primary) / 0.5), hsl(var(--accent) / 0.5))",
+                    : "linear-gradient(to bottom right, color-mix(in srgb, var(--primary) 50%, transparent), color-mix(in srgb, var(--accent) 50%, transparent))",
                 }}
               />
               <div className="relative bg-card rounded-xl px-4 py-3 md:px-6 md:py-4 min-w-[70px] md:min-w-[90px] shadow-lg">

@@ -20,7 +20,7 @@ export const aboutContentSchema = z.object({
   text: z.string().optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-});
+}).passthrough();
 
 export const highlightsContentSchema = z.object({
   highlights: z.array(highlightItemSchema).optional(),
@@ -28,25 +28,25 @@ export const highlightsContentSchema = z.object({
   highlightsAlignment: alignmentSchema,
   title: z.string().optional(),
   alignment: alignmentSchema,
-});
+}).passthrough();
 
 export const infoContentSchema = z.object({
   items: z.array(faqItemSchema).optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-});
+}).passthrough();
 
 export const attributesContentSchema = z.object({
   attributes: z.array(attributeItemSchema).optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-});
+}).passthrough();
 
 export const testimonialsContentSchema = z.object({
   testimonials: z.array(testimonialItemSchema).optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-});
+}).passthrough();
 
 export const blogContentSchema = z.object({
   blogLayout: z.enum(["grid", "list", "featured"]).optional(),
@@ -54,7 +54,7 @@ export const blogContentSchema = z.object({
   showViewAll: z.boolean().optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-});
+}).passthrough();
 
 export const countdownContentSchema = z.object({
   countdownTargetDate: z.string().optional(),
@@ -65,7 +65,7 @@ export const countdownContentSchema = z.object({
   countdownAlignment: alignmentSchema,
   title: z.string().optional(),
   alignment: alignmentSchema,
-});
+}).passthrough();
 
 export const galleryContentSchema = z.object({
   images: z.preprocess(
@@ -79,7 +79,7 @@ export const galleryContentSchema = z.object({
   ),
   title: z.string().optional(),
   alignment: alignmentSchema,
-});
+}).passthrough();
 
 export const imageContentSchema = z.object({
   image: z.string().optional(),
@@ -87,7 +87,7 @@ export const imageContentSchema = z.object({
   altText: z.string().optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-});
+}).passthrough();
 
 export const videoContentSchema = z.object({
   videoType: z.string().optional(),
@@ -95,19 +95,19 @@ export const videoContentSchema = z.object({
   caption: z.string().optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-});
+}).passthrough();
 
 export const downloadsContentSchema = z.object({
   files: z.array(downloadFileSchema).optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-});
+}).passthrough();
 
 export const linksContentSchema = z.object({
   links: z.array(linkItemSchema).optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-});
+}).passthrough();
 
 export const buttonContentSchema = z.object({
   buttonLabel: z.string().optional(),
@@ -118,7 +118,7 @@ export const buttonContentSchema = z.object({
   buttonSubtitle: z.string().optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-});
+}).passthrough();
 
 export const enhancedGalleryContentSchema = z.object({
   enhancedGalleryImages: z.array(galleryImageSchema).optional(),
@@ -136,7 +136,7 @@ export const enhancedGalleryContentSchema = z.object({
   enhancedGalleryImageFit: z.enum(["cover", "contain"]).optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-});
+}).passthrough();
 
 export const locationContentSchema = z.object({
   venueName: z.string().optional(),
@@ -145,7 +145,7 @@ export const locationContentSchema = z.object({
   country: z.string().optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-});
+}).passthrough();
 
 export const detailsContentSchema = z.object({
   danceStyles: z.array(z.string()).optional(),
@@ -155,13 +155,13 @@ export const detailsContentSchema = z.object({
   customDetails: z.array(customDetailSchema).optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-});
+}).passthrough();
 
 export const pricingContentSchema = z.object({
   tiers: z.array(pricingTierSchema).optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-});
+}).passthrough();
 
 export const formContentSchema = z.object({
   formTitle: z.string().optional(),
@@ -174,35 +174,35 @@ export const formContentSchema = z.object({
   spamProtection: spamProtectionSchema.optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-});
+}).passthrough();
 
 export const ticketTailorContentSchema = z.object({
   ticketTailorShortcode: z.string().optional(),
   ticketTailorAlignment: blockAlignmentSchema,
   title: z.string().optional(),
   alignment: alignmentSchema,
-});
+}).passthrough();
 
 export const htmlBlockContentSchema = z.object({
   htmlContent: z.string().optional(),
   htmlBlockAlignment: blockAlignmentSchema,
   title: z.string().optional(),
   alignment: alignmentSchema,
-});
+}).passthrough();
 
 export const scriptContentSchema = z.object({
   scriptContent: z.string().optional(),
   scriptAlignment: blockAlignmentSchema,
   title: z.string().optional(),
   alignment: alignmentSchema,
-});
+}).passthrough();
 
 export const shortcodeContentSchema = z.object({
   shortcodeContent: z.string().optional(),
   shortcodeAlignment: blockAlignmentSchema,
   title: z.string().optional(),
   alignment: alignmentSchema,
-});
+}).passthrough();
 
 export const unknownContentSchema = z.record(z.unknown());
 

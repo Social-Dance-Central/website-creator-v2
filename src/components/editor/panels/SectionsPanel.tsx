@@ -94,7 +94,11 @@ function SortableSectionCard({ section, storeApi, pageId }: SortableSectionCardP
   );
 
   const content = section.content as Record<string, unknown>;
-  const bgType = (content.background_type as string | undefined) ?? "default";
+  // Background fields live on the section root (see schema + adapters), not in
+  // `content`. handleBackgroundChange writes them via updateSection (root), so
+  // they must be read from the section root too — otherwise the editor always
+  // shows defaults and never reflects the saved background.
+  const bgType = section.background_type ?? "default";
 
   return (
     <div ref={setNodeRef} style={style} data-section-id={section.id}>
@@ -139,13 +143,13 @@ function SortableSectionCard({ section, storeApi, pageId }: SortableSectionCardP
                   onContentChange={handleContentChange}
                 />
                 <SectionBackgroundEditor
-                  backgroundType={bgType as "default" | "solid" | "gradient" | "image" | "video"}
-                  backgroundColor={content.background_color as string | undefined}
-                  gradientStart={content.gradient_start as string | undefined}
-                  gradientEnd={content.gradient_end as string | undefined}
-                  backgroundImage={content.background_image as string | undefined}
-                  backgroundVideo={content.background_video as string | undefined}
-                  overlayOpacity={content.overlay_opacity as number | undefined}
+                  backgroundType={bgType}
+                  backgroundColor={section.background_color}
+                  gradientStart={section.gradient_start}
+                  gradientEnd={section.gradient_end}
+                  backgroundImage={section.background_image}
+                  backgroundVideo={section.background_video}
+                  overlayOpacity={section.overlay_opacity}
                   pageId={pageId}
                   onChange={handleBackgroundChange}
                 />

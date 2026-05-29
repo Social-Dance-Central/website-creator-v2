@@ -36,7 +36,7 @@ export function SectionDivider({
 
   if (safeType === "none") return null;
 
-  const fillColor = toCSS(color) || "hsl(var(--background))";
+  const fillColor = toCSS(color) || "var(--background)";
   const transform = flip ? "rotate(180deg)" : undefined;
 
   const isValidIntensity = (v: string): v is IntensityKey => v in INTENSITY_VALUES;
