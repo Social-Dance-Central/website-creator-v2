@@ -101,6 +101,37 @@ export function AnimationEditor({ page, storeApi }: AnimationEditorProps) {
           </SelectContent>
         </Select>
       </div>
+
+      {/* Animation Preview */}
+      <div className="p-4 border rounded-lg bg-muted/30">
+        <p className="text-sm font-medium mb-3">Animation Preview</p>
+        <div className="flex gap-3">
+          <div
+            className={[
+              "w-16 h-16 rounded-lg bg-primary flex items-center justify-center text-primary-foreground text-xs",
+              page.cta_animation_type === "pulse-glow" ? "animate-pulse-glow" : "",
+              page.cta_animation_type === "pulse" ? "animate-pulse" : "",
+              page.cta_animation_type === "bounce" ? "animate-bounce" : "",
+              page.cta_animation_type === "shake" ? "animate-shake" : "",
+              page.cta_animation_type === "heartbeat" ? "animate-heartbeat" : "",
+            ].join(" ")}
+          >
+            CTA
+          </div>
+          <div
+            className={[
+              "w-16 h-16 rounded-lg bg-secondary flex items-center justify-center text-secondary-foreground text-xs",
+              page.section_animation_type === "fade-up" ? "animate-fade-in-up" : "",
+              page.section_animation_type === "fade-in" ? "animate-fade-in" : "",
+              page.section_animation_type === "slide-left" ? "animate-slide-in-left" : "",
+              page.section_animation_type === "slide-right" ? "animate-slide-in-right" : "",
+              page.section_animation_type === "zoom-in" ? "animate-zoom-in" : "",
+            ].join(" ")}
+          >
+            Section
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

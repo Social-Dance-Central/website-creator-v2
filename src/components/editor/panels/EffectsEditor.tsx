@@ -19,6 +19,26 @@ interface EffectsEditorProps {
   storeApi: EditorStoreApi;
 }
 
+function getBorderRadiusValue(style: string): string {
+  switch (style) {
+    case "none": return "0px";
+    case "small": return "4px";
+    case "medium": return "8px";
+    case "large": return "16px";
+    default: return "16px";
+  }
+}
+
+function getPreviewShadow(style: string): string {
+  switch (style) {
+    case "none": return "none";
+    case "shadow-subtle": return "0 2px 8px rgba(0,0,0,0.08)";
+    case "shadow-medium": return "0 4px 16px rgba(0,0,0,0.12)";
+    case "shadow-strong": return "0 8px 32px rgba(0,0,0,0.2)";
+    default: return "0 4px 16px rgba(0,0,0,0.12)";
+  }
+}
+
 export function EffectsEditor({ page, storeApi }: EffectsEditorProps) {
   const up = (field: keyof Page, val: string) => {
     storeApi.getState().updatePage({ [field]: val });
@@ -95,6 +115,43 @@ export function EffectsEditor({ page, storeApi }: EffectsEditorProps) {
             <SelectItem value="gradient">Gradient — Color blend</SelectItem>
           </SelectContent>
         </Select>
+      </div>
+
+      {/* Effects Preview */}
+      <div className="p-4 border rounded-lg bg-muted/30">
+        <p className="text-sm font-medium mb-3">Effects Preview</p>
+        <div
+          className="p-4 bg-card text-card-foreground transition-all duration-300"
+          style={{
+            borderRadius: getBorderRadiusValue(page.card_border_radius ?? "large"),
+            boxShadow: getPreviewShadow(page.card_effect_style ?? "shadow-medium"),
+          }}
+        >
+          <p className="text-sm font-medium">Sample Card</p>
+          <p className="text-xs text-muted-foreground mt-1">Preview of radius and shadow</p>
+          <div className="mt-3 flex gap-2">
+            {(page.button_style ?? "solid") === "solid" && (
+              <div className="px-3 py-1.5 text-xs rounded bg-primary text-primary-foreground">
+                Solid
+              </div>
+            )}
+            {page.button_style === "outline" && (
+              <div className="px-3 py-1.5 text-xs rounded border-2 border-primary text-primary">
+                Outline
+              </div>
+            )}
+            {page.button_style === "gradient" && (
+              <div
+                className="px-3 py-1.5 text-xs rounded text-white"
+                style={{
+                  background: `linear-gradient(135deg, ${page.color_primary ?? "#1B62F3"}, ${page.color_gradient_end ?? "#7C3AED"})`,
+                }}
+              >
+                Gradient
+              </div>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );
