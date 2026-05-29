@@ -22,6 +22,7 @@ import {
 import { Plus, Pencil, Trash2, Eye, EyeOff, Loader2 } from "lucide-react";
 import { fetchBlogPosts, deleteBlogPost, saveBlogPost } from "@/lib/supabase/queries";
 import { logger } from "@/lib/logger";
+import { toast } from "sonner";
 import { BlogPostEditor } from "./BlogPostEditor";
 import type { BlogPost } from "@/types";
 
@@ -54,8 +55,10 @@ export function BlogPanel({ pageId }: BlogPanelProps) {
     const ok = await saveBlogPost(updated);
     if (ok) {
       setPosts((prev) => prev.map((p) => (p.id === post.id ? updated : p)));
+      toast.success(updated.published ? "Post published" : "Post unpublished");
     } else {
       logger.error("Failed to toggle publish", { postId: post.id });
+      toast.error("Failed to update post. Please try again.");
     }
   }, []);
 
@@ -63,8 +66,10 @@ export function BlogPanel({ pageId }: BlogPanelProps) {
     const ok = await deleteBlogPost(postId);
     if (ok) {
       setPosts((prev) => prev.filter((p) => p.id !== postId));
+      toast.success("Post deleted");
     } else {
       logger.error("Failed to delete blog post", { postId });
+      toast.error("Failed to delete post. Please try again.");
     }
   }, []);
 
