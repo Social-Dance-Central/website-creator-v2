@@ -21,7 +21,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import type { Page } from "@/types";
+import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
+import type { Page, Translation } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
 interface ContentPanelProps {
@@ -54,8 +55,23 @@ function ToggleRow({
 }
 
 export function ContentPanel({ page, storeApi }: ContentPanelProps) {
+  const { isDefaultLanguage, getTranslatedValue, updateTranslation } = useEditorLanguage();
+
   const up = (updates: Partial<Page>) => {
     storeApi.getState().updatePage(updates);
+  };
+
+  // Translatable text fields: read the active language's value, write to the
+  // page field on default or the `translations` slice on a non-default language.
+  const tv = (field: keyof Translation) =>
+    (getTranslatedValue(page, field) as string | undefined) ?? "";
+
+  const setT = (field: keyof Translation, value: string) => {
+    if (isDefaultLanguage) {
+      up({ [field]: value });
+    } else {
+      up({ translations: updateTranslation(page, field, value).translations });
+    }
   };
 
   const heroLayout = page.hero_layout ?? "centered";
@@ -166,8 +182,8 @@ export function ContentPanel({ page, storeApi }: ContentPanelProps) {
             <Label htmlFor="title">Title</Label>
             <Input
               id="title"
-              value={page.title ?? ""}
-              onChange={(e) => { up({ title: e.target.value }); }}
+              value={tv("title")}
+              onChange={(e) => { setT("title", e.target.value); }}
               placeholder="My Amazing Dance Event"
             />
           </div>
@@ -176,8 +192,8 @@ export function ContentPanel({ page, storeApi }: ContentPanelProps) {
             <Label htmlFor="tagline">Tagline</Label>
             <Input
               id="tagline"
-              value={page.tagline ?? ""}
-              onChange={(e) => { up({ tagline: e.target.value }); }}
+              value={tv("tagline")}
+              onChange={(e) => { setT("tagline", e.target.value); }}
               placeholder="An unforgettable experience"
             />
           </div>
@@ -186,8 +202,8 @@ export function ContentPanel({ page, storeApi }: ContentPanelProps) {
             <Label htmlFor="location_text">Location</Label>
             <Input
               id="location_text"
-              value={page.location_text ?? ""}
-              onChange={(e) => { up({ location_text: e.target.value }); }}
+              value={tv("location_text")}
+              onChange={(e) => { setT("location_text", e.target.value); }}
               placeholder="Barcelona, Spain"
             />
           </div>

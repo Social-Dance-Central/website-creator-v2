@@ -20,6 +20,7 @@ import { ArrowLeft, Focus, Globe, Laptop, Smartphone, Tablet } from "lucide-reac
 import { useUIStore } from "@/store";
 import { getLanguageByCode } from "@/lib/public/languages";
 import { LanguageFlag } from "@/lib/public/LanguageFlag";
+import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import type { Page, Section } from "@/types";
 import type { PreviewSize } from "./PreviewIframe";
 
@@ -55,10 +56,11 @@ export function LivePreview({
   onSectionClick,
 }: LivePreviewProps) {
   const { previewSlug, setPreviewSlug } = useUIStore();
+  // Preview language is the editor's active language (single source of truth);
+  // the toolbar Select below is a synced override that drives the same state.
+  const { currentLanguage: previewLanguage, setLanguage: setPreviewLanguage } =
+    useEditorLanguage();
   const [previewSize, setPreviewSize] = useState<PreviewSize>("desktop");
-  const [previewLanguage, setPreviewLanguage] = useState<string>(
-    page?.default_language ?? "en",
-  );
   const [previewBlogSlug, setPreviewBlogSlug] = useState<string | null>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 

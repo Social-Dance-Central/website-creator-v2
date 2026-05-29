@@ -170,8 +170,8 @@ export const usePublicLanguage = ({ page, forcedLanguage }: UsePublicLanguageOpt
       }
 
       const sectionTranslation = page.translations?.[currentLanguage]?.sections?.[sectionId];
-      const stContent = sectionTranslation.content as Record<string, unknown>;
-      if (stContent[field] !== undefined) {
+      const stContent = sectionTranslation?.content;
+      if (stContent?.[field] !== undefined) {
         return stContent[field];
       }
 
@@ -193,11 +193,15 @@ export const usePublicLanguage = ({ page, forcedLanguage }: UsePublicLanguageOpt
       tagline: translation.tagline ?? (page as Page).tagline,
       location_text: translation.location_text ?? (page as Page).location_text,
       main_cta_label: translation.main_cta_label ?? (page as Page).main_cta_label,
+      main_cta_target: translation.main_cta_target ?? (page as Page).main_cta_target,
       bottom_cta_heading: translation.bottom_cta_heading ?? (page as Page).bottom_cta_heading,
       bottom_cta_description: translation.bottom_cta_description ?? (page as Page).bottom_cta_description,
       bottom_cta_label: translation.bottom_cta_label ?? (page as Page).bottom_cta_label,
+      bottom_cta_target: translation.bottom_cta_target ?? (page as Page).bottom_cta_target,
       floating_cta_label: translation.floating_cta_label ?? (page as Page).floating_cta_label,
+      floating_cta_target: translation.floating_cta_target ?? (page as Page).floating_cta_target,
       business_name: translation.business_name ?? (page as Page).business_name,
+      business_tagline: translation.business_tagline ?? (page as Page).business_tagline,
       business_description: translation.business_description ?? (page as Page).business_description,
       seo_title: translation.seo_title ?? (page as Page).seo_title,
       seo_description: translation.seo_description ?? (page as Page).seo_description,
