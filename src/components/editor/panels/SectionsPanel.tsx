@@ -287,6 +287,9 @@ function SortableSectionCard({ section, page, storeApi, pageId }: SortableSectio
                   backgroundVideo={section.background_video}
                   overlayOpacity={section.overlay_opacity}
                   pageId={pageId}
+                  dividerType={section.divider_type as "none" | "wave" | "slant" | "curve" | "triangle" | "glow" | "shadow" | undefined}
+                  dividerColor={section.divider_color}
+                  dividerIntensity={section.divider_intensity}
                   onChange={handleBackgroundChange}
                 />
               </div>
