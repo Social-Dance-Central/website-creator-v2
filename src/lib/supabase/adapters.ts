@@ -292,6 +292,11 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Omit<Page, never> {
     color_nav_text: settingsJsonb["color_nav_text"] as string | undefined,
     color_footer: settingsJsonb["color_footer"] as string | undefined,
     color_border: settingsJsonb["color_border"] as string | undefined,
+    color_gradient_end: settingsJsonb["color_gradient_end"] as string | undefined,
+    color_glow: settingsJsonb["color_glow"] as string | undefined,
+    color_hero_overlay: settingsJsonb["color_hero_overlay"] as string | undefined,
+    color_button_text: settingsJsonb["color_button_text"] as string | undefined,
+    color_link: settingsJsonb["color_link"] as string | undefined,
 
     // Typography
     font_heading: settingsJsonb["font_heading"] as string | undefined,
@@ -414,6 +419,7 @@ export function appPageToDbWrites(appPage: Page): PageDbWrites {
     "color_surface", "color_text", "color_text_secondary", "color_heading",
     "color_card", "color_card_text", "color_nav", "color_nav_text",
     "color_footer", "color_border",
+    "color_gradient_end", "color_glow", "color_hero_overlay", "color_button_text", "color_link",
     "font_heading", "font_body",
     "animation_style", "animation_speed", "cta_animation_type", "section_animation_type",
     "card_border_radius", "card_shadow_intensity", "card_glow_enabled", "card_effect_style",
