@@ -54,8 +54,19 @@ export function EditorToolbar({
 
   return (
     <header className="border-b bg-card px-3 sm:px-6 py-3 flex items-center justify-between gap-2 shrink-0">
-      {/* Left: title + status */}
+      {/* Left: branding + title + status */}
       <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-2 shrink-0">
+          <img
+            src="/branding/sdc-symbol.png"
+            alt="Social Dance Central"
+            className="h-5 w-5 shrink-0"
+          />
+          <span className="font-heading font-bold tracking-tight text-foreground hidden md:inline">
+            Social Dance Central
+          </span>
+        </div>
+        <div className="h-6 w-px bg-border shrink-0" />
         <div className="min-w-0">
           <p
             className="font-semibold truncate text-sm leading-tight"

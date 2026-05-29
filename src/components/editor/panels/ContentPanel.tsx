@@ -1,7 +1,8 @@
 /**
  * @file ContentPanel.tsx
  * @description Edits page-level hero content: title, tagline, location, dates,
- * layout, height, display toggles, media and effects.
+ * layout, height, display toggles, media and effects. Field order mirrors the
+ * v1 editor: Layout → Display Toggles → Text Content → Hero Media → Hero Effects.
  */
 
 import {
@@ -61,7 +62,7 @@ export function ContentPanel({ page, storeApi }: ContentPanelProps) {
   const supportsMediaCard = ["split", "right", "stacked"].includes(heroLayout);
 
   return (
-    <Accordion type="multiple" defaultValue={["hero-layout", "hero-text", "hero-display"]} className="w-full">
+    <Accordion type="multiple" defaultValue={["hero-layout", "hero-display", "hero-text"]} className="w-full">
       {/* Layout & Height */}
       <AccordionItem value="hero-layout">
         <AccordionTrigger className="text-sm font-medium">Layout & Height</AccordionTrigger>
@@ -103,6 +104,57 @@ export function ContentPanel({ page, storeApi }: ContentPanelProps) {
               </SelectContent>
             </Select>
           </div>
+        </AccordionContent>
+      </AccordionItem>
+
+      {/* Display Toggles */}
+      <AccordionItem value="hero-display">
+        <AccordionTrigger className="text-sm font-medium">Display Toggles</AccordionTrigger>
+        <AccordionContent className="space-y-2">
+          <ToggleRow
+            id="show_hero_logo"
+            label="Show Logo in Hero"
+            description="Display logo in hero (in addition to navbar)"
+            checked={page.show_hero_logo ?? false}
+            onCheckedChange={(v) => { up({ show_hero_logo: v }); }}
+          />
+          <ToggleRow
+            id="show_hero_title"
+            label="Show Title"
+            description="Display title in hero (hidden keeps SEO value)"
+            checked={page.show_hero_title ?? true}
+            onCheckedChange={(v) => { up({ show_hero_title: v }); }}
+          />
+          <ToggleRow
+            id="show_hero_tagline"
+            label="Show Tagline"
+            description="Display tagline below title (hidden keeps SEO value)"
+            checked={page.show_hero_tagline ?? true}
+            onCheckedChange={(v) => { up({ show_hero_tagline: v }); }}
+          />
+          <ToggleRow
+            id="show_hero_location"
+            label="Show Location"
+            description="Display location with map icon"
+            checked={page.show_hero_location ?? true}
+            onCheckedChange={(v) => { up({ show_hero_location: v }); }}
+          />
+          <ToggleRow
+            id="show_hero_dates"
+            label="Show Dates"
+            description="Display event dates with calendar icon"
+            checked={page.show_hero_dates ?? true}
+            onCheckedChange={(v) => { up({ show_hero_dates: v }); }}
+          />
+          {supportsMediaCard && (
+            <ToggleRow
+              id="show_media_card"
+              label="Show Media Card"
+              description="Display hero image/video in a separate card"
+              checked={page.show_media_card ?? false}
+              onCheckedChange={(v) => { up({ show_media_card: v }); }}
+            />
+          )}
         </AccordionContent>
       </AccordionItem>
 
@@ -164,54 +216,19 @@ export function ContentPanel({ page, storeApi }: ContentPanelProps) {
               />
             </div>
           </div>
-        </AccordionContent>
-      </AccordionItem>
 
-      {/* Display Toggles */}
-      <AccordionItem value="hero-display">
-        <AccordionTrigger className="text-sm font-medium">Display Toggles</AccordionTrigger>
-        <AccordionContent className="space-y-2">
-          <ToggleRow
-            id="show_hero_title"
-            label="Show Title"
-            description="Display title in hero (hidden keeps SEO value)"
-            checked={page.show_hero_title ?? true}
-            onCheckedChange={(v) => { up({ show_hero_title: v }); }}
-          />
-          <ToggleRow
-            id="show_hero_tagline"
-            label="Show Tagline"
-            checked={page.show_hero_tagline ?? true}
-            onCheckedChange={(v) => { up({ show_hero_tagline: v }); }}
-          />
-          <ToggleRow
-            id="show_hero_location"
-            label="Show Location"
-            checked={page.show_hero_location ?? true}
-            onCheckedChange={(v) => { up({ show_hero_location: v }); }}
-          />
-          <ToggleRow
-            id="show_hero_dates"
-            label="Show Dates"
-            checked={page.show_hero_dates ?? true}
-            onCheckedChange={(v) => { up({ show_hero_dates: v }); }}
-          />
-          <ToggleRow
-            id="show_hero_logo"
-            label="Show Logo in Hero"
-            description="Display logo in hero (in addition to navbar)"
-            checked={page.show_hero_logo ?? false}
-            onCheckedChange={(v) => { up({ show_hero_logo: v }); }}
-          />
-          {supportsMediaCard && (
-            <ToggleRow
-              id="show_media_card"
-              label="Show Media Card"
-              description="Display hero image/video in a separate card"
-              checked={page.show_media_card ?? false}
-              onCheckedChange={(v) => { up({ show_media_card: v }); }}
+          <div className="space-y-2 pt-2 border-t">
+            <Label htmlFor="hero_image_alt">Hero Image Alt Text</Label>
+            <Input
+              id="hero_image_alt"
+              value={page.hero_image_alt ?? ""}
+              onChange={(e) => { up({ hero_image_alt: e.target.value }); }}
+              placeholder="Describe the hero image for SEO and accessibility"
             />
-          )}
+            <p className="text-xs text-muted-foreground">
+              Helps search engines understand your image • Improves accessibility
+            </p>
+          </div>
         </AccordionContent>
       </AccordionItem>
 
