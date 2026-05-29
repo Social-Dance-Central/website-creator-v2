@@ -29,6 +29,7 @@ export interface EditorProps {
   sectionId: string;
   content: Record<string, unknown>;
   onContentChange: (updates: Record<string, unknown>) => void;
+  pageId?: string;
 }
 
 function EditorFallback() {

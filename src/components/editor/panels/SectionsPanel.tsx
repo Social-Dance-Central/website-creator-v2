@@ -275,6 +275,7 @@ function SortableSectionCard({ section, page, storeApi, pageId }: SortableSectio
                 <SectionEditorRegistry
                   sectionType={section.type}
                   sectionId={section.id}
+                  pageId={pageId}
                   content={content}
                   onContentChange={handleContentChange}
                 />

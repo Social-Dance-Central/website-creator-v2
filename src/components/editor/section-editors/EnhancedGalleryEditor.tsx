@@ -4,7 +4,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Plus, Trash2, ChevronUp, ChevronDown, ChevronRight } from "lucide-react";
+import { Plus, Trash2, ChevronUp, ChevronDown, ChevronRight, Upload, Loader2 } from "lucide-react";
+import { uploadImage } from "@/lib/media-upload";
+import { logger } from "@/lib/logger";
 
 interface GalleryImage {
   url: string;
@@ -18,6 +20,7 @@ interface EnhancedGalleryEditorProps {
   sectionId: string;
   content: Record<string, unknown>;
   onContentChange: (updates: Record<string, unknown>) => void;
+  pageId?: string;
 }
 
 const normalizeImages = (raw: unknown): GalleryImage[] => {
@@ -27,10 +30,11 @@ const normalizeImages = (raw: unknown): GalleryImage[] => {
   );
 };
 
-export default function EnhancedGalleryEditor({ content, onContentChange }: EnhancedGalleryEditorProps) {
+export default function EnhancedGalleryEditor({ content, onContentChange, pageId }: EnhancedGalleryEditorProps) {
   const [settingsOpen, setSettingsOpen] = useState(true);
   const [imagesOpen, setImagesOpen] = useState(true);
   const [urlInput, setUrlInput] = useState("");
+  const [isUploading, setIsUploading] = useState(false);
 
   const images = normalizeImages(content.enhancedGalleryImages);
   const layout = typeof content.enhancedGalleryLayout === "string" ? content.enhancedGalleryLayout : "strip";
@@ -53,6 +57,30 @@ export default function EnhancedGalleryEditor({ content, onContentChange }: Enha
     if (!trimmed) return;
     onContentChange({ enhancedGalleryImages: [...images, { url: trimmed, altText: "", caption: "" }] });
     setUrlInput("");
+  };
+
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files;
+    if (!files || files.length === 0) return;
+    setIsUploading(true);
+    try {
+      const path = pageId ? `pages/${pageId}` : "uploads";
+      const newImages: GalleryImage[] = [];
+      for (const file of Array.from(files)) {
+        const result = await uploadImage(file, path);
+        newImages.push({ url: result.url, altText: "", caption: "" });
+      }
+      onContentChange({ enhancedGalleryImages: [...images, ...newImages] });
+    } catch (error) {
+      logger.error("Enhanced gallery image upload failed", { error });
+    } finally {
+      setIsUploading(false);
+      event.target.value = "";
+    }
+  };
+
+  const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    void handleFileUpload(e);
   };
 
   const handleRemove = (index: number) => {
@@ -281,6 +309,25 @@ export default function EnhancedGalleryEditor({ content, onContentChange }: Enha
                 <Plus className="h-4 w-4" />
               </Button>
             </div>
+
+            <label className="cursor-pointer">
+              <div className="flex items-center gap-2 px-3 py-2 border border-border rounded-md text-sm hover:bg-muted/50 transition-colors">
+                {isUploading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Upload className="h-4 w-4" />
+                )}
+                <span>{isUploading ? "Uploading..." : "Upload images"}</span>
+              </div>
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/gif,image/webp,image/svg+xml"
+                multiple
+                onChange={onFileChange}
+                disabled={isUploading}
+                className="sr-only"
+              />
+            </label>
           </div>
         )}
       </div>
