@@ -233,6 +233,56 @@ describe("editor-store", () => {
     });
   });
 
+  describe("duplicateSection", () => {
+    it("increases section count by 1", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(2));
+      const id = store.getState().page!.sections![0]!.id;
+      store.getState().duplicateSection(id);
+      expect(store.getState().page!.sections!).toHaveLength(3);
+    });
+
+    it("positions the duplicate immediately after the original", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(3));
+      const originalId = store.getState().page!.sections![1]!.id;
+      store.getState().duplicateSection(originalId);
+      const sections = store.getState().page!.sections!;
+      // original is still at index 1, duplicate is at index 2
+      expect(sections[1]!.id).toBe(originalId);
+      expect(sections[2]!.label).toContain("copy");
+    });
+
+    it("gives the duplicate a different id from the original", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(2));
+      const originalId = store.getState().page!.sections![0]!.id;
+      store.getState().duplicateSection(originalId);
+      const sections = store.getState().page!.sections!;
+      const duplicateId = sections[1]!.id;
+      expect(duplicateId).not.toBe(originalId);
+    });
+
+    it("re-indexes sort_order as 0..n-1 after duplication", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(3));
+      const id = store.getState().page!.sections![1]!.id;
+      store.getState().duplicateSection(id);
+      const sections = store.getState().page!.sections!;
+      sections.forEach((s, i) => {
+        expect(s.sort_order).toBe(i);
+      });
+    });
+
+    it("sets saveStatus to dirty", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(2));
+      const id = store.getState().page!.sections![0]!.id;
+      store.getState().duplicateSection(id);
+      expect(store.getState().saveStatus).toBe("dirty");
+    });
+  });
+
   describe("undo/redo", () => {
     it("undo restores previous state after changes", () => {
       const store = createEditorStore();

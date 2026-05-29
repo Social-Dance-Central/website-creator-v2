@@ -445,6 +445,225 @@ describe("appPageToDbWrites", () => {
 });
 
 // ---------------------------------------------------------------------------
+// Newly-added Page fields: write → read round-trip
+// ---------------------------------------------------------------------------
+
+describe("appPageToDbWrites — new parity fields placement", () => {
+  function makeAppPageWithNewFields(): Parameters<typeof appPageToDbWrites>[0] {
+    return {
+      id: "page-2",
+      owner_id: "user-2",
+      slug: "new-fields-event",
+      status: "draft",
+      hero_layout: "centered",
+      title: "Parity Event",
+      tagline: "Testing new fields",
+      logo: "https://logo.example/2",
+      // SEO new fields
+      focus_keyword: "test keyword",
+      canonical_url: "https://canonical.example/page",
+      robots_follow: false,
+      og_title: "OG Custom Title",
+      og_description: "OG Custom Description",
+      og_image_alt: "OG image alt text",
+      twitter_card_type: "summary_large_image",
+      // Colors new fields
+      color_gradient_end: "#112233",
+      color_glow: "#aabbcc",
+      color_hero_overlay: "#334455",
+      color_button_text: "#ffffff",
+      color_link: "#0088ff",
+      // Hero new field
+      hero_image_alt: "hero alt text",
+      sections: [],
+    };
+  }
+
+  it("places SEO new fields inside settings.settings jsonb", () => {
+    const { settings } = appPageToDbWrites(makeAppPageWithNewFields());
+    const inner = settings["settings"] as Record<string, unknown>;
+    expect(inner["focus_keyword"]).toBe("test keyword");
+    expect(inner["canonical_url"]).toBe("https://canonical.example/page");
+    expect(inner["robots_follow"]).toBe(false);
+    expect(inner["og_title"]).toBe("OG Custom Title");
+    expect(inner["og_description"]).toBe("OG Custom Description");
+    expect(inner["og_image_alt"]).toBe("OG image alt text");
+    expect(inner["twitter_card_type"]).toBe("summary_large_image");
+  });
+
+  it("places color new fields inside settings.settings jsonb", () => {
+    const { settings } = appPageToDbWrites(makeAppPageWithNewFields());
+    const inner = settings["settings"] as Record<string, unknown>;
+    expect(inner["color_gradient_end"]).toBe("#112233");
+    expect(inner["color_glow"]).toBe("#aabbcc");
+    expect(inner["color_hero_overlay"]).toBe("#334455");
+    expect(inner["color_button_text"]).toBe("#ffffff");
+    expect(inner["color_link"]).toBe("#0088ff");
+  });
+
+  it("places hero_image_alt inside page.hero_content jsonb", () => {
+    const { page } = appPageToDbWrites(makeAppPageWithNewFields());
+    const heroContent = page["hero_content"] as Record<string, unknown>;
+    expect(heroContent["hero_image_alt"]).toBe("hero alt text");
+  });
+
+  it("does not bleed SEO/color new fields into the page row", () => {
+    const { page } = appPageToDbWrites(makeAppPageWithNewFields());
+    expect(page["focus_keyword"]).toBeUndefined();
+    expect(page["canonical_url"]).toBeUndefined();
+    expect(page["robots_follow"]).toBeUndefined();
+    expect(page["og_title"]).toBeUndefined();
+    expect(page["og_description"]).toBeUndefined();
+    expect(page["og_image_alt"]).toBeUndefined();
+    expect(page["twitter_card_type"]).toBeUndefined();
+    expect(page["color_gradient_end"]).toBeUndefined();
+    expect(page["color_glow"]).toBeUndefined();
+    expect(page["color_hero_overlay"]).toBeUndefined();
+    expect(page["color_button_text"]).toBeUndefined();
+    expect(page["color_link"]).toBeUndefined();
+  });
+});
+
+describe("rpcResponseToAppPage — new parity fields round-trip", () => {
+  function makeRpcWithNewFields(): RpcFullPage {
+    const base = makeRpcFullPage();
+    return {
+      ...base,
+      page: {
+        ...base.page,
+        hero_content: {
+          ...base.page.hero_content,
+          hero_image_alt: "hero alt text",
+        },
+      },
+      settings: {
+        ...base.settings!,
+        settings: {
+          ...base.settings!.settings,
+          // SEO new fields
+          focus_keyword: "test keyword",
+          canonical_url: "https://canonical.example/page",
+          robots_follow: false,
+          og_title: "OG Custom Title",
+          og_description: "OG Custom Description",
+          og_image_alt: "OG image alt text",
+          twitter_card_type: "summary_large_image",
+          // Colors new fields
+          color_gradient_end: "#112233",
+          color_glow: "#aabbcc",
+          color_hero_overlay: "#334455",
+          color_button_text: "#ffffff",
+          color_link: "#0088ff",
+        },
+      },
+    };
+  }
+
+  it("reads SEO new fields from settings.settings jsonb", () => {
+    const page = rpcResponseToAppPage(makeRpcWithNewFields());
+    expect(page.focus_keyword).toBe("test keyword");
+    expect(page.canonical_url).toBe("https://canonical.example/page");
+    expect(page.robots_follow).toBe(false);
+    expect(page.og_title).toBe("OG Custom Title");
+    expect(page.og_description).toBe("OG Custom Description");
+    expect(page.og_image_alt).toBe("OG image alt text");
+    expect(page.twitter_card_type).toBe("summary_large_image");
+  });
+
+  it("reads color new fields from settings.settings jsonb", () => {
+    const page = rpcResponseToAppPage(makeRpcWithNewFields());
+    expect(page.color_gradient_end).toBe("#112233");
+    expect(page.color_glow).toBe("#aabbcc");
+    expect(page.color_hero_overlay).toBe("#334455");
+    expect(page.color_button_text).toBe("#ffffff");
+    expect(page.color_link).toBe("#0088ff");
+  });
+
+  it("reads hero_image_alt from hero_content jsonb", () => {
+    const page = rpcResponseToAppPage(makeRpcWithNewFields());
+    expect(page.hero_image_alt).toBe("hero alt text");
+  });
+
+  it("full write→read round-trip preserves all new fields", () => {
+    // Simulate: take app page, write to DB shape, re-read with rpcResponseToAppPage
+    const appPageInput: Parameters<typeof appPageToDbWrites>[0] = {
+      id: "page-rt",
+      owner_id: "user-rt",
+      slug: "round-trip",
+      status: "draft",
+      hero_layout: "centered",
+      title: "Round Trip",
+      hero_image_alt: "hero alt round trip",
+      focus_keyword: "kw",
+      canonical_url: "https://canon.example",
+      robots_follow: true,
+      og_title: "OG RT",
+      og_description: "OG RT desc",
+      og_image_alt: "og alt rt",
+      twitter_card_type: "summary",
+      color_gradient_end: "#aabbcc",
+      color_glow: "#bbccdd",
+      color_hero_overlay: "#ccddee",
+      color_button_text: "#ddeeff",
+      color_link: "#eeffaa",
+      sections: [],
+    };
+
+    const { page: dbPage, settings: dbSettings } = appPageToDbWrites(appPageInput);
+
+    // Reconstruct an RPC response from the written DB values
+    const rpcResponse: RpcFullPage = {
+      page: {
+        id: "page-rt",
+        owner_id: "user-rt",
+        slug: "round-trip",
+        status: "draft",
+        default_locale: "en",
+        hero_layout: "centered",
+        hero_content: dbPage["hero_content"] as Record<string, unknown>,
+        nav_mode: "menu",
+        nav_links: [],
+        social_links: [],
+        custom_css: null,
+        custom_head_html: null,
+        published_at: null,
+        created_at: "2024-01-01T00:00:00Z",
+        updated_at: "2024-01-01T00:00:00Z",
+        theme_id: null,
+      },
+      settings: {
+        meta_title: dbSettings["meta_title"] as string | null,
+        meta_description: dbSettings["meta_description"] as string | null,
+        og_image_url: dbSettings["og_image_url"] as string | null,
+        favicon_url: null,
+        google_analytics_id: null,
+        custom_domain: null,
+        settings: dbSettings["settings"] as Record<string, unknown>,
+      },
+      sections: [],
+      translations: [],
+      blog_posts: [],
+    };
+
+    const readBack = rpcResponseToAppPage(rpcResponse);
+
+    expect(readBack.hero_image_alt).toBe("hero alt round trip");
+    expect(readBack.focus_keyword).toBe("kw");
+    expect(readBack.canonical_url).toBe("https://canon.example");
+    expect(readBack.robots_follow).toBe(true);
+    expect(readBack.og_title).toBe("OG RT");
+    expect(readBack.og_description).toBe("OG RT desc");
+    expect(readBack.og_image_alt).toBe("og alt rt");
+    expect(readBack.twitter_card_type).toBe("summary");
+    expect(readBack.color_gradient_end).toBe("#aabbcc");
+    expect(readBack.color_glow).toBe("#bbccdd");
+    expect(readBack.color_hero_overlay).toBe("#ccddee");
+    expect(readBack.color_button_text).toBe("#ddeeff");
+    expect(readBack.color_link).toBe("#eeffaa");
+  });
+});
+
+// ---------------------------------------------------------------------------
 // Edge cases: missing optional fields
 // ---------------------------------------------------------------------------
 
