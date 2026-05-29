@@ -5,6 +5,8 @@ import { Card } from "@/components/ui/card";
 import { ImageUpload } from "./ImageUpload";
 
 type BackgroundType = "default" | "solid" | "gradient" | "image" | "video";
+type DividerType = "none" | "wave" | "slant" | "curve" | "triangle" | "glow" | "shadow";
+type DividerIntensity = "subtle" | "normal" | "strong";
 
 interface SectionBackgroundEditorProps {
   backgroundType?: BackgroundType;
@@ -15,6 +17,9 @@ interface SectionBackgroundEditorProps {
   backgroundVideo?: string;
   overlayOpacity?: number;
   pageId?: string;
+  dividerType?: DividerType;
+  dividerColor?: string;
+  dividerIntensity?: DividerIntensity;
   onChange: (updates: Record<string, unknown>) => void;
 }
 
@@ -27,8 +32,14 @@ export function SectionBackgroundEditor({
   backgroundVideo,
   overlayOpacity = 50,
   pageId,
+  dividerType = "none",
+  dividerColor,
+  dividerIntensity = "normal",
   onChange,
 }: SectionBackgroundEditorProps) {
+  const showDividerColor = dividerType !== "none" && dividerType !== "shadow";
+  const showDividerIntensity = dividerType === "glow" || dividerType === "shadow";
+
   return (
     <Card className="p-4 space-y-4 bg-muted/50">
       <h4 className="font-semibold text-sm">Background</h4>
@@ -171,6 +182,76 @@ export function SectionBackgroundEditor({
           </div>
         </div>
       )}
+
+      {/* Divider */}
+      <div className="space-y-3 pt-2 border-t">
+        <h4 className="font-semibold text-sm">Bottom Divider</h4>
+
+        <div className="space-y-2">
+          <Label htmlFor="divider-type">Divider Type</Label>
+          <Select
+            value={dividerType}
+            onValueChange={(v) => { onChange({ divider_type: v }); }}
+          >
+            <SelectTrigger id="divider-type">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">None</SelectItem>
+              <SelectItem value="wave">Wave</SelectItem>
+              <SelectItem value="slant">Slant</SelectItem>
+              <SelectItem value="curve">Curve</SelectItem>
+              <SelectItem value="triangle">Triangle</SelectItem>
+              <SelectItem value="glow">Glow</SelectItem>
+              <SelectItem value="shadow">Shadow</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        {dividerType !== "none" && (
+          <>
+            {showDividerColor && (
+              <div className="space-y-2">
+                <Label>Divider Color</Label>
+                <div className="flex gap-2">
+                  <Input
+                    type="color"
+                    value={dividerColor ?? "#000000"}
+                    onChange={(e) => { onChange({ divider_color: e.target.value }); }}
+                    className="w-16 h-10 p-1"
+                  />
+                  <Input
+                    type="text"
+                    value={dividerColor ?? ""}
+                    onChange={(e) => { onChange({ divider_color: e.target.value || undefined }); }}
+                    placeholder="Auto (page background)"
+                    className="flex-1"
+                  />
+                </div>
+              </div>
+            )}
+
+            {showDividerIntensity && (
+              <div className="space-y-2">
+                <Label htmlFor="divider-intensity">Intensity</Label>
+                <Select
+                  value={dividerIntensity}
+                  onValueChange={(v) => { onChange({ divider_intensity: v as DividerIntensity }); }}
+                >
+                  <SelectTrigger id="divider-intensity">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="subtle">Subtle</SelectItem>
+                    <SelectItem value="normal">Normal</SelectItem>
+                    <SelectItem value="strong">Strong</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+          </>
+        )}
+      </div>
     </Card>
   );
 }
