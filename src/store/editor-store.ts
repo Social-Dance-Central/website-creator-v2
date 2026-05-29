@@ -25,6 +25,7 @@ export interface EditorActions {
   updateSectionContent: (sectionId: string, contentUpdates: Record<string, unknown>) => void;
   reorderSections: (sectionIds: string[]) => void;
   toggleSectionVisibility: (sectionId: string) => void;
+  duplicateSection: (sectionId: string) => void;
 
   // Page updates
   updatePage: (updates: Partial<Page>) => void;
@@ -101,6 +102,24 @@ export function createEditorStore(initialState?: Partial<EditorState>) {
             if (!state.page?.sections) return;
             state.page.sections = state.page.sections.filter((s) => s.id !== sectionId);
             // Re-index sort_order
+            for (let i = 0; i < state.page.sections.length; i++) {
+              const s = state.page.sections[i];
+              if (s) s.sort_order = i;
+            }
+            state.saveStatus = "dirty";
+          });
+        },
+
+        duplicateSection: (sectionId) => {
+          set((state) => {
+            if (!state.page?.sections) return;
+            const idx = state.page.sections.findIndex((s) => s.id === sectionId);
+            if (idx === -1) return;
+            const original = state.page.sections[idx];
+            const copy = JSON.parse(JSON.stringify(original)) as Section;
+            copy.id = crypto.randomUUID();
+            copy.label = `${original.label} (copy)`;
+            state.page.sections.splice(idx + 1, 0, copy);
             for (let i = 0; i < state.page.sections.length; i++) {
               const s = state.page.sections[i];
               if (s) s.sort_order = i;
