@@ -14,6 +14,7 @@ import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { saveBlogPost } from "@/lib/supabase/queries";
 import { logger } from "@/lib/logger";
+import { toast } from "sonner";
 import type { BlogPost } from "@/types";
 
 interface BlogPostEditorProps {
@@ -109,9 +110,11 @@ export function BlogPostEditor({ pageId, initialPost, onSaved, onBack }: BlogPos
     setSaving(false);
 
     if (ok) {
+      toast.success(post.published ? "Post saved & published" : "Post saved");
       onSaved(post);
     } else {
       logger.error("BlogPostEditor: save failed", { postId: post.id });
+      toast.error("Failed to save post. Please try again.");
     }
   };
 
