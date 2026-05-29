@@ -130,12 +130,15 @@ export async function deleteBlogPost(postId: string): Promise<boolean> {
 
 export async function checkIsAdmin(userId: string): Promise<boolean> {
   const supabase = getSupabaseClient();
+  // Filter to the admin row server-side (matches v1): robust to duplicate
+  // user_roles rows that would otherwise make .maybeSingle() error out.
   const response = await supabase
     .from("user_roles")
     .select("role")
     .eq("user_id", userId)
+    .eq("role", "admin")
     .maybeSingle();
 
   if (response.error) return false;
-  return response.data?.role === "admin";
+  return response.data != null;
 }
