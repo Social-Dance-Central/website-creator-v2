@@ -14,6 +14,13 @@ import {
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
+const POPULAR_PAIRINGS = [
+  { heading: "Outfit", body: "Inter", label: "Modern & Clean" },
+  { heading: "Playfair Display", body: "Lato", label: "Elegant" },
+  { heading: "Montserrat", body: "Open Sans", label: "Professional" },
+  { heading: "Bebas Neue", body: "Roboto", label: "Bold Impact" },
+];
+
 const HEADING_FONTS = [
   { value: "Outfit", label: "Outfit", style: "Modern & Clean" },
   { value: "Poppins", label: "Poppins", style: "Geometric" },
@@ -95,6 +102,26 @@ export function TypographyEditor({ page, storeApi }: TypographyEditorProps) {
         <p className="text-sm" style={{ fontFamily: bodyFont }}>
           Body text in {bodyFont}. Good typography creates hierarchy and improves readability.
         </p>
+      </div>
+
+      {/* Popular Pairings */}
+      <div className="p-3 bg-muted/50 rounded-lg">
+        <p className="text-xs font-medium mb-2">Popular Pairings</p>
+        <ul className="space-y-1">
+          {POPULAR_PAIRINGS.map((pair) => (
+            <li key={`${pair.heading}+${pair.body}`}>
+              <button
+                type="button"
+                className="w-full text-left text-xs text-muted-foreground hover:text-foreground transition-colors py-0.5"
+                onClick={() => {
+                  storeApi.getState().updatePage({ font_heading: pair.heading, font_body: pair.body });
+                }}
+              >
+                • {pair.heading} + {pair.body} ({pair.label})
+              </button>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );
