@@ -52,6 +52,11 @@ export const pageSchema = z.object({
   color_nav_text: z.string().optional(),
   color_footer: z.string().optional(),
   color_border: z.string().optional(),
+  color_gradient_end: z.string().optional(),
+  color_glow: z.string().optional(),
+  color_hero_overlay: z.string().optional(),
+  color_button_text: z.string().optional(),
+  color_link: z.string().optional(),
 
   // Typography
   font_heading: z.string().optional(),
