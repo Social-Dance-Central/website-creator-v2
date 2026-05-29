@@ -12,6 +12,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import {
   Select,
   SelectContent,
@@ -274,12 +275,14 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
                 )}
 
                 {page.bottom_cta_bg_type === "image" && (
-                  <Input
-                    className="mt-2"
-                    value={page.bottom_cta_bg_image ?? ""}
-                    onChange={(e) => { up({ bottom_cta_bg_image: e.target.value }); }}
-                    placeholder="https://... (image URL)"
-                  />
+                  <div className="mt-2">
+                    <ImageUpload
+                      label="Background Image"
+                      value={page.bottom_cta_bg_image ?? ""}
+                      onChange={(url) => { up({ bottom_cta_bg_image: url }); }}
+                      pageId={page.id}
+                    />
+                  </div>
                 )}
               </div>
             </div>
