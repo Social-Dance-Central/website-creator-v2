@@ -255,6 +255,7 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Omit<Page, never> {
     banner: heroContent["banner"] as string | undefined,
     hero_image: heroContent["hero_image"] as string | undefined,
     hero_video: heroContent["hero_video"] as string | undefined,
+    hero_image_alt: heroContent["hero_image_alt"] as string | undefined,
     hero_background_type: heroContent["hero_background_type"] as string | undefined,
     hero_height: heroContent["hero_height"] as string | undefined,
     show_media_card: heroContent["show_media_card"] as boolean | undefined,
@@ -387,7 +388,7 @@ export function appPageToDbWrites(appPage: Page): PageDbWrites {
   const heroContent: Record<string, unknown> = {};
   const heroFields = [
     "title", "tagline", "location_text", "start_date", "end_date", "attributes",
-    "logo", "favicon", "banner", "hero_image", "hero_video", "hero_background_type",
+    "logo", "favicon", "banner", "hero_image", "hero_video", "hero_image_alt", "hero_background_type",
     "hero_height", "show_media_card", "show_hero_logo", "show_hero_title",
     "show_hero_tagline", "show_hero_location", "show_hero_dates", "hero_blur",
     "hero_overlay_opacity", "hero_shadow_enabled", "hero_shadow_intensity",

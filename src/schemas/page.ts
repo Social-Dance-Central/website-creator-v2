@@ -22,6 +22,7 @@ export const pageSchema = z.object({
   banner: z.string().optional(),
   hero_image: z.string().optional(),
   hero_video: z.string().optional(),
+  hero_image_alt: z.string().optional(),
   hero_background_type: z.string().optional(),
   hero_layout: z.enum(["centered", "split", "left", "right", "stacked", "minimal"]).optional(),
   hero_height: z.string().optional(),
