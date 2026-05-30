@@ -26,7 +26,8 @@ import { SectionsPanel } from "./panels/SectionsPanel";
 import { DesignPanel } from "./panels/DesignPanel";
 import { SEOPanel } from "./panels/SEOPanel";
 import { PanelErrorBoundary } from "./PanelErrorBoundary";
-import { panelDivisionClass } from "./shared/PanelSection";
+import { PanelDivisionHeading } from "./shared/PanelSection";
+import { LayoutTemplate, MousePointerClick, Share2, Link2, Palette } from "lucide-react";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -151,23 +152,23 @@ export function EditorSidebar({
                 <div className="space-y-6">
                   <LanguageSelectorInline page={page} storeApi={storeApi} />
                   <div className="space-y-3">
-                    <h3 className={panelDivisionClass}>Hero Section</h3>
+                    <PanelDivisionHeading icon={LayoutTemplate} title="Hero Section" />
                     <Card size="sm" className="px-3">
                       <ContentPanel page={page} storeApi={storeApi} />
                     </Card>
                   </div>
                   <div className="space-y-3">
-                    <h3 className={panelDivisionClass}>Call to Action</h3>
+                    <PanelDivisionHeading icon={MousePointerClick} title="Call to Action" />
                     <Card size="sm" className="px-3">
                       <CTAPanel page={page} storeApi={storeApi} />
                     </Card>
                   </div>
                   <div className="space-y-3">
-                    <h3 className={panelDivisionClass}>Social Links</h3>
+                    <PanelDivisionHeading icon={Share2} title="Social Links" />
                     <SocialLinksEditor page={page} storeApi={storeApi} />
                   </div>
                   <div className="space-y-3">
-                    <h3 className={panelDivisionClass}>Footer Links</h3>
+                    <PanelDivisionHeading icon={Link2} title="Footer Links" />
                     <FooterLinksEditor page={page} storeApi={storeApi} />
                   </div>
                 </div>
@@ -198,7 +199,7 @@ export function EditorSidebar({
             <PanelErrorBoundary>
               {page ? (
                 <div className="space-y-3">
-                  <h3 className={panelDivisionClass}>Design</h3>
+                  <PanelDivisionHeading icon={Palette} title="Design" />
                   <Card size="sm" className="px-3">
                     <DesignPanel page={page} storeApi={storeApi} />
                   </Card>

@@ -1,5 +1,6 @@
 import { Card } from "@/components/ui/card";
-import { panelDivisionClass } from "../shared/PanelSection";
+import { PanelDivisionHeading } from "../shared/PanelSection";
+import { Building2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -27,7 +28,7 @@ export function FooterInfoEditor({ page, updatePage }: FooterInfoEditorProps) {
 
   return (
     <div>
-      <h3 className={`${panelDivisionClass} mb-4`}>Footer Information</h3>
+      <PanelDivisionHeading icon={Building2} title="Footer Information" className="mb-4" />
       <Card className="p-4 space-y-4">
         <div className="space-y-2">
           <Label htmlFor="business_name">Business Name</Label>

@@ -7,10 +7,32 @@
  */
 
 import type { ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
 
 /** Shared className for an uppercase Unbounded panel heading. */
 export const panelHeadingClass =
   "font-heading text-xs font-bold uppercase tracking-wide text-foreground";
+
+/**
+ * Top-level section/division heading with a leading lucide icon — the shared
+ * style used across tabs (Hero Section, Call to Action, Design, SEO Settings…).
+ */
+export function PanelDivisionHeading({
+  icon: Icon,
+  title,
+  className = "",
+}: {
+  icon: LucideIcon;
+  title: string;
+  className?: string;
+}) {
+  return (
+    <h3 className={`${panelDivisionClass} flex items-center gap-2 ${className}`}>
+      <Icon className="h-5 w-5 text-muted-foreground" />
+      {title}
+    </h3>
+  );
+}
 
 /**
  * Top-level division header for the Content tab (Hero Section, Call to Action,
