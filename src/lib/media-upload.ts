@@ -36,6 +36,63 @@ export interface UploadResult {
   filename: string;
 }
 
+interface UploadUrlResponse {
+  configured?: boolean;
+  uploadUrl?: string;
+  publicUrl?: string;
+  key?: string;
+}
+
+/**
+ * Attempt a direct browser → Cloudflare R2 upload via a server-issued presigned
+ * URL. Returns the resulting `UploadResult`, or `null` to signal the caller to
+ * fall back to Supabase Storage (no auth token, R2 not configured, or any
+ * non-fatal failure obtaining the presigned URL).
+ */
+async function tryR2Upload(
+  file: File,
+  path: string,
+): Promise<UploadResult | null> {
+  const supabase = getSupabaseClient();
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) return null;
+
+  const safeName = sanitizeFilename(file.name);
+
+  const res = await fetch("/api/v1/upload-url", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      path,
+      filename: safeName,
+      contentType: file.type,
+    }),
+  });
+
+  if (!res.ok) return null;
+
+  const result = (await res.json()) as UploadUrlResponse;
+  if (!result.configured || !result.uploadUrl || !result.publicUrl) return null;
+
+  const put = await fetch(result.uploadUrl, {
+    method: "PUT",
+    headers: { "Content-Type": file.type },
+    body: file,
+  });
+  if (!put.ok) {
+    throw new Error(`R2 upload failed: HTTP ${String(put.status)}`);
+  }
+
+  return {
+    url: result.publicUrl,
+    filename: safeName,
+  };
+}
+
 export async function uploadImage(
   file: File,
   path: string,
@@ -47,6 +104,10 @@ export async function uploadImage(
   if (file.size > MAX_IMAGE_UPLOAD_SIZE) {
     throw new Error(`File too large: ${String(Math.round(file.size / 1024 / 1024))}MB (max ${String(MAX_IMAGE_UPLOAD_SIZE / 1024 / 1024)}MB)`);
   }
+
+  const r2 = await tryR2Upload(file, path).catch(() => null);
+  if (r2) return r2;
+  logger.info("R2 upload unavailable, falling back to Supabase", { path });
 
   const safeName = sanitizeFilename(file.name);
   const fullPath = `${path}/${safeName}`;
@@ -85,6 +146,10 @@ export async function uploadVideo(
   if (file.size > MAX_VIDEO_UPLOAD_SIZE) {
     throw new Error(`File too large: ${String(Math.round(file.size / 1024 / 1024))}MB (max ${String(MAX_VIDEO_UPLOAD_SIZE / 1024 / 1024)}MB)`);
   }
+
+  const r2 = await tryR2Upload(file, path).catch(() => null);
+  if (r2) return r2;
+  logger.info("R2 upload unavailable, falling back to Supabase", { path });
 
   const safeName = sanitizeFilename(file.name);
   const fullPath = `${path}/${safeName}`;
