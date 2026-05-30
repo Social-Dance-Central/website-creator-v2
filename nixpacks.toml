@@ -2,7 +2,7 @@
 nixPkgs = ["nodejs_24", "npm-9_x"]
 
 [phases.install]
-cmds = ["NODE_ENV=development npm ci"]
+cmds = ["npm ci --include=dev --no-audit --no-fund"]
 
 [phases.build]
 cmds = ["npm run build"]
