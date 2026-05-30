@@ -112,6 +112,18 @@ export function parseSectionsFromJson(json: string): Section[] {
     throw new Error("No sections found in the file.");
   }
 
+  return finalizeSections(rawSections);
+}
+
+/**
+ * Turn raw (v1-converted or native) section objects into validated Section[]:
+ * assigns fresh ids, remaps references, validates each, and re-indexes
+ * `sort_order` by position. Throws if any section fails validation. Returns an
+ * empty array for empty input (callers decide whether empty is an error).
+ *
+ * Shared by {@link parseSectionsFromJson} and the full-page importer.
+ */
+export function finalizeSections(rawSections: RawSection[]): Section[] {
   // Assign fresh ids + remap references before validation (the schema requires
   // string ids, and remapping keeps anchor↔child links intact).
   const remapped = remapReferences(rawSections);
