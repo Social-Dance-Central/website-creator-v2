@@ -43,7 +43,7 @@ const BlogPost = ({
     favicon: page?.favicon,
     ogImage: post?.featured_image || undefined,
     ogImageAlt: post?.featured_image_alt,
-    twitterCardType: page?.twitter_card_type as string | undefined,
+    twitterCardType: page?.twitter_card_type,
     themeColor: page?.color_background || hslToCSS(SDC_DEFAULTS.colors.background),
   });
 
