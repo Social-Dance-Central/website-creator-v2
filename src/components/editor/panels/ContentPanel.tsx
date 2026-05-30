@@ -44,7 +44,7 @@ function ToggleRow({
   onCheckedChange: (v: boolean) => void;
 }) {
   return (
-    <div className="flex items-center justify-between py-2 px-3 rounded-lg bg-muted/40">
+    <div className="flex items-center justify-between p-3 rounded-xl bg-muted/50 hover:bg-muted transition-colors">
       <div className="space-y-0.5">
         <Label htmlFor={id} className="text-sm font-medium cursor-pointer">{label}</Label>
         {description && <p className="text-xs text-muted-foreground">{description}</p>}
@@ -82,7 +82,8 @@ export function ContentPanel({ page, storeApi }: ContentPanelProps) {
       {/* Layout & Height */}
       <AccordionItem value="hero-layout">
         <AccordionTrigger className="text-sm font-medium">Layout & Height</AccordionTrigger>
-        <AccordionContent className="space-y-3">
+        <AccordionContent>
+          <div className="grid grid-cols-2 gap-3">
           <div className="space-y-2">
             <Label htmlFor="hero_layout">Layout Style</Label>
             <Select
@@ -119,6 +120,7 @@ export function ContentPanel({ page, storeApi }: ContentPanelProps) {
                 <SelectItem value="small">Compact (50%)</SelectItem>
               </SelectContent>
             </Select>
+          </div>
           </div>
         </AccordionContent>
       </AccordionItem>

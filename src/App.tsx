@@ -10,6 +10,7 @@ import BlogPost from "./pages/BlogPost";
 import PagePreview from "./pages/PagePreview";
 import SectionPage from "./pages/SectionPage";
 import NotFound from "./pages/NotFound";
+import DevEditorPreview from "./pages/DevEditorPreview";
 
 const queryClient = new QueryClient();
 
@@ -23,6 +24,9 @@ function App() {
         <Route path="/sign-in" element={<SignIn />} />
         <Route path="/auth/callback" element={<AuthCallback />} />
         <Route path="/edit" element={<Edit />} />
+        {import.meta.env.DEV && (
+          <Route path="/dev/editor" element={<DevEditorPreview />} />
+        )}
         <Route path="/blog" element={<Blog />} />
         <Route path="/blog/:slug" element={<BlogPost />} />
         <Route path="/p/:slug" element={<PagePreview />} />

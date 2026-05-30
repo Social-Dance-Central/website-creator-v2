@@ -100,17 +100,14 @@ export function EditorToolbar({
         <div className="min-w-0">
           <div className="flex items-center gap-2 min-w-0">
             <p
-              className="font-heading font-semibold truncate text-sm sm:text-base leading-tight"
+              className="font-heading font-bold uppercase tracking-widest truncate text-xs sm:text-sm leading-tight"
               title={pageTitle}
             >
               {pageTitle || "Untitled"}
             </p>
-            <Badge
-              variant={isAdmin ? "default" : "secondary"}
-              className="h-5 px-1.5 text-[10px] font-normal shrink-0"
-            >
+            <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
               {isAdmin ? "Admin" : "Owner"}
-            </Badge>
+            </span>
           </div>
           {saveStatus === "dirty" && (
             <p className="text-xs text-muted-foreground leading-tight">

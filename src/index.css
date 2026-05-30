@@ -221,6 +221,11 @@
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.85; transform: scale(1.08); }
 }
+/* Kinetic Flow: gentle float for decorative geometric watermarks */
+@keyframes kineticFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-16px) rotate(5deg); }
+}
 
 @layer utilities {
   /* Entrance animations */
@@ -243,6 +248,18 @@
   /* Subtle hover lift */
   .hover-lift-effect { transition: transform 0.3s ease; }
   .hover-lift-effect:hover { transform: translateY(-4px); }
+
+  /* Kinetic Flow: floating decorative shapes (gated for reduced motion below) */
+  .kinetic-float { animation: kineticFloat 6s ease-in-out infinite; }
+
+  /* Kinetic Flow: glassmorphic surface for overlays/cards (dark-mode safe via
+     semantic --card token; thin translucent border defines the edge) */
+  .glass-surface {
+    background: color-mix(in srgb, var(--card) 80%, transparent);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid color-mix(in srgb, var(--foreground) 8%, transparent);
+  }
 
   /* Card glow effects (solid fallback for browsers without color-mix) */
   .card-glow-subtle { box-shadow: 0 0 20px var(--glow-color, #1B62F3), 0 0 40px var(--glow-color, #1B62F3); }
@@ -308,7 +325,8 @@
   .animate-shake,
   .animate-heartbeat,
   .animate-pulse-glow,
-  .animate-sdc-pulse {
+  .animate-sdc-pulse,
+  .kinetic-float {
     animation: none !important;
   }
 }
@@ -337,6 +355,35 @@
 /* Fallback for browsers without `overflow: clip` (e.g. iOS Safari < 16) */
 @supports not (overflow: clip) {
   .min-h-screen { overflow-x: hidden; }
+}
+
+/* Kinetic Flow: refined thin scrollbar for native-scroll editor containers
+   (e.g. the sidebar tab strip). Opt-in via the `.pretty-scrollbar` class so it
+   never alters scrollbars on exported public sites, which receive this CSS
+   verbatim. The sidebar's main scroll uses the ScrollArea component instead. */
+.pretty-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted-foreground) 30%, transparent) transparent;
+}
+.pretty-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.pretty-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.pretty-scrollbar::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--muted-foreground) 30%, transparent);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.pretty-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--muted-foreground) 50%, transparent);
+  background-clip: padding-box;
+}
+.pretty-scrollbar::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 /* Enhanced Gallery layouts */

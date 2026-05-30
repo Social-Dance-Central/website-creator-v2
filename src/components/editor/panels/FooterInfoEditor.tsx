@@ -1,4 +1,5 @@
 import { Card } from "@/components/ui/card";
+import { panelDivisionClass } from "../shared/PanelSection";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -26,7 +27,7 @@ export function FooterInfoEditor({ page, updatePage }: FooterInfoEditorProps) {
 
   return (
     <div>
-      <h3 className="font-semibold text-lg mb-4">Footer Information</h3>
+      <h3 className={`${panelDivisionClass} mb-4`}>Footer Information</h3>
       <Card className="p-4 space-y-4">
         <div className="space-y-2">
           <Label htmlFor="business_name">Business Name</Label>

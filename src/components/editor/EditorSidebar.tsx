@@ -8,6 +8,7 @@ import { useRef, useEffect } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import { useUIStore } from "@/store";
 import { useAuthStore } from "@/store";
 import { getLanguageByCode } from "@/lib/public/languages";
@@ -25,6 +26,7 @@ import { SectionsPanel } from "./panels/SectionsPanel";
 import { DesignPanel } from "./panels/DesignPanel";
 import { SEOPanel } from "./panels/SEOPanel";
 import { PanelErrorBoundary } from "./PanelErrorBoundary";
+import { panelDivisionClass } from "./shared/PanelSection";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -119,13 +121,13 @@ export function EditorSidebar({
       >
         {/* Tab list — horizontally scrollable for narrow sidebars */}
         <div className="shrink-0 border-b">
-          <div className="w-full overflow-x-auto overflow-y-hidden">
-            <TabsList className="w-max min-w-full justify-start rounded-none bg-transparent p-0">
+          <div className="w-full overflow-x-auto overflow-y-hidden pretty-scrollbar">
+            <TabsList variant="line" className="w-max min-w-full justify-start p-0">
               {TABS.map((tab) => (
                 <TabsTrigger
                   key={tab.value}
                   value={tab.value}
-                  className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary px-3 py-3 text-xs sm:text-sm"
+                  className="px-3 py-3 text-xs sm:text-sm font-medium data-active:text-primary after:bg-primary"
                 >
                   {tab.label}
                 </TabsTrigger>
@@ -133,7 +135,7 @@ export function EditorSidebar({
               {isAdmin && (
                 <TabsTrigger
                   value="advanced"
-                  className="rounded-none data-[state=active]:border-b-2 data-[state=active]:border-primary px-3 py-3 text-xs sm:text-sm"
+                  className="px-3 py-3 text-xs sm:text-sm font-medium data-active:text-primary after:bg-primary"
                 >
                   Advanced
                 </TabsTrigger>
@@ -148,14 +150,24 @@ export function EditorSidebar({
               {page ? (
                 <div className="space-y-6">
                   <LanguageSelectorInline page={page} storeApi={storeApi} />
-                  <ContentPanel page={page} storeApi={storeApi} />
-                  <CTAPanel page={page} storeApi={storeApi} />
-                  <div className="space-y-2">
-                    <h3 className="font-semibold text-sm">Social Links</h3>
+                  <div className="space-y-3">
+                    <h3 className={panelDivisionClass}>Hero Section</h3>
+                    <Card size="sm" className="px-3">
+                      <ContentPanel page={page} storeApi={storeApi} />
+                    </Card>
+                  </div>
+                  <div className="space-y-3">
+                    <h3 className={panelDivisionClass}>Call to Action</h3>
+                    <Card size="sm" className="px-3">
+                      <CTAPanel page={page} storeApi={storeApi} />
+                    </Card>
+                  </div>
+                  <div className="space-y-3">
+                    <h3 className={panelDivisionClass}>Social Links</h3>
                     <SocialLinksEditor page={page} storeApi={storeApi} />
                   </div>
-                  <div className="space-y-2">
-                    <h3 className="font-semibold text-sm">Footer Links</h3>
+                  <div className="space-y-3">
+                    <h3 className={panelDivisionClass}>Footer Links</h3>
                     <FooterLinksEditor page={page} storeApi={storeApi} />
                   </div>
                 </div>
@@ -185,7 +197,9 @@ export function EditorSidebar({
           <TabsContent value="design" className="m-0 p-4 sm:p-6">
             <PanelErrorBoundary>
               {page ? (
-                <DesignPanel page={page} storeApi={storeApi} />
+                <Card size="sm" className="px-3">
+                  <DesignPanel page={page} storeApi={storeApi} />
+                </Card>
               ) : (
                 <PlaceholderPanel name="Design" />
               )}

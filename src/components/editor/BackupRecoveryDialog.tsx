@@ -3,7 +3,7 @@
  * @description Dialog shown when a local backup is found that's newer than the saved DB version.
  */
 
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { formatDistanceToNow } from "date-fns";
 import {
   AlertDialog,
@@ -15,7 +15,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
 import { RotateCcw, Trash2, Clock } from "lucide-react";
 import type { BackupEntry } from "@/lib/backup";
 import type { Section } from "@/types";
@@ -63,6 +62,11 @@ export function BackupRecoveryDialog({
     return countChangedSections(backup.sections, currentSections);
   }, [backup, currentSections]);
 
+  // Focus the dialog container (not a button) on open so neither action button
+  // shows a focus ring. The popup div has tabIndex -1, so it accepts focus
+  // without a visible highlight while keeping the focus trap intact.
+  const popupRef = useRef<HTMLDivElement>(null);
+
   if (!backup) return null;
 
   const timeAgo = formatDistanceToNow(new Date(backup.timestamp), {
@@ -71,7 +75,11 @@ export function BackupRecoveryDialog({
 
   return (
     <AlertDialog open={open}>
-      <AlertDialogContent className="sm:max-w-md">
+      <AlertDialogContent
+        ref={popupRef}
+        initialFocus={popupRef}
+        className="sm:max-w-md"
+      >
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2">
             <RotateCcw className="h-5 w-5 text-primary" />
@@ -100,21 +108,13 @@ export function BackupRecoveryDialog({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="sm:justify-between">
-          <AlertDialogCancel asChild>
-            <Button
-              variant="outline"
-              onClick={onDiscard}
-              className="gap-2"
-            >
-              <Trash2 className="h-4 w-4" />
-              Discard Backup
-            </Button>
+          <AlertDialogCancel variant="outline" onClick={onDiscard} className="gap-2">
+            <Trash2 className="h-4 w-4" />
+            Discard Backup
           </AlertDialogCancel>
-          <AlertDialogAction asChild>
-            <Button onClick={onRestore} className="gap-2">
-              <RotateCcw className="h-4 w-4" />
-              Restore Backup
-            </Button>
+          <AlertDialogAction onClick={onRestore} className="gap-2">
+            <RotateCcw className="h-4 w-4" />
+            Restore Backup
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
