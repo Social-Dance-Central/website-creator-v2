@@ -4,7 +4,8 @@
  */
 
 import { useState } from "react";
-import { Globe, Plus, Check, X } from "lucide-react";
+import { Plus, Check, X, Languages } from "lucide-react";
+import { PanelDivisionHeading } from "../shared/PanelSection";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -73,10 +74,7 @@ export function LanguageEditor({ page, updatePage }: LanguageEditorProps) {
 
   return (
     <div className="space-y-5">
-      <h4 className="font-medium text-sm flex items-center gap-2">
-        <Globe className="h-4 w-4 text-muted-foreground" />
-        Manage Languages
-      </h4>
+      <PanelDivisionHeading icon={Languages} title="Manage Languages" />
 
       {/* Add language */}
       {isAddingLanguage ? (

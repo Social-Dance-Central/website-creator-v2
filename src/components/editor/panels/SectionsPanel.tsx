@@ -22,7 +22,6 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import {
   Dialog,
@@ -62,18 +61,24 @@ import {
   Plus,
   Trash2,
   ChevronDown,
-  ChevronRight,
+  ChevronUp,
   Copy,
-  ArrowUp,
-  ArrowDown,
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
   Download,
   Upload,
 } from "lucide-react";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { cn } from "@/lib/utils";
 import { SectionEditorRegistry } from "@/components/editor/section-editors/SectionEditorRegistry";
 import { SectionBackgroundEditor } from "@/components/editor/shared/SectionBackgroundEditor";
 import { NavigationModeSelector } from "@/components/editor/shared/NavigationModeSelector";
 import { SECTION_TYPES_BY_CATEGORY } from "@/constants/section-types";
+import { getSectionTypeIcon, getSectionTypeLabel } from "@/components/editor/panels/sectionTypeIcon";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
+import { getLanguageByCode } from "@/lib/public/languages";
+import { LanguageFlag } from "@/lib/public/LanguageFlag";
 import type { Page, Section, SectionType } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -92,9 +97,14 @@ interface SortableSectionCardProps {
 }
 
 function SortableSectionCard({ section, page, storeApi, pageId }: SortableSectionCardProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const { isDefaultLanguage, getTranslatedSectionContent, updateSectionTranslation } =
-    useEditorLanguage();
+  const [isExpanded, setIsExpanded] = useState(false);
+  const {
+    isDefaultLanguage,
+    currentLanguage,
+    getTranslatedSectionContent,
+    updateSectionTranslation,
+  } = useEditorLanguage();
+  const currentLang = getLanguageByCode(currentLanguage);
 
   const {
     attributes,
@@ -172,184 +182,230 @@ function SortableSectionCard({ section, page, storeApi, pageId }: SortableSectio
   // shows defaults and never reflects the saved background.
   const bgType = section.background_type ?? "default";
 
+  const TypeIcon = getSectionTypeIcon(section.type);
+  const typeLabel = getSectionTypeLabel(section.type);
+  const isCardLayout = section.layout === "card" || section.layout === "card-half";
+
   return (
     <div ref={setNodeRef} style={style} data-section-id={section.id}>
-      <Card className="overflow-hidden">
-        {/* Card header row */}
-        <div className="flex items-center gap-2 px-3 py-2">
-          {/* Drag handle */}
-          <button
-            {...attributes}
-            {...listeners}
-            className="cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground flex-shrink-0 touch-none"
-            aria-label="Drag to reorder"
-          >
-            <GripVertical className="h-4 w-4" />
-          </button>
+      <Card className={cn("p-3 sm:p-4 transition-all", !section.show && "opacity-60", isDragging && "shadow-lg ring-2 ring-primary/20")}>
+        <div className="flex items-start gap-2 sm:gap-3">
+          {/* Reorder column */}
+          <div className="flex flex-col items-center gap-0 mt-1">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground disabled:opacity-30"
+              disabled={isFirst}
+              onClick={() => { move(-1); }}
+              aria-label="Move section up"
+            >
+              <ChevronUp className="h-4 w-4" />
+            </Button>
+            <div
+              {...attributes}
+              {...listeners}
+              className="cursor-grab active:cursor-grabbing touch-none p-0.5"
+              aria-label="Drag to reorder"
+            >
+              <GripVertical className="h-5 w-5 text-muted-foreground" />
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground disabled:opacity-30"
+              disabled={isLast}
+              onClick={() => { move(1); }}
+              aria-label="Move section down"
+            >
+              <ChevronDown className="h-4 w-4" />
+            </Button>
+          </div>
 
-          {/* Expand trigger */}
-          <Collapsible open={isOpen} onOpenChange={setIsOpen} className="flex-1 min-w-0">
-            <CollapsibleTrigger asChild>
-              <button className="flex items-center gap-2 flex-1 min-w-0 text-left">
-                {isOpen ? (
-                  <ChevronDown className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground" />
-                ) : (
-                  <ChevronRight className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground" />
-                )}
-                <span className="text-sm font-medium truncate flex-1">
-                  {section.label || section.type}
-                </span>
-                <Badge variant="secondary" className="text-[10px] px-1.5 py-0 flex-shrink-0">
-                  {section.type}
-                </Badge>
-              </button>
-            </CollapsibleTrigger>
-
-            <CollapsibleContent>
-              <Separator className="my-3" />
-              <div className="space-y-4 pb-3">
-                {/* Section settings */}
-                <div className="space-y-3 rounded-lg border bg-muted/30 p-3">
-                  <div className="flex items-center gap-1">
-                    <Button variant="ghost" size="icon" className="h-7 w-7" disabled={isFirst} onClick={() => { move(-1); }} aria-label="Move up">
-                      <ArrowUp className="h-3.5 w-3.5" />
-                    </Button>
-                    <Button variant="ghost" size="icon" className="h-7 w-7" disabled={isLast} onClick={() => { move(1); }} aria-label="Move down">
-                      <ArrowDown className="h-3.5 w-3.5" />
-                    </Button>
-                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => { storeApi.getState().duplicateSection(section.id); }} aria-label="Duplicate section">
-                      <Copy className="h-3.5 w-3.5" />
-                    </Button>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <Label htmlFor={`label-${section.id}`} className="text-xs">Section Label</Label>
+          <div className="flex-1 space-y-3 min-w-0">
+            {/* Header */}
+            <div className="flex flex-col gap-2">
+              <div className="flex items-start gap-2">
+                <div className="p-1.5 rounded-md bg-primary/10 shrink-0">
+                  <TypeIcon className="h-4 w-4 text-primary" />
+                </div>
+                <div className="flex-1 space-y-1 min-w-0">
+                  <div className="flex items-center gap-2">
                     <Input
-                      id={`label-${section.id}`}
                       value={section.label}
                       onChange={(e) => { upSection({ label: e.target.value }); }}
                       placeholder="Section title"
+                      className="font-medium h-8 flex-1"
                     />
+                    <ToggleGroup
+                      type="single"
+                      value={section.title_alignment ?? "left"}
+                      onValueChange={(value) => {
+                        if (value.length > 0) upSection({ title_alignment: value as "left" | "center" | "right" });
+                      }}
+                      className="shrink-0"
+                    >
+                      <ToggleGroupItem value="left" aria-label="Align left" className="h-8 w-8 p-0">
+                        <AlignLeft className="h-3.5 w-3.5" />
+                      </ToggleGroupItem>
+                      <ToggleGroupItem value="center" aria-label="Align center" className="h-8 w-8 p-0">
+                        <AlignCenter className="h-3.5 w-3.5" />
+                      </ToggleGroupItem>
+                      <ToggleGroupItem value="right" aria-label="Align right" className="h-8 w-8 p-0">
+                        <AlignRight className="h-3.5 w-3.5" />
+                      </ToggleGroupItem>
+                    </ToggleGroup>
                   </div>
-
-                  <div className="space-y-1.5">
-                    <Label htmlFor={`desc-${section.id}`} className="text-xs">Subtitle</Label>
+                  <div className="space-y-0.5">
                     <Input
-                      id={`desc-${section.id}`}
                       value={section.description ?? ""}
                       onChange={(e) => { upSection({ description: e.target.value }); }}
-                      placeholder="Optional subtitle (supports markdown)"
+                      placeholder="Optional subtitle..."
+                      className="text-sm h-7 text-muted-foreground"
                     />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="space-y-1.5">
-                      <Label className="text-xs">Layout</Label>
-                      <Select value={section.layout} onValueChange={(v) => { upSection({ layout: v as Section["layout"] }); }}>
-                        <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="card">Card</SelectItem>
-                          <SelectItem value="card-half">Half Card</SelectItem>
-                          <SelectItem value="full-width">Full Width</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label className="text-xs">Title Alignment</Label>
-                      <Select value={section.title_alignment ?? "left"} onValueChange={(v) => { upSection({ title_alignment: v as "left" | "center" | "right" }); }}>
-                        <SelectTrigger className="h-8"><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="left">Left</SelectItem>
-                          <SelectItem value="center">Center</SelectItem>
-                          <SelectItem value="right">Right</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor={`borderless-${section.id}`} className="text-xs">Borderless card</Label>
-                    <Switch
-                      id={`borderless-${section.id}`}
-                      checked={section.card_style === "borderless"}
-                      onCheckedChange={(c) => { upSection({ card_style: c ? "borderless" : "default" }); }}
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <Label className="text-xs font-medium">Navigation</Label>
-                    <NavigationModeSelector
-                      section={section}
-                      allSections={page.sections ?? []}
-                      onUpdate={upSection}
-                    />
+                    <p className="text-[10px] text-muted-foreground/60">
+                      **bold**, *italic*, [link](url)
+                    </p>
                   </div>
                 </div>
-
-                <SectionEditorRegistry
-                  sectionType={section.type}
-                  sectionId={section.id}
-                  pageId={pageId}
-                  content={content}
-                  onContentChange={handleContentChange}
-                  sections={page.sections?.map((s) => ({ id: s.id, label: s.label }))}
-                />
-                <SectionBackgroundEditor
-                  backgroundType={bgType}
-                  backgroundColor={section.background_color}
-                  gradientStart={section.gradient_start}
-                  gradientEnd={section.gradient_end}
-                  backgroundImage={section.background_image}
-                  backgroundVideo={section.background_video}
-                  overlayOpacity={section.overlay_opacity}
-                  pageId={pageId}
-                  dividerType={section.divider_type as "none" | "wave" | "slant" | "curve" | "triangle" | "glow" | "shadow" | undefined}
-                  dividerColor={section.divider_color}
-                  dividerIntensity={section.divider_intensity}
-                  onChange={handleBackgroundChange}
-                />
               </div>
-            </CollapsibleContent>
-          </Collapsible>
-
-          {/* Visibility toggle */}
-          <Switch
-            checked={section.show}
-            onCheckedChange={() => { storeApi.getState().toggleSectionVisibility(section.id); }}
-            className="flex-shrink-0"
-            aria-label={section.show ? "Hide section" : "Show section"}
-          />
-
-          {/* Delete button (with confirmation) */}
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7 text-muted-foreground hover:text-destructive flex-shrink-0"
-                aria-label="Delete section"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Delete this section?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  “{section.label || section.type}” will be removed. You can still undo this with Ctrl+Z.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={() => { storeApi.getState().removeSection(section.id); }}
-                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              <div className="flex items-center justify-end gap-2">
+                <Switch
+                  checked={section.show}
+                  onCheckedChange={() => { storeApi.getState().toggleSectionVisibility(section.id); }}
+                  aria-label={section.show ? "Hide section" : "Show section"}
+                />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => { storeApi.getState().duplicateSection(section.id); }}
+                  className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                  aria-label="Duplicate section"
+                  title="Duplicate section"
                 >
-                  Delete
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+                  <Copy className="h-4 w-4" />
+                </Button>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="text-destructive hover:text-destructive h-8 w-8"
+                      aria-label="Delete section"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Delete this section?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        “{section.label || section.type}” will be removed. You can still undo this with Ctrl+Z.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction
+                        onClick={() => { storeApi.getState().removeSection(section.id); }}
+                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                      >
+                        Delete
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </div>
+            </div>
+
+            {/* Type + Layout */}
+            <div className="grid grid-cols-2 gap-2">
+              <div className="space-y-1">
+                <Label className="text-xs text-muted-foreground">Type</Label>
+                <div className="flex h-9 w-full items-center gap-2 rounded-lg border border-input bg-muted/50 px-2.5 text-sm">
+                  <TypeIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                  <span className="truncate">{typeLabel}</span>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs text-muted-foreground">Layout</Label>
+                <Select value={section.layout} onValueChange={(v) => { upSection({ layout: v as Section["layout"] }); }}>
+                  <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="card">Card</SelectItem>
+                    <SelectItem value="card-half">Half Card</SelectItem>
+                    <SelectItem value="full-width">Full Width</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              {isCardLayout && (
+                <div className="col-span-2 flex items-center justify-between">
+                  <Label className="text-xs text-muted-foreground">Borderless</Label>
+                  <Switch
+                    checked={section.card_style === "borderless"}
+                    onCheckedChange={(c) => { upSection({ card_style: c ? "borderless" : "default" }); }}
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Navigation (the selector renders its own "Navigation" label) */}
+            <NavigationModeSelector
+              section={section}
+              allSections={page.sections ?? []}
+              onUpdate={upSection}
+            />
+
+            {/* Edit Content */}
+            <Collapsible open={isExpanded} onOpenChange={setIsExpanded}>
+              <CollapsibleTrigger asChild>
+                <Button variant="outline" size="sm" className="w-full">
+                  <ChevronDown className={cn("h-4 w-4 mr-2 transition-transform", isExpanded && "rotate-180")} />
+                  Edit Content
+                </Button>
+              </CollapsibleTrigger>
+              <CollapsibleContent className="pt-4 space-y-4">
+                <div className={cn(
+                  "flex items-center gap-2 p-2 rounded-lg",
+                  isDefaultLanguage ? "bg-muted/30 border" : "bg-primary/10 border border-primary/20",
+                )}>
+                  <LanguageFlag language={currentLang} />
+                  <span className="text-xs font-medium">Editing in {currentLang?.nativeName}</span>
+                </div>
+
+                <div className="border rounded-lg p-3 sm:p-4 bg-muted/30">
+                  <h4 className="font-semibold mb-4 text-sm">Content</h4>
+                  <SectionEditorRegistry
+                    sectionType={section.type}
+                    sectionId={section.id}
+                    pageId={pageId}
+                    content={content}
+                    onContentChange={handleContentChange}
+                    sections={page.sections?.map((s) => ({ id: s.id, label: s.label }))}
+                  />
+                </div>
+
+                <Separator />
+
+                <div className="border rounded-lg p-3 sm:p-4 bg-muted/30">
+                  <h4 className="font-semibold mb-4 text-sm">Background</h4>
+                  <SectionBackgroundEditor
+                    backgroundType={bgType}
+                    backgroundColor={section.background_color}
+                    gradientStart={section.gradient_start}
+                    gradientEnd={section.gradient_end}
+                    backgroundImage={section.background_image}
+                    backgroundVideo={section.background_video}
+                    overlayOpacity={section.overlay_opacity}
+                    pageId={pageId}
+                    dividerType={section.divider_type as "none" | "wave" | "slant" | "curve" | "triangle" | "glow" | "shadow" | undefined}
+                    dividerColor={section.divider_color}
+                    dividerIntensity={section.divider_intensity}
+                    onChange={handleBackgroundChange}
+                  />
+                </div>
+              </CollapsibleContent>
+            </Collapsible>
+          </div>
         </div>
       </Card>
     </div>

@@ -23,6 +23,7 @@ import { useAutoBackup } from "@/hooks/editor/use-auto-backup";
 import { EditorToolbar } from "./EditorToolbar";
 import { EditorSidebar } from "./EditorSidebar";
 import { LivePreview } from "./LivePreview";
+import { EditorStatusBar } from "./EditorStatusBar";
 import { BackupRecoveryDialog } from "./BackupRecoveryDialog";
 import { CollaboratorsDialog } from "./CollaboratorsDialog";
 import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
@@ -296,6 +297,9 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
           />
         </div>
       </div>
+
+      {/* Bottom status bar (desktop) */}
+      <EditorStatusBar saveStatus={saveStatus} lastSavedAt={lastSavedAt} />
 
       {/* Backup recovery dialog */}
       <BackupRecoveryDialog
