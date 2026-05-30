@@ -7,6 +7,109 @@ import { rpcResponseToAppPage, appPageToDbWrites } from "./adapters";
 import type { RpcFullPage } from "./adapters";
 import type { Page, BlogPost } from "@/types";
 
+/** Lightweight summary of a page for the multi-page selector. */
+export interface PageSummary {
+  id: string;
+  title: string;
+  slug: string;
+  status: string;
+  updated_at: string;
+}
+
+/** Shape of the columns selected by {@link listMyPages}. */
+interface PageSummaryRow {
+  id: string;
+  slug: string | null;
+  status: string | null;
+  updated_at: string;
+  hero_content: { title?: unknown } | null;
+}
+
+/** Map a raw pages_v2 row to a {@link PageSummary} (title from hero_content, slug fallback). */
+export function mapRowToPageSummary(row: PageSummaryRow): PageSummary {
+  const heroTitle = typeof row.hero_content?.title === "string" ? row.hero_content.title : "";
+  const slug = row.slug ?? "";
+  return {
+    id: row.id,
+    title: heroTitle || slug || "Untitled",
+    slug,
+    status: row.status ?? "draft",
+    updated_at: row.updated_at,
+  };
+}
+
+/**
+ * List every page the current user can edit (owned + accepted-collaborator),
+ * ordered most-recently-updated first. Relies on RLS — no explicit owner filter.
+ * Returns [] on error.
+ */
+export async function listMyPages(): Promise<PageSummary[]> {
+  const supabase = getSupabaseClient();
+  const { data, error } = await supabase
+    .from("pages_v2")
+    .select("id, slug, status, updated_at, hero_content")
+    .order("updated_at", { ascending: false });
+
+  if (error) {
+    logger.error("Failed to list pages", { error: error.message });
+    return [];
+  }
+
+  return (data as PageSummaryRow[]).map(mapRowToPageSummary);
+}
+
+/**
+ * Create a new page (pages_v2 row + matching page_settings row) for the current
+ * user and return its id. Generates a unique slug so it never collides with an
+ * existing page. Used both for first-login auto-create and the "New Page" action.
+ */
+export async function createPage(opts?: { title?: string; slug?: string }): Promise<string | null> {
+  const supabase = getSupabaseClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error("Not authenticated");
+
+  const slug = opts?.slug ?? `page-${crypto.randomUUID().slice(0, 8)}`;
+
+  const { data: newPage, error: createError } = await supabase
+    .from("pages_v2")
+    .insert({
+      owner_id: user.id,
+      slug,
+      status: "draft",
+      default_locale: "en",
+      hero_layout: "centered",
+      hero_content: { title: opts?.title ?? "Untitled Page", tagline: "" },
+      social_links: [],
+    })
+    .select("id")
+    .single();
+
+  if (createError) {
+    logger.error("Failed to create page", {
+      code: createError.code,
+      message: createError.message,
+      details: createError.details,
+      hint: createError.hint,
+    });
+    return null;
+  }
+
+  const newId = String(newPage.id);
+
+  const { error: settingsError } = await supabase
+    .from("page_settings")
+    .insert({ page_id: newId, settings: {} });
+
+  if (settingsError) {
+    logger.error("Failed to create page settings", { pageId: newId, error: settingsError.message });
+  }
+
+  return newId;
+}
+
 export async function fetchPage(pageId: string): Promise<Page | null> {
   const supabase = getSupabaseClient();
   const response = await supabase.rpc("get_full_page", { p_page_id: pageId });
@@ -141,4 +244,106 @@ export async function checkIsAdmin(userId: string): Promise<boolean> {
 
   if (response.error) return false;
   return response.data != null;
+}
+
+// ---------------------------------------------------------------------------
+// Collaborators (page sharing)
+// ---------------------------------------------------------------------------
+
+/** A row of {@link page_collaborators} as surfaced to the editor UI. */
+export interface Collaborator {
+  id: string;
+  user_id: string;
+  role: string;
+  invited_email: string | null;
+  accepted_at: string | null;
+  invited_at: string;
+}
+
+/** Shape of a row returned by the {@link listCollaborators} select. */
+interface CollaboratorRow {
+  id: string;
+  user_id: string;
+  role: string;
+  invited_email: string | null;
+  accepted_at: string | null;
+  invited_at: string;
+}
+
+/** Result of the `add_collaborator` RPC (jsonb). */
+export interface AddCollaboratorResult {
+  status: string;
+  user_id?: string;
+  role?: string;
+}
+
+/**
+ * List the collaborators of a page, oldest invite first. Owners can SELECT
+ * their own pages' collaborator rows directly under RLS. Returns [] on error.
+ */
+export async function listCollaborators(pageId: string): Promise<Collaborator[]> {
+  const supabase = getSupabaseClient();
+  const { data, error } = await supabase
+    .from("page_collaborators")
+    .select("id, user_id, role, invited_email, accepted_at, invited_at")
+    .eq("page_id", pageId)
+    .order("invited_at", { ascending: true });
+
+  if (error) {
+    logger.error("Failed to list collaborators", { pageId, error: error.message });
+    return [];
+  }
+
+  return (data as CollaboratorRow[]).map((row) => ({
+    id: row.id,
+    user_id: row.user_id,
+    role: row.role,
+    invited_email: row.invited_email,
+    accepted_at: row.accepted_at,
+    invited_at: row.invited_at,
+  }));
+}
+
+/**
+ * Invite a collaborator by email via the owner-only `add_collaborator` RPC,
+ * which resolves the email to an auth user with elevated privileges. Returns the
+ * parsed jsonb status object on success. Throws a friendly Error if the RPC
+ * rejects (e.g. caller is not the owner, or invalid role/email) so the caller
+ * can surface a toast.
+ */
+export async function addCollaborator(
+  pageId: string,
+  email: string,
+  role: string,
+): Promise<AddCollaboratorResult> {
+  const supabase = getSupabaseClient();
+  const response = await supabase.rpc("add_collaborator", {
+    p_page_id: pageId,
+    p_email: email,
+    p_role: role,
+  });
+
+  if (response.error) {
+    logger.error("Failed to add collaborator", { pageId, error: response.error.message });
+    throw new Error("Couldn't add collaborator. Please try again.");
+  }
+
+  return response.data as AddCollaboratorResult;
+}
+
+/**
+ * Remove a collaborator row by id. Owners can DELETE their own pages'
+ * collaborator rows directly under RLS. Returns true on success.
+ */
+export async function removeCollaborator(collaboratorId: string): Promise<boolean> {
+  const supabase = getSupabaseClient();
+  const { error } = await supabase
+    .from("page_collaborators")
+    .delete()
+    .eq("id", collaboratorId);
+
+  if (error) {
+    logger.error("Failed to remove collaborator", { collaboratorId, error: error.message });
+  }
+  return !error;
 }

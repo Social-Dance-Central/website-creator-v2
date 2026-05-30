@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef } from "react";
-import { fetchPage, savePage as savePageQuery } from "@/lib/supabase/queries";
+import { fetchPage, savePage as savePageQuery, createPage } from "@/lib/supabase/queries";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { logger } from "@/lib/logger";
 import type { EditorStoreApi } from "@/store/editor-store";
@@ -48,48 +48,15 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
         return;
       }
 
-      const { data: newPage, error: createError } = await supabase
-        .from("pages_v2")
-        .insert({
-          owner_id: user.id,
-          slug: "my-site",
-          status: "draft",
-          default_locale: "en",
-          hero_layout: "centered",
-          hero_content: { title: "My Website", tagline: "Welcome" },
-          social_links: [],
-        })
-        .select("id")
-        .single();
-
-      if (createError) {
-        logger.error("Failed to create page", { code: createError.code, message: createError.message, details: createError.details, hint: createError.hint });
-        if (createError.code === "23505") {
-          const { data: existingRows } = await supabase
-            .from("pages_v2")
-            .select("id")
-            .eq("owner_id", user.id)
-            .order("updated_at", { ascending: false })
-            .limit(1);
-
-          if (existingRows && existingRows.length > 0) {
-            const page = await fetchPage(String(existingRows[0].id));
-            if (page) {
-              store.getState().setPage(page);
-              return;
-            }
-          }
-          setError("Failed to load page data. Please try refreshing.");
-          return;
-        }
-        throw createError;
+      // First login (no pages yet): auto-create a default page. Keep the
+      // original "My Website" defaults + "my-site" slug for this first page.
+      const newId = await createPage({ title: "My Website", slug: "my-site" });
+      if (!newId) {
+        setError("Failed to load page data. Please try refreshing.");
+        return;
       }
 
-      await supabase
-        .from("page_settings")
-        .insert({ page_id: newPage.id, settings: {} });
-
-      const page = await fetchPage(String(newPage.id));
+      const page = await fetchPage(newId);
       if (page) {
         store.getState().setPage(page);
       } else {
@@ -106,6 +73,8 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
   }, [store]);
 
   const loadPageById = useCallback(async (pageId: string) => {
+    if (isLoadingRef.current) return;
+    isLoadingRef.current = true;
     setIsLoading(true);
     setError(null);
     try {
@@ -121,6 +90,7 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
       setError("Failed to load page. Please try refreshing.");
     } finally {
       setIsLoading(false);
+      isLoadingRef.current = false;
     }
   }, [store]);
 

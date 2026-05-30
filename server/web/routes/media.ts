@@ -1,15 +1,47 @@
 import { Router } from "express";
 import { z } from "zod";
-import { requireAuth } from "../middleware/auth.js";
+import { requireAuth, requireAdmin } from "../middleware/auth.js";
 import { validate } from "../middleware/validate.js";
 import { uploadLimiter } from "../middleware/rate-limit.js";
 import {
   isR2MediaConfigured,
   generateMediaUploadUrl,
   deleteMediaObjects,
+  migrateUrlsToR2,
 } from "../../shared/r2-media.js";
 
 const router = Router();
+
+/**
+ * Derive a short, stable hex token (8 chars) from a string. Used to prefix
+ * migrated filenames so two source URLs that share a basename (e.g. two
+ * `image.jpg`s under different folders) never collide in R2.
+ */
+function shortHash(input: string): string {
+  let hash = 0;
+  for (let i = 0; i < input.length; i++) {
+    hash = (Math.imul(31, hash) + input.charCodeAt(i)) | 0;
+  }
+  return (hash >>> 0).toString(16).padStart(8, "0").slice(0, 8);
+}
+
+/**
+ * Build a collision-safe filename for a source URL: `{hash}-{basename}`, where
+ * basename is the last path segment of the URL (sanitized). Falls back to a
+ * generic name when the URL has no usable basename.
+ */
+function deriveMigrationFilename(url: string): string {
+  let basename = "file";
+  try {
+    const parsed = new URL(url);
+    const segments = parsed.pathname.split("/").filter(Boolean);
+    const last = segments[segments.length - 1];
+    if (last) basename = decodeURIComponent(last);
+  } catch {
+    // Non-parseable URL: keep the generic basename.
+  }
+  return `${shortHash(url)}-${basename}`;
+}
 
 // Restrict uploads to a safe set of media MIME types.
 const ALLOWED_CONTENT_TYPES = [
@@ -86,6 +118,47 @@ router.post(
     } catch (error) {
       console.error("[media] Failed to delete media:", error);
       res.status(500).json({ error: "Failed to delete media" });
+    }
+  },
+);
+
+const migrateMediaSchema = z.object({
+  pageId: z.string().uuid(),
+  urls: z.array(z.string().url()).max(200),
+});
+
+router.post(
+  "/migrate-media-to-r2",
+  requireAuth,
+  requireAdmin,
+  uploadLimiter,
+  validate(migrateMediaSchema),
+  async (req, res) => {
+    const { pageId, urls } = req.body as z.infer<typeof migrateMediaSchema>;
+
+    if (!isR2MediaConfigured()) {
+      // Signal the client that the R2 env vars are not set.
+      res.json({ configured: false });
+      return;
+    }
+
+    try {
+      const items = urls.map((url) => ({
+        originalUrl: url,
+        filename: deriveMigrationFilename(url),
+      }));
+
+      const { urlMapping, errors } = await migrateUrlsToR2(pageId, items);
+
+      res.json({
+        configured: true,
+        urlMapping,
+        errors,
+        migrated: Object.keys(urlMapping).length,
+      });
+    } catch (error) {
+      console.error("[media] Failed to migrate media to R2:", error);
+      res.status(500).json({ error: "Migration failed" });
     }
   },
 );

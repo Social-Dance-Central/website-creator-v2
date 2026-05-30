@@ -231,7 +231,7 @@ export function EditorSidebar({
             <TabsContent value="advanced" className="m-0 p-4 sm:p-6">
               <PanelErrorBoundary>
                 {page ? (
-                  <AdvancedPanel page={page} updatePage={updatePage} />
+                  <AdvancedPanel page={page} updatePage={updatePage} storeApi={storeApi} />
                 ) : (
                   <PlaceholderPanel name="Advanced" />
                 )}

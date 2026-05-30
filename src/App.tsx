@@ -24,6 +24,7 @@ function App() {
         <Route path="/sign-in" element={<SignIn />} />
         <Route path="/auth/callback" element={<AuthCallback />} />
         <Route path="/edit" element={<Edit />} />
+        <Route path="/edit/:pageId" element={<Edit />} />
         {import.meta.env.DEV && (
           <Route path="/dev/editor" element={<DevEditorPreview />} />
         )}

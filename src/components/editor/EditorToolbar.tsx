@@ -26,13 +26,20 @@ import {
   Save,
   Sparkles,
   Undo2,
+  Users,
 } from "lucide-react";
 import { useUIStore, useAuthStore } from "@/store";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { BackupIndicator } from "./BackupIndicator";
+import { PageSelector } from "./PageSelector";
+import type { PageSummary } from "@/lib/supabase/queries";
 
 interface EditorToolbarProps {
   pageTitle: string;
+  currentPageId: string | undefined;
+  pages: PageSummary[];
+  onSelectPage: (id: string) => void;
+  onCreatePage: () => void;
   saveStatus: "clean" | "dirty" | "saving" | "error";
   lastSavedAt: Date | null;
   lastBackupTime: Date | null;
@@ -44,6 +51,8 @@ interface EditorToolbarProps {
   onRedo: () => void;
   onSave: () => void;
   onPublish: () => void;
+  canManageCollaborators?: boolean;
+  onManageCollaborators?: () => void;
 }
 
 function formatTime(date: Date): string {
@@ -66,6 +75,10 @@ function openAIAssistant() {
 
 export function EditorToolbar({
   pageTitle,
+  currentPageId,
+  pages,
+  onSelectPage,
+  onCreatePage,
   saveStatus,
   lastSavedAt,
   lastBackupTime,
@@ -77,6 +90,8 @@ export function EditorToolbar({
   onRedo,
   onSave,
   onPublish,
+  canManageCollaborators = false,
+  onManageCollaborators,
 }: EditorToolbarProps) {
   const { toggleFullScreenPreview } = useUIStore();
   const { isAdmin } = useAuthStore();
@@ -99,12 +114,14 @@ export function EditorToolbar({
         <div className="h-6 w-px bg-border shrink-0" />
         <div className="min-w-0">
           <div className="flex items-center gap-2 min-w-0">
-            <p
-              className="font-heading font-bold uppercase tracking-widest truncate text-xs sm:text-sm leading-tight"
-              title={pageTitle}
-            >
-              {pageTitle || "Untitled"}
-            </p>
+            <PageSelector
+              pages={pages}
+              currentPageId={currentPageId}
+              currentTitle={pageTitle}
+              onSelectPage={onSelectPage}
+              onCreatePage={onCreatePage}
+              hasUnsavedChanges={saveStatus === "dirty"}
+            />
             <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
               {isAdmin ? "Admin" : "Owner"}
             </span>
@@ -214,6 +231,20 @@ export function EditorToolbar({
         </Button>
 
         <div className="hidden sm:block h-6 w-px bg-border shrink-0" />
+
+        {/* Manage collaborators (owner only) */}
+        {canManageCollaborators && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => onManageCollaborators?.()}
+            title="Manage collaborators"
+            aria-label="Manage collaborators"
+            className="h-8 sm:h-9 px-2"
+          >
+            <Users className="h-4 w-4" />
+          </Button>
+        )}
 
         {/* AI Assistant */}
         <Button

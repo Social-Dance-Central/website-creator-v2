@@ -13,6 +13,7 @@ import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import { usePublicLanguage } from "@/hooks/public/use-public-language";
+import { useSchemaOrg } from "@/hooks/public/use-schema-org";
 import { SectionWrapper } from "./SectionWrapper";
 import { SectionRenderer } from "./sections/SectionRenderer";
 import { HalfWidthRow } from "./HalfWidthRow";
@@ -75,7 +76,7 @@ export function PublicLanding({
 }: PublicLandingProps) {
   // Resolve the page to the selected language: page fields + per-section
   // label/description/content merged, with fallback to defaults.
-  const { getTranslatedPage } = usePublicLanguage({
+  const { getTranslatedPage, currentLanguage, enabledLanguages } = usePublicLanguage({
     page: rawPage,
     forcedLanguage: previewLanguage,
   });
@@ -85,6 +86,14 @@ export function PublicLanding({
   );
 
   const colors = useEffectiveColors(page ?? {});
+
+  useSchemaOrg({
+    page,
+    logo: colors.logo,
+    currentLanguage,
+    enabledLanguages,
+    enabled: !isPreview,
+  });
   const styleSettings = useStyleSettings(page ?? {});
   const {
     getAnimationSpeedClass,

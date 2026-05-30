@@ -11,6 +11,7 @@ import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import { useDocumentHead } from "@/hooks/public/use-document-head";
+import { useSchemaOrg } from "@/hooks/public/use-schema-org";
 import { useHashScroll } from "@/hooks/public/use-hash-scroll";
 import { usePublicLanguage } from "@/hooks/public/use-public-language";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
@@ -177,6 +178,14 @@ const SectionPage = ({
     fontHeading: styleSettings.fontHeading,
     fontBody: styleSettings.fontBody,
     themeColor: toCSS(colors.background),
+  });
+
+  useSchemaOrg({
+    page: translatedPage,
+    logo: colors.logo,
+    currentLanguage,
+    enabledLanguages,
+    enabled: !isPreview,
   });
 
   const allVisibleSections = useMemo(

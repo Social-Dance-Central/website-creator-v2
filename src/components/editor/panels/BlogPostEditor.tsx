@@ -195,6 +195,7 @@ export function BlogPostEditor({ pageId, initialPost, onSaved, onBack }: BlogPos
           onChange={(html) => { set("content", html); }}
           placeholder="Write your post content..."
           minHeight="220px"
+          pageId={pageId}
         />
       </div>
 

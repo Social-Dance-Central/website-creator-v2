@@ -2,30 +2,45 @@
  * @file Edit.tsx
  * @description Route component for the editor. Checks Supabase auth,
  * redirects to sign-in if unauthenticated, and renders EditorLayout.
+ * Supports multi-page: `/edit/:pageId` loads a specific page (deep-linkable),
+ * bare `/edit` loads the most-recent page (or auto-creates the first one).
  */
 
-import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useNavigate, useParams } from "react-router";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { useAuthStore } from "@/store";
 import { createEditorStore } from "@/store";
 import { usePageCrud } from "@/hooks/editor/use-page-crud";
-import { checkIsAdmin } from "@/lib/supabase/queries";
+import { checkIsAdmin, createPage, listMyPages } from "@/lib/supabase/queries";
+import type { PageSummary } from "@/lib/supabase/queries";
 import { EditorLayout } from "@/components/editor/EditorLayout";
 import { LoadingScreen } from "@/components/shared/LoadingScreen";
 import type { EditorStoreApi } from "@/store";
 
 export default function Edit() {
   const navigate = useNavigate();
+  const { pageId } = useParams<{ pageId: string }>();
   const { setUser, setLoading, setInitialized, isInitialized } = useAuthStore();
   const [isAuthChecked, setIsAuthChecked] = useState(false);
+  const [pages, setPages] = useState<PageSummary[]>([]);
 
   const storeApiRef = useRef<EditorStoreApi | null>(null);
   if (!storeApiRef.current) {
     storeApiRef.current = createEditorStore();
   }
 
-  const { isLoading: isPageLoading, error: pageError, loadPage } = usePageCrud(storeApiRef.current);
+  const {
+    isLoading: isPageLoading,
+    error: pageError,
+    loadPage,
+    loadPageById,
+  } = usePageCrud(storeApiRef.current);
+
+  const refreshPages = useCallback(async () => {
+    const list = await listMyPages();
+    setPages(list);
+  }, []);
 
   useEffect(() => {
     const supabase = getSupabaseClient();
@@ -72,12 +87,35 @@ export default function Edit() {
     };
   }, [navigate, setUser, setLoading, setInitialized, isInitialized]);
 
-  // Load page data after auth succeeds
+  // Load page data after auth succeeds. Re-runs when the :pageId param changes
+  // so the URL stays the source of truth (deep-linkable + refresh-safe).
   useEffect(() => {
-    if (isAuthChecked) {
+    if (!isAuthChecked) return;
+    if (pageId) {
+      void loadPageById(pageId);
+    } else {
       void loadPage();
     }
-  }, [isAuthChecked, loadPage]);
+  }, [isAuthChecked, pageId, loadPage, loadPageById]);
+
+  // Load the page list once auth is ready (and refresh after create).
+  useEffect(() => {
+    if (isAuthChecked) void refreshPages();
+  }, [isAuthChecked, refreshPages]);
+
+  const handleSelectPage = useCallback(
+    (id: string) => {
+      void navigate(`/edit/${id}`);
+    },
+    [navigate],
+  );
+
+  const handleCreatePage = useCallback(async () => {
+    const newId = await createPage();
+    if (!newId) return;
+    await refreshPages();
+    void navigate(`/edit/${newId}`);
+  }, [navigate, refreshPages]);
 
   if (!isAuthChecked || isPageLoading) {
     return <LoadingScreen message="Loading editor..." />;
@@ -90,7 +128,7 @@ export default function Edit() {
           <p className="text-destructive font-medium">{pageError}</p>
           <button
             className="text-sm text-muted-foreground underline"
-            onClick={() => void loadPage()}
+            onClick={() => { if (pageId) { void loadPageById(pageId); } else { void loadPage(); } }}
           >
             Try again
           </button>
@@ -99,5 +137,12 @@ export default function Edit() {
     );
   }
 
-  return <EditorLayout storeApi={storeApiRef.current} />;
+  return (
+    <EditorLayout
+      storeApi={storeApiRef.current}
+      pages={pages}
+      onSelectPage={handleSelectPage}
+      onCreatePage={() => { void handleCreatePage(); }}
+    />
+  );
 }
