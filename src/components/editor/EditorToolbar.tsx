@@ -30,9 +30,15 @@ import {
 import { useUIStore, useAuthStore } from "@/store";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { BackupIndicator } from "./BackupIndicator";
+import { PageSelector } from "./PageSelector";
+import type { PageSummary } from "@/lib/supabase/queries";
 
 interface EditorToolbarProps {
   pageTitle: string;
+  currentPageId: string | undefined;
+  pages: PageSummary[];
+  onSelectPage: (id: string) => void;
+  onCreatePage: () => void;
   saveStatus: "clean" | "dirty" | "saving" | "error";
   lastSavedAt: Date | null;
   lastBackupTime: Date | null;
@@ -66,6 +72,10 @@ function openAIAssistant() {
 
 export function EditorToolbar({
   pageTitle,
+  currentPageId,
+  pages,
+  onSelectPage,
+  onCreatePage,
   saveStatus,
   lastSavedAt,
   lastBackupTime,
@@ -99,12 +109,14 @@ export function EditorToolbar({
         <div className="h-6 w-px bg-border shrink-0" />
         <div className="min-w-0">
           <div className="flex items-center gap-2 min-w-0">
-            <p
-              className="font-heading font-semibold truncate text-sm sm:text-base leading-tight"
-              title={pageTitle}
-            >
-              {pageTitle || "Untitled"}
-            </p>
+            <PageSelector
+              pages={pages}
+              currentPageId={currentPageId}
+              currentTitle={pageTitle}
+              onSelectPage={onSelectPage}
+              onCreatePage={onCreatePage}
+              hasUnsavedChanges={saveStatus === "dirty"}
+            />
             <Badge
               variant={isAdmin ? "default" : "secondary"}
               className="h-5 px-1.5 text-[10px] font-normal shrink-0"
