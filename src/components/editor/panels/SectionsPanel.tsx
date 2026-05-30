@@ -4,7 +4,9 @@
  * toggle, and per-section editor via SectionEditorRegistry.
  */
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { toast } from "sonner";
+import { exportSectionsToJson, parseSectionsFromJson } from "@/lib/section-transfer";
 import {
   DndContext,
   closestCenter,
@@ -64,6 +66,8 @@ import {
   Copy,
   ArrowUp,
   ArrowDown,
+  Download,
+  Upload,
 } from "lucide-react";
 import { SectionEditorRegistry } from "@/components/editor/section-editors/SectionEditorRegistry";
 import { SectionBackgroundEditor } from "@/components/editor/shared/SectionBackgroundEditor";
@@ -408,6 +412,41 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
     () => storeApi.getState().page?.sections ?? [],
   );
   const [addDialogOpen, setAddDialogOpen] = useState(false);
+  const importInputRef = useRef<HTMLInputElement>(null);
+
+  const handleExport = useCallback(() => {
+    const currentSections = storeApi.getState().page?.sections ?? [];
+    const json = exportSectionsToJson(currentSections);
+    const blob = new Blob([json], { type: "application/json;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `sections-${pageId}.json`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }, [storeApi, pageId]);
+
+  const handleImportFile = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>): void => {
+      const file = e.target.files?.[0];
+      // Reset so the same file can be re-selected later
+      if (importInputRef.current) importInputRef.current.value = "";
+      if (!file) return;
+      void file.text().then((text) => {
+        const imported = parseSectionsFromJson(text);
+        const existing = storeApi.getState().page?.sections ?? [];
+        const merged = [
+          ...existing,
+          ...imported.map((s, i) => ({ ...s, sort_order: existing.length + i })),
+        ];
+        storeApi.getState().updatePage({ sections: merged });
+        toast.success(`Imported ${imported.length.toString()} section${imported.length !== 1 ? "s" : ""}`);
+      }).catch((err: unknown) => {
+        toast.error(`Import failed: ${err instanceof Error ? err.message : "Unknown error"}`);
+      });
+    },
+    [storeApi],
+  );
 
   // Keep local page/sections in sync with store
   useEffect(() => {
@@ -452,10 +491,27 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
       <div className="space-y-4">
         <Card className="p-8 text-center">
           <p className="text-muted-foreground mb-4">No sections yet</p>
-          <Button onClick={() => { setAddDialogOpen(true); }} variant="outline">
-            <Plus className="h-4 w-4 mr-2" />
-            Create Your First Section
-          </Button>
+          <div className="flex flex-col items-center gap-2">
+            <Button onClick={() => { setAddDialogOpen(true); }} variant="outline">
+              <Plus className="h-4 w-4 mr-2" />
+              Create Your First Section
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => { importInputRef.current?.click(); }}
+              aria-label="Import sections from JSON"
+            >
+              <Upload className="h-4 w-4 mr-2" />
+              Import from JSON
+            </Button>
+            <input
+              ref={importInputRef}
+              type="file"
+              accept=".json,application/json"
+              className="hidden"
+              onChange={handleImportFile}
+            />
+          </div>
         </Card>
         <AddSectionDialog open={addDialogOpen} onOpenChange={setAddDialogOpen} onAdd={handleAdd} />
       </div>
@@ -466,10 +522,38 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <p className="text-xs text-muted-foreground">{sections.length} section{sections.length !== 1 ? "s" : ""}</p>
-        <Button size="sm" variant="outline" onClick={() => { setAddDialogOpen(true); }}>
-          <Plus className="h-4 w-4 mr-1" />
-          Add Section
-        </Button>
+        <div className="flex items-center gap-1">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={handleExport}
+            disabled={sections.length === 0}
+            aria-label="Export sections as JSON"
+          >
+            <Download className="h-4 w-4 mr-1" />
+            Export
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => { importInputRef.current?.click(); }}
+            aria-label="Import sections from JSON"
+          >
+            <Upload className="h-4 w-4 mr-1" />
+            Import
+          </Button>
+          <input
+            ref={importInputRef}
+            type="file"
+            accept=".json,application/json"
+            className="hidden"
+            onChange={handleImportFile}
+          />
+          <Button size="sm" variant="outline" onClick={() => { setAddDialogOpen(true); }}>
+            <Plus className="h-4 w-4 mr-1" />
+            Add Section
+          </Button>
+        </div>
       </div>
 
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
