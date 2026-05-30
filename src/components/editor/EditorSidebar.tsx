@@ -198,7 +198,7 @@ export function EditorSidebar({
             <PanelErrorBoundary>
               {page ? (
                 <div className="space-y-3">
-                  <h3 className={panelDivisionClass}>🎨 Design</h3>
+                  <h3 className={panelDivisionClass}>Design</h3>
                   <Card size="sm" className="px-3">
                     <DesignPanel page={page} storeApi={storeApi} />
                   </Card>

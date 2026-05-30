@@ -74,7 +74,7 @@ export function LanguageEditor({ page, updatePage }: LanguageEditorProps) {
 
   return (
     <div className="space-y-5">
-      <h3 className={panelDivisionClass}>🌐 Manage Languages</h3>
+      <h3 className={panelDivisionClass}>Manage Languages</h3>
 
       {/* Add language */}
       {isAddingLanguage ? (
