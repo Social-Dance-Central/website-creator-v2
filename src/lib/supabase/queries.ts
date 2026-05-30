@@ -245,3 +245,105 @@ export async function checkIsAdmin(userId: string): Promise<boolean> {
   if (response.error) return false;
   return response.data != null;
 }
+
+// ---------------------------------------------------------------------------
+// Collaborators (page sharing)
+// ---------------------------------------------------------------------------
+
+/** A row of {@link page_collaborators} as surfaced to the editor UI. */
+export interface Collaborator {
+  id: string;
+  user_id: string;
+  role: string;
+  invited_email: string | null;
+  accepted_at: string | null;
+  invited_at: string;
+}
+
+/** Shape of a row returned by the {@link listCollaborators} select. */
+interface CollaboratorRow {
+  id: string;
+  user_id: string;
+  role: string;
+  invited_email: string | null;
+  accepted_at: string | null;
+  invited_at: string;
+}
+
+/** Result of the `add_collaborator` RPC (jsonb). */
+export interface AddCollaboratorResult {
+  status: string;
+  user_id?: string;
+  role?: string;
+}
+
+/**
+ * List the collaborators of a page, oldest invite first. Owners can SELECT
+ * their own pages' collaborator rows directly under RLS. Returns [] on error.
+ */
+export async function listCollaborators(pageId: string): Promise<Collaborator[]> {
+  const supabase = getSupabaseClient();
+  const { data, error } = await supabase
+    .from("page_collaborators")
+    .select("id, user_id, role, invited_email, accepted_at, invited_at")
+    .eq("page_id", pageId)
+    .order("invited_at", { ascending: true });
+
+  if (error) {
+    logger.error("Failed to list collaborators", { pageId, error: error.message });
+    return [];
+  }
+
+  return (data as CollaboratorRow[]).map((row) => ({
+    id: row.id,
+    user_id: row.user_id,
+    role: row.role,
+    invited_email: row.invited_email,
+    accepted_at: row.accepted_at,
+    invited_at: row.invited_at,
+  }));
+}
+
+/**
+ * Invite a collaborator by email via the owner-only `add_collaborator` RPC,
+ * which resolves the email to an auth user with elevated privileges. Returns the
+ * parsed jsonb status object on success. Throws a friendly Error if the RPC
+ * rejects (e.g. caller is not the owner, or invalid role/email) so the caller
+ * can surface a toast.
+ */
+export async function addCollaborator(
+  pageId: string,
+  email: string,
+  role: string,
+): Promise<AddCollaboratorResult> {
+  const supabase = getSupabaseClient();
+  const response = await supabase.rpc("add_collaborator", {
+    p_page_id: pageId,
+    p_email: email,
+    p_role: role,
+  });
+
+  if (response.error) {
+    logger.error("Failed to add collaborator", { pageId, error: response.error.message });
+    throw new Error("Couldn't add collaborator. Please try again.");
+  }
+
+  return response.data as AddCollaboratorResult;
+}
+
+/**
+ * Remove a collaborator row by id. Owners can DELETE their own pages'
+ * collaborator rows directly under RLS. Returns true on success.
+ */
+export async function removeCollaborator(collaboratorId: string): Promise<boolean> {
+  const supabase = getSupabaseClient();
+  const { error } = await supabase
+    .from("page_collaborators")
+    .delete()
+    .eq("id", collaboratorId);
+
+  if (error) {
+    logger.error("Failed to remove collaborator", { collaboratorId, error: error.message });
+  }
+  return !error;
+}

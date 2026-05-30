@@ -26,6 +26,7 @@ import {
   Save,
   Sparkles,
   Undo2,
+  Users,
 } from "lucide-react";
 import { useUIStore, useAuthStore } from "@/store";
 import { getSupabaseClient } from "@/lib/supabase/client";
@@ -50,6 +51,8 @@ interface EditorToolbarProps {
   onRedo: () => void;
   onSave: () => void;
   onPublish: () => void;
+  canManageCollaborators?: boolean;
+  onManageCollaborators?: () => void;
 }
 
 function formatTime(date: Date): string {
@@ -87,6 +90,8 @@ export function EditorToolbar({
   onRedo,
   onSave,
   onPublish,
+  canManageCollaborators = false,
+  onManageCollaborators,
 }: EditorToolbarProps) {
   const { toggleFullScreenPreview } = useUIStore();
   const { isAdmin } = useAuthStore();
@@ -229,6 +234,20 @@ export function EditorToolbar({
         </Button>
 
         <div className="hidden sm:block h-6 w-px bg-border shrink-0" />
+
+        {/* Manage collaborators (owner only) */}
+        {canManageCollaborators && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => onManageCollaborators?.()}
+            title="Manage collaborators"
+            aria-label="Manage collaborators"
+            className="h-8 sm:h-9 px-2"
+          >
+            <Users className="h-4 w-4" />
+          </Button>
+        )}
 
         {/* AI Assistant */}
         <Button
