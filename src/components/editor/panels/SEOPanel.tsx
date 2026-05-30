@@ -23,6 +23,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
+import { panelDivisionClass } from "../shared/PanelSection";
 import { Globe, Search, Share2, Bot, TrendingUp, ChevronDown, AlertTriangle } from "lucide-react";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { SEOScorePanel } from "./seo/SEOScorePanel";
@@ -63,10 +64,10 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
 
   return (
     <div className="space-y-4">
-      <h4 className="font-medium text-sm flex items-center gap-2">
-        <Globe className="h-4 w-4 text-muted-foreground" />
+      <h3 className={`${panelDivisionClass} flex items-center gap-2`}>
+        <Globe className="h-5 w-5 text-muted-foreground" />
         SEO Settings
-      </h4>
+      </h3>
 
       {/* SEO Score & Preview */}
       <Collapsible defaultOpen>
