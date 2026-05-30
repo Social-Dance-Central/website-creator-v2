@@ -5,6 +5,7 @@
 
 import { parseSection } from "@/schemas/section";
 import type { Section } from "@/types";
+import { isV1Export, convertV1Export, type RawSection } from "@/lib/v1-import";
 
 export interface SectionExportPayload {
   version: 1;
@@ -22,11 +23,59 @@ export function exportSectionsToJson(sections: Section[]): string {
   return JSON.stringify(payload, null, 2);
 }
 
+/** Reference fields that point at another section's id. */
+const REFERENCE_FIELDS = ["hidden_parent_id", "parent_section_id"] as const;
+
+/** Safely coerce an id-like value to a string (never produces "[object Object]"). */
+function idToString(v: unknown): string | undefined {
+  if (typeof v === "string") return v;
+  if (typeof v === "number") return String(v);
+  return undefined;
+}
+
+/**
+ * Assign a fresh `crypto.randomUUID()` to every section and rewrite reference
+ * fields (`hidden_parent_id`, `parent_section_id`) through the old→new id map
+ * so anchor↔child linkage survives re-id-ing. Ids are string-coerced before
+ * lookup (v1 exports use numeric ids); references that don't resolve to a known
+ * section are dropped.
+ */
+export function remapReferences(rawSections: RawSection[]): RawSection[] {
+  const idMap = new Map<string, string>();
+  for (const raw of rawSections) {
+    const oldId = idToString(raw.id);
+    const newId = crypto.randomUUID();
+    if (oldId !== undefined) idMap.set(oldId, newId);
+    // Stash the assigned id so the second pass can apply it without recomputing.
+    (raw as { __newId?: string }).__newId = newId;
+  }
+
+  return rawSections.map((raw) => {
+    const next: RawSection = { ...raw };
+    next.id = (raw as { __newId?: string }).__newId;
+    delete (next as { __newId?: string }).__newId;
+
+    for (const field of REFERENCE_FIELDS) {
+      const ref = idToString(next[field]);
+      if (ref === undefined) continue;
+      next[field] = idMap.get(ref) ?? undefined;
+    }
+    return next;
+  });
+}
+
 /**
  * Parse + validate a JSON string into Section[].
- * Assigns a fresh `id` (crypto.randomUUID()) to every section and
- * re-indexes `sort_order` starting from 0.
- * Throws a descriptive Error on invalid JSON or invalid section shape.
+ *
+ * Accepts both the v2 native export shape (`{ version, sections }` or a bare
+ * array) and legacy v1 page exports (`{ exportVersion, sections }` with numeric
+ * ids and multi-concern sections). v1 exports are normalized via
+ * {@link convertV1Export} (which splits e.g. a button+form into two sections)
+ * before validation.
+ *
+ * Every section receives a fresh `id` and reference fields are remapped so
+ * page-anchor / sub-page linkage is preserved. `sort_order` is re-indexed from
+ * 0 by position. Throws a descriptive Error on invalid JSON or section shape.
  */
 export function parseSectionsFromJson(json: string): Section[] {
   let parsed: unknown;
@@ -36,17 +85,23 @@ export function parseSectionsFromJson(json: string): Section[] {
     throw new Error("Invalid JSON: file could not be parsed.");
   }
 
-  let rawSections: unknown[];
+  let rawSections: RawSection[];
 
-  if (Array.isArray(parsed)) {
-    rawSections = parsed;
+  if (isV1Export(parsed)) {
+    rawSections = convertV1Export(parsed);
+  } else if (Array.isArray(parsed)) {
+    rawSections = parsed.filter(
+      (s): s is RawSection => s !== null && typeof s === "object",
+    );
   } else if (
     parsed !== null &&
     typeof parsed === "object" &&
     "sections" in parsed &&
     Array.isArray((parsed as Record<string, unknown>).sections)
   ) {
-    rawSections = (parsed as Record<string, unknown>).sections as unknown[];
+    rawSections = ((parsed as Record<string, unknown>).sections as unknown[]).filter(
+      (s): s is RawSection => s !== null && typeof s === "object",
+    );
   } else {
     throw new Error(
       "Invalid format: expected an array of sections or an object with a \"sections\" array.",
@@ -57,23 +112,25 @@ export function parseSectionsFromJson(json: string): Section[] {
     throw new Error("No sections found in the file.");
   }
 
+  // Assign fresh ids + remap references before validation (the schema requires
+  // string ids, and remapping keeps anchor↔child links intact).
+  const remapped = remapReferences(rawSections);
+
   const results: Section[] = [];
   const errors: string[] = [];
 
-  for (let i = 0; i < rawSections.length; i++) {
-    const raw = rawSections[i];
-    // Assign a fresh id before validation so the schema (which requires id: string) passes.
-    const withFreshId =
-      raw !== null && typeof raw === "object"
-        ? { ...(raw as Record<string, unknown>), id: crypto.randomUUID(), sort_order: i }
-        : raw;
+  for (let i = 0; i < remapped.length; i++) {
+    // Inject sort_order before validation (the schema requires a number) — the
+    // converter/native shapes don't carry it. Re-indexed by emission order.
+    const raw: RawSection = { ...remapped[i], sort_order: i };
     try {
-      const section = parseSection(withFreshId);
+      const section = parseSection(raw);
       results.push(section as Section);
     } catch {
+      const rawLabel = raw.label;
       const label =
-        raw !== null && typeof raw === "object" && "label" in (raw as Record<string, unknown>)
-          ? String((raw as Record<string, unknown>).label)
+        typeof rawLabel === "string" && rawLabel.length > 0
+          ? rawLabel
           : `#${String(i + 1)}`;
       errors.push(`Section ${label}: invalid shape`);
     }
@@ -83,6 +140,6 @@ export function parseSectionsFromJson(json: string): Section[] {
     throw new Error(`Import failed — ${String(errors.length)} invalid section(s): ${errors.join("; ")}`);
   }
 
-  // Re-index sort_order on the validated sections (parseSection may not preserve it)
+  // Re-index sort_order on the validated sections (by emission order).
   return results.map((s, i) => ({ ...s, sort_order: i }));
 }
