@@ -67,6 +67,7 @@ import {
 } from "lucide-react";
 import { SectionEditorRegistry } from "@/components/editor/section-editors/SectionEditorRegistry";
 import { SectionBackgroundEditor } from "@/components/editor/shared/SectionBackgroundEditor";
+import { NavigationModeSelector } from "@/components/editor/shared/NavigationModeSelector";
 import { SECTION_TYPES_BY_CATEGORY } from "@/constants/section-types";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import type { Page, Section, SectionType } from "@/types";
@@ -268,6 +269,15 @@ function SortableSectionCard({ section, page, storeApi, pageId }: SortableSectio
                       id={`borderless-${section.id}`}
                       checked={section.card_style === "borderless"}
                       onCheckedChange={(c) => { upSection({ card_style: c ? "borderless" : "default" }); }}
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-medium">Navigation</Label>
+                    <NavigationModeSelector
+                      section={section}
+                      allSections={page.sections ?? []}
+                      onUpdate={upSection}
                     />
                   </div>
                 </div>
