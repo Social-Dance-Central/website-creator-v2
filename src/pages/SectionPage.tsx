@@ -1,6 +1,7 @@
 import { useParams } from "react-router";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { getSupabaseClient } from "@/lib/supabase/client";
+import { fetchPage as fetchFullPage } from "@/lib/supabase/queries";
 import { LoadingScreen } from "@/components/shared/LoadingScreen";
 import NotFound from "./NotFound";
 import { toCSS, toHSLValues } from "@/lib/colors";
@@ -61,28 +62,38 @@ const SectionPage = ({
     if (pageProp) return;
     const supabase = getSupabaseClient();
 
-    const fetchPage = async () => {
+    const loadPage = async () => {
       setLoading(true);
 
-      const supaResult = await supabase
+      // Resolve the page id, then hydrate via the get_full_page RPC + adapter so
+      // section nav fields (page_slug / navigation_mode) are unpacked from the
+      // `design` jsonb. A raw select("*") leaves them buried (and returns no
+      // joined sections), so the slug never matches.
+      const idResult = await supabase
         .from("pages_v2")
-        .select("*")
+        .select("id")
         .limit(1)
         .single();
-      const data: Record<string,unknown> | null = supaResult.data as Record<string,unknown> | null;
-      const error: { message: string } | null = supaResult.error as { message: string } | null;
+      const pageId = (idResult.data as { id?: string } | null)?.id;
 
-      if (error || !data) {
+      if (idResult.error || !pageId) {
         setNotFound(true);
         setLoading(false);
         return;
       }
 
-      setFetchedPage(data as unknown as Page);
+      const hydrated = await fetchFullPage(pageId);
+      if (!hydrated) {
+        setNotFound(true);
+        setLoading(false);
+        return;
+      }
+
+      setFetchedPage(hydrated);
       setLoading(false);
     };
 
-    void fetchPage();
+    void loadPage();
   }, [pageProp]);
 
   const sections = useMemo(() => page?.sections ?? [], [page]);
@@ -150,16 +161,16 @@ const SectionPage = ({
       : translatedPage?.seo_title || translatedPage?.title,
     description: mainSection?.description || translatedPage?.seo_description,
     favicon: page?.favicon,
-    ogTitle: mainSection?.label ?? (translatedPage?.og_title as string | undefined) ?? translatedPage?.title,
-    ogDescription: mainSection?.description ?? (translatedPage?.og_description as string | undefined) ?? translatedPage?.seo_description,
+    ogTitle: mainSection?.label ?? translatedPage?.og_title ?? translatedPage?.title,
+    ogDescription: mainSection?.description ?? translatedPage?.og_description ?? translatedPage?.seo_description,
     ogImage: translatedPage?.og_image as string | undefined,
-    ogImageAlt: translatedPage?.og_image_alt as string | undefined,
+    ogImageAlt: translatedPage?.og_image_alt,
     canonicalUrl: page?.canonical_url
-      ? `${String(page.canonical_url ?? '').replace(/\/+$/, '')}/${slug ?? ''}`
+      ? `${(page.canonical_url ?? '').replace(/\/+$/, '')}/${slug ?? ''}`
       : undefined,
     robotsIndex: page != null ? (page as unknown as Record<string, unknown>).robots_index as boolean | undefined : undefined,
     robotsFollow: page != null ? (page as unknown as Record<string, unknown>).robots_follow as boolean | undefined : undefined,
-    twitterCardType: page?.twitter_card_type as string | undefined,
+    twitterCardType: page?.twitter_card_type,
     enabledLanguages,
     defaultLanguage,
     currentLanguage,

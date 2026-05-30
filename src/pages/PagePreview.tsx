@@ -1,6 +1,7 @@
 import { useParams } from "react-router";
 import { useState, useEffect } from "react";
 import { getSupabaseClient } from "@/lib/supabase/client";
+import { fetchPage as fetchFullPage } from "@/lib/supabase/queries";
 import { LoadingScreen } from "@/components/shared/LoadingScreen";
 import NotFound from "./NotFound";
 import { PublicLanding } from "@/components/public/PublicLanding";
@@ -25,24 +26,33 @@ const PagePreview = () => {
       try {
         const { data, error } = await supabase
           .from("pages_v2")
-          .select("*");
+          .select("id, title");
 
         if (error) {
-          // Error fetching pages
           setNotFound(true);
           setIsLoading(false);
           return;
         }
 
-        const matchedPage = (data as Record<string, unknown>[]).find((p) => generateSlug(p.title as string) === slug);
+        const matched = (data as { id: string; title: string | null }[]).find(
+          (p) => generateSlug(p.title ?? "") === slug,
+        );
 
-        if (matchedPage) {
-          setPage(matchedPage as unknown as Page);
+        if (!matched) {
+          setNotFound(true);
+          setIsLoading(false);
+          return;
+        }
+
+        // Hydrate via the get_full_page RPC + adapter so sections and their nav
+        // fields are unpacked (a raw select returns no joined sections).
+        const hydrated = await fetchFullPage(matched.id);
+        if (hydrated) {
+          setPage(hydrated);
         } else {
           setNotFound(true);
         }
       } catch {
-        // Error fetching page
         setNotFound(true);
       } finally {
         setIsLoading(false);
