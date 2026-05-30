@@ -28,6 +28,7 @@ import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
 import type { EditorStoreApi } from "@/store";
 import type { BackupEntry } from "@/lib/backup";
 import type { Page } from "@/types";
+import type { PageSummary } from "@/lib/supabase/queries";
 
 // Sidebar sizing constants
 const SIDEBAR_WIDTH_KEY = "editorSidebarWidth";
@@ -57,9 +58,15 @@ function getInitialSidebarSize(): number {
 interface EditorLayoutProps {
   /** Zustand store instance passed in from the page (context pattern) */
   storeApi: EditorStoreApi;
+  /** All pages the user can edit, for the page selector. */
+  pages: PageSummary[];
+  /** Navigate to another page by id. */
+  onSelectPage: (id: string) => void;
+  /** Create a new page and navigate to it. */
+  onCreatePage: () => void;
 }
 
-export function EditorLayout({ storeApi }: EditorLayoutProps) {
+export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: EditorLayoutProps) {
   const { isFullScreenPreview, toggleFullScreenPreview, setActiveSectionId, activeSectionId } =
     useUIStore();
   const { savePage } = usePageCrud(storeApi);
@@ -205,6 +212,10 @@ export function EditorLayout({ storeApi }: EditorLayoutProps) {
       <div data-editor className="h-screen flex flex-col bg-background overflow-hidden">
       <EditorToolbar
         pageTitle={page?.title ?? ""}
+        currentPageId={page?.id}
+        pages={pages}
+        onSelectPage={onSelectPage}
+        onCreatePage={onCreatePage}
         saveStatus={saveStatus}
         lastSavedAt={lastSavedAt}
         lastBackupTime={lastBackupTime}
