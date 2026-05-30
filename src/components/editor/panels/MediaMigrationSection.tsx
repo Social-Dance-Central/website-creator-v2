@@ -1,0 +1,194 @@
+/**
+ * @file MediaMigrationSection.tsx
+ * @description Admin-only tool to move a page's Supabase-hosted media into
+ * Cloudflare R2 and rewrite every URL in the page to the new R2 location.
+ *
+ * Flow: scan the serialized page for Supabase Storage public URLs → POST them
+ * to `/api/v1/migrate-media-to-r2` (server downloads + re-uploads to R2) → apply
+ * the returned `originalUrl → r2Url` mapping by string-replacing across the page
+ * JSON, set the page (clean), then persist via `savePage()`.
+ *
+ * Requires R2 to be configured server-side; the endpoint returns
+ * `{ configured: false }` otherwise, which surfaces a toast here.
+ */
+
+import { useCallback, useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { getSupabaseClient } from "@/lib/supabase/client";
+import { usePageCrud } from "@/hooks/editor/use-page-crud";
+import { toast } from "sonner";
+import { CloudUpload, Loader2, RefreshCw } from "lucide-react";
+import type { Page } from "@/types";
+import type { EditorStoreApi } from "@/store";
+
+interface MediaMigrationSectionProps {
+  page: Page;
+  storeApi: EditorStoreApi;
+}
+
+interface MigrateResponse {
+  configured: boolean;
+  urlMapping?: Record<string, string>;
+  errors?: string[];
+  migrated?: number;
+}
+
+/** Matches Supabase Storage public object URLs (`/storage/v1/object/public/`). */
+const SUPABASE_STORAGE_PATTERN =
+  /https:\/\/[^"'\s]+\.supabase\.co\/storage\/v1\/object\/public\/[^"'\s]+/g;
+
+/**
+ * Collect the unique set of Supabase Storage public URLs referenced anywhere in
+ * the page, by scanning its JSON serialization.
+ */
+function scanSupabaseUrls(page: Page): string[] {
+  const serialized = JSON.stringify(page);
+  const matches = serialized.match(SUPABASE_STORAGE_PATTERN) ?? [];
+  return [...new Set(matches)];
+}
+
+export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionProps) {
+  const { savePage } = usePageCrud(storeApi);
+  const [urls, setUrls] = useState<string[]>(() => scanSupabaseUrls(page));
+  const [isMigrating, setIsMigrating] = useState(false);
+
+  const rescan = useCallback(() => {
+    const current = storeApi.getState().page ?? page;
+    setUrls(scanSupabaseUrls(current));
+  }, [storeApi, page]);
+
+  const handleMigrate = useCallback(async () => {
+    if (urls.length === 0 || isMigrating) return;
+
+    setIsMigrating(true);
+    try {
+      const supabase = getSupabaseClient();
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+      if (!token) {
+        toast.error("You must be signed in to migrate media");
+        return;
+      }
+
+      const res = await fetch("/api/v1/migrate-media-to-r2", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ pageId: page.id, urls }),
+      });
+
+      if (!res.ok) {
+        const body = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(body.error ?? `HTTP ${String(res.status)}`);
+      }
+
+      const result = (await res.json()) as MigrateResponse;
+
+      if (!result.configured) {
+        toast.error("R2 is not configured — set the R2 env vars first");
+        return;
+      }
+
+      const urlMapping = result.urlMapping ?? {};
+      const migrated = result.migrated ?? Object.keys(urlMapping).length;
+      const errorCount = result.errors?.length ?? 0;
+
+      if (migrated > 0) {
+        // Apply the mapping across the whole serialized page so every reference
+        // (hero, sections, gallery, etc.) is rewritten consistently.
+        const current = storeApi.getState().page ?? page;
+        let serialized = JSON.stringify(current);
+        for (const [from, to] of Object.entries(urlMapping)) {
+          serialized = serialized.split(from).join(to);
+        }
+        const next = JSON.parse(serialized) as Page;
+
+        storeApi.getState().setPage(next);
+        await savePage();
+      }
+
+      if (errorCount > 0) {
+        toast.warning(
+          `Migrated ${String(migrated)} file(s) to R2, ${String(errorCount)} failed`,
+        );
+      } else if (migrated > 0) {
+        toast.success(`Migrated ${String(migrated)} file(s) to R2`);
+      } else {
+        toast.info("No media was migrated");
+      }
+
+      rescan();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Migration failed";
+      toast.error(message);
+    } finally {
+      setIsMigrating(false);
+    }
+  }, [urls, isMigrating, page, storeApi, savePage, rescan]);
+
+  return (
+    <Card size="sm">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <CloudUpload className="h-4 w-4 text-muted-foreground" />
+          Media Migration
+        </CardTitle>
+        <CardDescription>
+          Move this page&apos;s Supabase-hosted media into Cloudflare R2 and
+          rewrite its URLs for faster CDN delivery. Requires R2 to be configured
+          on the server.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground">
+            {urls.length > 0
+              ? `${String(urls.length)} media file(s) on Supabase`
+              : "No Supabase-hosted media found"}
+          </p>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={rescan}
+            disabled={isMigrating}
+          >
+            <RefreshCw className="h-4 w-4 mr-1.5" />
+            Scan
+          </Button>
+        </div>
+
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            void handleMigrate();
+          }}
+          disabled={isMigrating || urls.length === 0}
+        >
+          {isMigrating ? (
+            <>
+              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              Migrating…
+            </>
+          ) : (
+            <>
+              <CloudUpload className="h-4 w-4 mr-2" />
+              Migrate to R2
+            </>
+          )}
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}

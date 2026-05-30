@@ -93,6 +93,64 @@ export async function generateMediaUploadUrl(
   return { uploadUrl, publicUrl, key };
 }
 
+// ── Migrate external URLs → R2 ───────────────────────────────────────────────
+
+/**
+ * Download each `originalUrl` and re-upload it to R2 under
+ * `pages/{pageId}/media/{filename}`, returning a map from the original URL to
+ * its new R2 public URL.
+ *
+ * Failures are collected per item (the batch is never aborted): a failed
+ * download or upload adds an entry to `errors` and simply omits that URL from
+ * `urlMapping`, so partial migrations are safe to apply.
+ *
+ * @param pageId Owning page id; used as the R2 key prefix.
+ * @param items  `{ originalUrl, filename }` pairs; `filename` is sanitized and
+ *               is expected to already be collision-safe (e.g. hash-prefixed).
+ * @returns `{ urlMapping, errors }`
+ */
+export async function migrateUrlsToR2(
+  pageId: string,
+  items: { originalUrl: string; filename: string }[],
+): Promise<{ urlMapping: Record<string, string>; errors: string[] }> {
+  const s3 = getClient();
+  const entries: [string, string][] = [];
+  const errors: string[] = [];
+
+  for (const { originalUrl, filename } of items) {
+    try {
+      const response = await fetch(originalUrl);
+      if (!response.ok) {
+        throw new Error(`HTTP ${String(response.status)}`);
+      }
+
+      const arrayBuffer = await response.arrayBuffer();
+      const buffer = Buffer.from(arrayBuffer);
+      const contentType =
+        response.headers.get("content-type") ?? "application/octet-stream";
+      const key = `pages/${pageId}/media/${sanitizeFilename(filename)}`;
+
+      await s3.send(
+        new PutObjectCommand({
+          Bucket: R2_MEDIA_BUCKET,
+          Key: key,
+          Body: buffer,
+          ContentType: contentType,
+          ContentLength: buffer.length,
+          CacheControl: "public, max-age=31536000, immutable",
+        }),
+      );
+
+      entries.push([originalUrl, `${R2_PUBLIC_URL ?? ""}/${key}`]);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      errors.push(`Failed to migrate ${originalUrl}: ${message}`);
+    }
+  }
+
+  return { urlMapping: Object.fromEntries(entries), errors };
+}
+
 // ── Delete objects ───────────────────────────────────────────────────────────
 
 /**

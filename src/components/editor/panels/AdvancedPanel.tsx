@@ -12,15 +12,18 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { GitBranch, Download, Cookie } from "lucide-react";
+import { GitBranch, Download, Cookie, ImageIcon } from "lucide-react";
+import { MediaMigrationSection } from "./MediaMigrationSection";
 import type { Page } from "@/types";
+import type { EditorStoreApi } from "@/store";
 
 interface AdvancedPanelProps {
   page: Page;
   updatePage: (updates: Partial<Page>) => void;
+  storeApi: EditorStoreApi;
 }
 
-export function AdvancedPanel({ page, updatePage }: AdvancedPanelProps) {
+export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps) {
   return (
     <div className="space-y-2">
       <Accordion type="multiple" defaultValue={["github"]} className="space-y-2">
@@ -72,6 +75,19 @@ export function AdvancedPanel({ page, updatePage }: AdvancedPanelProps) {
                 }}
               />
             </div>
+          </AccordionContent>
+        </AccordionItem>
+
+        {/* Media */}
+        <AccordionItem value="media" className="border rounded-lg px-3">
+          <AccordionTrigger className="text-sm font-medium py-3 hover:no-underline">
+            <span className="flex items-center gap-2">
+              <ImageIcon className="h-4 w-4 text-muted-foreground" />
+              Media
+            </span>
+          </AccordionTrigger>
+          <AccordionContent className="pb-4">
+            <MediaMigrationSection page={page} storeApi={storeApi} />
           </AccordionContent>
         </AccordionItem>
 
