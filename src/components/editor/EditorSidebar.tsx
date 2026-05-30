@@ -26,7 +26,7 @@ import { SectionsPanel } from "./panels/SectionsPanel";
 import { DesignPanel } from "./panels/DesignPanel";
 import { SEOPanel } from "./panels/SEOPanel";
 import { PanelErrorBoundary } from "./PanelErrorBoundary";
-import { PanelDivisionHeading, CollapsibleDivision } from "./shared/PanelSection";
+import { PanelDivisionHeading } from "./shared/PanelSection";
 import { LayoutTemplate, MousePointerClick, Share2, Link2, Palette } from "lucide-react";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
@@ -151,16 +151,18 @@ export function EditorSidebar({
               {page ? (
                 <div className="space-y-6">
                   <LanguageSelectorInline page={page} storeApi={storeApi} />
-                  <CollapsibleDivision icon={LayoutTemplate} title="Hero Section">
+                  <div className="space-y-3">
+                    <PanelDivisionHeading icon={LayoutTemplate} title="Hero Section" />
                     <Card size="sm" className="px-3">
                       <ContentPanel page={page} storeApi={storeApi} />
                     </Card>
-                  </CollapsibleDivision>
-                  <CollapsibleDivision icon={MousePointerClick} title="Call to Action">
+                  </div>
+                  <div className="space-y-3">
+                    <PanelDivisionHeading icon={MousePointerClick} title="Call to Action" />
                     <Card size="sm" className="px-3">
                       <CTAPanel page={page} storeApi={storeApi} />
                     </Card>
-                  </CollapsibleDivision>
+                  </div>
                   <div className="space-y-3">
                     <PanelDivisionHeading icon={Share2} title="Social Links" />
                     <SocialLinksEditor page={page} storeApi={storeApi} />
