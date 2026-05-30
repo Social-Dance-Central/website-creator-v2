@@ -1,27 +1,185 @@
 import { Router } from "express";
 import { z } from "zod";
+import { Resend } from "resend";
 import { validate } from "../middleware/validate.js";
 import { formLimiter } from "../middleware/rate-limit.js";
+import { escapeHtml, formatFieldValue } from "../lib/html-utils.js";
 
 const router = Router();
 
+const formFieldSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  type: z.string(),
+});
+
+// Backward compatible with the live FormSection client payload
+// (src/components/public/sections/FormSection.tsx): it always sends pageId,
+// formData, notificationEmail, emailSubject, sectionId, pageTitle, formTitle.
+// `fields` is accepted too so the v1 email template can render labeled rows
+// when a caller supplies them; when absent we fall back to formData entries.
 const submitFormSchema = z.object({
   pageId: z.string(),
   formData: z.record(z.string(), z.unknown()),
-  notificationEmail: z.string().email(),
+  notificationEmail: z.string().email().optional(),
+  emailSubject: z.string().optional(),
+  formTitle: z.string().optional(),
+  pageTitle: z.string().optional(),
+  sectionId: z.string().optional(),
+  fields: z.array(formFieldSchema).optional(),
 });
+
+type SubmitFormBody = z.infer<typeof submitFormSchema>;
+type FormField = z.infer<typeof formFieldSchema>;
+
+const DEFAULT_FROM_EMAIL = "noreply@socialdancecentral.com";
+
+/**
+ * Build the field-row HTML for the notification email.
+ *
+ * Ports v1's logic: when explicit `fields` metadata is provided, render one row
+ * per field using its label and formatted value. The v2 live client does not
+ * send `fields`, so fall back to rendering each submitted formData entry.
+ */
+function buildFieldRows(
+  fields: FormField[] | undefined,
+  formData: Record<string, unknown>,
+): string {
+  const rows: { label: string; type: string; value: unknown }[] =
+    fields && fields.length > 0
+      ? fields.map((field) => ({
+          label: field.label,
+          type: field.type,
+          value: formData[field.id],
+        }))
+      : Object.entries(formData).map(([key, value]) => ({
+          label: key,
+          type: typeof value === "boolean" ? "checkbox" : "text",
+          value,
+        }));
+
+  return rows
+    .map(({ label, type, value }) => {
+      const formattedValue = escapeHtml(formatFieldValue(value, type));
+      const escapedLabel = escapeHtml(label);
+      return `
+        <tr>
+          <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; font-weight: 500; color: #374151;">${escapedLabel}</td>
+          <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; color: #6b7280;">${formattedValue}</td>
+        </tr>
+      `;
+    })
+    .join("");
+}
+
+function buildEmailHtml(params: {
+  fieldRows: string;
+  formTitle?: string;
+  pageTitle?: string;
+}): string {
+  const submissionDate = new Date().toLocaleString("en-US", {
+    dateStyle: "full",
+    timeStyle: "short",
+  });
+
+  const escapedFormTitle = params.formTitle ? escapeHtml(params.formTitle) : "";
+  const escapedPageTitle = params.pageTitle ? escapeHtml(params.pageTitle) : "";
+
+  return `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        </head>
+        <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: #f9fafb; margin: 0; padding: 20px;">
+          <div style="max-width: 600px; margin: 0 auto; background-color: white; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);">
+            <div style="background: linear-gradient(135deg, #3b82f6, #8b5cf6); padding: 24px; text-align: center;">
+              <h1 style="color: white; margin: 0; font-size: 24px;">New Form Submission</h1>
+              ${escapedPageTitle ? `<p style="color: rgba(255, 255, 255, 0.9); margin: 8px 0 0 0; font-size: 14px;">${escapedPageTitle}</p>` : ""}
+            </div>
+
+            <div style="padding: 24px;">
+              ${escapedFormTitle ? `<h2 style="margin: 0 0 16px 0; font-size: 18px; color: #111827;">${escapedFormTitle}</h2>` : ""}
+
+              <table style="width: 100%; border-collapse: collapse;">
+                ${params.fieldRows}
+              </table>
+
+              <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #e5e7eb;">
+                <p style="margin: 0; font-size: 12px; color: #9ca3af;">
+                  Submitted on ${submissionDate}
+                </p>
+              </div>
+            </div>
+          </div>
+        </body>
+      </html>
+    `;
+}
 
 router.post(
   "/submit-form",
   formLimiter,
   validate(submitFormSchema),
-  (req, res) => {
-    const { pageId, notificationEmail } = req.body as z.infer<typeof submitFormSchema>;
+  async (req, res) => {
+    const { pageId, notificationEmail, emailSubject, formTitle, pageTitle, fields, formData } =
+      req.body as SubmitFormBody;
 
-    // TODO: Validate notificationEmail against page config in Supabase
-    console.log(`[forms] Submission for page ${pageId}, notify: ${notificationEmail}`);
+    // v1 parity: with no recipient configured, log and succeed (no email sent).
+    if (!notificationEmail) {
+      console.log(
+        `[forms] Submission for page ${pageId}: no notification email configured, skipping send`,
+      );
+      res.json({ success: true, message: "Form received (no email configured)" });
+      return;
+    }
 
-    res.json({ success: true, message: "Form submitted successfully" });
+    // Degrade gracefully when Resend is not configured: keep today's stub
+    // behavior (log + success), never throw, never 500. Read straight from
+    // process.env to match how other optional secrets (e.g. SUPABASE_SERVICE_ROLE_KEY)
+    // are accessed in this codebase.
+    const resendApiKey = process.env.RESEND_API_KEY;
+    const fromEmail = process.env.RESEND_FROM_EMAIL ?? DEFAULT_FROM_EMAIL;
+    if (!resendApiKey) {
+      console.warn(
+        "[forms] RESEND_API_KEY not configured - form submission logged only, email not sent",
+      );
+      res.json({ success: true, warning: "Email not sent (no API key)" });
+      return;
+    }
+
+    try {
+      const resend = new Resend(resendApiKey);
+
+      const fieldRows = buildFieldRows(fields, formData);
+      const escapedFormTitle = formTitle ? escapeHtml(formTitle) : "";
+      const htmlContent = buildEmailHtml({ fieldRows, formTitle, pageTitle });
+      const subject =
+        emailSubject ?? `New Form Submission${escapedFormTitle ? `: ${escapedFormTitle}` : ""}`;
+
+      console.log(`[forms] Sending submission email for page ${pageId}`);
+
+      const { error } = await resend.emails.send({
+        from: `Form Notification <${fromEmail}>`,
+        to: [notificationEmail],
+        subject,
+        html: htmlContent,
+      });
+
+      if (error) {
+        console.error("[forms] Resend returned an error:", error);
+        res.status(500).json({ success: false, error: "Failed to send notification email" });
+        return;
+      }
+
+      console.log("[forms] Submission email sent successfully");
+      res.json({ success: true });
+    } catch (err) {
+      // Don't leak secrets/internal detail to the client.
+      console.error("[forms] Error sending submission email:", err);
+      res.status(500).json({ success: false, error: "Failed to send notification email" });
+    }
   },
 );
 
