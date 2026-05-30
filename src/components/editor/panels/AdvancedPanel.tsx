@@ -1,19 +1,34 @@
 /**
  * @file AdvancedPanel.tsx
- * @description Advanced tab panel (admin-only): SEO, GitHub, Cookie consent, Export placeholder.
+ * @description Advanced tab panel (admin-only): full-page v1 import, GitHub,
+ * Cookie consent, Media, Export placeholder.
  */
 
+import { useRef, useState } from "react";
+import { toast } from "sonner";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { Button } from "@/components/ui/button";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { GitBranch, Download, Cookie, ImageIcon } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { GitBranch, Download, Cookie, ImageIcon, Upload } from "lucide-react";
 import { MediaMigrationSection } from "./MediaMigrationSection";
+import { convertV1FullPage, type FullPageImportResult } from "@/lib/v1-page-import";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -24,9 +39,77 @@ interface AdvancedPanelProps {
 }
 
 export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps) {
+  const importInputRef = useRef<HTMLInputElement>(null);
+  const [pending, setPending] = useState<{ fileName: string; result: FullPageImportResult } | null>(
+    null,
+  );
+
+  const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>): void => {
+    const file = e.target.files?.[0];
+    // Reset so the same file can be re-selected later.
+    if (importInputRef.current) importInputRef.current.value = "";
+    if (!file) return;
+    void file
+      .text()
+      .then((text) => {
+        const result = convertV1FullPage(text);
+        setPending({ fileName: file.name, result });
+      })
+      .catch((err: unknown) => {
+        toast.error(`Import failed: ${err instanceof Error ? err.message : "Unknown error"}`);
+      });
+  };
+
+  const applyImport = (): void => {
+    if (!pending) return;
+    const { result } = pending;
+    updatePage(result.updates);
+    toast.success(
+      `Imported full page — ${String(result.sectionCount)} section${result.sectionCount !== 1 ? "s" : ""}. Review and Save.`,
+    );
+    if (result.warnings.length > 0) {
+      toast.warning(`${String(result.warnings.length)} field(s) skipped: ${result.warnings.join(", ")}`);
+    }
+    setPending(null);
+  };
+
   return (
     <div className="space-y-2">
-      <Accordion type="multiple" defaultValue={["github"]} className="space-y-2">
+      <Accordion type="multiple" defaultValue={["import"]} className="space-y-2">
+
+        {/* Full page import (v1) */}
+        <AccordionItem value="import" className="border rounded-lg px-3">
+          <AccordionTrigger className="text-sm font-medium py-3 hover:no-underline">
+            <span className="flex items-center gap-2">
+              <Upload className="h-4 w-4 text-muted-foreground" />
+              Import Full Page (v1)
+            </span>
+          </AccordionTrigger>
+          <AccordionContent className="pb-4 space-y-3">
+            <p className="text-xs text-muted-foreground">
+              Import a complete v1 page export (the whole page object, incl. hero,
+              theme, colors, typography and sections). This <strong>overwrites this
+              page&apos;s settings and replaces all its sections</strong> — its URL
+              slug is kept. Review and Save afterwards.
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => { importInputRef.current?.click(); }}
+              aria-label="Choose a v1 page file to import"
+            >
+              <Upload className="h-4 w-4 mr-2" />
+              Choose v1 page file…
+            </Button>
+            <input
+              ref={importInputRef}
+              type="file"
+              accept=".json,application/json"
+              className="hidden"
+              onChange={handleImportFile}
+            />
+          </AccordionContent>
+        </AccordionItem>
 
         {/* GitHub */}
         <AccordionItem value="github" className="border rounded-lg px-3">
@@ -107,6 +190,27 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
         </AccordionItem>
 
       </Accordion>
+
+      {/* Destructive-import confirmation */}
+      <AlertDialog
+        open={pending !== null}
+        onOpenChange={(open) => { if (!open) setPending(null); }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Overwrite this page with the imported file?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {pending
+                ? `"${pending.fileName}" will overwrite this page's settings, hero, theme and typography, and replace all ${String(pending.result.sectionCount)} section(s). The page URL slug is kept. You can undo section changes with Ctrl+Z; nothing is saved until you click Save.`
+                : ""}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={applyImport}>Import &amp; overwrite</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
