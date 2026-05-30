@@ -8,6 +8,12 @@
 
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 
 /** Shared className for an uppercase Unbounded panel heading. */
 export const panelHeadingClass =
@@ -42,6 +48,37 @@ export function PanelDivisionHeading({
  */
 export const panelDivisionClass =
   "font-heading text-lg font-bold text-foreground";
+
+/**
+ * Collapsible section division — a clickable icon + title header with a chevron
+ * that collapses its content, matching the SEO panel's card collapse behavior.
+ * Uses a <span> (not a heading) inside the trigger button to keep valid markup.
+ * Collapsed by default.
+ */
+export function CollapsibleDivision({
+  icon: Icon,
+  title,
+  defaultOpen = false,
+  children,
+}: {
+  icon: LucideIcon;
+  title: string;
+  defaultOpen?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <Collapsible defaultOpen={defaultOpen} className="space-y-3">
+      <CollapsibleTrigger className="group flex w-full items-center justify-between">
+        <span className={`${panelDivisionClass} flex items-center gap-2`}>
+          <Icon className="h-5 w-5 text-muted-foreground" />
+          {title}
+        </span>
+        <ChevronDown className="h-5 w-5 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" />
+      </CollapsibleTrigger>
+      <CollapsibleContent>{children}</CollapsibleContent>
+    </Collapsible>
+  );
+}
 
 interface PanelSectionProps {
   title: string;

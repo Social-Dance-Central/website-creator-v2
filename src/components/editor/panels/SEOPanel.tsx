@@ -70,7 +70,7 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
       </h3>
 
       {/* SEO Score & Preview */}
-      <Collapsible defaultOpen>
+      <Collapsible>
         <Card className="p-3 sm:p-4">
           <CollapsibleTrigger className="group flex items-center justify-between w-full">
             <div className="flex items-center gap-2">
@@ -86,7 +86,7 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
       </Collapsible>
 
       {/* Search Engine Optimization */}
-      <Collapsible defaultOpen>
+      <Collapsible>
         <Card className="p-3 sm:p-4">
           <CollapsibleTrigger className="group flex items-center justify-between w-full">
             <div className="flex items-center gap-2">
@@ -172,7 +172,7 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
       </Collapsible>
 
       {/* Search Engine Crawling */}
-      <Collapsible defaultOpen>
+      <Collapsible>
         <Card className="p-3 sm:p-4">
           <CollapsibleTrigger className="group flex items-center justify-between w-full">
             <div className="flex items-center gap-2">
@@ -208,7 +208,7 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
       </Collapsible>
 
       {/* Social Media Sharing */}
-      <Collapsible defaultOpen>
+      <Collapsible>
         <Card className="p-3 sm:p-4">
           <CollapsibleTrigger className="group flex items-center justify-between w-full">
             <div className="flex items-center gap-2">
