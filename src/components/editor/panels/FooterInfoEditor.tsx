@@ -27,7 +27,7 @@ export function FooterInfoEditor({ page, updatePage }: FooterInfoEditorProps) {
 
   return (
     <div>
-      <h3 className={`${panelDivisionClass} mb-4`}>Footer Information</h3>
+      <h3 className={`${panelDivisionClass} mb-4`}>🏢 Footer Information</h3>
       <Card className="p-4 space-y-4">
         <div className="space-y-2">
           <Label htmlFor="business_name">Business Name</Label>

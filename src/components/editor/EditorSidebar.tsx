@@ -197,9 +197,12 @@ export function EditorSidebar({
           <TabsContent value="design" className="m-0 p-4 sm:p-6">
             <PanelErrorBoundary>
               {page ? (
-                <Card size="sm" className="px-3">
-                  <DesignPanel page={page} storeApi={storeApi} />
-                </Card>
+                <div className="space-y-3">
+                  <h3 className={panelDivisionClass}>🎨 Design</h3>
+                  <Card size="sm" className="px-3">
+                    <DesignPanel page={page} storeApi={storeApi} />
+                  </Card>
+                </div>
               ) : (
                 <PlaceholderPanel name="Design" />
               )}
