@@ -25,6 +25,7 @@ app.use(helmet({
       styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
       fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
       imgSrc: ["'self'", "https:", "data:"],
+      mediaSrc: ["'self'", "https:", "data:", "blob:"],
       connectSrc: ["'self'", "https://*.supabase.co"],
       frameSrc: ["https://www.tickettailor.com"],
     },
