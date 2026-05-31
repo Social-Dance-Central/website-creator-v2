@@ -17,7 +17,7 @@
 import { pageSchema } from "@/schemas/page";
 import type { Page } from "@/types";
 import { convertV1Export } from "@/lib/v1-import";
-import { finalizeSections } from "@/lib/section-transfer";
+import { finalizeSectionsWithIdMap } from "@/lib/section-transfer";
 
 /** v1 field name → v2 field name (the only fields that were renamed). */
 const PAGE_FIELD_RENAMES: Record<string, string> = {
@@ -43,6 +43,9 @@ const SKIP_FIELDS = new Set<string>([
 ]);
 
 const SECTIONS_ONLY_META = new Set(["exportVersion", "exportDate", "sectionCount", "sections"]);
+
+/** Page fields holding a section id for "scroll to section" CTAs. */
+const CTA_TARGET_FIELDS = ["main_cta_target", "bottom_cta_target", "floating_cta_target"] as const;
 
 export interface FullPageImportResult {
   /** Page-field updates to merge onto the current page (includes `sections`). */
@@ -115,9 +118,26 @@ export function convertV1FullPage(json: string): FullPageImportResult {
 
   // Sections: route through the v1 converter (handles button+form splits etc.).
   const rawSections = Array.isArray(raw.sections) ? (raw.sections as unknown[]) : [];
-  const sections = finalizeSections(
+  const { sections, idMap } = finalizeSectionsWithIdMap(
     convertV1Export({ sections: rawSections }),
   );
+
+  // Section ids were regenerated, so id references that live OUTSIDE the section
+  // objects must be remapped or they'd dangle: page-level "scroll to section"
+  // CTA targets and section-level button scroll targets.
+  for (const field of CTA_TARGET_FIELDS) {
+    const v = updates[field];
+    if (typeof v === "string" && idMap.has(v)) updates[field] = idMap.get(v);
+  }
+  for (const section of sections) {
+    if (section.type !== "button") continue;
+    const content = section.content as Record<string, unknown>;
+    const target = content.buttonTarget;
+    if (content.buttonType === "scroll" && typeof target === "string" && idMap.has(target)) {
+      content.buttonTarget = idMap.get(target);
+    }
+  }
+
   updates.sections = sections;
 
   return {

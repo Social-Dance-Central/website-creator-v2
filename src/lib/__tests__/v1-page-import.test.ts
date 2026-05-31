@@ -119,3 +119,44 @@ describe("convertV1FullPage", () => {
     expect(res.warnings).toContain("color_primary");
   });
 });
+
+describe("convertV1FullPage — scroll-target remapping", () => {
+  const V1_WITH_TARGETS = {
+    title: "T",
+    main_cta_type: "scroll-to-section",
+    main_cta_target: "555", // points at the about section below (by old id)
+    floating_cta_type: "url",
+    floating_cta_target: "https://example.com", // not a section id → untouched
+    sections: [
+      { id: 555, type: "about", label: "Target", layout: "card", show: true, content: { text: "<p>hi</p>" } },
+      {
+        id: 777,
+        type: "button",
+        label: "Go",
+        layout: "card",
+        show: true,
+        content: { buttonType: "scroll", buttonTarget: "555", buttonLabel: "Jump" },
+      },
+    ],
+  };
+
+  const { updates } = convertV1FullPage(JSON.stringify(V1_WITH_TARGETS));
+  const u = updates as Record<string, unknown>;
+  const target = (updates.sections ?? []).find((s) => s.label === "Target");
+
+  it("remaps a page-level scroll CTA target to the new section id", () => {
+    expect(target).toBeDefined();
+    expect(u.main_cta_target).toBe(target?.id);
+    expect(u.main_cta_target).toMatch(/^[0-9a-f-]{36}$/i);
+  });
+
+  it("remaps a section button's scroll target to the new section id", () => {
+    const button = (updates.sections ?? []).find((s) => s.type === "button");
+    const content = button?.content as Record<string, unknown>;
+    expect(content.buttonTarget).toBe(target?.id);
+  });
+
+  it("leaves non-section CTA targets (URLs) untouched", () => {
+    expect(u.floating_cta_target).toBe("https://example.com");
+  });
+});

@@ -5,7 +5,7 @@
  */
 
 import { useMemo, useCallback } from "react";
-import { toCSS } from "@/lib/colors";
+import { toCSS, toHSLValues } from "@/lib/colors";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { normalizeUrl } from "@/lib/public/url-utils";
@@ -284,6 +284,30 @@ export function PublicLanding({
         overflowX: "clip",
         backgroundColor: toCSS(colors.background),
         color: toCSS(colors.text),
+        // Theme CSS variables — must mirror SectionPage so shadcn-var-driven
+        // elements (buttons, inputs, focus rings, accents) follow the page
+        // palette instead of falling back to the Energy-Blue :root defaults.
+        '--background': toHSLValues(colors.background),
+        '--foreground': toHSLValues(colors.text),
+        '--card': toHSLValues(colors.cardBg),
+        '--card-foreground': toHSLValues(colors.text),
+        '--primary': toHSLValues(colors.primary),
+        '--primary-foreground': toHSLValues(colors.buttonText) || '0 0% 100%',
+        '--muted': toHSLValues(colors.cardBg),
+        '--muted-foreground': toHSLValues(colors.secondaryText),
+        '--secondary': toHSLValues(colors.secondary),
+        '--secondary-foreground': toHSLValues(colors.buttonText) || '0 0% 20%',
+        '--accent': toHSLValues(colors.accent),
+        '--accent-foreground': toHSLValues(colors.buttonText) || '0 0% 100%',
+        '--border': toHSLValues(colors.border),
+        '--input': toHSLValues(colors.border),
+        '--ring': toHSLValues(colors.primary),
+        '--glow-color': toCSS(colors.glow),
+        '--border-radius-card': getBorderRadiusValue(),
+        '--shadow-card-custom': getShadowValue(),
+        '--primary-color': toCSS(colors.primary),
+        '--link-color': toCSS(colors.link),
+        '--font-heading': `'${styleSettings.fontHeading}'`,
         fontFamily: `'${styleSettings.fontBody}', system-ui, sans-serif`,
       } as React.CSSProperties}
     >

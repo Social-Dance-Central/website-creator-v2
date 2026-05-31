@@ -41,6 +41,17 @@ function idToString(v: unknown): string | undefined {
  * section are dropped.
  */
 export function remapReferences(rawSections: RawSection[]): RawSection[] {
+  return remapReferencesWithIdMap(rawSections).sections;
+}
+
+/**
+ * Like {@link remapReferences} but also returns the old→new id map, so callers
+ * (e.g. the full-page importer) can remap id references that live outside the
+ * section objects — page-level CTA targets, scroll-to-section buttons, etc.
+ */
+export function remapReferencesWithIdMap(
+  rawSections: RawSection[],
+): { sections: RawSection[]; idMap: Map<string, string> } {
   const idMap = new Map<string, string>();
   for (const raw of rawSections) {
     const oldId = idToString(raw.id);
@@ -50,7 +61,7 @@ export function remapReferences(rawSections: RawSection[]): RawSection[] {
     (raw as { __newId?: string }).__newId = newId;
   }
 
-  return rawSections.map((raw) => {
+  const sections = rawSections.map((raw) => {
     const next: RawSection = { ...raw };
     next.id = (raw as { __newId?: string }).__newId;
     delete (next as { __newId?: string }).__newId;
@@ -62,6 +73,8 @@ export function remapReferences(rawSections: RawSection[]): RawSection[] {
     }
     return next;
   });
+
+  return { sections, idMap };
 }
 
 /**
@@ -124,9 +137,20 @@ export function parseSectionsFromJson(json: string): Section[] {
  * Shared by {@link parseSectionsFromJson} and the full-page importer.
  */
 export function finalizeSections(rawSections: RawSection[]): Section[] {
+  return finalizeSectionsWithIdMap(rawSections).sections;
+}
+
+/**
+ * Like {@link finalizeSections} but also returns the old→new section id map,
+ * for callers that need to remap id references outside the section objects
+ * (page-level CTA targets, scroll-to-section buttons, etc.).
+ */
+export function finalizeSectionsWithIdMap(
+  rawSections: RawSection[],
+): { sections: Section[]; idMap: Map<string, string> } {
   // Assign fresh ids + remap references before validation (the schema requires
   // string ids, and remapping keeps anchor↔child links intact).
-  const remapped = remapReferences(rawSections);
+  const { sections: remapped, idMap } = remapReferencesWithIdMap(rawSections);
 
   const results: Section[] = [];
   const errors: string[] = [];
@@ -153,5 +177,5 @@ export function finalizeSections(rawSections: RawSection[]): Section[] {
   }
 
   // Re-index sort_order on the validated sections (by emission order).
-  return results.map((s, i) => ({ ...s, sort_order: i }));
+  return { sections: results.map((s, i) => ({ ...s, sort_order: i })), idMap };
 }
