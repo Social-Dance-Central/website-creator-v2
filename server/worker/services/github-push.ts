@@ -484,7 +484,8 @@ async function getBranchParentSha(
 // =============================================================================
 
 export async function pushToGitHub(input: GitHubPushInput): Promise<GitHubPushResult> {
-  const { files, repoName, token, owner, branch = "main", commitMessage } = input;
+  const { files, token, owner, branch = "main", commitMessage } = input;
+  const repoName = input.repoName.trim();
 
   if (files.length === 0) {
     return { success: false, error: "No files provided" };

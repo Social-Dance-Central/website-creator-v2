@@ -11,7 +11,9 @@ import {
 const router = Router();
 
 const checkRepoSchema = z.object({
-  repoName: z.string().min(1),
+  // trim() so the existence check normalizes the name identically to the export
+  // path — otherwise a stray space could make the check pass but the push 404.
+  repoName: z.string().trim().min(1),
 });
 
 /**
