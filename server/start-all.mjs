@@ -5,8 +5,10 @@
 // is two services from the same image (`npm run start:web` and
 // `npm run start:worker`), which scale independently — see nixpacks.toml.
 //
-// If either process exits, we tear down the other and exit non-zero so the
-// platform restarts the container instead of silently losing the worker.
+// The web server is the critical process: if it exits, tear everything down and
+// exit non-zero so the platform restarts the container. A worker exit, however,
+// must NOT take the site down — a misconfigured worker (e.g. missing GITHUB_APP_*
+// / DATABASE_URL) should leave web serving; fix the env and redeploy to recover.
 import { spawn } from "node:child_process";
 
 const ENTRIES = [
@@ -33,8 +35,14 @@ function shutdown(code) {
 for (const [name, entry] of ENTRIES) {
   const child = spawn("node", [entry], { stdio: "inherit", env: process.env });
   child.on("exit", (code, signal) => {
-    console.error(`[start-all] ${name} exited (code=${code ?? "null"}, signal=${signal ?? "null"}); shutting down`);
-    shutdown(code ?? 1);
+    const detail = `code=${code ?? "null"}, signal=${signal ?? "null"}`;
+    if (name === "web") {
+      console.error(`[start-all] web exited (${detail}); shutting down container`);
+      shutdown(code ?? 1);
+    } else {
+      // Worker died — keep web up. Recover by fixing env vars and redeploying.
+      console.error(`[start-all] worker exited (${detail}); web continues serving. Fix worker env + redeploy to restore job processing.`);
+    }
   });
   children.push(child);
 }
