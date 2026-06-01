@@ -53,19 +53,15 @@ const EDITOR_ONLY_DEPENDENCIES = new Set([
   "immer",
   "zundo",
   "zustand",
-  "@base-ui/react",
-  "tw-animate-css",
-  "zod",
 ]);
 
 const EXPORT_DEV_DEPENDENCIES = [
-  "@tailwindcss/typography",
+  "@tailwindcss/vite",
   "@types/node",
   "@types/react",
   "@types/react-dom",
   "@vitejs/plugin-react-swc",
-  "autoprefixer",
-  "postcss",
+  "shadcn",
   "tailwindcss",
   "typescript",
   "vite",
@@ -135,7 +131,7 @@ export function generatePackageJson(): string {
       type: "module",
       scripts: {
         dev: "vite",
-        build: "tsc -b && vite build",
+        build: "vite build",
         preview: "vite preview",
         start: "node server.js",
       },
@@ -165,10 +161,11 @@ export const RAILPACK_JSON = JSON.stringify(
 
 export const VITE_CONFIG = `import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
+import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
@@ -712,8 +709,8 @@ export function generateIndexHtml(
 
 export function generateAppTsx(_pageData: Record<string, unknown>, hasBlog: boolean): string {
   return `import React from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { Toaster } from "@/components/ui/sonner";
+import { BrowserRouter, Routes, Route } from "react-router";
+import { Toaster } from "sonner";
 import Index from "@/pages/Index";
 import SectionPage from "@/pages/SectionPage";
 import NotFound from "@/pages/NotFound";
@@ -795,65 +792,34 @@ export default App;`;
 // ── Static page templates ─────────────────────────────────────────────────────
 
 export const INDEX_PAGE = `import { pageData } from "@/data/pageData";
-import { PublicLanding } from "@/components/PublicLanding";
-import { FAQPageJsonLd } from "@/components/public/seo/StructuredData";
+import { PublicLanding } from "@/components/public/PublicLanding";
 
 export default function Index() {
-  return (
-    <>
-      <FAQPageJsonLd sections={pageData.sections || []} scriptId="faq-jsonld" />
-      <PublicLanding page={pageData} />
-    </>
-  );
+  return <PublicLanding page={pageData} />;
 }`;
 
-export const SECTION_PAGE = `import { useParams, Navigate } from "react-router-dom";
+export const SECTION_PAGE = `import { useParams, Navigate } from "react-router";
 import { pageData } from "@/data/pageData";
-import { SectionPageContent } from "@/components/SectionPageContent";
-import { FAQPageJsonLd, BreadcrumbJsonLd } from "@/components/public/seo/StructuredData";
-import { getSiteBaseUrl } from "@/lib/site-config";
+import { SectionPagePreview } from "@/components/public/SectionPagePreview";
 
 export default function SectionPage() {
   const { slug } = useParams<{ slug: string }>();
 
-  if (!pageData.child_pages || !Array.isArray(pageData.child_pages)) {
-    console.error("[SectionPage] child_pages is missing or invalid");
+  if (!slug) {
     return <Navigate to="/" replace />;
   }
 
-  const childPage = pageData.child_pages.find((p: any) => p.slug === slug);
-
-  if (!childPage) {
-    return <Navigate to="/" replace />;
-  }
-
-  const sections = childPage.section ? [childPage.section] : [];
-
-  const baseUrl = getSiteBaseUrl();
-  const safeSlug = slug ?? "";
-  const pageName: string = String(childPage.title || childPage.label || childPage.slug || "Page");
-  const breadcrumbItems = [
-    { name: String(pageData.title || "Home"), url: baseUrl || "/" },
-    { name: pageName, url: baseUrl ? baseUrl + "/" + safeSlug : "/" + safeSlug },
-  ];
-
-  return (
-    <>
-      <FAQPageJsonLd sections={sections} scriptId="section-faq-jsonld" />
-      <BreadcrumbJsonLd items={breadcrumbItems} scriptId="section-breadcrumb-jsonld" />
-      <SectionPageContent page={pageData} childPage={childPage} />
-    </>
-  );
+  return <SectionPagePreview page={pageData} slug={slug} />;
 }`;
 
 export const BLOG_PAGE = `import { pageData } from "@/data/pageData";
 import { blogPosts } from "@/data/blogData";
 import { BlogIndexContent } from "@/components/public/blog/BlogIndexContent";
-import { NavigationHeader } from "@/components/public/NavigationHeader";
+import { NavigationHeader } from "@/components/public/navigation/NavigationHeader";
 import { FooterSection } from "@/components/public/FooterSection";
-import { useEffectiveColors } from "@/hooks/public/useEffectiveColors";
-import { useStyleSettings } from "@/hooks/public/useStyleSettings";
-import { useDocumentHead } from "@/hooks/public/useDocumentHead";
+import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
+import { useStyleSettings } from "@/hooks/public/use-style-settings";
+import { useDocumentHead } from "@/hooks/public/use-document-head";
 
 export default function Blog() {
   const colors = useEffectiveColors(pageData);
@@ -912,20 +878,20 @@ export default function Blog() {
 }`;
 
 export const BLOG_POST_PAGE = `import { useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import { pageData } from "@/data/pageData";
 import { blogPosts } from "@/data/blogData";
 import { BlogPostContent } from "@/components/public/blog/BlogPostContent";
-import { NavigationHeader } from "@/components/public/NavigationHeader";
+import { NavigationHeader } from "@/components/public/navigation/NavigationHeader";
 import { FooterSection } from "@/components/public/FooterSection";
 import { BottomCTA } from "@/components/public/BottomCTA";
 import { FloatingCTA } from "@/components/public/FloatingCTA";
-import { useCTAHandlers } from "@/components/public/landing/useCTAHandlers";
-import { useEffectiveColors } from "@/hooks/public/useEffectiveColors";
-import { useStyleSettings } from "@/hooks/public/useStyleSettings";
-import { useDocumentHead } from "@/hooks/public/useDocumentHead";
+import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
+import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
+import { useStyleSettings } from "@/hooks/public/use-style-settings";
+import { useDocumentHead } from "@/hooks/public/use-document-head";
 import { getSiteBaseUrl } from "@/lib/site-config";
-import { toCSS } from "@/lib/public/colorUtils";
+import { toCSS } from "@/lib/colors";
 
 export default function BlogPost() {
   const { slug } = useParams<{ slug: string }>();
@@ -1078,12 +1044,12 @@ export default function BlogPost() {
   );
 }`;
 
-export const NOT_FOUND_PAGE = `import { Link } from "react-router-dom";
+export const NOT_FOUND_PAGE = `import { Link } from "react-router";
 import { pageData } from "@/data/pageData";
-import { NavigationHeader } from "@/components/public/NavigationHeader";
+import { NavigationHeader } from "@/components/public/navigation/NavigationHeader";
 import { FooterSection } from "@/components/public/FooterSection";
-import { useEffectiveColors } from "@/hooks/public/useEffectiveColors";
-import { useStyleSettings } from "@/hooks/public/useStyleSettings";
+import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
+import { useStyleSettings } from "@/hooks/public/use-style-settings";
 
 export default function NotFound() {
   const colors = useEffectiveColors(pageData);
