@@ -1,7 +1,6 @@
 [build]
-builder = "NIXPACKS"
+builder = "RAILPACK"
 buildCommand = "npm run build"
-nixpacksConfigPath = "nixpacks.toml"
 
 [deploy]
 # Single-container deploy: runs web + export worker together via
