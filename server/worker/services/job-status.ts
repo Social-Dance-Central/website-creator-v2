@@ -19,9 +19,11 @@ export async function updateJobStatus(
 
   try {
     const supabase = getSupabaseServiceClient();
+    // The export_jobs table stores these as `error_message` and `metadata`
+    // (see greenfield_schema.sql) — there are no `error`/`result` columns.
     const update: Record<string, unknown> = { status };
-    if (extra?.error !== undefined) update.error = extra.error;
-    if (extra?.result !== undefined) update.result = extra.result;
+    if (extra?.error !== undefined) update.error_message = extra.error;
+    if (extra?.result !== undefined) update.metadata = extra.result;
 
     const { error } = await supabase
       .from("export_jobs")

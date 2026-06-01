@@ -12,6 +12,10 @@ const envSchema = z.object({
   VITE_SUPABASE_URL: optionalUrl,
   VITE_SUPABASE_PUBLISHABLE_KEY: z.string().optional(),
 
+  // Required — the web server uses the service-role client for export jobs and
+  // admin checks. Missing it is a boot-time failure, not a runtime 500.
+  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
+
   APP_ORIGIN: z.string().optional(),
 
   RESEND_API_KEY: z.string().optional(),

@@ -8,6 +8,8 @@ const optionalUrl = z.preprocess(
 export const baseEnvSchema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   VITE_SUPABASE_URL: optionalUrl,
+  // Anon/publishable key — safe to embed in exported sites (never the service role key).
+  VITE_SUPABASE_PUBLISHABLE_KEY: z.string().optional(),
   SENTRY_DSN: optionalUrl,
 });
 

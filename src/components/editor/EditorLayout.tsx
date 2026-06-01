@@ -17,6 +17,7 @@ import { useUIStore, useAuthStore } from "@/store";
 import { usePageCrud } from "@/hooks/editor/use-page-crud";
 import { getLatestBackup, isBackupNewer } from "@/lib/backup";
 import { useExport } from "@/hooks/editor/use-export";
+import { toast } from "sonner";
 import { useBeforeUnload } from "@/hooks/editor/use-before-unload";
 import { useKeyboardShortcuts } from "@/hooks/editor/use-keyboard-shortcuts";
 import { useAutoBackup } from "@/hooks/editor/use-auto-backup";
@@ -82,7 +83,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
   const [recoverableBackup, setRecoverableBackup] = useState<BackupEntry | null>(null);
 
   // Export / publish
-  const { startExport, isExporting } = useExport();
+  const { startExport, isExporting, status: exportStatus, result: exportResult, error: exportError } = useExport();
 
   // Auto-backup (replaces inline setInterval)
   const { lastBackupTime } = useAutoBackup(storeApi);
@@ -187,6 +188,21 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
       setIsPublishing(false);
     }
   }, [page?.id, page?.github_repo_name, startExport]);
+
+  // Surface the export outcome once polling resolves to a terminal state.
+  useEffect(() => {
+    if (exportStatus === "done") {
+      const url = exportResult?.commitUrl ?? exportResult?.repoUrl;
+      toast.success("Published successfully", {
+        description: url,
+        action: url
+          ? { label: "View", onClick: () => window.open(url, "_blank", "noopener") }
+          : undefined,
+      });
+    } else if (exportStatus === "failed") {
+      toast.error("Publish failed", { description: exportError ?? "Unknown error" });
+    }
+  }, [exportStatus, exportResult, exportError]);
 
   const handleRestoreBackup = useCallback(() => {
     if (!recoverableBackup) return;

@@ -1,11 +1,12 @@
 import { createClient } from "@supabase/supabase-js";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { env } from "../config/env.js";
 import { updateJobStatus } from "../services/job-status.js";
 import { generateWebapp } from "../services/webapp-generator.js";
 import type { InMemoryFile, DiskFile } from "../../shared/types.js";
+import type { ExportFile } from "../services/github-push.js";
 
 // ── Supabase service client ───────────────────────────────────────────────────
 
@@ -123,6 +124,29 @@ async function uploadDiskFileToR2(
   return key;
 }
 
+// ── Export-file conversion (for GitHub push) ───────────────────────────────────
+
+/**
+ * Convert generated webapp output into the `ExportFile[]` shape the GitHub
+ * push expects. Text files are passed through (`utf8` → `utf-8`); media files
+ * are read from disk and base64-encoded.
+ */
+function toExportFiles(files: InMemoryFile[], mediaFiles: DiskFile[]): ExportFile[] {
+  const text: ExportFile[] = files.map((f) => ({
+    path: f.path,
+    content: f.content,
+    encoding: f.encoding === "base64" ? "base64" : "utf-8",
+  }));
+
+  const media: ExportFile[] = mediaFiles.map((f) => ({
+    path: f.path,
+    content: readFileSync(f.diskPath).toString("base64"),
+    encoding: "base64",
+  }));
+
+  return [...text, ...media];
+}
+
 // ── Main handler ──────────────────────────────────────────────────────────────
 
 export async function handleGenerateExport(jobId: string): Promise<void> {
@@ -137,7 +161,7 @@ export async function handleGenerateExport(jobId: string): Promise<void> {
     // 2. Fetch the export job row to get page_id
     const { data: jobRow, error: jobErr } = await supabase
       .from("export_jobs")
-      .select("page_id")
+      .select("page_id, target_repo")
       .eq("id", jobId)
       .single();
 
@@ -146,6 +170,7 @@ export async function handleGenerateExport(jobId: string): Promise<void> {
     }
 
     const pageId = jobRow.page_id as string;
+    const targetRepo = (jobRow.target_repo as string | null) ?? null;
     console.log(`[generate-export] Fetching page data for page: ${pageId}`);
 
     // 3. Fetch page data from pages_v2
@@ -187,7 +212,8 @@ export async function handleGenerateExport(jobId: string): Promise<void> {
         pageData,
         blogData,
         supabaseUrl: env.VITE_SUPABASE_URL ?? "",
-        supabaseAnonKey: env.SUPABASE_SERVICE_ROLE_KEY,
+        // Publishable/anon key — NEVER the service-role key (this can be embedded in the exported site).
+        supabaseAnonKey: env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "",
       },
       exportDir,
     );
@@ -255,8 +281,23 @@ export async function handleGenerateExport(jobId: string): Promise<void> {
     };
 
     await updateJobStatus(jobId, "generated", { result: manifest });
+    console.log(`[generate-export] Job ${jobId} generated successfully`);
 
-    console.log(`[generate-export] Job ${jobId} completed successfully`);
+    // 9. If a target repo is set, hand off to the push-to-github job.
+    //    Otherwise `generated` is the terminal success state.
+    if (targetRepo) {
+      const files = toExportFiles(result.files, result.mediaFiles);
+      const PgBoss = (await import("pg-boss")).default;
+      const boss = new PgBoss({ connectionString: env.DATABASE_URL });
+      await boss.start();
+      await boss.send("push-to-github", { jobId, targetRepo, files });
+      await boss.stop();
+      console.log(
+        `[generate-export] Job ${jobId} enqueued push-to-github → ${targetRepo} (${files.length.toString()} files)`,
+      );
+    } else {
+      console.log(`[generate-export] Job ${jobId} has no target repo — done at "generated"`);
+    }
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
     console.error(`[generate-export] Job ${jobId} failed:`, errMsg);
