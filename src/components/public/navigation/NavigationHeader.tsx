@@ -166,16 +166,10 @@ export function NavigationHeader({
   };
 
   const scrollToTop = () => {
-    if (isPreview) {
-      const viewport = navRef.current?.closest(
-        "[data-radix-scroll-area-viewport]",
-      );
-      if (viewport) {
-        viewport.scrollTo({ top: 0, behavior: "smooth" });
-        return;
-      }
-    }
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    // In the editor preview the page lives inside an <iframe>, so scroll its own
+    // window (the parent `window` wouldn't move the previewed content).
+    const view = previewDoc.defaultView ?? window;
+    view.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleNavClick = (item: NavItem, e?: React.MouseEvent) => {
