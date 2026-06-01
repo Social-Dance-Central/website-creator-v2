@@ -434,13 +434,13 @@ describe("appPageToDbWrites", () => {
         sort_order: 0,
         layout: "card",
         content: { bio: "" },
-      } as Parameters<typeof appPageToDbWrites>[0]["sections"][0],
+      } as NonNullable<Parameters<typeof appPageToDbWrites>[0]["sections"]>[0],
     ];
     const { sections } = appPageToDbWrites(appPage);
     expect(sections).toHaveLength(1);
-    expect(sections[0].id).toBe("s1");
-    expect(sections[0].visible).toBe(true);
-    expect((sections[0] as Record<string, unknown>)["show"]).toBeUndefined();
+    expect(sections[0]!.id).toBe("s1");
+    expect(sections[0]!.visible).toBe(true);
+    expect((sections[0] as unknown as Record<string, unknown>)["show"]).toBeUndefined();
   });
 });
 

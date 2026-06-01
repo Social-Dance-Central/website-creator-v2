@@ -162,12 +162,12 @@ export function BlogPanel({ pageId }: BlogPanelProps) {
                     Edit
                   </Button>
                   <AlertDialog>
-                    <AlertDialogTrigger asChild>
+                    <AlertDialogTrigger render={
                       <Button variant="ghost" size="sm" className="h-7 px-2 text-xs text-destructive hover:text-destructive">
                         <Trash2 className="h-3 w-3 mr-1" />
                         Delete
                       </Button>
-                    </AlertDialogTrigger>
+                    } />
                     <AlertDialogContent>
                       <AlertDialogHeader>
                         <AlertDialogTitle>Delete Post?</AlertDialogTitle>

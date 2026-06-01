@@ -36,7 +36,7 @@ const detectBrowserLanguage = (enabledLanguages: string[]): string | null => {
     );
     if (exactMatch) return exactMatch;
 
-    const baseLang = browserLang.split("-")[0].toLowerCase();
+    const baseLang = (browserLang.split("-")[0] ?? browserLang).toLowerCase();
     const baseMatch = enabledLanguages.find(
       (lang) => lang.toLowerCase() === baseLang
     );

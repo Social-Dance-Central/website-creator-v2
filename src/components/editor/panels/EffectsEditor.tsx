@@ -50,7 +50,7 @@ export function EffectsEditor({ page, storeApi }: EffectsEditorProps) {
         <Label htmlFor="card_border_radius">Card Corner Radius</Label>
         <Select
           value={page.card_border_radius ?? "large"}
-          onValueChange={(v) => { up("card_border_radius", v); }}
+          onValueChange={(v) => { up("card_border_radius", v ?? ""); }}
         >
           <SelectTrigger id="card_border_radius">
             <SelectValue />
@@ -68,7 +68,7 @@ export function EffectsEditor({ page, storeApi }: EffectsEditorProps) {
         <Label htmlFor="card_effect_style">Card Effect Style</Label>
         <Select
           value={page.card_effect_style ?? "shadow-medium"}
-          onValueChange={(v) => { up("card_effect_style", v); }}
+          onValueChange={(v) => { up("card_effect_style", v ?? ""); }}
         >
           <SelectTrigger id="card_effect_style">
             <SelectValue />
@@ -86,7 +86,7 @@ export function EffectsEditor({ page, storeApi }: EffectsEditorProps) {
         <Label htmlFor="gradient_direction">Gradient Direction</Label>
         <Select
           value={page.gradient_direction ?? "diagonal"}
-          onValueChange={(v) => { up("gradient_direction", v); }}
+          onValueChange={(v) => { up("gradient_direction", v ?? ""); }}
         >
           <SelectTrigger id="gradient_direction">
             <SelectValue />
@@ -104,7 +104,7 @@ export function EffectsEditor({ page, storeApi }: EffectsEditorProps) {
         <Label htmlFor="button_style">Button Style</Label>
         <Select
           value={page.button_style ?? "solid"}
-          onValueChange={(v) => { up("button_style", v); }}
+          onValueChange={(v) => { up("button_style", v ?? ""); }}
         >
           <SelectTrigger id="button_style">
             <SelectValue />

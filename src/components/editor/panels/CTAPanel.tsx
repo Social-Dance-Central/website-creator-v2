@@ -45,7 +45,7 @@ function TargetInput({
 }) {
   if (ctaType === "scroll-to-section") {
     return (
-      <Select value={value} onValueChange={onChange}>
+      <Select value={value} onValueChange={(v) => { onChange(v ?? ""); }}>
         <SelectTrigger id={id}>
           <SelectValue placeholder="Select a section..." />
         </SelectTrigger>
@@ -100,7 +100,7 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
   const floatingCtaType = page.floating_cta_type ?? page.main_cta_type ?? "url";
 
   return (
-    <Accordion type="multiple" defaultValue={["main-cta"]} className="w-full">
+    <Accordion multiple defaultValue={["main-cta"]} className="w-full">
       {/* Main CTA */}
       <AccordionItem value="main-cta">
         <AccordionTrigger className="text-sm font-medium">Main CTA Button</AccordionTrigger>
@@ -119,7 +119,7 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
             <Label htmlFor="main_cta_type">Action Type</Label>
             <Select
               value={mainCtaType}
-              onValueChange={(v) => { up({ main_cta_type: v }); }}
+              onValueChange={(v) => { up({ main_cta_type: v ?? undefined }); }}
             >
               <SelectTrigger id="main_cta_type">
                 <SelectValue />
@@ -206,7 +206,7 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
                 <Label htmlFor="bottom_cta_type">Action Type</Label>
                 <Select
                   value={bottomCtaType}
-                  onValueChange={(v) => { up({ bottom_cta_type: v }); }}
+                  onValueChange={(v) => { up({ bottom_cta_type: v ?? undefined }); }}
                 >
                   <SelectTrigger id="bottom_cta_type">
                     <SelectValue />
@@ -234,7 +234,7 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
                 <Label htmlFor="bottom_cta_bg_type">Background Style</Label>
                 <Select
                   value={page.bottom_cta_bg_type ?? "default"}
-                  onValueChange={(v) => { up({ bottom_cta_bg_type: v }); }}
+                  onValueChange={(v) => { up({ bottom_cta_bg_type: v ?? undefined }); }}
                 >
                   <SelectTrigger id="bottom_cta_bg_type">
                     <SelectValue />
@@ -343,7 +343,7 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
                 <Label htmlFor="floating_cta_type">Action Type</Label>
                 <Select
                   value={floatingCtaType}
-                  onValueChange={(v) => { up({ floating_cta_type: v }); }}
+                  onValueChange={(v) => { up({ floating_cta_type: v ?? undefined }); }}
                 >
                   <SelectTrigger id="floating_cta_type">
                     <SelectValue />

@@ -48,6 +48,7 @@ function parseTicketTailorInput(input: string): ParsedTicketTailor {
   const dataInlinePattern = /data-inline-([a-z-]+)=["']([^"']+)["']/g;
   let dataMatch;
   while ((dataMatch = dataInlinePattern.exec(input)) !== null) {
+    if (!dataMatch[1]) continue;
     const key = dataMatch[1].replace(/-/g, "_");
     if (dataMatch[2]) attrs[key] = dataMatch[2];
   }

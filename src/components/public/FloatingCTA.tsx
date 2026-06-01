@@ -69,17 +69,17 @@ export function FloatingCTA({
       {ctaType === "url" && href ? (
         <Button
           size="lg"
-          asChild
           className={`shadow-2xl gap-2 text-sm md:text-base max-w-[calc(100vw-2rem)] whitespace-normal ${animClass}`}
           style={btnStyle}
+          render={
+            <a
+              href={href}
+              {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            />
+          }
         >
-          <a
-            href={href}
-            {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-          >
-            {label}
-            <ArrowRight className="h-4 w-4 md:h-5 md:w-5" />
-          </a>
+          {label}
+          <ArrowRight className="h-4 w-4 md:h-5 md:w-5" />
         </Button>
       ) : (
         <Button

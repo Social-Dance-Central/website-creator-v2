@@ -93,7 +93,8 @@ export function NavigationModeSelector({
         (s.navigation_mode === "hidden" && s.hidden_location === "page")),
   );
 
-  const handleModeChange = (value: string) => {
+  const handleModeChange = (value: string | null) => {
+    if (value === null) return;
     onUpdate({
       navigation_mode: value as Section["navigation_mode"],
       // Clear parent_section_id when leaving submenu/page
@@ -169,7 +170,7 @@ export function NavigationModeSelector({
           <Select
             value={section.parent_section_id ?? "__none__"}
             onValueChange={(value) => {
-              onUpdate({ parent_section_id: value === "__none__" ? undefined : value });
+              onUpdate({ parent_section_id: value === "__none__" ? undefined : (value ?? undefined) });
             }}
           >
             <SelectTrigger className="h-9">

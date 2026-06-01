@@ -102,7 +102,7 @@ export default function PricingEditor({ content, onContentChange }: PricingEdito
             <div className="space-y-1">
               <Label className="text-xs">Price</Label>
               <div className="flex gap-1">
-                <Select value={tier.currency} onValueChange={(v) => { updateTier(index, "currency", v); }}>
+                <Select value={tier.currency} onValueChange={(v) => { updateTier(index, "currency", v ?? ""); }}>
                   <SelectTrigger className="w-16">
                     <SelectValue />
                   </SelectTrigger>
@@ -125,7 +125,7 @@ export default function PricingEditor({ content, onContentChange }: PricingEdito
 
           <div className="space-y-1">
             <Label className="text-xs">Billing Period</Label>
-            <Select value={tier.period} onValueChange={(v) => { updateTier(index, "period", v); }}>
+            <Select value={tier.period} onValueChange={(v) => { updateTier(index, "period", v ?? ""); }}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="one-time">One-time</SelectItem>

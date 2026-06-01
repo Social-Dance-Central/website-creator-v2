@@ -38,7 +38,7 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
         .order("updated_at", { ascending: false })
         .limit(10);
 
-      if (!rowsError && rows.length > 0) {
+      if (!rowsError && rows[0]) {
         const page = await fetchPage(String(rows[0].id));
         if (page) {
           store.getState().setPage(page);

@@ -79,7 +79,7 @@ export function SocialLinksEditor({ page, storeApi }: SocialLinksEditorProps) {
               <div className="flex-1 space-y-2">
                 <Select
                   value={link.platform}
-                  onValueChange={(v) => { updateLink(index, "platform", v); }}
+                  onValueChange={(v) => { updateLink(index, "platform", v ?? ""); }}
                 >
                   <SelectTrigger aria-label={`Social link ${String(index + 1)} platform`}>
                     <div className="flex items-center gap-2">

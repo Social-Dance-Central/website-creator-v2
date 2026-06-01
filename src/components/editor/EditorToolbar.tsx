@@ -260,15 +260,17 @@ export function EditorToolbar({
 
         {/* Logout */}
         <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button
-              variant="ghost"
-              size="sm"
-              title="Log out"
-              className="h-8 sm:h-9 px-2 text-muted-foreground hover:text-destructive"
-            >
-              <LogOut className="h-4 w-4" />
-            </Button>
+          <AlertDialogTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="sm"
+                title="Log out"
+                className="h-8 sm:h-9 px-2 text-muted-foreground hover:text-destructive"
+              />
+            }
+          >
+            <LogOut className="h-4 w-4" />
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>

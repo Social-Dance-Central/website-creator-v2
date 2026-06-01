@@ -108,14 +108,16 @@ export function CookieConsent({
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger asChild>
-        <button
-          className="flex items-center gap-1.5 hover:underline transition-colors text-sm"
-          style={{ color: effectiveColorSecondaryText }}
-        >
-          <Cookie className="h-4 w-4" />
-          Manage Cookies
-        </button>
+      <DialogTrigger
+        render={
+          <button
+            className="flex items-center gap-1.5 hover:underline transition-colors text-sm"
+            style={{ color: effectiveColorSecondaryText }}
+          />
+        }
+      >
+        <Cookie className="h-4 w-4" />
+        Manage Cookies
       </DialogTrigger>
       <DialogContent
         className="sm:max-w-md border"

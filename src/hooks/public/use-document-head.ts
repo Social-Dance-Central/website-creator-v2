@@ -117,7 +117,7 @@ export const useDocumentHead = (options: DocumentHeadOptions) => {
       document.head.appendChild(xDefaultLink);
 
       const currentLang = options.currentLanguage || defaultLang;
-      updateMetaTag("og:locale", getOgLocale(currentLang), true);
+      updateMetaTag("og:locale", getOgLocale(currentLang ?? ""), true);
 
       const existingLocaleAlternates = document.querySelectorAll('meta[property="og:locale:alternate"]');
       existingLocaleAlternates.forEach((meta) => { meta.remove(); });

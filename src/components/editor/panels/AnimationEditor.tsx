@@ -30,7 +30,7 @@ export function AnimationEditor({ page, storeApi }: AnimationEditorProps) {
         <Label htmlFor="animation_style">Animation Intensity</Label>
         <Select
           value={page.animation_style ?? "normal"}
-          onValueChange={(v) => { up("animation_style", v); }}
+          onValueChange={(v) => { up("animation_style", v ?? ""); }}
         >
           <SelectTrigger id="animation_style">
             <SelectValue />
@@ -48,7 +48,7 @@ export function AnimationEditor({ page, storeApi }: AnimationEditorProps) {
         <Label htmlFor="animation_speed">Animation Speed</Label>
         <Select
           value={page.animation_speed ?? "normal"}
-          onValueChange={(v) => { up("animation_speed", v); }}
+          onValueChange={(v) => { up("animation_speed", v ?? ""); }}
         >
           <SelectTrigger id="animation_speed">
             <SelectValue />
@@ -65,7 +65,7 @@ export function AnimationEditor({ page, storeApi }: AnimationEditorProps) {
         <Label htmlFor="section_animation_type">Section Entrance</Label>
         <Select
           value={page.section_animation_type ?? "fade-up"}
-          onValueChange={(v) => { up("section_animation_type", v); }}
+          onValueChange={(v) => { up("section_animation_type", v ?? ""); }}
         >
           <SelectTrigger id="section_animation_type">
             <SelectValue />
@@ -86,7 +86,7 @@ export function AnimationEditor({ page, storeApi }: AnimationEditorProps) {
         <Label htmlFor="cta_animation_type">CTA Button Animation</Label>
         <Select
           value={page.cta_animation_type ?? "pulse-glow"}
-          onValueChange={(v) => { up("cta_animation_type", v); }}
+          onValueChange={(v) => { up("cta_animation_type", v ?? ""); }}
         >
           <SelectTrigger id="cta_animation_type">
             <SelectValue />

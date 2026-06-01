@@ -42,7 +42,7 @@ const BlogPost = ({
     description: post?.seo_description || post?.excerpt || "",
     favicon: page?.favicon,
     ogImage: post?.featured_image || undefined,
-    ogImageAlt: post?.featured_image_alt,
+    ogImageAlt: post?.featured_image_alt ?? undefined,
     twitterCardType: page?.twitter_card_type,
     themeColor: page?.color_background || hslToCSS(SDC_DEFAULTS.colors.background),
   });

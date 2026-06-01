@@ -83,7 +83,7 @@ export function LanguageSwitcherAppearance({ page, updatePage }: LanguageSwitche
           <Label className="text-xs text-muted-foreground">Display Style</Label>
           <Select
             value={currentStyle}
-            onValueChange={(v) => { updatePage({ language_switcher_style: v }); }}
+            onValueChange={(v) => { updatePage({ language_switcher_style: v ?? undefined }); }}
           >
             <SelectTrigger>
               <SelectValue />

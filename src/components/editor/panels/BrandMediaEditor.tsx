@@ -60,7 +60,7 @@ export function BrandMediaEditor({ page, storeApi }: BrandMediaEditorProps) {
         <Label htmlFor="brand_hero_bg_type">Hero Background Type</Label>
         <Select
           value={bgType}
-          onValueChange={(v) => { up({ hero_background_type: v }); }}
+          onValueChange={(v) => { up({ hero_background_type: v ?? undefined }); }}
         >
           <SelectTrigger id="brand_hero_bg_type">
             <SelectValue />

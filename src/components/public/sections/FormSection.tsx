@@ -242,8 +242,8 @@ export default function FormSection({
         return (
           <Select
             value={typeof value === "string" ? value : ""}
-            onValueChange={(v: string) => {
-              setFormData((prev) => ({ ...prev, [field.id]: v }));
+            onValueChange={(v) => {
+              setFormData((prev) => ({ ...prev, [field.id]: v ?? "" }));
             }}
           >
             <SelectTrigger
@@ -333,7 +333,7 @@ export default function FormSection({
                   id={controlId}
                   checked={!!value}
                   onCheckedChange={(checked) => {
-                    setFormData((prev) => ({ ...prev, [field.id]: checked !== "indeterminate" && checked }));
+                    setFormData((prev) => ({ ...prev, [field.id]: checked }));
                   }}
                   className="border-border bg-card data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                 />
