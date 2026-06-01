@@ -60,6 +60,9 @@ router.post(
       if (databaseUrl) {
         const boss = new PgBoss({ connectionString: databaseUrl });
         await boss.start();
+        // pg-boss v10 no longer auto-creates queues on send(); ensure it exists
+        // (idempotent) so the job is actually enqueued, not silently dropped.
+        await boss.createQueue("generate-export");
         await boss.send("generate-export", { jobId });
         await boss.stop();
       }
