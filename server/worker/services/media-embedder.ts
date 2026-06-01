@@ -34,7 +34,7 @@ const EXTERNAL_IMAGE_URL_PATTERN =
 const MAX_DOWNLOAD_BYTES = 10 * 1024 * 1024;
 
 const PAGE_IMAGE_FIELDS = [
-  "logo", "favicon", "og_image", "hero_image", "banner", "bottom_cta_bg_image",
+  "logo", "favicon", "seo_image", "hero_image", "banner", "bottom_cta_bg_image",
 ] as const;
 
 const SECTION_CONTENT_IMAGE_FIELDS = [

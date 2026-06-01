@@ -424,3 +424,36 @@ export function collectStaticAssets(projectRoot: string): InMemoryFile[] {
 
   return files;
 }
+
+/**
+ * Collect font assets — base64 encoded binary font files from public/fonts/.
+ * src/index.css references these via @font-face (e.g. /fonts/Unbounded-VariableFont.ttf),
+ * so they must be bundled or the export falls back to system fonts.
+ */
+export function collectFontAssets(projectRoot: string): InMemoryFile[] {
+  const files: InMemoryFile[] = [];
+  const fontsDir = join(projectRoot, "public/fonts");
+
+  if (!existsSync(fontsDir)) return files;
+
+  const collected = collectFilesRecursive(fontsDir, fontsDir, [
+    ".ttf",
+    ".woff",
+    ".woff2",
+  ]);
+
+  for (const { relativePath, absolutePath } of collected) {
+    try {
+      const content = readFileSync(absolutePath);
+      files.push({
+        path: `public/fonts/${relativePath}`,
+        content: content.toString("base64"),
+        encoding: "base64",
+      });
+    } catch (error) {
+      console.warn(`Failed to read font asset: ${absolutePath}`, error);
+    }
+  }
+
+  return files;
+}

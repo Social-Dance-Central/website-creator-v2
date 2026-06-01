@@ -18,6 +18,7 @@ import {
   collectHookFiles,
   collectTypeFiles,
   collectStaticAssets,
+  collectFontAssets,
 } from "./file-collector.js";
 import { embedMedia } from "./media-embedder.js";
 import {
@@ -311,6 +312,10 @@ export async function generateWebapp(
     const staticAssets = collectStaticAssets(projectRoot);
     files.push(...staticAssets);
     console.log(`  - Collected ${staticAssets.length.toString()} branding assets`);
+
+    const fontAssets = collectFontAssets(projectRoot);
+    files.push(...fontAssets);
+    console.log(`  - Collected ${fontAssets.length.toString()} font assets`);
 
     // ── Step 12: Filter blocked files ─────────────────────────────────────────
     console.log("[webapp-generator] Step 12: Filtering blocked files...");

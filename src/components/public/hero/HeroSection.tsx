@@ -7,6 +7,8 @@ import { HeroInfoLine } from "./HeroInfoLine";
 import { HeroCTAButtons, type HeroLink } from "./HeroCTAButtons";
 import { HeroMediaCard } from "./HeroMediaCard";
 import { HeroTextContent } from "./HeroTextContent";
+import { HeroShadowDivider } from "./HeroShadowDivider";
+import { HeroScrollIndicator } from "./HeroScrollIndicator";
 import { CenteredLayout } from "./layouts/CenteredLayout";
 import { SplitLayout } from "./layouts/SplitLayout";
 import { LeftLayout } from "./layouts/LeftLayout";
@@ -250,9 +252,23 @@ export function HeroSection({
     />
   );
 
-  // Null shadow/scroll placeholders — callers can pass real ones if needed
-  const shadowNode = null;
-  const scrollNode = null;
+  // Hero bottom shadow divider + scroll-to-next-section indicator
+  const shadowNode = (
+    <HeroShadowDivider
+      effectiveColorBackground={toCSS(effectiveColors.background)}
+      enabled={page.hero_shadow_enabled ?? true}
+      intensity={
+        (page.hero_shadow_intensity as "subtle" | "normal" | "strong" | undefined) ?? "normal"
+      }
+    />
+  );
+
+  const firstSection = resolvedSections[0];
+  const scrollNode = (
+    <HeroScrollIndicator
+      targetSectionId={firstSection ? `section-${firstSection.id}` : undefined}
+    />
+  );
 
   switch (heroLayout) {
     case "centered":

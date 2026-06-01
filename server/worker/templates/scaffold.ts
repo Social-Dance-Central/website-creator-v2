@@ -626,7 +626,7 @@ export function generateIndexHtml(
   const description = toStr(pageData.seo_description, toStr(pageData.tagline));
   const ogTitle = toStr(pageData.og_title, title);
   const ogDescription = toStr(pageData.og_description, description);
-  const ogImage = siteConfig.ogImage ?? toStr(pageData.og_image);
+  const ogImage = siteConfig.ogImage ?? toStr(pageData.seo_image);
   const rawFavicon = siteConfig.favicon ?? toStr(pageData.favicon, "/favicon.ico");
   const favicon = normalizeFaviconPath(rawFavicon);
   const lang = toStr(pageData.default_language, "en");
