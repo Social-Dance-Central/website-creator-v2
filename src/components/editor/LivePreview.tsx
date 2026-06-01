@@ -128,7 +128,7 @@ export function LivePreview({
             {/* Floating controls — language + section/back nav */}
             <div className="absolute top-3 right-4 z-30 flex items-center gap-2">
               {hasMultipleLanguages && (
-                <Select value={previewLanguage} onValueChange={setPreviewLanguage}>
+                <Select value={previewLanguage} onValueChange={(v) => { setPreviewLanguage(v ?? ""); }}>
                   <SelectTrigger className="w-[140px] h-8 text-xs bg-background rounded-full">
                     <Globe className="h-3 w-3 mr-1 shrink-0" />
                     <SelectValue />

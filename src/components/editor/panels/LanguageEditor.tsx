@@ -79,7 +79,7 @@ export function LanguageEditor({ page, updatePage }: LanguageEditorProps) {
       {/* Add language */}
       {isAddingLanguage ? (
         <div className="flex gap-2">
-          <Select value={selectedNew} onValueChange={setSelectedNew}>
+          <Select value={selectedNew} onValueChange={(v) => { setSelectedNew(v ?? ""); }}>
             <SelectTrigger className="flex-1">
               <SelectValue placeholder="Select language" />
             </SelectTrigger>
@@ -147,11 +147,11 @@ export function LanguageEditor({ page, updatePage }: LanguageEditorProps) {
                       Set default
                     </Button>
                     <AlertDialog>
-                      <AlertDialogTrigger asChild>
+                      <AlertDialogTrigger render={
                         <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive">
                           <X className="h-4 w-4" />
                         </Button>
-                      </AlertDialogTrigger>
+                      } />
                       <AlertDialogContent>
                         <AlertDialogHeader>
                           <AlertDialogTitle>Remove {lang?.name}?</AlertDialogTitle>

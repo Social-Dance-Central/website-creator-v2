@@ -116,6 +116,7 @@ export function createEditorStore(initialState?: Partial<EditorState>) {
             const idx = state.page.sections.findIndex((s) => s.id === sectionId);
             if (idx === -1) return;
             const original = state.page.sections[idx];
+            if (!original) return;
             const copy = JSON.parse(JSON.stringify(original)) as Section;
             copy.id = crypto.randomUUID();
             copy.label = `${original.label} (copy)`;

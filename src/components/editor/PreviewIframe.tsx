@@ -5,7 +5,7 @@
  * MutationObserver to keep stylesheets in sync.
  */
 
-import React, {
+import {
   type ReactNode,
   type Ref,
   useCallback,

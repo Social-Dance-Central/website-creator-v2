@@ -138,9 +138,9 @@ describe("remapReferences", () => {
       { id: 20, type: "about", hidden_parent_id: 10 }, // → maps to 10's new id
     ];
     const out = remapReferences(raw);
-    expect(out[0].id).toMatch(UUID_RE);
-    expect(out[1].id).toMatch(UUID_RE);
-    expect(out[0].hidden_parent_id).toBeUndefined();
-    expect(out[1].hidden_parent_id).toBe(out[0].id);
+    expect(out[0]!.id).toMatch(UUID_RE);
+    expect(out[1]!.id).toMatch(UUID_RE);
+    expect(out[0]!.hidden_parent_id).toBeUndefined();
+    expect(out[1]!.hidden_parent_id).toBe(out[0]!.id);
   });
 });

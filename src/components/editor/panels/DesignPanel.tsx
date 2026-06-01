@@ -27,7 +27,7 @@ interface DesignPanelProps {
 
 export function DesignPanel({ page, storeApi }: DesignPanelProps) {
   return (
-    <Accordion type="multiple" defaultValue={["brand-media", "themes", "colors"]} className="w-full">
+    <Accordion multiple defaultValue={["brand-media", "themes", "colors"]} className="w-full">
       <AccordionItem value="brand-media">
         <AccordionTrigger className="text-sm font-medium">
           <span className="flex items-center gap-2">

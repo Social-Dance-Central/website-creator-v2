@@ -164,7 +164,7 @@ const SectionPage = ({
     favicon: page?.favicon,
     ogTitle: mainSection?.label ?? translatedPage?.og_title ?? translatedPage?.title,
     ogDescription: mainSection?.description ?? translatedPage?.og_description ?? translatedPage?.seo_description,
-    ogImage: translatedPage?.og_image as string | undefined,
+    ogImage: translatedPage?.seo_image,
     ogImageAlt: translatedPage?.og_image_alt,
     canonicalUrl: page?.canonical_url
       ? `${(page.canonical_url ?? '').replace(/\/+$/, '')}/${slug ?? ''}`
@@ -299,11 +299,16 @@ const SectionPage = ({
 
   while (i < allSections.length) {
     const section = allSections[i];
+    if (!section) {
+      i++;
+      continue;
+    }
     if (section.layout === "card-half") {
       const group: Section[] = [section];
       let j = i + 1;
       while (j < allSections.length && allSections[j]?.layout === "card-half" && group.length < 2) {
-        group.push(allSections[j]);
+        const next = allSections[j];
+        if (next) group.push(next);
         j++;
       }
       elements.push(

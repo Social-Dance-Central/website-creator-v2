@@ -166,7 +166,7 @@ export default function BlogSection({
         )}
       </div>
 
-      {layout === "featured" && posts.length >= 3 ? (
+      {layout === "featured" && posts.length >= 3 && posts[0] ? (
         <div className="grid gap-6 lg:grid-cols-2">
           <BlogCard
             post={posts[0]}

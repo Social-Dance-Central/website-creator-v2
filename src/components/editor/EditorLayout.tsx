@@ -256,10 +256,8 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
       {/* Mobile sidebar trigger */}
       <div className="lg:hidden px-3 py-2 border-b bg-card flex items-center gap-2 shrink-0">
         <Sheet open={mobileEditorOpen} onOpenChange={setMobileEditorOpen}>
-          <SheetTrigger asChild>
-            <Button variant="outline" size="icon" className="shrink-0">
-              <Menu className="h-5 w-5" />
-            </Button>
+          <SheetTrigger render={<Button variant="outline" size="icon" className="shrink-0" />}>
+            <Menu className="h-5 w-5" />
           </SheetTrigger>
           <SheetContent side="left" className="w-full sm:w-[400px] p-0">
             <EditorSidebar {...sidebarProps} />

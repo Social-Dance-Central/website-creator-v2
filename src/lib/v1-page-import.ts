@@ -108,7 +108,9 @@ export function convertV1FullPage(json: string): FullPageImportResult {
 
   for (const key of Object.keys(shape)) {
     if (SKIP_FIELDS.has(key) || !(key in raw)) continue;
-    const result = shape[key].safeParse(raw[key]);
+    const validator = shape[key];
+    if (!validator) continue;
+    const result = validator.safeParse(raw[key]);
     if (result.success) {
       updates[key] = result.data;
     } else {

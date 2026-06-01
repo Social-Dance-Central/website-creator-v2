@@ -118,17 +118,17 @@ export function BottomCTA({
         {ctaType === "url" && href ? (
           <Button
             size="lg"
-            asChild
             className={`text-lg px-6 sm:px-10 py-6 shadow-elegant gap-2 max-w-full whitespace-normal text-center ${animClass}`}
             style={btnStyle}
+            render={
+              <a
+                href={href}
+                {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              />
+            }
           >
-            <a
-              href={href}
-              {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-            >
-              {label}
-              <ArrowRight className="h-5 w-5" />
-            </a>
+            {label}
+            <ArrowRight className="h-5 w-5" />
           </Button>
         ) : (
           <Button

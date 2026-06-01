@@ -58,7 +58,7 @@ export function TypographyEditor({ page, storeApi }: TypographyEditorProps) {
         <Label htmlFor="font_heading">Heading Font</Label>
         <Select
           value={headingFont}
-          onValueChange={(v) => { storeApi.getState().updatePage({ font_heading: v }); }}
+          onValueChange={(v) => { storeApi.getState().updatePage({ font_heading: v ?? undefined }); }}
         >
           <SelectTrigger id="font_heading">
             <SelectValue />
@@ -79,7 +79,7 @@ export function TypographyEditor({ page, storeApi }: TypographyEditorProps) {
         <Label htmlFor="font_body">Body Font</Label>
         <Select
           value={bodyFont}
-          onValueChange={(v) => { storeApi.getState().updatePage({ font_body: v }); }}
+          onValueChange={(v) => { storeApi.getState().updatePage({ font_body: v ?? undefined }); }}
         >
           <SelectTrigger id="font_body">
             <SelectValue />

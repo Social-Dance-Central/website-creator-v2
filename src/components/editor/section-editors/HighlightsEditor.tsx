@@ -50,9 +50,8 @@ export default function HighlightsEditor({ content, onContentChange }: Highlight
       <div className="space-y-2">
         <Label>Display Style</Label>
         <ToggleGroup
-          type="single"
-          value={displayMode}
-          onValueChange={(v) => { onContentChange({ highlightsDisplayMode: v }); }}
+          value={[displayMode]}
+          onValueChange={(v) => { onContentChange({ highlightsDisplayMode: v[0] ?? displayMode }); }}
           className="justify-start"
         >
           <ToggleGroupItem value="grid" className="gap-2"><Grid className="h-4 w-4" />Grid</ToggleGroupItem>
@@ -63,9 +62,8 @@ export default function HighlightsEditor({ content, onContentChange }: Highlight
       <div className="space-y-2">
         <Label>Alignment</Label>
         <ToggleGroup
-          type="single"
-          value={alignment}
-          onValueChange={(v) => { onContentChange({ highlightsAlignment: v }); }}
+          value={[alignment]}
+          onValueChange={(v) => { onContentChange({ highlightsAlignment: v[0] ?? alignment }); }}
           className="justify-start"
         >
           <ToggleGroupItem value="left"><AlignLeft className="h-4 w-4" /></ToggleGroupItem>
@@ -92,10 +90,10 @@ export default function HighlightsEditor({ content, onContentChange }: Highlight
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Popover open={editingIconIndex === index} onOpenChange={(open) => { setEditingIconIndex(open ? index : null); }}>
-                      <PopoverTrigger asChild>
-                        <Button type="button" size="sm" variant="outline" className="h-7 w-7 p-0">
-                          <IconComponent className="h-4 w-4" />
-                        </Button>
+                      <PopoverTrigger
+                        render={<Button type="button" size="sm" variant="outline" className="h-7 w-7 p-0" />}
+                      >
+                        <IconComponent className="h-4 w-4" />
                       </PopoverTrigger>
                       <PopoverContent className="w-64 p-2" align="start">
                         <ScrollArea className="h-48">

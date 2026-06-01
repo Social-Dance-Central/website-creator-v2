@@ -30,7 +30,7 @@ describe("useSchemaOrg", () => {
 
     const scripts = document.querySelectorAll(SELECTOR);
     expect(scripts).toHaveLength(1);
-    expect(scripts[0].getAttribute("type")).toBe("application/ld+json");
+    expect(scripts[0]!.getAttribute("type")).toBe("application/ld+json");
 
     const schemas = readSchemas();
     expect(schemas).toHaveLength(1);
@@ -96,14 +96,15 @@ describe("useSchemaOrg", () => {
     });
 
     const [org] = readSchemas();
-    expect(org["@type"]).toBe("Organization");
+    expect(org).toBeDefined();
+    expect(org!["@type"]).toBe("Organization");
     expect(org).not.toHaveProperty("logo");
     expect(org).not.toHaveProperty("email");
     expect(org).not.toHaveProperty("telephone");
     expect(org).not.toHaveProperty("address");
     expect(org).not.toHaveProperty("sameAs");
     // Falls back to window origin when no business_website is set.
-    expect(org.url).toBe(window.location.origin);
+    expect(org!.url).toBe(window.location.origin);
   });
 
   it("adds availableLanguage only when more than one language is enabled", () => {
@@ -119,12 +120,12 @@ describe("useSchemaOrg", () => {
     );
 
     let [website] = readSchemas();
-    expect(website.inLanguage).toBe("en");
+    expect(website!.inLanguage).toBe("en");
     expect(website).not.toHaveProperty("availableLanguage");
 
     rerender({ enabledLanguages: ["en", "es"] });
     [website] = readSchemas();
-    expect(website.availableLanguage).toEqual([
+    expect(website!.availableLanguage).toEqual([
       { "@type": "Language", name: "en" },
       { "@type": "Language", name: "es" },
     ]);

@@ -199,11 +199,17 @@ export function PublicLanding({
     let i = 0;
     while (i < sortedSections.length) {
       const section = sortedSections[i];
+      if (!section) {
+        i++;
+        continue;
+      }
       if (section.layout === "card-half") {
         const group: Section[] = [section];
         let j = i + 1;
-        while (j < sortedSections.length && sortedSections[j]?.layout === "card-half" && group.length < 2) {
-          group.push(sortedSections[j]);
+        while (j < sortedSections.length && group.length < 2) {
+          const next = sortedSections[j];
+          if (!next || next.layout !== "card-half") break;
+          group.push(next);
           j++;
         }
         const capturedPage = resolvedPage;

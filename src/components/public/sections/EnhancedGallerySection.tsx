@@ -145,14 +145,18 @@ export default function EnhancedGallerySection({
   }, [normalizedImages.length]);
 
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
-    touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    const touch = e.touches[0];
+    if (!touch) return;
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
   }, []);
 
   const handleTouchEnd = useCallback(
     (e: React.TouchEvent) => {
       if (!touchStartRef.current) return;
-      const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
-      const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
+      const touch = e.changedTouches[0];
+      if (!touch) return;
+      const dx = touch.clientX - touchStartRef.current.x;
+      const dy = touch.clientY - touchStartRef.current.y;
       touchStartRef.current = null;
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
         if (dx > 0) goToPrevious();
@@ -310,8 +314,9 @@ export default function EnhancedGallerySection({
     const colArrays: GalleryImage[][] = Array.from({ length: effectiveCols }, () => []);
     const indexArrays: number[][] = Array.from({ length: effectiveCols }, () => []);
     normalizedImages.forEach((image, index) => {
-      colArrays[index % effectiveCols].push(image);
-      indexArrays[index % effectiveCols].push(index);
+      const col = index % effectiveCols;
+      colArrays[col]?.push(image);
+      indexArrays[col]?.push(index);
     });
 
     return (
@@ -319,7 +324,7 @@ export default function EnhancedGallerySection({
         {colArrays.map((colImages, colIdx) => (
           <div key={colIdx} className={`grid ${gapClass} content-start`}>
             {colImages.map((image, rowIdx) => {
-              const globalIndex = indexArrays[colIdx][rowIdx];
+              const globalIndex = indexArrays[colIdx]?.[rowIdx];
               return renderImage(image, globalIndex ?? 0);
             })}
           </div>

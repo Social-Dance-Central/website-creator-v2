@@ -47,15 +47,15 @@ export function BackupIndicator({ lastBackupTime, className }: BackupIndicatorPr
   return (
     <TooltipProvider>
       <Tooltip>
-        <TooltipTrigger asChild>
-          <div className={cn("flex items-center gap-1.5 text-xs text-muted-foreground", className)}>
-            {lastBackupTime ? (
-              <Cloud className="h-4 w-4 text-green-500 transition-all" />
-            ) : (
-              <CloudOff className="h-4 w-4 text-muted-foreground" />
-            )}
-            <span className="hidden md:inline">{statusText}</span>
-          </div>
+        <TooltipTrigger
+          render={<div className={cn("flex items-center gap-1.5 text-xs text-muted-foreground", className)} />}
+        >
+          {lastBackupTime ? (
+            <Cloud className="h-4 w-4 text-green-500 transition-all" />
+          ) : (
+            <CloudOff className="h-4 w-4 text-muted-foreground" />
+          )}
+          <span className="hidden md:inline">{statusText}</span>
         </TooltipTrigger>
         <TooltipContent side="bottom">
           <p>{statusText}</p>

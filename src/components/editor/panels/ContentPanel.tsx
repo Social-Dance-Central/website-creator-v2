@@ -78,7 +78,7 @@ export function ContentPanel({ page, storeApi }: ContentPanelProps) {
   const supportsMediaCard = ["split", "right", "stacked"].includes(heroLayout);
 
   return (
-    <Accordion type="multiple" defaultValue={["hero-layout", "hero-display", "hero-text"]} className="w-full">
+    <Accordion multiple defaultValue={["hero-layout", "hero-display", "hero-text"]} className="w-full">
       {/* Layout & Height */}
       <AccordionItem value="hero-layout">
         <AccordionTrigger className="text-sm font-medium">Layout & Height</AccordionTrigger>
@@ -108,7 +108,7 @@ export function ContentPanel({ page, storeApi }: ContentPanelProps) {
             <Label htmlFor="hero_height">Hero Height</Label>
             <Select
               value={page.hero_height ?? "full"}
-              onValueChange={(v) => { up({ hero_height: v }); }}
+              onValueChange={(v) => { up({ hero_height: v ?? undefined }); }}
             >
               <SelectTrigger id="hero_height">
                 <SelectValue />
@@ -258,7 +258,7 @@ export function ContentPanel({ page, storeApi }: ContentPanelProps) {
             <Label htmlFor="hero_background_type">Background Type</Label>
             <Select
               value={page.hero_background_type ?? "image"}
-              onValueChange={(v) => { up({ hero_background_type: v }); }}
+              onValueChange={(v) => { up({ hero_background_type: v ?? undefined }); }}
             >
               <SelectTrigger id="hero_background_type">
                 <SelectValue />
@@ -325,7 +325,7 @@ export function ContentPanel({ page, storeApi }: ContentPanelProps) {
               <Label htmlFor="hero_shadow_intensity">Shadow Intensity</Label>
               <Select
                 value={page.hero_shadow_intensity ?? "normal"}
-                onValueChange={(v) => { up({ hero_shadow_intensity: v }); }}
+                onValueChange={(v) => { up({ hero_shadow_intensity: v ?? undefined }); }}
               >
                 <SelectTrigger id="hero_shadow_intensity">
                   <SelectValue />

@@ -85,8 +85,7 @@ export function BackupRecoveryDialog({
             <RotateCcw className="h-5 w-5 text-primary" />
             Unsaved Work Found
           </AlertDialogTitle>
-          <AlertDialogDescription asChild>
-            <div className="space-y-3">
+          <AlertDialogDescription render={<div className="space-y-3" />}>
               <p>
                 A local backup was found that may contain unsaved work from a
                 previous session.
@@ -104,7 +103,6 @@ export function BackupRecoveryDialog({
                 Would you like to restore this backup or discard it and use the
                 last saved version?
               </p>
-            </div>
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="sm:justify-between">

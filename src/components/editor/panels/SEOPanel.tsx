@@ -246,7 +246,7 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
               <Label htmlFor="twitter-card">Twitter Card Type</Label>
               <Select
                 value={page.twitter_card_type ?? "summary_large_image"}
-                onValueChange={(value) => { updatePage({ twitter_card_type: value }); }}
+                onValueChange={(value) => { updatePage({ twitter_card_type: value ?? undefined }); }}
               >
                 <SelectTrigger id="twitter-card">
                   <SelectValue />

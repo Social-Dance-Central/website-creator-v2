@@ -206,11 +206,17 @@ export function SectionPagePreview({
 
   while (i < allSections.length) {
     const section = allSections[i];
+    if (!section) {
+      i++;
+      continue;
+    }
     if (section.layout === "card-half") {
       const group: Section[] = [section];
       let j = i + 1;
-      while (j < allSections.length && allSections[j]?.layout === "card-half" && group.length < 2) {
-        group.push(allSections[j]);
+      while (j < allSections.length && group.length < 2) {
+        const next = allSections[j];
+        if (!next || next.layout !== "card-half") break;
+        group.push(next);
         j++;
       }
       const capturedPage = resolvedPage;

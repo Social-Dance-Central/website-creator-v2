@@ -30,8 +30,10 @@ export default function TestimonialsEditor({ sectionId, content, onContentChange
   const addTestimonial = () => { save([...testimonials, { quote: "", authorName: "" }]); };
 
   const updateTestimonial = <K extends keyof Testimonial>(index: number, field: K, value: Testimonial[K]) => {
+    const existing = testimonials[index];
+    if (!existing) return;
     const updated = [...testimonials];
-    updated[index] = { ...updated[index], [field]: value };
+    updated[index] = { ...existing, [field]: value };
     save(updated);
   };
 

@@ -96,13 +96,13 @@ describe("convertV1Export", () => {
     expect(buttons).toHaveLength(1);
     expect(forms).toHaveLength(1);
     // Button keeps only CTA content; form carries the fields.
-    expect(buttons[0].content).not.toHaveProperty("fields");
-    expect((forms[0].content as RawSection).fields).toBeDefined();
-    expect((forms[0].content as RawSection).formTitle).toBe("Apúntate");
+    expect(buttons[0]!.content).not.toHaveProperty("fields");
+    expect((forms[0]!.content as RawSection).fields).toBeDefined();
+    expect((forms[0]!.content as RawSection).formTitle).toBe("Apúntate");
   });
 
   it("keeps the split-off form inside the same sub-page (inherited hidden_parent_id)", () => {
-    const form = byType("form")[0];
+    const form = byType("form")[0]!;
     expect(form.navigation_mode).toBe("hidden");
     expect(form.hidden_location).toBe("parent");
     // References point at the original (stringified) anchor id until remap.
@@ -117,7 +117,7 @@ describe("convertV1Export", () => {
     const infos = byType("info");
     expect(abouts.length).toBeGreaterThanOrEqual(2); // anchor about + spacer about + image-text about
     expect(infos).toHaveLength(1);
-    expect((infos[0].content as RawSection).items).toBeDefined();
+    expect((infos[0]!.content as RawSection).items).toBeDefined();
   });
 
   it("does NOT emit separate highlights sections from embedded highlights", () => {

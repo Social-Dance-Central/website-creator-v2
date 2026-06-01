@@ -77,7 +77,11 @@ export default function GalleryEditor({ content, onContentChange, pageId }: Gall
     const newIndex = direction === "up" ? index - 1 : index + 1;
     if (newIndex < 0 || newIndex >= images.length) return;
     const updated = [...images];
-    [updated[index], updated[newIndex]] = [updated[newIndex], updated[index]];
+    const current = updated[index];
+    const swap = updated[newIndex];
+    if (!current || !swap) return;
+    updated[index] = swap;
+    updated[newIndex] = current;
     onContentChange({ images: updated });
   };
 

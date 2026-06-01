@@ -9,7 +9,7 @@ const HighlightsSection = lazy(() => import("./HighlightsSection") as Promise<{ 
 const InfoSection = lazy(() => import("./InfoSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
 const AttributesSection = lazy(() => import("./AttributesSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
 const TestimonialsSection = lazy(() => import("./TestimonialsSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
-const BlogSection = lazy(() => import("./BlogSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
+const BlogSection = lazy(() => import("./BlogSection") as unknown as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
 const CountdownSection = lazy(() => import("./CountdownSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
 const GallerySection = lazy(() => import("./GallerySection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
 const ImageSection = lazy(() => import("./ImageSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);

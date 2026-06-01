@@ -75,7 +75,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
 
   return (
     <div className="space-y-2">
-      <Accordion type="multiple" defaultValue={["import"]} className="space-y-2">
+      <Accordion multiple defaultValue={["import"]} className="space-y-2">
 
         {/* Full page import (v1) */}
         <AccordionItem value="import" className="border rounded-lg px-3">

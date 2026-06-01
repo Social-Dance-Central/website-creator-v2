@@ -75,9 +75,8 @@ export default function AttributesEditor({ content, onContentChange }: Attribute
       <div className="space-y-2">
         <Label>Alignment</Label>
         <ToggleGroup
-          type="single"
-          value={alignment}
-          onValueChange={(v) => { onContentChange({ alignment: v }); }}
+          value={[alignment]}
+          onValueChange={(v) => { onContentChange({ alignment: v[0] ?? alignment }); }}
           className="justify-start"
         >
           <ToggleGroupItem value="left"><AlignLeft className="h-4 w-4" /></ToggleGroupItem>
@@ -91,10 +90,8 @@ export default function AttributesEditor({ content, onContentChange }: Attribute
       <div className="space-y-2">
         <div className="flex gap-2">
           <Popover open={iconPickerOpen} onOpenChange={setIconPickerOpen}>
-            <PopoverTrigger asChild>
-              <Button type="button" size="sm" variant="outline" className="px-2">
-                <SelectedIcon className="h-4 w-4" />
-              </Button>
+            <PopoverTrigger render={<Button type="button" size="sm" variant="outline" className="px-2" />}>
+              <SelectedIcon className="h-4 w-4" />
             </PopoverTrigger>
             <PopoverContent className="w-72 p-2" align="start">
               <ScrollArea className="h-48">
@@ -141,10 +138,10 @@ export default function AttributesEditor({ content, onContentChange }: Attribute
             return (
               <Badge key={index} variant="secondary" className="gap-2 pr-1">
                 <Popover open={editingIndex === index} onOpenChange={(open) => { setEditingIndex(open ? index : null); }}>
-                  <PopoverTrigger asChild>
-                    <button type="button" className="hover:text-primary transition-colors">
-                      <IconComponent className="h-3 w-3" />
-                    </button>
+                  <PopoverTrigger
+                    render={<button type="button" className="hover:text-primary transition-colors" />}
+                  >
+                    <IconComponent className="h-3 w-3" />
                   </PopoverTrigger>
                   <PopoverContent className="w-64 p-2" align="start">
                     <div className="grid grid-cols-6 gap-1">
@@ -165,14 +162,16 @@ export default function AttributesEditor({ content, onContentChange }: Attribute
                 </Popover>
                 {attr.label}
                 <Popover open={editingUrlIndex === index} onOpenChange={(open) => { setEditingUrlIndex(open ? index : null); }}>
-                  <PopoverTrigger asChild>
-                    <button
-                      type="button"
-                      className={`transition-colors ${attr.url ? "text-primary" : "text-muted-foreground hover:text-primary"}`}
-                      title={attr.url ?? "Add link"}
-                    >
-                      <ExternalLink className="h-3 w-3" />
-                    </button>
+                  <PopoverTrigger
+                    render={
+                      <button
+                        type="button"
+                        className={`transition-colors ${attr.url ? "text-primary" : "text-muted-foreground hover:text-primary"}`}
+                        title={attr.url ?? "Add link"}
+                      />
+                    }
+                  >
+                    <ExternalLink className="h-3 w-3" />
                   </PopoverTrigger>
                   <PopoverContent className="w-64 p-3" align="start">
                     <div className="space-y-2">

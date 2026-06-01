@@ -58,7 +58,7 @@ export default function LinksEditor({ content, onContentChange, sections }: Link
                 </Button>
               </div>
 
-              <Select value={link.type} onValueChange={(v) => { updateLink(index, "type", v); }}>
+              <Select value={link.type} onValueChange={(v) => { updateLink(index, "type", v ?? ""); }}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -72,7 +72,7 @@ export default function LinksEditor({ content, onContentChange, sections }: Link
               {link.type === "scroll" && sections && sections.length > 0 ? (
                 <Select
                   value={link.target}
-                  onValueChange={(v) => { updateLink(index, "target", v); }}
+                  onValueChange={(v) => { updateLink(index, "target", v ?? ""); }}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Select a section" />

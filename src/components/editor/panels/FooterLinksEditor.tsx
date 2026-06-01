@@ -101,7 +101,7 @@ export function FooterLinksEditor({ page, storeApi }: FooterLinksEditorProps) {
                 <Label htmlFor={`${uid}-${String(index)}-type`} className="text-xs">Link Type</Label>
                 <Select
                   value={link.type}
-                  onValueChange={(v) => { updateLink(index, "type", v); }}
+                  onValueChange={(v) => { updateLink(index, "type", v ?? ""); }}
                 >
                   <SelectTrigger id={`${uid}-${String(index)}-type`}>
                     <SelectValue />

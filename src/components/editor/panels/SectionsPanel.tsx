@@ -159,9 +159,11 @@ function SortableSectionCard({ section, page, storeApi, pageId }: SortableSectio
     const i = ids.indexOf(section.id);
     const j = i + dir;
     if (i === -1 || j < 0 || j >= ids.length) return;
-    const swapped = ids[j];
-    ids[j] = ids[i];
-    ids[i] = swapped;
+    const a = ids[i];
+    const b = ids[j];
+    if (a === undefined || b === undefined) return;
+    ids[j] = a;
+    ids[i] = b;
     storeApi.getState().reorderSections(ids);
   };
 
@@ -238,10 +240,10 @@ function SortableSectionCard({ section, page, storeApi, pageId }: SortableSectio
                       className="font-medium h-8 flex-1"
                     />
                     <ToggleGroup
-                      type="single"
-                      value={section.title_alignment ?? "left"}
+                      value={[section.title_alignment ?? "left"]}
                       onValueChange={(value) => {
-                        if (value.length > 0) upSection({ title_alignment: value as "left" | "center" | "right" });
+                        const next = value[value.length - 1];
+                        if (next) upSection({ title_alignment: next as "left" | "center" | "right" });
                       }}
                       className="shrink-0"
                     >
@@ -286,7 +288,7 @@ function SortableSectionCard({ section, page, storeApi, pageId }: SortableSectio
                   <Copy className="h-4 w-4" />
                 </Button>
                 <AlertDialog>
-                  <AlertDialogTrigger asChild>
+                  <AlertDialogTrigger render={
                     <Button
                       variant="ghost"
                       size="icon"
@@ -295,7 +297,7 @@ function SortableSectionCard({ section, page, storeApi, pageId }: SortableSectio
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
-                  </AlertDialogTrigger>
+                  } />
                   <AlertDialogContent>
                     <AlertDialogHeader>
                       <AlertDialogTitle>Delete this section?</AlertDialogTitle>
@@ -357,12 +359,12 @@ function SortableSectionCard({ section, page, storeApi, pageId }: SortableSectio
 
             {/* Edit Content */}
             <Collapsible open={isExpanded} onOpenChange={setIsExpanded}>
-              <CollapsibleTrigger asChild>
+              <CollapsibleTrigger render={
                 <Button variant="outline" size="sm" className="w-full">
                   <ChevronDown className={cn("h-4 w-4 mr-2 transition-transform", isExpanded && "rotate-180")} />
                   Edit Content
                 </Button>
-              </CollapsibleTrigger>
+              } />
               <CollapsibleContent className="pt-4 space-y-4">
                 <div className={cn(
                   "flex items-center gap-2 p-2 rounded-lg",
