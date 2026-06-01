@@ -81,10 +81,7 @@ function collectFilesRecursive(
 
 // ── Root-level component files ────────────────────────────────────────────────
 
-const ROOT_COMPONENT_FILES = [
-  "src/components/PublicLanding.tsx",
-  "src/components/SectionPageContent.tsx",
-];
+const ROOT_COMPONENT_FILES: string[] = [];
 
 // ── Component swaps ───────────────────────────────────────────────────────────
 
@@ -227,6 +224,86 @@ export function collectLibFiles(projectRoot: string): InMemoryFile[] {
 }
 
 /**
+ * Export-safe root-level lib files (in src/lib/, NOT src/lib/public/).
+ * Each has been verified to avoid editor-only deps (supabase, zustand, immer,
+ * tanstack, @/store, etc.). zod/dompurify are export deps; clsx/tailwind-merge
+ * are runtime deps already present in the export.
+ */
+const ROOT_LIB_FILES = [
+  "src/lib/utils.ts",
+  "src/lib/colors.ts",
+  "src/lib/logger.ts",
+  "src/lib/storage.ts",
+  "src/lib/sanitize.ts",
+];
+
+/**
+ * Collect export-safe root-level lib files (src/lib/*.ts).
+ */
+export function collectRootLibFiles(projectRoot: string): InMemoryFile[] {
+  const files: InMemoryFile[] = [];
+
+  for (const libFile of ROOT_LIB_FILES) {
+    const fullPath = join(projectRoot, libFile);
+    if (existsSync(fullPath)) {
+      try {
+        let content = readFileSync(fullPath, "utf8");
+        content = applyImportTransforms(content);
+        files.push({ path: libFile, content, encoding: "utf8" });
+      } catch (error) {
+        console.warn(`Failed to read root lib file: ${fullPath}`, error);
+      }
+    }
+  }
+
+  return files;
+}
+
+/**
+ * Collect constant files — recursively scans src/constants/
+ */
+export function collectConstantFiles(projectRoot: string): InMemoryFile[] {
+  const files: InMemoryFile[] = [];
+  const constantsDir = join(projectRoot, "src/constants");
+  const srcDir = join(projectRoot, "src");
+  const collected = collectFilesRecursive(constantsDir, srcDir);
+
+  for (const { relativePath, absolutePath } of collected) {
+    try {
+      let content = readFileSync(absolutePath, "utf8");
+      content = applyImportTransforms(content);
+      files.push({ path: `src/${relativePath}`, content, encoding: "utf8" });
+    } catch (error) {
+      console.warn(`Failed to read constant file: ${absolutePath}`, error);
+    }
+  }
+
+  return files;
+}
+
+/**
+ * Collect shared component files — recursively scans src/components/shared/
+ */
+export function collectSharedComponentFiles(projectRoot: string): InMemoryFile[] {
+  const files: InMemoryFile[] = [];
+  const sharedDir = join(projectRoot, "src/components/shared");
+  const srcDir = join(projectRoot, "src");
+  const collected = collectFilesRecursive(sharedDir, srcDir);
+
+  for (const { relativePath, absolutePath } of collected) {
+    try {
+      let content = readFileSync(absolutePath, "utf8");
+      content = applyImportTransforms(content);
+      files.push({ path: `src/${relativePath}`, content, encoding: "utf8" });
+    } catch (error) {
+      console.warn(`Failed to read shared component file: ${absolutePath}`, error);
+    }
+  }
+
+  return files;
+}
+
+/**
  * Collect hook files — recursively scans src/hooks/public/, swaps form + mobile
  */
 export function collectHookFiles(projectRoot: string): InMemoryFile[] {
@@ -289,17 +366,18 @@ export function collectHookFiles(projectRoot: string): InMemoryFile[] {
 export function collectTypeFiles(projectRoot: string): InMemoryFile[] {
   const files: InMemoryFile[] = [];
 
-  const typeFiles = ["src/types/page.ts", "src/types/blog.ts"];
+  // v2 keeps all shared types in the barrel src/types/index.ts (+ any other
+  // .ts files in src/types/). Collect every .ts file under src/types/.
+  const typesDir = join(projectRoot, "src/types");
+  const collected = collectFilesRecursive(typesDir, join(projectRoot, "src"));
 
-  for (const typeFile of typeFiles) {
-    const fullPath = join(projectRoot, typeFile);
-    if (existsSync(fullPath)) {
-      try {
-        const content = readFileSync(fullPath, "utf8");
-        files.push({ path: typeFile, content, encoding: "utf8" });
-      } catch (error) {
-        console.warn(`Failed to read type file: ${fullPath}`, error);
-      }
+  for (const { relativePath, absolutePath } of collected) {
+    try {
+      let content = readFileSync(absolutePath, "utf8");
+      content = applyImportTransforms(content);
+      files.push({ path: `src/${relativePath}`, content, encoding: "utf8" });
+    } catch (error) {
+      console.warn(`Failed to read type file: ${absolutePath}`, error);
     }
   }
 

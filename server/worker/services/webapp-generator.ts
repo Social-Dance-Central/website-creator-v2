@@ -12,6 +12,9 @@ import {
   collectPublicComponentFiles,
   collectUIComponentFiles,
   collectLibFiles,
+  collectRootLibFiles,
+  collectConstantFiles,
+  collectSharedComponentFiles,
   collectHookFiles,
   collectTypeFiles,
   collectStaticAssets,
@@ -23,8 +26,6 @@ import {
   VITE_CONFIG,
   TSCONFIG,
   TSCONFIG_NODE,
-  POSTCSS_CONFIG,
-  TAILWIND_CONFIG,
   SERVER_JS,
   MAIN_TSX,
   SITE_CONFIG,
@@ -117,7 +118,7 @@ export function extractChildPages(
 function generatePageDataFile(pageData: Record<string, unknown>): InMemoryFile {
   const sanitized = sanitizeForExport(pageData) as Record<string, unknown>;
   const content = `// Auto-generated - do not edit
-import type { Page } from "@/types/page";
+import type { Page } from "@/types";
 
 export const pageData: Page = ${JSON.stringify(sanitized, null, 2)} as Page;
 `;
@@ -127,7 +128,7 @@ export const pageData: Page = ${JSON.stringify(sanitized, null, 2)} as Page;
 function generateBlogDataFile(blogData: Array<Record<string, unknown>>): InMemoryFile {
   const sanitized = blogData.map((post) => sanitizeForExport(post));
   const content = `// Auto-generated - do not edit
-import type { BlogPost } from "@/types/blog";
+import type { BlogPost } from "@/types";
 
 export const blogPosts: BlogPost[] = ${JSON.stringify(sanitized, null, 2)} as BlogPost[];
 
@@ -182,8 +183,6 @@ export async function generateWebapp(
       { path: "vite.config.ts", content: VITE_CONFIG, encoding: "utf8" },
       { path: "tsconfig.json", content: TSCONFIG, encoding: "utf8" },
       { path: "tsconfig.node.json", content: TSCONFIG_NODE, encoding: "utf8" },
-      { path: "postcss.config.js", content: POSTCSS_CONFIG, encoding: "utf8" },
-      { path: "tailwind.config.ts", content: TAILWIND_CONFIG, encoding: "utf8" },
       { path: "server.js", content: SERVER_JS, encoding: "utf8" },
       { path: "src/main.tsx", content: MAIN_TSX, encoding: "utf8" },
       { path: "src/lib/site-config.ts", content: SITE_CONFIG, encoding: "utf8" },
@@ -267,12 +266,24 @@ export async function generateWebapp(
     files.push(...uiComponents);
     console.log(`  - Collected ${uiComponents.length.toString()} UI components`);
 
+    const sharedComponents = collectSharedComponentFiles(projectRoot);
+    files.push(...sharedComponents);
+    console.log(`  - Collected ${sharedComponents.length.toString()} shared components`);
+
     // ── Step 7: Lib files ─────────────────────────────────────────────────────
     console.log("[webapp-generator] Step 7: Collecting lib files...");
 
     const libFiles = collectLibFiles(projectRoot);
     files.push(...libFiles);
     console.log(`  - Collected ${libFiles.length.toString()} lib files`);
+
+    const rootLibFiles = collectRootLibFiles(projectRoot);
+    files.push(...rootLibFiles);
+    console.log(`  - Collected ${rootLibFiles.length.toString()} root lib files`);
+
+    const constantFiles = collectConstantFiles(projectRoot);
+    files.push(...constantFiles);
+    console.log(`  - Collected ${constantFiles.length.toString()} constant files`);
 
     // ── Step 8: Hook files ────────────────────────────────────────────────────
     console.log("[webapp-generator] Step 8: Collecting hook files...");
