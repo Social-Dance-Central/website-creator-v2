@@ -81,7 +81,7 @@ export function SocialLinksEditor({ page, storeApi }: SocialLinksEditorProps) {
                   value={link.platform}
                   onValueChange={(v) => { updateLink(index, "platform", v); }}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={`Social link ${String(index + 1)} platform`}>
                     <div className="flex items-center gap-2">
                       {platformIcon(link.platform)}
                       <SelectValue />
@@ -103,6 +103,7 @@ export function SocialLinksEditor({ page, storeApi }: SocialLinksEditorProps) {
                   value={link.url}
                   onChange={(e) => { updateLink(index, "url", e.target.value); }}
                   placeholder="https://..."
+                  aria-label={`Social link ${String(index + 1)} URL`}
                 />
               </div>
               <Button

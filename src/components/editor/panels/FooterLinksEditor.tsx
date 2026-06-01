@@ -3,6 +3,7 @@
  * @description Add/remove footer links (label, type: url/internal, target).
  */
 
+import { useId } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,6 +25,7 @@ interface FooterLinksEditorProps {
 }
 
 export function FooterLinksEditor({ page, storeApi }: FooterLinksEditorProps) {
+  const uid = useId();
   const links: FooterLink[] = page.footer_links ?? [];
 
   const save = (updated: FooterLink[]) => {
@@ -86,8 +88,9 @@ export function FooterLinksEditor({ page, storeApi }: FooterLinksEditorProps) {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-xs">Label</Label>
+                <Label htmlFor={`${uid}-${String(index)}-label`} className="text-xs">Label</Label>
                 <Input
+                  id={`${uid}-${String(index)}-label`}
                   value={link.label}
                   onChange={(e) => { updateLink(index, "label", e.target.value); }}
                   placeholder="e.g., Terms & Conditions"
@@ -95,12 +98,12 @@ export function FooterLinksEditor({ page, storeApi }: FooterLinksEditorProps) {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-xs">Link Type</Label>
+                <Label htmlFor={`${uid}-${String(index)}-type`} className="text-xs">Link Type</Label>
                 <Select
                   value={link.type}
                   onValueChange={(v) => { updateLink(index, "type", v); }}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id={`${uid}-${String(index)}-type`}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -111,8 +114,9 @@ export function FooterLinksEditor({ page, storeApi }: FooterLinksEditorProps) {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-xs">{link.type === "url" ? "URL" : "Target"}</Label>
+                <Label htmlFor={`${uid}-${String(index)}-target`} className="text-xs">{link.type === "url" ? "URL" : "Target"}</Label>
                 <Input
+                  id={`${uid}-${String(index)}-target`}
                   value={link.target}
                   onChange={(e) => { updateLink(index, "target", e.target.value); }}
                   placeholder={link.type === "url" ? "https://example.com/terms" : "/page-slug"}

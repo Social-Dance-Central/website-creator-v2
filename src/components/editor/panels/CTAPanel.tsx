@@ -31,11 +31,13 @@ interface CTAPanelProps {
 }
 
 function TargetInput({
+  id,
   ctaType,
   value,
   sections,
   onChange,
 }: {
+  id: string;
   ctaType: string;
   value: string;
   sections: Section[];
@@ -44,7 +46,7 @@ function TargetInput({
   if (ctaType === "scroll-to-section") {
     return (
       <Select value={value} onValueChange={onChange}>
-        <SelectTrigger>
+        <SelectTrigger id={id}>
           <SelectValue placeholder="Select a section..." />
         </SelectTrigger>
         <SelectContent>
@@ -64,6 +66,7 @@ function TargetInput({
 
   return (
     <Input
+      id={id}
       value={value}
       onChange={(e) => { onChange(e.target.value); }}
       placeholder={ctaType === "whatsapp" ? "+1234567890" : "https://..."}
@@ -130,8 +133,9 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
           </div>
 
           <div className="space-y-2">
-            <Label>{mainCtaType === "whatsapp" ? "Phone Number" : mainCtaType === "scroll-to-section" ? "Select Section" : "Target URL"}</Label>
+            <Label htmlFor="main_cta_target">{mainCtaType === "whatsapp" ? "Phone Number" : mainCtaType === "scroll-to-section" ? "Select Section" : "Target URL"}</Label>
             <TargetInput
+              id="main_cta_target"
               ctaType={mainCtaType}
               value={tv("main_cta_target")}
               sections={visibleSections}
@@ -167,8 +171,9 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
           {page.show_bottom_cta !== false && (
             <div className="space-y-3 pt-2 border-t">
               <div className="space-y-2">
-                <Label>Heading</Label>
+                <Label htmlFor="bottom_cta_heading">Heading</Label>
                 <Input
+                  id="bottom_cta_heading"
                   value={tv("bottom_cta_heading")}
                   onChange={(e) => { setT("bottom_cta_heading", e.target.value); }}
                   placeholder="Ready to Join?"
@@ -176,8 +181,9 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
               </div>
 
               <div className="space-y-2">
-                <Label>Description</Label>
+                <Label htmlFor="bottom_cta_description">Description</Label>
                 <Textarea
+                  id="bottom_cta_description"
                   value={tv("bottom_cta_description")}
                   onChange={(e) => { setT("bottom_cta_description", e.target.value); }}
                   placeholder="Don't miss out on this amazing experience."
@@ -186,8 +192,9 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
               </div>
 
               <div className="space-y-2">
-                <Label>Button Label</Label>
+                <Label htmlFor="bottom_cta_label">Button Label</Label>
                 <Input
+                  id="bottom_cta_label"
                   value={tv("bottom_cta_label")}
                   onChange={(e) => { setT("bottom_cta_label", e.target.value); }}
                   placeholder={page.main_cta_label ?? "Get Started"}
@@ -196,12 +203,12 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
               </div>
 
               <div className="space-y-2">
-                <Label>Action Type</Label>
+                <Label htmlFor="bottom_cta_type">Action Type</Label>
                 <Select
                   value={bottomCtaType}
                   onValueChange={(v) => { up({ bottom_cta_type: v }); }}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="bottom_cta_type">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -213,8 +220,9 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
               </div>
 
               <div className="space-y-2">
-                <Label>Target</Label>
+                <Label htmlFor="bottom_cta_target">Target</Label>
                 <TargetInput
+                  id="bottom_cta_target"
                   ctaType={bottomCtaType}
                   value={tv("bottom_cta_target")}
                   sections={visibleSections}
@@ -223,12 +231,12 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
               </div>
 
               <div className="space-y-2 pt-2 border-t">
-                <Label>Background Style</Label>
+                <Label htmlFor="bottom_cta_bg_type">Background Style</Label>
                 <Select
                   value={page.bottom_cta_bg_type ?? "default"}
                   onValueChange={(v) => { up({ bottom_cta_bg_type: v }); }}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="bottom_cta_bg_type">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -246,11 +254,13 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
                       value={page.bottom_cta_bg_color ?? "#1f2937"}
                       onChange={(e) => { up({ bottom_cta_bg_color: e.target.value }); }}
                       className="w-12 h-9 p-1 cursor-pointer"
+                      aria-label="Background color"
                     />
                     <Input
                       value={page.bottom_cta_bg_color ?? "#1f2937"}
                       onChange={(e) => { up({ bottom_cta_bg_color: e.target.value }); }}
                       placeholder="#1f2937"
+                      aria-label="Background color hex value"
                     />
                   </div>
                 )}
@@ -260,15 +270,15 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
                     <div className="space-y-1">
                       <Label className="text-xs">Start</Label>
                       <div className="flex gap-1">
-                        <Input type="color" value={page.bottom_cta_bg_gradient_start ?? "#3b82f6"} onChange={(e) => { up({ bottom_cta_bg_gradient_start: e.target.value }); }} className="w-9 h-8 p-1" />
-                        <Input value={page.bottom_cta_bg_gradient_start ?? "#3b82f6"} onChange={(e) => { up({ bottom_cta_bg_gradient_start: e.target.value }); }} className="flex-1 text-xs" />
+                        <Input type="color" value={page.bottom_cta_bg_gradient_start ?? "#3b82f6"} onChange={(e) => { up({ bottom_cta_bg_gradient_start: e.target.value }); }} className="w-9 h-8 p-1" aria-label="Gradient start color" />
+                        <Input value={page.bottom_cta_bg_gradient_start ?? "#3b82f6"} onChange={(e) => { up({ bottom_cta_bg_gradient_start: e.target.value }); }} className="flex-1 text-xs" aria-label="Gradient start color hex value" />
                       </div>
                     </div>
                     <div className="space-y-1">
                       <Label className="text-xs">End</Label>
                       <div className="flex gap-1">
-                        <Input type="color" value={page.bottom_cta_bg_gradient_end ?? "#8b5cf6"} onChange={(e) => { up({ bottom_cta_bg_gradient_end: e.target.value }); }} className="w-9 h-8 p-1" />
-                        <Input value={page.bottom_cta_bg_gradient_end ?? "#8b5cf6"} onChange={(e) => { up({ bottom_cta_bg_gradient_end: e.target.value }); }} className="flex-1 text-xs" />
+                        <Input type="color" value={page.bottom_cta_bg_gradient_end ?? "#8b5cf6"} onChange={(e) => { up({ bottom_cta_bg_gradient_end: e.target.value }); }} className="w-9 h-8 p-1" aria-label="Gradient end color" />
+                        <Input value={page.bottom_cta_bg_gradient_end ?? "#8b5cf6"} onChange={(e) => { up({ bottom_cta_bg_gradient_end: e.target.value }); }} className="flex-1 text-xs" aria-label="Gradient end color hex value" />
                       </div>
                     </div>
                   </div>
@@ -319,8 +329,9 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
           {page.show_floating_cta && (
             <div className="space-y-3 pt-2 border-t">
               <div className="space-y-2">
-                <Label>Button Label</Label>
+                <Label htmlFor="floating_cta_label">Button Label</Label>
                 <Input
+                  id="floating_cta_label"
                   value={tv("floating_cta_label")}
                   onChange={(e) => { setT("floating_cta_label", e.target.value); }}
                   placeholder={page.main_cta_label ?? "Get Started"}
@@ -329,12 +340,12 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
               </div>
 
               <div className="space-y-2">
-                <Label>Action Type</Label>
+                <Label htmlFor="floating_cta_type">Action Type</Label>
                 <Select
                   value={floatingCtaType}
                   onValueChange={(v) => { up({ floating_cta_type: v }); }}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="floating_cta_type">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -346,8 +357,9 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
               </div>
 
               <div className="space-y-2">
-                <Label>Target</Label>
+                <Label htmlFor="floating_cta_target">Target</Label>
                 <TargetInput
+                  id="floating_cta_target"
                   ctaType={floatingCtaType}
                   value={tv("floating_cta_target")}
                   sections={visibleSections}
