@@ -182,76 +182,94 @@ export async function handleGenerateExport(jobId: string): Promise<void> {
     const targetRepo = (jobRow.target_repo as string | null) ?? null;
     console.log(`[generate-export] Fetching page data for page: ${pageId}`);
 
-    // 3. Assemble the full page from the underlying tables.
-    //    The worker uses the service-role client (no auth.uid()), so it cannot
-    //    call the SECURITY DEFINER get_full_page RPC. Instead we query the
-    //    tables directly (service role bypasses RLS) and rebuild the same
-    //    RpcFullPage structure get_full_page returns, then run it through the
-    //    same adapter the editor uses (rpcResponseToAppPage).
+    // 3. Assemble the full page (the same shape the editor's get_full_page RPC
+    //    returns), then run it through the shared adapter (rpcResponseToAppPage).
+    //    Primary path: the ungated, service-role-only `get_full_page_service`
+    //    RPC, which single-sources the assembly SQL with `get_full_page`.
+    //    Fallback: query the tables directly (used only if that RPC isn't
+    //    deployed yet — the migration is applied manually). Either way the
+    //    worker's service-role client bypasses RLS, so it gets all the data.
     type QueryResult<T> = { data: T | null; error: { message: string } | null };
     type SectionWithTranslations = DbSection & {
       section_translations?: RpcSectionEntry["translations"] | null;
     };
 
-    const [pageResult, settingsResult, sectionsResult, translationsResult] = await Promise.all([
-      supabase.from("pages_v2").select("*").eq("id", pageId).single() as unknown as Promise<
-        QueryResult<RpcPageRow>
-      >,
-      supabase
-        .from("page_settings")
-        .select("*")
-        .eq("page_id", pageId)
-        .maybeSingle() as unknown as Promise<QueryResult<Record<string, unknown>>>,
-      supabase
-        .from("sections")
-        .select("*, section_translations(*)")
-        .eq("page_id", pageId)
-        .order("sort_order", { ascending: true }) as unknown as Promise<
-        QueryResult<SectionWithTranslations[]>
-      >,
-      supabase
-        .from("page_translations")
-        .select("*")
-        .eq("page_id", pageId) as unknown as Promise<QueryResult<RpcTranslationRow[]>>,
-    ]);
+    let rpc: RpcFullPage;
 
-    if (!pageResult.data) {
-      const errMsg = pageResult.error ? `: ${pageResult.error.message}` : "";
-      throw new Error(`Page not found: ${pageId}${errMsg}`);
-    }
+    const svc = (await supabase.rpc("get_full_page_service", {
+      p_page_id: pageId,
+    })) as { data: unknown; error: { message: string } | null };
 
-    // settings: drop password_hash, matching get_full_page's `- 'password_hash'`.
-    let settings: RpcSettingsRow | null = null;
-    if (settingsResult.data) {
-      const rest = Object.fromEntries(
-        Object.entries(settingsResult.data).filter(([k]) => k !== "password_hash"),
-      );
-      settings = rest as unknown as RpcSettingsRow;
-    }
+    if (!svc.error && svc.data) {
+      // The RPC returns the full RpcFullPage shape directly. Blog data files are
+      // generated from the separate published-blog fetch below, so keep
+      // blog_posts empty here to match the fallback path's behaviour.
+      rpc = { ...(svc.data as RpcFullPage), blog_posts: [] };
+    } else {
+      if (svc.error) {
+        console.warn(
+          `[generate-export] get_full_page_service unavailable (${svc.error.message}); falling back to direct table queries`,
+        );
+      }
 
-    // sections: split the nested section_translations off each row to match the
-    // get_full_page shape `{ section: <row>, translations: [...] }`.
-    const sections: RpcSectionEntry[] = (sectionsResult.data ?? []).map((row) => {
-      const { section_translations, ...section } = row;
-      return {
-        section: section as unknown as DbSection,
-        translations: section_translations ?? [],
+      const [pageResult, settingsResult, sectionsResult, translationsResult] = await Promise.all([
+        supabase.from("pages_v2").select("*").eq("id", pageId).single() as unknown as Promise<
+          QueryResult<RpcPageRow>
+        >,
+        supabase
+          .from("page_settings")
+          .select("*")
+          .eq("page_id", pageId)
+          .maybeSingle() as unknown as Promise<QueryResult<Record<string, unknown>>>,
+        supabase
+          .from("sections")
+          .select("*, section_translations(*)")
+          .eq("page_id", pageId)
+          .order("sort_order", { ascending: true }) as unknown as Promise<
+          QueryResult<SectionWithTranslations[]>
+        >,
+        supabase
+          .from("page_translations")
+          .select("*")
+          .eq("page_id", pageId) as unknown as Promise<QueryResult<RpcTranslationRow[]>>,
+      ]);
+
+      if (!pageResult.data) {
+        const errMsg = pageResult.error ? `: ${pageResult.error.message}` : "";
+        throw new Error(`Page not found: ${pageId}${errMsg}`);
+      }
+
+      // settings: drop password_hash, matching get_full_page's `- 'password_hash'`.
+      let settings: RpcSettingsRow | null = null;
+      if (settingsResult.data) {
+        const rest = Object.fromEntries(
+          Object.entries(settingsResult.data).filter(([k]) => k !== "password_hash"),
+        );
+        settings = rest as unknown as RpcSettingsRow;
+      }
+
+      // sections: split the nested section_translations off each row to match the
+      // get_full_page shape `{ section: <row>, translations: [...] }`.
+      const sections: RpcSectionEntry[] = (sectionsResult.data ?? []).map((row) => {
+        const { section_translations, ...section } = row;
+        return {
+          section: section as unknown as DbSection,
+          translations: section_translations ?? [],
+        };
+      });
+
+      rpc = {
+        page: pageResult.data,
+        settings,
+        sections,
+        translations: translationsResult.data ?? [],
+        blog_posts: [],
       };
-    });
-
-    const rpc: RpcFullPage = {
-      page: pageResult.data,
-      settings,
-      sections,
-      translations: translationsResult.data ?? [],
-      // blog data files are generated from the separate published-blog fetch below.
-      blog_posts: [],
-    };
+    }
 
     const pageData: Record<string, unknown> = rpcResponseToAppPage(rpc);
-    console.log(
-      `[generate-export] Assembled page with ${sections.length.toString()} sections`,
-    );
+    const sectionCount = (pageData.sections as unknown[] | undefined)?.length ?? 0;
+    console.log(`[generate-export] Assembled page with ${sectionCount.toString()} sections`);
 
     // 4. Fetch blog data (optional — empty if no blog table or no posts)
     let blogData: Array<Record<string, unknown>> = [];
