@@ -1,0 +1,126 @@
+# Publish / Export Pipeline
+
+How the **Publish** button turns a page into a standalone website and pushes it to GitHub — plus the operational gotchas that bite (most of which caused real production incidents). Read this before touching the export worker, the GitHub integration, or the Railway deploy config.
+
+## Overview
+
+```
+Browser (editor)
+  │  click "Publish Changes"  (src/components/editor/EditorLayout.tsx → useExport)
+  ▼
+POST /api/v1/exports                         [WEB service]
+  │  1. insert row into export_jobs (Supabase, via service-role client)
+  │  2. pgboss.send("generate-export", { jobId })
+  ▼
+┌──────────────────────────────────────────────┐
+│  POSTGRES (Supabase)  ← the ONLY link between │
+│  • pgboss.* queue tables    web and worker    │
+│  • export_jobs (status)                       │
+└──────────────────────────────────────────────┘
+  ▲                                   │
+  │ status updates                    │ pgboss.work() claims the job
+  │                                   ▼
+generate-export                          [WORKER service]
+  │  read page from pages_v2, generate a Vite/React app (≈130 files),
+  │  upload artifacts to R2, status → "generated"
+  │  if the page has a target repo → pgboss.send("push-to-github", …)
+  ▼
+push-to-github                           [WORKER service]
+  │  GitHub App token → push files to <owner>/<repo>@main, status → "done"
+  ▼
+Browser polls GET /api/v1/exports/:id  →  "Published successfully" toast
+```
+
+Status lifecycle: `queued → generating → generated → pushing → done` (or `failed`). If the page has **no** target repo, `generated` is the terminal success state.
+
+## Deployment topology (Railway, two services, same repo)
+
+| Service | Config file | Start command | Purpose |
+|---|---|---|---|
+| **web** | `railway.toml` (default) | `npm run start:web` | Editor + API; enqueues jobs |
+| **worker** | `railway.worker.toml` | `npm run start:worker` | Processes the export queue |
+
+- The worker service **must** have its Railway "config file path" set to `railway.worker.toml`, otherwise it falls back to `railway.toml` and runs a second web server (no worker → jobs sit at `queued` forever).
+- Builder is **Railpack** (`railpack.json` pins Node 24); Nixpacks was removed.
+- A single-container alternative exists (`npm run start:all` → `server/start-all.mjs`, which keeps web up even if the worker dies) but the deployed layout is two services.
+- The worker has **no business HTTP surface**, so it runs a tiny liveness server (`server/worker/index.ts`) answering `200` on `/api/v1/health`; `railway.worker.toml` points its healthcheck there. Without it Railway marks the deploy unhealthy and recycles it every ~5 min.
+
+## Required environment variables
+
+Railway does **not** share env vars across services — set them on each.
+
+| Variable | web | worker | Notes |
+|---|:--:|:--:|---|
+| `VITE_SUPABASE_URL` | ✅ | ✅ | |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | ✅ | ✅ | anon key; baked into exported sites |
+| `SUPABASE_SERVICE_ROLE_KEY` | ✅ (required at boot) | ✅ | **never** `VITE_`-prefixed (Vite would inline it into the public bundle) |
+| `DATABASE_URL` | ✅ | ✅ | **must be identical on both** — see below |
+| `GITHUB_APP_ID` / `GITHUB_APP_PRIVATE_KEY` / `GITHUB_APP_INSTALLATION_ID` | optional (repo-exists check) | ✅ (push) | |
+| `R2_ENDPOINT` / `R2_ACCESS_KEY` / `R2_SECRET_KEY` / `R2_EXPORTS_BUCKET` | – | optional | artifact storage; without it files stay in `/tmp` |
+| `RESEND_API_KEY` | optional | – | **not used by the worker** (only baked into exported sites) |
+
+## Gotchas (the expensive ones)
+
+### `DATABASE_URL` must be the Supabase **session pooler**, and identical on both services
+- Use `postgresql://postgres.<ref>:<password>@aws-<n>-<region>.pooler.supabase.com:5432/postgres` (**session** mode, port 5432 on the pooler host).
+- **Not** the direct connection (`db.<ref>.supabase.co:5432`) — it's IPv6-only and times out from Railway with `connect ETIMEDOUT …:5432` (Cloudflare IPs).
+- **Not** the transaction pooler (port 6543) — pg-boss needs session features.
+- Both services must use the **same** value. The pg-boss queue tables live in this database — it is the only channel between web and worker. If they differ, the web enqueues to one DB and the worker polls another → jobs never process.
+
+### pg-boss v10 does **not** auto-create queues
+`work()`/`send()` against a queue that was never created with `createQueue()` **silently no-op** (no error). Symptom: `export_jobs` rows pile up at `queued`, worker logs `Listening for jobs` but processes nothing, `pgboss.job` is empty, `pgboss.queue` has only `__pgboss__send-it`. Every `work()`/`send()` site calls idempotent `boss.createQueue(name)` first (`worker/index.ts`, `web/routes/exports.ts`, `worker/jobs/generate-export.ts`). pg-boss v10 columns are snake_case (`pgboss.job.created_on`).
+
+### `export_jobs` columns are `metadata` (jsonb) and `error_message` — not `result`/`error`
+The API/worker map these to `result`/`error` in code. Don't reintroduce the mismatch (it 404s the status endpoint and silently fails worker status writes).
+
+### The GitHub App cannot create repositories
+"SDC-Landing Editor" has `Contents: Read & Write` + "All repositories" but **no `Administration`** permission. So:
+- **Target repos must already exist** (create them in the org first), with an initialized `main` branch + at least one commit — an empty repo fails at `getBranchParentSha`. Auto-creation was removed; a missing repo fails the job with a clear message.
+- The editor's **Advanced panel** shows a green ✓ / red ✗ repo-existence check (`POST /api/v1/check-repo`) so users target existing repos.
+- The repo name is **trimmed** at every boundary — a pasted leading space once made the green tick pass (it trimmed) while the push 404'd (it didn't).
+- The publish **toast is intentionally generic** (no commit URLs, repo names, or raw errors — repos are private). Real errors live in the worker logs and `export_jobs.error_message`.
+
+### The static export generator must stay in sync with the app's structure
+The generator (`server/worker/services/{webapp-generator,file-collector,media-embedder}.ts` + `templates/scaffold.ts`) produces a standalone Vite/React app. It was ported from the v1 editor, so drift between it and the live app silently breaks the **exported** build (not the editor's):
+- **Dependencies** = the root `package.json` deps **minus** `EDITOR_ONLY_DEPENDENCIES` (a denylist in `scaffold.ts`). A runtime dep the export needs that's wrongly on the denylist → missing in the export. Conversely, a new dep used by a *public* component must exist in the root `package.json` (e.g. `date-fns`) to flow through.
+- **Collected files**: the file-collector only gathers specific trees — `src/components/{public,ui,shared}`, `src/lib/public` + an explicit `ROOT_LIB_FILES` allowlist, `src/hooks/public`, `src/constants`, `src/types`. A public component importing from anywhere else won't be bundled. **Every collected file must be export-safe** — no `@supabase/*`, `zustand`, `immer`, `@tanstack/*`, `@/store` imports (`applyImportTransforms` only strips Supabase imports).
+- The scaffold targets **Tailwind v4** (`@tailwindcss/vite` plugin; no `postcss.config`/`tailwind.config`), **react-router v7** (import from `react-router`, not `react-router-dom`), `Toaster` from `sonner`, and renders pages via the real `PublicLanding`/`SectionPagePreview` components.
+- The exported build is **`vite build` only** (no `tsc`) — the static site doesn't need type-checking.
+- FAQ/Breadcrumb JSON-LD is currently dropped (no v2 `seo/StructuredData` component); site/org/event and blog-post JSON-LD are still emitted.
+
+#### Validating export changes locally
+Generate a sample export and build it before shipping:
+```js
+// scratch harness (do not commit): run with `npx tsx`
+import { generateWebapp } from "./server/worker/services/webapp-generator.ts";
+// call with process.cwd() = repo root and R2_* env set (so it skips media download),
+// write result.files to a tmp dir, then:  cd <tmp> && npm install && npm run build
+```
+A clean `dist/` with 0 TS errors means the export is structurally complete.
+
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| `Error: Supabase service client not configured` on publish | `SUPABASE_SERVICE_ROLE_KEY` missing on **web** | set it (web refuses to boot without it now) |
+| `connect ETIMEDOUT …:5432` | `DATABASE_URL` is the direct connection | switch to the session pooler |
+| Job stuck at `queued`, worker idle | worker not running, or web/worker `DATABASE_URL` differ, or queues not created | check worker service config + same pooler URL on both |
+| `pgboss.queue` has only `__pgboss__send-it` | queues never created | ensure `createQueue` runs before `work`/`send` |
+| Job stuck at `pushing`, no logs | push interrupted by a redeploy | pg-boss retries after expiry; let deploys settle |
+| `Resource not accessible by integration` / "Repository … not found" | repo doesn't exist (App can't create it) | create the repo in the org first; check the green ✓ |
+| Exported repo's build fails (`TS2307`, missing module) | export generator out of sync with app structure | see "static export generator" above; validate locally |
+
+## Code map
+
+| Path | Role |
+|---|---|
+| `src/components/editor/EditorLayout.tsx`, `src/hooks/editor/use-export.ts` | Publish button + status polling |
+| `server/web/routes/exports.ts` | `POST/GET /api/v1/exports` (create job, enqueue, status) |
+| `server/web/routes/github.ts` | `POST /api/v1/check-repo` (green-tick check) |
+| `server/shared/github-auth.ts` | GitHub App JWT + installation token (web + worker) |
+| `server/worker/index.ts` | Worker entry, pg-boss setup, health server |
+| `server/worker/jobs/generate-export.ts` | Generate site, upload to R2, chain to push |
+| `server/worker/jobs/push-to-github.ts` | Push to the repo |
+| `server/worker/services/{webapp-generator,file-collector,media-embedder}.ts`, `templates/scaffold.ts` | The export generator |
+| `server/shared/env.ts`, `server/web/config/env.ts` | Env schemas |
+| `railway.toml`, `railway.worker.toml`, `railpack.json` | Deploy config |
