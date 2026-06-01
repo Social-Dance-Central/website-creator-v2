@@ -1,5 +1,6 @@
 import { ExternalLink, MessageCircle, ChevronDown } from "lucide-react";
-import { normalizeUrl } from "@/lib/public/url-utils";
+import { normalizeUrl, internalPathSlug } from "@/lib/public/url-utils";
+import { usePreviewNav, type PreviewNavigate } from "@/components/public/PreviewNavContext";
 
 interface LinkItem {
   label: string;
@@ -33,11 +34,18 @@ function getIcon(type: string) {
   }
 }
 
-function handleLinkClick(link: LinkItem) {
+function handleLinkClick(link: LinkItem, previewNavigate: PreviewNavigate | null) {
   switch (link.type) {
-    case "url":
+    case "url": {
+      // In the editor preview, internal-page targets switch the preview pane.
+      const slug = internalPathSlug(link.target);
+      if (previewNavigate && slug !== null) {
+        previewNavigate(slug || null);
+        break;
+      }
       window.open(normalizeUrl(link.target), "_blank");
       break;
+    }
     case "whatsapp":
       window.open(`https://wa.me/${link.target.replace(/[^0-9]/g, "")}`, "_blank");
       break;
@@ -54,6 +62,7 @@ function handleLinkClick(link: LinkItem) {
 }
 
 export default function LinksSection({ links = [] }: LinksSectionProps) {
+  const previewNavigate = usePreviewNav();
   const items = links.map(toLinkItem).filter((x): x is LinkItem => x !== null);
 
   if (!items.length) {
@@ -66,7 +75,7 @@ export default function LinksSection({ links = [] }: LinksSectionProps) {
         <button
           key={`${link.type}-${link.target}-${String(index)}`}
           type="button"
-          onClick={() => { handleLinkClick(link); }}
+          onClick={() => { handleLinkClick(link, previewNavigate); }}
           className="w-full inline-flex items-center justify-start gap-2 md:gap-3 py-3 md:py-4 px-4 text-sm md:text-base rounded-lg border border-border bg-background hover:bg-muted hover:text-foreground transition-colors"
         >
           {getIcon(link.type)}

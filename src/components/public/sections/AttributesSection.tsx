@@ -1,5 +1,6 @@
 import { getIconComponent } from "@/lib/public/icon-utils";
-import { normalizeUrl } from "@/lib/public/url-utils";
+import { normalizeUrl, internalPathSlug } from "@/lib/public/url-utils";
+import { usePreviewNav } from "@/components/public/PreviewNavContext";
 
 interface AttributeItem {
   icon?: string;
@@ -30,6 +31,7 @@ export default function AttributesSection({
   glowColor,
   alignment = "left",
 }: AttributesSectionProps) {
+  const previewNavigate = usePreviewNav();
   const items = attributes.map(toAttributeItem).filter((x): x is AttributeItem => x !== null);
 
   if (!items.length) {
@@ -60,6 +62,9 @@ export default function AttributesSection({
       {items.map((attribute, index) => {
         const IconComponent = getIconComponent(attribute.icon);
         const url = attribute.url ? normalizeUrl(attribute.url) : undefined;
+        // In the editor preview, internal-page targets switch the preview pane.
+        const slug = internalPathSlug(attribute.url);
+        const previewIntercept = previewNavigate !== null && slug !== null;
         const badgeContent = (
           <>
             <IconComponent className="h-4 w-4" />
@@ -76,6 +81,7 @@ export default function AttributesSection({
               rel="noopener noreferrer"
               className={`inline-flex items-center rounded-md px-4 py-2 text-base font-medium gap-2 hover-lift-effect transition-colors border ${!glowColor ? "bg-accent/15 border-accent/30 hover:bg-accent/25" : ""}`}
               style={badgeStyle}
+              onClick={previewIntercept ? (e) => { e.preventDefault(); previewNavigate(slug || null); } : undefined}
               onMouseEnter={hoverBgColor ? (e) => { e.currentTarget.style.backgroundColor = hoverBgColor; } : undefined}
               onMouseLeave={glowColor ? (e) => { e.currentTarget.style.backgroundColor = `${glowColor}26`; } : undefined}
             >

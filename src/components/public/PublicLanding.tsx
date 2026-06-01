@@ -23,6 +23,7 @@ import { FloatingCTA } from "./FloatingCTA";
 import { CookieConsent } from "./CookieConsent";
 import { NavigationHeader } from "./navigation/NavigationHeader";
 import { HeroSection } from "./hero/HeroSection";
+import { PreviewNavProvider } from "./PreviewNavContext";
 import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
 
 function getAlignmentClasses(alignment?: "left" | "center" | "right"): string {
@@ -284,6 +285,7 @@ export function PublicLanding({
   };
 
   return (
+    <PreviewNavProvider value={isPreview ? (onPreviewNavigate ?? null) : null}>
     <div
       className="min-h-screen"
       style={{
@@ -393,5 +395,6 @@ export function PublicLanding({
         effectiveColorSecondaryText={toCSS(colors.secondaryText)}
       />
     </div>
+    </PreviewNavProvider>
   );
 }

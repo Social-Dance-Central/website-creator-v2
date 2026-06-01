@@ -5,7 +5,8 @@
 
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { normalizeUrl } from "@/lib/public/url-utils";
+import { normalizeUrl, internalPathSlug } from "@/lib/public/url-utils";
+import { usePreviewNav } from "@/components/public/PreviewNavContext";
 
 interface BottomCTAProps {
   label: string;
@@ -94,6 +95,7 @@ export function BottomCTA({
   gradientEnd,
   onCTAClick,
 }: BottomCTAProps) {
+  const previewNavigate = usePreviewNav();
   const needsLightText = bgType === "solid" || bgType === "gradient" || bgType === "image";
   const bgStyle = getBackgroundStyle(bgType, bgColor, bgGradientStart, bgGradientEnd, bgImage);
   const btnStyle = getButtonStyle(buttonStyle, primaryColor, buttonTextColor, gradientEnd);
@@ -101,6 +103,9 @@ export function BottomCTA({
 
   const href = ctaTarget ? normalizeUrl(ctaTarget) : undefined;
   const isExternal = href?.startsWith("http") || href?.startsWith("//");
+  // In the editor preview, internal-page targets switch the preview pane.
+  const previewSlug = internalPathSlug(ctaTarget);
+  const previewIntercept = previewNavigate !== null && previewSlug !== null;
 
   return (
     <section
@@ -124,6 +129,9 @@ export function BottomCTA({
               <a
                 href={href}
                 {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                {...(previewIntercept
+                  ? { onClick: (e: React.MouseEvent) => { e.preventDefault(); previewNavigate(previewSlug || null); } }
+                  : {})}
               />
             }
           >

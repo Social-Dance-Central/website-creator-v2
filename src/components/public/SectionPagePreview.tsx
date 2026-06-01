@@ -17,6 +17,7 @@ import { SectionRenderer } from "./sections/SectionRenderer";
 import { HalfWidthRow } from "./HalfWidthRow";
 import { FooterSection } from "./FooterSection";
 import { NavigationHeader } from "./navigation/NavigationHeader";
+import { PreviewNavProvider } from "./PreviewNavContext";
 import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
 
 function getAlignmentClasses(alignment?: "left" | "center" | "right"): string {
@@ -245,6 +246,7 @@ export function SectionPagePreview({
   }
 
   return (
+    <PreviewNavProvider value={onPreviewNavigate ?? null}>
     <div
       className="min-h-screen"
       style={{
@@ -305,5 +307,6 @@ export function SectionPagePreview({
         onPreviewNavigate={onPreviewNavigate}
       />
     </div>
+    </PreviewNavProvider>
   );
 }
