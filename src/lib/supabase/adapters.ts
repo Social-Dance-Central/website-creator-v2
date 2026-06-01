@@ -1,28 +1,26 @@
 import type { Section } from "@/types";
 import type { Page } from "@/types";
-import type { z } from "zod";
-import type { translationSchema } from "@/schemas/translation";
+import {
+  dbSectionToApp as sharedDbSectionToApp,
+  rpcResponseToAppPage as sharedRpcResponseToAppPage,
+} from "@shared/page-adapter";
+import type { DbSection, RpcFullPage } from "@shared/page-adapter";
+
+// Re-export the DB-side interfaces so existing editor importers keep working.
+// The implementation + types are single-sourced in server/shared/page-adapter.ts.
+export type {
+  DbSection,
+  RpcPageRow,
+  RpcSettingsRow,
+  RpcSectionEntry,
+  RpcTranslationRow,
+  RpcBlogPost,
+  RpcFullPage,
+} from "@shared/page-adapter";
 
 // ---------------------------------------------------------------------------
-// DB-side types (raw rows returned by Supabase / RPCs)
+// Save-side DB type (editor-only — never lived in the shared module)
 // ---------------------------------------------------------------------------
-
-export interface DbSection {
-  id: string;
-  page_id: string;
-  type: string;
-  layout: string;
-  sort_order: number;
-  visible: boolean;
-  label: string;
-  description?: string | null;
-  bg_type: "default" | "solid" | "gradient" | "image" | "video";
-  bg_value?: string | null;
-  content: Record<string, unknown>;
-  design: Record<string, unknown>;
-  created_at: string;
-  updated_at: string;
-}
 
 export interface DbSectionForSave {
   id: string;
@@ -39,116 +37,12 @@ export interface DbSectionForSave {
   design: Record<string, unknown>;
 }
 
-interface RpcPageRow {
-  id: string;
-  owner_id: string;
-  slug: string;
-  status: string;
-  default_locale: string;
-  hero_layout: string;
-  hero_content: Record<string, unknown>;
-  nav_mode: string;
-  nav_links: unknown[];
-  social_links: unknown[];
-  custom_css?: string | null;
-  custom_head_html?: string | null;
-  published_at?: string | null;
-  created_at: string;
-  updated_at: string;
-  theme_id?: string | null;
-}
-
-interface RpcSettingsRow {
-  meta_title?: string | null;
-  meta_description?: string | null;
-  og_image_url?: string | null;
-  favicon_url?: string | null;
-  google_analytics_id?: string | null;
-  custom_domain?: string | null;
-  settings: Record<string, unknown>;
-}
-
-interface RpcSectionEntry {
-  section: DbSection;
-  translations: Array<{ locale: string; content: Record<string, unknown> }>;
-}
-
-interface RpcTranslationRow {
-  locale: string;
-  hero_content?: Record<string, unknown>;
-  meta_title?: string | null;
-  meta_description?: string | null;
-}
-
-interface RpcBlogPost {
-  [key: string]: unknown;
-}
-
-export interface RpcFullPage {
-  page: RpcPageRow;
-  settings: RpcSettingsRow | null;
-  sections: RpcSectionEntry[];
-  translations: RpcTranslationRow[];
-  blog_posts: RpcBlogPost[];
-}
-
 // ---------------------------------------------------------------------------
-// Section DB → App
+// Section DB → App (typed wrapper around the single-sourced shared adapter)
 // ---------------------------------------------------------------------------
 
 export function dbSectionToApp(db: DbSection): Section {
-  const design: Record<string, unknown> = db.design;
-
-  // Resolve background fields from bg_type + bg_value
-  let background_color: string | undefined;
-  let background_image: string | undefined;
-  let background_video: string | undefined;
-
-  if (db.bg_type === "solid") {
-    background_color = db.bg_value ?? undefined;
-  } else if (db.bg_type === "gradient") {
-    background_color = db.bg_value ?? undefined;
-  } else if (db.bg_type === "image") {
-    background_image = db.bg_value ?? undefined;
-  } else if (db.bg_type === "video") {
-    background_video = db.bg_value ?? undefined;
-  }
-
-  const candidate: Record<string, unknown> = {
-    id: db.id,
-    type: db.type,
-    layout: db.layout,
-    sort_order: db.sort_order,
-    show: db.visible,
-    label: db.label,
-    description: db.description ?? undefined,
-    background_type: db.bg_type === "default" ? undefined : db.bg_type,
-    background_color,
-    background_image,
-    background_video,
-    content: db.content,
-    // Extract from design jsonb
-    card_style: design["card_style"],
-    title_alignment: design["title_alignment"],
-    gradient_start: design["gradient_start"],
-    gradient_end: design["gradient_end"],
-    overlay_opacity: design["overlay_opacity"],
-    navigation_mode: design["navigation_mode"],
-    parent_section_id: design["parent_section_id"],
-    page_slug: design["page_slug"],
-    hidden_location: design["hidden_location"],
-    hidden_parent_id: design["hidden_parent_id"],
-    divider_type: design["divider_type"],
-    divider_color: design["divider_color"],
-    divider_intensity: design["divider_intensity"],
-  };
-
-  // Remove undefined keys to keep the object clean (no dynamic delete — use filter)
-  const app = Object.fromEntries(
-    Object.entries(candidate).filter(([, v]) => v !== undefined),
-  );
-
-  return app as unknown as Section;
+  return sharedDbSectionToApp(db) as unknown as Section;
 }
 
 // ---------------------------------------------------------------------------
@@ -209,180 +103,11 @@ export function appSectionToDb(section: Section): DbSectionForSave {
 }
 
 // ---------------------------------------------------------------------------
-// RPC response → App Page
+// RPC response → App Page (typed wrapper around the single-sourced shared adapter)
 // ---------------------------------------------------------------------------
 
-type Translation = z.infer<typeof translationSchema>;
-
-export function rpcResponseToAppPage(rpc: RpcFullPage): Omit<Page, never> {
-  const { page, settings, sections, translations } = rpc;
-
-  const heroContent: Record<string, unknown> = page.hero_content;
-  const settingsJsonb: Record<string, unknown> = settings?.settings ?? {};
-
-  // Build translation record keyed by locale
-  const translationsRecord: Record<string, Translation> = {};
-  for (const t of translations) {
-    const heroFields = t.hero_content ?? {};
-    translationsRecord[t.locale] = {
-      title: (heroFields["title"] as string | undefined) ?? undefined,
-      tagline: (heroFields["tagline"] as string | undefined) ?? undefined,
-      location_text: (heroFields["location_text"] as string | undefined) ?? undefined,
-      seo_title: t.meta_title ?? undefined,
-      seo_description: t.meta_description ?? undefined,
-    };
-  }
-
-  const appPage: Page = {
-    // Identity
-    id: page.id,
-    owner_id: page.owner_id,
-    slug: page.slug,
-    status: page.status,
-    created_at: page.created_at,
-    updated_at: page.updated_at,
-
-    // Hero / branding (from hero_content jsonb)
-    hero_layout: page.hero_layout as Page["hero_layout"],
-    title: heroContent["title"] as string | undefined,
-    tagline: heroContent["tagline"] as string | undefined,
-    location_text: heroContent["location_text"] as string | undefined,
-    start_date: heroContent["start_date"] as string | undefined,
-    end_date: heroContent["end_date"] as string | undefined,
-    attributes: heroContent["attributes"] as string[] | undefined,
-    logo: heroContent["logo"] as string | undefined,
-    favicon: heroContent["favicon"] as string | undefined,
-    banner: heroContent["banner"] as string | undefined,
-    hero_image: heroContent["hero_image"] as string | undefined,
-    hero_video: heroContent["hero_video"] as string | undefined,
-    hero_image_alt: heroContent["hero_image_alt"] as string | undefined,
-    hero_background_type: heroContent["hero_background_type"] as string | undefined,
-    hero_height: heroContent["hero_height"] as string | undefined,
-    show_media_card: heroContent["show_media_card"] as boolean | undefined,
-    show_hero_logo: heroContent["show_hero_logo"] as boolean | undefined,
-    show_hero_title: heroContent["show_hero_title"] as boolean | undefined,
-    show_hero_tagline: heroContent["show_hero_tagline"] as boolean | undefined,
-    show_hero_location: heroContent["show_hero_location"] as boolean | undefined,
-    show_hero_dates: heroContent["show_hero_dates"] as boolean | undefined,
-    hero_blur: heroContent["hero_blur"] as boolean | undefined,
-    hero_overlay_opacity: heroContent["hero_overlay_opacity"] as number | undefined,
-    hero_shadow_enabled: heroContent["hero_shadow_enabled"] as boolean | undefined,
-    hero_shadow_intensity: heroContent["hero_shadow_intensity"] as string | undefined,
-
-    // Social links
-    social_links: page.social_links as Page["social_links"],
-
-    // SEO (from page_settings)
-    seo_title: settings?.meta_title ?? undefined,
-    seo_description: settings?.meta_description ?? undefined,
-    seo_image: settings?.og_image_url ?? undefined,
-
-    // Settings jsonb — colors
-    color_primary: settingsJsonb["color_primary"] as string | undefined,
-    color_secondary: settingsJsonb["color_secondary"] as string | undefined,
-    color_accent: settingsJsonb["color_accent"] as string | undefined,
-    color_background: settingsJsonb["color_background"] as string | undefined,
-    color_surface: settingsJsonb["color_surface"] as string | undefined,
-    color_text: settingsJsonb["color_text"] as string | undefined,
-    color_text_secondary: settingsJsonb["color_text_secondary"] as string | undefined,
-    color_heading: settingsJsonb["color_heading"] as string | undefined,
-    color_card: settingsJsonb["color_card"] as string | undefined,
-    color_card_text: settingsJsonb["color_card_text"] as string | undefined,
-    color_nav: settingsJsonb["color_nav"] as string | undefined,
-    color_nav_text: settingsJsonb["color_nav_text"] as string | undefined,
-    color_footer: settingsJsonb["color_footer"] as string | undefined,
-    color_border: settingsJsonb["color_border"] as string | undefined,
-    color_gradient_end: settingsJsonb["color_gradient_end"] as string | undefined,
-    color_glow: settingsJsonb["color_glow"] as string | undefined,
-    color_hero_overlay: settingsJsonb["color_hero_overlay"] as string | undefined,
-    color_button_text: settingsJsonb["color_button_text"] as string | undefined,
-    color_link: settingsJsonb["color_link"] as string | undefined,
-
-    // Typography
-    font_heading: settingsJsonb["font_heading"] as string | undefined,
-    font_body: settingsJsonb["font_body"] as string | undefined,
-
-    // Animation / effects
-    animation_style: settingsJsonb["animation_style"] as string | undefined,
-    animation_speed: settingsJsonb["animation_speed"] as string | undefined,
-    cta_animation_type: settingsJsonb["cta_animation_type"] as string | undefined,
-    section_animation_type: settingsJsonb["section_animation_type"] as string | undefined,
-    card_border_radius: settingsJsonb["card_border_radius"] as string | undefined,
-    card_shadow_intensity: settingsJsonb["card_shadow_intensity"] as string | undefined,
-    card_glow_enabled: settingsJsonb["card_glow_enabled"] as boolean | undefined,
-    card_effect_style: settingsJsonb["card_effect_style"] as string | undefined,
-    gradient_direction: settingsJsonb["gradient_direction"] as string | undefined,
-    button_style: settingsJsonb["button_style"] as string | undefined,
-
-    // Main CTA
-    main_cta_label: settingsJsonb["main_cta_label"] as string | undefined,
-    main_cta_target: settingsJsonb["main_cta_target"] as string | undefined,
-    main_cta_type: settingsJsonb["main_cta_type"] as string | undefined,
-
-    // Bottom CTA
-    show_bottom_cta: settingsJsonb["show_bottom_cta"] as boolean | undefined,
-    bottom_cta_label: settingsJsonb["bottom_cta_label"] as string | undefined,
-    bottom_cta_target: settingsJsonb["bottom_cta_target"] as string | undefined,
-    bottom_cta_type: settingsJsonb["bottom_cta_type"] as string | undefined,
-    bottom_cta_heading: settingsJsonb["bottom_cta_heading"] as string | undefined,
-    bottom_cta_description: settingsJsonb["bottom_cta_description"] as string | undefined,
-    bottom_cta_bg_type: settingsJsonb["bottom_cta_bg_type"] as string | undefined,
-    bottom_cta_bg_color: settingsJsonb["bottom_cta_bg_color"] as string | undefined,
-    bottom_cta_bg_gradient_start: settingsJsonb["bottom_cta_bg_gradient_start"] as string | undefined,
-    bottom_cta_bg_gradient_end: settingsJsonb["bottom_cta_bg_gradient_end"] as string | undefined,
-    bottom_cta_bg_image: settingsJsonb["bottom_cta_bg_image"] as string | undefined,
-    bottom_cta_all_pages: settingsJsonb["bottom_cta_all_pages"] as boolean | undefined,
-
-    // Floating CTA
-    show_floating_cta: settingsJsonb["show_floating_cta"] as boolean | undefined,
-    floating_cta_label: settingsJsonb["floating_cta_label"] as string | undefined,
-    floating_cta_target: settingsJsonb["floating_cta_target"] as string | undefined,
-    floating_cta_type: settingsJsonb["floating_cta_type"] as string | undefined,
-    floating_cta_all_pages: settingsJsonb["floating_cta_all_pages"] as boolean | undefined,
-
-    // Business
-    business_name: settingsJsonb["business_name"] as string | undefined,
-    business_tagline: settingsJsonb["business_tagline"] as string | undefined,
-    business_description: settingsJsonb["business_description"] as string | undefined,
-    business_email: settingsJsonb["business_email"] as string | undefined,
-    business_phone: settingsJsonb["business_phone"] as string | undefined,
-    business_address: settingsJsonb["business_address"] as string | undefined,
-    business_website: settingsJsonb["business_website"] as string | undefined,
-
-    // Language
-    default_language: page.default_locale,
-    enabled_languages: settingsJsonb["enabled_languages"] as string[] | undefined,
-    language_switcher_position: settingsJsonb["language_switcher_position"] as string | undefined,
-    language_switcher_style: settingsJsonb["language_switcher_style"] as string | undefined,
-    language_switcher_text_color: settingsJsonb["language_switcher_text_color"] as string | undefined,
-    language_switcher_bg_color: settingsJsonb["language_switcher_bg_color"] as string | undefined,
-
-    // GitHub
-    github_repo_name: settingsJsonb["github_repo_name"] as string | undefined,
-
-    // Footer / SEO extras
-    footer_links: settingsJsonb["footer_links"] as Page["footer_links"],
-    seo_keywords: settingsJsonb["seo_keywords"] as string | undefined,
-    logo_alt: settingsJsonb["logo_alt"] as string | undefined,
-    page_views: settingsJsonb["page_views"] as number | undefined,
-    robots_index: settingsJsonb["robots_index"] as boolean | undefined,
-    focus_keyword: settingsJsonb["focus_keyword"] as string | undefined,
-    canonical_url: settingsJsonb["canonical_url"] as string | undefined,
-    robots_follow: settingsJsonb["robots_follow"] as boolean | undefined,
-    og_title: settingsJsonb["og_title"] as string | undefined,
-    og_description: settingsJsonb["og_description"] as string | undefined,
-    og_image_alt: settingsJsonb["og_image_alt"] as string | undefined,
-    twitter_card_type: settingsJsonb["twitter_card_type"] as string | undefined,
-    cookie_consent_enabled: settingsJsonb["cookie_consent_enabled"] as boolean | undefined,
-
-    // Sections
-    sections: sections.map((entry) => dbSectionToApp(entry.section)),
-
-    // Translations
-    translations: Object.keys(translationsRecord).length > 0 ? translationsRecord : undefined,
-  };
-
-  return appPage;
+export function rpcResponseToAppPage(rpc: RpcFullPage): Page {
+  return sharedRpcResponseToAppPage(rpc) as unknown as Page;
 }
 
 // ---------------------------------------------------------------------------

@@ -1,19 +1,23 @@
 /**
- * @file server/worker/services/page-assembler.ts
- * @description Assembles a full app `Page` object from the raw DB rows that
- *   `get_full_page` would return. The worker uses the service-role client
- *   (no `auth.uid()`) so it cannot call the SECURITY DEFINER `get_full_page`
- *   RPC; instead it queries the tables directly and feeds the same
- *   `RpcFullPage` shape into `rpcResponseToAppPage` here.
+ * @file server/shared/page-adapter.ts
+ * @description SINGLE SOURCE OF TRUTH for page assembly — the read-side
+ *   adapters that turn the raw DB rows (the `get_full_page` RPC shape) into the
+ *   app `Page`/`Section` objects. Shared by BOTH the editor (src, Vite build,
+ *   via the `@shared` alias) and the export worker (server, tsc build).
  *
- * Ported from src/lib/supabase/adapters.ts — keep in sync.
+ *   The worker uses the service-role client (no `auth.uid()`) so it cannot call
+ *   the SECURITY DEFINER `get_full_page` RPC; instead it queries the tables
+ *   directly and feeds the same `RpcFullPage` shape into `rpcResponseToAppPage`
+ *   here. The editor wraps these in thin typed adapters (see
+ *   src/lib/supabase/adapters.ts) so it keeps `Page`/`Section` return types.
  *
- * NOTE: The editor's adapters annotate the inputs/outputs with `Page` /
- * `Section` from `@/types`. The worker cannot use the `@/` path alias and only
- * needs the runtime transform (the result is JSON-serialized into
- * `src/data/pageData.ts`), so those annotations are replaced with
- * `Record<string, unknown>`. ALL runtime logic is byte-for-byte identical to
- * the editor adapter so the export matches what the editor loads.
+ * NOTE: This module is intentionally loosely typed — it returns
+ * `Record<string, unknown>` instead of importing `Page`/`Section` from
+ * `@/types`, so it stays usable from the worker's `server/`-rooted tsc build
+ * (which has no `@/` alias). The editor re-applies the typed contract via
+ * wrappers; the editor also re-validates with Zod after calling it. Keeping the
+ * transform here means there is exactly ONE implementation — no drift between
+ * editor and worker.
  */
 
 // ---------------------------------------------------------------------------
