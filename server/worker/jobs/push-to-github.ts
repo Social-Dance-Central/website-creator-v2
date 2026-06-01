@@ -1,5 +1,5 @@
 import { env } from "../config/env.js";
-import { getInstallationAccessToken, getInstallationOwner } from "../services/github-auth.js";
+import { getInstallationAccessToken, getInstallationOwner } from "../../shared/github-auth.js";
 import { pushToGitHub } from "../services/github-push.js";
 import { updateJobStatus } from "../services/job-status.js";
 import type { ExportFile } from "../services/github-push.js";

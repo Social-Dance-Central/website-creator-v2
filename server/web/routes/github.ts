@@ -1,0 +1,61 @@
+import { Router } from "express";
+import { z } from "zod";
+import { env } from "../config/env.js";
+import { requireAuth } from "../middleware/auth.js";
+import { validate } from "../middleware/validate.js";
+import {
+  getInstallationAccessToken,
+  getInstallationOwner,
+} from "../../shared/github-auth.js";
+
+const router = Router();
+
+const checkRepoSchema = z.object({
+  repoName: z.string().min(1),
+});
+
+/**
+ * POST /api/v1/check-repo
+ * Returns whether a GitHub repository exists under the App installation's owner,
+ * using the GitHub App installation token. Powers the repo-name verification
+ * indicator in the editor's Advanced panel.
+ *
+ * Degrades gracefully: if GitHub App creds aren't configured on the web server,
+ * returns { exists: false, error: "GitHub not configured" } (HTTP 200) rather
+ * than failing, mirroring the v1 behaviour.
+ */
+router.post("/check-repo", requireAuth, validate(checkRepoSchema), async (req, res) => {
+  const { repoName } = req.body as z.infer<typeof checkRepoSchema>;
+
+  const { GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY, GITHUB_APP_INSTALLATION_ID } = env;
+  if (!GITHUB_APP_ID || !GITHUB_APP_PRIVATE_KEY || !GITHUB_APP_INSTALLATION_ID) {
+    res.json({ exists: false, error: "GitHub not configured" });
+    return;
+  }
+
+  try {
+    const token = await getInstallationAccessToken(
+      GITHUB_APP_ID,
+      GITHUB_APP_PRIVATE_KEY,
+      GITHUB_APP_INSTALLATION_ID,
+    );
+    const owner = await getInstallationOwner(token);
+
+    const response = await fetch(`https://api.github.com/repos/${owner}/${repoName}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/vnd.github.v3+json",
+        "User-Agent": "SocialDanceCentral-Export",
+      },
+    });
+
+    const exists = response.ok;
+    console.log(`[check-repo] ${owner}/${repoName} exists: ${String(exists)}`);
+    res.json({ exists, owner });
+  } catch (error) {
+    console.error("[check-repo] Error:", error);
+    res.json({ exists: false, error: error instanceof Error ? error.message : String(error) });
+  }
+});
+
+export { router as githubRoutes };

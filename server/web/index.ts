@@ -11,6 +11,7 @@ import { healthRoutes } from "./routes/health.js";
 import { exportRoutes } from "./routes/exports.js";
 import { formRoutes } from "./routes/forms.js";
 import { mediaRoutes } from "./routes/media.js";
+import { githubRoutes } from "./routes/github.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -52,6 +53,7 @@ app.use("/api/v1", globalLimiter, healthRoutes);
 app.use("/api/v1", globalLimiter, formRoutes);
 app.use("/api/v1", globalLimiter, exportRoutes);
 app.use("/api/v1", globalLimiter, mediaRoutes);
+app.use("/api/v1", globalLimiter, githubRoutes);
 
 // Error handler (must be last before static/SPA)
 app.use(errorHandler);
