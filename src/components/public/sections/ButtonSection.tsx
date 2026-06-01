@@ -1,5 +1,6 @@
 import { ExternalLink, MessageCircle, ArrowDown } from "lucide-react";
-import { normalizeUrl } from "@/lib/public/url-utils";
+import { normalizeUrl, internalPathSlug } from "@/lib/public/url-utils";
+import { usePreviewNav } from "@/components/public/PreviewNavContext";
 
 interface ButtonSectionProps {
   buttonLabel?: string;
@@ -18,6 +19,8 @@ export default function ButtonSection({
   buttonStyle = "primary",
   buttonSubtitle,
 }: ButtonSectionProps) {
+  const previewNavigate = usePreviewNav();
+
   const safeAlignment =
     buttonAlignment === "left" ? "left" : buttonAlignment === "right" ? "right" : "center";
 
@@ -38,6 +41,13 @@ export default function ButtonSection({
         element.scrollIntoView({ behavior: "smooth" });
       }
     } else if (buttonTarget) {
+      // In the editor preview, internal-page targets switch the preview pane
+      // instead of opening a dead new tab (matches nav-menu behavior).
+      const slug = internalPathSlug(buttonTarget);
+      if (previewNavigate && slug !== null) {
+        previewNavigate(slug || null);
+        return;
+      }
       window.open(normalizeUrl(buttonTarget), "_blank");
     }
   }

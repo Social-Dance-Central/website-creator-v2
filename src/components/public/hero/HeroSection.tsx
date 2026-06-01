@@ -1,5 +1,7 @@
 import type React from "react";
 import { toCSS } from "@/lib/colors";
+import { internalPathSlug } from "@/lib/public/url-utils";
+import { usePreviewNav } from "@/components/public/PreviewNavContext";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
 import { HeroBackground } from "./HeroBackground";
@@ -58,6 +60,7 @@ export function HeroSection({
   sortedSections,
 
 }: HeroSectionProps) {
+  const previewNavigate = usePreviewNav();
   const resolvedSections = sections ?? sortedSections ?? [];
   const {
     getAnimationSpeedClass,
@@ -105,6 +108,12 @@ export function HeroSection({
 
   function handleSecondaryClick(heroLink: HeroLink) {
     if (heroLink.type === "url") {
+      // In the editor preview, internal-page targets switch the preview pane.
+      const slug = internalPathSlug(heroLink.target);
+      if (previewNavigate && slug !== null) {
+        previewNavigate(slug || null);
+        return;
+      }
       window.open(normalizeUrl(heroLink.target), "_blank");
     } else if (heroLink.type === "whatsapp") {
       window.open(`https://wa.me/${heroLink.target.replace(/[^0-9]/g, "")}`, "_blank");

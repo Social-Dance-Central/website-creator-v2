@@ -5,7 +5,8 @@
 
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { normalizeUrl } from "@/lib/public/url-utils";
+import { normalizeUrl, internalPathSlug } from "@/lib/public/url-utils";
+import { usePreviewNav } from "@/components/public/PreviewNavContext";
 
 interface FloatingCTAProps {
   label: string;
@@ -59,10 +60,14 @@ export function FloatingCTA({
   gradientEnd,
   onCTAClick,
 }: FloatingCTAProps) {
+  const previewNavigate = usePreviewNav();
   const btnStyle = getButtonStyle(buttonStyle, primaryColor, buttonTextColor, gradientEnd);
   const animClass = getAnimationClass(animationType);
   const href = ctaTarget ? normalizeUrl(ctaTarget) : undefined;
   const isExternal = href?.startsWith("http") || href?.startsWith("//");
+  // In the editor preview, internal-page targets switch the preview pane.
+  const previewSlug = internalPathSlug(ctaTarget);
+  const previewIntercept = previewNavigate !== null && previewSlug !== null;
 
   return (
     <div className="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-40">
@@ -75,6 +80,9 @@ export function FloatingCTA({
             <a
               href={href}
               {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              {...(previewIntercept
+                ? { onClick: (e: React.MouseEvent) => { e.preventDefault(); previewNavigate(previewSlug || null); } }
+                : {})}
             />
           }
         >

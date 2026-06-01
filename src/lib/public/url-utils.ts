@@ -60,3 +60,16 @@ export function isExternalUrl(url: string): boolean {
   const normalized = normalizeUrl(url);
   return normalized.startsWith("http://") || normalized.startsWith("https://");
 }
+
+/**
+ * If `target` resolves to an internal path (e.g. "/eventos" or a bare slug
+ * "eventos"), return its slug without the leading slash ("" for the site root).
+ * Returns `null` for external URLs, anchors (#...), mailto/tel, or empty/unsafe
+ * targets — i.e. anything that must NOT switch the editor preview to a sub-page.
+ */
+export function internalPathSlug(target: string | null | undefined): string | null {
+  if (!target) return null;
+  const normalized = normalizeUrl(target);
+  if (!normalized.startsWith("/")) return null;
+  return normalized.slice(1).split(/[?#]/)[0] ?? "";
+}
