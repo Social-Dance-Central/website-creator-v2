@@ -80,6 +80,13 @@ The API/worker map these to `result`/`error` in code. Don't reintroduce the mism
 - The repo name is **trimmed** at every boundary — a pasted leading space once made the green tick pass (it trimmed) while the push 404'd (it didn't).
 - The publish **toast is intentionally generic** (no commit URLs, repo names, or raw errors — repos are private). Real errors live in the worker logs and `export_jobs.error_message`.
 
+### The export must assemble the FULL page (sections live in a separate table)
+`pages_v2` only holds page-level columns (e.g. `hero_content`). A page's **sections** are rows in the `sections` table (+ `section_translations`); settings are in `page_settings`; `page_translations` separately. The editor loads all of this via the `get_full_page` RPC → `rpcResponseToAppPage()` (`src/lib/supabase/adapters.ts`). If the export fetches only the `pages_v2` row, the published site renders a hero but an **empty body** (this happened — sections were dropped).
+
+The worker **cannot call `get_full_page`**: it's `SECURITY DEFINER` and `RAISE`s `not authorized` unless `auth.uid()` is the owner/collaborator, and the worker's **service-role** client has no `auth.uid()`. So `generate-export` queries the tables **directly** (service role bypasses RLS), rebuilding the same `RpcFullPage` shape — `pages_v2` + `page_settings` (minus `password_hash`) + `sections` with nested `section_translations(*)` ordered by `sort_order` + `page_translations` — then runs `rpcResponseToAppPage` to assemble the `Page`.
+
+> **⚠️ Drift risk.** `server/worker/services/page-assembler.ts` is a hand-copy of the editor's `rpcResponseToAppPage`/`dbSectionToApp`, and the worker's direct queries replicate the `get_full_page` SQL. If the editor adapter or the RPC changes and these aren't updated in lockstep, exports silently diverge from the editor (missing/wrong section fields). Keep `page-assembler.ts` byte-for-byte in sync with `adapters.ts`; a drift-guard test (assert both adapters produce equal output on a fixture) is the recommended safeguard.
+
 ### The static export generator must stay in sync with the app's structure
 The generator (`server/worker/services/{webapp-generator,file-collector,media-embedder}.ts` + `templates/scaffold.ts`) produces a standalone Vite/React app. It was ported from the v1 editor, so drift between it and the live app silently breaks the **exported** build (not the editor's):
 - **Dependencies** = the root `package.json` deps **minus** `EDITOR_ONLY_DEPENDENCIES` (a denylist in `scaffold.ts`). A runtime dep the export needs that's wrongly on the denylist → missing in the export. Conversely, a new dep used by a *public* component must exist in the root `package.json` (e.g. `date-fns`) to flow through.
@@ -109,6 +116,7 @@ A clean `dist/` with 0 TS errors means the export is structurally complete.
 | Job stuck at `pushing`, no logs | push interrupted by a redeploy | pg-boss retries after expiry; let deploys settle |
 | `Resource not accessible by integration` / "Repository … not found" | repo doesn't exist (App can't create it) | create the repo in the org first; check the green ✓ |
 | Exported repo's build fails (`TS2307`, missing module) | export generator out of sync with app structure | see "static export generator" above; validate locally |
+| Published site renders header/footer but an **empty body** (no hero/sections) | export fetched only the `pages_v2` row, not the sections table | the worker must assemble the full page — see "The export must assemble the FULL page" above |
 
 ## Code map
 
@@ -119,7 +127,8 @@ A clean `dist/` with 0 TS errors means the export is structurally complete.
 | `server/web/routes/github.ts` | `POST /api/v1/check-repo` (green-tick check) |
 | `server/shared/github-auth.ts` | GitHub App JWT + installation token (web + worker) |
 | `server/worker/index.ts` | Worker entry, pg-boss setup, health server |
-| `server/worker/jobs/generate-export.ts` | Generate site, upload to R2, chain to push |
+| `server/worker/jobs/generate-export.ts` | Assemble full page (sections), generate site, upload to R2, chain to push |
+| `server/worker/services/page-assembler.ts` | Port of the editor's `rpcResponseToAppPage` — **keep in sync with `src/lib/supabase/adapters.ts`** |
 | `server/worker/jobs/push-to-github.ts` | Push to the repo |
 | `server/worker/services/{webapp-generator,file-collector,media-embedder}.ts`, `templates/scaffold.ts` | The export generator |
 | `server/shared/env.ts`, `server/web/config/env.ts` | Env schemas |
