@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useId } from "react";
 import { Loader2, CheckCircle, Upload, X, CalendarIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -73,6 +73,11 @@ export default function FormSection({
 }: FormSectionProps) {
   const spamProtection = toSpamProtection(spamProtectionRaw);
   const normalizedFields = toFormFields(fields);
+
+  // Unique prefix so label/control ids stay distinct when the same form
+  // (or multiple forms sharing field ids) renders more than once per page.
+  const uid = useId();
+  const fieldElementId = (fieldId: string) => `${uid}-${fieldId}`;
 
   const [formData, setFormData] = useState<Record<string, unknown>>({});
   const [fileNames, setFileNames] = useState<Record<string, string>>({});
@@ -213,11 +218,13 @@ export default function FormSection({
   const renderField = (field: FormField) => {
     const value = formData[field.id];
     const error = errors[field.id];
+    const controlId = fieldElementId(field.id);
 
     switch (field.type) {
       case "textarea":
         return (
           <Textarea
+            id={controlId}
             value={typeof value === "string" ? value : ""}
             onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => {
               setFormData((prev) => ({ ...prev, [field.id]: e.target.value }));
@@ -240,6 +247,7 @@ export default function FormSection({
             }}
           >
             <SelectTrigger
+              id={controlId}
               className={cls(
                 "h-11 shadow-sm bg-card text-foreground border-border hover:border-border focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors",
                 !!error && "border-destructive",
@@ -261,6 +269,7 @@ export default function FormSection({
         return (
           <div className="relative">
             <Input
+              id={controlId}
               type="date"
               value={typeof value === "string" ? value : ""}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
@@ -287,7 +296,7 @@ export default function FormSection({
                   return (
                     <label
                       key={option}
-                      htmlFor={`${field.id}-${option}`}
+                      htmlFor={`${controlId}-${option}`}
                       className={cls(
                         "flex items-center gap-3 bg-card border rounded-md px-3 py-2.5 cursor-pointer transition-all",
                         isChecked
@@ -296,7 +305,7 @@ export default function FormSection({
                       )}
                     >
                       <Checkbox
-                        id={`${field.id}-${option}`}
+                        id={`${controlId}-${option}`}
                         checked={isChecked}
                         onCheckedChange={(checked) => {
                           if (checked) {
@@ -321,14 +330,14 @@ export default function FormSection({
             ) : (
               <div className="flex items-center space-x-2">
                 <Checkbox
-                  id={field.id}
+                  id={controlId}
                   checked={!!value}
                   onCheckedChange={(checked) => {
                     setFormData((prev) => ({ ...prev, [field.id]: checked !== "indeterminate" && checked }));
                   }}
                   className="border-border bg-card data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                 />
-                <label htmlFor={field.id} className="text-sm leading-none text-foreground cursor-pointer">
+                <label htmlFor={controlId} className="text-sm leading-none text-foreground cursor-pointer">
                   {field.label}
                 </label>
               </div>
@@ -348,13 +357,13 @@ export default function FormSection({
                   handleFileChange(field.id, e.target.files?.[0] ?? null, field.acceptedFileTypes);
                 }}
                 className={cls("hidden", !!error && "border-destructive")}
-                id={`file-${field.id}`}
+                id={`file-${controlId}`}
               />
               <Button
                 type="button"
                 variant="outline"
                 className="w-full bg-card text-foreground border-border hover:bg-muted hover:border-border transition-colors"
-                onClick={() => { document.getElementById(`file-${field.id}`)?.click(); }}
+                onClick={() => { document.getElementById(`file-${controlId}`)?.click(); }}
               >
                 <Upload className="h-4 w-4 mr-2" />
                 {fileNames[field.id] ?? "Choose file"}
@@ -379,6 +388,7 @@ export default function FormSection({
       default:
         return (
           <Input
+            id={controlId}
             type={field.type === "email" ? "email" : field.type === "phone" ? "tel" : "text"}
             value={typeof value === "string" ? value : ""}
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
@@ -404,10 +414,10 @@ export default function FormSection({
       <form onSubmit={(e) => { void handleSubmit(e); }} className="space-y-5">
         {/* Honeypot field — hidden from users, visible to bots */}
         <div style={{ position: "absolute", left: "-9999px", opacity: 0 }} aria-hidden="true">
-          <label htmlFor="website_url">Website</label>
+          <label htmlFor={`${uid}-website_url`}>Website</label>
           <input
             type="text"
-            id="website_url"
+            id={`${uid}-website_url`}
             name="website_url"
             tabIndex={-1}
             autoComplete="off"
@@ -423,7 +433,7 @@ export default function FormSection({
         {normalizedFields.map((field) => (
           <div key={field.id} className="space-y-2">
             {field.type !== "checkbox" && (
-              <Label className="text-foreground">
+              <Label htmlFor={fieldElementId(field.id)} className="text-foreground">
                 {field.label}
                 {field.required && <span className="text-destructive ml-1">*</span>}
               </Label>
