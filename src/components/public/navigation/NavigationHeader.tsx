@@ -37,7 +37,7 @@ export function NavigationHeader({
   sections,
   backgroundColor = "#0F172A",
   textColor = "#FFFFFF",
-  primaryColor = "#3B82F6",
+  primaryColor = "var(--primary)",
   isPreview = false,
   onPreviewNavigate,
   currentLanguage,

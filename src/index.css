@@ -261,10 +261,11 @@
     border: 1px solid color-mix(in srgb, var(--foreground) 8%, transparent);
   }
 
-  /* Card glow effects (solid fallback for browsers without color-mix) */
-  .card-glow-subtle { box-shadow: 0 0 20px var(--glow-color, #1B62F3), 0 0 40px var(--glow-color, #1B62F3); }
-  .card-glow-medium { box-shadow: 0 0 30px var(--glow-color, #1B62F3), 0 0 60px var(--glow-color, #1B62F3); }
-  .card-glow-strong { box-shadow: 0 0 40px var(--glow-color, #1B62F3), 0 0 80px var(--glow-color, #1B62F3); }
+  /* Card glow effects (solid fallback for browsers without color-mix).
+     Falls back to the theme --primary, never a hardcoded blue. */
+  .card-glow-subtle { box-shadow: 0 0 20px var(--glow-color, var(--primary)), 0 0 40px var(--glow-color, var(--primary)); }
+  .card-glow-medium { box-shadow: 0 0 30px var(--glow-color, var(--primary)), 0 0 60px var(--glow-color, var(--primary)); }
+  .card-glow-strong { box-shadow: 0 0 40px var(--glow-color, var(--primary)), 0 0 80px var(--glow-color, var(--primary)); }
 
   /* Scroll-reveal: hold entrance animations until the section is visible */
   .scroll-reveal:not(.is-visible) .animate-fade-in-up,

@@ -49,7 +49,7 @@ function getBackgroundStyle(
       return { backgroundColor: toCSS(backgroundColor) || "transparent" };
     case "gradient":
       return {
-        background: `linear-gradient(135deg, ${toCSS(gradientStart) || "#3B82F6"}, ${toCSS(gradientEnd) || "#EC4899"})`,
+        background: `linear-gradient(135deg, ${toCSS(gradientStart) || "var(--primary)"}, ${toCSS(gradientEnd) || "var(--accent)"})`,
       };
     case "image": {
       const imgOpacity = String((overlayOpacity ?? 50) / 100);

@@ -4,7 +4,7 @@ import { getSupabaseClient } from "@/lib/supabase/client";
 import { fetchPage as fetchFullPage } from "@/lib/supabase/queries";
 import { LoadingScreen } from "@/components/shared/LoadingScreen";
 import NotFound from "./NotFound";
-import { toCSS, toHSLValues } from "@/lib/colors";
+import { toCSS } from "@/lib/colors";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
@@ -337,20 +337,22 @@ const SectionPage = ({
         overflowX: 'clip',
         backgroundColor: toCSS(colors.background),
         color: toCSS(colors.text),
-        '--background': toHSLValues(colors.background),
-        '--foreground': toHSLValues(colors.text),
-        '--card': toHSLValues(colors.cardBg),
-        '--card-foreground': toHSLValues(colors.text),
-        '--primary': toHSLValues(colors.primary),
-        '--primary-foreground': toHSLValues(colors.buttonText) || '0 0% 100%',
-        '--muted': toHSLValues(colors.cardBg),
-        '--muted-foreground': toHSLValues(colors.secondaryText),
-        '--secondary': toHSLValues(colors.secondary),
-        '--secondary-foreground': toHSLValues(colors.buttonText) || '0 0% 20%',
-        '--accent': toHSLValues(colors.accent),
-        '--accent-foreground': toHSLValues(colors.buttonText) || '0 0% 100%',
-        '--border': toHSLValues(colors.border),
-        '--input': toHSLValues(colors.border),
+        // COMPLETE colors (see PublicLanding): @theme maps --color-* to var(--x)
+        // with no hsl() wrap, so shadcn utilities / color-mix need full colors.
+        '--background': toCSS(colors.background),
+        '--foreground': toCSS(colors.text),
+        '--card': toCSS(colors.cardBg),
+        '--card-foreground': toCSS(colors.text),
+        '--primary': toCSS(colors.primary),
+        '--primary-foreground': toCSS(colors.buttonText),
+        '--muted': toCSS(colors.cardBg),
+        '--muted-foreground': toCSS(colors.secondaryText),
+        '--secondary': toCSS(colors.secondary),
+        '--secondary-foreground': toCSS(colors.buttonText),
+        '--accent': toCSS(colors.accent),
+        '--accent-foreground': toCSS(colors.buttonText),
+        '--border': toCSS(colors.border),
+        '--input': toCSS(colors.border),
         '--glow-color': toCSS(colors.glow),
         '--border-radius-card': getBorderRadiusValue(),
         '--shadow-card-custom': getShadowValue(),

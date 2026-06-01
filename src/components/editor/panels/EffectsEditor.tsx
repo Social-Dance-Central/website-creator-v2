@@ -144,7 +144,7 @@ export function EffectsEditor({ page, storeApi }: EffectsEditorProps) {
               <div
                 className="px-3 py-1.5 text-xs rounded text-white"
                 style={{
-                  background: `linear-gradient(135deg, ${page.color_primary ?? "#1B62F3"}, ${page.color_gradient_end ?? "#7C3AED"})`,
+                  background: `linear-gradient(135deg, ${page.color_primary ?? "#1B62F3"}, ${page.color_gradient_end ?? "#E992F0"})`,
                 }}
               >
                 Gradient
