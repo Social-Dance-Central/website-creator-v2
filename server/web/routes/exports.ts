@@ -10,7 +10,9 @@ const router = Router();
 
 const createExportSchema = z.object({
   pageId: z.string().uuid(),
-  targetRepo: z.string().optional(),
+  // trim() guards against stray whitespace (e.g. a pasted " sdc-webtest"), which
+  // would otherwise produce "owner/ repo" and 404 on push.
+  targetRepo: z.string().trim().optional(),
 });
 
 function getSupabaseServiceClient() {

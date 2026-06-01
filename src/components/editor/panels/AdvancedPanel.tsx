@@ -170,7 +170,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
                 <Input
                   id="github-repo"
                   value={page.github_repo_name ?? ""}
-                  onChange={(e) => { updatePage({ github_repo_name: e.target.value }); }}
+                  onChange={(e) => { updatePage({ github_repo_name: e.target.value.trim() }); }}
                   placeholder="my-dance-website"
                   className="pr-8"
                 />
