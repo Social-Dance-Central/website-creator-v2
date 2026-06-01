@@ -460,30 +460,6 @@ async function checkRepoExists(token: string, repoFullName: string): Promise<boo
   return response.status === 200;
 }
 
-async function createRepository(
-  token: string,
-  repoName: string,
-  pageTitle: string
-): Promise<void> {
-  const response = await fetch("https://api.github.com/user/repos", {
-    method: "POST",
-    headers: githubHeaders(token),
-    body: JSON.stringify({
-      name: repoName,
-      description: `Website export: ${pageTitle}`,
-      private: false,
-      auto_init: true,
-    }),
-  });
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({})) as GitHubErrorResponse;
-    throw new Error(`Failed to create repository: ${error.message ?? response.statusText}`);
-  }
-
-  await delay(2000);
-}
-
 async function getBranchParentSha(
   token: string,
   repoFullName: string,
@@ -508,7 +484,7 @@ async function getBranchParentSha(
 // =============================================================================
 
 export async function pushToGitHub(input: GitHubPushInput): Promise<GitHubPushResult> {
-  const { files, repoName, token, owner, branch = "main", commitMessage, pageTitle } = input;
+  const { files, repoName, token, owner, branch = "main", commitMessage } = input;
 
   if (files.length === 0) {
     return { success: false, error: "No files provided" };
@@ -536,10 +512,14 @@ export async function pushToGitHub(input: GitHubPushInput): Promise<GitHubPushRe
   console.log(`[github-push] Pushing ${String(files.length)} files to ${repoFullName}/${branch}`);
 
   try {
+    // Repos are NOT created automatically — the GitHub App lacks Administration
+    // permission. The repo must already exist (with an initialized default branch).
     const repoExists = await checkRepoExists(token, repoFullName);
     if (!repoExists) {
-      console.log(`[github-push] Creating repository ${repoName}...`);
-      await createRepository(token, repoName, pageTitle ?? repoName);
+      return {
+        success: false,
+        error: `Repository ${repoFullName} not found. Create it on GitHub first — repos are not created automatically.`,
+      };
     }
 
     console.log(`[github-push] Getting branch ${branch}...`);
