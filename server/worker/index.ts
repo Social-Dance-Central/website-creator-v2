@@ -1,6 +1,9 @@
 import { workerEnvSchema } from "../shared/env.js";
-import { handleGenerateExport } from "./jobs/generate-export.js";
-import { handlePushToGitHub } from "./jobs/push-to-github.js";
+// Job handlers are imported lazily inside startWorker() (the env-valid branch).
+// They transitively load config/env.js, which THROWS on invalid env — importing
+// them statically would crash the process before the stub-mode fallback below
+// can run, defeating it. Type-only import is erased and does not trigger that.
+import type { ExportFile } from "./services/github-push.js";
 
 console.log("[worker] Starting worker service...");
 
@@ -19,6 +22,8 @@ if (!envResult.success) {
 
   async function startWorker() {
     const PgBoss = (await import("pg-boss")).default;
+    const { handleGenerateExport } = await import("./jobs/generate-export.js");
+    const { handlePushToGitHub } = await import("./jobs/push-to-github.js");
 
     const boss = new PgBoss({
       connectionString: env.DATABASE_URL,
@@ -55,7 +60,7 @@ if (!envResult.success) {
       "push-to-github",
       async (jobs) => {
         for (const job of jobs) {
-          const data = job.data as { jobId: string; targetRepo: string; files: Parameters<typeof handlePushToGitHub>[2] };
+          const data = job.data as { jobId: string; targetRepo: string; files: ExportFile[] };
           console.log(`[worker] Processing push-to-github job: ${data.jobId}`);
           try {
             await handlePushToGitHub(data.jobId, data.targetRepo, data.files);
