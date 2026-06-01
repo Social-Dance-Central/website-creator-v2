@@ -290,6 +290,8 @@ export async function handleGenerateExport(jobId: string): Promise<void> {
       const PgBoss = (await import("pg-boss")).default;
       const boss = new PgBoss({ connectionString: env.DATABASE_URL });
       await boss.start();
+      // pg-boss v10 no longer auto-creates queues on send() (idempotent).
+      await boss.createQueue("push-to-github");
       await boss.send("push-to-github", { jobId, targetRepo, files });
       await boss.stop();
       console.log(

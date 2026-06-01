@@ -68,6 +68,11 @@ if (!envResult.success) {
     await boss.start();
     console.log("[worker] pg-boss connected and started");
 
+    // pg-boss v10 requires queues to exist before work()/send() — they are no
+    // longer auto-created. createQueue is idempotent.
+    await boss.createQueue("generate-export");
+    await boss.createQueue("push-to-github");
+
     // Register job handlers
     await boss.work(
       "generate-export",
