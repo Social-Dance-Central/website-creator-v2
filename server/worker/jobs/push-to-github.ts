@@ -16,6 +16,12 @@ export async function handlePushToGitHub(
   try {
     const { GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY, GITHUB_APP_INSTALLATION_ID } = env;
 
+    if (!GITHUB_APP_ID || !GITHUB_APP_PRIVATE_KEY || !GITHUB_APP_INSTALLATION_ID) {
+      throw new Error(
+        "GitHub App not configured — set GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY and GITHUB_APP_INSTALLATION_ID to push exports to a repo.",
+      );
+    }
+
     // Get installation access token
     console.log("[push-to-github] Getting installation access token...");
     const token = await getInstallationAccessToken(
