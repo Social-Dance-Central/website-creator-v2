@@ -56,16 +56,16 @@ export default function HighlightsSection({
               key={`${highlight.text}-${String(index)}`}
               className={`flex items-start gap-3 p-4 rounded-lg w-full sm:max-w-2xl ${selfAlignClass}`}
               style={{
-                backgroundColor: "color-mix(in srgb, var(--color-primary) 10%, transparent)",
-                borderColor: "color-mix(in srgb, var(--color-primary) 20%, transparent)",
+                backgroundColor: "color-mix(in srgb, var(--primary) 10%, transparent)",
+                borderColor: "color-mix(in srgb, var(--primary) 20%, transparent)",
                 borderWidth: "1px",
               }}
             >
               <div
                 className="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center"
-                style={{ backgroundColor: "color-mix(in srgb, var(--color-primary) 15%, transparent)" }}
+                style={{ backgroundColor: "color-mix(in srgb, var(--primary) 15%, transparent)" }}
               >
-                <IconComponent className="h-5 w-5" style={{ color: "var(--color-primary)" }} />
+                <IconComponent className="h-5 w-5" style={{ color: "var(--primary)" }} />
               </div>
               <SafeHtml
                 html={highlight.text}
@@ -99,12 +99,12 @@ export default function HighlightsSection({
             key={`${highlight.text}-${String(index)}`}
             className={`flex items-start gap-3 p-4 rounded-lg flex-none max-w-full ${itemWidthClass}`}
             style={{
-              backgroundColor: "color-mix(in srgb, var(--color-primary) 10%, transparent)",
-              borderColor: "color-mix(in srgb, var(--color-primary) 20%, transparent)",
+              backgroundColor: "color-mix(in srgb, var(--primary) 10%, transparent)",
+              borderColor: "color-mix(in srgb, var(--primary) 20%, transparent)",
               borderWidth: "1px",
             }}
           >
-            <IconComponent className="h-5 w-5 flex-shrink-0 mt-1" style={{ color: "var(--color-primary)" }} />
+            <IconComponent className="h-5 w-5 flex-shrink-0 mt-1" style={{ color: "var(--primary)" }} />
             <SafeHtml
               html={highlight.text}
               mode="permissive"
