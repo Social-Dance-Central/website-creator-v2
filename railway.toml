@@ -1,15 +1,14 @@
 [build]
-builder = "NIXPACKS"
+builder = "RAILPACK"
 buildCommand = "npm run build"
-nixpacksConfigPath = "nixpacks.toml"
 
 [deploy]
-# Single-container deploy: runs web + export worker together via
-# server/start-all.mjs (the worker is required for the publish/export pipeline;
-# a misconfigured worker won't take web down). To split into two services
-# instead, set this back to "npm run start:web" and deploy railway.worker.toml
-# as a separate worker service.
-startCommand = "npm run start:all"
+# WEB service only. The export worker runs as a SEPARATE Railway service using
+# railway.worker.toml (startCommand "npm run start:worker"). Both services must
+# share the SAME DATABASE_URL — that Postgres DB (pg-boss queue) is how they
+# communicate. (server/start-all.mjs / "npm run start:all" remains available for
+# a single-container setup, but is not used in this two-service layout.)
+startCommand = "npm run start:web"
 healthcheckPath = "/api/v1/health"
 healthcheckTimeout = 300
 numReplicas = 1
