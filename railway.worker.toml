@@ -4,6 +4,10 @@ buildCommand = "npm run build"
 
 [deploy]
 startCommand = "npm run start:worker"
+# The worker runs a tiny liveness HTTP server (server/worker/index.ts) on $PORT
+# that answers /api/v1/health, so Railway's healthcheck passes.
+healthcheckPath = "/api/v1/health"
+healthcheckTimeout = 120
 numReplicas = 1
 restartPolicyType = "ON_FAILURE"
 restartPolicyMaxRetries = 5
