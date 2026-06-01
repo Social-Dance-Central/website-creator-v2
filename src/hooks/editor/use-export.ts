@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getSupabaseClient } from "@/lib/supabase/client";
 
@@ -6,7 +6,7 @@ import { getSupabaseClient } from "@/lib/supabase/client";
 // Types
 // =============================================================================
 
-type ExportStatus = "idle" | "queued" | "generating" | "pushing" | "done" | "failed";
+type ExportStatus = "idle" | "queued" | "generating" | "generated" | "pushing" | "done" | "failed";
 
 interface ExportJobResult {
   commitUrl?: string;
@@ -31,7 +31,9 @@ interface CreateExportResponse {
 // Helper
 // =============================================================================
 
-const IN_PROGRESS_STATUSES: ExportStatus[] = ["queued", "generating", "pushing"];
+// `generated` is intermediate when a repo push follows; when no repo is
+// targeted it is the terminal success state (handled in the hook below).
+const IN_PROGRESS_STATUSES: ExportStatus[] = ["queued", "generating", "generated", "pushing"];
 
 function isInProgress(status: ExportStatus): boolean {
   return IN_PROGRESS_STATUSES.includes(status);
@@ -62,6 +64,9 @@ export function useExport(): UseExportResult {
   const [status, setStatus] = useState<ExportStatus>("idle");
   const [result, setResult] = useState<ExportJobResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Whether the current export targets a GitHub repo. Without one, the backend
+  // stops at `generated` and never advances to `pushing`/`done`.
+  const hasTargetRepo = useRef(false);
 
   // Poll for job status while in-progress
   const { data: jobData, error: jobError } = useQuery({
@@ -84,13 +89,21 @@ export function useExport(): UseExportResult {
 
   useEffect(() => {
     if (!jobData) return;
-    setStatus(jobData.status);
     if (jobData.status === "done") {
+      setStatus("done");
       setResult(jobData.result);
       setError(null);
     } else if (jobData.status === "failed") {
+      setStatus("failed");
       setError(jobData.error);
       setResult(null);
+    } else if (jobData.status === "generated" && !hasTargetRepo.current) {
+      // No repo to push to — `generated` is terminal success.
+      setStatus("done");
+      setResult(jobData.result);
+      setError(null);
+    } else {
+      setStatus(jobData.status);
     }
   }, [jobData]);
 
@@ -102,6 +115,7 @@ export function useExport(): UseExportResult {
   }, [jobError]);
 
   const startExport = useCallback(async (pageId: string, targetRepo?: string) => {
+    hasTargetRepo.current = Boolean(targetRepo);
     setStatus("queued");
     setError(null);
     setResult(null);

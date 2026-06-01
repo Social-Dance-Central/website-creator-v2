@@ -7,5 +7,13 @@ cmds = ["npm ci --include=dev --no-audit --no-fund"]
 [phases.build]
 cmds = ["npm run build"]
 
+# Runs web + export worker in one container. The export/publish pipeline needs
+# the worker — without it, export jobs queue forever and Publish never completes.
+#
+# For independent scaling, run two services from this image instead:
+#   web:    npm run start:web
+#   worker: npm run start:worker
+# (both need the same env; the worker also needs DATABASE_URL, GITHUB_APP_*,
+#  RESEND_API_KEY and the R2_* vars.)
 [start]
-cmd = "npm run start:web"
+cmd = "npm run start:all"

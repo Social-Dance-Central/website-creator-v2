@@ -8,6 +8,7 @@
     "dev:worker": "NODE_ENV=development tsx server/worker/index.ts",
     "start:web": "NODE_ENV=production node server-dist/web/index.js",
     "start:worker": "NODE_ENV=production node server-dist/worker/index.js",
+    "start:all": "NODE_ENV=production node server/start-all.mjs",
     "build": "vite build && tsc -p tsconfig.server.json",
     "lint": "eslint .",
     "test": "vitest run",

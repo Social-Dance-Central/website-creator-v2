@@ -15,7 +15,7 @@ const createExportSchema = z.object({
 
 function getSupabaseServiceClient() {
   const url = env.VITE_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) throw new Error("Supabase service client not configured");
   return createClient(url, key);
 }
@@ -85,9 +85,11 @@ router.get("/exports/:id", requireAuth, async (req, res) => {
   try {
     const supabase = getSupabaseServiceClient();
 
+    // DB columns are `metadata`/`error_message`; the API contract exposes them
+    // as `result`/`error` (what the frontend hook expects).
     const { data, error } = await supabase
       .from("export_jobs")
-      .select("id, status, result, error, updated_at")
+      .select("id, status, metadata, error_message, updated_at")
       .eq("id", jobId)
       .eq("user_id", userId)
       .single();
@@ -100,8 +102,8 @@ router.get("/exports/:id", requireAuth, async (req, res) => {
     res.json({
       id: data.id as string,
       status: data.status as string,
-      result: data.result as unknown,
-      error: data.error as string | null,
+      result: data.metadata as unknown,
+      error: data.error_message as string | null,
       updated_at: data.updated_at as string,
     });
   } catch (error) {
