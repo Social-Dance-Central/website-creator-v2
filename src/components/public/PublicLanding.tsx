@@ -24,6 +24,7 @@ import { CookieConsent } from "./CookieConsent";
 import { NavigationHeader } from "./navigation/NavigationHeader";
 import { HeroSection } from "./hero/HeroSection";
 import { PreviewNavProvider } from "./PreviewNavContext";
+import { usePreviewDocument } from "./PreviewDocumentContext";
 import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
 
 function getAlignmentClasses(alignment?: "left" | "center" | "right"): string {
@@ -86,6 +87,7 @@ export function PublicLanding({
     [rawPage, getTranslatedPage],
   );
 
+  const previewDoc = usePreviewDocument();
   const colors = useEffectiveColors(page ?? {});
 
   useSchemaOrg({
@@ -261,9 +263,12 @@ export function PublicLanding({
   const handleBottomCTA = () => {
     const type = page.bottom_cta_type ?? page.main_cta_type;
     const target = page.bottom_cta_target ?? page.main_cta_target;
-    if (!target || isPreview) return;
+    if (!target) return;
     if (type === "scroll-to-section") {
-      document.getElementById(`section-${target}`)?.scrollIntoView({ behavior: "smooth" });
+      // Scroll works in the preview too — resolve against the iframe document.
+      previewDoc.getElementById(`section-${target}`)?.scrollIntoView({ behavior: "smooth" });
+    } else if (isPreview) {
+      // Don't open external destinations (url/whatsapp) from the editor preview.
     } else if (type === "whatsapp") {
       window.open(`https://wa.me/${target.replace(/[^0-9]/g, "")}`, "_blank");
     } else {
@@ -274,9 +279,11 @@ export function PublicLanding({
   const handleFloatingCTA = () => {
     const type = page.floating_cta_type ?? page.main_cta_type;
     const target = page.floating_cta_target ?? page.main_cta_target;
-    if (!target || isPreview) return;
+    if (!target) return;
     if (type === "scroll-to-section") {
-      document.getElementById(`section-${target}`)?.scrollIntoView({ behavior: "smooth" });
+      previewDoc.getElementById(`section-${target}`)?.scrollIntoView({ behavior: "smooth" });
+    } else if (isPreview) {
+      // Don't open external destinations (url/whatsapp) from the editor preview.
     } else if (type === "whatsapp") {
       window.open(`https://wa.me/${target.replace(/[^0-9]/g, "")}`, "_blank");
     } else {

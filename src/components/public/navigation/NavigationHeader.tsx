@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { toCSS } from "@/lib/colors";
 import { MobileMenu } from "./MobileMenu";
 import { LanguageSwitcher, type LanguageSwitcherStyle } from "./LanguageSwitcher";
+import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import type { Section } from "@/types";
 
 interface NavigationHeaderProps {
@@ -49,6 +50,9 @@ export function NavigationHeader({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const navRef = useRef<HTMLDivElement>(null);
+  // In the editor preview the page renders inside an <iframe>; scroll targets
+  // must be resolved in that document, not the parent `document`.
+  const previewDoc = usePreviewDocument();
 
   const showLanguageSwitcherInNavbar = languageSwitcherPosition === "navbar";
 
@@ -129,7 +133,7 @@ export function NavigationHeader({
 
   const scrollToSection = (sectionId: string) => {
     if (isPreview) {
-      const element = document.getElementById(`section-${sectionId}`);
+      const element = previewDoc.getElementById(`section-${sectionId}`);
       if (element) {
         element.scrollIntoView({ behavior: "smooth", block: "start" });
         setMobileMenuOpen(false);
@@ -138,7 +142,7 @@ export function NavigationHeader({
         setMobileMenuOpen(false);
         let attempts = 0;
         const scrollAfterNav = () => {
-          const target = document.getElementById(`section-${sectionId}`);
+          const target = previewDoc.getElementById(`section-${sectionId}`);
           if (target) {
             target.scrollIntoView({ behavior: "smooth", block: "start" });
           } else if (++attempts < 60) {
@@ -154,7 +158,7 @@ export function NavigationHeader({
       window.location.href = `/#section-${sectionId}`;
       return;
     }
-    const element = document.getElementById(`section-${sectionId}`);
+    const element = previewDoc.getElementById(`section-${sectionId}`);
     if (element) {
       element.scrollIntoView({ behavior: "smooth", block: "start" });
       setMobileMenuOpen(false);

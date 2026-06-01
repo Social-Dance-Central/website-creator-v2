@@ -4,6 +4,7 @@
  */
 
 import { ChevronDown } from "lucide-react";
+import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 
 interface ScrollIndicatorProps {
   targetSectionId?: string;
@@ -11,15 +12,17 @@ interface ScrollIndicatorProps {
 }
 
 export function ScrollIndicator({ targetSectionId, color = "#FFFFFF" }: ScrollIndicatorProps) {
+  const previewDoc = usePreviewDocument();
   const handleScroll = () => {
     if (targetSectionId) {
-      const el = document.getElementById(targetSectionId);
+      const el = previewDoc.getElementById(targetSectionId);
       if (el) {
         el.scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
     }
-    window.scrollBy({ top: window.innerHeight, behavior: "smooth" });
+    const view = previewDoc.defaultView ?? window;
+    view.scrollBy({ top: view.innerHeight, behavior: "smooth" });
   };
 
   return (
