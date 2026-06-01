@@ -1,3 +1,4 @@
+import { createServer } from "node:http";
 import { workerEnvSchema } from "../shared/env.js";
 // Job handlers are imported lazily inside startWorker() (the env-valid branch).
 // They transitively load config/env.js, which THROWS on invalid env — importing
@@ -6,6 +7,33 @@ import { workerEnvSchema } from "../shared/env.js";
 import type { ExportFile } from "./services/github-push.js";
 
 console.log("[worker] Starting worker service...");
+
+// Liveness HTTP server so platform healthchecks (Railway /api/v1/health) pass —
+// the worker has no other HTTP surface. Started before env validation so it
+// stays healthy even in stub mode (the deploy shouldn't be recycled just
+// because worker env is incomplete; the logs explain what's missing). Binds the
+// platform-provided PORT; if that port is already taken (e.g. single-container
+// start:all where the web server owns it), log and continue without it.
+function startHealthServer(): void {
+  const port = Number(process.env.PORT ?? 8080);
+  const server = createServer((req, res) => {
+    if (req.url === "/api/v1/health") {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ status: "ok", service: "worker" }));
+      return;
+    }
+    res.writeHead(404);
+    res.end();
+  });
+  server.on("error", (err: NodeJS.ErrnoException) => {
+    console.warn(`[worker] Health server could not bind :${String(port)} (${err.code ?? err.message}) — continuing without it`);
+  });
+  server.listen(port, () => {
+    console.log(`[worker] Health server listening on :${String(port)} (/api/v1/health)`);
+  });
+}
+
+startHealthServer();
 
 // Validate env — in dev, DATABASE_URL may not be set
 const envResult = workerEnvSchema.safeParse(process.env);
