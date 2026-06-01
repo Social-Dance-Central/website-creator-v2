@@ -1,6 +1,7 @@
 import { ExternalLink, MessageCircle, ChevronDown } from "lucide-react";
 import { normalizeUrl, internalPathSlug } from "@/lib/public/url-utils";
 import { usePreviewNav, type PreviewNavigate } from "@/components/public/PreviewNavContext";
+import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 
 interface LinkItem {
   label: string;
@@ -34,7 +35,11 @@ function getIcon(type: string) {
   }
 }
 
-function handleLinkClick(link: LinkItem, previewNavigate: PreviewNavigate | null) {
+function handleLinkClick(
+  link: LinkItem,
+  previewNavigate: PreviewNavigate | null,
+  previewDoc: Document,
+) {
   switch (link.type) {
     case "url": {
       // In the editor preview, internal-page targets switch the preview pane.
@@ -50,7 +55,7 @@ function handleLinkClick(link: LinkItem, previewNavigate: PreviewNavigate | null
       window.open(`https://wa.me/${link.target.replace(/[^0-9]/g, "")}`, "_blank");
       break;
     case "scroll": {
-      const element = document.getElementById(`section-${link.target}`);
+      const element = previewDoc.getElementById(`section-${link.target}`);
       if (element) {
         element.scrollIntoView({ behavior: "smooth" });
       }
@@ -63,6 +68,7 @@ function handleLinkClick(link: LinkItem, previewNavigate: PreviewNavigate | null
 
 export default function LinksSection({ links = [] }: LinksSectionProps) {
   const previewNavigate = usePreviewNav();
+  const previewDoc = usePreviewDocument();
   const items = links.map(toLinkItem).filter((x): x is LinkItem => x !== null);
 
   if (!items.length) {
@@ -75,7 +81,7 @@ export default function LinksSection({ links = [] }: LinksSectionProps) {
         <button
           key={`${link.type}-${link.target}-${String(index)}`}
           type="button"
-          onClick={() => { handleLinkClick(link, previewNavigate); }}
+          onClick={() => { handleLinkClick(link, previewNavigate, previewDoc); }}
           className="w-full inline-flex items-center justify-start gap-2 md:gap-3 py-3 md:py-4 px-4 text-sm md:text-base rounded-lg border border-border bg-background hover:bg-muted hover:text-foreground transition-colors"
         >
           {getIcon(link.type)}

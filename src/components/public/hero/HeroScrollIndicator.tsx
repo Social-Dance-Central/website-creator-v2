@@ -1,4 +1,5 @@
 import { ChevronDown } from "lucide-react";
+import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 
 interface HeroScrollIndicatorProps {
   /** DOM id of the section to scroll to (e.g. "section-12"). */
@@ -11,15 +12,17 @@ export function HeroScrollIndicator({
   targetSectionId,
   color = "var(--primary-foreground)",
 }: HeroScrollIndicatorProps) {
+  const previewDoc = usePreviewDocument();
   const handleScroll = () => {
     if (targetSectionId) {
-      const element = document.getElementById(targetSectionId);
+      const element = previewDoc.getElementById(targetSectionId);
       if (element) {
         element.scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
     }
-    window.scrollBy({ top: window.innerHeight, behavior: "smooth" });
+    const view = previewDoc.defaultView ?? window;
+    view.scrollBy({ top: view.innerHeight, behavior: "smooth" });
   };
 
   return (

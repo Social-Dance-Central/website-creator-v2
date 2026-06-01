@@ -2,6 +2,7 @@ import type React from "react";
 import { toCSS } from "@/lib/colors";
 import { internalPathSlug } from "@/lib/public/url-utils";
 import { usePreviewNav } from "@/components/public/PreviewNavContext";
+import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
 import { HeroBackground } from "./HeroBackground";
@@ -61,6 +62,7 @@ export function HeroSection({
 
 }: HeroSectionProps) {
   const previewNavigate = usePreviewNav();
+  const previewDoc = usePreviewDocument();
   const resolvedSections = sections ?? sortedSections ?? [];
   const {
     getAnimationSpeedClass,
@@ -118,7 +120,7 @@ export function HeroSection({
     } else if (heroLink.type === "whatsapp") {
       window.open(`https://wa.me/${heroLink.target.replace(/[^0-9]/g, "")}`, "_blank");
     } else if (heroLink.type === "scroll") {
-      const el = document.getElementById(`section-${heroLink.target}`);
+      const el = previewDoc.getElementById(`section-${heroLink.target}`);
       if (el) el.scrollIntoView({ behavior: "smooth" });
     }
   }

@@ -15,6 +15,7 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { PreviewDocumentProvider } from "@/components/public/PreviewDocumentContext";
 
 export type PreviewSize = "desktop" | "tablet" | "mobile";
 
@@ -131,7 +132,13 @@ function IframePortal({
         src="about:blank"
         className={`${widthClass} max-w-full h-full border-0 bg-background mx-auto block`}
       />
-      {mountNode && createPortal(children, mountNode)}
+      {mountNode &&
+        createPortal(
+          <PreviewDocumentProvider value={mountNode.ownerDocument}>
+            {children}
+          </PreviewDocumentProvider>,
+          mountNode,
+        )}
     </>
   );
 }

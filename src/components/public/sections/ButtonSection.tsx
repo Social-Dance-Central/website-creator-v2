@@ -1,6 +1,7 @@
 import { ExternalLink, MessageCircle, ArrowDown } from "lucide-react";
 import { normalizeUrl, internalPathSlug } from "@/lib/public/url-utils";
 import { usePreviewNav } from "@/components/public/PreviewNavContext";
+import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 
 interface ButtonSectionProps {
   buttonLabel?: string;
@@ -20,6 +21,7 @@ export default function ButtonSection({
   buttonSubtitle,
 }: ButtonSectionProps) {
   const previewNavigate = usePreviewNav();
+  const previewDoc = usePreviewDocument();
 
   const safeAlignment =
     buttonAlignment === "left" ? "left" : buttonAlignment === "right" ? "right" : "center";
@@ -36,7 +38,7 @@ export default function ButtonSection({
       const cleanNumber = buttonTarget.replace(/\D/g, "");
       window.open(`https://wa.me/${cleanNumber}`, "_blank");
     } else if (buttonType === "scroll" && buttonTarget) {
-      const element = document.getElementById(`section-${buttonTarget}`);
+      const element = previewDoc.getElementById(`section-${buttonTarget}`);
       if (element) {
         element.scrollIntoView({ behavior: "smooth" });
       }
