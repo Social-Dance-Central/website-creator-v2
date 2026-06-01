@@ -83,7 +83,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
   const [recoverableBackup, setRecoverableBackup] = useState<BackupEntry | null>(null);
 
   // Export / publish
-  const { startExport, isExporting, status: exportStatus, result: exportResult, error: exportError } = useExport();
+  const { startExport, isExporting, status: exportStatus } = useExport();
 
   // Auto-backup (replaces inline setInterval)
   const { lastBackupTime } = useAutoBackup(storeApi);
@@ -190,19 +190,19 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
   }, [page?.id, page?.github_repo_name, startExport]);
 
   // Surface the export outcome once polling resolves to a terminal state.
+  // Deliberately generic: never expose GitHub URLs or raw push/repo errors to
+  // users (the repos are private/internal). Real errors go to the console.
   useEffect(() => {
     if (exportStatus === "done") {
-      const url = exportResult?.commitUrl ?? exportResult?.repoUrl;
       toast.success("Published successfully", {
-        description: url,
-        action: url
-          ? { label: "View", onClick: () => window.open(url, "_blank", "noopener") }
-          : undefined,
+        description: "Your changes have been published.",
       });
     } else if (exportStatus === "failed") {
-      toast.error("Publish failed", { description: exportError ?? "Unknown error" });
+      toast.error("Publish failed", {
+        description: "Something went wrong while publishing. Please try again.",
+      });
     }
-  }, [exportStatus, exportResult, exportError]);
+  }, [exportStatus]);
 
   const handleRestoreBackup = useCallback(() => {
     if (!recoverableBackup) return;
