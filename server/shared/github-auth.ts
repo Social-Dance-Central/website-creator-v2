@@ -1,6 +1,7 @@
 /**
- * @file server/worker/services/github-auth.ts
- * @description GitHub App authentication utilities. Ported from oldeditor/server/lib/github-auth.ts.
+ * @file server/shared/github-auth.ts
+ * @description GitHub App authentication utilities (shared by web + worker).
+ * Ported from oldeditor/server/lib/github-auth.ts.
  */
 
 import * as jose from "jose";

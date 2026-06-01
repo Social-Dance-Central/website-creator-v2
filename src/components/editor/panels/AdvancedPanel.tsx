@@ -4,8 +4,9 @@
  * Cookie consent, Media, Export placeholder.
  */
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { getSupabaseClient } from "@/lib/supabase/client";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -26,7 +27,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { GitBranch, Download, Cookie, ImageIcon, Upload } from "lucide-react";
+import { GitBranch, Download, Cookie, ImageIcon, Upload, Loader2, Check, X } from "lucide-react";
 import { MediaMigrationSection } from "./MediaMigrationSection";
 import { convertV1FullPage, type FullPageImportResult } from "@/lib/v1-page-import";
 import type { Page } from "@/types";
@@ -43,6 +44,49 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
   const [pending, setPending] = useState<{ fileName: string; result: FullPageImportResult } | null>(
     null,
   );
+
+  // Debounced GitHub repo-existence check (green ✓ / red ✗), mirroring v1.
+  const repoName = page.github_repo_name ?? "";
+  const [repoStatus, setRepoStatus] = useState<"idle" | "checking" | "exists" | "missing">("idle");
+
+  useEffect(() => {
+    const name = repoName.trim();
+    if (!name) {
+      setRepoStatus("idle");
+      return;
+    }
+    setRepoStatus("checking");
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      void (async () => {
+        try {
+          const { data } = await getSupabaseClient().auth.getSession();
+          const token = data.session?.access_token;
+          const res = await fetch("/api/v1/check-repo", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+            body: JSON.stringify({ repoName: name }),
+          });
+          if (cancelled) return;
+          if (!res.ok) {
+            setRepoStatus("idle");
+            return;
+          }
+          const body = (await res.json()) as { exists?: boolean };
+          setRepoStatus(body.exists ? "exists" : "missing");
+        } catch {
+          if (!cancelled) setRepoStatus("idle");
+        }
+      })();
+    }, 500);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [repoName]);
 
   const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>): void => {
     const file = e.target.files?.[0];
@@ -122,14 +166,26 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
           <AccordionContent className="pb-4 space-y-3">
             <div className="space-y-1.5">
               <Label htmlFor="github-repo">Repository Name</Label>
-              <Input
-                id="github-repo"
-                value={page.github_repo_name ?? ""}
-                onChange={(e) => { updatePage({ github_repo_name: e.target.value }); }}
-                placeholder="my-dance-website"
-              />
+              <div className="relative">
+                <Input
+                  id="github-repo"
+                  value={page.github_repo_name ?? ""}
+                  onChange={(e) => { updatePage({ github_repo_name: e.target.value }); }}
+                  placeholder="my-dance-website"
+                  className="pr-8"
+                />
+                <span className="absolute right-2 top-1/2 -translate-y-1/2" aria-hidden="true">
+                  {repoStatus === "checking" && (
+                    <Loader2 className="h-3.5 w-3.5 text-muted-foreground animate-spin" />
+                  )}
+                  {repoStatus === "exists" && <Check className="h-3.5 w-3.5 text-green-500" />}
+                  {repoStatus === "missing" && <X className="h-3.5 w-3.5 text-destructive" />}
+                </span>
+              </div>
               <p className="text-xs text-muted-foreground">
-                The GitHub repository where your site will be published
+                {repoStatus === "missing"
+                  ? "Repository not found under the connected GitHub account — create it on GitHub first (it isn't created automatically)."
+                  : "The GitHub repository where your site will be published"}
               </p>
             </div>
           </AccordionContent>
