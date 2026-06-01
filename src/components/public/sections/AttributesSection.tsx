@@ -49,9 +49,9 @@ export default function AttributesSection({
     ? {
         backgroundColor: `${glowColor}26`,
         borderColor: `${glowColor}4d`,
-        color: "var(--color-secondary-text)",
+        color: "var(--muted-foreground)",
       }
-    : { color: "var(--color-secondary-text)" };
+    : { color: "var(--muted-foreground)" };
 
   const hoverBgColor = glowColor ? `${glowColor}40` : undefined;
 
