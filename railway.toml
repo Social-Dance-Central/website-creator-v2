@@ -4,6 +4,10 @@ buildCommand = "npm run build"
 nixpacksConfigPath = "nixpacks.toml"
 
 [deploy]
+# Web service only. The export worker runs as a SEPARATE Railway service using
+# railway.worker.toml (startCommand "npm run start:worker"). Both services must
+# share the same DATABASE_URL — that Postgres DB is how they communicate
+# (pg-boss queue). For a single-container setup instead, use "npm run start:all".
 startCommand = "npm run start:web"
 healthcheckPath = "/api/v1/health"
 healthcheckTimeout = 300

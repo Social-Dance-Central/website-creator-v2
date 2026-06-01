@@ -14,12 +14,16 @@ export const baseEnvSchema = z.object({
 });
 
 export const workerEnvSchema = baseEnvSchema.extend({
+  // Required to boot + run generate-export.
   DATABASE_URL: z.string().url(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
-  GITHUB_APP_ID: z.string().min(1),
-  GITHUB_APP_PRIVATE_KEY: z.string().min(1),
-  GITHUB_APP_INSTALLATION_ID: z.string().min(1),
-  RESEND_API_KEY: z.string().min(1),
+  // Only needed for the push-to-github step — validated there at runtime so the
+  // worker can still boot and generate exports without GitHub configured.
+  GITHUB_APP_ID: z.string().optional(),
+  GITHUB_APP_PRIVATE_KEY: z.string().optional(),
+  GITHUB_APP_INSTALLATION_ID: z.string().optional(),
+  // Not used by the worker at all — only baked into exported sites' own runtime.
+  RESEND_API_KEY: z.string().optional(),
   R2_ENDPOINT: optionalUrl,
   R2_ACCESS_KEY: z.string().optional(),
   R2_SECRET_KEY: z.string().optional(),
