@@ -31,6 +31,19 @@ const SAMPLE_PAGE = {
   main_cta_label: "Get Started Free",
   main_cta_url: "#",
   main_cta_enabled: true,
+  // Non-blue (Forest-green) theme so the card glow should track green, not blue.
+  color_primary: "#16A34A",
+  color_secondary: "#DCFCE7",
+  color_accent: "#22C55E",
+  color_background: "#F0FDF4",
+  color_text: "#14532D",
+  color_card: "#DCFCE7",
+  color_gradient_end: "#84CC16",
+  // Stale blue glow (e.g. carried over from a v1 import or the Light preset) —
+  // should NOT override the green theme once the fix lands.
+  color_glow: "#1B62F3",
+  // Card glow effect ON so the glow color is visible in the canvas.
+  card_effect_style: "glow-strong",
   sections: [
     {
       id: "section-about",
@@ -61,6 +74,24 @@ const SAMPLE_PAGE = {
         ],
       },
     },
+    {
+      // WhatsApp CTA button — uses the shadcn `bg-primary` class, must fill with
+      // the theme color (green), not be transparent.
+      id: "section-contact-button",
+      type: "button",
+      label: "Contáctanos",
+      show: true,
+      sort_order: 2,
+      layout: "card",
+      content: {
+        buttonLabel: "Escríbenos al Whatsapp",
+        buttonType: "whatsapp",
+        buttonTarget: "+34600000000",
+        buttonAlignment: "center",
+        buttonStyle: "primary",
+        buttonSubtitle: "Pregúntanos tus dudas por whatsapp",
+      },
+    },
   ],
 } as unknown as Page;
 
@@ -70,5 +101,12 @@ export default function DevEditorPreview() {
     storeApiRef.current = createEditorStore();
     storeApiRef.current.getState().setPage(SAMPLE_PAGE);
   }
-  return <EditorLayout storeApi={storeApiRef.current} />;
+  return (
+    <EditorLayout
+      storeApi={storeApiRef.current}
+      pages={[]}
+      onSelectPage={() => undefined}
+      onCreatePage={() => undefined}
+    />
+  );
 }

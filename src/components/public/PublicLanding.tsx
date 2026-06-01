@@ -5,7 +5,7 @@
  */
 
 import { useMemo, useCallback } from "react";
-import { toCSS, toHSLValues } from "@/lib/colors";
+import { toCSS } from "@/lib/colors";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { normalizeUrl } from "@/lib/public/url-utils";
@@ -287,21 +287,25 @@ export function PublicLanding({
         // Theme CSS variables — must mirror SectionPage so shadcn-var-driven
         // elements (buttons, inputs, focus rings, accents) follow the page
         // palette instead of falling back to the Energy-Blue :root defaults.
-        '--background': toHSLValues(colors.background),
-        '--foreground': toHSLValues(colors.text),
-        '--card': toHSLValues(colors.cardBg),
-        '--card-foreground': toHSLValues(colors.text),
-        '--primary': toHSLValues(colors.primary),
-        '--primary-foreground': toHSLValues(colors.buttonText) || '0 0% 100%',
-        '--muted': toHSLValues(colors.cardBg),
-        '--muted-foreground': toHSLValues(colors.secondaryText),
-        '--secondary': toHSLValues(colors.secondary),
-        '--secondary-foreground': toHSLValues(colors.buttonText) || '0 0% 20%',
-        '--accent': toHSLValues(colors.accent),
-        '--accent-foreground': toHSLValues(colors.buttonText) || '0 0% 100%',
-        '--border': toHSLValues(colors.border),
-        '--input': toHSLValues(colors.border),
-        '--ring': toHSLValues(colors.primary),
+        // These must be COMPLETE colors (hsl(...)/hex), not bare HSL triplets:
+        // @theme maps --color-* straight to var(--x) (no hsl() wrap), so shadcn
+        // utilities (bg-primary, text-primary-foreground, …) and color-mix()
+        // only work when --x holds a full color. toCSS() guarantees that.
+        '--background': toCSS(colors.background),
+        '--foreground': toCSS(colors.text),
+        '--card': toCSS(colors.cardBg),
+        '--card-foreground': toCSS(colors.text),
+        '--primary': toCSS(colors.primary),
+        '--primary-foreground': toCSS(colors.buttonText),
+        '--muted': toCSS(colors.cardBg),
+        '--muted-foreground': toCSS(colors.secondaryText),
+        '--secondary': toCSS(colors.secondary),
+        '--secondary-foreground': toCSS(colors.buttonText),
+        '--accent': toCSS(colors.accent),
+        '--accent-foreground': toCSS(colors.buttonText),
+        '--border': toCSS(colors.border),
+        '--input': toCSS(colors.border),
+        '--ring': toCSS(colors.primary),
         '--glow-color': toCSS(colors.glow),
         '--border-radius-card': getBorderRadiusValue(),
         '--shadow-card-custom': getShadowValue(),
@@ -342,8 +346,8 @@ export function PublicLanding({
           description={page.bottom_cta_description ?? "Don't miss out on this amazing experience. Secure your spot now!"}
           bgType={page.bottom_cta_bg_type ?? "default"}
           bgColor={page.bottom_cta_bg_color ?? "#1F2937"}
-          bgGradientStart={page.bottom_cta_bg_gradient_start ?? "#3B82F6"}
-          bgGradientEnd={page.bottom_cta_bg_gradient_end ?? "#8B5CF6"}
+          bgGradientStart={page.bottom_cta_bg_gradient_start ?? "var(--primary)"}
+          bgGradientEnd={page.bottom_cta_bg_gradient_end ?? "var(--accent)"}
           bgImage={page.bottom_cta_bg_image}
           primaryColor={toCSS(colors.accent)}
           buttonTextColor={colors.buttonText}

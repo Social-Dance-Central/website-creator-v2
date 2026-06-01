@@ -25,7 +25,11 @@ export function useEffectiveColors(page: Partial<Page>): EffectiveColors {
     buttonText: page.color_button_text ?? SDC_DEFAULTS.colors.buttonText,
     link: page.color_link ?? page.color_primary ?? SDC_DEFAULTS.colors.link,
     footerBg: page.color_footer ?? SDC_DEFAULTS.colors.footerBg,
-    glow: page.color_glow ?? page.color_primary ?? SDC_DEFAULTS.colors.glow,
+    // Glow is a halo of the brand color: always track the primary theme color so
+    // it never diverges from the design. A stale `color_glow` (e.g. carried over
+    // from a v1 import or a preset) must not override the page's primary. Falls
+    // back to color_glow / the SDC default only when no primary is set.
+    glow: page.color_primary ?? page.color_glow ?? SDC_DEFAULTS.colors.glow,
     border: page.color_border ?? SDC_DEFAULTS.colors.border,
   };
 }

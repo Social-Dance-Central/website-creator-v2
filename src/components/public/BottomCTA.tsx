@@ -66,7 +66,7 @@ function getBackgroundStyle(
     case "solid":
       return { backgroundColor: bgColor };
     case "gradient":
-      return { background: `linear-gradient(135deg, ${bgGradientStart ?? "#3B82F6"}, ${bgGradientEnd ?? "#8B5CF6"})` };
+      return { background: `linear-gradient(135deg, ${bgGradientStart ?? "var(--primary)"}, ${bgGradientEnd ?? "var(--accent)"})` };
     case "image":
       return bgImage
         ? { backgroundImage: `url(${bgImage})`, backgroundSize: "cover", backgroundPosition: "center" }
@@ -84,8 +84,8 @@ export function BottomCTA({
   description = "Don't miss out on this amazing experience. Secure your spot now!",
   bgType = "default",
   bgColor = "#1F2937",
-  bgGradientStart = "#3B82F6",
-  bgGradientEnd = "#8B5CF6",
+  bgGradientStart = "var(--primary)",
+  bgGradientEnd = "var(--accent)",
   bgImage,
   primaryColor,
   buttonTextColor = "#FFFFFF",

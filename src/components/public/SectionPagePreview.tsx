@@ -245,6 +245,30 @@ export function SectionPagePreview({
         overflowX: "clip",
         backgroundColor: toCSS(colors.background),
         color: toCSS(colors.text),
+        // Theme CSS variables — must mirror PublicLanding / SectionPage so
+        // shadcn-var-driven elements (buttons, inputs, focus rings, accents) and
+        // the card glow follow the page palette instead of the Energy-Blue
+        // :root defaults. COMPLETE colors (toCSS): @theme maps --color-* to
+        // var(--x) with no hsl() wrap, so bg-primary etc. need full colors.
+        '--background': toCSS(colors.background),
+        '--foreground': toCSS(colors.text),
+        '--card': toCSS(colors.cardBg),
+        '--card-foreground': toCSS(colors.text),
+        '--primary': toCSS(colors.primary),
+        '--primary-foreground': toCSS(colors.buttonText),
+        '--muted': toCSS(colors.cardBg),
+        '--muted-foreground': toCSS(colors.secondaryText),
+        '--secondary': toCSS(colors.secondary),
+        '--secondary-foreground': toCSS(colors.buttonText),
+        '--accent': toCSS(colors.accent),
+        '--accent-foreground': toCSS(colors.buttonText),
+        '--border': toCSS(colors.border),
+        '--input': toCSS(colors.border),
+        '--ring': toCSS(colors.primary),
+        '--glow-color': toCSS(colors.glow),
+        '--primary-color': toCSS(colors.primary),
+        '--link-color': toCSS(colors.link),
+        '--font-heading': `'${styleSettings.fontHeading}'`,
         fontFamily: `'${styleSettings.fontBody}', system-ui, sans-serif`,
       } as React.CSSProperties}
     >
