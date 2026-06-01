@@ -13,7 +13,7 @@ import {
   type RpcSectionEntry,
   type RpcSettingsRow,
   type RpcTranslationRow,
-} from "../services/page-assembler.js";
+} from "../../shared/page-adapter.js";
 import type { InMemoryFile, DiskFile } from "../../shared/types.js";
 import type { ExportFile } from "../services/github-push.js";
 
