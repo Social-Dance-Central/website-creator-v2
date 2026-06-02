@@ -3,5 +3,10 @@
   "provider": "node",
   "packages": {
     "node": "24"
+  },
+  "steps": {
+    "install": {
+      "commands": ["npm ci"]
+    }
   }
 }
