@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 import { useUIStore, useAuthStore } from "@/store";
 import { usePageCrud } from "@/hooks/editor/use-page-crud";
-import { getLatestBackup, isBackupNewer } from "@/lib/backup";
+import { getLatestBackup, isBackupNewer, clearBackups } from "@/lib/backup";
 import { useExport } from "@/hooks/editor/use-export";
 import { toast } from "sonner";
 import { useBeforeUnload } from "@/hooks/editor/use-before-unload";
@@ -135,9 +135,14 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
   useEffect(() => {
     if (!page?.id) return;
     const backup = getLatestBackup(page.id);
-    if (backup && isBackupNewer(backup, page.updated_at ?? null)) {
-      setRecoverableBackup(backup);
+    if (!backup) return;
+    if (!isBackupNewer(backup, page.updated_at ?? null)) return;
+    // Skip when the backup's content matches the saved version — there are no
+    // real changes to recover, so showing the dialog would just be noise.
+    if (JSON.stringify(backup.sections) === JSON.stringify(page.sections ?? [])) {
+      return;
     }
+    setRecoverableBackup(backup);
   }, [page?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* v8 ignore start */
@@ -224,8 +229,9 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
   }, [recoverableBackup, page, storeApi]);
 
   const handleDiscardBackup = useCallback(() => {
+    if (page?.id) clearBackups(page.id);
     setRecoverableBackup(null);
-  }, []);
+  }, [page?.id]);
 
   const sidebarProps = {
     page,
