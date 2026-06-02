@@ -6,8 +6,8 @@ import { PageSelector } from "../PageSelector";
 import type { PageSummary } from "@/lib/supabase/queries";
 
 const PAGES: PageSummary[] = [
-  { id: "p1", title: "Home", slug: "home", status: "published", updated_at: "2024-01-02T00:00:00Z" },
-  { id: "p2", title: "About", slug: "about", status: "draft", updated_at: "2024-01-01T00:00:00Z" },
+  { id: "p1", title: "Home", slug: "home", status: "published", updated_at: "2024-01-02T00:00:00Z", userRole: "owner" },
+  { id: "p2", title: "About", slug: "about", status: "draft", updated_at: "2024-01-01T00:00:00Z", userRole: "editor" },
 ];
 
 function setup(overrides: Partial<ComponentProps<typeof PageSelector>> = {}) {
@@ -39,6 +39,15 @@ describe("PageSelector", () => {
     await user.click(screen.getByRole("button", { name: /Home/ }));
     expect(await screen.findByText("About")).toBeInTheDocument();
     expect(screen.getByText("New Page")).toBeInTheDocument();
+  });
+
+  it("shows each page's role tag in the menu", async () => {
+    const user = userEvent.setup();
+    setup();
+    await user.click(screen.getByRole("button", { name: /Home/ }));
+    const menu = await screen.findByRole("menu");
+    expect(within(menu).getByText("Owner")).toBeInTheDocument();
+    expect(within(menu).getByText("Editor")).toBeInTheDocument();
   });
 
   it("selects a different page immediately when there are no unsaved changes", async () => {

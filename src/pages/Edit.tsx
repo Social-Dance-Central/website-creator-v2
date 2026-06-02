@@ -38,7 +38,7 @@ export default function Edit() {
   } = usePageCrud(storeApiRef.current);
 
   const refreshPages = useCallback(async () => {
-    const list = await listMyPages();
+    const list = await listMyPages(useAuthStore.getState().isAdmin);
     setPages(list);
   }, []);
 
