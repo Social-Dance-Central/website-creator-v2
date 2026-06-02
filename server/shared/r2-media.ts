@@ -26,39 +26,46 @@ const R2_SECRET_KEY = process.env.R2_SECRET_KEY;
 const R2_MEDIA_BUCKET = process.env.R2_MEDIA_BUCKET ?? "sdc-media";
 // Public base URL of the media bucket. Canonical name is
 // R2_MEDIA_BUCKET_PUBLIC_URL (pairs with R2_MEDIA_BUCKET); the legacy
-// R2_PUBLIC_URL is still accepted as a fallback for existing deployments.
+// R2_PUBLIC_URL is still accepted. Defaults to the SDC media domain — that
+// domain must be attached to the R2 media bucket as a custom domain in
+// Cloudflare for the resulting URLs to actually resolve.
 const R2_MEDIA_BUCKET_PUBLIC_URL =
-  process.env.R2_MEDIA_BUCKET_PUBLIC_URL ?? process.env.R2_PUBLIC_URL;
+  process.env.R2_MEDIA_BUCKET_PUBLIC_URL ??
+  process.env.R2_PUBLIC_URL ??
+  "https://media.socialdancecentral.com";
 
 /**
- * True only when every value required to talk to R2 and serve public URLs is
- * present. Used to decide whether to issue presigned URLs or signal the client
- * to fall back to Supabase Storage.
+ * True only when the R2 credentials needed to talk to the bucket are present.
+ * The bucket name and public URL both have sensible defaults, so only the
+ * endpoint + access/secret keys are required. Used to decide whether to issue
+ * presigned URLs or signal the client to fall back to Supabase Storage.
  */
 export function isR2MediaConfigured(): boolean {
-  return Boolean(R2_ENDPOINT && R2_ACCESS_KEY && R2_SECRET_KEY && R2_MEDIA_BUCKET_PUBLIC_URL);
+  return Boolean(R2_ENDPOINT && R2_ACCESS_KEY && R2_SECRET_KEY);
 }
 
 /**
  * Non-secret snapshot of the R2 media configuration for diagnostics (exposed
- * via the web /health endpoint). Reports only whether each var is *present*
- * (never its value) plus the resolved bucket name — the bucket isn't a secret
- * and is the usual culprit (a wrong/absent `R2_MEDIA_BUCKET` defaults to
- * `sdc-media`, which fails uploads with NoSuchBucket).
+ * via the web /health endpoint). Credentials are reported only as booleans
+ * (never their values); the resolved bucket name and public URL are surfaced
+ * directly — they aren't secrets and are the usual culprits (a wrong/absent
+ * `R2_MEDIA_BUCKET` defaults to `sdc-media`, which fails uploads with
+ * NoSuchBucket; the public URL must point at that same bucket's domain).
  */
 export function r2MediaStatus(): {
   configured: boolean;
   bucket: string;
-  vars: { endpoint: boolean; accessKey: boolean; secretKey: boolean; publicUrl: boolean };
+  publicUrl: string;
+  vars: { endpoint: boolean; accessKey: boolean; secretKey: boolean };
 } {
   return {
     configured: isR2MediaConfigured(),
     bucket: R2_MEDIA_BUCKET,
+    publicUrl: R2_MEDIA_BUCKET_PUBLIC_URL,
     vars: {
       endpoint: Boolean(R2_ENDPOINT),
       accessKey: Boolean(R2_ACCESS_KEY),
       secretKey: Boolean(R2_SECRET_KEY),
-      publicUrl: Boolean(R2_MEDIA_BUCKET_PUBLIC_URL),
     },
   };
 }
@@ -70,7 +77,7 @@ let client: S3Client | null = null;
 function getClient(): S3Client {
   if (!isR2MediaConfigured()) {
     throw new Error(
-      "Cloudflare R2 media not configured. Set R2_ENDPOINT, R2_ACCESS_KEY, R2_SECRET_KEY, R2_MEDIA_BUCKET_PUBLIC_URL.",
+      "Cloudflare R2 media not configured. Set R2_ENDPOINT, R2_ACCESS_KEY, R2_SECRET_KEY.",
     );
   }
   client ??= new S3Client({
@@ -116,7 +123,7 @@ export async function generateMediaUploadUrl(
   });
 
   const uploadUrl = await getSignedUrl(s3, command, { expiresIn: 600 });
-  const publicUrl = `${R2_MEDIA_BUCKET_PUBLIC_URL ?? ""}/${key}`;
+  const publicUrl = `${R2_MEDIA_BUCKET_PUBLIC_URL}/${key}`;
 
   return { uploadUrl, publicUrl, key };
 }
@@ -169,7 +176,7 @@ export async function migrateUrlsToR2(
         }),
       );
 
-      entries.push([originalUrl, `${R2_MEDIA_BUCKET_PUBLIC_URL ?? ""}/${key}`]);
+      entries.push([originalUrl, `${R2_MEDIA_BUCKET_PUBLIC_URL}/${key}`]);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       errors.push(`Failed to migrate ${originalUrl}: ${message}`);
