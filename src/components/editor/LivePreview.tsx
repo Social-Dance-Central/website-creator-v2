@@ -161,35 +161,25 @@ export function LivePreview({
               )}
 
               {previewBlogSlug && (
-                <>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => { setPreviewBlogSlug(null); }}
-                    className="h-8 text-xs rounded-full"
-                  >
-                    <ArrowLeft className="h-3 w-3 mr-1" /> Back to main
-                  </Button>
-                  <span className="text-xs text-muted-foreground">
-                    /blog/{previewBlogSlug}
-                  </span>
-                </>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => { setPreviewBlogSlug(null); }}
+                  className="h-8 text-xs rounded-full"
+                >
+                  <ArrowLeft className="h-3 w-3 mr-1" /> Back to main
+                </Button>
               )}
 
               {previewSlug && !previewBlogSlug && (
-                <>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => { setPreviewSlug(null); }}
-                    className="h-8 text-xs rounded-full"
-                  >
-                    <ArrowLeft className="h-3 w-3 mr-1" /> Back to main
-                  </Button>
-                  <span className="text-xs text-muted-foreground">
-                    /{previewSlug}
-                  </span>
-                </>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => { setPreviewSlug(null); }}
+                  className="h-8 text-xs rounded-full"
+                >
+                  <ArrowLeft className="h-3 w-3 mr-1" /> Back to main
+                </Button>
               )}
             </div>
           </>
