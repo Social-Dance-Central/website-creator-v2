@@ -22,6 +22,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { getSupabaseClient } from "@/lib/supabase/client";
+import { logger } from "@/lib/logger";
 import { usePageCrud } from "@/hooks/editor/use-page-crud";
 import { toast } from "sonner";
 import { CloudUpload, Loader2, RefreshCw } from "lucide-react";
@@ -102,6 +103,13 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
       const migrated = result.migrated ?? Object.keys(urlMapping).length;
       const errorCount = result.errors?.length ?? 0;
 
+      // Per-file failures carry the actual reason (NoSuchBucket, AccessDenied,
+      // HTTP 403, …). Log them all; surface the first in the toast below.
+      if (errorCount > 0) {
+        logger.error("R2 migration: some files failed", { errors: result.errors });
+      }
+      const firstError = result.errors?.[0];
+
       if (migrated > 0) {
         // Apply the mapping across the whole serialized page so every reference
         // (hero, sections, gallery, etc.) is rewritten consistently.
@@ -118,7 +126,8 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
 
       if (errorCount > 0) {
         toast.warning(
-          `Migrated ${String(migrated)} file(s) to R2, ${String(errorCount)} failed`,
+          `Migrated ${String(migrated)} file(s) to R2, ${String(errorCount)} failed${firstError ? ` — ${firstError}` : ""}`,
+          { description: "See the browser console for all failures." },
         );
       } else if (migrated > 0) {
         toast.success(`Migrated ${String(migrated)} file(s) to R2`);

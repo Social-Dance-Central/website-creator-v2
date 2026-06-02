@@ -150,6 +150,15 @@ router.post(
 
       const { urlMapping, errors } = await migrateUrlsToR2(pageId, items);
 
+      if (errors.length > 0) {
+        // Per-file failures are otherwise swallowed; log the reasons (e.g.
+        // NoSuchBucket, AccessDenied, HTTP 403) so they're visible in web logs.
+        console.error(
+          `[media] migrate-media-to-r2: ${String(errors.length)} of ${String(items.length)} failed:`,
+          errors,
+        );
+      }
+
       res.json({
         configured: true,
         urlMapping,
