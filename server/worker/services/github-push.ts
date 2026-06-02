@@ -553,6 +553,19 @@ export async function pushToGitHub(input: GitHubPushInput): Promise<GitHubPushRe
       console.log(`[github-push] Full tree: ${String(treeEntries.length)} entries (no base_tree)`);
     }
 
+    if (treeEntries.length === 0) {
+      console.log(
+        "[github-push] No changes — branch already matches generated output; skipping commit."
+      );
+      return {
+        success: true,
+        commitSha: parentSha,
+        commitUrl: `https://github.com/${repoFullName}/commit/${parentSha}`,
+        repoUrl: `https://github.com/${repoFullName}`,
+        fileCount: blobs.length,
+      };
+    }
+
     if (treeEntries.length > TREE_ENTRY_LIMIT) {
       return {
         success: false,
