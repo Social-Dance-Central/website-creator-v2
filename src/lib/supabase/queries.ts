@@ -7,6 +7,9 @@ import { rpcResponseToAppPage, appPageToDbWrites } from "./adapters";
 import type { RpcFullPage } from "./adapters";
 import type { Page, BlogPost } from "@/types";
 
+/** The current user's effective role on a page, surfaced as a tag in the selector. */
+export type PageRole = "owner" | "admin" | "editor" | "viewer";
+
 /** Lightweight summary of a page for the multi-page selector. */
 export interface PageSummary {
   id: string;
@@ -14,19 +17,29 @@ export interface PageSummary {
   slug: string;
   status: string;
   updated_at: string;
+  /** The current user's role on this page (owner / admin / collaborator role). */
+  userRole: PageRole;
 }
 
 /** Shape of the columns selected by {@link listMyPages}. */
 interface PageSummaryRow {
   id: string;
+  owner_id: string | null;
   slug: string | null;
   status: string | null;
   updated_at: string;
   hero_content: { title?: unknown } | null;
 }
 
-/** Map a raw pages_v2 row to a {@link PageSummary} (title from hero_content, slug fallback). */
-export function mapRowToPageSummary(row: PageSummaryRow): PageSummary {
+/**
+ * Map a raw pages_v2 row to a {@link PageSummary} (title from hero_content, slug
+ * fallback). The role is derived from ownership, the caller's collaborator map,
+ * and global-admin status — see {@link listMyPages}.
+ */
+export function mapRowToPageSummary(
+  row: PageSummaryRow,
+  opts: { userId?: string; roleByPage: Map<string, string>; isAdmin: boolean },
+): PageSummary {
   const heroTitle = typeof row.hero_content?.title === "string" ? row.hero_content.title : "";
   const slug = row.slug ?? "";
   return {
@@ -35,19 +48,38 @@ export function mapRowToPageSummary(row: PageSummaryRow): PageSummary {
     slug,
     status: row.status ?? "draft",
     updated_at: row.updated_at,
+    userRole: resolvePageRole(row, opts),
   };
+}
+
+/**
+ * Resolve the current user's role on a page. Precedence: owner of the row →
+ * explicit collaborator role → global admin → viewer fallback.
+ */
+function resolvePageRole(
+  row: PageSummaryRow,
+  { userId, roleByPage, isAdmin }: { userId?: string; roleByPage: Map<string, string>; isAdmin: boolean },
+): PageRole {
+  if (userId && row.owner_id === userId) return "owner";
+  const collabRole = roleByPage.get(row.id);
+  if (collabRole === "admin" || collabRole === "editor" || collabRole === "viewer") {
+    return collabRole;
+  }
+  if (isAdmin) return "admin";
+  return "viewer";
 }
 
 /**
  * List every page the current user can edit (owned + accepted-collaborator),
  * ordered most-recently-updated first. Relies on RLS — no explicit owner filter.
- * Returns [] on error.
+ * Each page carries the user's {@link PageRole}; pass the caller's global-admin
+ * flag so non-owned pages tag as "admin" when applicable. Returns [] on error.
  */
-export async function listMyPages(): Promise<PageSummary[]> {
+export async function listMyPages(isAdmin = false): Promise<PageSummary[]> {
   const supabase = getSupabaseClient();
   const { data, error } = await supabase
     .from("pages_v2")
-    .select("id, slug, status, updated_at, hero_content")
+    .select("id, owner_id, slug, status, updated_at, hero_content")
     .order("updated_at", { ascending: false });
 
   if (error) {
@@ -55,7 +87,34 @@ export async function listMyPages(): Promise<PageSummary[]> {
     return [];
   }
 
-  return (data as PageSummaryRow[]).map(mapRowToPageSummary);
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const userId = user?.id;
+
+  // Fetch the user's accepted collaborator roles once so non-owned pages can be
+  // tagged with their real role (editor/viewer). If RLS blocks this select the
+  // map is empty and those pages fall back to admin/viewer in resolvePageRole.
+  const roleByPage = new Map<string, string>();
+  if (userId) {
+    const { data: collabRows, error: collabError } = await supabase
+      .from("page_collaborators")
+      .select("page_id, role")
+      .eq("user_id", userId)
+      .not("accepted_at", "is", null);
+
+    if (collabError) {
+      logger.warn("Failed to list collaborator roles for page tags", { error: collabError.message });
+    } else {
+      for (const r of (collabRows as { page_id: string; role: string }[] | null) ?? []) {
+        roleByPage.set(r.page_id, r.role);
+      }
+    }
+  }
+
+  return (data as PageSummaryRow[]).map((row) =>
+    mapRowToPageSummary(row, { userId, roleByPage, isAdmin }),
+  );
 }
 
 /**

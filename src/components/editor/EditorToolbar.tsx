@@ -32,6 +32,7 @@ import { useUIStore, useAuthStore } from "@/store";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { BackupIndicator } from "./BackupIndicator";
 import { PageSelector } from "./PageSelector";
+import { getRoleBadge } from "./pageRole";
 import type { PageSummary } from "@/lib/supabase/queries";
 
 interface EditorToolbarProps {
@@ -97,6 +98,12 @@ export function EditorToolbar({
   const { isAdmin } = useAuthStore();
   const isSaving = saveStatus === "saving";
 
+  // Reflect the selected page's role; fall back to global admin/owner status
+  // when no current page is resolved (e.g. during the initial load).
+  const currentRole =
+    pages.find((p) => p.id === currentPageId)?.userRole ?? (isAdmin ? "admin" : "owner");
+  const roleBadge = getRoleBadge(currentRole);
+
   return (
     <header className="border-b bg-card px-3 sm:px-6 py-3 flex items-center justify-between gap-2 shrink-0">
       {/* Left: branding + title + status */}
@@ -122,9 +129,9 @@ export function EditorToolbar({
               onCreatePage={onCreatePage}
               hasUnsavedChanges={saveStatus === "dirty"}
             />
-            <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
-              {isAdmin ? "Admin" : "Owner"}
-            </span>
+            <Badge variant={roleBadge.variant} className="shrink-0 uppercase">
+              {roleBadge.label}
+            </Badge>
           </div>
           {saveStatus === "dirty" && (
             <p className="text-xs text-muted-foreground leading-tight">
