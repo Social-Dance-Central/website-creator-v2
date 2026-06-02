@@ -3,6 +3,7 @@
  * @description Font selectors for heading and body fonts.
  */
 
+import { Type } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -54,8 +55,16 @@ export function TypographyEditor({ page, storeApi }: TypographyEditorProps) {
 
   return (
     <div className="space-y-4">
+      <div className="flex items-center gap-2">
+        <Type className="h-5 w-5 text-muted-foreground" />
+        <h3 className="text-base font-semibold">Typography Settings</h3>
+      </div>
+
       <div className="space-y-2">
-        <Label htmlFor="font_heading">Heading Font</Label>
+        <Label htmlFor="font_heading" className="flex items-center gap-1.5">
+          <Type className="h-3.5 w-3.5" />
+          Heading Font
+        </Label>
         <Select
           value={headingFont}
           onValueChange={(v) => { storeApi.getState().updatePage({ font_heading: v ?? undefined }); }}
@@ -72,11 +81,14 @@ export function TypographyEditor({ page, storeApi }: TypographyEditorProps) {
             ))}
           </SelectContent>
         </Select>
-        <p className="text-xs text-muted-foreground">Used for titles and section headers</p>
+        <p className="text-xs text-muted-foreground">Used for titles, section headers, and important text</p>
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="font_body">Body Font</Label>
+        <Label htmlFor="font_body" className="flex items-center gap-1.5">
+          <Type className="h-3.5 w-3.5" />
+          Body Font
+        </Label>
         <Select
           value={bodyFont}
           onValueChange={(v) => { storeApi.getState().updatePage({ font_body: v ?? undefined }); }}
@@ -93,14 +105,18 @@ export function TypographyEditor({ page, storeApi }: TypographyEditorProps) {
             ))}
           </SelectContent>
         </Select>
-        <p className="text-xs text-muted-foreground">Used for paragraphs and general text</p>
+        <p className="text-xs text-muted-foreground">Used for paragraphs, descriptions, and general text</p>
       </div>
 
       <div className="p-3 rounded-lg border bg-muted/30 space-y-2">
-        <p className="text-xs font-medium">Preview</p>
-        <h3 className="text-xl font-bold" style={{ fontFamily: headingFont }}>Heading Example</h3>
+        <p className="text-xs font-medium">Typography Preview</p>
+        <h2 className="text-2xl font-bold" style={{ fontFamily: headingFont }}>Heading Example</h2>
+        <h3 className="text-lg font-semibold" style={{ fontFamily: headingFont }}>Section Header</h3>
         <p className="text-sm" style={{ fontFamily: bodyFont }}>
           Body text in {bodyFont}. Good typography creates hierarchy and improves readability.
+        </p>
+        <p className="text-xs text-muted-foreground" style={{ fontFamily: bodyFont }}>
+          Secondary text — captions, helper text, and supporting copy.
         </p>
       </div>
 

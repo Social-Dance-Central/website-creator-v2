@@ -7,6 +7,7 @@ interface MinimalLayoutProps {
   animationClass: string;
   animationSpeedClass: string;
   fontHeading: string;
+  headingColor: string;
   minimalBackgroundNode: React.ReactNode;
   heroLogoNode?: React.ReactNode;
   ctaNodeCentered: React.ReactNode;
@@ -22,6 +23,7 @@ export function MinimalLayout({
   animationClass,
   animationSpeedClass,
   fontHeading,
+  headingColor,
   minimalBackgroundNode,
   heroLogoNode,
   ctaNodeCentered,
@@ -39,8 +41,8 @@ export function MinimalLayout({
 
         {page.title && (
           <h1
-            className={`text-4xl md:text-6xl font-bold text-white mb-6 ${animationClass} ${animationSpeedClass} ${showTitle ? "" : "sr-only"}`}
-            style={{ fontFamily: `'${fontHeading}', system-ui, sans-serif` }}
+            className={`text-4xl md:text-6xl font-bold mb-6 ${animationClass} ${animationSpeedClass} ${showTitle ? "" : "sr-only"}`}
+            style={{ fontFamily: `'${fontHeading}', system-ui, sans-serif`, color: headingColor }}
           >
             {page.title}
           </h1>

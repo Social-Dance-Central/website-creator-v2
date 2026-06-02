@@ -16,7 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Link, FileText, Plus, Trash2 } from "lucide-react";
-import type { Page, FooterLink } from "@/types";
+import type { Page, FooterLink, Section } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
 interface FooterLinksEditorProps {
@@ -27,6 +27,12 @@ interface FooterLinksEditorProps {
 export function FooterLinksEditor({ page, storeApi }: FooterLinksEditorProps) {
   const uid = useId();
   const links: FooterLink[] = page.footer_links ?? [];
+
+  // Sections available as internal link targets (navigation_mode === "page" with a slug)
+  const pageSections: Section[] = (page.sections ?? []).filter(
+    (s): s is Section & { page_slug: string } =>
+      s.navigation_mode === "page" && typeof s.page_slug === "string" && s.page_slug.length > 0,
+  );
 
   const save = (updated: FooterLink[]) => {
     storeApi.getState().updatePage({ footer_links: updated });
@@ -114,13 +120,45 @@ export function FooterLinksEditor({ page, storeApi }: FooterLinksEditorProps) {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor={`${uid}-${String(index)}-target`} className="text-xs">{link.type === "url" ? "URL" : "Target"}</Label>
-                <Input
-                  id={`${uid}-${String(index)}-target`}
-                  value={link.target}
-                  onChange={(e) => { updateLink(index, "target", e.target.value); }}
-                  placeholder={link.type === "url" ? "https://example.com/terms" : "/page-slug"}
-                />
+                <Label htmlFor={`${uid}-${String(index)}-target`} className="text-xs">
+                  {link.type === "url" ? "URL" : "Page"}
+                </Label>
+                {link.type === "url" ? (
+                  <Input
+                    id={`${uid}-${String(index)}-target`}
+                    value={link.target}
+                    onChange={(e) => { updateLink(index, "target", e.target.value); }}
+                    placeholder="https://example.com/terms"
+                  />
+                ) : (
+                  <Select
+                    value={link.target}
+                    onValueChange={(v) => { updateLink(index, "target", v ?? ""); }}
+                    disabled={pageSections.length === 0}
+                  >
+                    <SelectTrigger id={`${uid}-${String(index)}-target`}>
+                      <SelectValue placeholder="Select a page" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {pageSections.length === 0 ? (
+                        <SelectItem value="__none__" disabled>
+                          No pages available
+                        </SelectItem>
+                      ) : (
+                        pageSections.map((s) => (
+                          <SelectItem key={s.id} value={s.page_slug ?? `section-${s.id}`}>
+                            {s.label}
+                          </SelectItem>
+                        ))
+                      )}
+                    </SelectContent>
+                  </Select>
+                )}
+                {link.type === "internal" && pageSections.length === 0 && (
+                  <p className="text-xs text-amber-600">
+                    Create a section with "Separate Page" navigation mode to link to it
+                  </p>
+                )}
               </div>
             </Card>
           ))}

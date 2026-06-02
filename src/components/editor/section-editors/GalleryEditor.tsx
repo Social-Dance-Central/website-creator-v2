@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plus, Trash2, ChevronUp, ChevronDown, Link, Upload, Loader2 } from "lucide-react";
 import { uploadImage } from "@/lib/media-upload";
 import { logger } from "@/lib/logger";
@@ -155,26 +156,20 @@ export default function GalleryEditor({ content, onContentChange, pageId }: Gall
         </div>
       )}
 
-      <div className="space-y-2">
-        <Label className="text-xs text-muted-foreground">Add image by URL</Label>
-        <div className="flex gap-2">
-          <Input
-            value={urlInput}
-            onChange={(e) => { setUrlInput(e.target.value); }}
-            onKeyDown={(e) => { if (e.key === "Enter") handleUrlSubmit(); }}
-            placeholder="https://example.com/image.jpg"
-          />
-          <Button onClick={handleUrlSubmit} size="sm" variant="outline">
-            <Link className="h-4 w-4 mr-1" />
-            Add
-          </Button>
-        </div>
-      </div>
+      <Tabs defaultValue="upload" className="w-full">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="upload">
+            <Upload className="h-3.5 w-3.5 mr-1.5" />
+            Upload
+          </TabsTrigger>
+          <TabsTrigger value="url">
+            <Link className="h-3.5 w-3.5 mr-1.5" />
+            URL
+          </TabsTrigger>
+        </TabsList>
 
-      <div className="space-y-2">
-        <Label className="text-xs text-muted-foreground">Upload images</Label>
-        <div className="flex items-center gap-2">
-          <label className="flex-1 cursor-pointer">
+        <TabsContent value="upload" className="space-y-2 pt-2">
+          <label className="cursor-pointer">
             <div className="flex items-center gap-2 px-3 py-2 border border-border rounded-md text-sm hover:bg-muted/50 transition-colors">
               {isUploading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -192,8 +187,24 @@ export default function GalleryEditor({ content, onContentChange, pageId }: Gall
               className="sr-only"
             />
           </label>
-        </div>
-      </div>
+          <p className="text-xs text-muted-foreground">JPEG, PNG, GIF, WebP, SVG</p>
+        </TabsContent>
+
+        <TabsContent value="url" className="space-y-2 pt-2">
+          <div className="flex gap-2">
+            <Input
+              value={urlInput}
+              onChange={(e) => { setUrlInput(e.target.value); }}
+              onKeyDown={(e) => { if (e.key === "Enter") handleUrlSubmit(); }}
+              placeholder="https://example.com/image.jpg"
+            />
+            <Button onClick={handleUrlSubmit} size="sm" variant="outline">
+              <Link className="h-4 w-4 mr-1" />
+              Add
+            </Button>
+          </div>
+        </TabsContent>
+      </Tabs>
 
       <Button
         variant="outline"

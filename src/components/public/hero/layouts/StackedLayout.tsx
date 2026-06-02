@@ -9,6 +9,7 @@ interface StackedLayoutProps {
   animationClass: string;
   animationSpeedClass: string;
   fontHeading: string;
+  headingColor: string;
   effectiveHeroImage: string;
   backgroundNode: React.ReactNode;
   heroLogoNode?: React.ReactNode;
@@ -28,6 +29,7 @@ export function StackedLayout({
   animationClass,
   animationSpeedClass,
   fontHeading,
+  headingColor,
   effectiveHeroImage,
   backgroundNode,
   heroLogoNode,
@@ -69,10 +71,11 @@ export function StackedLayout({
 
             {page.title && (
               <h1
-                className={`text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 drop-shadow-lg ${animationClass} ${animationSpeedClass} ${showTitle ? "" : "sr-only"}`}
+                className={`text-4xl md:text-5xl lg:text-6xl font-bold mb-6 drop-shadow-lg ${animationClass} ${animationSpeedClass} ${showTitle ? "" : "sr-only"}`}
                 style={{
                   fontFamily: `'${fontHeading}', system-ui, sans-serif`,
                   animationDelay: showMediaCard ? "0.1s" : "0s",
+                  color: headingColor,
                 }}
               >
                 {page.title}

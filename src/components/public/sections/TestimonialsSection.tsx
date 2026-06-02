@@ -5,6 +5,8 @@ import { toCSS } from "@/lib/colors";
 interface TestimonialColors {
   cardBackground?: string;
   text?: string;
+  heading?: string;
+  cardText?: string;
   primary?: string;
   secondaryText?: string;
   border?: string;
@@ -104,7 +106,7 @@ export default function TestimonialsSection({
           <h4
             className="font-semibold text-lg mb-1"
             style={{
-              color: effectiveColors?.text ? toCSS(effectiveColors.text) : undefined,
+              color: effectiveColors?.cardText ? toCSS(effectiveColors.cardText) : undefined,
             }}
           >
             {testimonial.authorName}
@@ -142,8 +144,8 @@ export default function TestimonialsSection({
             <div
               style={
                 {
-                  color: effectiveColors?.text
-                    ? `${toCSS(effectiveColors.text)}cc`
+                  color: effectiveColors?.cardText
+                    ? `${toCSS(effectiveColors.cardText)}cc`
                     : undefined,
                   "--link-color": effectiveColors?.primary
                     ? toCSS(effectiveColors.primary)

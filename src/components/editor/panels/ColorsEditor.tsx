@@ -95,8 +95,7 @@ export function ColorsEditor({ page, storeApi }: ColorsEditorProps) {
         <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Effects</p>
         <div className="grid grid-cols-2 gap-3">
           <ColorField id="color_gradient_end" label="Gradient End" value={page.color_gradient_end} defaultValue="#e992f0" onChange={(v) => { up("color_gradient_end", v); }} />
-          {/* Card glow follows the Primary brand color (see use-effective-colors),
-              so no separate Glow picker — it would be a no-op. */}
+          <ColorField id="color_glow" label="Glow Color" value={page.color_glow} defaultValue="#6366f1" onChange={(v) => { up("color_glow", v); }} />
           <ColorField id="color_hero_overlay" label="Hero Overlay" value={page.color_hero_overlay} defaultValue="#000000" onChange={(v) => { up("color_hero_overlay", v); }} />
           <ColorField id="color_button_text" label="Button Text" value={page.color_button_text} defaultValue="#ffffff" onChange={(v) => { up("color_button_text", v); }} />
           <ColorField id="color_link" label="Link" value={page.color_link} defaultValue="#1b62f3" onChange={(v) => { up("color_link", v); }} />

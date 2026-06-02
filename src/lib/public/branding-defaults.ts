@@ -15,13 +15,18 @@ export const SDC_DEFAULTS = {
     background: "25 33% 95%",     // Clarity #F5F1EE
     gradientEnd: "295 78% 76%",   // Emotion #E992F0
     text: "0 0% 20%",             // Respect #333333
+    heading: "0 0% 20%",          // Defaults to main text — titles match body until customized
     cardBackground: "0 0% 100%",  // White
+    cardText: "0 0% 20%",         // Defaults to main text — text on cards
+    surface: "210 20% 98%",       // #F9FAFB — secondary surface tone
     secondaryText: "0 0% 40%",    // Muted gray
     buttonText: "0 0% 100%",      // White
     border: "25 15% 85%",         // Light border
     heroOverlay: "0 0% 0%",       // Black overlay
     link: "222 90% 53%",          // Energy Blue (same as primary)
     footerBg: "220 13% 18%",      // Dark gray #1F2937
+    nav: "0 0% 100%",             // Nav background — white by default
+    navText: "0 0% 20%",          // Nav text — defaults to main text
     glow: "222 90% 53%",          // Energy Blue (same as primary)
   },
 } as const;

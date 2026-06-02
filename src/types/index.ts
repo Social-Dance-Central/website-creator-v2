@@ -86,12 +86,17 @@ export interface EffectiveColors {
   background: string;
   gradientEnd: string;
   text: string;
+  heading: string;
   cardBg: string;
+  cardText: string;
+  surface: string;
   secondaryText: string;
   heroOverlay: string;
   buttonText: string;
   link: string;
   footerBg: string;
+  nav: string;
+  navText: string;
   glow: string;
   border: string;
 }

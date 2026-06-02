@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Trash2, X } from "lucide-react";
+import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
 
 interface PricingTier {
   name: string;
@@ -139,16 +140,19 @@ export default function PricingEditor({ content, onContentChange }: PricingEdito
           <div className="space-y-2">
             <Label className="text-xs">Features</Label>
             {tier.features.map((feature, fi) => (
-              <div key={fi} className="flex gap-2 items-center">
-                <Input
-                  value={feature}
-                  onChange={(e) => { updateFeature(index, fi, e.target.value); }}
-                  placeholder={`Feature ${String(fi + 1)}`}
-                  className="h-8 text-sm"
+              <div key={fi} className="space-y-1 p-2 border rounded-lg">
+                <div className="flex justify-between items-center">
+                  <Label className="text-xs text-muted-foreground">Feature {fi + 1}</Label>
+                  <Button variant="ghost" size="icon" onClick={() => { removeFeature(index, fi); }} className="h-6 w-6">
+                    <X className="h-3 w-3" />
+                  </Button>
+                </div>
+                <RichTextEditor
+                  content={feature}
+                  onChange={(value) => { updateFeature(index, fi, value); }}
+                  placeholder="Feature description"
+                  minHeight="60px"
                 />
-                <Button variant="ghost" size="icon" onClick={() => { removeFeature(index, fi); }} className="h-7 w-7 flex-shrink-0">
-                  <X className="h-3 w-3" />
-                </Button>
               </div>
             ))}
             <Button variant="outline" size="sm" onClick={() => { addFeature(index); }}>

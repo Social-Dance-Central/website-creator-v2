@@ -215,7 +215,7 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     show_hero_tagline: heroContent["show_hero_tagline"] as boolean | undefined,
     show_hero_location: heroContent["show_hero_location"] as boolean | undefined,
     show_hero_dates: heroContent["show_hero_dates"] as boolean | undefined,
-    hero_blur: heroContent["hero_blur"] as boolean | undefined,
+    hero_blur: heroContent["hero_blur"] as number | undefined,
     hero_overlay_opacity: heroContent["hero_overlay_opacity"] as number | undefined,
     hero_shadow_enabled: heroContent["hero_shadow_enabled"] as boolean | undefined,
     hero_shadow_intensity: heroContent["hero_shadow_intensity"] as string | undefined,

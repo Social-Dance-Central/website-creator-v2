@@ -247,7 +247,7 @@ export function BlogPostEditor({ pageId, initialPost, onSaved, onBack }: BlogPos
             placeholder={form.title || "Custom title for search results"}
             maxLength={60}
           />
-          <p className="text-xs text-muted-foreground">{(form.seo_title ?? "").length}/60 chars</p>
+          <p className="text-xs text-muted-foreground">{(form.seo_title ?? "").length}/60 chars • Leave blank to use post title</p>
         </div>
 
         <div className="space-y-1.5">
@@ -260,7 +260,7 @@ export function BlogPostEditor({ pageId, initialPost, onSaved, onBack }: BlogPos
             maxLength={160}
             rows={2}
           />
-          <p className="text-xs text-muted-foreground">{(form.seo_description ?? "").length}/160 chars</p>
+          <p className="text-xs text-muted-foreground">{(form.seo_description ?? "").length}/160 chars • Leave blank to use excerpt</p>
         </div>
 
         <div className="space-y-1.5">
@@ -271,6 +271,7 @@ export function BlogPostEditor({ pageId, initialPost, onSaved, onBack }: BlogPos
             onChange={(e) => { set("focus_keyword", e.target.value); }}
             placeholder="e.g., salsa dancing tips"
           />
+          <p className="text-xs text-muted-foreground">The main keyword you want this post to rank for</p>
         </div>
       </div>
     </div>

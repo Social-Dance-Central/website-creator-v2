@@ -35,14 +35,28 @@ function getPreviewShadow(style: string): string {
     case "shadow-subtle": return "0 2px 8px rgba(0,0,0,0.08)";
     case "shadow-medium": return "0 4px 16px rgba(0,0,0,0.12)";
     case "shadow-strong": return "0 8px 32px rgba(0,0,0,0.2)";
-    default: return "0 4px 16px rgba(0,0,0,0.12)";
+    // Glow styles are rendered via CSS class; no inline shadow for them
+    default: return "none";
   }
+}
+
+function isGlowStyle(style: string): boolean {
+  return style.startsWith("glow-");
 }
 
 export function EffectsEditor({ page, storeApi }: EffectsEditorProps) {
   const up = (field: keyof Page, val: string) => {
     storeApi.getState().updatePage({ [field]: val });
   };
+
+  // Resolve effective effect style (mirrors v1 backward-compat logic)
+  const effectStyle = (() => {
+    if (page.card_effect_style) return page.card_effect_style;
+    if (page.card_glow_enabled === true) return "glow-medium";
+    const intensity = page.card_shadow_intensity ?? "medium";
+    if (intensity === "none") return "none";
+    return `shadow-${intensity}`;
+  })();
 
   return (
     <div className="space-y-4">
@@ -67,7 +81,7 @@ export function EffectsEditor({ page, storeApi }: EffectsEditorProps) {
       <div className="space-y-2">
         <Label htmlFor="card_effect_style">Card Effect Style</Label>
         <Select
-          value={page.card_effect_style ?? "shadow-medium"}
+          value={effectStyle}
           onValueChange={(v) => { up("card_effect_style", v ?? ""); }}
         >
           <SelectTrigger id="card_effect_style">
@@ -78,6 +92,9 @@ export function EffectsEditor({ page, storeApi }: EffectsEditorProps) {
             <SelectItem value="shadow-subtle">Shadow — Subtle</SelectItem>
             <SelectItem value="shadow-medium">Shadow — Medium</SelectItem>
             <SelectItem value="shadow-strong">Shadow — Strong</SelectItem>
+            <SelectItem value="glow-subtle">Glow — Subtle</SelectItem>
+            <SelectItem value="glow-medium">Glow — Medium</SelectItem>
+            <SelectItem value="glow-strong">Glow — Strong</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -121,14 +138,17 @@ export function EffectsEditor({ page, storeApi }: EffectsEditorProps) {
       <div className="p-4 border rounded-lg bg-muted/30">
         <p className="text-sm font-medium mb-3">Effects Preview</p>
         <div
-          className="p-4 bg-card text-card-foreground transition-all duration-300"
+          className={`p-4 bg-card text-card-foreground transition-all duration-300${isGlowStyle(effectStyle) ? ` card-glow-${effectStyle.replace("glow-", "")}` : ""}`}
           style={{
             borderRadius: getBorderRadiusValue(page.card_border_radius ?? "large"),
-            boxShadow: getPreviewShadow(page.card_effect_style ?? "shadow-medium"),
+            boxShadow: isGlowStyle(effectStyle) ? undefined : getPreviewShadow(effectStyle),
+            ["--glow-color" as string]: page.color_glow ?? page.color_primary ?? "#6366f1",
           }}
         >
           <p className="text-sm font-medium">Sample Card</p>
-          <p className="text-xs text-muted-foreground mt-1">Preview of radius and shadow</p>
+          <p className="text-xs text-muted-foreground mt-1">
+            {isGlowStyle(effectStyle) ? "Hover to see glow effect" : "Preview of radius and shadow"}
+          </p>
           <div className="mt-3 flex gap-2">
             {(page.button_style ?? "solid") === "solid" && (
               <div className="px-3 py-1.5 text-xs rounded bg-primary text-primary-foreground">
