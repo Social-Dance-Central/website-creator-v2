@@ -13,7 +13,7 @@ import {
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
-import { useUIStore, useAuthStore } from "@/store";
+import { useUIStore } from "@/store";
 import { usePageCrud } from "@/hooks/editor/use-page-crud";
 import { getLatestBackup, isBackupNewer } from "@/lib/backup";
 import { useExport } from "@/hooks/editor/use-export";
@@ -26,7 +26,6 @@ import { EditorSidebar } from "./EditorSidebar";
 import { LivePreview } from "./LivePreview";
 import { EditorStatusBar } from "./EditorStatusBar";
 import { BackupRecoveryDialog } from "./BackupRecoveryDialog";
-import { CollaboratorsDialog } from "./CollaboratorsDialog";
 import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
 import type { EditorStoreApi } from "@/store";
 import type { BackupEntry } from "@/lib/backup";
@@ -72,11 +71,9 @@ interface EditorLayoutProps {
 export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: EditorLayoutProps) {
   const { isFullScreenPreview, toggleFullScreenPreview, setActiveSectionId, activeSectionId } =
     useUIStore();
-  const { user } = useAuthStore();
   const { savePage } = usePageCrud(storeApi);
 
   const [mobileEditorOpen, setMobileEditorOpen] = useState(false);
-  const [collaboratorsOpen, setCollaboratorsOpen] = useState(false);
   const [sidebarSize] = useState<number>(getInitialSidebarSize);
   const [focusSectionId, setFocusSectionId] = useState<string | null>(null);
   const [isPublishing, setIsPublishing] = useState(false);
@@ -234,8 +231,6 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
     onFocusHandled: handleFocusHandled,
   };
 
-  const isOwner = !!page && !!user && page.owner_id === user.id;
-
   return (
     <EditorLanguageProvider
       key={page?.id ?? "new"}
@@ -259,8 +254,6 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
         onRedo={handleRedo}
         onSave={() => { void handleSave(); }}
         onPublish={() => { void handlePublish(); }}
-        canManageCollaborators={isOwner}
-        onManageCollaborators={() => { setCollaboratorsOpen(true); }}
       />
 
       {/* Mobile sidebar trigger */}
@@ -333,15 +326,6 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
         onRestore={handleRestoreBackup}
         onDiscard={handleDiscardBackup}
       />
-
-      {/* Collaborators dialog (owner only) */}
-      {page && (
-        <CollaboratorsDialog
-          pageId={page.id}
-          open={collaboratorsOpen}
-          onOpenChange={setCollaboratorsOpen}
-        />
-      )}
 
       {/* Fullscreen preview overlay */}
       {isFullScreenPreview && (
