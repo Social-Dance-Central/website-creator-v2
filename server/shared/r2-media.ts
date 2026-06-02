@@ -35,6 +35,30 @@ export function isR2MediaConfigured(): boolean {
   return Boolean(R2_ENDPOINT && R2_ACCESS_KEY && R2_SECRET_KEY && R2_PUBLIC_URL);
 }
 
+/**
+ * Non-secret snapshot of the R2 media configuration for diagnostics (exposed
+ * via the web /health endpoint). Reports only whether each var is *present*
+ * (never its value) plus the resolved bucket name — the bucket isn't a secret
+ * and is the usual culprit (a wrong/absent `R2_MEDIA_BUCKET` defaults to
+ * `sdc-media`, which fails uploads with NoSuchBucket).
+ */
+export function r2MediaStatus(): {
+  configured: boolean;
+  bucket: string;
+  vars: { endpoint: boolean; accessKey: boolean; secretKey: boolean; publicUrl: boolean };
+} {
+  return {
+    configured: isR2MediaConfigured(),
+    bucket: R2_MEDIA_BUCKET,
+    vars: {
+      endpoint: Boolean(R2_ENDPOINT),
+      accessKey: Boolean(R2_ACCESS_KEY),
+      secretKey: Boolean(R2_SECRET_KEY),
+      publicUrl: Boolean(R2_PUBLIC_URL),
+    },
+  };
+}
+
 // ── S3 client (lazy singleton) ───────────────────────────────────────────────
 
 let client: S3Client | null = null;
