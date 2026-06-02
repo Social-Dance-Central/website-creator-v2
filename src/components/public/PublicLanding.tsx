@@ -413,13 +413,16 @@ export function PublicLanding({
         onPreviewNavigate={onPreviewNavigate}
       />
 
-      <CookieConsent
-        effectiveColorPrimary={toCSS(colors.primary)}
-        effectiveColorFooterBg={toCSS(colors.footerBg)}
-        effectiveColorBorder={toCSS(colors.border)}
-        effectiveColorText={toCSS(colors.text)}
-        effectiveColorSecondaryText={toCSS(colors.secondaryText)}
-      />
+      {/* Cookie banner is enabled by default; only an admin disabling it (storing `false`) hides it. */}
+      {page.cookie_consent_enabled !== false && (
+        <CookieConsent
+          effectiveColorPrimary={toCSS(colors.primary)}
+          effectiveColorFooterBg={toCSS(colors.footerBg)}
+          effectiveColorBorder={toCSS(colors.border)}
+          effectiveColorText={toCSS(colors.text)}
+          effectiveColorSecondaryText={toCSS(colors.secondaryText)}
+        />
+      )}
     </div>
     </PreviewNavProvider>
   );
