@@ -125,6 +125,8 @@ export const pageSchema = z.object({
   twitter_card_type: z.string().optional(),
 
   // Privacy
+  // Defaults to enabled when absent: the banner shows unless this is explicitly `false`
+  // (only admins can set it, via the Advanced panel).
   cookie_consent_enabled: z.boolean().optional(),
 
   // Content

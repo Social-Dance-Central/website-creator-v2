@@ -208,7 +208,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
                 </p>
               </div>
               <Switch
-                checked={page.cookie_consent_enabled === true}
+                checked={page.cookie_consent_enabled !== false}
                 onCheckedChange={(checked) => {
                   updatePage({ cookie_consent_enabled: checked });
                 }}
