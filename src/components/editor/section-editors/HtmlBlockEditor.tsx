@@ -56,7 +56,7 @@ export default function HtmlBlockEditor({ content, onContentChange }: HtmlBlockE
           onKeyDown={(e) => { e.stopPropagation(); }}
         />
         <p className="text-xs text-muted-foreground">
-          Paste embed codes from Eventbrite, YouTube, Google Maps, etc.
+          Paste embed codes from Eventbrite, YouTube, Vimeo, or Google Maps. Iframes only display for these trusted providers; embeds from other sources are removed for security.
         </p>
       </div>
 
