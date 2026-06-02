@@ -41,9 +41,14 @@ interface MigrateResponse {
   migrated?: number;
 }
 
-/** Matches Supabase Storage public object URLs (`/storage/v1/object/public/`). */
+/**
+ * Matches Supabase Storage public object URLs (`/storage/v1/object/public/`).
+ * Backslashes are excluded from the URL character classes: a real URL never
+ * contains a raw `\`, and a stray trailing backslash in the page data would
+ * otherwise be captured and make the server-side fetch fail with HTTP 400.
+ */
 const SUPABASE_STORAGE_PATTERN =
-  /https:\/\/[^"'\s]+\.supabase\.co\/storage\/v1\/object\/public\/[^"'\s]+/g;
+  /https:\/\/[^"'\s\\]+\.supabase\.co\/storage\/v1\/object\/public\/[^"'\s\\]+/g;
 
 /**
  * Collect the unique set of Supabase Storage public URLs referenced anywhere in
