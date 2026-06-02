@@ -28,7 +28,15 @@ app.use(helmet({
       imgSrc: ["'self'", "https:", "data:"],
       mediaSrc: ["'self'", "https:", "data:", "blob:"],
       connectSrc: ["'self'", "https://*.supabase.co"],
-      frameSrc: ["https://www.tickettailor.com"],
+      // Keep in sync with ALLOWED_IFRAME_HOSTS in src/lib/sanitize.ts
+      frameSrc: [
+        "https://www.tickettailor.com",
+        "https://www.google.com",
+        "https://maps.google.com",
+        "https://www.youtube.com",
+        "https://www.youtube-nocookie.com",
+        "https://player.vimeo.com",
+      ],
     },
   },
   strictTransportSecurity: { maxAge: 31536000, includeSubDomains: true },
