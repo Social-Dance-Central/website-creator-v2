@@ -154,6 +154,7 @@ const SectionPage = ({
   const { handleBottomCTA, handleFloatingCTA } = useCTAHandlers({
     page: page || ({} as Page),
     isPreview,
+    onPreviewNavigate,
   });
 
   useDocumentHead({
