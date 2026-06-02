@@ -433,3 +433,10 @@
   pointer-events: none;
 }
 .eg-hover-overlay:hover::after { opacity: 1; }
+
+/* Rich-text editor box shows text in neutral black even when a color mark is
+   applied. The real color is preserved in the stored HTML and still renders in
+   the live preview and the exported page (those use SafeHtml, not .ProseMirror). */
+.ProseMirror.rte-neutral-color [style*="color"] {
+  color: #111827 !important;
+}
