@@ -20,6 +20,7 @@ import { SectionRenderer } from "@/components/public/sections/SectionRenderer";
 import { HalfWidthRow } from "@/components/public/HalfWidthRow";
 import { NavigationHeader } from "@/components/public/navigation/NavigationHeader";
 import { FooterSection } from "@/components/public/FooterSection";
+import { CookieConsent } from "@/components/public/CookieConsent";
 import { BottomCTA } from "@/components/public/BottomCTA";
 import { FloatingCTA } from "@/components/public/FloatingCTA";
 import { FloatingLanguageSwitcher } from "@/components/public/FloatingLanguageSwitcher";
@@ -452,6 +453,16 @@ const SectionPage = ({
         isPreview={isPreview}
         onPreviewNavigate={onPreviewNavigate}
       />
+
+      {page.cookie_consent_enabled !== false && (
+        <CookieConsent
+          effectiveColorPrimary={toCSS(colors.primary)}
+          effectiveColorFooterBg={toCSS(colors.footerBg)}
+          effectiveColorBorder={toCSS(colors.border)}
+          effectiveColorText={toCSS(colors.text)}
+          effectiveColorSecondaryText={toCSS(colors.secondaryText)}
+        />
+      )}
     </div>
   );
 };

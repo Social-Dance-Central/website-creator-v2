@@ -14,6 +14,7 @@ import { BottomCTA } from "@/components/public/BottomCTA";
 import { FloatingCTA } from "@/components/public/FloatingCTA";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
 import { BlogPostContent } from "@/components/public/blog/BlogPostContent";
+import { CookieConsent } from "@/components/public/CookieConsent";
 
 interface BlogPostProps {
   page?: Page;
@@ -197,6 +198,16 @@ const BlogPost = ({
           animationType={styleSettings.ctaAnimationType}
           buttonStyle={styleSettings.buttonStyle}
           gradientEnd={toCSS(ctaColors.gradientEnd)}
+        />
+      )}
+
+      {page?.cookie_consent_enabled !== false && (
+        <CookieConsent
+          effectiveColorPrimary={toCSS(ctaColors.primary)}
+          effectiveColorFooterBg={toCSS(ctaColors.footerBg)}
+          effectiveColorBorder={toCSS(ctaColors.border)}
+          effectiveColorText={toCSS(ctaColors.text)}
+          effectiveColorSecondaryText={toCSS(ctaColors.secondaryText)}
         />
       )}
     </div>

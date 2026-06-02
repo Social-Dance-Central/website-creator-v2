@@ -16,6 +16,7 @@ import { SectionWrapper } from "./SectionWrapper";
 import { SectionRenderer } from "./sections/SectionRenderer";
 import { HalfWidthRow } from "./HalfWidthRow";
 import { FooterSection } from "./FooterSection";
+import { CookieConsent } from "./CookieConsent";
 import { NavigationHeader } from "./navigation/NavigationHeader";
 import { PreviewNavProvider } from "./PreviewNavContext";
 import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
@@ -315,6 +316,16 @@ export function SectionPagePreview({
         isPreview={true}
         onPreviewNavigate={onPreviewNavigate}
       />
+
+      {page.cookie_consent_enabled !== false && (
+        <CookieConsent
+          effectiveColorPrimary={toCSS(colors.primary)}
+          effectiveColorFooterBg={toCSS(colors.footerBg)}
+          effectiveColorBorder={toCSS(colors.border)}
+          effectiveColorText={toCSS(colors.text)}
+          effectiveColorSecondaryText={toCSS(colors.secondaryText)}
+        />
+      )}
     </div>
     </PreviewNavProvider>
   );
