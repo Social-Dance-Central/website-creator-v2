@@ -15,6 +15,7 @@ import {
   S3Client,
   PutObjectCommand,
   DeleteObjectsCommand,
+  ListObjectsV2Command,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
@@ -184,6 +185,40 @@ export async function migrateUrlsToR2(
   }
 
   return { urlMapping: Object.fromEntries(entries), errors };
+}
+
+// ── List objects ─────────────────────────────────────────────────────────────
+
+/**
+ * List all object keys under a prefix (e.g. `pages/{pageId}/`). S3
+ * `ListObjectsV2` returns at most 1000 keys per page, so the continuation
+ * token is followed until the listing is no longer truncated. Used by the
+ * cleanup endpoint, since `DeleteObjects` takes no wildcards.
+ */
+export async function listKeysByPrefix(prefix: string): Promise<string[]> {
+  const s3 = getClient();
+  const keys: string[] = [];
+  let continuationToken: string | undefined;
+
+  do {
+    const response = await s3.send(
+      new ListObjectsV2Command({
+        Bucket: R2_MEDIA_BUCKET,
+        Prefix: prefix,
+        ContinuationToken: continuationToken,
+      }),
+    );
+
+    for (const obj of response.Contents ?? []) {
+      if (obj.Key) keys.push(obj.Key);
+    }
+
+    continuationToken = response.IsTruncated
+      ? response.NextContinuationToken
+      : undefined;
+  } while (continuationToken);
+
+  return keys;
 }
 
 // ── Delete objects ───────────────────────────────────────────────────────────

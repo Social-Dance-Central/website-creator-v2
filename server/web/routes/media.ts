@@ -7,6 +7,7 @@ import {
   isR2MediaConfigured,
   generateMediaUploadUrl,
   deleteMediaObjects,
+  listKeysByPrefix,
   migrateUrlsToR2,
 } from "../../shared/r2-media.js";
 
@@ -118,6 +119,38 @@ router.post(
     } catch (error) {
       console.error("[media] Failed to delete media:", error);
       res.status(500).json({ error: "Failed to delete media" });
+    }
+  },
+);
+
+const cleanupPageMediaSchema = z.object({
+  pageId: z.string().uuid(),
+});
+
+router.post(
+  "/cleanup-page-media",
+  requireAuth,
+  // Admin-only: this bulk-deletes ALL media under a page prefix and takes only a
+  // pageId, so it must not be callable by arbitrary authenticated users
+  // (mirrors the admin gate on migrate-media-to-r2).
+  requireAdmin,
+  validate(cleanupPageMediaSchema),
+  async (req, res) => {
+    const { pageId } = req.body as z.infer<typeof cleanupPageMediaSchema>;
+
+    if (!isR2MediaConfigured()) {
+      res.json({ success: true, message: "R2 not configured" });
+      return;
+    }
+
+    try {
+      const deleted = await deleteMediaObjects(
+        await listKeysByPrefix(`pages/${pageId}/`),
+      );
+      res.json({ success: true, deleted });
+    } catch (error) {
+      console.error("[media] Failed to clean up page media:", error);
+      res.status(500).json({ error: "Failed to clean up page media" });
     }
   },
 );
