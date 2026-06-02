@@ -83,7 +83,7 @@ CREATE TRIGGER protect_pages_advanced_fields
   FOR EACH ROW
   EXECUTE FUNCTION public.protect_advanced_fields();
 
--- Auto-assign admin role to the bootstrap email(s) on first page creation
+-- Auto-assign admin role to the bootstrap email on first page creation
 CREATE OR REPLACE FUNCTION public.maybe_assign_initial_admin()
 RETURNS TRIGGER
 LANGUAGE plpgsql
@@ -94,7 +94,7 @@ DECLARE
   user_email text;
 BEGIN
   SELECT email INTO user_email FROM auth.users WHERE id = NEW.owner_id;
-  IF user_email IN ('rodrigo@rodrigomompo.com', 'rodrigo@cside.dev') THEN
+  IF user_email = 'rodrigo@rodrigomompo.com' THEN
     INSERT INTO public.user_roles (user_id, role)
     VALUES (NEW.owner_id, 'admin')
     ON CONFLICT (user_id) DO NOTHING;
