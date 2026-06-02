@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { Page } from "@/types";
+import type { Page, Section } from "@/types";
 
 interface UseSchemaOrgArgs {
   page: Page | null;
@@ -10,6 +10,51 @@ interface UseSchemaOrgArgs {
 }
 
 const SCHEMA_ORG_SELECTOR = '[data-schema-org="true"]';
+
+/** Strip HTML tags and decode common entities for JSON-LD text content. */
+function stripHtmlTags(html: string): string {
+  if (!html) return "";
+  let text = html
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&#x27;/g, "'");
+  text = text.replace(/<[^>]*>/g, "");
+  return text.replace(/\s+/g, " ").trim();
+}
+
+/** Build a FAQPage schema from the first visible info section, or null if none. */
+function buildFaqSchema(sections: Section[]): Record<string, unknown> | null {
+  const infoSection = sections.find((s) => s.show && s.type === "info");
+  if (!infoSection) return null;
+
+  const rawItems = (infoSection.content as Record<string, unknown> | undefined)?.items;
+  if (!Array.isArray(rawItems) || rawItems.length === 0) return null;
+
+  const mainEntity = (rawItems as Array<Record<string, unknown>>).flatMap((item) => {
+    const titleVal = item["title"];
+    const contentVal = item["content"];
+    const question = stripHtmlTags(typeof titleVal === "string" ? titleVal : "");
+    const answer = stripHtmlTags(typeof contentVal === "string" ? contentVal : "");
+    if (!question || !answer) return [];
+    return [{
+      "@type": "Question",
+      name: question,
+      acceptedAnswer: { "@type": "Answer", text: answer },
+    }];
+  });
+
+  if (mainEntity.length === 0) return null;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity,
+  };
+}
 
 /**
  * Injects Schema.org JSON-LD structured data into the document head on the live
@@ -95,6 +140,12 @@ export function useSchemaOrg({
     }
 
     schemas.push(websiteSchema);
+
+    // FAQPage schema — built from the first visible info section's items.
+    const faqSchema = buildFaqSchema(page.sections ?? []);
+    if (faqSchema !== null) {
+      schemas.push(faqSchema);
+    }
 
     const json = JSON.stringify(schemas);
     const existing = document.querySelector<HTMLScriptElement>(SCHEMA_ORG_SELECTOR);

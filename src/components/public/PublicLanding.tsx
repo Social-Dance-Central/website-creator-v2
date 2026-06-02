@@ -22,6 +22,8 @@ import { HalfWidthRow } from "./HalfWidthRow";
 import { FooterSection } from "./FooterSection";
 import { BottomCTA } from "./BottomCTA";
 import { FloatingCTA } from "./FloatingCTA";
+import { FloatingLanguageSwitcher } from "./FloatingLanguageSwitcher";
+import type { LanguageSwitcherStyle } from "./navigation/LanguageSwitcher";
 import { CookieConsent } from "./CookieConsent";
 import { NavigationHeader } from "./navigation/NavigationHeader";
 import { HeroSection } from "./hero/HeroSection";
@@ -80,7 +82,7 @@ export function PublicLanding({
 }: PublicLandingProps) {
   // Resolve the page to the selected language: page fields + per-section
   // label/description/content merged, with fallback to defaults.
-  const { getTranslatedPage, currentLanguage, enabledLanguages } = usePublicLanguage({
+  const { getTranslatedPage, currentLanguage, enabledLanguages, setLanguage } = usePublicLanguage({
     page: rawPage,
     forcedLanguage: previewLanguage,
   });
@@ -407,6 +409,17 @@ export function PublicLanding({
           primaryColor={toCSS(colors.accent)}
           buttonTextColor={colors.buttonText}
           onCTAClick={handleFloatingCTA}
+        />
+      )}
+
+      {page.language_switcher_position === "floating" && enabledLanguages.length > 1 && !isPreview && (
+        <FloatingLanguageSwitcher
+          currentLanguage={currentLanguage}
+          enabledLanguages={enabledLanguages}
+          onLanguageChange={setLanguage}
+          textColor={toCSS(colors.text)}
+          backgroundColor={toCSS(colors.background)}
+          displayStyle={(page.language_switcher_style ?? "dropdown") as LanguageSwitcherStyle}
         />
       )}
 

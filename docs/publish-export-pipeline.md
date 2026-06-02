@@ -118,6 +118,12 @@ A clean `dist/` with 0 TS errors means the export is structurally complete.
 | Exported repo's build fails (`TS2307`, missing module) | export generator out of sync with app structure | see "static export generator" above; validate locally |
 | Published site renders header/footer but an **empty body** (no hero/sections) | export fetched only the `pages_v2` row, not the sections table | the worker must assemble the full page — see "The export must assemble the FULL page" above |
 
+## Public site serving: export-only (no live DB reads)
+
+Published sites are served **entirely from the static export** — the Vite/React bundle uploaded to R2 (and optionally pushed to GitHub Pages). At runtime, the visitor's browser never reads from Supabase; all page content, sections, and translations are baked into the generated files by the worker at publish time.
+
+This means the absence of anonymous `SELECT` RLS policies on `pages_v2`, `sections`, `blog_posts`, and related tables is **intentional**, not a security gap. Those tables have no public read path because no public path exists — there is no server-side rendering from the live DB for visitors. The only consumer of these tables at publish time is the worker's service-role client (which bypasses RLS entirely). Unauthenticated reads from the API or Supabase client will correctly return empty results.
+
 ## Code map
 
 | Path | Role |
