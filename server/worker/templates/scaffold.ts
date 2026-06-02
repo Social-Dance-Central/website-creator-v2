@@ -823,6 +823,8 @@ import { blogPosts } from "@/data/blogData";
 import { BlogIndexContent } from "@/components/public/blog/BlogIndexContent";
 import { NavigationHeader } from "@/components/public/navigation/NavigationHeader";
 import { FooterSection } from "@/components/public/FooterSection";
+import { CookieConsent } from "@/components/public/CookieConsent";
+import { toCSS } from "@/lib/colors";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { useDocumentHead } from "@/hooks/public/use-document-head";
@@ -879,6 +881,15 @@ export default function Blog() {
         effectiveColorText={colors.text}
         fontHeading={styles.fontHeading}
       />
+      {(pageData as any).cookie_consent_enabled !== false && (
+        <CookieConsent
+          effectiveColorPrimary={toCSS(colors.primary)}
+          effectiveColorFooterBg={toCSS(colors.footerBg)}
+          effectiveColorBorder={toCSS(colors.border)}
+          effectiveColorText={toCSS(colors.text)}
+          effectiveColorSecondaryText={toCSS(colors.secondaryText)}
+        />
+      )}
     </div>
   );
 }`;
@@ -890,6 +901,7 @@ import { blogPosts } from "@/data/blogData";
 import { BlogPostContent } from "@/components/public/blog/BlogPostContent";
 import { NavigationHeader } from "@/components/public/navigation/NavigationHeader";
 import { FooterSection } from "@/components/public/FooterSection";
+import { CookieConsent } from "@/components/public/CookieConsent";
 import { BottomCTA } from "@/components/public/BottomCTA";
 import { FloatingCTA } from "@/components/public/FloatingCTA";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
@@ -1046,6 +1058,15 @@ export default function BlogPost() {
         effectiveColorText={colors.text}
         fontHeading={styles.fontHeading}
       />
+      {(pageData as any).cookie_consent_enabled !== false && (
+        <CookieConsent
+          effectiveColorPrimary={toCSS(colors.primary)}
+          effectiveColorFooterBg={toCSS(colors.footerBg)}
+          effectiveColorBorder={toCSS(colors.border)}
+          effectiveColorText={toCSS(colors.text)}
+          effectiveColorSecondaryText={toCSS(colors.secondaryText)}
+        />
+      )}
     </div>
   );
 }`;

@@ -4,8 +4,11 @@ import { LoadingScreen } from "@/components/shared/LoadingScreen";
 import type { BlogPost, Page } from "@/types";
 import { useDocumentHead } from "@/hooks/public/use-document-head";
 import { SDC_DEFAULTS, hslToCSS } from "@/lib/public/branding-defaults";
+import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
+import { toCSS } from "@/lib/colors";
 import { NavigationHeader } from "@/components/public/navigation/NavigationHeader";
 import { BlogIndexContent } from "@/components/public/blog/BlogIndexContent";
+import { CookieConsent } from "@/components/public/CookieConsent";
 
 const Blog = () => {
   const [posts, setPosts] = useState<BlogPost[]>([]);
@@ -87,6 +90,8 @@ const Blog = () => {
     border: borderColor,
   };
 
+  const colors = useEffectiveColors(page ?? {});
+
   if (loading) {
     return (
       <div
@@ -114,6 +119,16 @@ const Blog = () => {
         effectiveColors={effectiveColors}
         formatDate={formatDate}
       />
+
+      {page?.cookie_consent_enabled !== false && (
+        <CookieConsent
+          effectiveColorPrimary={toCSS(colors.primary)}
+          effectiveColorFooterBg={toCSS(colors.footerBg)}
+          effectiveColorBorder={toCSS(colors.border)}
+          effectiveColorText={toCSS(colors.text)}
+          effectiveColorSecondaryText={toCSS(colors.secondaryText)}
+        />
+      )}
     </div>
   );
 };
