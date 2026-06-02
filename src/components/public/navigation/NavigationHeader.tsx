@@ -6,6 +6,7 @@ import { toCSS } from "@/lib/colors";
 import { MobileMenu } from "./MobileMenu";
 import { LanguageSwitcher, type LanguageSwitcherStyle } from "./LanguageSwitcher";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
+import { goToSection } from "@/lib/public/section-navigation";
 import type { Section } from "@/types";
 
 interface NavigationHeaderProps {
@@ -136,37 +137,13 @@ export function NavigationHeader({
   }, [previewDoc]);
 
   const scrollToSection = (sectionId: string) => {
-    if (isPreview) {
-      const element = previewDoc.getElementById(`section-${sectionId}`);
-      if (element) {
-        element.scrollIntoView({ behavior: "smooth", block: "start" });
-        setMobileMenuOpen(false);
-      } else if (onPreviewNavigate) {
-        onPreviewNavigate(null);
-        setMobileMenuOpen(false);
-        let attempts = 0;
-        const scrollAfterNav = () => {
-          const target = previewDoc.getElementById(`section-${sectionId}`);
-          if (target) {
-            target.scrollIntoView({ behavior: "smooth", block: "start" });
-          } else if (++attempts < 60) {
-            requestAnimationFrame(scrollAfterNav);
-          }
-        };
-        requestAnimationFrame(scrollAfterNav);
-      }
-      return;
-    }
-
-    if (window.location.pathname !== "/") {
-      window.location.href = `/#section-${sectionId}`;
-      return;
-    }
-    const element = previewDoc.getElementById(`section-${sectionId}`);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth", block: "start" });
-      setMobileMenuOpen(false);
-    }
+    goToSection(sectionId, {
+      sections,
+      doc: previewDoc,
+      isPreview,
+      onPreviewNavigate,
+      onDone: () => { setMobileMenuOpen(false); },
+    });
   };
 
   const scrollToTop = () => {

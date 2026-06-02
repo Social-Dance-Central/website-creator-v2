@@ -1009,7 +1009,7 @@ export default function BlogPost() {
       </main>
       {(pageData as any).show_bottom_cta !== false && (pageData as any).bottom_cta_all_pages && ((pageData as any).bottom_cta_label || (pageData as any).main_cta_label) && (
         <BottomCTA
-          ctaLabel={(pageData as any).bottom_cta_label || (pageData as any).main_cta_label || ""}
+          label={(pageData as any).bottom_cta_label || (pageData as any).main_cta_label || ""}
           onCTAClick={handleBottomCTA}
           primaryColor={toCSS(colors.accent)}
           buttonTextColor={colors.buttonText}
@@ -1027,7 +1027,7 @@ export default function BlogPost() {
       )}
       {(pageData as any).show_floating_cta && (pageData as any).floating_cta_all_pages && ((pageData as any).floating_cta_label || (pageData as any).main_cta_label) && (
         <FloatingCTA
-          ctaLabel={(pageData as any).floating_cta_label || (pageData as any).main_cta_label || ""}
+          label={(pageData as any).floating_cta_label || (pageData as any).main_cta_label || ""}
           onCTAClick={handleFloatingCTA}
           primaryColor={toCSS(colors.accent)}
           buttonTextColor={colors.buttonText}

@@ -9,6 +9,7 @@ import { toCSS } from "@/lib/colors";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { normalizeUrl, internalPathSlug } from "@/lib/public/url-utils";
+import { goToSection } from "@/lib/public/section-navigation";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
@@ -277,7 +278,7 @@ export function PublicLanding({
   const runCta = (type: string | undefined, target: string | undefined) => {
     if (!target) return;
     if (type === "scroll-to-section") {
-      previewDoc.getElementById(`section-${target}`)?.scrollIntoView({ behavior: "smooth" });
+      goToSection(target, { sections, doc: previewDoc, isPreview, onPreviewNavigate });
       return;
     }
     if (isPreview) {
