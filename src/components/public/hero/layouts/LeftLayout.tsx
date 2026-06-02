@@ -7,6 +7,7 @@ interface LeftLayoutProps {
   animationClass: string;
   animationSpeedClass: string;
   fontHeading: string;
+  headingColor: string;
   backgroundNode: React.ReactNode;
   heroLogoNode?: React.ReactNode;
   infoNode: React.ReactNode;
@@ -23,6 +24,7 @@ export function LeftLayout({
   animationClass,
   animationSpeedClass,
   fontHeading,
+  headingColor,
   backgroundNode,
   heroLogoNode,
   infoNode,
@@ -42,8 +44,8 @@ export function LeftLayout({
 
           {page.title && (
             <h1
-              className={`text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 drop-shadow-lg ${animationClass} ${animationSpeedClass} ${showTitle ? "" : "sr-only"}`}
-              style={{ fontFamily: `'${fontHeading}', system-ui, sans-serif` }}
+              className={`text-4xl md:text-5xl lg:text-6xl font-bold mb-6 drop-shadow-lg ${animationClass} ${animationSpeedClass} ${showTitle ? "" : "sr-only"}`}
+              style={{ fontFamily: `'${fontHeading}', system-ui, sans-serif`, color: headingColor }}
             >
               {page.title}
             </h1>

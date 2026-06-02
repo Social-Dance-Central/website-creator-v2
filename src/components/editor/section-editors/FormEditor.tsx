@@ -54,9 +54,10 @@ interface SortableFieldProps {
   onAddOption: (index: number) => void;
   onUpdateOption: (fi: number, oi: number, value: string) => void;
   onRemoveOption: (fi: number, oi: number) => void;
+  onOptionPaste: (fi: number, oi: number, e: React.ClipboardEvent<HTMLInputElement>) => void;
 }
 
-function SortableField({ field, index, onUpdate, onRemove, onAddOption, onUpdateOption, onRemoveOption }: SortableFieldProps) {
+function SortableField({ field, index, onUpdate, onRemove, onAddOption, onUpdateOption, onRemoveOption, onOptionPaste }: SortableFieldProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: field.id });
   const style = { transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1 };
   const hasOptions = field.type === "select" || field.type === "checkbox";
@@ -124,8 +125,25 @@ function SortableField({ field, index, onUpdate, onRemove, onAddOption, onUpdate
               <Input
                 value={option}
                 onChange={(e) => { onUpdateOption(index, oi, e.target.value); }}
+                onPaste={(e) => { onOptionPaste(index, oi, e); }}
                 placeholder={`Option ${String(oi + 1)}`}
                 className="h-8 text-sm"
+                onKeyDown={(e) => {
+                  e.stopPropagation();
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    onAddOption(index);
+                    // Focus the newly added input after render
+                    setTimeout(() => {
+                      const card = (e.target as HTMLElement).closest(".space-y-2");
+                      if (card) {
+                        const inputs = card.querySelectorAll("input");
+                        const lastInput = inputs[inputs.length - 1] as HTMLInputElement | undefined;
+                        lastInput?.focus();
+                      }
+                    }, 50);
+                  }
+                }}
               />
               <Button variant="ghost" size="icon" onClick={() => { onRemoveOption(index, oi); }} className="h-6 w-6 shrink-0">
                 <X className="h-3 w-3" />
@@ -199,6 +217,31 @@ export default function FormEditor({ content, onContentChange }: FormEditorProps
     ));
   };
 
+  const handleOptionPaste = (fi: number, oi: number, e: React.ClipboardEvent<HTMLInputElement>) => {
+    const text = e.clipboardData.getData("text/plain");
+    if (!text) return;
+
+    const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    if (lines.length <= 1) {
+      // Single-line paste: apply manually to avoid browser double-event issues
+      e.preventDefault();
+      const input = e.target as HTMLInputElement;
+      const before = input.value.slice(0, input.selectionStart ?? 0);
+      const after = input.value.slice(input.selectionEnd ?? 0);
+      updateOption(fi, oi, before + (lines[0] ?? text) + after);
+      return;
+    }
+
+    // Multi-line paste: each line becomes a separate option
+    e.preventDefault();
+    setFields(fields.map((f, i) => {
+      if (i !== fi) return f;
+      const currentOptions = [...(f.options ?? [])];
+      currentOptions.splice(oi, 1, ...lines);
+      return { ...f, options: currentOptions };
+    }));
+  };
+
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     if (over && active.id !== over.id) {
@@ -249,6 +292,7 @@ export default function FormEditor({ content, onContentChange }: FormEditorProps
                   onAddOption={addOption}
                   onUpdateOption={updateOption}
                   onRemoveOption={removeOption}
+                  onOptionPaste={handleOptionPaste}
                 />
               ))}
             </div>

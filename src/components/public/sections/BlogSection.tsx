@@ -5,6 +5,8 @@ import type { Section, BlogPost } from "@/types";
 
 interface EffectiveColors {
   text?: string;
+  heading?: string;
+  cardText?: string;
   cardBackground?: string;
   primary?: string;
   secondaryText?: string;
@@ -64,7 +66,7 @@ function BlogCard({ post, effectiveColors, isPreview, featured, onBlogNavigate }
         </p>
         <h3
           className={`font-semibold leading-tight ${featured ? "text-xl" : "text-base"}`}
-          style={{ color: effectiveColors?.text }}
+          style={{ color: effectiveColors?.cardText }}
         >
           {post.title}
         </h3>
@@ -106,7 +108,7 @@ function BlogListCard({ post, effectiveColors, isPreview, onBlogNavigate }: Blog
         <p className="text-xs text-muted-foreground" style={{ color: effectiveColors?.secondaryText }}>
           {formatDate(post.published_at)} · {post.author}
         </p>
-        <h3 className="font-semibold text-base leading-tight" style={{ color: effectiveColors?.text }}>
+        <h3 className="font-semibold text-base leading-tight" style={{ color: effectiveColors?.cardText }}>
           {post.title}
         </h3>
         {post.excerpt && (
@@ -139,7 +141,7 @@ export default function BlogSection({
   if (posts.length === 0) {
     return (
       <div className="text-center py-8">
-        <h2 className="text-2xl md:text-3xl font-bold mb-4" style={{ color: effectiveColors?.text }}>
+        <h2 className="text-2xl md:text-3xl font-bold mb-4" style={{ color: effectiveColors?.heading }}>
           {title}
         </h2>
         <p style={{ color: effectiveColors?.secondaryText }}>No posts published yet.</p>
@@ -150,7 +152,7 @@ export default function BlogSection({
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl md:text-3xl font-bold" style={{ color: effectiveColors?.text }}>
+        <h2 className="text-2xl md:text-3xl font-bold" style={{ color: effectiveColors?.heading }}>
           {title}
         </h2>
         {showViewAll && !isPreview && (

@@ -131,6 +131,8 @@ export function SectionRenderer({
             effectiveColors={{
               cardBackground: effectiveColors.cardBg,
               text: effectiveColors.text,
+              heading: effectiveColors.heading,
+              cardText: effectiveColors.cardText,
               primary: effectiveColors.primary,
               secondaryText: effectiveColors.secondaryText,
               border: effectiveColors.border,
@@ -145,6 +147,8 @@ export function SectionRenderer({
             pageId={pageId ?? ""}
             effectiveColors={{
               text: effectiveColors.text,
+              heading: effectiveColors.heading,
+              cardText: effectiveColors.cardText,
               cardBackground: effectiveColors.cardBg,
               primary: effectiveColors.primary,
               secondaryText: effectiveColors.secondaryText,

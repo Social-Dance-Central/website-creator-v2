@@ -243,6 +243,7 @@ const SectionPage = ({
             style={{
               animationDelay: '0s',
               fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
+              color: toCSS(colors.heading),
             }}
           >
             {sectionData.label}
@@ -253,6 +254,7 @@ const SectionPage = ({
             style={{
               animationDelay: '0s',
               fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
+              color: toCSS(colors.heading),
             }}
           >
             {sectionData.label}
@@ -348,6 +350,11 @@ const SectionPage = ({
         '--foreground': toCSS(colors.text),
         '--card': toCSS(colors.cardBg),
         '--card-foreground': toCSS(colors.text),
+        '--heading-color': toCSS(colors.heading),
+        '--card-text-color': toCSS(colors.cardText),
+        '--surface-color': toCSS(colors.surface),
+        '--nav-color': toCSS(colors.nav),
+        '--nav-text-color': toCSS(colors.navText),
         '--primary': toCSS(colors.primary),
         '--primary-foreground': toCSS(colors.buttonText),
         '--muted': toCSS(colors.cardBg),
@@ -371,8 +378,8 @@ const SectionPage = ({
         logo={colors.logo}
         logoAlt={page.logo_alt}
         sections={allVisibleSections}
-        backgroundColor={toCSS(colors.background)}
-        textColor={toCSS(colors.text)}
+        backgroundColor={toCSS(colors.nav)}
+        textColor={toCSS(colors.navText)}
         primaryColor={toCSS(colors.primary)}
         currentLanguage={currentLanguage}
         enabledLanguages={enabledLanguages}

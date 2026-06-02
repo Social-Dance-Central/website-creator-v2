@@ -213,10 +213,13 @@ export function HeroSection({
     />
   );
 
+  const headingColor = toCSS(effectiveColors.heading);
+
   const textContentNodeLeft = (
     <HeroTextContent
       page={page}
       fontHeading={styleSettings.fontHeading}
+      headingColor={headingColor}
       animationStyle={styleSettings.animationStyle}
       getAnimationSpeedClass={getAnimationSpeedClass}
       getCtaAnimationClass={getCtaAnimationClass}
@@ -236,6 +239,7 @@ export function HeroSection({
     <HeroTextContent
       page={page}
       fontHeading={styleSettings.fontHeading}
+      headingColor={headingColor}
       animationStyle={styleSettings.animationStyle}
       getAnimationSpeedClass={getAnimationSpeedClass}
       getCtaAnimationClass={getCtaAnimationClass}
@@ -290,6 +294,7 @@ export function HeroSection({
           animationClass={animClass}
           animationSpeedClass={animSpeedClass}
           fontHeading={styleSettings.fontHeading}
+          headingColor={headingColor}
           backgroundNode={backgroundNode}
           heroLogoNode={heroLogoNode}
           infoNodeCentered={infoNodeCentered}
@@ -339,6 +344,7 @@ export function HeroSection({
           animationClass={animClass}
           animationSpeedClass={animSpeedClass}
           fontHeading={styleSettings.fontHeading}
+          headingColor={headingColor}
           effectiveHeroImage={effectiveHeroImage}
           backgroundNode={backgroundNode}
           heroLogoNode={heroLogoNode}
@@ -358,6 +364,7 @@ export function HeroSection({
           animationClass={animClass}
           animationSpeedClass={animSpeedClass}
           fontHeading={styleSettings.fontHeading}
+          headingColor={headingColor}
           backgroundNode={backgroundNode}
           heroLogoNode={heroLogoNode}
           infoNode={infoNode}
@@ -376,6 +383,7 @@ export function HeroSection({
           animationClass={animClass}
           animationSpeedClass={animSpeedClass}
           fontHeading={styleSettings.fontHeading}
+          headingColor={headingColor}
           minimalBackgroundNode={minimalBackgroundNode}
           heroLogoNode={heroLogoNode}
           ctaNodeCentered={ctaNodeCentered}

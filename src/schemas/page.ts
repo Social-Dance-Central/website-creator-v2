@@ -32,7 +32,7 @@ export const pageSchema = z.object({
   show_hero_tagline: z.boolean().optional(),
   show_hero_location: z.boolean().optional(),
   show_hero_dates: z.boolean().optional(),
-  hero_blur: z.boolean().optional(),
+  hero_blur: z.number().min(0).max(20).optional(),
   hero_overlay_opacity: z.number().optional(),
   hero_shadow_enabled: z.boolean().optional(),
   hero_shadow_intensity: z.string().optional(),

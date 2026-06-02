@@ -49,6 +49,7 @@ export function HeroBackground({
             backgroundPosition: "center",
             backgroundRepeat: "no-repeat",
             transform: "scale(1.1)",
+            filter: `blur(${String(page.hero_blur ?? 0)}px)`,
           }}
         />
       )}
@@ -80,7 +81,10 @@ export function HeroBackground({
       {/* Video background */}
       {bgType === "video" && page.hero_video && (
         <>
-          <div className="absolute inset-0 overflow-hidden" style={{ transform: "scale(1.1)" }}>
+          <div
+            className="absolute inset-0 overflow-hidden"
+            style={{ transform: "scale(1.1)", filter: `blur(${String(page.hero_blur ?? 0)}px)` }}
+          >
             <video
               autoPlay
               loop

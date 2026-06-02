@@ -84,6 +84,7 @@ export function HalfWidthRow({
                 style={{
                   animationDelay: "0s",
                   fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
+                  color: toCSS(colors.heading),
                 }}
               >
                 {section.label}

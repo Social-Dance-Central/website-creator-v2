@@ -7,6 +7,7 @@ import type { Page } from "@/types";
 interface HeroTextContentProps {
   page: Page;
   fontHeading: string;
+  headingColor: string;
   animationStyle: string;
   getAnimationSpeedClass: () => string;
   getCtaAnimationClass: () => string;
@@ -24,6 +25,7 @@ interface HeroTextContentProps {
 export function HeroTextContent({
   page,
   fontHeading,
+  headingColor,
   animationStyle,
   getAnimationSpeedClass,
   getCtaAnimationClass,
@@ -45,8 +47,8 @@ export function HeroTextContent({
     <div className={aligned === "right" ? "text-right" : "text-left"}>
       {page.title && (
         <h1
-          className={`text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 drop-shadow-lg ${animClass} ${speedClass} ${showTitle ? "" : "sr-only"}`}
-          style={{ fontFamily: `'${fontHeading}', system-ui, sans-serif` }}
+          className={`text-4xl md:text-5xl lg:text-6xl font-bold mb-6 drop-shadow-lg ${animClass} ${speedClass} ${showTitle ? "" : "sr-only"}`}
+          style={{ fontFamily: `'${fontHeading}', system-ui, sans-serif`, color: headingColor }}
         >
           {page.title}
         </h1>

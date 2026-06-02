@@ -181,7 +181,7 @@ const IMAGE_SIZES: { value: string; label: string }[] = [
   { value: "full", label: "Full" },
 ];
 
-export function RichTextEditor({ content, onChange, minHeight = "150px", pageId, themeTextColor }: RichTextEditorProps) {
+export function RichTextEditor({ content, onChange, minHeight = "200px", pageId, themeTextColor }: RichTextEditorProps) {
   const [linkUrl, setLinkUrl] = useState("");
   const [linkPopoverOpen, setLinkPopoverOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -206,8 +206,8 @@ export function RichTextEditor({ content, onChange, minHeight = "150px", pageId,
     onUpdate: ({ editor: e }) => { onChange(e.getHTML()); },
     editorProps: {
       attributes: {
-        class: "prose prose-sm max-w-none p-3 focus:outline-none rounded-b-md [&_img.ProseMirror-selectednode]:ring-2 [&_img.ProseMirror-selectednode]:ring-ring [&_img.ProseMirror-selectednode]:ring-offset-2",
-        style: `min-height: ${minHeight}`,
+        class: "prose prose-sm max-w-none p-3 focus:outline-none rounded-b-md prose-strong:text-inherit prose-em:text-inherit [&_img.ProseMirror-selectednode]:ring-2 [&_img.ProseMirror-selectednode]:ring-ring [&_img.ProseMirror-selectednode]:ring-offset-2",
+        style: `min-height: ${minHeight}; color: #111827; background-color: #ffffff`,
       },
     },
   });
@@ -456,15 +456,9 @@ export function RichTextEditor({ content, onChange, minHeight = "150px", pageId,
                 variant="outline"
                 size="sm"
                 className="w-full h-7 text-xs"
-                onClick={() => {
-                  if (themeTextColor) {
-                    editor.chain().focus().setColor(themeTextColor).run();
-                  } else {
-                    editor.chain().focus().unsetColor().run();
-                  }
-                }}
+                onClick={() => { editor.chain().focus().unsetColor().run(); }}
               >
-                Reset
+                Reset Color
               </Button>
             </div>
           </PopoverContent>

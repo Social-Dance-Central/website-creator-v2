@@ -7,9 +7,9 @@
  */
 
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
+import { VideoUpload } from "@/components/editor/shared/VideoUpload";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import {
   Select,
   SelectContent,
@@ -73,15 +73,12 @@ export function BrandMediaEditor({ page, storeApi }: BrandMediaEditorProps) {
       </div>
 
       {bgType === "video" ? (
-        <div className="space-y-2">
-          <Label htmlFor="brand_hero_video">Hero Video URL</Label>
-          <Input
-            id="brand_hero_video"
-            value={page.hero_video ?? ""}
-            onChange={(e) => { up({ hero_video: e.target.value }); }}
-            placeholder="https://..."
-          />
-        </div>
+        <VideoUpload
+          label="Hero Video"
+          value={page.hero_video ?? ""}
+          onChange={(url) => { up({ hero_video: url }); }}
+          pageId={page.id}
+        />
       ) : (
         <ImageUpload
           label="Hero Image"
@@ -110,19 +107,24 @@ export function BrandMediaEditor({ page, storeApi }: BrandMediaEditorProps) {
         />
       </div>
 
-      {/* Background blur (boolean toggle in v2's data model) */}
-      <div className="flex items-center justify-between p-3 rounded-xl bg-muted/50">
-        <div className="space-y-0.5">
-          <Label htmlFor="brand_hero_blur" className="text-sm font-medium cursor-pointer">
-            Background Blur
-          </Label>
-          <p className="text-xs text-muted-foreground">Soften the hero background</p>
+      {/* Background blur — numeric 0–20px slider */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <Label>Background Blur</Label>
+          <span className="text-xs text-muted-foreground">
+            {page.hero_blur ?? 0}px
+          </span>
         </div>
-        <Switch
-          id="brand_hero_blur"
-          checked={page.hero_blur ?? false}
-          onCheckedChange={(v) => { up({ hero_blur: v }); }}
+        <input
+          type="range"
+          min={0}
+          max={20}
+          step={1}
+          value={page.hero_blur ?? 0}
+          onChange={(e) => { up({ hero_blur: Number(e.target.value) }); }}
+          className="w-full"
         />
+        <p className="text-xs text-muted-foreground">Soften the hero background (0 = no blur)</p>
       </div>
     </div>
   );

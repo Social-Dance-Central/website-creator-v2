@@ -7,6 +7,7 @@ interface CenteredLayoutProps {
   animationClass: string;
   animationSpeedClass: string;
   fontHeading: string;
+  headingColor: string;
   backgroundNode: React.ReactNode;
   heroLogoNode?: React.ReactNode;
   infoNodeCentered: React.ReactNode;
@@ -24,6 +25,7 @@ export function CenteredLayout({
   animationClass,
   animationSpeedClass,
   fontHeading,
+  headingColor,
   backgroundNode,
   heroLogoNode,
   infoNodeCentered,
@@ -43,8 +45,8 @@ export function CenteredLayout({
 
         {page.title && (
           <h1
-            className={`text-5xl md:text-7xl font-bold text-white mb-6 drop-shadow-lg ${animationClass} ${animationSpeedClass} ${showTitle ? "" : "sr-only"}`}
-            style={{ fontFamily: `'${fontHeading}', system-ui, sans-serif` }}
+            className={`text-5xl md:text-7xl font-bold mb-6 drop-shadow-lg ${animationClass} ${animationSpeedClass} ${showTitle ? "" : "sr-only"}`}
+            style={{ fontFamily: `'${fontHeading}', system-ui, sans-serif`, color: headingColor }}
           >
             {page.title}
           </h1>

@@ -1,9 +1,11 @@
 /**
  * @file LanguageSwitcherAppearance.tsx
  * @description Controls for language switcher position and display style.
+ * Restored: "Hero" position option, 5-column grid, and live preview panel.
  */
 
-import { Globe, Navigation, Anchor, EyeOff } from "lucide-react";
+import { useState } from "react";
+import { Globe, Navigation, Maximize, Anchor, EyeOff } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -12,16 +14,48 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { LanguageSwitcher } from "@/components/public/navigation/LanguageSwitcher";
 import type { Page } from "@/types";
 
 type SwitcherPosition = "navbar" | "hero" | "floating" | "footer" | "hidden";
 type SwitcherStyle = "dropdown" | "flags-only" | "full-names" | "compact";
 
-const POSITION_OPTIONS: { value: SwitcherPosition; label: string; icon: React.ReactNode; description: string }[] = [
-  { value: "navbar", label: "Navbar", icon: <Navigation className="h-4 w-4" />, description: "In the navigation bar" },
-  { value: "floating", label: "Floating", icon: <Anchor className="h-4 w-4" />, description: "Fixed button (bottom-left)" },
-  { value: "footer", label: "Footer", icon: <Globe className="h-4 w-4" />, description: "In the footer section" },
-  { value: "hidden", label: "Hidden", icon: <EyeOff className="h-4 w-4" />, description: "Don't show switcher" },
+const POSITION_OPTIONS: {
+  value: SwitcherPosition;
+  label: string;
+  icon: React.ReactNode;
+  description: string;
+}[] = [
+  {
+    value: "navbar",
+    label: "Navbar",
+    icon: <Navigation className="h-4 w-4" />,
+    description: "In the navigation bar",
+  },
+  {
+    value: "hero",
+    label: "Hero",
+    icon: <Maximize className="h-4 w-4" />,
+    description: "Below hero content",
+  },
+  {
+    value: "floating",
+    label: "Floating",
+    icon: <Anchor className="h-4 w-4" />,
+    description: "Fixed button (bottom-left)",
+  },
+  {
+    value: "footer",
+    label: "Footer",
+    icon: <Globe className="h-4 w-4" />,
+    description: "In the footer section",
+  },
+  {
+    value: "hidden",
+    label: "Hidden",
+    icon: <EyeOff className="h-4 w-4" />,
+    description: "Don't show switcher",
+  },
 ];
 
 const STYLE_OPTIONS: { value: SwitcherStyle; label: string; description: string }[] = [
@@ -37,6 +71,8 @@ interface LanguageSwitcherAppearanceProps {
 }
 
 export function LanguageSwitcherAppearance({ page, updatePage }: LanguageSwitcherAppearanceProps) {
+  const [previewLang, setPreviewLang] = useState(page.default_language ?? "en");
+
   const enabledLanguages = page.enabled_languages ?? ["en"];
   if (enabledLanguages.length <= 1) return null;
 
@@ -50,10 +86,10 @@ export function LanguageSwitcherAppearance({ page, updatePage }: LanguageSwitche
         Language Switcher Appearance
       </h4>
 
-      {/* Position */}
+      {/* Position — 5-column grid including Hero */}
       <div className="space-y-2">
         <Label className="text-xs text-muted-foreground">Position</Label>
-        <div className="grid grid-cols-4 gap-1">
+        <div className="grid grid-cols-5 gap-1">
           {POSITION_OPTIONS.map((opt) => (
             <button
               key={opt.value}
@@ -99,6 +135,29 @@ export function LanguageSwitcherAppearance({ page, updatePage }: LanguageSwitche
               ))}
             </SelectContent>
           </Select>
+        </div>
+      )}
+
+      {/* Live Preview */}
+      {currentPosition !== "hidden" && (
+        <div className="space-y-2">
+          <Label className="text-xs text-muted-foreground">Preview</Label>
+          <div
+            className="p-4 rounded-lg border flex items-center justify-center"
+            style={{
+              backgroundColor: page.color_background ?? "#0F172A",
+              minHeight: "60px",
+            }}
+          >
+            <LanguageSwitcher
+              currentLanguage={previewLang}
+              enabledLanguages={enabledLanguages}
+              onLanguageChange={(lang) => { setPreviewLang(lang); }}
+              textColor={page.color_text ?? "#FFFFFF"}
+              backgroundColor={page.color_background ?? "#0F172A"}
+              displayStyle={currentStyle}
+            />
+          </div>
         </div>
       )}
     </div>
