@@ -10,6 +10,12 @@
  *
  * Requires R2 to be configured server-side; the endpoint returns
  * `{ configured: false }` otherwise, which surfaces a toast here.
+ *
+ * Also provides a "Fix media links" repair: re-points this page's R2 media
+ * objects (key `pages/<id>/media/...`) to the server's current public base
+ * (read from /health). Heals references left on a wrong/stale base — e.g. when
+ * a migration ran while R2_MEDIA_BUCKET_PUBLIC_URL was misconfigured. The R2
+ * objects already exist; only the URL prefix in the page is rewritten.
  */
 
 import { useCallback, useState } from "react";
@@ -25,7 +31,7 @@ import { getSupabaseClient } from "@/lib/supabase/client";
 import { logger } from "@/lib/logger";
 import { usePageCrud } from "@/hooks/editor/use-page-crud";
 import { toast } from "sonner";
-import { CloudUpload, Loader2, RefreshCw } from "lucide-react";
+import { CloudUpload, Loader2, RefreshCw, Wrench } from "lucide-react";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -64,6 +70,7 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
   const { savePage } = usePageCrud(storeApi);
   const [urls, setUrls] = useState<string[]>(() => scanSupabaseUrls(page));
   const [isMigrating, setIsMigrating] = useState(false);
+  const [isRepairing, setIsRepairing] = useState(false);
 
   const rescan = useCallback(() => {
     const current = storeApi.getState().page ?? page;
@@ -149,6 +156,57 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
     }
   }, [urls, isMigrating, page, storeApi, savePage, rescan]);
 
+  const handleRepair = useCallback(async () => {
+    if (isMigrating || isRepairing) return;
+
+    setIsRepairing(true);
+    try {
+      // The canonical public base for migrated media (non-secret) is reported
+      // by the web /health endpoint as r2Media.publicUrl.
+      const res = await fetch("/api/v1/health");
+      if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
+      const health = (await res.json()) as { r2Media?: { publicUrl?: string } };
+      const base = (health.r2Media?.publicUrl ?? "").replace(/\/+$/, "");
+      if (!/^https?:\/\//.test(base)) {
+        toast.error(
+          "Server R2 public URL isn't a valid URL — set R2_MEDIA_BUCKET_PUBLIC_URL first",
+        );
+        return;
+      }
+
+      // Re-point every reference to this page's R2 media objects (key
+      // `pages/<id>/media/<file>`) to the current base, replacing whatever
+      // wrong/empty/stale prefix currently precedes the key. Idempotent.
+      const current = storeApi.getState().page ?? page;
+      const escId = current.id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      // eslint-disable-next-line security/detect-non-literal-regexp -- pattern is built from a regex-escaped page UUID, not user input
+      const keyRe = new RegExp(
+        `[^"'\\s\\\\]*(pages/${escId}/media/[^"'\\s\\\\]+)`,
+        "g",
+      );
+      let count = 0;
+      const fixed = JSON.stringify(current).replace(keyRe, (match: string, key: string) => {
+        const next = `${base}/${key}`;
+        if (next !== match) count++;
+        return next;
+      });
+
+      if (count === 0) {
+        toast.info("No media links needed fixing");
+        return;
+      }
+
+      storeApi.getState().setPage(JSON.parse(fixed) as Page);
+      await savePage();
+      toast.success(`Re-pointed ${String(count)} media link(s) to ${base}`);
+      rescan();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Repair failed");
+    } finally {
+      setIsRepairing(false);
+    }
+  }, [isMigrating, isRepairing, page, storeApi, savePage, rescan]);
+
   return (
     <Card size="sm">
       <CardHeader>
@@ -188,7 +246,7 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
           onClick={() => {
             void handleMigrate();
           }}
-          disabled={isMigrating || urls.length === 0}
+          disabled={isMigrating || isRepairing || urls.length === 0}
         >
           {isMigrating ? (
             <>
@@ -202,6 +260,34 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
             </>
           )}
         </Button>
+
+        <div className="space-y-1.5 border-t pt-3">
+          <p className="text-xs text-muted-foreground">
+            Already-migrated images broken? Re-point this page&apos;s R2 media
+            links to the current public URL (the files stay put).
+          </p>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              void handleRepair();
+            }}
+            disabled={isMigrating || isRepairing}
+          >
+            {isRepairing ? (
+              <>
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                Fixing…
+              </>
+            ) : (
+              <>
+                <Wrench className="h-4 w-4 mr-2" />
+                Fix media links
+              </>
+            )}
+          </Button>
+        </div>
       </CardContent>
     </Card>
   );
