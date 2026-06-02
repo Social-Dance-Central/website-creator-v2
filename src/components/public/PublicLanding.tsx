@@ -8,7 +8,7 @@ import { useMemo, useCallback } from "react";
 import { toCSS } from "@/lib/colors";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
 import { SafeHtml } from "@/components/shared/SafeHtml";
-import { normalizeUrl } from "@/lib/public/url-utils";
+import { normalizeUrl, internalPathSlug } from "@/lib/public/url-utils";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
@@ -260,35 +260,47 @@ export function PublicLanding({
   const bottomCtaLabel = page.bottom_cta_label ?? page.main_cta_label ?? "";
   const floatingCtaLabel = page.floating_cta_label ?? page.main_cta_label ?? "";
 
-  const handleBottomCTA = () => {
-    const type = page.bottom_cta_type ?? page.main_cta_type;
-    const target = page.bottom_cta_target ?? page.main_cta_target;
+  // Shared CTA action for the hero / bottom / floating buttons.
+  // - scroll-to-section: scrolls (works in preview too via the iframe document)
+  // - in the editor preview: internal sub-page targets switch the preview pane;
+  //   external destinations (external url / whatsapp) are intentionally not opened
+  // - production: opens whatsapp / url in a new tab
+  const runCta = (type: string | undefined, target: string | undefined) => {
     if (!target) return;
     if (type === "scroll-to-section") {
-      // Scroll works in the preview too — resolve against the iframe document.
       previewDoc.getElementById(`section-${target}`)?.scrollIntoView({ behavior: "smooth" });
-    } else if (isPreview) {
-      // Don't open external destinations (url/whatsapp) from the editor preview.
-    } else if (type === "whatsapp") {
+      return;
+    }
+    if (isPreview) {
+      const slug = internalPathSlug(target);
+      if (onPreviewNavigate && type !== "whatsapp" && slug !== null) {
+        onPreviewNavigate(slug || null);
+      }
+      return;
+    }
+    if (type === "whatsapp") {
       window.open(`https://wa.me/${target.replace(/[^0-9]/g, "")}`, "_blank");
     } else {
       window.open(normalizeUrl(target), "_blank");
     }
   };
 
+  const handleMainCTA = () => {
+    runCta(page.main_cta_type, page.main_cta_target);
+  };
+
+  const handleBottomCTA = () => {
+    runCta(
+      page.bottom_cta_type ?? page.main_cta_type,
+      page.bottom_cta_target ?? page.main_cta_target,
+    );
+  };
+
   const handleFloatingCTA = () => {
-    const type = page.floating_cta_type ?? page.main_cta_type;
-    const target = page.floating_cta_target ?? page.main_cta_target;
-    if (!target) return;
-    if (type === "scroll-to-section") {
-      previewDoc.getElementById(`section-${target}`)?.scrollIntoView({ behavior: "smooth" });
-    } else if (isPreview) {
-      // Don't open external destinations (url/whatsapp) from the editor preview.
-    } else if (type === "whatsapp") {
-      window.open(`https://wa.me/${target.replace(/[^0-9]/g, "")}`, "_blank");
-    } else {
-      window.open(normalizeUrl(target), "_blank");
-    }
+    runCta(
+      page.floating_cta_type ?? page.main_cta_type,
+      page.floating_cta_target ?? page.main_cta_target,
+    );
   };
 
   return (
@@ -348,6 +360,7 @@ export function PublicLanding({
         styleSettings={styleSettings}
         sortedSections={sortedSections}
         isPreview={isPreview}
+        onCTAClick={handleMainCTA}
       />
 
       {sectionElements}
