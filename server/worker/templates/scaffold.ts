@@ -129,6 +129,9 @@ export function generatePackageJson(): string {
       private: true,
       version: "0.0.0",
       type: "module",
+      engines: {
+        node: ">=24",
+      },
       scripts: {
         dev: "vite",
         build: "vite build",
@@ -149,6 +152,9 @@ export const RAILPACK_JSON = JSON.stringify(
   {
     $schema: "https://schema.railpack.com",
     provider: "node",
+    packages: {
+      node: "24",
+    },
     steps: {
       build: {
         commands: ["npm run build", "npm prune --omit=dev"],
