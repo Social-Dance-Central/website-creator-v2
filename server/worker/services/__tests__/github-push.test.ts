@@ -54,7 +54,7 @@ describe("github-push: no-op push (all files unchanged)", () => {
     }));
 
     mockFetch.mockImplementation((url: string, opts?: RequestInit) => {
-      const u = String(url);
+      const u = url;
       // checkRepoExists
       if (/\/repos\/[^/]+\/[^/]+$/.test(u)) {
         return Promise.resolve({ status: 200 } as Response);
@@ -63,21 +63,21 @@ describe("github-push: no-op push (all files unchanged)", () => {
       if (u.includes("/branches/")) {
         return Promise.resolve({
           ok: true,
-          json: async () => ({ commit: { sha: PARENT_SHA } }),
+          json: () => Promise.resolve({ commit: { sha: PARENT_SHA } }),
         } as unknown as Response);
       }
       // getExistingTree → commit detail
       if (u.includes(`/git/commits/${PARENT_SHA}`)) {
         return Promise.resolve({
           ok: true,
-          json: async () => ({ tree: { sha: BASE_TREE_SHA } }),
+          json: () => Promise.resolve({ tree: { sha: BASE_TREE_SHA } }),
         } as unknown as Response);
       }
       // getExistingTree → recursive tree
       if (u.includes(`/git/trees/${BASE_TREE_SHA}`) && opts?.method !== "POST") {
         return Promise.resolve({
           ok: true,
-          json: async () => ({ tree: existingEntries }),
+          json: () => Promise.resolve({ tree: existingEntries }),
         } as unknown as Response);
       }
       throw new Error(`Unexpected fetch in no-op path: ${opts?.method ?? "GET"} ${u}`);
@@ -134,7 +134,7 @@ describe("github-push: changed files still commit", () => {
     }));
 
     mockFetch.mockImplementation((url: string, opts?: RequestInit) => {
-      const u = String(url);
+      const u = url;
       const method = opts?.method ?? "GET";
       if (/\/repos\/[^/]+\/[^/]+$/.test(u)) {
         return Promise.resolve({ status: 200 } as Response);
@@ -142,19 +142,19 @@ describe("github-push: changed files still commit", () => {
       if (u.includes("/branches/")) {
         return Promise.resolve({
           ok: true,
-          json: async () => ({ commit: { sha: PARENT_SHA } }),
+          json: () => Promise.resolve({ commit: { sha: PARENT_SHA } }),
         } as unknown as Response);
       }
       if (u.includes(`/git/commits/${PARENT_SHA}`)) {
         return Promise.resolve({
           ok: true,
-          json: async () => ({ tree: { sha: BASE_TREE_SHA } }),
+          json: () => Promise.resolve({ tree: { sha: BASE_TREE_SHA } }),
         } as unknown as Response);
       }
       if (u.includes(`/git/trees/${BASE_TREE_SHA}`) && method !== "POST") {
         return Promise.resolve({
           ok: true,
-          json: async () => ({ tree: existingEntries }),
+          json: () => Promise.resolve({ tree: existingEntries }),
         } as unknown as Response);
       }
       // Blob/tree/commit go through fetchWithRetry, which reads response.headers.
@@ -163,25 +163,25 @@ describe("github-push: changed files still commit", () => {
         return Promise.resolve({
           ok: true,
           headers,
-          json: async () => ({ sha: "new-blob-sha" }),
+          json: () => Promise.resolve({ sha: "new-blob-sha" }),
         } as unknown as Response);
       }
       if (u.includes("/git/trees") && method === "POST") {
         return Promise.resolve({
           ok: true,
           headers,
-          json: async () => ({ sha: "new-tree-sha" }),
+          json: () => Promise.resolve({ sha: "new-tree-sha" }),
         } as unknown as Response);
       }
       if (u.includes("/git/commits") && method === "POST") {
         return Promise.resolve({
           ok: true,
           headers,
-          json: async () => ({ sha: "new-commit-sha" }),
+          json: () => Promise.resolve({ sha: "new-commit-sha" }),
         } as unknown as Response);
       }
       if (u.includes("/git/refs/heads/") && method === "PATCH") {
-        return Promise.resolve({ ok: true, json: async () => ({}) } as unknown as Response);
+        return Promise.resolve({ ok: true, json: () => Promise.resolve({}) } as unknown as Response);
       }
       throw new Error(`Unexpected fetch: ${method} ${u}`);
     });
