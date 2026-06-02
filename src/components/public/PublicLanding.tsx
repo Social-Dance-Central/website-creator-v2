@@ -334,6 +334,8 @@ export function PublicLanding({
         '--card': toCSS(colors.cardBg),
         '--card-foreground': toCSS(colors.text),
         '--heading-color': toCSS(colors.heading),
+        '--text-color': toCSS(colors.text),
+        '--border-color': toCSS(colors.border),
         '--card-text-color': toCSS(colors.cardText),
         '--surface-color': toCSS(colors.surface),
         '--nav-color': toCSS(colors.nav),

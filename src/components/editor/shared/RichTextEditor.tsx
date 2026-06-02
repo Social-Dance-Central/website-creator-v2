@@ -208,7 +208,7 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
     onUpdate: ({ editor: e }) => { onChange(e.getHTML()); },
     editorProps: {
       attributes: {
-        class: "prose prose-sm max-w-none p-3 focus:outline-none rounded-b-md prose-strong:text-inherit prose-em:text-inherit [&_img.ProseMirror-selectednode]:ring-2 [&_img.ProseMirror-selectednode]:ring-ring [&_img.ProseMirror-selectednode]:ring-offset-2",
+        class: "rte-neutral-color prose prose-sm max-w-none p-3 focus:outline-none rounded-b-md prose-strong:text-inherit prose-em:text-inherit [&_img.ProseMirror-selectednode]:ring-2 [&_img.ProseMirror-selectednode]:ring-ring [&_img.ProseMirror-selectednode]:ring-offset-2",
         style: `min-height: ${minHeight}; color: #111827; background-color: #ffffff`,
       },
     },
