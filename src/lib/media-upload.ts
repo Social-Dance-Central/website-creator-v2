@@ -1,6 +1,6 @@
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { logger } from "@/lib/logger";
-import { MAX_IMAGE_UPLOAD_SIZE, MAX_VIDEO_UPLOAD_SIZE } from "@/constants/limits";
+import { MAX_FILE_UPLOAD_SIZE, MAX_IMAGE_UPLOAD_SIZE, MAX_VIDEO_UPLOAD_SIZE } from "@/constants/limits";
 
 const ALLOWED_IMAGE_TYPES = new Set([
   "image/jpeg",
@@ -20,8 +20,19 @@ const ALLOWED_FILE_TYPES = new Set([
   ...ALLOWED_VIDEO_TYPES,
   "application/pdf",
   "application/zip",
+  "application/x-zip-compressed",
   "audio/mpeg",
   "audio/wav",
+  // Office documents
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/vnd.ms-powerpoint",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  // Plain text / CSV
+  "text/plain",
+  "text/csv",
 ]);
 
 function sanitizeFilename(name: string): string {
@@ -164,6 +175,48 @@ export async function uploadVideo(
 
   if (error) {
     logger.error("Video upload failed", { path: fullPath, error: error.message });
+    throw new Error(`Upload failed: ${error.message}`);
+  }
+
+  const { data: urlData } = supabase.storage
+    .from("media")
+    .getPublicUrl(fullPath);
+
+  return {
+    url: urlData.publicUrl,
+    filename: safeName,
+  };
+}
+
+export async function uploadFile(
+  file: File,
+  path: string,
+): Promise<UploadResult> {
+  if (!ALLOWED_FILE_TYPES.has(file.type)) {
+    throw new Error(`Unsupported file type: ${file.type}`);
+  }
+
+  if (file.size > MAX_FILE_UPLOAD_SIZE) {
+    throw new Error(`File too large: ${String(Math.round(file.size / 1024 / 1024))}MB (max ${String(MAX_FILE_UPLOAD_SIZE / 1024 / 1024)}MB)`);
+  }
+
+  const r2 = await tryR2Upload(file, path).catch(() => null);
+  if (r2) return r2;
+  logger.info("R2 upload unavailable, falling back to Supabase", { path });
+
+  const safeName = sanitizeFilename(file.name);
+  const fullPath = `${path}/${safeName}`;
+
+  const supabase = getSupabaseClient();
+  const { error } = await supabase.storage
+    .from("media")
+    .upload(fullPath, file, {
+      contentType: file.type,
+      upsert: true,
+    });
+
+  if (error) {
+    logger.error("File upload failed", { path: fullPath, error: error.message });
     throw new Error(`Upload failed: ${error.message}`);
   }
 

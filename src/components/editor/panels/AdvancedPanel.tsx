@@ -26,12 +26,86 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
+  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { GitBranch, Download, Cookie, ImageIcon, Upload, Loader2, Check, X } from "lucide-react";
+import { GitBranch, Cookie, ImageIcon, Upload, Loader2, Check, X, Palette } from "lucide-react";
 import { MediaMigrationSection } from "./MediaMigrationSection";
 import { convertV1FullPage, type FullPageImportResult } from "@/lib/v1-page-import";
-import type { Page } from "@/types";
+import { hslToHex } from "@/lib/colors";
+import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
+import type { Page, Section } from "@/types";
 import type { EditorStoreApi } from "@/store";
+
+/**
+ * Wraps every uncolored text node of an HTML fragment in a
+ * `<span style="color:…">`, leaving any text already inside a colored element
+ * untouched. Ported from v1 `AdvancedSettingsEditor.tsx`.
+ */
+function applyThemeColorToHtml(html: string, themeColor: string): string {
+  if (!html || !themeColor) return html;
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, "text/html");
+  const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+  const nodesToWrap: Text[] = [];
+  while (walker.nextNode()) {
+    const textNode = walker.currentNode as Text;
+    if (!textNode.textContent.trim()) continue;
+    let parent = textNode.parentElement;
+    let hasColor = false;
+    while (parent && parent !== doc.body) {
+      if (parent.style.color) {
+        hasColor = true;
+        break;
+      }
+      parent = parent.parentElement;
+    }
+    if (!hasColor) nodesToWrap.push(textNode);
+  }
+  for (const textNode of nodesToWrap) {
+    const span = doc.createElement("span");
+    span.style.color = themeColor;
+    textNode.parentNode?.insertBefore(span, textNode);
+    span.appendChild(textNode);
+  }
+  return doc.body.innerHTML;
+}
+
+/**
+ * Recolors a single HTML string field across every record of `content[key]`
+ * when it is an array of objects; otherwise leaves `content` untouched.
+ */
+function recolorArrayField(
+  content: Record<string, unknown>,
+  key: string,
+  field: string,
+  themeColor: string,
+): void {
+  const value = content[key];
+  if (!Array.isArray(value)) return;
+  content[key] = (value as Record<string, unknown>[]).map((entry) => {
+    const fieldValue = entry[field];
+    if (typeof fieldValue !== "string") return entry;
+    return { ...entry, [field]: applyThemeColorToHtml(fieldValue, themeColor) };
+  });
+}
+
+/**
+ * Applies the theme color to all uncolored rich-text across the supported
+ * content fields of every section. Ported from v1.
+ */
+function applyThemeColorToSections(sections: Section[], themeColor: string): Section[] {
+  return sections.map((section) => {
+    const content = { ...section.content } as Record<string, unknown>;
+    if (typeof content.text === "string") {
+      content.text = applyThemeColorToHtml(content.text, themeColor);
+    }
+    recolorArrayField(content, "items", "content", themeColor);
+    recolorArrayField(content, "testimonials", "content", themeColor);
+    recolorArrayField(content, "highlights", "text", themeColor);
+    recolorArrayField(content, "tiers", "description", themeColor);
+    return { ...section, content } as Section;
+  });
+}
 
 interface AdvancedPanelProps {
   page: Page;
@@ -115,6 +189,20 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
       toast.warning(`${String(result.warnings.length)} field(s) skipped: ${result.warnings.join(", ")}`);
     }
     setPending(null);
+  };
+
+  // Color Maintenance: apply the effective theme text color to all uncolored
+  // text across the current page's sections. The value lands in an inline
+  // `style.color`, so HSL triplets are converted to hex first.
+  const effectiveColors = useEffectiveColors(page);
+  const themeTextColor = effectiveColors.text.startsWith("#")
+    ? effectiveColors.text
+    : hslToHex(effectiveColors.text);
+
+  const handleApplyThemeColors = (): void => {
+    const sections = applyThemeColorToSections(page.sections ?? [], themeTextColor);
+    storeApi.getState().updatePage({ sections });
+    toast.success("Theme color applied to all uncolored text");
   };
 
   return (
@@ -230,18 +318,40 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
           </AccordionContent>
         </AccordionItem>
 
-        {/* Export */}
-        <AccordionItem value="export" className="border rounded-lg px-3">
+        {/* Color Maintenance */}
+        <AccordionItem value="color-maintenance" className="border rounded-lg px-3">
           <AccordionTrigger className="text-sm font-medium py-3 hover:no-underline">
             <span className="flex items-center gap-2">
-              <Download className="h-4 w-4 text-muted-foreground" />
-              Export
+              <Palette className="h-4 w-4 text-muted-foreground" />
+              Color Maintenance
             </span>
           </AccordionTrigger>
-          <AccordionContent className="pb-4">
-            <div className="rounded-lg border border-dashed p-4 text-center">
-              <p className="text-sm text-muted-foreground">Export functionality coming in Phase 9</p>
-            </div>
+          <AccordionContent className="pb-4 space-y-3">
+            <p className="text-xs text-muted-foreground">
+              Apply the current theme text color to all uncolored text across this
+              page&apos;s sections. Custom colors are preserved.
+            </p>
+            <AlertDialog>
+              <AlertDialogTrigger render={
+                <Button variant="outline" size="sm" className="w-full">
+                  Apply Theme Color to All Text
+                </Button>
+              } />
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Apply theme color to all text?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This sets the current theme text color ({themeTextColor}) on all
+                    text that doesn&apos;t have a custom color. Custom-colored text is
+                    not changed. You can undo this with Ctrl+Z.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleApplyThemeColors}>Apply</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </AccordionContent>
         </AccordionItem>
 
