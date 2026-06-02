@@ -14,6 +14,7 @@ import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import { usePublicLanguage } from "@/hooks/public/use-public-language";
 import { useSchemaOrg } from "@/hooks/public/use-schema-org";
+import { useHashScroll } from "@/hooks/public/use-hash-scroll";
 import { SectionWrapper } from "./SectionWrapper";
 import { SectionRenderer } from "./sections/SectionRenderer";
 import { HalfWidthRow } from "./HalfWidthRow";
@@ -255,6 +256,13 @@ export function PublicLanding({
     isPreview,
     onSectionClick,
   ]);
+
+  // When the visitor arrives at "/#section-<id>" (e.g. a top-nav link to a
+  // main-page section clicked from a subpage), scroll to that section on load.
+  // Only in the standalone/exported render — the hook reads the parent
+  // window.location.hash / document, which is meaningless inside the editor
+  // preview iframe.
+  useHashScroll(!isPreview && !!page);
 
   if (!page) return null;
 
