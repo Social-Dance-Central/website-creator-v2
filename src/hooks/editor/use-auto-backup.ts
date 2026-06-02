@@ -20,6 +20,7 @@ export function useAutoBackup(
 
   const debounceTimerRef = useRef<number | null>(null);
   const previousSectionsRef = useRef<string>("");
+  const currentPageIdRef = useRef<string | null>(null);
 
   // Load existing backup timestamp on mount
   useEffect(() => {
@@ -43,6 +44,17 @@ export function useAutoBackup(
       }
 
       const sectionsJson = JSON.stringify(sections);
+
+      // A newly loaded (or switched) page establishes the baseline. Loading a
+      // page is not an edit, so don't write a backup for it — otherwise every
+      // page open would create a backup newer than the saved version and the
+      // recovery dialog would appear with zero real changes.
+      if (pageId !== currentPageIdRef.current) {
+        currentPageIdRef.current = pageId;
+        previousSectionsRef.current = sectionsJson;
+        setIsBackingUp(false);
+        return;
+      }
 
       if (sectionsJson === previousSectionsRef.current) {
         setIsBackingUp(false);
