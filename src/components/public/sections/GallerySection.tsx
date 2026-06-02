@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import type { GalleryImage } from "@/types";
 
 interface GallerySectionProps {
@@ -31,6 +32,10 @@ function normalizeImages(images: unknown[]): GalleryImage[] {
 export default function GallerySection({ images = [], isHalfWidth = false }: GallerySectionProps) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const preloadedRef = useRef(new Set<string>());
+  // The editor preview renders into an <iframe>; portal the lightbox into that
+  // document (and bind its keys/scroll-lock there) so it stays within the
+  // preview pane instead of overlaying the whole editor.
+  const previewDoc = usePreviewDocument();
 
   const normalizedImages = useMemo(() => normalizeImages(images), [images]);
 
@@ -71,19 +76,20 @@ export default function GallerySection({ images = [], isHalfWidth = false }: Gal
   useEffect(() => {
     if (lightboxIndex === null) return;
 
+    const view = previewDoc.defaultView ?? window;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") { setLightboxIndex(null); }
       else if (e.key === "ArrowLeft") { goToPrevious(); }
       else if (e.key === "ArrowRight") { goToNext(); }
     };
 
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", handleKeyDown);
+    previewDoc.body.style.overflow = "hidden";
+    view.addEventListener("keydown", handleKeyDown);
     return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "";
+      view.removeEventListener("keydown", handleKeyDown);
+      previewDoc.body.style.overflow = "";
     };
-  }, [lightboxIndex, goToNext, goToPrevious]);
+  }, [lightboxIndex, goToNext, goToPrevious, previewDoc]);
 
   if (!normalizedImages.length) {
     return <p className="text-muted-foreground">No images added yet</p>;
@@ -174,7 +180,7 @@ export default function GallerySection({ images = [], isHalfWidth = false }: Gal
         ))}
       </div>
 
-      {lightboxIndex !== null && createPortal(lightboxContent, document.body)}
+      {lightboxIndex !== null && createPortal(lightboxContent, previewDoc.body)}
     </>
   );
 }

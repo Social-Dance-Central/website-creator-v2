@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import type { GalleryImage } from "@/types";
 
 interface EnhancedGallerySectionProps {
@@ -82,6 +83,9 @@ export default function EnhancedGallerySection({
   const preloadedRef = useRef(new Set<string>());
   const stripRef = useRef<HTMLDivElement>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  // Portal the lightbox into the preview <iframe> document (and bind its
+  // keys/scroll-lock there) so it stays within the preview pane.
+  const previewDoc = usePreviewDocument();
 
   const normalizedImages = useMemo(() => normalizeImages(images), [images]);
 
@@ -124,13 +128,14 @@ export default function EnhancedGallerySection({
       }
     };
 
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", handleKeyDown);
+    const view = previewDoc.defaultView ?? window;
+    previewDoc.body.style.overflow = "hidden";
+    view.addEventListener("keydown", handleKeyDown);
     return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "";
+      view.removeEventListener("keydown", handleKeyDown);
+      previewDoc.body.style.overflow = "";
     };
-  }, [lightboxIndex, normalizedImages.length]);
+  }, [lightboxIndex, normalizedImages.length, previewDoc]);
 
   const goToPrevious = useCallback(() => {
     setLightboxIndex(prev =>
@@ -431,7 +436,7 @@ export default function EnhancedGallerySection({
       {layout === "grid" && renderGrid()}
       {layout === "justified" && renderJustified()}
 
-      {lightboxIndex !== null && createPortal(lightboxContent, document.body)}
+      {lightboxIndex !== null && createPortal(lightboxContent, previewDoc.body)}
     </>
   );
 }
