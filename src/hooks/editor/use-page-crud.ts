@@ -10,7 +10,7 @@ export interface UsePageCrudResult {
   error: string | null;
   loadPage: () => Promise<void>;
   loadPageById: (pageId: string) => Promise<void>;
-  savePage: () => Promise<void>;
+  savePage: () => Promise<boolean>;
 }
 
 export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
@@ -94,9 +94,9 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
     }
   }, [store]);
 
-  const savePage = useCallback(async () => {
+  const savePage = useCallback(async (): Promise<boolean> => {
     const { page, markSaving, markSaved, markError } = store.getState();
-    if (!page) return;
+    if (!page) return false;
 
     setIsSaving(true);
     markSaving();
@@ -105,11 +105,13 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
       const success = await savePageQuery(page);
       if (success) {
         markSaved();
-      } else {
-        markError();
+        return true;
       }
+      markError();
+      return false;
     } catch {
       markError();
+      return false;
     } finally {
       setIsSaving(false);
     }
