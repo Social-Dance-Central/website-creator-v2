@@ -105,6 +105,19 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
     return unsub;
   }, [storeApi]);
 
+  // Reflect the page being edited in the browser tab title. Falls back to the
+  // branded default when no page is loaded yet. Restores the default on unmount
+  // (e.g. when navigating away from the editor).
+  useEffect(() => {
+    const pageTitle = page?.title?.trim();
+    document.title = pageTitle
+      ? `Editing: ${pageTitle} — Social Dance Central`
+      : "Social Dance Central - Website Builder";
+    return () => {
+      document.title = "Social Dance Central - Website Builder";
+    };
+  }, [page?.title]);
+
   // Undo/redo from zundo temporal store
   const temporalStore = storeApi.temporal.getState();
   const [canUndo, setCanUndo] = useState(() => temporalStore.pastStates.length > 0);
