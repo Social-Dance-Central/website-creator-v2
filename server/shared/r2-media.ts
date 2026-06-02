@@ -24,7 +24,11 @@ const R2_ENDPOINT = process.env.R2_ENDPOINT;
 const R2_ACCESS_KEY = process.env.R2_ACCESS_KEY;
 const R2_SECRET_KEY = process.env.R2_SECRET_KEY;
 const R2_MEDIA_BUCKET = process.env.R2_MEDIA_BUCKET ?? "sdc-media";
-const R2_PUBLIC_URL = process.env.R2_PUBLIC_URL;
+// Public base URL of the media bucket. Canonical name is
+// R2_MEDIA_BUCKET_PUBLIC_URL (pairs with R2_MEDIA_BUCKET); the legacy
+// R2_PUBLIC_URL is still accepted as a fallback for existing deployments.
+const R2_MEDIA_BUCKET_PUBLIC_URL =
+  process.env.R2_MEDIA_BUCKET_PUBLIC_URL ?? process.env.R2_PUBLIC_URL;
 
 /**
  * True only when every value required to talk to R2 and serve public URLs is
@@ -32,7 +36,7 @@ const R2_PUBLIC_URL = process.env.R2_PUBLIC_URL;
  * to fall back to Supabase Storage.
  */
 export function isR2MediaConfigured(): boolean {
-  return Boolean(R2_ENDPOINT && R2_ACCESS_KEY && R2_SECRET_KEY && R2_PUBLIC_URL);
+  return Boolean(R2_ENDPOINT && R2_ACCESS_KEY && R2_SECRET_KEY && R2_MEDIA_BUCKET_PUBLIC_URL);
 }
 
 /**
@@ -54,7 +58,7 @@ export function r2MediaStatus(): {
       endpoint: Boolean(R2_ENDPOINT),
       accessKey: Boolean(R2_ACCESS_KEY),
       secretKey: Boolean(R2_SECRET_KEY),
-      publicUrl: Boolean(R2_PUBLIC_URL),
+      publicUrl: Boolean(R2_MEDIA_BUCKET_PUBLIC_URL),
     },
   };
 }
@@ -66,7 +70,7 @@ let client: S3Client | null = null;
 function getClient(): S3Client {
   if (!isR2MediaConfigured()) {
     throw new Error(
-      "Cloudflare R2 media not configured. Set R2_ENDPOINT, R2_ACCESS_KEY, R2_SECRET_KEY, R2_PUBLIC_URL.",
+      "Cloudflare R2 media not configured. Set R2_ENDPOINT, R2_ACCESS_KEY, R2_SECRET_KEY, R2_MEDIA_BUCKET_PUBLIC_URL.",
     );
   }
   client ??= new S3Client({
@@ -112,7 +116,7 @@ export async function generateMediaUploadUrl(
   });
 
   const uploadUrl = await getSignedUrl(s3, command, { expiresIn: 600 });
-  const publicUrl = `${R2_PUBLIC_URL ?? ""}/${key}`;
+  const publicUrl = `${R2_MEDIA_BUCKET_PUBLIC_URL ?? ""}/${key}`;
 
   return { uploadUrl, publicUrl, key };
 }
@@ -165,7 +169,7 @@ export async function migrateUrlsToR2(
         }),
       );
 
-      entries.push([originalUrl, `${R2_PUBLIC_URL ?? ""}/${key}`]);
+      entries.push([originalUrl, `${R2_MEDIA_BUCKET_PUBLIC_URL ?? ""}/${key}`]);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       errors.push(`Failed to migrate ${originalUrl}: ${message}`);
