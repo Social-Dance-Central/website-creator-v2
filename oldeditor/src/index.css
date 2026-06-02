@@ -143,6 +143,12 @@
   }
 }
 
+/* Force editor text to always appear dark, overriding inline color styles from TipTap Color extension.
+   Preview (outside [data-editor]) renders the actual user-chosen colors. */
+[data-editor] .prose [style*="color"] {
+  color: #111827 !important;
+}
+
 /* Editor chrome scope — pins editor UI to SDC brand colors regardless of page preview colors */
 [data-editor] {
   --editor-bg: 25 33% 95%;

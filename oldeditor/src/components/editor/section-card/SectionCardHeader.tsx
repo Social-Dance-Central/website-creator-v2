@@ -20,6 +20,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Trash2, AlignLeft, AlignCenter, AlignRight, Copy } from "lucide-react";
+import { ColorPickerPopover } from "@/components/editor/ColorPickerPopover";
 import { getSectionIcon } from "@/lib/sectionTypes";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { SUPPORTED_LANGUAGES } from "@/lib/public/languages";
@@ -96,6 +97,14 @@ export const SectionCardHeader = ({
               placeholder="Section title"
               className="font-medium h-8 flex-1"
             />
+            <ColorPickerPopover
+              value={section.title_color || undefined}
+              defaultColor={page?.color_text || "#1F2937"}
+              onChange={(color) => updateSection(index, "title_color", color)}
+              onReset={() => updateSection(index, "title_color", "")}
+              label="Title color"
+              size="md"
+            />
             <ToggleGroup
               type="single"
               value={section.title_alignment || "left"}
@@ -116,12 +125,21 @@ export const SectionCardHeader = ({
             </ToggleGroup>
           </div>
           <div className="space-y-0.5">
-            <Input
-              value={effectiveDescription}
-              onChange={(e) => updateSection(index, "description", e.target.value)}
-              placeholder="Optional subtitle..."
-              className="text-sm h-7 text-muted-foreground"
-            />
+            <div className="flex items-center gap-2">
+              <Input
+                value={effectiveDescription}
+                onChange={(e) => updateSection(index, "description", e.target.value)}
+                placeholder="Optional subtitle..."
+                className="text-sm h-7 text-muted-foreground flex-1"
+              />
+              <ColorPickerPopover
+                value={section.subtitle_color || undefined}
+                defaultColor={page?.color_text || "#1F2937"}
+                onChange={(color) => updateSection(index, "subtitle_color", color)}
+                onReset={() => updateSection(index, "subtitle_color", "")}
+                label="Subtitle color"
+              />
+            </div>
             <p className="text-[10px] text-muted-foreground/60">
               **bold**, *italic*, [link](url)
             </p>

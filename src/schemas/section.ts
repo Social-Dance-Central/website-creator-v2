@@ -62,6 +62,8 @@ const baseSectionFields = {
   layout: sectionLayoutSchema,
   card_style: z.enum(["default", "borderless"]).optional(),
   title_alignment: z.enum(["left", "center", "right"]).optional(),
+  title_color: z.string().optional(),
+  subtitle_color: z.string().optional(),
   background_type: backgroundTypeSchema.optional(),
   background_color: z.string().optional(),
   gradient_start: z.string().optional(),

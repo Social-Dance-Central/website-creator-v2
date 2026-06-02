@@ -67,6 +67,8 @@ export function appSectionToDb(section: Section): DbSectionForSave {
   const designFields = [
     "card_style",
     "title_alignment",
+    "title_color",
+    "subtitle_color",
     "gradient_start",
     "gradient_end",
     "overlay_opacity",

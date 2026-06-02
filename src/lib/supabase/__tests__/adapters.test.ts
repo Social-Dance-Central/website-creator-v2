@@ -142,6 +142,8 @@ describe("dbSectionToApp", () => {
       design: {
         card_style: "borderless",
         title_alignment: "center",
+        title_color: "#ff0000",
+        subtitle_color: "#00ff00",
         gradient_start: "#fff",
         gradient_end: "#000",
         overlay_opacity: 0.5,
@@ -158,6 +160,8 @@ describe("dbSectionToApp", () => {
     const app = dbSectionToApp(db);
     expect(app.card_style).toBe("borderless");
     expect(app.title_alignment).toBe("center");
+    expect(app.title_color).toBe("#ff0000");
+    expect(app.subtitle_color).toBe("#00ff00");
     expect(app.gradient_start).toBe("#fff");
     expect(app.gradient_end).toBe("#000");
     expect(app.overlay_opacity).toBe(0.5);
@@ -238,12 +242,16 @@ describe("appSectionToDb", () => {
       makeAppSection({
         card_style: "borderless",
         title_alignment: "right",
+        title_color: "#ff0000",
+        subtitle_color: "#00ff00",
         divider_type: "zigzag",
         divider_intensity: "strong",
       }),
     );
     expect(db.design["card_style"]).toBe("borderless");
     expect(db.design["title_alignment"]).toBe("right");
+    expect(db.design["title_color"]).toBe("#ff0000");
+    expect(db.design["subtitle_color"]).toBe("#00ff00");
     expect(db.design["divider_type"]).toBe("zigzag");
     expect(db.design["divider_intensity"]).toBe("strong");
   });

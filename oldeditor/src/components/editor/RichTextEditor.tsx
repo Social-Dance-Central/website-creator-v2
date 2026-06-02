@@ -30,7 +30,6 @@ import {
   Undo,
   Redo,
   Type,
-  Palette,
   Upload,
   Loader2,
 } from 'lucide-react';
@@ -48,6 +47,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
+import { ColorPickerPopover } from '@/components/editor/ColorPickerPopover';
 import { Input } from '@/components/ui/input';
 
 // Custom font size extension
@@ -362,6 +362,7 @@ export const RichTextEditor = ({ content, onChange, placeholder: _placeholder, m
   const [linkPopoverOpen, setLinkPopoverOpen] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [showImageToolbar, setShowImageToolbar] = useState(false);
+  const prevThemeColorRef = useRef(themeTextColor);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const editorContainerRef = useRef<HTMLDivElement>(null);
 
@@ -403,7 +404,7 @@ export const RichTextEditor = ({ content, onChange, placeholder: _placeholder, m
     editorProps: {
       attributes: {
         class: `prose prose-sm max-w-none p-3 focus:outline-none rounded-b-md prose-strong:text-inherit prose-em:text-inherit prose-hr:border-current [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-4 [&_li]:mb-1 [&_img.ProseMirror-selectednode]:ring-2 [&_img.ProseMirror-selectednode]:ring-blue-500 [&_img.ProseMirror-selectednode]:ring-offset-2`,
-        style: `min-height: ${minHeight}; color: ${themeTextColor || '#111827'}; background-color: #ffffff`,
+        style: `min-height: ${minHeight}; color: #111827; background-color: #ffffff`,
       },
       handleClick(view, pos, event) {
         const target = event.target as HTMLElement;
@@ -448,8 +449,29 @@ export const RichTextEditor = ({ content, onChange, placeholder: _placeholder, m
   useEffect(() => {
     if (editor) {
       const el = editor.view.dom as HTMLElement;
-      el.style.color = themeTextColor || '#111827';
+      el.style.color = '#111827';
       el.style.backgroundColor = '#ffffff';
+      if (themeTextColor) {
+        const oldColor = prevThemeColorRef.current;
+        if (oldColor && oldColor !== themeTextColor) {
+          const { doc, tr } = editor.state;
+          const newColorMark = editor.schema.marks.textStyle.create({ color: themeTextColor });
+          doc.descendants((node, pos) => {
+            if (!node.isText) return;
+            const colorMark = node.marks.find(m => m.type.name === 'textStyle' && m.attrs.color);
+            if (colorMark && colorMark.attrs.color === oldColor) {
+              tr.removeMark(pos, pos + node.nodeSize, colorMark.type);
+              tr.addMark(pos, pos + node.nodeSize, newColorMark);
+            }
+          });
+          editor.view.dispatch(tr);
+        }
+        const { from, to } = editor.state.selection;
+        if (from === to) {
+          editor.commands.setColor(themeTextColor);
+        }
+        prevThemeColorRef.current = themeTextColor;
+      }
     }
   }, [themeTextColor, themeBackground, themeCardBackground, editor]);
 
@@ -564,10 +586,6 @@ export const RichTextEditor = ({ content, onChange, placeholder: _placeholder, m
     const currentSize = attrs.fontSize;
     const found = fontSizes.find(s => s.value === currentSize);
     return found?.label || 'Size';
-  };
-
-  const getCurrentColor = () => {
-    return editor.getAttributes('textStyle').color || themeTextColor || '#000000';
   };
 
   return (
@@ -841,62 +859,21 @@ export const RichTextEditor = ({ content, onChange, placeholder: _placeholder, m
         <Separator orientation="vertical" className="mx-1 h-6" />
 
         {/* Text Color */}
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button variant="ghost" size="sm" className="h-8 w-8 p-0 relative">
-              <Palette className="h-4 w-4" />
-              <div 
-                className="absolute bottom-1 left-1/2 -translate-x-1/2 w-4 h-1 rounded-sm"
-                style={{ backgroundColor: getCurrentColor() }}
-              />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-auto p-3" align="start">
-            <div className="space-y-3">
-              <div className="grid grid-cols-5 gap-1">
-                {presetColors.map((color) => (
-                  <button
-                    key={color}
-                    type="button"
-                    className="w-6 h-6 rounded border border-gray-300 hover:scale-110 transition-transform"
-                    style={{ backgroundColor: color }}
-                    onClick={() => editor.chain().focus().setColor(color).run()}
-                  />
-                ))}
-              </div>
-              <div className="flex items-center gap-2">
-                <Input
-                  type="color"
-                  value={getCurrentColor()}
-                  onChange={(e) => editor.chain().focus().setColor(e.target.value).run()}
-                  className="w-8 h-8 p-0 border-0 cursor-pointer"
-                />
-                <Input
-                  type="text"
-                  value={getCurrentColor()}
-                  onChange={(e) => editor.chain().focus().setColor(e.target.value).run()}
-                  placeholder="#000000"
-                  className="flex-1 h-8 text-xs"
-                />
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="w-full h-7 text-xs"
-                onClick={() => {
-                  if (themeTextColor) {
-                    editor.chain().focus().setColor(themeTextColor).run();
-                  } else {
-                    editor.chain().focus().unsetColor().run();
-                  }
-                }}
-              >
-                Reset Color
-              </Button>
-            </div>
-          </PopoverContent>
-        </Popover>
+        <ColorPickerPopover
+          value={editor.getAttributes('textStyle').color || undefined}
+          defaultColor={themeTextColor || '#000000'}
+          onChange={(color) => editor.chain().focus().setColor(color).run()}
+          onReset={() => {
+            if (themeTextColor) {
+              editor.chain().focus().setColor(themeTextColor).run();
+            } else {
+              editor.chain().focus().unsetColor().run();
+            }
+          }}
+          presetColors={presetColors}
+          label="Text color"
+          size="md"
+        />
       </div>
 
       {/* Editor Content */}

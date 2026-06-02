@@ -174,7 +174,7 @@ export function PublicLanding({
           style={{
             animationDelay: "0s",
             fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
-            color: toCSS(colors.heading),
+            color: toCSS(section.title_color || colors.heading),
           }}
         >
           {section.label}
@@ -183,6 +183,7 @@ export function PublicLanding({
           <SafeHtml
             html={parseSimpleMarkdown(section.description)}
             className={`text-sm sm:text-base md:text-lg opacity-80 mb-6 ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
+            style={section.subtitle_color ? { color: toCSS(section.subtitle_color) } : undefined}
           />
         )}
         <div

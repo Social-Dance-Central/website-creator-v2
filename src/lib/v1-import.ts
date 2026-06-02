@@ -104,6 +104,8 @@ const STYLE_FIELDS = [
   "gradient_end",
   "overlay_opacity",
   "title_alignment",
+  "title_color",
+  "subtitle_color",
   "card_style",
   "divider_type",
   "divider_color",

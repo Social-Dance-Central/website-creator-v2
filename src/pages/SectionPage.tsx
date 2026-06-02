@@ -243,7 +243,7 @@ const SectionPage = ({
             style={{
               animationDelay: '0s',
               fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
-              color: toCSS(colors.heading),
+              color: toCSS(sectionData.title_color || colors.heading),
             }}
           >
             {sectionData.label}
@@ -254,7 +254,7 @@ const SectionPage = ({
             style={{
               animationDelay: '0s',
               fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
-              color: toCSS(colors.heading),
+              color: toCSS(sectionData.title_color || colors.heading),
             }}
           >
             {sectionData.label}
@@ -264,6 +264,7 @@ const SectionPage = ({
           <SafeHtml
             html={parseSimpleMarkdown(sectionData.description)}
             className={`${isMainSection ? 'text-base sm:text-lg md:text-xl' : 'text-sm sm:text-base md:text-lg'} opacity-80 mb-6 ${getAlignmentClasses(sectionData.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
+            style={sectionData.subtitle_color ? { color: toCSS(sectionData.subtitle_color) } : undefined}
           />
         )}
         <div

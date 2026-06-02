@@ -121,6 +121,7 @@ export const SectionPagePreview = ({ page: basePage, slug, onPreviewNavigate, on
         style={{
           animationDelay: '0s',
           fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
+          ...(section.title_color ? { color: section.title_color } : {}),
         }}
       >
         {section.label}
@@ -128,7 +129,7 @@ export const SectionPagePreview = ({ page: basePage, slug, onPreviewNavigate, on
       {section.description && (
         <p
           className={`text-sm sm:text-base md:text-lg opacity-80 mb-6 ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
-          style={{ animationDelay: '0.05s' }}
+          style={{ animationDelay: '0.05s', ...(section.subtitle_color ? { color: section.subtitle_color } : {}) }}
           dangerouslySetInnerHTML={{ __html: parseSimpleMarkdown(section.description) }}
         />
       )}
