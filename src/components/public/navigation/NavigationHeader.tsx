@@ -105,14 +105,18 @@ export function NavigationHeader({
   }, [sections]);
 
   useEffect(() => {
+    // In the editor preview the page scrolls inside an <iframe>, so track that
+    // window's scroll — not the parent window's.
+    const view = previewDoc.defaultView ?? window;
+    const root = previewDoc.documentElement;
     let ticking = false;
     let lastValue = -1;
 
     const updateProgress = () => {
       ticking = false;
-      const windowHeight = window.innerHeight;
-      const documentHeight = document.documentElement.scrollHeight - windowHeight;
-      const progress = documentHeight > 0 ? (window.scrollY / documentHeight) * 100 : 0;
+      const windowHeight = view.innerHeight;
+      const documentHeight = root.scrollHeight - windowHeight;
+      const progress = documentHeight > 0 ? (view.scrollY / documentHeight) * 100 : 0;
       const clamped = Math.min(progress, 100);
       const rounded = Math.round(clamped);
       if (rounded === lastValue) return;
@@ -123,13 +127,13 @@ export function NavigationHeader({
     const handleScroll = () => {
       if (ticking) return;
       ticking = true;
-      requestAnimationFrame(updateProgress);
+      view.requestAnimationFrame(updateProgress);
     };
 
-    window.addEventListener("scroll", handleScroll);
+    view.addEventListener("scroll", handleScroll);
     updateProgress();
-    return () => { window.removeEventListener("scroll", handleScroll); };
-  }, []);
+    return () => { view.removeEventListener("scroll", handleScroll); };
+  }, [previewDoc]);
 
   const scrollToSection = (sectionId: string) => {
     if (isPreview) {

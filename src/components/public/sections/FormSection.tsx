@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
+import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 
 interface FormField {
   id: string;
@@ -71,6 +72,7 @@ export default function FormSection({
   pageTitle,
   spamProtection: spamProtectionRaw,
 }: FormSectionProps) {
+  const previewDoc = usePreviewDocument();
   const spamProtection = toSpamProtection(spamProtectionRaw);
   const normalizedFields = toFormFields(fields);
 
@@ -363,7 +365,7 @@ export default function FormSection({
                 type="button"
                 variant="outline"
                 className="w-full bg-card text-foreground border-border hover:bg-muted hover:border-border transition-colors"
-                onClick={() => { document.getElementById(`file-${controlId}`)?.click(); }}
+                onClick={() => { previewDoc.getElementById(`file-${controlId}`)?.click(); }}
               >
                 <Upload className="h-4 w-4 mr-2" />
                 {fileNames[field.id] ?? "Choose file"}
