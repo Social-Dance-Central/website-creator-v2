@@ -9,11 +9,13 @@ import { toCSS } from "@/lib/colors";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { normalizeUrl, internalPathSlug } from "@/lib/public/url-utils";
+import { goToSection } from "@/lib/public/section-navigation";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import { usePublicLanguage } from "@/hooks/public/use-public-language";
 import { useSchemaOrg } from "@/hooks/public/use-schema-org";
+import { useHashScroll } from "@/hooks/public/use-hash-scroll";
 import { SectionWrapper } from "./SectionWrapper";
 import { SectionRenderer } from "./sections/SectionRenderer";
 import { HalfWidthRow } from "./HalfWidthRow";
@@ -257,6 +259,13 @@ export function PublicLanding({
     onSectionClick,
   ]);
 
+  // When the visitor arrives at "/#section-<id>" (e.g. a top-nav link to a
+  // main-page section clicked from a subpage), scroll to that section on load.
+  // Only in the standalone/exported render — the hook reads the parent
+  // window.location.hash / document, which is meaningless inside the editor
+  // preview iframe.
+  useHashScroll(!isPreview && !!page);
+
   if (!page) return null;
 
   const bottomCtaLabel = page.bottom_cta_label ?? page.main_cta_label ?? "";
@@ -270,7 +279,7 @@ export function PublicLanding({
   const runCta = (type: string | undefined, target: string | undefined) => {
     if (!target) return;
     if (type === "scroll-to-section") {
-      previewDoc.getElementById(`section-${target}`)?.scrollIntoView({ behavior: "smooth" });
+      goToSection(target, { sections, doc: previewDoc, isPreview, onPreviewNavigate });
       return;
     }
     if (isPreview) {
@@ -414,13 +423,16 @@ export function PublicLanding({
         onPreviewNavigate={onPreviewNavigate}
       />
 
-      <CookieConsent
-        effectiveColorPrimary={toCSS(colors.primary)}
-        effectiveColorFooterBg={toCSS(colors.footerBg)}
-        effectiveColorBorder={toCSS(colors.border)}
-        effectiveColorText={toCSS(colors.text)}
-        effectiveColorSecondaryText={toCSS(colors.secondaryText)}
-      />
+      {/* Cookie banner is enabled by default; only an admin disabling it (storing `false`) hides it. */}
+      {page.cookie_consent_enabled !== false && (
+        <CookieConsent
+          effectiveColorPrimary={toCSS(colors.primary)}
+          effectiveColorFooterBg={toCSS(colors.footerBg)}
+          effectiveColorBorder={toCSS(colors.border)}
+          effectiveColorText={toCSS(colors.text)}
+          effectiveColorSecondaryText={toCSS(colors.secondaryText)}
+        />
+      )}
     </div>
     </PreviewNavProvider>
   );

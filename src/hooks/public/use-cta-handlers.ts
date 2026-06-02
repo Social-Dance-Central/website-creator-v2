@@ -1,12 +1,20 @@
 import { useCallback } from "react";
 import type { Page } from "@/types";
+import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
+import { goToSection } from "@/lib/public/section-navigation";
 
 interface UseCTAHandlersProps {
   page: Page;
   isPreview?: boolean;
+  /** Preview-only: switch the preview pane when a CTA targets a sub-page. */
+  onPreviewNavigate?: (slug: string | null) => void;
 }
 
-export function useCTAHandlers({ page, isPreview = false }: UseCTAHandlersProps) {
+export function useCTAHandlers({ page, isPreview = false, onPreviewNavigate }: UseCTAHandlersProps) {
+  // The page may render inside the editor preview <iframe>; resolve scroll
+  // targets in that document, not the global one.
+  const previewDoc = usePreviewDocument();
+
   const normalizeUrl = (url: string): string => {
     if (!url) return "#";
     if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("/")) {
@@ -26,12 +34,14 @@ export function useCTAHandlers({ page, isPreview = false }: UseCTAHandlersProps)
       if (isPreview) return;
       window.open(normalizeUrl(ctaTarget || ""), "_blank");
     } else if (ctaType === "scroll-to-section") {
-      const element = document.getElementById(`section-${ctaTarget ?? ""}`);
-      if (element) {
-        element.scrollIntoView({ behavior: "smooth" });
-      }
+      goToSection(ctaTarget ?? "", {
+        sections: page.sections ?? [],
+        doc: previewDoc,
+        isPreview,
+        onPreviewNavigate,
+      });
     }
-  }, [page.main_cta_type, page.main_cta_target, isPreview]);
+  }, [page.main_cta_type, page.main_cta_target, page.sections, isPreview, previewDoc, onPreviewNavigate]);
 
   const handleBottomCTA = useCallback(() => {
     handleCTA(
