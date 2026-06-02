@@ -183,11 +183,21 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
     if (!page?.id) return;
     setIsPublishing(true);
     try {
+      // Persist current in-memory edits before exporting — the export worker
+      // reads the last-saved DB state, so without this unsaved changes would
+      // be silently excluded from the published output.
+      const saved = await savePage();
+      if (!saved) {
+        toast.error("Publish failed", {
+          description: "Couldn't save your latest changes. Please try again.",
+        });
+        return;
+      }
       await startExport(page.id, page.github_repo_name ?? undefined);
     } finally {
       setIsPublishing(false);
     }
-  }, [page?.id, page?.github_repo_name, startExport]);
+  }, [page?.id, page?.github_repo_name, savePage, startExport]);
 
   // Surface the export outcome once polling resolves to a terminal state.
   // Deliberately generic: never expose GitHub URLs or raw push/repo errors to
