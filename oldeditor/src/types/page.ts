@@ -300,7 +300,11 @@ export interface Section {
   card_style?: "default" | "borderless";
   /** Horizontal alignment for section title and subtitle */
   title_alignment?: "left" | "center" | "right";
-  
+  /** Custom color for section title (HEX) */
+  title_color?: string;
+  /** Custom color for section subtitle (HEX) */
+  subtitle_color?: string;
+
   // Background customization
   /** Background type: default (inherits), solid color, gradient, image, or video */
   background_type?: "default" | "solid" | "gradient" | "image" | "video";

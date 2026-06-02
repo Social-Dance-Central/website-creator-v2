@@ -18,6 +18,7 @@ const STATIC_BRANDING_ASSETS = [
   { source: "public/branding/sdc-symbol.png", output: "public/branding/sdc-symbol.png" },
   { source: "public/branding/sdc-logo.png", output: "public/branding/sdc-logo.png" },
   { source: "public/branding/sdc-favicon.png", output: "public/branding/sdc-favicon.png" },
+  { source: "public/branding/flag-ca.png", output: "public/branding/flag-ca.png" },
 ];
 
 /**

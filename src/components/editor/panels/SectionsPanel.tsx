@@ -73,7 +73,10 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 import { SectionEditorRegistry } from "@/components/editor/section-editors/SectionEditorRegistry";
 import { SectionBackgroundEditor } from "@/components/editor/shared/SectionBackgroundEditor";
+import { ColorPickerPopover } from "@/components/editor/shared/ColorPickerPopover";
 import { NavigationModeSelector } from "@/components/editor/shared/NavigationModeSelector";
+import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
+import { hslToHex } from "@/lib/colors";
 import { SECTION_TYPES_BY_CATEGORY } from "@/constants/section-types";
 import { getSectionTypeIcon, getSectionTypeLabel } from "@/components/editor/panels/sectionTypeIcon";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
@@ -148,6 +151,12 @@ function SortableSectionCard({ section, page, storeApi, pageId }: SortableSectio
   const upSection = (updates: Partial<Omit<Section, "type" | "id">>) => {
     storeApi.getState().updateSection(section.id, updates);
   };
+
+  // Effective page colors supply the default shown in the title/subtitle pickers
+  // (and the fallback used at render time) so an unset color tracks the theme.
+  // Tokens may be hex or bare HSL triplets; the native color input needs hex.
+  const effectiveColors = useEffectiveColors(page);
+  const toHexDefault = (c: string) => (c.startsWith("#") ? c : hslToHex(c));
 
   const sectionIndex = page.sections?.findIndex((s) => s.id === section.id) ?? -1;
   const totalSections = page.sections?.length ?? 0;
@@ -239,6 +248,14 @@ function SortableSectionCard({ section, page, storeApi, pageId }: SortableSectio
                       placeholder="Section title"
                       className="font-medium h-8 flex-1"
                     />
+                    <ColorPickerPopover
+                      value={section.title_color || undefined}
+                      defaultColor={toHexDefault(effectiveColors.heading)}
+                      onChange={(color) => { upSection({ title_color: color }); }}
+                      onReset={() => { upSection({ title_color: "" }); }}
+                      label="Title color"
+                      size="md"
+                    />
                     <ToggleGroup
                       value={[section.title_alignment ?? "left"]}
                       onValueChange={(value) => {
@@ -259,12 +276,21 @@ function SortableSectionCard({ section, page, storeApi, pageId }: SortableSectio
                     </ToggleGroup>
                   </div>
                   <div className="space-y-0.5">
-                    <Input
-                      value={section.description ?? ""}
-                      onChange={(e) => { upSection({ description: e.target.value }); }}
-                      placeholder="Optional subtitle..."
-                      className="text-sm h-7 text-muted-foreground"
-                    />
+                    <div className="flex items-center gap-2">
+                      <Input
+                        value={section.description ?? ""}
+                        onChange={(e) => { upSection({ description: e.target.value }); }}
+                        placeholder="Optional subtitle..."
+                        className="text-sm h-7 text-muted-foreground flex-1"
+                      />
+                      <ColorPickerPopover
+                        value={section.subtitle_color || undefined}
+                        defaultColor={toHexDefault(effectiveColors.text)}
+                        onChange={(color) => { upSection({ subtitle_color: color }); }}
+                        onReset={() => { upSection({ subtitle_color: "" }); }}
+                        label="Subtitle color"
+                      />
+                    </div>
                     <p className="text-[10px] text-muted-foreground/60">
                       **bold**, *italic*, [link](url)
                     </p>

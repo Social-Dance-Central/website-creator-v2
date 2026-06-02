@@ -84,7 +84,7 @@ export function HalfWidthRow({
                 style={{
                   animationDelay: "0s",
                   fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
-                  color: toCSS(colors.heading),
+                  color: toCSS(section.title_color || colors.heading),
                 }}
               >
                 {section.label}
@@ -93,6 +93,7 @@ export function HalfWidthRow({
                 <SafeHtml
                   html={parseSimpleMarkdown(section.description)}
                   className={`text-sm opacity-80 mb-4 ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
+                  style={section.subtitle_color ? { color: toCSS(section.subtitle_color) } : undefined}
                 />
               )}
               <div

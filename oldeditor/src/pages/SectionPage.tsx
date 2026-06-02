@@ -252,6 +252,7 @@ const SectionPage = ({
           style={{
             animationDelay: '0s',
             fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
+            ...(sectionData.title_color ? { color: sectionData.title_color } : {}),
           }}
         >
           {sectionData.label}
@@ -262,6 +263,7 @@ const SectionPage = ({
           style={{
             animationDelay: '0s',
             fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
+            ...(sectionData.title_color ? { color: sectionData.title_color } : {}),
           }}
         >
           {sectionData.label}
@@ -270,7 +272,7 @@ const SectionPage = ({
       {sectionData.description && (
         <p
           className={`${isMainSection ? 'text-base sm:text-lg md:text-xl' : 'text-sm sm:text-base md:text-lg'} opacity-80 mb-6 ${getAlignmentClasses(sectionData.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
-          style={{ animationDelay: '0.05s' }}
+          style={{ animationDelay: '0.05s', ...(sectionData.subtitle_color ? { color: sectionData.subtitle_color } : {}) }}
           dangerouslySetInnerHTML={{ __html: parseSimpleMarkdown(sectionData.description) }}
         />
       )}

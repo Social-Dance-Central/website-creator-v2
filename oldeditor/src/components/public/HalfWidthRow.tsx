@@ -90,6 +90,7 @@ export const HalfWidthRow = ({
                 style={{
                   animationDelay: '0s',
                   fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
+                  ...(section.title_color ? { color: section.title_color } : {}),
                 }}
               >
                 {section.label}
@@ -97,7 +98,7 @@ export const HalfWidthRow = ({
               {section.description && (
                 <p
                   className={`text-sm opacity-80 mb-4 ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
-                  style={{ animationDelay: '0.05s' }}
+                  style={{ animationDelay: '0.05s', ...(section.subtitle_color ? { color: section.subtitle_color } : {}) }}
                   dangerouslySetInnerHTML={{ __html: parseSimpleMarkdown(section.description) }}
                 />
               )}

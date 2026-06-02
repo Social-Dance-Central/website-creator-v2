@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import {
   Bold, Italic, Underline as UnderlineIcon, Strikethrough, AlignLeft, AlignCenter, AlignRight,
   List, ListOrdered, Link as LinkIcon, Heading1, Heading2, Heading3,
-  Quote, Minus, Undo, Redo, Type, Palette, Upload, Loader2,
+  Quote, Minus, Undo, Redo, Type, Upload, Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Toggle } from "@/components/ui/toggle";
@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
+import { ColorPickerPopover } from "@/components/editor/shared/ColorPickerPopover";
 
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
@@ -186,6 +187,7 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
   const [linkPopoverOpen, setLinkPopoverOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const prevThemeColorRef = useRef(themeTextColor);
 
   const editor = useEditor({
     extensions: [
@@ -217,6 +219,35 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
       editor.commands.setContent(content);
     }
   }, [content, editor]);
+
+  // Theme-color tracking: when the page's theme text color changes, re-color any
+  // text that was using the OLD theme color (leaving user-picked custom colors
+  // untouched), and set the new theme color as a stored mark for future typing
+  // — but only when there is no active selection, so we never overwrite a
+  // highlighted run the user is about to recolor.
+  useEffect(() => {
+    if (!editor || !themeTextColor) return;
+    const oldColor = prevThemeColorRef.current;
+    const textStyleMarkType = editor.schema.marks.textStyle;
+    if (oldColor && oldColor !== themeTextColor && textStyleMarkType) {
+      const { doc, tr } = editor.state;
+      const newColorMark = textStyleMarkType.create({ color: themeTextColor });
+      doc.descendants((node, pos) => {
+        if (!node.isText) return;
+        const colorMark = node.marks.find((m) => m.type.name === "textStyle" && m.attrs.color);
+        if (colorMark && colorMark.attrs.color === oldColor) {
+          tr.removeMark(pos, pos + node.nodeSize, colorMark.type);
+          tr.addMark(pos, pos + node.nodeSize, newColorMark);
+        }
+      });
+      editor.view.dispatch(tr);
+    }
+    const { from, to } = editor.state.selection;
+    if (from === to) {
+      editor.commands.setColor(themeTextColor);
+    }
+    prevThemeColorRef.current = themeTextColor;
+  }, [themeTextColor, editor]);
 
   if (!editor) return null;
 
@@ -268,9 +299,6 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
 
   const currentFontSizeLabel =
     FONT_SIZES.find((s) => s.value === editor.getAttributes("textStyle").fontSize)?.label ?? "Size";
-
-  const currentColor =
-    (editor.getAttributes("textStyle").color as string | undefined) ?? themeTextColor ?? "#000000";
 
   const imageSelected = editor.isActive("image");
   const currentImageSize = (editor.getAttributes("image").size as string | undefined) ?? "medium";
@@ -411,58 +439,21 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
           className="hidden"
         />
         <Separator orientation="vertical" className="mx-1 h-5" />
-        <Popover>
-          <PopoverTrigger
-            render={
-              <Button type="button" variant="ghost" size="sm" className="h-7 w-7 p-0 relative">
-                <Palette className="h-3.5 w-3.5" />
-                <span
-                  className="absolute bottom-1 left-1/2 -translate-x-1/2 w-4 h-1 rounded-sm"
-                  style={{ backgroundColor: currentColor }}
-                />
-              </Button>
+        <ColorPickerPopover
+          value={(editor.getAttributes("textStyle").color as string | undefined) || undefined}
+          defaultColor={themeTextColor ?? "#000000"}
+          onChange={(color) => { editor.chain().focus().setColor(color).run(); }}
+          onReset={() => {
+            if (themeTextColor) {
+              editor.chain().focus().setColor(themeTextColor).run();
+            } else {
+              editor.chain().focus().unsetColor().run();
             }
-          />
-          <PopoverContent className="w-auto p-3" align="start">
-            <div className="space-y-3">
-              <div className="grid grid-cols-5 gap-1">
-                {PRESET_COLORS.map((color) => (
-                  <button
-                    key={color}
-                    type="button"
-                    className="w-6 h-6 rounded border border-border hover:scale-110 transition-transform"
-                    style={{ backgroundColor: color }}
-                    onClick={() => { editor.chain().focus().setColor(color).run(); }}
-                  />
-                ))}
-              </div>
-              <div className="flex items-center gap-2">
-                <Input
-                  type="color"
-                  value={currentColor}
-                  onChange={(e) => { editor.chain().focus().setColor(e.target.value).run(); }}
-                  className="w-8 h-8 p-0 border-0 cursor-pointer"
-                />
-                <Input
-                  type="text"
-                  value={currentColor}
-                  onChange={(e) => { editor.chain().focus().setColor(e.target.value).run(); }}
-                  placeholder="#000000"
-                  className="flex-1 h-8 text-xs"
-                />
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="w-full h-7 text-xs"
-                onClick={() => { editor.chain().focus().unsetColor().run(); }}
-              >
-                Reset Color
-              </Button>
-            </div>
-          </PopoverContent>
-        </Popover>
+          }}
+          presetColors={PRESET_COLORS}
+          label="Text color"
+          size="md"
+        />
         {imageSelected && (
           <>
             <Separator orientation="vertical" className="mx-1 h-5" />
