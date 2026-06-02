@@ -22,6 +22,8 @@ import { NavigationHeader } from "@/components/public/navigation/NavigationHeade
 import { FooterSection } from "@/components/public/FooterSection";
 import { BottomCTA } from "@/components/public/BottomCTA";
 import { FloatingCTA } from "@/components/public/FloatingCTA";
+import { FloatingLanguageSwitcher } from "@/components/public/FloatingLanguageSwitcher";
+import type { LanguageSwitcherStyle } from "@/components/public/navigation/LanguageSwitcher";
 import type { Page, Section } from "@/types";
 
 function getAlignmentClasses(alignment?: "left" | "center" | "right"): string {
@@ -424,6 +426,17 @@ const SectionPage = ({
           animationType={styleSettings.ctaAnimationType}
           buttonStyle={styleSettings.buttonStyle}
           gradientEnd={toCSS(colors.gradientEnd)}
+        />
+      )}
+
+      {page.language_switcher_position === "floating" && enabledLanguages.length > 1 && !isPreview && (
+        <FloatingLanguageSwitcher
+          currentLanguage={currentLanguage}
+          enabledLanguages={enabledLanguages}
+          onLanguageChange={setLanguage}
+          textColor={toCSS(colors.text)}
+          backgroundColor={toCSS(colors.background)}
+          displayStyle={(page.language_switcher_style ?? "dropdown") as LanguageSwitcherStyle}
         />
       )}
 

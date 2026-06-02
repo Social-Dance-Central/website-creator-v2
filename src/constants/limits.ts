@@ -1,7 +1,7 @@
 export const MAX_HISTORY = 30;
 export const MAX_SECTIONS = 100;
 export const MAX_BACKUPS_PER_PAGE = 5;
-export const MAX_FILE_UPLOAD_SIZE = 10 * 1024 * 1024; // 10MB
+export const MAX_FILE_UPLOAD_SIZE = 6 * 1024 * 1024; // 6MB
 export const MAX_IMAGE_UPLOAD_SIZE = 5 * 1024 * 1024; // 5MB
 export const MAX_VIDEO_UPLOAD_SIZE = 50 * 1024 * 1024; // 50MB
 export const MAX_BLOG_POSTS = 100;

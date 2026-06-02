@@ -80,7 +80,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
   const [recoverableBackup, setRecoverableBackup] = useState<BackupEntry | null>(null);
 
   // Export / publish
-  const { startExport, isExporting, status: exportStatus } = useExport();
+  const { startExport, isExporting, status: exportStatus, result: exportResult } = useExport();
 
   // Auto-backup (replaces inline setInterval)
   const { lastBackupTime } = useAutoBackup(storeApi);
@@ -206,15 +206,26 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
   // users (the repos are private/internal). Real errors go to the console.
   useEffect(() => {
     if (exportStatus === "done") {
+      const downloadUrl = exportResult?.downloadUrl;
       toast.success("Published successfully", {
         description: "Your changes have been published.",
+        // Surface the downloadable backup ZIP when the worker produced one
+        // (only when R2 is configured — see generate-export.ts).
+        ...(downloadUrl
+          ? {
+              action: {
+                label: "Download .zip",
+                onClick: () => { window.open(downloadUrl, "_blank", "noopener,noreferrer"); },
+              },
+            }
+          : {}),
       });
     } else if (exportStatus === "failed") {
       toast.error("Publish failed", {
         description: "Something went wrong while publishing. Please try again.",
       });
     }
-  }, [exportStatus]);
+  }, [exportStatus, exportResult]);
 
   const handleRestoreBackup = useCallback(() => {
     if (!recoverableBackup) return;

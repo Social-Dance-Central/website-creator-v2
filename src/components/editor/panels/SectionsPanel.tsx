@@ -79,6 +79,7 @@ import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { hslToHex } from "@/lib/colors";
 import { SECTION_TYPES_BY_CATEGORY } from "@/constants/section-types";
 import { getSectionTypeIcon, getSectionTypeLabel } from "@/components/editor/panels/sectionTypeIcon";
+import { getAllowedLayouts } from "@/lib/section-layout-matrix";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { getLanguageByCode } from "@/lib/public/languages";
 import { LanguageFlag } from "@/lib/public/LanguageFlag";
@@ -196,6 +197,7 @@ function SortableSectionCard({ section, page, storeApi, pageId }: SortableSectio
   const TypeIcon = getSectionTypeIcon(section.type);
   const typeLabel = getSectionTypeLabel(section.type);
   const isCardLayout = section.layout === "card" || section.layout === "card-half";
+  const allowedLayouts = getAllowedLayouts(section.type);
 
   return (
     <div ref={setNodeRef} style={style} data-section-id={section.id}>
@@ -359,9 +361,22 @@ function SortableSectionCard({ section, page, storeApi, pageId }: SortableSectio
                 <Select value={section.layout} onValueChange={(v) => { upSection({ layout: v as Section["layout"] }); }}>
                   <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="card">Card</SelectItem>
-                    <SelectItem value="card-half">Half Card</SelectItem>
-                    <SelectItem value="full-width">Full Width</SelectItem>
+                    {allowedLayouts.includes("card") && <SelectItem value="card">Card</SelectItem>}
+                    {allowedLayouts.includes("card-half") && <SelectItem value="card-half">Half Card</SelectItem>}
+                    {allowedLayouts.includes("full-width") && <SelectItem value="full-width">Full Width</SelectItem>}
+                    {/* Keep the section's current layout selectable even if the
+                        matrix no longer allows it (legacy data) — otherwise the
+                        trigger shows blank and the value can't be displayed. */}
+                    {!allowedLayouts.includes(section.layout) && (
+                      <SelectItem value={section.layout}>
+                        {section.layout === "card-half"
+                          ? "Half Card"
+                          : section.layout === "full-width"
+                            ? "Full Width"
+                            : "Card"}{" "}
+                        (current)
+                      </SelectItem>
+                    )}
                   </SelectContent>
                 </Select>
               </div>

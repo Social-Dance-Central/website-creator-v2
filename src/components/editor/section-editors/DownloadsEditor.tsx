@@ -5,8 +5,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { X, Plus, Loader2, Link as LinkIcon } from "lucide-react";
-import { uploadImage } from "@/lib/media-upload";
+import { uploadFile } from "@/lib/media-upload";
 import { logger } from "@/lib/logger";
+
+// Explicit image MIME types (not `image/*`) so the picker filter matches the
+// server-side ALLOWED_FILE_TYPES set — otherwise e.g. .heic/.tiff would pass the
+// picker but be rejected at upload.
+const FILE_UPLOAD_ACCEPT =
+  "image/jpeg,image/png,image/gif,image/webp,image/svg+xml,video/mp4,video/webm,audio/mpeg,audio/wav,.pdf,.zip,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv";
 
 interface DownloadFile {
   name: string;
@@ -46,7 +52,7 @@ export default function DownloadsEditor({ sectionId, content, onContentChange }:
     setIsUploading(true);
     try {
       const path = `pages/${sectionId}/downloads`;
-      const result = await uploadImage(file, path);
+      const result = await uploadFile(file, path);
       save([...files, {
         name: file.name,
         url: result.url,
@@ -134,6 +140,7 @@ export default function DownloadsEditor({ sectionId, content, onContentChange }:
           <div className="flex items-center gap-2">
             <Input
               type="file"
+              accept={FILE_UPLOAD_ACCEPT}
               onChange={(e) => { void handleFileUpload(e); }}
               disabled={isUploading}
               className="flex-1"

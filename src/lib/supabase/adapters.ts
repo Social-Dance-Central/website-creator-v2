@@ -109,7 +109,16 @@ export function appSectionToDb(section: Section): DbSectionForSave {
 // ---------------------------------------------------------------------------
 
 export function rpcResponseToAppPage(rpc: RpcFullPage): Page {
-  return sharedRpcResponseToAppPage(rpc) as unknown as Page;
+  const page = sharedRpcResponseToAppPage(rpc) as unknown as Page;
+  // github_repo_name now lives on the pages_v2 column (admin-guarded). Prefer it
+  // when present; the shared adapter otherwise falls back to the settings jsonb
+  // value (legacy data written before the column existed).
+  const columnRepoName = (rpc.page as unknown as { github_repo_name?: string | null })
+    .github_repo_name;
+  if (columnRepoName != null) {
+    page.github_repo_name = columnRepoName;
+  }
+  return page;
 }
 
 // ---------------------------------------------------------------------------
@@ -186,6 +195,9 @@ export function appPageToDbWrites(appPage: Page): PageDbWrites {
       custom_css: undefined,
       custom_head_html: undefined,
       default_locale: appPage.default_language,
+      // Persisted to the admin-guarded pages_v2.github_repo_name column via
+      // save_full_page (COALESCE-safe: undefined leaves the column unchanged).
+      github_repo_name: appPage.github_repo_name,
     },
     settings: {
       meta_title: appPage.seo_title,

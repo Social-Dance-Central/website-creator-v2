@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { env } from "../config/env.js";
 import { updateJobStatus } from "../services/job-status.js";
 import { generateWebapp } from "../services/webapp-generator.js";
+import { createZipFromFiles } from "../services/zip-generator.js";
 import { rpcResponseToAppPage, type RpcFullPage } from "../../shared/page-adapter.js";
 import type { InMemoryFile, DiskFile } from "../../shared/types.js";
 import type { ExportFile } from "../services/github-push.js";
@@ -22,6 +23,19 @@ function getSupabaseServiceClient() {
 
 function isR2Available(): boolean {
   return !!(env.R2_ENDPOINT && env.R2_ACCESS_KEY && env.R2_SECRET_KEY);
+}
+
+/**
+ * Public base URL for download links. Mirrors the resolution in
+ * server/shared/r2-media.ts (canonical R2_MEDIA_BUCKET_PUBLIC_URL, legacy
+ * R2_PUBLIC_URL fallback, then the SDC media domain default).
+ */
+function getR2PublicUrl(): string {
+  return (
+    process.env.R2_MEDIA_BUCKET_PUBLIC_URL ??
+    process.env.R2_PUBLIC_URL ??
+    "https://media.socialdancecentral.com"
+  );
 }
 
 // ── File streaming ────────────────────────────────────────────────────────────
@@ -281,12 +295,30 @@ export async function handleGenerateExport(jobId: string): Promise<void> {
       uploadedKeys.push(...result.files.map((f) => f.path));
     }
 
+    // 7b. Bundle the generated files into a downloadable site.zip on R2.
+    //     Skipped silently when R2 is not configured (no public URL to serve).
+    let downloadUrl: string | undefined;
+    if (isR2Available() && result.files.length > 0) {
+      try {
+        const zipKey = await createZipFromFiles(jobId, result.files, result.mediaFiles);
+        if (zipKey) {
+          downloadUrl = `${getR2PublicUrl()}/${zipKey}`;
+          console.log(`[generate-export] Created downloadable ZIP at ${zipKey}`);
+        } else {
+          console.log(`[generate-export] Skipped site.zip (inputs too large) for job ${jobId}`);
+        }
+      } catch (err) {
+        console.error(`[generate-export] Failed to create site.zip:`, err);
+      }
+    }
+
     // 8. Update status → generated with manifest
     const manifest: Record<string, unknown> = {
       fileCount: result.files.length,
       mediaFileCount: result.mediaFiles.length,
       uploadedKeys,
       errors: result.errors ?? [],
+      ...(downloadUrl ? { downloadUrl } : {}),
     };
 
     await updateJobStatus(jobId, "generated", { result: manifest });
