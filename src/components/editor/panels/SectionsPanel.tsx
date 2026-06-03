@@ -68,6 +68,9 @@ import {
   AlignRight,
   Download,
   Upload,
+  Square,
+  Columns,
+  LayoutGrid,
 } from "lucide-react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
@@ -85,6 +88,13 @@ import { getLanguageByCode } from "@/lib/public/languages";
 import { LanguageFlag } from "@/lib/public/LanguageFlag";
 import type { Page, Section, SectionType } from "@/types";
 import type { EditorStoreApi } from "@/store";
+
+// Layout option → glyph (mirrors the v1 editor's getLayoutIcon).
+const LAYOUT_ICONS = {
+  card: Square,
+  "card-half": Columns,
+  "full-width": LayoutGrid,
+} as const;
 
 interface SectionsPanelProps {
   storeApi: EditorStoreApi;
@@ -198,6 +208,7 @@ function SortableSectionCard({ section, page, storeApi, pageId }: SortableSectio
   const typeLabel = getSectionTypeLabel(section.type);
   const isCardLayout = section.layout === "card" || section.layout === "card-half";
   const allowedLayouts = getAllowedLayouts(section.type);
+  const LayoutTriggerIcon = LAYOUT_ICONS[section.layout];
 
   return (
     <div ref={setNodeRef} style={style} data-section-id={section.id}>
@@ -359,22 +370,44 @@ function SortableSectionCard({ section, page, storeApi, pageId }: SortableSectio
               <div className="space-y-1">
                 <Label className="text-xs text-muted-foreground">Layout</Label>
                 <Select value={section.layout} onValueChange={(v) => { upSection({ layout: v as Section["layout"] }); }}>
-                  <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="h-9">
+                    <div className="flex items-center gap-2">
+                      <LayoutTriggerIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      <SelectValue />
+                    </div>
+                  </SelectTrigger>
                   <SelectContent>
-                    {allowedLayouts.includes("card") && <SelectItem value="card">Card</SelectItem>}
-                    {allowedLayouts.includes("card-half") && <SelectItem value="card-half">Half Card</SelectItem>}
-                    {allowedLayouts.includes("full-width") && <SelectItem value="full-width">Full Width</SelectItem>}
+                    {allowedLayouts.includes("card") && (
+                      <SelectItem value="card" label="Card">
+                        <div className="flex items-center gap-2"><Square className="h-4 w-4" /><span>Card</span></div>
+                      </SelectItem>
+                    )}
+                    {allowedLayouts.includes("card-half") && (
+                      <SelectItem value="card-half" label="Half Card">
+                        <div className="flex items-center gap-2"><Columns className="h-4 w-4" /><span>Half Card</span></div>
+                      </SelectItem>
+                    )}
+                    {allowedLayouts.includes("full-width") && (
+                      <SelectItem value="full-width" label="Full Width">
+                        <div className="flex items-center gap-2"><LayoutGrid className="h-4 w-4" /><span>Full Width</span></div>
+                      </SelectItem>
+                    )}
                     {/* Keep the section's current layout selectable even if the
                         matrix no longer allows it (legacy data) — otherwise the
                         trigger shows blank and the value can't be displayed. */}
                     {!allowedLayouts.includes(section.layout) && (
                       <SelectItem value={section.layout}>
-                        {section.layout === "card-half"
-                          ? "Half Card"
-                          : section.layout === "full-width"
-                            ? "Full Width"
-                            : "Card"}{" "}
-                        (current)
+                        <div className="flex items-center gap-2">
+                          <LayoutTriggerIcon className="h-4 w-4" />
+                          <span>
+                            {section.layout === "card-half"
+                              ? "Half Card"
+                              : section.layout === "full-width"
+                                ? "Full Width"
+                                : "Card"}{" "}
+                            (current)
+                          </span>
+                        </div>
                       </SelectItem>
                     )}
                   </SelectContent>
