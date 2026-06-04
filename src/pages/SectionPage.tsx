@@ -240,6 +240,8 @@ const SectionPage = ({
         cardStyle={sectionData.card_style}
         isPreview={isPreview}
         onClick={onSectionClick ? () => { onSectionClick(sectionData.id); } : undefined}
+        entranceClass={getSectionAnimationClass()}
+        speedClass={getAnimationSpeedClass()}
       >
         {isMainSection ? (
           <h1

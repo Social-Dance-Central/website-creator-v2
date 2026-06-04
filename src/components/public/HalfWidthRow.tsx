@@ -78,6 +78,8 @@ export function HalfWidthRow({
               cardStyle={section.card_style}
               isPreview={isPreview}
               onEditSection={onSectionClick}
+              entranceClass={getSectionAnimationClass()}
+              speedClass={getAnimationSpeedClass()}
             >
               <h2
                 className={`text-lg sm:text-xl md:text-2xl font-bold ${section.description ? "mb-2" : "mb-4"} ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
