@@ -172,6 +172,8 @@ export function PublicLanding({
         cardStyle={section.card_style}
         isPreview={isPreview}
         onEditSection={onSectionClick}
+        entranceClass={getSectionAnimationClass()}
+        speedClass={getAnimationSpeedClass()}
       >
         <h2
           className={`text-xl sm:text-2xl md:text-3xl font-bold ${section.description ? "mb-2" : "mb-6"} ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}

@@ -226,6 +226,11 @@
   0%, 100% { transform: translateY(0) rotate(0deg); }
   50% { transform: translateY(-16px) rotate(5deg); }
 }
+/* Reduced-motion entrance: opacity-only fade (no translate/scale = no vestibular motion). */
+@keyframes reducedFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 
 @layer utilities {
   /* Entrance animations */
@@ -233,7 +238,7 @@
   .animate-fade-in { animation: fadeIn 0.6s ease-out forwards; opacity: 0; }
   .animate-slide-in-left { animation: slideInLeft 0.6s ease-out forwards; opacity: 0; }
   .animate-slide-in-right { animation: slideInRight 0.6s ease-out forwards; opacity: 0; }
-  .animate-zoom-in { animation: zoomIn 0.5s ease-out forwards; opacity: 0; }
+  .animate-zoom-in { animation: zoomIn 0.6s ease-out forwards; opacity: 0; }
 
   /* CTA / attention animations */
   .animate-shake { animation: shake 0.6s ease-in-out infinite; }
@@ -241,9 +246,21 @@
   .animate-pulse-glow { animation: pulseGlow 2s ease-in-out infinite; }
   .animate-sdc-pulse { animation: sdcPulse 1.5s ease-in-out infinite; }
 
-  /* Animation speed modifiers */
-  .animation-slow { animation-duration: 0.8s !important; }
-  .animation-fast { animation-duration: 0.2s !important; }
+  /* Animation speed modifiers — scoped to ENTRANCE animations only, so the page's
+     speed setting never overrides the natural timing of the infinite attention
+     loops (pulse-glow 2s, heartbeat 1.5s, shake 0.6s). A standalone
+     `.animation-fast`/`.animation-slow` on a looping CTA is now a no-op. */
+  .animate-fade-in-up.animation-slow,
+  .animate-fade-in.animation-slow,
+  .animate-slide-in-left.animation-slow,
+  .animate-slide-in-right.animation-slow,
+  .animate-zoom-in.animation-slow { animation-duration: 0.9s !important; }
+
+  .animate-fade-in-up.animation-fast,
+  .animate-fade-in.animation-fast,
+  .animate-slide-in-left.animation-fast,
+  .animate-slide-in-right.animation-fast,
+  .animate-zoom-in.animation-fast { animation-duration: 0.4s !important; }
 
   /* Subtle hover lift */
   .hover-lift-effect { transition: transform 0.3s ease; }
@@ -312,15 +329,19 @@
   }
 }
 
-/* Reduced motion: disable entrance and infinite CTA animations */
+/* Reduced motion: replace entrance MOVEMENT with a gentle opacity-only fade so
+   content still appears alive (no translate/scale = no vestibular motion), and
+   stop the looping attention animations entirely. play-state is forced to running
+   so content is never stuck invisible if scroll-reveal's `paused` rule still
+   applies before the (immediate) reveal or the JS fallback fires. */
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in-up,
   .animate-fade-in,
   .animate-slide-in-left,
   .animate-slide-in-right,
   .animate-zoom-in {
-    animation: none !important;
-    opacity: 1 !important;
+    animation: reducedFadeIn 0.4s ease-out forwards !important;
+    animation-play-state: running !important;
     transform: none !important;
   }
   .animate-shake,

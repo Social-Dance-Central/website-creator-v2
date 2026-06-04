@@ -33,6 +33,10 @@ interface SectionWrapperProps {
   /** Callback when edit button is clicked in preview mode */
   onEditSection?: (sectionId: string) => void;
   onClick?: () => void;
+  /** Entrance animation class for the card (e.g. "animate-zoom-in"); "" = no entrance. */
+  entranceClass?: string;
+  /** Animation speed modifier class (e.g. "animation-slow" / "animation-fast"). */
+  speedClass?: string;
   children: ReactNode;
 }
 
@@ -109,9 +113,15 @@ export function SectionWrapper({
   isPreview = false,
   onEditSection,
   onClick,
+  entranceClass = "animate-fade-in-up",
+  speedClass = "",
   children,
 }: SectionWrapperProps) {
   const { ref: scrollRef, className: scrollClass } = useScrollReveal({ disabled: isPreview });
+
+  // Entrance animation for the card itself — honors the page's chosen section
+  // entrance type + speed (empty when the page disables section animations).
+  const entranceAnim = `${entranceClass} ${speedClass}`.trim();
 
   const isBorderless = cardStyle === "borderless";
   const effectStyle = cardEffectStyle ?? "shadow-medium";
@@ -181,7 +191,7 @@ export function SectionWrapper({
             isBorderless
               ? "p-4 md:p-6"
               : "backdrop-blur-sm border p-4 md:p-6 hover-lift-effect"
-          } animate-fade-in-up ${isBorderless ? "" : effectClass} relative overflow-hidden`}
+          } ${entranceAnim} ${isBorderless ? "" : effectClass} relative overflow-hidden`}
           style={
             {
               backgroundColor: isBorderless
@@ -232,7 +242,7 @@ export function SectionWrapper({
                 isBorderless
                   ? "p-4 sm:p-6 md:p-8"
                   : "backdrop-blur-sm border p-4 sm:p-6 md:p-8 hover-lift-effect"
-              } animate-fade-in-up scroll-mt-24 ${isBorderless ? "" : effectClass} relative overflow-hidden ${groupClass}`}
+              } ${entranceAnim} scroll-mt-24 ${isBorderless ? "" : effectClass} relative overflow-hidden ${groupClass}`}
               style={
                 {
                   backgroundColor: isBorderless

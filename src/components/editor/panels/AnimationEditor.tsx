@@ -54,9 +54,9 @@ export function AnimationEditor({ page, storeApi }: AnimationEditorProps) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="slow">Slow — 0.5s</SelectItem>
-            <SelectItem value="normal">Normal — 0.3s</SelectItem>
-            <SelectItem value="fast">Fast — 0.15s</SelectItem>
+            <SelectItem value="slow">Slow — 0.9s</SelectItem>
+            <SelectItem value="normal">Normal — 0.6s</SelectItem>
+            <SelectItem value="fast">Fast — 0.4s</SelectItem>
           </SelectContent>
         </Select>
       </div>
