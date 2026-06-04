@@ -148,6 +148,11 @@ export default function FormSection({
         sectionId,
         pageTitle,
         formTitle,
+        fields: normalizedFields.map((f) => ({
+          id: f.id,
+          label: f.label,
+          type: f.type,
+        })),
       };
 
       const res = await fetch("/api/submit-form", {

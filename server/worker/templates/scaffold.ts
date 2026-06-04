@@ -336,11 +336,14 @@ app.post("/api/submit-form", async (req, res) => {
       return res.json({ success: true, warning: "Email not sent - API key not configured" });
     }
 
-    const emailBody = (fields || [])
-      .map(f => {
-        const value = formData?.[f.id];
+    const rows = (fields && fields.length)
+      ? fields.map(f => ({ label: f.label, value: formData?.[f.id] }))
+      : Object.entries(formData || {}).map(([k, v]) => ({ label: k, value: v }));
+
+    const emailBody = rows
+      .map(({ label, value }) => {
         const displayValue = Array.isArray(value) ? value.join(", ") : (value || "N/A");
-        return "<p><strong>" + f.label + ":</strong> " + displayValue + "</p>";
+        return "<p><strong>" + label + ":</strong> " + displayValue + "</p>";
       })
       .join("");
 
