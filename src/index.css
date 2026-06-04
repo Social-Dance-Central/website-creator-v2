@@ -47,6 +47,7 @@
   --radius-4xl: calc(var(--radius) * 2.6);
   --font-sans: 'Open Sans', system-ui, sans-serif;
   --font-heading: 'Unbounded', system-ui, sans-serif;
+  --shadow-card: var(--shadow-card-value);
 }
 
 @font-face {
@@ -97,7 +98,7 @@
   --gradient-primary: linear-gradient(135deg, hsl(295 78% 76%), hsl(177 70% 55%), hsl(222 90% 53%));
   --gradient-hero: linear-gradient(135deg, hsl(295 78% 76%) 0%, hsl(177 70% 55%) 50%, hsl(222 90% 53%) 100%);
   --shadow-elegant: 0 10px 40px -10px hsl(222 90% 53% / 0.3);
-  --shadow-card: 0 4px 16px -4px hsl(0 0% 20% / 0.1);
+  --shadow-card-value: 0 4px 16px -4px hsl(0 0% 20% / 0.1);
   --sidebar-background: hsl(220 23% 98%);
   --sidebar-foreground: hsl(222 18% 20%);
   --sidebar-primary: hsl(222 90% 53%);
@@ -137,7 +138,7 @@
   --gradient-primary: linear-gradient(135deg, hsl(295 78% 65%), hsl(177 70% 45%), hsl(222 90% 55%));
   --gradient-hero: linear-gradient(135deg, hsl(295 78% 65%) 0%, hsl(177 70% 45%) 50%, hsl(222 90% 55%) 100%);
   --shadow-elegant: 0 10px 40px -10px hsl(222 90% 60% / 0.4);
-  --shadow-card: 0 4px 16px -4px hsl(0 0% 0% / 0.3);
+  --shadow-card-value: 0 4px 16px -4px hsl(0 0% 0% / 0.3);
   --sidebar-background: hsl(222 25% 12%);
   --sidebar-foreground: hsl(25 33% 95%);
   --sidebar-primary: hsl(222 90% 60%);
