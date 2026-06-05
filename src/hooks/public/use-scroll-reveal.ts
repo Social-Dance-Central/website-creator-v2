@@ -4,8 +4,8 @@
  * Run-once: after revealing, the element is unobserved and stays visible.
  *
  * Threshold is `0` by default so tall sections always trigger even when
- * elementHeight > viewportHeight. A `fallbackMs` timer force-reveals the
- * element if the observer has not fired, so content is never stuck at opacity: 0.
+ * elementHeight > viewportHeight. Browsers without IntersectionObserver — and
+ * users who prefer reduced motion — reveal content immediately.
  */
 
 import { useRef, useCallback, useEffect, useState } from "react";
@@ -17,20 +17,16 @@ interface UseScrollRevealOptions {
   threshold?: number;
   /** IntersectionObserver rootMargin. Default: "0px 0px -50px 0px" */
   rootMargin?: string;
-  /** Force-reveal after this many ms if observer has not fired. Default: 1500. */
-  fallbackMs?: number;
 }
 
 export function useScrollReveal({
   disabled = false,
   threshold = 0,
   rootMargin = "0px 0px -50px 0px",
-  fallbackMs = 1500,
 }: UseScrollRevealOptions = {}) {
   const observerRef = useRef<IntersectionObserver | null>(null);
   const elementRef = useRef<HTMLElement | null>(null);
   const hasRevealedRef = useRef(false);
-  const fallbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
@@ -48,10 +44,6 @@ export function useScrollReveal({
   useEffect(() => {
     return () => {
       observerRef.current?.disconnect();
-      if (fallbackTimerRef.current !== null) {
-        clearTimeout(fallbackTimerRef.current);
-        fallbackTimerRef.current = null;
-      }
     };
   }, []);
 
@@ -60,10 +52,6 @@ export function useScrollReveal({
       if (observerRef.current) {
         observerRef.current.disconnect();
         observerRef.current = null;
-      }
-      if (fallbackTimerRef.current !== null) {
-        clearTimeout(fallbackTimerRef.current);
-        fallbackTimerRef.current = null;
       }
 
       elementRef.current = node;
@@ -83,10 +71,6 @@ export function useScrollReveal({
               entry.target.classList.add("is-visible");
               observer.unobserve(entry.target);
               hasRevealedRef.current = true;
-              if (fallbackTimerRef.current !== null) {
-                clearTimeout(fallbackTimerRef.current);
-                fallbackTimerRef.current = null;
-              }
             }
           }
         },
@@ -95,17 +79,8 @@ export function useScrollReveal({
 
       observer.observe(node);
       observerRef.current = observer;
-
-      fallbackTimerRef.current = setTimeout(() => {
-        if (hasRevealedRef.current) return;
-        node.classList.add("is-visible");
-        hasRevealedRef.current = true;
-        observer.disconnect();
-        observerRef.current = null;
-        fallbackTimerRef.current = null;
-      }, fallbackMs);
     },
-    [disabled, threshold, rootMargin, prefersReducedMotion, fallbackMs],
+    [disabled, threshold, rootMargin, prefersReducedMotion],
   );
 
   return {
