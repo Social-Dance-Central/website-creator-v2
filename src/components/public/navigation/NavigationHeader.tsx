@@ -154,10 +154,14 @@ export function NavigationHeader({
   };
 
   const handleNavClick = (item: NavItem, e?: React.MouseEvent) => {
-    if (item.type === "scroll") {
+    if (item.type === "scroll" && isPreview) {
+      // Editor preview: scroll inside the iframe instead of following the
+      // anchor (which would navigate the parent window).
       if (e) e.preventDefault();
       scrollToSection(item.target);
+      return;
     }
+    // Published site: the native `/#section-<id>` anchor performs the scroll.
     setMobileMenuOpen(false);
   };
 
@@ -194,13 +198,14 @@ export function NavigationHeader({
             >
               {/* Self link */}
               {item.type === "scroll" ? (
-                <button
+                <a
+                  href={`/#section-${item.target}`}
                   onClick={(e) => { handleNavClick(item, e); }}
                   className="block w-full text-left px-4 py-2 hover:bg-white/10 transition-colors font-medium"
                   style={{ color: toCSS(textColor) }}
                 >
                   {item.label}
-                </button>
+                </a>
               ) : isPreview && onPreviewNavigate ? (
                 <button
                   onClick={() => {
@@ -261,14 +266,15 @@ export function NavigationHeader({
     }
 
     return (
-      <button
+      <a
         key={item.id}
+        href={`/#section-${item.target}`}
         onClick={(e) => { handleNavClick(item, e); }}
         className={`hover:opacity-80 transition-opacity font-medium ${depth > 0 ? "block w-full text-left px-4 py-2 hover:bg-white/10" : "px-2 py-1"}`}
         style={{ color: toCSS(textColor), opacity: depth > 0 ? 0.9 : 1 }}
       >
         {item.label}
-      </button>
+      </a>
     );
   };
 

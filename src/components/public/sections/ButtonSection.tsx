@@ -1,7 +1,5 @@
 import { ExternalLink, MessageCircle, ArrowDown } from "lucide-react";
-import { normalizeUrl, internalPathSlug } from "@/lib/public/url-utils";
-import { usePreviewNav } from "@/components/public/PreviewNavContext";
-import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
+import { useCtaAnchorProps } from "@/lib/public/cta-link";
 
 interface ButtonSectionProps {
   buttonLabel?: string;
@@ -20,8 +18,8 @@ export default function ButtonSection({
   buttonStyle = "primary",
   buttonSubtitle,
 }: ButtonSectionProps) {
-  const previewNavigate = usePreviewNav();
-  const previewDoc = usePreviewDocument();
+  // Real anchor (scroll / external / internal); editor preview intercepts the click.
+  const anchor = useCtaAnchorProps(buttonType, buttonTarget);
 
   const safeAlignment =
     buttonAlignment === "left" ? "left" : buttonAlignment === "right" ? "right" : "center";
@@ -32,27 +30,6 @@ export default function ButtonSection({
       : safeAlignment === "right"
         ? "items-end text-right"
         : "items-start text-left";
-
-  function handleClick() {
-    if (buttonType === "whatsapp" && buttonTarget) {
-      const cleanNumber = buttonTarget.replace(/\D/g, "");
-      window.open(`https://wa.me/${cleanNumber}`, "_blank");
-    } else if (buttonType === "scroll" && buttonTarget) {
-      const element = previewDoc.getElementById(`section-${buttonTarget}`);
-      if (element) {
-        element.scrollIntoView({ behavior: "smooth" });
-      }
-    } else if (buttonTarget) {
-      // In the editor preview, internal-page targets switch the preview pane
-      // instead of opening a dead new tab (matches nav-menu behavior).
-      const slug = internalPathSlug(buttonTarget);
-      if (previewNavigate && slug !== null) {
-        previewNavigate(slug || null);
-        return;
-      }
-      window.open(normalizeUrl(buttonTarget), "_blank");
-    }
-  }
 
   function getIcon() {
     switch (buttonType) {
@@ -77,14 +54,23 @@ export default function ButtonSection({
       {buttonSubtitle && (
         <p className="text-lg text-muted-foreground mb-4 max-w-md">{buttonSubtitle}</p>
       )}
-      <button
-        type="button"
-        onClick={handleClick}
-        className={`inline-flex items-center gap-2 text-lg px-6 sm:px-8 py-3 rounded-lg font-medium hover-lift-effect max-w-full whitespace-normal text-center transition-colors ${variantClass}`}
-      >
-        {buttonLabel}
-        {getIcon()}
-      </button>
+      {anchor ? (
+        <a
+          {...anchor}
+          className={`inline-flex items-center gap-2 text-lg px-6 sm:px-8 py-3 rounded-lg font-medium hover-lift-effect max-w-full whitespace-normal text-center transition-colors ${variantClass}`}
+        >
+          {buttonLabel}
+          {getIcon()}
+        </a>
+      ) : (
+        <button
+          type="button"
+          className={`inline-flex items-center gap-2 text-lg px-6 sm:px-8 py-3 rounded-lg font-medium hover-lift-effect max-w-full whitespace-normal text-center transition-colors ${variantClass}`}
+        >
+          {buttonLabel}
+          {getIcon()}
+        </button>
+      )}
     </div>
   );
 }

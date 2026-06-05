@@ -70,7 +70,8 @@ export function MobileMenu({
             >
               {/* Self link as first option */}
               {item.type === "scroll" ? (
-                <button
+                <a
+                  href={`/#section-${item.target}`}
                   onClick={(e) => {
                     onNavClick(item, e);
                     onClose();
@@ -83,7 +84,7 @@ export function MobileMenu({
                   }}
                 >
                   {item.label}
-                </button>
+                </a>
               ) : isPreview && onPreviewNavigate ? (
                 <button
                   onClick={() => {
@@ -162,8 +163,9 @@ export function MobileMenu({
     }
 
     return (
-      <button
+      <a
         key={item.id}
+        href={`/#section-${item.target}`}
         onClick={(e) => {
           onNavClick(item, e);
           onClose();
@@ -177,7 +179,7 @@ export function MobileMenu({
         }}
       >
         {item.label}
-      </button>
+      </a>
     );
   };
 

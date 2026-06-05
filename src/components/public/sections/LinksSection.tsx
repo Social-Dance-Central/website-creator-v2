@@ -1,6 +1,6 @@
 import { ExternalLink, MessageCircle, ChevronDown } from "lucide-react";
-import { normalizeUrl, internalPathSlug } from "@/lib/public/url-utils";
-import { usePreviewNav, type PreviewNavigate } from "@/components/public/PreviewNavContext";
+import { buildCtaAnchorProps } from "@/lib/public/cta-link";
+import { usePreviewNav } from "@/components/public/PreviewNavContext";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 
 interface LinkItem {
@@ -35,37 +35,6 @@ function getIcon(type: string) {
   }
 }
 
-function handleLinkClick(
-  link: LinkItem,
-  previewNavigate: PreviewNavigate | null,
-  previewDoc: Document,
-) {
-  switch (link.type) {
-    case "url": {
-      // In the editor preview, internal-page targets switch the preview pane.
-      const slug = internalPathSlug(link.target);
-      if (previewNavigate && slug !== null) {
-        previewNavigate(slug || null);
-        break;
-      }
-      window.open(normalizeUrl(link.target), "_blank");
-      break;
-    }
-    case "whatsapp":
-      window.open(`https://wa.me/${link.target.replace(/[^0-9]/g, "")}`, "_blank");
-      break;
-    case "scroll": {
-      const element = previewDoc.getElementById(`section-${link.target}`);
-      if (element) {
-        element.scrollIntoView({ behavior: "smooth" });
-      }
-      break;
-    }
-    default:
-      window.open(normalizeUrl(link.target), "_blank");
-  }
-}
-
 export default function LinksSection({ links = [] }: LinksSectionProps) {
   const previewNavigate = usePreviewNav();
   const previewDoc = usePreviewDocument();
@@ -77,17 +46,23 @@ export default function LinksSection({ links = [] }: LinksSectionProps) {
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
-      {items.map((link, index) => (
-        <button
-          key={`${link.type}-${link.target}-${String(index)}`}
-          type="button"
-          onClick={() => { handleLinkClick(link, previewNavigate, previewDoc); }}
-          className="w-full inline-flex items-center justify-start gap-2 md:gap-3 py-3 md:py-4 px-4 text-sm md:text-base rounded-lg border border-border bg-background hover:bg-muted hover:text-foreground transition-colors"
-        >
-          {getIcon(link.type)}
-          <span className="truncate">{link.label}</span>
-        </button>
-      ))}
+      {items.map((link, index) => {
+        const anchor = buildCtaAnchorProps(link.type, link.target, { previewNavigate, previewDoc });
+        const className =
+          "w-full inline-flex items-center justify-start gap-2 md:gap-3 py-3 md:py-4 px-4 text-sm md:text-base rounded-lg border border-border bg-background hover:bg-muted hover:text-foreground transition-colors";
+        const key = `${link.type}-${link.target}-${String(index)}`;
+        return anchor ? (
+          <a key={key} {...anchor} className={className}>
+            {getIcon(link.type)}
+            <span className="truncate">{link.label}</span>
+          </a>
+        ) : (
+          <button key={key} type="button" className={className}>
+            {getIcon(link.type)}
+            <span className="truncate">{link.label}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }
