@@ -199,6 +199,7 @@ export function LivePreview({
                 <SectionPagePreview
                   page={page}
                   slug={previewSlug}
+                  isPreview={true}
                   previewLanguage={previewLanguage}
                   onPreviewNavigate={setPreviewSlug}
                   onSectionClick={onSectionClick ? handleSectionClick : undefined}

@@ -70,6 +70,12 @@ export function goToSection(sectionId: string, options: GoToSectionOptions): voi
         }
       };
       requestAnimationFrame(scrollAfterNav);
+    } else {
+      // Defensive: a "preview" render with no preview-navigation callback and no
+      // matching element isn't a real preview iframe (e.g. a published render
+      // reusing a preview component). Fall back to real navigation so the link
+      // isn't a dead end — the home page's use-hash-scroll finishes the scroll.
+      window.location.href = `/#section-${sectionId}`;
     }
     return;
   }

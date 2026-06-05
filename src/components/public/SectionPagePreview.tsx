@@ -32,6 +32,9 @@ function getAlignmentClasses(alignment?: "left" | "center" | "right"): string {
 interface SectionPagePreviewProps {
   page: Page | null;
   slug: string;
+  /** Editor preview mode. `false` (default) on the exported/published site so
+   *  nav links use native anchors instead of the in-iframe click interception. */
+  isPreview?: boolean;
   previewLanguage?: string;
   onPreviewNavigate?: (path: string | null) => void;
   onBlogNavigate?: (slug: string) => void;
@@ -64,6 +67,7 @@ function renderSectionContent(
 export function SectionPagePreview({
   page: rawPage,
   slug,
+  isPreview = false,
   previewLanguage,
   onPreviewNavigate,
   onBlogNavigate,
@@ -153,7 +157,7 @@ export function SectionPagePreview({
         glowColor={toCSS(colors.glow)}
         cardEffectStyle={resolvedPage.card_effect_style}
         cardStyle={section.card_style}
-        isPreview={true}
+        isPreview={isPreview}
         onClick={onSectionClick ? () => { onSectionClick(section.id); } : undefined}
         entranceClass={getSectionAnimationClass()}
         speedClass={getAnimationSpeedClass()}
@@ -179,17 +183,17 @@ export function SectionPagePreview({
           className={`${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
           style={{ animationDelay: "0.1s" }}
         >
-          {renderSectionContent(section, resolvedPage, colors, styleSettings, true, false, onBlogNavigate)}
+          {renderSectionContent(section, resolvedPage, colors, styleSettings, isPreview, false, onBlogNavigate)}
         </div>
       </SectionWrapper>
     ),
-    [colors, styleSettings, getBorderRadiusValue, getShadowValue, getSectionAnimationClass, getAnimationSpeedClass, onSectionClick, onBlogNavigate],
+    [colors, styleSettings, getBorderRadiusValue, getShadowValue, getSectionAnimationClass, getAnimationSpeedClass, isPreview, onSectionClick, onBlogNavigate],
   );
 
   const renderHalfContent = useCallback(
     (section: Section, isHalfWidth: boolean | undefined, resolvedPage: Page) =>
-      renderSectionContent(section, resolvedPage, colors, styleSettings, true, isHalfWidth, onBlogNavigate),
-    [colors, styleSettings, onBlogNavigate],
+      renderSectionContent(section, resolvedPage, colors, styleSettings, isPreview, isHalfWidth, onBlogNavigate),
+    [colors, styleSettings, isPreview, onBlogNavigate],
   );
 
   if (!page) return null;
@@ -239,7 +243,7 @@ export function SectionPagePreview({
           getSectionAnimationClass={getSectionAnimationClass}
           getAnimationSpeedClass={getAnimationSpeedClass}
           renderSection={(s, isHalfWidth) => renderHalfContent(s, isHalfWidth, capturedPage)}
-          isPreview={true}
+          isPreview={isPreview}
           onSectionClick={onSectionClick}
         />,
       );
@@ -300,7 +304,7 @@ export function SectionPagePreview({
         textColor={toCSS(colors.navText)}
         primaryColor={toCSS(colors.primary)}
         currentLanguage={previewLanguage}
-        isPreview={true}
+        isPreview={isPreview}
         onPreviewNavigate={onPreviewNavigate}
       />
 
@@ -315,7 +319,7 @@ export function SectionPagePreview({
         effectiveColorPrimary={toCSS(colors.primary)}
         effectiveColorText={toCSS(colors.text)}
         fontHeading={styleSettings.fontHeading}
-        isPreview={true}
+        isPreview={isPreview}
         onPreviewNavigate={onPreviewNavigate}
       />
 
