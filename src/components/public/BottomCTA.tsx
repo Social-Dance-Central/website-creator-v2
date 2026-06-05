@@ -5,13 +5,15 @@
 
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { normalizeUrl, internalPathSlug } from "@/lib/public/url-utils";
-import { usePreviewNav } from "@/components/public/PreviewNavContext";
+import { useCtaAnchorProps } from "@/lib/public/cta-link";
+import type { Section } from "@/types";
 
 interface BottomCTAProps {
   label: string;
   ctaType?: string;
   ctaTarget?: string;
+  /** All sections — resolves "scroll to a page-mode section" targets. */
+  sections?: Section[];
   heading?: string;
   description?: string;
   bgType?: string;
@@ -81,6 +83,7 @@ export function BottomCTA({
   label,
   ctaType,
   ctaTarget,
+  sections,
   heading = "Ready to Join?",
   description = "Don't miss out on this amazing experience. Secure your spot now!",
   bgType = "default",
@@ -95,17 +98,15 @@ export function BottomCTA({
   gradientEnd,
   onCTAClick,
 }: BottomCTAProps) {
-  const previewNavigate = usePreviewNav();
   const needsLightText = bgType === "solid" || bgType === "gradient" || bgType === "image";
   const bgStyle = getBackgroundStyle(bgType, bgColor, bgGradientStart, bgGradientEnd, bgImage);
   const btnStyle = getButtonStyle(buttonStyle, primaryColor, buttonTextColor, gradientEnd);
   const animClass = getAnimationClass(animationType);
 
-  const href = ctaTarget ? normalizeUrl(ctaTarget) : undefined;
-  const isExternal = href?.startsWith("http") || href?.startsWith("//");
-  // In the editor preview, internal-page targets switch the preview pane.
-  const previewSlug = internalPathSlug(ctaTarget);
-  const previewIntercept = previewNavigate !== null && previewSlug !== null;
+  // Render the CTA as a real anchor (scroll / external / internal page); the
+  // editor preview intercepts the click. Falls back to an inert button when the
+  // target is empty/unsafe.
+  const anchor = useCtaAnchorProps(ctaType, ctaTarget, sections);
 
   return (
     <section
@@ -120,20 +121,12 @@ export function BottomCTA({
         <p className={`text-lg mb-8 ${needsLightText ? "text-white/80" : "text-muted-foreground"}`}>
           {description}
         </p>
-        {ctaType === "url" && href ? (
+        {anchor ? (
           <Button
             size="lg"
             className={`text-lg px-6 sm:px-10 py-6 shadow-elegant gap-2 max-w-full whitespace-normal text-center ${animClass}`}
             style={btnStyle}
-            render={
-              <a
-                href={href}
-                {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                {...(previewIntercept
-                  ? { onClick: (e: React.MouseEvent) => { e.preventDefault(); previewNavigate(previewSlug || null); } }
-                  : {})}
-              />
-            }
+            render={<a {...anchor} />}
           >
             {label}
             <ArrowRight className="h-5 w-5" />

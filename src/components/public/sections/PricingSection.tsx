@@ -1,6 +1,9 @@
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SafeHtml } from "@/components/shared/SafeHtml";
+import { buildCtaAnchorProps } from "@/lib/public/cta-link";
+import { usePreviewNav } from "@/components/public/PreviewNavContext";
+import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 
 interface PricingTier {
   name?: string;
@@ -26,14 +29,6 @@ function getPeriodLabel(period?: string): string {
   }
 }
 
-function normalizeUrl(url: string): string {
-  if (!url) return "#";
-  if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("/")) {
-    return url;
-  }
-  return `https://${url}`;
-}
-
 function toTier(x: unknown): PricingTier {
   if (typeof x !== "object" || x === null) return {};
   const o = x as Record<string, unknown>;
@@ -52,17 +47,14 @@ function toTier(x: unknown): PricingTier {
 }
 
 export default function PricingSection({ tiers = [] }: PricingSectionProps) {
+  const previewNavigate = usePreviewNav();
+  const previewDoc = usePreviewDocument();
+
   if (!tiers.length) {
     return <p className="text-muted-foreground">No pricing tiers added yet</p>;
   }
 
   const normalizedTiers = tiers.map(toTier);
-
-  const handleClick = (target?: string) => {
-    if (target) {
-      window.open(normalizeUrl(target), "_blank");
-    }
-  };
 
   return (
     <div
@@ -74,7 +66,9 @@ export default function PricingSection({ tiers = [] }: PricingSectionProps) {
             : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
       }`}
     >
-      {normalizedTiers.map((tier, index) => (
+      {normalizedTiers.map((tier, index) => {
+        const anchor = buildCtaAnchorProps("url", tier.ctaTarget, { previewNavigate, previewDoc });
+        return (
         <div
           key={`${tier.name ?? "tier"}-${String(index)}`}
           className={`relative rounded-2xl p-6 md:p-8 flex flex-col ${
@@ -126,16 +120,17 @@ export default function PricingSection({ tiers = [] }: PricingSectionProps) {
           </ul>
 
           <Button
-            onClick={() => { handleClick(tier.ctaTarget); }}
             className={`w-full ${
               tier.highlighted ? "bg-background text-foreground hover:bg-background/90" : ""
             }`}
             variant={tier.highlighted ? "secondary" : "default"}
+            render={anchor ? <a {...anchor} /> : undefined}
           >
             {tier.ctaLabel ?? "Get Started"}
           </Button>
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

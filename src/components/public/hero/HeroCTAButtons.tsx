@@ -1,5 +1,6 @@
 import type React from "react";
 import { Button } from "@/components/ui/button";
+import type { CtaAnchorProps } from "@/lib/public/cta-link";
 
 /** Link structure for hero secondary CTA */
 export interface HeroLink {
@@ -11,23 +12,25 @@ export interface HeroLink {
 
 interface HeroCTAButtonsProps {
   mainCtaLabel?: string | null;
-  handleCTA: () => void;
+  /** Anchor props for the main CTA (null when there is no usable target). */
+  mainAnchor?: CtaAnchorProps | null;
   getCtaAnimationClass: () => string;
   getAnimationSpeedClass: () => string;
   getButtonStyle: () => React.CSSProperties;
   heroLink?: HeroLink;
-  handleSecondaryClick: (heroLink: HeroLink) => void;
+  /** Anchor props for the secondary CTA. */
+  secondaryAnchor?: CtaAnchorProps | null;
   centered?: boolean;
 }
 
 export function HeroCTAButtons({
   mainCtaLabel,
-  handleCTA,
+  mainAnchor,
   getCtaAnimationClass,
   getAnimationSpeedClass,
   getButtonStyle,
   heroLink,
-  handleSecondaryClick,
+  secondaryAnchor,
   centered = true,
 }: HeroCTAButtonsProps) {
   return (
@@ -37,7 +40,7 @@ export function HeroCTAButtons({
       {mainCtaLabel && (
         <Button
           size="lg"
-          onClick={() => { handleCTA(); }}
+          render={mainAnchor ? <a {...mainAnchor} /> : undefined}
           className={`text-lg px-6 sm:px-8 py-6 shadow-elegant max-w-full whitespace-normal text-center ${getCtaAnimationClass()} ${getAnimationSpeedClass()}`}
           style={{ ...getButtonStyle(), animationDelay: "0.4s" }}
         >
@@ -49,7 +52,7 @@ export function HeroCTAButtons({
         <Button
           size="lg"
           variant="outline"
-          onClick={() => { handleSecondaryClick(heroLink); }}
+          render={secondaryAnchor ? <a {...secondaryAnchor} /> : undefined}
           className="text-lg px-6 sm:px-8 py-6 bg-white/10 backdrop-blur-sm text-white border-white/30 hover:bg-white/20 max-w-full whitespace-normal text-center"
           style={{ animationDelay: "0.5s" }}
         >

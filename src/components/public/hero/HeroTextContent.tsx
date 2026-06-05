@@ -2,6 +2,7 @@ import type React from "react";
 import { Button } from "@/components/ui/button";
 import { HeroInfoLine } from "./HeroInfoLine";
 import type { HeroLink } from "./HeroCTAButtons";
+import type { CtaAnchorProps } from "@/lib/public/cta-link";
 import type { Page } from "@/types";
 
 interface HeroTextContentProps {
@@ -12,9 +13,11 @@ interface HeroTextContentProps {
   getAnimationSpeedClass: () => string;
   getCtaAnimationClass: () => string;
   getButtonStyle: () => React.CSSProperties;
-  handleCTA: () => void;
-  getSecondaryLink: () => HeroLink | undefined;
-  handleSecondaryClick: (heroLink: HeroLink) => void;
+  /** Anchor props for the main CTA (null when there is no usable target). */
+  mainAnchor?: CtaAnchorProps | null;
+  heroLink?: HeroLink;
+  /** Anchor props for the secondary CTA. */
+  secondaryAnchor?: CtaAnchorProps | null;
   aligned?: "left" | "right";
   showTitle?: boolean;
   showTagline?: boolean;
@@ -30,16 +33,15 @@ export function HeroTextContent({
   getAnimationSpeedClass,
   getCtaAnimationClass,
   getButtonStyle,
-  handleCTA,
-  getSecondaryLink,
-  handleSecondaryClick,
+  mainAnchor,
+  heroLink,
+  secondaryAnchor,
   aligned = "left",
   showTitle = true,
   showTagline = true,
   showLocation = true,
   showDates = true,
 }: HeroTextContentProps) {
-  const heroLink = getSecondaryLink();
   const animClass = animationStyle !== "none" ? "animate-fade-in-up" : "";
   const speedClass = getAnimationSpeedClass();
 
@@ -80,7 +82,7 @@ export function HeroTextContent({
         {page.main_cta_label && (
           <Button
             size="lg"
-            onClick={() => { handleCTA(); }}
+            render={mainAnchor ? <a {...mainAnchor} /> : undefined}
             className={`text-lg px-8 py-6 shadow-elegant ${getCtaAnimationClass()} ${speedClass}`}
             style={{ ...getButtonStyle(), animationDelay: "0.4s" }}
           >
@@ -92,7 +94,7 @@ export function HeroTextContent({
           <Button
             size="lg"
             variant="outline"
-            onClick={() => { handleSecondaryClick(heroLink); }}
+            render={secondaryAnchor ? <a {...secondaryAnchor} /> : undefined}
             className="text-lg px-8 py-6 bg-white/10 backdrop-blur-sm text-white border-white/30 hover:bg-white/20"
             style={{ animationDelay: "0.5s" }}
           >

@@ -1,8 +1,6 @@
 import type React from "react";
 import { toCSS } from "@/lib/colors";
-import { internalPathSlug } from "@/lib/public/url-utils";
-import { usePreviewNav } from "@/components/public/PreviewNavContext";
-import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
+import { useCtaAnchorProps } from "@/lib/public/cta-link";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
 import { HeroBackground } from "./HeroBackground";
@@ -23,7 +21,6 @@ interface HeroSectionProps {
   page: Page;
   effectiveColors: EffectiveColors;
   styleSettings: StyleSettings;
-  onCTAClick?: () => void;
   languageSwitcher?: React.ReactNode;
   /** All sections — used to find secondary CTA from links section */
   sections?: Section[];
@@ -41,28 +38,15 @@ function getHeightClass(heroHeight: string | undefined): string {
   }
 }
 
-function normalizeUrl(url: string): string {
-  if (!url) return "#";
-  if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("/")) return url;
-  return `https://${url}`;
-}
-
-const NOOP_CTA = () => {
-  /* no-op default for hero CTA */
-};
-
 export function HeroSection({
   page,
   effectiveColors,
   styleSettings,
-  onCTAClick = NOOP_CTA,
   languageSwitcher,
   sections,
   sortedSections,
 
 }: HeroSectionProps) {
-  const previewNavigate = usePreviewNav();
-  const previewDoc = usePreviewDocument();
   const resolvedSections = sections ?? sortedSections ?? [];
   const {
     getAnimationSpeedClass,
@@ -75,6 +59,13 @@ export function HeroSection({
     gradientEnd: effectiveColors.gradientEnd,
     buttonText: effectiveColors.buttonText,
   });
+
+  // Secondary CTA (from a links section flagged showInHero) + anchor props.
+  const heroLink = getSecondaryLink();
+  // CTAs render as real anchors so they navigate on the published site; the
+  // editor preview intercepts the click (scroll iframe / switch pane).
+  const mainCtaAnchor = useCtaAnchorProps(page.main_cta_type, page.main_cta_target, resolvedSections);
+  const secondaryAnchor = useCtaAnchorProps(heroLink?.type, heroLink?.target, resolvedSections);
 
   const heroLayout = page.hero_layout ?? "centered";
   const heroHeight = page.hero_height ?? "full";
@@ -106,23 +97,6 @@ export function HeroSection({
       }
     }
     return undefined;
-  }
-
-  function handleSecondaryClick(heroLink: HeroLink) {
-    if (heroLink.type === "url") {
-      // In the editor preview, internal-page targets switch the preview pane.
-      const slug = internalPathSlug(heroLink.target);
-      if (previewNavigate && slug !== null) {
-        previewNavigate(slug || null);
-        return;
-      }
-      window.open(normalizeUrl(heroLink.target), "_blank");
-    } else if (heroLink.type === "whatsapp") {
-      window.open(`https://wa.me/${heroLink.target.replace(/[^0-9]/g, "")}`, "_blank");
-    } else if (heroLink.type === "scroll") {
-      const el = previewDoc.getElementById(`section-${heroLink.target}`);
-      if (el) el.scrollIntoView({ behavior: "smooth" });
-    }
   }
 
   // Pre-build shared nodes
@@ -159,8 +133,6 @@ export function HeroSection({
     />
   );
 
-  const heroLink = getSecondaryLink();
-
   const infoNodeCentered = (
     <HeroInfoLine
       locationText={page.location_text}
@@ -190,12 +162,12 @@ export function HeroSection({
   const ctaNodeCentered = (
     <HeroCTAButtons
       mainCtaLabel={page.main_cta_label}
-      handleCTA={onCTAClick}
+      mainAnchor={mainCtaAnchor}
       getCtaAnimationClass={getCtaAnimationClass}
       getAnimationSpeedClass={getAnimationSpeedClass}
       getButtonStyle={getButtonStyle}
       heroLink={heroLink}
-      handleSecondaryClick={handleSecondaryClick}
+      secondaryAnchor={secondaryAnchor}
       centered={true}
     />
   );
@@ -203,12 +175,12 @@ export function HeroSection({
   const ctaNode = (
     <HeroCTAButtons
       mainCtaLabel={page.main_cta_label}
-      handleCTA={onCTAClick}
+      mainAnchor={mainCtaAnchor}
       getCtaAnimationClass={getCtaAnimationClass}
       getAnimationSpeedClass={getAnimationSpeedClass}
       getButtonStyle={getButtonStyle}
       heroLink={heroLink}
-      handleSecondaryClick={handleSecondaryClick}
+      secondaryAnchor={secondaryAnchor}
       centered={false}
     />
   );
@@ -224,9 +196,9 @@ export function HeroSection({
       getAnimationSpeedClass={getAnimationSpeedClass}
       getCtaAnimationClass={getCtaAnimationClass}
       getButtonStyle={getButtonStyle}
-      handleCTA={onCTAClick}
-      getSecondaryLink={getSecondaryLink}
-      handleSecondaryClick={handleSecondaryClick}
+      mainAnchor={mainCtaAnchor}
+      heroLink={heroLink}
+      secondaryAnchor={secondaryAnchor}
       aligned="left"
       showTitle={showTitle}
       showTagline={showTagline}
@@ -244,9 +216,9 @@ export function HeroSection({
       getAnimationSpeedClass={getAnimationSpeedClass}
       getCtaAnimationClass={getCtaAnimationClass}
       getButtonStyle={getButtonStyle}
-      handleCTA={onCTAClick}
-      getSecondaryLink={getSecondaryLink}
-      handleSecondaryClick={handleSecondaryClick}
+      mainAnchor={mainCtaAnchor}
+      heroLink={heroLink}
+      secondaryAnchor={secondaryAnchor}
       aligned="right"
       showTitle={showTitle}
       showTagline={showTagline}

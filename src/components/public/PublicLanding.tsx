@@ -300,10 +300,6 @@ export function PublicLanding({
     }
   };
 
-  const handleMainCTA = () => {
-    runCta(page.main_cta_type, page.main_cta_target);
-  };
-
   const handleBottomCTA = () => {
     runCta(
       page.bottom_cta_type ?? page.main_cta_type,
@@ -382,7 +378,6 @@ export function PublicLanding({
         styleSettings={styleSettings}
         sortedSections={sortedSections}
         isPreview={isPreview}
-        onCTAClick={handleMainCTA}
       />
 
       {sectionElements}
@@ -392,6 +387,7 @@ export function PublicLanding({
           label={bottomCtaLabel}
           ctaType={page.bottom_cta_type ?? page.main_cta_type}
           ctaTarget={page.bottom_cta_target ?? page.main_cta_target}
+          sections={sections}
           heading={page.bottom_cta_heading ?? "Ready to Join?"}
           description={page.bottom_cta_description ?? "Don't miss out on this amazing experience. Secure your spot now!"}
           bgType={page.bottom_cta_bg_type ?? "default"}
@@ -410,6 +406,7 @@ export function PublicLanding({
           label={floatingCtaLabel}
           ctaType={page.floating_cta_type ?? page.main_cta_type}
           ctaTarget={page.floating_cta_target ?? page.main_cta_target}
+          sections={sections}
           primaryColor={toCSS(colors.accent)}
           buttonTextColor={colors.buttonText}
           onCTAClick={handleFloatingCTA}

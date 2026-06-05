@@ -166,6 +166,23 @@
   html {
     @apply font-sans;
   }
+
+  /* Tailwind v4's Preflight no longer sets a pointer cursor on buttons; restore
+     it so every clickable control (nav items, CTAs, editor chrome) signals it.
+     Utilities (cursor-default on menu items, cursor-grab on drag handles) still
+     win since they live in a later layer. */
+  button:not(:disabled):not([aria-disabled="true"]),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  /* In-page CTA / nav links are real `#section-<id>` anchors — let the browser
+     animate the jump (use-hash-scroll passes "instant" for on-load scrolls). */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
 }
 
 /* ───────────────────────────────────────────────────────────────────────────

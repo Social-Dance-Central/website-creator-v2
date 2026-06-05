@@ -404,6 +404,9 @@ const SectionPage = ({
       {page.show_bottom_cta !== false && page.bottom_cta_all_pages && (page.bottom_cta_label || page.main_cta_label) && (
         <BottomCTA
           label={page.bottom_cta_label || page.main_cta_label || ""}
+          ctaType={page.bottom_cta_type ?? page.main_cta_type}
+          ctaTarget={page.bottom_cta_target ?? page.main_cta_target}
+          sections={page.sections ?? []}
           onCTAClick={handleBottomCTA}
           primaryColor={toCSS(colors.accent)}
           buttonTextColor={colors.buttonText}
@@ -423,6 +426,9 @@ const SectionPage = ({
       {page.show_floating_cta && page.floating_cta_all_pages && (page.floating_cta_label || page.main_cta_label) && (
         <FloatingCTA
           label={page.floating_cta_label || page.main_cta_label || ""}
+          ctaType={page.floating_cta_type ?? page.main_cta_type}
+          ctaTarget={page.floating_cta_target ?? page.main_cta_target}
+          sections={page.sections ?? []}
           onCTAClick={handleFloatingCTA}
           primaryColor={toCSS(colors.accent)}
           buttonTextColor={colors.buttonText}
