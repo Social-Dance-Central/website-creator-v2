@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import type { Page } from "@/types";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { goToSection } from "@/lib/public/section-navigation";
+import { resolveInheritedCta } from "@/lib/public/cta-link";
 
 interface UseCTAHandlersProps {
   page: Page;
@@ -44,17 +45,17 @@ export function useCTAHandlers({ page, isPreview = false, onPreviewNavigate }: U
   }, [page.main_cta_type, page.main_cta_target, page.sections, isPreview, previewDoc, onPreviewNavigate]);
 
   const handleBottomCTA = useCallback(() => {
-    handleCTA(
-      page.bottom_cta_type || page.main_cta_type,
-      page.bottom_cta_target || page.main_cta_target
+    const { type, target } = resolveInheritedCta(
+      page.bottom_cta_type, page.bottom_cta_target, page.main_cta_type, page.main_cta_target,
     );
+    handleCTA(type, target);
   }, [page, handleCTA]);
 
   const handleFloatingCTA = useCallback(() => {
-    handleCTA(
-      page.floating_cta_type || page.main_cta_type,
-      page.floating_cta_target || page.main_cta_target
+    const { type, target } = resolveInheritedCta(
+      page.floating_cta_type, page.floating_cta_target, page.main_cta_type, page.main_cta_target,
     );
+    handleCTA(type, target);
   }, [page, handleCTA]);
 
   return {

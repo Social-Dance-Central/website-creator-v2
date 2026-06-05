@@ -15,6 +15,7 @@ import { useSchemaOrg } from "@/hooks/public/use-schema-org";
 import { useHashScroll } from "@/hooks/public/use-hash-scroll";
 import { usePublicLanguage } from "@/hooks/public/use-public-language";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
+import { resolveInheritedCta } from "@/lib/public/cta-link";
 import { SectionWrapper } from "@/components/public/SectionWrapper";
 import { SectionRenderer } from "@/components/public/sections/SectionRenderer";
 import { HalfWidthRow } from "@/components/public/HalfWidthRow";
@@ -159,6 +160,14 @@ const SectionPage = ({
     isPreview,
     onPreviewNavigate,
   });
+
+  // Bottom / floating CTAs inherit the main CTA when their own target is blank.
+  const bottomCta = resolveInheritedCta(
+    page?.bottom_cta_type, page?.bottom_cta_target, page?.main_cta_type, page?.main_cta_target,
+  );
+  const floatingCta = resolveInheritedCta(
+    page?.floating_cta_type, page?.floating_cta_target, page?.main_cta_type, page?.main_cta_target,
+  );
 
   useDocumentHead({
     title: mainSection?.label
@@ -404,8 +413,8 @@ const SectionPage = ({
       {page.show_bottom_cta !== false && page.bottom_cta_all_pages && (page.bottom_cta_label || page.main_cta_label) && (
         <BottomCTA
           label={page.bottom_cta_label || page.main_cta_label || ""}
-          ctaType={page.bottom_cta_type ?? page.main_cta_type}
-          ctaTarget={page.bottom_cta_target ?? page.main_cta_target}
+          ctaType={bottomCta.type}
+          ctaTarget={bottomCta.target}
           sections={page.sections ?? []}
           onCTAClick={handleBottomCTA}
           primaryColor={toCSS(colors.accent)}
@@ -426,8 +435,8 @@ const SectionPage = ({
       {page.show_floating_cta && page.floating_cta_all_pages && (page.floating_cta_label || page.main_cta_label) && (
         <FloatingCTA
           label={page.floating_cta_label || page.main_cta_label || ""}
-          ctaType={page.floating_cta_type ?? page.main_cta_type}
-          ctaTarget={page.floating_cta_target ?? page.main_cta_target}
+          ctaType={floatingCta.type}
+          ctaTarget={floatingCta.target}
           sections={page.sections ?? []}
           onCTAClick={handleFloatingCTA}
           primaryColor={toCSS(colors.accent)}

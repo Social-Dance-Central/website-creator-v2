@@ -84,6 +84,24 @@ export function resolveCtaLink(
   return { kind: "external", href, external: isExternalHref(href) };
 }
 
+/**
+ * Resolve the effective CTA action for a secondary CTA (bottom / floating) that
+ * inherits from the main CTA. A blank own-target (`undefined`, `""`, whitespace)
+ * means "use the main CTA" — type and target inherit together so they never mix
+ * (e.g. a floating `scroll` type pointing at the main CTA's `url` target).
+ */
+export function resolveInheritedCta(
+  ownType: string | undefined,
+  ownTarget: string | undefined,
+  mainType: string | undefined,
+  mainTarget: string | undefined,
+): { type: string | undefined; target: string | undefined } {
+  if (ownTarget && ownTarget.trim() !== "") {
+    return { type: ownType ?? mainType, target: ownTarget };
+  }
+  return { type: mainType, target: mainTarget };
+}
+
 interface CtaAnchorContext {
   /** Non-null only inside the editor preview. */
   previewNavigate: PreviewNavigate | null;
