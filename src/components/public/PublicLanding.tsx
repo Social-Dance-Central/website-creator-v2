@@ -10,6 +10,7 @@ import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { normalizeUrl, internalPathSlug } from "@/lib/public/url-utils";
 import { goToSection } from "@/lib/public/section-navigation";
+import { resolveInheritedCta } from "@/lib/public/cta-link";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
@@ -275,6 +276,15 @@ export function PublicLanding({
   const bottomCtaLabel = page.bottom_cta_label ?? page.main_cta_label ?? "";
   const floatingCtaLabel = page.floating_cta_label ?? page.main_cta_label ?? "";
 
+  // Bottom / floating CTAs inherit the main CTA when their own target is blank
+  // (type + target as a pair, so a blank target can't be paired with a mismatched type).
+  const bottomCta = resolveInheritedCta(
+    page.bottom_cta_type, page.bottom_cta_target, page.main_cta_type, page.main_cta_target,
+  );
+  const floatingCta = resolveInheritedCta(
+    page.floating_cta_type, page.floating_cta_target, page.main_cta_type, page.main_cta_target,
+  );
+
   // Shared CTA action for the hero / bottom / floating buttons.
   // - scroll-to-section: scrolls (works in preview too via the iframe document)
   // - in the editor preview: internal sub-page targets switch the preview pane;
@@ -301,17 +311,11 @@ export function PublicLanding({
   };
 
   const handleBottomCTA = () => {
-    runCta(
-      page.bottom_cta_type ?? page.main_cta_type,
-      page.bottom_cta_target ?? page.main_cta_target,
-    );
+    runCta(bottomCta.type, bottomCta.target);
   };
 
   const handleFloatingCTA = () => {
-    runCta(
-      page.floating_cta_type ?? page.main_cta_type,
-      page.floating_cta_target ?? page.main_cta_target,
-    );
+    runCta(floatingCta.type, floatingCta.target);
   };
 
   return (
@@ -385,8 +389,8 @@ export function PublicLanding({
       {page.show_bottom_cta !== false && bottomCtaLabel && (
         <BottomCTA
           label={bottomCtaLabel}
-          ctaType={page.bottom_cta_type ?? page.main_cta_type}
-          ctaTarget={page.bottom_cta_target ?? page.main_cta_target}
+          ctaType={bottomCta.type}
+          ctaTarget={bottomCta.target}
           sections={sections}
           heading={page.bottom_cta_heading ?? "Ready to Join?"}
           description={page.bottom_cta_description ?? "Don't miss out on this amazing experience. Secure your spot now!"}
@@ -404,8 +408,8 @@ export function PublicLanding({
       {page.show_floating_cta && floatingCtaLabel && (
         <FloatingCTA
           label={floatingCtaLabel}
-          ctaType={page.floating_cta_type ?? page.main_cta_type}
-          ctaTarget={page.floating_cta_target ?? page.main_cta_target}
+          ctaType={floatingCta.type}
+          ctaTarget={floatingCta.target}
           sections={sections}
           primaryColor={toCSS(colors.accent)}
           buttonTextColor={colors.buttonText}

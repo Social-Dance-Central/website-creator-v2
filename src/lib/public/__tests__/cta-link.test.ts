@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { resolveCtaLink, buildCtaAnchorProps } from "@/lib/public/cta-link";
+import { resolveCtaLink, buildCtaAnchorProps, resolveInheritedCta } from "@/lib/public/cta-link";
 import type { Section } from "@/types";
 
 const inlineSection = { id: "abc", navigation_mode: "menu" } as unknown as Section;
@@ -72,6 +72,43 @@ describe("resolveCtaLink", () => {
     expect(resolveCtaLink("url", "")).toBeNull();
     expect(resolveCtaLink("url", undefined)).toBeNull();
     expect(resolveCtaLink("url", "javascript:alert(1)")).toBeNull();
+  });
+});
+
+describe("resolveInheritedCta", () => {
+  it("inherits the whole main CTA when the own target is empty (the floating-CTA bug)", () => {
+    expect(resolveInheritedCta("scroll-to-section", "", "url", "https://example.com")).toEqual({
+      type: "url",
+      target: "https://example.com",
+    });
+  });
+
+  it("inherits when the own target is undefined", () => {
+    expect(resolveInheritedCta(undefined, undefined, "whatsapp", "12345")).toEqual({
+      type: "whatsapp",
+      target: "12345",
+    });
+  });
+
+  it("inherits when the own target is whitespace-only", () => {
+    expect(resolveInheritedCta("url", "   ", "url", "https://main.com")).toEqual({
+      type: "url",
+      target: "https://main.com",
+    });
+  });
+
+  it("keeps the own type + target when the own target is set", () => {
+    expect(resolveInheritedCta("scroll-to-section", "sec1", "url", "https://main.com")).toEqual({
+      type: "scroll-to-section",
+      target: "sec1",
+    });
+  });
+
+  it("falls back to the main type only when the own type is missing but target is set", () => {
+    expect(resolveInheritedCta(undefined, "https://own.com", "url", "https://main.com")).toEqual({
+      type: "url",
+      target: "https://own.com",
+    });
   });
 });
 
