@@ -76,6 +76,8 @@ import {
   ChevronsDownUp,
   Eye,
   EyeOff,
+  CornerDownRight,
+  ExternalLink,
 } from "lucide-react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
@@ -92,6 +94,7 @@ import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { getLanguageByCode } from "@/lib/public/languages";
 import { LanguageFlag } from "@/lib/public/LanguageFlag";
 import type { Page, Section, SectionType } from "@/types";
+import { useUIStore } from "@/store";
 import type { EditorStoreApi } from "@/store";
 
 // Layout option → glyph (mirrors the v1 editor's getLayoutIcon).
@@ -223,9 +226,40 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
   const allowedLayouts = getAllowedLayouts(section.type);
   const LayoutTriggerIcon = LAYOUT_ICONS[section.layout];
 
+  // Navigation-relationship flags drive the colored left border + badges that
+  // flag sections hidden from the main nav (mirrors the v1 editor):
+  //   amber = hidden section on its own URL, purple = hidden below a parent
+  //   page, blue = submenu child.
+  const isSubmenuChild = section.navigation_mode === "submenu" && !!section.parent_section_id;
+  const isHiddenOnParent =
+    section.navigation_mode === "hidden" &&
+    section.hidden_location === "parent" &&
+    !!section.hidden_parent_id;
+  const isHiddenOnPage =
+    section.navigation_mode === "hidden" &&
+    section.hidden_location === "page" &&
+    !!section.page_slug;
+  const isChildSection = isSubmenuChild || isHiddenOnParent;
+
+  const allSections = page.sections ?? [];
+  const submenuParent = isSubmenuChild
+    ? allSections.find((s) => s.id === section.parent_section_id)
+    : undefined;
+  const hiddenParent = isHiddenOnParent
+    ? allSections.find((s) => s.id === section.hidden_parent_id)
+    : undefined;
+
   return (
     <div ref={setNodeRef} style={style} data-section-id={section.id}>
-      <Card className={cn("p-3 sm:p-4 transition-all", !section.show && "opacity-60", isDragging && "shadow-lg ring-2 ring-primary/20")}>
+      <Card className={cn(
+        "p-3 sm:p-4 transition-all",
+        !section.show && "opacity-60",
+        isDragging && "shadow-lg ring-2 ring-primary/20",
+        isChildSection && "ml-3 sm:ml-6 border-l-4",
+        isSubmenuChild && "border-l-blue-500",
+        isHiddenOnParent && "border-l-purple-500",
+        isHiddenOnPage && "border-l-4 border-l-amber-500",
+      )}>
         <div className="flex items-start gap-2 sm:gap-3">
           {/* Reorder column */}
           <div className="flex flex-col items-center gap-0 mt-1">
@@ -260,6 +294,52 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
           </div>
 
           <div className="flex-1 space-y-3 min-w-0">
+            {/* Parent-relationship badge: blue for submenu children, purple for
+                hidden sections rendered below a parent page. */}
+            {(isSubmenuChild || isHiddenOnParent) && (
+              <div className={cn(
+                "flex items-center gap-1.5 text-xs px-2 py-1 rounded-md w-fit",
+                isSubmenuChild && "bg-blue-500/10 text-blue-600",
+                isHiddenOnParent && "bg-purple-500/10 text-purple-600",
+              )}>
+                <CornerDownRight className="h-3 w-3 shrink-0" />
+                {isSubmenuChild && (
+                  <span className="truncate">Under: <strong>{submenuParent?.label ?? "Unknown"}</strong></span>
+                )}
+                {isHiddenOnParent && (
+                  <span className="truncate">On page: <strong>/{hiddenParent?.page_slug}</strong></span>
+                )}
+                <button
+                  onClick={() => { upSection({ navigation_mode: "menu", parent_section_id: undefined, hidden_location: undefined, hidden_parent_id: undefined }); }}
+                  className="ml-1 hover:text-destructive transition-colors shrink-0"
+                  title="Remove from parent"
+                >
+                  ✕
+                </button>
+              </div>
+            )}
+
+            {/* Amber badge: hidden section published on its own separate URL.
+                The Preview button switches the live-preview pane to that URL
+                (drives the shared previewSlug the LivePreview reads). */}
+            {isHiddenOnPage && (
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="inline-flex w-fit items-center gap-1.5 text-xs px-2 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                  <EyeOff className="h-3 w-3" />
+                  Hidden page: /{section.page_slug}
+                </span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-6 text-xs px-2 text-amber-700 hover:text-amber-900 hover:bg-amber-50"
+                  onClick={() => { useUIStore.getState().setPreviewSlug(section.page_slug ?? null); }}
+                >
+                  <ExternalLink className="h-3 w-3 mr-1" />
+                  Preview
+                </Button>
+              </div>
+            )}
+
             {/* Header */}
             <div className="flex flex-col gap-2">
               <div className="flex items-start gap-2">
