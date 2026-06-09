@@ -4,14 +4,16 @@ interface HtmlBlockSectionProps {
   title?: string;
   htmlContent?: string;
   alignment?: string;
+  isFullWidth?: boolean;
 }
 
 export default function HtmlBlockSection({
   title,
   htmlContent,
   alignment = "center",
+  isFullWidth = false,
 }: HtmlBlockSectionProps) {
-  if (alignment === "none") {
+  if (alignment === "none" || isFullWidth) {
     return (
       <div className="space-y-4">
         {title && <h3 className="text-2xl font-bold">{title}</h3>}

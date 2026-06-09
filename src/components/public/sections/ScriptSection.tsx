@@ -8,12 +8,14 @@ interface ScriptSectionProps {
   scriptContent?: string;
   alignment?: string;
   isHalfWidth?: boolean;
+  isFullWidth?: boolean;
 }
 
 export default function ScriptSection({
   scriptContent,
   alignment = "center",
   isHalfWidth = false,
+  isFullWidth = false,
 }: ScriptSectionProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -58,12 +60,14 @@ export default function ScriptSection({
 
   const overflowClass = isHalfWidth ? "overflow-hidden w-full" : "";
 
-  const wrapperClass = isOriginal
+  const wrapperClass = isOriginal || isFullWidth
     ? overflowClass
     : `flex ${alignmentClass} ${overflowClass}`.trim();
-  const containerClass = isOriginal
-    ? `script-container ${isHalfWidth ? "w-full" : ""}`.trim()
-    : "script-container max-w-4xl w-full";
+  const containerClass = isFullWidth
+    ? "script-container w-full"
+    : isOriginal
+      ? `script-container ${isHalfWidth ? "w-full" : ""}`.trim()
+      : "script-container max-w-4xl w-full";
 
   const nonScriptContent = scriptContent.replace(/<script[\s\S]*?<\/script>/gi, "");
 

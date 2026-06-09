@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 interface TicketTailorSectionProps {
   ticketTailorShortcode?: string;
   alignment?: string;
+  isFullWidth?: boolean;
 }
 
 interface ParsedTicketTailor {
@@ -85,6 +86,7 @@ function parseTicketTailorInput(input: string): ParsedTicketTailor {
 export default function TicketTailorSection({
   ticketTailorShortcode,
   alignment = "none",
+  isFullWidth = false,
 }: TicketTailorSectionProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -145,8 +147,9 @@ export default function TicketTailorSection({
     );
   }
 
-  const alignmentClass =
-    alignment === "left"
+  const alignmentClass = isFullWidth
+    ? ""
+    : alignment === "left"
       ? "max-w-2xl mr-auto"
       : alignment === "right"
         ? "max-w-2xl ml-auto"

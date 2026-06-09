@@ -264,7 +264,7 @@ export function SectionWrapper({
             </div>
           ) : (
             <div
-              className={`container mx-auto px-4 relative ${groupClass}`}
+              className={`w-full relative ${groupClass}`}
               style={{
                 color: hasImageBg ? "white" : toCSS(textColor),
               }}
