@@ -254,7 +254,7 @@ const SectionPage = ({
       >
         {isMainSection ? (
           <h1
-            className={`text-2xl sm:text-3xl md:text-4xl font-bold ${sectionData.description ? 'mb-3' : 'mb-6'} ${getAlignmentClasses(sectionData.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
+            className={`text-2xl sm:text-3xl md:text-4xl font-bold ${sectionData.show_subtitle !== false && sectionData.description ? 'mb-3' : 'mb-6'} ${getAlignmentClasses(sectionData.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${sectionData.show_title === false ? 'sr-only' : ''}`}
             style={{
               animationDelay: '0s',
               fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
@@ -265,7 +265,7 @@ const SectionPage = ({
           </h1>
         ) : (
           <h2
-            className={`text-xl sm:text-2xl md:text-3xl font-bold ${sectionData.description ? 'mb-2' : 'mb-6'} ${getAlignmentClasses(sectionData.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
+            className={`text-xl sm:text-2xl md:text-3xl font-bold ${sectionData.show_subtitle !== false && sectionData.description ? 'mb-2' : 'mb-6'} ${getAlignmentClasses(sectionData.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${sectionData.show_title === false ? 'sr-only' : ''}`}
             style={{
               animationDelay: '0s',
               fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
@@ -278,7 +278,7 @@ const SectionPage = ({
         {sectionData.description && (
           <SafeHtml
             html={parseSimpleMarkdown(sectionData.description)}
-            className={`${isMainSection ? 'text-base sm:text-lg md:text-xl' : 'text-sm sm:text-base md:text-lg'} opacity-80 mb-6 ${getAlignmentClasses(sectionData.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
+            className={`${isMainSection ? 'text-base sm:text-lg md:text-xl' : 'text-sm sm:text-base md:text-lg'} opacity-80 mb-6 ${getAlignmentClasses(sectionData.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${sectionData.show_subtitle === false ? 'sr-only' : ''}`}
             style={sectionData.subtitle_color ? { color: toCSS(sectionData.subtitle_color) } : undefined}
           />
         )}
