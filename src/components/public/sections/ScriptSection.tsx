@@ -75,7 +75,7 @@ export default function ScriptSection({
     <div className={wrapperClass || ""}>
       <div ref={containerRef} className={containerClass} />
       {nonScriptContent.trim() && (
-        <SafeHtml html={nonScriptContent} mode="permissive" />
+        <SafeHtml html={nonScriptContent} mode="embed" />
       )}
     </div>
   );
