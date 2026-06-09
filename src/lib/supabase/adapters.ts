@@ -69,6 +69,8 @@ export function appSectionToDb(section: Section): DbSectionForSave {
     "title_alignment",
     "title_color",
     "subtitle_color",
+    "show_title",
+    "show_subtitle",
     "gradient_start",
     "gradient_end",
     "overlay_opacity",

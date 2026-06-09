@@ -144,6 +144,8 @@ describe("dbSectionToApp", () => {
         title_alignment: "center",
         title_color: "#ff0000",
         subtitle_color: "#00ff00",
+        show_title: false,
+        show_subtitle: false,
         gradient_start: "#fff",
         gradient_end: "#000",
         overlay_opacity: 0.5,
@@ -162,6 +164,8 @@ describe("dbSectionToApp", () => {
     expect(app.title_alignment).toBe("center");
     expect(app.title_color).toBe("#ff0000");
     expect(app.subtitle_color).toBe("#00ff00");
+    expect(app.show_title).toBe(false);
+    expect(app.show_subtitle).toBe(false);
     expect(app.gradient_start).toBe("#fff");
     expect(app.gradient_end).toBe("#000");
     expect(app.overlay_opacity).toBe(0.5);
@@ -244,6 +248,8 @@ describe("appSectionToDb", () => {
         title_alignment: "right",
         title_color: "#ff0000",
         subtitle_color: "#00ff00",
+        show_title: false,
+        show_subtitle: false,
         divider_type: "zigzag",
         divider_intensity: "strong",
       }),
@@ -252,6 +258,8 @@ describe("appSectionToDb", () => {
     expect(db.design["title_alignment"]).toBe("right");
     expect(db.design["title_color"]).toBe("#ff0000");
     expect(db.design["subtitle_color"]).toBe("#00ff00");
+    expect(db.design["show_title"]).toBe(false);
+    expect(db.design["show_subtitle"]).toBe(false);
     expect(db.design["divider_type"]).toBe("zigzag");
     expect(db.design["divider_intensity"]).toBe("strong");
   });
