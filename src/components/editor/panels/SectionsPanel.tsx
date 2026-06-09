@@ -4,7 +4,7 @@
  * toggle, and per-section editor via SectionEditorRegistry.
  */
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { toast } from "sonner";
 import { exportSectionsToJson, parseSectionsFromJson } from "@/lib/section-transfer";
 import {
@@ -71,6 +71,9 @@ import {
   Square,
   Columns,
   LayoutGrid,
+  Filter,
+  ChevronsUpDown,
+  ChevronsDownUp,
 } from "lucide-react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
@@ -96,6 +99,10 @@ const LAYOUT_ICONS = {
   "full-width": LayoutGrid,
 } as const;
 
+// Page-filter SelectItem values are namespaced so a user page slugged "all" or
+// "main" can't collide with the built-in filter sentinels of the same name.
+const PAGE_FILTER_PREFIX = "page:";
+
 interface SectionsPanelProps {
   storeApi: EditorStoreApi;
   pageId: string;
@@ -108,10 +115,12 @@ interface SortableSectionCardProps {
   page: Page;
   storeApi: EditorStoreApi;
   pageId: string;
+  visibleSectionIds: string[];
+  isExpanded: boolean;
+  onExpandedChange: (open: boolean) => void;
 }
 
-function SortableSectionCard({ section, page, storeApi, pageId }: SortableSectionCardProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
+function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionIds, isExpanded, onExpandedChange }: SortableSectionCardProps) {
   const {
     isDefaultLanguage,
     currentLanguage,
@@ -169,21 +178,23 @@ function SortableSectionCard({ section, page, storeApi, pageId }: SortableSectio
   const effectiveColors = useEffectiveColors(page);
   const toHexDefault = (c: string) => (c.startsWith("#") ? c : hslToHex(c));
 
-  const sectionIndex = page.sections?.findIndex((s) => s.id === section.id) ?? -1;
-  const totalSections = page.sections?.length ?? 0;
-  const isFirst = sectionIndex <= 0;
-  const isLast = sectionIndex === -1 || sectionIndex >= totalSections - 1;
+  // Arrows operate on the visible (filtered) list: first/last disabled state and
+  // the swap target are the visible siblings, not global neighbours that may be
+  // hidden by the active filter. With no filter active this equals the global
+  // adjacent swap. Drag-and-drop reorders against the full list separately.
+  const visibleIndex = visibleSectionIds.indexOf(section.id);
+  const isFirst = visibleIndex <= 0;
+  const isLast = visibleIndex === -1 || visibleIndex >= visibleSectionIds.length - 1;
 
   const move = (dir: -1 | 1) => {
+    const targetId = visibleSectionIds[visibleIndex + dir];
+    if (targetId === undefined) return;
     const ids = (storeApi.getState().page?.sections ?? []).map((s) => s.id);
     const i = ids.indexOf(section.id);
-    const j = i + dir;
-    if (i === -1 || j < 0 || j >= ids.length) return;
-    const a = ids[i];
-    const b = ids[j];
-    if (a === undefined || b === undefined) return;
-    ids[j] = a;
-    ids[i] = b;
+    const j = ids.indexOf(targetId);
+    if (i === -1 || j === -1) return;
+    ids[i] = targetId;
+    ids[j] = section.id;
     storeApi.getState().reorderSections(ids);
   };
 
@@ -432,7 +443,7 @@ function SortableSectionCard({ section, page, storeApi, pageId }: SortableSectio
             />
 
             {/* Edit Content */}
-            <Collapsible open={isExpanded} onOpenChange={setIsExpanded}>
+            <Collapsible open={isExpanded} onOpenChange={onExpandedChange}>
               <CollapsibleTrigger render={
                 <Button variant="outline" size="sm" className="w-full">
                   <ChevronDown className={cn("h-4 w-4 mr-2 transition-transform", isExpanded && "rotate-180")} />
@@ -544,7 +555,100 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
     () => storeApi.getState().page?.sections ?? [],
   );
   const [addDialogOpen, setAddDialogOpen] = useState(false);
+  const [pageFilter, setPageFilter] = useState<string>("all");
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const importInputRef = useRef<HTMLInputElement>(null);
+
+  // Pages the filter can target: sections that own a URL slug (separate pages,
+  // or hidden sections published on their own URL). Mirrors the v1 editor.
+  const pageOptions = useMemo(
+    () =>
+      sections
+        .filter(
+          (s) =>
+            (s.navigation_mode === "page" && s.page_slug) ||
+            (s.navigation_mode === "hidden" &&
+              s.hidden_location === "page" &&
+              s.page_slug),
+        )
+        .map((s) => {
+          const slug = s.page_slug as string;
+          return { id: s.id, slug, label: s.label, value: `${PAGE_FILTER_PREFIX}${slug}` };
+        }),
+    [sections],
+  );
+
+  // Sections shown for the active filter. "main" = everything that lives on the
+  // main page; a slug = the page section itself plus anything attached to it.
+  const filteredSections = useMemo(() => {
+    if (pageFilter === "all") return sections;
+
+    if (pageFilter === "main") {
+      return sections.filter((s) => {
+        const mode = s.navigation_mode ?? "menu";
+        return (
+          mode === "menu" ||
+          mode === "submenu" ||
+          (mode === "hidden" && (!s.hidden_location || s.hidden_location === "main"))
+        );
+      });
+    }
+
+    const targetPage = pageOptions.find((p) => p.value === pageFilter);
+    if (!targetPage) return sections;
+
+    return sections.filter(
+      (s) =>
+        (s.navigation_mode === "page" && s.page_slug === targetPage.slug) ||
+        (s.navigation_mode === "hidden" &&
+          s.hidden_location === "page" &&
+          s.page_slug === targetPage.slug) ||
+        (s.navigation_mode === "hidden" &&
+          s.hidden_location === "parent" &&
+          s.hidden_parent_id === targetPage.id),
+    );
+  }, [sections, pageFilter, pageOptions]);
+
+  // Visible section ids drive both DnD sorting and the per-card up/down arrows
+  // so reordering stays scoped to what the active filter actually shows.
+  const visibleSectionIds = useMemo(
+    () => filteredSections.map((s) => s.id),
+    [filteredSections],
+  );
+
+  // If the page backing the active filter disappears (deleted / mode changed),
+  // fall back to "all" so the trigger never shows a stale/blank value.
+  useEffect(() => {
+    if (pageFilter !== "all" && pageFilter !== "main") {
+      const stillExists = pageOptions.some((p) => p.value === pageFilter);
+      if (!stillExists) setPageFilter("all");
+    }
+  }, [pageFilter, pageOptions]);
+
+  const allExpanded =
+    filteredSections.length > 0 &&
+    filteredSections.every((s) => expandedIds.has(s.id));
+
+  const handleToggleExpandAll = useCallback(() => {
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (allExpanded) {
+        filteredSections.forEach((s) => next.delete(s.id));
+      } else {
+        filteredSections.forEach((s) => next.add(s.id));
+      }
+      return next;
+    });
+  }, [allExpanded, filteredSections]);
+
+  const handleExpandedChange = useCallback((id: string, open: boolean) => {
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (open) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }, []);
 
   const handleExport = useCallback(() => {
     const currentSections = storeApi.getState().page?.sections ?? [];
@@ -598,7 +702,9 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
       const { active, over } = event;
       if (!over || active.id === over.id) return;
 
-      const ids = sections.map((s) => s.id);
+      // Reorder against the full section list so dropping next to a visible
+      // (filtered) neighbour still yields a valid global order.
+      const ids = (storeApi.getState().page?.sections ?? []).map((s) => s.id);
       const oldIndex = ids.indexOf(active.id as string);
       const newIndex = ids.indexOf(over.id as string);
       if (oldIndex === -1 || newIndex === -1) return;
@@ -608,7 +714,7 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
       reordered.splice(newIndex, 0, active.id as string);
       storeApi.getState().reorderSections(reordered);
     },
-    [sections, storeApi],
+    [storeApi],
   );
 
   const handleAdd = useCallback(
@@ -652,8 +758,7 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <p className="text-xs text-muted-foreground">{sections.length} section{sections.length !== 1 ? "s" : ""}</p>
+      <div className="flex items-center justify-end">
         <div className="flex items-center gap-1">
           <Button
             size="sm"
@@ -688,21 +793,67 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
         </div>
       </div>
 
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-        <SortableContext items={sections.map((s) => s.id)} strategy={verticalListSortingStrategy}>
-          <div className="space-y-2">
-            {page && sections.map((section) => (
-              <SortableSectionCard
-                key={section.id}
-                section={section}
-                page={page}
-                storeApi={storeApi}
-                pageId={pageId}
-              />
+      {/* Page filter + expand/collapse-all + filtered count */}
+      <div className="flex items-center gap-2">
+        <Filter className="h-4 w-4 text-muted-foreground shrink-0" />
+        <Select value={pageFilter} onValueChange={(v) => { setPageFilter(v ?? "all"); }}>
+          <SelectTrigger className="h-8 flex-1">
+            <SelectValue placeholder="Filter by page" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Pages</SelectItem>
+            <SelectItem value="main">Main Page</SelectItem>
+            {pageOptions.map((p) => (
+              <SelectItem key={p.id} value={p.value}>/{p.slug}</SelectItem>
             ))}
-          </div>
-        </SortableContext>
-      </DndContext>
+          </SelectContent>
+        </Select>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={handleToggleExpandAll}
+          disabled={filteredSections.length === 0}
+          className="h-8 px-2"
+          title={allExpanded ? "Collapse all sections" : "Expand all sections"}
+          aria-label={allExpanded ? "Collapse all sections" : "Expand all sections"}
+        >
+          {allExpanded ? (
+            <ChevronsDownUp className="h-4 w-4" />
+          ) : (
+            <ChevronsUpDown className="h-4 w-4" />
+          )}
+        </Button>
+        <span className="text-xs text-muted-foreground whitespace-nowrap">
+          {filteredSections.length === sections.length
+            ? `${sections.length.toString()} section${sections.length !== 1 ? "s" : ""}`
+            : `${filteredSections.length.toString()} of ${sections.length.toString()}`}
+        </span>
+      </div>
+
+      {filteredSections.length === 0 ? (
+        <Card className="p-6 text-center">
+          <p className="text-sm text-muted-foreground">No sections on this page</p>
+        </Card>
+      ) : (
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+          <SortableContext items={visibleSectionIds} strategy={verticalListSortingStrategy}>
+            <div className="space-y-2">
+              {page && filteredSections.map((section) => (
+                <SortableSectionCard
+                  key={section.id}
+                  section={section}
+                  page={page}
+                  storeApi={storeApi}
+                  pageId={pageId}
+                  visibleSectionIds={visibleSectionIds}
+                  isExpanded={expandedIds.has(section.id)}
+                  onExpandedChange={(open) => { handleExpandedChange(section.id, open); }}
+                />
+              ))}
+            </div>
+          </SortableContext>
+        </DndContext>
+      )}
 
       <AddSectionDialog open={addDialogOpen} onOpenChange={setAddDialogOpen} onAdd={handleAdd} />
     </div>
