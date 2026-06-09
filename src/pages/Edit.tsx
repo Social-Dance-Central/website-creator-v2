@@ -21,7 +21,7 @@ import type { EditorStoreApi } from "@/store";
 export default function Edit() {
   const navigate = useNavigate();
   const { pageId } = useParams<{ pageId: string }>();
-  const { setUser, setLoading, setInitialized, isInitialized } = useAuthStore();
+  const { setUser, setLoading, setInitialized, isInitialized, isAdmin } = useAuthStore();
   const [isAuthChecked, setIsAuthChecked] = useState(false);
   const [pages, setPages] = useState<PageSummary[]>([]);
 
@@ -126,12 +126,22 @@ export default function Edit() {
       <div className="flex items-center justify-center h-screen">
         <div className="text-center space-y-2">
           <p className="text-destructive font-medium">{pageError}</p>
-          <button
-            className="text-sm text-muted-foreground underline"
-            onClick={() => { if (pageId) { void loadPageById(pageId); } else { void loadPage(); } }}
-          >
-            Try again
-          </button>
+          <div className="flex items-center justify-center gap-4">
+            <button
+              className="text-sm text-muted-foreground underline"
+              onClick={() => { if (pageId) { void loadPageById(pageId); } else { void loadPage(); } }}
+            >
+              Try again
+            </button>
+            {isAdmin && (
+              <button
+                className="text-sm text-primary underline"
+                onClick={() => { void handleCreatePage(); }}
+              >
+                Create page
+              </button>
+            )}
+          </div>
         </div>
       </div>
     );

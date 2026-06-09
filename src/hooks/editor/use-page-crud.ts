@@ -1,7 +1,6 @@
 import { useState, useCallback, useRef } from "react";
-import { fetchPage, savePage as savePageQuery, createPage } from "@/lib/supabase/queries";
+import { fetchPage, savePage as savePageQuery } from "@/lib/supabase/queries";
 import { getSupabaseClient } from "@/lib/supabase/client";
-import { defaultSiteTitleFromEmail } from "@/lib/site-name";
 import { logger } from "@/lib/logger";
 import { useAuthStore } from "@/store";
 import type { EditorStoreApi } from "@/store/editor-store";
@@ -60,22 +59,32 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
         return;
       }
 
-      // First login (no pages yet): auto-create a default page named after the
-      // user (derived from their email), keeping the "my-site" slug.
-      const newId = await createPage({
-        title: defaultSiteTitleFromEmail(user.email),
-        slug: "my-site",
-      });
-      if (!newId) {
+      // Admins administer existing pages rather than owning their own. With no
+      // owned page, drop them into a random existing page (RLS lets admins read
+      // every page). Capped at 100 rows — picking among them is plenty to land
+      // the admin on real content; if the system has no pages at all, show a
+      // friendly empty state instead of auto-creating one.
+      const { data: anyRows, error: anyError } = await supabase
+        .from("pages_v2")
+        .select("id")
+        .limit(100);
+
+      if (anyError || anyRows.length === 0) {
+        setError("There are no pages yet. Create your first page to get started.");
+        return;
+      }
+
+      const randomRow = anyRows[Math.floor(Math.random() * anyRows.length)];
+      if (!randomRow) {
         setError("Failed to load page data. Please try refreshing.");
         return;
       }
 
-      const page = await fetchPage(newId);
+      const page = await fetchPage(String(randomRow.id));
       if (page) {
         store.getState().setPage(page);
       } else {
-        setError("Failed to load page data after creation. Please try refreshing.");
+        setError("Failed to load page data. Please try refreshing.");
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : typeof err === "object" && err !== null && "message" in err ? String((err as { message: unknown }).message) : String(err);
