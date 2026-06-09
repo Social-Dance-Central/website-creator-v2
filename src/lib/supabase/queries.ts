@@ -406,3 +406,58 @@ export async function removeCollaborator(collaboratorId: string): Promise<boolea
   }
   return !error;
 }
+
+// ---------------------------------------------------------------------------
+// Page ownership (admin-only transfer)
+// ---------------------------------------------------------------------------
+
+/** Result of the `transfer_page_ownership` RPC (jsonb). */
+export interface TransferOwnershipResult {
+  status: string;
+  user_id?: string;
+  email?: string;
+}
+
+/**
+ * Resolve a page's owner to an email via the admin-only `get_page_owner_email`
+ * RPC (SECURITY DEFINER reads auth.users, which the browser cannot). Returns the
+ * owner email, or null if missing / on error.
+ */
+export async function getPageOwnerEmail(pageId: string): Promise<string | null> {
+  const supabase = getSupabaseClient();
+  const response = await supabase.rpc("get_page_owner_email", {
+    p_page_id: pageId,
+  });
+
+  if (response.error) {
+    logger.error("Failed to get page owner email", { pageId, error: response.error.message });
+    return null;
+  }
+
+  return (response.data as string | null) ?? null;
+}
+
+/**
+ * Transfer a page to a new owner by email via the admin-only
+ * `transfer_page_ownership` RPC, which resolves the email to an auth user and
+ * reassigns owner_id with elevated privileges. Returns the parsed jsonb status
+ * object on success. Throws a friendly Error if the RPC rejects (e.g. caller is
+ * not an admin) so the caller can surface a toast.
+ */
+export async function transferPageOwnership(
+  pageId: string,
+  email: string,
+): Promise<TransferOwnershipResult> {
+  const supabase = getSupabaseClient();
+  const response = await supabase.rpc("transfer_page_ownership", {
+    p_page_id: pageId,
+    p_email: email,
+  });
+
+  if (response.error) {
+    logger.error("Failed to transfer page ownership", { pageId, error: response.error.message });
+    throw new Error("Couldn't transfer ownership. Please try again.");
+  }
+
+  return response.data as TransferOwnershipResult;
+}

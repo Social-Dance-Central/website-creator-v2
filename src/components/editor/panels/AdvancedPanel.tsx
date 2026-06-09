@@ -28,8 +28,9 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { GitBranch, Cookie, ImageIcon, Upload, Loader2, Check, X, Palette } from "lucide-react";
+import { GitBranch, Cookie, ImageIcon, Upload, Loader2, Check, X, Palette, UserCog } from "lucide-react";
 import { MediaMigrationSection } from "./MediaMigrationSection";
+import { getPageOwnerEmail, transferPageOwnership } from "@/lib/supabase/queries";
 import { convertV1FullPage, type FullPageImportResult } from "@/lib/v1-page-import";
 import { hslToHex } from "@/lib/colors";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
@@ -162,6 +163,65 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
     };
   }, [repoName]);
 
+  // Ownership transfer (admin-only panel). Resolve the current owner's email via
+  // the admin RPC (the browser cannot read auth.users itself), then allow handing
+  // the page to another registered user.
+  const pageId = page.id;
+  const [ownerEmail, setOwnerEmail] = useState<string | null>(null);
+  const [ownerLoading, setOwnerLoading] = useState(true);
+  const [newOwnerEmail, setNewOwnerEmail] = useState("");
+  const [transferring, setTransferring] = useState(false);
+  const [transferDialogOpen, setTransferDialogOpen] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    setOwnerLoading(true);
+    void getPageOwnerEmail(pageId)
+      .then((email) => {
+        if (!cancelled) setOwnerEmail(email);
+      })
+      .finally(() => {
+        if (!cancelled) setOwnerLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [pageId]);
+
+  const handleTransferOwnership = (): void => {
+    const email = newOwnerEmail.trim();
+    if (!email || transferring) return;
+    setTransferring(true);
+    void transferPageOwnership(pageId, email)
+      .then((result) => {
+        switch (result.status) {
+          case "ok":
+            toast.success(`Ownership transferred to ${result.email ?? email}.`);
+            setOwnerEmail(result.email ?? email);
+            if (result.user_id) updatePage({ owner_id: result.user_id });
+            setNewOwnerEmail("");
+            break;
+          case "user_not_found":
+            toast.error("No registered user with that email.");
+            break;
+          case "already_owner":
+            toast.info("That user already owns this page.");
+            break;
+          case "slug_conflict":
+            toast.error("That user already has a page with this URL slug. Change the slug first.");
+            break;
+          default:
+            toast.error("Couldn't transfer ownership. Please try again.");
+        }
+      })
+      .catch((err: unknown) => {
+        toast.error(err instanceof Error ? err.message : "Couldn't transfer ownership.");
+      })
+      .finally(() => {
+        setTransferring(false);
+      });
+  };
+
   const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>): void => {
     const file = e.target.files?.[0];
     // Reset so the same file can be re-selected later.
@@ -240,6 +300,75 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
               className="hidden"
               onChange={handleImportFile}
             />
+          </AccordionContent>
+        </AccordionItem>
+
+        {/* Ownership */}
+        <AccordionItem value="ownership" className="border rounded-lg px-3">
+          <AccordionTrigger className="text-sm font-medium py-3 hover:no-underline">
+            <span className="flex items-center gap-2">
+              <UserCog className="h-4 w-4 text-muted-foreground" />
+              Ownership
+            </span>
+          </AccordionTrigger>
+          <AccordionContent className="pb-4 space-y-3">
+            <div className="space-y-1">
+              <Label className="text-sm">Current owner</Label>
+              <p className="text-sm text-muted-foreground">
+                {ownerLoading ? (
+                  <span className="flex items-center gap-1.5">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    Loading…
+                  </span>
+                ) : (
+                  ownerEmail ?? "Unknown"
+                )}
+              </p>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="transfer-owner-email">Transfer to (email)</Label>
+              <Input
+                id="transfer-owner-email"
+                type="email"
+                value={newOwnerEmail}
+                onChange={(e) => { setNewOwnerEmail(e.target.value); }}
+                placeholder="new-owner@example.com"
+                autoComplete="off"
+              />
+              <p className="text-xs text-muted-foreground">
+                The email must belong to a registered user. The current owner loses
+                access once the page is transferred.
+              </p>
+            </div>
+            <AlertDialog open={transferDialogOpen} onOpenChange={setTransferDialogOpen}>
+              <AlertDialogTrigger render={
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  className="w-full"
+                  disabled={newOwnerEmail.trim() === "" || transferring}
+                >
+                  {transferring && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                  Transfer ownership
+                </Button>
+              } />
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Transfer this page to {newOwnerEmail.trim()}?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    {ownerEmail ? `${ownerEmail} will lose access to this page. ` : ""}
+                    If {newOwnerEmail.trim()} is a registered user, they become the new
+                    owner. This takes effect immediately.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleTransferOwnership}>
+                    Transfer
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </AccordionContent>
         </AccordionItem>
 
