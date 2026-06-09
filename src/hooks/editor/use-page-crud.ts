@@ -2,6 +2,7 @@ import { useState, useCallback, useRef } from "react";
 import { fetchPage, savePage as savePageQuery, createPage } from "@/lib/supabase/queries";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { logger } from "@/lib/logger";
+import { useAuthStore } from "@/store";
 import type { EditorStoreApi } from "@/store/editor-store";
 
 export interface UsePageCrudResult {
@@ -45,6 +46,16 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
         } else {
           setError("Failed to load page data. Please try refreshing.");
         }
+        return;
+      }
+
+      // No owned pages. Only admins may create pages, so non-admins (e.g.
+      // invited collaborators landing on the bare /edit route) get a friendly
+      // empty state instead of a failed auto-create against the RLS gate.
+      if (!useAuthStore.getState().isAdmin) {
+        setError(
+          "You don't have any pages yet. Ask an administrator to create one or invite you to edit a page.",
+        );
         return;
       }
 

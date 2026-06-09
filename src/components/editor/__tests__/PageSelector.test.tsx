@@ -21,6 +21,7 @@ function setup(overrides: Partial<ComponentProps<typeof PageSelector>> = {}) {
       onSelectPage={onSelectPage}
       onCreatePage={onCreatePage}
       hasUnsavedChanges={false}
+      canCreatePage
       {...overrides}
     />,
   );
@@ -39,6 +40,15 @@ describe("PageSelector", () => {
     await user.click(screen.getByRole("button", { name: /Home/ }));
     expect(await screen.findByText("About")).toBeInTheDocument();
     expect(screen.getByText("New Page")).toBeInTheDocument();
+  });
+
+  it("hides the New Page item when the user cannot create pages", async () => {
+    const user = userEvent.setup();
+    setup({ canCreatePage: false });
+    await user.click(screen.getByRole("button", { name: /Home/ }));
+    // Page list still renders, but no create affordance.
+    expect(await screen.findByText("About")).toBeInTheDocument();
+    expect(screen.queryByText("New Page")).not.toBeInTheDocument();
   });
 
   it("shows each page's role tag in the menu", async () => {
