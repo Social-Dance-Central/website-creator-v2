@@ -171,7 +171,7 @@ export function appPageToDbWrites(appPage: Page): PageDbWrites {
     "show_floating_cta", "floating_cta_label", "floating_cta_target",
     "floating_cta_type", "floating_cta_all_pages",
     "business_name", "business_tagline", "business_description", "business_email",
-    "business_phone", "business_address", "business_website",
+    "business_phone", "business_address", "business_website", "show_footer_branding",
     "enabled_languages", "language_switcher_position", "language_switcher_style",
     "language_switcher_text_color", "language_switcher_bg_color",
     "github_repo_name", "footer_links", "seo_keywords", "logo_alt", "page_views",
