@@ -8,6 +8,7 @@ interface MinimalLayoutProps {
   animationSpeedClass: string;
   fontHeading: string;
   headingColor: string;
+  taglineColor?: string;
   minimalBackgroundNode: React.ReactNode;
   heroLogoNode?: React.ReactNode;
   ctaNodeCentered: React.ReactNode;
@@ -24,6 +25,7 @@ export function MinimalLayout({
   animationSpeedClass,
   fontHeading,
   headingColor,
+  taglineColor,
   minimalBackgroundNode,
   heroLogoNode,
   ctaNodeCentered,
@@ -51,7 +53,7 @@ export function MinimalLayout({
         {page.tagline && (
           <p
             className={`text-lg md:text-xl text-white/80 mb-10 max-w-xl mx-auto ${animationClass} ${animationSpeedClass} ${showTagline ? "" : "sr-only"}`}
-            style={{ animationDelay: "0.2s" }}
+            style={{ animationDelay: "0.2s", color: taglineColor }}
           >
             {page.tagline}
           </p>

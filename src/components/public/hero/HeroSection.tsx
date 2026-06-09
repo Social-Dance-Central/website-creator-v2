@@ -82,6 +82,13 @@ export function HeroSection({
 
   const effectiveHeroImage = effectiveColors.heroImage;
 
+  // Per-hero text color overrides (fall back to the global heading / default white).
+  const headingColor = page.hero_title_color
+    ? toCSS(page.hero_title_color)
+    : toCSS(effectiveColors.heading);
+  const taglineColor = page.hero_tagline_color ? toCSS(page.hero_tagline_color) : undefined;
+  const infoColor = page.hero_info_color ? toCSS(page.hero_info_color) : undefined;
+
   // Determine if media is available
   const bgType = page.hero_background_type ?? "image";
   const hasMedia =
@@ -143,6 +150,7 @@ export function HeroSection({
       getAnimationSpeedClass={getAnimationSpeedClass}
       showLocation={showLocation}
       showDates={showDates}
+      infoColor={infoColor}
     />
   );
 
@@ -156,6 +164,7 @@ export function HeroSection({
       getAnimationSpeedClass={getAnimationSpeedClass}
       showLocation={showLocation}
       showDates={showDates}
+      infoColor={infoColor}
     />
   );
 
@@ -185,13 +194,13 @@ export function HeroSection({
     />
   );
 
-  const headingColor = toCSS(effectiveColors.heading);
-
   const textContentNodeLeft = (
     <HeroTextContent
       page={page}
       fontHeading={styleSettings.fontHeading}
       headingColor={headingColor}
+      taglineColor={taglineColor}
+      infoColor={infoColor}
       animationStyle={styleSettings.animationStyle}
       getAnimationSpeedClass={getAnimationSpeedClass}
       getCtaAnimationClass={getCtaAnimationClass}
@@ -212,6 +221,8 @@ export function HeroSection({
       page={page}
       fontHeading={styleSettings.fontHeading}
       headingColor={headingColor}
+      taglineColor={taglineColor}
+      infoColor={infoColor}
       animationStyle={styleSettings.animationStyle}
       getAnimationSpeedClass={getAnimationSpeedClass}
       getCtaAnimationClass={getCtaAnimationClass}
@@ -267,6 +278,7 @@ export function HeroSection({
           animationSpeedClass={animSpeedClass}
           fontHeading={styleSettings.fontHeading}
           headingColor={headingColor}
+          taglineColor={taglineColor}
           backgroundNode={backgroundNode}
           heroLogoNode={heroLogoNode}
           infoNodeCentered={infoNodeCentered}
@@ -317,6 +329,7 @@ export function HeroSection({
           animationSpeedClass={animSpeedClass}
           fontHeading={styleSettings.fontHeading}
           headingColor={headingColor}
+          taglineColor={taglineColor}
           effectiveHeroImage={effectiveHeroImage}
           backgroundNode={backgroundNode}
           heroLogoNode={heroLogoNode}
@@ -337,6 +350,7 @@ export function HeroSection({
           animationSpeedClass={animSpeedClass}
           fontHeading={styleSettings.fontHeading}
           headingColor={headingColor}
+          taglineColor={taglineColor}
           backgroundNode={backgroundNode}
           heroLogoNode={heroLogoNode}
           infoNode={infoNode}
@@ -356,6 +370,7 @@ export function HeroSection({
           animationSpeedClass={animSpeedClass}
           fontHeading={styleSettings.fontHeading}
           headingColor={headingColor}
+          taglineColor={taglineColor}
           minimalBackgroundNode={minimalBackgroundNode}
           heroLogoNode={heroLogoNode}
           ctaNodeCentered={ctaNodeCentered}
