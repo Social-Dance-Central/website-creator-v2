@@ -40,12 +40,15 @@ function basePage(overrides: Partial<Page> = {}): Page {
   } as Page;
 }
 
-function renderHero(page: Page) {
-  // useEffectiveColors is a pure mapping function (no React state), safe to call directly.
+// Wrapper component so useEffectiveColors is called inside a React component
+// (satisfies react-hooks/rules-of-hooks; the hook itself is a pure mapping).
+function Harness({ page }: { page: Page }) {
   const effectiveColors = useEffectiveColors(page);
-  return render(
-    <HeroSection page={page} effectiveColors={effectiveColors} styleSettings={STYLE} />,
-  );
+  return <HeroSection page={page} effectiveColors={effectiveColors} styleSettings={STYLE} />;
+}
+
+function renderHero(page: Page) {
+  return render(<Harness page={page} />);
 }
 
 describe("hero text color overrides — render", () => {
