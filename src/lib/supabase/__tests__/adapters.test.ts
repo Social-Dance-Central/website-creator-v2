@@ -671,6 +671,49 @@ describe("rpcResponseToAppPage — new parity fields round-trip", () => {
   });
 });
 
+describe("show_footer_branding round-trip", () => {
+  function makeAppPage(
+    showFooterBranding: boolean | undefined,
+  ): Parameters<typeof appPageToDbWrites>[0] {
+    return {
+      id: "page-fb",
+      owner_id: "user-fb",
+      slug: "footer-branding",
+      status: "draft",
+      hero_layout: "centered",
+      title: "Footer Branding",
+      show_footer_branding: showFooterBranding,
+      sections: [],
+    };
+  }
+
+  it("packs show_footer_branding into settings.settings jsonb when set to false", () => {
+    const { settings, page } = appPageToDbWrites(makeAppPage(false));
+    const inner = settings["settings"] as Record<string, unknown>;
+    expect(inner["show_footer_branding"]).toBe(false);
+    // Must not bleed into the page row
+    expect(page["show_footer_branding"]).toBeUndefined();
+  });
+
+  it("omits show_footer_branding from settings when undefined (defaults to shown)", () => {
+    const { settings } = appPageToDbWrites(makeAppPage(undefined));
+    const inner = settings["settings"] as Record<string, unknown>;
+    expect(inner["show_footer_branding"]).toBeUndefined();
+  });
+
+  it("reads show_footer_branding back from settings.settings jsonb", () => {
+    const base = makeRpcFullPage();
+    const rpc: RpcFullPage = {
+      ...base,
+      settings: {
+        ...base.settings!,
+        settings: { ...base.settings!.settings, show_footer_branding: false },
+      },
+    };
+    expect(rpcResponseToAppPage(rpc).show_footer_branding).toBe(false);
+  });
+});
+
 // ---------------------------------------------------------------------------
 // Edge cases: missing optional fields
 // ---------------------------------------------------------------------------

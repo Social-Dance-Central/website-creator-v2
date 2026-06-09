@@ -203,20 +203,22 @@ export function FooterSection({
           style={{ borderColor: effectiveColorBorder, color: effectiveColorSecondaryText }}
         >
           <p>© {new Date().getFullYear()} {page.business_name ?? page.title}</p>
-          <a
-            href="https://socialdancecentral.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 hover:opacity-80 transition-opacity"
-            style={{ color: effectiveColorSecondaryText }}
-          >
-            <img
-              src="/branding/sdc-symbol.png"
-              alt="Social Dance Central"
-              className="h-5 w-5 opacity-60"
-            />
-            <span>Powered by Social Dance Central</span>
-          </a>
+          {page.show_footer_branding !== false && (
+            <a
+              href="https://socialdancecentral.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+              style={{ color: effectiveColorSecondaryText }}
+            >
+              <img
+                src="/branding/sdc-symbol.png"
+                alt="Social Dance Central"
+                className="h-5 w-5 opacity-60"
+              />
+              <span>Powered by Social Dance Central</span>
+            </a>
+          )}
         </div>
       </div>
     </footer>
