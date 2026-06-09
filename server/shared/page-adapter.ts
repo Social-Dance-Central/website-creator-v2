@@ -134,6 +134,8 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     title_alignment: design["title_alignment"],
     title_color: design["title_color"],
     subtitle_color: design["subtitle_color"],
+    show_title: design["show_title"],
+    show_subtitle: design["show_subtitle"],
     gradient_start: design["gradient_start"],
     gradient_end: design["gradient_end"],
     overlay_opacity: design["overlay_opacity"],

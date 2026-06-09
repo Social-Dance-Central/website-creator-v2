@@ -163,7 +163,7 @@ export function SectionPagePreview({
         speedClass={getAnimationSpeedClass()}
       >
         <h2
-          className={`text-xl sm:text-2xl md:text-3xl font-bold ${section.description ? "mb-2" : "mb-6"} ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
+          className={`text-xl sm:text-2xl md:text-3xl font-bold ${section.show_subtitle !== false && section.description ? "mb-2" : "mb-6"} ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_title === false ? "sr-only" : ""}`}
           style={{
             animationDelay: "0s",
             fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
@@ -175,7 +175,7 @@ export function SectionPagePreview({
         {section.description && (
           <SafeHtml
             html={parseSimpleMarkdown(section.description)}
-            className={`text-sm sm:text-base md:text-lg opacity-80 mb-6 ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
+            className={`text-sm sm:text-base md:text-lg opacity-80 mb-6 ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_subtitle === false ? "sr-only" : ""}`}
             style={section.subtitle_color ? { color: toCSS(section.subtitle_color) } : undefined}
           />
         )}
