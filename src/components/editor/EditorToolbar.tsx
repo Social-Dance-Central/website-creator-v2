@@ -123,6 +123,7 @@ export function EditorToolbar({
               onSelectPage={onSelectPage}
               onCreatePage={onCreatePage}
               hasUnsavedChanges={saveStatus === "dirty"}
+              canCreatePage={isAdmin}
             />
             <Badge variant={roleBadge.variant} className="shrink-0 uppercase">
               {roleBadge.label}

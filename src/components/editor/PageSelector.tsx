@@ -35,6 +35,8 @@ interface PageSelectorProps {
   onSelectPage: (id: string) => void;
   onCreatePage: () => void;
   hasUnsavedChanges: boolean;
+  /** Whether the current user may create new pages (admins only). */
+  canCreatePage: boolean;
 }
 
 /** Pending navigation awaiting unsaved-changes confirmation. */
@@ -47,6 +49,7 @@ export function PageSelector({
   onSelectPage,
   onCreatePage,
   hasUnsavedChanges,
+  canCreatePage,
 }: PageSelectorProps) {
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
 
@@ -121,11 +124,13 @@ export function PageSelector({
               </DropdownMenuItem>
             );
           })}
-          {pages.length > 0 && <DropdownMenuSeparator />}
-          <DropdownMenuItem onClick={handleCreate} className="gap-2">
-            <Plus className="h-4 w-4 shrink-0" />
-            <span>New Page</span>
-          </DropdownMenuItem>
+          {pages.length > 0 && canCreatePage && <DropdownMenuSeparator />}
+          {canCreatePage && (
+            <DropdownMenuItem onClick={handleCreate} className="gap-2">
+              <Plus className="h-4 w-4 shrink-0" />
+              <span>New Page</span>
+            </DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
 

@@ -2,6 +2,9 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { usePageCrud } from "@/hooks/editor/use-page-crud";
 import { createEditorStore } from "@/store/editor-store";
+import { createPage, fetchPage } from "@/lib/supabase/queries";
+import { getSupabaseClient } from "@/lib/supabase/client";
+import { useAuthStore } from "@/store";
 import type { Page } from "@/types";
 
 // ── Mocks ───────────────────────────────────────────────────────────────────
@@ -19,6 +22,24 @@ vi.mock("@/lib/supabase/queries", () => ({
 vi.mock("@/lib/supabase/client", () => ({
   getSupabaseClient: vi.fn(),
 }));
+
+/**
+ * Build a minimal supabase client mock whose pages_v2 owner query resolves to
+ * `ownedRows`. Mirrors the chain used in loadPage:
+ *   from(...).select(...).eq(...).order(...).limit(...)
+ */
+function mockSupabaseWithOwnedPages(ownedRows: { id: string }[]) {
+  const builder = {
+    select: vi.fn().mockReturnThis(),
+    eq: vi.fn().mockReturnThis(),
+    order: vi.fn().mockReturnThis(),
+    limit: vi.fn().mockResolvedValue({ data: ownedRows, error: null }),
+  };
+  vi.mocked(getSupabaseClient).mockReturnValue({
+    auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: "u1" } } }) },
+    from: vi.fn().mockReturnValue(builder),
+  } as never);
+}
 
 function createTestPage(): Page {
   return {
@@ -97,5 +118,44 @@ describe("usePageCrud.savePage", () => {
 
     expect(outcome).toBe(false);
     expect(mockSavePageQuery).not.toHaveBeenCalled();
+  });
+});
+
+describe("usePageCrud.loadPage (no owned pages)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    useAuthStore.getState().reset();
+  });
+
+  it("does NOT auto-create and surfaces an empty-state error for non-admins", async () => {
+    mockSupabaseWithOwnedPages([]);
+    useAuthStore.getState().setAdmin(false);
+    const store = createEditorStore();
+
+    const { result } = renderHook(() => usePageCrud(store));
+
+    await act(async () => {
+      await result.current.loadPage();
+    });
+
+    expect(createPage).not.toHaveBeenCalled();
+    expect(result.current.error).toMatch(/don't have any pages yet/i);
+  });
+
+  it("auto-creates the default page for admins", async () => {
+    mockSupabaseWithOwnedPages([]);
+    useAuthStore.getState().setAdmin(true);
+    vi.mocked(createPage).mockResolvedValue("new-page-id");
+    vi.mocked(fetchPage).mockResolvedValue(createTestPage());
+    const store = createEditorStore();
+
+    const { result } = renderHook(() => usePageCrud(store));
+
+    await act(async () => {
+      await result.current.loadPage();
+    });
+
+    expect(createPage).toHaveBeenCalledWith({ title: "My Website", slug: "my-site" });
+    expect(result.current.error).toBeNull();
   });
 });
