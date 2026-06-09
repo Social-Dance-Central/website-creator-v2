@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef } from "react";
 import { fetchPage, savePage as savePageQuery, createPage } from "@/lib/supabase/queries";
 import { getSupabaseClient } from "@/lib/supabase/client";
+import { defaultSiteTitleFromEmail } from "@/lib/site-name";
 import { logger } from "@/lib/logger";
 import { useAuthStore } from "@/store";
 import type { EditorStoreApi } from "@/store/editor-store";
@@ -59,9 +60,12 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
         return;
       }
 
-      // First login (no pages yet): auto-create a default page. Keep the
-      // original "My Website" defaults + "my-site" slug for this first page.
-      const newId = await createPage({ title: "My Website", slug: "my-site" });
+      // First login (no pages yet): auto-create a default page named after the
+      // user (derived from their email), keeping the "my-site" slug.
+      const newId = await createPage({
+        title: defaultSiteTitleFromEmail(user.email),
+        slug: "my-site",
+      });
       if (!newId) {
         setError("Failed to load page data. Please try refreshing.");
         return;
