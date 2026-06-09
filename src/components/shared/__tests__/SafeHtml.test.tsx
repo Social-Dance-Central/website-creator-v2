@@ -2,7 +2,7 @@ import { render } from "@testing-library/react";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 
 describe("SafeHtml", () => {
-  it("isolates embed content in a shadow root", () => {
+  it("isolates embed content with a <style> block in a shadow root", () => {
     const { container } = render(
       <SafeHtml
         html={"<style>*{margin:0;padding:0}</style><div class='g-wrap'>hi</div>"}
@@ -12,8 +12,8 @@ describe("SafeHtml", () => {
     );
     const host = container.querySelector(".html-block-content") as HTMLElement;
     expect(host).toBeTruthy();
-    // Content lives inside the shadow tree, not the light DOM, so its CSS cannot
-    // leak out and break the rest of the page.
+    // A <style> can leak global CSS to the page, so the content is isolated in a
+    // shadow tree and the light DOM stays empty.
     expect(host.shadowRoot).toBeTruthy();
     expect(host.innerHTML).toBe("");
     expect(host.shadowRoot?.querySelector(".g-wrap")?.textContent).toBe("hi");
@@ -25,19 +25,82 @@ describe("SafeHtml", () => {
     expect(shadowStyles).toContain("*{margin:0;padding:0}");
   });
 
+  it("renders embed content without a <style> block in the light DOM", () => {
+    // No <style> means nothing can leak, so the content stays in the light DOM
+    // where page CSS (e.g. `prose`) styles it and sibling scripts can reach it.
+    const { container } = render(
+      <SafeHtml html={"<div id='widget'>hi</div>"} mode="embed" className="html-block-content" />,
+    );
+    const host = container.querySelector(".html-block-content") as HTMLElement;
+    expect(host.shadowRoot).toBeNull();
+    expect(host.querySelector("#widget")?.textContent).toBe("hi");
+    // Reachable via a document-level query, which is what a script paired with a
+    // placeholder element in a Script/Shortcode block relies on.
+    expect(container.querySelector("#widget")).toBeTruthy();
+  });
+
+  it("treats a stray '<style' in an attribute value as light-DOM content, not a style block", () => {
+    // Only a real <style> element should trigger isolation; an attribute value
+    // that merely contains the substring must stay in the light DOM.
+    const { container } = render(
+      <SafeHtml html={"<div id='w' title='<style'>hi</div>"} mode="embed" />,
+    );
+    const host = container.firstElementChild as HTMLElement;
+    expect(host.shadowRoot).toBeNull();
+    expect(container.querySelector("#w")?.textContent).toBe("hi");
+  });
+
+  it("does not force html-block media sizing onto embeds without the html-block-content class", () => {
+    const { container } = render(
+      <SafeHtml html={"<style>.x{color:red}</style><div class='x'>y</div>"} mode="embed" />,
+    );
+    const host = container.firstElementChild as HTMLElement;
+    const baseline = host.shadowRoot?.querySelector("style")?.textContent ?? "";
+    // Script/Shortcode embeds (no html-block-content class) must keep their
+    // authored media size, so the 16:9/full-width rules are not injected.
+    expect(baseline).toContain(":host{display:block}");
+    expect(baseline).not.toContain("aspect-ratio");
+  });
+
+  it("injects html-block media sizing only when the host carries html-block-content", () => {
+    const { container } = render(
+      <SafeHtml
+        html={"<style>.x{color:red}</style><div class='x'>y</div>"}
+        mode="embed"
+        className="html-block-content"
+      />,
+    );
+    const host = container.querySelector(".html-block-content") as HTMLElement;
+    const baseline = host.shadowRoot?.querySelector("style")?.textContent ?? "";
+    expect(baseline).toContain("aspect-ratio:16/9");
+  });
+
+  it("strips scripts from embed content in the light-DOM path", () => {
+    const { container } = render(
+      <SafeHtml html={"<script>evil()</script><span>ok</span>"} mode="embed" />,
+    );
+    const host = container.firstElementChild as HTMLElement;
+    expect(host.shadowRoot).toBeNull();
+    expect(host.querySelector("script")).toBeNull();
+    expect(host.textContent).toContain("ok");
+  });
+
+  it("strips scripts from embed content in the shadow path", () => {
+    const { container } = render(
+      <SafeHtml
+        html={"<style>.a{color:red}</style><script>evil()</script><span>ok</span>"}
+        mode="embed"
+      />,
+    );
+    const host = container.firstElementChild as HTMLElement;
+    expect(host.shadowRoot?.querySelector("script")).toBeNull();
+    expect(host.shadowRoot?.textContent).toContain("ok");
+  });
+
   it("renders strict content in the light DOM (no shadow root)", () => {
     const { container } = render(<SafeHtml html="<p>Hello</p>" mode="strict" />);
     const host = container.firstElementChild as HTMLElement;
     expect(host.shadowRoot).toBeNull();
     expect(host.innerHTML).toBe("<p>Hello</p>");
-  });
-
-  it("strips scripts from embed content before isolating it", () => {
-    const { container } = render(
-      <SafeHtml html={"<script>evil()</script><span>ok</span>"} mode="embed" />,
-    );
-    const host = container.firstElementChild as HTMLElement;
-    expect(host.shadowRoot?.querySelector("script")).toBeNull();
-    expect(host.shadowRoot?.textContent).toContain("ok");
   });
 });

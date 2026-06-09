@@ -8,25 +8,34 @@ interface SafeHtmlProps {
   style?: CSSProperties;
 }
 
-// Baseline injected into every embed shadow root. The `.html-block-content`
-// rules in index.css can't reach into the shadow tree, so the responsive-media
-// sizing is re-declared here (mirrors src/index.css). Inherited properties
-// (font-family, color, font-size, line-height) still cross the shadow boundary
-// from the host, so plain text keeps the page font and color.
-const EMBED_SHADOW_BASELINE = `
-:host{display:block}
+// Responsive-media sizing for HTML Block embeds, mirroring the
+// `.html-block-content` rules in src/index.css. Page CSS can't cross the shadow
+// boundary, so these are re-declared inside the shadow root — but only for HTML
+// Block embeds (see EmbedShadow), so Script/Shortcode embeds keep the authored
+// size of their iframes/videos as they did before.
+const HTML_BLOCK_MEDIA_CSS = `
 iframe,video,embed,object{max-width:100%;width:100%;height:auto;aspect-ratio:16/9}
 img{max-width:100%;height:auto}
 `;
 
-// Renders sanitized embed HTML inside an open shadow root so its <style> blocks
-// are fully isolated: page CSS (Tailwind layers, resets) can't reach in, and the
-// embed's CSS (e.g. a global `*{margin:0}` reset) can't leak out and break the
-// rest of the page. Shadow DOM is isolation only — content is still run through
+// Renders already-sanitized embed HTML inside an open shadow root so its <style>
+// blocks can't leak out and restyle the rest of the page (Tailwind v4 @layer
+// means an unlayered global reset like `*{margin:0}` would otherwise beat all
+// utilities page-wide). Only used when the embed actually ships a <style>; see
+// SafeHtml. Shadow DOM is isolation only — `clean` is already run through
 // sanitizeEmbed, so scripts/handlers stay stripped and iframes host-restricted.
-function EmbedShadow({ html, className, style }: Omit<SafeHtmlProps, "mode">) {
+function EmbedShadow({
+  clean,
+  className,
+  style,
+}: {
+  clean: string;
+  className?: string;
+  style?: CSSProperties;
+}) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const clean = sanitizeEmbed(html);
+  const isHtmlBlock = (className ?? "").split(/\s+/).includes("html-block-content");
+  const baseline = `:host{display:block}${isHtmlBlock ? HTML_BLOCK_MEDIA_CSS : ""}`;
 
   useEffect(() => {
     const host = hostRef.current;
@@ -34,15 +43,27 @@ function EmbedShadow({ html, className, style }: Omit<SafeHtmlProps, "mode">) {
     // `??` keeps this idempotent under StrictMode's double-invoke and re-renders;
     // attachShadow throws if a shadow root already exists.
     const root = host.shadowRoot ?? host.attachShadow({ mode: "open" });
-    root.innerHTML = `<style>${EMBED_SHADOW_BASELINE}</style>${clean}`;
-  }, [clean]);
+    root.innerHTML = `<style>${baseline}</style>${clean}`;
+  }, [clean, baseline]);
 
   return <div ref={hostRef} className={className} style={style} />;
 }
 
 export function SafeHtml({ html, mode = "strict", className, style }: SafeHtmlProps) {
   if (mode === "embed") {
-    return <EmbedShadow html={html} className={className} style={style} />;
+    const clean = sanitizeEmbed(html);
+    // A <style> block is the only thing that can leak global CSS out to the page,
+    // so isolate in a shadow root only when one is present. Otherwise render in
+    // the light DOM, where page CSS (e.g. `prose`, `.html-block-content`) styles
+    // the content and sibling scripts in Script/Shortcode sections can still
+    // reach it via document.getElementById/querySelector. (A Script/Shortcode
+    // embed that ships both a <style> and a script targeting its own markup is
+    // the one case still isolated — the inherent trade-off of containing the
+    // style.) Match the opening tag, not a stray `<style` in an attribute value.
+    if (/<style[\s>]/i.test(clean)) {
+      return <EmbedShadow clean={clean} className={className} style={style} />;
+    }
+    return <div className={className} style={style} dangerouslySetInnerHTML={{ __html: clean }} />;
   }
   const clean = mode === "strict" ? sanitizeStrict(html) : sanitizePermissive(html);
   return <div className={className} style={style} dangerouslySetInnerHTML={{ __html: clean }} />;
