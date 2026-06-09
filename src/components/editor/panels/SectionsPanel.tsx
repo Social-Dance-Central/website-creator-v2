@@ -307,11 +307,12 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
                   <span className="truncate">Under: <strong>{submenuParent?.label ?? "Unknown"}</strong></span>
                 )}
                 {isHiddenOnParent && (
-                  <span className="truncate">On page: <strong>/{hiddenParent?.page_slug}</strong></span>
+                  <span className="truncate">On page: <strong>{hiddenParent ? `/${hiddenParent.page_slug}` : "Unknown"}</strong></span>
                 )}
                 <button
                   onClick={() => { upSection({ navigation_mode: "menu", parent_section_id: undefined, hidden_location: undefined, hidden_parent_id: undefined }); }}
                   className="ml-1 hover:text-destructive transition-colors shrink-0"
+                  aria-label="Remove from parent"
                   title="Remove from parent"
                 >
                   ✕
