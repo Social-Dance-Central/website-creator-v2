@@ -10,6 +10,8 @@ interface HeroInfoLineProps {
   getAnimationSpeedClass: () => string;
   showLocation?: boolean;
   showDates?: boolean;
+  /** Custom color for the location/date text + icons. Undefined keeps the default white. */
+  infoColor?: string;
 }
 
 function formatDate(date: string): string {
@@ -29,11 +31,12 @@ export function HeroInfoLine({
   getAnimationSpeedClass,
   showLocation = true,
   showDates = true,
+  infoColor,
 }: HeroInfoLineProps) {
   return (
     <div
       className={`flex flex-wrap items-center ${centered ? "justify-center" : "justify-start"} gap-6 mb-10 text-white/90 ${animationStyle !== "none" ? "animate-fade-in-up" : ""} ${getAnimationSpeedClass()}`}
-      style={{ animationDelay: "0.3s" }}
+      style={{ animationDelay: "0.3s", color: infoColor }}
     >
       {locationText && (
         <div className={`flex items-center gap-2 ${showLocation ? "" : "sr-only"}`}>

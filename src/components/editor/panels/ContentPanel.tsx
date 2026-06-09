@@ -21,7 +21,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { ColorPickerPopover } from "@/components/editor/shared/ColorPickerPopover";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
+import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
+import { hslToHex } from "@/lib/colors";
 import type { Page, Translation } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -76,6 +79,11 @@ export function ContentPanel({ page, storeApi }: ContentPanelProps) {
 
   const heroLayout = page.hero_layout ?? "centered";
   const supportsMediaCard = ["split", "right", "stacked"].includes(heroLayout);
+
+  // Per-hero text color pickers (title falls back to the heading token; tagline
+  // and location/dates default to white in the renderers).
+  const effectiveColors = useEffectiveColors(page);
+  const toHexDefault = (c: string) => (c.startsWith("#") ? c : hslToHex(c));
 
   return (
     <Accordion multiple defaultValue={["hero-layout", "hero-display", "hero-text"]} className="w-full">
@@ -182,32 +190,65 @@ export function ContentPanel({ page, storeApi }: ContentPanelProps) {
         <AccordionContent className="space-y-3">
           <div className="space-y-2">
             <Label htmlFor="title">Title</Label>
-            <Input
-              id="title"
-              value={tv("title")}
-              onChange={(e) => { setT("title", e.target.value); }}
-              placeholder="My Amazing Dance Event"
-            />
+            <div className="flex items-center gap-2">
+              <Input
+                id="title"
+                value={tv("title")}
+                onChange={(e) => { setT("title", e.target.value); }}
+                placeholder="My Amazing Dance Event"
+                className="flex-1"
+              />
+              <ColorPickerPopover
+                value={page.hero_title_color || undefined}
+                defaultColor={toHexDefault(effectiveColors.heading)}
+                onChange={(color) => { up({ hero_title_color: color }); }}
+                onReset={() => { up({ hero_title_color: "" }); }}
+                label="Title color"
+                size="md"
+              />
+            </div>
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="tagline">Tagline</Label>
-            <Input
-              id="tagline"
-              value={tv("tagline")}
-              onChange={(e) => { setT("tagline", e.target.value); }}
-              placeholder="An unforgettable experience"
-            />
+            <div className="flex items-center gap-2">
+              <Input
+                id="tagline"
+                value={tv("tagline")}
+                onChange={(e) => { setT("tagline", e.target.value); }}
+                placeholder="An unforgettable experience"
+                className="flex-1"
+              />
+              <ColorPickerPopover
+                value={page.hero_tagline_color || undefined}
+                defaultColor="#FFFFFF"
+                onChange={(color) => { up({ hero_tagline_color: color }); }}
+                onReset={() => { up({ hero_tagline_color: "" }); }}
+                label="Tagline color"
+                size="md"
+              />
+            </div>
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="location_text">Location</Label>
-            <Input
-              id="location_text"
-              value={tv("location_text")}
-              onChange={(e) => { setT("location_text", e.target.value); }}
-              placeholder="Barcelona, Spain"
-            />
+            <div className="flex items-center gap-2">
+              <Input
+                id="location_text"
+                value={tv("location_text")}
+                onChange={(e) => { setT("location_text", e.target.value); }}
+                placeholder="Barcelona, Spain"
+                className="flex-1"
+              />
+              <ColorPickerPopover
+                value={page.hero_info_color || undefined}
+                defaultColor="#FFFFFF"
+                onChange={(color) => { up({ hero_info_color: color }); }}
+                onReset={() => { up({ hero_info_color: "" }); }}
+                label="Location & dates color"
+                size="md"
+              />
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">

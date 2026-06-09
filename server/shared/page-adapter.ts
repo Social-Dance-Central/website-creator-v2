@@ -221,6 +221,9 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     hero_overlay_opacity: heroContent["hero_overlay_opacity"] as number | undefined,
     hero_shadow_enabled: heroContent["hero_shadow_enabled"] as boolean | undefined,
     hero_shadow_intensity: heroContent["hero_shadow_intensity"] as string | undefined,
+    hero_title_color: heroContent["hero_title_color"] as string | undefined,
+    hero_tagline_color: heroContent["hero_tagline_color"] as string | undefined,
+    hero_info_color: heroContent["hero_info_color"] as string | undefined,
 
     // Social links
     social_links: page.social_links,

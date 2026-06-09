@@ -9,6 +9,10 @@ interface HeroTextContentProps {
   page: Page;
   fontHeading: string;
   headingColor: string;
+  /** Custom tagline color. Undefined keeps the default white. */
+  taglineColor?: string;
+  /** Custom location/date color, forwarded to HeroInfoLine. */
+  infoColor?: string;
   animationStyle: string;
   getAnimationSpeedClass: () => string;
   getCtaAnimationClass: () => string;
@@ -29,6 +33,8 @@ export function HeroTextContent({
   page,
   fontHeading,
   headingColor,
+  taglineColor,
+  infoColor,
   animationStyle,
   getAnimationSpeedClass,
   getCtaAnimationClass,
@@ -59,7 +65,7 @@ export function HeroTextContent({
       {page.tagline && (
         <p
           className={`text-lg md:text-xl text-white/90 mb-8 ${aligned === "right" ? "ml-auto" : ""} max-w-lg drop-shadow-md ${animClass} ${speedClass} ${showTagline ? "" : "sr-only"}`}
-          style={{ animationDelay: "0.2s" }}
+          style={{ animationDelay: "0.2s", color: taglineColor }}
         >
           {page.tagline}
         </p>
@@ -74,6 +80,7 @@ export function HeroTextContent({
         getAnimationSpeedClass={getAnimationSpeedClass}
         showLocation={showLocation}
         showDates={showDates}
+        infoColor={infoColor}
       />
 
       <div
