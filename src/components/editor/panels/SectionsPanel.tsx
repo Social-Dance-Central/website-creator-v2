@@ -307,7 +307,7 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
                   <span className="truncate">Under: <strong>{submenuParent?.label ?? "Unknown"}</strong></span>
                 )}
                 {isHiddenOnParent && (
-                  <span className="truncate">On page: <strong>{hiddenParent ? `/${hiddenParent.page_slug}` : "Unknown"}</strong></span>
+                  <span className="truncate">On page: <strong>{hiddenParent?.page_slug ? `/${hiddenParent.page_slug}` : "Unknown"}</strong></span>
                 )}
                 <button
                   onClick={() => { upSection({ navigation_mode: "menu", parent_section_id: undefined, hidden_location: undefined, hidden_parent_id: undefined }); }}
