@@ -8,6 +8,7 @@ interface CenteredLayoutProps {
   animationSpeedClass: string;
   fontHeading: string;
   headingColor: string;
+  taglineColor?: string;
   backgroundNode: React.ReactNode;
   heroLogoNode?: React.ReactNode;
   infoNodeCentered: React.ReactNode;
@@ -26,6 +27,7 @@ export function CenteredLayout({
   animationSpeedClass,
   fontHeading,
   headingColor,
+  taglineColor,
   backgroundNode,
   heroLogoNode,
   infoNodeCentered,
@@ -55,7 +57,7 @@ export function CenteredLayout({
         {page.tagline && (
           <p
             className={`text-xl md:text-2xl text-white/90 mb-8 max-w-2xl mx-auto drop-shadow-md ${animationClass} ${animationSpeedClass} ${showTagline ? "" : "sr-only"}`}
-            style={{ animationDelay: "0.2s" }}
+            style={{ animationDelay: "0.2s", color: taglineColor }}
           >
             {page.tagline}
           </p>

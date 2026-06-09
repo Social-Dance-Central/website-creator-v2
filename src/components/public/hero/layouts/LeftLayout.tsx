@@ -8,6 +8,7 @@ interface LeftLayoutProps {
   animationSpeedClass: string;
   fontHeading: string;
   headingColor: string;
+  taglineColor?: string;
   backgroundNode: React.ReactNode;
   heroLogoNode?: React.ReactNode;
   infoNode: React.ReactNode;
@@ -25,6 +26,7 @@ export function LeftLayout({
   animationSpeedClass,
   fontHeading,
   headingColor,
+  taglineColor,
   backgroundNode,
   heroLogoNode,
   infoNode,
@@ -54,7 +56,7 @@ export function LeftLayout({
           {page.tagline && (
             <p
               className={`text-lg md:text-xl text-white/90 mb-8 drop-shadow-md ${animationClass} ${animationSpeedClass} ${showTagline ? "" : "sr-only"}`}
-              style={{ animationDelay: "0.2s" }}
+              style={{ animationDelay: "0.2s", color: taglineColor }}
             >
               {page.tagline}
             </p>

@@ -144,6 +144,8 @@ describe("dbSectionToApp", () => {
         title_alignment: "center",
         title_color: "#ff0000",
         subtitle_color: "#00ff00",
+        show_title: false,
+        show_subtitle: false,
         gradient_start: "#fff",
         gradient_end: "#000",
         overlay_opacity: 0.5,
@@ -162,6 +164,8 @@ describe("dbSectionToApp", () => {
     expect(app.title_alignment).toBe("center");
     expect(app.title_color).toBe("#ff0000");
     expect(app.subtitle_color).toBe("#00ff00");
+    expect(app.show_title).toBe(false);
+    expect(app.show_subtitle).toBe(false);
     expect(app.gradient_start).toBe("#fff");
     expect(app.gradient_end).toBe("#000");
     expect(app.overlay_opacity).toBe(0.5);
@@ -244,6 +248,8 @@ describe("appSectionToDb", () => {
         title_alignment: "right",
         title_color: "#ff0000",
         subtitle_color: "#00ff00",
+        show_title: false,
+        show_subtitle: false,
         divider_type: "zigzag",
         divider_intensity: "strong",
       }),
@@ -252,6 +258,8 @@ describe("appSectionToDb", () => {
     expect(db.design["title_alignment"]).toBe("right");
     expect(db.design["title_color"]).toBe("#ff0000");
     expect(db.design["subtitle_color"]).toBe("#00ff00");
+    expect(db.design["show_title"]).toBe(false);
+    expect(db.design["show_subtitle"]).toBe(false);
     expect(db.design["divider_type"]).toBe("zigzag");
     expect(db.design["divider_intensity"]).toBe("strong");
   });
@@ -668,6 +676,49 @@ describe("rpcResponseToAppPage — new parity fields round-trip", () => {
     expect(readBack.color_hero_overlay).toBe("#ccddee");
     expect(readBack.color_button_text).toBe("#ddeeff");
     expect(readBack.color_link).toBe("#eeffaa");
+  });
+});
+
+describe("show_footer_branding round-trip", () => {
+  function makeAppPage(
+    showFooterBranding: boolean | undefined,
+  ): Parameters<typeof appPageToDbWrites>[0] {
+    return {
+      id: "page-fb",
+      owner_id: "user-fb",
+      slug: "footer-branding",
+      status: "draft",
+      hero_layout: "centered",
+      title: "Footer Branding",
+      show_footer_branding: showFooterBranding,
+      sections: [],
+    };
+  }
+
+  it("packs show_footer_branding into settings.settings jsonb when set to false", () => {
+    const { settings, page } = appPageToDbWrites(makeAppPage(false));
+    const inner = settings["settings"] as Record<string, unknown>;
+    expect(inner["show_footer_branding"]).toBe(false);
+    // Must not bleed into the page row
+    expect(page["show_footer_branding"]).toBeUndefined();
+  });
+
+  it("omits show_footer_branding from settings when undefined (defaults to shown)", () => {
+    const { settings } = appPageToDbWrites(makeAppPage(undefined));
+    const inner = settings["settings"] as Record<string, unknown>;
+    expect(inner["show_footer_branding"]).toBeUndefined();
+  });
+
+  it("reads show_footer_branding back from settings.settings jsonb", () => {
+    const base = makeRpcFullPage();
+    const rpc: RpcFullPage = {
+      ...base,
+      settings: {
+        ...base.settings!,
+        settings: { ...base.settings!.settings, show_footer_branding: false },
+      },
+    };
+    expect(rpcResponseToAppPage(rpc).show_footer_branding).toBe(false);
   });
 });
 

@@ -8,12 +8,14 @@ interface ShortcodeSectionProps {
   shortcodeContent?: string;
   alignment?: string;
   isHalfWidth?: boolean;
+  isFullWidth?: boolean;
 }
 
 export default function ShortcodeSection({
   shortcodeContent,
   alignment = "center",
   isHalfWidth = false,
+  isFullWidth = false,
 }: ShortcodeSectionProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -58,12 +60,14 @@ export default function ShortcodeSection({
 
   const overflowClass = isHalfWidth ? "overflow-hidden w-full" : "";
 
-  const wrapperClass = isOriginal
+  const wrapperClass = isOriginal || isFullWidth
     ? overflowClass
     : `flex ${alignmentClass} ${overflowClass}`.trim();
-  const containerClass = isOriginal
-    ? `shortcode-container ${isHalfWidth ? "w-full" : ""}`.trim()
-    : "shortcode-container max-w-4xl";
+  const containerClass = isFullWidth
+    ? "shortcode-container w-full"
+    : isOriginal
+      ? `shortcode-container ${isHalfWidth ? "w-full" : ""}`.trim()
+      : "shortcode-container max-w-4xl";
 
   const nonScriptContent = shortcodeContent.replace(/<script[\s\S]*?<\/script>/gi, "");
 

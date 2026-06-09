@@ -74,6 +74,8 @@ import {
   Filter,
   ChevronsUpDown,
   ChevronsDownUp,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
@@ -298,6 +300,16 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
                         <AlignRight className="h-3.5 w-3.5" />
                       </ToggleGroupItem>
                     </ToggleGroup>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => { upSection({ show_title: section.show_title === false }); }}
+                      className="h-8 w-8 shrink-0 text-muted-foreground hover:text-foreground"
+                      aria-label={section.show_title === false ? "Show title" : "Hide title"}
+                      title={section.show_title === false ? "Show title" : "Hide title"}
+                    >
+                      {section.show_title === false ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </Button>
                   </div>
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
@@ -314,6 +326,16 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
                         onReset={() => { upSection({ subtitle_color: "" }); }}
                         label="Subtitle color"
                       />
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => { upSection({ show_subtitle: section.show_subtitle === false }); }}
+                        className="h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground"
+                        aria-label={section.show_subtitle === false ? "Show subtitle" : "Hide subtitle"}
+                        title={section.show_subtitle === false ? "Show subtitle" : "Hide subtitle"}
+                      >
+                        {section.show_subtitle === false ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                      </Button>
                     </div>
                     <p className="text-[10px] text-muted-foreground/60">
                       **bold**, *italic*, [link](url)

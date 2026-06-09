@@ -82,7 +82,7 @@ export function HalfWidthRow({
               speedClass={getAnimationSpeedClass()}
             >
               <h2
-                className={`text-lg sm:text-xl md:text-2xl font-bold ${section.description ? "mb-2" : "mb-4"} ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
+                className={`text-lg sm:text-xl md:text-2xl font-bold ${section.show_subtitle !== false && section.description ? "mb-2" : "mb-4"} ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_title === false ? "sr-only" : ""}`}
                 style={{
                   animationDelay: "0s",
                   fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
@@ -94,7 +94,7 @@ export function HalfWidthRow({
               {section.description && (
                 <SafeHtml
                   html={parseSimpleMarkdown(section.description)}
-                  className={`text-sm opacity-80 mb-4 ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
+                  className={`text-sm opacity-80 mb-4 ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_subtitle === false ? "sr-only" : ""}`}
                   style={section.subtitle_color ? { color: toCSS(section.subtitle_color) } : undefined}
                 />
               )}

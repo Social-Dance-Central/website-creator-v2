@@ -64,6 +64,8 @@ const baseSectionFields = {
   title_alignment: z.enum(["left", "center", "right"]).optional(),
   title_color: z.string().optional(),
   subtitle_color: z.string().optional(),
+  show_title: z.boolean().optional(),
+  show_subtitle: z.boolean().optional(),
   background_type: backgroundTypeSchema.optional(),
   background_color: z.string().optional(),
   gradient_start: z.string().optional(),

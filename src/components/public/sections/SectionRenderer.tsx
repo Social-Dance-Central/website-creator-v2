@@ -86,6 +86,7 @@ export function SectionRenderer({
   onBlogNavigate,
 }: SectionRendererProps) {
   const c = getContent(section);
+  const isFullWidth = section.layout === "full-width";
 
   function renderContent() {
     switch (section.type) {
@@ -269,6 +270,7 @@ export function SectionRenderer({
           <TicketTailorSection
             ticketTailorShortcode={str(c.ticketTailorShortcode)}
             alignment={str(c.ticketTailorAlignment)}
+            isFullWidth={isFullWidth}
           />
         );
 
@@ -278,6 +280,7 @@ export function SectionRenderer({
             title={str(c.title)}
             htmlContent={str(c.htmlContent)}
             alignment={str(c.htmlBlockAlignment)}
+            isFullWidth={isFullWidth}
           />
         );
 
@@ -287,6 +290,7 @@ export function SectionRenderer({
             scriptContent={str(c.scriptContent)}
             alignment={str(c.scriptAlignment)}
             isHalfWidth={isHalfWidth}
+            isFullWidth={isFullWidth}
           />
         );
 
@@ -296,6 +300,7 @@ export function SectionRenderer({
             shortcodeContent={str(c.shortcodeContent)}
             alignment={str(c.shortcodeAlignment)}
             isHalfWidth={isHalfWidth}
+            isFullWidth={isFullWidth}
           />
         );
 

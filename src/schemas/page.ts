@@ -36,6 +36,9 @@ export const pageSchema = z.object({
   hero_overlay_opacity: z.number().optional(),
   hero_shadow_enabled: z.boolean().optional(),
   hero_shadow_intensity: z.string().optional(),
+  hero_title_color: z.string().optional(),
+  hero_tagline_color: z.string().optional(),
+  hero_info_color: z.string().optional(),
 
   // Colors
   color_primary: z.string().optional(),
@@ -108,6 +111,8 @@ export const pageSchema = z.object({
   business_phone: z.string().optional(),
   business_address: z.string().optional(),
   business_website: z.string().optional(),
+  /** When false, hides the "Powered by Social Dance Central" footer badge. Defaults to shown. */
+  show_footer_branding: z.boolean().optional(),
 
   // SEO
   seo_title: z.string().optional(),
