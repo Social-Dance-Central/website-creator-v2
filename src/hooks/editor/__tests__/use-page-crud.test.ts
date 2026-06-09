@@ -24,20 +24,28 @@ vi.mock("@/lib/supabase/client", () => ({
 }));
 
 /**
- * Build a minimal supabase client mock whose pages_v2 owner query resolves to
- * `ownedRows`. Mirrors the chain used in loadPage:
- *   from(...).select(...).eq(...).order(...).limit(...)
+ * Build a minimal supabase client mock for loadPage. loadPage may issue two
+ * pages_v2 queries in order:
+ *   1. owned pages:  from(...).select(...).eq("owner_id", ...).order(...).limit(10)
+ *   2. any page:     from(...).select("id").limit(100)   (admin random fallback)
+ * `from` returns a fresh builder per call so each query resolves independently.
  */
-function mockSupabaseWithOwnedPages(ownedRows: { id: string }[]) {
-  const builder = {
+function mockSupabaseWithPages(
+  ownedRows: { id: string }[],
+  allRows: { id: string }[] = [],
+) {
+  const makeBuilder = (rows: { id: string }[]) => ({
     select: vi.fn().mockReturnThis(),
     eq: vi.fn().mockReturnThis(),
     order: vi.fn().mockReturnThis(),
-    limit: vi.fn().mockResolvedValue({ data: ownedRows, error: null }),
-  };
+    limit: vi.fn().mockResolvedValue({ data: rows, error: null }),
+  });
   vi.mocked(getSupabaseClient).mockReturnValue({
     auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: "u1" } } }) },
-    from: vi.fn().mockReturnValue(builder),
+    from: vi
+      .fn()
+      .mockReturnValueOnce(makeBuilder(ownedRows))
+      .mockReturnValueOnce(makeBuilder(allRows)),
   } as never);
 }
 
@@ -128,7 +136,7 @@ describe("usePageCrud.loadPage (no owned pages)", () => {
   });
 
   it("does NOT auto-create and surfaces an empty-state error for non-admins", async () => {
-    mockSupabaseWithOwnedPages([]);
+    mockSupabaseWithPages([]);
     useAuthStore.getState().setAdmin(false);
     const store = createEditorStore();
 
@@ -142,10 +150,9 @@ describe("usePageCrud.loadPage (no owned pages)", () => {
     expect(result.current.error).toMatch(/don't have any pages yet/i);
   });
 
-  it("auto-creates the default page for admins", async () => {
-    mockSupabaseWithOwnedPages([]);
+  it("loads a random existing page for admins with no owned pages", async () => {
+    mockSupabaseWithPages([], [{ id: "p1" }, { id: "p2" }, { id: "p3" }]);
     useAuthStore.getState().setAdmin(true);
-    vi.mocked(createPage).mockResolvedValue("new-page-id");
     vi.mocked(fetchPage).mockResolvedValue(createTestPage());
     const store = createEditorStore();
 
@@ -155,7 +162,28 @@ describe("usePageCrud.loadPage (no owned pages)", () => {
       await result.current.loadPage();
     });
 
-    expect(createPage).toHaveBeenCalledWith({ title: "My Website", slug: "my-site" });
+    expect(createPage).not.toHaveBeenCalled();
+    expect(fetchPage).toHaveBeenCalledTimes(1);
+    const [firstCall] = vi.mocked(fetchPage).mock.calls;
+    expect(["p1", "p2", "p3"]).toContain(firstCall?.[0]);
+    expect(store.getState().page).not.toBeNull();
     expect(result.current.error).toBeNull();
+  });
+
+  it("shows an empty state for admins when no pages exist anywhere", async () => {
+    mockSupabaseWithPages([], []);
+    useAuthStore.getState().setAdmin(true);
+    const store = createEditorStore();
+
+    const { result } = renderHook(() => usePageCrud(store));
+
+    await act(async () => {
+      await result.current.loadPage();
+    });
+
+    expect(createPage).not.toHaveBeenCalled();
+    expect(fetchPage).not.toHaveBeenCalled();
+    expect(store.getState().page).toBeNull();
+    expect(result.current.error).toMatch(/no pages yet/i);
   });
 });
