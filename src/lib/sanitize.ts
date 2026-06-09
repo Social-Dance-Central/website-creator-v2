@@ -67,3 +67,25 @@ export function sanitizePermissive(dirty: string): string {
     FORBID_TAGS: ["form", "input", "textarea", "select", "button", "object", "embed"],
   });
 }
+
+/**
+ * Embed-grade sanitizer for owner-authored widget blocks (HTML Block, and the
+ * non-script remainder of Script/Shortcode embeds). Same policy as
+ * sanitizePermissive but additionally keeps `<style>` blocks so self-contained
+ * snippets that ship their own CSS render correctly. `<script>` and inline
+ * event handlers are still stripped, and iframes stay host-restricted via the
+ * shared hook. Do NOT use this for ordinary rich-text fields — a `<style>` there
+ * would leak global CSS.
+ */
+export function sanitizeEmbed(dirty: string): string {
+  ensureIframeHook();
+  return DOMPurify.sanitize(dirty, {
+    USE_PROFILES: { html: true },
+    ADD_TAGS: ["iframe", "style"],
+    ADD_ATTR: ["allow", "allowfullscreen", "frameborder", "loading", "referrerpolicy", "title"],
+    FORBID_TAGS: ["form", "input", "textarea", "select", "button", "object", "embed"],
+    // Without FORCE_BODY a leading <style> is parsed into <head> and dropped by
+    // the default body-only parse, so the snippet would lose its stylesheet.
+    FORCE_BODY: true,
+  });
+}

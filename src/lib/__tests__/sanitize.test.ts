@@ -1,4 +1,4 @@
-import { sanitizeStrict, sanitizePermissive } from "@/lib/sanitize";
+import { sanitizeStrict, sanitizePermissive, sanitizeEmbed } from "@/lib/sanitize";
 
 describe("sanitizeStrict", () => {
   it("strips script tags", () => {
@@ -62,5 +62,40 @@ describe("sanitizePermissive", () => {
   it("still blocks object and embed tags", () => {
     expect(sanitizePermissive('<object data="x.swf"></object>')).not.toContain("<object");
     expect(sanitizePermissive('<embed src="x.swf">')).not.toContain("<embed");
+  });
+
+  it("strips <style> blocks (rich-text fields must not leak global CSS)", () => {
+    expect(sanitizePermissive("<style>.a{color:red}</style><p>hi</p>")).not.toContain("<style");
+  });
+});
+
+describe("sanitizeEmbed", () => {
+  it("preserves a <style> block and its rules", () => {
+    const result = sanitizeEmbed("<style>.a{color:red}</style><div class=\"a\">x</div>");
+    expect(result).toContain("<style");
+    expect(result).toContain(".a{color:red}");
+  });
+
+  it("preserves a leading <style> block (FORCE_BODY guard)", () => {
+    // Without FORCE_BODY, a <style> as the first node is parsed into <head> and dropped.
+    expect(sanitizeEmbed("<style>.a{color:red}</style>")).toContain("<style");
+  });
+
+  it("preserves @import inside <style>", () => {
+    const result = sanitizeEmbed(
+      "<style>@import url(https://fonts.googleapis.com/css2?family=Inter);.a{color:red}</style>",
+    );
+    expect(result).toContain("@import");
+    expect(result).toContain("fonts.googleapis.com");
+  });
+
+  it("still strips script tags and inline event handlers", () => {
+    expect(sanitizeEmbed("<style>x{}</style><script>alert(1)</script>")).not.toContain("script");
+    expect(sanitizeEmbed('<img src="x" onerror="alert(1)">')).not.toContain("onerror");
+  });
+
+  it("still host-restricts iframes", () => {
+    expect(sanitizeEmbed('<iframe src="https://www.youtube.com/embed/abc"></iframe>')).toContain("<iframe");
+    expect(sanitizeEmbed('<iframe src="https://evil.example.com/embed"></iframe>')).not.toContain("<iframe");
   });
 });

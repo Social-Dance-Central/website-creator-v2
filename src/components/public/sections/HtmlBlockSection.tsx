@@ -20,7 +20,7 @@ export default function HtmlBlockSection({
         {htmlContent ? (
           <SafeHtml
             html={htmlContent}
-            mode="permissive"
+            mode="embed"
             className="prose prose-lg max-w-none prose-strong:text-inherit prose-em:text-inherit prose-hr:border-current html-block-content"
           />
         ) : (
@@ -44,7 +44,7 @@ export default function HtmlBlockSection({
         {htmlContent ? (
           <SafeHtml
             html={htmlContent}
-            mode="permissive"
+            mode="embed"
             className="prose prose-lg max-w-none prose-strong:text-inherit prose-em:text-inherit prose-hr:border-current html-block-content"
           />
         ) : (
