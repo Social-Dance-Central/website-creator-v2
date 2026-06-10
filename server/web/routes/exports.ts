@@ -56,17 +56,27 @@ router.post(
         return;
       }
 
-      // Enqueue pg-boss job
-      const PgBoss = (await import("pg-boss")).default;
-      const databaseUrl = process.env.DATABASE_URL;
-      if (databaseUrl) {
-        const boss = new PgBoss({ connectionString: databaseUrl });
+      // Enqueue pg-boss job. DATABASE_URL is a required env (see config/env.ts),
+      // so there is no "skip enqueue" escape hatch — if enqueue fails, the row
+      // we just inserted would spin "publishing" forever, so mark it failed and
+      // return 5xx rather than a phantom 202.
+      try {
+        const PgBoss = (await import("pg-boss")).default;
+        const boss = new PgBoss({ connectionString: env.DATABASE_URL });
         await boss.start();
         // pg-boss v10 no longer auto-creates queues on send(); ensure it exists
         // (idempotent) so the job is actually enqueued, not silently dropped.
         await boss.createQueue("generate-export");
         await boss.send("generate-export", { jobId });
         await boss.stop();
+      } catch (enqueueError) {
+        console.error(`[exports] Failed to enqueue job ${jobId}:`, enqueueError);
+        await supabase
+          .from("export_jobs")
+          .update({ status: "failed", error_message: "Failed to enqueue export job" })
+          .eq("id", jobId);
+        res.status(502).json({ error: "Failed to enqueue export job" });
+        return;
       }
 
       console.log(`[exports] Job ${jobId} created for page ${pageId} by user ${userId}`);

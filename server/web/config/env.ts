@@ -16,6 +16,12 @@ const envSchema = z.object({
   // admin checks. Missing it is a boot-time failure, not a runtime 500.
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
 
+  // Required — the web server enqueues export jobs into pg-boss. If it were
+  // optional, a missing value would let POST /exports return 202 with a queued
+  // row that no worker ever runs (a phantom job that spins "publishing"
+  // forever). Fail at boot instead.
+  DATABASE_URL: z.string().min(1),
+
   APP_ORIGIN: z.string().optional(),
 
   // GitHub App — optional on the web server; only used by the repo-existence
