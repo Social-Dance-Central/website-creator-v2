@@ -24,8 +24,7 @@ export function ImageUpload({ value, onChange, label = "Image", pageId }: ImageU
 
     setIsUploading(true);
     try {
-      const path = pageId ? `pages/${pageId}` : "uploads";
-      const result = await uploadImage(file, path);
+      const result = await uploadImage(file, pageId);
       onChange(result.url);
     } catch (error) {
       logger.error("Image upload failed", { error });

@@ -64,10 +64,9 @@ export default function EnhancedGalleryEditor({ content, onContentChange, pageId
     if (!files || files.length === 0) return;
     setIsUploading(true);
     try {
-      const path = pageId ? `pages/${pageId}` : "uploads";
       const newImages: GalleryImage[] = [];
       for (const file of Array.from(files)) {
-        const result = await uploadImage(file, path);
+        const result = await uploadImage(file, pageId);
         newImages.push({ url: result.url, altText: "", caption: "" });
       }
       onContentChange({ enhancedGalleryImages: [...images, ...newImages] });

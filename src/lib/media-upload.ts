@@ -55,15 +55,33 @@ interface UploadUrlResponse {
 }
 
 /**
+ * Build the storage path (prefix) for a page's media. R2 derives this prefix
+ * server-side from the ownership-checked `pageId`; this local copy is used only
+ * for the Supabase Storage fallback so its layout matches.
+ */
+function mediaPath(pageId: string | undefined, subdir?: string): string {
+  if (!pageId) return subdir ?? "uploads";
+  return subdir ? `pages/${pageId}/${subdir}` : `pages/${pageId}`;
+}
+
+/**
  * Attempt a direct browser → Cloudflare R2 upload via a server-issued presigned
  * URL. Returns the resulting `UploadResult`, or `null` to signal the caller to
- * fall back to Supabase Storage (no auth token, R2 not configured, or any
- * non-fatal failure obtaining the presigned URL).
+ * fall back to Supabase Storage (no `pageId`, no auth token, R2 not configured,
+ * or any non-fatal failure obtaining the presigned URL).
+ *
+ * The server derives the R2 key prefix from `pageId` (which it ownership-checks)
+ * and the optional `subdir`; the client no longer sends a free-form path.
  */
 async function tryR2Upload(
   file: File,
-  path: string,
+  pageId: string | undefined,
+  subdir?: string,
 ): Promise<UploadResult | null> {
+  // Without a page context there is nothing to scope ownership to, so skip R2
+  // and let the caller fall back to Supabase Storage (which is RLS-protected).
+  if (!pageId) return null;
+
   const supabase = getSupabaseClient();
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
@@ -78,7 +96,8 @@ async function tryR2Upload(
       Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify({
-      path,
+      pageId,
+      subdir,
       filename: safeName,
       contentType: file.type,
     }),
@@ -106,7 +125,8 @@ async function tryR2Upload(
 
 export async function uploadImage(
   file: File,
-  path: string,
+  pageId: string | undefined,
+  subdir?: string,
 ): Promise<UploadResult> {
   if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
     throw new Error(`Unsupported image type: ${file.type}`);
@@ -116,8 +136,9 @@ export async function uploadImage(
     throw new Error(`File too large: ${String(Math.round(file.size / 1024 / 1024))}MB (max ${String(MAX_IMAGE_UPLOAD_SIZE / 1024 / 1024)}MB)`);
   }
 
-  const r2 = await tryR2Upload(file, path).catch(() => null);
+  const r2 = await tryR2Upload(file, pageId, subdir).catch(() => null);
   if (r2) return r2;
+  const path = mediaPath(pageId, subdir);
   logger.info("R2 upload unavailable, falling back to Supabase", { path });
 
   const safeName = sanitizeFilename(file.name);
@@ -148,7 +169,8 @@ export async function uploadImage(
 
 export async function uploadVideo(
   file: File,
-  path: string,
+  pageId: string | undefined,
+  subdir?: string,
 ): Promise<UploadResult> {
   if (!ALLOWED_VIDEO_TYPES.has(file.type)) {
     throw new Error(`Unsupported video type: ${file.type}`);
@@ -158,8 +180,9 @@ export async function uploadVideo(
     throw new Error(`File too large: ${String(Math.round(file.size / 1024 / 1024))}MB (max ${String(MAX_VIDEO_UPLOAD_SIZE / 1024 / 1024)}MB)`);
   }
 
-  const r2 = await tryR2Upload(file, path).catch(() => null);
+  const r2 = await tryR2Upload(file, pageId, subdir).catch(() => null);
   if (r2) return r2;
+  const path = mediaPath(pageId, subdir);
   logger.info("R2 upload unavailable, falling back to Supabase", { path });
 
   const safeName = sanitizeFilename(file.name);
@@ -190,7 +213,8 @@ export async function uploadVideo(
 
 export async function uploadFile(
   file: File,
-  path: string,
+  pageId: string | undefined,
+  subdir?: string,
 ): Promise<UploadResult> {
   if (!ALLOWED_FILE_TYPES.has(file.type)) {
     throw new Error(`Unsupported file type: ${file.type}`);
@@ -200,8 +224,9 @@ export async function uploadFile(
     throw new Error(`File too large: ${String(Math.round(file.size / 1024 / 1024))}MB (max ${String(MAX_FILE_UPLOAD_SIZE / 1024 / 1024)}MB)`);
   }
 
-  const r2 = await tryR2Upload(file, path).catch(() => null);
+  const r2 = await tryR2Upload(file, pageId, subdir).catch(() => null);
   if (r2) return r2;
+  const path = mediaPath(pageId, subdir);
   logger.info("R2 upload unavailable, falling back to Supabase", { path });
 
   const safeName = sanitizeFilename(file.name);

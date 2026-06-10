@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth, requireAdmin } from "../middleware/auth.js";
+import { authorizeOwnership } from "../middleware/authorize.js";
 import { validate } from "../middleware/validate.js";
 import { uploadLimiter } from "../middleware/rate-limit.js";
 import {
@@ -10,6 +11,7 @@ import {
   listKeysByPrefix,
   migrateUrlsToR2,
 } from "../../shared/r2-media.js";
+import { pageMediaPrefix, filterKeysToPage } from "../lib/media-paths.js";
 
 const router = Router();
 
@@ -59,16 +61,25 @@ const ALLOWED_CONTENT_TYPES = [
 ] as const;
 
 const uploadUrlSchema = z.object({
-  path: z
+  // The owning page. The R2 prefix is derived from this server-side; the client
+  // can no longer choose an arbitrary `path` (which allowed writing into another
+  // tenant's `pages/{otherId}/` prefix — IDOR).
+  pageId: z.string().uuid(),
+  // Optional sub-folder under the page prefix (e.g. "downloads"). Restricted to
+  // a single path segment so it cannot be used to escape the page prefix.
+  subdir: z
     .string()
-    .min(1)
-    .max(200)
-    .regex(/^[a-zA-Z0-9/_-]+$/, "Invalid path"),
+    .max(50)
+    .regex(/^[a-zA-Z0-9_-]+$/, "Invalid subdir")
+    .optional(),
   filename: z.string().min(1).max(255),
   contentType: z.enum(ALLOWED_CONTENT_TYPES),
 });
 
 const deleteMediaSchema = z.object({
+  // Ownership-checked page whose media is being deleted. Keys are filtered to
+  // this page's prefix server-side, so raw cross-tenant keys are ignored.
+  pageId: z.string().uuid(),
   keys: z.array(z.string()),
 });
 
@@ -77,8 +88,12 @@ router.post(
   requireAuth,
   uploadLimiter,
   validate(uploadUrlSchema),
+  // Confirm the caller owns `pageId` before issuing a presigned PUT scoped to it.
+  authorizeOwnership,
   async (req, res) => {
-    const { path, filename, contentType } = req.body as z.infer<typeof uploadUrlSchema>;
+    const { pageId, subdir, filename, contentType } = req.body as z.infer<
+      typeof uploadUrlSchema
+    >;
 
     if (!isR2MediaConfigured()) {
       // Signal the client to fall back to Supabase Storage.
@@ -87,7 +102,11 @@ router.post(
     }
 
     try {
-      const out = await generateMediaUploadUrl(path, filename, contentType);
+      const out = await generateMediaUploadUrl(
+        pageMediaPrefix(pageId, subdir),
+        filename,
+        contentType,
+      );
       res.json({
         configured: true,
         uploadUrl: out.uploadUrl,
@@ -105,8 +124,10 @@ router.post(
   "/delete-media",
   requireAuth,
   validate(deleteMediaSchema),
+  // Confirm the caller owns `pageId` before deleting anything under its prefix.
+  authorizeOwnership,
   async (req, res) => {
-    const { keys } = req.body as z.infer<typeof deleteMediaSchema>;
+    const { pageId, keys } = req.body as z.infer<typeof deleteMediaSchema>;
 
     if (!isR2MediaConfigured()) {
       res.json({ configured: false });
@@ -114,7 +135,10 @@ router.post(
     }
 
     try {
-      const deleted = await deleteMediaObjects(keys);
+      // Drop any key outside this page's prefix: deletion is bounded to the
+      // caller's own (ownership-checked) page media, never raw cross-tenant keys.
+      const scopedKeys = filterKeysToPage(keys, pageId);
+      const deleted = await deleteMediaObjects(scopedKeys);
       res.json({ deleted });
     } catch (error) {
       console.error("[media] Failed to delete media:", error);

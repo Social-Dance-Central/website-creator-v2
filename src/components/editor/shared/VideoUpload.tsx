@@ -24,8 +24,7 @@ export function VideoUpload({ value, onChange, label = "Video", pageId }: VideoU
 
     setIsUploading(true);
     try {
-      const path = pageId ? `pages/${pageId}` : "uploads";
-      const result = await uploadVideo(file, path);
+      const result = await uploadVideo(file, pageId);
       onChange(result.url);
     } catch (error) {
       logger.error("Video upload failed", { error });

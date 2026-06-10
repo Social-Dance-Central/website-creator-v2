@@ -286,7 +286,7 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
     setUploading(true);
     try {
       const { uploadImage } = await import("@/lib/media-upload");
-      const result = await uploadImage(file, pageId ?? "shared");
+      const result = await uploadImage(file, pageId);
       editor.chain().focus().setImage({ src: result.url }).run();
       toast.success("Image uploaded");
     } catch {

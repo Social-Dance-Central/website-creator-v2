@@ -24,7 +24,7 @@ interface DownloadFile {
 }
 
 interface DownloadsEditorProps {
-  sectionId: string;
+  pageId?: string;
   content: Record<string, unknown>;
   onContentChange: (updates: Record<string, unknown>) => void;
 }
@@ -37,7 +37,7 @@ function formatFileSize(bytes: number): string {
   return `${(bytes / Math.pow(k, i)).toFixed(1)} ${sizes[i] ?? "B"}`;
 }
 
-export default function DownloadsEditor({ sectionId, content, onContentChange }: DownloadsEditorProps) {
+export default function DownloadsEditor({ pageId, content, onContentChange }: DownloadsEditorProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [urlInput, setUrlInput] = useState("");
   const [urlName, setUrlName] = useState("");
@@ -51,8 +51,7 @@ export default function DownloadsEditor({ sectionId, content, onContentChange }:
     if (!file) return;
     setIsUploading(true);
     try {
-      const path = `pages/${sectionId}/downloads`;
-      const result = await uploadFile(file, path);
+      const result = await uploadFile(file, pageId, "downloads");
       save([...files, {
         name: file.name,
         url: result.url,
