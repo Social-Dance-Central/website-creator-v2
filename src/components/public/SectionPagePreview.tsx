@@ -6,6 +6,7 @@
 
 import { useMemo, useCallback } from "react";
 import { toCSS } from "@/lib/colors";
+import { buildThemeVars } from "@/lib/public/theme-vars";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
@@ -266,37 +267,14 @@ export function SectionPagePreview({
         overflowX: "clip",
         backgroundColor: toCSS(colors.background),
         color: toCSS(colors.text),
-        // Theme CSS variables — must mirror PublicLanding / SectionPage so
-        // shadcn-var-driven elements (buttons, inputs, focus rings, accents) and
-        // the card glow follow the page palette instead of the Energy-Blue
-        // :root defaults. COMPLETE colors (toCSS): @theme maps --color-* to
-        // var(--x) with no hsl() wrap, so bg-primary etc. need full colors.
-        '--background': toCSS(colors.background),
-        '--foreground': toCSS(colors.text),
-        '--card': toCSS(colors.cardBg),
-        '--card-foreground': toCSS(colors.text),
-        '--heading-color': toCSS(colors.heading),
-        '--text-color': toCSS(colors.text),
-        '--border-color': toCSS(colors.border),
-        '--card-text-color': toCSS(colors.cardText),
-        '--surface-color': toCSS(colors.surface),
-        '--nav-color': toCSS(colors.nav),
-        '--nav-text-color': toCSS(colors.navText),
-        '--primary': toCSS(colors.primary),
-        '--primary-foreground': toCSS(colors.buttonText),
-        '--muted': toCSS(colors.cardBg),
-        '--muted-foreground': toCSS(colors.secondaryText),
-        '--secondary': toCSS(colors.secondary),
-        '--secondary-foreground': toCSS(colors.buttonText),
-        '--accent': toCSS(colors.accent),
-        '--accent-foreground': toCSS(colors.buttonText),
-        '--border': toCSS(colors.border),
-        '--input': toCSS(colors.border),
-        '--ring': toCSS(colors.primary),
-        '--glow-color': toCSS(colors.glow),
-        '--primary-color': toCSS(colors.primary),
-        '--link-color': toCSS(colors.link),
-        '--font-heading': `'${styleSettings.fontHeading}'`,
+        // Theme CSS variables — shared with PublicLanding / SectionPage via
+        // buildThemeVars so the preview matches published output exactly (this
+        // is where --shadow-card-custom / --border-radius-card used to be lost).
+        ...buildThemeVars(colors, {
+          borderRadius: getBorderRadiusValue(),
+          shadow: getShadowValue(),
+          fontHeading: styleSettings.fontHeading,
+        }),
         fontFamily: `'${styleSettings.fontBody}', system-ui, sans-serif`,
       } as React.CSSProperties}
     >

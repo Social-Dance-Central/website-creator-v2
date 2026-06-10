@@ -5,6 +5,7 @@ import { fetchPage as fetchFullPage } from "@/lib/supabase/queries";
 import { LoadingScreen } from "@/components/shared/LoadingScreen";
 import NotFound from "./NotFound";
 import { toCSS } from "@/lib/colors";
+import { buildThemeVars } from "@/lib/public/theme-vars";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
@@ -71,16 +72,20 @@ const SectionPage = ({
     const loadPage = async () => {
       setLoading(true);
 
-      // Resolve the page id, then hydrate via the get_full_page RPC + adapter so
-      // section nav fields (page_slug / navigation_mode) are unpacked from the
-      // `design` jsonb. A raw select("*") leaves them buried (and returns no
-      // joined sections), so the slug never matches.
+      // Resolve the OWNING page from the section whose page_slug matches the URL.
+      // page_slug lives inside the section's `design` jsonb, so we filter on
+      // `design->>page_slug`. A plain limit(1) on pages_v2 returned an arbitrary
+      // page (wrong whenever more than one page exists); resolving via the section
+      // loads the page that actually contains this sub-page. We then hydrate via
+      // the get_full_page RPC + adapter so the section nav fields are unpacked and
+      // the sections are joined.
       const idResult = await supabase
-        .from("pages_v2")
-        .select("id")
+        .from("sections")
+        .select("page_id")
+        .eq("design->>page_slug", slug)
         .limit(1)
         .single();
-      const pageId = (idResult.data as { id?: string } | null)?.id;
+      const pageId = (idResult.data as { page_id?: string } | null)?.page_id;
 
       if (idResult.error || !pageId) {
         setNotFound(true);
@@ -364,35 +369,13 @@ const SectionPage = ({
         overflowX: 'clip',
         backgroundColor: toCSS(colors.background),
         color: toCSS(colors.text),
-        // COMPLETE colors (see PublicLanding): @theme maps --color-* to var(--x)
-        // with no hsl() wrap, so shadcn utilities / color-mix need full colors.
-        '--background': toCSS(colors.background),
-        '--foreground': toCSS(colors.text),
-        '--card': toCSS(colors.cardBg),
-        '--card-foreground': toCSS(colors.text),
-        '--heading-color': toCSS(colors.heading),
-        '--text-color': toCSS(colors.text),
-        '--border-color': toCSS(colors.border),
-        '--card-text-color': toCSS(colors.cardText),
-        '--surface-color': toCSS(colors.surface),
-        '--nav-color': toCSS(colors.nav),
-        '--nav-text-color': toCSS(colors.navText),
-        '--primary': toCSS(colors.primary),
-        '--primary-foreground': toCSS(colors.buttonText),
-        '--muted': toCSS(colors.cardBg),
-        '--muted-foreground': toCSS(colors.secondaryText),
-        '--secondary': toCSS(colors.secondary),
-        '--secondary-foreground': toCSS(colors.buttonText),
-        '--accent': toCSS(colors.accent),
-        '--accent-foreground': toCSS(colors.buttonText),
-        '--border': toCSS(colors.border),
-        '--input': toCSS(colors.border),
-        '--glow-color': toCSS(colors.glow),
-        '--border-radius-card': getBorderRadiusValue(),
-        '--shadow-card-custom': getShadowValue(),
-        '--primary-color': toCSS(colors.primary),
-        '--link-color': toCSS(colors.link),
-        '--font-heading': `'${styleSettings.fontHeading}'`,
+        // Theme CSS variables — shared with PublicLanding / SectionPagePreview
+        // via buildThemeVars so the three renderers can't drift apart.
+        ...buildThemeVars(colors, {
+          borderRadius: getBorderRadiusValue(),
+          shadow: getShadowValue(),
+          fontHeading: styleSettings.fontHeading,
+        }),
         fontFamily: `'${styleSettings.fontBody}', system-ui, sans-serif`,
       } as React.CSSProperties}
     >

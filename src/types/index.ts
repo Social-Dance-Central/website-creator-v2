@@ -8,6 +8,7 @@ import type {
   navigationModeSchema,
 } from "@/schemas/section";
 import type { pageSchema } from "@/schemas/page";
+import type { COLOR_TOKENS } from "@shared/color-tokens";
 import type { blogPostSchema } from "@/schemas/blog";
 import type { translationSchema } from "@/schemas/translation";
 import type {
@@ -75,31 +76,18 @@ export type TestimonialItem = z.infer<typeof testimonialItemSchema>;
 export type PricingTier = z.infer<typeof pricingTierSchema>;
 export type CustomDetail = z.infer<typeof customDetailSchema>;
 
-/** Resolved color values for a page, merging user settings with SDC defaults. */
-export interface EffectiveColors {
+/**
+ * Resolved color values for a page, merging user settings with SDC defaults.
+ * The color keys are derived from the shared color-token registry (single source
+ * of truth); `logo`/`banner`/`heroImage` are assets, not `color_*` fields.
+ */
+export type EffectiveColors = {
   logo: string;
   banner: string;
   heroImage: string;
-  primary: string;
-  secondary: string;
-  accent: string;
-  background: string;
-  gradientEnd: string;
-  text: string;
-  heading: string;
-  cardBg: string;
-  cardText: string;
-  surface: string;
-  secondaryText: string;
-  heroOverlay: string;
-  buttonText: string;
-  link: string;
-  footerBg: string;
-  nav: string;
-  navText: string;
-  glow: string;
-  border: string;
-}
+} & {
+  [K in (typeof COLOR_TOKENS)[number]["eff"]]: string;
+};
 
 /** Style settings extracted from page data, used by public style helpers. */
 export interface StyleSettings {

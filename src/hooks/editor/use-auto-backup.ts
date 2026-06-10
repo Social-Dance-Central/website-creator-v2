@@ -19,7 +19,7 @@ export function useAutoBackup(
   const [isBackingUp, setIsBackingUp] = useState(false);
 
   const debounceTimerRef = useRef<number | null>(null);
-  const previousSectionsRef = useRef<string>("");
+  const previousPageRef = useRef<string>("");
   const currentPageIdRef = useRef<string | null>(null);
 
   // Load existing backup timestamp on mount
@@ -36,14 +36,16 @@ export function useAutoBackup(
   useEffect(() => {
     const unsubscribe = store.subscribe((state) => {
       const pageId = state.page?.id;
-      const sections = state.page?.sections;
+      const page = state.page;
 
-      if (!pageId || !sections) {
+      if (!pageId || !page) {
         setIsBackingUp(false);
         return;
       }
 
-      const sectionsJson = JSON.stringify(sections);
+      // Back up the WHOLE page (palette/hero/SEO/styles + sections), so changes
+      // to any of them survive a tab close — not just section edits.
+      const pageJson = JSON.stringify(page);
 
       // A newly loaded (or switched) page establishes the baseline. Loading a
       // page is not an edit, so don't write a backup for it — otherwise every
@@ -51,12 +53,12 @@ export function useAutoBackup(
       // recovery dialog would appear with zero real changes.
       if (pageId !== currentPageIdRef.current) {
         currentPageIdRef.current = pageId;
-        previousSectionsRef.current = sectionsJson;
+        previousPageRef.current = pageJson;
         setIsBackingUp(false);
         return;
       }
 
-      if (sectionsJson === previousSectionsRef.current) {
+      if (pageJson === previousPageRef.current) {
         setIsBackingUp(false);
         return;
       }
@@ -68,10 +70,10 @@ export function useAutoBackup(
       setIsBackingUp(true);
 
       debounceTimerRef.current = window.setTimeout(() => {
-        const backup: BackupEntry | null = saveBackup(pageId, sections);
+        const backup: BackupEntry | null = saveBackup(pageId, page);
         if (backup) {
           setLastBackupTime(new Date(backup.timestamp));
-          previousSectionsRef.current = sectionsJson;
+          previousPageRef.current = pageJson;
         }
         setIsBackingUp(false);
         debounceTimerRef.current = null;
@@ -88,17 +90,17 @@ export function useAutoBackup(
 
   const triggerBackup = useCallback(() => {
     const { page } = store.getState();
-    if (!page?.id || !page.sections) return;
+    if (!page?.id) return;
 
     if (debounceTimerRef.current !== null) {
       window.clearTimeout(debounceTimerRef.current);
       debounceTimerRef.current = null;
     }
 
-    const backup = saveBackup(page.id, page.sections);
+    const backup = saveBackup(page.id, page);
     if (backup) {
       setLastBackupTime(new Date(backup.timestamp));
-      previousSectionsRef.current = JSON.stringify(page.sections);
+      previousPageRef.current = JSON.stringify(page);
     }
     setIsBackingUp(false);
   }, [store]);

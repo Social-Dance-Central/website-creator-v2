@@ -1,4 +1,4 @@
-import type { Section } from "@/types";
+import type { Page, Section } from "@/types";
 import { logger } from "@/lib/logger";
 import { MAX_BACKUPS_PER_PAGE } from "@/constants/limits";
 
@@ -7,7 +7,33 @@ export interface BackupEntry {
   pageId: string;
   timestamp: string;
   sectionCount: number;
-  sections: Section[];
+  /**
+   * Full page snapshot (palette, hero, SEO, styles AND sections). Backing up the
+   * whole page means palette/hero/SEO edits survive a tab close, not just section
+   * edits.
+   */
+  page: Page;
+}
+
+/**
+ * The raw shape read back from localStorage. Pre-migration backups only stored
+ * `sections` (no full `page`); current backups store `page`. `normalizeBackup`
+ * collapses both into a guaranteed `page`.
+ */
+type StoredBackup = Omit<BackupEntry, "page"> & {
+  page?: Page;
+  /** Legacy section-only field (pre-migration backups). */
+  sections?: Section[];
+};
+
+/**
+ * Older backups only stored `sections` (no full `page`). Normalize them on read
+ * so every BackupEntry exposes a `page` — restore then merges it onto the
+ * current page, recovering just the sections as before.
+ */
+function normalizeBackup(raw: StoredBackup): BackupEntry {
+  if (raw.page) return { ...raw, page: raw.page };
+  return { ...raw, page: { sections: raw.sections ?? [] } as Page };
 }
 
 const BACKUP_KEY_PREFIX = "sdc_backup";
@@ -29,7 +55,7 @@ function getCurrentIndex(pageId: string): number {
   }
 }
 
-export function saveBackup(pageId: string, sections: Section[]): BackupEntry | null {
+export function saveBackup(pageId: string, page: Page): BackupEntry | null {
   try {
     const currentIndex = getCurrentIndex(pageId);
     const nextIndex = (currentIndex + 1) % MAX_BACKUPS_PER_PAGE;
@@ -38,8 +64,8 @@ export function saveBackup(pageId: string, sections: Section[]): BackupEntry | n
       id: `backup_${String(Date.now())}`,
       pageId,
       timestamp: new Date().toISOString(),
-      sectionCount: sections.length,
-      sections: structuredClone(sections),
+      sectionCount: page.sections?.length ?? 0,
+      page: structuredClone(page),
     };
 
     localStorage.setItem(getBackupKey(pageId, nextIndex), JSON.stringify(backup));
@@ -61,8 +87,8 @@ export function getLatestBackup(pageId: string): BackupEntry | null {
       const data = localStorage.getItem(getBackupKey(pageId, checkIndex));
 
       if (data) {
-        const backup = JSON.parse(data) as BackupEntry;
-        if (backup.pageId === pageId) return backup;
+        const backup = JSON.parse(data) as StoredBackup;
+        if (backup.pageId === pageId) return normalizeBackup(backup);
       }
     }
 
@@ -80,8 +106,8 @@ export function getAllBackups(pageId: string): BackupEntry[] {
     for (let i = 0; i < MAX_BACKUPS_PER_PAGE; i++) {
       const data = localStorage.getItem(getBackupKey(pageId, i));
       if (data) {
-        const backup = JSON.parse(data) as BackupEntry;
-        if (backup.pageId === pageId) backups.push(backup);
+        const backup = JSON.parse(data) as StoredBackup;
+        if (backup.pageId === pageId) backups.push(normalizeBackup(backup));
       }
     }
     backups.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
