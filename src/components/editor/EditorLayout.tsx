@@ -148,10 +148,14 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
     if (!backup) return;
     if (!isBackupNewer(backup, page.updated_at ?? null)) return;
     // Skip when the backup's content matches the saved version — there are no
-    // real changes to recover, so showing the dialog would just be noise.
-    if (JSON.stringify(backup.sections) === JSON.stringify(page.sections ?? [])) {
-      return;
-    }
+    // real changes to recover, so showing the dialog would just be noise. Full
+    // backups compare the whole page (palette/hero/SEO + sections); normalized
+    // legacy backups carry only sections (no id), so compare just those.
+    const isLegacy = (backup.page as Partial<Page>).id === undefined;
+    const matchesSaved = isLegacy
+      ? JSON.stringify(backup.page.sections ?? []) === JSON.stringify(page.sections ?? [])
+      : JSON.stringify(backup.page) === JSON.stringify(page);
+    if (matchesSaved) return;
     setRecoverableBackup(backup);
   }, [page?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -242,9 +246,12 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
 
   const handleRestoreBackup = useCallback(() => {
     if (!recoverableBackup) return;
+    // Merge the backup snapshot onto the current page. A full backup overrides
+    // palette/hero/SEO/styles + sections; a normalized legacy backup carries only
+    // sections, so the merge restores just those (as it did before).
     storeApi.getState().setPage({
       ...(page ?? ({} as Page)),
-      sections: recoverableBackup.sections,
+      ...recoverableBackup.page,
     });
     setRecoverableBackup(null);
   }, [recoverableBackup, page, storeApi]);

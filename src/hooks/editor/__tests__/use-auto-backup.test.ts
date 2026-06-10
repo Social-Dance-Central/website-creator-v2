@@ -45,12 +45,12 @@ describe("useAutoBackup", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockGetLatestBackup.mockReturnValue(null);
-    mockSaveBackup.mockImplementation((pageId: string, sections: Section[]) => ({
+    mockSaveBackup.mockImplementation((pageId: string, page: Page) => ({
       id: "backup_1",
       pageId,
       timestamp: "2026-06-02T00:00:00.000Z",
-      sectionCount: sections.length,
-      sections,
+      sectionCount: page.sections?.length ?? 0,
+      page,
     }));
     vi.useFakeTimers();
   });
@@ -91,7 +91,35 @@ describe("useAutoBackup", () => {
     });
 
     expect(mockSaveBackup).toHaveBeenCalledTimes(1);
-    expect(mockSaveBackup).toHaveBeenCalledWith("page-1", expect.any(Array));
+    expect(mockSaveBackup).toHaveBeenCalledWith(
+      "page-1",
+      expect.objectContaining({ id: "page-1" }),
+    );
+  });
+
+  it("writes a backup after a palette change (not just section edits)", () => {
+    const store = createEditorStore();
+    renderHook(() => useAutoBackup(store));
+
+    // Initial load — establishes baseline, no backup.
+    act(() => {
+      store.getState().setPage(makePage("page-1", [makeSection("s1")]));
+    });
+
+    // A non-section edit: changing the palette must still trigger a backup, so
+    // palette/hero/SEO work is not lost on tab close.
+    act(() => {
+      store.getState().updatePage({ color_primary: "#123456" });
+    });
+    act(() => {
+      vi.advanceTimersByTime(DEBOUNCE_MS + 100);
+    });
+
+    expect(mockSaveBackup).toHaveBeenCalledTimes(1);
+    expect(mockSaveBackup).toHaveBeenCalledWith(
+      "page-1",
+      expect.objectContaining({ color_primary: "#123456" }),
+    );
   });
 
   it("does NOT write a backup when switching to a different page", () => {

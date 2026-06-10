@@ -2,6 +2,14 @@ import { z } from "zod";
 import { sectionSchema } from "./section";
 import { socialLinkSchema, footerLinkSchema } from "./common";
 import { translationSchema } from "./translation";
+import { COLOR_TOKENS } from "@shared/color-tokens";
+
+// Color fields are derived from the shared color-token registry (single source
+// of truth). The cast preserves the precise `color_*` keys on the inferred Page
+// type rather than collapsing them into an index signature.
+const colorFields = Object.fromEntries(
+  COLOR_TOKENS.map((t) => [t.db, z.string().optional()]),
+) as { [K in (typeof COLOR_TOKENS)[number]["db"]]: z.ZodOptional<z.ZodString> };
 
 export const pageSchema = z.object({
   // Identity
@@ -40,26 +48,8 @@ export const pageSchema = z.object({
   hero_tagline_color: z.string().optional(),
   hero_info_color: z.string().optional(),
 
-  // Colors
-  color_primary: z.string().optional(),
-  color_secondary: z.string().optional(),
-  color_accent: z.string().optional(),
-  color_background: z.string().optional(),
-  color_surface: z.string().optional(),
-  color_text: z.string().optional(),
-  color_text_secondary: z.string().optional(),
-  color_heading: z.string().optional(),
-  color_card: z.string().optional(),
-  color_card_text: z.string().optional(),
-  color_nav: z.string().optional(),
-  color_nav_text: z.string().optional(),
-  color_footer: z.string().optional(),
-  color_border: z.string().optional(),
-  color_gradient_end: z.string().optional(),
-  color_glow: z.string().optional(),
-  color_hero_overlay: z.string().optional(),
-  color_button_text: z.string().optional(),
-  color_link: z.string().optional(),
+  // Colors (derived from the shared color-token registry)
+  ...colorFields,
 
   // Typography
   font_heading: z.string().optional(),

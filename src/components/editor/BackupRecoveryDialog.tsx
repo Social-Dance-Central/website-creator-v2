@@ -59,7 +59,7 @@ export function BackupRecoveryDialog({
   const changedCount = useMemo(() => {
     if (!backup) return 0;
     if (!currentSections) return backup.sectionCount;
-    return countChangedSections(backup.sections, currentSections);
+    return countChangedSections(backup.page.sections ?? [], currentSections);
   }, [backup, currentSections]);
 
   // Focus the dialog container (not a button) on open so neither action button
