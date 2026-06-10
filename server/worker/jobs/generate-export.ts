@@ -252,6 +252,10 @@ export async function handleGenerateExport(jobId: string): Promise<void> {
 
     // 7. Stream files to R2 (or log as /tmp fallback)
     const uploadedKeys: string[] = [];
+    // Per-file upload failures were previously swallowed, so the job could
+    // report success while the published site was missing files. Collect them
+    // and fail the whole job if any file did not upload.
+    const uploadErrors: string[] = [];
 
     if (isR2Available()) {
       console.log(`[generate-export] Uploading ${result.files.length.toString()} files to R2...`);
@@ -265,7 +269,9 @@ export async function handleGenerateExport(jobId: string): Promise<void> {
               const key = await uploadFileToR2(jobId, file);
               uploadedKeys.push(key);
             } catch (err) {
+              const msg = err instanceof Error ? err.message : String(err);
               console.error(`[generate-export] Failed to upload ${file.path}:`, err);
+              uploadErrors.push(`${file.path}: ${msg}`);
             }
           }),
         );
@@ -281,9 +287,19 @@ export async function handleGenerateExport(jobId: string): Promise<void> {
               const key = await uploadDiskFileToR2(jobId, file);
               uploadedKeys.push(key);
             } catch (err) {
+              const msg = err instanceof Error ? err.message : String(err);
               console.error(`[generate-export] Failed to upload media ${file.path}:`, err);
+              uploadErrors.push(`${file.path}: ${msg}`);
             }
           }),
+        );
+      }
+
+      if (uploadErrors.length > 0) {
+        // A partial upload yields a broken published site — fail loudly so the
+        // job is marked failed (and retried) rather than reported successful.
+        throw new Error(
+          `R2 upload incomplete: ${uploadErrors.length.toString()} of ${(result.files.length + result.mediaFiles.length).toString()} file(s) failed. First: ${uploadErrors[0] ?? "unknown"}`,
         );
       }
 
