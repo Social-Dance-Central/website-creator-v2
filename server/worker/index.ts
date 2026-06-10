@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
 import { workerEnvSchema } from "../shared/env.js";
+import { initSentry, Sentry } from "../shared/sentry.js";
 // Job handlers are imported lazily inside startWorker() (the env-valid branch).
 // They transitively load config/env.js, which THROWS on invalid env — importing
 // them statically would crash the process before the stub-mode fallback below
@@ -49,6 +50,9 @@ if (!envResult.success) {
   const env = envResult.data;
 
   async function startWorker() {
+    // Report worker errors to Sentry (no-op when SENTRY_DSN is unset).
+    initSentry(env.SENTRY_DSN, env.NODE_ENV);
+
     const PgBoss = (await import("pg-boss")).default;
     const { handleGenerateExport } = await import("./jobs/generate-export.js");
     const { handlePushToGitHub } = await import("./jobs/push-to-github.js");
@@ -84,6 +88,7 @@ if (!envResult.success) {
             await handleGenerateExport(data.jobId);
           } catch (err) {
             console.error(`[worker] generate-export job ${data.jobId} failed:`, err);
+            Sentry.captureException(err, { tags: { queue: "generate-export", jobId: data.jobId } });
           }
         }
       },
@@ -99,6 +104,7 @@ if (!envResult.success) {
             await handlePushToGitHub(data.jobId, data.targetRepo, data.files);
           } catch (err) {
             console.error(`[worker] push-to-github job ${data.jobId} failed:`, err);
+            Sentry.captureException(err, { tags: { queue: "push-to-github", jobId: data.jobId } });
           }
         }
       },

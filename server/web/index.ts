@@ -12,6 +12,11 @@ import { exportRoutes } from "./routes/exports.js";
 import { formRoutes } from "./routes/forms.js";
 import { mediaRoutes } from "./routes/media.js";
 import { githubRoutes } from "./routes/github.js";
+import { initSentry, Sentry } from "../shared/sentry.js";
+
+// Initialize Sentry before the app is built so the express error handler below
+// can report uncaught route errors (no-op when SENTRY_DSN is unset).
+const sentryEnabled = initSentry(env.SENTRY_DSN, env.NODE_ENV);
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -62,6 +67,12 @@ app.use("/api/v1", globalLimiter, formRoutes);
 app.use("/api/v1", globalLimiter, exportRoutes);
 app.use("/api/v1", globalLimiter, mediaRoutes);
 app.use("/api/v1", globalLimiter, githubRoutes);
+
+// Report route errors to Sentry before our handler formats the response.
+// Must run after the routes and before the custom error handler.
+if (sentryEnabled) {
+  Sentry.setupExpressErrorHandler(app);
+}
 
 // Error handler (must be last before static/SPA)
 app.use(errorHandler);
