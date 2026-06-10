@@ -11,6 +11,7 @@ import { Readable } from "node:stream";
 import type { ReadableStream as WebReadableStream } from "node:stream/web";
 import { join } from "node:path";
 import type { DiskFile, MediaMapping } from "../../shared/types.js";
+import { assertPublicHttpUrl } from "../../shared/assert-public-url.js";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -286,7 +287,10 @@ export function rewriteMediaUrls(
 async function streamToDisk(url: string, destPath: string): Promise<number> {
   const tmpPath = `${destPath}.tmp`;
   try {
-    const response = await fetch(url);
+    // SSRF guard: `url` is page-content-derived. Block internal targets and
+    // refuse redirects (a public URL could otherwise bounce to a private one).
+    await assertPublicHttpUrl(url);
+    const response = await fetch(url, { redirect: "error" });
     if (!response.ok) {
       throw new Error(`HTTP ${response.status.toString()}`);
     }
@@ -363,7 +367,9 @@ export async function downloadMediaFiles(
           }
         }
 
-        const headResponse = await fetch(mapping.originalUrl, { method: "HEAD" }).catch(() => null);
+        const headResponse = await assertPublicHttpUrl(mapping.originalUrl)
+          .then(() => fetch(mapping.originalUrl, { method: "HEAD", redirect: "error" }))
+          .catch(() => null);
         const contentType = headResponse?.headers.get("content-type") ?? "";
         const hasImageExtension = EXTERNAL_IMAGE_URL_PATTERN.test(mapping.originalUrl);
         EXTERNAL_IMAGE_URL_PATTERN.lastIndex = 0;

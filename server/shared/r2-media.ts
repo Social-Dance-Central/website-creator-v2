@@ -18,6 +18,7 @@ import {
   ListObjectsV2Command,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { assertPublicHttpUrl } from "./assert-public-url.js";
 
 // ── Environment ──────────────────────────────────────────────────────────────
 
@@ -155,7 +156,10 @@ export async function migrateUrlsToR2(
 
   for (const { originalUrl, filename } of items) {
     try {
-      const response = await fetch(originalUrl);
+      // SSRF guard: the URL is page-content-derived. Reject private/internal
+      // targets, and refuse redirects so a public URL can't bounce to one.
+      await assertPublicHttpUrl(originalUrl);
+      const response = await fetch(originalUrl, { redirect: "error" });
       if (!response.ok) {
         throw new Error(`HTTP ${String(response.status)}`);
       }
