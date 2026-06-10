@@ -351,6 +351,8 @@ export async function handleGenerateExport(jobId: string): Promise<void> {
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
     console.error(`[generate-export] Job ${jobId} failed:`, errMsg);
-    await updateJobStatus(jobId, "failed", { error: errMsg });
+    // Re-throw so pg-boss retries (retryLimit). The worker runner marks the row
+    // 'failed' only once retries are exhausted, so the status doesn't flap.
+    throw error instanceof Error ? error : new Error(errMsg);
   }
 }

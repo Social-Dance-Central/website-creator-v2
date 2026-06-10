@@ -52,6 +52,12 @@ if (!envResult.success) {
     const PgBoss = (await import("pg-boss")).default;
     const { handleGenerateExport } = await import("./jobs/generate-export.js");
     const { handlePushToGitHub } = await import("./jobs/push-to-github.js");
+    const { updateJobStatus } = await import("./services/job-status.js");
+    const { runJobWithRetry } = await import("./services/job-runner.js");
+
+    // Mark the job failed on the final attempt only (see job-runner).
+    const markFailed = (jobId: string, error: string) =>
+      updateJobStatus(jobId, "failed", { error });
 
     const boss = new PgBoss({
       connectionString: env.DATABASE_URL,
@@ -73,33 +79,37 @@ if (!envResult.success) {
     await boss.createQueue("generate-export");
     await boss.createQueue("push-to-github");
 
-    // Register job handlers
+    // Register job handlers. includeMetadata exposes retryCount/retryLimit so
+    // the runner can mark the row failed only on the final attempt. Errors are
+    // re-thrown (by the runner) so pg-boss's retryLimit actually fires.
     await boss.work(
       "generate-export",
+      { includeMetadata: true },
       async (jobs) => {
         for (const job of jobs) {
           const data = job.data as { jobId: string };
           console.log(`[worker] Processing generate-export job: ${data.jobId}`);
-          try {
-            await handleGenerateExport(data.jobId);
-          } catch (err) {
-            console.error(`[worker] generate-export job ${data.jobId} failed:`, err);
-          }
+          await runJobWithRetry(
+            { data, retryCount: job.retryCount, retryLimit: job.retryLimit },
+            (d) => handleGenerateExport(d.jobId),
+            markFailed,
+          );
         }
       },
     );
 
     await boss.work(
       "push-to-github",
+      { includeMetadata: true },
       async (jobs) => {
         for (const job of jobs) {
           const data = job.data as { jobId: string; targetRepo: string; files: ExportFile[] };
           console.log(`[worker] Processing push-to-github job: ${data.jobId}`);
-          try {
-            await handlePushToGitHub(data.jobId, data.targetRepo, data.files);
-          } catch (err) {
-            console.error(`[worker] push-to-github job ${data.jobId} failed:`, err);
-          }
+          await runJobWithRetry(
+            { data, retryCount: job.retryCount, retryLimit: job.retryLimit },
+            async (d) => { await handlePushToGitHub(d.jobId, d.targetRepo, d.files); },
+            markFailed,
+          );
         }
       },
     );

@@ -68,9 +68,9 @@ export async function handlePushToGitHub(
     console.log(`[push-to-github] Push completed: ${commitUrl}`);
     return commitUrl;
   } catch (error) {
-    const msg = error instanceof Error ? error.message : String(error);
     console.error(`[push-to-github] Push failed for job ${jobId}:`, error);
-    await updateJobStatus(jobId, "failed", { error: msg });
-    throw error;
+    // Re-throw so pg-boss retries; the worker runner marks the row 'failed'
+    // only once retries are exhausted (status doesn't flap during retries).
+    throw error instanceof Error ? error : new Error(String(error));
   }
 }
