@@ -2,6 +2,7 @@ import { env } from "../config/env.js";
 import { getInstallationAccessToken, getInstallationOwner } from "../../shared/github-auth.js";
 import { pushToGitHub } from "../services/github-push.js";
 import { updateJobStatus } from "../services/job-status.js";
+import { claimJob } from "../services/job-claims.js";
 import type { ExportFile } from "../services/github-push.js";
 
 export async function handlePushToGitHub(
@@ -11,7 +12,14 @@ export async function handlePushToGitHub(
 ): Promise<string> {
   console.log(`[push-to-github] Starting push for job: ${jobId} to repo: ${targetRepo}`);
 
-  await updateJobStatus(jobId, "pushing");
+  // Atomically claim the job → pushing. Skip if already done or claimed by
+  // another delivery (idempotent). 'failed' is claimable so a re-enqueued job
+  // can retry the push; 'pushing' is claimable so an interrupted attempt retries.
+  const claimed = await claimJob(jobId, ["generated", "pushing", "failed"], "pushing");
+  if (!claimed) {
+    console.log(`[push-to-github] Job ${jobId} not claimable (already done or claimed) — skipping`);
+    return "";
+  }
 
   try {
     const { GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY, GITHUB_APP_INSTALLATION_ID } = env;

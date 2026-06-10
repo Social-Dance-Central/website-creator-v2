@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { env } from "../config/env.js";
 import { updateJobStatus } from "../services/job-status.js";
+import { claimJob } from "../services/job-claims.js";
 import { generateWebapp } from "../services/webapp-generator.js";
 import { createZipFromFiles } from "../services/zip-generator.js";
 import { rpcResponseToAppPage, type RpcFullPage } from "../../shared/page-adapter.js";
@@ -167,8 +168,14 @@ function toExportFiles(files: InMemoryFile[], mediaFiles: DiskFile[]): ExportFil
 export async function handleGenerateExport(jobId: string): Promise<void> {
   console.log(`[generate-export] Starting job: ${jobId}`);
 
-  // 1. Update status → generating
-  await updateJobStatus(jobId, "generating");
+  // 1. Atomically claim the job → generating. Skip if another delivery already
+  //    claimed it or it is past generation (idempotent at-least-once handling).
+  //    'failed' is claimable so an exhausted-then-re-enqueued job can re-run.
+  const claimed = await claimJob(jobId, ["queued", "generating", "failed"], "generating");
+  if (!claimed) {
+    console.log(`[generate-export] Job ${jobId} not claimable (already claimed or past generation) — skipping`);
+    return;
+  }
 
   try {
     const supabase = getSupabaseServiceClient();

@@ -24,6 +24,12 @@ export async function updateJobStatus(
     const update: Record<string, unknown> = { status };
     if (extra?.error !== undefined) update.error_message = extra.error;
     if (extra?.result !== undefined) update.metadata = extra.result;
+    // Stamp completed_at when the job reaches a terminal state (column exists
+    // but was never written). 'generated' is intermediate when a target repo is
+    // set (push follows), so only 'done'/'failed' are treated as terminal here.
+    if (status === "done" || status === "failed") {
+      update.completed_at = new Date().toISOString();
+    }
 
     const { error } = await supabase
       .from("export_jobs")
