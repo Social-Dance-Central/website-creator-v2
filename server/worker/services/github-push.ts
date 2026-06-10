@@ -200,9 +200,10 @@ export async function getExistingTree(
 ): Promise<{ treeSha: string | null; entries: Map<string, string> }> {
   const empty = { treeSha: null, entries: new Map<string, string>() };
   try {
-    const commitResp = await fetch(
+    const commitResp = await fetchWithRetry(
       `https://api.github.com/repos/${repoFullName}/git/commits/${commitSha}`,
-      { headers: githubHeaders(token) }
+      { headers: githubHeaders(token) },
+      "get-existing-commit"
     );
     if (!commitResp.ok) return empty;
 
@@ -210,9 +211,10 @@ export async function getExistingTree(
     const treeSha = commitData.tree.sha;
     if (!treeSha) return empty;
 
-    const treeResp = await fetch(
+    const treeResp = await fetchWithRetry(
       `https://api.github.com/repos/${repoFullName}/git/trees/${treeSha}?recursive=1`,
-      { headers: githubHeaders(token) }
+      { headers: githubHeaders(token) },
+      "get-existing-tree"
     );
     if (!treeResp.ok) return { treeSha, entries: new Map() };
 
@@ -432,15 +434,29 @@ export async function updateBranchRef(
   token: string,
   repoFullName: string,
   branch: string,
-  commitSha: string
+  commitSha: string,
+  expectedParentSha: string
 ): Promise<void> {
-  const response = await fetch(
+  // Compare-and-swap: re-read the branch head and confirm it still matches the
+  // parent the new commit was built on. If another push advanced the branch in
+  // the meantime, abort instead of overwriting it. (force:false also makes
+  // GitHub reject a non-fast-forward update, but the explicit check yields a
+  // clear error and avoids relying on that default.)
+  const currentSha = await getBranchParentSha(token, repoFullName, branch);
+  if (currentSha !== expectedParentSha) {
+    throw new Error(
+      `Branch ${branch} advanced concurrently (expected ${expectedParentSha.slice(0, 7)}, found ${currentSha.slice(0, 7)}); aborting push to avoid overwriting another commit.`
+    );
+  }
+
+  const response = await fetchWithRetry(
     `https://api.github.com/repos/${repoFullName}/git/refs/heads/${branch}`,
     {
       method: "PATCH",
       headers: githubHeaders(token),
-      body: JSON.stringify({ sha: commitSha }),
-    }
+      body: JSON.stringify({ sha: commitSha, force: false }),
+    },
+    "update-branch-ref"
   );
 
   if (!response.ok) {
@@ -454,9 +470,11 @@ export async function updateBranchRef(
 // =============================================================================
 
 async function checkRepoExists(token: string, repoFullName: string): Promise<boolean> {
-  const response = await fetch(`https://api.github.com/repos/${repoFullName}`, {
-    headers: githubHeaders(token),
-  });
+  const response = await fetchWithRetry(
+    `https://api.github.com/repos/${repoFullName}`,
+    { headers: githubHeaders(token) },
+    "check-repo-exists"
+  );
   return response.status === 200;
 }
 
@@ -465,9 +483,10 @@ async function getBranchParentSha(
   repoFullName: string,
   branch: string
 ): Promise<string> {
-  const response = await fetch(
+  const response = await fetchWithRetry(
     `https://api.github.com/repos/${repoFullName}/branches/${branch}`,
-    { headers: githubHeaders(token) }
+    { headers: githubHeaders(token) },
+    "get-branch-parent-sha"
   );
 
   if (!response.ok) {
@@ -601,7 +620,7 @@ export async function pushToGitHub(input: GitHubPushInput): Promise<GitHubPushRe
     const commit = await createCommit(token, repoFullName, message, finalTreeSha, parentSha);
 
     console.log("[github-push] Updating branch reference...");
-    await updateBranchRef(token, repoFullName, branch, commit.sha);
+    await updateBranchRef(token, repoFullName, branch, commit.sha, parentSha);
 
     console.log(`[github-push] Success! Commit: ${commit.sha} (${String(blobs.length)} files)`);
 
