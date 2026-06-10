@@ -54,6 +54,7 @@ if (!envResult.success) {
     const { handlePushToGitHub } = await import("./jobs/push-to-github.js");
     const { updateJobStatus } = await import("./services/job-status.js");
     const { runJobWithRetry } = await import("./services/job-runner.js");
+    const { reconcileStuckJobs } = await import("./services/reconcile-stuck-jobs.js");
 
     // Mark the job failed on the final attempt only (see job-runner).
     const markFailed = (jobId: string, error: string) =>
@@ -78,6 +79,7 @@ if (!envResult.success) {
     // longer auto-created. createQueue is idempotent.
     await boss.createQueue("generate-export");
     await boss.createQueue("push-to-github");
+    await boss.createQueue("reconcile-stuck-jobs");
 
     // Register job handlers. includeMetadata exposes retryCount/retryLimit so
     // the runner can mark the row failed only on the final attempt. Errors are
@@ -114,7 +116,14 @@ if (!envResult.success) {
       },
     );
 
-    console.log("[worker] Listening for jobs: generate-export, push-to-github");
+    // Periodic reconciler: fail jobs stranded non-terminal past the timeout
+    // (worker died mid-job, lost pg-boss job, or the generated→push wedge).
+    await boss.work("reconcile-stuck-jobs", async () => {
+      await reconcileStuckJobs();
+    });
+    await boss.schedule("reconcile-stuck-jobs", "*/5 * * * *");
+
+    console.log("[worker] Listening for jobs: generate-export, push-to-github; reconciler every 5m");
 
     // Graceful shutdown — wait for in-flight jobs
     const shutdown = async (signal: string) => {
