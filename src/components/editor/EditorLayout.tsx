@@ -80,7 +80,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
   const [recoverableBackup, setRecoverableBackup] = useState<BackupEntry | null>(null);
 
   // Export / publish
-  const { startExport, isExporting, status: exportStatus, result: exportResult } = useExport();
+  const { startExport, isExporting, status: exportStatus, result: exportResult, isSlow: isExportSlow } = useExport();
 
   // Auto-backup (replaces inline setInterval)
   const { lastBackupTime } = useAutoBackup(storeApi);
@@ -239,6 +239,16 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
       });
     }
   }, [exportStatus, exportResult]);
+
+  // Reassure the user when a publish is taking unusually long (before the hook's
+  // hard timeout flips it to failed).
+  useEffect(() => {
+    if (isExportSlow) {
+      toast.info("Still publishing…", {
+        description: "This is taking longer than expected. Hang tight a little longer.",
+      });
+    }
+  }, [isExportSlow]);
 
   const handleRestoreBackup = useCallback(() => {
     if (!recoverableBackup) return;

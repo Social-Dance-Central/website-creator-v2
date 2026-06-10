@@ -40,6 +40,12 @@ function isInProgress(status: ExportStatus): boolean {
   return IN_PROGRESS_STATUSES.includes(status);
 }
 
+// After this long in-progress, surface a "taking longer than expected" hint.
+const SLOW_EXPORT_MS = 2 * 60_000;
+// Hard cap: stop polling and show a timed-out state so the UI can't spin forever
+// (the job may still finish in the background and can be re-checked).
+const EXPORT_TIMEOUT_MS = 5 * 60_000;
+
 async function getAuthHeader(): Promise<string> {
   const supabase = getSupabaseClient();
   const { data } = await supabase.auth.getSession();
@@ -58,6 +64,8 @@ export interface UseExportResult {
   result: ExportJobResult | null;
   error: string | null;
   isExporting: boolean;
+  /** True once an in-progress export has run longer than expected (not failed). */
+  isSlow: boolean;
 }
 
 export function useExport(): UseExportResult {
@@ -65,9 +73,12 @@ export function useExport(): UseExportResult {
   const [status, setStatus] = useState<ExportStatus>("idle");
   const [result, setResult] = useState<ExportJobResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isSlow, setIsSlow] = useState(false);
   // Whether the current export targets a GitHub repo. Without one, the backend
   // stops at `generated` and never advances to `pushing`/`done`.
   const hasTargetRepo = useRef(false);
+  // Wall-clock start of the current export, used for the slow/timeout caps.
+  const startedAtRef = useRef<number | null>(null);
 
   // Poll for job status while in-progress
   const { data: jobData, error: jobError } = useQuery({
@@ -94,16 +105,33 @@ export function useExport(): UseExportResult {
       setStatus("done");
       setResult(jobData.result);
       setError(null);
+      setIsSlow(false);
     } else if (jobData.status === "failed") {
       setStatus("failed");
       setError(jobData.error);
       setResult(null);
+      setIsSlow(false);
     } else if (jobData.status === "generated" && !hasTargetRepo.current) {
       // No repo to push to — `generated` is terminal success.
       setStatus("done");
       setResult(jobData.result);
       setError(null);
+      setIsSlow(false);
     } else {
+      // Still in progress — enforce the slow hint and the hard timeout cap so
+      // the UI can't spin "publishing" indefinitely.
+      const startedAt = startedAtRef.current;
+      const elapsed = startedAt != null ? Date.now() - startedAt : 0;
+      if (elapsed > EXPORT_TIMEOUT_MS) {
+        setStatus("failed");
+        setError(
+          "Export timed out after 5 minutes. It may still finish in the background — try again shortly.",
+        );
+        setResult(null);
+        setIsSlow(false);
+        return;
+      }
+      setIsSlow(elapsed > SLOW_EXPORT_MS);
       setStatus(jobData.status);
     }
   }, [jobData]);
@@ -117,9 +145,11 @@ export function useExport(): UseExportResult {
 
   const startExport = useCallback(async (pageId: string, targetRepo?: string) => {
     hasTargetRepo.current = Boolean(targetRepo);
+    startedAtRef.current = Date.now();
     setStatus("queued");
     setError(null);
     setResult(null);
+    setIsSlow(false);
     setJobId(null);
 
     try {
@@ -153,5 +183,6 @@ export function useExport(): UseExportResult {
     result,
     error,
     isExporting: isInProgress(status),
+    isSlow,
   };
 }
