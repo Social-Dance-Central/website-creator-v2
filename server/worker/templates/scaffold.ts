@@ -319,6 +319,19 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.json({ limit: "10mb" }));
 
+// Escape submitter-controlled values before interpolating them into the
+// notification email HTML. Without this, a form field value like
+// "<img src=x onerror=...>" is delivered as live markup in the recipient's
+// inbox (stored XSS).
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
 app.post("/api/submit-form", async (req, res) => {
   try {
     const { notificationEmail, emailSubject, formTitle, formData, fields, pageTitle } = req.body;
@@ -343,7 +356,7 @@ app.post("/api/submit-form", async (req, res) => {
     const emailBody = rows
       .map(({ label, value }) => {
         const displayValue = Array.isArray(value) ? value.join(", ") : (value || "N/A");
-        return "<p><strong>" + label + ":</strong> " + displayValue + "</p>";
+        return "<p><strong>" + escapeHtml(label) + ":</strong> " + escapeHtml(displayValue) + "</p>";
       })
       .join("");
 
@@ -357,7 +370,7 @@ app.post("/api/submit-form", async (req, res) => {
         from: RESEND_FROM_EMAIL,
         to: notificationEmail,
         subject: emailSubject || ("New submission: " + (formTitle || pageTitle || "Contact Form")),
-        html: "<h2>" + (formTitle || "Form Submission") + "</h2>" +
+        html: "<h2>" + escapeHtml(formTitle || "Form Submission") + "</h2>" +
           "<p>A new form submission was received:</p>" +
           emailBody +
           "<hr />" +
