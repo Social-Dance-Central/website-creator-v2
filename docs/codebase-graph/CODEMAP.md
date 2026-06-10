@@ -9,8 +9,8 @@
 
 | Method | Path | Middleware | File |
 |---|---|---|---|
-| POST | `/exports` | requireAuth, exportLimiter, validate(…) | server/web/routes/exports.ts:25 |
-| GET | `/exports/:id` | requireAuth | server/web/routes/exports.ts:81 |
+| POST | `/exports` | requireAuth, exportLimiter, validate(…), authorizeOwnership | server/web/routes/exports.ts:32 |
+| GET | `/exports/:id` | requireAuth | server/web/routes/exports.ts:92 |
 | POST | `/submit-form` | formLimiter, validate(…) | server/web/routes/forms.ts:121 |
 | POST | `/check-repo` | requireAuth, validate(…) | server/web/routes/github.ts:29 |
 | GET | `/health` | — | server/web/routes/health.ts:6 |
@@ -143,7 +143,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/web/routes/
 
-- exports.ts — 121 LOC — exportRoutes
+- exports.ts — 132 LOC — exportRoutes
 - forms.ts — 187 LOC — formRoutes
 - github.ts — 64 LOC — githubRoutes
 - health.ts — 24 LOC — healthRoutes
@@ -151,7 +151,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/web/routes/__tests__/
 
-- exports.test.ts 🧪 — 220 LOC — (no exports)
+- exports.test.ts 🧪 — 267 LOC — (no exports)
 - forms.test.ts 🧪 — 126 LOC — (no exports)
 - github.test.ts 🧪 — 122 LOC — (no exports)
 - media-transcode.test.ts 🧪 — 267 LOC — (no exports)

@@ -30,6 +30,15 @@ vi.mock("../../middleware/rate-limit.js", () => ({
   formLimiter: (_req: any, _res: any, next: any) => next(),
   globalLimiter: (_req: any, _res: any, next: any) => next(),
 }));
+// Ownership middleware behavior is covered by middleware/__tests__/authorize.test.ts;
+// here it defaults to pass-through, and one test overrides it to prove the route
+// actually wires it in (regression guard for the IDOR fix).
+const { authorizeOwnershipMock } = vi.hoisted(() => ({
+  authorizeOwnershipMock: vi.fn((_req: any, _res: any, next: any) => next()),
+}));
+vi.mock("../../middleware/authorize.js", () => ({
+  authorizeOwnership: authorizeOwnershipMock,
+}));
 
 vi.mock("pg-boss", () => ({
   default: class {
@@ -194,7 +203,7 @@ describe("POST /exports: with targetRepo field", () => {
 
     const res = await request(makeApp())
       .post("/api/v1/exports")
-      .send({ pageId: VALID_UUID, targetRepo: "owner/repo" });
+      .send({ pageId: VALID_UUID, targetRepo: "repo-name" });
 
     expect(res.status).toBe(202);
     expect(typeof res.body.jobId).toBe("string");
@@ -211,9 +220,47 @@ describe("POST /exports: with targetRepo field", () => {
 
     const res = await request(makeApp())
       .post("/api/v1/exports")
-      .send({ pageId: VALID_UUID, targetRepo: "owner/repo" });
+      .send({ pageId: VALID_UUID, targetRepo: "repo-name" });
 
     expect(res.status).toBe(202);
     expect(sendSpy).toHaveBeenCalledWith("generate-export", { jobId: res.body.jobId });
+  });
+
+  it("400s when targetRepo contains a slash (repo-name traversal guard)", async () => {
+    createClientMock.mockReturnValue(makeSupabaseClient());
+
+    const res = await request(makeApp())
+      .post("/api/v1/exports")
+      .send({ pageId: VALID_UUID, targetRepo: "owner/repo" });
+
+    expect(res.status).toBe(400);
+  });
+});
+
+describe("POST /exports: ownership authorization", () => {
+  it("403s (and never inserts) when the ownership middleware rejects the caller", async () => {
+    authorizeOwnershipMock.mockImplementationOnce((_req: any, res: any) => {
+      res.status(403).json({ error: "Access denied" });
+    });
+    createClientMock.mockReturnValue(makeSupabaseClient());
+
+    const res = await request(makeApp())
+      .post("/api/v1/exports")
+      .send({ pageId: VALID_UUID });
+
+    expect(res.status).toBe(403);
+    expect(createClientMock).not.toHaveBeenCalled();
+  });
+
+  it("wires authorizeOwnership into the POST /exports chain", async () => {
+    createClientMock.mockReturnValue(
+      makeSupabaseClient({
+        tableResults: { export_jobs: { data: null, error: null } },
+      }),
+    );
+
+    await request(makeApp()).post("/api/v1/exports").send({ pageId: VALID_UUID });
+
+    expect(authorizeOwnershipMock).toHaveBeenCalledTimes(1);
   });
 });

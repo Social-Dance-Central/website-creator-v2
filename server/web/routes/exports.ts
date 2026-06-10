@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
 import { env } from "../config/env.js";
 import { requireAuth } from "../middleware/auth.js";
+import { authorizeOwnership } from "../middleware/authorize.js";
 import { validate } from "../middleware/validate.js";
 import { exportLimiter } from "../middleware/rate-limit.js";
 
@@ -11,8 +12,14 @@ const router = Router();
 const createExportSchema = z.object({
   pageId: z.string().uuid(),
   // trim() guards against stray whitespace (e.g. a pasted " sdc-webtest"), which
-  // would otherwise produce "owner/ repo" and 404 on push.
-  targetRepo: z.string().trim().optional(),
+  // would otherwise produce "owner/ repo" and 404 on push. The regex restricts
+  // input to a bare GitHub repo name (no slashes/path traversal), since it is
+  // interpolated into `https://github.com/${owner}/${targetRepo}` on push.
+  targetRepo: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z0-9._-]+$/, "Invalid repository name")
+    .optional(),
 });
 
 function getSupabaseServiceClient() {
@@ -27,6 +34,10 @@ router.post(
   requireAuth,
   exportLimiter,
   validate(createExportSchema),
+  // Object-level authz: confirm the caller owns `pageId` before any
+  // service-role insert. Without this, any authed user could queue an export
+  // (and thus publish) of any other tenant's page (IDOR).
+  authorizeOwnership,
   async (req, res) => {
     const { pageId, targetRepo } = req.body as z.infer<typeof createExportSchema>;
     const userId = req.user?.id;
