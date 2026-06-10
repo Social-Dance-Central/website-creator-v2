@@ -1,6 +1,8 @@
 /**
- * @file HalfWidthRow.tsx
- * @description Groups 2 half-width section cards side-by-side using SectionWrapper(layout="card-half").
+ * @file CardGridRow.tsx
+ * @description Groups N side-by-side section cards into one responsive row using
+ * SectionWrapper(layout=card-half|card-third|card-quarter). `columns` is the max
+ * cards per row (2/3/4); the row wraps and collapses on smaller screens.
  */
 
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
@@ -8,7 +10,7 @@ import { SafeHtml } from "@/components/shared/SafeHtml";
 import { SectionWrapper } from "./SectionWrapper";
 import { SectionDivider } from "./SectionDivider";
 import { toCSS } from "@/lib/colors";
-import type { EffectiveColors, Section } from "@/types";
+import type { EffectiveColors, Section, SectionLayout } from "@/types";
 
 function getAlignmentClasses(alignment?: "left" | "center" | "right"): string {
   switch (alignment) {
@@ -18,8 +20,19 @@ function getAlignmentClasses(alignment?: "left" | "center" | "right"): string {
   }
 }
 
-interface HalfWidthRowProps {
+// Wider containers for 3/4-up rows so cards aren't cramped.
+function getContainerMaxWidth(columns: number): string {
+  if (columns >= 4) return "max-w-7xl";
+  if (columns === 3) return "max-w-6xl";
+  return "max-w-5xl";
+}
+
+interface CardGridRowProps {
   sections: Section[];
+  /** Cards per row (2/3/4); drives the container width. */
+  columns: number;
+  /** The shared card-grid layout of every section in this row. */
+  layout: SectionLayout;
   colors: EffectiveColors;
   styleSettings: { fontHeading: string };
   borderRadius: string;
@@ -29,14 +42,17 @@ interface HalfWidthRowProps {
   cardEffectStyle?: string;
   getSectionAnimationClass: () => string;
   getAnimationSpeedClass: () => string;
-  /** Renders section-type-specific content for a section */
-  renderSection: (section: Section, isHalfWidth?: boolean) => React.ReactNode;
+  /** Renders section-type-specific content for a section. `cardColumns` is the
+   *  number of cards in this row (2/3/4) so content can adapt to the card width. */
+  renderSection: (section: Section, cardColumns?: number) => React.ReactNode;
   isPreview?: boolean;
   onSectionClick?: (sectionId: string) => void;
 }
 
-export function HalfWidthRow({
+export function CardGridRow({
   sections,
+  columns,
+  layout,
   colors,
   styleSettings,
   borderRadius,
@@ -48,18 +64,18 @@ export function HalfWidthRow({
   renderSection,
   isPreview = false,
   onSectionClick,
-}: HalfWidthRowProps) {
+}: CardGridRowProps) {
   const lastSection = sections[sections.length - 1];
 
   return (
     <div>
       <div className="container mx-auto px-4 py-8 md:py-12">
-        <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-3 sm:gap-4 md:gap-6 max-w-5xl mx-auto">
+        <div className={`flex flex-col sm:flex-row flex-wrap justify-center gap-3 sm:gap-4 md:gap-6 ${getContainerMaxWidth(columns)} mx-auto`}>
           {sections.map((section) => (
             <SectionWrapper
               key={section.id}
               id={section.id}
-              layout="card-half"
+              layout={layout}
               backgroundType={section.background_type ?? "default"}
               backgroundColor={section.background_color}
               gradientStart={section.gradient_start}
@@ -102,7 +118,7 @@ export function HalfWidthRow({
                 className={`${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
                 style={{ animationDelay: "0.1s" }}
               >
-                {renderSection(section, true)}
+                {renderSection(section, columns)}
               </div>
             </SectionWrapper>
           ))}
@@ -113,7 +129,7 @@ export function HalfWidthRow({
           type={lastSection.divider_type as "wave" | "slant" | "curve" | "triangle" | "glow" | "shadow"}
           color={lastSection.divider_color ? toCSS(lastSection.divider_color) : toCSS(colors.background)}
           intensity={lastSection.divider_intensity}
-          layout="card-half"
+          layout={layout}
         />
       )}
     </div>

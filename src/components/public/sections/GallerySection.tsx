@@ -7,7 +7,8 @@ import type { GalleryImage } from "@/types";
 
 interface GallerySectionProps {
   images?: unknown[];
-  isHalfWidth?: boolean;
+  /** Cards in the card-grid row (2/3/4) when rendered inside one; undefined when full-width. */
+  cardColumns?: number;
 }
 
 function normalizeImages(images: unknown[]): GalleryImage[] {
@@ -29,7 +30,7 @@ function normalizeImages(images: unknown[]): GalleryImage[] {
   });
 }
 
-export default function GallerySection({ images = [], isHalfWidth = false }: GallerySectionProps) {
+export default function GallerySection({ images = [], cardColumns }: GallerySectionProps) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const preloadedRef = useRef(new Set<string>());
   // The editor preview renders into an <iframe>; portal the lightbox into that
@@ -159,7 +160,11 @@ export default function GallerySection({ images = [], isHalfWidth = false }: Gal
     <>
       <div
         className={`grid gap-2 sm:gap-3 md:gap-4 ${
-          isHalfWidth ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"
+          cardColumns == null
+            ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4"
+            : cardColumns >= 4
+              ? "grid-cols-2 lg:grid-cols-1"
+              : "grid-cols-2"
         }`}
       >
         {normalizedImages.map((image, index) => (

@@ -1,7 +1,7 @@
 /**
  * @file PublicLanding.tsx
  * @description Main landing page renderer — orchestrates hero, sections, footer, CTAs.
- * Groups half-width sections into HalfWidthRow, renders all visible sections.
+ * Groups consecutive same-layout card-grid sections into CardGridRow, renders all visible sections.
  */
 
 import { useMemo, useCallback } from "react";
@@ -19,7 +19,8 @@ import { useSchemaOrg } from "@/hooks/public/use-schema-org";
 import { useHashScroll } from "@/hooks/public/use-hash-scroll";
 import { SectionWrapper } from "./SectionWrapper";
 import { SectionRenderer } from "./sections/SectionRenderer";
-import { HalfWidthRow } from "./HalfWidthRow";
+import { CardGridRow } from "./CardGridRow";
+import { getCardGridColumns } from "@/lib/section-layout-matrix";
 import { FooterSection } from "./FooterSection";
 import { BottomCTA } from "./BottomCTA";
 import { FloatingCTA } from "./FloatingCTA";
@@ -56,7 +57,7 @@ function renderContent(
   colors: EffectiveColors,
   styleSettings: StyleSettings,
   isPreview: boolean,
-  isHalfWidth = false,
+  cardColumns?: number,
   onBlogNavigate?: (slug: string) => void,
 ) {
   return (
@@ -67,7 +68,7 @@ function renderContent(
       pageId={page.id}
       pageTitle={page.title}
       isPreview={isPreview}
-      isHalfWidth={isHalfWidth}
+      cardColumns={cardColumns}
       onBlogNavigate={onBlogNavigate}
     />
   );
@@ -141,8 +142,8 @@ export function PublicLanding({
   );
 
   const renderHalfContent = useCallback(
-    (section: Section, isHalfWidth: boolean | undefined, resolvedPage: Page) =>
-      renderContent(section, resolvedPage, colors, styleSettings, isPreview, isHalfWidth, onBlogNavigate),
+    (section: Section, cardColumns: number | undefined, resolvedPage: Page) =>
+      renderContent(section, resolvedPage, colors, styleSettings, isPreview, cardColumns, onBlogNavigate),
     [colors, styleSettings, isPreview, onBlogNavigate],
   );
 
@@ -197,7 +198,7 @@ export function PublicLanding({
           className={`${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
           style={{ animationDelay: "0.1s" }}
         >
-          {renderContent(section, resolvedPage, colors, styleSettings, isPreview, false, onBlogNavigate)}
+          {renderContent(section, resolvedPage, colors, styleSettings, isPreview, undefined, onBlogNavigate)}
         </div>
       </SectionWrapper>
     ),
@@ -215,20 +216,23 @@ export function PublicLanding({
         i++;
         continue;
       }
-      if (section.layout === "card-half") {
+      const cols = getCardGridColumns(section.layout);
+      if (cols) {
         const group: Section[] = [section];
         let j = i + 1;
-        while (j < sortedSections.length && group.length < 2) {
+        while (j < sortedSections.length && group.length < cols) {
           const next = sortedSections[j];
-          if (!next || next.layout !== "card-half") break;
+          if (!next || next.layout !== section.layout) break;
           group.push(next);
           j++;
         }
         const capturedPage = resolvedPage;
         elements.push(
-          <HalfWidthRow
-            key={`half-row-${section.id}`}
+          <CardGridRow
+            key={`grid-row-${section.id}`}
             sections={group}
+            columns={cols}
+            layout={section.layout}
             colors={colors}
             styleSettings={styleSettings}
             borderRadius={getBorderRadiusValue()}
@@ -237,7 +241,7 @@ export function PublicLanding({
             cardEffectStyle={resolvedPage.card_effect_style}
             getSectionAnimationClass={getSectionAnimationClass}
             getAnimationSpeedClass={getAnimationSpeedClass}
-            renderSection={(s, isHalfWidth) => renderHalfContent(s, isHalfWidth, capturedPage)}
+            renderSection={(s, cardColumns) => renderHalfContent(s, cardColumns, capturedPage)}
             isPreview={isPreview}
             onSectionClick={onSectionClick}
           />,
