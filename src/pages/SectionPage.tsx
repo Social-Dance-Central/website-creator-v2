@@ -18,7 +18,8 @@ import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
 import { resolveInheritedCta } from "@/lib/public/cta-link";
 import { SectionWrapper } from "@/components/public/SectionWrapper";
 import { SectionRenderer } from "@/components/public/sections/SectionRenderer";
-import { HalfWidthRow } from "@/components/public/HalfWidthRow";
+import { CardGridRow } from "@/components/public/CardGridRow";
+import { getCardGridColumns } from "@/lib/section-layout-matrix";
 import { NavigationHeader } from "@/components/public/navigation/NavigationHeader";
 import { FooterSection } from "@/components/public/FooterSection";
 import { CookieConsent } from "@/components/public/CookieConsent";
@@ -207,7 +208,7 @@ const SectionPage = ({
   );
 
   const renderSectionContentNode = useCallback(
-    (section: Section, isHalfWidth = false) => (
+    (section: Section, cardColumns?: number) => (
       <SectionRenderer
         section={section}
         effectiveColors={colors}
@@ -215,7 +216,7 @@ const SectionPage = ({
         pageId={page?.id || ""}
         pageTitle={page?.title || ""}
         isPreview={isPreview}
-        isHalfWidth={isHalfWidth}
+        cardColumns={cardColumns}
         onBlogNavigate={onBlogNavigate}
       />
     ),
@@ -321,18 +322,21 @@ const SectionPage = ({
       i++;
       continue;
     }
-    if (section.layout === "card-half") {
+    const cols = getCardGridColumns(section.layout);
+    if (cols) {
       const group: Section[] = [section];
       let j = i + 1;
-      while (j < allSections.length && allSections[j]?.layout === "card-half" && group.length < 2) {
+      while (j < allSections.length && allSections[j]?.layout === section.layout && group.length < cols) {
         const next = allSections[j];
         if (next) group.push(next);
         j++;
       }
       elements.push(
-        <HalfWidthRow
-          key={`half-row-${section.id}`}
+        <CardGridRow
+          key={`grid-row-${section.id}`}
           sections={group}
+          columns={cols}
+          layout={section.layout}
           colors={colors}
           styleSettings={styleSettings}
           borderRadius={getBorderRadiusValue()}
@@ -341,7 +345,7 @@ const SectionPage = ({
           cardEffectStyle={page.card_effect_style}
           getSectionAnimationClass={getSectionAnimationClass}
           getAnimationSpeedClass={getAnimationSpeedClass}
-          renderSection={(s, isHalfWidth) => renderSectionContentNode(s, isHalfWidth)}
+          renderSection={(s, cardColumns) => renderSectionContentNode(s, cardColumns)}
           isPreview={isPreview}
           onSectionClick={onSectionClick}
         />,

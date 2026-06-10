@@ -69,7 +69,9 @@ import {
   Download,
   Upload,
   Square,
-  Columns,
+  Columns2,
+  Columns3,
+  Columns4,
   LayoutGrid,
   Filter,
   ChevronsUpDown,
@@ -89,7 +91,7 @@ import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { hslToHex } from "@/lib/colors";
 import { SECTION_TYPES_BY_CATEGORY } from "@/constants/section-types";
 import { getSectionTypeIcon, getSectionTypeLabel } from "@/components/editor/panels/sectionTypeIcon";
-import { getAllowedLayouts } from "@/lib/section-layout-matrix";
+import { getAllowedLayouts, isCardGridLayout } from "@/lib/section-layout-matrix";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { getLanguageByCode } from "@/lib/public/languages";
 import { LanguageFlag } from "@/lib/public/LanguageFlag";
@@ -100,9 +102,19 @@ import type { EditorStoreApi } from "@/store";
 // Layout option → glyph (mirrors the v1 editor's getLayoutIcon).
 const LAYOUT_ICONS = {
   card: Square,
-  "card-half": Columns,
+  "card-half": Columns2,
+  "card-third": Columns3,
+  "card-quarter": Columns4,
   "full-width": LayoutGrid,
 } as const;
+
+const LAYOUT_LABELS: Record<string, string> = {
+  card: "Card",
+  "card-half": "2 Cards",
+  "card-third": "3 Cards",
+  "card-quarter": "4 Cards",
+  "full-width": "Full Width",
+};
 
 // Page-filter SelectItem values are namespaced so a user page slugged "all" or
 // "main" can't collide with the built-in filter sentinels of the same name.
@@ -222,7 +234,7 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
 
   const TypeIcon = getSectionTypeIcon(section.type);
   const typeLabel = getSectionTypeLabel(section.type);
-  const isCardLayout = section.layout === "card" || section.layout === "card-half";
+  const isCardLayout = section.layout === "card" || isCardGridLayout(section.layout);
   const allowedLayouts = getAllowedLayouts(section.type);
   const LayoutTriggerIcon = LAYOUT_ICONS[section.layout];
 
@@ -497,8 +509,18 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
                       </SelectItem>
                     )}
                     {allowedLayouts.includes("card-half") && (
-                      <SelectItem value="card-half" label="Half Card">
-                        <div className="flex items-center gap-2"><Columns className="h-4 w-4" /><span>Half Card</span></div>
+                      <SelectItem value="card-half" label="2 Cards">
+                        <div className="flex items-center gap-2"><Columns2 className="h-4 w-4" /><span>2 Cards</span></div>
+                      </SelectItem>
+                    )}
+                    {allowedLayouts.includes("card-third") && (
+                      <SelectItem value="card-third" label="3 Cards">
+                        <div className="flex items-center gap-2"><Columns3 className="h-4 w-4" /><span>3 Cards</span></div>
+                      </SelectItem>
+                    )}
+                    {allowedLayouts.includes("card-quarter") && (
+                      <SelectItem value="card-quarter" label="4 Cards">
+                        <div className="flex items-center gap-2"><Columns4 className="h-4 w-4" /><span>4 Cards</span></div>
                       </SelectItem>
                     )}
                     {allowedLayouts.includes("full-width") && (
@@ -514,12 +536,7 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
                         <div className="flex items-center gap-2">
                           <LayoutTriggerIcon className="h-4 w-4" />
                           <span>
-                            {section.layout === "card-half"
-                              ? "Half Card"
-                              : section.layout === "full-width"
-                                ? "Full Width"
-                                : "Card"}{" "}
-                            (current)
+                            {LAYOUT_LABELS[section.layout] ?? "Card"} (current)
                           </span>
                         </div>
                       </SelectItem>

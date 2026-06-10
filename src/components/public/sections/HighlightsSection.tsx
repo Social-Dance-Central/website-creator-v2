@@ -8,7 +8,8 @@ interface HighlightItem {
 
 interface HighlightsSectionProps {
   highlights?: unknown[];
-  isHalfWidth?: boolean;
+  /** Cards in the card-grid row (2/3/4) when rendered inside one; undefined when full-width. */
+  cardColumns?: number;
   displayMode?: string;
   alignment?: string;
 }
@@ -25,7 +26,7 @@ function toHighlightItem(item: unknown): HighlightItem | null {
 
 export default function HighlightsSection({
   highlights = [],
-  isHalfWidth = false,
+  cardColumns,
   displayMode,
   alignment = "left",
 }: HighlightsSectionProps) {
@@ -86,9 +87,12 @@ export default function HighlightsSection({
         ? "justify-end"
         : "justify-start";
 
-  const itemWidthClass = isHalfWidth
-    ? "w-full md:w-[calc(50%-0.5rem)]"
-    : "w-full md:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.67rem)]";
+  const itemWidthClass =
+    cardColumns == null
+      ? "w-full md:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.67rem)]"
+      : cardColumns >= 4
+        ? "w-full md:w-[calc(50%-0.5rem)] lg:w-full"
+        : "w-full md:w-[calc(50%-0.5rem)]";
 
   return (
     <div className={`flex flex-wrap gap-4 ${justifyClass}`}>

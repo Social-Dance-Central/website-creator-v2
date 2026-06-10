@@ -14,7 +14,8 @@ import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import { usePublicLanguage } from "@/hooks/public/use-public-language";
 import { SectionWrapper } from "./SectionWrapper";
 import { SectionRenderer } from "./sections/SectionRenderer";
-import { HalfWidthRow } from "./HalfWidthRow";
+import { CardGridRow } from "./CardGridRow";
+import { getCardGridColumns } from "@/lib/section-layout-matrix";
 import { FooterSection } from "./FooterSection";
 import { CookieConsent } from "./CookieConsent";
 import { NavigationHeader } from "./navigation/NavigationHeader";
@@ -47,7 +48,7 @@ function renderSectionContent(
   colors: EffectiveColors,
   styleSettings: StyleSettings,
   isPreview: boolean,
-  isHalfWidth = false,
+  cardColumns?: number,
   onBlogNavigate?: (slug: string) => void,
 ) {
   return (
@@ -58,7 +59,7 @@ function renderSectionContent(
       pageId={page.id}
       pageTitle={page.title}
       isPreview={isPreview}
-      isHalfWidth={isHalfWidth}
+      cardColumns={cardColumns}
       onBlogNavigate={onBlogNavigate}
     />
   );
@@ -183,7 +184,7 @@ export function SectionPagePreview({
           className={`${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
           style={{ animationDelay: "0.1s" }}
         >
-          {renderSectionContent(section, resolvedPage, colors, styleSettings, isPreview, false, onBlogNavigate)}
+          {renderSectionContent(section, resolvedPage, colors, styleSettings, isPreview, undefined, onBlogNavigate)}
         </div>
       </SectionWrapper>
     ),
@@ -191,8 +192,8 @@ export function SectionPagePreview({
   );
 
   const renderHalfContent = useCallback(
-    (section: Section, isHalfWidth: boolean | undefined, resolvedPage: Page) =>
-      renderSectionContent(section, resolvedPage, colors, styleSettings, isPreview, isHalfWidth, onBlogNavigate),
+    (section: Section, cardColumns: number | undefined, resolvedPage: Page) =>
+      renderSectionContent(section, resolvedPage, colors, styleSettings, isPreview, cardColumns, onBlogNavigate),
     [colors, styleSettings, isPreview, onBlogNavigate],
   );
 
@@ -220,20 +221,23 @@ export function SectionPagePreview({
       i++;
       continue;
     }
-    if (section.layout === "card-half") {
+    const cols = getCardGridColumns(section.layout);
+    if (cols) {
       const group: Section[] = [section];
       let j = i + 1;
-      while (j < allSections.length && group.length < 2) {
+      while (j < allSections.length && group.length < cols) {
         const next = allSections[j];
-        if (!next || next.layout !== "card-half") break;
+        if (!next || next.layout !== section.layout) break;
         group.push(next);
         j++;
       }
       const capturedPage = resolvedPage;
       elements.push(
-        <HalfWidthRow
-          key={`half-row-${section.id}`}
+        <CardGridRow
+          key={`grid-row-${section.id}`}
           sections={group}
+          columns={cols}
+          layout={section.layout}
           colors={colors}
           styleSettings={styleSettings}
           borderRadius={getBorderRadiusValue()}
@@ -242,7 +246,7 @@ export function SectionPagePreview({
           cardEffectStyle={resolvedPage.card_effect_style}
           getSectionAnimationClass={getSectionAnimationClass}
           getAnimationSpeedClass={getAnimationSpeedClass}
-          renderSection={(s, isHalfWidth) => renderHalfContent(s, isHalfWidth, capturedPage)}
+          renderSection={(s, cardColumns) => renderHalfContent(s, cardColumns, capturedPage)}
           isPreview={isPreview}
           onSectionClick={onSectionClick}
         />,

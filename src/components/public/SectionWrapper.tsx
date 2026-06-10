@@ -2,11 +2,23 @@ import type { ReactNode } from "react";
 import { Pencil } from "lucide-react";
 import { toCSS } from "@/lib/colors";
 import { useScrollReveal } from "@/hooks/public/use-scroll-reveal";
+import { isCardGridLayout } from "@/lib/section-layout-matrix";
+import type { SectionLayout } from "@/types";
 import { SectionDivider } from "./SectionDivider";
+
+// Per-layout card width as full literal class strings — Tailwind only generates
+// classes it can see verbatim, so these can't be computed at runtime.
+// Responsive: mobile 1-up → sm 2-up → lg full N-up. The calc() subtracts a share
+// of the flex gap (sm:gap-4 / md:gap-6) so cards don't overflow the row.
+const CARD_GRID_WIDTH_CLASS: Record<string, string> = {
+  "card-half": "w-full sm:w-[calc(50%-12px)]",
+  "card-third": "w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]",
+  "card-quarter": "w-full sm:w-[calc(50%-12px)] lg:w-[calc(25%-18px)]",
+};
 
 interface SectionWrapperProps {
   id: string;
-  layout: "card" | "card-half" | "full-width";
+  layout: SectionLayout;
   backgroundType: "default" | "solid" | "gradient" | "image" | "video";
   backgroundColor?: string;
   gradientStart?: string;
@@ -178,12 +190,13 @@ export function SectionWrapper({
     (backgroundType === "image" && !!backgroundImage) || backgroundType === "video";
   const groupClass = isPreview && onEditSection ? "group" : "";
 
-  if (layout === "card-half") {
+  if (isCardGridLayout(layout)) {
+    const widthClass = CARD_GRID_WIDTH_CLASS[layout] ?? "w-full sm:w-[calc(50%-12px)]";
     return (
       <div
         ref={scrollRef}
         id={`section-${id}`}
-        className={`w-full sm:w-[calc(50%-12px)] scroll-mt-16 ${scrollClass} ${groupClass} ${onClick ? "cursor-pointer" : ""}`}
+        className={`${widthClass} scroll-mt-16 ${scrollClass} ${groupClass} ${onClick ? "cursor-pointer" : ""}`}
         onClick={onClick}
       >
         <div

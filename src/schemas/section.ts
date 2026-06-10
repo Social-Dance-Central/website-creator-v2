@@ -49,7 +49,13 @@ export const sectionTypeSchema = z.enum([
   "shortcode",
 ]);
 
-export const sectionLayoutSchema = z.enum(["card", "card-half", "full-width"]);
+export const sectionLayoutSchema = z.enum([
+  "card",
+  "card-half",
+  "card-third",
+  "card-quarter",
+  "full-width",
+]);
 export const backgroundTypeSchema = z.enum(["default", "solid", "gradient", "image", "video"]);
 export const navigationModeSchema = z.enum(["menu", "submenu", "page", "hidden"]);
 

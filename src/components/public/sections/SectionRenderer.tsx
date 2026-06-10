@@ -34,7 +34,8 @@ interface SectionRendererProps {
   pageId?: string;
   pageTitle?: string;
   isPreview?: boolean;
-  isHalfWidth?: boolean;
+  /** Cards per row when this section is inside a card-grid row (2/3/4); undefined when full-width. */
+  cardColumns?: number;
   onBlogNavigate?: (slug: string) => void;
 }
 
@@ -82,11 +83,16 @@ export function SectionRenderer({
   pageId,
   pageTitle,
   isPreview = false,
-  isHalfWidth = false,
+  cardColumns,
   onBlogNavigate,
 }: SectionRendererProps) {
   const c = getContent(section);
   const isFullWidth = section.layout === "full-width";
+  // A section inside a card-grid row is narrower than a standard card. Keep the
+  // legacy "half width" compact behavior (script/shortcode overflow handling) for
+  // any grid card; the grid-based sections additionally use cardColumns to thin
+  // their inner column count at the narrowest (3/4-up) widths.
+  const isHalfWidth = cardColumns != null;
 
   function renderContent() {
     switch (section.type) {
@@ -107,7 +113,7 @@ export function SectionRenderer({
         return (
           <HighlightsSection
             highlights={arr(c.highlights)}
-            isHalfWidth={isHalfWidth}
+            cardColumns={cardColumns}
             displayMode={str(c.highlightsDisplayMode)}
             alignment={str(c.highlightsAlignment)}
           />
@@ -173,7 +179,7 @@ export function SectionRenderer({
         );
 
       case SECTION_TYPE.GALLERY:
-        return <GallerySection images={arr(c.images)} isHalfWidth={isHalfWidth} />;
+        return <GallerySection images={arr(c.images)} cardColumns={cardColumns} />;
 
       case SECTION_TYPE.IMAGE:
         return (
@@ -229,7 +235,7 @@ export function SectionRenderer({
             roundness={str(c.enhancedGalleryRoundness)}
             showCaptions={bool(c.enhancedGalleryShowCaptions)}
             imageFit={str(c.enhancedGalleryImageFit)}
-            isHalfWidth={isHalfWidth}
+            cardColumns={cardColumns}
           />
         );
       }
