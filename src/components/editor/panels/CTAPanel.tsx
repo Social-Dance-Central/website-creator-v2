@@ -9,6 +9,8 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { Plus, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -96,6 +98,19 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
   const visibleSections = (page.sections ?? []).filter((s: Section) => s.show);
 
   const mainCtaType = page.main_cta_type ?? "url";
+  const secondaryCtaType = page.secondary_cta_type ?? "url";
+  const hasSecondaryCta =
+    page.secondary_cta_label !== undefined ||
+    page.secondary_cta_type !== undefined ||
+    page.secondary_cta_target !== undefined;
+  const addSecondaryCta = () => { up({ secondary_cta_type: "url", secondary_cta_label: "" }); };
+  const removeSecondaryCta = () => {
+    up({
+      secondary_cta_label: undefined,
+      secondary_cta_target: undefined,
+      secondary_cta_type: undefined,
+    });
+  };
   const bottomCtaType = page.bottom_cta_type ?? page.main_cta_type ?? "url";
   const floatingCtaType = page.floating_cta_type ?? page.main_cta_type ?? "url";
 
@@ -105,43 +120,124 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
       <AccordionItem value="main-cta">
         <AccordionTrigger className="text-sm font-medium">Main CTA Button</AccordionTrigger>
         <AccordionContent className="space-y-3">
-          <div className="space-y-2">
-            <Label htmlFor="main_cta_label">Button Label</Label>
-            <Input
-              id="main_cta_label"
-              value={tv("main_cta_label")}
-              onChange={(e) => { setT("main_cta_label", e.target.value); }}
-              placeholder="Get Tickets"
+          <div className="flex items-center justify-between py-2 px-3 rounded-lg bg-muted/40">
+            <div>
+              <Label htmlFor="show_hero_buttons" className="cursor-pointer">Show hero buttons</Label>
+              <p className="text-xs text-muted-foreground">Hide both hero buttons at once</p>
+            </div>
+            <Switch
+              id="show_hero_buttons"
+              checked={page.show_hero_buttons ?? true}
+              onCheckedChange={(v) => { up({ show_hero_buttons: v }); }}
             />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="main_cta_type">Action Type</Label>
-            <Select
-              value={mainCtaType}
-              onValueChange={(v) => { up({ main_cta_type: v ?? undefined }); }}
-            >
-              <SelectTrigger id="main_cta_type">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="url">Website URL</SelectItem>
-                <SelectItem value="whatsapp">WhatsApp</SelectItem>
-                <SelectItem value="scroll-to-section">Scroll to Section</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          {page.show_hero_buttons !== false && (
+            <div className="space-y-3 pt-2 border-t">
+              <div className="space-y-2">
+                <Label htmlFor="main_cta_label">Button Label</Label>
+                <Input
+                  id="main_cta_label"
+                  value={tv("main_cta_label")}
+                  onChange={(e) => { setT("main_cta_label", e.target.value); }}
+                  placeholder="Get Tickets"
+                />
+              </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="main_cta_target">{mainCtaType === "whatsapp" ? "Phone Number" : mainCtaType === "scroll-to-section" ? "Select Section" : "Target URL"}</Label>
-            <TargetInput
-              id="main_cta_target"
-              ctaType={mainCtaType}
-              value={tv("main_cta_target")}
-              sections={visibleSections}
-              onChange={(v) => { setT("main_cta_target", v); }}
-            />
-          </div>
+              <div className="space-y-2">
+                <Label htmlFor="main_cta_type">Action Type</Label>
+                <Select
+                  value={mainCtaType}
+                  onValueChange={(v) => { up({ main_cta_type: v ?? undefined }); }}
+                >
+                  <SelectTrigger id="main_cta_type">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="url">Website URL</SelectItem>
+                    <SelectItem value="whatsapp">WhatsApp</SelectItem>
+                    <SelectItem value="scroll-to-section">Scroll to Section</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="main_cta_target">{mainCtaType === "whatsapp" ? "Phone Number" : mainCtaType === "scroll-to-section" ? "Select Section" : "Target URL"}</Label>
+                <TargetInput
+                  id="main_cta_target"
+                  ctaType={mainCtaType}
+                  value={tv("main_cta_target")}
+                  sections={visibleSections}
+                  onChange={(v) => { setT("main_cta_target", v); }}
+                />
+              </div>
+
+              {hasSecondaryCta ? (
+                <div className="space-y-3 pt-3 border-t">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-sm font-medium">Second Button</Label>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={removeSecondaryCta}
+                      aria-label="Remove second button"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="secondary_cta_label">Button Label</Label>
+                    <Input
+                      id="secondary_cta_label"
+                      value={tv("secondary_cta_label")}
+                      onChange={(e) => { setT("secondary_cta_label", e.target.value); }}
+                      placeholder="Learn More"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="secondary_cta_type">Action Type</Label>
+                    <Select
+                      value={secondaryCtaType}
+                      onValueChange={(v) => { up({ secondary_cta_type: v ?? undefined }); }}
+                    >
+                      <SelectTrigger id="secondary_cta_type">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="url">Website URL</SelectItem>
+                        <SelectItem value="whatsapp">WhatsApp</SelectItem>
+                        <SelectItem value="scroll-to-section">Scroll to Section</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="secondary_cta_target">{secondaryCtaType === "whatsapp" ? "Phone Number" : secondaryCtaType === "scroll-to-section" ? "Select Section" : "Target URL"}</Label>
+                    <TargetInput
+                      id="secondary_cta_target"
+                      ctaType={secondaryCtaType}
+                      value={tv("secondary_cta_target")}
+                      sections={visibleSections}
+                      onChange={(v) => { setT("secondary_cta_target", v); }}
+                    />
+                  </div>
+                </div>
+              ) : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full"
+                  onClick={addSecondaryCta}
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add second button
+                </Button>
+              )}
+            </div>
+          )}
         </AccordionContent>
       </AccordionItem>
 

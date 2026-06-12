@@ -1,7 +1,6 @@
 import type React from "react";
 import { Button } from "@/components/ui/button";
 import { HeroInfoLine } from "./HeroInfoLine";
-import type { HeroLink } from "./HeroCTAButtons";
 import type { CtaAnchorProps } from "@/lib/public/cta-link";
 import type { Page } from "@/types";
 
@@ -17,9 +16,12 @@ interface HeroTextContentProps {
   getAnimationSpeedClass: () => string;
   getCtaAnimationClass: () => string;
   getButtonStyle: () => React.CSSProperties;
+  /** Label for the main CTA (omit/empty to hide it). */
+  mainCtaLabel?: string | null;
   /** Anchor props for the main CTA (null when there is no usable target). */
   mainAnchor?: CtaAnchorProps | null;
-  heroLink?: HeroLink;
+  /** Label for the optional secondary CTA (omit/empty to hide it). */
+  secondaryCtaLabel?: string | null;
   /** Anchor props for the secondary CTA. */
   secondaryAnchor?: CtaAnchorProps | null;
   aligned?: "left" | "right";
@@ -39,8 +41,9 @@ export function HeroTextContent({
   getAnimationSpeedClass,
   getCtaAnimationClass,
   getButtonStyle,
+  mainCtaLabel,
   mainAnchor,
-  heroLink,
+  secondaryCtaLabel,
   secondaryAnchor,
   aligned = "left",
   showTitle = true,
@@ -86,18 +89,18 @@ export function HeroTextContent({
       <div
         className={`flex flex-wrap items-center ${aligned === "right" ? "justify-end" : "justify-start"} gap-4`}
       >
-        {page.main_cta_label && (
+        {mainCtaLabel && (
           <Button
             size="lg"
             render={mainAnchor ? <a {...mainAnchor} /> : undefined}
             className={`text-lg px-8 py-6 shadow-elegant ${getCtaAnimationClass()} ${speedClass}`}
             style={{ ...getButtonStyle(), animationDelay: "0.4s" }}
           >
-            {page.main_cta_label}
+            {mainCtaLabel}
           </Button>
         )}
 
-        {heroLink && (
+        {secondaryCtaLabel && (
           <Button
             size="lg"
             variant="outline"
@@ -105,7 +108,7 @@ export function HeroTextContent({
             className="text-lg px-8 py-6 bg-white/10 backdrop-blur-sm text-white border-white/30 hover:bg-white/20"
             style={{ animationDelay: "0.5s" }}
           >
-            {heroLink.label}
+            {secondaryCtaLabel}
           </Button>
         )}
       </div>
