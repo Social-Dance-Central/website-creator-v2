@@ -19,7 +19,11 @@ export interface EditorActions {
   setBlogPosts: (posts: BlogPost[]) => void;
 
   // Section CRUD
-  addSection: (type: SectionType, afterSectionId?: string) => void;
+  addSection: (
+    type: SectionType,
+    afterSectionId?: string,
+    overrides?: Partial<Omit<Section, "type" | "id">>,
+  ) => void;
   removeSection: (sectionId: string) => void;
   updateSection: (sectionId: string, updates: Partial<Omit<Section, 'type' | 'id'>>) => void;
   updateSectionContent: (sectionId: string, contentUpdates: Record<string, unknown>) => void;
@@ -39,7 +43,11 @@ export interface EditorActions {
 
 export type EditorStore = EditorState & EditorActions;
 
-function createNewSection(type: SectionType, sortOrder: number): Section {
+function createNewSection(
+  type: SectionType,
+  sortOrder: number,
+  overrides?: Partial<Omit<Section, "type" | "id">>,
+): Section {
   const baseSection = {
     id: crypto.randomUUID(),
     label: DEFAULT_SECTION_LABELS[type],
@@ -48,7 +56,7 @@ function createNewSection(type: SectionType, sortOrder: number): Section {
     layout: DEFAULT_SECTION_LAYOUT,
     content: {},
   };
-  return { ...baseSection, type } as Section;
+  return { ...baseSection, ...overrides, type } as Section;
 }
 
 export function createEditorStore(initialState?: Partial<EditorState>) {
@@ -74,7 +82,7 @@ export function createEditorStore(initialState?: Partial<EditorState>) {
           });
         },
 
-        addSection: (type, afterSectionId) => {
+        addSection: (type, afterSectionId, overrides) => {
           set((state) => {
             if (!state.page) return;
             state.page.sections ??= [];
@@ -85,7 +93,7 @@ export function createEditorStore(initialState?: Partial<EditorState>) {
               if (idx !== -1) insertIndex = idx + 1;
             }
 
-            const newSection = createNewSection(type, insertIndex);
+            const newSection = createNewSection(type, insertIndex, overrides);
             state.page.sections.splice(insertIndex, 0, newSection);
 
             // Re-index sort_order

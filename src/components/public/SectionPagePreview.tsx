@@ -16,6 +16,7 @@ import { usePublicLanguage } from "@/hooks/public/use-public-language";
 import { SectionWrapper } from "./SectionWrapper";
 import { SectionRenderer } from "./sections/SectionRenderer";
 import { CardGridRow } from "./CardGridRow";
+import { AddSectionGap } from "./AddSectionGap";
 import { getCardGridColumns } from "@/lib/section-layout-matrix";
 import { FooterSection } from "./FooterSection";
 import { CookieConsent } from "./CookieConsent";
@@ -41,6 +42,9 @@ interface SectionPagePreviewProps {
   onPreviewNavigate?: (path: string | null) => void;
   onBlogNavigate?: (slug: string) => void;
   onSectionClick?: (sectionId: string) => void;
+  /** Editor-only: insert a new section after `afterSectionId`. Renders the
+   *  inter-section "+" gaps; omitted on the published site. */
+  onAddSectionAfter?: (afterSectionId: string, overrides?: Partial<Section>) => void;
 }
 
 function renderSectionContent(
@@ -74,6 +78,7 @@ export function SectionPagePreview({
   onPreviewNavigate,
   onBlogNavigate,
   onSectionClick,
+  onAddSectionAfter,
 }: SectionPagePreviewProps) {
   // Resolve the page to the selected language (see PublicLanding for details).
   const { getTranslatedPage } = usePublicLanguage({
@@ -214,6 +219,23 @@ export function SectionPagePreview({
   const resolvedPage = page;
   const allSections = [mainSection, ...childSections];
   const elements: React.ReactNode[] = [];
+  // Editor-only: inserting in a sub-page gap must link the new section as a
+  // child of this page's main section, otherwise it would land on the main page.
+  const childOverrides: Partial<Section> = {
+    navigation_mode: "hidden",
+    hidden_location: "parent",
+    hidden_parent_id: mainSection.id,
+  };
+  const pushGap = (afterSectionId: string) => {
+    if (isPreview && onAddSectionAfter) {
+      elements.push(
+        <AddSectionGap
+          key={`add-gap-${afterSectionId}`}
+          onClick={() => { onAddSectionAfter(afterSectionId, childOverrides); }}
+        />,
+      );
+    }
+  };
   let i = 0;
 
   while (i < allSections.length) {
@@ -252,9 +274,11 @@ export function SectionPagePreview({
           onSectionClick={onSectionClick}
         />,
       );
+      pushGap((group[group.length - 1] ?? section).id);
       i = j;
     } else {
       elements.push(renderWrappedSection(section, resolvedPage));
+      pushGap(section.id);
       i++;
     }
   }

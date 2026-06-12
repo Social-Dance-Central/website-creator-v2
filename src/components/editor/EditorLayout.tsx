@@ -26,10 +26,11 @@ import { EditorSidebar } from "./EditorSidebar";
 import { LivePreview } from "./LivePreview";
 import { EditorStatusBar } from "./EditorStatusBar";
 import { BackupRecoveryDialog } from "./BackupRecoveryDialog";
+import { AddSectionDialog } from "./AddSectionDialog";
 import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
 import type { EditorStoreApi } from "@/store";
 import type { BackupEntry } from "@/lib/backup";
-import type { Page } from "@/types";
+import type { Page, Section, SectionType } from "@/types";
 import type { PageSummary } from "@/lib/supabase/queries";
 
 // Sidebar sizing constants
@@ -78,6 +79,12 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
   const [focusSectionId, setFocusSectionId] = useState<string | null>(null);
   const [isPublishing, setIsPublishing] = useState(false);
   const [recoverableBackup, setRecoverableBackup] = useState<BackupEntry | null>(null);
+  // Pending "+"-gap insertion: which section to insert after, plus any envelope
+  // overrides (e.g. sub-page child linkage). null = picker dialog closed.
+  const [addGap, setAddGap] = useState<{
+    afterSectionId: string;
+    overrides?: Partial<Section>;
+  } | null>(null);
 
   // Export / publish
   const { startExport, isExporting, status: exportStatus, result: exportResult } = useExport();
@@ -187,6 +194,34 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
   const handleFocusHandled = useCallback(() => {
     setFocusSectionId(null);
   }, []);
+
+  // Clicking a "+" gap in the preview opens the section-type picker, remembering
+  // where (and with what overrides) the new section should be inserted.
+  const handleAddSectionAfter = useCallback(
+    (afterSectionId: string, overrides?: Partial<Section>) => {
+      setAddGap({ afterSectionId, overrides });
+    },
+    [],
+  );
+
+  const handleGapAdd = useCallback(
+    (type: SectionType) => {
+      if (!addGap) return;
+      const { afterSectionId, overrides } = addGap;
+      storeApi.getState().addSection(type, afterSectionId, overrides);
+      // Focus + expand the freshly inserted section in the sidebar. It now sits
+      // immediately after the gap's anchor section.
+      const sections = storeApi.getState().page?.sections ?? [];
+      const anchorIdx = sections.findIndex((s) => s.id === afterSectionId);
+      const newId = anchorIdx !== -1 ? sections[anchorIdx + 1]?.id : undefined;
+      if (newId) {
+        setActiveSectionId(newId);
+        setFocusSectionId(newId);
+      }
+      setAddGap(null);
+    },
+    [addGap, storeApi, setActiveSectionId],
+  );
 
   const handleSave = useCallback(async () => {
     await savePage();
@@ -336,6 +371,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
                 page={page}
                 activeSectionId={activeSectionId}
                 onSectionClick={handlePreviewSectionClick}
+                onAddSectionAfter={handleAddSectionAfter}
               />
             </ResizablePanel>
           </ResizablePanelGroup>
@@ -348,12 +384,20 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
             page={page}
             activeSectionId={activeSectionId}
             onSectionClick={handlePreviewSectionClick}
+            onAddSectionAfter={handleAddSectionAfter}
           />
         </div>
       </div>
 
       {/* Bottom status bar (desktop) */}
       <EditorStatusBar saveStatus={saveStatus} lastSavedAt={lastSavedAt} />
+
+      {/* Section-type picker for the preview "+" gaps */}
+      <AddSectionDialog
+        open={addGap !== null}
+        onOpenChange={(v) => { if (!v) setAddGap(null); }}
+        onAdd={handleGapAdd}
+      />
 
       {/* Backup recovery dialog */}
       <BackupRecoveryDialog

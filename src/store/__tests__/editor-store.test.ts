@@ -66,6 +66,25 @@ describe("editor-store", () => {
       expect(sections[1]?.sort_order).toBe(1);
     });
 
+    it("inserts after a section and applies envelope overrides", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(3));
+      const firstId = store.getState().page!.sections![0]!.id;
+      store.getState().addSection("video", firstId, {
+        navigation_mode: "hidden",
+        hidden_location: "parent",
+        hidden_parent_id: firstId,
+      });
+      const sections = store.getState().page?.sections ?? [];
+      expect(sections).toHaveLength(4);
+      const inserted = sections[1];
+      expect(inserted?.type).toBe("video");
+      expect(inserted?.sort_order).toBe(1);
+      expect(inserted?.navigation_mode).toBe("hidden");
+      expect(inserted?.hidden_location).toBe("parent");
+      expect(inserted?.hidden_parent_id).toBe(firstId);
+    });
+
     it("marks saveStatus dirty", () => {
       const store = createEditorStore();
       store.getState().setPage(createTestPage());
