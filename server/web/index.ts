@@ -27,7 +27,14 @@ app.use(helmet({
       fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
       imgSrc: ["'self'", "https:", "data:"],
       mediaSrc: ["'self'", "https:", "data:", "blob:"],
-      connectSrc: ["'self'", "https://*.supabase.co"],
+      connectSrc: [
+        "'self'",
+        "https://*.supabase.co",
+        // Presigned-PUT target for direct browser → Cloudflare R2 media uploads
+        // (src/lib/media-upload.ts → tryR2Upload). Without this the browser blocks
+        // the PUT and uploads silently fall back to Supabase Storage.
+        "https://*.r2.cloudflarestorage.com",
+      ],
       // Keep in sync with ALLOWED_IFRAME_HOSTS in src/lib/sanitize.ts
       frameSrc: [
         "https://www.tickettailor.com",
