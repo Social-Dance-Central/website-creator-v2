@@ -165,7 +165,7 @@ export function SectionPagePreview({
         cardEffectStyle={resolvedPage.card_effect_style}
         cardStyle={section.card_style}
         isPreview={isPreview}
-        onClick={onSectionClick ? () => { onSectionClick(section.id); } : undefined}
+        onEditSection={onSectionClick}
         entranceClass={getSectionAnimationClass()}
         speedClass={getAnimationSpeedClass()}
       >
