@@ -103,10 +103,9 @@ export function HeroTextContent({
         {secondaryCtaLabel && (
           <Button
             size="lg"
-            variant="outline"
             render={secondaryAnchor ? <a {...secondaryAnchor} /> : undefined}
-            className="text-lg px-8 py-6 bg-white/10 backdrop-blur-sm text-white border-white/30 hover:bg-white/20"
-            style={{ animationDelay: "0.5s" }}
+            className={`text-lg px-8 py-6 shadow-elegant ${getCtaAnimationClass()} ${speedClass}`}
+            style={{ ...getButtonStyle(), animationDelay: "0.5s" }}
           >
             {secondaryCtaLabel}
           </Button>

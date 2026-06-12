@@ -44,10 +44,9 @@ export function HeroCTAButtons({
       {secondaryCtaLabel && (
         <Button
           size="lg"
-          variant="outline"
           render={secondaryAnchor ? <a {...secondaryAnchor} /> : undefined}
-          className="text-lg px-6 sm:px-8 py-6 bg-white/10 backdrop-blur-sm text-white border-white/30 hover:bg-white/20 max-w-full whitespace-normal text-center"
-          style={{ animationDelay: "0.5s" }}
+          className={`text-lg px-6 sm:px-8 py-6 shadow-elegant max-w-full whitespace-normal text-center ${getCtaAnimationClass()} ${getAnimationSpeedClass()}`}
+          style={{ ...getButtonStyle(), animationDelay: "0.5s" }}
         >
           {secondaryCtaLabel}
         </Button>
