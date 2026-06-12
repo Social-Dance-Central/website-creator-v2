@@ -29,6 +29,7 @@ interface LivePreviewProps {
   activeSectionId?: string | null;
   isFullScreen?: boolean;
   onSectionClick?: (sectionId: string) => void;
+  onAddSectionAfter?: (afterSectionId: string, overrides?: Partial<Section>) => void;
 }
 
 const NEXT_SIZE: Record<PreviewSize, PreviewSize> = {
@@ -54,6 +55,7 @@ export function LivePreview({
   activeSectionId,
   isFullScreen,
   onSectionClick,
+  onAddSectionAfter,
 }: LivePreviewProps) {
   const { previewSlug, setPreviewSlug } = useUIStore();
   // Preview language is the editor's active language (single source of truth);
@@ -203,6 +205,7 @@ export function LivePreview({
                   previewLanguage={previewLanguage}
                   onPreviewNavigate={setPreviewSlug}
                   onSectionClick={onSectionClick ? handleSectionClick : undefined}
+                  onAddSectionAfter={onAddSectionAfter}
                   onBlogNavigate={handleBlogNavigate}
                 />
               ) : (
@@ -212,6 +215,7 @@ export function LivePreview({
                   previewLanguage={previewLanguage}
                   onPreviewNavigate={setPreviewSlug}
                   onSectionClick={onSectionClick ? handleSectionClick : undefined}
+                  onAddSectionAfter={onAddSectionAfter}
                   onBlogNavigate={handleBlogNavigate}
                 />
               )}

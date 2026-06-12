@@ -21,6 +21,7 @@ import { useHashScroll } from "@/hooks/public/use-hash-scroll";
 import { SectionWrapper } from "./SectionWrapper";
 import { SectionRenderer } from "./sections/SectionRenderer";
 import { CardGridRow } from "./CardGridRow";
+import { AddSectionGap } from "./AddSectionGap";
 import { getCardGridColumns } from "@/lib/section-layout-matrix";
 import { FooterSection } from "./FooterSection";
 import { BottomCTA } from "./BottomCTA";
@@ -49,6 +50,9 @@ interface PublicLandingProps {
   previewLanguage?: string;
   onPreviewNavigate?: (slug: string | null) => void;
   onSectionClick?: (sectionId: string) => void;
+  /** Editor-only: insert a new section after `afterSectionId`. Renders the
+   *  inter-section "+" gaps; omitted on the published site. */
+  onAddSectionAfter?: (afterSectionId: string, overrides?: Partial<Section>) => void;
   onBlogNavigate?: (slug: string) => void;
 }
 
@@ -81,6 +85,7 @@ export function PublicLanding({
   previewLanguage,
   onPreviewNavigate,
   onSectionClick,
+  onAddSectionAfter,
   onBlogNavigate,
 }: PublicLandingProps) {
   // Resolve the page to the selected language: page fields + per-section
@@ -210,6 +215,18 @@ export function PublicLanding({
     if (!page) return [];
     const resolvedPage = page;
     const elements: React.ReactNode[] = [];
+    // Editor-only: a "+" gap after each top-level element lets the user insert
+    // a new section at that exact spot (afterSectionId = last section above it).
+    const pushGap = (afterSectionId: string) => {
+      if (isPreview && onAddSectionAfter) {
+        elements.push(
+          <AddSectionGap
+            key={`add-gap-${afterSectionId}`}
+            onClick={() => { onAddSectionAfter(afterSectionId); }}
+          />,
+        );
+      }
+    };
     let i = 0;
     while (i < sortedSections.length) {
       const section = sortedSections[i];
@@ -247,9 +264,11 @@ export function PublicLanding({
             onSectionClick={onSectionClick}
           />,
         );
+        pushGap((group[group.length - 1] ?? section).id);
         i = j;
       } else {
         elements.push(renderWrappedSection(section, resolvedPage));
+        pushGap(section.id);
         i++;
       }
     }
@@ -267,6 +286,7 @@ export function PublicLanding({
     renderWrappedSection,
     isPreview,
     onSectionClick,
+    onAddSectionAfter,
   ]);
 
   // When the visitor arrives at "/#section-<id>" (e.g. a top-nav link to a
