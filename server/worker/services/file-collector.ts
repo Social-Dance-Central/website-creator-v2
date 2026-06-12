@@ -235,6 +235,7 @@ const ROOT_LIB_FILES = [
   "src/lib/logger.ts",
   "src/lib/storage.ts",
   "src/lib/sanitize.ts",
+  "src/lib/section-layout-matrix.ts",
 ];
 
 /**
