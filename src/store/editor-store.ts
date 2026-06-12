@@ -4,6 +4,7 @@ import { temporal } from "zundo";
 import type { Page, Section, BlogPost, SectionType } from "@/types";
 import { MAX_HISTORY } from "@/constants/limits";
 import { DEFAULT_SECTION_LABELS, DEFAULT_SECTION_LAYOUT } from "@/constants/defaults";
+import { isLayoutAllowed, getDefaultLayout } from "@/lib/section-layout-matrix";
 
 type SaveStatus = "clean" | "dirty" | "saving" | "error";
 
@@ -22,6 +23,7 @@ export interface EditorActions {
   addSection: (type: SectionType, afterSectionId?: string) => void;
   removeSection: (sectionId: string) => void;
   updateSection: (sectionId: string, updates: Partial<Omit<Section, 'type' | 'id'>>) => void;
+  changeSectionType: (sectionId: string, newType: SectionType) => void;
   updateSectionContent: (sectionId: string, contentUpdates: Record<string, unknown>) => void;
   reorderSections: (sectionIds: string[]) => void;
   toggleSectionVisibility: (sectionId: string) => void;
@@ -137,6 +139,38 @@ export function createEditorStore(initialState?: Partial<EditorState>) {
               Object.assign(section, updates);
               state.saveStatus = "dirty";
             }
+          });
+        },
+
+        changeSectionType: (sectionId, newType) => {
+          set((state) => {
+            if (!state.page?.sections) return;
+            const section = state.page.sections.find((s) => s.id === sectionId);
+            if (!section || section.type === newType) return;
+
+            const oldType = section.type;
+
+            // Content is a discriminated union keyed on `type`, so the old
+            // content is meaningless for the new type. Reset to the same empty
+            // shape `createNewSection` uses for a freshly added section.
+            section.type = newType;
+            (section as { content: Record<string, unknown> }).content = {};
+
+            // Clamp the layout to one the new type permits (per the layout matrix).
+            if (!isLayoutAllowed(newType, section.layout)) {
+              section.layout = getDefaultLayout(newType);
+            }
+
+            // Only auto-relabel if the label was still the old type's default —
+            // a user's custom label is preserved across the type change.
+            if (section.label === DEFAULT_SECTION_LABELS[oldType]) {
+              section.label = DEFAULT_SECTION_LABELS[newType];
+            }
+
+            // Any stale per-field entries in `page.translations` for this section
+            // are simply never read again (editor/renderers only read fields that
+            // exist on the new content), so no cleanup is needed here.
+            state.saveStatus = "dirty";
           });
         },
 

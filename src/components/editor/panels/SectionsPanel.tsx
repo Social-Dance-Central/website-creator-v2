@@ -41,7 +41,9 @@ import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -145,6 +147,20 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
     updateSectionTranslation,
   } = useEditorLanguage();
   const currentLang = getLanguageByCode(currentLanguage);
+
+  // Type change clears the section's content (content is keyed per type), so a
+  // pending type waits for confirmation when there is content to lose.
+  const [pendingType, setPendingType] = useState<SectionType | null>(null);
+
+  const handleTypeSelect = (next: SectionType) => {
+    if (next === section.type) return;
+    const hasContent = Object.keys(section.content as Record<string, unknown>).length > 0;
+    if (hasContent) {
+      setPendingType(next);
+    } else {
+      storeApi.getState().changeSectionType(section.id, next);
+    }
+  };
 
   const {
     attributes,
@@ -488,10 +504,32 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1">
                 <Label className="text-xs text-muted-foreground">Type</Label>
-                <div className="flex h-9 w-full items-center gap-2 rounded-lg border border-input bg-muted/50 px-2.5 text-sm">
-                  <TypeIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                  <span className="truncate">{typeLabel}</span>
-                </div>
+                <Select value={section.type} onValueChange={(v) => { handleTypeSelect(v as SectionType); }}>
+                  <SelectTrigger className="h-9">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <TypeIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      <span className="truncate">{typeLabel}</span>
+                    </div>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(SECTION_TYPES_BY_CATEGORY).map(([category, types]) => (
+                      <SelectGroup key={category}>
+                        <SelectLabel className="uppercase tracking-wide text-[10px]">{category}</SelectLabel>
+                        {types.map((st) => {
+                          const ItemIcon = getSectionTypeIcon(st.value);
+                          return (
+                            <SelectItem key={st.value} value={st.value} label={st.label}>
+                              <div className="flex items-center gap-2">
+                                <ItemIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
+                                <span>{st.label}</span>
+                              </div>
+                            </SelectItem>
+                          );
+                        })}
+                      </SelectGroup>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div className="space-y-1">
                 <Label className="text-xs text-muted-foreground">Layout</Label>
@@ -554,6 +592,34 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
                 </div>
               )}
             </div>
+
+            {/* Confirm a type change that will clear the section's content. */}
+            <AlertDialog
+              open={pendingType !== null}
+              onOpenChange={(open) => { if (!open) setPendingType(null); }}
+            >
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Change section type?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Switching to “{pendingType ? getSectionTypeLabel(pendingType) : ""}” will clear
+                    this section’s current content. Its title, position, colors, and background are
+                    kept. You can still undo this with Ctrl+Z.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={() => {
+                      if (pendingType) storeApi.getState().changeSectionType(section.id, pendingType);
+                      setPendingType(null);
+                    }}
+                  >
+                    Change type
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
 
             {/* Navigation (the selector renders its own "Navigation" label) */}
             <NavigationModeSelector
