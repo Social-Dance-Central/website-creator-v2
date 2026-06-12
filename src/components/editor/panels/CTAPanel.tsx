@@ -47,7 +47,15 @@ function TargetInput({
     return (
       <Select value={value} onValueChange={(v) => { onChange(v ?? ""); }}>
         <SelectTrigger id={id}>
-          <SelectValue placeholder="Select a section..." />
+          <SelectValue placeholder="Select a section...">
+            {(v) => {
+              // base-ui renders the raw value (the section UUID) by default;
+              // resolve it to the section's label instead.
+              const target = sections.find((s) => s.id === v);
+              if (!target) return "Select a section...";
+              return target.label || target.type;
+            }}
+          </SelectValue>
         </SelectTrigger>
         <SelectContent>
           {sections.length === 0 ? (

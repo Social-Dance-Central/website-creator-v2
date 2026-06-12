@@ -137,7 +137,16 @@ export function FooterLinksEditor({ page, storeApi }: FooterLinksEditorProps) {
                     disabled={pageSections.length === 0}
                   >
                     <SelectTrigger id={`${uid}-${String(index)}-target`}>
-                      <SelectValue placeholder="Select a page" />
+                      <SelectValue placeholder="Select a page">
+                        {(v) => {
+                          // base-ui renders the raw stored value (slug or
+                          // section-<uuid>); resolve it to the page's label.
+                          const target = pageSections.find(
+                            (s) => (s.page_slug ?? `section-${s.id}`) === v,
+                          );
+                          return target ? target.label : "Select a page";
+                        }}
+                      </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                       {pageSections.length === 0 ? (
