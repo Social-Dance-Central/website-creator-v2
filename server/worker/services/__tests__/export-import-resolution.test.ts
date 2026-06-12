@@ -65,7 +65,8 @@ function extractAtImports(content: string): string[] {
   const re = /["'](@\/[^"']+)["']/g;
   let match: RegExpExecArray | null;
   while ((match = re.exec(content)) !== null) {
-    specifiers.push(match[1]);
+    const spec = match[1];
+    if (spec) specifiers.push(spec);
   }
   return specifiers;
 }
