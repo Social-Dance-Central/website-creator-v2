@@ -72,6 +72,13 @@ export const pageSchema = z.object({
   main_cta_target: z.string().optional(),
   main_cta_type: z.string().optional(),
 
+  // Secondary hero CTA (optional second button)
+  secondary_cta_label: z.string().optional(),
+  secondary_cta_target: z.string().optional(),
+  secondary_cta_type: z.string().optional(),
+  // Hero buttons visibility (defaults to shown when absent)
+  show_hero_buttons: z.boolean().optional(),
+
   // Bottom CTA
   show_bottom_cta: z.boolean().optional(),
   bottom_cta_label: z.string().optional(),

@@ -6,6 +6,8 @@ export const translationSchema = z.object({
   location_text: z.string().optional(),
   main_cta_label: z.string().optional(),
   main_cta_target: z.string().optional(),
+  secondary_cta_label: z.string().optional(),
+  secondary_cta_target: z.string().optional(),
   bottom_cta_label: z.string().optional(),
   bottom_cta_target: z.string().optional(),
   bottom_cta_heading: z.string().optional(),

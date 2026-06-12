@@ -162,6 +162,7 @@ export function appPageToDbWrites(appPage: Page): PageDbWrites {
     "card_border_radius", "card_shadow_intensity", "card_glow_enabled", "card_effect_style",
     "gradient_direction", "button_style",
     "main_cta_label", "main_cta_target", "main_cta_type",
+    "secondary_cta_label", "secondary_cta_target", "secondary_cta_type", "show_hero_buttons",
     "show_bottom_cta", "bottom_cta_label", "bottom_cta_target", "bottom_cta_type",
     "bottom_cta_heading", "bottom_cta_description", "bottom_cta_bg_type",
     "bottom_cta_bg_color", "bottom_cta_bg_gradient_start", "bottom_cta_bg_gradient_end",

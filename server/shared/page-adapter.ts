@@ -263,6 +263,12 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     main_cta_target: settingsJsonb["main_cta_target"] as string | undefined,
     main_cta_type: settingsJsonb["main_cta_type"] as string | undefined,
 
+    // Secondary hero CTA
+    secondary_cta_label: settingsJsonb["secondary_cta_label"] as string | undefined,
+    secondary_cta_target: settingsJsonb["secondary_cta_target"] as string | undefined,
+    secondary_cta_type: settingsJsonb["secondary_cta_type"] as string | undefined,
+    show_hero_buttons: settingsJsonb["show_hero_buttons"] as boolean | undefined,
+
     // Bottom CTA
     show_bottom_cta: settingsJsonb["show_bottom_cta"] as boolean | undefined,
     bottom_cta_label: settingsJsonb["bottom_cta_label"] as string | undefined,
