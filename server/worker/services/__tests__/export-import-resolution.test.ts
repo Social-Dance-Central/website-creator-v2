@@ -1,0 +1,158 @@
+// @vitest-environment node
+/**
+ * @file export-import-resolution.test.ts
+ * @description Guard against the "uncollected dependency" export bug.
+ *
+ * The export pipeline copies a hand-picked subset of `src/` into each generated
+ * site (see file-collector.ts: recursive scans of src/components/public, src/lib/public,
+ * src/constants, src/hooks/public, src/types, plus the `ROOT_LIB_FILES` allowlist for
+ * root-level src/lib/*.ts). If a collected file imports a module that is NOT itself
+ * collected, the export ships a dangling `@/...` import and the Vite/rolldown build
+ * dies at deploy time with `[UNLOADABLE_DEPENDENCY] Could not load ...`.
+ *
+ * This happened when `src/lib/section-layout-matrix.ts` was added and imported by
+ * public components but left off the `ROOT_LIB_FILES` allowlist.
+ *
+ * This test runs the REAL generator and asserts every `@/...` specifier in every
+ * exported .ts/.tsx file resolves to a file that is ALSO in the export — so the
+ * next time someone adds an uncollected dependency, CI fails loudly instead of the
+ * Railway build failing after merge.
+ */
+import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { transform } from "esbuild";
+import { generateWebapp } from "../webapp-generator.js";
+import type { InMemoryFile } from "../../../shared/types.js";
+
+/** A collected source file after type-stripping, ready to scan for runtime imports. */
+interface StrippedFile {
+  path: string;
+  /** JS emitted by esbuild — type-only imports already elided. */
+  code: string;
+}
+
+/**
+ * Strip TypeScript types from a collected file exactly the way the export build
+ * does (esbuild/rolldown), so type-only imports — `import type {...}` and value
+ * imports used only in type positions like `z.infer<typeof schema>` — are elided
+ * and never counted. Only imports that survive into the runtime bundle remain,
+ * which are the ones that actually break the build if their target isn't collected.
+ */
+async function stripTypes(file: InMemoryFile): Promise<StrippedFile> {
+  try {
+    const result = await transform(file.content, {
+      loader: file.path.endsWith(".tsx") ? "tsx" : "ts",
+      format: "esm",
+    });
+    return { path: file.path, code: result.code };
+  } catch {
+    // If esbuild can't parse it the real build would fail too; fall back to the
+    // raw content so we still scan (conservatively) rather than skipping it.
+    return { path: file.path, code: file.content };
+  }
+}
+
+/**
+ * Extract every `@/...` module specifier appearing in a quoted string literal.
+ * Catches static imports/exports (`from "@/x"`), dynamic imports (`import("@/x")`),
+ * and side-effect imports (`import "@/x"`). `@/...` only ever appears as a module
+ * specifier in our source, so a bare literal match is safe.
+ */
+function extractAtImports(content: string): string[] {
+  const specifiers: string[] = [];
+  const re = /["'](@\/[^"']+)["']/g;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(content)) !== null) {
+    specifiers.push(match[1]);
+  }
+  return specifiers;
+}
+
+/**
+ * `@/` maps to `src/` in the exported project (scaffold tsconfig/vite alias).
+ * Resolve a specifier the way a bundler would: exact path, common TS extensions,
+ * or a directory barrel (index.ts/tsx).
+ */
+function resolves(spec: string, present: Set<string>): boolean {
+  const base = `src/${spec.slice(2)}`; // drop leading "@/"
+  const candidates = [
+    base, // already carries an extension (e.g. "@/index.css")
+    `${base}.ts`,
+    `${base}.tsx`,
+    `${base}.d.ts`,
+    `${base}/index.ts`,
+    `${base}/index.tsx`,
+  ];
+  return candidates.some((candidate) => present.has(candidate));
+}
+
+describe("export import resolution guard", () => {
+  let files: InMemoryFile[];
+  let stripped: StrippedFile[];
+  let tmpDir: string;
+
+  beforeAll(async () => {
+    // generateWebapp() only touches disk via the media embedder, which (with no
+    // image URLs in the input) just mkdir's <exportDir>/media. Point it at a temp dir.
+    tmpDir = mkdtempSync(join(tmpdir(), "export-import-guard-"));
+
+    const output = await generateWebapp(
+      {
+        // Empty sections — collectors scan the filesystem, not page data, so the
+        // full set of exported component/lib/hook files is collected regardless.
+        pageData: { sections: [] },
+        // One blog post forces hasBlog → Blog/BlogPost pages + BlogSection swap are
+        // included, maximizing the import surface we validate. No image URLs → no network.
+        blogData: [
+          { id: 1, slug: "sample", title: "Sample", excerpt: "x", content: "x", date: "2026-01-01" },
+        ],
+        supabaseUrl: "https://example.supabase.co",
+        supabaseAnonKey: "test-anon-key",
+        siteConfig: {},
+      },
+      tmpDir,
+    );
+
+    expect(output.success).toBe(true);
+    files = output.files;
+
+    stripped = await Promise.all(
+      files
+        .filter((f) => f.encoding === "utf8" && /\.tsx?$/.test(f.path) && !f.path.endsWith(".d.ts"))
+        .map(stripTypes),
+    );
+  });
+
+  afterAll(() => {
+    if (tmpDir) rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  it("produces a non-trivial set of exported files", () => {
+    expect(files.length).toBeGreaterThan(20);
+  });
+
+  it("resolves every runtime @/ import in every exported TS/TSX file to a collected file", () => {
+    const present = new Set(files.map((f) => f.path));
+    const problems: string[] = [];
+
+    for (const file of stripped) {
+      for (const spec of extractAtImports(file.code)) {
+        if (!resolves(spec, present)) {
+          problems.push(`${file.path}  →  ${spec}`);
+        }
+      }
+    }
+
+    expect(
+      problems,
+      `Exported files import modules that are NOT collected into the export.\n` +
+        `Each line is "<importing file>  →  <unresolved specifier>".\n` +
+        `Fix by collecting the missing module (e.g. add a root-level src/lib/*.ts to ` +
+        `ROOT_LIB_FILES in file-collector.ts, or move it under a recursively-scanned dir ` +
+        `like src/lib/public/).\n\n` +
+        problems.join("\n"),
+    ).toEqual([]);
+  });
+});
