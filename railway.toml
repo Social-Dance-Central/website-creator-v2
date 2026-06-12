@@ -1,6 +1,12 @@
 [build]
 builder = "RAILPACK"
-buildCommand = "npm run build"
+# Clear the persistent Railpack build cache (node_modules/.cache, node_modules/.vite)
+# before building. A stale cache from an earlier deploy poisoned Vite/Rolldown module
+# resolution, breaking the @shared alias (e.g. "@shared/color-tokens") even though the
+# committed code builds cleanly. The leading `ls` prints whether the shared file is
+# present in the build context (diagnostic). Changing this string also re-keys the
+# Railpack build step so it never reuses the poisoned layer.
+buildCommand = "ls -la server/shared/color-tokens.ts; rm -rf node_modules/.cache node_modules/.vite dist; npm run build"
 
 [deploy]
 # WEB service only. The export worker runs as a SEPARATE Railway service using
