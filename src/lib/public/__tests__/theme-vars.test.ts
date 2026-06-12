@@ -4,6 +4,9 @@ import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { toCSS } from "@/lib/colors";
 import type { Page } from "@/types";
 
+// useEffectiveColors is a pure function (no React hooks) despite the `use` prefix,
+// so calling it at module top level is safe — the rules-of-hooks rule is a false positive here.
+// eslint-disable-next-line react-hooks/rules-of-hooks
 const colors = useEffectiveColors({
   color_primary: "#111111",
   color_background: "#222222",
