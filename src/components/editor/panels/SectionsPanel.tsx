@@ -87,6 +87,7 @@ import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { hslToHex } from "@/lib/colors";
 import { AddSectionDialog } from "@/components/editor/AddSectionDialog";
 import { getSectionTypeIcon, getSectionTypeLabel } from "@/components/editor/panels/sectionTypeIcon";
+import { SECTION_TYPES_BY_CATEGORY } from "@/constants/section-types";
 import { getAllowedLayouts, isCardGridLayout } from "@/lib/section-layout-matrix";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { getLanguageByCode } from "@/lib/public/languages";
