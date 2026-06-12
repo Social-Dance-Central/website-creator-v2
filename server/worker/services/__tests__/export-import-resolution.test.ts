@@ -156,4 +156,31 @@ describe("export import resolution guard", () => {
         problems.join("\n"),
     ).toEqual([]);
   });
+
+  it("leaves no @shared/ specifier in exported runtime code", () => {
+    // The editor resolves `@shared/*` (→ server/shared/) via a Vite alias the export
+    // does not ship. file-collector rewrites `@shared/` → `@/shared/` and collects the
+    // frontend-safe shared modules under src/shared/. If a NEW `@shared/...` import
+    // ever survives into exported runtime code, the export build would fail to resolve
+    // it — fail here instead, loudly, at CI time.
+    const re = /["'](@shared\/[^"']+)["']/g;
+    const problems: string[] = [];
+
+    for (const file of stripped) {
+      let match: RegExpExecArray | null;
+      while ((match = re.exec(file.code)) !== null) {
+        if (match[1]) problems.push(`${file.path}  →  ${match[1]}`);
+      }
+    }
+
+    expect(
+      problems,
+      `Exported files contain unresolvable "@shared/..." imports.\n` +
+        `The export only ships the "@" → src/ alias. Either add the import's transform ` +
+        `(@shared/ → @/shared/ is already applied via IMPORT_TRANSFORMS) and collect the ` +
+        `module via collectSharedRegistryFiles in file-collector.ts, or stop importing a ` +
+        `server-only @shared module from an exported src/ file.\n\n` +
+        problems.join("\n"),
+    ).toEqual([]);
+  });
 });

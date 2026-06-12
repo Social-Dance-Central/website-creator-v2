@@ -29,6 +29,14 @@ const IMPORT_TRANSFORMS: [RegExp, string][] = [
     /import .+ from ["']@\/lib\/supabase\/[^"']+["'];?/g,
     "// Supabase client not available in static export",
   ],
+  // The editor resolves `@shared/*` to server/shared/ via a Vite alias, but the
+  // export scaffold only knows `@` → src/. Rewrite `@shared/` → `@/shared/` so the
+  // frontend-safe shared modules collected under src/shared/ (see
+  // collectSharedRegistryFiles) resolve through the `@` alias the export already
+  // ships — and so the export-import-resolution guard (which validates `@/...`)
+  // covers them. Server-only `@shared/*` modules deliberately aren't collected, so
+  // importing one into an exported file surfaces as a loud guard failure.
+  [/@shared\//g, "@/shared/"],
 ];
 
 export function applyImportTransforms(content: string): string {
@@ -253,6 +261,38 @@ export function collectRootLibFiles(projectRoot: string): InMemoryFile[] {
         files.push({ path: libFile, content, encoding: "utf8" });
       } catch (error) {
         console.warn(`Failed to read root lib file: ${fullPath}`, error);
+      }
+    }
+  }
+
+  return files;
+}
+
+/**
+ * Frontend-safe modules from server/shared/ that collected src files import via
+ * the `@shared/*` alias. They are emitted under src/shared/ and their imports are
+ * rewritten `@shared/` → `@/shared/` (see IMPORT_TRANSFORMS) so the export resolves
+ * them through the `@` alias. ONLY dependency-free, browser-safe modules belong
+ * here — never server-only shared modules (env, r2-media, page-adapter, github-auth,
+ * types with server deps). color-tokens.ts is pure data (no imports).
+ */
+const SHARED_REGISTRY_FILES = ["color-tokens.ts"];
+
+/**
+ * Collect frontend-safe server/shared modules, emitting them under src/shared/.
+ */
+export function collectSharedRegistryFiles(projectRoot: string): InMemoryFile[] {
+  const files: InMemoryFile[] = [];
+
+  for (const name of SHARED_REGISTRY_FILES) {
+    const fullPath = join(projectRoot, "server/shared", name);
+    if (existsSync(fullPath)) {
+      try {
+        let content = readFileSync(fullPath, "utf8");
+        content = applyImportTransforms(content);
+        files.push({ path: `src/shared/${name}`, content, encoding: "utf8" });
+      } catch (error) {
+        console.warn(`Failed to read shared registry file: ${fullPath}`, error);
       }
     }
   }
