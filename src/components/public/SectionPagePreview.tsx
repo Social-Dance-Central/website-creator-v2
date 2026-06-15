@@ -22,6 +22,10 @@ import { FooterSection } from "./FooterSection";
 import { CookieConsent } from "./CookieConsent";
 import { NavigationHeader } from "./navigation/NavigationHeader";
 import { PreviewNavProvider } from "./PreviewNavContext";
+import { BottomCTA } from "./BottomCTA";
+import { FloatingCTA } from "./FloatingCTA";
+import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
+import { resolveInheritedCta } from "@/lib/public/cta-link";
 import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
 
 function getAlignmentClasses(alignment?: "left" | "center" | "right"): string {
@@ -103,6 +107,20 @@ export function SectionPagePreview({
     gradientEnd: colors.gradientEnd,
     buttonText: colors.buttonText,
   });
+
+  const { handleBottomCTA, handleFloatingCTA } = useCTAHandlers({
+    page: page ?? ({} as Page),
+    isPreview,
+    onPreviewNavigate,
+  });
+
+  // Bottom / floating CTAs inherit the main CTA when their own target is blank.
+  const bottomCta = resolveInheritedCta(
+    page?.bottom_cta_type, page?.bottom_cta_target, page?.main_cta_type, page?.main_cta_target,
+  );
+  const floatingCta = resolveInheritedCta(
+    page?.floating_cta_type, page?.floating_cta_target, page?.main_cta_type, page?.main_cta_target,
+  );
 
   const sections = useMemo(
     () => page?.sections ?? [],
@@ -315,6 +333,43 @@ export function SectionPagePreview({
       />
 
       {elements}
+
+      {page.show_bottom_cta !== false && page.bottom_cta_all_pages && (page.bottom_cta_label || page.main_cta_label) && (
+        <BottomCTA
+          label={page.bottom_cta_label || page.main_cta_label || ""}
+          ctaType={bottomCta.type}
+          ctaTarget={bottomCta.target}
+          sections={page.sections ?? []}
+          onCTAClick={handleBottomCTA}
+          primaryColor={toCSS(colors.accent)}
+          buttonTextColor={colors.buttonText}
+          animationType={styleSettings.ctaAnimationType}
+          buttonStyle={styleSettings.buttonStyle}
+          gradientEnd={toCSS(colors.gradientEnd)}
+          heading={page.bottom_cta_heading || "Ready to Join?"}
+          description={page.bottom_cta_description || "Don't miss out on this amazing experience. Secure your spot now!"}
+          bgType={page.bottom_cta_bg_type || "default"}
+          bgColor={page.bottom_cta_bg_color || "#1F2937"}
+          bgGradientStart={page.bottom_cta_bg_gradient_start || "#3B82F6"}
+          bgGradientEnd={page.bottom_cta_bg_gradient_end || "#8B5CF6"}
+          bgImage={page.bottom_cta_bg_image}
+        />
+      )}
+
+      {page.show_floating_cta && page.floating_cta_all_pages && (page.floating_cta_label || page.main_cta_label) && (
+        <FloatingCTA
+          label={page.floating_cta_label || page.main_cta_label || ""}
+          ctaType={floatingCta.type}
+          ctaTarget={floatingCta.target}
+          sections={page.sections ?? []}
+          onCTAClick={handleFloatingCTA}
+          primaryColor={toCSS(colors.accent)}
+          buttonTextColor={colors.buttonText}
+          animationType={styleSettings.ctaAnimationType}
+          buttonStyle={styleSettings.buttonStyle}
+          gradientEnd={toCSS(colors.gradientEnd)}
+        />
+      )}
 
       <FooterSection
         page={page}
