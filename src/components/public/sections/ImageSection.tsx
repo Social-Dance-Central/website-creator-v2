@@ -1,3 +1,5 @@
+import { decodeEntities } from "@/lib/public/decode-entities";
+
 interface ImageSectionProps {
   image?: string;
   caption?: string;
@@ -18,14 +20,14 @@ export default function ImageSection({ image, caption, altText }: ImageSectionPr
       <div className="relative overflow-hidden rounded-lg group">
         <img
           src={image}
-          alt={altText ?? "Decorative image"}
-          title={altText}
+          alt={altText ? decodeEntities(altText) : "Decorative image"}
+          title={altText ? decodeEntities(altText) : undefined}
           loading="lazy"
           className="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-[1.02]"
         />
       </div>
       {caption && (
-        <figcaption className="mt-3 text-center text-sm opacity-70">{caption}</figcaption>
+        <figcaption className="mt-3 text-center text-sm opacity-70">{decodeEntities(caption)}</figcaption>
       )}
     </figure>
   );
