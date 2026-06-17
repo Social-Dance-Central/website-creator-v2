@@ -153,7 +153,7 @@ export async function createPage(opts?: { title?: string; slug?: string }): Prom
       details: createError.details,
       hint: createError.hint,
     });
-    return null;
+    throw new Error(createError.message || "Failed to create page");
   }
 
   const newId = String(newPage.id);

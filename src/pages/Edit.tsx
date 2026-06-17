@@ -8,6 +8,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
+import { toast } from "sonner";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { useAuthStore } from "@/store";
 import { createEditorStore } from "@/store";
@@ -111,10 +112,15 @@ export default function Edit() {
   );
 
   const handleCreatePage = useCallback(async () => {
-    const newId = await createPage();
-    if (!newId) return;
-    await refreshPages();
-    void navigate(`/edit/${newId}`);
+    try {
+      const newId = await createPage();
+      if (!newId) return;
+      await refreshPages();
+      void navigate(`/edit/${newId}`);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Failed to create page";
+      toast.error("Couldn't create page", { description: message });
+    }
   }, [navigate, refreshPages]);
 
   if (!isAuthChecked || isPageLoading) {
