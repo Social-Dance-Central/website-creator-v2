@@ -1,3 +1,5 @@
+import { decodeEntities } from "@/lib/public/decode-entities";
+
 interface VideoSectionProps {
   videoType?: string;
   videoUrl?: string;
@@ -9,7 +11,9 @@ function getYouTubeEmbedUrl(url: string): string | null {
     /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
   );
   const id = match?.[1];
-  return id ? `https://www.youtube.com/embed/${id}` : null;
+  // youtube-nocookie + referrerPolicy on the iframe avoids YouTube "Error 153"
+  // (player configuration error) when the embed can't get a usable Referer.
+  return id ? `https://www.youtube-nocookie.com/embed/${id}` : null;
 }
 
 function getVimeoEmbedUrl(url: string): string | null {
@@ -54,6 +58,7 @@ export default function VideoSection({
           src={embedUrl}
           className="absolute inset-0 w-full h-full rounded-lg"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          referrerPolicy="strict-origin-when-cross-origin"
           allowFullScreen
           title="Video"
         />
@@ -65,7 +70,7 @@ export default function VideoSection({
     <div className="space-y-4">
       {renderVideo()}
       {caption && (
-        <p className="text-sm text-muted-foreground text-center italic">{caption}</p>
+        <p className="text-sm text-muted-foreground text-center italic">{decodeEntities(caption)}</p>
       )}
     </div>
   );

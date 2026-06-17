@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
+import { decodeEntities } from "@/lib/public/decode-entities";
 import type { GalleryImage } from "@/types";
 
 interface EnhancedGallerySectionProps {
@@ -284,7 +285,7 @@ export default function EnhancedGallerySection({
               )}
               {showCaptions && image.caption && (
                 <div className="absolute bottom-0 left-0 right-0 bg-black/60 px-2 py-1">
-                  <p className="text-white text-xs truncate">{image.caption}</p>
+                  <p className="text-white text-xs truncate">{decodeEntities(image.caption)}</p>
                 </div>
               )}
             </figure>
@@ -416,7 +417,7 @@ export default function EnhancedGallerySection({
         />
         {currentImage.caption && (
           <figcaption className="mt-4 text-white/90 text-center text-sm max-w-2xl px-4">
-            {currentImage.caption}
+            {decodeEntities(currentImage.caption)}
           </figcaption>
         )}
       </figure>

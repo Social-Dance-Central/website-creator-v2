@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
+import { decodeEntities } from "@/lib/public/decode-entities";
 import type { GalleryImage } from "@/types";
 
 interface GallerySectionProps {
@@ -137,7 +138,7 @@ export default function GallerySection({ images = [], cardColumns }: GallerySect
         />
         {currentImage.caption && (
           <figcaption className="mt-4 text-white/90 text-center text-sm max-w-2xl px-4">
-            {currentImage.caption}
+            {decodeEntities(currentImage.caption)}
           </figcaption>
         )}
       </figure>
