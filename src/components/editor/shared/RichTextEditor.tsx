@@ -208,7 +208,11 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
     onUpdate: ({ editor: e }) => { onChange(e.getHTML()); },
     editorProps: {
       attributes: {
-        class: "rte-neutral-color prose prose-sm max-w-none p-3 focus:outline-none rounded-b-md prose-strong:text-inherit prose-em:text-inherit [&_img.ProseMirror-selectednode]:ring-2 [&_img.ProseMirror-selectednode]:ring-ring [&_img.ProseMirror-selectednode]:ring-offset-2",
+        // `rich-text` picks up the same list-marker + whitespace rules from
+        // index.css that the rendered page uses (Tailwind v4 Preflight strips
+        // ul/ol markers otherwise), so bullets/numbers in the editor match the
+        // published output — true WYSIWYG. See src/components/shared/RichTextContent.
+        class: "rte-neutral-color rich-text prose prose-sm max-w-none p-3 focus:outline-none rounded-b-md prose-strong:text-inherit prose-em:text-inherit [&_img.ProseMirror-selectednode]:ring-2 [&_img.ProseMirror-selectednode]:ring-ring [&_img.ProseMirror-selectednode]:ring-offset-2",
         style: `min-height: ${minHeight}; color: #111827; background-color: #ffffff`,
       },
     },

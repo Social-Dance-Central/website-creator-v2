@@ -404,12 +404,16 @@
 .rr-image-large { max-width: 75% !important; }
 .rr-image-full { max-width: 100% !important; }
 
-/* Preserve runs of spaces / leading indentation typed in rich text. Scoped to
-   block-level descendants so whitespace BETWEEN block tags is never rendered as
-   stray blank lines, and excludes html-block embeds (author markup may contain
-   newlines between tags). index.css is exported verbatim, so this covers the
-   live preview, the published page, and exported static sites. */
-.prose :where(p, li, h1, h2, h3, h4, h5, h6, blockquote):not(.html-block-content *) {
+/* Preserve runs of spaces / leading indentation typed in rich text. Hooked on
+   the canonical `.rich-text` class (emitted by every RichTextContent renderer
+   and the section bodies), so it covers subtitles/taglines too — not just the
+   `.prose`-wrapped body sections it used to. Scoped to block-level descendants
+   so whitespace BETWEEN block tags is never rendered as stray blank lines, and
+   excludes html-block embeds (author markup may contain newlines between tags).
+   index.css is exported verbatim, so this covers the live preview, the
+   published page, and exported static sites. The editor gets the same via the
+   `.ProseMirror` rule below (WYSIWYG parity). */
+.rich-text :where(p, li, h1, h2, h3, h4, h5, h6, blockquote):not(.html-block-content *) {
   white-space: pre-wrap;
 }
 

@@ -2,9 +2,8 @@ import type React from "react";
 import { Button } from "@/components/ui/button";
 import { HeroInfoLine } from "./HeroInfoLine";
 import { SafeHtml } from "@/components/shared/SafeHtml";
+import { RichTextContent } from "@/components/shared/RichTextContent";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
-import { richTextHtml } from "@/lib/public/rich-text";
-import { richTextContentClass } from "@/components/shared/rich-text-classes";
 import type { CtaAnchorProps } from "@/lib/public/cta-link";
 import type { Page } from "@/types";
 
@@ -70,11 +69,9 @@ export function HeroTextContent({
       )}
 
       {page.tagline && (
-        <SafeHtml
-          as="div"
-          mode="permissive"
-          html={richTextHtml(page.tagline)}
-          className={`${richTextContentClass} text-lg md:text-xl text-white/90 mb-8 ${aligned === "right" ? "ml-auto" : ""} max-w-lg drop-shadow-md ${animClass} ${speedClass} ${showTagline ? "" : "sr-only"}`}
+        <RichTextContent
+          html={page.tagline}
+          className={`text-lg md:text-xl text-white/90 mb-8 ${aligned === "right" ? "ml-auto" : ""} max-w-lg drop-shadow-md ${animClass} ${speedClass} ${showTagline ? "" : "sr-only"}`}
           style={{ animationDelay: "0.2s", color: taglineColor }}
         />
       )}
