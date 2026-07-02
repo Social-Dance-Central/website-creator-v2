@@ -433,13 +433,6 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs text-muted-foreground">Subtitle</span>
                       <div className="flex items-center gap-1 shrink-0">
-                        <ColorPickerPopover
-                          value={section.subtitle_color || undefined}
-                          defaultColor={toHexDefault(effectiveColors.text)}
-                          onChange={(color) => { upSection({ subtitle_color: color }); }}
-                          onReset={() => { upSection({ subtitle_color: "" }); }}
-                          label="Subtitle color"
-                        />
                         <Button
                           variant="ghost"
                           size="icon"
