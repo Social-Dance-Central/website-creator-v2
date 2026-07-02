@@ -1,0 +1,172 @@
+// @vitest-environment node
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { makeSupabaseClient } from "../../../test/supabase-mock.js";
+
+const { envMock } = vi.hoisted(() => ({
+  envMock: {
+    VITE_SUPABASE_URL: "https://x.supabase.co",
+    VITE_SUPABASE_PUBLISHABLE_KEY: "anon",
+    SUPABASE_SERVICE_ROLE_KEY: "svc",
+  } as Record<string, string | undefined>,
+}));
+const { createClientMock } = vi.hoisted(() => ({ createClientMock: vi.fn() }));
+const { sendSpy } = vi.hoisted(() => ({ sendSpy: vi.fn() }));
+
+vi.mock("../../config/env.js", () => ({ env: envMock }));
+vi.mock("@supabase/supabase-js", () => ({ createClient: createClientMock }));
+
+vi.mock("../../middleware/auth.js", () => ({
+  requireAuth: (req: any, _res: any, next: any) => {
+    req.user = { id: "user-1" };
+    next();
+  },
+  requireAdmin: (_req: any, _res: any, next: any) => {
+    next();
+  },
+}));
+vi.mock("../../middleware/rate-limit.js", () => ({
+  exportLimiter: (_req: any, _res: any, next: any) => next(),
+  uploadLimiter: (_req: any, _res: any, next: any) => next(),
+  formLimiter: (_req: any, _res: any, next: any) => next(),
+  globalLimiter: (_req: any, _res: any, next: any) => next(),
+}));
+
+vi.mock("pg-boss", () => ({
+  default: class {
+    start = vi.fn();
+    createQueue = vi.fn();
+    send = sendSpy;
+    stop = vi.fn();
+  },
+}));
+
+import express from "express";
+import request from "supertest";
+import { exportRoutes } from "../exports.js";
+
+function makeApp() {
+  const app = express();
+  app.use(express.json());
+  app.use("/api/v1", exportRoutes);
+  return app;
+}
+
+const VALID_UUID = "123e4567-e89b-12d3-a456-426614174000";
+let savedDatabaseUrl: string | undefined;
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  envMock.VITE_SUPABASE_URL = "https://x.supabase.co";
+  envMock.VITE_SUPABASE_PUBLISHABLE_KEY = "anon";
+  envMock.SUPABASE_SERVICE_ROLE_KEY = "svc";
+  savedDatabaseUrl = process.env.DATABASE_URL;
+});
+
+afterEach(() => {
+  if (savedDatabaseUrl === undefined) {
+    delete process.env.DATABASE_URL;
+  } else {
+    process.env.DATABASE_URL = savedDatabaseUrl;
+  }
+});
+
+describe("POST /exports", () => {
+  it("400s when pageId is not a uuid", async () => {
+    createClientMock.mockReturnValue(makeSupabaseClient());
+    const res = await request(makeApp())
+      .post("/api/v1/exports")
+      .send({ pageId: "not-a-uuid" });
+
+    expect(res.status).toBe(400);
+  });
+
+  it("500s when the supabase insert returns an error", async () => {
+    createClientMock.mockReturnValue(
+      makeSupabaseClient({
+        tableResults: { export_jobs: { data: null, error: { message: "x" } } },
+      }),
+    );
+    const res = await request(makeApp())
+      .post("/api/v1/exports")
+      .send({ pageId: VALID_UUID });
+
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({ error: "Failed to create export job" });
+  });
+
+  it("202s with a jobId when insert succeeds and DATABASE_URL is unset", async () => {
+    delete process.env.DATABASE_URL;
+    createClientMock.mockReturnValue(
+      makeSupabaseClient({
+        tableResults: { export_jobs: { data: null, error: null } },
+      }),
+    );
+    const res = await request(makeApp())
+      .post("/api/v1/exports")
+      .send({ pageId: VALID_UUID });
+
+    expect(res.status).toBe(202);
+    expect(typeof res.body.jobId).toBe("string");
+    expect(res.body.jobId.length).toBeGreaterThan(0);
+    expect(sendSpy).not.toHaveBeenCalled();
+  });
+
+  it("202s and enqueues a pg-boss job when DATABASE_URL is set", async () => {
+    process.env.DATABASE_URL = "postgres://localhost/test";
+    createClientMock.mockReturnValue(
+      makeSupabaseClient({
+        tableResults: { export_jobs: { data: null, error: null } },
+      }),
+    );
+    const res = await request(makeApp())
+      .post("/api/v1/exports")
+      .send({ pageId: VALID_UUID });
+
+    expect(res.status).toBe(202);
+    expect(typeof res.body.jobId).toBe("string");
+    expect(sendSpy).toHaveBeenCalledWith("generate-export", { jobId: res.body.jobId });
+  });
+});
+
+describe("GET /exports/:id", () => {
+  it("200s and maps metadata->result, error_message->error", async () => {
+    createClientMock.mockReturnValue(
+      makeSupabaseClient({
+        tableResults: {
+          export_jobs: {
+            data: {
+              id: "abc",
+              status: "done",
+              metadata: { x: 1 },
+              error_message: null,
+              updated_at: "t",
+            },
+            error: null,
+          },
+        },
+      }),
+    );
+    const res = await request(makeApp()).get("/api/v1/exports/abc");
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      id: "abc",
+      status: "done",
+      result: { x: 1 },
+      error: null,
+      updated_at: "t",
+    });
+  });
+
+  it("404s when the export job is not found", async () => {
+    createClientMock.mockReturnValue(
+      makeSupabaseClient({
+        tableResults: { export_jobs: { data: null, error: { message: "missing" } } },
+      }),
+    );
+    const res = await request(makeApp()).get("/api/v1/exports/abc");
+
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: "Export job not found" });
+  });
+});
