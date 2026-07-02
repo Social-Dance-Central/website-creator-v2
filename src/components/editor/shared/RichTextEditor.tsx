@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   Bold, Italic, Underline as UnderlineIcon, Strikethrough, AlignLeft, AlignCenter, AlignRight,
-  List, ListOrdered, Link as LinkIcon, Heading1, Heading2, Heading3,
+  List, ListOrdered, Link as LinkIcon,
   Quote, Minus, Undo, Redo, Type, Upload, Loader2, WrapText,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -351,16 +351,6 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <Separator orientation="vertical" className="mx-1 h-5" />
-        <Toggle size="sm" pressed={editor.isActive("heading", { level: 1 })} onPressedChange={() => { editor.chain().focus().toggleHeading({ level: 1 }).run(); }} className="h-7 w-7 p-0">
-          <Heading1 className="h-3.5 w-3.5" />
-        </Toggle>
-        <Toggle size="sm" pressed={editor.isActive("heading", { level: 2 })} onPressedChange={() => { editor.chain().focus().toggleHeading({ level: 2 }).run(); }} className="h-7 w-7 p-0">
-          <Heading2 className="h-3.5 w-3.5" />
-        </Toggle>
-        <Toggle size="sm" pressed={editor.isActive("heading", { level: 3 })} onPressedChange={() => { editor.chain().focus().toggleHeading({ level: 3 }).run(); }} className="h-7 w-7 p-0">
-          <Heading3 className="h-3.5 w-3.5" />
-        </Toggle>
         <Separator orientation="vertical" className="mx-1 h-5" />
         <Toggle size="sm" pressed={editor.isActive("bold")} onPressedChange={() => { editor.chain().focus().toggleBold().run(); }} className="h-7 w-7 p-0">
           <Bold className="h-3.5 w-3.5" />
