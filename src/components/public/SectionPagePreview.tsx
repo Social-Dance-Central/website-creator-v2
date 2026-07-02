@@ -9,6 +9,7 @@ import { toCSS } from "@/lib/colors";
 import { buildThemeVars } from "@/lib/public/theme-vars";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
 import { toPlainText } from "@/lib/public/rich-text";
+import { getTitleSizeClasses } from "@/lib/public/title-heading";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { RichTextContent } from "@/components/shared/RichTextContent";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
@@ -200,9 +201,9 @@ export function SectionPagePreview({
         {!isEmpty && (
           <>
             <SafeHtml
-              as="h2"
+              as={section.title_heading_level ?? "h2"}
               html={parseSimpleMarkdown(section.label)}
-              className={`text-xl sm:text-2xl md:text-3xl font-bold ${section.show_subtitle !== false && section.description ? "mb-2" : "mb-6"} ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_title === false ? "sr-only" : ""}`}
+              className={`${getTitleSizeClasses(section.title_heading_level, "default")} font-bold ${section.show_subtitle !== false && section.description ? "mb-2" : "mb-6"} ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_title === false ? "sr-only" : ""}`}
               style={{
                 animationDelay: "0s",
                 fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,

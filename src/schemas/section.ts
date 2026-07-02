@@ -73,6 +73,7 @@ const baseSectionFields = {
    *  Ignored for non-grid layouts and 2-up rows. */
   card_span: z.union([z.literal(1), z.literal(2)]).optional(),
   title_alignment: z.enum(["left", "center", "right"]).optional(),
+  title_heading_level: z.enum(["h1", "h2", "h3"]).optional(),
   title_color: z.string().optional(),
   subtitle_color: z.string().optional(),
   show_title: z.boolean().optional(),

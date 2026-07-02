@@ -69,6 +69,7 @@ export function appSectionToDb(section: Section): DbSectionForSave {
     "card_style",
     "card_span",
     "title_alignment",
+    "title_heading_level",
     "title_color",
     "subtitle_color",
     "show_title",

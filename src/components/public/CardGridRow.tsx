@@ -7,6 +7,7 @@
 
 import { useState } from "react";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
+import { getTitleSizeClasses } from "@/lib/public/title-heading";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { RichTextContent } from "@/components/shared/RichTextContent";
 import { SectionWrapper } from "./SectionWrapper";
@@ -153,9 +154,9 @@ export function CardGridRow({
               {!isEmpty && (
                 <>
                   <SafeHtml
-                    as="h2"
+                    as={section.title_heading_level ?? "h2"}
                     html={parseSimpleMarkdown(section.label)}
-                    className={`text-lg sm:text-xl md:text-2xl font-bold ${section.show_subtitle !== false && section.description ? "mb-2" : "mb-4"} ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_title === false ? "sr-only" : ""}`}
+                    className={`${getTitleSizeClasses(section.title_heading_level, "card")} font-bold ${section.show_subtitle !== false && section.description ? "mb-2" : "mb-4"} ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_title === false ? "sr-only" : ""}`}
                     style={{
                       animationDelay: "0s",
                       fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
