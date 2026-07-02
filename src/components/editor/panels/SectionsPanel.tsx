@@ -246,6 +246,9 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
   const TypeIcon = getSectionTypeIcon(section.type);
   const typeLabel = getSectionTypeLabel(section.type);
   const isCardLayout = section.layout === "card" || isCardGridLayout(section.layout);
+  // Spacer card: no title/subtitle/content/background — its form is trimmed to
+  // just type + layout + the section actions.
+  const isEmpty = section.type === "empty";
   const allowedLayouts = getAllowedLayouts(section.type);
   const LayoutTriggerIcon = LAYOUT_ICONS[section.layout];
 
@@ -370,6 +373,13 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
                 <div className="p-1.5 rounded-md bg-primary/10 shrink-0">
                   <TypeIcon className="h-4 w-4 text-primary" />
                 </div>
+                {isEmpty ? (
+                  <div className="flex-1 min-w-0 flex items-center">
+                    <p className="text-sm text-muted-foreground">
+                      Empty Card — blank spacer (no title, subtitle, or content).
+                    </p>
+                  </div>
+                ) : (
                 <div className="flex-1 space-y-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <Input
@@ -446,6 +456,7 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
                     </p>
                   </div>
                 </div>
+                )}
               </div>
               <div className="flex items-center justify-end gap-2">
                 <Switch
@@ -577,7 +588,7 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
                   </SelectContent>
                 </Select>
               </div>
-              {isCardLayout && (
+              {isCardLayout && !isEmpty && (
                 <div className="col-span-2 flex items-center justify-between">
                   <Label className="text-xs text-muted-foreground">Borderless</Label>
                   <Switch
@@ -617,13 +628,16 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
             </AlertDialog>
 
             {/* Navigation (the selector renders its own "Navigation" label) */}
-            <NavigationModeSelector
-              section={section}
-              allSections={page.sections ?? []}
-              onUpdate={upSection}
-            />
+            {!isEmpty && (
+              <NavigationModeSelector
+                section={section}
+                allSections={page.sections ?? []}
+                onUpdate={upSection}
+              />
+            )}
 
-            {/* Edit Content */}
+            {/* Edit Content — a spacer card has none. */}
+            {!isEmpty && (
             <Collapsible open={isExpanded} onOpenChange={onExpandedChange}>
               <CollapsibleTrigger render={
                 <Button variant="outline" size="sm" className="w-full">
@@ -673,6 +687,7 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
                 </div>
               </CollapsibleContent>
             </Collapsible>
+            )}
           </div>
         </div>
       </Card>

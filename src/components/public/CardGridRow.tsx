@@ -11,7 +11,7 @@ import { SafeHtml } from "@/components/shared/SafeHtml";
 import { SectionWrapper } from "./SectionWrapper";
 import { SectionDivider } from "./SectionDivider";
 import { CardSpanHandle } from "./CardSpanHandle";
-import { getCardSpan } from "@/lib/section-layout-matrix";
+import { getCardSpan, isSpacerSection } from "@/lib/section-layout-matrix";
 import { toCSS } from "@/lib/colors";
 import type { EffectiveColors, Section, SectionLayout } from "@/types";
 
@@ -106,6 +106,8 @@ export function CardGridRow({
             // A span-2 card is as wide as `columns / 2` normal cards, so tell its
             // content it's less cramped (e.g. span-2 in a 4-up row acts 2-up).
             const effectiveCols = Math.max(1, Math.round(columns / span));
+            // Spacer card: no title/subtitle/content, always borderless.
+            const isEmpty = isSpacerSection(section.type);
             return (
             <SectionWrapper
               key={section.id}
@@ -141,35 +143,39 @@ export function CardGridRow({
               borderColor={borderColor}
               glowColor={toCSS(colors.glow)}
               cardEffectStyle={cardEffectStyle}
-              cardStyle={section.card_style}
+              cardStyle={isEmpty ? "borderless" : section.card_style}
               isPreview={isPreview}
               onEditSection={onSectionClick}
               entranceClass={getSectionAnimationClass()}
               speedClass={getAnimationSpeedClass()}
             >
-              <h2
-                className={`text-lg sm:text-xl md:text-2xl font-bold ${section.show_subtitle !== false && section.description ? "mb-2" : "mb-4"} ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_title === false ? "sr-only" : ""}`}
-                style={{
-                  animationDelay: "0s",
-                  fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
-                  color: toCSS(section.title_color || colors.heading),
-                }}
-              >
-                {section.label}
-              </h2>
-              {section.description && (
-                <SafeHtml
-                  html={parseSimpleMarkdown(section.description)}
-                  className={`text-sm opacity-80 mb-4 ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_subtitle === false ? "sr-only" : ""}`}
-                  style={section.subtitle_color ? { color: toCSS(section.subtitle_color) } : undefined}
-                />
+              {!isEmpty && (
+                <>
+                  <h2
+                    className={`text-lg sm:text-xl md:text-2xl font-bold ${section.show_subtitle !== false && section.description ? "mb-2" : "mb-4"} ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_title === false ? "sr-only" : ""}`}
+                    style={{
+                      animationDelay: "0s",
+                      fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
+                      color: toCSS(section.title_color || colors.heading),
+                    }}
+                  >
+                    {section.label}
+                  </h2>
+                  {section.description && (
+                    <SafeHtml
+                      html={parseSimpleMarkdown(section.description)}
+                      className={`text-sm opacity-80 mb-4 ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_subtitle === false ? "sr-only" : ""}`}
+                      style={section.subtitle_color ? { color: toCSS(section.subtitle_color) } : undefined}
+                    />
+                  )}
+                  <div
+                    className={`${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
+                    style={{ animationDelay: "0.1s" }}
+                  >
+                    {renderSection(section, effectiveCols)}
+                  </div>
+                </>
               )}
-              <div
-                className={`${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
-                style={{ animationDelay: "0.1s" }}
-              >
-                {renderSection(section, effectiveCols)}
-              </div>
             </SectionWrapper>
             );
           })}

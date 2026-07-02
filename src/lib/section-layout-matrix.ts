@@ -101,7 +101,15 @@ export const ALLOWED_LAYOUTS: Record<string, readonly SectionLayout[]> = {
 
   // Blog section
   blog: WIDE_ONLY, // Post grid needs space
+
+  // Layout helpers
+  empty: NARROW_OK, // Blank spacer works at any card width
 };
+
+/** True for the borderless, contentless spacer card used for grid alignment. */
+export function isSpacerSection(type: string): boolean {
+  return type === "empty";
+}
 
 /**
  * All possible layout values.

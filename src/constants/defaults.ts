@@ -44,4 +44,5 @@ export const DEFAULT_SECTION_LABELS: Record<SectionTypeValue, string> = {
   [SECTION_TYPE.HTML_BLOCK]: "HTML Block",
   [SECTION_TYPE.SCRIPT]: "Script",
   [SECTION_TYPE.SHORTCODE]: "Shortcode",
+  [SECTION_TYPE.EMPTY]: "Empty Card",
 };

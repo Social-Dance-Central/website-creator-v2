@@ -21,6 +21,7 @@ export const SECTION_TYPE = {
   HTML_BLOCK: "html_block",
   SCRIPT: "script",
   SHORTCODE: "shortcode",
+  EMPTY: "empty",
 } as const;
 
 export type SectionTypeValue = (typeof SECTION_TYPE)[keyof typeof SECTION_TYPE];
@@ -31,6 +32,7 @@ export const SECTION_CATEGORY = {
   VENUE: "venue",
   COMMERCE: "commerce",
   EMBED: "embed",
+  LAYOUT: "layout",
 } as const;
 
 export interface SectionTypeConfig {
@@ -64,6 +66,7 @@ export const SECTION_TYPES: SectionTypeConfig[] = [
   { value: "html_block", label: "HTML Block", icon: "Code", description: "Custom HTML", category: "embed" },
   { value: "script", label: "Script", icon: "Terminal", description: "Third-party scripts", category: "embed" },
   { value: "shortcode", label: "Shortcode", icon: "Brackets", description: "Embed shortcodes", category: "embed" },
+  { value: "empty", label: "Empty Card", icon: "SquareDashed", description: "Blank borderless spacer for alignment", category: "layout" },
 ];
 
 export const SECTION_TYPES_BY_CATEGORY: Record<string, SectionTypeConfig[]> = SECTION_TYPES.reduce<Record<string, SectionTypeConfig[]>>((acc, s) => {

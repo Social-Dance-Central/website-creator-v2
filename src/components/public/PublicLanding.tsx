@@ -22,7 +22,7 @@ import { SectionWrapper } from "./SectionWrapper";
 import { SectionRenderer } from "./sections/SectionRenderer";
 import { CardGridRow } from "./CardGridRow";
 import { AddSectionGap } from "./AddSectionGap";
-import { getCardGridColumns, getCardSpan } from "@/lib/section-layout-matrix";
+import { getCardGridColumns, getCardSpan, isSpacerSection } from "@/lib/section-layout-matrix";
 import { FooterSection } from "./FooterSection";
 import { BottomCTA } from "./BottomCTA";
 import { FloatingCTA } from "./FloatingCTA";
@@ -157,7 +157,10 @@ export function PublicLanding({
   );
 
   const renderWrappedSection = useCallback(
-    (section: Section, resolvedPage: Page) => (
+    (section: Section, resolvedPage: Page) => {
+      // Spacer card: no title/subtitle/content, always borderless.
+      const isEmpty = isSpacerSection(section.type);
+      return (
       <SectionWrapper
         key={section.id}
         id={section.id}
@@ -180,37 +183,42 @@ export function PublicLanding({
         dividerIntensity={section.divider_intensity}
         glowColor={toCSS(colors.glow)}
         cardEffectStyle={resolvedPage.card_effect_style}
-        cardStyle={section.card_style}
+        cardStyle={isEmpty ? "borderless" : section.card_style}
         isPreview={isPreview}
         onEditSection={onSectionClick}
         entranceClass={getSectionAnimationClass()}
         speedClass={getAnimationSpeedClass()}
       >
-        <h2
-          className={`text-xl sm:text-2xl md:text-3xl font-bold ${section.show_subtitle !== false && section.description ? "mb-2" : "mb-6"} ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_title === false ? "sr-only" : ""}`}
-          style={{
-            animationDelay: "0s",
-            fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
-            color: toCSS(section.title_color || colors.heading),
-          }}
-        >
-          {section.label}
-        </h2>
-        {section.description && (
-          <SafeHtml
-            html={parseSimpleMarkdown(section.description)}
-            className={`text-sm sm:text-base md:text-lg opacity-80 mb-6 ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_subtitle === false ? "sr-only" : ""}`}
-            style={section.subtitle_color ? { color: toCSS(section.subtitle_color) } : undefined}
-          />
+        {!isEmpty && (
+          <>
+            <h2
+              className={`text-xl sm:text-2xl md:text-3xl font-bold ${section.show_subtitle !== false && section.description ? "mb-2" : "mb-6"} ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_title === false ? "sr-only" : ""}`}
+              style={{
+                animationDelay: "0s",
+                fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
+                color: toCSS(section.title_color || colors.heading),
+              }}
+            >
+              {section.label}
+            </h2>
+            {section.description && (
+              <SafeHtml
+                html={parseSimpleMarkdown(section.description)}
+                className={`text-sm sm:text-base md:text-lg opacity-80 mb-6 ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_subtitle === false ? "sr-only" : ""}`}
+                style={section.subtitle_color ? { color: toCSS(section.subtitle_color) } : undefined}
+              />
+            )}
+            <div
+              className={`${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
+              style={{ animationDelay: "0.1s" }}
+            >
+              {renderContent(section, resolvedPage, colors, styleSettings, isPreview, undefined, onBlogNavigate)}
+            </div>
+          </>
         )}
-        <div
-          className={`${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
-          style={{ animationDelay: "0.1s" }}
-        >
-          {renderContent(section, resolvedPage, colors, styleSettings, isPreview, undefined, onBlogNavigate)}
-        </div>
       </SectionWrapper>
-    ),
+      );
+    },
     [colors, styleSettings, isPreview, getBorderRadiusValue, getShadowValue, getSectionAnimationClass, getAnimationSpeedClass, onSectionClick, onBlogNavigate],
   );
 
