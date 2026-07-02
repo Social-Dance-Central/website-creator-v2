@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties, type ElementType } from "react";
 import { sanitizeStrict, sanitizePermissive, sanitizeEmbed } from "@/lib/sanitize";
 
 interface SafeHtmlProps {
@@ -6,6 +6,13 @@ interface SafeHtmlProps {
   mode?: "strict" | "permissive" | "embed";
   className?: string;
   style?: CSSProperties;
+  /**
+   * Element to render the sanitized HTML into. Defaults to "div". Use a heading
+   * tag (e.g. "h1"/"h2") for titles so the markup stays valid — a <div> nested
+   * inside a heading is invalid HTML. Ignored for embeds with a <style> block,
+   * which must render into their shadow-root host div.
+   */
+  as?: ElementType;
 }
 
 // Responsive-media sizing for HTML Block embeds, mirroring the
@@ -16,6 +23,8 @@ interface SafeHtmlProps {
 const HTML_BLOCK_MEDIA_CSS = `
 iframe,video,embed,object{max-width:100%;width:100%;height:auto;aspect-ratio:16/9}
 img{max-width:100%;height:auto}
+ul{list-style:disc;padding-inline-start:1.5rem}
+ol{list-style:decimal;padding-inline-start:1.5rem}
 `;
 
 // Renders already-sanitized embed HTML inside an open shadow root so its <style>
@@ -49,7 +58,7 @@ function EmbedShadow({
   return <div ref={hostRef} className={className} style={style} />;
 }
 
-export function SafeHtml({ html, mode = "strict", className, style }: SafeHtmlProps) {
+export function SafeHtml({ html, mode = "strict", className, style, as: Tag = "div" }: SafeHtmlProps) {
   if (mode === "embed") {
     const clean = sanitizeEmbed(html);
     // A <style> block is the only thing that can leak global CSS out to the page,
@@ -63,8 +72,8 @@ export function SafeHtml({ html, mode = "strict", className, style }: SafeHtmlPr
     if (/<style[\s>]/i.test(clean)) {
       return <EmbedShadow clean={clean} className={className} style={style} />;
     }
-    return <div className={className} style={style} dangerouslySetInnerHTML={{ __html: clean }} />;
+    return <Tag className={className} style={style} dangerouslySetInnerHTML={{ __html: clean }} />;
   }
   const clean = mode === "strict" ? sanitizeStrict(html) : sanitizePermissive(html);
-  return <div className={className} style={style} dangerouslySetInnerHTML={{ __html: clean }} />;
+  return <Tag className={className} style={style} dangerouslySetInnerHTML={{ __html: clean }} />;
 }

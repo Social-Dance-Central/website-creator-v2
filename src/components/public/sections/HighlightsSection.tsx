@@ -71,7 +71,7 @@ export default function HighlightsSection({
               <SafeHtml
                 html={highlight.text}
                 mode="permissive"
-                className="prose prose-sm max-w-none prose-strong:text-inherit prose-em:text-inherit prose-hr:border-current min-w-0 break-words [overflow-wrap:anywhere] [&>p]:m-0 [&>ul]:m-0 [&>ul]:pl-4 [&>ol]:m-0 [&>ol]:pl-4 flex-1"
+                className="rich-text prose prose-sm max-w-none prose-strong:text-inherit prose-em:text-inherit prose-hr:border-current min-w-0 break-words [overflow-wrap:anywhere] [&>p]:m-0 [&>ul]:m-0 [&>ul]:pl-4 [&>ol]:m-0 [&>ol]:pl-4 flex-1"
               />
             </div>
           );
@@ -112,7 +112,7 @@ export default function HighlightsSection({
             <SafeHtml
               html={highlight.text}
               mode="permissive"
-              className="prose prose-sm max-w-none prose-strong:text-inherit prose-em:text-inherit prose-hr:border-current min-w-0 break-words [overflow-wrap:anywhere] [&>p]:m-0"
+              className="rich-text prose prose-sm max-w-none prose-strong:text-inherit prose-em:text-inherit prose-hr:border-current min-w-0 break-words [overflow-wrap:anywhere] [&>p]:m-0"
             />
           </div>
         );

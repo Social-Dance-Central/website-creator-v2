@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { toCSS } from "@/lib/colors";
+import { toPlainText } from "@/lib/public/rich-text";
 import type { Page } from "@/types";
 import { FallbackVideo } from "@/components/public/FallbackVideo";
 
@@ -43,7 +44,7 @@ export function HeroMediaCard({
         ) : effectiveHeroImage ? (
           <img
             src={effectiveHeroImage}
-            alt={page.logo_alt ?? page.title ?? "Hero"}
+            alt={page.logo_alt ?? (toPlainText(page.title) || "Hero")}
             className="w-full h-full object-cover"
           />
         ) : null}

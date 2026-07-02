@@ -21,7 +21,7 @@ export default function HtmlBlockSection({
           <SafeHtml
             html={htmlContent}
             mode="embed"
-            className="prose prose-lg max-w-none prose-strong:text-inherit prose-em:text-inherit prose-hr:border-current html-block-content"
+            className="rich-text prose prose-lg max-w-none prose-strong:text-inherit prose-em:text-inherit prose-hr:border-current html-block-content"
           />
         ) : (
           <p className="text-muted-foreground">No HTML content added yet</p>
@@ -45,7 +45,7 @@ export default function HtmlBlockSection({
           <SafeHtml
             html={htmlContent}
             mode="embed"
-            className="prose prose-lg max-w-none prose-strong:text-inherit prose-em:text-inherit prose-hr:border-current html-block-content"
+            className="rich-text prose prose-lg max-w-none prose-strong:text-inherit prose-em:text-inherit prose-hr:border-current html-block-content"
           />
         ) : (
           <p className="text-muted-foreground">No HTML content added yet</p>

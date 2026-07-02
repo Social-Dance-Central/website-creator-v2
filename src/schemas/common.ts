@@ -52,6 +52,7 @@ export const highlightItemSchema = z.object({
 export const faqItemSchema = z.object({
   title: z.string(),
   content: z.string(),
+  openByDefault: z.boolean().optional(),
 });
 
 export const attributeItemSchema = z.object({

@@ -7,6 +7,10 @@ interface StyleColors {
   primary: string;
   gradientEnd: string;
   buttonText: string;
+  /** Dedicated CTA button gradient start; falls back to `primary` when unset. */
+  buttonGradientStart?: string;
+  /** Dedicated CTA button gradient end; falls back to `gradientEnd` when unset. */
+  buttonGradientEnd?: string;
 }
 
 /**
@@ -123,7 +127,10 @@ export function usePublicStyles(settings: StyleSettings, colors: StyleColors) {
     }
     if (settings.buttonStyle === "gradient") {
       return {
-        background: getGradientStyle(toCSS(colors.primary), toCSS(colors.gradientEnd)),
+        background: getGradientStyle(
+          toCSS(colors.buttonGradientStart ?? colors.primary),
+          toCSS(colors.buttonGradientEnd ?? colors.gradientEnd),
+        ),
         color: colors.buttonText,
       };
     }

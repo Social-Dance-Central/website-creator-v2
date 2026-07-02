@@ -133,6 +133,7 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     content: db.content,
     // Extract from design jsonb
     card_style: design["card_style"],
+    card_span: design["card_span"],
     title_alignment: design["title_alignment"],
     title_color: design["title_color"],
     subtitle_color: design["subtitle_color"],
@@ -257,6 +258,8 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     card_effect_style: settingsJsonb["card_effect_style"] as string | undefined,
     gradient_direction: settingsJsonb["gradient_direction"] as string | undefined,
     button_style: settingsJsonb["button_style"] as string | undefined,
+    button_gradient_start: settingsJsonb["button_gradient_start"] as string | undefined,
+    button_gradient_end: settingsJsonb["button_gradient_end"] as string | undefined,
 
     // Main CTA
     main_cta_label: settingsJsonb["main_cta_label"] as string | undefined,

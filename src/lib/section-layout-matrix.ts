@@ -31,6 +31,23 @@ export function isCardGridLayout(layout: string): boolean {
   return getCardGridColumns(layout) !== undefined;
 }
 
+/**
+ * Resolves how many slots a card occupies in a card-grid row of `cols` columns.
+ * A card may span 2 slots, but only in 3-up / 4-up rows (a "wide" card); 2-up
+ * rows always use 1 slot (span-2 there == full-width, use that layout instead).
+ * Clamps to `cols` so malformed data can never overflow a row.
+ */
+export function getCardSpan(rawSpan: number | undefined, cols: number): number {
+  if (cols < 3) return 1;
+  return rawSpan === 2 ? Math.min(2, cols) : 1;
+}
+
+/** True for card-grid layouts where a card is allowed to span 2 slots (3/4-up). */
+export function supportsCardSpan(layout: string): boolean {
+  const cols = getCardGridColumns(layout);
+  return cols !== undefined && cols >= 3;
+}
+
 // Narrow content works in any card-grid width; wide/complex content needs a full row.
 const NARROW_OK: readonly SectionLayout[] = [
   "card",
@@ -84,7 +101,15 @@ export const ALLOWED_LAYOUTS: Record<string, readonly SectionLayout[]> = {
 
   // Blog section
   blog: WIDE_ONLY, // Post grid needs space
+
+  // Layout helpers
+  empty: NARROW_OK, // Blank spacer works at any card width
 };
+
+/** True for the borderless, contentless spacer card used for grid alignment. */
+export function isSpacerSection(type: string): boolean {
+  return type === "empty";
+}
 
 /**
  * All possible layout values.

@@ -7,6 +7,7 @@ import {
   countdownContentSchema,
   detailsContentSchema,
   downloadsContentSchema,
+  emptyContentSchema,
   enhancedGalleryContentSchema,
   formContentSchema,
   galleryContentSchema,
@@ -47,6 +48,7 @@ export const sectionTypeSchema = z.enum([
   "html_block",
   "script",
   "shortcode",
+  "empty",
 ]);
 
 export const sectionLayoutSchema = z.enum([
@@ -67,6 +69,9 @@ const baseSectionFields = {
   sort_order: z.number(),
   layout: sectionLayoutSchema,
   card_style: z.enum(["default", "borderless"]).optional(),
+  /** Slots a card occupies in a 3-up/4-up card-grid row (1 = normal, 2 = wide).
+   *  Ignored for non-grid layouts and 2-up rows. */
+  card_span: z.union([z.literal(1), z.literal(2)]).optional(),
   title_alignment: z.enum(["left", "center", "right"]).optional(),
   title_color: z.string().optional(),
   subtitle_color: z.string().optional(),
@@ -112,6 +117,7 @@ export const sectionSchema = z.discriminatedUnion("type", [
   z.object({ ...baseSectionFields, type: z.literal("html_block"), content: htmlBlockContentSchema }),
   z.object({ ...baseSectionFields, type: z.literal("script"), content: scriptContentSchema }),
   z.object({ ...baseSectionFields, type: z.literal("shortcode"), content: shortcodeContentSchema }),
+  z.object({ ...baseSectionFields, type: z.literal("empty"), content: emptyContentSchema }),
 ]);
 
 export const unknownSectionSchema = z.object({
