@@ -96,6 +96,9 @@ export function SectionEditorRegistry({ sectionType, ...props }: SectionEditorRe
         return <ShortcodeEditor {...props} />;
       case SECTION_TYPE.TICKET_TAILOR:
         return <TicketTailorEditor {...props} />;
+      case SECTION_TYPE.EMPTY:
+        // Spacer card has no editable content.
+        return null;
       default:
         return <UnknownEditor type={sectionType} />;
     }

@@ -310,6 +310,10 @@ export function SectionRenderer({
           />
         );
 
+      case SECTION_TYPE.EMPTY:
+        // Spacer card: renders no content — just an empty borderless slot.
+        return null;
+
       default:
         return <UnknownSectionFallback type={section.type} />;
     }

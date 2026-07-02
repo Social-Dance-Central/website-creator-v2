@@ -27,6 +27,7 @@ import {
   Code,
   Terminal,
   Brackets,
+  SquareDashed,
   type LucideIcon,
 } from "lucide-react";
 import { SECTION_TYPES } from "@/constants/section-types";
@@ -54,6 +55,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   Code,
   Terminal,
   Brackets,
+  SquareDashed,
 };
 
 export function getSectionTypeIcon(type: string): LucideIcon {

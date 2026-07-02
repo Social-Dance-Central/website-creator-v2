@@ -7,6 +7,7 @@ import {
   countdownContentSchema,
   detailsContentSchema,
   downloadsContentSchema,
+  emptyContentSchema,
   enhancedGalleryContentSchema,
   formContentSchema,
   galleryContentSchema,
@@ -47,6 +48,7 @@ export const sectionTypeSchema = z.enum([
   "html_block",
   "script",
   "shortcode",
+  "empty",
 ]);
 
 export const sectionLayoutSchema = z.enum([
@@ -115,6 +117,7 @@ export const sectionSchema = z.discriminatedUnion("type", [
   z.object({ ...baseSectionFields, type: z.literal("html_block"), content: htmlBlockContentSchema }),
   z.object({ ...baseSectionFields, type: z.literal("script"), content: scriptContentSchema }),
   z.object({ ...baseSectionFields, type: z.literal("shortcode"), content: shortcodeContentSchema }),
+  z.object({ ...baseSectionFields, type: z.literal("empty"), content: emptyContentSchema }),
 ]);
 
 export const unknownSectionSchema = z.object({

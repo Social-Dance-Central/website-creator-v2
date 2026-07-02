@@ -7,6 +7,7 @@ import { MobileMenu } from "./MobileMenu";
 import { LanguageSwitcher, type LanguageSwitcherStyle } from "./LanguageSwitcher";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { goToSection } from "@/lib/public/section-navigation";
+import { isSpacerSection } from "@/lib/section-layout-matrix";
 import type { Section } from "@/types";
 
 interface NavigationHeaderProps {
@@ -63,6 +64,7 @@ export function NavigationHeader({
 
     sections.forEach((section) => {
       if (!section.show) return;
+      if (isSpacerSection(section.type)) return; // spacer cards are never nav targets
       const navMode = section.navigation_mode ?? "menu";
       if (navMode === "hidden") return;
 
