@@ -1,5 +1,6 @@
 import type React from "react";
 import { toCSS } from "@/lib/colors";
+import { toPlainText } from "@/lib/public/rich-text";
 import { useCtaAnchorProps } from "@/lib/public/cta-link";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
@@ -115,7 +116,7 @@ export function HeroSection({
       <div className={`mb-8 ${animClass} ${animSpeedClass}`}>
         <img
           src={page.logo}
-          alt={page.logo_alt ?? page.title ?? "Logo"}
+          alt={page.logo_alt ?? (toPlainText(page.title) || "Logo")}
           className="h-24 md:h-32 w-auto mx-auto object-contain"
         />
       </div>

@@ -4,6 +4,7 @@
  */
 
 import { Music, MessageCircle, Pin, AtSign } from "lucide-react";
+import { toPlainText } from "@/lib/public/rich-text";
 import type { Page, SocialLink, FooterLink } from "@/types";
 
 interface FooterSectionProps {
@@ -97,7 +98,7 @@ export function FooterSection({
               className="font-bold text-lg mb-4"
               style={{ fontFamily: `'${fontHeading}', system-ui, sans-serif`, color: effectiveColorText }}
             >
-              {page.business_name ?? page.title}
+              {page.business_name ?? toPlainText(page.title)}
             </h3>
             {page.business_description && (
               <p style={{ color: effectiveColorSecondaryText }} className="mb-4">
@@ -202,7 +203,7 @@ export function FooterSection({
           className="flex flex-col md:flex-row justify-between items-center gap-4 pt-8 border-t text-sm"
           style={{ borderColor: effectiveColorBorder, color: effectiveColorSecondaryText }}
         >
-          <p>© {new Date().getFullYear()} {page.business_name ?? page.title}</p>
+          <p>© {new Date().getFullYear()} {page.business_name ?? toPlainText(page.title)}</p>
           {page.show_footer_branding !== false && (
             <a
               href="https://socialdancecentral.com/"

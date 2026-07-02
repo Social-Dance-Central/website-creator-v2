@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { toPlainText } from "@/lib/public/rich-text";
 import type { Page, Section } from "@/types";
 
 interface UseSchemaOrgArgs {
@@ -124,8 +125,8 @@ export function useSchemaOrg({
     const websiteSchema: Record<string, unknown> = {
       "@context": "https://schema.org",
       "@type": "WebSite",
-      name: page.seo_title ?? page.title,
-      description: page.seo_description ?? page.tagline,
+      name: page.seo_title ?? toPlainText(page.title),
+      description: page.seo_description ?? toPlainText(page.tagline),
       url: origin,
     };
 

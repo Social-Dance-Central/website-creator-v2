@@ -1,4 +1,8 @@
 import type React from "react";
+import { SafeHtml } from "@/components/shared/SafeHtml";
+import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
+import { richTextHtml } from "@/lib/public/rich-text";
+import { richTextContentClass } from "@/components/shared/rich-text-classes";
 import type { Page } from "@/types";
 
 interface LeftLayoutProps {
@@ -45,21 +49,22 @@ export function LeftLayout({
           {heroLogoNode}
 
           {page.title && (
-            <h1
+            <SafeHtml
+              as="h1"
+              html={parseSimpleMarkdown(page.title)}
               className={`text-4xl md:text-5xl lg:text-6xl font-bold mb-6 drop-shadow-lg ${animationClass} ${animationSpeedClass} ${showTitle ? "" : "sr-only"}`}
               style={{ fontFamily: `'${fontHeading}', system-ui, sans-serif`, color: headingColor }}
-            >
-              {page.title}
-            </h1>
+            />
           )}
 
           {page.tagline && (
-            <p
-              className={`text-lg md:text-xl text-white/90 mb-8 drop-shadow-md ${animationClass} ${animationSpeedClass} ${showTagline ? "" : "sr-only"}`}
+            <SafeHtml
+              as="div"
+              mode="permissive"
+              html={richTextHtml(page.tagline)}
+              className={`${richTextContentClass} text-lg md:text-xl text-white/90 mb-8 drop-shadow-md ${animationClass} ${animationSpeedClass} ${showTagline ? "" : "sr-only"}`}
               style={{ animationDelay: "0.2s", color: taglineColor }}
-            >
-              {page.tagline}
-            </p>
+            />
           )}
 
           {infoNode}

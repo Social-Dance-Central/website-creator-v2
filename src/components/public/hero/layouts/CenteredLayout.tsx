@@ -1,4 +1,8 @@
 import type React from "react";
+import { SafeHtml } from "@/components/shared/SafeHtml";
+import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
+import { richTextHtml } from "@/lib/public/rich-text";
+import { richTextContentClass } from "@/components/shared/rich-text-classes";
 import type { Page } from "@/types";
 
 interface CenteredLayoutProps {
@@ -46,21 +50,22 @@ export function CenteredLayout({
         {heroLogoNode}
 
         {page.title && (
-          <h1
+          <SafeHtml
+            as="h1"
+            html={parseSimpleMarkdown(page.title)}
             className={`text-5xl md:text-7xl font-bold mb-6 drop-shadow-lg ${animationClass} ${animationSpeedClass} ${showTitle ? "" : "sr-only"}`}
             style={{ fontFamily: `'${fontHeading}', system-ui, sans-serif`, color: headingColor }}
-          >
-            {page.title}
-          </h1>
+          />
         )}
 
         {page.tagline && (
-          <p
-            className={`text-xl md:text-2xl text-white/90 mb-8 max-w-2xl mx-auto drop-shadow-md ${animationClass} ${animationSpeedClass} ${showTagline ? "" : "sr-only"}`}
+          <SafeHtml
+            as="div"
+            mode="permissive"
+            html={richTextHtml(page.tagline)}
+            className={`${richTextContentClass} text-xl md:text-2xl text-white/90 mb-8 max-w-2xl mx-auto drop-shadow-md ${animationClass} ${animationSpeedClass} ${showTagline ? "" : "sr-only"}`}
             style={{ animationDelay: "0.2s", color: taglineColor }}
-          >
-            {page.tagline}
-          </p>
+          />
         )}
 
         {infoNodeCentered}
