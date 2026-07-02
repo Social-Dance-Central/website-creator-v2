@@ -16,6 +16,8 @@ interface SafeHtmlProps {
 const HTML_BLOCK_MEDIA_CSS = `
 iframe,video,embed,object{max-width:100%;width:100%;height:auto;aspect-ratio:16/9}
 img{max-width:100%;height:auto}
+ul{list-style:disc;padding-inline-start:1.5rem}
+ol{list-style:decimal;padding-inline-start:1.5rem}
 `;
 
 // Renders already-sanitized embed HTML inside an open shadow root so its <style>

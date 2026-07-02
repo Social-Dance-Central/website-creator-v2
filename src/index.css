@@ -183,6 +183,18 @@
       scroll-behavior: smooth;
     }
   }
+
+  /* Rich-text list markers. Tailwind v4 Preflight resets ul/ol to
+     `list-style:none; padding:0`, and this project has no typography plugin, so
+     lists authored in rich-text fields lose their bullets/numbers. Restore them
+     for any SafeHtml rich-text renderer tagged `.rich-text`. `:where()` keeps
+     specificity at 0 and this sits in @layer base, so per-section
+     [&_ul]:* / [&_ol]:* spacing utilities still win. index.css is exported
+     verbatim, so preview, published, and exported pages match. */
+  .rich-text :where(ul) { list-style: disc; padding-inline-start: 1.5rem; }
+  .rich-text :where(ol) { list-style: decimal; padding-inline-start: 1.5rem; }
+  .rich-text :where(ul ul, ol ul) { list-style: circle; }
+  .rich-text :where(li) { margin-block: 0.25rem; }
 }
 
 /* ───────────────────────────────────────────────────────────────────────────
