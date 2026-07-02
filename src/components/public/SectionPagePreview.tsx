@@ -8,7 +8,9 @@ import { useMemo, useCallback } from "react";
 import { toCSS } from "@/lib/colors";
 import { buildThemeVars } from "@/lib/public/theme-vars";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
+import { richTextHtml, toPlainText } from "@/lib/public/rich-text";
 import { SafeHtml } from "@/components/shared/SafeHtml";
+import { richTextContentClass } from "@/components/shared/rich-text-classes";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
@@ -66,7 +68,7 @@ function renderSectionContent(
       effectiveColors={colors}
       styleSettings={styleSettings}
       pageId={page.id}
-      pageTitle={page.title}
+      pageTitle={toPlainText(page.title)}
       isPreview={isPreview}
       cardColumns={cardColumns}
       onBlogNavigate={onBlogNavigate}
@@ -187,20 +189,21 @@ export function SectionPagePreview({
         entranceClass={getSectionAnimationClass()}
         speedClass={getAnimationSpeedClass()}
       >
-        <h2
+        <SafeHtml
+          as="h2"
+          html={parseSimpleMarkdown(section.label)}
           className={`text-xl sm:text-2xl md:text-3xl font-bold ${section.show_subtitle !== false && section.description ? "mb-2" : "mb-6"} ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_title === false ? "sr-only" : ""}`}
           style={{
             animationDelay: "0s",
             fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
             color: toCSS(section.title_color || colors.heading),
           }}
-        >
-          {section.label}
-        </h2>
+        />
         {section.description && (
           <SafeHtml
-            html={parseSimpleMarkdown(section.description)}
-            className={`text-sm sm:text-base md:text-lg opacity-80 mb-6 ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_subtitle === false ? "sr-only" : ""}`}
+            mode="permissive"
+            html={richTextHtml(section.description)}
+            className={`${richTextContentClass} text-sm sm:text-base md:text-lg opacity-80 mb-6 ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_subtitle === false ? "sr-only" : ""}`}
             style={section.subtitle_color ? { color: toCSS(section.subtitle_color) } : undefined}
           />
         )}

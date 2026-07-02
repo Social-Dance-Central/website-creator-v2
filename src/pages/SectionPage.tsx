@@ -7,6 +7,8 @@ import NotFound from "./NotFound";
 import { toCSS } from "@/lib/colors";
 import { buildThemeVars } from "@/lib/public/theme-vars";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
+import { richTextHtml, toPlainText } from "@/lib/public/rich-text";
+import { richTextContentClass } from "@/components/shared/rich-text-classes";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { useStyleSettings } from "@/hooks/public/use-style-settings";
@@ -177,12 +179,12 @@ const SectionPage = ({
 
   useDocumentHead({
     title: mainSection?.label
-      ? `${mainSection.label} | ${translatedPage?.seo_title || translatedPage?.title || ""}`
+      ? `${toPlainText(mainSection.label)} | ${translatedPage?.seo_title || translatedPage?.title || ""}`
       : translatedPage?.seo_title || translatedPage?.title,
-    description: mainSection?.description || translatedPage?.seo_description,
+    description: toPlainText(mainSection?.description) || translatedPage?.seo_description,
     favicon: page?.favicon,
-    ogTitle: mainSection?.label ?? translatedPage?.og_title ?? translatedPage?.title,
-    ogDescription: mainSection?.description ?? translatedPage?.og_description ?? translatedPage?.seo_description,
+    ogTitle: toPlainText(mainSection?.label) || translatedPage?.og_title || translatedPage?.title,
+    ogDescription: toPlainText(mainSection?.description) || translatedPage?.og_description || translatedPage?.seo_description,
     ogImage: translatedPage?.seo_image,
     ogImageAlt: translatedPage?.og_image_alt,
     canonicalUrl: page?.canonical_url
@@ -219,7 +221,7 @@ const SectionPage = ({
         effectiveColors={colors}
         styleSettings={styleSettings}
         pageId={page?.id || ""}
-        pageTitle={page?.title || ""}
+        pageTitle={toPlainText(page?.title)}
         isPreview={isPreview}
         cardColumns={cardColumns}
         onBlogNavigate={onBlogNavigate}
@@ -258,33 +260,21 @@ const SectionPage = ({
         entranceClass={getSectionAnimationClass()}
         speedClass={getAnimationSpeedClass()}
       >
-        {isMainSection ? (
-          <h1
-            className={`text-2xl sm:text-3xl md:text-4xl font-bold ${sectionData.show_subtitle !== false && sectionData.description ? 'mb-3' : 'mb-6'} ${getAlignmentClasses(sectionData.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${sectionData.show_title === false ? 'sr-only' : ''}`}
-            style={{
-              animationDelay: '0s',
-              fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
-              color: toCSS(sectionData.title_color || colors.heading),
-            }}
-          >
-            {sectionData.label}
-          </h1>
-        ) : (
-          <h2
-            className={`text-xl sm:text-2xl md:text-3xl font-bold ${sectionData.show_subtitle !== false && sectionData.description ? 'mb-2' : 'mb-6'} ${getAlignmentClasses(sectionData.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${sectionData.show_title === false ? 'sr-only' : ''}`}
-            style={{
-              animationDelay: '0s',
-              fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
-              color: toCSS(sectionData.title_color || colors.heading),
-            }}
-          >
-            {sectionData.label}
-          </h2>
-        )}
+        <SafeHtml
+          as={isMainSection ? "h1" : "h2"}
+          html={parseSimpleMarkdown(sectionData.label)}
+          className={`${isMainSection ? 'text-2xl sm:text-3xl md:text-4xl' : 'text-xl sm:text-2xl md:text-3xl'} font-bold ${sectionData.show_subtitle !== false && sectionData.description ? (isMainSection ? 'mb-3' : 'mb-2') : 'mb-6'} ${getAlignmentClasses(sectionData.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${sectionData.show_title === false ? 'sr-only' : ''}`}
+          style={{
+            animationDelay: '0s',
+            fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
+            color: toCSS(sectionData.title_color || colors.heading),
+          }}
+        />
         {sectionData.description && (
           <SafeHtml
-            html={parseSimpleMarkdown(sectionData.description)}
-            className={`${isMainSection ? 'text-base sm:text-lg md:text-xl' : 'text-sm sm:text-base md:text-lg'} opacity-80 mb-6 ${getAlignmentClasses(sectionData.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${sectionData.show_subtitle === false ? 'sr-only' : ''}`}
+            mode="permissive"
+            html={richTextHtml(sectionData.description)}
+            className={`${richTextContentClass} ${isMainSection ? 'text-base sm:text-lg md:text-xl' : 'text-sm sm:text-base md:text-lg'} opacity-80 mb-6 ${getAlignmentClasses(sectionData.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${sectionData.show_subtitle === false ? 'sr-only' : ''}`}
             style={sectionData.subtitle_color ? { color: toCSS(sectionData.subtitle_color) } : undefined}
           />
         )}
