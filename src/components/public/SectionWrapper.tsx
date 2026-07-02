@@ -60,7 +60,7 @@ interface SectionWrapperProps {
   children: ReactNode;
 }
 
-function getBackgroundStyle(
+export function getBackgroundStyle(
   backgroundType: SectionWrapperProps["backgroundType"],
   backgroundColor?: string,
   gradientStart?: string,
@@ -71,10 +71,16 @@ function getBackgroundStyle(
   switch (backgroundType) {
     case "solid":
       return { backgroundColor: toCSS(backgroundColor) || "transparent" };
-    case "gradient":
-      return {
-        background: `linear-gradient(135deg, ${toCSS(gradientStart) || "var(--primary)"}, ${toCSS(gradientEnd) || "var(--accent)"})`,
-      };
+    case "gradient": {
+      // Fall back to the theme gradient colors when a stop is unset. Test the raw
+      // value, NOT toCSS(...) — toCSS returns the truthy string "transparent" for
+      // empty input, so `toCSS(x) || fallback` never fires and the gradient renders
+      // black. The fallbacks mirror SectionBackgroundEditor's preselected defaults
+      // (primary → gradientEnd) so the editor preview and the render agree.
+      const start = gradientStart ? toCSS(gradientStart) : "var(--primary)";
+      const end = gradientEnd ? toCSS(gradientEnd) : "var(--gradient-end)";
+      return { background: `linear-gradient(135deg, ${start}, ${end})` };
+    }
     case "image": {
       const imgOpacity = String((overlayOpacity ?? 50) / 100);
       return backgroundImage

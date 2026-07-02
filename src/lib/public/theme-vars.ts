@@ -42,6 +42,7 @@ export function buildThemeVars(
     "--secondary-foreground": toCSS(colors.buttonText),
     "--accent": toCSS(colors.accent),
     "--accent-foreground": toCSS(colors.buttonText),
+    "--gradient-end": toCSS(colors.gradientEnd),
     "--border": toCSS(colors.border),
     "--input": toCSS(colors.border),
     "--ring": toCSS(colors.primary),

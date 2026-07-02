@@ -63,10 +63,26 @@ export function ColorField({
   const [text, setText] = useState(resolvedText);
   const [focused, setFocused] = useState(false);
 
+  // While dragging the native color panel, echo the in-progress color locally so
+  // the swatch tracks the pointer instantly. Otherwise its `value` depends on the
+  // store round-trip, and in heavy views (e.g. the section list re-rendering every
+  // card per frame) that lag makes the picked color visibly jump. `null` = idle,
+  // so external changes (presets/reset/other fields) flow through normally.
+  const [swatchDraft, setSwatchDraft] = useState<string | null>(null);
+  const swatchValue = swatchDraft ?? swatch;
+
   // Keep the text box in sync with external updates while it isn't being edited.
   useEffect(() => {
     if (!focused) setText(resolvedText);
   }, [resolvedText, focused]);
+
+  // Drop the drag echo once the store has caught up to it, so later external
+  // updates aren't blocked by a stale draft.
+  useEffect(() => {
+    if (swatchDraft !== null && sanitizeHex(value) === swatchDraft) {
+      setSwatchDraft(null);
+    }
+  }, [value, swatchDraft]);
 
   const swatchClass = size === "sm" ? "w-10 h-8 p-1" : "w-12 h-9 p-1";
 
@@ -94,11 +110,13 @@ export function ColorField({
         <Input
           id={id}
           type="color"
-          value={swatch}
+          value={swatchValue}
           onChange={(e) => {
-            onChange(e.target.value);
+            setSwatchDraft(e.target.value);
             setText(e.target.value);
+            onChange(e.target.value);
           }}
+          onBlur={() => { setSwatchDraft(null); }}
           className={`${swatchClass} cursor-pointer flex-shrink-0`}
           aria-label={label ? `${label} picker` : "Color picker"}
         />
