@@ -204,6 +204,8 @@ export const shortcodeContentSchema = z.object({
   alignment: alignmentSchema,
 }).passthrough();
 
+export const emptyContentSchema = z.object({});
+
 export const unknownContentSchema = z.record(z.unknown());
 
 export const sectionContentSchemaMap: Record<SectionTypeValue, z.ZodTypeAny> = {
@@ -229,4 +231,5 @@ export const sectionContentSchemaMap: Record<SectionTypeValue, z.ZodTypeAny> = {
   html_block: htmlBlockContentSchema,
   script: scriptContentSchema,
   shortcode: shortcodeContentSchema,
+  empty: emptyContentSchema,
 } as const;
