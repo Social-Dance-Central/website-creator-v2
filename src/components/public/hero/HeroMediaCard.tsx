@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { toCSS } from "@/lib/colors";
 import type { Page } from "@/types";
+import { FallbackVideo } from "@/components/public/FallbackVideo";
 
 interface HeroMediaCardProps {
   page: Page;
@@ -18,7 +20,11 @@ export function HeroMediaCard({
   getAnimationSpeedClass,
   hasMedia,
 }: HeroMediaCardProps) {
+  const [videoFailed, setVideoFailed] = useState(false);
   if (!hasMedia) return null;
+
+  const showVideo =
+    page.hero_background_type === "video" && !!page.hero_video && !videoFailed;
 
   return (
     <div
@@ -26,10 +32,14 @@ export function HeroMediaCard({
       style={{ animationDelay: "0.3s" }}
     >
       <div className="relative rounded-2xl overflow-hidden shadow-2xl aspect-[4/3]">
-        {page.hero_background_type === "video" && page.hero_video ? (
-          <video autoPlay loop muted playsInline className="w-full h-full object-cover">
-            <source src={page.hero_video} type="video/mp4" />
-          </video>
+        {showVideo && page.hero_video ? (
+          <FallbackVideo
+            src={page.hero_video}
+            onFail={() => {
+              setVideoFailed(true);
+            }}
+            className="w-full h-full object-cover"
+          />
         ) : effectiveHeroImage ? (
           <img
             src={effectiveHeroImage}

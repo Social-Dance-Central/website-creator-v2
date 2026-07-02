@@ -1,0 +1,131 @@
+/**
+ * @file server/worker/jobs/transcode-video.ts
+ * @description Re-encode an uploaded hero/background video to a web-safe form.
+ *
+ * iPhones record in HEVC (H.265) "High Efficiency" by default, often with the
+ * `moov` atom at the end of the file. Such clips play in Safari but fail on
+ * Chrome/Android (no HEVC decode) and stall on muted-autoplay (no faststart).
+ * This job downloads the just-uploaded object from R2, transcodes it to
+ * H.264 / yuv420p / AAC with `+faststart`, overwrites the SAME key in place
+ * (keeping the persisted public URL valid), then purges the CDN cache.
+ *
+ * Files that are already H.264 + yuv420p get a cheap stream-copy remux that only
+ * relocates the `moov` atom to the front (no quality loss, near-instant).
+ */
+
+import { execFile } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { promisify } from "node:util";
+import {
+  getMediaObject,
+  putMediaObject,
+  mediaPublicUrlForKey,
+  purgeMediaCdnCache,
+} from "../../shared/r2-media.js";
+
+// ffmpeg-static / ffprobe-static are CommonJS and ship awkward/absent ESM type
+// shapes; load them via require to get the raw values (a path string and a
+// `{ path }` object) without fighting the default-export typings.
+const require = createRequire(import.meta.url);
+const ffmpegPath = require("ffmpeg-static") as string | null;
+const ffprobePath = (require("ffprobe-static") as { path: string }).path;
+
+const execFileAsync = promisify(execFile);
+
+interface ProbeResult {
+  codec?: string;
+  pixFmt?: string;
+}
+
+/** Inspect the first video stream's codec + pixel format. */
+async function probeVideo(inputPath: string): Promise<ProbeResult> {
+  const { stdout } = await execFileAsync(ffprobePath, [
+    "-v",
+    "error",
+    "-select_streams",
+    "v:0",
+    "-show_entries",
+    "stream=codec_name,pix_fmt",
+    "-of",
+    "json",
+    inputPath,
+  ]);
+  try {
+    const parsed = JSON.parse(stdout) as {
+      streams?: { codec_name?: string; pix_fmt?: string }[];
+    };
+    const stream = parsed.streams?.[0];
+    return { codec: stream?.codec_name, pixFmt: stream?.pix_fmt };
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Transcode (or remux) `key`'s object in place to web-safe H.264 + faststart.
+ * Throws on failure so pg-boss can record/retry the job.
+ */
+export async function handleTranscodeVideo(key: string): Promise<void> {
+  if (!ffmpegPath) {
+    throw new Error("ffmpeg binary not available (ffmpeg-static returned null)");
+  }
+
+  const workDir = mkdtempSync(join(tmpdir(), "transcode-"));
+  const inputPath = join(workDir, "input");
+  const outputPath = join(workDir, "output.mp4");
+
+  try {
+    console.log(`[transcode-video] Downloading ${key}`);
+    const { body } = await getMediaObject(key);
+    writeFileSync(inputPath, body);
+
+    const { codec, pixFmt } = await probeVideo(inputPath);
+    const alreadyWebSafe = codec === "h264" && pixFmt === "yuv420p";
+    console.log(
+      `[transcode-video] ${key} codec=${codec ?? "?"} pix_fmt=${pixFmt ?? "?"} ` +
+        `→ ${alreadyWebSafe ? "remux (faststart only)" : "full re-encode"}`,
+    );
+
+    const args = alreadyWebSafe
+      ? // Cheap path: keep streams, only move moov to the front.
+        ["-i", inputPath, "-c", "copy", "-movflags", "+faststart", "-y", outputPath]
+      : // Re-encode to broadly-decodable H.264 8-bit 4:2:0 + AAC, faststart.
+        [
+          "-i",
+          inputPath,
+          "-c:v",
+          "libx264",
+          "-profile:v",
+          "high",
+          "-pix_fmt",
+          "yuv420p",
+          "-vf",
+          "scale='min(1920,iw)':-2",
+          "-c:a",
+          "aac",
+          "-b:a",
+          "128k",
+          "-preset",
+          "veryfast",
+          "-crf",
+          "23",
+          "-movflags",
+          "+faststart",
+          "-y",
+          outputPath,
+        ];
+
+    await execFileAsync(ffmpegPath, args, { maxBuffer: 1024 * 1024 * 16 });
+
+    const out = readFileSync(outputPath);
+    await putMediaObject(key, out, "video/mp4");
+    console.log(`[transcode-video] Overwrote ${key} (${String(out.length)} bytes)`);
+
+    await purgeMediaCdnCache([mediaPublicUrlForKey(key)]);
+  } finally {
+    rmSync(workDir, { recursive: true, force: true });
+  }
+}

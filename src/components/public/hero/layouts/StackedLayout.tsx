@@ -1,5 +1,7 @@
 import type React from "react";
+import { useState } from "react";
 import type { Page } from "@/types";
+import { FallbackVideo } from "@/components/public/FallbackVideo";
 
 interface StackedLayoutProps {
   page: Page;
@@ -42,6 +44,9 @@ export function StackedLayout({
   showTitle = true,
   showTagline = true,
 }: StackedLayoutProps) {
+  const [videoFailed, setVideoFailed] = useState(false);
+  const showVideo =
+    page.hero_background_type === "video" && !!page.hero_video && !videoFailed;
   return (
     <section className={`relative ${heightClass} flex items-center pt-16 overflow-hidden`}>
       {backgroundNode}
@@ -52,10 +57,14 @@ export function StackedLayout({
           {showMediaCard && hasMedia && (
             <div className={`w-full max-w-2xl ${animationClass} ${animationSpeedClass}`}>
               <div className="relative rounded-2xl overflow-hidden shadow-2xl aspect-video">
-                {page.hero_background_type === "video" && page.hero_video ? (
-                  <video autoPlay loop muted playsInline className="w-full h-full object-cover">
-                    <source src={page.hero_video} type="video/mp4" />
-                  </video>
+                {showVideo && page.hero_video ? (
+                  <FallbackVideo
+                    src={page.hero_video}
+                    onFail={() => {
+                      setVideoFailed(true);
+                    }}
+                    className="w-full h-full object-cover"
+                  />
                 ) : effectiveHeroImage ? (
                   <img
                     src={effectiveHeroImage}
