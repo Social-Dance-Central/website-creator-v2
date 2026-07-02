@@ -23,6 +23,10 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
 import { ColorPickerPopover } from "@/components/editor/shared/ColorPickerPopover";
+import {
+  SplitListItemOnHardBreak,
+  splitListItemHardBreaksHtml,
+} from "@/components/editor/shared/split-list-item-on-hardbreak";
 
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
@@ -203,8 +207,13 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
         allowBase64: false,
         HTMLAttributes: { class: "h-auto rounded inline align-middle" },
       }),
+      // In a list, a line break means "new bullet". Splits hardBreaks added live
+      // (paste, Shift+Enter, the toolbar line-break button) into separate items.
+      SplitListItemOnHardBreak,
     ],
-    content,
+    // Normalize stored content up front so lists authored with in-bullet line
+    // breaks show one bullet per line immediately on load (see the extension).
+    content: splitListItemHardBreaksHtml(content),
     // Preserve runs of spaces and newlines at the ProseMirror model level.
     // Without this, HTML content is parsed with preserveWhitespace: false, so
     // multiple spaces collapse (and newlines drop) on the initial load and on
@@ -225,11 +234,12 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
   });
 
   useEffect(() => {
-    if (editor && content !== editor.getHTML()) {
+    const normalized = splitListItemHardBreaksHtml(content);
+    if (editor && normalized !== editor.getHTML()) {
       // preserveWhitespace: "full" so reloading a stored value keeps its runs of
       // spaces / newlines (matches the parseOptions on useEditor above). The
       // `false` keeps the current no-emit behaviour so this doesn't loop onChange.
-      editor.commands.setContent(content, false, { preserveWhitespace: "full" });
+      editor.commands.setContent(normalized, false, { preserveWhitespace: "full" });
     }
   }, [content, editor]);
 
