@@ -422,6 +422,7 @@ export function PublicLanding({
           bgImage={page.bottom_cta_bg_image}
           primaryColor={toCSS(colors.accent)}
           buttonTextColor={colors.buttonText}
+          animationType={styleSettings.animationStyle === "none" ? "none" : styleSettings.bottomCtaAnimationType}
           buttonStyle={styleSettings.buttonStyle}
           gradientStart={toCSS(page.button_gradient_start ?? colors.primary)}
           gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
@@ -437,6 +438,7 @@ export function PublicLanding({
           sections={sections}
           primaryColor={toCSS(colors.accent)}
           buttonTextColor={colors.buttonText}
+          animationType={styleSettings.animationStyle === "none" ? "none" : styleSettings.floatingCtaAnimationType}
           buttonStyle={styleSettings.buttonStyle}
           gradientStart={toCSS(page.button_gradient_start ?? colors.primary)}
           gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}

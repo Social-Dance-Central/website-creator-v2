@@ -20,6 +20,8 @@ const STYLE: StyleSettings = {
   animationStyle: "none",
   animationSpeed: "normal",
   ctaAnimationType: "none",
+  floatingCtaAnimationType: "none",
+  bottomCtaAnimationType: "none",
   sectionAnimationType: "none",
   cardBorderRadius: "md",
   cardShadowIntensity: "normal",

@@ -19,10 +19,29 @@ interface AnimationEditorProps {
   storeApi: EditorStoreApi;
 }
 
+/** Shared option list for every CTA animation selector. */
+const CTA_ANIMATION_OPTIONS: { value: string; label: string }[] = [
+  { value: "none", label: "None" },
+  { value: "pulse-glow", label: "Pulse Glow" },
+  { value: "pulse", label: "Pulse" },
+  { value: "bounce", label: "Bounce" },
+  { value: "shake", label: "Shake" },
+  { value: "heartbeat", label: "Heartbeat" },
+];
+
 export function AnimationEditor({ page, storeApi }: AnimationEditorProps) {
   const up = (field: keyof Page, val: string) => {
     storeApi.getState().updatePage({ [field]: val });
   };
+
+  // Floating / bottom CTA animations fall back to the main CTA animation when unset.
+  const mainCtaAnimation = page.cta_animation_type ?? "pulse-glow";
+  const floatingCtaAnimation = page.floating_cta_animation_type ?? mainCtaAnimation;
+  const bottomCtaAnimation = page.bottom_cta_animation_type ?? mainCtaAnimation;
+
+  const ctaAnimationItems = CTA_ANIMATION_OPTIONS.map((opt) => (
+    <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+  ));
 
   return (
     <div className="space-y-4">
@@ -83,22 +102,41 @@ export function AnimationEditor({ page, storeApi }: AnimationEditorProps) {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="cta_animation_type">CTA Button Animation</Label>
+        <Label htmlFor="cta_animation_type">Main CTA Animation</Label>
         <Select
-          value={page.cta_animation_type ?? "pulse-glow"}
+          value={mainCtaAnimation}
           onValueChange={(v) => { up("cta_animation_type", v ?? ""); }}
         >
           <SelectTrigger id="cta_animation_type">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="none">None</SelectItem>
-            <SelectItem value="pulse-glow">Pulse Glow</SelectItem>
-            <SelectItem value="pulse">Pulse</SelectItem>
-            <SelectItem value="bounce">Bounce</SelectItem>
-            <SelectItem value="shake">Shake</SelectItem>
-            <SelectItem value="heartbeat">Heartbeat</SelectItem>
-          </SelectContent>
+          <SelectContent>{ctaAnimationItems}</SelectContent>
+        </Select>
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="floating_cta_animation_type">Floating CTA Animation</Label>
+        <Select
+          value={floatingCtaAnimation}
+          onValueChange={(v) => { up("floating_cta_animation_type", v ?? ""); }}
+        >
+          <SelectTrigger id="floating_cta_animation_type">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>{ctaAnimationItems}</SelectContent>
+        </Select>
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="bottom_cta_animation_type">Bottom CTA Animation</Label>
+        <Select
+          value={bottomCtaAnimation}
+          onValueChange={(v) => { up("bottom_cta_animation_type", v ?? ""); }}
+        >
+          <SelectTrigger id="bottom_cta_animation_type">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>{ctaAnimationItems}</SelectContent>
         </Select>
       </div>
 
@@ -116,7 +154,7 @@ export function AnimationEditor({ page, storeApi }: AnimationEditorProps) {
               page.cta_animation_type === "heartbeat" ? "animate-heartbeat" : "",
             ].join(" ")}
           >
-            CTA
+            Main
           </div>
           <div
             className={[

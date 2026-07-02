@@ -366,7 +366,7 @@ export function SectionPagePreview({
           onCTAClick={handleBottomCTA}
           primaryColor={toCSS(colors.accent)}
           buttonTextColor={colors.buttonText}
-          animationType={styleSettings.ctaAnimationType}
+          animationType={styleSettings.animationStyle === "none" ? "none" : styleSettings.bottomCtaAnimationType}
           buttonStyle={styleSettings.buttonStyle}
           gradientStart={toCSS(page.button_gradient_start ?? colors.primary)}
           gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
@@ -389,7 +389,7 @@ export function SectionPagePreview({
           onCTAClick={handleFloatingCTA}
           primaryColor={toCSS(colors.accent)}
           buttonTextColor={colors.buttonText}
-          animationType={styleSettings.ctaAnimationType}
+          animationType={styleSettings.animationStyle === "none" ? "none" : styleSettings.floatingCtaAnimationType}
           buttonStyle={styleSettings.buttonStyle}
           gradientStart={toCSS(page.button_gradient_start ?? colors.primary)}
           gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
