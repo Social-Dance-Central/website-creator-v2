@@ -66,6 +66,10 @@ export const pageSchema = z.object({
   card_effect_style: z.string().optional(),
   gradient_direction: z.string().optional(),
   button_style: z.string().optional(),
+  // Dedicated CTA button gradient colors (used when button_style === "gradient").
+  // Fall back to the primary / gradientEnd tokens when unset.
+  button_gradient_start: z.string().optional(),
+  button_gradient_end: z.string().optional(),
 
   // Main CTA
   main_cta_label: z.string().optional(),

@@ -258,6 +258,8 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     card_effect_style: settingsJsonb["card_effect_style"] as string | undefined,
     gradient_direction: settingsJsonb["gradient_direction"] as string | undefined,
     button_style: settingsJsonb["button_style"] as string | undefined,
+    button_gradient_start: settingsJsonb["button_gradient_start"] as string | undefined,
+    button_gradient_end: settingsJsonb["button_gradient_end"] as string | undefined,
 
     // Main CTA
     main_cta_label: settingsJsonb["main_cta_label"] as string | undefined,

@@ -59,6 +59,8 @@ export function HeroSection({
     primary: effectiveColors.primary,
     gradientEnd: effectiveColors.gradientEnd,
     buttonText: effectiveColors.buttonText,
+    buttonGradientStart: page.button_gradient_start,
+    buttonGradientEnd: page.button_gradient_end,
   });
 
   // Hero CTA buttons: an optional main + optional secondary button. The
