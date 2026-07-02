@@ -14,6 +14,7 @@
 import {
   S3Client,
   PutObjectCommand,
+  GetObjectCommand,
   DeleteObjectsCommand,
   ListObjectsV2Command,
 } from "@aws-sdk/client-s3";
@@ -266,6 +267,113 @@ export async function migrateUrlsToR2(
   }
 
   return { urlMapping: Object.fromEntries(entries), errors };
+}
+
+// ── Key ↔ public URL helpers ─────────────────────────────────────────────────
+
+/** Public CDN URL for a media object key. */
+export function mediaPublicUrlForKey(key: string): string {
+  return `${R2_MEDIA_BUCKET_PUBLIC_URL}/${key}`;
+}
+
+/**
+ * Inverse of `mediaPublicUrlForKey`: recover the R2 object key from a public
+ * media URL. Returns `null` for URLs that don't live under the media bucket's
+ * public base (e.g. Supabase Storage fallback URLs), which therefore can't be
+ * transcoded in place.
+ */
+export function mediaKeyFromPublicUrl(url: string): string | null {
+  const base = `${R2_MEDIA_BUCKET_PUBLIC_URL}/`;
+  if (!url.startsWith(base)) return null;
+  const key = url.slice(base.length);
+  return key.length > 0 ? key : null;
+}
+
+// ── Get / overwrite a single object ──────────────────────────────────────────
+
+/** Download a media object into memory. */
+export async function getMediaObject(
+  key: string,
+): Promise<{ body: Buffer; contentType?: string }> {
+  const s3 = getClient();
+  const response = await s3.send(
+    new GetObjectCommand({ Bucket: R2_MEDIA_BUCKET, Key: key }),
+  );
+  if (!response.Body) {
+    throw new Error(`R2 object has no body: ${key}`);
+  }
+  // AWS SDK v3 stream → bytes helper (Node + browser runtimes).
+  const bytes = await response.Body.transformToByteArray();
+  return {
+    body: Buffer.from(bytes),
+    contentType: response.ContentType,
+  };
+}
+
+/**
+ * Write (overwrite) a media object at an exact key. Used by the transcode job to
+ * replace an uploaded video with its web-safe re-encode in place, keeping the
+ * already-persisted public URL valid.
+ */
+export async function putMediaObject(
+  key: string,
+  body: Buffer,
+  contentType: string,
+): Promise<void> {
+  const s3 = getClient();
+  await s3.send(
+    new PutObjectCommand({
+      Bucket: R2_MEDIA_BUCKET,
+      Key: key,
+      Body: body,
+      ContentType: contentType,
+      ContentLength: body.length,
+      CacheControl: "public, max-age=31536000, immutable",
+    }),
+  );
+}
+
+// ── CDN cache purge ──────────────────────────────────────────────────────────
+
+/**
+ * Best-effort Cloudflare cache purge for specific URLs. The media bucket is
+ * fronted by Cloudflare with an immutable, long-max-age cache, so an in-place
+ * overwrite (e.g. after transcoding) is shadowed by any already-cached copy
+ * until purged. No-op (with a warning) when `CLOUDFLARE_API_TOKEN` /
+ * `CLOUDFLARE_ZONE_ID` aren't set — never throws, since purge failure must not
+ * fail the surrounding job.
+ */
+export async function purgeMediaCdnCache(urls: string[]): Promise<void> {
+  if (urls.length === 0) return;
+  const token = process.env.CLOUDFLARE_API_TOKEN;
+  const zoneId = process.env.CLOUDFLARE_ZONE_ID;
+  if (!token || !zoneId) {
+    console.warn(
+      "[r2-media] CDN purge skipped (CLOUDFLARE_API_TOKEN / CLOUDFLARE_ZONE_ID unset); " +
+        "overwritten objects may serve a stale cached copy until TTL expiry.",
+    );
+    return;
+  }
+  try {
+    const res = await fetch(
+      `https://api.cloudflare.com/client/v4/zones/${zoneId}/purge_cache`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ files: urls }),
+      },
+    );
+    if (!res.ok) {
+      console.warn(
+        `[r2-media] CDN purge returned HTTP ${String(res.status)}: ${await res.text()}`,
+      );
+    }
+  } catch (error) {
+    console.warn("[r2-media] CDN purge failed:", error);
+  }
 }
 
 // ── List objects ─────────────────────────────────────────────────────────────

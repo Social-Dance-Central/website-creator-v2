@@ -5,6 +5,8 @@ import { useScrollReveal } from "@/hooks/public/use-scroll-reveal";
 import { isCardGridLayout } from "@/lib/section-layout-matrix";
 import type { SectionLayout } from "@/types";
 import { SectionDivider } from "./SectionDivider";
+import { FallbackVideo } from "./FallbackVideo";
+import { useVideoFallback } from "@/hooks/public/use-video-fallback";
 
 // Per-layout card width as full literal class strings — Tailwind only generates
 // classes it can see verbatim, so these can't be computed at runtime.
@@ -138,6 +140,7 @@ export function SectionWrapper({
   children,
 }: SectionWrapperProps) {
   const { ref: scrollRef, className: scrollClass } = useScrollReveal({ disabled: isPreview });
+  const { failed: bgVideoFailed, onFail: onBgVideoFail } = useVideoFallback(backgroundVideo);
 
   // Entrance animation for the card itself — honors the page's chosen section
   // entrance type + speed (empty when the page disables section animations).
@@ -160,18 +163,13 @@ export function SectionWrapper({
   );
 
   const videoEl =
-    backgroundType === "video" && backgroundVideo ? (
+    backgroundType === "video" && backgroundVideo && !bgVideoFailed ? (
       <>
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
+        <FallbackVideo
+          src={backgroundVideo}
+          onFail={onBgVideoFail}
           className="absolute inset-0 w-full h-full object-cover z-0"
-        >
-          <source src={backgroundVideo} type="video/mp4" />
-          <source src={backgroundVideo} type="video/webm" />
-        </video>
+        />
         <div
           className="absolute inset-0 bg-black z-[1]"
           style={{ opacity: overlayOpacity / 100 }}

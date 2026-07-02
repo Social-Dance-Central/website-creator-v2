@@ -52,6 +52,7 @@ if (!envResult.success) {
     const PgBoss = (await import("pg-boss")).default;
     const { handleGenerateExport } = await import("./jobs/generate-export.js");
     const { handlePushToGitHub } = await import("./jobs/push-to-github.js");
+    const { handleTranscodeVideo } = await import("./jobs/transcode-video.js");
 
     const boss = new PgBoss({
       connectionString: env.DATABASE_URL,
@@ -72,6 +73,7 @@ if (!envResult.success) {
     // longer auto-created. createQueue is idempotent.
     await boss.createQueue("generate-export");
     await boss.createQueue("push-to-github");
+    await boss.createQueue("transcode-video");
 
     // Register job handlers
     await boss.work(
@@ -104,7 +106,26 @@ if (!envResult.success) {
       },
     );
 
-    console.log("[worker] Listening for jobs: generate-export, push-to-github");
+    await boss.work(
+      "transcode-video",
+      async (jobs) => {
+        for (const job of jobs) {
+          const data = job.data as { key: string };
+          console.log(`[worker] Processing transcode-video job: ${data.key}`);
+          try {
+            await handleTranscodeVideo(data.key);
+          } catch (err) {
+            console.error(`[worker] transcode-video job for ${data.key} failed:`, err);
+            // Rethrow so pg-boss marks the job failed and applies the retry
+            // policy — a swallowed transient error (R2 hiccup, ffmpeg failure)
+            // would otherwise permanently leave the unplayable original in place.
+            throw err;
+          }
+        }
+      },
+    );
+
+    console.log("[worker] Listening for jobs: generate-export, push-to-github, transcode-video");
 
     // Graceful shutdown — wait for in-flight jobs
     const shutdown = async (signal: string) => {
