@@ -35,7 +35,10 @@ export default function InfoSection({ items = [] }: InfoSectionProps) {
   const defaultValue = defaultIndex >= 0 ? [`item-${String(defaultIndex)}`] : [];
 
   return (
-    <Accordion defaultValue={defaultValue} className="w-full gap-4">
+    // `defaultValue` is uncontrolled (applied only at mount). Keying on it forces
+    // a remount when the chosen default changes so the live editor preview reflects
+    // the toggle, while keeping the accordion interactive on the published page.
+    <Accordion key={defaultValue[0] ?? "none"} defaultValue={defaultValue} className="w-full gap-4">
       {validItems.map((item, index) => (
         <AccordionItem
           key={index}
