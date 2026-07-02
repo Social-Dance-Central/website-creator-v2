@@ -131,11 +131,16 @@ export function usePublicStyles(settings: StyleSettings, colors: StyleColors) {
           toCSS(colors.buttonGradientStart ?? colors.primary),
           toCSS(colors.buttonGradientEnd ?? colors.gradientEnd),
         ),
+        // Paint the fill under the shared Button's 1px transparent border so it
+        // never shows a hairline seam over the hero image (overrides
+        // bg-clip-padding on the base Button class).
+        backgroundClip: "border-box",
         color: colors.buttonText,
       };
     }
     return {
       backgroundColor: toCSS(colors.accent),
+      backgroundClip: "border-box",
       color: colors.buttonText,
     };
   }
