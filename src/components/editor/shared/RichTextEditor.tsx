@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import {
   Bold, Italic, Underline as UnderlineIcon, Strikethrough, AlignLeft, AlignCenter, AlignRight,
   List, ListOrdered, Link as LinkIcon, Heading1, Heading2, Heading3,
-  Quote, Minus, Undo, Redo, Type, Upload, Loader2,
+  Quote, Minus, Undo, Redo, Type, Upload, Loader2, WrapText,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Toggle } from "@/components/ui/toggle";
@@ -205,6 +205,12 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
       }),
     ],
     content,
+    // Preserve runs of spaces and newlines at the ProseMirror model level.
+    // Without this, HTML content is parsed with preserveWhitespace: false, so
+    // multiple spaces collapse (and newlines drop) on the initial load and on
+    // the setContent round-trip below — before the HTML is re-serialized, which
+    // is why the render-side `white-space: pre-wrap` alone couldn't save them.
+    parseOptions: { preserveWhitespace: "full" },
     onUpdate: ({ editor: e }) => { onChange(e.getHTML()); },
     editorProps: {
       attributes: {
@@ -220,7 +226,10 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
 
   useEffect(() => {
     if (editor && content !== editor.getHTML()) {
-      editor.commands.setContent(content);
+      // preserveWhitespace: "full" so reloading a stored value keeps its runs of
+      // spaces / newlines (matches the parseOptions on useEditor above). The
+      // `false` keeps the current no-emit behaviour so this doesn't loop onChange.
+      editor.commands.setContent(content, false, { preserveWhitespace: "full" });
     }
   }, [content, editor]);
 
@@ -382,6 +391,11 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
         <Toggle size="sm" pressed={editor.isActive("orderedList")} onPressedChange={() => { editor.chain().focus().toggleOrderedList().run(); }} className="h-7 w-7 p-0">
           <ListOrdered className="h-3.5 w-3.5" />
         </Toggle>
+        {/* Insert a soft line break (hardBreak / <br>) — drops to a new line
+            inside the SAME paragraph or bullet, without starting a new one. */}
+        <Button type="button" variant="ghost" size="sm" title="Line break" className="h-7 w-7 p-0" onClick={() => { editor.chain().focus().setHardBreak().run(); }}>
+          <WrapText className="h-3.5 w-3.5" />
+        </Button>
         <Separator orientation="vertical" className="mx-1 h-5" />
         <Toggle size="sm" pressed={editor.isActive("blockquote")} onPressedChange={() => { editor.chain().focus().toggleBlockquote().run(); }} className="h-7 w-7 p-0">
           <Quote className="h-3.5 w-3.5" />
