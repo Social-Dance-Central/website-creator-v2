@@ -195,6 +195,14 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
     setFocusSectionId(null);
   }, []);
 
+  // Resize handle in the preview committed a new card span (1 or 2 slots).
+  const handleCardSpanChange = useCallback(
+    (sectionId: string, span: 1 | 2) => {
+      storeApi.getState().updateSection(sectionId, { card_span: span });
+    },
+    [storeApi],
+  );
+
   // Clicking a "+" gap in the preview opens the section-type picker, remembering
   // where (and with what overrides) the new section should be inserted.
   const handleAddSectionAfter = useCallback(
@@ -372,6 +380,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
                 activeSectionId={activeSectionId}
                 onSectionClick={handlePreviewSectionClick}
                 onAddSectionAfter={handleAddSectionAfter}
+                onCardSpanChange={handleCardSpanChange}
               />
             </ResizablePanel>
           </ResizablePanelGroup>
@@ -385,6 +394,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
             activeSectionId={activeSectionId}
             onSectionClick={handlePreviewSectionClick}
             onAddSectionAfter={handleAddSectionAfter}
+            onCardSpanChange={handleCardSpanChange}
           />
         </div>
       </div>

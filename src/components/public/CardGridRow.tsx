@@ -5,12 +5,24 @@
  * cards per row (2/3/4); the row wraps and collapses on smaller screens.
  */
 
+import { useState } from "react";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { SectionWrapper } from "./SectionWrapper";
 import { SectionDivider } from "./SectionDivider";
+import { CardSpanHandle } from "./CardSpanHandle";
+import { getCardSpan } from "@/lib/section-layout-matrix";
 import { toCSS } from "@/lib/colors";
 import type { EffectiveColors, Section, SectionLayout } from "@/types";
+
+// Full literal class strings — Tailwind only emits classes it can see verbatim.
+// Mobile 1-up → sm 2-up → lg full N-up; a span-2 card takes 2 tracks from sm up.
+const GRID_COLS_CLASS: Record<number, string> = {
+  2: "grid-cols-1 sm:grid-cols-2",
+  3: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3",
+  4: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4",
+};
+const COL_SPAN2_CLASS = "sm:col-span-2";
 
 function getAlignmentClasses(alignment?: "left" | "center" | "right"): string {
   switch (alignment) {
@@ -47,6 +59,8 @@ interface CardGridRowProps {
   renderSection: (section: Section, cardColumns?: number) => React.ReactNode;
   isPreview?: boolean;
   onSectionClick?: (sectionId: string) => void;
+  /** Editor-only: commit a card's new span (1 or 2 slots) from the resize handle. */
+  onCardSpanChange?: (sectionId: string, span: 1 | 2) => void;
 }
 
 export function CardGridRow({
@@ -64,18 +78,54 @@ export function CardGridRow({
   renderSection,
   isPreview = false,
   onSectionClick,
+  onCardSpanChange,
 }: CardGridRowProps) {
   const lastSection = sections[sections.length - 1];
+  // Live drag feedback: while a handle is dragged we render its draft span
+  // before it's committed to the store.
+  const [draft, setDraft] = useState<{ id: string; span: number } | null>(null);
+  const canResize = isPreview && !!onCardSpanChange && columns >= 3;
+
+  // Only rows that actually contain a wide card need the fixed N-track CSS grid
+  // (which left-aligns partial rows). Rows of only normal cards keep the legacy
+  // centered flex layout, so existing pages render pixel-identically.
+  const hasSpan =
+    (draft != null && draft.span >= 2) ||
+    sections.some((s) => getCardSpan(s.card_span, columns) >= 2);
+  const containerClass = hasSpan
+    ? `grid ${GRID_COLS_CLASS[columns] ?? "grid-cols-1 sm:grid-cols-2"}`
+    : "flex flex-col sm:flex-row flex-wrap justify-center";
 
   return (
     <div>
       <div className="container mx-auto px-4 py-8 md:py-12">
-        <div className={`flex flex-col sm:flex-row flex-wrap justify-center gap-3 sm:gap-4 md:gap-6 ${getContainerMaxWidth(columns)} mx-auto`}>
-          {sections.map((section) => (
+        <div className={`${containerClass} gap-3 sm:gap-4 md:gap-6 ${getContainerMaxWidth(columns)} mx-auto`}>
+          {sections.map((section) => {
+            const baseSpan = getCardSpan(section.card_span, columns);
+            const span = draft?.id === section.id ? draft.span : baseSpan;
+            // A span-2 card is as wide as `columns / 2` normal cards, so tell its
+            // content it's less cramped (e.g. span-2 in a 4-up row acts 2-up).
+            const effectiveCols = Math.max(1, Math.round(columns / span));
+            return (
             <SectionWrapper
               key={section.id}
               id={section.id}
               layout={layout}
+              // Grid mode: col-span class; flex mode: undefined → legacy width class.
+              gridSpanClass={hasSpan ? (span >= 2 ? COL_SPAN2_CLASS : "") : undefined}
+              gridOverlay={
+                canResize ? (
+                  <CardSpanHandle
+                    span={span}
+                    cols={columns}
+                    onPreview={(s) => { setDraft({ id: section.id, span: s }); }}
+                    onCommit={(s) => {
+                      setDraft(null);
+                      if (s !== baseSpan) onCardSpanChange(section.id, s);
+                    }}
+                  />
+                ) : undefined
+              }
               backgroundType={section.background_type ?? "default"}
               backgroundColor={section.background_color}
               gradientStart={section.gradient_start}
@@ -118,10 +168,11 @@ export function CardGridRow({
                 className={`${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
                 style={{ animationDelay: "0.1s" }}
               >
-                {renderSection(section, columns)}
+                {renderSection(section, effectiveCols)}
               </div>
             </SectionWrapper>
-          ))}
+            );
+          })}
         </div>
       </div>
       {lastSection?.divider_type && lastSection.divider_type !== "none" && (
