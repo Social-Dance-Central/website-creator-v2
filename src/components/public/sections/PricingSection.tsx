@@ -111,7 +111,7 @@ export default function PricingSection({ tiers = [] }: PricingSectionProps) {
                 <SafeHtml
                   html={typeof feature === "string" ? feature : ""}
                   mode="strict"
-                  className={`prose prose-sm max-w-none prose-strong:text-inherit prose-em:text-inherit prose-hr:border-current [&>p]:m-0 ${
+                  className={`rich-text prose prose-sm max-w-none prose-strong:text-inherit prose-em:text-inherit prose-hr:border-current [&>p]:m-0 ${
                     tier.highlighted ? "[&_*]:text-primary-foreground" : "[&_*]:text-foreground/80"
                   }`}
                 />
