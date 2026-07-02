@@ -1,9 +1,9 @@
 /**
  * @file EffectsEditor.tsx
- * @description Card border radius, shadow/glow style, gradient direction, button style.
+ * @description Card border radius and shadow/glow style. CTA button styling
+ * lives in its own CTAEffectsEditor section.
  */
 
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -100,89 +100,6 @@ export function EffectsEditor({ page, storeApi }: EffectsEditorProps) {
         </Select>
       </div>
 
-      {/* CTA Effects */}
-      <div className="space-y-4 pt-2 border-t">
-        <p className="text-sm font-medium">CTA Effects</p>
-
-        <div className="space-y-2">
-          <Label htmlFor="button_style">Button Style</Label>
-          <Select
-            value={page.button_style ?? "solid"}
-            onValueChange={(v) => { up("button_style", v ?? ""); }}
-          >
-            <SelectTrigger id="button_style">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="solid">Solid — Filled background</SelectItem>
-              <SelectItem value="outline">Outline — Border only</SelectItem>
-              <SelectItem value="gradient">Gradient — Color blend</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        {(page.button_style ?? "solid") === "gradient" && (
-          <>
-            <div className="space-y-2">
-              <Label htmlFor="gradient_direction">Gradient Direction</Label>
-              <Select
-                value={page.gradient_direction ?? "diagonal"}
-                onValueChange={(v) => { up("gradient_direction", v ?? ""); }}
-              >
-                <SelectTrigger id="gradient_direction">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="diagonal">↘ Diagonal</SelectItem>
-                  <SelectItem value="horizontal">→ Horizontal</SelectItem>
-                  <SelectItem value="vertical">↓ Vertical</SelectItem>
-                  <SelectItem value="radial">◉ Radial</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <div className="space-y-1">
-                <Label className="text-xs">Gradient Start</Label>
-                <div className="flex gap-1">
-                  <Input
-                    type="color"
-                    value={page.button_gradient_start ?? page.color_primary ?? "#1B62F3"}
-                    onChange={(e) => { up("button_gradient_start", e.target.value); }}
-                    className="w-9 h-8 p-1"
-                    aria-label="Button gradient start color"
-                  />
-                  <Input
-                    value={page.button_gradient_start ?? page.color_primary ?? "#1B62F3"}
-                    onChange={(e) => { up("button_gradient_start", e.target.value); }}
-                    className="flex-1 text-xs"
-                    aria-label="Button gradient start color hex value"
-                  />
-                </div>
-              </div>
-              <div className="space-y-1">
-                <Label className="text-xs">Gradient End</Label>
-                <div className="flex gap-1">
-                  <Input
-                    type="color"
-                    value={page.button_gradient_end ?? page.color_gradient_end ?? "#E992F0"}
-                    onChange={(e) => { up("button_gradient_end", e.target.value); }}
-                    className="w-9 h-8 p-1"
-                    aria-label="Button gradient end color"
-                  />
-                  <Input
-                    value={page.button_gradient_end ?? page.color_gradient_end ?? "#E992F0"}
-                    onChange={(e) => { up("button_gradient_end", e.target.value); }}
-                    className="flex-1 text-xs"
-                    aria-label="Button gradient end color hex value"
-                  />
-                </div>
-              </div>
-            </div>
-          </>
-        )}
-      </div>
-
       {/* Effects Preview */}
       <div className="p-4 border rounded-lg bg-muted/30">
         <p className="text-sm font-medium mb-3">Effects Preview</p>
@@ -198,28 +115,6 @@ export function EffectsEditor({ page, storeApi }: EffectsEditorProps) {
           <p className="text-xs text-muted-foreground mt-1">
             {isGlowStyle(effectStyle) ? "Hover to see glow effect" : "Preview of radius and shadow"}
           </p>
-          <div className="mt-3 flex gap-2">
-            {(page.button_style ?? "solid") === "solid" && (
-              <div className="px-3 py-1.5 text-xs rounded bg-primary text-primary-foreground">
-                Solid
-              </div>
-            )}
-            {page.button_style === "outline" && (
-              <div className="px-3 py-1.5 text-xs rounded border-2 border-primary text-primary">
-                Outline
-              </div>
-            )}
-            {page.button_style === "gradient" && (
-              <div
-                className="px-3 py-1.5 text-xs rounded text-white"
-                style={{
-                  background: `linear-gradient(135deg, ${page.button_gradient_start ?? page.color_primary ?? "#1B62F3"}, ${page.button_gradient_end ?? page.color_gradient_end ?? "#E992F0"})`,
-                }}
-              >
-                Gradient
-              </div>
-            )}
-          </div>
         </div>
       </div>
     </div>
