@@ -131,10 +131,70 @@ export async function generateMediaUploadUrl(
 
 // ── Migrate external URLs → R2 ───────────────────────────────────────────────
 
+/** Ceiling on a single migrated asset (matches the export embedder's spirit). */
+const MAX_MIGRATE_BYTES = 25 * 1024 * 1024;
+
+/**
+ * True for a MIME type we're willing to store. We migrate from arbitrary,
+ * user-supplied hosts, so an unexpected `text/html` (an error page, a login
+ * wall) must never be silently stored as if it were the asset. `octet-stream`
+ * is allowed only as a generic-binary fallback (see caller).
+ */
+function isAllowedMigrateContentType(contentType: string): boolean {
+  const type = contentType.split(";")[0]?.trim().toLowerCase() ?? "";
+  return (
+    type.startsWith("image/") ||
+    type.startsWith("video/") ||
+    type.startsWith("audio/") ||
+    type.startsWith("font/") ||
+    type === "application/pdf" ||
+    type === "application/octet-stream"
+  );
+}
+
+/**
+ * Reject non-`https` URLs and hosts that resolve to the local machine or a
+ * private network. The migrate endpoint is admin-only, but it fetches
+ * user-controlled URLs, so this is a cheap SSRF backstop. Returns a reason
+ * string when the URL should be blocked, or null when it's allowed.
+ */
+function ssrfBlockReason(rawUrl: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(rawUrl);
+  } catch {
+    return "invalid URL";
+  }
+  if (url.protocol !== "https:") return "only https URLs are allowed";
+
+  const host = url.hostname.toLowerCase();
+  if (
+    host === "localhost" ||
+    host === "0.0.0.0" ||
+    host.endsWith(".localhost") ||
+    host.endsWith(".internal") ||
+    host.endsWith(".local") ||
+    /^127\./.test(host) ||
+    /^10\./.test(host) ||
+    /^192\.168\./.test(host) ||
+    /^169\.254\./.test(host) ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(host)
+  ) {
+    return "host is not publicly routable";
+  }
+  return null;
+}
+
 /**
  * Download each `originalUrl` and re-upload it to R2 under
  * `pages/{pageId}/media/{filename}`, returning a map from the original URL to
  * its new R2 public URL.
+ *
+ * Because sources are arbitrary third-party hosts, each download is guarded:
+ * an SSRF check on the URL, a {@link MAX_MIGRATE_BYTES} size cap (checked
+ * against the `content-length` header and the actual buffer), and a
+ * content-type allowlist ({@link isAllowedMigrateContentType}). A URL failing
+ * any check is recorded in `errors` and skipped.
  *
  * Failures are collected per item (the batch is never aborted): a failed
  * download or upload adds an entry to `errors` and simply omits that URL from
@@ -155,15 +215,36 @@ export async function migrateUrlsToR2(
 
   for (const { originalUrl, filename } of items) {
     try {
+      const blocked = ssrfBlockReason(originalUrl);
+      if (blocked) {
+        throw new Error(blocked);
+      }
+
       const response = await fetch(originalUrl);
       if (!response.ok) {
         throw new Error(`HTTP ${String(response.status)}`);
       }
 
-      const arrayBuffer = await response.arrayBuffer();
-      const buffer = Buffer.from(arrayBuffer);
+      const declaredLength = Number(response.headers.get("content-length"));
+      if (Number.isFinite(declaredLength) && declaredLength > MAX_MIGRATE_BYTES) {
+        throw new Error(
+          `File too large (${(declaredLength / 1024 / 1024).toFixed(1)}MB > 25MB limit)`,
+        );
+      }
+
       const contentType =
         response.headers.get("content-type") ?? "application/octet-stream";
+      if (!isAllowedMigrateContentType(contentType)) {
+        throw new Error(`Unsupported content-type: ${contentType}`);
+      }
+
+      const arrayBuffer = await response.arrayBuffer();
+      const buffer = Buffer.from(arrayBuffer);
+      if (buffer.length > MAX_MIGRATE_BYTES) {
+        throw new Error(
+          `File too large after download (${(buffer.length / 1024 / 1024).toFixed(1)}MB > 25MB limit)`,
+        );
+      }
       const key = `pages/${pageId}/media/${sanitizeFilename(filename)}`;
 
       await s3.send(
