@@ -10,8 +10,8 @@ import { Extension, mergeAttributes } from "@tiptap/core";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
-  Bold, Italic, Underline as UnderlineIcon, Strikethrough, AlignLeft, AlignCenter, AlignRight,
-  List, ListOrdered, Link as LinkIcon,
+  Bold, Italic, Underline as UnderlineIcon, Strikethrough, AlignLeft, AlignCenter, AlignRight, AlignJustify,
+  List, ListOrdered, IndentIncrease, IndentDecrease, Link as LinkIcon,
   Quote, Minus, Undo, Redo, Type, Upload, Loader2, WrapText,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,10 +23,6 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
 import { ColorPickerPopover } from "@/components/editor/shared/ColorPickerPopover";
-import {
-  SplitListItemOnHardBreak,
-  splitListItemHardBreaksHtml,
-} from "@/components/editor/shared/split-list-item-on-hardbreak";
 
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
@@ -207,13 +203,8 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
         allowBase64: false,
         HTMLAttributes: { class: "h-auto rounded inline align-middle" },
       }),
-      // In a list, a line break means "new bullet". Splits hardBreaks added live
-      // (paste, Shift+Enter, the toolbar line-break button) into separate items.
-      SplitListItemOnHardBreak,
     ],
-    // Normalize stored content up front so lists authored with in-bullet line
-    // breaks show one bullet per line immediately on load (see the extension).
-    content: splitListItemHardBreaksHtml(content),
+    content,
     // Preserve runs of spaces and newlines at the ProseMirror model level.
     // Without this, HTML content is parsed with preserveWhitespace: false, so
     // multiple spaces collapse (and newlines drop) on the initial load and on
@@ -234,12 +225,11 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
   });
 
   useEffect(() => {
-    const normalized = splitListItemHardBreaksHtml(content);
-    if (editor && normalized !== editor.getHTML()) {
+    if (editor && content !== editor.getHTML()) {
       // preserveWhitespace: "full" so reloading a stored value keeps its runs of
       // spaces / newlines (matches the parseOptions on useEditor above). The
       // `false` keeps the current no-emit behaviour so this doesn't loop onChange.
-      editor.commands.setContent(normalized, false, { preserveWhitespace: "full" });
+      editor.commands.setContent(content, false, { preserveWhitespace: "full" });
     }
   }, [content, editor]);
 
@@ -384,6 +374,9 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
         <Toggle size="sm" pressed={editor.isActive({ textAlign: "right" })} onPressedChange={() => { editor.chain().focus().setTextAlign("right").run(); }} className="h-7 w-7 p-0">
           <AlignRight className="h-3.5 w-3.5" />
         </Toggle>
+        <Toggle size="sm" pressed={editor.isActive({ textAlign: "justify" })} onPressedChange={() => { editor.chain().focus().setTextAlign("justify").run(); }} className="h-7 w-7 p-0">
+          <AlignJustify className="h-3.5 w-3.5" />
+        </Toggle>
         <Separator orientation="vertical" className="mx-1 h-5" />
         <Toggle size="sm" pressed={editor.isActive("bulletList")} onPressedChange={() => { editor.chain().focus().toggleBulletList().run(); }} className="h-7 w-7 p-0">
           <List className="h-3.5 w-3.5" />
@@ -391,6 +384,14 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
         <Toggle size="sm" pressed={editor.isActive("orderedList")} onPressedChange={() => { editor.chain().focus().toggleOrderedList().run(); }} className="h-7 w-7 p-0">
           <ListOrdered className="h-3.5 w-3.5" />
         </Toggle>
+        {/* Nest / un-nest the current list item (also bound to Tab / Shift+Tab).
+            Disabled outside a list, or when nesting further isn't possible. */}
+        <Button type="button" variant="ghost" size="sm" title="Outdent (Shift+Tab)" className="h-7 w-7 p-0" disabled={!editor.can().liftListItem("listItem")} onClick={() => { editor.chain().focus().liftListItem("listItem").run(); }}>
+          <IndentDecrease className="h-3.5 w-3.5" />
+        </Button>
+        <Button type="button" variant="ghost" size="sm" title="Indent (Tab)" className="h-7 w-7 p-0" disabled={!editor.can().sinkListItem("listItem")} onClick={() => { editor.chain().focus().sinkListItem("listItem").run(); }}>
+          <IndentIncrease className="h-3.5 w-3.5" />
+        </Button>
         {/* Insert a soft line break (hardBreak / <br>) — drops to a new line
             inside the SAME paragraph or bullet, without starting a new one. */}
         <Button type="button" variant="ghost" size="sm" title="Line break" className="h-7 w-7 p-0" onClick={() => { editor.chain().focus().setHardBreak().run(); }}>

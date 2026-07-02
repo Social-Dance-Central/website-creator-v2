@@ -193,8 +193,18 @@
      verbatim, so preview, published, and exported pages match. */
   .rich-text :where(ul) { list-style: disc; padding-inline-start: 1.5rem; }
   .rich-text :where(ol) { list-style: decimal; padding-inline-start: 1.5rem; }
-  .rich-text :where(ul ul, ol ul) { list-style: circle; }
+  /* Vary markers by depth so nested lists read as an organic hierarchy
+     (Tab / Shift+Tab in the editor) instead of repeating the same bullet. */
+  .rich-text :where(ul ul) { list-style: circle; }
+  .rich-text :where(ul ul ul) { list-style: square; }
+  .rich-text :where(ol ol) { list-style: lower-alpha; }
+  .rich-text :where(ol ol ol) { list-style: lower-roman; }
   .rich-text :where(li) { margin-block: 0.25rem; }
+  /* Keep the paragraph Tiptap wraps each item in (<li><p>…</p></li>) from adding
+     its own block margin, so bullets sit tight to their marker. A nested list
+     still gets a little breathing room under its parent line. */
+  .rich-text :where(li > p) { margin-block: 0; }
+  .rich-text :where(li > ul, li > ol) { margin-block: 0.25rem; }
 }
 
 /* ───────────────────────────────────────────────────────────────────────────
