@@ -1,0 +1,201 @@
+import { describe, it, expect, vi } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { NavigationModeSelector } from "../NavigationModeSelector";
+import type { Section } from "@/types";
+
+function makeSection(overrides: Partial<Section> = {}): Section {
+  return {
+    id: "s1",
+    type: "about",
+    label: "About Us",
+    show: true,
+    sort_order: 0,
+    layout: "card",
+    content: {},
+    navigation_mode: "menu",
+    ...overrides,
+  } as Section;
+}
+
+function setup(section: Section, allSections: Section[] = [section]) {
+  const onUpdate = vi.fn();
+  render(
+    <NavigationModeSelector
+      section={section}
+      allSections={allSections}
+      onUpdate={onUpdate}
+    />,
+  );
+  return { onUpdate };
+}
+
+// The navigation mode select is always the first combobox rendered.
+function getNavSelect() {
+  return screen.getAllByRole("combobox")[0]!;
+}
+
+describe("NavigationModeSelector", () => {
+  describe("rendering", () => {
+    it("shows the Navigation label", () => {
+      setup(makeSection());
+      expect(screen.getByText("Navigation")).toBeInTheDocument();
+    });
+
+    it("defaults to Menu Item when no navigation_mode is set", () => {
+      const section = makeSection({ navigation_mode: undefined });
+      setup(section);
+      expect(screen.getByText("Menu Item")).toBeInTheDocument();
+    });
+
+    it("shows Submenu when navigation_mode is submenu", () => {
+      const section = makeSection({ navigation_mode: "submenu" });
+      setup(section, [section]);
+      expect(screen.getByText("Submenu")).toBeInTheDocument();
+    });
+
+    it("shows Separate Page when navigation_mode is page", () => {
+      const section = makeSection({ navigation_mode: "page" });
+      setup(section, [section]);
+      expect(screen.getByText("Separate Page")).toBeInTheDocument();
+    });
+
+    it("shows Hidden when navigation_mode is hidden", () => {
+      const section = makeSection({ navigation_mode: "hidden" });
+      setup(section, [section]);
+      expect(screen.getByText("Hidden")).toBeInTheDocument();
+    });
+  });
+
+  describe("page mode extras", () => {
+    it("shows Page URL Slug input when mode is page", () => {
+      const section = makeSection({ navigation_mode: "page", page_slug: "my-page" });
+      setup(section, [section]);
+      expect(screen.getByText("Page URL Slug")).toBeInTheDocument();
+      expect(screen.getByDisplayValue("my-page")).toBeInTheDocument();
+    });
+
+    it("shows reserved slug validation error when page_slug is a reserved word", async () => {
+      // Reserved slugs are: blog, edit, sign-in, p (from src/lib/slug.ts).
+      // The error is driven by a useEffect on `value`; use waitFor so it runs.
+      const reservedSection = makeSection({ navigation_mode: "page", page_slug: "blog" });
+      render(
+        <NavigationModeSelector
+          section={reservedSection}
+          allSections={[reservedSection]}
+          onUpdate={vi.fn()}
+        />,
+      );
+      await waitFor(() => {
+        expect(screen.getByText(/reserved for system use/i)).toBeInTheDocument();
+      });
+    });
+
+    it("shows Nest Under selector when mode is page and there are other sections", () => {
+      const section = makeSection({ navigation_mode: "page" });
+      const other = makeSection({ id: "s2", label: "Contact", navigation_mode: "menu" });
+      setup(section, [section, other]);
+      expect(screen.getByText("Nest Under (Optional)")).toBeInTheDocument();
+    });
+  });
+
+  describe("submenu mode extras", () => {
+    it("shows Parent Section selector when mode is submenu", () => {
+      const section = makeSection({ navigation_mode: "submenu" });
+      const parent = makeSection({ id: "s2", label: "Events", navigation_mode: "menu" });
+      setup(section, [section, parent]);
+      expect(screen.getByText("Parent Section")).toBeInTheDocument();
+    });
+  });
+
+  describe("hidden mode extras", () => {
+    it("shows Display Location selector when mode is hidden", () => {
+      const section = makeSection({ navigation_mode: "hidden" });
+      setup(section, [section]);
+      expect(screen.getByText("Display Location")).toBeInTheDocument();
+    });
+
+    it("shows Page URL Slug for hidden+page location", () => {
+      const section = makeSection({
+        navigation_mode: "hidden",
+        hidden_location: "page",
+        page_slug: "secret-page",
+      });
+      setup(section, [section]);
+      expect(screen.getByDisplayValue("secret-page")).toBeInTheDocument();
+    });
+
+    it("shows Parent Page selector for hidden+parent location", () => {
+      const parentSection = makeSection({
+        id: "s2",
+        label: "Events",
+        navigation_mode: "page",
+        page_slug: "events",
+      });
+      const section = makeSection({
+        navigation_mode: "hidden",
+        hidden_location: "parent",
+      });
+      setup(section, [section, parentSection]);
+      expect(screen.getByText("Parent Page")).toBeInTheDocument();
+    });
+  });
+
+  describe("mode change callback", () => {
+    it("calls onUpdate when switching from submenu to menu", async () => {
+      const user = userEvent.setup();
+      const section = makeSection({ navigation_mode: "submenu", parent_section_id: "s2" });
+      const { onUpdate } = setup(section, [section]);
+      await user.click(getNavSelect());
+      const menuOption = await screen.findByRole("option", { name: /Menu Item/i });
+      await user.click(menuOption);
+      expect(onUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          navigation_mode: "menu",
+          parent_section_id: undefined,
+        }),
+      );
+    });
+
+    it("calls onUpdate when switching from page mode to menu", async () => {
+      const user = userEvent.setup();
+      const section = makeSection({ navigation_mode: "page", page_slug: "old-slug" });
+      const { onUpdate } = setup(section, [section]);
+      await user.click(getNavSelect());
+      const menuOption = await screen.findByRole("option", { name: /Menu Item/i });
+      await user.click(menuOption);
+      expect(onUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          navigation_mode: "menu",
+          page_slug: undefined,
+        }),
+      );
+    });
+
+    it("calls onUpdate with hidden mode when Hidden is selected", async () => {
+      const user = userEvent.setup();
+      const section = makeSection({ navigation_mode: "menu" });
+      const { onUpdate } = setup(section, [section]);
+      await user.click(getNavSelect());
+      const hiddenOption = await screen.findByRole("option", { name: /Hidden/i });
+      await user.click(hiddenOption);
+      expect(onUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({ navigation_mode: "hidden" }),
+      );
+    });
+  });
+
+  describe("slug input sanitization", () => {
+    it("sanitizes uppercase and spaces to lowercase-dashes when typing", async () => {
+      const user = userEvent.setup();
+      const section = makeSection({ navigation_mode: "page", page_slug: "" });
+      const { onUpdate } = setup(section, [section]);
+      const slugInput = screen.getByPlaceholderText("page-url");
+      await user.type(slugInput, "A");
+      // Each character triggers onChange with sanitized value
+      expect(onUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({ page_slug: "a" }),
+      );
+    });
+  });
+});

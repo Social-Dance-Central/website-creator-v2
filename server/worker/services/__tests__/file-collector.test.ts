@@ -16,6 +16,7 @@ import {
   collectTypeFiles,
   collectStaticAssets,
   collectFontAssets,
+  collectSharedRegistryFiles,
 } from "../file-collector.js";
 
 let root: string;
@@ -337,5 +338,102 @@ describe("collectFontAssets", () => {
     const font = files.find((f) => f.path === "public/fonts/Unbounded.ttf");
     expect(font?.encoding).toBe("base64");
     expect(font?.content).toBe(fontBytes.toString("base64"));
+  });
+});
+
+describe("collectSharedRegistryFiles", () => {
+  it("returns [] when the shared registry file does not exist", () => {
+    // No files written — server/shared/color-tokens.ts absent
+    expect(collectSharedRegistryFiles(root)).toEqual([]);
+  });
+
+  it("collects color-tokens.ts from server/shared and emits it under src/shared/", () => {
+    write("server/shared/color-tokens.ts", `export const tokens = { primary: "#fff" };`);
+
+    const files = collectSharedRegistryFiles(root);
+
+    expect(files).toHaveLength(1);
+    expect(files[0]!.path).toBe("src/shared/color-tokens.ts");
+    expect(files[0]!.encoding).toBe("utf8");
+    expect(files[0]!.content).toContain("primary");
+  });
+
+  it("applies @shared/ → @/shared/ transform to the collected file content", () => {
+    write(
+      "server/shared/color-tokens.ts",
+      `import { x } from "@shared/utils";\nexport const tokens = {};`,
+    );
+
+    const files = collectSharedRegistryFiles(root);
+
+    expect(files[0]!.content).toContain('@/shared/utils');
+    expect(files[0]!.content).not.toContain('@shared/utils');
+  });
+});
+
+describe("collectPublicComponentFiles: COMPONENT_SWAP falls back to original when export variant absent", () => {
+  it("reads original file when BlogSectionExport.tsx does not exist", () => {
+    write(
+      "src/components/public/sections/BlogSection.tsx",
+      `export const BlogSection = () => null; // original`,
+    );
+    // BlogSectionExport.tsx intentionally NOT written
+
+    const files = collectPublicComponentFiles(root);
+    const blog = files.find((f) => f.path === "src/components/public/sections/BlogSection.tsx");
+
+    expect(blog).toBeDefined();
+    // Falls back to the original content
+    expect(blog?.content).toContain("// original");
+  });
+});
+
+describe("collectUIComponentFiles: sonner/calendar swap absent variants", () => {
+  it("skips sonner.tsx when sonner-static.tsx does not exist", () => {
+    write("src/components/ui/sonner.tsx", `export const Sonner = "live";`);
+    // sonner-static.tsx intentionally NOT written
+
+    const files = collectUIComponentFiles(root);
+    const paths = files.map((f) => f.path);
+
+    // When the static swap is absent the sonner.tsx entry is skipped entirely
+    expect(paths).not.toContain("src/components/ui/sonner.tsx");
+  });
+
+  it("skips calendar.tsx when calendar-export.tsx does not exist", () => {
+    write("src/components/ui/calendar.tsx", `export const Calendar = "live";`);
+    // calendar-export.tsx intentionally NOT written
+
+    const files = collectUIComponentFiles(root);
+    const paths = files.map((f) => f.path);
+
+    expect(paths).not.toContain("src/components/ui/calendar.tsx");
+  });
+});
+
+describe("collectHookFiles: swap files absent", () => {
+  it("excludes useFormSubmit entirely when export-swap source does not exist", () => {
+    write(
+      "src/hooks/public/useFormSubmit.ts",
+      `export const useFormSubmit = "live";`,
+    );
+    // useFormSubmitStatic.ts intentionally NOT written
+
+    const files = collectHookFiles(root);
+    const paths = files.map((f) => f.path);
+
+    // The live version is guarded out (skipped), and the static swap doesn't
+    // exist, so the path must be absent.
+    expect(paths).not.toContain("src/hooks/public/useFormSubmit.ts");
+  });
+
+  it("excludes use-mobile entirely when export-swap source does not exist", () => {
+    write("src/hooks/public/use-mobile.tsx", `export const useMobile = "live";`);
+    // use-mobile-static.tsx intentionally NOT written
+
+    const files = collectHookFiles(root);
+    const paths = files.map((f) => f.path);
+
+    expect(paths).not.toContain("src/hooks/public/use-mobile.tsx");
   });
 });

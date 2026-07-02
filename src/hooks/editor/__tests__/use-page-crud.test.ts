@@ -129,6 +129,114 @@ describe("usePageCrud.savePage", () => {
   });
 });
 
+describe("usePageCrud.loadPage (owned page found)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    useAuthStore.getState().reset();
+  });
+
+  it("loads the first owned page when one exists", async () => {
+    mockSupabaseWithPages([{ id: "owned-page" }]);
+    vi.mocked(fetchPage).mockResolvedValue(createTestPage());
+    const store = createEditorStore();
+
+    const { result } = renderHook(() => usePageCrud(store));
+
+    await act(async () => {
+      await result.current.loadPage();
+    });
+
+    expect(fetchPage).toHaveBeenCalledWith("owned-page");
+    expect(store.getState().page).not.toBeNull();
+    expect(result.current.error).toBeNull();
+  });
+
+  it("sets an error when fetchPage returns null for an owned page", async () => {
+    mockSupabaseWithPages([{ id: "owned-page" }]);
+    vi.mocked(fetchPage).mockResolvedValue(null);
+    const store = createEditorStore();
+
+    const { result } = renderHook(() => usePageCrud(store));
+
+    await act(async () => {
+      await result.current.loadPage();
+    });
+
+    expect(result.current.error).toMatch(/failed to load page data/i);
+  });
+});
+
+describe("usePageCrud.loadPageById", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("loads a page by its id and stores it in the editor", async () => {
+    vi.mocked(fetchPage).mockResolvedValue(createTestPage());
+    const store = createEditorStore();
+
+    const { result } = renderHook(() => usePageCrud(store));
+
+    await act(async () => {
+      await result.current.loadPageById("test-page-id");
+    });
+
+    expect(fetchPage).toHaveBeenCalledWith("test-page-id");
+    expect(store.getState().page).not.toBeNull();
+    expect(result.current.error).toBeNull();
+  });
+
+  it("sets an error message when fetchPage returns null", async () => {
+    vi.mocked(fetchPage).mockResolvedValue(null);
+    const store = createEditorStore();
+
+    const { result } = renderHook(() => usePageCrud(store));
+
+    await act(async () => {
+      await result.current.loadPageById("missing-id");
+    });
+
+    expect(result.current.error).toMatch(/failed to load page data/i);
+    expect(store.getState().page).toBeNull();
+  });
+
+  it("sets an error message when fetchPage throws", async () => {
+    vi.mocked(fetchPage).mockRejectedValue(new Error("network failure"));
+    const store = createEditorStore();
+
+    const { result } = renderHook(() => usePageCrud(store));
+
+    await act(async () => {
+      await result.current.loadPageById("bad-id");
+    });
+
+    expect(result.current.error).toMatch(/failed to load page/i);
+    expect(store.getState().page).toBeNull();
+  });
+
+  it("sets isLoading to true during fetch and false after", async () => {
+    let resolve: (p: ReturnType<typeof createTestPage>) => void;
+    vi.mocked(fetchPage).mockReturnValue(
+      new Promise<ReturnType<typeof createTestPage>>((r) => { resolve = r; }),
+    );
+    const store = createEditorStore();
+
+    const { result } = renderHook(() => usePageCrud(store));
+
+    act(() => {
+      void result.current.loadPageById("slow-page");
+    });
+
+    expect(result.current.isLoading).toBe(true);
+
+    await act(async () => {
+      resolve!(createTestPage());
+    });
+
+    expect(result.current.isLoading).toBe(false);
+  });
+});
+
 describe("usePageCrud.loadPage (no owned pages)", () => {
   beforeEach(() => {
     vi.clearAllMocks();

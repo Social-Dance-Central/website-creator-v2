@@ -1,0 +1,267 @@
+/**
+ * CTAPanel behavior tests.
+ *
+ * Tests store updates and conditional rendering.
+ * Accessibility tests live in CTAPanel.a11y.test.tsx — this file does NOT
+ * touch that file.
+ *
+ * Mocks: ImageUpload, ColorField (avoids upload/color picker side-effects).
+ */
+import { describe, it, expect, vi } from "vitest";
+import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { CTAPanel } from "../CTAPanel";
+import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
+import type { Page } from "@/types";
+import type { EditorStoreApi } from "@/store";
+
+// ── Mocks ──────────────────────────────────────────────────────────────────
+
+vi.mock("@/components/editor/shared/ImageUpload", () => ({
+  ImageUpload: () => <div data-testid="image-upload" />,
+}));
+
+vi.mock("@/components/editor/shared/ColorField", () => ({
+  ColorField: ({ label }: { label?: string }) => (
+    <div data-testid={`color-field-${label ?? "color"}`} />
+  ),
+}));
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+
+function makePage(overrides: Partial<Page> = {}): Page {
+  return {
+    id: "page-1",
+    owner_id: "owner-1",
+    title: "Test Page",
+    sections: [],
+    show_hero_buttons: true,
+    show_bottom_cta: true,
+    show_floating_cta: false,
+    main_cta_type: "url",
+    ...overrides,
+  } as unknown as Page;
+}
+
+function makeStore(updatePage = vi.fn()): EditorStoreApi {
+  return {
+    getState: () => ({ updatePage }),
+  } as unknown as EditorStoreApi;
+}
+
+function renderPanel(page: Page = makePage(), updatePage = vi.fn()) {
+  const storeApi = makeStore(updatePage);
+  render(
+    <EditorLanguageProvider>
+      <CTAPanel page={page} storeApi={storeApi} />
+    </EditorLanguageProvider>,
+  );
+  return { updatePage };
+}
+
+// ── Tests ──────────────────────────────────────────────────────────────────
+
+describe("CTAPanel behavior", () => {
+  describe("accordion structure", () => {
+    it("renders Main CTA Button accordion item", () => {
+      renderPanel();
+      expect(screen.getByText("Main CTA Button")).toBeInTheDocument();
+    });
+
+    it("renders Bottom CTA Section accordion item", () => {
+      renderPanel();
+      expect(screen.getByText("Bottom CTA Section")).toBeInTheDocument();
+    });
+
+    it("renders Floating CTA Button accordion item", () => {
+      renderPanel();
+      expect(screen.getByText("Floating CTA Button")).toBeInTheDocument();
+    });
+  });
+
+  describe("show hero buttons toggle", () => {
+    it("renders the Show hero buttons switch", () => {
+      renderPanel();
+      expect(screen.getByText("Show hero buttons")).toBeInTheDocument();
+    });
+
+    it("hides main CTA fields when show_hero_buttons is false", () => {
+      renderPanel(makePage({ show_hero_buttons: false }));
+      expect(
+        screen.queryByPlaceholderText("Get Tickets"),
+      ).not.toBeInTheDocument();
+    });
+
+    it("calls updatePage with show_hero_buttons=false when toggled off", async () => {
+      const { updatePage } = renderPanel(
+        makePage({ show_hero_buttons: true }),
+      );
+      const heroSwitch = screen.getByRole("switch", {
+        name: /Show hero buttons/i,
+      });
+      fireEvent.click(heroSwitch);
+      await waitFor(() => {
+        expect(updatePage).toHaveBeenCalledWith(
+          expect.objectContaining({ show_hero_buttons: false }),
+        );
+      });
+    });
+  });
+
+  describe("main CTA fields", () => {
+    it("renders Button Label input", () => {
+      renderPanel();
+      expect(screen.getByPlaceholderText("Get Tickets")).toBeInTheDocument();
+    });
+
+    it("calls updatePage with updated main_cta_label when label input changes", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderPanel(
+        makePage({ main_cta_label: "", show_hero_buttons: true }),
+      );
+      await user.type(
+        screen.getByPlaceholderText("Get Tickets"),
+        "Buy Now",
+      );
+      await waitFor(() => {
+        expect(updatePage).toHaveBeenCalledWith(
+          expect.objectContaining({ main_cta_label: expect.stringContaining("B") }),
+        );
+      });
+    });
+
+    it("shows Add second button when no secondary CTA exists", () => {
+      renderPanel(
+        makePage({
+          secondary_cta_label: undefined,
+          secondary_cta_type: undefined,
+          secondary_cta_target: undefined,
+        }),
+      );
+      expect(
+        screen.getByRole("button", { name: /Add second button/i }),
+      ).toBeInTheDocument();
+    });
+
+    it("calls updatePage with secondary_cta_type when Add second button is clicked", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderPanel(
+        makePage({
+          secondary_cta_label: undefined,
+          secondary_cta_type: undefined,
+        }),
+      );
+      await user.click(
+        screen.getByRole("button", { name: /Add second button/i }),
+      );
+      await waitFor(() => {
+        expect(updatePage).toHaveBeenCalledWith(
+          expect.objectContaining({ secondary_cta_type: "url" }),
+        );
+      });
+    });
+
+    it("shows Second Button fields when secondary CTA exists", () => {
+      renderPanel(
+        makePage({
+          secondary_cta_label: "Learn More",
+          secondary_cta_type: "url",
+          secondary_cta_target: "",
+        }),
+      );
+      expect(screen.getByText("Second Button")).toBeInTheDocument();
+    });
+
+    it("shows Remove second button icon when secondary CTA exists", () => {
+      renderPanel(
+        makePage({
+          secondary_cta_label: "Learn More",
+          secondary_cta_type: "url",
+        }),
+      );
+      expect(
+        screen.getByRole("button", { name: /Remove second button/i }),
+      ).toBeInTheDocument();
+    });
+
+    it("calls updatePage to clear secondary CTA when remove button clicked", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderPanel(
+        makePage({
+          secondary_cta_label: "Learn More",
+          secondary_cta_type: "url",
+          secondary_cta_target: "",
+        }),
+      );
+      await user.click(
+        screen.getByRole("button", { name: /Remove second button/i }),
+      );
+      await waitFor(() => {
+        expect(updatePage).toHaveBeenCalledWith(
+          expect.objectContaining({
+            secondary_cta_label: undefined,
+            secondary_cta_target: undefined,
+            secondary_cta_type: undefined,
+          }),
+        );
+      });
+    });
+  });
+
+  describe("bottom CTA", () => {
+    it("renders Show Bottom CTA switch", async () => {
+      const user = userEvent.setup();
+      renderPanel();
+      await user.click(screen.getByText("Bottom CTA Section"));
+      expect(
+        await screen.findByRole("switch", { name: /Show Bottom CTA/i }),
+      ).toBeInTheDocument();
+    });
+
+    it("shows Bottom CTA fields when show_bottom_cta is true", async () => {
+      const user = userEvent.setup();
+      renderPanel(makePage({ show_bottom_cta: true }));
+      await user.click(screen.getByText("Bottom CTA Section"));
+      expect(
+        await screen.findByPlaceholderText("Ready to Join?"),
+      ).toBeInTheDocument();
+    });
+
+    it("hides Bottom CTA fields when show_bottom_cta is false", async () => {
+      const user = userEvent.setup();
+      renderPanel(makePage({ show_bottom_cta: false }));
+      await user.click(screen.getByText("Bottom CTA Section"));
+      expect(
+        screen.queryByPlaceholderText("Ready to Join?"),
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  describe("floating CTA", () => {
+    it("shows Floating CTA label field when show_floating_cta is true", async () => {
+      const user = userEvent.setup();
+      renderPanel(makePage({ show_floating_cta: true }));
+      await user.click(screen.getByText("Floating CTA Button"));
+      expect(
+        await screen.findByText("Fixed button in bottom-right corner"),
+      ).toBeInTheDocument();
+    });
+
+    it("hides floating CTA fields when show_floating_cta is false", async () => {
+      const user = userEvent.setup();
+      renderPanel(makePage({ show_floating_cta: false }));
+      await user.click(screen.getByText("Floating CTA Button"));
+      // floating_cta_label input should not appear
+      expect(screen.queryByPlaceholderText(/Get Started/)).not.toBeInTheDocument();
+    });
+  });
+
+  describe("action type — whatsapp placeholder", () => {
+    it("shows phone number placeholder when main_cta_type is whatsapp", () => {
+      renderPanel(makePage({ main_cta_type: "whatsapp" }));
+      expect(
+        screen.getByPlaceholderText("+1234567890"),
+      ).toBeInTheDocument();
+    });
+  });
+});

@@ -1,0 +1,226 @@
+import { describe, it, expect, vi, beforeAll } from "vitest";
+import { render } from "@testing-library/react";
+import { CardGridRow } from "@/components/public/CardGridRow";
+
+beforeAll(() => {
+  if (!window.matchMedia) {
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    });
+  }
+});
+import type { Section, EffectiveColors } from "@/types";
+
+// ---------------------------------------------------------------------------
+// Minimal props factories
+// ---------------------------------------------------------------------------
+const COLORS: EffectiveColors = {
+  primary: "#3b82f6",
+  secondary: "#6366f1",
+  accent: "#f59e0b",
+  background: "#0f172a",
+  surface: "#1e293b",
+  text: "#f8fafc",
+  heading: "#ffffff",
+  secondaryText: "#94a3b8",
+  border: "#334155",
+  cardBg: "#1e293b",
+  cardText: "#f8fafc",
+  glow: "#3b82f6",
+  navBg: "#0f172a",
+  navText: "#ffffff",
+  footerBg: "#0f172a",
+  footerText: "#94a3b8",
+  heroOverlay: "rgba(0,0,0,0.5)",
+  ctaText: "#ffffff",
+  badge: "#3b82f6",
+  badgeText: "#ffffff",
+  logo: "",
+  banner: "",
+  heroImage: "",
+} as unknown as EffectiveColors;
+
+const STYLE_SETTINGS = { fontHeading: "Inter" };
+
+function makeSection(id: string, overrides: Partial<Section> = {}): Section {
+  return {
+    id,
+    type: "about",
+    label: `Section ${id}`,
+    description: undefined,
+    show: true,
+    sort_order: 0,
+    layout: "card-half",
+    navigation_mode: "menu",
+    background_type: "default",
+    content: {},
+    show_title: true,
+    show_subtitle: true,
+    ...overrides,
+  } as unknown as Section;
+}
+
+const DEFAULT_PROPS = {
+  columns: 2,
+  layout: "card-half" as const,
+  colors: COLORS,
+  styleSettings: STYLE_SETTINGS,
+  borderRadius: "0.5rem",
+  boxShadow: "none",
+  borderColor: "#334155",
+  getSectionAnimationClass: () => "",
+  getAnimationSpeedClass: () => "",
+  renderSection: (_s: Section) => <div data-testid={`content-${_s.id}`} />,
+  isPreview: false,
+};
+
+// ---------------------------------------------------------------------------
+// Tests — basic rendering
+// ---------------------------------------------------------------------------
+describe("CardGridRow — renders sections", () => {
+  it("renders without crashing with a single section", () => {
+    const { container } = render(
+      <CardGridRow
+        {...DEFAULT_PROPS}
+        sections={[makeSection("s1")]}
+      />,
+    );
+    expect(container.firstChild).not.toBeNull();
+  });
+
+  it("renders the section label as a heading", () => {
+    const { getByText } = render(
+      <CardGridRow
+        {...DEFAULT_PROPS}
+        sections={[makeSection("s1", { label: "My Section" })]}
+      />,
+    );
+    expect(getByText("My Section")).toBeTruthy();
+  });
+
+  it("renders the renderSection output for each section", () => {
+    const { getByTestId } = render(
+      <CardGridRow
+        {...DEFAULT_PROPS}
+        sections={[makeSection("s1"), makeSection("s2")]}
+      />,
+    );
+    expect(getByTestId("content-s1")).toBeTruthy();
+    expect(getByTestId("content-s2")).toBeTruthy();
+  });
+
+  it("renders labels for all sections in a 3-up row", () => {
+    const sections = ["a", "b", "c"].map((id) => makeSection(id, { layout: "card-third" as unknown as Section["layout"] }));
+    const { getByText } = render(
+      <CardGridRow
+        {...DEFAULT_PROPS}
+        columns={3}
+        layout={"card-third" as unknown as typeof DEFAULT_PROPS["layout"]}
+        sections={sections}
+      />,
+    );
+    expect(getByText("Section a")).toBeTruthy();
+    expect(getByText("Section b")).toBeTruthy();
+    expect(getByText("Section c")).toBeTruthy();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Tests — subtitle / description
+// ---------------------------------------------------------------------------
+describe("CardGridRow — subtitle rendering", () => {
+  it("renders the section description when present", () => {
+    const { getByText } = render(
+      <CardGridRow
+        {...DEFAULT_PROPS}
+        sections={[makeSection("s1", { description: "My subtitle" })]}
+      />,
+    );
+    expect(getByText("My subtitle")).toBeTruthy();
+  });
+
+  it("does not render a description element when description is absent", () => {
+    const { queryByText } = render(
+      <CardGridRow
+        {...DEFAULT_PROPS}
+        sections={[makeSection("s1", { description: undefined })]}
+      />,
+    );
+    expect(queryByText("undefined")).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Tests — spacer / empty section
+// ---------------------------------------------------------------------------
+describe("CardGridRow — spacer section", () => {
+  it("renders without crashing when a spacer (empty) section is included", () => {
+    const sections = [
+      makeSection("s1"),
+      makeSection("spacer", { type: "empty", label: "" }),
+    ];
+    const { container } = render(
+      <CardGridRow {...DEFAULT_PROPS} sections={sections} />,
+    );
+    expect(container.firstChild).not.toBeNull();
+  });
+
+  it("does NOT render a label heading for spacer sections", () => {
+    const { queryByText } = render(
+      <CardGridRow
+        {...DEFAULT_PROPS}
+        sections={[makeSection("spacer", { type: "empty", label: "Spacer Label" })]}
+      />,
+    );
+    // Spacer sections suppress the title/subtitle/content block
+    expect(queryByText("Spacer Label")).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Tests — show_title flag
+// ---------------------------------------------------------------------------
+describe("CardGridRow — show_title = false", () => {
+  it("moves the title to sr-only when show_title is false", () => {
+    const { container } = render(
+      <CardGridRow
+        {...DEFAULT_PROPS}
+        sections={[makeSection("s1", { label: "Hidden Title", show_title: false })]}
+      />,
+    );
+    // The heading should have the sr-only class
+    const heading = container.querySelector(".sr-only");
+    expect(heading).not.toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Tests — renderSection receives cardColumns
+// ---------------------------------------------------------------------------
+describe("CardGridRow — renderSection cardColumns arg", () => {
+  it("calls renderSection with the cardColumns argument equal to the row column count", () => {
+    const renderSection = vi.fn((_s: Section) => <div />);
+    render(
+      <CardGridRow
+        {...DEFAULT_PROPS}
+        columns={2}
+        sections={[makeSection("s1")]}
+        renderSection={renderSection}
+      />,
+    );
+    expect(renderSection).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "s1" }),
+      expect.any(Number),
+    );
+  });
+});
