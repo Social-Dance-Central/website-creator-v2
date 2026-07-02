@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
+import { ColorField } from "@/components/editor/shared/ColorField";
 import {
   Select,
   SelectContent,
@@ -352,39 +353,29 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
                 </Select>
 
                 {page.bottom_cta_bg_type === "solid" && (
-                  <div className="flex gap-2 mt-2">
-                    <Input
-                      type="color"
-                      value={page.bottom_cta_bg_color ?? "#1f2937"}
-                      onChange={(e) => { up({ bottom_cta_bg_color: e.target.value }); }}
-                      className="w-12 h-9 p-1 cursor-pointer"
-                      aria-label="Background color"
-                    />
-                    <Input
-                      value={page.bottom_cta_bg_color ?? "#1f2937"}
-                      onChange={(e) => { up({ bottom_cta_bg_color: e.target.value }); }}
-                      placeholder="#1f2937"
-                      aria-label="Background color hex value"
-                    />
-                  </div>
+                  <ColorField
+                    value={page.bottom_cta_bg_color}
+                    defaultValue="#1f2937"
+                    onChange={(v) => { up({ bottom_cta_bg_color: v }); }}
+                    size="md"
+                    className="mt-2"
+                  />
                 )}
 
                 {page.bottom_cta_bg_type === "gradient" && (
                   <div className="grid grid-cols-2 gap-2 mt-2">
-                    <div className="space-y-1">
-                      <Label className="text-xs">Start</Label>
-                      <div className="flex gap-1">
-                        <Input type="color" value={page.bottom_cta_bg_gradient_start ?? "#3b82f6"} onChange={(e) => { up({ bottom_cta_bg_gradient_start: e.target.value }); }} className="w-9 h-8 p-1" aria-label="Gradient start color" />
-                        <Input value={page.bottom_cta_bg_gradient_start ?? "#3b82f6"} onChange={(e) => { up({ bottom_cta_bg_gradient_start: e.target.value }); }} className="flex-1 text-xs" aria-label="Gradient start color hex value" />
-                      </div>
-                    </div>
-                    <div className="space-y-1">
-                      <Label className="text-xs">End</Label>
-                      <div className="flex gap-1">
-                        <Input type="color" value={page.bottom_cta_bg_gradient_end ?? "#8b5cf6"} onChange={(e) => { up({ bottom_cta_bg_gradient_end: e.target.value }); }} className="w-9 h-8 p-1" aria-label="Gradient end color" />
-                        <Input value={page.bottom_cta_bg_gradient_end ?? "#8b5cf6"} onChange={(e) => { up({ bottom_cta_bg_gradient_end: e.target.value }); }} className="flex-1 text-xs" aria-label="Gradient end color hex value" />
-                      </div>
-                    </div>
+                    <ColorField
+                      label="Start"
+                      value={page.bottom_cta_bg_gradient_start}
+                      defaultValue={page.color_primary ?? "#3b82f6"}
+                      onChange={(v) => { up({ bottom_cta_bg_gradient_start: v }); }}
+                    />
+                    <ColorField
+                      label="End"
+                      value={page.bottom_cta_bg_gradient_end}
+                      defaultValue={page.color_gradient_end ?? "#8b5cf6"}
+                      onChange={(v) => { up({ bottom_cta_bg_gradient_end: v }); }}
+                    />
                   </div>
                 )}
 

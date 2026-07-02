@@ -6,7 +6,7 @@
 
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Input } from "@/components/ui/input";
+import { ColorField } from "./ColorField";
 import { Button } from "@/components/ui/button";
 import { RotateCcw, Sparkles, Eclipse } from "lucide-react";
 import { SectionDivider } from "@/components/public/SectionDivider";
@@ -222,21 +222,14 @@ export function DividerSelector({
           </div>
           {showColorPicker ? (
             <>
-              <div className="flex gap-2 items-center">
-                <Input
-                  type="color"
-                  value={dividerColor ?? "#000000"}
-                  onChange={(e) => { onColorChange(e.target.value); }}
-                  className="w-12 h-9 p-1 cursor-pointer"
-                />
-                <Input
-                  type="text"
-                  value={dividerColor ?? ""}
-                  onChange={(e) => { onColorChange(e.target.value || undefined); }}
-                  placeholder="Auto (page background)"
-                  className="flex-1 h-9"
-                />
-              </div>
+              <ColorField
+                value={dividerColor}
+                defaultValue={pageBackgroundColor ?? "#000000"}
+                onChange={(v) => { onColorChange(v || undefined); }}
+                size="md"
+                allowUnset
+                placeholder="Auto (page background)"
+              />
               <p className="text-xs text-muted-foreground">
                 {dividerColor
                   ? "Custom color"

@@ -3,47 +3,13 @@
  * @description Color picker inputs for all page color fields.
  */
 
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { ColorField } from "@/components/editor/shared/ColorField";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
 interface ColorsEditorProps {
   page: Page;
   storeApi: EditorStoreApi;
-}
-
-interface ColorFieldProps {
-  id: string;
-  label: string;
-  value: string | undefined;
-  defaultValue: string;
-  onChange: (val: string) => void;
-}
-
-function ColorField({ id, label, value, defaultValue, onChange }: ColorFieldProps) {
-  const current = value ?? defaultValue;
-  return (
-    <div className="space-y-1">
-      <Label htmlFor={id} className="text-xs">{label}</Label>
-      <div className="flex gap-2">
-        <Input
-          id={id}
-          type="color"
-          value={current}
-          onChange={(e) => { onChange(e.target.value); }}
-          className="w-10 h-8 p-1 cursor-pointer flex-shrink-0"
-        />
-        <Input
-          type="text"
-          value={current}
-          onChange={(e) => { onChange(e.target.value); }}
-          className="flex-1 text-xs h-8"
-          placeholder={defaultValue}
-        />
-      </div>
-    </div>
-  );
 }
 
 export function ColorsEditor({ page, storeApi }: ColorsEditorProps) {

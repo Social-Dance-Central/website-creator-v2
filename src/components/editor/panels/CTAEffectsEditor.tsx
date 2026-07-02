@@ -7,8 +7,8 @@
  */
 
 import type React from "react";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ColorField } from "@/components/editor/shared/ColorField";
 import {
   Select,
   SelectContent,
@@ -110,42 +110,18 @@ export function CTAEffectsEditor({ page, storeApi }: CTAEffectsEditorProps) {
           </div>
 
           <div className="grid grid-cols-2 gap-2">
-            <div className="space-y-1">
-              <Label className="text-xs">Gradient Start</Label>
-              <div className="flex gap-1">
-                <Input
-                  type="color"
-                  value={page.button_gradient_start ?? page.color_primary ?? "#1B62F3"}
-                  onChange={(e) => { up("button_gradient_start", e.target.value); }}
-                  className="w-9 h-8 p-1"
-                  aria-label="Button gradient start color"
-                />
-                <Input
-                  value={page.button_gradient_start ?? page.color_primary ?? "#1B62F3"}
-                  onChange={(e) => { up("button_gradient_start", e.target.value); }}
-                  className="flex-1 text-xs"
-                  aria-label="Button gradient start color hex value"
-                />
-              </div>
-            </div>
-            <div className="space-y-1">
-              <Label className="text-xs">Gradient End</Label>
-              <div className="flex gap-1">
-                <Input
-                  type="color"
-                  value={page.button_gradient_end ?? page.color_gradient_end ?? "#E992F0"}
-                  onChange={(e) => { up("button_gradient_end", e.target.value); }}
-                  className="w-9 h-8 p-1"
-                  aria-label="Button gradient end color"
-                />
-                <Input
-                  value={page.button_gradient_end ?? page.color_gradient_end ?? "#E992F0"}
-                  onChange={(e) => { up("button_gradient_end", e.target.value); }}
-                  className="flex-1 text-xs"
-                  aria-label="Button gradient end color hex value"
-                />
-              </div>
-            </div>
+            <ColorField
+              label="Gradient Start"
+              value={page.button_gradient_start}
+              defaultValue={page.color_primary ?? "#1b62f3"}
+              onChange={(v) => { up("button_gradient_start", v); }}
+            />
+            <ColorField
+              label="Gradient End"
+              value={page.button_gradient_end}
+              defaultValue={page.color_gradient_end ?? "#e992f0"}
+              onChange={(v) => { up("button_gradient_end", v); }}
+            />
           </div>
         </>
       )}

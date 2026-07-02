@@ -1,4 +1,4 @@
-import { toCSS, hslToHex, hexToHSLValues, isHexColor, normalizeToHSL, toHSLValues } from "@/lib/colors";
+import { toCSS, hslToHex, hexToHSLValues, isHexColor, normalizeToHSL, toHSLValues, sanitizeHex } from "@/lib/colors";
 
 describe("toCSS", () => {
   it("returns hex colors unchanged", () => {
@@ -63,6 +63,43 @@ describe("normalizeToHSL", () => {
 
   it("returns fallback when undefined", () => {
     expect(normalizeToHSL(undefined, "0 0% 0%")).toBe("0 0% 0%");
+  });
+});
+
+describe("sanitizeHex", () => {
+  it("lowercases a valid 6-digit hex", () => {
+    expect(sanitizeHex("#3B82F6")).toBe("#3b82f6");
+  });
+
+  it("expands a 3-digit hex to 6 digits", () => {
+    expect(sanitizeHex("#f0a")).toBe("#ff00aa");
+  });
+
+  it("adds a missing leading hash", () => {
+    expect(sanitizeHex("3b82f6")).toBe("#3b82f6");
+  });
+
+  it("trims surrounding whitespace", () => {
+    expect(sanitizeHex("  #FFFFFF  ")).toBe("#ffffff");
+  });
+
+  it("returns null for empty string (so the swatch can fall back)", () => {
+    expect(sanitizeHex("")).toBeNull();
+  });
+
+  it("returns null for undefined / null", () => {
+    expect(sanitizeHex(undefined)).toBeNull();
+    expect(sanitizeHex(null)).toBeNull();
+  });
+
+  it("returns null for a partial / invalid hex", () => {
+    expect(sanitizeHex("#12")).toBeNull();
+    expect(sanitizeHex("#12345")).toBeNull();
+    expect(sanitizeHex("#nothex")).toBeNull();
+  });
+
+  it("returns null for an HSL token", () => {
+    expect(sanitizeHex("222 47% 50%")).toBeNull();
   });
 });
 

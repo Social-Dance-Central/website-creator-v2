@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { ColorField } from "@/components/editor/shared/ColorField";
 import { Plus, Trash2, ChevronUp, ChevronDown, ChevronRight, Upload, Loader2 } from "lucide-react";
 import { uploadImage } from "@/lib/media-upload";
 import { logger } from "@/lib/logger";
@@ -219,20 +220,12 @@ export default function EnhancedGalleryEditor({ content, onContentChange, pageId
                 <Switch checked={borderEnabled} onCheckedChange={(v) => { onContentChange({ enhancedGalleryBorderEnabled: v }); }} />
               </div>
               {borderEnabled && (
-                <div className="flex items-center gap-2">
-                  <Input
-                    type="color"
-                    value={borderColor}
-                    onChange={(e) => { onContentChange({ enhancedGalleryBorderColor: e.target.value }); }}
-                    className="h-9 w-12 p-1 cursor-pointer"
-                  />
-                  <Input
-                    value={borderColor}
-                    onChange={(e) => { onContentChange({ enhancedGalleryBorderColor: e.target.value }); }}
-                    placeholder="#000000"
-                    className="font-mono"
-                  />
-                </div>
+                <ColorField
+                  value={borderColor}
+                  defaultValue="#000000"
+                  onChange={(v) => { onContentChange({ enhancedGalleryBorderColor: v }); }}
+                  size="md"
+                />
               )}
             </div>
 
@@ -242,20 +235,12 @@ export default function EnhancedGalleryEditor({ content, onContentChange, pageId
                 <Switch checked={glowEnabled} onCheckedChange={(v) => { onContentChange({ enhancedGalleryGlowEnabled: v }); }} />
               </div>
               {glowEnabled && (
-                <div className="flex items-center gap-2">
-                  <Input
-                    type="color"
-                    value={glowColor}
-                    onChange={(e) => { onContentChange({ enhancedGalleryGlowColor: e.target.value }); }}
-                    className="h-9 w-12 p-1 cursor-pointer"
-                  />
-                  <Input
-                    value={glowColor}
-                    onChange={(e) => { onContentChange({ enhancedGalleryGlowColor: e.target.value }); }}
-                    placeholder="#6366f1"
-                    className="font-mono"
-                  />
-                </div>
+                <ColorField
+                  value={glowColor}
+                  defaultValue="#6366f1"
+                  onChange={(v) => { onContentChange({ enhancedGalleryGlowColor: v }); }}
+                  size="md"
+                />
               )}
             </div>
           </div>
