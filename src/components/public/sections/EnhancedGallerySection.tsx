@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
+import { decodeEntities } from "@/lib/public/decode-entities";
 import type { GalleryImage } from "@/types";
 
 interface EnhancedGallerySectionProps {
@@ -19,7 +20,8 @@ interface EnhancedGallerySectionProps {
   roundness?: string;
   showCaptions?: boolean;
   imageFit?: string;
-  isHalfWidth?: boolean;
+  /** Cards in the card-grid row (2/3/4) when rendered inside one; undefined when full-width. */
+  cardColumns?: number;
 }
 
 const GAP_CLASSES: Record<string, string> = {
@@ -77,7 +79,7 @@ export default function EnhancedGallerySection({
   roundness = "md",
   showCaptions = false,
   imageFit = "cover",
-  isHalfWidth = false,
+  cardColumns,
 }: EnhancedGallerySectionProps) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const preloadedRef = useRef(new Set<string>());
@@ -283,7 +285,7 @@ export default function EnhancedGallerySection({
               )}
               {showCaptions && image.caption && (
                 <div className="absolute bottom-0 left-0 right-0 bg-black/60 px-2 py-1">
-                  <p className="text-white text-xs truncate">{image.caption}</p>
+                  <p className="text-white text-xs truncate">{decodeEntities(image.caption)}</p>
                 </div>
               )}
             </figure>
@@ -339,14 +341,19 @@ export default function EnhancedGallerySection({
   };
 
   const renderGrid = () => {
-    const effCols = isHalfWidth ? Math.min(effectiveCols, 2) : effectiveCols;
+    const inCardGrid = cardColumns != null;
+    const effCols = inCardGrid ? Math.min(effectiveCols, 2) : effectiveCols;
     const gridColMap: Record<number, string> = {
       2: "grid-cols-2",
       3: "grid-cols-2 sm:grid-cols-3",
       4: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4",
       5: "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5",
     };
-    const gridClass: string = gridColMap[effCols] ?? "grid-cols-2 sm:grid-cols-3";
+    // card-quarter cards shrink to ~25% at lg — drop to a single column there.
+    const gridClass: string =
+      inCardGrid && cardColumns >= 4
+        ? "grid-cols-2 lg:grid-cols-1"
+        : (gridColMap[effCols] ?? "grid-cols-2 sm:grid-cols-3");
     return (
       <div className={`grid ${gridClass} ${gapClass}`}>
         {normalizedImages.map((image, index) => renderImage(image, index))}
@@ -410,7 +417,7 @@ export default function EnhancedGallerySection({
         />
         {currentImage.caption && (
           <figcaption className="mt-4 text-white/90 text-center text-sm max-w-2xl px-4">
-            {currentImage.caption}
+            {decodeEntities(currentImage.caption)}
           </figcaption>
         )}
       </figure>

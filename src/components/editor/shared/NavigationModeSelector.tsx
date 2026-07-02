@@ -176,7 +176,17 @@ export function NavigationModeSelector({
             <SelectTrigger className="h-9">
               <SelectValue
                 placeholder={navigationMode === "page" ? "Top level (none)" : "Select parent..."}
-              />
+              >
+                {(value) => {
+                  // base-ui renders the raw value by default; resolve it to the
+                  // parent section's name so the trigger shows a label, not a UUID.
+                  const parent = parentCandidates.find((s) => s.id === value);
+                  if (!parent) {
+                    return navigationMode === "page" ? "Top level (none)" : "Select parent...";
+                  }
+                  return parent.label;
+                }}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               {navigationMode === "page" && (
@@ -272,7 +282,15 @@ export function NavigationModeSelector({
                 }}
               >
                 <SelectTrigger className="h-9">
-                  <SelectValue placeholder="Select parent page..." />
+                  <SelectValue placeholder="Select parent page...">
+                    {(value) => {
+                      // Resolve the stored UUID to the parent page's name + slug
+                      // (base-ui would otherwise show the raw value/UUID).
+                      const parent = hiddenParentCandidates.find((s) => s.id === value);
+                      if (!parent) return "Select parent page...";
+                      return `${parent.label} (/${parent.page_slug ?? ""})`;
+                    }}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {hiddenParentCandidates.map((s) => (

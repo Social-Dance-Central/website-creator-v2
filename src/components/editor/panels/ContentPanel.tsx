@@ -22,6 +22,9 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { ColorPickerPopover } from "@/components/editor/shared/ColorPickerPopover";
+import { ImageUpload } from "@/components/editor/shared/ImageUpload";
+import { VideoUpload } from "@/components/editor/shared/VideoUpload";
+import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { hslToHex } from "@/lib/colors";
@@ -63,6 +66,8 @@ export function ContentPanel({ page, storeApi }: ContentPanelProps) {
   const up = (updates: Partial<Page>) => {
     storeApi.getState().updatePage(updates);
   };
+
+  const bgType = page.hero_background_type ?? "image";
 
   // Translatable text fields: read the active language's value, write to the
   // page field on default or the `translations` slice on a non-default language.
@@ -207,18 +212,14 @@ export function ContentPanel({ page, storeApi }: ContentPanelProps) {
                 size="md"
               />
             </div>
+            <p className="text-xs text-muted-foreground">
+              **bold**, *italic*, [link](url)
+            </p>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="tagline">Tagline</Label>
-            <div className="flex items-center gap-2">
-              <Input
-                id="tagline"
-                value={tv("tagline")}
-                onChange={(e) => { setT("tagline", e.target.value); }}
-                placeholder="An unforgettable experience"
-                className="flex-1"
-              />
+            <div className="flex items-center justify-between">
+              <Label>Tagline</Label>
               <ColorPickerPopover
                 value={page.hero_tagline_color || undefined}
                 defaultColor="#FFFFFF"
@@ -228,6 +229,13 @@ export function ContentPanel({ page, storeApi }: ContentPanelProps) {
                 size="md"
               />
             </div>
+            <RichTextEditor
+              content={tv("tagline")}
+              onChange={(html) => { setT("tagline", html); }}
+              minHeight="90px"
+              pageId={page.id}
+              themeTextColor={toHexDefault(effectiveColors.text)}
+            />
           </div>
 
           <div className="space-y-2">
@@ -311,24 +319,40 @@ export function ContentPanel({ page, storeApi }: ContentPanelProps) {
             </Select>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="hero_image">Hero Image URL</Label>
-            <Input
-              id="hero_image"
-              value={page.hero_image ?? ""}
-              onChange={(e) => { up({ hero_image: e.target.value }); }}
-              placeholder="https://..."
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="hero_video">Hero Video URL</Label>
-            <Input
-              id="hero_video"
+          {bgType === "video" ? (
+            <VideoUpload
+              label="Hero Video"
               value={page.hero_video ?? ""}
-              onChange={(e) => { up({ hero_video: e.target.value }); }}
-              placeholder="https://..."
+              onChange={(url) => { up({ hero_video: url }); }}
+              pageId={page.id}
             />
+          ) : (
+            <ImageUpload
+              label="Hero Image"
+              value={page.hero_image ?? ""}
+              onChange={(url) => { up({ hero_image: url }); }}
+              pageId={page.id}
+            />
+          )}
+
+          {/* Background blur — numeric 0–20px slider */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <Label>Background Blur</Label>
+              <span className="text-xs text-muted-foreground">
+                {page.hero_blur ?? 0}px
+              </span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={20}
+              step={1}
+              value={page.hero_blur ?? 0}
+              onChange={(e) => { up({ hero_blur: Number(e.target.value) }); }}
+              className="w-full"
+            />
+            <p className="text-xs text-muted-foreground">Soften the hero background (0 = no blur)</p>
           </div>
         </AccordionContent>
       </AccordionItem>

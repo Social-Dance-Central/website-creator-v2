@@ -2,11 +2,23 @@ import type { ReactNode } from "react";
 import { Pencil } from "lucide-react";
 import { toCSS } from "@/lib/colors";
 import { useScrollReveal } from "@/hooks/public/use-scroll-reveal";
+import { isCardGridLayout } from "@/lib/section-layout-matrix";
+import type { SectionLayout } from "@/types";
 import { SectionDivider } from "./SectionDivider";
+
+// Per-layout card width as full literal class strings — Tailwind only generates
+// classes it can see verbatim, so these can't be computed at runtime.
+// Responsive: mobile 1-up → sm 2-up → lg full N-up. The calc() subtracts a share
+// of the flex gap (sm:gap-4 / md:gap-6) so cards don't overflow the row.
+const CARD_GRID_WIDTH_CLASS: Record<string, string> = {
+  "card-half": "w-full sm:w-[calc(50%-12px)]",
+  "card-third": "w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]",
+  "card-quarter": "w-full sm:w-[calc(50%-12px)] lg:w-[calc(25%-18px)]",
+};
 
 interface SectionWrapperProps {
   id: string;
-  layout: "card" | "card-half" | "full-width";
+  layout: SectionLayout;
   backgroundType: "default" | "solid" | "gradient" | "image" | "video";
   backgroundColor?: string;
   gradientStart?: string;
@@ -28,6 +40,12 @@ interface SectionWrapperProps {
   cardEffectStyle?: string;
   /** Card chrome style: default (bordered) or borderless */
   cardStyle?: "default" | "borderless";
+  /** Grid-item span class for card-grid layouts (e.g. "sm:col-span-2"). When set,
+   *  the parent CSS Grid owns track sizing so this replaces the fixed width class. */
+  gridSpanClass?: string;
+  /** Editor-only overlay anchored to the card's outer box (e.g. a resize handle);
+   *  card-grid layouts only. */
+  gridOverlay?: ReactNode;
   /** Preview mode — shows edit button on hover */
   isPreview?: boolean;
   /** Callback when edit button is clicked in preview mode */
@@ -110,6 +128,8 @@ export function SectionWrapper({
   dividerIntensity,
   cardEffectStyle,
   cardStyle = "default",
+  gridSpanClass,
+  gridOverlay,
   isPreview = false,
   onEditSection,
   onClick,
@@ -178,12 +198,16 @@ export function SectionWrapper({
     (backgroundType === "image" && !!backgroundImage) || backgroundType === "video";
   const groupClass = isPreview && onEditSection ? "group" : "";
 
-  if (layout === "card-half") {
+  if (isCardGridLayout(layout)) {
+    // In a CSS-grid row the parent owns column sizing, so a `col-span` class
+    // positions the card; otherwise fall back to the legacy fixed-width class.
+    const widthClass =
+      gridSpanClass ?? CARD_GRID_WIDTH_CLASS[layout] ?? "w-full sm:w-[calc(50%-12px)]";
     return (
       <div
         ref={scrollRef}
         id={`section-${id}`}
-        className={`w-full sm:w-[calc(50%-12px)] scroll-mt-16 ${scrollClass} ${groupClass} ${onClick ? "cursor-pointer" : ""}`}
+        className={`relative ${widthClass} scroll-mt-16 ${scrollClass} ${groupClass} ${onClick ? "cursor-pointer" : ""}`}
         onClick={onClick}
       >
         <div
@@ -215,6 +239,7 @@ export function SectionWrapper({
           {!isBorderless && videoEl}
           <div className="relative z-[2]">{children}</div>
         </div>
+        {gridOverlay}
       </div>
     );
   }

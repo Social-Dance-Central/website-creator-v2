@@ -26,10 +26,11 @@ import { EditorSidebar } from "./EditorSidebar";
 import { LivePreview } from "./LivePreview";
 import { EditorStatusBar } from "./EditorStatusBar";
 import { BackupRecoveryDialog } from "./BackupRecoveryDialog";
+import { AddSectionDialog } from "./AddSectionDialog";
 import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
 import type { EditorStoreApi } from "@/store";
 import type { BackupEntry } from "@/lib/backup";
-import type { Page } from "@/types";
+import type { Page, Section, SectionType } from "@/types";
 import type { PageSummary } from "@/lib/supabase/queries";
 
 // Sidebar sizing constants
@@ -78,6 +79,12 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
   const [focusSectionId, setFocusSectionId] = useState<string | null>(null);
   const [isPublishing, setIsPublishing] = useState(false);
   const [recoverableBackup, setRecoverableBackup] = useState<BackupEntry | null>(null);
+  // Pending "+"-gap insertion: which section to insert after, plus any envelope
+  // overrides (e.g. sub-page child linkage). null = picker dialog closed.
+  const [addGap, setAddGap] = useState<{
+    afterSectionId: string;
+    overrides?: Partial<Section>;
+  } | null>(null);
 
   // Export / publish
   const { startExport, isExporting, status: exportStatus, result: exportResult } = useExport();
@@ -148,10 +155,14 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
     if (!backup) return;
     if (!isBackupNewer(backup, page.updated_at ?? null)) return;
     // Skip when the backup's content matches the saved version — there are no
-    // real changes to recover, so showing the dialog would just be noise.
-    if (JSON.stringify(backup.sections) === JSON.stringify(page.sections ?? [])) {
-      return;
-    }
+    // real changes to recover, so showing the dialog would just be noise. Full
+    // backups compare the whole page (palette/hero/SEO + sections); normalized
+    // legacy backups carry only sections (no id), so compare just those.
+    const isLegacy = (backup.page as Partial<Page>).id === undefined;
+    const matchesSaved = isLegacy
+      ? JSON.stringify(backup.page.sections ?? []) === JSON.stringify(page.sections ?? [])
+      : JSON.stringify(backup.page) === JSON.stringify(page);
+    if (matchesSaved) return;
     setRecoverableBackup(backup);
   }, [page?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -183,6 +194,42 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
   const handleFocusHandled = useCallback(() => {
     setFocusSectionId(null);
   }, []);
+
+  // Resize handle in the preview committed a new card span (1 or 2 slots).
+  const handleCardSpanChange = useCallback(
+    (sectionId: string, span: 1 | 2) => {
+      storeApi.getState().updateSection(sectionId, { card_span: span });
+    },
+    [storeApi],
+  );
+
+  // Clicking a "+" gap in the preview opens the section-type picker, remembering
+  // where (and with what overrides) the new section should be inserted.
+  const handleAddSectionAfter = useCallback(
+    (afterSectionId: string, overrides?: Partial<Section>) => {
+      setAddGap({ afterSectionId, overrides });
+    },
+    [],
+  );
+
+  const handleGapAdd = useCallback(
+    (type: SectionType) => {
+      if (!addGap) return;
+      const { afterSectionId, overrides } = addGap;
+      storeApi.getState().addSection(type, afterSectionId, overrides);
+      // Focus + expand the freshly inserted section in the sidebar. It now sits
+      // immediately after the gap's anchor section.
+      const sections = storeApi.getState().page?.sections ?? [];
+      const anchorIdx = sections.findIndex((s) => s.id === afterSectionId);
+      const newId = anchorIdx !== -1 ? sections[anchorIdx + 1]?.id : undefined;
+      if (newId) {
+        setActiveSectionId(newId);
+        setFocusSectionId(newId);
+      }
+      setAddGap(null);
+    },
+    [addGap, storeApi, setActiveSectionId],
+  );
 
   const handleSave = useCallback(async () => {
     await savePage();
@@ -242,9 +289,12 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
 
   const handleRestoreBackup = useCallback(() => {
     if (!recoverableBackup) return;
+    // Merge the backup snapshot onto the current page. A full backup overrides
+    // palette/hero/SEO/styles + sections; a normalized legacy backup carries only
+    // sections, so the merge restores just those (as it did before).
     storeApi.getState().setPage({
       ...(page ?? ({} as Page)),
-      sections: recoverableBackup.sections,
+      ...recoverableBackup.page,
     });
     setRecoverableBackup(null);
   }, [recoverableBackup, page, storeApi]);
@@ -329,6 +379,8 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
                 page={page}
                 activeSectionId={activeSectionId}
                 onSectionClick={handlePreviewSectionClick}
+                onAddSectionAfter={handleAddSectionAfter}
+                onCardSpanChange={handleCardSpanChange}
               />
             </ResizablePanel>
           </ResizablePanelGroup>
@@ -341,12 +393,21 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
             page={page}
             activeSectionId={activeSectionId}
             onSectionClick={handlePreviewSectionClick}
+            onAddSectionAfter={handleAddSectionAfter}
+            onCardSpanChange={handleCardSpanChange}
           />
         </div>
       </div>
 
       {/* Bottom status bar (desktop) */}
       <EditorStatusBar saveStatus={saveStatus} lastSavedAt={lastSavedAt} />
+
+      {/* Section-type picker for the preview "+" gaps */}
+      <AddSectionDialog
+        open={addGap !== null}
+        onOpenChange={(v) => { if (!v) setAddGap(null); }}
+        onAdd={handleGapAdd}
+      />
 
       {/* Backup recovery dialog */}
       <BackupRecoveryDialog

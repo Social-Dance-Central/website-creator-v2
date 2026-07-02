@@ -61,6 +61,9 @@ Railway does **not** share env vars across services — set them on each.
 
 ## Gotchas (the expensive ones)
 
+### Railway's build context is missing `package-lock.json` → pin build-critical deps exactly
+Railway's railpack build runs `npm install` (not `npm ci`) and the **lockfile does not reach the build context** (logs show only `copy package.json` / `"No package manager inferred"`). So a caret range resolves to the **newest** published version at build time, which can differ from what's pinned locally — `package.json` version ranges are the only lever that reaches Railway. This bit us when `"vite": "^8.0.4"` floated to a newer 8.x on Railway whose Rolldown alias resolution differed from the locally-pinned build. Remedy: **pin build-critical deps to an exact version** (e.g. `"vite": "8.0.8"`). Same applies to the **exported** sites — their `package.json` is generated and also installed lockfile-less, so keep the export's `vite` (and other build-critical) pins exact in `templates/scaffold.ts`. (If a Railway build fails only *after* a dep floated, suspect this before suspecting the code — verify by building the exact committed tree in a clean `node:24` container.)
+
 ### `DATABASE_URL` must be the Supabase **session pooler**, and identical on both services
 - Use `postgresql://postgres.<ref>:<password>@aws-<n>-<region>.pooler.supabase.com:5432/postgres` (**session** mode, port 5432 on the pooler host).
 - **Not** the direct connection (`db.<ref>.supabase.co:5432`) — it's IPv6-only and times out from Railway with `connect ETIMEDOUT …:5432` (Cloudflare IPs).
@@ -90,13 +93,39 @@ The worker can't call `get_full_page` itself — it's `SECURITY DEFINER` and `RA
 ### The static export generator must stay in sync with the app's structure
 The generator (`server/worker/services/{webapp-generator,file-collector,media-embedder}.ts` + `templates/scaffold.ts`) produces a standalone Vite/React app. It was ported from the v1 editor, so drift between it and the live app silently breaks the **exported** build (not the editor's):
 - **Dependencies** = the root `package.json` deps **minus** `EDITOR_ONLY_DEPENDENCIES` (a denylist in `scaffold.ts`). A runtime dep the export needs that's wrongly on the denylist → missing in the export. Conversely, a new dep used by a *public* component must exist in the root `package.json` (e.g. `date-fns`) to flow through.
-- **Collected files**: the file-collector only gathers specific trees — `src/components/{public,ui,shared}`, `src/lib/public` + an explicit `ROOT_LIB_FILES` allowlist, `src/hooks/public`, `src/constants`, `src/types`. A public component importing from anywhere else won't be bundled. **Every collected file must be export-safe** — no `@supabase/*`, `zustand`, `immer`, `@tanstack/*`, `@/store` imports (`applyImportTransforms` only strips Supabase imports).
+- **Collected files**: the file-collector only gathers specific trees — `src/components/{public,ui,shared}`, `src/lib/public` + an explicit `ROOT_LIB_FILES` allowlist, `src/hooks/public`, `src/constants`, `src/types`, plus a `SHARED_REGISTRY_FILES` allowlist of frontend-safe `server/shared/*` modules emitted under `src/shared/` (see "`@shared/*` imports" below). A public component importing from anywhere else won't be bundled. **Every collected file must be export-safe** — no `@supabase/*`, `zustand`, `immer`, `@tanstack/*`, `@/store` imports (`applyImportTransforms` strips Supabase imports and rewrites the `@shared/` alias).
 - The scaffold targets **Tailwind v4** (`@tailwindcss/vite` plugin; no `postcss.config`/`tailwind.config`), **react-router v7** (import from `react-router`, not `react-router-dom`), `Toaster` from `sonner`, and renders pages via the real `PublicLanding`/`SectionPagePreview` components.
 - The exported build is **`vite build` only** (no `tsc`) — the static site doesn't need type-checking.
 - FAQ/Breadcrumb JSON-LD is currently dropped (no v2 `seo/StructuredData` component); site/org/event and blog-post JSON-LD are still emitted.
 
+#### Exported sites ship their own deploy config — there is **no `railway.toml`** in an export
+The repo's `railway.toml` / `railway.worker.toml` configure **this** project's web/worker services; they are **not** copied into exported sites. Each export is a self-contained Vite app whose deploy config is generated from `templates/scaffold.ts`:
+- **`railpack.json`** (`RAILPACK_JSON`) — the builder config Railway reads for the exported repo: `provider: node`, `node: 24`, build step `["npm run build", "npm prune --omit=dev"]`.
+- **`package.json`** (`generatePackageJson`) — `build: "vite build"`, `start: "node server.js"`, `preview: "vite preview"`.
+- `vite.config.ts`, `tsconfig.json`, `tsconfig.node.json`, `server.js`, `src/main.tsx`, `src/lib/site-config.ts`.
+
+So the exported site builds via `npm run build` → **`vite build`**. To change how exported pages build/deploy, edit those scaffold constants — **not** the repo's `railway.toml`.
+
+#### `@shared/*` imports: the export only knows `@` → `src/`
+The **editor** resolves `@shared/*` to `server/shared/` via a Vite alias in the repo's `vite.config.ts`. The **export scaffold's** `vite.config.ts`/`tsconfig.json` define **only** `@` → `src/` — there is no `@shared` alias, and `server/shared/` is **not** a collected tree. So a collected `src/` file that imports `@shared/*` ships a dangling import and the exported `vite build` dies with:
+
+```
+[vite]: Rolldown failed to resolve import "@shared/color-tokens" from "src/hooks/public/use-effective-colors.ts".
+```
+
+This is an **export-only** failure — the editor builds fine because it has the alias. **It bit us with the colors** (PR #154 collapsed the color tokens into `server/shared/color-tokens.ts`; `src/hooks/public/use-effective-colors.ts` — which *is* collected — then imported the value `COLOR_TOKENS` from `@shared/color-tokens`, but the file was never collected → every published site failed to build). Note the inverse risk too: an editor-vs-export **color mismatch** if the export silently fell back to a stale/duplicated token list instead of the shared registry — keeping the single `server/shared/color-tokens.ts` as the source for both sides is what prevents that drift.
+
+How the export now handles it (`file-collector.ts` + `webapp-generator.ts`):
+- **`applyImportTransforms` rewrites `@shared/` → `@/shared/`** so the import resolves through the `@` alias the export already ships (no scaffold change).
+- **`collectSharedRegistryFiles`** copies an allowlist of **frontend-safe, dependency-free** `server/shared/*` modules (currently just `color-tokens.ts`) to `src/shared/*`. **Never** add server-only modules (`env`, `r2-media`, `page-adapter`, `github-auth`, server-coupled `types`) to that allowlist — they'd drag server deps into the static bundle.
+- A module is only addable if it's pure/browser-safe. `color-tokens.ts` is intentionally **dependency-free** (it must not import `SDC_DEFAULTS` from `src/`), which is exactly why it can live in `server/shared/` and be shipped to both the editor and the export.
+
+> **Rule of thumb:** anything the **public** renderers (`PublicLanding`, `SectionPagePreview`, collected hooks/components) import from `@shared/*` must be added to `SHARED_REGISTRY_FILES`. If it isn't export-safe, it doesn't belong in the public render path.
+
 #### Validating export changes locally
-Generate a sample export and build it before shipping:
+**Automated guard (runs in CI):** `server/worker/services/__tests__/export-import-resolution.test.ts` runs the real `generateWebapp`, type-strips every exported `.ts/.tsx` with esbuild, and asserts (a) every runtime `@/...` import resolves to a file that is **also** collected, and (b) **no `@shared/...` specifier survives** into exported runtime code. This is the net that catches "collected file imports an uncollected module" — the failure mode behind both the `section-layout-matrix` and `@shared/color-tokens` incidents. Run it with `npx vitest run export-import-resolution`. If you add a `@shared/*` import to a public file, this test fails until you add the module to `SHARED_REGISTRY_FILES`.
+
+**Full build check** (catches more than import resolution — Tailwind, types, dep versions): generate a sample export and build it.
 ```js
 // scratch harness (do not commit): run with `npx tsx`
 import { generateWebapp } from "./server/worker/services/webapp-generator.ts";
@@ -116,6 +145,7 @@ A clean `dist/` with 0 TS errors means the export is structurally complete.
 | Job stuck at `pushing`, no logs | push interrupted by a redeploy | pg-boss retries after expiry; let deploys settle |
 | `Resource not accessible by integration` / "Repository … not found" | repo doesn't exist (App can't create it) | create the repo in the org first; check the green ✓ |
 | Exported repo's build fails (`TS2307`, missing module) | export generator out of sync with app structure | see "static export generator" above; validate locally |
+| Exported build: `Rolldown failed to resolve import "@shared/…"` | a collected public file imports `@shared/*`; the export has no `@shared` alias and the module wasn't collected | add it to `SHARED_REGISTRY_FILES` (file-collector) if export-safe; the `@shared/` → `@/shared/` rewrite + guard test handle the rest. See "`@shared/*` imports" above |
 | Published site renders header/footer but an **empty body** (no hero/sections) | export fetched only the `pages_v2` row, not the sections table | the worker must assemble the full page — see "The export must assemble the FULL page" above |
 
 ## Public site serving: export-only (no live DB reads)

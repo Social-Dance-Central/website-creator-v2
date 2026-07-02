@@ -1,4 +1,5 @@
 import { createEditorStore } from "@/store/editor-store";
+import { DEFAULT_SECTION_LABELS } from "@/constants/defaults";
 import type { Page } from "@/types";
 
 function createTestPage(sectionCount = 3): Page {
@@ -64,6 +65,25 @@ describe("editor-store", () => {
       expect(sections).toHaveLength(4);
       expect(sections[1]?.type).toBe("video");
       expect(sections[1]?.sort_order).toBe(1);
+    });
+
+    it("inserts after a section and applies envelope overrides", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(3));
+      const firstId = store.getState().page!.sections![0]!.id;
+      store.getState().addSection("video", firstId, {
+        navigation_mode: "hidden",
+        hidden_location: "parent",
+        hidden_parent_id: firstId,
+      });
+      const sections = store.getState().page?.sections ?? [];
+      expect(sections).toHaveLength(4);
+      const inserted = sections[1];
+      expect(inserted?.type).toBe("video");
+      expect(inserted?.sort_order).toBe(1);
+      expect(inserted?.navigation_mode).toBe("hidden");
+      expect(inserted?.hidden_location).toBe("parent");
+      expect(inserted?.hidden_parent_id).toBe(firstId);
     });
 
     it("marks saveStatus dirty", () => {
@@ -163,6 +183,82 @@ describe("editor-store", () => {
       const id = store.getState().page!.sections![0]!.id;
       store.getState().updateSection(id, { label: "X" });
       expect(store.getState().saveStatus).toBe("dirty");
+    });
+  });
+
+  describe("changeSectionType", () => {
+    it("changes the type and resets content to an empty object", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage());
+      const id = store.getState().page!.sections![0]!.id;
+      store.getState().changeSectionType(id, "gallery");
+      const section = store.getState().page!.sections!.find((s) => s.id === id);
+      expect(section?.type).toBe("gallery");
+      expect(section?.content).toEqual({});
+    });
+
+    it("clamps a layout the new type does not allow", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage());
+      const id = store.getState().page!.sections![0]!.id;
+      // `about` allows card-half; `form` is wide-only, so it must fall back to "card".
+      store.getState().updateSection(id, { layout: "card-half" });
+      store.getState().changeSectionType(id, "form");
+      const section = store.getState().page!.sections!.find((s) => s.id === id);
+      expect(section?.layout).toBe("card");
+    });
+
+    it("keeps a layout the new type still allows", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage());
+      const id = store.getState().page!.sections![0]!.id;
+      // Both `about` and `gallery` allow card-half, so it is preserved.
+      store.getState().updateSection(id, { layout: "card-half" });
+      store.getState().changeSectionType(id, "gallery");
+      const section = store.getState().page!.sections!.find((s) => s.id === id);
+      expect(section?.layout).toBe("card-half");
+    });
+
+    it("relabels when the label was the old type's default", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage());
+      const id = store.getState().page!.sections![0]!.id;
+      store.getState().updateSection(id, { label: DEFAULT_SECTION_LABELS.about });
+      store.getState().changeSectionType(id, "gallery");
+      const section = store.getState().page!.sections!.find((s) => s.id === id);
+      expect(section?.label).toBe(DEFAULT_SECTION_LABELS.gallery);
+    });
+
+    it("preserves a custom label across the type change", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage());
+      const id = store.getState().page!.sections![0]!.id;
+      store.getState().updateSection(id, { label: "My Custom Title" });
+      store.getState().changeSectionType(id, "gallery");
+      const section = store.getState().page!.sections!.find((s) => s.id === id);
+      expect(section?.label).toBe("My Custom Title");
+    });
+
+    it("marks saveStatus dirty", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage());
+      const id = store.getState().page!.sections![0]!.id;
+      store.getState().markSaved();
+      store.getState().changeSectionType(id, "gallery");
+      expect(store.getState().saveStatus).toBe("dirty");
+    });
+
+    it("is a no-op when the new type equals the current type", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage());
+      const id = store.getState().page!.sections![0]!.id;
+      const before = store.getState().page!.sections!.find((s) => s.id === id);
+      const contentBefore = before?.content;
+      store.getState().markSaved();
+      store.getState().changeSectionType(id, "about");
+      const after = store.getState().page!.sections!.find((s) => s.id === id);
+      expect(after?.content).toEqual(contentBefore);
+      expect(store.getState().saveStatus).toBe("clean");
     });
   });
 

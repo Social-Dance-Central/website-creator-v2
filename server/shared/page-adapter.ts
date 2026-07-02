@@ -20,6 +20,8 @@
  * editor and worker.
  */
 
+import { COLOR_DB_KEYS } from "./color-tokens.js";
+
 // ---------------------------------------------------------------------------
 // DB-side types (raw rows returned by Supabase / RPCs)
 // ---------------------------------------------------------------------------
@@ -131,6 +133,7 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     content: db.content,
     // Extract from design jsonb
     card_style: design["card_style"],
+    card_span: design["card_span"],
     title_alignment: design["title_alignment"],
     title_color: design["title_color"],
     subtitle_color: design["subtitle_color"],
@@ -235,26 +238,10 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     seo_description: settings?.meta_description ?? undefined,
     seo_image: settings?.og_image_url ?? undefined,
 
-    // Settings jsonb — colors
-    color_primary: settingsJsonb["color_primary"] as string | undefined,
-    color_secondary: settingsJsonb["color_secondary"] as string | undefined,
-    color_accent: settingsJsonb["color_accent"] as string | undefined,
-    color_background: settingsJsonb["color_background"] as string | undefined,
-    color_surface: settingsJsonb["color_surface"] as string | undefined,
-    color_text: settingsJsonb["color_text"] as string | undefined,
-    color_text_secondary: settingsJsonb["color_text_secondary"] as string | undefined,
-    color_heading: settingsJsonb["color_heading"] as string | undefined,
-    color_card: settingsJsonb["color_card"] as string | undefined,
-    color_card_text: settingsJsonb["color_card_text"] as string | undefined,
-    color_nav: settingsJsonb["color_nav"] as string | undefined,
-    color_nav_text: settingsJsonb["color_nav_text"] as string | undefined,
-    color_footer: settingsJsonb["color_footer"] as string | undefined,
-    color_border: settingsJsonb["color_border"] as string | undefined,
-    color_gradient_end: settingsJsonb["color_gradient_end"] as string | undefined,
-    color_glow: settingsJsonb["color_glow"] as string | undefined,
-    color_hero_overlay: settingsJsonb["color_hero_overlay"] as string | undefined,
-    color_button_text: settingsJsonb["color_button_text"] as string | undefined,
-    color_link: settingsJsonb["color_link"] as string | undefined,
+    // Settings jsonb — colors (keys from the shared color-token registry)
+    ...Object.fromEntries(
+      COLOR_DB_KEYS.map((k) => [k, settingsJsonb[k] as string | undefined]),
+    ),
 
     // Typography
     font_heading: settingsJsonb["font_heading"] as string | undefined,
@@ -271,11 +258,19 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     card_effect_style: settingsJsonb["card_effect_style"] as string | undefined,
     gradient_direction: settingsJsonb["gradient_direction"] as string | undefined,
     button_style: settingsJsonb["button_style"] as string | undefined,
+    button_gradient_start: settingsJsonb["button_gradient_start"] as string | undefined,
+    button_gradient_end: settingsJsonb["button_gradient_end"] as string | undefined,
 
     // Main CTA
     main_cta_label: settingsJsonb["main_cta_label"] as string | undefined,
     main_cta_target: settingsJsonb["main_cta_target"] as string | undefined,
     main_cta_type: settingsJsonb["main_cta_type"] as string | undefined,
+
+    // Secondary hero CTA
+    secondary_cta_label: settingsJsonb["secondary_cta_label"] as string | undefined,
+    secondary_cta_target: settingsJsonb["secondary_cta_target"] as string | undefined,
+    secondary_cta_type: settingsJsonb["secondary_cta_type"] as string | undefined,
+    show_hero_buttons: settingsJsonb["show_hero_buttons"] as boolean | undefined,
 
     // Bottom CTA
     show_bottom_cta: settingsJsonb["show_bottom_cta"] as boolean | undefined,

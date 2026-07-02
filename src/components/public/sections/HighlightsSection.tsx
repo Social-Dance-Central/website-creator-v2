@@ -8,7 +8,8 @@ interface HighlightItem {
 
 interface HighlightsSectionProps {
   highlights?: unknown[];
-  isHalfWidth?: boolean;
+  /** Cards in the card-grid row (2/3/4) when rendered inside one; undefined when full-width. */
+  cardColumns?: number;
   displayMode?: string;
   alignment?: string;
 }
@@ -25,7 +26,7 @@ function toHighlightItem(item: unknown): HighlightItem | null {
 
 export default function HighlightsSection({
   highlights = [],
-  isHalfWidth = false,
+  cardColumns,
   displayMode,
   alignment = "left",
 }: HighlightsSectionProps) {
@@ -70,7 +71,7 @@ export default function HighlightsSection({
               <SafeHtml
                 html={highlight.text}
                 mode="permissive"
-                className="prose prose-sm max-w-none prose-strong:text-inherit prose-em:text-inherit prose-hr:border-current min-w-0 break-words [overflow-wrap:anywhere] [&>p]:m-0 [&>ul]:m-0 [&>ul]:pl-4 [&>ol]:m-0 [&>ol]:pl-4 flex-1"
+                className="rich-text prose prose-sm max-w-none prose-strong:text-inherit prose-em:text-inherit prose-hr:border-current min-w-0 break-words [overflow-wrap:anywhere] [&>p]:m-0 [&>ul]:m-0 [&>ul]:pl-4 [&>ol]:m-0 [&>ol]:pl-4 flex-1"
               />
             </div>
           );
@@ -86,9 +87,12 @@ export default function HighlightsSection({
         ? "justify-end"
         : "justify-start";
 
-  const itemWidthClass = isHalfWidth
-    ? "w-full md:w-[calc(50%-0.5rem)]"
-    : "w-full md:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.67rem)]";
+  const itemWidthClass =
+    cardColumns == null
+      ? "w-full md:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.67rem)]"
+      : cardColumns >= 4
+        ? "w-full md:w-[calc(50%-0.5rem)] lg:w-full"
+        : "w-full md:w-[calc(50%-0.5rem)]";
 
   return (
     <div className={`flex flex-wrap gap-4 ${justifyClass}`}>
@@ -108,7 +112,7 @@ export default function HighlightsSection({
             <SafeHtml
               html={highlight.text}
               mode="permissive"
-              className="prose prose-sm max-w-none prose-strong:text-inherit prose-em:text-inherit prose-hr:border-current min-w-0 break-words [overflow-wrap:anywhere] [&>p]:m-0"
+              className="rich-text prose prose-sm max-w-none prose-strong:text-inherit prose-em:text-inherit prose-hr:border-current min-w-0 break-words [overflow-wrap:anywhere] [&>p]:m-0"
             />
           </div>
         );

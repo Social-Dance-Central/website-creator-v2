@@ -2,14 +2,6 @@ import type React from "react";
 import { Button } from "@/components/ui/button";
 import type { CtaAnchorProps } from "@/lib/public/cta-link";
 
-/** Link structure for hero secondary CTA */
-export interface HeroLink {
-  label: string;
-  target: string;
-  type: string;
-  showInHero?: boolean;
-}
-
 interface HeroCTAButtonsProps {
   mainCtaLabel?: string | null;
   /** Anchor props for the main CTA (null when there is no usable target). */
@@ -17,7 +9,8 @@ interface HeroCTAButtonsProps {
   getCtaAnimationClass: () => string;
   getAnimationSpeedClass: () => string;
   getButtonStyle: () => React.CSSProperties;
-  heroLink?: HeroLink;
+  /** Label for the optional secondary CTA (omit/empty to hide it). */
+  secondaryCtaLabel?: string | null;
   /** Anchor props for the secondary CTA. */
   secondaryAnchor?: CtaAnchorProps | null;
   centered?: boolean;
@@ -29,7 +22,7 @@ export function HeroCTAButtons({
   getCtaAnimationClass,
   getAnimationSpeedClass,
   getButtonStyle,
-  heroLink,
+  secondaryCtaLabel,
   secondaryAnchor,
   centered = true,
 }: HeroCTAButtonsProps) {
@@ -48,15 +41,14 @@ export function HeroCTAButtons({
         </Button>
       )}
 
-      {heroLink && (
+      {secondaryCtaLabel && (
         <Button
           size="lg"
-          variant="outline"
           render={secondaryAnchor ? <a {...secondaryAnchor} /> : undefined}
-          className="text-lg px-6 sm:px-8 py-6 bg-white/10 backdrop-blur-sm text-white border-white/30 hover:bg-white/20 max-w-full whitespace-normal text-center"
-          style={{ animationDelay: "0.5s" }}
+          className={`text-lg px-6 sm:px-8 py-6 shadow-elegant max-w-full whitespace-normal text-center ${getCtaAnimationClass()} ${getAnimationSpeedClass()}`}
+          style={{ ...getButtonStyle(), animationDelay: "0.5s" }}
         >
-          {heroLink.label}
+          {secondaryCtaLabel}
         </Button>
       )}
     </div>

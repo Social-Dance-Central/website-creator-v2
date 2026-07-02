@@ -5,6 +5,7 @@ import {
   rpcResponseToAppPage as sharedRpcResponseToAppPage,
 } from "@shared/page-adapter";
 import type { DbSection, RpcFullPage } from "@shared/page-adapter";
+import { COLOR_DB_KEYS } from "@shared/color-tokens";
 
 // Re-export the DB-side interfaces so existing editor importers keep working.
 // The implementation + types are single-sourced in server/shared/page-adapter.ts.
@@ -66,6 +67,7 @@ export function appSectionToDb(section: Section): DbSectionForSave {
   const design: Record<string, unknown> = {};
   const designFields = [
     "card_style",
+    "card_span",
     "title_alignment",
     "title_color",
     "subtitle_color",
@@ -154,16 +156,14 @@ export function appPageToDbWrites(appPage: Page): PageDbWrites {
   // Pack settings jsonb
   const settingsJsonb: Record<string, unknown> = {};
   const settingsFields = [
-    "color_primary", "color_secondary", "color_accent", "color_background",
-    "color_surface", "color_text", "color_text_secondary", "color_heading",
-    "color_card", "color_card_text", "color_nav", "color_nav_text",
-    "color_footer", "color_border",
-    "color_gradient_end", "color_glow", "color_hero_overlay", "color_button_text", "color_link",
+    // Color keys come from the shared color-token registry (single source of truth).
+    ...COLOR_DB_KEYS,
     "font_heading", "font_body",
     "animation_style", "animation_speed", "cta_animation_type", "section_animation_type",
     "card_border_radius", "card_shadow_intensity", "card_glow_enabled", "card_effect_style",
-    "gradient_direction", "button_style",
+    "gradient_direction", "button_style", "button_gradient_start", "button_gradient_end",
     "main_cta_label", "main_cta_target", "main_cta_type",
+    "secondary_cta_label", "secondary_cta_target", "secondary_cta_type", "show_hero_buttons",
     "show_bottom_cta", "bottom_cta_label", "bottom_cta_target", "bottom_cta_type",
     "bottom_cta_heading", "bottom_cta_description", "bottom_cta_bg_type",
     "bottom_cta_bg_color", "bottom_cta_bg_gradient_start", "bottom_cta_bg_gradient_end",
@@ -195,6 +195,10 @@ export function appPageToDbWrites(appPage: Page): PageDbWrites {
       nav_mode: undefined, // nav_mode lives in page but not exposed as a flat field in Page schema
       nav_links: undefined,
       social_links: appPage.social_links,
+      // custom_css / custom_head_html are not part of the Page schema and are not
+      // edited here. Sent as undefined (omitted from the RPC payload) so the
+      // COALESCE-guarded save_full_page leaves the stored columns unchanged
+      // rather than NULLing them on every save.
       custom_css: undefined,
       custom_head_html: undefined,
       default_locale: appPage.default_language,

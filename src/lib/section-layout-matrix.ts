@@ -10,53 +10,117 @@
 import type { SectionLayout } from "@/types";
 
 /**
+ * Card-grid layouts render N equal-width cards side-by-side in one row.
+ * Maps each layout value to the number of cards it packs per row. This is the
+ * single source of truth consumed by the renderers (grouping + width) and the
+ * editor — prefer `getCardGridColumns`/`isCardGridLayout` over `=== "card-half"`.
+ */
+export const CARD_GRID_COLUMNS = {
+  "card-half": 2,
+  "card-third": 3,
+  "card-quarter": 4,
+} as const satisfies Partial<Record<SectionLayout, number>>;
+
+/** Returns the cards-per-row for a card-grid layout, or undefined if not one. */
+export function getCardGridColumns(layout: string): number | undefined {
+  return CARD_GRID_COLUMNS[layout as keyof typeof CARD_GRID_COLUMNS];
+}
+
+/** True for the side-by-side card layouts (card-half / card-third / card-quarter). */
+export function isCardGridLayout(layout: string): boolean {
+  return getCardGridColumns(layout) !== undefined;
+}
+
+/**
+ * Resolves how many slots a card occupies in a card-grid row of `cols` columns.
+ * A card may span 2 slots, but only in 3-up / 4-up rows (a "wide" card); 2-up
+ * rows always use 1 slot (span-2 there == full-width, use that layout instead).
+ * Clamps to `cols` so malformed data can never overflow a row.
+ */
+export function getCardSpan(rawSpan: number | undefined, cols: number): number {
+  if (cols < 3) return 1;
+  return rawSpan === 2 ? Math.min(2, cols) : 1;
+}
+
+/** True for card-grid layouts where a card is allowed to span 2 slots (3/4-up). */
+export function supportsCardSpan(layout: string): boolean {
+  const cols = getCardGridColumns(layout);
+  return cols !== undefined && cols >= 3;
+}
+
+// Narrow content works in any card-grid width; wide/complex content needs a full row.
+const NARROW_OK: readonly SectionLayout[] = [
+  "card",
+  "card-half",
+  "card-third",
+  "card-quarter",
+  "full-width",
+];
+const WIDE_ONLY: readonly SectionLayout[] = ["card", "full-width"];
+
+/**
  * Allowed layouts per section type.
  * - "card": Standard card with padding and background
- * - "card-half": Half-width card (two per row) - NOT suitable for complex/wide content
+ * - "card-half" / "card-third" / "card-quarter": 2/3/4 cards per row - NOT
+ *   suitable for complex/wide content
  * - "full-width": Edge-to-edge layout without card styling
  */
 export const ALLOWED_LAYOUTS: Record<string, readonly SectionLayout[]> = {
   // Content sections - most support all layouts
-  about: ["card", "card-half", "full-width"],
-  highlights: ["card", "card-half", "full-width"],
-  info: ["card", "card-half", "full-width"],
-  countdown: ["card", "card-half", "full-width"],
-  attributes: ["card", "card-half", "full-width"],
+  about: NARROW_OK,
+  highlights: NARROW_OK,
+  info: NARROW_OK,
+  countdown: NARROW_OK,
+  attributes: NARROW_OK,
 
   // Media sections
-  gallery: ["card", "card-half", "full-width"], // Grid adapts columns for half
-  enhanced_gallery: ["card", "card-half", "full-width"],
-  image: ["card", "card-half", "full-width"], // Single image works at half
-  video: ["card", "full-width"], // Video needs width
-  downloads: ["card", "card-half", "full-width"], // File list stacks vertically
+  gallery: NARROW_OK, // Grid adapts columns for narrow cards
+  enhanced_gallery: NARROW_OK,
+  image: NARROW_OK, // Single image works at any card width
+  video: WIDE_ONLY, // Video needs width
+  downloads: NARROW_OK, // File list stacks vertically
 
   // Interactive sections
-  links: ["card", "card-half", "full-width"], // Link lists work at half
-  button: ["card", "card-half", "full-width"], // Single button works at half
+  links: NARROW_OK, // Link lists work narrow
+  button: NARROW_OK, // Single button works narrow
 
   // Complex sections - require more space
-  testimonials: ["card", "full-width"], // Carousel/grid needs space
-  pricing: ["card", "full-width"], // Pricing tiers need space
-  form: ["card", "full-width"], // Form inputs need width
+  testimonials: WIDE_ONLY, // Carousel/grid needs space
+  pricing: WIDE_ONLY, // Pricing tiers need space
+  form: WIDE_ONLY, // Form inputs need width
 
   // Venue sections
-  location: ["card", "card-half", "full-width"], // Compact venue info works at half
-  details: ["card", "full-width"], // Details list needs space
+  location: NARROW_OK, // Compact venue info works narrow
+  details: WIDE_ONLY, // Details list needs space
 
   // Embed sections - flexible based on content
-  html_block: ["card", "card-half", "full-width"],
-  script: ["card", "card-half", "full-width"],
-  shortcode: ["card", "card-half", "full-width"],
-  ticket_tailor: ["card", "full-width"], // Widget needs space
+  html_block: NARROW_OK,
+  script: NARROW_OK,
+  shortcode: NARROW_OK,
+  ticket_tailor: WIDE_ONLY, // Widget needs space
 
   // Blog section
-  blog: ["card", "full-width"], // Post grid needs space
+  blog: WIDE_ONLY, // Post grid needs space
+
+  // Layout helpers
+  empty: NARROW_OK, // Blank spacer works at any card width
 };
+
+/** True for the borderless, contentless spacer card used for grid alignment. */
+export function isSpacerSection(type: string): boolean {
+  return type === "empty";
+}
 
 /**
  * All possible layout values.
  */
-export const ALL_LAYOUTS: readonly SectionLayout[] = ["card", "card-half", "full-width"];
+export const ALL_LAYOUTS: readonly SectionLayout[] = [
+  "card",
+  "card-half",
+  "card-third",
+  "card-quarter",
+  "full-width",
+];
 
 /**
  * Check if a layout is allowed for a given section type.

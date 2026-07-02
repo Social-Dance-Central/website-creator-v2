@@ -1,12 +1,14 @@
 import { toCSS } from "@/lib/colors";
 import { logger } from "@/lib/logger";
+import { isCardGridLayout } from "@/lib/section-layout-matrix";
+import type { SectionLayout } from "@/types";
 
 interface SectionDividerProps {
   type: "none" | "wave" | "slant" | "curve" | "triangle" | "glow" | "shadow";
   color?: string;
   flip?: boolean;
   intensity?: "subtle" | "normal" | "strong";
-  layout?: "card" | "card-half" | "full-width";
+  layout?: SectionLayout;
 }
 
 type DividerType = SectionDividerProps["type"];
@@ -49,7 +51,7 @@ export function SectionDivider({
   const { blur, opacity, spread } = INTENSITY_VALUES[safeIntensity];
 
   if (safeType === "glow") {
-    const isContained = layout === "card-half";
+    const isContained = layout !== undefined && isCardGridLayout(layout);
     const adjustedBlur = isContained ? blur : blur * 0.6;
     const adjustedSpread = isContained ? spread : spread * 0.5;
     const adjustedOpacity = isContained ? opacity + 0.3 : opacity;

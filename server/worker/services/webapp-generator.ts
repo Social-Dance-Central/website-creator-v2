@@ -13,6 +13,7 @@ import {
   collectUIComponentFiles,
   collectLibFiles,
   collectRootLibFiles,
+  collectSharedRegistryFiles,
   collectConstantFiles,
   collectSharedComponentFiles,
   collectHookFiles,
@@ -281,6 +282,10 @@ export async function generateWebapp(
     const rootLibFiles = collectRootLibFiles(projectRoot);
     files.push(...rootLibFiles);
     console.log(`  - Collected ${rootLibFiles.length.toString()} root lib files`);
+
+    const sharedRegistryFiles = collectSharedRegistryFiles(projectRoot);
+    files.push(...sharedRegistryFiles);
+    console.log(`  - Collected ${sharedRegistryFiles.length.toString()} shared registry files`);
 
     const constantFiles = collectConstantFiles(projectRoot);
     files.push(...constantFiles);

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "NODE_ENV=development tsx server/web/index.ts",
+    "dev:local": "set -a && . ./.env && set +a && npm run dev",
     "dev:worker": "NODE_ENV=development tsx server/worker/index.ts",
     "start:web": "NODE_ENV=production node server-dist/web/index.js",
     "start:worker": "NODE_ENV=production node server-dist/worker/index.js",
@@ -107,7 +108,7 @@
     "tsx": "^4.19.4",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.33.1",
-    "vite": "^8.0.4",
+    "vite": "^8.1.3",
     "vitest": "^4.1.8",
     "vitest-axe": "^1.0.0-pre.3"
   }

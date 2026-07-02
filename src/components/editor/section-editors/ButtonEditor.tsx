@@ -57,7 +57,14 @@ export default function ButtonEditor({ content, onContentChange, sections }: But
             onValueChange={(v) => { onContentChange({ buttonTarget: v }); }}
           >
             <SelectTrigger id="buttonTarget">
-              <SelectValue placeholder="Select a section" />
+              <SelectValue placeholder="Select a section">
+                {(v) => {
+                  // base-ui renders the raw value (the section UUID) by default;
+                  // resolve it to the section's label instead.
+                  const target = sections.find((s) => s.id === v);
+                  return target ? target.label : "Select a section";
+                }}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               {sections.map((s) => (

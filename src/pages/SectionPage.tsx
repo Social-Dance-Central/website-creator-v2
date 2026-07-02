@@ -5,7 +5,10 @@ import { fetchPage as fetchFullPage } from "@/lib/supabase/queries";
 import { LoadingScreen } from "@/components/shared/LoadingScreen";
 import NotFound from "./NotFound";
 import { toCSS } from "@/lib/colors";
+import { buildThemeVars } from "@/lib/public/theme-vars";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
+import { richTextHtml, toPlainText } from "@/lib/public/rich-text";
+import { richTextContentClass } from "@/components/shared/rich-text-classes";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { useStyleSettings } from "@/hooks/public/use-style-settings";
@@ -18,7 +21,8 @@ import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
 import { resolveInheritedCta } from "@/lib/public/cta-link";
 import { SectionWrapper } from "@/components/public/SectionWrapper";
 import { SectionRenderer } from "@/components/public/sections/SectionRenderer";
-import { HalfWidthRow } from "@/components/public/HalfWidthRow";
+import { CardGridRow } from "@/components/public/CardGridRow";
+import { getCardGridColumns } from "@/lib/section-layout-matrix";
 import { NavigationHeader } from "@/components/public/navigation/NavigationHeader";
 import { FooterSection } from "@/components/public/FooterSection";
 import { CookieConsent } from "@/components/public/CookieConsent";
@@ -70,16 +74,20 @@ const SectionPage = ({
     const loadPage = async () => {
       setLoading(true);
 
-      // Resolve the page id, then hydrate via the get_full_page RPC + adapter so
-      // section nav fields (page_slug / navigation_mode) are unpacked from the
-      // `design` jsonb. A raw select("*") leaves them buried (and returns no
-      // joined sections), so the slug never matches.
+      // Resolve the OWNING page from the section whose page_slug matches the URL.
+      // page_slug lives inside the section's `design` jsonb, so we filter on
+      // `design->>page_slug`. A plain limit(1) on pages_v2 returned an arbitrary
+      // page (wrong whenever more than one page exists); resolving via the section
+      // loads the page that actually contains this sub-page. We then hydrate via
+      // the get_full_page RPC + adapter so the section nav fields are unpacked and
+      // the sections are joined.
       const idResult = await supabase
-        .from("pages_v2")
-        .select("id")
+        .from("sections")
+        .select("page_id")
+        .eq("design->>page_slug", slug)
         .limit(1)
         .single();
-      const pageId = (idResult.data as { id?: string } | null)?.id;
+      const pageId = (idResult.data as { page_id?: string } | null)?.page_id;
 
       if (idResult.error || !pageId) {
         setNotFound(true);
@@ -171,12 +179,12 @@ const SectionPage = ({
 
   useDocumentHead({
     title: mainSection?.label
-      ? `${mainSection.label} | ${translatedPage?.seo_title || translatedPage?.title || ""}`
+      ? `${toPlainText(mainSection.label)} | ${translatedPage?.seo_title || translatedPage?.title || ""}`
       : translatedPage?.seo_title || translatedPage?.title,
-    description: mainSection?.description || translatedPage?.seo_description,
+    description: toPlainText(mainSection?.description) || translatedPage?.seo_description,
     favicon: page?.favicon,
-    ogTitle: mainSection?.label ?? translatedPage?.og_title ?? translatedPage?.title,
-    ogDescription: mainSection?.description ?? translatedPage?.og_description ?? translatedPage?.seo_description,
+    ogTitle: toPlainText(mainSection?.label) || translatedPage?.og_title || translatedPage?.title,
+    ogDescription: toPlainText(mainSection?.description) || translatedPage?.og_description || translatedPage?.seo_description,
     ogImage: translatedPage?.seo_image,
     ogImageAlt: translatedPage?.og_image_alt,
     canonicalUrl: page?.canonical_url
@@ -207,15 +215,15 @@ const SectionPage = ({
   );
 
   const renderSectionContentNode = useCallback(
-    (section: Section, isHalfWidth = false) => (
+    (section: Section, cardColumns?: number) => (
       <SectionRenderer
         section={section}
         effectiveColors={colors}
         styleSettings={styleSettings}
         pageId={page?.id || ""}
-        pageTitle={page?.title || ""}
+        pageTitle={toPlainText(page?.title)}
         isPreview={isPreview}
-        isHalfWidth={isHalfWidth}
+        cardColumns={cardColumns}
         onBlogNavigate={onBlogNavigate}
       />
     ),
@@ -252,33 +260,21 @@ const SectionPage = ({
         entranceClass={getSectionAnimationClass()}
         speedClass={getAnimationSpeedClass()}
       >
-        {isMainSection ? (
-          <h1
-            className={`text-2xl sm:text-3xl md:text-4xl font-bold ${sectionData.show_subtitle !== false && sectionData.description ? 'mb-3' : 'mb-6'} ${getAlignmentClasses(sectionData.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${sectionData.show_title === false ? 'sr-only' : ''}`}
-            style={{
-              animationDelay: '0s',
-              fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
-              color: toCSS(sectionData.title_color || colors.heading),
-            }}
-          >
-            {sectionData.label}
-          </h1>
-        ) : (
-          <h2
-            className={`text-xl sm:text-2xl md:text-3xl font-bold ${sectionData.show_subtitle !== false && sectionData.description ? 'mb-2' : 'mb-6'} ${getAlignmentClasses(sectionData.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${sectionData.show_title === false ? 'sr-only' : ''}`}
-            style={{
-              animationDelay: '0s',
-              fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
-              color: toCSS(sectionData.title_color || colors.heading),
-            }}
-          >
-            {sectionData.label}
-          </h2>
-        )}
+        <SafeHtml
+          as={isMainSection ? "h1" : "h2"}
+          html={parseSimpleMarkdown(sectionData.label)}
+          className={`${isMainSection ? 'text-2xl sm:text-3xl md:text-4xl' : 'text-xl sm:text-2xl md:text-3xl'} font-bold ${sectionData.show_subtitle !== false && sectionData.description ? (isMainSection ? 'mb-3' : 'mb-2') : 'mb-6'} ${getAlignmentClasses(sectionData.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${sectionData.show_title === false ? 'sr-only' : ''}`}
+          style={{
+            animationDelay: '0s',
+            fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
+            color: toCSS(sectionData.title_color || colors.heading),
+          }}
+        />
         {sectionData.description && (
           <SafeHtml
-            html={parseSimpleMarkdown(sectionData.description)}
-            className={`${isMainSection ? 'text-base sm:text-lg md:text-xl' : 'text-sm sm:text-base md:text-lg'} opacity-80 mb-6 ${getAlignmentClasses(sectionData.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${sectionData.show_subtitle === false ? 'sr-only' : ''}`}
+            mode="permissive"
+            html={richTextHtml(sectionData.description)}
+            className={`${richTextContentClass} ${isMainSection ? 'text-base sm:text-lg md:text-xl' : 'text-sm sm:text-base md:text-lg'} opacity-80 mb-6 ${getAlignmentClasses(sectionData.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${sectionData.show_subtitle === false ? 'sr-only' : ''}`}
             style={sectionData.subtitle_color ? { color: toCSS(sectionData.subtitle_color) } : undefined}
           />
         )}
@@ -321,18 +317,21 @@ const SectionPage = ({
       i++;
       continue;
     }
-    if (section.layout === "card-half") {
+    const cols = getCardGridColumns(section.layout);
+    if (cols) {
       const group: Section[] = [section];
       let j = i + 1;
-      while (j < allSections.length && allSections[j]?.layout === "card-half" && group.length < 2) {
+      while (j < allSections.length && allSections[j]?.layout === section.layout && group.length < cols) {
         const next = allSections[j];
         if (next) group.push(next);
         j++;
       }
       elements.push(
-        <HalfWidthRow
-          key={`half-row-${section.id}`}
+        <CardGridRow
+          key={`grid-row-${section.id}`}
           sections={group}
+          columns={cols}
+          layout={section.layout}
           colors={colors}
           styleSettings={styleSettings}
           borderRadius={getBorderRadiusValue()}
@@ -341,7 +340,7 @@ const SectionPage = ({
           cardEffectStyle={page.card_effect_style}
           getSectionAnimationClass={getSectionAnimationClass}
           getAnimationSpeedClass={getAnimationSpeedClass}
-          renderSection={(s, isHalfWidth) => renderSectionContentNode(s, isHalfWidth)}
+          renderSection={(s, cardColumns) => renderSectionContentNode(s, cardColumns)}
           isPreview={isPreview}
           onSectionClick={onSectionClick}
         />,
@@ -360,35 +359,13 @@ const SectionPage = ({
         overflowX: 'clip',
         backgroundColor: toCSS(colors.background),
         color: toCSS(colors.text),
-        // COMPLETE colors (see PublicLanding): @theme maps --color-* to var(--x)
-        // with no hsl() wrap, so shadcn utilities / color-mix need full colors.
-        '--background': toCSS(colors.background),
-        '--foreground': toCSS(colors.text),
-        '--card': toCSS(colors.cardBg),
-        '--card-foreground': toCSS(colors.text),
-        '--heading-color': toCSS(colors.heading),
-        '--text-color': toCSS(colors.text),
-        '--border-color': toCSS(colors.border),
-        '--card-text-color': toCSS(colors.cardText),
-        '--surface-color': toCSS(colors.surface),
-        '--nav-color': toCSS(colors.nav),
-        '--nav-text-color': toCSS(colors.navText),
-        '--primary': toCSS(colors.primary),
-        '--primary-foreground': toCSS(colors.buttonText),
-        '--muted': toCSS(colors.cardBg),
-        '--muted-foreground': toCSS(colors.secondaryText),
-        '--secondary': toCSS(colors.secondary),
-        '--secondary-foreground': toCSS(colors.buttonText),
-        '--accent': toCSS(colors.accent),
-        '--accent-foreground': toCSS(colors.buttonText),
-        '--border': toCSS(colors.border),
-        '--input': toCSS(colors.border),
-        '--glow-color': toCSS(colors.glow),
-        '--border-radius-card': getBorderRadiusValue(),
-        '--shadow-card-custom': getShadowValue(),
-        '--primary-color': toCSS(colors.primary),
-        '--link-color': toCSS(colors.link),
-        '--font-heading': `'${styleSettings.fontHeading}'`,
+        // Theme CSS variables — shared with PublicLanding / SectionPagePreview
+        // via buildThemeVars so the three renderers can't drift apart.
+        ...buildThemeVars(colors, {
+          borderRadius: getBorderRadiusValue(),
+          shadow: getShadowValue(),
+          fontHeading: styleSettings.fontHeading,
+        }),
         fontFamily: `'${styleSettings.fontBody}', system-ui, sans-serif`,
       } as React.CSSProperties}
     >

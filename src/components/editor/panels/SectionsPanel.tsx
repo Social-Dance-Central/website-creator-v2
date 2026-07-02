@@ -24,12 +24,6 @@ import { CSS } from "@dnd-kit/utilities";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
@@ -41,7 +35,9 @@ import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -69,7 +65,9 @@ import {
   Download,
   Upload,
   Square,
-  Columns,
+  Columns2,
+  Columns3,
+  Columns4,
   LayoutGrid,
   Filter,
   ChevronsUpDown,
@@ -84,12 +82,14 @@ import { cn } from "@/lib/utils";
 import { SectionEditorRegistry } from "@/components/editor/section-editors/SectionEditorRegistry";
 import { SectionBackgroundEditor } from "@/components/editor/shared/SectionBackgroundEditor";
 import { ColorPickerPopover } from "@/components/editor/shared/ColorPickerPopover";
+import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
 import { NavigationModeSelector } from "@/components/editor/shared/NavigationModeSelector";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { hslToHex } from "@/lib/colors";
-import { SECTION_TYPES_BY_CATEGORY } from "@/constants/section-types";
+import { AddSectionDialog } from "@/components/editor/AddSectionDialog";
 import { getSectionTypeIcon, getSectionTypeLabel } from "@/components/editor/panels/sectionTypeIcon";
-import { getAllowedLayouts } from "@/lib/section-layout-matrix";
+import { SECTION_TYPES_BY_CATEGORY } from "@/constants/section-types";
+import { getAllowedLayouts, isCardGridLayout } from "@/lib/section-layout-matrix";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { getLanguageByCode } from "@/lib/public/languages";
 import { LanguageFlag } from "@/lib/public/LanguageFlag";
@@ -100,9 +100,19 @@ import type { EditorStoreApi } from "@/store";
 // Layout option → glyph (mirrors the v1 editor's getLayoutIcon).
 const LAYOUT_ICONS = {
   card: Square,
-  "card-half": Columns,
+  "card-half": Columns2,
+  "card-third": Columns3,
+  "card-quarter": Columns4,
   "full-width": LayoutGrid,
 } as const;
+
+const LAYOUT_LABELS: Record<string, string> = {
+  card: "Card",
+  "card-half": "2 Cards",
+  "card-third": "3 Cards",
+  "card-quarter": "4 Cards",
+  "full-width": "Full Width",
+};
 
 // Page-filter SelectItem values are namespaced so a user page slugged "all" or
 // "main" can't collide with the built-in filter sentinels of the same name.
@@ -133,6 +143,20 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
     updateSectionTranslation,
   } = useEditorLanguage();
   const currentLang = getLanguageByCode(currentLanguage);
+
+  // Type change clears the section's content (content is keyed per type), so a
+  // pending type waits for confirmation when there is content to lose.
+  const [pendingType, setPendingType] = useState<SectionType | null>(null);
+
+  const handleTypeSelect = (next: SectionType) => {
+    if (next === section.type) return;
+    const hasContent = Object.keys(section.content as Record<string, unknown>).length > 0;
+    if (hasContent) {
+      setPendingType(next);
+    } else {
+      storeApi.getState().changeSectionType(section.id, next);
+    }
+  };
 
   const {
     attributes,
@@ -222,7 +246,10 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
 
   const TypeIcon = getSectionTypeIcon(section.type);
   const typeLabel = getSectionTypeLabel(section.type);
-  const isCardLayout = section.layout === "card" || section.layout === "card-half";
+  const isCardLayout = section.layout === "card" || isCardGridLayout(section.layout);
+  // Spacer card: no title/subtitle/content/background — its form is trimmed to
+  // just type + layout + the section actions.
+  const isEmpty = section.type === "empty";
   const allowedLayouts = getAllowedLayouts(section.type);
   const LayoutTriggerIcon = LAYOUT_ICONS[section.layout];
 
@@ -347,6 +374,13 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
                 <div className="p-1.5 rounded-md bg-primary/10 shrink-0">
                   <TypeIcon className="h-4 w-4 text-primary" />
                 </div>
+                {isEmpty ? (
+                  <div className="flex-1 min-w-0 flex items-center">
+                    <p className="text-sm text-muted-foreground">
+                      Empty Card — blank spacer (no title, subtitle, or content).
+                    </p>
+                  </div>
+                ) : (
                 <div className="flex-1 space-y-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <Input
@@ -392,37 +426,35 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
                       {section.show_title === false ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </Button>
                   </div>
-                  <div className="space-y-0.5">
-                    <div className="flex items-center gap-2">
-                      <Input
-                        value={section.description ?? ""}
-                        onChange={(e) => { upSection({ description: e.target.value }); }}
-                        placeholder="Optional subtitle..."
-                        className="text-sm h-7 text-muted-foreground flex-1"
-                      />
-                      <ColorPickerPopover
-                        value={section.subtitle_color || undefined}
-                        defaultColor={toHexDefault(effectiveColors.text)}
-                        onChange={(color) => { upSection({ subtitle_color: color }); }}
-                        onReset={() => { upSection({ subtitle_color: "" }); }}
-                        label="Subtitle color"
-                      />
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => { upSection({ show_subtitle: section.show_subtitle === false }); }}
-                        className="h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground"
-                        aria-label={section.show_subtitle === false ? "Show subtitle" : "Hide subtitle"}
-                        title={section.show_subtitle === false ? "Show subtitle" : "Hide subtitle"}
-                      >
-                        {section.show_subtitle === false ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                      </Button>
+                  <p className="text-[10px] text-muted-foreground/60">
+                    Title supports **bold**, *italic*, [link](url)
+                  </p>
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs text-muted-foreground">Subtitle</span>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => { upSection({ show_subtitle: section.show_subtitle === false }); }}
+                          className="h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground"
+                          aria-label={section.show_subtitle === false ? "Show subtitle" : "Hide subtitle"}
+                          title={section.show_subtitle === false ? "Show subtitle" : "Hide subtitle"}
+                        >
+                          {section.show_subtitle === false ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                        </Button>
+                      </div>
                     </div>
-                    <p className="text-[10px] text-muted-foreground/60">
-                      **bold**, *italic*, [link](url)
-                    </p>
+                    <RichTextEditor
+                      content={section.description ?? ""}
+                      onChange={(html) => { upSection({ description: html }); }}
+                      minHeight="70px"
+                      pageId={pageId}
+                      themeTextColor={toHexDefault(effectiveColors.text)}
+                    />
                   </div>
                 </div>
+                )}
               </div>
               <div className="flex items-center justify-end gap-2">
                 <Switch
@@ -476,10 +508,32 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1">
                 <Label className="text-xs text-muted-foreground">Type</Label>
-                <div className="flex h-9 w-full items-center gap-2 rounded-lg border border-input bg-muted/50 px-2.5 text-sm">
-                  <TypeIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                  <span className="truncate">{typeLabel}</span>
-                </div>
+                <Select value={section.type} onValueChange={(v) => { handleTypeSelect(v as SectionType); }}>
+                  <SelectTrigger className="h-9">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <TypeIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      <span className="truncate">{typeLabel}</span>
+                    </div>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(SECTION_TYPES_BY_CATEGORY).map(([category, types]) => (
+                      <SelectGroup key={category}>
+                        <SelectLabel className="uppercase tracking-wide text-[10px]">{category}</SelectLabel>
+                        {types.map((st) => {
+                          const ItemIcon = getSectionTypeIcon(st.value);
+                          return (
+                            <SelectItem key={st.value} value={st.value} label={st.label}>
+                              <div className="flex items-center gap-2">
+                                <ItemIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
+                                <span>{st.label}</span>
+                              </div>
+                            </SelectItem>
+                          );
+                        })}
+                      </SelectGroup>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div className="space-y-1">
                 <Label className="text-xs text-muted-foreground">Layout</Label>
@@ -497,8 +551,18 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
                       </SelectItem>
                     )}
                     {allowedLayouts.includes("card-half") && (
-                      <SelectItem value="card-half" label="Half Card">
-                        <div className="flex items-center gap-2"><Columns className="h-4 w-4" /><span>Half Card</span></div>
+                      <SelectItem value="card-half" label="2 Cards">
+                        <div className="flex items-center gap-2"><Columns2 className="h-4 w-4" /><span>2 Cards</span></div>
+                      </SelectItem>
+                    )}
+                    {allowedLayouts.includes("card-third") && (
+                      <SelectItem value="card-third" label="3 Cards">
+                        <div className="flex items-center gap-2"><Columns3 className="h-4 w-4" /><span>3 Cards</span></div>
+                      </SelectItem>
+                    )}
+                    {allowedLayouts.includes("card-quarter") && (
+                      <SelectItem value="card-quarter" label="4 Cards">
+                        <div className="flex items-center gap-2"><Columns4 className="h-4 w-4" /><span>4 Cards</span></div>
                       </SelectItem>
                     )}
                     {allowedLayouts.includes("full-width") && (
@@ -514,12 +578,7 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
                         <div className="flex items-center gap-2">
                           <LayoutTriggerIcon className="h-4 w-4" />
                           <span>
-                            {section.layout === "card-half"
-                              ? "Half Card"
-                              : section.layout === "full-width"
-                                ? "Full Width"
-                                : "Card"}{" "}
-                            (current)
+                            {LAYOUT_LABELS[section.layout] ?? "Card"} (current)
                           </span>
                         </div>
                       </SelectItem>
@@ -527,7 +586,7 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
                   </SelectContent>
                 </Select>
               </div>
-              {isCardLayout && (
+              {isCardLayout && !isEmpty && (
                 <div className="col-span-2 flex items-center justify-between">
                   <Label className="text-xs text-muted-foreground">Borderless</Label>
                   <Switch
@@ -538,14 +597,45 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
               )}
             </div>
 
-            {/* Navigation (the selector renders its own "Navigation" label) */}
-            <NavigationModeSelector
-              section={section}
-              allSections={page.sections ?? []}
-              onUpdate={upSection}
-            />
+            {/* Confirm a type change that will clear the section's content. */}
+            <AlertDialog
+              open={pendingType !== null}
+              onOpenChange={(open) => { if (!open) setPendingType(null); }}
+            >
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Change section type?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Switching to “{pendingType ? getSectionTypeLabel(pendingType) : ""}” will clear
+                    this section’s current content. Its title, position, colors, and background are
+                    kept. You can still undo this with Ctrl+Z.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={() => {
+                      if (pendingType) storeApi.getState().changeSectionType(section.id, pendingType);
+                      setPendingType(null);
+                    }}
+                  >
+                    Change type
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
 
-            {/* Edit Content */}
+            {/* Navigation (the selector renders its own "Navigation" label) */}
+            {!isEmpty && (
+              <NavigationModeSelector
+                section={section}
+                allSections={page.sections ?? []}
+                onUpdate={upSection}
+              />
+            )}
+
+            {/* Edit Content — a spacer card has none. */}
+            {!isEmpty && (
             <Collapsible open={isExpanded} onOpenChange={onExpandedChange}>
               <CollapsibleTrigger render={
                 <Button variant="outline" size="sm" className="w-full">
@@ -595,58 +685,11 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
                 </div>
               </CollapsibleContent>
             </Collapsible>
+            )}
           </div>
         </div>
       </Card>
     </div>
-  );
-}
-
-// ── Add Section Dialog ─────────────────────────────────────────────────────
-
-function AddSectionDialog({
-  open,
-  onOpenChange,
-  onAdd,
-}: {
-  open: boolean;
-  onOpenChange: (v: boolean) => void;
-  onAdd: (type: SectionType) => void;
-}) {
-  const categories = Object.entries(SECTION_TYPES_BY_CATEGORY);
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Add Section</DialogTitle>
-        </DialogHeader>
-        <div className="space-y-4 mt-2">
-          {categories.map(([category, types]) => (
-            <div key={category}>
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
-                {category}
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                {types.map((st) => (
-                  <button
-                    key={st.value}
-                    onClick={() => {
-                      onAdd(st.value as SectionType);
-                      onOpenChange(false);
-                    }}
-                    className="flex flex-col items-start gap-1 p-3 rounded-lg border bg-card hover:bg-accent hover:text-accent-foreground text-left transition-colors"
-                  >
-                    <span className="text-sm font-medium">{st.label}</span>
-                    <span className="text-xs text-muted-foreground">{st.description}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </DialogContent>
-    </Dialog>
   );
 }
 

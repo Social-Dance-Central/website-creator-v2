@@ -6,19 +6,28 @@
 
 import { useMemo, useCallback } from "react";
 import { toCSS } from "@/lib/colors";
+import { buildThemeVars } from "@/lib/public/theme-vars";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
+import { toPlainText } from "@/lib/public/rich-text";
 import { SafeHtml } from "@/components/shared/SafeHtml";
+import { RichTextContent } from "@/components/shared/RichTextContent";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import { usePublicLanguage } from "@/hooks/public/use-public-language";
 import { SectionWrapper } from "./SectionWrapper";
 import { SectionRenderer } from "./sections/SectionRenderer";
-import { HalfWidthRow } from "./HalfWidthRow";
+import { CardGridRow } from "./CardGridRow";
+import { AddSectionGap } from "./AddSectionGap";
+import { getCardGridColumns, getCardSpan, isSpacerSection } from "@/lib/section-layout-matrix";
 import { FooterSection } from "./FooterSection";
 import { CookieConsent } from "./CookieConsent";
 import { NavigationHeader } from "./navigation/NavigationHeader";
 import { PreviewNavProvider } from "./PreviewNavContext";
+import { BottomCTA } from "./BottomCTA";
+import { FloatingCTA } from "./FloatingCTA";
+import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
+import { resolveInheritedCta } from "@/lib/public/cta-link";
 import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
 
 function getAlignmentClasses(alignment?: "left" | "center" | "right"): string {
@@ -39,6 +48,11 @@ interface SectionPagePreviewProps {
   onPreviewNavigate?: (path: string | null) => void;
   onBlogNavigate?: (slug: string) => void;
   onSectionClick?: (sectionId: string) => void;
+  /** Editor-only: insert a new section after `afterSectionId`. Renders the
+   *  inter-section "+" gaps; omitted on the published site. */
+  onAddSectionAfter?: (afterSectionId: string, overrides?: Partial<Section>) => void;
+  /** Editor-only: commit a card's new span (1 or 2 slots) from the resize handle. */
+  onCardSpanChange?: (sectionId: string, span: 1 | 2) => void;
 }
 
 function renderSectionContent(
@@ -47,7 +61,7 @@ function renderSectionContent(
   colors: EffectiveColors,
   styleSettings: StyleSettings,
   isPreview: boolean,
-  isHalfWidth = false,
+  cardColumns?: number,
   onBlogNavigate?: (slug: string) => void,
 ) {
   return (
@@ -56,9 +70,9 @@ function renderSectionContent(
       effectiveColors={colors}
       styleSettings={styleSettings}
       pageId={page.id}
-      pageTitle={page.title}
+      pageTitle={toPlainText(page.title)}
       isPreview={isPreview}
-      isHalfWidth={isHalfWidth}
+      cardColumns={cardColumns}
       onBlogNavigate={onBlogNavigate}
     />
   );
@@ -72,6 +86,8 @@ export function SectionPagePreview({
   onPreviewNavigate,
   onBlogNavigate,
   onSectionClick,
+  onAddSectionAfter,
+  onCardSpanChange,
 }: SectionPagePreviewProps) {
   // Resolve the page to the selected language (see PublicLanding for details).
   const { getTranslatedPage } = usePublicLanguage({
@@ -95,7 +111,23 @@ export function SectionPagePreview({
     primary: colors.primary,
     gradientEnd: colors.gradientEnd,
     buttonText: colors.buttonText,
+    buttonGradientStart: page?.button_gradient_start,
+    buttonGradientEnd: page?.button_gradient_end,
   });
+
+  const { handleBottomCTA, handleFloatingCTA } = useCTAHandlers({
+    page: page ?? ({} as Page),
+    isPreview,
+    onPreviewNavigate,
+  });
+
+  // Bottom / floating CTAs inherit the main CTA when their own target is blank.
+  const bottomCta = resolveInheritedCta(
+    page?.bottom_cta_type, page?.bottom_cta_target, page?.main_cta_type, page?.main_cta_target,
+  );
+  const floatingCta = resolveInheritedCta(
+    page?.floating_cta_type, page?.floating_cta_target, page?.main_cta_type, page?.main_cta_target,
+  );
 
   const sections = useMemo(
     () => page?.sections ?? [],
@@ -133,7 +165,10 @@ export function SectionPagePreview({
   }, [sections, mainSection]);
 
   const renderWrappedSection = useCallback(
-    (section: Section, resolvedPage: Page) => (
+    (section: Section, resolvedPage: Page) => {
+      // Spacer card: no title/subtitle/content, always borderless.
+      const isEmpty = isSpacerSection(section.type);
+      return (
       <SectionWrapper
         key={section.id}
         id={section.id}
@@ -156,43 +191,48 @@ export function SectionPagePreview({
         dividerIntensity={section.divider_intensity}
         glowColor={toCSS(colors.glow)}
         cardEffectStyle={resolvedPage.card_effect_style}
-        cardStyle={section.card_style}
+        cardStyle={isEmpty ? "borderless" : section.card_style}
         isPreview={isPreview}
-        onClick={onSectionClick ? () => { onSectionClick(section.id); } : undefined}
+        onEditSection={onSectionClick}
         entranceClass={getSectionAnimationClass()}
         speedClass={getAnimationSpeedClass()}
       >
-        <h2
-          className={`text-xl sm:text-2xl md:text-3xl font-bold ${section.show_subtitle !== false && section.description ? "mb-2" : "mb-6"} ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_title === false ? "sr-only" : ""}`}
-          style={{
-            animationDelay: "0s",
-            fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
-            color: toCSS(section.title_color || colors.heading),
-          }}
-        >
-          {section.label}
-        </h2>
-        {section.description && (
-          <SafeHtml
-            html={parseSimpleMarkdown(section.description)}
-            className={`text-sm sm:text-base md:text-lg opacity-80 mb-6 ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_subtitle === false ? "sr-only" : ""}`}
-            style={section.subtitle_color ? { color: toCSS(section.subtitle_color) } : undefined}
-          />
+        {!isEmpty && (
+          <>
+            <SafeHtml
+              as="h2"
+              html={parseSimpleMarkdown(section.label)}
+              className={`text-xl sm:text-2xl md:text-3xl font-bold ${section.show_subtitle !== false && section.description ? "mb-2" : "mb-6"} ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_title === false ? "sr-only" : ""}`}
+              style={{
+                animationDelay: "0s",
+                fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
+                color: toCSS(section.title_color || colors.heading),
+              }}
+            />
+            {section.description && (
+              <RichTextContent
+                html={section.description}
+                className={`text-sm sm:text-base md:text-lg opacity-80 mb-6 ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_subtitle === false ? "sr-only" : ""}`}
+                style={section.subtitle_color ? { color: toCSS(section.subtitle_color) } : undefined}
+              />
+            )}
+            <div
+              className={`${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
+              style={{ animationDelay: "0.1s" }}
+            >
+              {renderSectionContent(section, resolvedPage, colors, styleSettings, isPreview, undefined, onBlogNavigate)}
+            </div>
+          </>
         )}
-        <div
-          className={`${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
-          style={{ animationDelay: "0.1s" }}
-        >
-          {renderSectionContent(section, resolvedPage, colors, styleSettings, isPreview, false, onBlogNavigate)}
-        </div>
       </SectionWrapper>
-    ),
+      );
+    },
     [colors, styleSettings, getBorderRadiusValue, getShadowValue, getSectionAnimationClass, getAnimationSpeedClass, isPreview, onSectionClick, onBlogNavigate],
   );
 
   const renderHalfContent = useCallback(
-    (section: Section, isHalfWidth: boolean | undefined, resolvedPage: Page) =>
-      renderSectionContent(section, resolvedPage, colors, styleSettings, isPreview, isHalfWidth, onBlogNavigate),
+    (section: Section, cardColumns: number | undefined, resolvedPage: Page) =>
+      renderSectionContent(section, resolvedPage, colors, styleSettings, isPreview, cardColumns, onBlogNavigate),
     [colors, styleSettings, isPreview, onBlogNavigate],
   );
 
@@ -212,6 +252,23 @@ export function SectionPagePreview({
   const resolvedPage = page;
   const allSections = [mainSection, ...childSections];
   const elements: React.ReactNode[] = [];
+  // Editor-only: inserting in a sub-page gap must link the new section as a
+  // child of this page's main section, otherwise it would land on the main page.
+  const childOverrides: Partial<Section> = {
+    navigation_mode: "hidden",
+    hidden_location: "parent",
+    hidden_parent_id: mainSection.id,
+  };
+  const pushGap = (afterSectionId: string) => {
+    if (isPreview && onAddSectionAfter) {
+      elements.push(
+        <AddSectionGap
+          key={`add-gap-${afterSectionId}`}
+          onClick={() => { onAddSectionAfter(afterSectionId, childOverrides); }}
+        />,
+      );
+    }
+  };
   let i = 0;
 
   while (i < allSections.length) {
@@ -220,20 +277,29 @@ export function SectionPagePreview({
       i++;
       continue;
     }
-    if (section.layout === "card-half") {
+    const cols = getCardGridColumns(section.layout);
+    if (cols) {
+      // Pack consecutive same-layout cards into one row by *span units* (a wide
+      // card takes 2 of N slots), stopping before the row overflows.
       const group: Section[] = [section];
+      let units = getCardSpan(section.card_span, cols);
       let j = i + 1;
-      while (j < allSections.length && group.length < 2) {
+      while (j < allSections.length) {
         const next = allSections[j];
-        if (!next || next.layout !== "card-half") break;
+        if (!next || next.layout !== section.layout) break;
+        const nextSpan = getCardSpan(next.card_span, cols);
+        if (units + nextSpan > cols) break;
         group.push(next);
+        units += nextSpan;
         j++;
       }
       const capturedPage = resolvedPage;
       elements.push(
-        <HalfWidthRow
-          key={`half-row-${section.id}`}
+        <CardGridRow
+          key={`grid-row-${section.id}`}
           sections={group}
+          columns={cols}
+          layout={section.layout}
           colors={colors}
           styleSettings={styleSettings}
           borderRadius={getBorderRadiusValue()}
@@ -242,14 +308,17 @@ export function SectionPagePreview({
           cardEffectStyle={resolvedPage.card_effect_style}
           getSectionAnimationClass={getSectionAnimationClass}
           getAnimationSpeedClass={getAnimationSpeedClass}
-          renderSection={(s, isHalfWidth) => renderHalfContent(s, isHalfWidth, capturedPage)}
+          renderSection={(s, cardColumns) => renderHalfContent(s, cardColumns, capturedPage)}
           isPreview={isPreview}
           onSectionClick={onSectionClick}
+          onCardSpanChange={onCardSpanChange}
         />,
       );
+      pushGap((group[group.length - 1] ?? section).id);
       i = j;
     } else {
       elements.push(renderWrappedSection(section, resolvedPage));
+      pushGap(section.id);
       i++;
     }
   }
@@ -262,37 +331,14 @@ export function SectionPagePreview({
         overflowX: "clip",
         backgroundColor: toCSS(colors.background),
         color: toCSS(colors.text),
-        // Theme CSS variables — must mirror PublicLanding / SectionPage so
-        // shadcn-var-driven elements (buttons, inputs, focus rings, accents) and
-        // the card glow follow the page palette instead of the Energy-Blue
-        // :root defaults. COMPLETE colors (toCSS): @theme maps --color-* to
-        // var(--x) with no hsl() wrap, so bg-primary etc. need full colors.
-        '--background': toCSS(colors.background),
-        '--foreground': toCSS(colors.text),
-        '--card': toCSS(colors.cardBg),
-        '--card-foreground': toCSS(colors.text),
-        '--heading-color': toCSS(colors.heading),
-        '--text-color': toCSS(colors.text),
-        '--border-color': toCSS(colors.border),
-        '--card-text-color': toCSS(colors.cardText),
-        '--surface-color': toCSS(colors.surface),
-        '--nav-color': toCSS(colors.nav),
-        '--nav-text-color': toCSS(colors.navText),
-        '--primary': toCSS(colors.primary),
-        '--primary-foreground': toCSS(colors.buttonText),
-        '--muted': toCSS(colors.cardBg),
-        '--muted-foreground': toCSS(colors.secondaryText),
-        '--secondary': toCSS(colors.secondary),
-        '--secondary-foreground': toCSS(colors.buttonText),
-        '--accent': toCSS(colors.accent),
-        '--accent-foreground': toCSS(colors.buttonText),
-        '--border': toCSS(colors.border),
-        '--input': toCSS(colors.border),
-        '--ring': toCSS(colors.primary),
-        '--glow-color': toCSS(colors.glow),
-        '--primary-color': toCSS(colors.primary),
-        '--link-color': toCSS(colors.link),
-        '--font-heading': `'${styleSettings.fontHeading}'`,
+        // Theme CSS variables — shared with PublicLanding / SectionPage via
+        // buildThemeVars so the preview matches published output exactly (this
+        // is where --shadow-card-custom / --border-radius-card used to be lost).
+        ...buildThemeVars(colors, {
+          borderRadius: getBorderRadiusValue(),
+          shadow: getShadowValue(),
+          fontHeading: styleSettings.fontHeading,
+        }),
         fontFamily: `'${styleSettings.fontBody}', system-ui, sans-serif`,
       } as React.CSSProperties}
     >
@@ -309,6 +355,45 @@ export function SectionPagePreview({
       />
 
       {elements}
+
+      {page.show_bottom_cta !== false && page.bottom_cta_all_pages && (page.bottom_cta_label || page.main_cta_label) && (
+        <BottomCTA
+          label={page.bottom_cta_label || page.main_cta_label || ""}
+          ctaType={bottomCta.type}
+          ctaTarget={bottomCta.target}
+          sections={page.sections ?? []}
+          onCTAClick={handleBottomCTA}
+          primaryColor={toCSS(colors.accent)}
+          buttonTextColor={colors.buttonText}
+          animationType={styleSettings.ctaAnimationType}
+          buttonStyle={styleSettings.buttonStyle}
+          gradientStart={toCSS(page.button_gradient_start ?? colors.primary)}
+          gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
+          heading={page.bottom_cta_heading || "Ready to Join?"}
+          description={page.bottom_cta_description || "Don't miss out on this amazing experience. Secure your spot now!"}
+          bgType={page.bottom_cta_bg_type || "default"}
+          bgColor={page.bottom_cta_bg_color || "#1F2937"}
+          bgGradientStart={page.bottom_cta_bg_gradient_start || "#3B82F6"}
+          bgGradientEnd={page.bottom_cta_bg_gradient_end || "#8B5CF6"}
+          bgImage={page.bottom_cta_bg_image}
+        />
+      )}
+
+      {page.show_floating_cta && page.floating_cta_all_pages && (page.floating_cta_label || page.main_cta_label) && (
+        <FloatingCTA
+          label={page.floating_cta_label || page.main_cta_label || ""}
+          ctaType={floatingCta.type}
+          ctaTarget={floatingCta.target}
+          sections={page.sections ?? []}
+          onCTAClick={handleFloatingCTA}
+          primaryColor={toCSS(colors.accent)}
+          buttonTextColor={colors.buttonText}
+          animationType={styleSettings.ctaAnimationType}
+          buttonStyle={styleSettings.buttonStyle}
+          gradientStart={toCSS(page.button_gradient_start ?? colors.primary)}
+          gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
+        />
+      )}
 
       <FooterSection
         page={page}
