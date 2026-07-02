@@ -133,6 +133,7 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     content: db.content,
     // Extract from design jsonb
     card_style: design["card_style"],
+    card_span: design["card_span"],
     title_alignment: design["title_alignment"],
     title_color: design["title_color"],
     subtitle_color: design["subtitle_color"],

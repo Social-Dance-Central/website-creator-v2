@@ -8,7 +8,9 @@ import { useMemo, useCallback } from "react";
 import { toCSS } from "@/lib/colors";
 import { buildThemeVars } from "@/lib/public/theme-vars";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
+import { richTextHtml, toPlainText } from "@/lib/public/rich-text";
 import { SafeHtml } from "@/components/shared/SafeHtml";
+import { richTextContentClass } from "@/components/shared/rich-text-classes";
 import { normalizeUrl, internalPathSlug } from "@/lib/public/url-utils";
 import { goToSection } from "@/lib/public/section-navigation";
 import { resolveInheritedCta } from "@/lib/public/cta-link";
@@ -22,7 +24,7 @@ import { SectionWrapper } from "./SectionWrapper";
 import { SectionRenderer } from "./sections/SectionRenderer";
 import { CardGridRow } from "./CardGridRow";
 import { AddSectionGap } from "./AddSectionGap";
-import { getCardGridColumns } from "@/lib/section-layout-matrix";
+import { getCardGridColumns, getCardSpan } from "@/lib/section-layout-matrix";
 import { FooterSection } from "./FooterSection";
 import { BottomCTA } from "./BottomCTA";
 import { FloatingCTA } from "./FloatingCTA";
@@ -53,6 +55,8 @@ interface PublicLandingProps {
   /** Editor-only: insert a new section after `afterSectionId`. Renders the
    *  inter-section "+" gaps; omitted on the published site. */
   onAddSectionAfter?: (afterSectionId: string, overrides?: Partial<Section>) => void;
+  /** Editor-only: commit a card's new span (1 or 2 slots) from the resize handle. */
+  onCardSpanChange?: (sectionId: string, span: 1 | 2) => void;
   onBlogNavigate?: (slug: string) => void;
 }
 
@@ -71,7 +75,7 @@ function renderContent(
       effectiveColors={colors}
       styleSettings={styleSettings}
       pageId={page.id}
-      pageTitle={page.title}
+      pageTitle={toPlainText(page.title)}
       isPreview={isPreview}
       cardColumns={cardColumns}
       onBlogNavigate={onBlogNavigate}
@@ -86,6 +90,7 @@ export function PublicLanding({
   onPreviewNavigate,
   onSectionClick,
   onAddSectionAfter,
+  onCardSpanChange,
   onBlogNavigate,
 }: PublicLandingProps) {
   // Resolve the page to the selected language: page fields + per-section
@@ -183,20 +188,21 @@ export function PublicLanding({
         entranceClass={getSectionAnimationClass()}
         speedClass={getAnimationSpeedClass()}
       >
-        <h2
+        <SafeHtml
+          as="h2"
+          html={parseSimpleMarkdown(section.label)}
           className={`text-xl sm:text-2xl md:text-3xl font-bold ${section.show_subtitle !== false && section.description ? "mb-2" : "mb-6"} ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_title === false ? "sr-only" : ""}`}
           style={{
             animationDelay: "0s",
             fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
             color: toCSS(section.title_color || colors.heading),
           }}
-        >
-          {section.label}
-        </h2>
+        />
         {section.description && (
           <SafeHtml
-            html={parseSimpleMarkdown(section.description)}
-            className={`text-sm sm:text-base md:text-lg opacity-80 mb-6 ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_subtitle === false ? "sr-only" : ""}`}
+            mode="permissive"
+            html={richTextHtml(section.description)}
+            className={`${richTextContentClass} text-sm sm:text-base md:text-lg opacity-80 mb-6 ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_subtitle === false ? "sr-only" : ""}`}
             style={section.subtitle_color ? { color: toCSS(section.subtitle_color) } : undefined}
           />
         )}
@@ -236,12 +242,18 @@ export function PublicLanding({
       }
       const cols = getCardGridColumns(section.layout);
       if (cols) {
+        // Pack consecutive same-layout cards into one row by *span units* (a
+        // wide card takes 2 of N slots), stopping before the row overflows.
         const group: Section[] = [section];
+        let units = getCardSpan(section.card_span, cols);
         let j = i + 1;
-        while (j < sortedSections.length && group.length < cols) {
+        while (j < sortedSections.length) {
           const next = sortedSections[j];
           if (!next || next.layout !== section.layout) break;
+          const nextSpan = getCardSpan(next.card_span, cols);
+          if (units + nextSpan > cols) break;
           group.push(next);
+          units += nextSpan;
           j++;
         }
         const capturedPage = resolvedPage;
@@ -262,6 +274,7 @@ export function PublicLanding({
             renderSection={(s, cardColumns) => renderHalfContent(s, cardColumns, capturedPage)}
             isPreview={isPreview}
             onSectionClick={onSectionClick}
+            onCardSpanChange={onCardSpanChange}
           />,
         );
         pushGap((group[group.length - 1] ?? section).id);
@@ -287,6 +300,7 @@ export function PublicLanding({
     isPreview,
     onSectionClick,
     onAddSectionAfter,
+    onCardSpanChange,
   ]);
 
   // When the visitor arrives at "/#section-<id>" (e.g. a top-nav link to a

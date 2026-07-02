@@ -183,6 +183,18 @@
       scroll-behavior: smooth;
     }
   }
+
+  /* Rich-text list markers. Tailwind v4 Preflight resets ul/ol to
+     `list-style:none; padding:0`, and this project has no typography plugin, so
+     lists authored in rich-text fields lose their bullets/numbers. Restore them
+     for any SafeHtml rich-text renderer tagged `.rich-text`. `:where()` keeps
+     specificity at 0 and this sits in @layer base, so per-section
+     [&_ul]:* / [&_ol]:* spacing utilities still win. index.css is exported
+     verbatim, so preview, published, and exported pages match. */
+  .rich-text :where(ul) { list-style: disc; padding-inline-start: 1.5rem; }
+  .rich-text :where(ol) { list-style: decimal; padding-inline-start: 1.5rem; }
+  .rich-text :where(ul ul, ol ul) { list-style: circle; }
+  .rich-text :where(li) { margin-block: 0.25rem; }
 }
 
 /* ───────────────────────────────────────────────────────────────────────────
@@ -391,6 +403,21 @@
 .rr-image-medium { max-width: 50% !important; }
 .rr-image-large { max-width: 75% !important; }
 .rr-image-full { max-width: 100% !important; }
+
+/* Preserve runs of spaces / leading indentation typed in rich text. Scoped to
+   block-level descendants so whitespace BETWEEN block tags is never rendered as
+   stray blank lines, and excludes html-block embeds (author markup may contain
+   newlines between tags). index.css is exported verbatim, so this covers the
+   live preview, the published page, and exported static sites. */
+.prose :where(p, li, h1, h2, h3, h4, h5, h6, blockquote):not(.html-block-content *) {
+  white-space: pre-wrap;
+}
+
+/* Editor parity (WYSIWYG): show the same spacing while typing. .ProseMirror only
+   ever applies to the live editor, never to exports. */
+.ProseMirror :where(p, li, h1, h2, h3, h4, h5, h6, blockquote) {
+  white-space: pre-wrap;
+}
 
 /* Fallback for browsers without `overflow: clip` (e.g. iOS Safari < 16) */
 @supports not (overflow: clip) {
