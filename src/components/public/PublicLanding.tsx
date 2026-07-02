@@ -8,9 +8,9 @@ import { useMemo, useCallback } from "react";
 import { toCSS } from "@/lib/colors";
 import { buildThemeVars } from "@/lib/public/theme-vars";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
-import { richTextHtml, toPlainText } from "@/lib/public/rich-text";
+import { toPlainText } from "@/lib/public/rich-text";
 import { SafeHtml } from "@/components/shared/SafeHtml";
-import { richTextContentClass } from "@/components/shared/rich-text-classes";
+import { RichTextContent } from "@/components/shared/RichTextContent";
 import { normalizeUrl, internalPathSlug } from "@/lib/public/url-utils";
 import { goToSection } from "@/lib/public/section-navigation";
 import { resolveInheritedCta } from "@/lib/public/cta-link";
@@ -199,10 +199,9 @@ export function PublicLanding({
           }}
         />
         {section.description && (
-          <SafeHtml
-            mode="permissive"
-            html={richTextHtml(section.description)}
-            className={`${richTextContentClass} text-sm sm:text-base md:text-lg opacity-80 mb-6 ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_subtitle === false ? "sr-only" : ""}`}
+          <RichTextContent
+            html={section.description}
+            className={`text-sm sm:text-base md:text-lg opacity-80 mb-6 ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_subtitle === false ? "sr-only" : ""}`}
             style={section.subtitle_color ? { color: toCSS(section.subtitle_color) } : undefined}
           />
         )}

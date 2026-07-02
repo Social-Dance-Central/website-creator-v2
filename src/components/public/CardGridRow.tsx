@@ -7,9 +7,8 @@
 
 import { useState } from "react";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
-import { richTextHtml } from "@/lib/public/rich-text";
 import { SafeHtml } from "@/components/shared/SafeHtml";
-import { richTextContentClass } from "@/components/shared/rich-text-classes";
+import { RichTextContent } from "@/components/shared/RichTextContent";
 import { SectionWrapper } from "./SectionWrapper";
 import { SectionDivider } from "./SectionDivider";
 import { CardSpanHandle } from "./CardSpanHandle";
@@ -160,10 +159,9 @@ export function CardGridRow({
                 }}
               />
               {section.description && (
-                <SafeHtml
-                  mode="permissive"
-                  html={richTextHtml(section.description)}
-                  className={`${richTextContentClass} text-sm opacity-80 mb-4 ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_subtitle === false ? "sr-only" : ""}`}
+                <RichTextContent
+                  html={section.description}
+                  className={`text-sm opacity-80 mb-4 ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_subtitle === false ? "sr-only" : ""}`}
                   style={section.subtitle_color ? { color: toCSS(section.subtitle_color) } : undefined}
                 />
               )}
