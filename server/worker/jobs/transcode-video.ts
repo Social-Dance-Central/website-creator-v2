@@ -103,7 +103,9 @@ export async function handleTranscodeVideo(key: string): Promise<void> {
           "-pix_fmt",
           "yuv420p",
           "-vf",
-          "scale='min(1920,iw)':-2",
+          // Cap at 1920 wide and force BOTH dimensions even (libx264 + yuv420p
+          // rejects odd sizes; `min(1920,iw)` alone passes odd widths through).
+          "scale='trunc(min(1920,iw)/2)*2':-2",
           "-c:a",
           "aac",
           "-b:a",

@@ -4,12 +4,12 @@ interface FallbackVideoProps {
   /** MP4 (or other) source URL. */
   src: string;
   className?: string;
-  /** Optional WebM source rendered after the primary source. */
-  webmSrc?: string;
   /**
-   * Called once when the video fails to load/decode (e.g. an unsupported codec
-   * such as HEVC on Android) or never reaches a playable state. Lets the parent
-   * degrade gracefully (gradient / image) instead of showing a black box.
+   * Called once per URL when the video fails to load/decode (e.g. an unsupported
+   * codec such as HEVC on Android) or never reaches a playable state. Lets the
+   * parent degrade gracefully (gradient / image) instead of showing a black box.
+   * See `useVideoFallback` (src/hooks/public/use-video-fallback.ts) for the
+   * matching per-URL failure latch.
    */
   onFail?: () => void;
 }
@@ -17,14 +17,25 @@ interface FallbackVideoProps {
 /**
  * Autoplaying, muted, inline background video that reports failure so callers can
  * fall back to a gradient or image. Two failure signals:
- *  - the native `error` event (fires for unsupported codecs / 404s), and
+ *  - the native `error` event — the URL is set via the `src` ATTRIBUTE, not
+ *    `<source>` children, because per the resource-selection algorithm a failing
+ *    `<source>` fires `error` on the source element and never sets `video.error`,
+ *    which would leave the element's error handler blind; and
  *  - a watchdog that trips if no metadata loads at all within the timeout
  *    (covers silent stalls where `error` never fires).
- * Returns `null` once failed, so it leaves no broken element behind.
+ * Failure is latched per URL: the component renders `null` for a failed URL but
+ * retries automatically when `src` changes.
  */
-export function FallbackVideo({ src, className, webmSrc, onFail }: FallbackVideoProps) {
+export function FallbackVideo({ src, className, onFail }: FallbackVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [failed, setFailed] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+
+  // Parents pass inline closures for `onFail`; route calls through a ref so the
+  // changing identity can't re-arm the watchdog effect on every parent render.
+  const onFailRef = useRef(onFail);
+  useEffect(() => {
+    onFailRef.current = onFail;
+  }, [onFail]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -34,8 +45,8 @@ export function FallbackVideo({ src, className, webmSrc, onFail }: FallbackVideo
     const fail = () => {
       if (done) return;
       done = true;
-      setFailed(true);
-      onFail?.();
+      setFailedSrc(src);
+      onFailRef.current?.();
     };
     const clear = () => {
       done = true;
@@ -59,27 +70,26 @@ export function FallbackVideo({ src, className, webmSrc, onFail }: FallbackVideo
       clearTimeout(timer);
       video.removeEventListener("loadeddata", clear);
     };
-    // src is intentionally a dependency so a changed URL re-arms the watchdog.
-  }, [src, onFail]);
+    // `src` is the only dependency: a changed URL re-arms the watchdog exactly
+    // once; nothing else may restart the countdown.
+  }, [src]);
 
-  if (failed) return null;
+  if (failedSrc === src) return null;
 
   return (
     <video
       ref={videoRef}
+      src={src}
       autoPlay
       loop
       muted
       playsInline
       preload="metadata"
       onError={() => {
-        setFailed(true);
-        onFail?.();
+        setFailedSrc(src);
+        onFailRef.current?.();
       }}
       className={className}
-    >
-      <source src={src} type="video/mp4" />
-      {webmSrc ? <source src={webmSrc} type="video/webm" /> : null}
-    </video>
+    />
   );
 }

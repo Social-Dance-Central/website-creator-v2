@@ -1,8 +1,8 @@
-import { useState } from "react";
 import { toCSS } from "@/lib/colors";
 import { toPlainText } from "@/lib/public/rich-text";
 import type { Page } from "@/types";
 import { FallbackVideo } from "@/components/public/FallbackVideo";
+import { useVideoFallback } from "@/hooks/public/use-video-fallback";
 
 interface HeroMediaCardProps {
   page: Page;
@@ -21,7 +21,7 @@ export function HeroMediaCard({
   getAnimationSpeedClass,
   hasMedia,
 }: HeroMediaCardProps) {
-  const [videoFailed, setVideoFailed] = useState(false);
+  const { failed: videoFailed, onFail: onVideoFail } = useVideoFallback(page.hero_video);
   if (!hasMedia) return null;
 
   const showVideo =
@@ -36,9 +36,7 @@ export function HeroMediaCard({
         {showVideo && page.hero_video ? (
           <FallbackVideo
             src={page.hero_video}
-            onFail={() => {
-              setVideoFailed(true);
-            }}
+            onFail={onVideoFail}
             className="w-full h-full object-cover"
           />
         ) : effectiveHeroImage ? (

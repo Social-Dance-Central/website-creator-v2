@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { toCSS } from "@/lib/colors";
 import type { Page } from "@/types";
 import { FallbackVideo } from "@/components/public/FallbackVideo";
+import { useVideoFallback } from "@/hooks/public/use-video-fallback";
 
 interface HeroBackgroundProps {
   page: Page;
@@ -22,8 +23,9 @@ export function HeroBackground({
 }: HeroBackgroundProps) {
   const bgType = page.hero_background_type ?? "image";
   // When a hero video can't decode/autoplay (e.g. HEVC on Android, or a stalled
-  // non-faststart file on iOS), fall back to the gradient background.
-  const [videoFailed, setVideoFailed] = useState(false);
+  // non-faststart file on iOS), fall back to the gradient background. The latch
+  // is per-URL, so replacing the video retries without a reload.
+  const { failed: videoFailed, onFail: onVideoFail } = useVideoFallback(page.hero_video);
 
   // Preload hero image for faster first paint
   useEffect(() => {
@@ -93,9 +95,7 @@ export function HeroBackground({
           >
             <FallbackVideo
               src={page.hero_video}
-              onFail={() => {
-                setVideoFailed(true);
-              }}
+              onFail={onVideoFail}
               className="w-full h-full object-cover"
             />
           </div>

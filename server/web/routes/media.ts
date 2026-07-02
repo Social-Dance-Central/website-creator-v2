@@ -166,7 +166,11 @@ router.post(
       const boss = new PgBoss({ connectionString: databaseUrl });
       await boss.start();
       await boss.createQueue("transcode-video");
-      await boss.send("transcode-video", { key });
+      // Explicit retry policy (send-side, since the worker's constructor
+      // defaults don't apply to jobs enqueued from this instance): a transient
+      // failure (R2 hiccup, ffmpeg error) gets retried instead of silently
+      // leaving the unplayable original in place.
+      await boss.send("transcode-video", { key }, { retryLimit: 3, retryDelay: 60 });
       await boss.stop();
 
       res.json({ enqueued: true });

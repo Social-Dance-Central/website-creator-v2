@@ -116,6 +116,10 @@ if (!envResult.success) {
             await handleTranscodeVideo(data.key);
           } catch (err) {
             console.error(`[worker] transcode-video job for ${data.key} failed:`, err);
+            // Rethrow so pg-boss marks the job failed and applies the retry
+            // policy — a swallowed transient error (R2 hiccup, ffmpeg failure)
+            // would otherwise permanently leave the unplayable original in place.
+            throw err;
           }
         }
       },

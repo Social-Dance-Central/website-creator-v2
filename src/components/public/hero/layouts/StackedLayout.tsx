@@ -1,11 +1,11 @@
 import type React from "react";
-import { useState } from "react";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
 import { richTextHtml, toPlainText } from "@/lib/public/rich-text";
 import { richTextContentClass } from "@/components/shared/rich-text-classes";
 import type { Page } from "@/types";
 import { FallbackVideo } from "@/components/public/FallbackVideo";
+import { useVideoFallback } from "@/hooks/public/use-video-fallback";
 
 interface StackedLayoutProps {
   page: Page;
@@ -48,7 +48,7 @@ export function StackedLayout({
   showTitle = true,
   showTagline = true,
 }: StackedLayoutProps) {
-  const [videoFailed, setVideoFailed] = useState(false);
+  const { failed: videoFailed, onFail: onVideoFail } = useVideoFallback(page.hero_video);
   const showVideo =
     page.hero_background_type === "video" && !!page.hero_video && !videoFailed;
   return (
@@ -64,9 +64,7 @@ export function StackedLayout({
                 {showVideo && page.hero_video ? (
                   <FallbackVideo
                     src={page.hero_video}
-                    onFail={() => {
-                      setVideoFailed(true);
-                    }}
+                    onFail={onVideoFail}
                     className="w-full h-full object-cover"
                   />
                 ) : effectiveHeroImage ? (
