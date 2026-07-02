@@ -23,7 +23,9 @@ export default defineConfig({
       // would fail immediately.
       thresholds: { lines: 24 },
     },
-    exclude: ["oldeditor/**", "node_modules/**"],
+    // server-dist holds tsc-compiled copies of the server tests (tsc -b emits
+    // them during typecheck/build); exclude it or every server test runs twice.
+    exclude: ["oldeditor/**", "node_modules/**", "server-dist/**"],
     css: true,
     passWithNoTests: true,
   },
