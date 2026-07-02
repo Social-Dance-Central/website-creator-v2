@@ -22,7 +22,7 @@ import { SectionWrapper } from "./SectionWrapper";
 import { SectionRenderer } from "./sections/SectionRenderer";
 import { CardGridRow } from "./CardGridRow";
 import { AddSectionGap } from "./AddSectionGap";
-import { getCardGridColumns } from "@/lib/section-layout-matrix";
+import { getCardGridColumns, getCardSpan } from "@/lib/section-layout-matrix";
 import { FooterSection } from "./FooterSection";
 import { BottomCTA } from "./BottomCTA";
 import { FloatingCTA } from "./FloatingCTA";
@@ -53,6 +53,8 @@ interface PublicLandingProps {
   /** Editor-only: insert a new section after `afterSectionId`. Renders the
    *  inter-section "+" gaps; omitted on the published site. */
   onAddSectionAfter?: (afterSectionId: string, overrides?: Partial<Section>) => void;
+  /** Editor-only: commit a card's new span (1 or 2 slots) from the resize handle. */
+  onCardSpanChange?: (sectionId: string, span: 1 | 2) => void;
   onBlogNavigate?: (slug: string) => void;
 }
 
@@ -86,6 +88,7 @@ export function PublicLanding({
   onPreviewNavigate,
   onSectionClick,
   onAddSectionAfter,
+  onCardSpanChange,
   onBlogNavigate,
 }: PublicLandingProps) {
   // Resolve the page to the selected language: page fields + per-section
@@ -236,12 +239,18 @@ export function PublicLanding({
       }
       const cols = getCardGridColumns(section.layout);
       if (cols) {
+        // Pack consecutive same-layout cards into one row by *span units* (a
+        // wide card takes 2 of N slots), stopping before the row overflows.
         const group: Section[] = [section];
+        let units = getCardSpan(section.card_span, cols);
         let j = i + 1;
-        while (j < sortedSections.length && group.length < cols) {
+        while (j < sortedSections.length) {
           const next = sortedSections[j];
           if (!next || next.layout !== section.layout) break;
+          const nextSpan = getCardSpan(next.card_span, cols);
+          if (units + nextSpan > cols) break;
           group.push(next);
+          units += nextSpan;
           j++;
         }
         const capturedPage = resolvedPage;
@@ -262,6 +271,7 @@ export function PublicLanding({
             renderSection={(s, cardColumns) => renderHalfContent(s, cardColumns, capturedPage)}
             isPreview={isPreview}
             onSectionClick={onSectionClick}
+            onCardSpanChange={onCardSpanChange}
           />,
         );
         pushGap((group[group.length - 1] ?? section).id);
@@ -287,6 +297,7 @@ export function PublicLanding({
     isPreview,
     onSectionClick,
     onAddSectionAfter,
+    onCardSpanChange,
   ]);
 
   // When the visitor arrives at "/#section-<id>" (e.g. a top-nav link to a

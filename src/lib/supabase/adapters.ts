@@ -67,6 +67,7 @@ export function appSectionToDb(section: Section): DbSectionForSave {
   const design: Record<string, unknown> = {};
   const designFields = [
     "card_style",
+    "card_span",
     "title_alignment",
     "title_color",
     "subtitle_color",

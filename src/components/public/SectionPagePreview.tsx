@@ -17,7 +17,7 @@ import { SectionWrapper } from "./SectionWrapper";
 import { SectionRenderer } from "./sections/SectionRenderer";
 import { CardGridRow } from "./CardGridRow";
 import { AddSectionGap } from "./AddSectionGap";
-import { getCardGridColumns } from "@/lib/section-layout-matrix";
+import { getCardGridColumns, getCardSpan } from "@/lib/section-layout-matrix";
 import { FooterSection } from "./FooterSection";
 import { CookieConsent } from "./CookieConsent";
 import { NavigationHeader } from "./navigation/NavigationHeader";
@@ -49,6 +49,8 @@ interface SectionPagePreviewProps {
   /** Editor-only: insert a new section after `afterSectionId`. Renders the
    *  inter-section "+" gaps; omitted on the published site. */
   onAddSectionAfter?: (afterSectionId: string, overrides?: Partial<Section>) => void;
+  /** Editor-only: commit a card's new span (1 or 2 slots) from the resize handle. */
+  onCardSpanChange?: (sectionId: string, span: 1 | 2) => void;
 }
 
 function renderSectionContent(
@@ -83,6 +85,7 @@ export function SectionPagePreview({
   onBlogNavigate,
   onSectionClick,
   onAddSectionAfter,
+  onCardSpanChange,
 }: SectionPagePreviewProps) {
   // Resolve the page to the selected language (see PublicLanding for details).
   const { getTranslatedPage } = usePublicLanguage({
@@ -264,12 +267,18 @@ export function SectionPagePreview({
     }
     const cols = getCardGridColumns(section.layout);
     if (cols) {
+      // Pack consecutive same-layout cards into one row by *span units* (a wide
+      // card takes 2 of N slots), stopping before the row overflows.
       const group: Section[] = [section];
+      let units = getCardSpan(section.card_span, cols);
       let j = i + 1;
-      while (j < allSections.length && group.length < cols) {
+      while (j < allSections.length) {
         const next = allSections[j];
         if (!next || next.layout !== section.layout) break;
+        const nextSpan = getCardSpan(next.card_span, cols);
+        if (units + nextSpan > cols) break;
         group.push(next);
+        units += nextSpan;
         j++;
       }
       const capturedPage = resolvedPage;
@@ -290,6 +299,7 @@ export function SectionPagePreview({
           renderSection={(s, cardColumns) => renderHalfContent(s, cardColumns, capturedPage)}
           isPreview={isPreview}
           onSectionClick={onSectionClick}
+          onCardSpanChange={onCardSpanChange}
         />,
       );
       pushGap((group[group.length - 1] ?? section).id);
