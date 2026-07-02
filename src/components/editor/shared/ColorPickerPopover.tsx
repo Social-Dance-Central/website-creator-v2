@@ -9,6 +9,7 @@ import { Palette } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { sanitizeHex } from "@/lib/colors";
 
 const DEFAULT_PRESET_COLORS = [
   "#000000", "#374151", "#6B7280", "#9CA3AF",
@@ -81,7 +82,7 @@ export function ColorPickerPopover({
           <div className="flex items-center gap-2">
             <Input
               type="color"
-              value={effectiveColor}
+              value={sanitizeHex(effectiveColor) ?? "#000000"}
               onChange={(e) => { onChange(e.target.value); }}
               className="w-8 h-8 p-0 border-0 cursor-pointer"
               aria-label={`${label} picker`}

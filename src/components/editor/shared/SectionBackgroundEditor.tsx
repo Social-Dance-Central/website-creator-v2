@@ -7,7 +7,6 @@
  */
 
 import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -16,6 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
+import { ColorField } from "./ColorField";
 import { ImageUpload } from "./ImageUpload";
 import { VideoUpload } from "./VideoUpload";
 import { DividerSelector } from "./DividerSelector";
@@ -36,6 +36,9 @@ interface SectionBackgroundEditorProps {
   backgroundColor?: string;
   gradientStart?: string;
   gradientEnd?: string;
+  /** Preselected gradient colors when none are saved (defaults to the theme). */
+  gradientStartDefault?: string;
+  gradientEndDefault?: string;
   backgroundImage?: string;
   backgroundVideo?: string;
   overlayOpacity?: number;
@@ -54,6 +57,8 @@ export function SectionBackgroundEditor({
   backgroundColor,
   gradientStart,
   gradientEnd,
+  gradientStartDefault = "#3b82f6",
+  gradientEndDefault = "#ec4899",
   backgroundImage,
   backgroundVideo,
   overlayOpacity = 50,
@@ -89,70 +94,40 @@ export function SectionBackgroundEditor({
       </div>
 
       {backgroundType === "solid" && (
-        <div className="space-y-2">
-          <Label htmlFor="bg-color">Color</Label>
-          <div className="flex gap-2">
-            <Input
-              id="bg-color"
-              type="color"
-              value={backgroundColor ?? "#000000"}
-              onChange={(e) => { onChange({ background_color: e.target.value }); }}
-              className="w-16 h-10 p-1"
-            />
-            <Input
-              type="text"
-              value={backgroundColor ?? "#000000"}
-              onChange={(e) => { onChange({ background_color: e.target.value }); }}
-              placeholder="#000000"
-              className="flex-1"
-            />
-          </div>
-        </div>
+        <ColorField
+          id="bg-color"
+          label="Color"
+          value={backgroundColor}
+          defaultValue="#000000"
+          onChange={(v) => { onChange({ background_color: v }); }}
+          size="md"
+          className="space-y-2"
+        />
       )}
 
       {backgroundType === "gradient" && (
         <div className="space-y-3">
-          <div className="space-y-2">
-            <Label>Gradient Start</Label>
-            <div className="flex gap-2">
-              <Input
-                type="color"
-                value={gradientStart ?? "#3B82F6"}
-                onChange={(e) => { onChange({ gradient_start: e.target.value }); }}
-                className="w-16 h-10 p-1"
-              />
-              <Input
-                type="text"
-                value={gradientStart ?? "#3B82F6"}
-                onChange={(e) => { onChange({ gradient_start: e.target.value }); }}
-                placeholder="#3B82F6"
-                className="flex-1"
-              />
-            </div>
-          </div>
-          <div className="space-y-2">
-            <Label>Gradient End</Label>
-            <div className="flex gap-2">
-              <Input
-                type="color"
-                value={gradientEnd ?? "#EC4899"}
-                onChange={(e) => { onChange({ gradient_end: e.target.value }); }}
-                className="w-16 h-10 p-1"
-              />
-              <Input
-                type="text"
-                value={gradientEnd ?? "#EC4899"}
-                onChange={(e) => { onChange({ gradient_end: e.target.value }); }}
-                placeholder="#EC4899"
-                className="flex-1"
-              />
-            </div>
-          </div>
+          <ColorField
+            label="Gradient Start"
+            value={gradientStart}
+            defaultValue={gradientStartDefault}
+            onChange={(v) => { onChange({ gradient_start: v }); }}
+            size="md"
+            className="space-y-2"
+          />
+          <ColorField
+            label="Gradient End"
+            value={gradientEnd}
+            defaultValue={gradientEndDefault}
+            onChange={(v) => { onChange({ gradient_end: v }); }}
+            size="md"
+            className="space-y-2"
+          />
           {/* Gradient preview — h-16 per v1 */}
           <div
             className="w-full h-16 rounded-md border"
             style={{
-              background: `linear-gradient(135deg, ${gradientStart ?? "#3B82F6"}, ${gradientEnd ?? "#EC4899"})`,
+              background: `linear-gradient(135deg, ${gradientStart || gradientStartDefault}, ${gradientEnd || gradientEndDefault})`,
             }}
           />
         </div>

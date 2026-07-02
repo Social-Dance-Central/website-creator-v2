@@ -49,6 +49,23 @@ export function isHexColor(color: string): boolean {
   return /^#?[0-9A-Fa-f]{3}([0-9A-Fa-f]{3})?$/.test(color);
 }
 
+/**
+ * Normalize any color-ish string to a valid lowercase `#rrggbb`, or null when it
+ * can't be represented as one. Expands `#rgb` → `#rrggbb`. A native
+ * `<input type="color">` renders black for anything that isn't a valid 6-digit
+ * hex, so feed it the result of this (with a fallback) rather than a raw value.
+ */
+export function sanitizeHex(input: string | undefined | null): string | null {
+  if (!input) return null;
+  const raw = /^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.exec(input.trim())?.[1];
+  if (!raw) return null;
+  const h =
+    raw.length === 3
+      ? raw.split("").map((c) => c + c).join("")
+      : raw;
+  return `#${h.toLowerCase()}`;
+}
+
 export function normalizeToHSL(value: string | undefined, fallback: string): string {
   if (!value) return fallback;
   if (isHexColor(value)) return hexToHSLValues(value);

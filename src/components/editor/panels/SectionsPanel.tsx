@@ -686,6 +686,8 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
                     backgroundColor={section.background_color}
                     gradientStart={section.gradient_start}
                     gradientEnd={section.gradient_end}
+                    gradientStartDefault={toHexDefault(effectiveColors.primary)}
+                    gradientEndDefault={toHexDefault(effectiveColors.gradientEnd)}
                     backgroundImage={section.background_image}
                     backgroundVideo={section.background_video}
                     overlayOpacity={section.overlay_opacity}
