@@ -9,6 +9,8 @@ export function useStyleSettings(page: Partial<Page>): StyleSettings {
     animationStyle: page.animation_style ?? "normal",
     animationSpeed: page.animation_speed ?? "normal",
     ctaAnimationType: page.cta_animation_type ?? "pulse-glow",
+    floatingCtaAnimationType: page.floating_cta_animation_type ?? page.cta_animation_type ?? "pulse-glow",
+    bottomCtaAnimationType: page.bottom_cta_animation_type ?? page.cta_animation_type ?? "pulse-glow",
     sectionAnimationType: page.section_animation_type ?? "fade-up",
     cardBorderRadius: page.card_border_radius ?? "large",
     cardShadowIntensity: page.card_shadow_intensity ?? "medium",

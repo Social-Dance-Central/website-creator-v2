@@ -160,7 +160,8 @@ export function appPageToDbWrites(appPage: Page): PageDbWrites {
     // Color keys come from the shared color-token registry (single source of truth).
     ...COLOR_DB_KEYS,
     "font_heading", "font_body",
-    "animation_style", "animation_speed", "cta_animation_type", "section_animation_type",
+    "animation_style", "animation_speed", "cta_animation_type",
+    "floating_cta_animation_type", "bottom_cta_animation_type", "section_animation_type",
     "card_border_radius", "card_shadow_intensity", "card_glow_enabled", "card_effect_style",
     "gradient_direction", "button_style", "button_gradient_start", "button_gradient_end",
     "main_cta_label", "main_cta_target", "main_cta_type",

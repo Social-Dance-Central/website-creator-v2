@@ -94,6 +94,8 @@ export interface StyleSettings {
   animationStyle: string;
   animationSpeed: string;
   ctaAnimationType: string;
+  floatingCtaAnimationType: string;
+  bottomCtaAnimationType: string;
   sectionAnimationType: string;
   cardBorderRadius: string;
   cardShadowIntensity: string;

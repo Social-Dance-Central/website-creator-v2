@@ -59,6 +59,10 @@ export const pageSchema = z.object({
   animation_style: z.string().optional(),
   animation_speed: z.string().optional(),
   cta_animation_type: z.string().optional(),
+  // Per-type CTA animations. When unset they fall back to cta_animation_type
+  // (which acts as the main CTA animation), then to "pulse-glow".
+  floating_cta_animation_type: z.string().optional(),
+  bottom_cta_animation_type: z.string().optional(),
   section_animation_type: z.string().optional(),
   card_border_radius: z.string().optional(),
   card_shadow_intensity: z.string().optional(),
