@@ -16,6 +16,12 @@ export default defineConfig({
       provider: "v8",
       include: ["src/**", "server/**"],
       exclude: ["oldeditor/**"],
+      // Global lines floor — fails `test:coverage` (and therefore CI) on
+      // regression. Set ~3pts under the measured ~26.7% so routine refactors
+      // have headroom; raise it as coverage grows. Lines only (not per-file):
+      // src/** still includes many untested client files, so a per-file floor
+      // would fail immediately.
+      thresholds: { lines: 24 },
     },
     exclude: ["oldeditor/**", "node_modules/**"],
     css: true,

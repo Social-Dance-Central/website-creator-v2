@@ -57,4 +57,19 @@ export default tseslint.config(
       "@typescript-eslint/no-non-null-assertion": "off",
     },
   },
+  {
+    // Server tests mock Express middleware and SDK internals (Supabase, S3,
+    // pg-boss, Resend) where precise typing adds noise without value, so the
+    // unsafe/any family is relaxed here (the source they exercise stays strict).
+    files: ["server/**/__tests__/**/*.ts", "server/**/*.test.ts", "server/**/*.spec.ts"],
+    rules: {
+      "@typescript-eslint/no-unsafe-call": "off",
+      "@typescript-eslint/no-unsafe-member-access": "off",
+      "@typescript-eslint/no-unsafe-assignment": "off",
+      "@typescript-eslint/no-unsafe-argument": "off",
+      "@typescript-eslint/no-unsafe-return": "off",
+      "@typescript-eslint/no-explicit-any": "off",
+      "@typescript-eslint/no-non-null-assertion": "off",
+    },
+  },
 );
