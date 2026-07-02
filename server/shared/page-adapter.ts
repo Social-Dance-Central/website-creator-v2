@@ -135,6 +135,7 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     card_style: design["card_style"],
     card_span: design["card_span"],
     title_alignment: design["title_alignment"],
+    title_heading_level: design["title_heading_level"],
     title_color: design["title_color"],
     subtitle_color: design["subtitle_color"],
     show_title: design["show_title"],
