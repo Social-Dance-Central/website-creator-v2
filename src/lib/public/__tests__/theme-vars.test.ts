@@ -40,6 +40,10 @@ describe("buildThemeVars", () => {
     expect(vars["--accent-foreground"]).toBe(toCSS(colors.buttonText));
   });
 
+  it("exposes --gradient-end so unset section gradients fall back to the theme", () => {
+    expect(vars["--gradient-end"]).toBe(toCSS(colors.gradientEnd));
+  });
+
   it("maps the non-1:1 shadcn vars (muted←cardBg, card-foreground←text, input←border)", () => {
     expect(vars["--muted"]).toBe(toCSS(colors.cardBg));
     expect(vars["--card-foreground"]).toBe(toCSS(colors.text));
@@ -57,7 +61,7 @@ describe("buildThemeVars", () => {
         "--heading-color", "--text-color", "--border-color", "--card-text-color",
         "--surface-color", "--nav-color", "--nav-text-color", "--primary",
         "--primary-foreground", "--muted", "--muted-foreground", "--secondary",
-        "--secondary-foreground", "--accent", "--accent-foreground", "--border",
+        "--secondary-foreground", "--accent", "--accent-foreground", "--gradient-end", "--border",
         "--input", "--ring", "--glow-color", "--border-radius-card",
         "--shadow-card-custom", "--primary-color", "--link-color", "--font-heading",
       ].sort(),

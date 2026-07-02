@@ -5,6 +5,8 @@ import { useScrollReveal } from "@/hooks/public/use-scroll-reveal";
 import { isCardGridLayout } from "@/lib/section-layout-matrix";
 import type { SectionLayout } from "@/types";
 import { SectionDivider } from "./SectionDivider";
+import { FallbackVideo } from "./FallbackVideo";
+import { useVideoFallback } from "@/hooks/public/use-video-fallback";
 
 // Per-layout card width as full literal class strings — Tailwind only generates
 // classes it can see verbatim, so these can't be computed at runtime.
@@ -58,7 +60,7 @@ interface SectionWrapperProps {
   children: ReactNode;
 }
 
-function getBackgroundStyle(
+export function getBackgroundStyle(
   backgroundType: SectionWrapperProps["backgroundType"],
   backgroundColor?: string,
   gradientStart?: string,
@@ -69,10 +71,16 @@ function getBackgroundStyle(
   switch (backgroundType) {
     case "solid":
       return { backgroundColor: toCSS(backgroundColor) || "transparent" };
-    case "gradient":
-      return {
-        background: `linear-gradient(135deg, ${toCSS(gradientStart) || "var(--primary)"}, ${toCSS(gradientEnd) || "var(--accent)"})`,
-      };
+    case "gradient": {
+      // Fall back to the theme gradient colors when a stop is unset. Test the raw
+      // value, NOT toCSS(...) — toCSS returns the truthy string "transparent" for
+      // empty input, so `toCSS(x) || fallback` never fires and the gradient renders
+      // black. The fallbacks mirror SectionBackgroundEditor's preselected defaults
+      // (primary → gradientEnd) so the editor preview and the render agree.
+      const start = gradientStart ? toCSS(gradientStart) : "var(--primary)";
+      const end = gradientEnd ? toCSS(gradientEnd) : "var(--gradient-end)";
+      return { background: `linear-gradient(135deg, ${start}, ${end})` };
+    }
     case "image": {
       const imgOpacity = String((overlayOpacity ?? 50) / 100);
       return backgroundImage
@@ -138,6 +146,7 @@ export function SectionWrapper({
   children,
 }: SectionWrapperProps) {
   const { ref: scrollRef, className: scrollClass } = useScrollReveal({ disabled: isPreview });
+  const { failed: bgVideoFailed, onFail: onBgVideoFail } = useVideoFallback(backgroundVideo);
 
   // Entrance animation for the card itself — honors the page's chosen section
   // entrance type + speed (empty when the page disables section animations).
@@ -160,18 +169,13 @@ export function SectionWrapper({
   );
 
   const videoEl =
-    backgroundType === "video" && backgroundVideo ? (
+    backgroundType === "video" && backgroundVideo && !bgVideoFailed ? (
       <>
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
+        <FallbackVideo
+          src={backgroundVideo}
+          onFail={onBgVideoFail}
           className="absolute inset-0 w-full h-full object-cover z-0"
-        >
-          <source src={backgroundVideo} type="video/mp4" />
-          <source src={backgroundVideo} type="video/webm" />
-        </video>
+        />
         <div
           className="absolute inset-0 bg-black z-[1]"
           style={{ opacity: overlayOpacity / 100 }}

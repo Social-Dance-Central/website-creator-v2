@@ -4,6 +4,8 @@ import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
 import { richTextHtml, toPlainText } from "@/lib/public/rich-text";
 import { richTextContentClass } from "@/components/shared/rich-text-classes";
 import type { Page } from "@/types";
+import { FallbackVideo } from "@/components/public/FallbackVideo";
+import { useVideoFallback } from "@/hooks/public/use-video-fallback";
 
 interface StackedLayoutProps {
   page: Page;
@@ -46,6 +48,9 @@ export function StackedLayout({
   showTitle = true,
   showTagline = true,
 }: StackedLayoutProps) {
+  const { failed: videoFailed, onFail: onVideoFail } = useVideoFallback(page.hero_video);
+  const showVideo =
+    page.hero_background_type === "video" && !!page.hero_video && !videoFailed;
   return (
     <section className={`relative ${heightClass} flex items-center pt-16 overflow-hidden`}>
       {backgroundNode}
@@ -56,10 +61,12 @@ export function StackedLayout({
           {showMediaCard && hasMedia && (
             <div className={`w-full max-w-2xl ${animationClass} ${animationSpeedClass}`}>
               <div className="relative rounded-2xl overflow-hidden shadow-2xl aspect-video">
-                {page.hero_background_type === "video" && page.hero_video ? (
-                  <video autoPlay loop muted playsInline className="w-full h-full object-cover">
-                    <source src={page.hero_video} type="video/mp4" />
-                  </video>
+                {showVideo && page.hero_video ? (
+                  <FallbackVideo
+                    src={page.hero_video}
+                    onFail={onVideoFail}
+                    className="w-full h-full object-cover"
+                  />
                 ) : effectiveHeroImage ? (
                   <img
                     src={effectiveHeroImage}

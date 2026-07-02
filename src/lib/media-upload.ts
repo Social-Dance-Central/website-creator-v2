@@ -104,6 +104,33 @@ async function tryR2Upload(
   };
 }
 
+/**
+ * Ask the server to re-encode a just-uploaded video to a web-safe form
+ * (H.264 + faststart) so it plays on Android/iOS. Fire-and-forget: any failure
+ * is swallowed — at worst the original bytes are served. Only meaningful for
+ * R2-hosted uploads; the server no-ops other URLs.
+ */
+async function enqueueTranscode(url: string): Promise<void> {
+  try {
+    const supabase = getSupabaseClient();
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) return;
+    await fetch("/api/v1/transcode-video", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ url }),
+    });
+  } catch (error) {
+    logger.warn("Transcode enqueue failed (non-fatal)", {
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
 export async function uploadImage(
   file: File,
   path: string,
@@ -159,7 +186,12 @@ export async function uploadVideo(
   }
 
   const r2 = await tryR2Upload(file, path).catch(() => null);
-  if (r2) return r2;
+  if (r2) {
+    // Optimize for cross-browser playback in the background (HEVC → H.264,
+    // faststart). Non-blocking; the URL is already usable.
+    void enqueueTranscode(r2.url);
+    return r2;
+  }
   logger.info("R2 upload unavailable, falling back to Supabase", { path });
 
   const safeName = sanitizeFilename(file.name);

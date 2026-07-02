@@ -9,6 +9,7 @@ import {
   deleteMediaObjects,
   listKeysByPrefix,
   migrateUrlsToR2,
+  mediaKeyFromPublicUrl,
 } from "../../shared/r2-media.js";
 
 const router = Router();
@@ -72,6 +73,12 @@ const deleteMediaSchema = z.object({
   keys: z.array(z.string()),
 });
 
+const transcodeVideoSchema = z.object({
+  // Public CDN URL returned by the upload flow; the worker resolves it to an R2
+  // key. Non-R2 URLs (Supabase fallback) are accepted but no-op.
+  url: z.string().url(),
+});
+
 router.post(
   "/upload-url",
   requireAuth,
@@ -119,6 +126,57 @@ router.post(
     } catch (error) {
       console.error("[media] Failed to delete media:", error);
       res.status(500).json({ error: "Failed to delete media" });
+    }
+  },
+);
+
+/**
+ * Enqueue a background job to re-encode an uploaded video to web-safe
+ * H.264 + faststart (overwriting it in place). Fire-and-forget from the client:
+ * a missing/failed enqueue only means the original bytes are served (which may
+ * not play on Android/iOS), never a failed upload. No-op for non-R2 URLs.
+ */
+router.post(
+  "/transcode-video",
+  requireAuth,
+  uploadLimiter,
+  validate(transcodeVideoSchema),
+  async (req, res) => {
+    const { url } = req.body as z.infer<typeof transcodeVideoSchema>;
+
+    if (!isR2MediaConfigured()) {
+      res.json({ enqueued: false, reason: "r2-not-configured" });
+      return;
+    }
+
+    const key = mediaKeyFromPublicUrl(url);
+    if (!key) {
+      // Supabase-hosted (fallback) or foreign URL — can't overwrite in R2.
+      res.json({ enqueued: false, reason: "not-an-r2-object" });
+      return;
+    }
+
+    try {
+      const PgBoss = (await import("pg-boss")).default;
+      const databaseUrl = process.env.DATABASE_URL;
+      if (!databaseUrl) {
+        res.json({ enqueued: false, reason: "queue-unavailable" });
+        return;
+      }
+      const boss = new PgBoss({ connectionString: databaseUrl });
+      await boss.start();
+      await boss.createQueue("transcode-video");
+      // Explicit retry policy (send-side, since the worker's constructor
+      // defaults don't apply to jobs enqueued from this instance): a transient
+      // failure (R2 hiccup, ffmpeg error) gets retried instead of silently
+      // leaving the unplayable original in place.
+      await boss.send("transcode-video", { key }, { retryLimit: 3, retryDelay: 60 });
+      await boss.stop();
+
+      res.json({ enqueued: true });
+    } catch (error) {
+      console.error("[media] Failed to enqueue transcode-video job:", error);
+      res.status(500).json({ error: "Failed to enqueue transcode" });
     }
   },
 );

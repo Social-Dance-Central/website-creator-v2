@@ -61,6 +61,15 @@ vi.mock("../jobs/push-to-github.js", () => ({
   handlePushToGitHub: handlePushToGitHubMock,
 }));
 
+// transcode-video transitively loads config/env.js (which throws on invalid
+// env) and the ffmpeg chain — mock it like the other job modules.
+const { handleTranscodeVideoMock } = vi.hoisted(() => ({
+  handleTranscodeVideoMock: vi.fn().mockResolvedValue(undefined),
+}));
+vi.mock("../jobs/transcode-video.js", () => ({
+  handleTranscodeVideo: handleTranscodeVideoMock,
+}));
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 /** Minimal env that satisfies workerEnvSchema */

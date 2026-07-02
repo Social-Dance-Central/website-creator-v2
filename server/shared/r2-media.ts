@@ -14,6 +14,7 @@
 import {
   S3Client,
   PutObjectCommand,
+  GetObjectCommand,
   DeleteObjectsCommand,
   ListObjectsV2Command,
 } from "@aws-sdk/client-s3";
@@ -131,10 +132,70 @@ export async function generateMediaUploadUrl(
 
 // ── Migrate external URLs → R2 ───────────────────────────────────────────────
 
+/** Ceiling on a single migrated asset (matches the export embedder's spirit). */
+const MAX_MIGRATE_BYTES = 25 * 1024 * 1024;
+
+/**
+ * True for a MIME type we're willing to store. We migrate from arbitrary,
+ * user-supplied hosts, so an unexpected `text/html` (an error page, a login
+ * wall) must never be silently stored as if it were the asset. `octet-stream`
+ * is allowed only as a generic-binary fallback (see caller).
+ */
+function isAllowedMigrateContentType(contentType: string): boolean {
+  const type = contentType.split(";")[0]?.trim().toLowerCase() ?? "";
+  return (
+    type.startsWith("image/") ||
+    type.startsWith("video/") ||
+    type.startsWith("audio/") ||
+    type.startsWith("font/") ||
+    type === "application/pdf" ||
+    type === "application/octet-stream"
+  );
+}
+
+/**
+ * Reject non-`https` URLs and hosts that resolve to the local machine or a
+ * private network. The migrate endpoint is admin-only, but it fetches
+ * user-controlled URLs, so this is a cheap SSRF backstop. Returns a reason
+ * string when the URL should be blocked, or null when it's allowed.
+ */
+function ssrfBlockReason(rawUrl: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(rawUrl);
+  } catch {
+    return "invalid URL";
+  }
+  if (url.protocol !== "https:") return "only https URLs are allowed";
+
+  const host = url.hostname.toLowerCase();
+  if (
+    host === "localhost" ||
+    host === "0.0.0.0" ||
+    host.endsWith(".localhost") ||
+    host.endsWith(".internal") ||
+    host.endsWith(".local") ||
+    /^127\./.test(host) ||
+    /^10\./.test(host) ||
+    /^192\.168\./.test(host) ||
+    /^169\.254\./.test(host) ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(host)
+  ) {
+    return "host is not publicly routable";
+  }
+  return null;
+}
+
 /**
  * Download each `originalUrl` and re-upload it to R2 under
  * `pages/{pageId}/media/{filename}`, returning a map from the original URL to
  * its new R2 public URL.
+ *
+ * Because sources are arbitrary third-party hosts, each download is guarded:
+ * an SSRF check on the URL, a {@link MAX_MIGRATE_BYTES} size cap (checked
+ * against the `content-length` header and the actual buffer), and a
+ * content-type allowlist ({@link isAllowedMigrateContentType}). A URL failing
+ * any check is recorded in `errors` and skipped.
  *
  * Failures are collected per item (the batch is never aborted): a failed
  * download or upload adds an entry to `errors` and simply omits that URL from
@@ -155,15 +216,36 @@ export async function migrateUrlsToR2(
 
   for (const { originalUrl, filename } of items) {
     try {
+      const blocked = ssrfBlockReason(originalUrl);
+      if (blocked) {
+        throw new Error(blocked);
+      }
+
       const response = await fetch(originalUrl);
       if (!response.ok) {
         throw new Error(`HTTP ${String(response.status)}`);
       }
 
-      const arrayBuffer = await response.arrayBuffer();
-      const buffer = Buffer.from(arrayBuffer);
+      const declaredLength = Number(response.headers.get("content-length"));
+      if (Number.isFinite(declaredLength) && declaredLength > MAX_MIGRATE_BYTES) {
+        throw new Error(
+          `File too large (${(declaredLength / 1024 / 1024).toFixed(1)}MB > 25MB limit)`,
+        );
+      }
+
       const contentType =
         response.headers.get("content-type") ?? "application/octet-stream";
+      if (!isAllowedMigrateContentType(contentType)) {
+        throw new Error(`Unsupported content-type: ${contentType}`);
+      }
+
+      const arrayBuffer = await response.arrayBuffer();
+      const buffer = Buffer.from(arrayBuffer);
+      if (buffer.length > MAX_MIGRATE_BYTES) {
+        throw new Error(
+          `File too large after download (${(buffer.length / 1024 / 1024).toFixed(1)}MB > 25MB limit)`,
+        );
+      }
       const key = `pages/${pageId}/media/${sanitizeFilename(filename)}`;
 
       await s3.send(
@@ -185,6 +267,113 @@ export async function migrateUrlsToR2(
   }
 
   return { urlMapping: Object.fromEntries(entries), errors };
+}
+
+// ── Key ↔ public URL helpers ─────────────────────────────────────────────────
+
+/** Public CDN URL for a media object key. */
+export function mediaPublicUrlForKey(key: string): string {
+  return `${R2_MEDIA_BUCKET_PUBLIC_URL}/${key}`;
+}
+
+/**
+ * Inverse of `mediaPublicUrlForKey`: recover the R2 object key from a public
+ * media URL. Returns `null` for URLs that don't live under the media bucket's
+ * public base (e.g. Supabase Storage fallback URLs), which therefore can't be
+ * transcoded in place.
+ */
+export function mediaKeyFromPublicUrl(url: string): string | null {
+  const base = `${R2_MEDIA_BUCKET_PUBLIC_URL}/`;
+  if (!url.startsWith(base)) return null;
+  const key = url.slice(base.length);
+  return key.length > 0 ? key : null;
+}
+
+// ── Get / overwrite a single object ──────────────────────────────────────────
+
+/** Download a media object into memory. */
+export async function getMediaObject(
+  key: string,
+): Promise<{ body: Buffer; contentType?: string }> {
+  const s3 = getClient();
+  const response = await s3.send(
+    new GetObjectCommand({ Bucket: R2_MEDIA_BUCKET, Key: key }),
+  );
+  if (!response.Body) {
+    throw new Error(`R2 object has no body: ${key}`);
+  }
+  // AWS SDK v3 stream → bytes helper (Node + browser runtimes).
+  const bytes = await response.Body.transformToByteArray();
+  return {
+    body: Buffer.from(bytes),
+    contentType: response.ContentType,
+  };
+}
+
+/**
+ * Write (overwrite) a media object at an exact key. Used by the transcode job to
+ * replace an uploaded video with its web-safe re-encode in place, keeping the
+ * already-persisted public URL valid.
+ */
+export async function putMediaObject(
+  key: string,
+  body: Buffer,
+  contentType: string,
+): Promise<void> {
+  const s3 = getClient();
+  await s3.send(
+    new PutObjectCommand({
+      Bucket: R2_MEDIA_BUCKET,
+      Key: key,
+      Body: body,
+      ContentType: contentType,
+      ContentLength: body.length,
+      CacheControl: "public, max-age=31536000, immutable",
+    }),
+  );
+}
+
+// ── CDN cache purge ──────────────────────────────────────────────────────────
+
+/**
+ * Best-effort Cloudflare cache purge for specific URLs. The media bucket is
+ * fronted by Cloudflare with an immutable, long-max-age cache, so an in-place
+ * overwrite (e.g. after transcoding) is shadowed by any already-cached copy
+ * until purged. No-op (with a warning) when `CLOUDFLARE_API_TOKEN` /
+ * `CLOUDFLARE_ZONE_ID` aren't set — never throws, since purge failure must not
+ * fail the surrounding job.
+ */
+export async function purgeMediaCdnCache(urls: string[]): Promise<void> {
+  if (urls.length === 0) return;
+  const token = process.env.CLOUDFLARE_API_TOKEN;
+  const zoneId = process.env.CLOUDFLARE_ZONE_ID;
+  if (!token || !zoneId) {
+    console.warn(
+      "[r2-media] CDN purge skipped (CLOUDFLARE_API_TOKEN / CLOUDFLARE_ZONE_ID unset); " +
+        "overwritten objects may serve a stale cached copy until TTL expiry.",
+    );
+    return;
+  }
+  try {
+    const res = await fetch(
+      `https://api.cloudflare.com/client/v4/zones/${zoneId}/purge_cache`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ files: urls }),
+      },
+    );
+    if (!res.ok) {
+      console.warn(
+        `[r2-media] CDN purge returned HTTP ${String(res.status)}: ${await res.text()}`,
+      );
+    }
+  } catch (error) {
+    console.warn("[r2-media] CDN purge failed:", error);
+  }
 }
 
 // ── List objects ─────────────────────────────────────────────────────────────

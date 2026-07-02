@@ -33,7 +33,6 @@ import { TextStyle } from "@tiptap/extension-text-style";
 import { Color } from "@tiptap/extension-color";
 import Image from "@tiptap/extension-image";
 import { Extension, mergeAttributes } from "@tiptap/core";
-import { SplitListItemOnHardBreak } from "../split-list-item-on-hardbreak";
 import { RichTextEditor } from "../RichTextEditor";
 
 // ── Mocks ───────────────────────────────────────────────────────────────────
@@ -232,7 +231,6 @@ function makeExtensions() {
     Color,
     FontSize,
     InlineImage.configure({ inline: true, allowBase64: false }),
-    SplitListItemOnHardBreak,
   ];
 }
 
@@ -691,7 +689,9 @@ describe("RichTextEditor component", () => {
     });
   });
 
-  it("normalizes list content with in-bullet line breaks on load", async () => {
+  it("preserves multi-line bullets (in-bullet line breaks) on load", async () => {
+    // Lists are standard now (#210): a hard break inside a bullet stays a
+    // single list item instead of being force-split into two.
     render(
       <RichTextEditor
         content="<ul><li><p>one<br>two</p></li></ul>"
@@ -700,9 +700,10 @@ describe("RichTextEditor component", () => {
     );
     await waitFor(() => {
       const editable = document.querySelector("[contenteditable]");
-      // splitListItemHardBreaksHtml normalizes to two separate list items
       const listItems = editable?.querySelectorAll("li");
-      expect(listItems?.length).toBe(2);
+      expect(listItems?.length).toBe(1);
+      expect(listItems?.[0]?.textContent).toContain("one");
+      expect(listItems?.[0]?.textContent).toContain("two");
     });
   });
 

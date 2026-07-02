@@ -78,20 +78,20 @@ describe("MediaMigrationSection", () => {
       expect(screen.getByText("Media Migration")).toBeInTheDocument();
     });
 
-    it("shows 'No Supabase-hosted media found' when page has no supabase URLs", () => {
+    it("shows 'No external media found' when page has no external media URLs", () => {
       renderSection(makePage());
       expect(
-        screen.getByText("No Supabase-hosted media found"),
+        screen.getByText("No external media found"),
       ).toBeInTheDocument();
     });
 
-    it("shows the count when page contains Supabase storage URLs", () => {
+    it("shows the count when page contains external media URLs", () => {
       const page = makePage({
         hero_image:
           "https://abc.supabase.co/storage/v1/object/public/bucket/img.jpg",
       } as Partial<Page>);
       renderSection(page);
-      expect(screen.getByText("1 media file(s) on Supabase")).toBeInTheDocument();
+      expect(screen.getByText("1 external media file(s) found")).toBeInTheDocument();
     });
 
     it("renders the Migrate to R2 button", () => {
