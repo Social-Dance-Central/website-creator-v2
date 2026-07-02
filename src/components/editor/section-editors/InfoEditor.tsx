@@ -1,12 +1,14 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Plus, Trash2 } from "lucide-react";
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
 
 interface InfoItem {
   title: string;
   content: string;
+  openByDefault?: boolean;
 }
 
 interface InfoEditorProps {
@@ -28,6 +30,10 @@ export default function InfoEditor({ content, onContentChange }: InfoEditorProps
   };
 
   const removeItem = (index: number) => { update(items.filter((_, i) => i !== index)); };
+
+  const setDefaultOpen = (index: number, value: boolean) => {
+    update(items.map((item, i) => ({ ...item, openByDefault: value && i === index })));
+  };
 
   return (
     <div className="space-y-4">
@@ -67,6 +73,17 @@ export default function InfoEditor({ content, onContentChange }: InfoEditorProps
                   content={item.content}
                   onChange={(v) => { updateItem(index, "content", v); }}
                   minHeight="120px"
+                />
+              </div>
+
+              <div className="flex items-center justify-between">
+                <Label htmlFor={`item-default-open-${String(index)}`} className="cursor-pointer">
+                  Open by default
+                </Label>
+                <Switch
+                  id={`item-default-open-${String(index)}`}
+                  checked={item.openByDefault ?? false}
+                  onCheckedChange={(v) => { setDefaultOpen(index, v); }}
                 />
               </div>
             </div>
