@@ -1,10 +1,11 @@
 /**
  * @file MediaMigrationSection.tsx
- * @description Admin-only tool to move a page's Supabase-hosted media into
+ * @description Admin-only tool to move a page's externally-hosted media into
  * Cloudflare R2 and rewrite every URL in the page to the new R2 location.
  *
- * Flow: scan the serialized page for Supabase Storage public URLs → POST them
- * to `/api/v1/migrate-media-to-r2` (server downloads + re-uploads to R2) → apply
+ * Flow: scan the serialized page for third-party asset URLs (Supabase, CDNs,
+ * copied-from sites — see `scanExternalMediaUrls`) → POST them to
+ * `/api/v1/migrate-media-to-r2` (server downloads + re-uploads to R2) → apply
  * the returned `originalUrl → r2Url` mapping by string-replacing across the page
  * JSON, set the page (clean), then persist via `savePage()`.
  *
@@ -32,6 +33,7 @@ import { logger } from "@/lib/logger";
 import { usePageCrud } from "@/hooks/editor/use-page-crud";
 import { toast } from "sonner";
 import { CloudUpload, Loader2, RefreshCw, Wrench } from "lucide-react";
+import { scanExternalMediaUrls } from "@/lib/media/external-media-urls";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -47,34 +49,15 @@ interface MigrateResponse {
   migrated?: number;
 }
 
-/**
- * Matches Supabase Storage public object URLs (`/storage/v1/object/public/`).
- * Backslashes are excluded from the URL character classes: a real URL never
- * contains a raw `\`, and a stray trailing backslash in the page data would
- * otherwise be captured and make the server-side fetch fail with HTTP 400.
- */
-const SUPABASE_STORAGE_PATTERN =
-  /https:\/\/[^"'\s\\]+\.supabase\.co\/storage\/v1\/object\/public\/[^"'\s\\]+/g;
-
-/**
- * Collect the unique set of Supabase Storage public URLs referenced anywhere in
- * the page, by scanning its JSON serialization.
- */
-function scanSupabaseUrls(page: Page): string[] {
-  const serialized = JSON.stringify(page);
-  const matches = serialized.match(SUPABASE_STORAGE_PATTERN) ?? [];
-  return [...new Set(matches)];
-}
-
 export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionProps) {
   const { savePage } = usePageCrud(storeApi);
-  const [urls, setUrls] = useState<string[]>(() => scanSupabaseUrls(page));
+  const [urls, setUrls] = useState<string[]>(() => scanExternalMediaUrls(page).urls);
   const [isMigrating, setIsMigrating] = useState(false);
   const [isRepairing, setIsRepairing] = useState(false);
 
   const rescan = useCallback(() => {
     const current = storeApi.getState().page ?? page;
-    setUrls(scanSupabaseUrls(current));
+    setUrls(scanExternalMediaUrls(current).urls);
   }, [storeApi, page]);
 
   const handleMigrate = useCallback(async () => {
@@ -215,17 +198,18 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
           Media Migration
         </CardTitle>
         <CardDescription>
-          Move this page&apos;s Supabase-hosted media into Cloudflare R2 and
-          rewrite its URLs for faster CDN delivery. Requires R2 to be configured
-          on the server.
+          Move this page&apos;s third-party media (Supabase, external CDNs,
+          copied-from sites) into Cloudflare R2 and rewrite its URLs, so the page
+          never depends on outside hosts. Requires R2 to be configured on the
+          server.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="flex items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">
             {urls.length > 0
-              ? `${String(urls.length)} media file(s) on Supabase`
-              : "No Supabase-hosted media found"}
+              ? `${String(urls.length)} external media file(s) found`
+              : "No external media found"}
           </p>
           <Button
             type="button"
