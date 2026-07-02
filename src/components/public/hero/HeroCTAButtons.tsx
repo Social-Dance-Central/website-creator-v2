@@ -1,5 +1,6 @@
 import type React from "react";
 import { Button } from "@/components/ui/button";
+import { RichButtonLabel } from "@/components/shared/RichButtonLabel";
 import type { CtaAnchorProps } from "@/lib/public/cta-link";
 
 interface HeroCTAButtonsProps {
@@ -37,7 +38,7 @@ export function HeroCTAButtons({
           className={`text-lg px-6 sm:px-8 py-6 shadow-elegant max-w-full whitespace-normal text-center ${getCtaAnimationClass()} ${getAnimationSpeedClass()}`}
           style={{ ...getButtonStyle(), animationDelay: "0.4s" }}
         >
-          {mainCtaLabel}
+          <RichButtonLabel label={mainCtaLabel} />
         </Button>
       )}
 
@@ -48,7 +49,7 @@ export function HeroCTAButtons({
           className={`text-lg px-6 sm:px-8 py-6 shadow-elegant max-w-full whitespace-normal text-center ${getCtaAnimationClass()} ${getAnimationSpeedClass()}`}
           style={{ ...getButtonStyle(), animationDelay: "0.5s" }}
         >
-          {secondaryCtaLabel}
+          <RichButtonLabel label={secondaryCtaLabel} />
         </Button>
       )}
     </div>

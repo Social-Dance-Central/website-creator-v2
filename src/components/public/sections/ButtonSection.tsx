@@ -1,4 +1,5 @@
 import { ExternalLink, MessageCircle, ArrowDown } from "lucide-react";
+import { RichButtonLabel } from "@/components/shared/RichButtonLabel";
 import { useCtaAnchorProps } from "@/lib/public/cta-link";
 
 interface ButtonSectionProps {
@@ -59,7 +60,7 @@ export default function ButtonSection({
           {...anchor}
           className={`inline-flex items-center gap-2 text-lg px-6 sm:px-8 py-3 rounded-lg font-medium hover-lift-effect max-w-full whitespace-normal text-center transition-colors ${variantClass}`}
         >
-          {buttonLabel}
+          <RichButtonLabel label={buttonLabel} />
           {getIcon()}
         </a>
       ) : (
@@ -67,7 +68,7 @@ export default function ButtonSection({
           type="button"
           className={`inline-flex items-center gap-2 text-lg px-6 sm:px-8 py-3 rounded-lg font-medium hover-lift-effect max-w-full whitespace-normal text-center transition-colors ${variantClass}`}
         >
-          {buttonLabel}
+          <RichButtonLabel label={buttonLabel} />
           {getIcon()}
         </button>
       )}

@@ -1,6 +1,7 @@
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SafeHtml } from "@/components/shared/SafeHtml";
+import { RichButtonLabel } from "@/components/shared/RichButtonLabel";
 import { buildCtaAnchorProps } from "@/lib/public/cta-link";
 import { usePreviewNav } from "@/components/public/PreviewNavContext";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
@@ -126,7 +127,7 @@ export default function PricingSection({ tiers = [] }: PricingSectionProps) {
             variant={tier.highlighted ? "secondary" : "default"}
             render={anchor ? <a {...anchor} /> : undefined}
           >
-            {tier.ctaLabel ?? "Get Started"}
+            <RichButtonLabel label={tier.ctaLabel ?? "Get Started"} />
           </Button>
         </div>
         );

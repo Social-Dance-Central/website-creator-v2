@@ -27,3 +27,25 @@ export function parseSimpleMarkdown(text: string): string {
 
   return sanitizeStrict(raw);
 }
+
+/**
+ * Inline-emphasis parser for CTA / button labels.
+ * Supports only **bold** and *italic* — no links or newlines, since a CTA is
+ * already an <a href> anchor (a nested link would be invalid HTML). Link
+ * markdown is left as literal text. Returns sanitized HTML string.
+ */
+export function parseInlineLabel(text: string): string {
+  if (!text) return "";
+
+  const raw = text
+    // Escape HTML entities first to prevent XSS before we inject safe tags
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    // Bold: **text**
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    // Italic: *text* (must come after bold to avoid partial matches)
+    .replace(/\*(.+?)\*/g, "<em>$1</em>");
+
+  return sanitizeStrict(raw);
+}

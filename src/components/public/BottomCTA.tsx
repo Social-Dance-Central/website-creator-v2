@@ -5,6 +5,7 @@
 
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { RichButtonLabel } from "@/components/shared/RichButtonLabel";
 import { useCtaAnchorProps } from "@/lib/public/cta-link";
 import type { Section } from "@/types";
 
@@ -135,7 +136,7 @@ export function BottomCTA({
             style={btnStyle}
             render={<a {...anchor} />}
           >
-            {label}
+            <RichButtonLabel label={label} />
             <ArrowRight className="h-5 w-5" />
           </Button>
         ) : (
@@ -145,7 +146,7 @@ export function BottomCTA({
             className={`text-lg px-6 sm:px-10 py-6 shadow-elegant gap-2 max-w-full whitespace-normal text-center ${animClass}`}
             style={btnStyle}
           >
-            {label}
+            <RichButtonLabel label={label} />
             <ArrowRight className="h-5 w-5" />
           </Button>
         )}

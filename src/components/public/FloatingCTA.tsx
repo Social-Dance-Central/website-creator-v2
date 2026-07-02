@@ -5,6 +5,7 @@
 
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { RichButtonLabel } from "@/components/shared/RichButtonLabel";
 import { useCtaAnchorProps } from "@/lib/public/cta-link";
 import type { Section } from "@/types";
 
@@ -86,7 +87,7 @@ export function FloatingCTA({
           style={btnStyle}
           render={<a {...anchor} />}
         >
-          {label}
+          <RichButtonLabel label={label} />
           <ArrowRight className="h-4 w-4 md:h-5 md:w-5" />
         </Button>
       ) : (
@@ -96,7 +97,7 @@ export function FloatingCTA({
           className={`shadow-2xl gap-2 text-sm md:text-base max-w-[calc(100vw-2rem)] whitespace-normal ${animClass}`}
           style={btnStyle}
         >
-          {label}
+          <RichButtonLabel label={label} />
           <ArrowRight className="h-4 w-4 md:h-5 md:w-5" />
         </Button>
       )}

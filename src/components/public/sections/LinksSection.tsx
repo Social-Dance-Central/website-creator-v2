@@ -1,4 +1,5 @@
 import { ExternalLink, MessageCircle, ChevronDown } from "lucide-react";
+import { RichButtonLabel } from "@/components/shared/RichButtonLabel";
 import { buildCtaAnchorProps } from "@/lib/public/cta-link";
 import { usePreviewNav } from "@/components/public/PreviewNavContext";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
@@ -54,12 +55,12 @@ export default function LinksSection({ links = [] }: LinksSectionProps) {
         return anchor ? (
           <a key={key} {...anchor} className={className}>
             {getIcon(link.type)}
-            <span className="truncate">{link.label}</span>
+            <RichButtonLabel label={link.label} className="truncate" />
           </a>
         ) : (
           <button key={key} type="button" className={className}>
             {getIcon(link.type)}
-            <span className="truncate">{link.label}</span>
+            <RichButtonLabel label={link.label} className="truncate" />
           </button>
         );
       })}
