@@ -120,6 +120,8 @@ export function PublicLanding({
     primary: colors.primary,
     gradientEnd: colors.gradientEnd,
     buttonText: colors.buttonText,
+    buttonGradientStart: page?.button_gradient_start,
+    buttonGradientEnd: page?.button_gradient_end,
   });
 
   const sections = useMemo(
@@ -398,6 +400,9 @@ export function PublicLanding({
           bgImage={page.bottom_cta_bg_image}
           primaryColor={toCSS(colors.accent)}
           buttonTextColor={colors.buttonText}
+          buttonStyle={styleSettings.buttonStyle}
+          gradientStart={toCSS(page.button_gradient_start ?? colors.primary)}
+          gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
           onCTAClick={handleBottomCTA}
         />
       )}
@@ -410,6 +415,9 @@ export function PublicLanding({
           sections={sections}
           primaryColor={toCSS(colors.accent)}
           buttonTextColor={colors.buttonText}
+          buttonStyle={styleSettings.buttonStyle}
+          gradientStart={toCSS(page.button_gradient_start ?? colors.primary)}
+          gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
           onCTAClick={handleFloatingCTA}
         />
       )}

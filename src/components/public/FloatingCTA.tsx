@@ -20,6 +20,8 @@ interface FloatingCTAProps {
   buttonTextColor?: string;
   animationType?: string;
   buttonStyle?: string;
+  /** Gradient start color for the button (used when buttonStyle === "gradient"). */
+  gradientStart?: string;
   gradientEnd?: string;
   onCTAClick?: () => void;
 }
@@ -40,13 +42,17 @@ function getButtonStyle(
   buttonStyle: string | undefined,
   primaryColor: string,
   buttonTextColor: string,
+  gradientStart?: string,
   gradientEnd?: string,
 ): React.CSSProperties {
   if (buttonStyle === "outline") {
     return { backgroundColor: "transparent", border: `2px solid ${primaryColor}`, color: primaryColor };
   }
-  if (buttonStyle === "gradient" && gradientEnd) {
-    return { background: `linear-gradient(135deg, ${primaryColor}, ${gradientEnd})`, color: buttonTextColor };
+  if (buttonStyle === "gradient") {
+    return {
+      background: `linear-gradient(135deg, ${gradientStart ?? primaryColor}, ${gradientEnd ?? primaryColor})`,
+      color: buttonTextColor,
+    };
   }
   return { backgroundColor: primaryColor, color: buttonTextColor };
 }
@@ -60,10 +66,11 @@ export function FloatingCTA({
   buttonTextColor = "#FFFFFF",
   animationType = "pulse-glow",
   buttonStyle = "solid",
+  gradientStart,
   gradientEnd,
   onCTAClick,
 }: FloatingCTAProps) {
-  const btnStyle = getButtonStyle(buttonStyle, primaryColor, buttonTextColor, gradientEnd);
+  const btnStyle = getButtonStyle(buttonStyle, primaryColor, buttonTextColor, gradientStart, gradientEnd);
   const animClass = getAnimationClass(animationType);
   // Render the CTA as a real anchor (scroll / external / internal page); the
   // editor preview intercepts the click. Falls back to an inert button when the

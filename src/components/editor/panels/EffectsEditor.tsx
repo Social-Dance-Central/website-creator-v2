@@ -3,6 +3,7 @@
  * @description Card border radius, shadow/glow style, gradient direction, button style.
  */
 
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -134,6 +135,47 @@ export function EffectsEditor({ page, storeApi }: EffectsEditorProps) {
         </Select>
       </div>
 
+      {(page.button_style ?? "solid") === "gradient" && (
+        <div className="grid grid-cols-2 gap-2">
+          <div className="space-y-1">
+            <Label className="text-xs">Gradient Start</Label>
+            <div className="flex gap-1">
+              <Input
+                type="color"
+                value={page.button_gradient_start ?? page.color_primary ?? "#1B62F3"}
+                onChange={(e) => { up("button_gradient_start", e.target.value); }}
+                className="w-9 h-8 p-1"
+                aria-label="Button gradient start color"
+              />
+              <Input
+                value={page.button_gradient_start ?? page.color_primary ?? "#1B62F3"}
+                onChange={(e) => { up("button_gradient_start", e.target.value); }}
+                className="flex-1 text-xs"
+                aria-label="Button gradient start color hex value"
+              />
+            </div>
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs">Gradient End</Label>
+            <div className="flex gap-1">
+              <Input
+                type="color"
+                value={page.button_gradient_end ?? page.color_gradient_end ?? "#E992F0"}
+                onChange={(e) => { up("button_gradient_end", e.target.value); }}
+                className="w-9 h-8 p-1"
+                aria-label="Button gradient end color"
+              />
+              <Input
+                value={page.button_gradient_end ?? page.color_gradient_end ?? "#E992F0"}
+                onChange={(e) => { up("button_gradient_end", e.target.value); }}
+                className="flex-1 text-xs"
+                aria-label="Button gradient end color hex value"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Effects Preview */}
       <div className="p-4 border rounded-lg bg-muted/30">
         <p className="text-sm font-medium mb-3">Effects Preview</p>
@@ -164,7 +206,7 @@ export function EffectsEditor({ page, storeApi }: EffectsEditorProps) {
               <div
                 className="px-3 py-1.5 text-xs rounded text-white"
                 style={{
-                  background: `linear-gradient(135deg, ${page.color_primary ?? "#1B62F3"}, ${page.color_gradient_end ?? "#E992F0"})`,
+                  background: `linear-gradient(135deg, ${page.button_gradient_start ?? page.color_primary ?? "#1B62F3"}, ${page.button_gradient_end ?? page.color_gradient_end ?? "#E992F0"})`,
                 }}
               >
                 Gradient

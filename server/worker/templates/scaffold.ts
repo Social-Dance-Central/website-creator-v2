@@ -1030,7 +1030,8 @@ export default function BlogPost() {
           buttonTextColor={colors.buttonText}
           animationType={styles.ctaAnimationType}
           buttonStyle={styles.buttonStyle}
-          gradientEnd={toCSS(colors.gradientEnd)}
+          gradientStart={toCSS((pageData as any).button_gradient_start || colors.primary)}
+          gradientEnd={toCSS((pageData as any).button_gradient_end || colors.gradientEnd)}
           heading={(pageData as any).bottom_cta_heading || "Ready to Join?"}
           description={(pageData as any).bottom_cta_description || "Don't miss out on this amazing experience. Secure your spot now!"}
           bgType={(pageData as any).bottom_cta_bg_type || "default"}
@@ -1048,7 +1049,8 @@ export default function BlogPost() {
           buttonTextColor={colors.buttonText}
           animationType={styles.ctaAnimationType}
           buttonStyle={styles.buttonStyle}
-          gradientEnd={toCSS(colors.gradientEnd)}
+          gradientStart={toCSS((pageData as any).button_gradient_start || colors.primary)}
+          gradientEnd={toCSS((pageData as any).button_gradient_end || colors.gradientEnd)}
         />
       )}
       <FooterSection

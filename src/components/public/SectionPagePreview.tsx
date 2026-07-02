@@ -106,6 +106,8 @@ export function SectionPagePreview({
     primary: colors.primary,
     gradientEnd: colors.gradientEnd,
     buttonText: colors.buttonText,
+    buttonGradientStart: page?.button_gradient_start,
+    buttonGradientEnd: page?.button_gradient_end,
   });
 
   const { handleBottomCTA, handleFloatingCTA } = useCTAHandlers({
@@ -345,7 +347,8 @@ export function SectionPagePreview({
           buttonTextColor={colors.buttonText}
           animationType={styleSettings.ctaAnimationType}
           buttonStyle={styleSettings.buttonStyle}
-          gradientEnd={toCSS(colors.gradientEnd)}
+          gradientStart={toCSS(page.button_gradient_start ?? colors.primary)}
+          gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
           heading={page.bottom_cta_heading || "Ready to Join?"}
           description={page.bottom_cta_description || "Don't miss out on this amazing experience. Secure your spot now!"}
           bgType={page.bottom_cta_bg_type || "default"}
@@ -367,7 +370,8 @@ export function SectionPagePreview({
           buttonTextColor={colors.buttonText}
           animationType={styleSettings.ctaAnimationType}
           buttonStyle={styleSettings.buttonStyle}
-          gradientEnd={toCSS(colors.gradientEnd)}
+          gradientStart={toCSS(page.button_gradient_start ?? colors.primary)}
+          gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
         />
       )}
 
