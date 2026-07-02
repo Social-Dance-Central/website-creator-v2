@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { HeroInfoLine } from "./HeroInfoLine";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { RichTextContent } from "@/components/shared/RichTextContent";
+import { RichButtonLabel } from "@/components/shared/RichButtonLabel";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
 import type { CtaAnchorProps } from "@/lib/public/cta-link";
 import type { Page } from "@/types";
@@ -98,7 +99,7 @@ export function HeroTextContent({
             className={`text-lg px-8 py-6 shadow-elegant ${getCtaAnimationClass()} ${speedClass}`}
             style={{ ...getButtonStyle(), animationDelay: "0.4s" }}
           >
-            {mainCtaLabel}
+            <RichButtonLabel label={mainCtaLabel} />
           </Button>
         )}
 
@@ -109,7 +110,7 @@ export function HeroTextContent({
             className={`text-lg px-8 py-6 shadow-elegant ${getCtaAnimationClass()} ${speedClass}`}
             style={{ ...getButtonStyle(), animationDelay: "0.5s" }}
           >
-            {secondaryCtaLabel}
+            <RichButtonLabel label={secondaryCtaLabel} />
           </Button>
         )}
       </div>
