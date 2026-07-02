@@ -156,7 +156,7 @@ export default function TestimonialsSection({
               <SafeHtml
                 html={`"${testimonial.quote.replace(/^"|"$/g, "")}"`}
                 mode="permissive"
-                className="leading-relaxed italic prose prose-sm max-w-none prose-strong:text-inherit prose-em:text-inherit prose-hr:border-current [&_p]:mb-2 [&_a]:underline [&_strong]:font-semibold [&_em]:italic"
+                className="rich-text leading-relaxed italic prose prose-sm max-w-none prose-strong:text-inherit prose-em:text-inherit prose-hr:border-current [&_p]:mb-2 [&_a]:underline [&_strong]:font-semibold [&_em]:italic"
               />
             </div>
           )}

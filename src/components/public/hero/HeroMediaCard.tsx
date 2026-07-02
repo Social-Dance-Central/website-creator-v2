@@ -1,4 +1,5 @@
 import { toCSS } from "@/lib/colors";
+import { toPlainText } from "@/lib/public/rich-text";
 import type { Page } from "@/types";
 
 interface HeroMediaCardProps {
@@ -33,7 +34,7 @@ export function HeroMediaCard({
         ) : effectiveHeroImage ? (
           <img
             src={effectiveHeroImage}
-            alt={page.logo_alt ?? page.title ?? "Hero"}
+            alt={page.logo_alt ?? (toPlainText(page.title) || "Hero")}
             className="w-full h-full object-cover"
           />
         ) : null}

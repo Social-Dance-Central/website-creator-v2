@@ -7,7 +7,9 @@
 
 import { useState } from "react";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
+import { richTextHtml } from "@/lib/public/rich-text";
 import { SafeHtml } from "@/components/shared/SafeHtml";
+import { richTextContentClass } from "@/components/shared/rich-text-classes";
 import { SectionWrapper } from "./SectionWrapper";
 import { SectionDivider } from "./SectionDivider";
 import { CardSpanHandle } from "./CardSpanHandle";
@@ -151,20 +153,21 @@ export function CardGridRow({
             >
               {!isEmpty && (
                 <>
-                  <h2
+                  <SafeHtml
+                    as="h2"
+                    html={parseSimpleMarkdown(section.label)}
                     className={`text-lg sm:text-xl md:text-2xl font-bold ${section.show_subtitle !== false && section.description ? "mb-2" : "mb-4"} ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_title === false ? "sr-only" : ""}`}
                     style={{
                       animationDelay: "0s",
                       fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
                       color: toCSS(section.title_color || colors.heading),
                     }}
-                  >
-                    {section.label}
-                  </h2>
+                  />
                   {section.description && (
                     <SafeHtml
-                      html={parseSimpleMarkdown(section.description)}
-                      className={`text-sm opacity-80 mb-4 ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_subtitle === false ? "sr-only" : ""}`}
+                      mode="permissive"
+                      html={richTextHtml(section.description)}
+                      className={`${richTextContentClass} text-sm opacity-80 mb-4 ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_subtitle === false ? "sr-only" : ""}`}
                       style={section.subtitle_color ? { color: toCSS(section.subtitle_color) } : undefined}
                     />
                   )}

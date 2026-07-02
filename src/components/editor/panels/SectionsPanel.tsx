@@ -82,6 +82,7 @@ import { cn } from "@/lib/utils";
 import { SectionEditorRegistry } from "@/components/editor/section-editors/SectionEditorRegistry";
 import { SectionBackgroundEditor } from "@/components/editor/shared/SectionBackgroundEditor";
 import { ColorPickerPopover } from "@/components/editor/shared/ColorPickerPopover";
+import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
 import { NavigationModeSelector } from "@/components/editor/shared/NavigationModeSelector";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { hslToHex } from "@/lib/colors";
@@ -425,35 +426,39 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
                       {section.show_title === false ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </Button>
                   </div>
-                  <div className="space-y-0.5">
-                    <div className="flex items-center gap-2">
-                      <Input
-                        value={section.description ?? ""}
-                        onChange={(e) => { upSection({ description: e.target.value }); }}
-                        placeholder="Optional subtitle..."
-                        className="text-sm h-7 text-muted-foreground flex-1"
-                      />
-                      <ColorPickerPopover
-                        value={section.subtitle_color || undefined}
-                        defaultColor={toHexDefault(effectiveColors.text)}
-                        onChange={(color) => { upSection({ subtitle_color: color }); }}
-                        onReset={() => { upSection({ subtitle_color: "" }); }}
-                        label="Subtitle color"
-                      />
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => { upSection({ show_subtitle: section.show_subtitle === false }); }}
-                        className="h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground"
-                        aria-label={section.show_subtitle === false ? "Show subtitle" : "Hide subtitle"}
-                        title={section.show_subtitle === false ? "Show subtitle" : "Hide subtitle"}
-                      >
-                        {section.show_subtitle === false ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                      </Button>
+                  <p className="text-[10px] text-muted-foreground/60">
+                    Title supports **bold**, *italic*, [link](url)
+                  </p>
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs text-muted-foreground">Subtitle</span>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <ColorPickerPopover
+                          value={section.subtitle_color || undefined}
+                          defaultColor={toHexDefault(effectiveColors.text)}
+                          onChange={(color) => { upSection({ subtitle_color: color }); }}
+                          onReset={() => { upSection({ subtitle_color: "" }); }}
+                          label="Subtitle color"
+                        />
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => { upSection({ show_subtitle: section.show_subtitle === false }); }}
+                          className="h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground"
+                          aria-label={section.show_subtitle === false ? "Show subtitle" : "Hide subtitle"}
+                          title={section.show_subtitle === false ? "Show subtitle" : "Hide subtitle"}
+                        >
+                          {section.show_subtitle === false ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                        </Button>
+                      </div>
                     </div>
-                    <p className="text-[10px] text-muted-foreground/60">
-                      **bold**, *italic*, [link](url)
-                    </p>
+                    <RichTextEditor
+                      content={section.description ?? ""}
+                      onChange={(html) => { upSection({ description: html }); }}
+                      minHeight="70px"
+                      pageId={pageId}
+                      themeTextColor={toHexDefault(effectiveColors.text)}
+                    />
                   </div>
                 </div>
                 )}

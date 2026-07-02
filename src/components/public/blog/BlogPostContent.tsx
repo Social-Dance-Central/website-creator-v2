@@ -83,7 +83,7 @@ export function BlogPostContent({ post, effectiveColors, formatDate }: BlogPostC
       <SafeHtml
         html={parseSimpleMarkdown(post.content)}
         mode="permissive"
-        className="prose prose-lg max-w-none prose-strong:text-inherit prose-em:text-inherit prose-hr:border-current"
+        className="rich-text prose prose-lg max-w-none prose-strong:text-inherit prose-em:text-inherit prose-hr:border-current"
       />
     </article>
   );
