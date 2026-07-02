@@ -397,19 +397,18 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
                       label="Title color"
                       size="md"
                     />
-                    <Select
-                      value={section.title_heading_level ?? "h2"}
-                      onValueChange={(v) => { upSection({ title_heading_level: v as "h1" | "h2" | "h3" }); }}
+                    <ToggleGroup
+                      value={[section.title_heading_level ?? "h2"]}
+                      onValueChange={(value) => {
+                        const next = value[value.length - 1];
+                        if (next) upSection({ title_heading_level: next as "h1" | "h2" | "h3" });
+                      }}
+                      className="shrink-0"
                     >
-                      <SelectTrigger className="h-8 w-[4.25rem] shrink-0" aria-label="Title heading level">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="h1">H1</SelectItem>
-                        <SelectItem value="h2">H2</SelectItem>
-                        <SelectItem value="h3">H3</SelectItem>
-                      </SelectContent>
-                    </Select>
+                      <ToggleGroupItem value="h1" aria-label="Heading 1" className="h-8 px-2 text-xs font-semibold">H1</ToggleGroupItem>
+                      <ToggleGroupItem value="h2" aria-label="Heading 2" className="h-8 px-2 text-xs font-semibold">H2</ToggleGroupItem>
+                      <ToggleGroupItem value="h3" aria-label="Heading 3" className="h-8 px-2 text-xs font-semibold">H3</ToggleGroupItem>
+                    </ToggleGroup>
                     <ToggleGroup
                       value={[section.title_alignment ?? "left"]}
                       onValueChange={(value) => {
