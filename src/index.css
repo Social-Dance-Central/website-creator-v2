@@ -254,8 +254,11 @@
   70% { transform: scale(1); }
 }
 @keyframes pulseGlow {
-  0%, 100% { box-shadow: 0 0 20px var(--glow-color, color-mix(in srgb, var(--primary) 50%, transparent)); }
-  50% { box-shadow: 0 0 40px var(--glow-color, color-mix(in srgb, var(--primary) 80%, transparent)); }
+  /* Always soften the glow with color-mix so a globally-set `--glow-color`
+     (buildThemeVars sets it on the page root) stays a subtle halo instead of a
+     harsh, opaque band around the CTA. Mirrors the `.card-glow-*` treatment. */
+  0%, 100% { box-shadow: 0 0 20px color-mix(in srgb, var(--glow-color, var(--primary)) 50%, transparent); }
+  50% { box-shadow: 0 0 40px color-mix(in srgb, var(--glow-color, var(--primary)) 80%, transparent); }
 }
 @keyframes sdcPulse {
   0%, 100% { opacity: 1; transform: scale(1); }
