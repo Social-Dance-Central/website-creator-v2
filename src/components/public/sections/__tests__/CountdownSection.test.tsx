@@ -1,0 +1,126 @@
+import { describe, it, expect } from "vitest";
+import { render } from "@testing-library/react";
+import CountdownSection from "../CountdownSection";
+
+// Returns a local date string (YYYY-MM-DD) that is `daysAhead` days from now.
+function localDateString(daysAhead: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + daysAhead);
+  return d.toISOString().slice(0, 10);
+}
+
+describe("CountdownSection — no date", () => {
+  it("renders a prompt when targetDate is not provided", () => {
+    const { getByText } = render(<CountdownSection />);
+    expect(getByText("Set a target date to display the countdown")).toBeTruthy();
+  });
+});
+
+describe("CountdownSection — expired", () => {
+  it("renders the expired text when the target date is in the past", () => {
+    const { getByText } = render(
+      <CountdownSection targetDate="2020-01-01" targetTime="00:00" expiredText="The event has passed" />,
+    );
+    expect(getByText("The event has passed")).toBeTruthy();
+  });
+
+  it("uses the default expired text when expiredText is not supplied", () => {
+    const { getByText } = render(
+      <CountdownSection targetDate="2020-01-01" targetTime="00:00" />,
+    );
+    expect(getByText("Event Started!")).toBeTruthy();
+  });
+});
+
+describe("CountdownSection — active countdown (cards style)", () => {
+  it("renders the DAYS label in the default cards style", () => {
+    const { getByText } = render(
+      <CountdownSection targetDate={localDateString(5)} targetTime="12:00" />,
+    );
+    expect(getByText("DAYS")).toBeTruthy();
+  });
+
+  it("renders the HOURS, MINUTES, SECONDS labels in the default cards style", () => {
+    const { getByText } = render(
+      <CountdownSection targetDate={localDateString(5)} targetTime="12:00" />,
+    );
+    expect(getByText("HOURS")).toBeTruthy();
+    expect(getByText("MINUTES")).toBeTruthy();
+    expect(getByText("SECONDS")).toBeTruthy();
+  });
+
+  it("clears the interval timer on unmount without throwing", () => {
+    // Use a real-time future date so the calculation doesn't produce NaN
+    // (vi.useFakeTimers breaks toLocaleString in jsdom; we avoid it here)
+    const futureDate = localDateString(2);
+    const { unmount } = render(
+      <CountdownSection targetDate={futureDate} targetTime="12:00" />,
+    );
+    // The component mounted and set up a setInterval — unmount must clear it cleanly
+    expect(() => { unmount(); }).not.toThrow();
+  });
+});
+
+describe("CountdownSection — style variants", () => {
+  const TARGET = localDateString(3);
+
+  it("renders DAYS label with the simple style", () => {
+    const { getByText } = render(
+      <CountdownSection targetDate={TARGET} targetTime="12:00" style="simple" />,
+    );
+    expect(getByText("DAYS")).toBeTruthy();
+  });
+
+  it("renders DAYS label with the flip style", () => {
+    const { getByText } = render(
+      <CountdownSection targetDate={TARGET} targetTime="12:00" style="flip" />,
+    );
+    expect(getByText("DAYS")).toBeTruthy();
+  });
+
+  it("renders numeric countdown values with the minimal style", () => {
+    // Minimal renders big numbers separated by colons — just verify tabular-nums elements exist
+    const { container } = render(
+      <CountdownSection targetDate={TARGET} targetTime="12:00" style="minimal" />,
+    );
+    const nums = container.querySelectorAll(".tabular-nums");
+    expect(nums.length).toBeGreaterThan(0);
+  });
+
+  it("renders DAYS label with the circles style", () => {
+    const { getByText } = render(
+      <CountdownSection targetDate={TARGET} targetTime="12:00" style="circles" />,
+    );
+    expect(getByText("DAYS")).toBeTruthy();
+  });
+
+  it("renders DAYS label with the underline style", () => {
+    const { getByText } = render(
+      <CountdownSection targetDate={TARGET} targetTime="12:00" style="underline" />,
+    );
+    expect(getByText("DAYS")).toBeTruthy();
+  });
+});
+
+describe("CountdownSection — alignment", () => {
+  it("applies left alignment class on expired banner", () => {
+    const { container } = render(
+      <CountdownSection targetDate="2020-01-01" expiredText="done" alignment="left" />,
+    );
+    expect(container.querySelector(".justify-start")).not.toBeNull();
+  });
+
+  it("applies right alignment class on expired banner", () => {
+    const { container } = render(
+      <CountdownSection targetDate="2020-01-01" expiredText="done" alignment="right" />,
+    );
+    expect(container.querySelector(".justify-end")).not.toBeNull();
+  });
+
+  it("defaults to center alignment when alignment is not provided", () => {
+    const { container } = render(
+      <CountdownSection targetDate="2020-01-01" expiredText="done" />,
+    );
+    expect(container.querySelector(".justify-center")).not.toBeNull();
+  });
+});

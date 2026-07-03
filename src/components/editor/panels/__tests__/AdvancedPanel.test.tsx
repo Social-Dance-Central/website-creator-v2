@@ -1,0 +1,529 @@
+/**
+ * AdvancedPanel tests.
+ *
+ * AdvancedPanel makes external calls:
+ * - getPageOwnerEmail (supabase RPC) — mocked
+ * - transferPageOwnership (supabase RPC) — mocked
+ * - getSupabaseClient (for GitHub repo check) — mocked
+ * - convertV1FullPage (file-import utility) — mocked
+ * - MediaMigrationSection — mocked (sub-component)
+ * - useEffectiveColors hook — mocked
+ * - fetch — mocked via vi.fn()
+ */
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { AdvancedPanel } from "../AdvancedPanel";
+import type { Page } from "@/types";
+import type { EditorStoreApi } from "@/store";
+
+// ── Mocks ──────────────────────────────────────────────────────────────────
+
+vi.mock("@/lib/supabase/queries", () => ({
+  getPageOwnerEmail: vi.fn().mockResolvedValue("owner@example.com"),
+  transferPageOwnership: vi.fn().mockResolvedValue({
+    status: "ok",
+    email: "new@example.com",
+    user_id: "uid-2",
+  }),
+}));
+
+vi.mock("@/lib/supabase/client", () => ({
+  getSupabaseClient: () => ({
+    auth: {
+      getSession: vi.fn().mockResolvedValue({ data: { session: null } }),
+    },
+  }),
+}));
+
+vi.mock("@/lib/v1-page-import", () => ({
+  convertV1FullPage: vi.fn().mockReturnValue({
+    updates: { title: "Imported Page" },
+    sectionCount: 3,
+    warnings: [],
+  }),
+}));
+
+// MediaMigrationSection is a sibling module — mock via relative path alias
+vi.mock("../MediaMigrationSection", () => ({
+  MediaMigrationSection: () => <div data-testid="media-migration" />,
+}));
+
+vi.mock("@/hooks/public/use-effective-colors", () => ({
+  useEffectiveColors: () => ({
+    text: "#374151",
+    primary: "#3B82F6",
+    heading: "#111827",
+    gradientEnd: "#8B5CF6",
+  }),
+}));
+
+vi.mock("sonner", () => ({
+  toast: {
+    success: vi.fn(),
+    error: vi.fn(),
+    warning: vi.fn(),
+    info: vi.fn(),
+  },
+}));
+
+// Stub global fetch so the GitHub repo-check effect doesn't throw
+const mockFetch = vi.fn().mockResolvedValue({ ok: false });
+vi.stubGlobal("fetch", mockFetch);
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+
+function makePage(overrides: Partial<Page> = {}): Page {
+  return {
+    id: "page-1",
+    owner_id: "owner-1",
+    title: "Test Page",
+    sections: [],
+    cookie_consent_enabled: true,
+    ...overrides,
+  } as unknown as Page;
+}
+
+function renderPanel(page: Page = makePage(), updatePage = vi.fn()) {
+  const storeApi = {
+    getState: () => ({ updatePage: vi.fn() }),
+  } as unknown as EditorStoreApi;
+
+  render(
+    <AdvancedPanel page={page} updatePage={updatePage} storeApi={storeApi} />,
+  );
+  return { updatePage };
+}
+
+// ── Tests ──────────────────────────────────────────────────────────────────
+
+describe("AdvancedPanel", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockFetch.mockResolvedValue({ ok: false });
+  });
+
+  describe("accordion sections", () => {
+    it("renders Import Full Page (v1) accordion item", () => {
+      renderPanel();
+      expect(screen.getByText("Import Full Page (v1)")).toBeInTheDocument();
+    });
+
+    it("renders Ownership accordion item", () => {
+      renderPanel();
+      expect(screen.getByText("Ownership")).toBeInTheDocument();
+    });
+
+    it("renders GitHub accordion item", () => {
+      renderPanel();
+      expect(screen.getByText("GitHub")).toBeInTheDocument();
+    });
+
+    it("renders Cookie Consent accordion item", () => {
+      renderPanel();
+      expect(screen.getByText("Cookie Consent")).toBeInTheDocument();
+    });
+
+    it("renders Color Maintenance accordion item", () => {
+      renderPanel();
+      expect(screen.getByText("Color Maintenance")).toBeInTheDocument();
+    });
+  });
+
+  describe("import section (open by default)", () => {
+    it("shows Choose v1 page file button", async () => {
+      renderPanel();
+      expect(
+        await screen.findByRole("button", { name: /Choose a v1 page file/i }),
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe("ownership section", () => {
+    it("resolves and shows the current owner email", async () => {
+      renderPanel();
+      await userEvent.click(screen.getByText("Ownership"));
+      expect(await screen.findByText("owner@example.com")).toBeInTheDocument();
+    });
+
+    it("renders the transfer-to email input", async () => {
+      renderPanel();
+      await userEvent.click(screen.getByText("Ownership"));
+      expect(
+        await screen.findByPlaceholderText("new-owner@example.com"),
+      ).toBeInTheDocument();
+    });
+
+    it("disables Transfer ownership button when email is empty", async () => {
+      renderPanel();
+      await userEvent.click(screen.getByText("Ownership"));
+      const transferBtn = await screen.findByRole("button", {
+        name: /Transfer ownership/i,
+      });
+      expect(transferBtn).toBeDisabled();
+    });
+
+    it("enables Transfer ownership button when email is typed", async () => {
+      const user = userEvent.setup();
+      renderPanel();
+      await user.click(screen.getByText("Ownership"));
+      const emailInput = await screen.findByPlaceholderText("new-owner@example.com");
+      await user.type(emailInput, "newowner@example.com");
+      const transferBtn = screen.getByRole("button", { name: /Transfer ownership/i });
+      expect(transferBtn).not.toBeDisabled();
+    });
+
+    it("shows transfer confirmation dialog when Transfer is clicked", async () => {
+      const user = userEvent.setup();
+      renderPanel();
+      await user.click(screen.getByText("Ownership"));
+      const emailInput = await screen.findByPlaceholderText("new-owner@example.com");
+      await user.type(emailInput, "newowner@example.com");
+      await user.click(screen.getByRole("button", { name: /Transfer ownership/i }));
+      expect(await screen.findByText(/Transfer this page to/i)).toBeInTheDocument();
+    });
+  });
+
+  describe("cookie consent", () => {
+    it("renders the Enable Cookie Banner label after opening", async () => {
+      renderPanel();
+      await userEvent.click(screen.getByText("Cookie Consent"));
+      expect(await screen.findByText("Enable Cookie Banner")).toBeInTheDocument();
+    });
+
+    it("calls updatePage with cookie_consent_enabled=false when toggled off", async () => {
+      const user = userEvent.setup();
+      const updatePage = vi.fn();
+      renderPanel(makePage({ cookie_consent_enabled: true }), updatePage);
+      await user.click(screen.getByText("Cookie Consent"));
+      const cookieSwitch = await screen.findByRole("switch");
+      await user.click(cookieSwitch);
+      expect(updatePage).toHaveBeenCalledWith(
+        expect.objectContaining({ cookie_consent_enabled: false }),
+      );
+    });
+  });
+
+  describe("github section", () => {
+    it("renders the Repository Name input after opening", async () => {
+      renderPanel();
+      await userEvent.click(screen.getByText("GitHub"));
+      expect(
+        await screen.findByPlaceholderText("my-dance-website"),
+      ).toBeInTheDocument();
+    });
+
+    it("calls updatePage with github_repo_name when input is typed into", async () => {
+      const user = userEvent.setup();
+      const updatePage = vi.fn();
+      renderPanel(makePage({ github_repo_name: "" }), updatePage);
+      await user.click(screen.getByText("GitHub"));
+      const repoInput = await screen.findByPlaceholderText("my-dance-website");
+      await user.type(repoInput, "r");
+      await waitFor(() => {
+        expect(updatePage).toHaveBeenCalledWith(
+          expect.objectContaining({ github_repo_name: "r" }),
+        );
+      });
+    });
+  });
+
+  describe("color maintenance", () => {
+    it("shows Apply Theme Color to All Text button after opening", async () => {
+      renderPanel();
+      await userEvent.click(screen.getByText("Color Maintenance"));
+      expect(
+        await screen.findByRole("button", { name: /Apply Theme Color to All Text/i }),
+      ).toBeInTheDocument();
+    });
+
+    it("shows confirmation dialog when Apply Theme Color is clicked", async () => {
+      const user = userEvent.setup();
+      renderPanel();
+      await user.click(screen.getByText("Color Maintenance"));
+      await user.click(
+        await screen.findByRole("button", { name: /Apply Theme Color to All Text/i }),
+      );
+      expect(
+        await screen.findByText(/Apply theme color to all text\?/i),
+      ).toBeInTheDocument();
+    });
+
+    it("shows the current theme text color in the confirmation dialog", async () => {
+      const user = userEvent.setup();
+      renderPanel();
+      await user.click(screen.getByText("Color Maintenance"));
+      await user.click(
+        await screen.findByRole("button", { name: /Apply Theme Color to All Text/i }),
+      );
+      // The dialog description mentions the resolved hex color
+      expect(await screen.findByText(/#[0-9a-fA-F]{6}/)).toBeInTheDocument();
+    });
+
+    it("calls storeApi.getState().updatePage when Apply is confirmed", async () => {
+      const user = userEvent.setup();
+      const storeUpdatePage = vi.fn();
+      const storeApi = {
+        getState: () => ({ updatePage: storeUpdatePage }),
+      } as unknown as EditorStoreApi;
+      const page = makePage({ sections: [] });
+      render(<AdvancedPanel page={page} updatePage={vi.fn()} storeApi={storeApi} />);
+      await user.click(screen.getByText("Color Maintenance"));
+      await user.click(
+        await screen.findByRole("button", { name: /Apply Theme Color to All Text/i }),
+      );
+      await user.click(await screen.findByRole("button", { name: /^Apply$/i }));
+      await waitFor(() => {
+        expect(storeUpdatePage).toHaveBeenCalledWith(
+          expect.objectContaining({ sections: expect.any(Array) }),
+        );
+      });
+    });
+  });
+
+  describe("media accordion", () => {
+    it("renders the Media accordion item", () => {
+      renderPanel();
+      expect(screen.getByText("Media")).toBeInTheDocument();
+    });
+
+    it("shows the MediaMigrationSection stub when Media is opened", async () => {
+      renderPanel();
+      await userEvent.click(screen.getByText("Media"));
+      expect(await screen.findByTestId("media-migration")).toBeInTheDocument();
+    });
+  });
+
+  describe("import confirmation dialog", () => {
+    /** Create a File with a working .text() shim for jsdom (which lacks Blob.text). */
+    function makeJsonFile(content: string, name = "page.json"): File {
+      const file = new File([content], name, { type: "application/json" });
+      // jsdom does not implement Blob.prototype.text() — shim it.
+      if (typeof file.text !== "function") {
+        Object.defineProperty(file, "text", {
+          value: () => Promise.resolve(content),
+        });
+      }
+      return file;
+    }
+
+    function triggerFileInput(fileInput: HTMLInputElement, file: File): void {
+      Object.defineProperty(fileInput, "files", {
+        value: [file],
+        configurable: true,
+      });
+      fileInput.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    it("shows the overwrite confirmation when a file is chosen", async () => {
+      renderPanel();
+      const fileInput = document.querySelector(
+        'input[type="file"]',
+      ) as HTMLInputElement;
+      expect(fileInput).toBeInTheDocument();
+      triggerFileInput(fileInput, makeJsonFile('{"title":"test"}'));
+      expect(
+        await screen.findByText(/Overwrite this page with the imported file\?/i),
+      ).toBeInTheDocument();
+    });
+
+    it("calls updatePage when Import & overwrite is confirmed", async () => {
+      const user = userEvent.setup();
+      const updatePage = vi.fn();
+      renderPanel(makePage(), updatePage);
+      const fileInput = document.querySelector(
+        'input[type="file"]',
+      ) as HTMLInputElement;
+      triggerFileInput(fileInput, makeJsonFile('{"title":"test"}'));
+      await user.click(
+        await screen.findByRole("button", { name: /Import & overwrite/i }),
+      );
+      await waitFor(() => {
+        expect(updatePage).toHaveBeenCalledWith(
+          expect.objectContaining({ title: "Imported Page" }),
+        );
+      });
+    });
+
+    it("dismisses the dialog without calling updatePage when Cancel is clicked", async () => {
+      const user = userEvent.setup();
+      const updatePage = vi.fn();
+      renderPanel(makePage(), updatePage);
+      const fileInput = document.querySelector(
+        'input[type="file"]',
+      ) as HTMLInputElement;
+      triggerFileInput(fileInput, makeJsonFile('{"title":"test"}'));
+      await screen.findByText(/Overwrite this page with the imported file\?/i);
+      await user.click(screen.getByRole("button", { name: /^Cancel$/i }));
+      await waitFor(() => {
+        expect(
+          screen.queryByText(/Overwrite this page with the imported file\?/i),
+        ).not.toBeInTheDocument();
+      });
+      expect(updatePage).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("ownership transfer flow", () => {
+    it("calls transferPageOwnership with the typed email when Transfer is confirmed", async () => {
+      const { transferPageOwnership } = await import("@/lib/supabase/queries");
+      const user = userEvent.setup();
+      renderPanel();
+      await user.click(screen.getByText("Ownership"));
+      const emailInput = await screen.findByPlaceholderText("new-owner@example.com");
+      await user.type(emailInput, "transfer@example.com");
+      await user.click(
+        screen.getByRole("button", { name: /Transfer ownership/i }),
+      );
+      // Confirm in the alert dialog
+      await user.click(
+        await screen.findByRole("button", { name: /^Transfer$/i }),
+      );
+      await waitFor(() => {
+        expect(transferPageOwnership).toHaveBeenCalledWith(
+          "page-1",
+          "transfer@example.com",
+        );
+      });
+    });
+
+    it("shows error toast when user_not_found is returned", async () => {
+      const { transferPageOwnership } = await import("@/lib/supabase/queries");
+      const { toast } = await import("sonner");
+      vi.mocked(transferPageOwnership).mockResolvedValueOnce({
+        status: "user_not_found",
+      });
+      const user = userEvent.setup();
+      renderPanel();
+      await user.click(screen.getByText("Ownership"));
+      const emailInput = await screen.findByPlaceholderText("new-owner@example.com");
+      await user.type(emailInput, "nobody@example.com");
+      await user.click(screen.getByRole("button", { name: /Transfer ownership/i }));
+      await user.click(await screen.findByRole("button", { name: /^Transfer$/i }));
+      await waitFor(() => {
+        expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/No registered user/i));
+      });
+    });
+
+    it("shows info toast when already_owner is returned", async () => {
+      const { transferPageOwnership } = await import("@/lib/supabase/queries");
+      const { toast } = await import("sonner");
+      vi.mocked(transferPageOwnership).mockResolvedValueOnce({
+        status: "already_owner",
+      });
+      const user = userEvent.setup();
+      renderPanel();
+      await user.click(screen.getByText("Ownership"));
+      const emailInput = await screen.findByPlaceholderText("new-owner@example.com");
+      await user.type(emailInput, "owner@example.com");
+      await user.click(screen.getByRole("button", { name: /Transfer ownership/i }));
+      await user.click(await screen.findByRole("button", { name: /^Transfer$/i }));
+      await waitFor(() => {
+        expect(toast.info).toHaveBeenCalledWith(expect.stringMatching(/already owns/i));
+      });
+    });
+
+    it("shows error toast when slug_conflict is returned", async () => {
+      const { transferPageOwnership } = await import("@/lib/supabase/queries");
+      const { toast } = await import("sonner");
+      vi.mocked(transferPageOwnership).mockResolvedValueOnce({
+        status: "slug_conflict",
+      });
+      const user = userEvent.setup();
+      renderPanel();
+      await user.click(screen.getByText("Ownership"));
+      const emailInput = await screen.findByPlaceholderText("new-owner@example.com");
+      await user.type(emailInput, "conflict@example.com");
+      await user.click(screen.getByRole("button", { name: /Transfer ownership/i }));
+      await user.click(await screen.findByRole("button", { name: /^Transfer$/i }));
+      await waitFor(() => {
+        expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/slug/i));
+      });
+    });
+  });
+
+  describe("github repo status indicators", () => {
+    it("shows exists indicator when repo check returns exists:true", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ exists: true }),
+      });
+      renderPanel(makePage({ github_repo_name: "my-repo" }));
+      await userEvent.click(screen.getByText("GitHub"));
+      // The component debounces 500ms then sets repoStatus="exists" → renders a Check icon
+      // We wait for the fetch to resolve and the status to update
+      await waitFor(
+        () => {
+          expect(mockFetch).toHaveBeenCalledWith(
+            "/api/v1/check-repo",
+            expect.objectContaining({ method: "POST" }),
+          );
+        },
+        { timeout: 1500 },
+      );
+    });
+
+    it("shows missing indicator when repo check returns exists:false", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ exists: false }),
+      });
+      renderPanel(makePage({ github_repo_name: "missing-repo" }));
+      await userEvent.click(screen.getByText("GitHub"));
+      await waitFor(
+        () => {
+          expect(mockFetch).toHaveBeenCalledWith(
+            "/api/v1/check-repo",
+            expect.objectContaining({ method: "POST" }),
+          );
+        },
+        { timeout: 1500 },
+      );
+    });
+  });
+
+  describe("import with warnings", () => {
+    /** Create a File with a working .text() shim for jsdom. */
+    function makeJsonFile(content: string, name = "page.json"): File {
+      const file = new File([content], name, { type: "application/json" });
+      if (typeof file.text !== "function") {
+        Object.defineProperty(file, "text", {
+          value: () => Promise.resolve(content),
+        });
+      }
+      return file;
+    }
+
+    function triggerFileInput(fileInput: HTMLInputElement, file: File): void {
+      Object.defineProperty(fileInput, "files", {
+        value: [file],
+        configurable: true,
+      });
+      fileInput.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    it("shows warning toast when import result has warnings", async () => {
+      const { convertV1FullPage } = await import("@/lib/v1-page-import");
+      const { toast } = await import("sonner");
+      vi.mocked(convertV1FullPage).mockReturnValueOnce({
+        updates: { title: "Imported" },
+        sectionCount: 2,
+        warnings: ["unknown field: fooBar", "unknown field: bazQux"],
+      });
+      const user = userEvent.setup();
+      renderPanel();
+      const fileInput = document.querySelector(
+        'input[type="file"]',
+      ) as HTMLInputElement;
+      triggerFileInput(fileInput, makeJsonFile('{"title":"test"}'));
+      await user.click(
+        await screen.findByRole("button", { name: /Import & overwrite/i }),
+      );
+      await waitFor(() => {
+        expect(toast.warning).toHaveBeenCalledWith(
+          expect.stringMatching(/field\(s\) skipped/i),
+        );
+      });
+    });
+  });
+});

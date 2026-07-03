@@ -1,0 +1,266 @@
+// @vitest-environment node
+/**
+ * Tests for server/worker/index.ts bootstrap logic.
+ *
+ * The module runs side-effects on import (startHealthServer + env validation).
+ * We use vi.mock + dynamic import (re-imported per test via vi.resetModules) to
+ * exercise the two top-level branches:
+ *   1. workerEnvSchema.safeParse FAILS  → stub mode (setInterval, no pg-boss)
+ *   2. workerEnvSchema.safeParse PASSES → startWorker() called (pg-boss used)
+ *
+ * We never actually bind a real port — the http.createServer mock captures the
+ * listen call but never opens a socket.
+ */
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+
+// ── Hoisted mocks ─────────────────────────────────────────────────────────────
+
+const { pgBossStartMock, pgBossStopMock, pgBossCreateQueueMock, pgBossWorkMock } =
+  vi.hoisted(() => ({
+    pgBossStartMock: vi.fn().mockResolvedValue(undefined),
+    pgBossStopMock: vi.fn().mockResolvedValue(undefined),
+    pgBossCreateQueueMock: vi.fn().mockResolvedValue(undefined),
+    pgBossWorkMock: vi.fn().mockResolvedValue(undefined),
+  }));
+
+const { handleGenerateExportMock } = vi.hoisted(() => ({
+  handleGenerateExportMock: vi.fn().mockResolvedValue(undefined),
+}));
+const { handlePushToGitHubMock } = vi.hoisted(() => ({
+  handlePushToGitHubMock: vi.fn().mockResolvedValue(undefined),
+}));
+
+// http.createServer — capture listen calls, never bind a real port
+const { serverListenMock, serverOnMock } = vi.hoisted(() => ({
+  serverListenMock: vi.fn((_port: number, cb?: () => void) => { cb?.(); }),
+  serverOnMock: vi.fn(),
+}));
+
+vi.mock("node:http", () => ({
+  createServer: vi.fn(() => ({
+    listen: serverListenMock,
+    on: serverOnMock,
+  })),
+}));
+
+vi.mock("pg-boss", () => ({
+  default: class PgBossMock {
+    on = vi.fn();
+    start = pgBossStartMock;
+    stop = pgBossStopMock;
+    createQueue = pgBossCreateQueueMock;
+    work = pgBossWorkMock;
+  },
+}));
+
+vi.mock("../jobs/generate-export.js", () => ({
+  handleGenerateExport: handleGenerateExportMock,
+}));
+
+vi.mock("../jobs/push-to-github.js", () => ({
+  handlePushToGitHub: handlePushToGitHubMock,
+}));
+
+// transcode-video transitively loads config/env.js (which throws on invalid
+// env) and the ffmpeg chain — mock it like the other job modules.
+const { handleTranscodeVideoMock } = vi.hoisted(() => ({
+  handleTranscodeVideoMock: vi.fn().mockResolvedValue(undefined),
+}));
+vi.mock("../jobs/transcode-video.js", () => ({
+  handleTranscodeVideo: handleTranscodeVideoMock,
+}));
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+/** Minimal env that satisfies workerEnvSchema */
+function makeValidWorkerEnv(): Record<string, string> {
+  return {
+    NODE_ENV: "test",
+    DATABASE_URL: "postgresql://localhost/test",
+    SUPABASE_SERVICE_ROLE_KEY: "svc-key",
+    VITE_SUPABASE_URL: "https://proj.supabase.co",
+  };
+}
+
+function setProcessEnv(vars: Record<string, string | undefined>): void {
+  for (const [k, v] of Object.entries(vars)) {
+    if (v === undefined) Reflect.deleteProperty(process.env, k);
+    else process.env[k] = v;
+  }
+}
+
+const WORKER_ENV_KEYS = [
+  "DATABASE_URL",
+  "SUPABASE_SERVICE_ROLE_KEY",
+  "VITE_SUPABASE_URL",
+  "NODE_ENV",
+];
+
+// ── Tests ─────────────────────────────────────────────────────────────────────
+
+// ── Signal-listener hygiene ──────────────────────────────────────────────────
+// Each full-mode import of ../index.js registers REAL SIGTERM/SIGINT handlers
+// that call process.exit(0). If they leak past a test, they hijack the SIGTERM
+// vitest's pool sends when retiring this fork, making the worker "exit
+// unexpectedly" and failing CI even with all tests green. Snapshot the
+// listeners before each test and remove any the test added.
+
+let sigtermBefore: NodeJS.SignalsListener[] = [];
+let sigintBefore: NodeJS.SignalsListener[] = [];
+
+beforeEach(() => {
+  sigtermBefore = process.listeners("SIGTERM");
+  sigintBefore = process.listeners("SIGINT");
+});
+
+afterEach(() => {
+  for (const l of process.listeners("SIGTERM")) {
+    if (!sigtermBefore.includes(l)) process.removeListener("SIGTERM", l);
+  }
+  for (const l of process.listeners("SIGINT")) {
+    if (!sigintBefore.includes(l)) process.removeListener("SIGINT", l);
+  }
+});
+
+describe("worker/index: stub mode (invalid env)", () => {
+  let savedEnv: Record<string, string | undefined>;
+
+  beforeEach(() => {
+    savedEnv = Object.fromEntries(
+      WORKER_ENV_KEYS.map((k) => [k, process.env[k]]),
+    );
+    // Ensure env validation fails by removing required keys
+    delete process.env.DATABASE_URL;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    vi.clearAllMocks();
+    vi.resetModules();
+  });
+
+  afterEach(() => {
+    setProcessEnv(savedEnv);
+  });
+
+  it("does not start pg-boss when required env vars are absent", async () => {
+    // Dynamic import triggers the module's top-level side effects
+    await import("../index.js");
+    // Give startWorker() (which is async) one tick to run if it were called
+    await new Promise((r) => setTimeout(r, 0));
+
+    expect(pgBossStartMock).not.toHaveBeenCalled();
+    expect(pgBossCreateQueueMock).not.toHaveBeenCalled();
+  });
+
+  it("starts the health HTTP server even in stub mode", async () => {
+    await import("../index.js");
+    await new Promise((r) => setTimeout(r, 0));
+
+    // serverListenMock should have been called (health server)
+    expect(serverListenMock).toHaveBeenCalled();
+  });
+});
+
+describe("worker/index: full mode (valid env)", () => {
+  let savedEnv: Record<string, string | undefined>;
+
+  beforeEach(() => {
+    savedEnv = Object.fromEntries(
+      WORKER_ENV_KEYS.map((k) => [k, process.env[k]]),
+    );
+    setProcessEnv(makeValidWorkerEnv());
+    vi.clearAllMocks();
+    vi.resetModules();
+  });
+
+  afterEach(() => {
+    setProcessEnv(savedEnv);
+  });
+
+  it("starts pg-boss and registers both job queues when env is valid", async () => {
+    await import("../index.js");
+    // startWorker() is async — wait for microtasks + one event-loop tick
+    await new Promise((r) => setTimeout(r, 10));
+
+    expect(pgBossStartMock).toHaveBeenCalledTimes(1);
+    expect(pgBossCreateQueueMock).toHaveBeenCalledWith("generate-export");
+    expect(pgBossCreateQueueMock).toHaveBeenCalledWith("push-to-github");
+  });
+
+  it("registers work handlers for both queues", async () => {
+    await import("../index.js");
+    await new Promise((r) => setTimeout(r, 10));
+
+    const queueNames = pgBossWorkMock.mock.calls.map((c) => c[0] as string);
+    expect(queueNames).toContain("generate-export");
+    expect(queueNames).toContain("push-to-github");
+  });
+
+  it("dispatches generate-export job handler and swallows errors from handleGenerateExport", async () => {
+    handleGenerateExportMock.mockRejectedValue(new Error("generate failed"));
+
+    // Capture the work callback registered for "generate-export"
+    pgBossWorkMock.mockImplementation(async (queueName: string, handler: (jobs: unknown[]) => Promise<void>) => {
+      if (queueName === "generate-export") {
+        // Invoke the handler immediately with a fake job
+        await handler([{ data: { jobId: "test-job-id" } }]);
+      }
+    });
+
+    await import("../index.js");
+    await new Promise((r) => setTimeout(r, 10));
+
+    // handleGenerateExport was called with the job's jobId
+    expect(handleGenerateExportMock).toHaveBeenCalledWith("test-job-id");
+    // The error is swallowed (no unhandled rejection)
+  });
+
+  it("dispatches push-to-github job handler and swallows errors from handlePushToGitHub", async () => {
+    handlePushToGitHubMock.mockRejectedValue(new Error("push failed"));
+
+    pgBossWorkMock.mockImplementation(async (queueName: string, handler: (jobs: unknown[]) => Promise<void>) => {
+      if (queueName === "push-to-github") {
+        await handler([{ data: { jobId: "push-job-id", targetRepo: "owner/repo", files: [] } }]);
+      }
+    });
+
+    await import("../index.js");
+    await new Promise((r) => setTimeout(r, 10));
+
+    expect(handlePushToGitHubMock).toHaveBeenCalledWith("push-job-id", "owner/repo", []);
+    // The error is swallowed (no unhandled rejection)
+  });
+
+  it("calls boss.stop with graceful:true when SIGTERM handler is triggered", async () => {
+    // Stub process.exit so the shutdown handler doesn't kill the test runner.
+    const exitStub = vi.spyOn(process, "exit").mockImplementation((() => undefined) as () => never);
+
+    const processOnCalls: Array<[string, () => void]> = [];
+    const origOn = process.on.bind(process);
+    const onSpy = vi
+      .spyOn(process, "on")
+      .mockImplementation((event: string | symbol, listener: (...args: unknown[]) => void) => {
+        if (typeof event === "string" && (event === "SIGTERM" || event === "SIGINT")) {
+          processOnCalls.push([event, listener as () => void]);
+        }
+        return origOn(event as NodeJS.Signals, listener as NodeJS.SignalsListener);
+      });
+
+    await import("../index.js");
+    await new Promise((r) => setTimeout(r, 10));
+
+    const sigtermHandler = processOnCalls.find(([e]) => e === "SIGTERM")?.[1];
+    expect(sigtermHandler).toBeDefined();
+
+    // Invoke the SIGTERM handler; boss.stop should be called
+    if (sigtermHandler) {
+      sigtermHandler();
+      await new Promise((r) => setTimeout(r, 0));
+    }
+
+    expect(pgBossStopMock).toHaveBeenCalledWith(
+      expect.objectContaining({ graceful: true }),
+    );
+
+    onSpy.mockRestore();
+    exitStub.mockRestore();
+  });
+});

@@ -1,0 +1,234 @@
+// @vitest-environment node
+import { describe, it, expect, vi, beforeEach } from "vitest";
+
+// ── Hoisted mocks ─────────────────────────────────────────────────────────────
+
+const { envMock } = vi.hoisted(() => ({
+  envMock: {
+    GITHUB_APP_ID: "app-id",
+    GITHUB_APP_PRIVATE_KEY: "app-key",
+    GITHUB_APP_INSTALLATION_ID: "inst-id",
+  } as Record<string, string | undefined>,
+}));
+
+const { updateJobStatusMock } = vi.hoisted(() => ({ updateJobStatusMock: vi.fn() }));
+const { getInstallationAccessTokenMock } = vi.hoisted(() => ({
+  getInstallationAccessTokenMock: vi.fn(),
+}));
+const { getInstallationOwnerMock } = vi.hoisted(() => ({
+  getInstallationOwnerMock: vi.fn(),
+}));
+const { pushToGitHubMock } = vi.hoisted(() => ({ pushToGitHubMock: vi.fn() }));
+
+vi.mock("../../config/env.js", () => ({ env: envMock }));
+vi.mock("../../services/job-status.js", () => ({ updateJobStatus: updateJobStatusMock }));
+vi.mock("../../../shared/github-auth.js", () => ({
+  getInstallationAccessToken: getInstallationAccessTokenMock,
+  getInstallationOwner: getInstallationOwnerMock,
+}));
+vi.mock("../../services/github-push.js", () => ({
+  pushToGitHub: pushToGitHubMock,
+}));
+
+import { handlePushToGitHub } from "../push-to-github.js";
+import type { ExportFile } from "../../services/github-push.js";
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+function makeFiles(count = 2): ExportFile[] {
+  return Array.from({ length: count }, (_, i) => ({
+    path: `file${String(i)}.html`,
+    content: `<h1>${String(i)}</h1>`,
+    encoding: "utf-8" as const,
+  }));
+}
+
+function makeSuccessResult(overrides: Partial<{
+  success: boolean;
+  commitUrl: string;
+  repoUrl: string;
+  commitSha: string;
+  fileCount: number;
+  error: string;
+}> = {}) {
+  return {
+    success: true,
+    commitUrl: "https://github.com/owner/repo/commit/abc123",
+    repoUrl: "https://github.com/owner/repo",
+    commitSha: "abc123",
+    fileCount: 2,
+    ...overrides,
+  };
+}
+
+// ── Tests ─────────────────────────────────────────────────────────────────────
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  updateJobStatusMock.mockResolvedValue(undefined);
+  getInstallationAccessTokenMock.mockResolvedValue("gh-token");
+  getInstallationOwnerMock.mockResolvedValue("test-owner");
+  envMock.GITHUB_APP_ID = "app-id";
+  envMock.GITHUB_APP_PRIVATE_KEY = "app-key";
+  envMock.GITHUB_APP_INSTALLATION_ID = "inst-id";
+});
+
+describe("handlePushToGitHub: GitHub App not configured", () => {
+  it("marks job as failed when GITHUB_APP_ID is missing", async () => {
+    envMock.GITHUB_APP_ID = undefined;
+
+    await expect(
+      handlePushToGitHub("job-1", "owner/repo", makeFiles()),
+    ).rejects.toThrow();
+
+    const calls = updateJobStatusMock.mock.calls;
+    const lastCall = calls[calls.length - 1];
+    expect(lastCall?.[1]).toBe("failed");
+    expect(String(lastCall?.[2]?.error)).toMatch(/GitHub App not configured/);
+  });
+
+  it("marks job as failed when GITHUB_APP_PRIVATE_KEY is missing", async () => {
+    envMock.GITHUB_APP_PRIVATE_KEY = undefined;
+
+    await expect(
+      handlePushToGitHub("job-2", "owner/repo", makeFiles()),
+    ).rejects.toThrow();
+
+    const calls = updateJobStatusMock.mock.calls;
+    const lastCall = calls[calls.length - 1];
+    expect(lastCall?.[1]).toBe("failed");
+  });
+
+  it("marks job as failed when GITHUB_APP_INSTALLATION_ID is missing", async () => {
+    envMock.GITHUB_APP_INSTALLATION_ID = undefined;
+
+    await expect(
+      handlePushToGitHub("job-3", "owner/repo", makeFiles()),
+    ).rejects.toThrow();
+
+    const calls = updateJobStatusMock.mock.calls;
+    const lastCall = calls[calls.length - 1];
+    expect(lastCall?.[1]).toBe("failed");
+  });
+});
+
+describe("handlePushToGitHub: successful push", () => {
+  it("marks job as done and returns commitUrl when push succeeds", async () => {
+    pushToGitHubMock.mockResolvedValue(makeSuccessResult());
+
+    const url = await handlePushToGitHub("job-ok", "my-repo", makeFiles());
+
+    // First call → "pushing"
+    expect(updateJobStatusMock).toHaveBeenCalledWith("job-ok", "pushing");
+
+    // Last call → "done"
+    const calls = updateJobStatusMock.mock.calls;
+    const doneCall = calls.find((c) => c[1] === "done");
+    expect(doneCall).toBeDefined();
+    expect(doneCall?.[2]).toMatchObject({
+      result: expect.objectContaining({ commitUrl: "https://github.com/owner/repo/commit/abc123" }) as unknown,
+    });
+
+    expect(url).toBe("https://github.com/owner/repo/commit/abc123");
+  });
+
+  it("passes owner from getInstallationOwner to pushToGitHub", async () => {
+    getInstallationOwnerMock.mockResolvedValue("my-org");
+    pushToGitHubMock.mockResolvedValue(makeSuccessResult());
+
+    await handlePushToGitHub("job-owner", "my-repo", makeFiles());
+
+    expect(pushToGitHubMock).toHaveBeenCalledWith(
+      expect.objectContaining({ owner: "my-org", repoName: "my-repo" }),
+    );
+  });
+
+  it("uses fallback commitUrl when result.commitUrl is absent", async () => {
+    pushToGitHubMock.mockResolvedValue({
+      ...makeSuccessResult(),
+      commitUrl: undefined,
+    });
+
+    const url = await handlePushToGitHub("job-no-commit-url", "my-repo", makeFiles());
+
+    // Falls back to https://github.com/{owner}/{targetRepo}
+    expect(url).toMatch(/github\.com/);
+  });
+});
+
+describe("handlePushToGitHub: push returns success=false", () => {
+  it("marks job as failed when pushToGitHub returns success=false", async () => {
+    pushToGitHubMock.mockResolvedValue({ success: false, error: "branch not found" });
+
+    await expect(
+      handlePushToGitHub("job-fail", "my-repo", makeFiles()),
+    ).rejects.toThrow(/branch not found/);
+
+    const calls = updateJobStatusMock.mock.calls;
+    const lastCall = calls[calls.length - 1];
+    expect(lastCall?.[1]).toBe("failed");
+    expect(String(lastCall?.[2]?.error)).toMatch(/branch not found/);
+  });
+
+  it("uses generic error message when pushToGitHub returns success=false without error", async () => {
+    pushToGitHubMock.mockResolvedValue({ success: false });
+
+    await expect(
+      handlePushToGitHub("job-no-msg", "my-repo", makeFiles()),
+    ).rejects.toThrow();
+
+    const calls = updateJobStatusMock.mock.calls;
+    const lastCall = calls[calls.length - 1];
+    expect(lastCall?.[1]).toBe("failed");
+  });
+});
+
+describe("handlePushToGitHub: getInstallationAccessToken throws", () => {
+  it("marks job as failed when token acquisition fails", async () => {
+    getInstallationAccessTokenMock.mockRejectedValue(new Error("JWT signing failed"));
+
+    await expect(
+      handlePushToGitHub("job-token-fail", "my-repo", makeFiles()),
+    ).rejects.toThrow(/JWT signing failed/);
+
+    const calls = updateJobStatusMock.mock.calls;
+    const lastCall = calls[calls.length - 1];
+    expect(lastCall?.[1]).toBe("failed");
+    expect(String(lastCall?.[2]?.error)).toMatch(/JWT signing failed/);
+  });
+});
+
+describe("handlePushToGitHub: getInstallationOwner throws", () => {
+  it("marks job as failed when owner lookup fails", async () => {
+    getInstallationAccessTokenMock.mockResolvedValue("tok");
+    getInstallationOwnerMock.mockRejectedValue(new Error("owner API failed"));
+
+    await expect(
+      handlePushToGitHub("job-owner-fail", "my-repo", makeFiles()),
+    ).rejects.toThrow(/owner API failed/);
+
+    const calls = updateJobStatusMock.mock.calls;
+    const lastCall = calls[calls.length - 1];
+    expect(lastCall?.[1]).toBe("failed");
+  });
+});
+
+describe("handlePushToGitHub: result fields propagated to done status", () => {
+  it("includes repoUrl, commitSha and fileCount in the done payload", async () => {
+    pushToGitHubMock.mockResolvedValue(makeSuccessResult({
+      commitSha: "sha-xyz",
+      repoUrl: "https://github.com/owner/my-repo",
+      fileCount: 42,
+    }));
+
+    await handlePushToGitHub("job-fields", "my-repo", makeFiles());
+
+    const calls = updateJobStatusMock.mock.calls;
+    const doneCall = calls.find((c) => c[1] === "done");
+    expect(doneCall?.[2]?.result).toMatchObject({
+      commitSha: "sha-xyz",
+      repoUrl: "https://github.com/owner/my-repo",
+      fileCount: 42,
+    });
+  });
+});

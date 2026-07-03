@@ -1,0 +1,195 @@
+/**
+ * SEOPanel tests.
+ *
+ * Mocks: ImageUpload, SEOScorePanel (heavy sub-panels).
+ * Tests the four collapsible sections and their field interactions.
+ */
+import { describe, it, expect, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { SEOPanel } from "../SEOPanel";
+import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
+import type { Page } from "@/types";
+
+// ── Mocks ──────────────────────────────────────────────────────────────────
+
+vi.mock("@/components/editor/shared/ImageUpload", () => ({
+  ImageUpload: ({ label }: { label?: string }) => (
+    <div data-testid={`image-upload-${label ?? "upload"}`} />
+  ),
+}));
+
+vi.mock("@/components/editor/panels/seo/SEOScorePanel", () => ({
+  SEOScorePanel: () => <div data-testid="seo-score-panel" />,
+}));
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+
+function makePage(overrides: Partial<Page> = {}): Page {
+  return {
+    id: "page-1",
+    owner_id: "owner-1",
+    title: "Test Page",
+    sections: [],
+    ...overrides,
+  } as Page;
+}
+
+function renderPanel(page: Page = makePage(), updatePage = vi.fn()) {
+  render(
+    <EditorLanguageProvider>
+      <SEOPanel page={page} updatePage={updatePage} />
+    </EditorLanguageProvider>,
+  );
+  return { updatePage };
+}
+
+// ── Tests ──────────────────────────────────────────────────────────────────
+
+describe("SEOPanel", () => {
+  describe("section headings visible", () => {
+    it("renders the SEO Settings heading", () => {
+      renderPanel();
+      expect(screen.getByText("SEO Settings")).toBeInTheDocument();
+    });
+
+    it("renders all four collapsible trigger labels", () => {
+      renderPanel();
+      expect(screen.getByText("SEO Score & Preview")).toBeInTheDocument();
+      expect(screen.getByText("Search Engine Optimization")).toBeInTheDocument();
+      expect(screen.getByText("Search Engine Crawling")).toBeInTheDocument();
+      expect(screen.getByText("Social Media Sharing")).toBeInTheDocument();
+    });
+  });
+
+  describe("Search Engine Optimization section", () => {
+    async function openSEOSection() {
+      const user = userEvent.setup();
+      await user.click(screen.getByText("Search Engine Optimization"));
+    }
+
+    it("shows Page Title input after opening the section", async () => {
+      renderPanel();
+      await openSEOSection();
+      expect(screen.getByLabelText("Page Title")).toBeInTheDocument();
+    });
+
+    it("shows Meta Description textarea after opening the section", async () => {
+      renderPanel();
+      await openSEOSection();
+      expect(screen.getByLabelText("Meta Description")).toBeInTheDocument();
+    });
+
+    it("shows Focus Keyword input after opening the section", async () => {
+      renderPanel();
+      await openSEOSection();
+      expect(screen.getByPlaceholderText("e.g. salsa dancing lessons")).toBeInTheDocument();
+    });
+
+    it("shows canonical URL warning when canonical_url is absent", async () => {
+      renderPanel(makePage({ canonical_url: undefined }));
+      await openSEOSection();
+      expect(
+        screen.getByText(/Canonical URL is recommended/i),
+      ).toBeInTheDocument();
+    });
+
+    it("does not show canonical URL warning when a valid canonical_url is set", async () => {
+      renderPanel(makePage({ canonical_url: "https://example.com" }));
+      await openSEOSection();
+      expect(
+        screen.queryByText(/Canonical URL is recommended/i),
+      ).not.toBeInTheDocument();
+    });
+
+    it("calls updatePage with seo_title when Page Title is changed", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderPanel();
+      await user.click(screen.getByText("Search Engine Optimization"));
+      await user.type(screen.getByLabelText("Page Title"), "A");
+      expect(updatePage).toHaveBeenCalledWith(
+        expect.objectContaining({ seo_title: expect.stringContaining("A") }),
+      );
+    });
+
+    it("calls updatePage with focus_keyword when Focus Keyword is changed", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderPanel();
+      await user.click(screen.getByText("Search Engine Optimization"));
+      await user.type(screen.getByPlaceholderText("e.g. salsa dancing lessons"), "salsa");
+      expect(updatePage).toHaveBeenCalledWith(
+        expect.objectContaining({ focus_keyword: expect.stringContaining("s") }),
+      );
+    });
+
+    it("shows character count for seo_title", async () => {
+      renderPanel(makePage({ seo_title: "Hello" }));
+      await openSEOSection();
+      expect(screen.getByText(/5\/60 chars/)).toBeInTheDocument();
+    });
+  });
+
+  describe("Search Engine Crawling section", () => {
+    async function openCrawlingSection() {
+      const user = userEvent.setup();
+      await user.click(screen.getByText("Search Engine Crawling"));
+    }
+
+    it("shows Allow indexing switch after opening", async () => {
+      renderPanel();
+      await openCrawlingSection();
+      expect(screen.getByText("Allow indexing")).toBeInTheDocument();
+    });
+
+    it("calls updatePage with robots_index false when the Allow indexing switch is toggled off", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderPanel(makePage({ robots_index: true }));
+      await user.click(screen.getByText("Search Engine Crawling"));
+      const switches = screen.getAllByRole("switch");
+      await user.click(switches[0]!);
+      expect(updatePage).toHaveBeenCalledWith({ robots_index: false });
+    });
+
+    it("shows Follow links switch after opening", async () => {
+      renderPanel();
+      await openCrawlingSection();
+      expect(screen.getByText("Follow links")).toBeInTheDocument();
+    });
+  });
+
+  describe("Social Media Sharing section", () => {
+    async function openSocialSection() {
+      const user = userEvent.setup();
+      await user.click(screen.getByText("Social Media Sharing"));
+    }
+
+    it("shows Social Title input after opening", async () => {
+      renderPanel();
+      await openSocialSection();
+      expect(screen.getByLabelText("Social Title")).toBeInTheDocument();
+    });
+
+    it("calls updatePage with og_title when Social Title is changed", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderPanel();
+      await user.click(screen.getByText("Social Media Sharing"));
+      await user.type(screen.getByLabelText("Social Title"), "My Title");
+      expect(updatePage).toHaveBeenCalledWith(
+        expect.objectContaining({ og_title: expect.stringContaining("M") }),
+      );
+    });
+
+    it("renders Favicon and Social/OG image upload widgets", async () => {
+      renderPanel();
+      await openSocialSection();
+      expect(screen.getByTestId("image-upload-Favicon")).toBeInTheDocument();
+      expect(screen.getByTestId("image-upload-Social / OG Image")).toBeInTheDocument();
+    });
+
+    it("shows Twitter Card Type select after opening", async () => {
+      renderPanel();
+      await openSocialSection();
+      expect(screen.getByLabelText("Twitter Card Type")).toBeInTheDocument();
+    });
+  });
+});

@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { mapRowToPageSummary } from "../queries";
 
 describe("mapRowToPageSummary", () => {
@@ -76,5 +76,559 @@ describe("mapRowToPageSummary", () => {
       const summary = mapRowToPageSummary({ ...base, owner_id: "someone-else" }, opts);
       expect(summary.userRole).toBe("viewer");
     });
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Async query functions — mock the supabase client exactly like collaborators.test.ts
+// ---------------------------------------------------------------------------
+
+// Chainable stubs — built bottom-up so each method returns the next in the chain.
+const maybeSingle = vi.fn();
+const eqRole = vi.fn(() => ({ maybeSingle }));
+const eqUserId = vi.fn(() => ({ eq: eqRole }));
+const notAccepted = vi.fn();
+const eqCollabUserId = vi.fn(() => ({ not: notAccepted }));
+const selectCollab = vi.fn(() => ({ eq: eqCollabUserId }));
+const orderPages = vi.fn();
+const selectPages = vi.fn(() => ({ order: orderPages }));
+const upsert = vi.fn();
+const eqBlogDelete = vi.fn();
+const deleteBlog = vi.fn(() => ({ eq: eqBlogDelete }));
+const orderBlog = vi.fn();
+const eqBlogPageId = vi.fn(() => ({ order: orderBlog }));
+const selectBlog = vi.fn(() => ({ eq: eqBlogPageId }));
+const single = vi.fn();
+const selectInserted = vi.fn(() => ({ single }));
+const insert = vi.fn(() => ({ select: selectInserted }));
+const insertSettings = vi.fn();
+const getPublicUrl = vi.fn();
+const storageFrom = vi.fn(() => ({
+  upload: vi.fn(),
+  getPublicUrl,
+}));
+
+const from = vi.fn((table: string) => {
+  if (table === "pages_v2") return { select: selectPages, insert };
+  if (table === "page_collaborators") return { select: selectCollab };
+  if (table === "blog_posts") return { select: selectBlog, upsert, delete: deleteBlog };
+  if (table === "page_settings") return { insert: insertSettings };
+  if (table === "user_roles") return { select: vi.fn(() => ({ eq: eqUserId })) };
+  return {};
+});
+
+const rpc = vi.fn();
+const getUser = vi.fn();
+const getSession = vi.fn();
+
+vi.mock("../client", () => ({
+  getSupabaseClient: () => ({
+    from,
+    rpc,
+    auth: { getUser, getSession },
+    storage: { from: storageFrom },
+  }),
+}));
+
+import {
+  listMyPages,
+  createPage,
+  fetchPage,
+  savePage,
+  fetchBlogPosts,
+  saveBlogPost,
+  deleteBlogPost,
+  checkIsAdmin,
+  getPageOwnerEmail,
+  transferPageOwnership,
+} from "../queries";
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
+// ---------------------------------------------------------------------------
+// listMyPages
+// ---------------------------------------------------------------------------
+
+describe("listMyPages", () => {
+  it("returns mapped page summaries with owner role when user owns the page", async () => {
+    orderPages.mockResolvedValueOnce({
+      data: [
+        {
+          id: "p1",
+          owner_id: "u1",
+          slug: "my-slug",
+          status: "published",
+          updated_at: "2024-01-01T00:00:00Z",
+          hero_content: { title: "My Page" },
+        },
+      ],
+      error: null,
+    });
+    getUser.mockResolvedValueOnce({ data: { user: { id: "u1" } } });
+    notAccepted.mockResolvedValueOnce({ data: [], error: null });
+
+    const pages = await listMyPages(false);
+
+    expect(from).toHaveBeenCalledWith("pages_v2");
+    expect(pages).toHaveLength(1);
+    expect(pages[0]).toMatchObject({ id: "p1", title: "My Page", slug: "my-slug", userRole: "owner" });
+  });
+
+  it("returns [] when the pages query errors", async () => {
+    orderPages.mockResolvedValueOnce({ data: null, error: { message: "access denied" } });
+
+    const pages = await listMyPages();
+
+    expect(pages).toEqual([]);
+  });
+
+  it("assigns collaborator role from page_collaborators when user is not the owner", async () => {
+    orderPages.mockResolvedValueOnce({
+      data: [
+        {
+          id: "p2",
+          owner_id: "other-user",
+          slug: "their-page",
+          status: "draft",
+          updated_at: "2024-01-02T00:00:00Z",
+          hero_content: { title: "Their Page" },
+        },
+      ],
+      error: null,
+    });
+    getUser.mockResolvedValueOnce({ data: { user: { id: "u1" } } });
+    notAccepted.mockResolvedValueOnce({
+      data: [{ page_id: "p2", role: "editor" }],
+      error: null,
+    });
+
+    const pages = await listMyPages(false);
+
+    expect(pages[0]?.userRole).toBe("editor");
+  });
+
+  it("assigns admin role when isAdmin=true and user does not own the page", async () => {
+    orderPages.mockResolvedValueOnce({
+      data: [
+        {
+          id: "p3",
+          owner_id: "other",
+          slug: "admin-page",
+          status: "published",
+          updated_at: "2024-01-03T00:00:00Z",
+          hero_content: null,
+        },
+      ],
+      error: null,
+    });
+    getUser.mockResolvedValueOnce({ data: { user: { id: "u1" } } });
+    notAccepted.mockResolvedValueOnce({ data: [], error: null });
+
+    const pages = await listMyPages(true);
+
+    expect(pages[0]?.userRole).toBe("admin");
+  });
+
+  it("silently ignores collaborator role fetch errors and falls back to viewer", async () => {
+    orderPages.mockResolvedValueOnce({
+      data: [
+        {
+          id: "p4",
+          owner_id: "other",
+          slug: "some-page",
+          status: "published",
+          updated_at: "2024-01-04T00:00:00Z",
+          hero_content: { title: "Some Page" },
+        },
+      ],
+      error: null,
+    });
+    getUser.mockResolvedValueOnce({ data: { user: { id: "u1" } } });
+    notAccepted.mockResolvedValueOnce({ data: null, error: { message: "rls blocked" } });
+
+    const pages = await listMyPages(false);
+
+    expect(pages[0]?.userRole).toBe("viewer");
+  });
+
+  it("skips collaborator lookup when getUser returns no user", async () => {
+    orderPages.mockResolvedValueOnce({
+      data: [
+        {
+          id: "p5",
+          owner_id: "other",
+          slug: "anon-page",
+          status: "published",
+          updated_at: "2024-01-05T00:00:00Z",
+          hero_content: null,
+        },
+      ],
+      error: null,
+    });
+    getUser.mockResolvedValueOnce({ data: { user: null } });
+
+    const pages = await listMyPages(false);
+
+    // No collaborator fetch should happen (notAccepted never called)
+    expect(notAccepted).not.toHaveBeenCalled();
+    expect(pages[0]?.userRole).toBe("viewer");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// createPage
+// ---------------------------------------------------------------------------
+
+describe("createPage", () => {
+  it("inserts a pages_v2 row and a page_settings row and returns the new page id", async () => {
+    getUser.mockResolvedValueOnce({ data: { user: { id: "u1" } } });
+    single.mockResolvedValueOnce({ data: { id: "new-page-id" }, error: null });
+    insertSettings.mockResolvedValueOnce({ error: null });
+
+    const id = await createPage({ title: "My Event", slug: "my-event" });
+
+    expect(insert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        owner_id: "u1",
+        slug: "my-event",
+        status: "draft",
+      }),
+    );
+    expect(id).toBe("new-page-id");
+  });
+
+  it("throws when the user is not authenticated", async () => {
+    getUser.mockResolvedValueOnce({ data: { user: null } });
+
+    await expect(createPage()).rejects.toThrow("Not authenticated");
+  });
+
+  it("throws with the database error message when insert fails", async () => {
+    getUser.mockResolvedValueOnce({ data: { user: { id: "u1" } } });
+    single.mockResolvedValueOnce({ data: null, error: { message: "unique violation", code: "23505", details: null, hint: null } });
+
+    await expect(createPage({ slug: "dup-slug" })).rejects.toThrow("unique violation");
+  });
+
+  it("still returns the id when page_settings insert fails", async () => {
+    getUser.mockResolvedValueOnce({ data: { user: { id: "u1" } } });
+    single.mockResolvedValueOnce({ data: { id: "new-page-2" }, error: null });
+    insertSettings.mockResolvedValueOnce({ error: { message: "settings error" } });
+
+    const id = await createPage({ title: "Page 2" });
+
+    // Settings error is logged but not thrown — id still returned
+    expect(id).toBe("new-page-2");
+  });
+
+  it("generates a random slug when none is provided", async () => {
+    getUser.mockResolvedValueOnce({ data: { user: { id: "u1" } } });
+    single.mockResolvedValueOnce({ data: { id: "rand-id" }, error: null });
+    insertSettings.mockResolvedValueOnce({ error: null });
+
+    await createPage();
+
+    const callArg = ((insert as ReturnType<typeof vi.fn>).mock.calls[0] as unknown[])[0] as { slug: string };
+    expect(callArg.slug).toMatch(/^page-[0-9a-f]{8}$/);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// fetchPage
+// ---------------------------------------------------------------------------
+
+describe("fetchPage", () => {
+  it("returns null when the RPC errors", async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: { message: "not found" } });
+
+    const page = await fetchPage("p1");
+
+    expect(rpc).toHaveBeenCalledWith("get_full_page", { p_page_id: "p1" });
+    expect(page).toBeNull();
+  });
+
+  it("returns null when the RPC returns null data", async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: null });
+
+    const page = await fetchPage("p1");
+
+    expect(page).toBeNull();
+  });
+
+  it("returns a validated Page when the RPC returns well-formed data", async () => {
+    const rpcData = {
+      page: {
+        id: "p1",
+        owner_id: "u1",
+        slug: "my-event",
+        status: "published",
+        hero_layout: "centered",
+        hero_content: { title: "My Event", tagline: "" },
+        social_links: [],
+        nav_mode: null,
+        nav_links: [],
+        default_locale: "en",
+        github_repo_name: null,
+        custom_css: null,
+        custom_head_html: null,
+      },
+      settings: {
+        meta_title: null,
+        meta_description: null,
+        og_image_url: null,
+        favicon_url: null,
+        settings: {},
+      },
+      sections: [],
+      translations: [],
+      blog_posts: [],
+    };
+    rpc.mockResolvedValueOnce({ data: rpcData, error: null });
+
+    const page = await fetchPage("p1");
+
+    expect(page).not.toBeNull();
+    expect(page?.id).toBe("p1");
+    expect(page?.slug).toBe("my-event");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// savePage
+// ---------------------------------------------------------------------------
+
+describe("savePage", () => {
+  const minimalPage = {
+    id: "p1",
+    owner_id: "u1",
+    slug: "my-slug",
+    status: "published",
+    hero_layout: "centered" as const,
+    sections: [],
+    social_links: [],
+    default_language: "en",
+  };
+
+  it("calls save_full_page RPC and returns true on success", async () => {
+    rpc.mockResolvedValueOnce({ error: null });
+
+    const ok = await savePage(minimalPage as Parameters<typeof savePage>[0]);
+
+    expect(rpc).toHaveBeenCalledWith(
+      "save_full_page",
+      expect.objectContaining({ p_page_id: "p1" }),
+    );
+    expect(ok).toBe(true);
+  });
+
+  it("returns false when the RPC errors", async () => {
+    rpc.mockResolvedValueOnce({ error: { message: "save failed" } });
+
+    const ok = await savePage(minimalPage as Parameters<typeof savePage>[0]);
+
+    expect(ok).toBe(false);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// fetchBlogPosts
+// ---------------------------------------------------------------------------
+
+const validPost = {
+  id: "bp1",
+  page_id: "p1",
+  slug: "post-1",
+  title: "Hello World",
+  content: "<p>Hi</p>",
+  featured_image: null,
+  excerpt: "Hi",
+  author: "Alice",
+  tags: [],
+  published: true,
+  published_at: null,
+  created_at: "2024-01-01T00:00:00Z",
+  updated_at: "2024-01-01T00:00:00Z",
+};
+
+describe("fetchBlogPosts", () => {
+  it("returns parsed BlogPost objects for valid rows", async () => {
+    orderBlog.mockResolvedValueOnce({ data: [validPost], error: null });
+
+    const posts = await fetchBlogPosts("p1");
+
+    expect(from).toHaveBeenCalledWith("blog_posts");
+    expect(eqBlogPageId).toHaveBeenCalledWith("page_id", "p1");
+    expect(posts).toHaveLength(1);
+    expect(posts[0]).toMatchObject({ id: "bp1", title: "Hello World" });
+  });
+
+  it("returns [] when the query errors", async () => {
+    orderBlog.mockResolvedValueOnce({ data: null, error: { message: "rls denied" } });
+
+    const posts = await fetchBlogPosts("p1");
+
+    expect(posts).toEqual([]);
+  });
+
+  it("silently drops rows that fail schema validation", async () => {
+    const badRow = { ...validPost, id: 999 }; // id must be string
+    orderBlog.mockResolvedValueOnce({ data: [badRow, validPost], error: null });
+
+    const posts = await fetchBlogPosts("p1");
+
+    expect(posts).toHaveLength(1);
+    expect(posts[0]?.id).toBe("bp1");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// saveBlogPost
+// ---------------------------------------------------------------------------
+
+describe("saveBlogPost", () => {
+  it("calls upsert with onConflict page_id,slug and returns true on success", async () => {
+    upsert.mockResolvedValueOnce({ error: null });
+
+    const ok = await saveBlogPost(validPost);
+
+    expect(upsert).toHaveBeenCalledWith(validPost, { onConflict: "page_id,slug" });
+    expect(ok).toBe(true);
+  });
+
+  it("returns false when upsert errors", async () => {
+    upsert.mockResolvedValueOnce({ error: { message: "conflict" } });
+
+    const ok = await saveBlogPost(validPost);
+
+    expect(ok).toBe(false);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// deleteBlogPost
+// ---------------------------------------------------------------------------
+
+describe("deleteBlogPost", () => {
+  it("calls delete with the post id and returns true on success", async () => {
+    eqBlogDelete.mockResolvedValueOnce({ error: null });
+
+    const ok = await deleteBlogPost("bp1");
+
+    expect(deleteBlog).toHaveBeenCalled();
+    expect(eqBlogDelete).toHaveBeenCalledWith("id", "bp1");
+    expect(ok).toBe(true);
+  });
+
+  it("returns false when delete errors", async () => {
+    eqBlogDelete.mockResolvedValueOnce({ error: { message: "denied" } });
+
+    const ok = await deleteBlogPost("bp1");
+
+    expect(ok).toBe(false);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// checkIsAdmin
+// ---------------------------------------------------------------------------
+
+describe("checkIsAdmin", () => {
+  it("returns true when the user has an admin role row", async () => {
+    // from("user_roles") -> select -> eq(user_id) -> eq(role) -> maybeSingle
+    const localMaybeSingle = vi.fn().mockResolvedValueOnce({ data: { role: "admin" }, error: null });
+    const localEqRole = vi.fn(() => ({ maybeSingle: localMaybeSingle }));
+    const localEqUser = vi.fn(() => ({ eq: localEqRole }));
+    const localSelect = vi.fn(() => ({ eq: localEqUser }));
+    from.mockImplementationOnce(() => ({ select: localSelect }));
+
+    const result = await checkIsAdmin("u1");
+
+    expect(result).toBe(true);
+  });
+
+  it("returns false when no admin role row exists", async () => {
+    const localMaybeSingle = vi.fn().mockResolvedValueOnce({ data: null, error: null });
+    const localEqRole = vi.fn(() => ({ maybeSingle: localMaybeSingle }));
+    const localEqUser = vi.fn(() => ({ eq: localEqRole }));
+    const localSelect = vi.fn(() => ({ eq: localEqUser }));
+    from.mockImplementationOnce(() => ({ select: localSelect }));
+
+    const result = await checkIsAdmin("u1");
+
+    expect(result).toBe(false);
+  });
+
+  it("returns false when the query errors", async () => {
+    const localMaybeSingle = vi.fn().mockResolvedValueOnce({ data: null, error: { message: "denied" } });
+    const localEqRole = vi.fn(() => ({ maybeSingle: localMaybeSingle }));
+    const localEqUser = vi.fn(() => ({ eq: localEqRole }));
+    const localSelect = vi.fn(() => ({ eq: localEqUser }));
+    from.mockImplementationOnce(() => ({ select: localSelect }));
+
+    const result = await checkIsAdmin("u1");
+
+    expect(result).toBe(false);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// getPageOwnerEmail
+// ---------------------------------------------------------------------------
+
+describe("getPageOwnerEmail", () => {
+  it("returns the owner email on success", async () => {
+    rpc.mockResolvedValueOnce({ data: "owner@example.com", error: null });
+
+    const email = await getPageOwnerEmail("p1");
+
+    expect(rpc).toHaveBeenCalledWith("get_page_owner_email", { p_page_id: "p1" });
+    expect(email).toBe("owner@example.com");
+  });
+
+  it("returns null when the RPC returns null data", async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: null });
+
+    const email = await getPageOwnerEmail("p1");
+
+    expect(email).toBeNull();
+  });
+
+  it("returns null when the RPC errors", async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: { message: "not admin" } });
+
+    const email = await getPageOwnerEmail("p1");
+
+    expect(email).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// transferPageOwnership
+// ---------------------------------------------------------------------------
+
+describe("transferPageOwnership", () => {
+  it("calls the RPC with page id and email and returns the status object", async () => {
+    rpc.mockResolvedValueOnce({
+      data: { status: "ok", user_id: "u2", email: "new@example.com" },
+      error: null,
+    });
+
+    const result = await transferPageOwnership("p1", "new@example.com");
+
+    expect(rpc).toHaveBeenCalledWith("transfer_page_ownership", {
+      p_page_id: "p1",
+      p_email: "new@example.com",
+    });
+    expect(result).toEqual({ status: "ok", user_id: "u2", email: "new@example.com" });
+  });
+
+  it("throws a friendly Error when the RPC rejects", async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: { message: "caller not admin" } });
+
+    await expect(transferPageOwnership("p1", "x@y.com")).rejects.toThrow(
+      /Couldn't transfer ownership/,
+    );
   });
 });

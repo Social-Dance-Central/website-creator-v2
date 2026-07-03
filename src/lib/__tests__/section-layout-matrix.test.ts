@@ -5,6 +5,11 @@ import {
   getAllowedLayouts,
   isLayoutAllowed,
   ALL_LAYOUTS,
+  getCardSpan,
+  supportsCardSpan,
+  isSpacerSection,
+  getDefaultLayout,
+  CARD_GRID_COLUMNS,
 } from "@/lib/section-layout-matrix";
 
 describe("card-grid layout helpers", () => {
@@ -58,5 +63,107 @@ describe("allowed-layout matrix", () => {
       "card-quarter",
       "full-width",
     ]);
+  });
+});
+
+// ── Additional branch coverage ────────────────────────────────────────────────
+
+describe("CARD_GRID_COLUMNS constant", () => {
+  it("maps card-half to 2, card-third to 3, card-quarter to 4", () => {
+    expect(CARD_GRID_COLUMNS["card-half"]).toBe(2);
+    expect(CARD_GRID_COLUMNS["card-third"]).toBe(3);
+    expect(CARD_GRID_COLUMNS["card-quarter"]).toBe(4);
+  });
+});
+
+describe("getCardSpan", () => {
+  it("always returns 1 for 2-column rows (span not supported)", () => {
+    expect(getCardSpan(2, 2)).toBe(1);
+    expect(getCardSpan(1, 2)).toBe(1);
+    expect(getCardSpan(undefined, 2)).toBe(1);
+  });
+
+  it("returns 2 for rawSpan=2 in a 3-column row", () => {
+    expect(getCardSpan(2, 3)).toBe(2);
+  });
+
+  it("returns 2 for rawSpan=2 in a 4-column row", () => {
+    expect(getCardSpan(2, 4)).toBe(2);
+  });
+
+  it("returns 1 for rawSpan=1 in any row", () => {
+    expect(getCardSpan(1, 3)).toBe(1);
+    expect(getCardSpan(1, 4)).toBe(1);
+  });
+
+  it("returns 1 for undefined rawSpan in any row", () => {
+    expect(getCardSpan(undefined, 3)).toBe(1);
+    expect(getCardSpan(undefined, 4)).toBe(1);
+  });
+
+  it("clamps span to cols when rawSpan exceeds cols", () => {
+    // rawSpan=2, cols=1 → 1-col row, cols < 3, returns 1.
+    expect(getCardSpan(2, 1)).toBe(1);
+  });
+});
+
+describe("supportsCardSpan", () => {
+  it("returns true for card-third (3 cols)", () => {
+    expect(supportsCardSpan("card-third")).toBe(true);
+  });
+
+  it("returns true for card-quarter (4 cols)", () => {
+    expect(supportsCardSpan("card-quarter")).toBe(true);
+  });
+
+  it("returns false for card-half (2 cols — span not useful)", () => {
+    expect(supportsCardSpan("card-half")).toBe(false);
+  });
+
+  it("returns false for non-grid layouts", () => {
+    expect(supportsCardSpan("card")).toBe(false);
+    expect(supportsCardSpan("full-width")).toBe(false);
+  });
+});
+
+describe("isSpacerSection", () => {
+  it("returns true for the empty type", () => {
+    expect(isSpacerSection("empty")).toBe(true);
+  });
+
+  it("returns false for all other types", () => {
+    expect(isSpacerSection("about")).toBe(false);
+    expect(isSpacerSection("highlights")).toBe(false);
+    expect(isSpacerSection("")).toBe(false);
+  });
+});
+
+describe("isLayoutAllowed — unknown section type", () => {
+  it("returns true for any layout when the section type is unknown (future-proof)", () => {
+    expect(isLayoutAllowed("future_section_type", "card")).toBe(true);
+    expect(isLayoutAllowed("future_section_type", "card-half")).toBe(true);
+    expect(isLayoutAllowed("future_section_type", "full-width")).toBe(true);
+  });
+});
+
+describe("getAllowedLayouts — unknown section type", () => {
+  it("returns ALL_LAYOUTS for an unknown section type", () => {
+    expect(getAllowedLayouts("unknown_type")).toEqual(ALL_LAYOUTS);
+  });
+});
+
+describe("getDefaultLayout", () => {
+  it("returns 'card' for narrow sections that include it", () => {
+    expect(getDefaultLayout("about")).toBe("card");
+    expect(getDefaultLayout("highlights")).toBe("card");
+  });
+
+  it("returns 'card' for wide sections that include it", () => {
+    expect(getDefaultLayout("video")).toBe("card");
+    expect(getDefaultLayout("testimonials")).toBe("card");
+  });
+
+  it("returns 'card' for unknown section types (all layouts available, card is first match)", () => {
+    expect(getDefaultLayout("unknown_xyz")).toBe("card");
   });
 });

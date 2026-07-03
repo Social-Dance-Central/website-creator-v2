@@ -1,0 +1,379 @@
+// @vitest-environment node
+import { describe, it, expect, vi } from "vitest";
+
+// Mock env that webapp-generator / scaffold might transitively need
+vi.mock("../../config/env.js", () => ({
+  env: {
+    R2_ENDPOINT: "",
+    R2_ACCESS_KEY: "",
+    R2_SECRET_KEY: "",
+  } as Record<string, string | undefined>,
+}));
+
+import {
+  generatePackageJson,
+  generateSitemapXml,
+  generateRobotsTxt,
+  generateIndexHtml,
+  generateAppTsx,
+  VITE_CONFIG,
+  TSCONFIG,
+  TSCONFIG_NODE,
+  RAILPACK_JSON,
+  PACKAGE_JSON,
+  MAIN_TSX,
+  SITE_CONFIG,
+  INDEX_PAGE,
+  SECTION_PAGE,
+  BLOG_PAGE,
+  BLOG_POST_PAGE,
+  NOT_FOUND_PAGE,
+} from "../scaffold.js";
+
+// ── generatePackageJson ───────────────────────────────────────────────────────
+
+describe("generatePackageJson", () => {
+  it("returns a valid JSON string", () => {
+    expect(() => JSON.parse(generatePackageJson())).not.toThrow();
+  });
+
+  it("has the correct top-level shape", () => {
+    const pkg = JSON.parse(generatePackageJson()) as {
+      name: string;
+      private: boolean;
+      type: string;
+      scripts: Record<string, string>;
+      dependencies: Record<string, string>;
+      devDependencies: Record<string, string>;
+    };
+
+    expect(pkg.name).toBe("exported-website");
+    expect(pkg.private).toBe(true);
+    expect(pkg.type).toBe("module");
+    expect(pkg.scripts.build).toBe("vite build");
+    expect(pkg.scripts.start).toBe("node server.js");
+  });
+
+  it("always includes express in dependencies", () => {
+    const pkg = JSON.parse(generatePackageJson()) as {
+      dependencies: Record<string, string>;
+    };
+    expect(pkg.dependencies["express"]).toBeDefined();
+  });
+
+  it("excludes editor-only packages from dependencies", () => {
+    const pkg = JSON.parse(generatePackageJson()) as {
+      dependencies: Record<string, string>;
+    };
+    // These are in EDITOR_ONLY_DEPENDENCIES — must not appear
+    expect(pkg.dependencies["@supabase/supabase-js"]).toBeUndefined();
+    expect(pkg.dependencies["@tiptap/react"]).toBeUndefined();
+    expect(pkg.dependencies["pg-boss"]).toBeUndefined();
+    expect(pkg.dependencies["jose"]).toBeUndefined();
+  });
+
+  it("matches the PACKAGE_JSON constant", () => {
+    expect(generatePackageJson()).toBe(PACKAGE_JSON);
+  });
+});
+
+// ── Static template constants ─────────────────────────────────────────────────
+
+describe("VITE_CONFIG", () => {
+  it("is a non-empty string containing defineConfig", () => {
+    expect(typeof VITE_CONFIG).toBe("string");
+    expect(VITE_CONFIG).toContain("defineConfig");
+  });
+
+  it("includes the tailwindcss plugin", () => {
+    expect(VITE_CONFIG).toContain("tailwindcss");
+  });
+});
+
+describe("TSCONFIG", () => {
+  it("is valid JSON", () => {
+    expect(() => JSON.parse(TSCONFIG)).not.toThrow();
+  });
+
+  it("has strict mode enabled", () => {
+    const ts = JSON.parse(TSCONFIG) as { compilerOptions: { strict: boolean } };
+    expect(ts.compilerOptions.strict).toBe(true);
+  });
+});
+
+describe("TSCONFIG_NODE", () => {
+  it("is valid JSON", () => {
+    expect(() => JSON.parse(TSCONFIG_NODE)).not.toThrow();
+  });
+});
+
+describe("RAILPACK_JSON", () => {
+  it("is valid JSON with a node provider", () => {
+    const railpack = JSON.parse(RAILPACK_JSON) as { provider: string };
+    expect(railpack.provider).toBe("node");
+  });
+});
+
+describe("MAIN_TSX", () => {
+  it("renders into #root", () => {
+    expect(MAIN_TSX).toContain("getElementById");
+    expect(MAIN_TSX).toContain("root");
+  });
+});
+
+describe("SITE_CONFIG", () => {
+  it("exports getSiteBaseUrl function", () => {
+    expect(SITE_CONFIG).toContain("getSiteBaseUrl");
+  });
+
+  it("exports getAbsoluteUrl function", () => {
+    expect(SITE_CONFIG).toContain("getAbsoluteUrl");
+  });
+});
+
+describe("Static page templates", () => {
+  it("INDEX_PAGE imports PublicLanding", () => {
+    expect(INDEX_PAGE).toContain("PublicLanding");
+  });
+
+  it("SECTION_PAGE imports SectionPagePreview", () => {
+    expect(SECTION_PAGE).toContain("SectionPagePreview");
+  });
+
+  it("BLOG_PAGE imports BlogIndexContent", () => {
+    expect(BLOG_PAGE).toContain("BlogIndexContent");
+  });
+
+  it("BLOG_POST_PAGE imports BlogPostContent", () => {
+    expect(BLOG_POST_PAGE).toContain("BlogPostContent");
+  });
+
+  it("NOT_FOUND_PAGE renders 404", () => {
+    expect(NOT_FOUND_PAGE).toContain("404");
+  });
+});
+
+// ── generateSitemapXml ────────────────────────────────────────────────────────
+
+describe("generateSitemapXml", () => {
+  it("returns a string starting with the XML declaration", () => {
+    const xml = generateSitemapXml({}, []);
+    expect(xml).not.toBeNull();
+    expect(xml!.trim()).toMatch(/^<\?xml/);
+  });
+
+  it("includes the root URL as the first <loc>", () => {
+    const xml = generateSitemapXml({ canonical_url: "https://example.com" }, []);
+    expect(xml).toContain("<loc>https://example.com</loc>");
+  });
+
+  it("adds child page URLs with priority 0.8", () => {
+    const pageData = {
+      canonical_url: "https://example.com",
+      child_pages: [{ slug: "about" }, { slug: "contact" }],
+    };
+    const xml = generateSitemapXml(pageData, []);
+    expect(xml).toContain("https://example.com/about");
+    expect(xml).toContain("https://example.com/contact");
+    expect(xml).toContain("<priority>0.8</priority>");
+  });
+
+  it("adds blog index and individual post URLs", () => {
+    const pageData = { canonical_url: "https://example.com" };
+    const blogData = [{ slug: "post-one", published: true }, { slug: "post-two", published: true }];
+    const xml = generateSitemapXml(pageData, blogData);
+    expect(xml).toContain("https://example.com/blog");
+    expect(xml).toContain("https://example.com/blog/post-one");
+    expect(xml).toContain("https://example.com/blog/post-two");
+    expect(xml).toContain("<priority>0.6</priority>");
+  });
+
+  it("excludes blog posts where published is false", () => {
+    const pageData = { canonical_url: "https://example.com" };
+    const blogData = [{ slug: "draft", published: false }, { slug: "live", published: true }];
+    const xml = generateSitemapXml(pageData, blogData);
+    expect(xml).not.toContain("draft");
+    expect(xml).toContain("live");
+  });
+
+  it("escapes HTML entities in the canonical URL", () => {
+    const pageData = { canonical_url: "https://example.com/?a=1&b=2" };
+    const xml = generateSitemapXml(pageData, []);
+    expect(xml).toContain("&amp;");
+  });
+
+  it("omits blog entries when there are no published posts", () => {
+    const pageData = { canonical_url: "https://example.com" };
+    const xml = generateSitemapXml(pageData, []);
+    expect(xml).not.toContain("/blog");
+  });
+});
+
+// ── generateRobotsTxt ─────────────────────────────────────────────────────────
+
+describe("generateRobotsTxt", () => {
+  it("includes Sitemap directive when canonical_url starts with http", () => {
+    const robots = generateRobotsTxt({ canonical_url: "https://example.com" });
+    expect(robots).toContain("Sitemap: https://example.com/sitemap.xml");
+  });
+
+  it("omits Sitemap directive when canonical_url is missing", () => {
+    const robots = generateRobotsTxt({});
+    expect(robots).not.toContain("Sitemap");
+    expect(robots).toContain("Allow: /");
+  });
+
+  it("omits Sitemap directive when canonical_url is a relative path", () => {
+    const robots = generateRobotsTxt({ canonical_url: "/my-site" });
+    expect(robots).not.toContain("Sitemap");
+  });
+
+  it("always includes Allow: / for all user agents", () => {
+    expect(generateRobotsTxt({})).toContain("User-agent: *\nAllow: /");
+    expect(generateRobotsTxt({ canonical_url: "https://example.com" })).toContain("Allow: /");
+  });
+});
+
+// ── generateIndexHtml ─────────────────────────────────────────────────────────
+
+describe("generateIndexHtml", () => {
+  it("returns a string starting with <!DOCTYPE html>", () => {
+    const html = generateIndexHtml({});
+    expect(html.trimStart()).toMatch(/^<!DOCTYPE html>/i);
+  });
+
+  it("injects the page title into <title>", () => {
+    const html = generateIndexHtml({ title: "My Dance Studio" });
+    expect(html).toContain("<title>My Dance Studio</title>");
+  });
+
+  it("escapes HTML special characters in the title tag", () => {
+    const html = generateIndexHtml({ title: "<script>alert('xss')</script>" });
+    // The <title> element must contain the escaped version
+    expect(html).toContain("<title>&lt;script&gt;alert(&#039;xss&#039;)&lt;/script&gt;</title>");
+  });
+
+  it("uses the default title 'Website' when title is absent", () => {
+    const html = generateIndexHtml({});
+    expect(html).toContain("<title>Website</title>");
+  });
+
+  it("sets the meta description", () => {
+    const html = generateIndexHtml({ seo_description: "Best dance classes in town" });
+    expect(html).toContain('content="Best dance classes in town"');
+  });
+
+  it("sets the og:title from og_title if provided", () => {
+    const html = generateIndexHtml({ title: "Fallback", og_title: "OG Title Override" });
+    expect(html).toContain('content="OG Title Override"');
+  });
+
+  it("includes og:image and twitter:image tags when ogImage is provided via siteConfig", () => {
+    const html = generateIndexHtml({}, { ogImage: "https://example.com/og.jpg" });
+    expect(html).toContain("og:image");
+    expect(html).toContain("twitter:image");
+    expect(html).toContain("https://example.com/og.jpg");
+  });
+
+  it("omits og:image and twitter:image when no image is present", () => {
+    const html = generateIndexHtml({ seo_image: "" });
+    expect(html).not.toContain("og:image");
+  });
+
+  it("normalizes favicon path with leading slash when not absolute", () => {
+    const html = generateIndexHtml({ favicon: "images/favicon.ico" });
+    expect(html).toContain('href="/images/favicon.ico"');
+  });
+
+  it("passes through absolute favicon URLs unchanged", () => {
+    const html = generateIndexHtml({ favicon: "https://cdn.example.com/fav.png" });
+    expect(html).toContain('href="https://cdn.example.com/fav.png"');
+  });
+
+  it("embeds the lang attribute from default_language", () => {
+    const html = generateIndexHtml({ default_language: "fr" });
+    expect(html).toContain('<html lang="fr">');
+  });
+
+  it("defaults lang to 'en'", () => {
+    const html = generateIndexHtml({});
+    expect(html).toContain('<html lang="en">');
+  });
+
+  it("includes the noscript crawler fallback with the page title", () => {
+    const html = generateIndexHtml({ title: "Tango Festival" });
+    expect(html).toContain("<noscript>");
+    expect(html).toContain("Tango Festival");
+  });
+
+  it("generates JSON-LD WebSite schema", () => {
+    const html = generateIndexHtml({ title: "Salsa Studio" });
+    expect(html).toContain('"@type":"WebSite"');
+    expect(html).toContain("application/ld+json");
+  });
+
+  it("generates JSON-LD Organization schema when business_name is set", () => {
+    const html = generateIndexHtml({ business_name: "Acme Dance Co." });
+    expect(html).toContain('"@type":"Organization"');
+    expect(html).toContain("Acme Dance Co.");
+  });
+
+  it("generates JSON-LD DanceEvent schema when start_date is set", () => {
+    const html = generateIndexHtml({ title: "Bachata Congress", start_date: "2026-09-01" });
+    expect(html).toContain('"@type":"DanceEvent"');
+  });
+
+  it("generates JSON-LD DanceSchool schema when a location section is present", () => {
+    const pageData = {
+      sections: [
+        { type: "location", show: true, content: { venueName: "The Studio", address: "123 Main St" } },
+      ],
+    };
+    const html = generateIndexHtml(pageData);
+    expect(html).toContain('"@type":"DanceSchool"');
+    expect(html).toContain("The Studio");
+  });
+
+  it("includes navigation links in the noscript fallback", () => {
+    const pageData = {
+      title: "Home",
+      child_pages: [{ slug: "about", label: "About" }],
+    };
+    const html = generateIndexHtml(pageData);
+    expect(html).toContain('href="/about"');
+    expect(html).toContain("About");
+  });
+});
+
+// ── generateAppTsx ────────────────────────────────────────────────────────────
+
+describe("generateAppTsx", () => {
+  it("includes Blog and BlogPost routes when hasBlog is true", () => {
+    const tsx = generateAppTsx({}, true);
+    expect(tsx).toContain("Blog");
+    expect(tsx).toContain("/blog");
+    expect(tsx).toContain("/blog/:slug");
+  });
+
+  it("excludes Blog routes when hasBlog is false", () => {
+    const tsx = generateAppTsx({}, false);
+    expect(tsx).not.toContain('import Blog');
+    expect(tsx).not.toContain("/blog");
+  });
+
+  it("always includes Index and SectionPage routes", () => {
+    const tsx = generateAppTsx({}, false);
+    expect(tsx).toContain("<Index");
+    expect(tsx).toContain("<SectionPage");
+  });
+
+  it("always includes the NotFound catch-all route", () => {
+    const tsx = generateAppTsx({}, false);
+    expect(tsx).toContain("<NotFound");
+  });
+
+  it("includes ErrorBoundary wrapping the app", () => {
+    const tsx = generateAppTsx({}, false);
+    expect(tsx).toContain("ErrorBoundary");
+  });
+});

@@ -169,4 +169,51 @@ describe("GET /exports/:id", () => {
     expect(res.status).toBe(404);
     expect(res.body).toEqual({ error: "Export job not found" });
   });
+
+  it("500s when supabase throws an unexpected exception", async () => {
+    // Make the supabase client throw synchronously inside the handler
+    createClientMock.mockReturnValue({
+      from: () => { throw new Error("supabase internal crash"); },
+    });
+
+    const res = await request(makeApp()).get("/api/v1/exports/abc");
+
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({ error: "Failed to fetch export job" });
+  });
+});
+
+describe("POST /exports: with targetRepo field", () => {
+  it("202s and includes jobId when targetRepo is provided and DATABASE_URL is unset", async () => {
+    delete process.env.DATABASE_URL;
+    createClientMock.mockReturnValue(
+      makeSupabaseClient({
+        tableResults: { export_jobs: { data: null, error: null } },
+      }),
+    );
+
+    const res = await request(makeApp())
+      .post("/api/v1/exports")
+      .send({ pageId: VALID_UUID, targetRepo: "owner/repo" });
+
+    expect(res.status).toBe(202);
+    expect(typeof res.body.jobId).toBe("string");
+    expect(sendSpy).not.toHaveBeenCalled();
+  });
+
+  it("202s and enqueues job with pg-boss when targetRepo is set and DATABASE_URL is present", async () => {
+    process.env.DATABASE_URL = "postgres://localhost/test";
+    createClientMock.mockReturnValue(
+      makeSupabaseClient({
+        tableResults: { export_jobs: { data: null, error: null } },
+      }),
+    );
+
+    const res = await request(makeApp())
+      .post("/api/v1/exports")
+      .send({ pageId: VALID_UUID, targetRepo: "owner/repo" });
+
+    expect(res.status).toBe(202);
+    expect(sendSpy).toHaveBeenCalledWith("generate-export", { jobId: res.body.jobId });
+  });
 });

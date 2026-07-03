@@ -1,0 +1,348 @@
+// @vitest-environment node
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { makeSupabaseClient } from "../../../test/supabase-mock.js";
+
+// ── Hoisted mocks (vi.hoisted runs before imports) ───────────────────────────
+
+const { envMock } = vi.hoisted(() => ({
+  envMock: {
+    VITE_SUPABASE_URL: "https://test.supabase.co",
+    SUPABASE_SERVICE_ROLE_KEY: "svc-key",
+    VITE_SUPABASE_PUBLISHABLE_KEY: "anon-key",
+    R2_ENDPOINT: "https://r2.example.com",
+    R2_ACCESS_KEY: "access",
+    R2_SECRET_KEY: "secret",
+    R2_EXPORTS_BUCKET: "exports",
+    DATABASE_URL: undefined as string | undefined,
+  } as Record<string, string | undefined>,
+}));
+
+const { createClientMock } = vi.hoisted(() => ({ createClientMock: vi.fn() }));
+const { updateJobStatusMock } = vi.hoisted(() => ({ updateJobStatusMock: vi.fn() }));
+const { generateWebappMock } = vi.hoisted(() => ({ generateWebappMock: vi.fn() }));
+const { createZipFromFilesMock } = vi.hoisted(() => ({ createZipFromFilesMock: vi.fn() }));
+const { S3SendMock } = vi.hoisted(() => ({ S3SendMock: vi.fn() }));
+const { pgBossSendMock } = vi.hoisted(() => ({
+  pgBossSendMock: vi.fn().mockResolvedValue(undefined),
+}));
+const { pgBossStartMock } = vi.hoisted(() => ({
+  pgBossStartMock: vi.fn().mockResolvedValue(undefined),
+}));
+const { pgBossStopMock } = vi.hoisted(() => ({
+  pgBossStopMock: vi.fn().mockResolvedValue(undefined),
+}));
+const { pgBossCreateQueueMock } = vi.hoisted(() => ({
+  pgBossCreateQueueMock: vi.fn().mockResolvedValue(undefined),
+}));
+
+vi.mock("../../../worker/config/env.js", () => ({ env: envMock }));
+vi.mock("@supabase/supabase-js", () => ({ createClient: createClientMock }));
+vi.mock("../../services/job-status.js", () => ({ updateJobStatus: updateJobStatusMock }));
+vi.mock("../../services/webapp-generator.js", () => ({ generateWebapp: generateWebappMock }));
+vi.mock("../../services/zip-generator.js", () => ({
+  createZipFromFiles: createZipFromFilesMock,
+}));
+// Mock the page adapter so rpcResponseToAppPage is a no-op passthrough —
+// the worker calls it after the RPC to assemble the page object; we don't
+// want to exercise that logic here, just the orchestration.
+vi.mock("../../../shared/page-adapter.js", () => ({
+  rpcResponseToAppPage: (rpc: unknown) => rpc as Record<string, unknown>,
+}));
+vi.mock("@aws-sdk/client-s3", () => {
+  // Must use function/class syntax so `new S3Client()` works as a constructor
+  function S3ClientMock() {
+    return { send: S3SendMock };
+  }
+  function PutObjectCommandMock(args: unknown) {
+    return args;
+  }
+  return {
+    S3Client: S3ClientMock,
+    PutObjectCommand: PutObjectCommandMock,
+  };
+});
+vi.mock("pg-boss", () => {
+  // Must use class syntax — pg-boss is instantiated with `new PgBoss(...)`.
+  class PgBossMock {
+    start = pgBossStartMock;
+    stop = pgBossStopMock;
+    createQueue = pgBossCreateQueueMock;
+    send = pgBossSendMock;
+  }
+  return { default: PgBossMock };
+});
+
+// Node fs — only mkdirSync matters for orchestration; readFileSync used by
+// toExportFiles when mediaFiles are present.
+vi.mock("node:fs", () => ({
+  mkdirSync: vi.fn(),
+  readFileSync: vi.fn(() => Buffer.from("media-bytes")),
+}));
+
+import { handleGenerateExport } from "../generate-export.js";
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+const FULL_PAGE_DATA = {
+  id: "page-1",
+  title: "Test Page",
+  sections: [],
+  theme: null,
+  blog_posts: [],
+};
+
+function makeInMemoryFile(
+  path = "index.html",
+  content = "<h1>Hello</h1>",
+  encoding: "utf8" | "base64" = "utf8",
+) {
+  return { path, content, encoding };
+}
+
+function makeDefaultSupabase({
+  jobRow = { page_id: "page-1", target_repo: null },
+  jobErr = null,
+  rpcData = FULL_PAGE_DATA,
+  rpcError = null,
+  blogRows = [] as unknown[],
+}: {
+  jobRow?: { page_id: string; target_repo: string | null } | null;
+  jobErr?: { message: string } | null;
+  rpcData?: unknown;
+  rpcError?: { message: string } | null;
+  blogRows?: unknown[];
+} = {}) {
+  return makeSupabaseClient({
+    tableResults: {
+      export_jobs: { data: jobRow, error: jobErr },
+      blog_posts: { data: blogRows, error: null },
+    },
+    rpcResult: { data: rpcData, error: rpcError },
+  });
+}
+
+function makeWebappResult(
+  opts: { success?: boolean; files?: unknown[]; mediaFiles?: unknown[]; errors?: string[] } = {},
+) {
+  return {
+    success: opts.success ?? true,
+    files: opts.files ?? [makeInMemoryFile()],
+    mediaFiles: opts.mediaFiles ?? [],
+    errors: opts.errors ?? [],
+  };
+}
+
+// ── Tests ─────────────────────────────────────────────────────────────────────
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  updateJobStatusMock.mockResolvedValue(undefined);
+  S3SendMock.mockResolvedValue({});
+  createZipFromFilesMock.mockResolvedValue("exports/job-1/site.zip");
+});
+
+describe("handleGenerateExport: job row not found", () => {
+  it("marks job as failed when export_jobs row is missing", async () => {
+    createClientMock.mockReturnValue(
+      makeDefaultSupabase({ jobRow: null, jobErr: { message: "not found" } }),
+    );
+    generateWebappMock.mockResolvedValue(makeWebappResult());
+
+    await handleGenerateExport("job-1");
+
+    // First call → generating; last call → failed
+    expect(updateJobStatusMock).toHaveBeenCalledWith("job-1", "generating");
+    const calls = updateJobStatusMock.mock.calls;
+    const lastCall = calls[calls.length - 1];
+    expect(lastCall?.[1]).toBe("failed");
+    expect(lastCall?.[2]).toMatchObject({ error: expect.stringContaining("not found") as unknown });
+  });
+});
+
+describe("handleGenerateExport: RPC failure", () => {
+  it("marks job as failed when get_full_page_service returns an error", async () => {
+    createClientMock.mockReturnValue(
+      makeDefaultSupabase({ rpcError: { message: "RPC boom" }, rpcData: null }),
+    );
+    generateWebappMock.mockResolvedValue(makeWebappResult());
+
+    await handleGenerateExport("job-rpc-fail");
+
+    expect(updateJobStatusMock).toHaveBeenCalledWith("job-rpc-fail", "generating");
+    const calls = updateJobStatusMock.mock.calls;
+    const last = calls[calls.length - 1];
+    expect(last?.[1]).toBe("failed");
+    expect(last?.[2]).toMatchObject({ error: expect.stringContaining("RPC boom") as unknown });
+  });
+
+  it("marks job as failed when get_full_page_service returns null data", async () => {
+    createClientMock.mockReturnValue(
+      makeDefaultSupabase({ rpcData: null, rpcError: null }),
+    );
+    generateWebappMock.mockResolvedValue(makeWebappResult());
+
+    await handleGenerateExport("job-null-page");
+
+    const calls = updateJobStatusMock.mock.calls;
+    const last = calls[calls.length - 1];
+    expect(last?.[1]).toBe("failed");
+    expect(last?.[2]).toMatchObject({ error: expect.stringContaining("Page not found") as unknown });
+  });
+});
+
+describe("handleGenerateExport: webapp generation failure", () => {
+  it("marks job as failed when generateWebapp returns success=false", async () => {
+    createClientMock.mockReturnValue(makeDefaultSupabase());
+    generateWebappMock.mockResolvedValue(
+      makeWebappResult({ success: false, errors: ["template error"] }),
+    );
+
+    await handleGenerateExport("job-gen-fail");
+
+    const calls = updateJobStatusMock.mock.calls;
+    const last = calls[calls.length - 1];
+    expect(last?.[1]).toBe("failed");
+    expect(last?.[2]).toMatchObject({ error: expect.stringContaining("template error") as unknown });
+  });
+});
+
+describe("handleGenerateExport: success without target_repo", () => {
+  it("marks job as generated and does not enqueue pg-boss job", async () => {
+    createClientMock.mockReturnValue(makeDefaultSupabase({ jobRow: { page_id: "page-1", target_repo: null } }));
+    generateWebappMock.mockResolvedValue(makeWebappResult({ files: [makeInMemoryFile()] }));
+
+    await handleGenerateExport("job-ok-no-repo");
+
+    // Should reach "generated"
+    expect(updateJobStatusMock).toHaveBeenCalledWith(
+      "job-ok-no-repo",
+      "generated",
+      expect.objectContaining({ result: expect.objectContaining({ fileCount: 1 }) as unknown }),
+    );
+    // pg-boss should never be called
+    expect(pgBossSendMock).not.toHaveBeenCalled();
+  });
+
+  it("includes downloadUrl in the manifest when createZipFromFiles returns a key", async () => {
+    createClientMock.mockReturnValue(makeDefaultSupabase());
+    generateWebappMock.mockResolvedValue(makeWebappResult({ files: [makeInMemoryFile()] }));
+    createZipFromFilesMock.mockResolvedValue("exports/job-zip/site.zip");
+
+    await handleGenerateExport("job-zip");
+
+    const calls = updateJobStatusMock.mock.calls;
+    const generatedCall = calls.find((c) => c[1] === "generated");
+    expect(generatedCall).toBeDefined();
+    const manifest = (generatedCall?.[2] as { result?: { downloadUrl?: string } })?.result;
+    expect(manifest?.downloadUrl).toMatch(/exports\/job-zip\/site\.zip/);
+  });
+
+  it("omits downloadUrl from manifest when createZipFromFiles returns null", async () => {
+    createClientMock.mockReturnValue(makeDefaultSupabase());
+    generateWebappMock.mockResolvedValue(makeWebappResult({ files: [makeInMemoryFile()] }));
+    createZipFromFilesMock.mockResolvedValue(null);
+
+    await handleGenerateExport("job-no-zip");
+
+    const calls = updateJobStatusMock.mock.calls;
+    const generatedCall = calls.find((c) => c[1] === "generated");
+    const manifest = (generatedCall?.[2] as { result?: { downloadUrl?: string } })?.result;
+    expect(manifest?.downloadUrl).toBeUndefined();
+  });
+});
+
+describe("handleGenerateExport: success with target_repo", () => {
+  it("enqueues a push-to-github pg-boss job when target_repo is set", async () => {
+    createClientMock.mockReturnValue(
+      makeDefaultSupabase({ jobRow: { page_id: "page-1", target_repo: "owner/repo" } }),
+    );
+    generateWebappMock.mockResolvedValue(makeWebappResult({ files: [makeInMemoryFile()] }));
+    envMock.DATABASE_URL = "postgres://localhost/test";
+
+    await handleGenerateExport("job-push");
+
+    expect(pgBossSendMock).toHaveBeenCalledWith(
+      "push-to-github",
+      expect.objectContaining({ jobId: "job-push", targetRepo: "owner/repo" }),
+    );
+
+    // Cleanup
+    envMock.DATABASE_URL = undefined;
+  });
+});
+
+describe("handleGenerateExport: R2 not configured", () => {
+  it("skips R2 upload and uses file paths as uploadedKeys fallback", async () => {
+    // Remove R2 creds
+    const savedEndpoint = envMock.R2_ENDPOINT;
+    envMock.R2_ENDPOINT = undefined;
+
+    createClientMock.mockReturnValue(makeDefaultSupabase());
+    generateWebappMock.mockResolvedValue(
+      makeWebappResult({ files: [makeInMemoryFile("out.html")] }),
+    );
+
+    await handleGenerateExport("job-no-r2");
+
+    // S3 should never be called
+    expect(S3SendMock).not.toHaveBeenCalled();
+
+    // Job should still succeed ("generated")
+    const calls = updateJobStatusMock.mock.calls;
+    const generatedCall = calls.find((c) => c[1] === "generated");
+    expect(generatedCall).toBeDefined();
+
+    // Restore
+    envMock.R2_ENDPOINT = savedEndpoint;
+  });
+});
+
+describe("handleGenerateExport: R2 upload error is non-fatal", () => {
+  it("continues to mark job as generated even if one R2 upload fails", async () => {
+    createClientMock.mockReturnValue(makeDefaultSupabase());
+    generateWebappMock.mockResolvedValue(
+      makeWebappResult({ files: [makeInMemoryFile("a.html"), makeInMemoryFile("b.html")] }),
+    );
+    // First upload fails, second succeeds
+    S3SendMock.mockRejectedValueOnce(new Error("S3 error")).mockResolvedValue({});
+
+    await handleGenerateExport("job-partial-r2");
+
+    const calls = updateJobStatusMock.mock.calls;
+    const generatedCall = calls.find((c) => c[1] === "generated");
+    expect(generatedCall).toBeDefined();
+  });
+});
+
+describe("handleGenerateExport: blog posts fetched and passed to webapp", () => {
+  it("passes blog rows to generateWebapp when blog_posts exist", async () => {
+    const blogPosts = [{ id: "bp-1", slug: "post-1", published: true, page_id: "page-1" }];
+    createClientMock.mockReturnValue(makeDefaultSupabase({ blogRows: blogPosts }));
+    generateWebappMock.mockResolvedValue(makeWebappResult());
+
+    await handleGenerateExport("job-blog");
+
+    expect(generateWebappMock).toHaveBeenCalledWith(
+      expect.objectContaining({ blogData: blogPosts }),
+      expect.any(String),
+    );
+  });
+});
+
+describe("handleGenerateExport: media files handled", () => {
+  it("uploads disk media files to R2 and includes their keys in the manifest", async () => {
+    const mediaFile = { path: "media/img.jpg", diskPath: "/tmp/export-job-media/media/img.jpg" };
+    createClientMock.mockReturnValue(makeDefaultSupabase());
+    generateWebappMock.mockResolvedValue(
+      makeWebappResult({ files: [makeInMemoryFile()], mediaFiles: [mediaFile] }),
+    );
+    S3SendMock.mockResolvedValue({});
+
+    await handleGenerateExport("job-media");
+
+    const calls = updateJobStatusMock.mock.calls;
+    const generatedCall = calls.find((c) => c[1] === "generated");
+    const manifest = (generatedCall?.[2] as { result?: { mediaFileCount?: number } })?.result;
+    expect(manifest?.mediaFileCount).toBe(1);
+  });
+});

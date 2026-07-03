@@ -1,0 +1,163 @@
+import { describe, it, expect, beforeAll } from "vitest";
+import { render, fireEvent } from "@testing-library/react";
+import EnhancedGallerySection from "../EnhancedGallerySection";
+
+beforeAll(() => {
+  if (!("IntersectionObserver" in globalThis)) {
+    Object.defineProperty(globalThis, "IntersectionObserver", {
+      writable: true,
+      value: class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    });
+  }
+});
+
+const IMAGES = [
+  { url: "https://example.com/photo1.jpg", altText: "Photo 1", caption: "First photo" },
+  { url: "https://example.com/photo2.jpg", altText: "Photo 2" },
+  { url: "https://example.com/photo3.jpg", altText: "Photo 3" },
+];
+
+describe("EnhancedGallerySection — empty state", () => {
+  it("renders the empty state message when images is undefined", () => {
+    const { getByText } = render(<EnhancedGallerySection />);
+    expect(getByText("No images added yet")).toBeTruthy();
+  });
+
+  it("renders the empty state message when images is an empty array", () => {
+    const { getByText } = render(<EnhancedGallerySection images={[]} />);
+    expect(getByText("No images added yet")).toBeTruthy();
+  });
+});
+
+describe("EnhancedGallerySection — strip layout (default)", () => {
+  it("renders an img for each image in strip layout", () => {
+    const { getAllByRole } = render(
+      <EnhancedGallerySection images={IMAGES} layout="strip" />,
+    );
+    expect(getAllByRole("img")).toHaveLength(IMAGES.length);
+  });
+
+  it("renders scroll-left / scroll-right strip buttons", () => {
+    const { getByLabelText } = render(
+      <EnhancedGallerySection images={IMAGES} layout="strip" />,
+    );
+    expect(getByLabelText("Scroll left")).toBeTruthy();
+    expect(getByLabelText("Scroll right")).toBeTruthy();
+  });
+
+  it("renders captions in the strip when showCaptions is true and caption is set", () => {
+    const { getByText } = render(
+      <EnhancedGallerySection images={IMAGES} layout="strip" showCaptions={true} />,
+    );
+    expect(getByText("First photo")).toBeTruthy();
+  });
+});
+
+describe("EnhancedGallerySection — grid layout", () => {
+  it("renders all images in grid layout", () => {
+    const { getAllByRole } = render(
+      <EnhancedGallerySection images={IMAGES} layout="grid" />,
+    );
+    expect(getAllByRole("img")).toHaveLength(IMAGES.length);
+  });
+});
+
+describe("EnhancedGallerySection — masonry layout", () => {
+  it("renders all images in masonry layout", () => {
+    const { getAllByRole } = render(
+      <EnhancedGallerySection images={IMAGES} layout="masonry" columns={2} />,
+    );
+    expect(getAllByRole("img")).toHaveLength(IMAGES.length);
+  });
+});
+
+describe("EnhancedGallerySection — justified layout", () => {
+  it("renders all images in justified layout", () => {
+    const { getAllByRole } = render(
+      <EnhancedGallerySection images={IMAGES} layout="justified" />,
+    );
+    expect(getAllByRole("img")).toHaveLength(IMAGES.length);
+  });
+});
+
+describe("EnhancedGallerySection — lightbox", () => {
+  it("opens the lightbox when an image in the grid is clicked", () => {
+    const { container, getByLabelText } = render(
+      <EnhancedGallerySection images={IMAGES} layout="grid" />,
+    );
+    // Click the first clickable image wrapper
+    const clickable = container.querySelector(".cursor-pointer");
+    fireEvent.click(clickable!);
+    expect(getByLabelText("Close lightbox")).toBeTruthy();
+  });
+
+  it("shows the correct counter after opening the first image", () => {
+    const { container, getByText } = render(
+      <EnhancedGallerySection images={IMAGES} layout="grid" />,
+    );
+    const items = container.querySelectorAll(".cursor-pointer");
+    fireEvent.click(items[0]!);
+    expect(getByText("1 of 3")).toBeTruthy();
+  });
+
+  it("navigates to the next image via the Next button", () => {
+    const { container, getByLabelText, getByText } = render(
+      <EnhancedGallerySection images={IMAGES} layout="grid" />,
+    );
+    fireEvent.click(container.querySelectorAll(".cursor-pointer")[0]!);
+    fireEvent.click(getByLabelText("Next image"));
+    expect(getByText("2 of 3")).toBeTruthy();
+  });
+
+  it("navigates to the previous image via the Previous button", () => {
+    const { container, getByLabelText, getByText } = render(
+      <EnhancedGallerySection images={IMAGES} layout="grid" />,
+    );
+    fireEvent.click(container.querySelectorAll(".cursor-pointer")[1]!); // open at 2
+    fireEvent.click(getByLabelText("Previous image"));
+    expect(getByText("1 of 3")).toBeTruthy();
+  });
+
+  it("closes the lightbox when the Close button is clicked", () => {
+    const { container, getByLabelText, queryByLabelText } = render(
+      <EnhancedGallerySection images={IMAGES} layout="grid" />,
+    );
+    fireEvent.click(container.querySelectorAll(".cursor-pointer")[0]!);
+    fireEvent.click(getByLabelText("Close lightbox"));
+    expect(queryByLabelText("Close lightbox")).toBeNull();
+  });
+
+  it("shows the caption in the lightbox when the image has one", () => {
+    const { container, getByText } = render(
+      <EnhancedGallerySection images={IMAGES} layout="grid" />,
+    );
+    fireEvent.click(container.querySelectorAll(".cursor-pointer")[0]!);
+    // Caption of first image
+    expect(getByText("First photo")).toBeTruthy();
+  });
+
+  it("hides next/previous buttons in the lightbox when there is only one image", () => {
+    const { container, queryByLabelText } = render(
+      <EnhancedGallerySection images={[IMAGES[0]!]} layout="grid" />,
+    );
+    fireEvent.click(container.querySelector(".cursor-pointer")!);
+    expect(queryByLabelText("Next image")).toBeNull();
+    expect(queryByLabelText("Previous image")).toBeNull();
+  });
+});
+
+describe("EnhancedGallerySection — string image urls", () => {
+  it("accepts plain string URLs as image items", () => {
+    const { getAllByRole } = render(
+      <EnhancedGallerySection
+        images={["https://a.com/1.jpg", "https://a.com/2.jpg"]}
+        layout="grid"
+      />,
+    );
+    expect(getAllByRole("img")).toHaveLength(2);
+  });
+});

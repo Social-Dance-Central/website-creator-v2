@@ -312,4 +312,177 @@ describe("embedMedia", () => {
       "https://cdn.test/a.jpg",
     );
   });
+
+  it("rewrites URLs in both pageData and blogData when download succeeds", async () => {
+    tmpDir = mkdtempSync(join(tmpdir(), "me-"));
+
+    const fetchMock = vi.fn((_input: unknown, init?: { method?: string }) => {
+      if (init?.method === "HEAD") {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          headers: { get: (h: string) => (h === "content-type" ? "image/jpeg" : null) },
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        headers: { get: () => null },
+        body: Readable.toWeb(Readable.from([Buffer.from("img")])),
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const pageData = { hero_image: "https://cdn.test/hero.jpg" };
+    const blogData = [{ featured_image: "https://cdn.test/blog.jpg" }];
+
+    const result = await embedMedia(pageData, blogData, tmpDir);
+
+    expect(result.errors).toHaveLength(0);
+    expect(result.mediaFiles.length).toBeGreaterThanOrEqual(2);
+    // URLs in page data rewritten to local /media/... paths
+    const rp = result.rewrittenPageData as typeof pageData;
+    expect(rp.hero_image).toMatch(/^\/media\//);
+    // URLs in blog data rewritten too
+    const rb = result.rewrittenBlogData[0] as typeof blogData[0];
+    expect(rb.featured_image).toMatch(/^\/media\//);
+  });
+});
+
+// ── downloadMediaFiles: additional branches ──────────────────────────────────
+
+describe("downloadMediaFiles: content-type rejection", () => {
+  let tmpDir: string;
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    if (tmpDir && existsSync(tmpDir)) rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  it("records an error when HEAD returns a non-image content-type and URL has no image extension", async () => {
+    tmpDir = mkdtempSync(join(tmpdir(), "me-"));
+
+    const fetchMock = vi.fn((_input: unknown, init?: { method?: string }) => {
+      if (init?.method === "HEAD") {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          // HEAD reports non-image content-type
+          headers: { get: (h: string) => (h === "content-type" ? "application/pdf" : null) },
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        headers: { get: () => null },
+        body: Readable.toWeb(Readable.from([Buffer.from("data")])),
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    // URL has no image extension, so the content-type check fires
+    const mappings: MediaMapping[] = [
+      {
+        originalUrl: "https://cdn.test/document",
+        filename: "document_abcd1234.jpg",
+        localPath: "/media/document_abcd1234.jpg",
+      },
+    ];
+
+    const { files, errors } = await downloadMediaFiles(mappings, tmpDir);
+
+    expect(files).toHaveLength(0);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toMatch(/Not an image/);
+  });
+
+  it("downloads a gallery image thumbnail alongside the full image", async () => {
+    tmpDir = mkdtempSync(join(tmpdir(), "me-"));
+
+    const fetchMock = vi.fn((_input: unknown, init?: { method?: string }) => {
+      if (init?.method === "HEAD") {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          headers: { get: (h: string) => (h === "content-type" ? "image/jpeg" : null) },
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        headers: { get: () => null },
+        body: Readable.toWeb(Readable.from([Buffer.from("imgdata")])),
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const mappings: MediaMapping[] = [
+      {
+        originalUrl: "https://proj.supabase.co/storage/v1/object/public/media/g.jpg",
+        filename: "g_abcd1234.jpg",
+        localPath: "/media/g_abcd1234.jpg",
+        galleryImage: true,
+        thumbnailDownloadUrl:
+          "https://proj.supabase.co/storage/v1/render/image/public/media/g.jpg?quality=75",
+        thumbnailLocalPath: "/media/t/g_abcd1234.jpg",
+      },
+    ];
+
+    const { files, errors } = await downloadMediaFiles(mappings, tmpDir);
+
+    expect(errors).toHaveLength(0);
+    // Should have both the full image and thumbnail
+    const paths = files.map((f) => f.path);
+    expect(paths.some((p) => p.includes("/media/t/"))).toBe(true);
+    expect(paths.some((p) => p.startsWith("public/media/") && !p.includes("/t/"))).toBe(true);
+  });
+});
+
+// ── extractMediaUrls: section background_image ────────────────────────────────
+
+describe("extractMediaUrls: section-level background_image", () => {
+  it("extracts background_image at the section level", () => {
+    const result = extractMediaUrls({
+      page: {
+        sections: [
+          {
+            background_image: "https://cdn.test/bg.jpg",
+            content: {},
+          },
+        ],
+      },
+    });
+    expect(result.map((m) => m.originalUrl)).toContain("https://cdn.test/bg.jpg");
+  });
+
+  it("extracts content.image field inside a section", () => {
+    const result = extractMediaUrls({
+      page: {
+        sections: [
+          {
+            content: {
+              image: "https://cdn.test/content-img.png",
+            },
+          },
+        ],
+      },
+    });
+    expect(result.map((m) => m.originalUrl)).toContain("https://cdn.test/content-img.png");
+  });
+});
+
+// ── rewriteMediaUrls: edge cases ──────────────────────────────────────────────
+
+describe("rewriteMediaUrls: passthrough for non-string primitives", () => {
+  it("passes null through unchanged", () => {
+    const input = { val: null };
+    const result = rewriteMediaUrls(input as unknown as Record<string, unknown>, new Map());
+    expect((result as typeof input).val).toBeNull();
+  });
+
+  it("passes numeric values through unchanged", () => {
+    const input = { count: 42 };
+    const result = rewriteMediaUrls(input, new Map());
+    expect((result as typeof input).count).toBe(42);
+  });
 });

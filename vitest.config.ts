@@ -17,15 +17,21 @@ export default defineConfig({
       include: ["src/**", "server/**"],
       exclude: ["oldeditor/**"],
       // Global lines floor — fails `test:coverage` (and therefore CI) on
-      // regression. Set ~3pts under the measured ~26.7% so routine refactors
+      // regression. Set ~3pts under the measured ~82.7% so routine refactors
       // have headroom; raise it as coverage grows. Lines only (not per-file):
-      // src/** still includes many untested client files, so a per-file floor
+      // src/** still includes some untested client files, so a per-file floor
       // would fail immediately.
-      thresholds: { lines: 24 },
+      thresholds: { lines: 79 },
     },
     // server-dist holds tsc-compiled copies of the server tests (tsc -b emits
     // them during typecheck/build); exclude it or every server test runs twice.
     exclude: ["oldeditor/**", "node_modules/**", "server-dist/**"],
+    // Worker forks accumulate heap across jsdom-heavy test files; with ~2,300
+    // tests a fork can exceed node's ~4GB default old-space cap and die with
+    // "Worker exited unexpectedly", failing the run even when every test
+    // passes. Raise the ceiling — memory-based worker recycling (vmMemoryLimit)
+    // only applies to the experimental vm pools, not the default forks pool.
+    execArgv: ["--max-old-space-size=5120"],
     css: true,
     passWithNoTests: true,
   },

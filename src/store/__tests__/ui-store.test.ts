@@ -49,4 +49,48 @@ describe("ui-store", () => {
     useUIStore.getState().setPreviewSlug("my-event");
     expect(useUIStore.getState().previewSlug).toBe("my-event");
   });
+
+  // --- additional coverage of remaining branches ---
+
+  it("setPreviewSlug accepts null to clear the slug", () => {
+    useUIStore.getState().setPreviewSlug("some-event");
+    useUIStore.getState().setPreviewSlug(null);
+    expect(useUIStore.getState().previewSlug).toBeNull();
+  });
+
+  it("setActiveTab accepts arbitrary tab names", () => {
+    useUIStore.getState().setActiveTab("seo");
+    expect(useUIStore.getState().activeTab).toBe("seo");
+    useUIStore.getState().setActiveTab("content");
+    expect(useUIStore.getState().activeTab).toBe("content");
+  });
+
+  it("setSidebarWidth persists across multiple calls", () => {
+    useUIStore.getState().setSidebarWidth(600);
+    expect(useUIStore.getState().sidebarWidth).toBe(600);
+    useUIStore.getState().setSidebarWidth(320);
+    expect(useUIStore.getState().sidebarWidth).toBe(320);
+  });
+
+  it("toggleFullScreenPreview is idempotent across many calls", () => {
+    // Start: false
+    for (let i = 0; i < 5; i++) {
+      useUIStore.getState().toggleFullScreenPreview();
+    }
+    // After odd number of toggles, should be true
+    expect(useUIStore.getState().isFullScreenPreview).toBe(true);
+  });
+
+  it("state slices are independent — changing one does not affect others", () => {
+    useUIStore.getState().setActiveTab("design");
+    useUIStore.getState().setSidebarWidth(450);
+
+    const state = useUIStore.getState();
+    expect(state.activeTab).toBe("design");
+    expect(state.sidebarWidth).toBe(450);
+    // Other fields should remain at their reset values
+    expect(state.activeSectionId).toBeNull();
+    expect(state.isFullScreenPreview).toBe(false);
+    expect(state.previewSlug).toBeNull();
+  });
 });

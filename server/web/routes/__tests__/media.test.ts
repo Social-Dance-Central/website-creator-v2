@@ -181,4 +181,73 @@ describe("POST /migrate-media-to-r2", () => {
       migrated: 1,
     });
   });
+
+  it("400s when pageId is not a uuid", async () => {
+    const res = await request(makeApp())
+      .post("/api/v1/migrate-media-to-r2")
+      .send({ pageId: "not-a-uuid", urls: ["https://x.com/a.jpg"] });
+
+    expect(res.status).toBe(400);
+  });
+
+  it("400s when urls array is missing", async () => {
+    const res = await request(makeApp())
+      .post("/api/v1/migrate-media-to-r2")
+      .send({ pageId: VALID_UUID });
+
+    expect(res.status).toBe(400);
+  });
+
+  it("500s when migrateUrlsToR2 throws", async () => {
+    vi.mocked(isR2MediaConfigured).mockReturnValue(true);
+    vi.mocked(migrateUrlsToR2).mockRejectedValue(new Error("R2 exploded"));
+    const res = await request(makeApp())
+      .post("/api/v1/migrate-media-to-r2")
+      .send({ pageId: VALID_UUID, urls: ["https://x.com/a.jpg"] });
+
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({ error: "Migration failed" });
+  });
+
+  it("200s and reports partial errors in the response body", async () => {
+    vi.mocked(isR2MediaConfigured).mockReturnValue(true);
+    vi.mocked(migrateUrlsToR2).mockResolvedValue({
+      urlMapping: { "https://x.com/a.jpg": "r2://a.jpg" },
+      errors: ["https://x.com/b.jpg: AccessDenied"],
+    });
+    const res = await request(makeApp())
+      .post("/api/v1/migrate-media-to-r2")
+      .send({ pageId: VALID_UUID, urls: ["https://x.com/a.jpg", "https://x.com/b.jpg"] });
+
+    expect(res.status).toBe(200);
+    expect(res.body.errors).toHaveLength(1);
+    expect(res.body.migrated).toBe(1);
+  });
+});
+
+describe("POST /delete-media: error paths", () => {
+  it("500s when deleteMediaObjects throws", async () => {
+    vi.mocked(isR2MediaConfigured).mockReturnValue(true);
+    vi.mocked(deleteMediaObjects).mockRejectedValue(new Error("S3 error"));
+    const res = await request(makeApp())
+      .post("/api/v1/delete-media")
+      .send({ keys: ["k1"] });
+
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({ error: "Failed to delete media" });
+  });
+});
+
+describe("POST /cleanup-page-media: error paths", () => {
+  it("500s when deleteMediaObjects throws", async () => {
+    vi.mocked(isR2MediaConfigured).mockReturnValue(true);
+    vi.mocked(listKeysByPrefix).mockResolvedValue(["k1"]);
+    vi.mocked(deleteMediaObjects).mockRejectedValue(new Error("boom"));
+    const res = await request(makeApp())
+      .post("/api/v1/cleanup-page-media")
+      .send({ pageId: VALID_UUID });
+
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({ error: "Failed to clean up page media" });
+  });
 });
