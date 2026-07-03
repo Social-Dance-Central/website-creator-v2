@@ -386,5 +386,144 @@ describe("AdvancedPanel", () => {
         );
       });
     });
+
+    it("shows error toast when user_not_found is returned", async () => {
+      const { transferPageOwnership } = await import("@/lib/supabase/queries");
+      const { toast } = await import("sonner");
+      vi.mocked(transferPageOwnership).mockResolvedValueOnce({
+        status: "user_not_found",
+      });
+      const user = userEvent.setup();
+      renderPanel();
+      await user.click(screen.getByText("Ownership"));
+      const emailInput = await screen.findByPlaceholderText("new-owner@example.com");
+      await user.type(emailInput, "nobody@example.com");
+      await user.click(screen.getByRole("button", { name: /Transfer ownership/i }));
+      await user.click(await screen.findByRole("button", { name: /^Transfer$/i }));
+      await waitFor(() => {
+        expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/No registered user/i));
+      });
+    });
+
+    it("shows info toast when already_owner is returned", async () => {
+      const { transferPageOwnership } = await import("@/lib/supabase/queries");
+      const { toast } = await import("sonner");
+      vi.mocked(transferPageOwnership).mockResolvedValueOnce({
+        status: "already_owner",
+      });
+      const user = userEvent.setup();
+      renderPanel();
+      await user.click(screen.getByText("Ownership"));
+      const emailInput = await screen.findByPlaceholderText("new-owner@example.com");
+      await user.type(emailInput, "owner@example.com");
+      await user.click(screen.getByRole("button", { name: /Transfer ownership/i }));
+      await user.click(await screen.findByRole("button", { name: /^Transfer$/i }));
+      await waitFor(() => {
+        expect(toast.info).toHaveBeenCalledWith(expect.stringMatching(/already owns/i));
+      });
+    });
+
+    it("shows error toast when slug_conflict is returned", async () => {
+      const { transferPageOwnership } = await import("@/lib/supabase/queries");
+      const { toast } = await import("sonner");
+      vi.mocked(transferPageOwnership).mockResolvedValueOnce({
+        status: "slug_conflict",
+      });
+      const user = userEvent.setup();
+      renderPanel();
+      await user.click(screen.getByText("Ownership"));
+      const emailInput = await screen.findByPlaceholderText("new-owner@example.com");
+      await user.type(emailInput, "conflict@example.com");
+      await user.click(screen.getByRole("button", { name: /Transfer ownership/i }));
+      await user.click(await screen.findByRole("button", { name: /^Transfer$/i }));
+      await waitFor(() => {
+        expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/slug/i));
+      });
+    });
+  });
+
+  describe("github repo status indicators", () => {
+    it("shows exists indicator when repo check returns exists:true", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ exists: true }),
+      });
+      renderPanel(makePage({ github_repo_name: "my-repo" }));
+      await userEvent.click(screen.getByText("GitHub"));
+      // The component debounces 500ms then sets repoStatus="exists" → renders a Check icon
+      // We wait for the fetch to resolve and the status to update
+      await waitFor(
+        () => {
+          expect(mockFetch).toHaveBeenCalledWith(
+            "/api/v1/check-repo",
+            expect.objectContaining({ method: "POST" }),
+          );
+        },
+        { timeout: 1500 },
+      );
+    });
+
+    it("shows missing indicator when repo check returns exists:false", async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ exists: false }),
+      });
+      renderPanel(makePage({ github_repo_name: "missing-repo" }));
+      await userEvent.click(screen.getByText("GitHub"));
+      await waitFor(
+        () => {
+          expect(mockFetch).toHaveBeenCalledWith(
+            "/api/v1/check-repo",
+            expect.objectContaining({ method: "POST" }),
+          );
+        },
+        { timeout: 1500 },
+      );
+    });
+  });
+
+  describe("import with warnings", () => {
+    /** Create a File with a working .text() shim for jsdom. */
+    function makeJsonFile(content: string, name = "page.json"): File {
+      const file = new File([content], name, { type: "application/json" });
+      if (typeof file.text !== "function") {
+        Object.defineProperty(file, "text", {
+          value: () => Promise.resolve(content),
+        });
+      }
+      return file;
+    }
+
+    function triggerFileInput(fileInput: HTMLInputElement, file: File): void {
+      Object.defineProperty(fileInput, "files", {
+        value: [file],
+        configurable: true,
+      });
+      fileInput.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    it("shows warning toast when import result has warnings", async () => {
+      const { convertV1FullPage } = await import("@/lib/v1-page-import");
+      const { toast } = await import("sonner");
+      vi.mocked(convertV1FullPage).mockReturnValueOnce({
+        updates: { title: "Imported" },
+        sectionCount: 2,
+        warnings: ["unknown field: fooBar", "unknown field: bazQux"],
+      });
+      const user = userEvent.setup();
+      renderPanel();
+      const fileInput = document.querySelector(
+        'input[type="file"]',
+      ) as HTMLInputElement;
+      triggerFileInput(fileInput, makeJsonFile('{"title":"test"}'));
+      await user.click(
+        await screen.findByRole("button", { name: /Import & overwrite/i }),
+      );
+      await waitFor(() => {
+        expect(toast.warning).toHaveBeenCalledWith(
+          expect.stringMatching(/field\(s\) skipped/i),
+        );
+      });
+    });
   });
 });

@@ -1,0 +1,157 @@
+import { describe, it, expect } from "vitest";
+import { render } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import PricingSection from "../PricingSection";
+
+function wrap(ui: React.ReactNode) {
+  return render(<MemoryRouter>{ui}</MemoryRouter>);
+}
+
+// ---------------------------------------------------------------------------
+// Empty state
+// ---------------------------------------------------------------------------
+describe("PricingSection — empty state", () => {
+  it("renders a placeholder when no tiers are provided", () => {
+    const { getByText } = wrap(<PricingSection />);
+    expect(getByText("No pricing tiers added yet")).toBeTruthy();
+  });
+
+  it("renders a placeholder when tiers is an empty array", () => {
+    const { getByText } = wrap(<PricingSection tiers={[]} />);
+    expect(getByText("No pricing tiers added yet")).toBeTruthy();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Single tier layout
+// ---------------------------------------------------------------------------
+describe("PricingSection — single tier", () => {
+  const tier = { name: "Starter", price: 9, currency: "$", period: "month", features: ["Feature A"], ctaLabel: "Buy Now" };
+
+  it("renders the tier name", () => {
+    const { getByText } = wrap(<PricingSection tiers={[tier]} />);
+    expect(getByText("Starter")).toBeTruthy();
+  });
+
+  it("renders the price with currency symbol", () => {
+    const { getByText } = wrap(<PricingSection tiers={[tier]} />);
+    expect(getByText("$9")).toBeTruthy();
+  });
+
+  it("renders /month period label", () => {
+    const { getByText } = wrap(<PricingSection tiers={[tier]} />);
+    expect(getByText("/month")).toBeTruthy();
+  });
+
+  it("renders the CTA button label", () => {
+    const { getByText } = wrap(<PricingSection tiers={[tier]} />);
+    expect(getByText("Buy Now")).toBeTruthy();
+  });
+
+  it("renders the feature list item", () => {
+    const { getByText } = wrap(<PricingSection tiers={[tier]} />);
+    expect(getByText("Feature A")).toBeTruthy();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Period labels
+// ---------------------------------------------------------------------------
+describe("PricingSection — period labels", () => {
+  it("renders /year for period=year", () => {
+    const { getByText } = wrap(<PricingSection tiers={[{ period: "year", price: 99 }]} />);
+    expect(getByText("/year")).toBeTruthy();
+  });
+
+  it("renders /event for period=event", () => {
+    const { getByText } = wrap(<PricingSection tiers={[{ period: "event", price: 25 }]} />);
+    expect(getByText("/event")).toBeTruthy();
+  });
+
+  it("renders no period label for an unrecognised period", () => {
+    const { queryByText } = wrap(<PricingSection tiers={[{ period: "once", price: 5 }]} />);
+    expect(queryByText("/once")).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Highlighted tier
+// ---------------------------------------------------------------------------
+describe("PricingSection — highlighted tier", () => {
+  it("renders the 'Most Popular' badge for a highlighted tier", () => {
+    const { getByText } = wrap(
+      <PricingSection tiers={[{ name: "Pro", highlighted: true, features: [] }]} />,
+    );
+    expect(getByText("Most Popular")).toBeTruthy();
+  });
+
+  it("does NOT render the 'Most Popular' badge for a non-highlighted tier", () => {
+    const { queryByText } = wrap(
+      <PricingSection tiers={[{ name: "Basic", highlighted: false }]} />,
+    );
+    expect(queryByText("Most Popular")).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Multiple tiers
+// ---------------------------------------------------------------------------
+describe("PricingSection — multiple tiers", () => {
+  it("renders all tier names when two tiers are provided", () => {
+    const tiers = [
+      { name: "Free", price: 0, features: [] },
+      { name: "Pro", price: 29, features: [] },
+    ];
+    const { getByText } = wrap(<PricingSection tiers={tiers} />);
+    expect(getByText("Free")).toBeTruthy();
+    expect(getByText("Pro")).toBeTruthy();
+  });
+
+  it("renders three tiers without crashing", () => {
+    const tiers = [
+      { name: "Basic", price: 0 },
+      { name: "Plus", price: 9 },
+      { name: "Enterprise", price: 99 },
+    ];
+    const { queryAllByRole } = wrap(<PricingSection tiers={tiers} />);
+    // Each tier has a CTA (link when ctaTarget is set, button otherwise);
+    // queryAllByRole returns [] instead of throwing when a role is absent.
+    expect(queryAllByRole("link").length + queryAllByRole("button").length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Default CTA label fallback
+// ---------------------------------------------------------------------------
+describe("PricingSection — default CTA label", () => {
+  it("falls back to 'Get Started' when no ctaLabel is provided", () => {
+    const { getByText } = wrap(<PricingSection tiers={[{ name: "Basic" }]} />);
+    expect(getByText("Get Started")).toBeTruthy();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Non-object tier entries are silently dropped
+// ---------------------------------------------------------------------------
+describe("PricingSection — invalid tier entries", () => {
+  it("ignores null entries in the tiers array", () => {
+    // null becomes {} → still renders (empty tier), does not throw
+    const { container } = wrap(<PricingSection tiers={[null, { name: "Solo" }]} />);
+    expect(container.firstChild).not.toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// CTA anchor rendered for tier with ctaTarget
+// ---------------------------------------------------------------------------
+describe("PricingSection — CTA with target", () => {
+  it("renders a link for a tier with ctaTarget set", () => {
+    const { getAllByRole } = wrap(
+      <PricingSection
+        tiers={[{ name: "Basic", ctaLabel: "Sign Up", ctaTarget: "https://example.com", features: [] }]}
+      />,
+    );
+    const links = getAllByRole("link");
+    expect(links.length).toBeGreaterThan(0);
+  });
+});

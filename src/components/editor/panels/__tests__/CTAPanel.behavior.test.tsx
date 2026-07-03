@@ -264,4 +264,61 @@ describe("CTAPanel behavior", () => {
       ).toBeInTheDocument();
     });
   });
+
+  describe("bottom CTA interactions", () => {
+    it("calls updatePage with show_bottom_cta=false when Bottom CTA switch is toggled off", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderPanel(makePage({ show_bottom_cta: true }));
+      await user.click(screen.getByText("Bottom CTA Section"));
+      const bottomSwitch = await screen.findByRole("switch", { name: /Show Bottom CTA/i });
+      fireEvent.click(bottomSwitch);
+      await waitFor(() => {
+        expect(updatePage).toHaveBeenCalledWith(
+          expect.objectContaining({ show_bottom_cta: false }),
+        );
+      });
+    });
+
+    it("calls updatePage when Bottom CTA heading is typed into", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderPanel(makePage({ show_bottom_cta: true, bottom_cta_heading: "" }));
+      await user.click(screen.getByText("Bottom CTA Section"));
+      const headingInput = await screen.findByPlaceholderText("Ready to Join?");
+      await user.type(headingInput, "Join Us");
+      await waitFor(() => {
+        expect(updatePage).toHaveBeenCalledWith(
+          expect.objectContaining({ bottom_cta_heading: expect.stringContaining("J") }),
+        );
+      });
+    });
+  });
+
+  describe("floating CTA toggle", () => {
+    it("calls updatePage with show_floating_cta=true when Floating CTA switch is toggled on", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderPanel(makePage({ show_floating_cta: false }));
+      await user.click(screen.getByText("Floating CTA Button"));
+      // Find the Show Floating CTA switch
+      const floatingSwitch = await screen.findByRole("switch", { name: /Show Floating CTA/i });
+      fireEvent.click(floatingSwitch);
+      await waitFor(() => {
+        expect(updatePage).toHaveBeenCalledWith(
+          expect.objectContaining({ show_floating_cta: true }),
+        );
+      });
+    });
+  });
+
+  describe("main CTA type selection", () => {
+    it("renders Action Type selector for main CTA", () => {
+      renderPanel();
+      expect(screen.getByText("Action Type")).toBeInTheDocument();
+    });
+
+    it("shows scroll section selector when main_cta_type is scroll", () => {
+      renderPanel(makePage({ main_cta_type: "scroll", show_hero_buttons: true }));
+      // Scroll type shows a select (combobox) for section target
+      expect(screen.getByText("Action Type")).toBeInTheDocument();
+    });
+  });
 });

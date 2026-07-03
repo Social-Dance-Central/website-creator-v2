@@ -374,4 +374,266 @@ describe("SectionsPanel", () => {
       });
     });
   });
+
+  describe("section type change dialog", () => {
+    it("opens the type-change confirmation dialog when switching type with existing content", async () => {
+      const user = userEvent.setup();
+      // Section with non-empty content so the dialog fires
+      const section = makeSection({ type: "about", content: { text: "Some content" } });
+      renderPanel(makePage([section]));
+      // Open the Type select
+      const typeSelects = screen.getAllByRole("combobox");
+      // Second combobox in the non-empty panel is the type selector (first is page filter)
+      await user.click(typeSelects[1]!);
+      // Choose a different type from the dropdown
+      const ctaOption = await screen.findByRole("option", { name: /Contact Form/i });
+      await user.click(ctaOption);
+      expect(await screen.findByText(/Change section type\?/i)).toBeInTheDocument();
+    });
+
+    it("cancels the type-change dialog without changing the type", async () => {
+      const user = userEvent.setup();
+      const section = makeSection({ type: "about", content: { text: "Content" } });
+      const { store } = renderPanel(makePage([section]));
+      const typeSelects = screen.getAllByRole("combobox");
+      await user.click(typeSelects[1]!);
+      const ctaOption = await screen.findByRole("option", { name: /Contact Form/i });
+      await user.click(ctaOption);
+      await screen.findByText(/Change section type\?/i);
+      await user.click(screen.getByRole("button", { name: /^Cancel$/i }));
+      await waitFor(() => {
+        const s = store.getState().page?.sections?.[0];
+        expect(s?.type).toBe("about");
+      });
+    });
+
+    it("changes the section type when Change type is confirmed", async () => {
+      const user = userEvent.setup();
+      const section = makeSection({ type: "about", content: { text: "Content" } });
+      const { store } = renderPanel(makePage([section]));
+      const typeSelects = screen.getAllByRole("combobox");
+      await user.click(typeSelects[1]!);
+      const ctaOption = await screen.findByRole("option", { name: /Contact Form/i });
+      await user.click(ctaOption);
+      await screen.findByText(/Change section type\?/i);
+      await user.click(screen.getByRole("button", { name: /^Change type$/i }));
+      await waitFor(() => {
+        const s = store.getState().page?.sections?.[0];
+        expect(s?.type).toBe("form");
+      });
+    });
+  });
+
+  describe("edit content expansion", () => {
+    it("shows Edit Content button for non-empty section types", () => {
+      renderPanel(makePage([makeSection({ type: "about" })]));
+      expect(screen.getByRole("button", { name: /Edit Content/i })).toBeInTheDocument();
+    });
+
+    it("does not show Edit Content button for empty-type sections", () => {
+      const spacer = makeSection({ type: "empty", content: {} });
+      renderPanel(makePage([spacer]));
+      expect(screen.queryByRole("button", { name: /Edit Content/i })).not.toBeInTheDocument();
+    });
+
+    it("expands the content editor when Edit Content is clicked", async () => {
+      const user = userEvent.setup();
+      const section = makeSection({ type: "about" });
+      renderPanel(makePage([section]));
+      await user.click(screen.getByRole("button", { name: /Edit Content/i }));
+      // The SectionEditorRegistry stub renders with the section type as testid
+      expect(await screen.findByTestId(`registry-about`)).toBeInTheDocument();
+    });
+
+    it("shows the background editor when content is expanded", async () => {
+      const user = userEvent.setup();
+      renderPanel(makePage([makeSection({ type: "about" })]));
+      await user.click(screen.getByRole("button", { name: /Edit Content/i }));
+      expect(await screen.findByTestId("bg-editor")).toBeInTheDocument();
+    });
+  });
+
+  describe("title heading level toggles", () => {
+    it("renders H1, H2, H3 heading-level buttons for non-empty sections", () => {
+      renderPanel(makePage([makeSection({ type: "about" })]));
+      expect(screen.getByRole("button", { name: /Heading 1/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /Heading 2/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /Heading 3/i })).toBeInTheDocument();
+    });
+
+    it("updates title_heading_level in the store when H1 is clicked", async () => {
+      const user = userEvent.setup();
+      const section = makeSection({ type: "about" });
+      const { store } = renderPanel(makePage([section]));
+      await user.click(screen.getByRole("button", { name: /Heading 1/i }));
+      await waitFor(() => {
+        const s = store.getState().page?.sections?.[0];
+        expect(s?.title_heading_level).toBe("h1");
+      });
+    });
+  });
+
+  describe("title alignment toggles", () => {
+    it("renders Align left, Align center, Align right buttons", () => {
+      renderPanel(makePage([makeSection({ type: "about" })]));
+      expect(screen.getByRole("button", { name: /Align left/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /Align center/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /Align right/i })).toBeInTheDocument();
+    });
+
+    it("updates title_alignment to center in the store when Align center is clicked", async () => {
+      const user = userEvent.setup();
+      const section = makeSection({ type: "about" });
+      const { store } = renderPanel(makePage([section]));
+      await user.click(screen.getByRole("button", { name: /Align center/i }));
+      await waitFor(() => {
+        const s = store.getState().page?.sections?.[0];
+        expect(s?.title_alignment).toBe("center");
+      });
+    });
+  });
+
+  describe("show/hide title button", () => {
+    it("renders the Hide title button for a visible title", () => {
+      const section = makeSection({ type: "about" });
+      // show_title defaults to undefined (truthy / visible)
+      renderPanel(makePage([section]));
+      expect(screen.getByRole("button", { name: /Hide title/i })).toBeInTheDocument();
+    });
+
+    it("toggles show_title to false in the store when Hide title is clicked", async () => {
+      const user = userEvent.setup();
+      const section = makeSection({ type: "about" });
+      const { store } = renderPanel(makePage([section]));
+      await user.click(screen.getByRole("button", { name: /Hide title/i }));
+      await waitFor(() => {
+        const s = store.getState().page?.sections?.[0];
+        expect(s?.show_title).toBe(false);
+      });
+    });
+
+    it("shows Show title button when title is hidden", () => {
+      const section = makeSection({ type: "about", show_title: false } as unknown as Section);
+      renderPanel(makePage([section]));
+      expect(screen.getByRole("button", { name: /Show title/i })).toBeInTheDocument();
+    });
+  });
+
+  describe("show/hide subtitle button", () => {
+    it("renders the Hide subtitle button for a visible subtitle", () => {
+      renderPanel(makePage([makeSection({ type: "about" })]));
+      expect(screen.getByRole("button", { name: /Hide subtitle/i })).toBeInTheDocument();
+    });
+
+    it("toggles show_subtitle to false in the store when Hide subtitle is clicked", async () => {
+      const user = userEvent.setup();
+      const section = makeSection({ type: "about" });
+      const { store } = renderPanel(makePage([section]));
+      await user.click(screen.getByRole("button", { name: /Hide subtitle/i }));
+      await waitFor(() => {
+        const s = store.getState().page?.sections?.[0];
+        expect(s?.show_subtitle).toBe(false);
+      });
+    });
+  });
+
+  describe("hidden-on-page amber badge", () => {
+    it("renders the amber hidden-page badge for sections with navigation_mode=hidden and hidden_location=page", () => {
+      const section = makeSection({
+        type: "about",
+        navigation_mode: "hidden",
+        hidden_location: "page",
+        page_slug: "events",
+      } as unknown as Section);
+      renderPanel(makePage([section]));
+      expect(screen.getByText(/Hidden page: \/events/i)).toBeInTheDocument();
+    });
+
+    it("renders a Preview button for hidden-on-page sections", () => {
+      const section = makeSection({
+        type: "about",
+        navigation_mode: "hidden",
+        hidden_location: "page",
+        page_slug: "events",
+      } as unknown as Section);
+      renderPanel(makePage([section]));
+      expect(screen.getByRole("button", { name: /Preview/i })).toBeInTheDocument();
+    });
+  });
+
+  describe("submenu child badge", () => {
+    it("renders the submenu child badge for sections with navigation_mode=submenu", () => {
+      const parent = makeSection({ id: "parent-1", label: "Parent Section", sort_order: 0 });
+      const child = makeSection({
+        id: "child-1",
+        label: "Child Section",
+        sort_order: 1,
+        navigation_mode: "submenu",
+        parent_section_id: "parent-1",
+      } as unknown as Section);
+      renderPanel(makePage([parent, child]));
+      expect(screen.getByText(/Under:/i)).toBeInTheDocument();
+    });
+  });
+
+  describe("empty filter result", () => {
+    it("shows No sections on this page when the active filter matches nothing", async () => {
+      const user = userEvent.setup();
+      // A "page" navigation section gives the filter a sub-page option
+      const pageSection = makeSection({
+        label: "Events",
+        sort_order: 0,
+        navigation_mode: "page",
+        page_slug: "events",
+      });
+      // A "menu" section that won't match the "main" filter... actually we need
+      // to filter by a slug page and have no matching sections.
+      // Easiest: filter by "main" when the only section is a "page" nav section
+      renderPanel(makePage([pageSection]));
+      const comboboxes = screen.getAllByRole("combobox");
+      await user.click(comboboxes[0]!);
+      await user.click(await screen.findByRole("option", { name: "Main Page" }));
+      await waitFor(() => {
+        expect(screen.getByText(/No sections on this page/i)).toBeInTheDocument();
+      });
+    });
+  });
+
+  describe("import from JSON (empty-state)", () => {
+    it("triggers file input click when Import from JSON is clicked in empty state", async () => {
+      const user = userEvent.setup();
+      renderPanel(makePage([]));
+      const importBtn = screen.getByRole("button", { name: /Import sections from JSON/i });
+      const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
+      const clickSpy = vi.spyOn(fileInput, "click");
+      await user.click(importBtn);
+      expect(clickSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe("borderless card toggle", () => {
+    it("renders the Borderless switch for card-layout sections", () => {
+      // Default layout is "card" which is a card layout
+      renderPanel(makePage([makeSection({ type: "about", layout: "card" })]));
+      expect(screen.getByText("Borderless")).toBeInTheDocument();
+    });
+
+    it("updates card_style to borderless in the store when the Borderless switch is clicked", async () => {
+      const user = userEvent.setup();
+      const section = makeSection({ type: "about", layout: "card" });
+      const { store } = renderPanel(makePage([section]));
+      // The Borderless switch is the second switch (after visibility)
+      const switches = screen.getAllByRole("switch");
+      // switches[0] is visibility, switches[1] is borderless
+      const borderlessSwitch = switches.find(
+        (s) => s.getAttribute("aria-label") === null || !s.getAttribute("aria-label")?.match(/hide|show section/i),
+      );
+      if (!borderlessSwitch) throw new Error("Borderless switch not found");
+      await user.click(borderlessSwitch);
+      await waitFor(() => {
+        const s = store.getState().page?.sections?.[0];
+        expect(s?.card_style).toBe("borderless");
+      });
+    });
+  });
 });

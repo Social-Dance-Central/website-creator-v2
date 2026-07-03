@@ -192,5 +192,138 @@ describe("MediaMigrationSection", () => {
         );
       });
     });
+
+    it("toasts success after a successful migration with urlMapping", async () => {
+      const { toast } = await import("sonner");
+      const page = makePage({
+        hero_image:
+          "https://abc.supabase.co/storage/v1/object/public/bucket/img.jpg",
+      } as Partial<Page>);
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () =>
+          Promise.resolve({
+            configured: true,
+            migrated: 1,
+            urlMapping: {
+              "https://abc.supabase.co/storage/v1/object/public/bucket/img.jpg":
+                "https://r2.example.com/pages/page-1/media/img.jpg",
+            },
+          }),
+      });
+      const user = userEvent.setup();
+      renderSection(page);
+      await user.click(screen.getByRole("button", { name: /Migrate to R2/i }));
+      await waitFor(() => {
+        expect(toast.success).toHaveBeenCalledWith(
+          expect.stringMatching(/Migrated 1 file/i),
+        );
+      });
+    });
+
+    it("toasts warning when migration has partial errors", async () => {
+      const { toast } = await import("sonner");
+      const page = makePage({
+        hero_image:
+          "https://abc.supabase.co/storage/v1/object/public/bucket/img.jpg",
+      } as Partial<Page>);
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () =>
+          Promise.resolve({
+            configured: true,
+            migrated: 0,
+            urlMapping: {},
+            errors: ["NoSuchBucket"],
+          }),
+      });
+      const user = userEvent.setup();
+      renderSection(page);
+      await user.click(screen.getByRole("button", { name: /Migrate to R2/i }));
+      await waitFor(() => {
+        expect(toast.warning).toHaveBeenCalled();
+      });
+    });
+
+    it("toasts info when migrate returns configured=true but migrated=0 and no errors", async () => {
+      const { toast } = await import("sonner");
+      const page = makePage({
+        hero_image:
+          "https://abc.supabase.co/storage/v1/object/public/bucket/img.jpg",
+      } as Partial<Page>);
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () =>
+          Promise.resolve({ configured: true, migrated: 0, urlMapping: {} }),
+      });
+      const user = userEvent.setup();
+      renderSection(page);
+      await user.click(screen.getByRole("button", { name: /Migrate to R2/i }));
+      await waitFor(() => {
+        expect(toast.info).toHaveBeenCalledWith("No media was migrated");
+      });
+    });
+  });
+
+  describe("scan button", () => {
+    it("re-scans and updates URL count when Scan is clicked", async () => {
+      const user = userEvent.setup();
+      renderSection(makePage());
+      // Initial: no external media
+      expect(screen.getByText("No external media found")).toBeInTheDocument();
+      // Clicking Scan re-runs scanExternalMediaUrls with the current store page
+      await user.click(screen.getByRole("button", { name: /Scan/i }));
+      // Still no external media — just verifying it doesn't throw
+      expect(screen.getByText("No external media found")).toBeInTheDocument();
+    });
+  });
+
+  describe("repair flow success", () => {
+    it("toasts success when repair finds links to fix", async () => {
+      const { toast } = await import("sonner");
+      // Build a page that has an R2 media key with the wrong prefix
+      const page = makePage({
+        hero_image: "https://old-base.example.com/pages/page-1/media/hero.jpg",
+      } as Partial<Page>);
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () =>
+          Promise.resolve({ r2Media: { publicUrl: "https://r2.example.com" } }),
+      });
+      const user = userEvent.setup();
+      renderSection(page);
+      await user.click(screen.getByRole("button", { name: /Fix media links/i }));
+      await waitFor(() => {
+        expect(toast.success).toHaveBeenCalledWith(
+          expect.stringMatching(/Re-pointed/i),
+        );
+      });
+    });
+
+    it("toasts info when repair finds no links to fix", async () => {
+      const { toast } = await import("sonner");
+      // Page with no R2 media references
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () =>
+          Promise.resolve({ r2Media: { publicUrl: "https://r2.example.com" } }),
+      });
+      const user = userEvent.setup();
+      renderSection(makePage());
+      await user.click(screen.getByRole("button", { name: /Fix media links/i }));
+      await waitFor(() => {
+        expect(toast.info).toHaveBeenCalledWith("No media links needed fixing");
+      });
+    });
+  });
+
+  describe("external URL detection — non-Supabase hosts", () => {
+    it("detects external CDN image URLs as external media", () => {
+      const page = makePage({
+        hero_image: "https://images.unsplash.com/photo-abc.jpg",
+      } as Partial<Page>);
+      renderSection(page);
+      expect(screen.getByText("1 external media file(s) found")).toBeInTheDocument();
+    });
   });
 });

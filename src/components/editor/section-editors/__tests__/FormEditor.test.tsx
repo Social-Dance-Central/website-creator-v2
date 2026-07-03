@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import FormEditor from "../FormEditor";
 
@@ -155,6 +155,182 @@ describe("FormEditor", () => {
       await user.click(switches[0]!);
       const lastCall = onContentChange.mock.calls.at(-1)?.[0] as { spamProtection: { enableHoneypot: boolean } };
       expect(lastCall.spamProtection.enableHoneypot).toBe(false);
+    });
+
+    it("calls onContentChange with updated minimumTime when the number input changes", () => {
+      const { onContentChange } = setup({
+        fields: [],
+        spamProtection: { enableHoneypot: true, enableTimeCheck: true, minimumTime: 3, maxSubmissionsPerHour: 5 },
+      });
+      const minTimeInput = screen.getByDisplayValue("3");
+      fireEvent.change(minTimeInput, { target: { value: "7" } });
+      const lastCall = onContentChange.mock.calls.at(-1)?.[0] as { spamProtection: { minimumTime: number } };
+      expect(lastCall.spamProtection.minimumTime).toBe(7);
+    });
+
+    it("calls onContentChange with updated maxSubmissionsPerHour when the number input changes", () => {
+      const { onContentChange } = setup({
+        fields: [],
+        spamProtection: { enableHoneypot: true, enableTimeCheck: true, minimumTime: 3, maxSubmissionsPerHour: 5 },
+      });
+      const maxInput = screen.getByDisplayValue("5");
+      fireEvent.change(maxInput, { target: { value: "10" } });
+      const lastCall = onContentChange.mock.calls.at(-1)?.[0] as { spamProtection: { maxSubmissionsPerHour: number } };
+      expect(lastCall.spamProtection.maxSubmissionsPerHour).toBe(10);
+    });
+
+    it("calls onContentChange with enableTimeCheck=false when time-check switch is toggled off", async () => {
+      const user = userEvent.setup();
+      const { onContentChange } = setup({
+        fields: [],
+        spamProtection: { enableHoneypot: true, enableTimeCheck: true, minimumTime: 3, maxSubmissionsPerHour: 5 },
+      });
+      const switches = screen.getAllByRole("switch");
+      // second switch is time-check
+      await user.click(switches[1]!);
+      const lastCall = onContentChange.mock.calls.at(-1)?.[0] as { spamProtection: { enableTimeCheck: boolean } };
+      expect(lastCall.spamProtection.enableTimeCheck).toBe(false);
+    });
+  });
+
+  describe("form description textarea", () => {
+    it("renders the Description textarea", () => {
+      setup({ formDescription: "" });
+      expect(screen.getByPlaceholderText("Fill out the form below...")).toBeInTheDocument();
+    });
+
+    it("calls onContentChange with updated formDescription when textarea changes", async () => {
+      const user = userEvent.setup();
+      const { onContentChange } = setup({ formDescription: "" });
+      const textarea = screen.getByPlaceholderText("Fill out the form below...");
+      await user.type(textarea, "Hello");
+      const lastCall = onContentChange.mock.calls.at(-1)?.[0] as { formDescription: string };
+      expect(lastCall.formDescription).toContain("o");
+    });
+  });
+
+  describe("success message textarea", () => {
+    it("renders the Success Message textarea", () => {
+      setup({ successMessage: "" });
+      expect(screen.getByPlaceholderText("Thank you for your submission!")).toBeInTheDocument();
+    });
+
+    it("calls onContentChange with updated successMessage when textarea changes", async () => {
+      const user = userEvent.setup();
+      const { onContentChange } = setup({ successMessage: "" });
+      const textarea = screen.getByPlaceholderText("Thank you for your submission!");
+      await user.type(textarea, "Done");
+      const lastCall = onContentChange.mock.calls.at(-1)?.[0] as { successMessage: string };
+      expect(lastCall.successMessage).toContain("e");
+    });
+  });
+
+  describe("field label and type editing", () => {
+    it("calls onContentChange with updated label when a field label input changes", () => {
+      const { onContentChange } = setup({
+        fields: [{ id: "f1", label: "Old", type: "text", required: false }],
+      });
+      // Use fireEvent.change on the controlled input — userEvent.clear won't
+      // reset controlled state since onContentChange drives re-render externally.
+      const labelInput = screen.getByDisplayValue("Old");
+      fireEvent.change(labelInput, { target: { value: "NewLabel" } });
+      const lastCall = onContentChange.mock.calls.at(-1)?.[0] as { fields: Array<{ label: string }> };
+      expect(lastCall.fields[0]?.label).toBe("NewLabel");
+    });
+
+    it("calls onContentChange with required=true when the Required switch is toggled on", async () => {
+      const user = userEvent.setup();
+      const { onContentChange } = setup({
+        fields: [{ id: "f1", label: "Name", type: "text", required: false }],
+      });
+      // The only switch visible is the field's Required switch
+      const switches = screen.getAllByRole("switch");
+      // first switch belongs to the field (before spam-protection switches)
+      await user.click(switches[0]!);
+      const lastCall = onContentChange.mock.calls.at(-1)?.[0] as { fields: Array<{ required: boolean }> };
+      expect(lastCall.fields[0]?.required).toBe(true);
+    });
+  });
+
+  describe("option management", () => {
+    it("adds an option when Add Option is clicked inside a select field", async () => {
+      const user = userEvent.setup();
+      const { onContentChange } = setup({
+        fields: [{ id: "f1", label: "Choice", type: "select", required: false, options: [] }],
+      });
+      await user.click(screen.getByRole("button", { name: /Add Option/i }));
+      const lastCall = onContentChange.mock.calls.at(-1)?.[0] as { fields: Array<{ options: string[] }> };
+      expect(lastCall.fields[0]?.options).toHaveLength(1);
+    });
+
+    it("updates an option value when the option input changes", () => {
+      const { onContentChange } = setup({
+        fields: [{ id: "f1", label: "Choice", type: "select", required: false, options: ["Alpha"] }],
+      });
+      const optionInput = screen.getByDisplayValue("Alpha");
+      fireEvent.change(optionInput, { target: { value: "Beta" } });
+      const lastCall = onContentChange.mock.calls.at(-1)?.[0] as { fields: Array<{ options: string[] }> };
+      expect(lastCall.fields[0]?.options?.[0]).toBe("Beta");
+    });
+
+    it("removes an option when its X button is clicked", async () => {
+      const user = userEvent.setup();
+      const { onContentChange } = setup({
+        fields: [{ id: "f1", label: "Choice", type: "select", required: false, options: ["Alpha", "Beta"] }],
+      });
+      // Find the option input for "Alpha" and then the sibling X button that
+      // follows it in the DOM. The X button is the next sibling button element
+      // after the input inside its flex row.
+      const alphaInput = screen.getByDisplayValue("Alpha");
+      // The input is inside a flex row div; the X button is a sibling button
+      const row = alphaInput.closest("div.flex") ?? alphaInput.parentElement;
+      const xBtn = row?.querySelector("button") as HTMLButtonElement | null;
+      expect(xBtn).not.toBeNull();
+      await user.click(xBtn!);
+      const lastCall = onContentChange.mock.calls.at(-1)?.[0] as { fields: Array<{ options: string[] }> };
+      expect(lastCall.fields[0]?.options).toHaveLength(1);
+    });
+
+    it("shows options panel for checkbox-type fields", () => {
+      setup({
+        fields: [{ id: "f1", label: "Check", type: "checkbox", required: false, options: ["Yes", "No"] }],
+      });
+      expect(screen.getByText("Options")).toBeInTheDocument();
+      expect(screen.getByDisplayValue("Yes")).toBeInTheDocument();
+    });
+  });
+
+  describe("option paste handling", () => {
+    it("splits multi-line paste into separate options", () => {
+      const { onContentChange } = setup({
+        fields: [{ id: "f1", label: "Choice", type: "select", required: false, options: ["Placeholder"] }],
+      });
+      const optionInput = screen.getByDisplayValue("Placeholder");
+      // fireEvent.paste with a clipboardData stub — jsdom doesn't have ClipboardEvent
+      fireEvent.paste(optionInput, {
+        clipboardData: {
+          getData: () => "Line1\nLine2\nLine3",
+        },
+      });
+      const lastCall = onContentChange.mock.calls.at(-1)?.[0] as { fields: Array<{ options: string[] }> };
+      expect(lastCall.fields[0]?.options).toHaveLength(3);
+      expect(lastCall.fields[0]?.options).toContain("Line1");
+    });
+
+    it("handles single-line paste without splitting (stays as one option)", () => {
+      const { onContentChange } = setup({
+        fields: [{ id: "f1", label: "Choice", type: "select", required: false, options: ["Old"] }],
+      });
+      const optionInput = screen.getByDisplayValue("Old");
+      fireEvent.paste(optionInput, {
+        clipboardData: {
+          getData: () => "SingleLine",
+        },
+      });
+      const lastCall = onContentChange.mock.calls.at(-1)?.[0] as { fields: Array<{ options: string[] }> };
+      // Single-line paste keeps exactly one option and inserts the pasted text
+      expect(lastCall.fields[0]?.options).toHaveLength(1);
+      expect(lastCall.fields[0]?.options?.[0]).toContain("SingleLine");
     });
   });
 });

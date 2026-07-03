@@ -333,4 +333,107 @@ describe("EnhancedGalleryEditor", () => {
       });
     });
   });
+
+  describe("image alt text and caption editing", () => {
+    it("calls onContentChange with updated altText when typed into", async () => {
+      const user = userEvent.setup();
+      const { onContentChange } = setup({
+        enhancedGalleryImages: [{ url: "https://x.com/a.jpg", altText: "", caption: "" }],
+      });
+      const altInputs = screen.getAllByPlaceholderText("Alt text");
+      await user.type(altInputs[0]!, "Z");
+      expect(onContentChange).toHaveBeenCalled();
+      const lastCall = onContentChange.mock.calls.at(-1)?.[0] as { enhancedGalleryImages: { altText: string }[] };
+      expect(lastCall.enhancedGalleryImages[0]!.altText).toContain("Z");
+    });
+
+    it("calls onContentChange with updated caption when typed into", async () => {
+      const user = userEvent.setup();
+      const { onContentChange } = setup({
+        enhancedGalleryImages: [{ url: "https://x.com/a.jpg", altText: "", caption: "" }],
+      });
+      const captionInputs = screen.getAllByPlaceholderText("Caption");
+      await user.type(captionInputs[0]!, "Q");
+      expect(onContentChange).toHaveBeenCalled();
+      const lastCall = onContentChange.mock.calls.at(-1)?.[0] as { enhancedGalleryImages: { caption: string }[] };
+      expect(lastCall.enhancedGalleryImages[0]!.caption).toContain("Q");
+    });
+  });
+
+  describe("switch interactions", () => {
+    it("calls onContentChange with enhancedGalleryShowCaptions=true when Show Captions switch is toggled", async () => {
+      const user = userEvent.setup();
+      const { onContentChange } = setup({ enhancedGalleryShowCaptions: false });
+      // Show Captions switch is the first switch in the settings panel
+      const switches = screen.getAllByRole("switch");
+      await user.click(switches[0]!);
+      expect(onContentChange).toHaveBeenCalledWith(
+        expect.objectContaining({ enhancedGalleryShowCaptions: true }),
+      );
+    });
+
+    it("calls onContentChange with enhancedGalleryBorderEnabled=true when Border switch is toggled", async () => {
+      const user = userEvent.setup();
+      const { onContentChange } = setup({ enhancedGalleryBorderEnabled: false });
+      const switches = screen.getAllByRole("switch");
+      // Border switch is the second switch (Show Captions=0, Border=1, Glow=2)
+      await user.click(switches[1]!);
+      expect(onContentChange).toHaveBeenCalledWith(
+        expect.objectContaining({ enhancedGalleryBorderEnabled: true }),
+      );
+    });
+
+    it("calls onContentChange with enhancedGalleryGlowEnabled=true when Glow switch is toggled", async () => {
+      const user = userEvent.setup();
+      const { onContentChange } = setup({ enhancedGalleryGlowEnabled: false });
+      const switches = screen.getAllByRole("switch");
+      // Glow switch is the third switch
+      await user.click(switches[2]!);
+      expect(onContentChange).toHaveBeenCalledWith(
+        expect.objectContaining({ enhancedGalleryGlowEnabled: true }),
+      );
+    });
+  });
+
+  describe("gap and image fit selects", () => {
+    it("calls onContentChange with enhancedGalleryGap when Gap select changes", async () => {
+      const user = userEvent.setup();
+      const { onContentChange } = setup({ enhancedGalleryGap: "normal" });
+      // Component DOM order: Layout(0), Gap(1), ImageFit(2), HoverEffect(3), Roundness(4)
+      const comboboxes = screen.getAllByRole("combobox");
+      await user.click(comboboxes[1]!);
+      await user.click(await screen.findByRole("option", { name: /^Tight$/i }));
+      await waitFor(() => {
+        expect(onContentChange).toHaveBeenCalledWith(
+          expect.objectContaining({ enhancedGalleryGap: "tight" }),
+        );
+      });
+    });
+
+    it("calls onContentChange with enhancedGalleryImageFit when Image Fit select changes", async () => {
+      const user = userEvent.setup();
+      const { onContentChange } = setup({ enhancedGalleryImageFit: "cover" });
+      const comboboxes = screen.getAllByRole("combobox");
+      // Image Fit is comboboxes[2]
+      await user.click(comboboxes[2]!);
+      await user.click(await screen.findByRole("option", { name: /^Contain$/i }));
+      await waitFor(() => {
+        expect(onContentChange).toHaveBeenCalledWith(
+          expect.objectContaining({ enhancedGalleryImageFit: "contain" }),
+        );
+      });
+    });
+  });
+
+  describe("images section toggle", () => {
+    it("hides image list when Images section toggle is clicked", async () => {
+      const user = userEvent.setup();
+      setup({
+        enhancedGalleryImages: [{ url: "https://x.com/a.jpg", altText: "", caption: "" }],
+      });
+      const toggleBtn = screen.getByRole("button", { name: /^Images/i });
+      await user.click(toggleBtn);
+      expect(screen.queryByPlaceholderText("Alt text")).not.toBeInTheDocument();
+    });
+  });
 });

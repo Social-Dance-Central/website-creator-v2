@@ -4,7 +4,7 @@
  * Mocks: LanguageSwitcherAppearance, LanguageFlag, sonner/toast.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { LanguageEditor } from "../LanguageEditor";
 import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
@@ -196,6 +196,78 @@ describe("LanguageEditor", () => {
           expect.objectContaining({ default_language: "es" }),
         );
       });
+    });
+
+    it("calls updatePage without the removed language when AlertDialog Remove is confirmed", async () => {
+      const user = userEvent.setup();
+      const updatePage = vi.fn();
+      renderEditor(
+        makePage({
+          enabled_languages: ["en", "es"],
+          default_language: "en",
+          translations: {},
+        }),
+        updatePage,
+      );
+      await user.click(screen.getByText("Manage Languages"));
+      await screen.findByText("Spanish");
+      // The X icon button (AlertDialogTrigger) opens the confirmation dialog
+      const allBtns = screen.getAllByRole("button");
+      const destructiveBtns = allBtns.filter((b) =>
+        b.className.includes("text-destructive"),
+      );
+      // Use fireEvent.click as per conventions for AlertDialogTrigger
+      fireEvent.click(destructiveBtns[0]!);
+      // The dialog's "Remove" action button appears
+      const removeBtn = await screen.findByRole("button", { name: /^Remove$/i });
+      await user.click(removeBtn);
+      await waitFor(() => {
+        expect(updatePage).toHaveBeenCalledWith(
+          expect.objectContaining({
+            enabled_languages: ["en"],
+          }),
+        );
+      });
+    });
+  });
+
+  describe("add language flow", () => {
+    it("shows a combobox to select a new language after clicking Add Language", async () => {
+      const user = userEvent.setup();
+      renderEditor(makePage({ enabled_languages: ["en"] }));
+      await user.click(screen.getByText("Manage Languages"));
+      await user.click(await screen.findByRole("button", { name: /Add Language/i }));
+      expect(await screen.findByRole("combobox")).toBeInTheDocument();
+    });
+
+    it("shows icon-only confirm (Check) and cancel (X) buttons after clicking Add Language", async () => {
+      const user = userEvent.setup();
+      renderEditor(makePage({ enabled_languages: ["en"] }));
+      await user.click(screen.getByText("Manage Languages"));
+      await user.click(await screen.findByRole("button", { name: /Add Language/i }));
+      // After clicking Add Language, the form shows: Select + icon-only Check button + icon-only X button
+      const buttons = await screen.findAllByRole("button");
+      // At least one button should be present (the disabled Check confirm button)
+      expect(buttons.length).toBeGreaterThan(0);
+      // The Check button is disabled until a language is selected
+      const disabledBtns = buttons.filter((b) => b.hasAttribute("disabled"));
+      expect(disabledBtns.length).toBeGreaterThan(0);
+    });
+  });
+
+  describe("three or more languages", () => {
+    it("shows multiple Set default buttons when three languages are present", async () => {
+      const user = userEvent.setup();
+      renderEditor(
+        makePage({
+          enabled_languages: ["en", "es", "fr"],
+          default_language: "en",
+        }),
+      );
+      await user.click(screen.getByText("Manage Languages"));
+      await screen.findByText("Spanish");
+      const setDefaultBtns = screen.getAllByRole("button", { name: /Set default/i });
+      expect(setDefaultBtns.length).toBe(2);
     });
   });
 });

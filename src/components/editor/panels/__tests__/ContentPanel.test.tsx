@@ -285,5 +285,81 @@ describe("ContentPanel", () => {
       await user.click(screen.getByText("Hero Effects"));
       expect(screen.queryByText("Shadow Intensity")).not.toBeInTheDocument();
     });
+
+    it("calls updatePage with hero_shadow_enabled=false when Bottom Shadow is toggled off", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderPanel(makePage({ hero_shadow_enabled: true }));
+      await user.click(screen.getByText("Hero Effects"));
+      const shadowSwitch = screen.getByRole("switch", { name: /Bottom Shadow/i });
+      await user.click(shadowSwitch);
+      expect(updatePage).toHaveBeenCalledWith(
+        expect.objectContaining({ hero_shadow_enabled: false }),
+      );
+    });
+  });
+
+  describe("display toggle interactions", () => {
+    it("calls updatePage with show_hero_logo=true when Show Logo switch is clicked", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderPanel(makePage({ show_hero_logo: false }));
+      const logoSwitch = screen.getByRole("switch", { name: /Show Logo in Hero/i });
+      await user.click(logoSwitch);
+      expect(updatePage).toHaveBeenCalledWith(
+        expect.objectContaining({ show_hero_logo: true }),
+      );
+    });
+
+    it("calls updatePage with show_hero_tagline=false when tagline switch is toggled", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderPanel(makePage({ show_hero_tagline: true }));
+      const taglineSwitch = screen.getByRole("switch", { name: /Show Tagline/i });
+      await user.click(taglineSwitch);
+      expect(updatePage).toHaveBeenCalledWith(
+        expect.objectContaining({ show_hero_tagline: false }),
+      );
+    });
+
+    it("calls updatePage with show_hero_location=false when location switch is toggled", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderPanel(makePage({ show_hero_location: true }));
+      const locSwitch = screen.getByRole("switch", { name: /Show Location/i });
+      await user.click(locSwitch);
+      expect(updatePage).toHaveBeenCalledWith(
+        expect.objectContaining({ show_hero_location: false }),
+      );
+    });
+  });
+
+  describe("text content — date inputs", () => {
+    it("renders Start Date input", () => {
+      renderPanel(makePage());
+      expect(screen.getByLabelText("Start Date")).toBeInTheDocument();
+    });
+
+    it("renders End Date input", () => {
+      renderPanel(makePage());
+      expect(screen.getByLabelText("End Date")).toBeInTheDocument();
+    });
+
+    it("calls updatePage when hero_image_alt is changed", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderPanel(makePage({ hero_image_alt: "" }));
+      await user.type(
+        screen.getByPlaceholderText("Describe the hero image for SEO and accessibility"),
+        "Festival crowd",
+      );
+      expect(updatePage).toHaveBeenCalledWith(
+        expect.objectContaining({ hero_image_alt: expect.stringContaining("F") }),
+      );
+    });
+  });
+
+  describe("hero media — blur slider", () => {
+    it("renders background blur range input after opening Hero Media", async () => {
+      const user = userEvent.setup();
+      renderPanel(makePage());
+      await user.click(screen.getByText("Hero Media"));
+      expect(screen.getByText("Background Blur")).toBeInTheDocument();
+    });
   });
 });

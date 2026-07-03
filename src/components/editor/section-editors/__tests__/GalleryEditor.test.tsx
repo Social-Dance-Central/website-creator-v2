@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, within, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import GalleryEditor from "../GalleryEditor";
 
@@ -147,6 +147,104 @@ describe("GalleryEditor", () => {
       expect(onContentChange).toHaveBeenCalled();
       const lastCall = onContentChange.mock.calls.at(-1)?.[0] as { images: { altText: string }[] };
       expect(lastCall.images[0]!.altText).toContain("t"); // last char of "Sunset"
+    });
+  });
+
+  describe("caption editing", () => {
+    it("calls onContentChange when caption input is changed", async () => {
+      const user = userEvent.setup();
+      const { onContentChange } = setup({
+        images: [{ url: "https://x.com/img.jpg", altText: "Alt", caption: "" }],
+      });
+      // Use getAllByPlaceholderText since only one image is rendered
+      const captionInputs = screen.getAllByPlaceholderText("Caption (optional)");
+      await user.type(captionInputs[0]!, "My caption");
+      expect(onContentChange).toHaveBeenCalled();
+      const lastCall = onContentChange.mock.calls.at(-1)?.[0] as { images: { caption: string }[] };
+      // Controlled input doesn't accumulate across userEvent keystrokes; the
+      // last onContentChange call carries the final typed char (same approach
+      // as the alt-text test above).
+      expect(lastCall.images[0]!.caption).toContain("n"); // last char of "My caption"
+    });
+  });
+
+  describe("url input editing", () => {
+    it("calls onContentChange when the image URL input is changed", async () => {
+      const user = userEvent.setup();
+      const { onContentChange } = setup({
+        images: [{ url: "https://x.com/img.jpg", altText: "", caption: "" }],
+      });
+      // Image URL inputs — get the first one
+      const urlInputs = screen.getAllByPlaceholderText("Image URL");
+      await user.clear(urlInputs[0]!);
+      await user.type(urlInputs[0]!, "https://new.com/img.jpg");
+      expect(onContentChange).toHaveBeenCalled();
+      const lastCall = onContentChange.mock.calls.at(-1)?.[0] as { images: { url: string }[] };
+      expect(lastCall.images[0]!.url).toContain("h");
+    });
+  });
+
+  describe("image reordering", () => {
+    it("calls onContentChange with swapped images when down button is clicked for first image", async () => {
+      const user = userEvent.setup();
+      const { onContentChange } = setup(TWO_IMAGES);
+      // The down button for the first image is enabled; up for first is disabled
+      const allBtns = screen.getAllByRole("button");
+      // Find the first enabled ChevronDown-style button (h-6 w-6 class, not disabled)
+      const downBtns = allBtns.filter(
+        (b) => b.className.includes("h-6 w-6") && !b.hasAttribute("disabled"),
+      );
+      await user.click(downBtns[0]!);
+      expect(onContentChange).toHaveBeenCalled();
+      const lastCall = onContentChange.mock.calls.at(-1)?.[0] as { images: { url: string }[] };
+      // After swap: second image should now be first
+      expect(lastCall.images[0]!.url).toBe("https://example.com/b.jpg");
+    });
+
+    it("disables the up button for the first image", () => {
+      setup(TWO_IMAGES);
+      const allBtns = screen.getAllByRole("button");
+      const disabledBtns = allBtns.filter(
+        (b) => b.className.includes("h-6 w-6") && b.hasAttribute("disabled"),
+      );
+      expect(disabledBtns.length).toBeGreaterThan(0);
+    });
+
+    it("disables the down button for the last image", () => {
+      setup(TWO_IMAGES);
+      const allBtns = screen.getAllByRole("button");
+      const disabledBtns = allBtns.filter(
+        (b) => b.className.includes("h-6 w-6") && b.hasAttribute("disabled"),
+      );
+      // There should be two disabled buttons: up for first + down for last
+      expect(disabledBtns.length).toBe(2);
+    });
+  });
+
+  describe("string image normalization", () => {
+    it("normalizes string image entries to GalleryImage objects", () => {
+      setup({ images: ["https://example.com/str.jpg"] });
+      expect(screen.getByDisplayValue("https://example.com/str.jpg")).toBeInTheDocument();
+    });
+  });
+
+  describe("file upload", () => {
+    it("calls uploadImage and appends the result to images", async () => {
+      const { uploadImage } = await import("@/lib/media-upload");
+      const { onContentChange } = setup({ images: [] });
+      const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
+      const file = new File(["img"], "photo.jpg", { type: "image/jpeg" });
+      await userEvent.upload(fileInput, file);
+      await waitFor(() => {
+        expect(uploadImage).toHaveBeenCalled();
+        expect(onContentChange).toHaveBeenCalledWith(
+          expect.objectContaining({
+            images: expect.arrayContaining([
+              expect.objectContaining({ url: "https://cdn.example.com/img.jpg" }),
+            ]),
+          }),
+        );
+      });
     });
   });
 });
