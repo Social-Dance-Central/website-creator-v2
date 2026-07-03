@@ -26,6 +26,12 @@ export default defineConfig({
     // server-dist holds tsc-compiled copies of the server tests (tsc -b emits
     // them during typecheck/build); exclude it or every server test runs twice.
     exclude: ["oldeditor/**", "node_modules/**", "server-dist/**"],
+    // Worker forks accumulate heap across jsdom-heavy test files; with ~2,300
+    // tests a fork can exceed node's ~4GB default old-space cap and die with
+    // "Worker exited unexpectedly", failing the run even when every test
+    // passes. Raise the ceiling — memory-based worker recycling (vmMemoryLimit)
+    // only applies to the experimental vm pools, not the default forks pool.
+    execArgv: ["--max-old-space-size=5120"],
     css: true,
     passWithNoTests: true,
   },

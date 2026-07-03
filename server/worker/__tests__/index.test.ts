@@ -98,6 +98,30 @@ const WORKER_ENV_KEYS = [
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
+// ── Signal-listener hygiene ──────────────────────────────────────────────────
+// Each full-mode import of ../index.js registers REAL SIGTERM/SIGINT handlers
+// that call process.exit(0). If they leak past a test, they hijack the SIGTERM
+// vitest's pool sends when retiring this fork, making the worker "exit
+// unexpectedly" and failing CI even with all tests green. Snapshot the
+// listeners before each test and remove any the test added.
+
+let sigtermBefore: NodeJS.SignalsListener[] = [];
+let sigintBefore: NodeJS.SignalsListener[] = [];
+
+beforeEach(() => {
+  sigtermBefore = process.listeners("SIGTERM");
+  sigintBefore = process.listeners("SIGINT");
+});
+
+afterEach(() => {
+  for (const l of process.listeners("SIGTERM")) {
+    if (!sigtermBefore.includes(l)) process.removeListener("SIGTERM", l);
+  }
+  for (const l of process.listeners("SIGINT")) {
+    if (!sigintBefore.includes(l)) process.removeListener("SIGINT", l);
+  }
+});
+
 describe("worker/index: stub mode (invalid env)", () => {
   let savedEnv: Record<string, string | undefined>;
 

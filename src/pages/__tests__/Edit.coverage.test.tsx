@@ -7,18 +7,22 @@ import { render, waitFor, fireEvent } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import type * as ReactRouter from "react-router";
 
-const { mockGetSession, mockOnAuthStateChange, mockLoadPage, mockLoadPageById } = vi.hoisted(
-  () => ({
+const { mockGetSession, mockOnAuthStateChange, mockLoadPage, mockLoadPageById, mockNavigate } =
+  vi.hoisted(() => ({
     mockGetSession: vi.fn(),
     mockOnAuthStateChange: vi.fn(),
     mockLoadPage: vi.fn(),
     mockLoadPageById: vi.fn(),
-  }),
-);
+    mockNavigate: vi.fn(),
+  }));
 
 vi.mock("react-router", async (importOriginal) => {
   const actual = await importOriginal<typeof ReactRouter>();
-  return { ...actual, useNavigate: () => vi.fn() };
+  // IMPORTANT: useNavigate must return a STABLE function. Edit.tsx's auth
+  // effect depends on `navigate`; a fresh vi.fn() per render re-runs the
+  // effect on every render, and the effect's state updates trigger another
+  // render — an infinite async loop that OOM-kills the vitest fork.
+  return { ...actual, useNavigate: () => mockNavigate };
 });
 
 vi.mock("@/lib/supabase/client", () => ({
