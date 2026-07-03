@@ -4,7 +4,7 @@ import { useDocumentHead } from "@/hooks/public/use-document-head";
 
 function cleanHead() {
   // Remove all meta tags, dynamic link tags, and reset title
-  document.querySelectorAll("meta[name], meta[property], link[rel='icon'], link[rel='canonical'], link[rel='alternate'], link[data-dynamic-font]").forEach((el) => el.remove());
+  document.querySelectorAll("meta[name], meta[property], link[rel='icon'], link[rel='canonical'], link[rel='alternate'], link[data-dynamic-font]").forEach((el) => { el.remove(); });
   document.title = "";
 }
 

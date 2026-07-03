@@ -209,7 +209,7 @@ describe("CardGridRow — show_title = false", () => {
 // ---------------------------------------------------------------------------
 describe("CardGridRow — renderSection cardColumns arg", () => {
   it("calls renderSection with the cardColumns argument equal to the row column count", () => {
-    const renderSection = vi.fn((_s: Section) => <div />);
+    const renderSection = vi.fn(() => <div />);
     render(
       <CardGridRow
         {...DEFAULT_PROPS}

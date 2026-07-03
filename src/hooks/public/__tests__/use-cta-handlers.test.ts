@@ -17,8 +17,10 @@ vi.mock("@/lib/public/section-navigation", () => ({
 }));
 
 const mockWindowOpen = vi.fn();
-Object.defineProperty(globalThis, "window", {
-  value: { ...globalThis.window, open: mockWindowOpen },
+// Override only window.open — spreading the Window instance would lose its
+// class prototype (@typescript-eslint/no-misused-spread).
+Object.defineProperty(globalThis.window, "open", {
+  value: mockWindowOpen,
   writable: true,
 });
 

@@ -167,7 +167,7 @@ describe("SectionRenderer — LINKS", () => {
 describe("SectionRenderer — ATTRIBUTES", () => {
   it("renders the attributes section without crashing (suspense resolves)", async () => {
     const { container } = await renderSection(SECTION_TYPE.ATTRIBUTES, { attributes: [] });
-    await waitFor(() => expect(container).toBeTruthy());
+    await waitFor(() => { expect(container).toBeTruthy(); });
   });
 });
 
@@ -177,7 +177,7 @@ describe("SectionRenderer — ATTRIBUTES", () => {
 describe("SectionRenderer — INFO", () => {
   it("renders the info section without crashing (suspense resolves)", async () => {
     const { container } = await renderSection(SECTION_TYPE.INFO, { items: [] });
-    await waitFor(() => expect(container).toBeTruthy());
+    await waitFor(() => { expect(container).toBeTruthy(); });
   });
 });
 
@@ -187,7 +187,7 @@ describe("SectionRenderer — INFO", () => {
 describe("SectionRenderer — IMAGE", () => {
   it("renders the image section without crashing (suspense resolves)", async () => {
     const { container } = await renderSection(SECTION_TYPE.IMAGE, {});
-    await waitFor(() => expect(container).toBeTruthy());
+    await waitFor(() => { expect(container).toBeTruthy(); });
   });
 });
 
@@ -197,7 +197,7 @@ describe("SectionRenderer — IMAGE", () => {
 describe("SectionRenderer — VIDEO", () => {
   it("renders the video section without crashing (suspense resolves)", async () => {
     const { container } = await renderSection(SECTION_TYPE.VIDEO, {});
-    await waitFor(() => expect(container).toBeTruthy());
+    await waitFor(() => { expect(container).toBeTruthy(); });
   });
 });
 
@@ -207,7 +207,7 @@ describe("SectionRenderer — VIDEO", () => {
 describe("SectionRenderer — LOCATION", () => {
   it("renders the location section without crashing (suspense resolves)", async () => {
     const { container } = await renderSection(SECTION_TYPE.LOCATION, {});
-    await waitFor(() => expect(container).toBeTruthy());
+    await waitFor(() => { expect(container).toBeTruthy(); });
   });
 });
 
@@ -217,7 +217,7 @@ describe("SectionRenderer — LOCATION", () => {
 describe("SectionRenderer — DETAILS", () => {
   it("renders the details section without crashing (suspense resolves)", async () => {
     const { container } = await renderSection(SECTION_TYPE.DETAILS, {});
-    await waitFor(() => expect(container).toBeTruthy());
+    await waitFor(() => { expect(container).toBeTruthy(); });
   });
 });
 
@@ -227,7 +227,7 @@ describe("SectionRenderer — DETAILS", () => {
 describe("SectionRenderer — PRICING", () => {
   it("renders the pricing section without crashing (suspense resolves)", async () => {
     const { container } = await renderSection(SECTION_TYPE.PRICING, { tiers: [] });
-    await waitFor(() => expect(container).toBeTruthy());
+    await waitFor(() => { expect(container).toBeTruthy(); });
   });
 });
 
@@ -237,7 +237,7 @@ describe("SectionRenderer — PRICING", () => {
 describe("SectionRenderer — HTML_BLOCK", () => {
   it("renders the HTML block section without crashing (suspense resolves)", async () => {
     const { container } = await renderSection(SECTION_TYPE.HTML_BLOCK, { html: "<p>hello</p>" });
-    await waitFor(() => expect(container).toBeTruthy());
+    await waitFor(() => { expect(container).toBeTruthy(); });
   });
 });
 
@@ -247,6 +247,6 @@ describe("SectionRenderer — HTML_BLOCK", () => {
 describe("SectionRenderer — BUTTON", () => {
   it("renders the button section without crashing (suspense resolves)", async () => {
     const { container } = await renderSection(SECTION_TYPE.BUTTON, {});
-    await waitFor(() => expect(container).toBeTruthy());
+    await waitFor(() => { expect(container).toBeTruthy(); });
   });
 });

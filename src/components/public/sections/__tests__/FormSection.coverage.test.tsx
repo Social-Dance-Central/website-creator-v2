@@ -116,6 +116,6 @@ describe("FormSection — textarea field", () => {
     );
     const textarea = container.querySelector("textarea")!;
     fireEvent.change(textarea, { target: { value: "Hello world" } });
-    expect((textarea as HTMLTextAreaElement).value).toBe("Hello world");
+    expect((textarea).value).toBe("Hello world");
   });
 });

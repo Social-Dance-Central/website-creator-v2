@@ -61,7 +61,10 @@ let _origElementFromPoint: AnyGlobal;
 beforeAll(() => {
   // 1. ProseMirror calls Range.getClientRects() and Range.getBoundingClientRect()
   //    — jsdom returns undefined for both, causing crashes on editor mount.
+  // Saving prototype methods for restore in afterAll — never invoked unbound.
+  // eslint-disable-next-line @typescript-eslint/unbound-method
   _origGetClientRects = Range.prototype.getClientRects;
+  // eslint-disable-next-line @typescript-eslint/unbound-method
   _origGetBoundingClientRect = Range.prototype.getBoundingClientRect;
 
   Range.prototype.getClientRects = function () {
@@ -321,7 +324,7 @@ describe("sizeToMaxWidth helper", () => {
 // of what InlineImage.renderHTML produces for a given set of attributes,
 // without any parse/serialize round-trip that could silently drop the size attr.
 function callRenderHTML(attrs: { src?: string; size?: string | null; href?: string | null; alt?: string | null; title?: string | null }) {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+   
   const renderHTML = InlineImage.config.renderHTML as (props: { HTMLAttributes: Record<string, unknown>; node: unknown }) => unknown;
   const result = renderHTML({ HTMLAttributes: attrs as Record<string, unknown>, node: {} });
   // Serialize the tiptap VNode array to an HTML string for easy assertion
@@ -583,7 +586,7 @@ describe("RichTextEditor component", () => {
 
   it("calls onChange when the editor content is updated programmatically", async () => {
     const onChange = vi.fn();
-    let editorRef: Editor | null = null;
+    const editorRef: Editor | null = null;
 
     // We capture the editor instance via a wrapper that tracks the onChange
     // callback. To drive an update we use the headless Editor to confirm the
@@ -657,7 +660,7 @@ describe("RichTextEditor component", () => {
       expect(document.querySelector("[contenteditable]")).toBeInTheDocument();
     });
     // The file input for image upload is hidden
-    const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement | null;
+    const fileInput = document.querySelector<HTMLInputElement>('input[type="file"]');
     expect(fileInput).toBeInTheDocument();
     expect(fileInput?.accept).toBe("image/*");
   });

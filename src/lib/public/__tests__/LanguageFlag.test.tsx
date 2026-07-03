@@ -58,7 +58,7 @@ describe("LanguageFlag", () => {
 
   it("img has inline height and width style for sizing", () => {
     render(<LanguageFlag language={catalanLang} />);
-    const img = screen.getByRole("img") as HTMLImageElement;
+    const img = screen.getByRole("img");
     expect(img.style.height).toBe("1em");
     expect(img.style.width).toBe("1em");
   });

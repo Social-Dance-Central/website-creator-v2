@@ -6,6 +6,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
+import type * as ReactRouter from "react-router";
 
 const { mockGetSession, mockOnAuthStateChange, mockNavigate } = vi.hoisted(() => ({
   mockGetSession: vi.fn(),
@@ -14,7 +15,7 @@ const { mockGetSession, mockOnAuthStateChange, mockNavigate } = vi.hoisted(() =>
 }));
 
 vi.mock("react-router", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("react-router")>();
+  const actual = await importOriginal<typeof ReactRouter>();
   return {
     ...actual,
     useNavigate: () => mockNavigate,

@@ -108,7 +108,7 @@ describe("useExport — startExport success path", () => {
       await result.current.startExport("page-1", "https://github.com/foo/bar");
     });
 
-    await waitFor(() => expect(result.current.status).toBe("done"));
+    await waitFor(() => { expect(result.current.status).toBe("done"); });
     expect(result.current.result).toMatchObject({ fileCount: 5 });
     expect(result.current.error).toBeNull();
     expect(result.current.isExporting).toBe(false);
@@ -131,7 +131,7 @@ describe("useExport — startExport success path", () => {
       await result.current.startExport("page-1");
     });
 
-    await waitFor(() => expect(result.current.status).toBe("done"));
+    await waitFor(() => { expect(result.current.status).toBe("done"); });
     expect(result.current.result).toMatchObject({ downloadUrl: "https://cdn.example.com/export.zip" });
   });
 
@@ -151,7 +151,7 @@ describe("useExport — startExport success path", () => {
       await result.current.startExport("page-1");
     });
 
-    await waitFor(() => expect(result.current.isExporting).toBe(true));
+    await waitFor(() => { expect(result.current.isExporting).toBe(true); });
   });
 });
 
@@ -194,7 +194,7 @@ describe("useExport — failure paths", () => {
       await result.current.startExport("page-1");
     });
 
-    await waitFor(() => expect(result.current.status).toBe("failed"));
+    await waitFor(() => { expect(result.current.status).toBe("failed"); });
     expect(result.current.error).toBe("Export worker crashed");
   });
 

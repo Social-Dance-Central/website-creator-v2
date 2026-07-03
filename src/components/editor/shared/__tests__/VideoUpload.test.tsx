@@ -42,7 +42,7 @@ describe("VideoUpload", () => {
 
     it("renders a file input accepting mp4 and webm", () => {
       render(<VideoUpload onChange={vi.fn()} />);
-      const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement | null;
+      const fileInput = document.querySelector<HTMLInputElement>('input[type="file"]');
       expect(fileInput).toBeInTheDocument();
       expect(fileInput?.accept).toContain("video/mp4");
     });

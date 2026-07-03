@@ -84,7 +84,7 @@ function makeValidWorkerEnv(): Record<string, string> {
 
 function setProcessEnv(vars: Record<string, string | undefined>): void {
   for (const [k, v] of Object.entries(vars)) {
-    if (v === undefined) delete process.env[k];
+    if (v === undefined) Reflect.deleteProperty(process.env, k);
     else process.env[k] = v;
   }
 }

@@ -265,7 +265,7 @@ describe("AdvancedPanel", () => {
       const storeUpdatePage = vi.fn();
       const storeApi = {
         getState: () => ({ updatePage: storeUpdatePage }),
-      } as unknown as import("@/store").EditorStoreApi;
+      } as unknown as EditorStoreApi;
       const page = makePage({ sections: [] });
       render(<AdvancedPanel page={page} updatePage={vi.fn()} storeApi={storeApi} />);
       await user.click(screen.getByText("Color Maintenance"));
