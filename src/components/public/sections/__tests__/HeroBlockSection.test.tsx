@@ -104,6 +104,13 @@ describe("HeroBlockSection — SEO heading level", () => {
     const { container } = await renderHero({ title: "Independent", hero_layout: "centered" });
     expect(container.textContent).not.toContain("Homepage Title");
   });
+
+  it("renders no hero background image (the section background is used instead)", async () => {
+    const { container } = await renderHero({ title: "No BG", hero_layout: "centered" });
+    // HeroBackground (image/gradient) is suppressed, so nothing paints a
+    // background-image over the section's own SectionWrapper background.
+    expect(container.querySelector('[style*="background-image"]')).toBeNull();
+  });
 });
 
 describe("hero section schema", () => {
@@ -120,7 +127,6 @@ describe("hero section schema", () => {
         tagline: "<p>Sub</p>",
         hero_layout: "split",
         hero_height: "large",
-        hero_image: "https://example.com/a.jpg",
         main_cta_label: "Go",
         main_cta_type: "url",
         main_cta_target: "https://example.com",

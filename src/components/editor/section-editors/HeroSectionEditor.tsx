@@ -27,8 +27,6 @@ import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Plus, Trash2 } from "lucide-react";
 import { ColorPickerPopover } from "@/components/editor/shared/ColorPickerPopover";
-import { ImageUpload } from "@/components/editor/shared/ImageUpload";
-import { VideoUpload } from "@/components/editor/shared/VideoUpload";
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
 
 interface HeroSectionEditorProps {
@@ -115,14 +113,11 @@ export default function HeroSectionEditor({
 }: HeroSectionEditorProps) {
   const uploadPageId = pageId ?? sectionId;
   const str = (k: string): string => (typeof content[k] === "string" ? (content[k] as string) : "");
-  const numV = (k: string, d: number): number => (typeof content[k] === "number" ? (content[k] as number) : d);
   const boolV = (k: string, d: boolean): boolean => (typeof content[k] === "boolean" ? (content[k] as boolean) : d);
 
   const set = (updates: Record<string, unknown>) => { onContentChange(updates); };
 
   const heroLayout = str("hero_layout") || "centered";
-  const supportsMediaCard = ["split", "right", "stacked"].includes(heroLayout);
-  const bgType = str("hero_background_type") || "image";
   const mainCtaType = str("main_cta_type") || "url";
   const secondaryCtaType = str("secondary_cta_type") || "url";
   const hasSecondaryCta =
@@ -182,10 +177,6 @@ export default function HeroSectionEditor({
             checked={boolV("show_hero_location", true)} onCheckedChange={(v) => { set({ show_hero_location: v }); }} />
           <ToggleRow id="show_hero_dates" label="Show Dates"
             checked={boolV("show_hero_dates", true)} onCheckedChange={(v) => { set({ show_hero_dates: v }); }} />
-          {supportsMediaCard && (
-            <ToggleRow id="show_media_card" label="Show Media Card" description="Show image/video in a separate card"
-              checked={boolV("show_media_card", false)} onCheckedChange={(v) => { set({ show_media_card: v }); }} />
-          )}
         </AccordionContent>
       </AccordionItem>
 
@@ -260,47 +251,6 @@ export default function HeroSectionEditor({
                 onChange={(e) => { set({ end_date: e.target.value ? new Date(e.target.value).toISOString() : undefined }); }} />
             </div>
           </div>
-
-          <div className="space-y-2 pt-2 border-t">
-            <Label htmlFor="hero_image_alt">Image Alt Text</Label>
-            <Input id="hero_image_alt" value={str("hero_image_alt")}
-              onChange={(e) => { set({ hero_image_alt: e.target.value }); }}
-              placeholder="Describe the hero image for SEO and accessibility" />
-          </div>
-        </AccordionContent>
-      </AccordionItem>
-
-      {/* Hero Media */}
-      <AccordionItem value="hero-media">
-        <AccordionTrigger className="text-sm font-medium">Media</AccordionTrigger>
-        <AccordionContent className="space-y-3">
-          <div className="space-y-2">
-            <Label htmlFor="hero_background_type">Background Type</Label>
-            <Select value={bgType} onValueChange={(v) => { set({ hero_background_type: v }); }}>
-              <SelectTrigger id="hero_background_type"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="image">Image</SelectItem>
-                <SelectItem value="video">Video</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          {bgType === "video" ? (
-            <VideoUpload label="Hero Video" value={str("hero_video")}
-              onChange={(url) => { set({ hero_video: url }); }} pageId={uploadPageId} />
-          ) : (
-            <ImageUpload label="Hero Image" value={str("hero_image")}
-              onChange={(url) => { set({ hero_image: url }); }} pageId={uploadPageId} />
-          )}
-
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label>Background Blur</Label>
-              <span className="text-xs text-muted-foreground">{numV("hero_blur", 0)}px</span>
-            </div>
-            <input type="range" min={0} max={20} step={1} value={numV("hero_blur", 0)}
-              onChange={(e) => { set({ hero_blur: Number(e.target.value) }); }} className="w-full" />
-          </div>
         </AccordionContent>
       </AccordionItem>
 
@@ -308,15 +258,6 @@ export default function HeroSectionEditor({
       <AccordionItem value="hero-effects">
         <AccordionTrigger className="text-sm font-medium">Effects</AccordionTrigger>
         <AccordionContent className="space-y-3">
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label>Overlay Opacity</Label>
-              <span className="text-xs text-muted-foreground">{numV("hero_overlay_opacity", 50)}%</span>
-            </div>
-            <input type="range" min={0} max={100} step={5} value={numV("hero_overlay_opacity", 50)}
-              onChange={(e) => { set({ hero_overlay_opacity: Number(e.target.value) }); }} className="w-full" />
-          </div>
-
           <ToggleRow id="hero_shadow_enabled" label="Bottom Shadow" description="Gradient fade at the bottom"
             checked={boolV("hero_shadow_enabled", false)} onCheckedChange={(v) => { set({ hero_shadow_enabled: v }); }} />
 
