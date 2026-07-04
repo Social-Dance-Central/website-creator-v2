@@ -144,10 +144,14 @@ export function usePublicStyles(settings: StyleSettings, colors: StyleColors) {
           start,
           toCSS(colors.buttonGradientEnd ?? colors.gradientEnd),
         ),
-        // Paint the fill under the shared Button's 1px transparent border so it
-        // never shows a hairline seam over the hero image (overrides
-        // bg-clip-padding on the base Button class).
+        // Paint AND size the gradient to the border box (the shared Button has a
+        // 1px transparent border). `clip: border-box` alone paints out to the
+        // border edge, but the default `origin: padding-box` sizes the gradient
+        // to the inner box — so the 1px border ring gets the gradient's clamped
+        // start/end colours, i.e. a visible purple/pink frame. Matching origin to
+        // border-box sizes the gradient to the full box, so it fills edge-to-edge.
         backgroundClip: "border-box",
+        backgroundOrigin: "border-box",
         color: colors.buttonText,
         "--cta-glow": start,
       } as React.CSSProperties;
