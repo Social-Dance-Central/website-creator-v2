@@ -5,6 +5,7 @@ import { RichButtonLabel } from "@/components/shared/RichButtonLabel";
 import { buildCtaAnchorProps } from "@/lib/public/cta-link";
 import { usePreviewNav } from "@/components/public/PreviewNavContext";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
+import { pricingEffectiveColumns } from "@/lib/public/pricing-layout";
 
 interface PricingTier {
   name?: string;
@@ -65,10 +66,9 @@ export default function PricingSection({ tiers = [], columns }: PricingSectionPr
 
   const normalizedTiers = tiers.map(toTier);
 
-  // Configured columns per row (2/3/4), defaulting to 3. Cap at the number of
-  // tiers so we never render empty columns.
-  const configuredCols = columns === 2 || columns === 4 ? columns : 3;
-  const effectiveCols = Math.min(configuredCols, normalizedTiers.length);
+  // Columns per row (2/3/4, default 3), capped at the tier count so we never
+  // render empty columns.
+  const effectiveCols = pricingEffectiveColumns(normalizedTiers.length, columns);
   const gridClass: string = GRID_CLASS[effectiveCols] ?? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3";
 
   return (
