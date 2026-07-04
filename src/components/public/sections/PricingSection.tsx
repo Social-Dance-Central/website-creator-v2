@@ -19,6 +19,7 @@ interface PricingTier {
 
 interface PricingSectionProps {
   tiers?: unknown[];
+  columns?: number;
 }
 
 function getPeriodLabel(period?: string): string {
@@ -47,7 +48,14 @@ function toTier(x: unknown): PricingTier {
   };
 }
 
-export default function PricingSection({ tiers = [] }: PricingSectionProps) {
+const GRID_CLASS: Record<number, string> = {
+  1: "max-w-md mx-auto",
+  2: "grid-cols-1 md:grid-cols-2 max-w-3xl mx-auto",
+  3: "grid-cols-1 md:grid-cols-2 lg:grid-cols-3",
+  4: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4",
+};
+
+export default function PricingSection({ tiers = [], columns }: PricingSectionProps) {
   const previewNavigate = usePreviewNav();
   const previewDoc = usePreviewDocument();
 
@@ -57,16 +65,14 @@ export default function PricingSection({ tiers = [] }: PricingSectionProps) {
 
   const normalizedTiers = tiers.map(toTier);
 
+  // Configured columns per row (2/3/4), defaulting to 3. Cap at the number of
+  // tiers so we never render empty columns.
+  const configuredCols = columns === 2 || columns === 4 ? columns : 3;
+  const effectiveCols = Math.min(configuredCols, normalizedTiers.length);
+  const gridClass: string = GRID_CLASS[effectiveCols] ?? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3";
+
   return (
-    <div
-      className={`grid gap-4 md:gap-6 ${
-        normalizedTiers.length === 1
-          ? "max-w-md mx-auto"
-          : normalizedTiers.length === 2
-            ? "grid-cols-1 md:grid-cols-2 max-w-3xl mx-auto"
-            : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
-      }`}
-    >
+    <div className={`grid gap-4 md:gap-6 ${gridClass}`}>
       {normalizedTiers.map((tier, index) => {
         const anchor = buildCtaAnchorProps("url", tier.ctaTarget, { previewNavigate, previewDoc });
         return (

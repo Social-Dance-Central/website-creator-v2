@@ -162,6 +162,7 @@ export const detailsContentSchema = z.object({
 
 export const pricingContentSchema = z.object({
   tiers: z.array(pricingTierSchema).optional(),
+  pricingColumns: z.union([z.literal(2), z.literal(3), z.literal(4)]).optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
 }).passthrough();

@@ -121,6 +121,49 @@ describe("PricingSection — multiple tiers", () => {
 });
 
 // ---------------------------------------------------------------------------
+// Configurable columns per row
+// ---------------------------------------------------------------------------
+describe("PricingSection — columns per row", () => {
+  const fourTiers = [
+    { name: "A", price: 0 },
+    { name: "B", price: 9 },
+    { name: "C", price: 29 },
+    { name: "D", price: 99 },
+  ];
+
+  function gridClasses(container: HTMLElement): string {
+    // The outermost grid wrapper carries the responsive column classes.
+    return (container.querySelector("div.grid") as HTMLElement).className;
+  }
+
+  it("defaults to 3 columns for 3+ tiers when columns is unset", () => {
+    const { container } = wrap(<PricingSection tiers={fourTiers} />);
+    expect(gridClasses(container)).toContain("lg:grid-cols-3");
+    expect(gridClasses(container)).not.toContain("lg:grid-cols-4");
+  });
+
+  it("renders 4 columns when columns={4} and there are 4 tiers", () => {
+    const { container } = wrap(<PricingSection tiers={fourTiers} columns={4} />);
+    expect(gridClasses(container)).toContain("lg:grid-cols-4");
+  });
+
+  it("renders 2 columns when columns={2}", () => {
+    const { container } = wrap(<PricingSection tiers={fourTiers} columns={2} />);
+    expect(gridClasses(container)).toContain("md:grid-cols-2");
+    expect(gridClasses(container)).not.toContain("lg:grid-cols-3");
+    expect(gridClasses(container)).not.toContain("lg:grid-cols-4");
+  });
+
+  it("clamps effective columns to the tier count (columns={4}, 2 tiers -> 2-up)", () => {
+    const { container } = wrap(
+      <PricingSection tiers={[{ name: "A" }, { name: "B" }]} columns={4} />,
+    );
+    expect(gridClasses(container)).toContain("md:grid-cols-2");
+    expect(gridClasses(container)).not.toContain("lg:grid-cols-4");
+  });
+});
+
+// ---------------------------------------------------------------------------
 // Default CTA label fallback
 // ---------------------------------------------------------------------------
 describe("PricingSection — default CTA label", () => {

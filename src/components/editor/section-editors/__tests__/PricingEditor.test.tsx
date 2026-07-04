@@ -83,6 +83,23 @@ describe("PricingEditor", () => {
     });
   });
 
+  describe("columns per row", () => {
+    it("renders the Columns per row select", () => {
+      setup({ tiers: [] });
+      expect(screen.getByText("Columns per row")).toBeInTheDocument();
+    });
+
+    it("calls onContentChange with pricingColumns when a value is selected", async () => {
+      const user = userEvent.setup();
+      const { onContentChange } = setup({ tiers: [SAMPLE_TIER] });
+      // The Columns per row select is the first combobox (rendered before the tiers).
+      const combobox = screen.getAllByRole("combobox")[0]!;
+      await user.click(combobox);
+      await user.click(await screen.findByRole("option", { name: "4" }));
+      expect(onContentChange).toHaveBeenCalledWith({ pricingColumns: 4 });
+    });
+  });
+
   describe("adding tiers", () => {
     it("calls onContentChange with a new default tier when Add Pricing Tier is clicked", async () => {
       const user = userEvent.setup();
