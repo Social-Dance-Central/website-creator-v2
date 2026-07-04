@@ -18,6 +18,10 @@ import { RightLayout } from "./layouts/RightLayout";
 import { StackedLayout } from "./layouts/StackedLayout";
 import { MinimalLayout } from "./layouts/MinimalLayout";
 
+/** Heading tag for the hero title. Defaults to h1 for the page-level hero; the
+ *  in-page "hero" section passes h2/h3/p so a page keeps a single canonical h1. */
+export type HeroTitleTag = "h1" | "h2" | "h3" | "p";
+
 interface HeroSectionProps {
   page: Page;
   effectiveColors: EffectiveColors;
@@ -28,6 +32,10 @@ interface HeroSectionProps {
   /** Alias accepted from PublicLanding/SectionPagePreview callers. */
   sortedSections?: Section[];
   isPreview?: boolean;
+  /** Tag rendered for the hero title. Defaults to "h1" (page hero). */
+  titleAs?: HeroTitleTag;
+  /** Show the scroll-to-next-section chevron. Defaults to true (page hero). */
+  showScrollIndicator?: boolean;
 }
 
 function getHeightClass(heroHeight: string | undefined): string {
@@ -46,7 +54,8 @@ export function HeroSection({
   languageSwitcher,
   sections,
   sortedSections,
-
+  titleAs = "h1",
+  showScrollIndicator = true,
 }: HeroSectionProps) {
   const resolvedSections = sections ?? sortedSections ?? [];
   const {
@@ -205,6 +214,7 @@ export function HeroSection({
       secondaryCtaLabel={secondaryCtaLabel}
       secondaryAnchor={secondaryAnchor}
       aligned="left"
+      titleAs={titleAs}
       showTitle={showTitle}
       showTagline={showTagline}
       showLocation={showLocation}
@@ -228,6 +238,7 @@ export function HeroSection({
       secondaryCtaLabel={secondaryCtaLabel}
       secondaryAnchor={secondaryAnchor}
       aligned="right"
+      titleAs={titleAs}
       showTitle={showTitle}
       showTagline={showTagline}
       showLocation={showLocation}
@@ -259,11 +270,11 @@ export function HeroSection({
   );
 
   const firstSection = resolvedSections[0];
-  const scrollNode = (
+  const scrollNode = showScrollIndicator ? (
     <HeroScrollIndicator
       targetSectionId={firstSection ? `section-${firstSection.id}` : undefined}
     />
-  );
+  ) : null;
 
   switch (heroLayout) {
     case "centered":
@@ -283,6 +294,7 @@ export function HeroSection({
           shadowNode={shadowNode}
           scrollNode={scrollNode}
           languageSwitcherNode={languageSwitcher}
+          titleAs={titleAs}
           showTitle={showTitle}
           showTagline={showTagline}
         />
@@ -334,6 +346,7 @@ export function HeroSection({
           ctaNodeCentered={ctaNodeCentered}
           shadowNode={shadowNode}
           scrollNode={scrollNode}
+          titleAs={titleAs}
           showTitle={showTitle}
           showTagline={showTagline}
         />
@@ -354,6 +367,7 @@ export function HeroSection({
           ctaNode={ctaNode}
           shadowNode={shadowNode}
           scrollNode={scrollNode}
+          titleAs={titleAs}
           showTitle={showTitle}
           showTagline={showTagline}
         />
@@ -373,6 +387,7 @@ export function HeroSection({
           ctaNodeCentered={ctaNodeCentered}
           shadowNode={shadowNode}
           scrollNode={scrollNode}
+          titleAs={titleAs}
           showTitle={showTitle}
           showTagline={showTagline}
         />

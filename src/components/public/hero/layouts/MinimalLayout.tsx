@@ -18,6 +18,7 @@ interface MinimalLayoutProps {
   ctaNodeCentered: React.ReactNode;
   shadowNode: React.ReactNode;
   scrollNode: React.ReactNode;
+  titleAs?: "h1" | "h2" | "h3" | "p";
   showTitle?: boolean;
   showTagline?: boolean;
 }
@@ -35,6 +36,7 @@ export function MinimalLayout({
   ctaNodeCentered,
   shadowNode,
   scrollNode,
+  titleAs = "h1",
   showTitle = true,
   showTagline = true,
 }: MinimalLayoutProps) {
@@ -47,7 +49,7 @@ export function MinimalLayout({
 
         {page.title && (
           <SafeHtml
-            as="h1"
+            as={titleAs}
             html={parseSimpleMarkdown(page.title)}
             className={`text-4xl md:text-6xl font-bold mb-6 ${animationClass} ${animationSpeedClass} ${showTitle ? "" : "sr-only"}`}
             style={{ fontFamily: `'${fontHeading}', system-ui, sans-serif`, color: headingColor }}

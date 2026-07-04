@@ -1,0 +1,134 @@
+import { describe, it, expect, vi, beforeAll } from "vitest";
+import { render, act, waitFor } from "@testing-library/react";
+import { SectionRenderer } from "@/components/public/sections/SectionRenderer";
+import { SECTION_TYPE } from "@/constants/section-types";
+import { parseSection } from "@/schemas/section";
+import type { Section, EffectiveColors, StyleSettings, Page } from "@/types";
+
+beforeAll(() => {
+  if (!window.matchMedia) {
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    });
+  }
+});
+
+const EFFECTIVE_COLORS = {
+  logo: "", banner: "", heroImage: "",
+  primary: "#3b82f6", secondary: "#6366f1", accent: "#f59e0b",
+  background: "#0f172a", surface: "#1e293b", text: "#f8fafc", heading: "#ffffff",
+  secondaryText: "#94a3b8", border: "#334155", cardBg: "#1e293b", cardText: "#f8fafc",
+  glow: "#3b82f6", navBg: "#0f172a", navText: "#ffffff", footerBg: "#0f172a",
+  footerText: "#94a3b8", heroOverlay: "rgba(0,0,0,0.5)", ctaText: "#ffffff",
+  gradientEnd: "#8b5cf6", buttonText: "#ffffff",
+} as unknown as EffectiveColors;
+
+const STYLE_SETTINGS = {
+  animationStyle: "none", animationSpeed: "normal", ctaAnimationType: "none",
+  floatingCtaAnimationType: "none", bottomCtaAnimationType: "none", sectionAnimationType: "none",
+  cardBorderRadius: "md", cardShadowIntensity: "normal", gradientDirection: "to-br",
+  buttonStyle: "solid", fontHeading: "Inter", fontBody: "Inter",
+} as unknown as StyleSettings;
+
+const PAGE = { id: "page-1", title: "Homepage Title", sections: [] } as unknown as Page;
+
+function heroSection(content: Record<string, unknown>, extra: Partial<Section> = {}): Section {
+  return {
+    id: "hero-1",
+    type: SECTION_TYPE.HERO,
+    label: "Hero",
+    show: true,
+    layout: "full-width",
+    content,
+    ...extra,
+  } as unknown as Section;
+}
+
+async function renderHero(content: Record<string, unknown>, extra: Partial<Section> = {}) {
+  let result!: ReturnType<typeof render>;
+  await act(async () => {
+    result = render(
+      <SectionRenderer
+        section={heroSection(content, extra)}
+        effectiveColors={EFFECTIVE_COLORS}
+        styleSettings={STYLE_SETTINGS}
+        page={PAGE}
+      />,
+    );
+  });
+  // Wait for the lazy-loaded HeroBlockSection to resolve through Suspense.
+  // Generous timeout: the hero render is heavy and the lazy chunk can be slow
+  // to resolve under full-suite parallel load.
+  await waitFor(
+    () => {
+      expect(result.container.querySelector("h1, h2, h3")).not.toBeNull();
+    },
+    { timeout: 5000 },
+  );
+  return result;
+}
+
+describe("HeroBlockSection — SEO heading level", () => {
+  it("renders the hero title as <h2> by default and never an <h1>", async () => {
+    const { container } = await renderHero({ title: "Section Hero", hero_layout: "centered" });
+    expect(container.querySelector("h1")).toBeNull();
+    const h2 = container.querySelector("h2");
+    expect(h2?.textContent).toContain("Section Hero");
+  });
+
+  it("honors the section's title_heading_level (h3)", async () => {
+    const { container } = await renderHero(
+      { title: "Deep Hero", hero_layout: "centered" },
+      { title_heading_level: "h3" },
+    );
+    expect(container.querySelector("h1")).toBeNull();
+    expect(container.querySelector("h3")?.textContent).toContain("Deep Hero");
+  });
+
+  it("does not render the scroll-to-next chevron mid-page", async () => {
+    const { queryByLabelText } = await renderHero({ title: "No Chevron", hero_layout: "centered" });
+    expect(queryByLabelText("Scroll to next section")).toBeNull();
+  });
+
+  it("does not leak the homepage title (independent content)", async () => {
+    const { container } = await renderHero({ title: "Independent", hero_layout: "centered" });
+    expect(container.textContent).not.toContain("Homepage Title");
+  });
+});
+
+describe("hero section schema", () => {
+  it("round-trips a hero section through parseSection", () => {
+    const raw = {
+      id: "hero-9",
+      type: "hero",
+      label: "Hero",
+      show: true,
+      sort_order: 0,
+      layout: "full-width",
+      content: {
+        title: "Round Trip",
+        tagline: "<p>Sub</p>",
+        hero_layout: "split",
+        hero_height: "large",
+        hero_image: "https://example.com/a.jpg",
+        main_cta_label: "Go",
+        main_cta_type: "url",
+        main_cta_target: "https://example.com",
+      },
+    };
+    const parsed = parseSection(raw);
+    expect(parsed.type).toBe("hero");
+    expect((parsed.content as Record<string, unknown>).title).toBe("Round Trip");
+    expect((parsed.content as Record<string, unknown>).hero_layout).toBe("split");
+  });
+});

@@ -21,6 +21,7 @@ export const SECTION_TYPE = {
   HTML_BLOCK: "html_block",
   SCRIPT: "script",
   SHORTCODE: "shortcode",
+  HERO: "hero",
   EMPTY: "empty",
 } as const;
 
@@ -66,6 +67,7 @@ export const SECTION_TYPES: SectionTypeConfig[] = [
   { value: "html_block", label: "HTML Block", icon: "Code", description: "Custom HTML", category: "embed" },
   { value: "script", label: "Script", icon: "Terminal", description: "Third-party scripts", category: "embed" },
   { value: "shortcode", label: "Shortcode", icon: "Brackets", description: "Embed shortcodes", category: "embed" },
+  { value: "hero", label: "Hero", icon: "Presentation", description: "Hero banner (no extra H1)", category: "layout" },
   { value: "empty", label: "Empty Card", icon: "SquareDashed", description: "Blank borderless spacer for alignment", category: "layout" },
 ];
 

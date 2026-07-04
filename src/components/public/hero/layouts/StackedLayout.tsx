@@ -24,6 +24,7 @@ interface StackedLayoutProps {
   ctaNodeCentered: React.ReactNode;
   shadowNode: React.ReactNode;
   scrollNode: React.ReactNode;
+  titleAs?: "h1" | "h2" | "h3" | "p";
   showTitle?: boolean;
   showTagline?: boolean;
 }
@@ -45,6 +46,7 @@ export function StackedLayout({
   ctaNodeCentered,
   shadowNode,
   scrollNode,
+  titleAs = "h1",
   showTitle = true,
   showTagline = true,
 }: StackedLayoutProps) {
@@ -84,7 +86,7 @@ export function StackedLayout({
 
             {page.title && (
               <SafeHtml
-                as="h1"
+                as={titleAs}
                 html={parseSimpleMarkdown(page.title)}
                 className={`text-4xl md:text-5xl lg:text-6xl font-bold mb-6 drop-shadow-lg ${animationClass} ${animationSpeedClass} ${showTitle ? "" : "sr-only"}`}
                 style={{

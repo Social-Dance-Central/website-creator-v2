@@ -20,6 +20,7 @@ interface CenteredLayoutProps {
   shadowNode: React.ReactNode;
   scrollNode: React.ReactNode;
   languageSwitcherNode?: React.ReactNode;
+  titleAs?: "h1" | "h2" | "h3" | "p";
   showTitle?: boolean;
   showTagline?: boolean;
 }
@@ -39,6 +40,7 @@ export function CenteredLayout({
   shadowNode,
   scrollNode,
   languageSwitcherNode,
+  titleAs = "h1",
   showTitle = true,
   showTagline = true,
 }: CenteredLayoutProps) {
@@ -51,7 +53,7 @@ export function CenteredLayout({
 
         {page.title && (
           <SafeHtml
-            as="h1"
+            as={titleAs}
             html={parseSimpleMarkdown(page.title)}
             className={`text-5xl md:text-7xl font-bold mb-6 drop-shadow-lg ${animationClass} ${animationSpeedClass} ${showTitle ? "" : "sr-only"}`}
             style={{ fontFamily: `'${fontHeading}', system-ui, sans-serif`, color: headingColor }}

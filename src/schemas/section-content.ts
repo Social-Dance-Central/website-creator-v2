@@ -207,6 +207,48 @@ export const shortcodeContentSchema = z.object({
   alignment: alignmentSchema,
 }).passthrough();
 
+/**
+ * Hero section content. Mirrors the page-level hero surface (same `hero_*` /
+ * `main_cta_*` field names as the Page schema) so the renderer can build a
+ * synthetic Page with a plain spread. All optional — an unset field just falls
+ * back to the hero renderer's own defaults. Unlike the page hero, this renders
+ * its title at a configurable, non-h1 level so subpages keep a single canonical
+ * <h1> (SEO-safe).
+ */
+export const heroContentSchema = z.object({
+  title: z.string().optional(),
+  tagline: z.string().optional(),
+  location_text: z.string().optional(),
+  start_date: z.string().optional(),
+  end_date: z.string().optional(),
+  hero_layout: z.enum(["centered", "split", "left", "right", "stacked", "minimal"]).optional(),
+  hero_height: z.enum(["full", "large", "medium", "small"]).optional(),
+  hero_background_type: z.enum(["image", "video"]).optional(),
+  hero_image: z.string().optional(),
+  hero_video: z.string().optional(),
+  hero_image_alt: z.string().optional(),
+  hero_blur: z.number().optional(),
+  hero_overlay_opacity: z.number().optional(),
+  hero_shadow_enabled: z.boolean().optional(),
+  hero_shadow_intensity: z.enum(["subtle", "normal", "strong"]).optional(),
+  hero_title_color: z.string().optional(),
+  hero_tagline_color: z.string().optional(),
+  hero_info_color: z.string().optional(),
+  show_hero_logo: z.boolean().optional(),
+  show_hero_title: z.boolean().optional(),
+  show_hero_tagline: z.boolean().optional(),
+  show_hero_location: z.boolean().optional(),
+  show_hero_dates: z.boolean().optional(),
+  show_media_card: z.boolean().optional(),
+  show_hero_buttons: z.boolean().optional(),
+  main_cta_label: z.string().optional(),
+  main_cta_type: z.string().optional(),
+  main_cta_target: z.string().optional(),
+  secondary_cta_label: z.string().optional(),
+  secondary_cta_type: z.string().optional(),
+  secondary_cta_target: z.string().optional(),
+}).passthrough();
+
 export const emptyContentSchema = z.object({});
 
 export const unknownContentSchema = z.record(z.unknown());
@@ -234,5 +276,6 @@ export const sectionContentSchemaMap: Record<SectionTypeValue, z.ZodTypeAny> = {
   html_block: htmlBlockContentSchema,
   script: scriptContentSchema,
   shortcode: shortcodeContentSchema,
+  hero: heroContentSchema,
   empty: emptyContentSchema,
 } as const;

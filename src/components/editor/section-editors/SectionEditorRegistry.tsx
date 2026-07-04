@@ -24,6 +24,7 @@ const HtmlBlockEditor = lazy(() => import("./HtmlBlockEditor") as Promise<{ defa
 const ScriptEditor = lazy(() => import("./ScriptEditor") as Promise<{ default: React.ComponentType<EditorProps> }>);
 const ShortcodeEditor = lazy(() => import("./ShortcodeEditor") as Promise<{ default: React.ComponentType<EditorProps> }>);
 const TicketTailorEditor = lazy(() => import("./TicketTailorEditor") as Promise<{ default: React.ComponentType<EditorProps> }>);
+const HeroSectionEditor = lazy(() => import("./HeroSectionEditor") as Promise<{ default: React.ComponentType<EditorProps> }>);
 
 export interface EditorProps {
   sectionId: string;
@@ -96,6 +97,8 @@ export function SectionEditorRegistry({ sectionType, ...props }: SectionEditorRe
         return <ShortcodeEditor {...props} />;
       case SECTION_TYPE.TICKET_TAILOR:
         return <TicketTailorEditor {...props} />;
+      case SECTION_TYPE.HERO:
+        return <HeroSectionEditor {...props} />;
       case SECTION_TYPE.EMPTY:
         // Spacer card has no editable content.
         return null;

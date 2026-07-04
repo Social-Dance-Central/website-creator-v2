@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import type { Section, UnknownSection, EffectiveColors, StyleSettings } from "@/types";
+import type { Section, UnknownSection, EffectiveColors, StyleSettings, Page } from "@/types";
 import { SECTION_TYPE } from "@/constants/section-types";
 
 // Lazy-loaded section components for code splitting.
@@ -26,11 +26,14 @@ const TicketTailorSection = lazy(() => import("./TicketTailorSection") as Promis
 const HtmlBlockSection = lazy(() => import("./HtmlBlockSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
 const ScriptSection = lazy(() => import("./ScriptSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
 const ShortcodeSection = lazy(() => import("./ShortcodeSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
+const HeroBlockSection = lazy(() => import("./HeroBlockSection") as unknown as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
 
 interface SectionRendererProps {
   section: Section | UnknownSection;
   effectiveColors: EffectiveColors;
   styleSettings: StyleSettings;
+  /** The resolved page — required for the "hero" section (synthetic hero page). */
+  page?: Page;
   pageId?: string;
   pageTitle?: string;
   isPreview?: boolean;
@@ -80,6 +83,8 @@ function arr(v: unknown): unknown[] | undefined {
 export function SectionRenderer({
   section,
   effectiveColors,
+  styleSettings,
+  page,
   pageId,
   pageTitle,
   isPreview = false,
@@ -311,6 +316,19 @@ export function SectionRenderer({
             isFullWidth={isFullWidth}
           />
         );
+
+      case SECTION_TYPE.HERO:
+        // Renders the page-hero visuals from the section's own config. Needs the
+        // resolved page (for color/font/logo inheritance); no-op without it.
+        return page ? (
+          <HeroBlockSection
+            page={page}
+            content={c}
+            styleSettings={styleSettings}
+            titleAs={section.title_heading_level ?? "h2"}
+            isPreview={isPreview}
+          />
+        ) : null;
 
       case SECTION_TYPE.EMPTY:
         // Spacer card: renders no content — just an empty borderless slot.
