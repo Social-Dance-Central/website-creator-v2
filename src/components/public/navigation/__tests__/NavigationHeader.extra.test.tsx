@@ -150,7 +150,7 @@ describe("NavigationHeader — preview mode page navigation", () => {
 // Tests — submenu sections
 // ---------------------------------------------------------------------------
 describe("NavigationHeader — submenu sections", () => {
-  it("renders a dropdown trigger button for a section that has children", () => {
+  it("renders a navigable trigger (not a duplicate self-link) for a section that has children", () => {
     const parent = makeSection({
       id: "parent",
       label: "Parent",
@@ -164,14 +164,18 @@ describe("NavigationHeader — submenu sections", () => {
       navigation_mode: "submenu",
       parent_section_id: "parent",
     });
-    const { getAllByRole } = wrap(
+    const { getAllByText, getAllByRole } = wrap(
       <NavigationHeader sections={[parent, child]} />,
     );
-    // Parent with children renders as a <button> with a chevron
-    const parentButton = getAllByRole("button").find((b) =>
-      b.textContent?.includes("Parent"),
+    // A menu-mode parent trigger navigates via an anchor to its own section.
+    const parentLink = getAllByRole("link").find((l) =>
+      l.textContent?.includes("Parent"),
     );
-    expect(parentButton).toBeTruthy();
+    expect(parentLink).toBeTruthy();
+    expect(parentLink!.getAttribute("href")).toContain("parent");
+    // The parent label appears exactly once (trigger only — no self-link
+    // duplicated inside its own dropdown). Desktop menu is the sole match.
+    expect(getAllByText("Parent")).toHaveLength(1);
   });
 });
 

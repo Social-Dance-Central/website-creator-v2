@@ -40,81 +40,72 @@ export function MobileMenu({
     const isOpen = openItems.has(item.id);
     const indent = depth * 16;
     const pl = String(16 + indent);
-    const plNested = String(16 + indent + 16);
 
     if (hasChildren) {
-      return (
-        <div key={item.id} className="relative">
-          <button
+      // The label navigates to the item's own destination; a separate chevron
+      // button toggles the child accordion (no duplicate "self link").
+      const labelClassName =
+        "flex-1 text-left py-3 hover:bg-white/10 transition-colors font-medium";
+      const labelStyle = {
+        color: toCSS(textColor),
+        paddingLeft: `${pl}px`,
+        paddingRight: "8px",
+      };
+      const labelNode =
+        item.type === "scroll" ? (
+          <a
+            href={`/#section-${item.target}`}
             onClick={(e) => {
-              e.stopPropagation();
-              toggleItem(item.id);
+              onNavClick(item, e);
+              onClose();
             }}
-            className="flex items-center justify-between w-full text-left py-3 hover:bg-white/10 transition-colors font-medium"
-            style={{
-              color: toCSS(textColor),
-              paddingLeft: `${pl}px`,
-              paddingRight: "16px",
-            }}
+            className={labelClassName}
+            style={labelStyle}
           >
             {item.label}
-            <ChevronDown
-              className={`h-4 w-4 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
-            />
+          </a>
+        ) : isPreview && onPreviewNavigate ? (
+          <button
+            onClick={() => {
+              onPreviewNavigate(item.target.replace("/", ""));
+              onClose();
+            }}
+            className={labelClassName}
+            style={labelStyle}
+          >
+            {item.label}
           </button>
+        ) : (
+          <Link to={item.target} onClick={onClose} className={labelClassName} style={labelStyle}>
+            {item.label}
+          </Link>
+        );
+
+      return (
+        <div key={item.id} className="relative">
+          <div className="flex items-center">
+            {labelNode}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleItem(item.id);
+              }}
+              aria-label={`Toggle ${item.label} submenu`}
+              aria-expanded={isOpen}
+              className="py-3 pr-4 pl-2 hover:bg-white/10 transition-colors"
+              style={{ color: toCSS(textColor) }}
+            >
+              <ChevronDown
+                className={`h-4 w-4 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+              />
+            </button>
+          </div>
 
           {isOpen && (
             <div
               className="border-l ml-4"
               style={{ borderLeftColor: `${toCSS(textColor)}22` }}
             >
-              {/* Self link as first option */}
-              {item.type === "scroll" ? (
-                <a
-                  href={`/#section-${item.target}`}
-                  onClick={(e) => {
-                    onNavClick(item, e);
-                    onClose();
-                  }}
-                  className="block w-full text-left py-2 hover:bg-white/10 transition-colors font-medium"
-                  style={{
-                    color: toCSS(textColor),
-                    paddingLeft: `${plNested}px`,
-                    paddingRight: "16px",
-                  }}
-                >
-                  {item.label}
-                </a>
-              ) : isPreview && onPreviewNavigate ? (
-                <button
-                  onClick={() => {
-                    onPreviewNavigate(item.target.replace("/", ""));
-                    onClose();
-                  }}
-                  className="block w-full text-left py-2 hover:bg-white/10 transition-colors font-medium"
-                  style={{
-                    color: toCSS(textColor),
-                    paddingLeft: `${plNested}px`,
-                    paddingRight: "16px",
-                  }}
-                >
-                  {item.label}
-                </button>
-              ) : (
-                <Link
-                  to={item.target}
-                  onClick={onClose}
-                  className="block w-full text-left py-2 hover:bg-white/10 transition-colors font-medium"
-                  style={{
-                    color: toCSS(textColor),
-                    paddingLeft: `${plNested}px`,
-                    paddingRight: "16px",
-                  }}
-                >
-                  {item.label}
-                </Link>
-              )}
-
               {item.children?.map((child) => renderNavItem(child, depth + 1))}
             </div>
           )}

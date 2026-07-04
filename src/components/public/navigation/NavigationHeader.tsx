@@ -173,19 +173,57 @@ export function NavigationHeader({
     const isTopLevel = depth === 0;
 
     if (hasChildren) {
-      return (
-        <div key={item.id} className="relative group/nav">
-          <button
-            className="flex items-center gap-1 hover:opacity-80 transition-opacity font-medium px-2 py-1"
-            style={{ color: toCSS(textColor) }}
+      const triggerClassName =
+        "flex items-center gap-1 hover:opacity-80 transition-opacity font-medium px-2 py-1";
+      const triggerStyle = { color: toCSS(textColor) };
+      const chevron = isTopLevel ? (
+        <ChevronDown className="h-4 w-4 transition-transform group-hover/nav:rotate-180" />
+      ) : (
+        <ChevronRight className="h-4 w-4" />
+      );
+
+      // The trigger navigates to the item's own destination on click, while
+      // hover reveals the dropdown of children (no duplicate "self link").
+      const trigger =
+        item.type === "page" ? (
+          isPreview && onPreviewNavigate ? (
+            <button
+              onClick={() => {
+                onPreviewNavigate(item.target.replace("/", ""));
+                setMobileMenuOpen(false);
+              }}
+              className={triggerClassName}
+              style={triggerStyle}
+            >
+              {item.label}
+              {chevron}
+            </button>
+          ) : (
+            <Link
+              to={item.target}
+              onClick={() => { setMobileMenuOpen(false); }}
+              className={triggerClassName}
+              style={triggerStyle}
+            >
+              {item.label}
+              {chevron}
+            </Link>
+          )
+        ) : (
+          <a
+            href={`/#section-${item.target}`}
+            onClick={(e) => { handleNavClick(item, e); }}
+            className={triggerClassName}
+            style={triggerStyle}
           >
             {item.label}
-            {isTopLevel ? (
-              <ChevronDown className="h-4 w-4 transition-transform group-hover/nav:rotate-180" />
-            ) : (
-              <ChevronRight className="h-4 w-4" />
-            )}
-          </button>
+            {chevron}
+          </a>
+        );
+
+      return (
+        <div key={item.id} className="relative group/nav">
+          {trigger}
 
           {/* Dropdown / flyout */}
           <div
@@ -198,38 +236,6 @@ export function NavigationHeader({
                 borderColor: `${toCSS(textColor)}22`,
               }}
             >
-              {/* Self link */}
-              {item.type === "scroll" ? (
-                <a
-                  href={`/#section-${item.target}`}
-                  onClick={(e) => { handleNavClick(item, e); }}
-                  className="block w-full text-left px-4 py-2 hover:bg-white/10 transition-colors font-medium"
-                  style={{ color: toCSS(textColor) }}
-                >
-                  {item.label}
-                </a>
-              ) : isPreview && onPreviewNavigate ? (
-                <button
-                  onClick={() => {
-                    onPreviewNavigate(item.target.replace("/", ""));
-                    setMobileMenuOpen(false);
-                  }}
-                  className="block w-full text-left px-4 py-2 hover:bg-white/10 transition-colors font-medium"
-                  style={{ color: toCSS(textColor) }}
-                >
-                  {item.label}
-                </button>
-              ) : (
-                <Link
-                  to={item.target}
-                  onClick={() => { handleNavClick(item); }}
-                  className="block w-full text-left px-4 py-2 hover:bg-white/10 transition-colors font-medium"
-                  style={{ color: toCSS(textColor) }}
-                >
-                  {item.label}
-                </Link>
-              )}
-
               {item.children?.map((child) => renderDesktopNavItem(child, depth + 1))}
             </div>
           </div>
