@@ -111,6 +111,17 @@ describe("HeroBlockSection — SEO heading level", () => {
     // background-image over the section's own SectionWrapper background.
     expect(container.querySelector('[style*="background-image"]')).toBeNull();
   });
+
+  it("renders no bottom-shadow divider (it would fade to the wrong background)", async () => {
+    // Even when the content requests a shadow, the hero section suppresses its
+    // own divider — the section's own divider controls handle transitions.
+    const { container } = await renderHero({
+      title: "No Shadow",
+      hero_layout: "centered",
+      hero_shadow_enabled: true,
+    });
+    expect(container.querySelector('[style*="linear-gradient(to top"]')).toBeNull();
+  });
 });
 
 describe("hero section schema", () => {

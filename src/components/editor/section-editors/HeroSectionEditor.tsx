@@ -254,29 +254,6 @@ export default function HeroSectionEditor({
         </AccordionContent>
       </AccordionItem>
 
-      {/* Hero Effects */}
-      <AccordionItem value="hero-effects">
-        <AccordionTrigger className="text-sm font-medium">Effects</AccordionTrigger>
-        <AccordionContent className="space-y-3">
-          <ToggleRow id="hero_shadow_enabled" label="Bottom Shadow" description="Gradient fade at the bottom"
-            checked={boolV("hero_shadow_enabled", false)} onCheckedChange={(v) => { set({ hero_shadow_enabled: v }); }} />
-
-          {boolV("hero_shadow_enabled", false) && (
-            <div className="space-y-2">
-              <Label htmlFor="hero_shadow_intensity">Shadow Intensity</Label>
-              <Select value={str("hero_shadow_intensity") || "normal"} onValueChange={(v) => { set({ hero_shadow_intensity: v }); }}>
-                <SelectTrigger id="hero_shadow_intensity"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="subtle">Subtle</SelectItem>
-                  <SelectItem value="normal">Normal</SelectItem>
-                  <SelectItem value="strong">Strong</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          )}
-        </AccordionContent>
-      </AccordionItem>
-
       {/* CTA Buttons */}
       <AccordionItem value="hero-cta">
         <AccordionTrigger className="text-sm font-medium">Buttons</AccordionTrigger>

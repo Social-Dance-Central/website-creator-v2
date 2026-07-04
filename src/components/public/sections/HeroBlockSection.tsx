@@ -12,6 +12,10 @@
  *
  * Background: the hero's own background layer is suppressed (showBackground
  * false) so the section's own SectionWrapper background is used as the backdrop.
+ * The hero's own bottom-shadow divider is disabled too — it fades to the page
+ * background token (not the section's actual background), so it would show a
+ * mismatched band. Section-to-section dividers are handled by SectionWrapper's
+ * own divider controls instead.
  */
 
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
@@ -66,8 +70,9 @@ export default function HeroBlockSection({
     hero_blur: undefined,
     hero_overlay_opacity: undefined,
     show_media_card: false,
-    hero_shadow_enabled: bool(content.hero_shadow_enabled),
-    hero_shadow_intensity: str(content.hero_shadow_intensity),
+    // Disabled: the divider would fade to the page background, not the section's.
+    // Use the section's own divider controls (SectionWrapper) instead.
+    hero_shadow_enabled: false,
     hero_title_color: str(content.hero_title_color),
     hero_tagline_color: str(content.hero_tagline_color),
     hero_info_color: str(content.hero_info_color),
