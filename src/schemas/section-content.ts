@@ -87,6 +87,9 @@ export const imageContentSchema = z.object({
   altText: z.string().optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
+  // Optional on-click link (mirrors the Button section's link model).
+  linkType: z.enum(["url", "whatsapp", "scroll"]).optional(),
+  linkTarget: z.string().optional(),
 }).passthrough();
 
 export const videoContentSchema = z.object({

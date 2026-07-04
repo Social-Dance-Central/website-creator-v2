@@ -1,12 +1,18 @@
 import { decodeEntities } from "@/lib/public/decode-entities";
+import { useCtaAnchorProps } from "@/lib/public/cta-link";
 
 interface ImageSectionProps {
   image?: string;
   caption?: string;
   altText?: string;
+  linkType?: string;
+  linkTarget?: string;
 }
 
-export default function ImageSection({ image, caption, altText }: ImageSectionProps) {
+export default function ImageSection({ image, caption, altText, linkType, linkTarget }: ImageSectionProps) {
+  // Real anchor (scroll / external / internal); editor preview intercepts the click.
+  const anchor = useCtaAnchorProps(linkType, linkTarget);
+
   if (!image) {
     return (
       <div className="w-full h-48 bg-muted/20 rounded-lg flex items-center justify-center">
@@ -15,17 +21,27 @@ export default function ImageSection({ image, caption, altText }: ImageSectionPr
     );
   }
 
+  const imageBox = (
+    <div className="relative overflow-hidden rounded-lg group">
+      <img
+        src={image}
+        alt={altText ? decodeEntities(altText) : "Decorative image"}
+        title={altText ? decodeEntities(altText) : undefined}
+        loading="lazy"
+        className="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+      />
+    </div>
+  );
+
   return (
     <figure className="w-full">
-      <div className="relative overflow-hidden rounded-lg group">
-        <img
-          src={image}
-          alt={altText ? decodeEntities(altText) : "Decorative image"}
-          title={altText ? decodeEntities(altText) : undefined}
-          loading="lazy"
-          className="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-        />
-      </div>
+      {anchor ? (
+        <a {...anchor} className="block cursor-pointer" aria-label={altText ? decodeEntities(altText) : "Image link"}>
+          {imageBox}
+        </a>
+      ) : (
+        imageBox
+      )}
       {caption && (
         <figcaption className="mt-3 text-center text-sm opacity-70">{decodeEntities(caption)}</figcaption>
       )}

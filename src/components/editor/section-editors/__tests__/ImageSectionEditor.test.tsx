@@ -1,0 +1,87 @@
+/**
+ * ImageSectionEditor tests.
+ *
+ * Focus: the optional on-click link controls (mirrors the Button link model).
+ */
+import { describe, it, expect, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import ImageSectionEditor from "../ImageSectionEditor";
+
+function setup(content: Record<string, unknown> = {}, sections?: { id: string; label: string }[]) {
+  const onContentChange = vi.fn();
+  render(
+    <ImageSectionEditor
+      sectionId="s1"
+      content={content}
+      onContentChange={onContentChange}
+      sections={sections}
+    />,
+  );
+  return { onContentChange };
+}
+
+describe("ImageSectionEditor", () => {
+  describe("core fields", () => {
+    it("renders the Caption and Alt Text inputs", () => {
+      setup();
+      expect(screen.getByPlaceholderText("Add a caption...")).toBeInTheDocument();
+      expect(
+        screen.getByPlaceholderText("Describe the image for accessibility..."),
+      ).toBeInTheDocument();
+    });
+
+    it("renders the Link on Click selector", () => {
+      setup();
+      expect(screen.getByText("Link on Click (optional)")).toBeInTheDocument();
+    });
+
+    it("hides the target field when no link is set", () => {
+      setup();
+      expect(screen.queryByLabelText("Target URL")).not.toBeInTheDocument();
+    });
+  });
+
+  describe("link type — url", () => {
+    it("shows the URL target field and placeholder when linkType is url", () => {
+      setup({ linkType: "url" });
+      expect(screen.getByLabelText("Target URL")).toBeInTheDocument();
+      expect(
+        screen.getByPlaceholderText("https://example.com or /page-slug"),
+      ).toBeInTheDocument();
+    });
+
+    it("calls onContentChange with linkTarget when a URL is typed", async () => {
+      const user = userEvent.setup();
+      const { onContentChange } = setup({ linkType: "url", linkTarget: "" });
+      await user.type(
+        screen.getByPlaceholderText("https://example.com or /page-slug"),
+        "https://test.com",
+      );
+      expect(onContentChange).toHaveBeenCalledWith(
+        expect.objectContaining({ linkTarget: expect.stringContaining("h") }),
+      );
+    });
+  });
+
+  describe("link type — whatsapp", () => {
+    it("shows the WhatsApp field and hint when linkType is whatsapp", () => {
+      setup({ linkType: "whatsapp" });
+      expect(screen.getByLabelText("WhatsApp Number")).toBeInTheDocument();
+      expect(screen.getByText("Include country code")).toBeInTheDocument();
+    });
+  });
+
+  describe("link type — scroll", () => {
+    it("shows a section selector when linkType is scroll and sections are provided", () => {
+      setup({ linkType: "scroll" }, [{ id: "sec-1", label: "About Us" }]);
+      // Action Type select + target section select => at least 2 comboboxes.
+      expect(screen.getAllByRole("combobox").length).toBeGreaterThanOrEqual(2);
+    });
+
+    it("falls back to a text input when linkType is scroll but no sections provided", () => {
+      setup({ linkType: "scroll" });
+      expect(screen.getByPlaceholderText("section-id")).toBeInTheDocument();
+    });
+  });
+});
