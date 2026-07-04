@@ -216,9 +216,10 @@ export const shortcodeContentSchema = z.object({
  * its title at a configurable, non-h1 level so subpages keep a single canonical
  * <h1> (SEO-safe).
  *
- * No hero-background fields (image/video/overlay/blur): the section's own
- * SectionWrapper background is used as the backdrop, so the hero's own
- * background layer is suppressed (see HeroBlockSection).
+ * No hero-background fields (image/video/overlay/blur) and no bottom-shadow
+ * divider: the section's own SectionWrapper background is the backdrop and its
+ * own divider controls handle section transitions, so the hero's background and
+ * shadow layers are suppressed (see HeroBlockSection).
  */
 export const heroContentSchema = z.object({
   title: z.string().optional(),
@@ -228,8 +229,6 @@ export const heroContentSchema = z.object({
   end_date: z.string().optional(),
   hero_layout: z.enum(["centered", "split", "left", "right", "stacked", "minimal"]).optional(),
   hero_height: z.enum(["full", "large", "medium", "small"]).optional(),
-  hero_shadow_enabled: z.boolean().optional(),
-  hero_shadow_intensity: z.enum(["subtle", "normal", "strong"]).optional(),
   hero_title_color: z.string().optional(),
   hero_tagline_color: z.string().optional(),
   hero_info_color: z.string().optional(),
