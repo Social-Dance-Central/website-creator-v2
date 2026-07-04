@@ -36,6 +36,7 @@ const DEFAULT_TIER: PricingTier = {
 
 export default function PricingEditor({ content, onContentChange }: PricingEditorProps) {
   const tiers = Array.isArray(content.tiers) ? (content.tiers as PricingTier[]) : [];
+  const pricingColumns = typeof content.pricingColumns === "number" ? content.pricingColumns : 3;
 
   const updateTiers = (updated: PricingTier[]) => { onContentChange({ tiers: updated }); };
 
@@ -68,6 +69,18 @@ export default function PricingEditor({ content, onContentChange }: PricingEdito
 
   return (
     <div className="space-y-4">
+      <div className="space-y-1">
+        <Label className="text-xs">Columns per row</Label>
+        <Select value={String(pricingColumns)} onValueChange={(v) => { onContentChange({ pricingColumns: Number(v) }); }}>
+          <SelectTrigger><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="2">2</SelectItem>
+            <SelectItem value="3">3</SelectItem>
+            <SelectItem value="4">4</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
       {tiers.map((tier, index) => (
         <Card key={index} className="p-4 space-y-4">
           <div className="flex items-center justify-between">

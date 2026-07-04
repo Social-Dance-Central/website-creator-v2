@@ -254,7 +254,7 @@ export function SectionRenderer({
         );
 
       case SECTION_TYPE.PRICING:
-        return <PricingSection tiers={arr(c.tiers)} />;
+        return <PricingSection tiers={arr(c.tiers)} columns={num(c.pricingColumns)} />;
 
       case SECTION_TYPE.FORM:
         return (
