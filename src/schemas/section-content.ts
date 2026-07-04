@@ -215,6 +215,10 @@ export const shortcodeContentSchema = z.object({
  * back to the hero renderer's own defaults. Unlike the page hero, this renders
  * its title at a configurable, non-h1 level so subpages keep a single canonical
  * <h1> (SEO-safe).
+ *
+ * No hero-background fields (image/video/overlay/blur): the section's own
+ * SectionWrapper background is used as the backdrop, so the hero's own
+ * background layer is suppressed (see HeroBlockSection).
  */
 export const heroContentSchema = z.object({
   title: z.string().optional(),
@@ -224,12 +228,6 @@ export const heroContentSchema = z.object({
   end_date: z.string().optional(),
   hero_layout: z.enum(["centered", "split", "left", "right", "stacked", "minimal"]).optional(),
   hero_height: z.enum(["full", "large", "medium", "small"]).optional(),
-  hero_background_type: z.enum(["image", "video"]).optional(),
-  hero_image: z.string().optional(),
-  hero_video: z.string().optional(),
-  hero_image_alt: z.string().optional(),
-  hero_blur: z.number().optional(),
-  hero_overlay_opacity: z.number().optional(),
   hero_shadow_enabled: z.boolean().optional(),
   hero_shadow_intensity: z.enum(["subtle", "normal", "strong"]).optional(),
   hero_title_color: z.string().optional(),
@@ -240,7 +238,6 @@ export const heroContentSchema = z.object({
   show_hero_tagline: z.boolean().optional(),
   show_hero_location: z.boolean().optional(),
   show_hero_dates: z.boolean().optional(),
-  show_media_card: z.boolean().optional(),
   show_hero_buttons: z.boolean().optional(),
   main_cta_label: z.string().optional(),
   main_cta_type: z.string().optional(),

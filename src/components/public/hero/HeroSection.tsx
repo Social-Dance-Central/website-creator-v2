@@ -36,6 +36,10 @@ interface HeroSectionProps {
   titleAs?: HeroTitleTag;
   /** Show the scroll-to-next-section chevron. Defaults to true (page hero). */
   showScrollIndicator?: boolean;
+  /** Render the hero's own background layer. Defaults to true (page hero). When
+   *  false, the hero is transparent so the surrounding container's background
+   *  shows through (used by the in-page "hero" section). */
+  showBackground?: boolean;
 }
 
 function getHeightClass(heroHeight: string | undefined): string {
@@ -56,6 +60,7 @@ export function HeroSection({
   sortedSections,
   titleAs = "h1",
   showScrollIndicator = true,
+  showBackground = true,
 }: HeroSectionProps) {
   const resolvedSections = sections ?? sortedSections ?? [];
   const {
@@ -110,8 +115,9 @@ export function HeroSection({
     (bgType === "video" && !!page.hero_video) ||
     (bgType === "image" && !!effectiveHeroImage);
 
-  // Pre-build shared nodes
-  const backgroundNode = (
+  // Pre-build shared nodes. When showBackground is false the hero renders no
+  // background layer, so the surrounding container's background shows through.
+  const backgroundNode = showBackground ? (
     <HeroBackground
       page={page}
       effectiveHeroImage={effectiveHeroImage}
@@ -120,7 +126,7 @@ export function HeroSection({
       effectiveColorGradientEnd={effectiveColors.gradientEnd}
       getGradientStyle={getGradientStyle}
     />
-  );
+  ) : null;
 
   const heroLogoNode =
     showHeroLogo && page.logo ? (
@@ -246,7 +252,7 @@ export function HeroSection({
     />
   );
 
-  const minimalBackgroundNode = (
+  const minimalBackgroundNode = showBackground ? (
     <div
       className="absolute inset-0"
       style={{
@@ -256,7 +262,7 @@ export function HeroSection({
         ),
       }}
     />
-  );
+  ) : null;
 
   // Hero bottom shadow divider + scroll-to-next-section indicator
   const shadowNode = (
