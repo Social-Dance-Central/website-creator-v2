@@ -73,8 +73,8 @@ describe("MobileMenu — renders nav items", () => {
 });
 
 describe("MobileMenu — parent items with children", () => {
-  it("renders a toggle button for a parent nav item", () => {
-    const { getByRole } = wrap(
+  it("renders a navigable label link and a separate toggle button for a parent nav item", () => {
+    const { getByRole, getAllByText } = wrap(
       <MobileMenu
         navItems={[PARENT_ITEM]}
         textColor="#fff"
@@ -83,7 +83,12 @@ describe("MobileMenu — parent items with children", () => {
         onClose={vi.fn()}
       />,
     );
-    expect(getByRole("button", { name: "Parent" })).toBeTruthy();
+    // The label itself navigates (scroll-type parent → anchor link)…
+    expect(getByRole("link", { name: "Parent" })).toBeTruthy();
+    // …and a dedicated chevron button toggles the child accordion.
+    expect(getByRole("button", { name: "Toggle Parent submenu" })).toBeTruthy();
+    // No duplicated self-link: the label appears exactly once.
+    expect(getAllByText("Parent")).toHaveLength(1);
   });
 
   it("does not show children before the toggle is clicked", () => {
@@ -110,7 +115,7 @@ describe("MobileMenu — parent items with children", () => {
         onClose={vi.fn()}
       />,
     );
-    fireEvent.click(getByRole("button", { name: "Parent" }));
+    fireEvent.click(getByRole("button", { name: "Toggle Parent submenu" }));
     expect(getByRole("link", { name: "About" })).toBeTruthy();
   });
 
@@ -124,8 +129,8 @@ describe("MobileMenu — parent items with children", () => {
         onClose={vi.fn()}
       />,
     );
-    fireEvent.click(getByRole("button", { name: "Parent" }));
-    fireEvent.click(getByRole("button", { name: "Parent" }));
+    fireEvent.click(getByRole("button", { name: "Toggle Parent submenu" }));
+    fireEvent.click(getByRole("button", { name: "Toggle Parent submenu" }));
     expect(queryByRole("link", { name: "About" })).toBeNull();
   });
 });
