@@ -9,6 +9,9 @@
  * "h2") so a page keeps a single canonical <h1> elsewhere. The scroll-to-next
  * chevron and full-viewport default height are also suppressed/relaxed since a
  * hero mid-page shouldn't behave like the top-of-page hero.
+ *
+ * Background: the hero's own background layer is suppressed (showBackground
+ * false) so the section's own SectionWrapper background is used as the backdrop.
  */
 
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
@@ -27,9 +30,6 @@ interface HeroBlockSectionProps {
 
 function str(v: unknown): string | undefined {
   return typeof v === "string" ? v : undefined;
-}
-function num(v: unknown): number | undefined {
-  return typeof v === "number" ? v : undefined;
 }
 function bool(v: unknown): boolean | undefined {
   return typeof v === "boolean" ? v : undefined;
@@ -56,12 +56,16 @@ export default function HeroBlockSection({
     hero_layout: str(content.hero_layout) as Page["hero_layout"],
     // Default to "large" (not the hero's full-viewport default) for a mid-page band.
     hero_height: str(content.hero_height) ?? "large",
-    hero_background_type: str(content.hero_background_type),
-    hero_image: str(content.hero_image),
-    hero_video: str(content.hero_video),
-    hero_image_alt: str(content.hero_image_alt),
-    hero_blur: num(content.hero_blur),
-    hero_overlay_opacity: num(content.hero_overlay_opacity),
+    // No hero background: the section's own SectionWrapper background is the
+    // backdrop (showBackground is false below). Explicitly clear any inherited
+    // page hero media so it can't leak into the media card etc.
+    hero_background_type: undefined,
+    hero_image: undefined,
+    hero_video: undefined,
+    hero_image_alt: undefined,
+    hero_blur: undefined,
+    hero_overlay_opacity: undefined,
+    show_media_card: false,
     hero_shadow_enabled: bool(content.hero_shadow_enabled),
     hero_shadow_intensity: str(content.hero_shadow_intensity),
     hero_title_color: str(content.hero_title_color),
@@ -72,7 +76,6 @@ export default function HeroBlockSection({
     show_hero_tagline: bool(content.show_hero_tagline),
     show_hero_location: bool(content.show_hero_location),
     show_hero_dates: bool(content.show_hero_dates),
-    show_media_card: bool(content.show_media_card),
     show_hero_buttons: bool(content.show_hero_buttons),
     main_cta_label: str(content.main_cta_label),
     main_cta_type: str(content.main_cta_type),
@@ -82,8 +85,7 @@ export default function HeroBlockSection({
     secondary_cta_target: str(content.secondary_cta_target),
   };
 
-  // Effective colors are derived from the synthetic page so the section's own
-  // hero image flows through (heroImage is computed from page.hero_image).
+  // Color tokens (heading/text/primary…) still come from the real page.
   const effectiveColors = useEffectiveColors(heroPage);
 
   return (
@@ -94,6 +96,7 @@ export default function HeroBlockSection({
       sortedSections={page.sections ?? []}
       titleAs={titleAs}
       showScrollIndicator={false}
+      showBackground={false}
       isPreview={isPreview}
     />
   );
