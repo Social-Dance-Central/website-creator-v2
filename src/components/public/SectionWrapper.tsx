@@ -42,6 +42,9 @@ interface SectionWrapperProps {
   cardEffectStyle?: string;
   /** Card chrome style: default (bordered) or borderless */
   cardStyle?: "default" | "borderless";
+  /** Max-width class for the `card` layout's inner container (default "max-w-4xl").
+   *  Widened for content that needs more room, e.g. 4-up pricing on wide screens. */
+  cardMaxWidthClass?: string;
   /** Grid-item span class for card-grid layouts (e.g. "sm:col-span-2"). When set,
    *  the parent CSS Grid owns track sizing so this replaces the fixed width class. */
   gridSpanClass?: string;
@@ -136,6 +139,7 @@ export function SectionWrapper({
   dividerIntensity,
   cardEffectStyle,
   cardStyle = "default",
+  cardMaxWidthClass = "max-w-4xl",
   gridSpanClass,
   gridOverlay,
   isPreview = false,
@@ -267,7 +271,7 @@ export function SectionWrapper({
         >
           {layout === "card" ? (
             <div
-              className={`max-w-4xl mx-auto ${
+              className={`${cardMaxWidthClass} mx-auto ${
                 isBorderless
                   ? "p-4 sm:p-6 md:p-8"
                   : "backdrop-blur-sm border p-4 sm:p-6 md:p-8 hover-lift-effect"

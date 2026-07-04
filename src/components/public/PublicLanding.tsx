@@ -26,6 +26,7 @@ import { SectionRenderer } from "./sections/SectionRenderer";
 import { CardGridRow } from "./CardGridRow";
 import { AddSectionGap } from "./AddSectionGap";
 import { getCardGridColumns, getCardSpan, isSpacerSection } from "@/lib/section-layout-matrix";
+import { pricingCardMaxWidthClass } from "@/lib/public/pricing-layout";
 import { FooterSection } from "./FooterSection";
 import { BottomCTA } from "./BottomCTA";
 import { FloatingCTA } from "./FloatingCTA";
@@ -189,6 +190,7 @@ export function PublicLanding({
         glowColor={toCSS(colors.glow)}
         cardEffectStyle={resolvedPage.card_effect_style}
         cardStyle={isEmpty ? "borderless" : section.card_style}
+        cardMaxWidthClass={section.type === "pricing" ? pricingCardMaxWidthClass(section.content) : undefined}
         isPreview={isPreview}
         onEditSection={onSectionClick}
         entranceClass={getSectionAnimationClass()}
