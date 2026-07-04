@@ -53,16 +53,31 @@ function getButtonStyle(
   gradientStart?: string,
   gradientEnd?: string,
 ): React.CSSProperties {
+  // `--cta-glow` = this button's OWN colour, consumed by the pulseGlow keyframe
+  // (index.css) so the attention-glow tracks the button for every style instead
+  // of the global card `--glow-color`. Mirrors usePublicStyles.getButtonStyle.
   if (buttonStyle === "outline") {
-    return { backgroundColor: "transparent", border: `2px solid ${primaryColor}`, color: primaryColor };
+    return {
+      backgroundColor: "transparent",
+      border: `2px solid ${primaryColor}`,
+      color: primaryColor,
+      "--cta-glow": primaryColor,
+    } as React.CSSProperties;
   }
   if (buttonStyle === "gradient") {
+    const start = gradientStart ?? primaryColor;
     return {
-      background: `linear-gradient(135deg, ${gradientStart ?? primaryColor}, ${gradientEnd ?? primaryColor})`,
+      background: `linear-gradient(135deg, ${start}, ${gradientEnd ?? primaryColor})`,
+      // Size + clip the gradient to the border box so the shared Button's 1px
+      // transparent border doesn't show the gradient's clamped start/end colours
+      // as a frame (see usePublicStyles.getButtonStyle).
+      backgroundClip: "border-box",
+      backgroundOrigin: "border-box",
       color: buttonTextColor,
-    };
+      "--cta-glow": start,
+    } as React.CSSProperties;
   }
-  return { backgroundColor: primaryColor, color: buttonTextColor };
+  return { backgroundColor: primaryColor, color: buttonTextColor, "--cta-glow": primaryColor } as React.CSSProperties;
 }
 
 function getBackgroundStyle(
