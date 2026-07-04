@@ -187,6 +187,8 @@ export function SectionRenderer({
             image={str(c.image)}
             caption={str(c.caption)}
             altText={str(c.altText)}
+            linkType={str(c.linkType)}
+            linkTarget={str(c.linkTarget)}
           />
         );
 
