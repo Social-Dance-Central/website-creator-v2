@@ -29,6 +29,8 @@ interface HeroTextContentProps {
   /** Anchor props for the secondary CTA. */
   secondaryAnchor?: CtaAnchorProps | null;
   aligned?: "left" | "right";
+  /** Heading tag for the title. Defaults to "h1" (page hero). */
+  titleAs?: "h1" | "h2" | "h3" | "p";
   showTitle?: boolean;
   showTagline?: boolean;
   showLocation?: boolean;
@@ -50,6 +52,7 @@ export function HeroTextContent({
   secondaryCtaLabel,
   secondaryAnchor,
   aligned = "left",
+  titleAs = "h1",
   showTitle = true,
   showTagline = true,
   showLocation = true,
@@ -62,7 +65,7 @@ export function HeroTextContent({
     <div className={aligned === "right" ? "text-right" : "text-left"}>
       {page.title && (
         <SafeHtml
-          as="h1"
+          as={titleAs}
           html={parseSimpleMarkdown(page.title)}
           className={`text-4xl md:text-5xl lg:text-6xl font-bold mb-6 drop-shadow-lg ${animClass} ${speedClass} ${showTitle ? "" : "sr-only"}`}
           style={{ fontFamily: `'${fontHeading}', system-ui, sans-serif`, color: headingColor }}

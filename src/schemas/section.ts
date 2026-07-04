@@ -11,6 +11,7 @@ import {
   enhancedGalleryContentSchema,
   formContentSchema,
   galleryContentSchema,
+  heroContentSchema,
   highlightsContentSchema,
   htmlBlockContentSchema,
   imageContentSchema,
@@ -48,6 +49,7 @@ export const sectionTypeSchema = z.enum([
   "html_block",
   "script",
   "shortcode",
+  "hero",
   "empty",
 ]);
 
@@ -118,6 +120,7 @@ export const sectionSchema = z.discriminatedUnion("type", [
   z.object({ ...baseSectionFields, type: z.literal("html_block"), content: htmlBlockContentSchema }),
   z.object({ ...baseSectionFields, type: z.literal("script"), content: scriptContentSchema }),
   z.object({ ...baseSectionFields, type: z.literal("shortcode"), content: shortcodeContentSchema }),
+  z.object({ ...baseSectionFields, type: z.literal("hero"), content: heroContentSchema }),
   z.object({ ...baseSectionFields, type: z.literal("empty"), content: emptyContentSchema }),
 ]);
 

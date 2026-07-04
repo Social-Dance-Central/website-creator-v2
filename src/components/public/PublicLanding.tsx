@@ -76,6 +76,7 @@ function renderContent(
       section={section}
       effectiveColors={colors}
       styleSettings={styleSettings}
+      page={page}
       pageId={page.id}
       pageTitle={toPlainText(page.title)}
       isPreview={isPreview}

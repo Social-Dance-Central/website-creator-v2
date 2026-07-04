@@ -220,6 +220,7 @@ const SectionPage = ({
         section={section}
         effectiveColors={colors}
         styleSettings={styleSettings}
+        page={page ?? undefined}
         pageId={page?.id || ""}
         pageTitle={toPlainText(page?.title)}
         isPreview={isPreview}
