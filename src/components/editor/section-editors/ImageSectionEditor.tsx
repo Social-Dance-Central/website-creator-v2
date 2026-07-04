@@ -22,8 +22,8 @@ export default function ImageSectionEditor({ sectionId, content, onContentChange
   const rawLinkType = str("linkType");
   const linkType = rawLinkType === "" ? NO_LINK : rawLinkType;
 
-  const handleLinkTypeChange = (value: string) => {
-    if (value === NO_LINK) {
+  const handleLinkTypeChange = (value: string | null) => {
+    if (value === NO_LINK || value === null) {
       onContentChange({ linkType: undefined, linkTarget: undefined });
       return;
     }
