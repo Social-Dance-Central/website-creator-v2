@@ -116,19 +116,32 @@ export function usePublicStyles(settings: StyleSettings, colors: StyleColors) {
     }
   }
 
-  /** Returns inline style object for buttons based on button style setting. */
+  /**
+   * Returns inline style object for buttons based on button style setting.
+   *
+   * Also publishes `--cta-glow`: the button's OWN representative colour, consumed
+   * by the `pulseGlow` keyframe (index.css) so the CTA attention-glow always
+   * tracks the button itself — for every style — instead of the global card
+   * `--glow-color`, which used to leak in as a hard, foreign-coloured band.
+   * Solid → accent (the fill); gradient → its start colour; outline → accent
+   * (its border/text). The keyframe softens it with color-mix, so no
+   * style/theme/glow-colour combination shows a harsh halo.
+   */
   function getButtonStyle(): React.CSSProperties {
     if (settings.buttonStyle === "outline") {
+      const accent = toCSS(colors.accent);
       return {
         backgroundColor: "transparent",
-        border: `2px solid ${toCSS(colors.accent)}`,
-        color: toCSS(colors.accent),
-      };
+        border: `2px solid ${accent}`,
+        color: accent,
+        "--cta-glow": accent,
+      } as React.CSSProperties;
     }
     if (settings.buttonStyle === "gradient") {
+      const start = toCSS(colors.buttonGradientStart ?? colors.primary);
       return {
         background: getGradientStyle(
-          toCSS(colors.buttonGradientStart ?? colors.primary),
+          start,
           toCSS(colors.buttonGradientEnd ?? colors.gradientEnd),
         ),
         // Paint the fill under the shared Button's 1px transparent border so it
@@ -136,13 +149,16 @@ export function usePublicStyles(settings: StyleSettings, colors: StyleColors) {
         // bg-clip-padding on the base Button class).
         backgroundClip: "border-box",
         color: colors.buttonText,
-      };
+        "--cta-glow": start,
+      } as React.CSSProperties;
     }
+    const accent = toCSS(colors.accent);
     return {
-      backgroundColor: toCSS(colors.accent),
+      backgroundColor: accent,
       backgroundClip: "border-box",
       color: colors.buttonText,
-    };
+      "--cta-glow": accent,
+    } as React.CSSProperties;
   }
 
   return {

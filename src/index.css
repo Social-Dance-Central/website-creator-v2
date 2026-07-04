@@ -254,11 +254,14 @@
   70% { transform: scale(1); }
 }
 @keyframes pulseGlow {
-  /* Always soften the glow with color-mix so a globally-set `--glow-color`
-     (buildThemeVars sets it on the page root) stays a subtle halo instead of a
-     harsh, opaque band around the CTA. Mirrors the `.card-glow-*` treatment. */
-  0%, 100% { box-shadow: 0 0 20px color-mix(in srgb, var(--glow-color, var(--primary)) 50%, transparent); }
-  50% { box-shadow: 0 0 40px color-mix(in srgb, var(--glow-color, var(--primary)) 80%, transparent); }
+  /* Glow in the button's OWN colour, published per-button as `--cta-glow` by
+     getButtonStyle() (solid → accent, gradient → start, outline → accent). This
+     is NOT the card `--glow-color` (buildThemeVars sets that globally, so it
+     used to leak in as a hard, foreign-coloured band). color-mix keeps it a
+     soft, low-opacity halo, so no button style / theme / glow-colour
+     combination shows a harsh band. Falls back to --accent, then --primary. */
+  0%, 100% { box-shadow: 0 0 16px color-mix(in srgb, var(--cta-glow, var(--accent, var(--primary))) 30%, transparent); }
+  50% { box-shadow: 0 0 30px color-mix(in srgb, var(--cta-glow, var(--accent, var(--primary))) 45%, transparent); }
 }
 @keyframes sdcPulse {
   0%, 100% { opacity: 1; transform: scale(1); }
