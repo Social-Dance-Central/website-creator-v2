@@ -1,0 +1,20 @@
+"$schema" = "https://conductor.build/schemas/settings.repo.schema.json"
+
+# Copy local, gitignored env files into every new workspace so the dev server
+# can boot (server/web/config/env.ts requires SUPABASE_SERVICE_ROLE_KEY at
+# startup). Copies from the repo root workspace's .env / .env.local.
+file_include_globs = ".env*\n"
+
+[scripts]
+# Runs automatically when Conductor creates a new workspace.
+# Installs dependencies from the committed package-lock.json into this
+# worktree's own node_modules (node_modules is gitignored + per-worktree).
+setup = "npm ci"
+
+# Started by the Run button. Source the copied .env (if present), then force
+# PORT to this workspace's assigned port so concurrent workspaces don't collide
+# — the inline PORT overrides any PORT set in .env.
+run = "set -a; [ -f .env ] && . ./.env; set +a; PORT=$CONDUCTOR_PORT npm run dev"
+
+# Each workspace gets its own port range, so multiple can run at once.
+run_mode = "concurrent"
