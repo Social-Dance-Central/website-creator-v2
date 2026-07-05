@@ -26,6 +26,7 @@ import { FooterSection } from "./FooterSection";
 import { CookieConsent } from "./CookieConsent";
 import { NavigationHeader } from "./navigation/NavigationHeader";
 import { PreviewNavProvider } from "./PreviewNavContext";
+import { PublicLanguageProvider } from "./PublicLanguageContext";
 import { BottomCTA } from "./BottomCTA";
 import { FloatingCTA } from "./FloatingCTA";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
@@ -93,7 +94,7 @@ export function SectionPagePreview({
   onCardSpanChange,
 }: SectionPagePreviewProps) {
   // Resolve the page to the selected language (see PublicLanding for details).
-  const { getTranslatedPage } = usePublicLanguage({
+  const { getTranslatedPage, currentLanguage } = usePublicLanguage({
     page: rawPage,
     forcedLanguage: previewLanguage,
   });
@@ -329,6 +330,7 @@ export function SectionPagePreview({
 
   return (
     <PreviewNavProvider value={onPreviewNavigate ?? null}>
+    <PublicLanguageProvider value={currentLanguage}>
     <div
       className="min-h-screen"
       style={{
@@ -422,6 +424,7 @@ export function SectionPagePreview({
         />
       )}
     </div>
+    </PublicLanguageProvider>
     </PreviewNavProvider>
   );
 }
