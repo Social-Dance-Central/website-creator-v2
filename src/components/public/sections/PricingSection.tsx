@@ -5,6 +5,8 @@ import { RichButtonLabel } from "@/components/shared/RichButtonLabel";
 import { buildCtaAnchorProps } from "@/lib/public/cta-link";
 import { usePreviewNav } from "@/components/public/PreviewNavContext";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
+import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { t } from "@/lib/public/ui-strings";
 import { pricingEffectiveColumns } from "@/lib/public/pricing-layout";
 
 interface PricingTier {
@@ -23,11 +25,11 @@ interface PricingSectionProps {
   columns?: number;
 }
 
-function getPeriodLabel(period?: string): string {
+function getPeriodLabel(period: string | undefined, lang: string): string {
   switch (period) {
-    case "month": return "/month";
-    case "year": return "/year";
-    case "event": return "/event";
+    case "month": return t("perMonth", lang);
+    case "year": return t("perYear", lang);
+    case "event": return t("perEvent", lang);
     default: return "";
   }
 }
@@ -59,6 +61,7 @@ const GRID_CLASS: Record<number, string> = {
 export default function PricingSection({ tiers = [], columns }: PricingSectionProps) {
   const previewNavigate = usePreviewNav();
   const previewDoc = usePreviewDocument();
+  const lang = usePublicLanguageCode();
 
   if (!tiers.length) {
     return <p className="text-muted-foreground">No pricing tiers added yet</p>;
@@ -86,7 +89,7 @@ export default function PricingSection({ tiers = [], columns }: PricingSectionPr
         >
           {tier.highlighted && (
             <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-accent text-accent-foreground text-xs font-semibold px-3 py-1 rounded-full">
-              Most Popular
+              {t("mostPopular", lang)}
             </div>
           )}
 
@@ -99,7 +102,7 @@ export default function PricingSection({ tiers = [], columns }: PricingSectionPr
                 {tier.currency ?? "$"}{tier.price ?? 0}
               </span>
               <span className={`text-sm ${tier.highlighted ? "opacity-80" : "text-muted-foreground"}`}>
-                {getPeriodLabel(tier.period)}
+                {getPeriodLabel(tier.period, lang)}
               </span>
             </div>
           </div>

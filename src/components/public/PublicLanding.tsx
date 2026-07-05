@@ -36,6 +36,7 @@ import { CookieConsent } from "./CookieConsent";
 import { NavigationHeader } from "./navigation/NavigationHeader";
 import { HeroSection } from "./hero/HeroSection";
 import { PreviewNavProvider } from "./PreviewNavContext";
+import { PublicLanguageProvider } from "./PublicLanguageContext";
 import { usePreviewDocument } from "./PreviewDocumentContext";
 import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
 
@@ -372,6 +373,7 @@ export function PublicLanding({
 
   return (
     <PreviewNavProvider value={isPreview ? (onPreviewNavigate ?? null) : null}>
+    <PublicLanguageProvider value={currentLanguage}>
     <div
       className="min-h-screen"
       style={{
@@ -484,6 +486,7 @@ export function PublicLanding({
         />
       )}
     </div>
+    </PublicLanguageProvider>
     </PreviewNavProvider>
   );
 }
