@@ -2,9 +2,18 @@ import { describe, it, expect } from "vitest";
 import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import PricingSection from "../PricingSection";
+import { PublicLanguageProvider } from "@/components/public/PublicLanguageContext";
 
 function wrap(ui: React.ReactNode) {
   return render(<MemoryRouter>{ui}</MemoryRouter>);
+}
+
+function wrapLang(ui: React.ReactNode, lang: string) {
+  return render(
+    <MemoryRouter>
+      <PublicLanguageProvider value={lang}>{ui}</PublicLanguageProvider>
+    </MemoryRouter>,
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -90,6 +99,36 @@ describe("PricingSection — highlighted tier", () => {
       <PricingSection tiers={[{ name: "Basic", highlighted: false }]} />,
     );
     expect(queryByText("Most Popular")).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Language-aware UI strings (badge + period label)
+// ---------------------------------------------------------------------------
+describe("PricingSection — translated UI strings", () => {
+  it("renders the badge in the page language", () => {
+    const { getByText, queryByText } = wrapLang(
+      <PricingSection tiers={[{ name: "Pro", highlighted: true, features: [] }]} />,
+      "es",
+    );
+    expect(getByText("Más popular")).toBeTruthy();
+    expect(queryByText("Most Popular")).toBeNull();
+  });
+
+  it("renders the period label in the page language", () => {
+    const { getByText } = wrapLang(
+      <PricingSection tiers={[{ name: "Pro", price: 9, period: "month" }]} />,
+      "es",
+    );
+    expect(getByText("/mes")).toBeTruthy();
+  });
+
+  it("falls back to English with no provider", () => {
+    const { getByText } = wrap(
+      <PricingSection tiers={[{ name: "Pro", price: 9, period: "month", highlighted: true }]} />,
+    );
+    expect(getByText("Most Popular")).toBeTruthy();
+    expect(getByText("/month")).toBeTruthy();
   });
 });
 

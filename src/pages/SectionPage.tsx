@@ -26,6 +26,7 @@ import { getCardGridColumns } from "@/lib/section-layout-matrix";
 import { NavigationHeader } from "@/components/public/navigation/NavigationHeader";
 import { FooterSection } from "@/components/public/FooterSection";
 import { CookieConsent } from "@/components/public/CookieConsent";
+import { PublicLanguageProvider } from "@/components/public/PublicLanguageContext";
 import { BottomCTA } from "@/components/public/BottomCTA";
 import { FloatingCTA } from "@/components/public/FloatingCTA";
 import { FloatingLanguageSwitcher } from "@/components/public/FloatingLanguageSwitcher";
@@ -354,6 +355,7 @@ const SectionPage = ({
   }
 
   return (
+    <PublicLanguageProvider value={currentLanguage}>
     <div
       className="min-h-screen"
       style={{
@@ -459,6 +461,7 @@ const SectionPage = ({
         />
       )}
     </div>
+    </PublicLanguageProvider>
   );
 };
 
