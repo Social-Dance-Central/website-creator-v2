@@ -145,9 +145,11 @@ export default function TicketTailorSection({
     );
   }
 
-  // widget.js renders its narrow mobile layout below its desktop breakpoint, so any aligned
-  // cap must stay well above ~700px. max-w-4xl (896px) keeps the desktop layout in both card
-  // and full-width sections. Auto-margins (not flex) so widget.js can measure a stable width.
+  // TicketTailor's inline widget renders a fixed ~300px-wide <iframe> (its checkout/basket
+  // column), which index.css forces to fill this container (`.ticket-tailor-container` rule)
+  // so it displays big instead of a narrow left-pinned box. These classes then size and
+  // position that now-full-width widget: max-w-4xl caps it and the auto-margins align it
+  // (left/center/right); "none" leaves it full-bleed.
   const alignmentClass =
     alignment === "left"
       ? "max-w-4xl mr-auto"

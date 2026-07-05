@@ -399,6 +399,19 @@
   }
 }
 
+/* TicketTailor inline widget. widget.js injects a fixed ~300px-wide <iframe> (its
+   checkout/basket column) via TicketTailor's own widget.css, so by default it renders as a
+   narrow box pinned to the left of its full-width wrapper. Force it to fill our container so
+   TicketTailor's responsive event page reflows into the full, big widget; width/height stay
+   otherwise managed by widget.js (it posts the correct height for the rendered width). The
+   surrounding `.ticket-tailor-container` (max-w-* + auto-margins) then sizes and aligns it.
+   index.css is exported verbatim, so preview / published / exported sites all match. */
+.ticket-tailor-container .tt-widget-wrapper,
+.ticket-tailor-container .tt-widget iframe {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
 /* Responsive embed containers for HTML Block sections */
 .html-block-content iframe,
 .html-block-content video,
