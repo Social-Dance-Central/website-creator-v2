@@ -283,7 +283,6 @@ export function SectionRenderer({
           <TicketTailorSection
             ticketTailorShortcode={str(c.ticketTailorShortcode)}
             alignment={str(c.ticketTailorAlignment)}
-            isFullWidth={isFullWidth}
           />
         );
 

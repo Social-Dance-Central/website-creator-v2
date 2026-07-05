@@ -52,48 +52,47 @@ describe("TicketTailorSection — valid shortcode", () => {
 });
 
 describe("TicketTailorSection — alignment / width", () => {
-  it("applies the max-w-2xl mx-auto class for center alignment", () => {
+  it("applies the max-w-4xl mx-auto class for center alignment", () => {
     const { container } = render(
       <TicketTailorSection
         ticketTailorShortcode='id="evt123"'
         alignment="center"
       />,
     );
-    const el = container.querySelector(".max-w-2xl.mx-auto");
+    const el = container.querySelector(".max-w-4xl.mx-auto");
     expect(el).not.toBeNull();
   });
 
-  it("applies the max-w-2xl mr-auto class for left alignment", () => {
+  it("applies the max-w-4xl mr-auto class for left alignment", () => {
     const { container } = render(
       <TicketTailorSection
         ticketTailorShortcode='id="evt123"'
         alignment="left"
       />,
     );
-    const el = container.querySelector(".max-w-2xl.mr-auto");
+    const el = container.querySelector(".max-w-4xl.mr-auto");
     expect(el).not.toBeNull();
   });
 
-  it("applies the max-w-2xl ml-auto class for right alignment", () => {
+  it("applies the max-w-4xl ml-auto class for right alignment", () => {
     const { container } = render(
       <TicketTailorSection
         ticketTailorShortcode='id="evt123"'
         alignment="right"
       />,
     );
-    const el = container.querySelector(".max-w-2xl.ml-auto");
+    const el = container.querySelector(".max-w-4xl.ml-auto");
     expect(el).not.toBeNull();
   });
 
-  it("applies no max-width constraint when isFullWidth is true", () => {
+  it("applies no max-width constraint for alignment 'none'", () => {
     const { container } = render(
       <TicketTailorSection
         ticketTailorShortcode='id="evt123"'
-        alignment="center"
-        isFullWidth={true}
+        alignment="none"
       />,
     );
-    // No max-w-2xl should be present
-    expect(container.querySelector(".max-w-2xl")).toBeNull();
+    // "none" → full width, no max-w cap
+    expect(container.querySelector(".max-w-4xl")).toBeNull();
   });
 });

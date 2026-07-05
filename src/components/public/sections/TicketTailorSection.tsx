@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 interface TicketTailorSectionProps {
   ticketTailorShortcode?: string;
   alignment?: string;
-  isFullWidth?: boolean;
 }
 
 interface ParsedTicketTailor {
@@ -86,7 +85,6 @@ function parseTicketTailorInput(input: string): ParsedTicketTailor {
 export default function TicketTailorSection({
   ticketTailorShortcode,
   alignment = "none",
-  isFullWidth = false,
 }: TicketTailorSectionProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -147,14 +145,16 @@ export default function TicketTailorSection({
     );
   }
 
-  const alignmentClass = isFullWidth
-    ? ""
-    : alignment === "left"
-      ? "max-w-2xl mr-auto"
+  // widget.js renders its narrow mobile layout below its desktop breakpoint, so any aligned
+  // cap must stay well above ~700px. max-w-4xl (896px) keeps the desktop layout in both card
+  // and full-width sections. Auto-margins (not flex) so widget.js can measure a stable width.
+  const alignmentClass =
+    alignment === "left"
+      ? "max-w-4xl mr-auto"
       : alignment === "right"
-        ? "max-w-2xl ml-auto"
+        ? "max-w-4xl ml-auto"
         : alignment === "center"
-          ? "max-w-2xl mx-auto"
+          ? "max-w-4xl mx-auto"
           : "";
   const containerClass = `ticket-tailor-container min-h-[400px] w-full ${alignmentClass}`.trim();
 
