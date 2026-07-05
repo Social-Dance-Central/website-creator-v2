@@ -474,7 +474,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - SectionRenderer.tsx — 343 LOC — SectionRenderer
 - ShortcodeSection.tsx — 83 LOC — ShortcodeSection
 - TestimonialsSection.tsx — 168 LOC — TestimonialsSection
-- TicketTailorSection.tsx — 181 LOC — TicketTailorSection
+- TicketTailorSection.tsx — 183 LOC — TicketTailorSection
 - VideoSection.tsx — 78 LOC — VideoSection
 
 ### src/components/public/sections/__tests__/
