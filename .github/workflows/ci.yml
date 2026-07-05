@@ -28,6 +28,9 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
+      - name: Codebase graph freshness
+        run: npm run graph:check
+
       - name: Test with coverage
         run: npm run test:coverage
 
