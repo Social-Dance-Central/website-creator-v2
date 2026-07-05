@@ -74,7 +74,6 @@ export function EditorSidebar({
     storeApi.getState().updatePage(updates);
   };
 
-  const isNonDefaultLanguage = !isDefaultLanguage;
   const currentLang = getLanguageByCode(currentLanguage);
 
   // Handle focus request: switch to Sections tab and scroll to the section card
@@ -100,17 +99,21 @@ export function EditorSidebar({
 
   return (
     <div className="w-full h-full border-r bg-card flex flex-col min-w-0 max-w-full overflow-x-hidden">
-      {/* Language indicator bar */}
-      {isNonDefaultLanguage && currentLang && (
-        <div className="shrink-0 px-4 py-2 bg-primary/10 border-b flex items-center justify-between">
+      {/* Language indicator bar — always visible so the active editing language is clear */}
+      {currentLang && (
+        <div
+          className={`shrink-0 px-4 py-2 border-b flex items-center justify-between ${
+            isDefaultLanguage ? "bg-muted/50" : "bg-primary/10"
+          }`}
+        >
           <span className="text-sm flex items-center gap-2">
             <LanguageFlag language={currentLang} className="text-lg" />
             <span>
               Editing in <strong>{currentLang.nativeName}</strong>
             </span>
           </span>
-          <Badge variant="outline" className="text-xs">
-            Translation
+          <Badge variant={isDefaultLanguage ? "secondary" : "outline"} className="text-xs">
+            {isDefaultLanguage ? "Default" : "Translation"}
           </Badge>
         </div>
       )}
