@@ -112,8 +112,8 @@ export default function HeroSectionEditor({
   sections = [],
 }: HeroSectionEditorProps) {
   const uploadPageId = pageId ?? sectionId;
-  const str = (k: string): string => (typeof content[k] === "string" ? (content[k] as string) : "");
-  const boolV = (k: string, d: boolean): boolean => (typeof content[k] === "boolean" ? (content[k] as boolean) : d);
+  const str = (k: string): string => (typeof content[k] === "string" ? content[k] : "");
+  const boolV = (k: string, d: boolean): boolean => (typeof content[k] === "boolean" ? content[k] : d);
 
   const set = (updates: Record<string, unknown>) => { onContentChange(updates); };
 
