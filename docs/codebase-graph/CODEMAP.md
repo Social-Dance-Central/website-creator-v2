@@ -85,7 +85,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### scripts/
 
-- graphify.ts — 406 LOC — (no exports)
+- graphify.ts — 409 LOC — (no exports)
 - new-section.ts — 148 LOC — (no exports)
 
 ### server/shared/
