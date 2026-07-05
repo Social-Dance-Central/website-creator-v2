@@ -74,6 +74,9 @@ function resolveSpecifier(spec: string, fromFile: string, fileSet: Set<string>):
   let base: string;
   if (spec.startsWith("@/")) {
     base = path.join(ROOT, "src", spec.slice(2));
+  } else if (spec.startsWith("@shared/")) {
+    // tsconfig.app.json: "@shared/*" -> "./server/shared/*"
+    base = path.join(ROOT, "server", "shared", spec.slice("@shared/".length));
   } else if (spec.startsWith(".")) {
     base = path.resolve(path.dirname(fromFile), spec);
   } else {
