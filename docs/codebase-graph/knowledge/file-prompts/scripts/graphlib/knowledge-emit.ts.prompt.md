@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/knowledge-emit.ts",
   "purpose": "Compile the final knowledge graph from structural scan results and agent-authored prompt META/SEMANTIC, then emit sharded graph JSON, prompt files, STALENESS.md, and ratchet.json under docs/codebase-graph/knowledge/.",
   "confidence": "verified",
-  "reviewed_hash": "eaa8bfd38ce6",
+  "reviewed_hash": "63805d1164d9",
   "symbols": {
     "buildKnowledge": {
       "purpose": "Orchestrate the 8-phase knowledge build: load prompts, compile nodes, merge edges, validate, render prompts, delete orphans, emit graph parts + index, and write staleness report + ratchet.",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/knowledge-emit.ts" language="ts" loc="605" blast_radius="medium" current_hash="eaa8bfd38ce6" review_status="verified">
+<file_context path="scripts/graphlib/knowledge-emit.ts" language="ts" loc="610" blast_radius="medium" current_hash="63805d1164d9" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -65,13 +65,13 @@ Compile the final knowledge graph from structural scan results and agent-authore
 <!-- AUTO:BEGIN owns -->
 - [fn] fileOf (line 74) — Extract the file path from a node id by splitting at '::' and taking the first segment. [verified]
 - [fn] buildKnowledge (line 81, exported) — Orchestrate the 8-phase knowledge build: load prompts, compile nodes, merge edges, validate, render prompts, delete orphans, emit graph parts + index, and write staleness report + ratchet. [verified]
-- [fn] edgeLines (line 430) — Render sorted, deduplicated edge bullets for a prompt's depends_on or depended_on_by section, truncating at 40 lines. [verified]
-- [fn] computeAutoSections (line 456) — Derive all AUTO span content (owns, dependsOn, dependedOnBy, sharedState, testFiles, etc.) for a single file node from its scan results. [verified]
-- [fn] serializeNode (line 515) — Serialize a KGNode to a JSON string with fixed key order for deterministic committed output. [verified]
-- [fn] serializeEdge (line 526) — Serialize a KGEdge to a JSON string with fixed key order for deterministic committed output. [verified]
-- [fn] countBy (line 537) — Group an array by a string key function and return sorted count map. [verified]
-- [fn] normalizeStampPath (line 546) — Resolve a --stamp argument to a repo-relative POSIX path regardless of whether it was passed as absolute or relative. [verified]
-- [fn] renderStaleness (line 566) — Render the STALENESS.md markdown report from stale/unreviewed/orphan counts and ratchet allowances. [verified]
+- [fn] edgeLines (line 435) — Render sorted, deduplicated edge bullets for a prompt's depends_on or depended_on_by section, truncating at 40 lines. [verified]
+- [fn] computeAutoSections (line 461) — Derive all AUTO span content (owns, dependsOn, dependedOnBy, sharedState, testFiles, etc.) for a single file node from its scan results. [verified]
+- [fn] serializeNode (line 520) — Serialize a KGNode to a JSON string with fixed key order for deterministic committed output. [verified]
+- [fn] serializeEdge (line 531) — Serialize a KGEdge to a JSON string with fixed key order for deterministic committed output. [verified]
+- [fn] countBy (line 542) — Group an array by a string key function and return sorted count map. [verified]
+- [fn] normalizeStampPath (line 551) — Resolve a --stamp argument to a repo-relative POSIX path regardless of whether it was passed as absolute or relative. [verified]
+- [fn] renderStaleness (line 571) — Render the STALENESS.md markdown report from stale/unreviewed/orphan counts and ratchet allowances. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

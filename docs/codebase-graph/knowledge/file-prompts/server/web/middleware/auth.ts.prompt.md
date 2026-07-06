@@ -8,6 +8,14 @@
   "confidence": "verified",
   "reviewed_hash": "e3966d2726db",
   "symbols": {
+    "createServiceRoleClient": {
+      "purpose": "Create a Supabase client with the service-role key (bypasses RLS) for admin-role lookups; throws if the key is missing.",
+      "confidence": "verified"
+    },
+    "createTokenValidationClient": {
+      "purpose": "Create a per-request anon-key Supabase client used to validate the Bearer token via getUser.",
+      "confidence": "verified"
+    },
     "requireAdmin": {
       "purpose": "Require requireAuth to have run first, then query user_roles via the service-role client and respond 403 or 500 if the admin row is absent.",
       "confidence": "verified"
@@ -36,8 +44,8 @@ Two Supabase clients are created on every request (not cached): one anon-key cli
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] createTokenValidationClient (line 5) — (purpose not filled) [heuristic]
-- [fn] createServiceRoleClient (line 12) — (purpose not filled) [heuristic]
+- [fn] createTokenValidationClient (line 5) — Create a per-request anon-key Supabase client used to validate the Bearer token via getUser. [verified]
+- [fn] createServiceRoleClient (line 12) — Create a Supabase client with the service-role key (bypasses RLS) for admin-role lookups; throws if the key is missing. [verified]
 - [fn] requireAuth (line 19, exported) — Validate a Bearer token via Supabase getUser, attach {id, email} to req.user, or respond 401. [verified]
 - [fn] requireAdmin (line 52, exported) — Require requireAuth to have run first, then query user_roles via the service-role client and respond 403 or 500 if the admin row is absent. [verified]
 <!-- AUTO:END owns -->

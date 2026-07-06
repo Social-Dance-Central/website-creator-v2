@@ -16,6 +16,10 @@
       "purpose": "Generate a 600-second presigned PUT URL for a direct browser-to-R2 upload, returning uploadUrl, publicUrl, and key.",
       "confidence": "verified"
     },
+    "getClient": {
+      "purpose": "Lazily create and cache the module-level S3 client for R2 (singleton).",
+      "confidence": "verified"
+    },
     "getMediaObject": {
       "purpose": "Download an R2 object into memory as a Buffer plus optional content-type.",
       "confidence": "verified"
@@ -51,6 +55,10 @@
     "r2MediaStatus": {
       "purpose": "Return a non-secret diagnostics snapshot (configured flag, bucket name, publicUrl, per-var booleans) for the /health endpoint.",
       "confidence": "verified"
+    },
+    "sanitizeFilename": {
+      "purpose": "Replace any character outside [a-zA-Z0-9._-] to form an R2-safe object-key segment.",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -74,8 +82,8 @@ Reads env vars at module-load time into module-level consts; the lazy S3Client s
 <!-- AUTO:BEGIN owns -->
 - [fn] isR2MediaConfigured (line 45, exported) — Return true only when R2_ENDPOINT, R2_ACCESS_KEY, and R2_SECRET_KEY are all set. [verified]
 - [fn] r2MediaStatus (line 57, exported) — Return a non-secret diagnostics snapshot (configured flag, bucket name, publicUrl, per-var booleans) for the /health endpoint. [verified]
-- [fn] getClient (line 79) — (purpose not filled) [heuristic]
-- [fn] sanitizeFilename (line 99) — (purpose not filled) [heuristic]
+- [fn] getClient (line 79) — Lazily create and cache the module-level S3 client for R2 (singleton). [verified]
+- [fn] sanitizeFilename (line 99) — Replace any character outside [a-zA-Z0-9._-] to form an R2-safe object-key segment. [verified]
 - [fn] generateMediaUploadUrl (line 111, exported) — Generate a 600-second presigned PUT URL for a direct browser-to-R2 upload, returning uploadUrl, publicUrl, and key. [verified]
 - [fn] isAllowedMigrateContentType (line 144) — True for a MIME type we're willing to store. [docstring]
 - [fn] ssrfBlockReason (line 162) — Reject non-`https` URLs and hosts that resolve to the local machine or a private network. [docstring]

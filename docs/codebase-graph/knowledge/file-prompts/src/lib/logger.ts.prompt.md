@@ -8,6 +8,10 @@
   "confidence": "verified",
   "reviewed_hash": "c3a020635d18",
   "symbols": {
+    "formatMessage": {
+      "purpose": "Format a log line as `[LEVEL] message {json context}` — the shape log-scraping relies on.",
+      "confidence": "verified"
+    },
     "logger": {
       "purpose": "Singleton object with debug/info/warn/error methods; debug is suppressed outside import.meta.env.DEV.",
       "confidence": "verified"
@@ -31,7 +35,7 @@ Expose a structured console logger that gates debug output to DEV mode and forma
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] formatMessage (line 5) — (purpose not filled) [heuristic]
+- [fn] formatMessage (line 5) — Format a log line as `[LEVEL] message {json context}` — the shape log-scraping relies on. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

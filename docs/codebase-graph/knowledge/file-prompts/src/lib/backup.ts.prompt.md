@@ -20,6 +20,18 @@
       "purpose": "fn",
       "confidence": "verified"
     },
+    "getBackupKey": {
+      "purpose": "Build the localStorage key `sdc_backup_<pageId>_<index>` for one backup slot.",
+      "confidence": "verified"
+    },
+    "getCurrentIndex": {
+      "purpose": "Read the current ring-buffer slot index from localStorage, returning 0 on absence or storage errors.",
+      "confidence": "verified"
+    },
+    "getIndexKey": {
+      "purpose": "Build the localStorage key `sdc_backup_index_<pageId>` holding the current ring-buffer slot index.",
+      "confidence": "verified"
+    },
     "getLatestBackup": {
       "purpose": "fn",
       "confidence": "verified"
@@ -52,9 +64,9 @@ Persist and retrieve rotating full-page snapshots in localStorage, with legacy s
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] normalizeBackup (line 34) — Older backups only stored `sections` (no full `page`). [docstring]
-- [fn] getBackupKey (line 41) — (purpose not filled) [heuristic]
-- [fn] getIndexKey (line 45) — (purpose not filled) [heuristic]
-- [fn] getCurrentIndex (line 49) — (purpose not filled) [heuristic]
+- [fn] getBackupKey (line 41) — Build the localStorage key `sdc_backup_<pageId>_<index>` for one backup slot. [verified]
+- [fn] getIndexKey (line 45) — Build the localStorage key `sdc_backup_index_<pageId>` holding the current ring-buffer slot index. [verified]
+- [fn] getCurrentIndex (line 49) — Read the current ring-buffer slot index from localStorage, returning 0 on absence or storage errors. [verified]
 - [fn] saveBackup (line 58, exported) — fn [verified]
 - [fn] getLatestBackup (line 81, exported) — fn [verified]
 - [fn] getAllBackups (line 102, exported) — fn [verified]

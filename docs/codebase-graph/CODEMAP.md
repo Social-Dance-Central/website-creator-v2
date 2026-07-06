@@ -90,7 +90,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### scripts/graphlib/
 
-- knowledge-emit.ts — 605 LOC — BuildOptions, BuildOutcome, buildKnowledge
+- knowledge-emit.ts — 610 LOC — BuildOptions, BuildOutcome, buildKnowledge
 - prompts.ts — 490 LOC — KNOWLEDGE_DIR_REL, PROMPTS_DIR_REL, promptPathFor, scaffoldMeta, normalizeMeta, serializeMeta, ParsedPrompt, parsePromptFile, AutoSections, renderPromptFile, +4 more
 - scan.ts — 600 LOC — createPrograms, extractSymbolNodes, detectGlobals, extractFileEdges, extractEndpoints, scanKnowledge
 - shared-state.ts — 104 LOC — SharedStateEntry, SHARED_STATE_REGISTRY, DetectedGlobal, SharedStateResult, deriveSharedState

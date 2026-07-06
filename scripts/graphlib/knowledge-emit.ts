@@ -149,7 +149,9 @@ export function buildKnowledge(structural: StructuralResult, scan: ScanResult, o
   const symbolNodes = overrideSymbols(scan.symbolNodes);
   const endpointNodes = overrideSymbols(scan.endpointNodes);
 
-  // Orphan META.symbols keys (symbol vanished from the scan) — reported, kept in META.
+  // Orphan META.symbols keys — reported, kept in META. Names that match a
+  // structural EXPORT (const/type/interface — kinds the scanner doesn't emit
+  // as symbol nodes) are legitimate documentation, not orphans.
   const knownChildNames = new Map<string, Set<string>>();
   for (const n of [...scan.symbolNodes, ...scan.endpointNodes]) {
     const filePart = fileOf(n.id);
@@ -157,9 +159,12 @@ export function buildKnowledge(structural: StructuralResult, scan: ScanResult, o
     set.add(n.id.slice(filePart.length + 2));
     knownChildNames.set(filePart, set);
   }
+  const exportedNames = new Map(structural.nodes.map((n) => [n.path, new Set(n.exports.map((e) => e.name))]));
   for (const [p, state] of prompts) {
     for (const name of Object.keys(state.meta.symbols)) {
-      if (!knownChildNames.get(p)?.has(name)) orphanSymbols.push(`${p} :: ${name}`);
+      if (!knownChildNames.get(p)?.has(name) && !exportedNames.get(p)?.has(name)) {
+        orphanSymbols.push(`${p} :: ${name}`);
+      }
     }
   }
   orphanSymbols.sort();
