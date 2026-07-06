@@ -85,18 +85,22 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### scripts/
 
-- graphify.ts — 32 LOC — (no exports)
+- graphify.ts — 67 LOC — (no exports)
 - new-section.ts — 148 LOC — (no exports)
 
 ### scripts/graphlib/
 
+- knowledge-emit.ts — 605 LOC — BuildOptions, BuildOutcome, buildKnowledge
+- prompts.ts — 490 LOC — KNOWLEDGE_DIR_REL, PROMPTS_DIR_REL, promptPathFor, scaffoldMeta, normalizeMeta, serializeMeta, ParsedPrompt, parsePromptFile, AutoSections, renderPromptFile, +4 more
 - scan.ts — 572 LOC — createPrograms, extractSymbolNodes, detectGlobals, extractFileEdges, extractEndpoints, scanKnowledge
 - shared-state.ts — 104 LOC — SharedStateEntry, SHARED_STATE_REGISTRY, DetectedGlobal, SharedStateResult, deriveSharedState
 - structural.ts — 411 LOC — ROOT, OUT_DIR, ExportEntry, ImportEntry, FileNode, rel, getOrCreate, collectFiles, resolveSpecifier, lineOf, +8 more
 - types.ts — 103 LOC — NodeType, Relationship, Criticality, Confidence, KGNode, KGEdge, ReviewStatus, PromptMeta, SEMANTIC_SPAN_IDS, SemanticSpanId, +2 more
+- validate.ts — 99 LOC — ValidationResult, validateKnowledge, findCycles
 
 ### scripts/graphlib/__tests__/
 
+- prompts.test.ts 🧪 — 165 LOC — (no exports)
 - scan.test.ts 🧪 — 343 LOC — (no exports)
 - shared-state.test.ts 🧪 — 75 LOC — (no exports)
 
