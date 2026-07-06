@@ -4,23 +4,37 @@
 ```json
 {
   "path": "server/shared/env.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Declare and export Zod schemas for server environment variables shared by the web server and export worker.",
+  "confidence": "verified",
+  "reviewed_hash": "844b3e714d92",
+  "symbols": {
+    "baseEnvSchema": {
+      "purpose": "Zod schema for environment variables common to all server processes (NODE_ENV, Supabase, Sentry).",
+      "confidence": "verified"
+    },
+    "WorkerEnv": {
+      "purpose": "Inferred TypeScript type for the fully-parsed worker environment.",
+      "confidence": "verified"
+    },
+    "workerEnvSchema": {
+      "purpose": "Zod schema extending baseEnvSchema with worker-specific variables (DB, R2, GitHub App, Resend).",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/env.ts" language="ts" loc="34" blast_radius="medium" current_hash="844b3e714d92" review_status="unreviewed">
+<file_context path="server/shared/env.ts" language="ts" loc="34" blast_radius="medium" current_hash="844b3e714d92" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Declare and export Zod schemas for server environment variables shared by the web server and export worker.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+`workerEnvSchema` extends `baseEnvSchema` with worker-only variables. GitHub App variables (GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY, GITHUB_APP_INSTALLATION_ID) are `.optional()` here because the worker boots and runs exports without them; they are validated at runtime inside `github-auth.ts` only when the push-to-GitHub step runs. `VITE_SUPABASE_PUBLISHABLE_KEY` is the anon/publishable key — it is safe to embed in exported sites and is explicitly NOT the service role key.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -54,6 +68,10 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `VITE_SUPABASE_PUBLISHABLE_KEY` is the anon/publishable key only — the service role key must never appear in `baseEnvSchema` or any client-visible schema.
+- `optionalUrl` preprocesses empty strings to `undefined` before URL validation, so `""` does not fail the `z.string().url()` check (required for Railway/Docker environments that set env vars to empty strings by default).
+- `workerEnvSchema` extends `baseEnvSchema` — all base fields are present in the worker's parsed env. Adding a new shared field belongs in `baseEnvSchema`; worker-only fields go in the `.extend({})` block.
+- GitHub App env vars are `.optional()` intentionally: the worker boots and runs exports without them; presence is checked at call time in `github-auth.ts`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -67,6 +85,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No dedicated test file covers this file directly. Validate env parsing changes by running the worker startup locally with a representative `.env` and confirming Zod parse succeeds. Schema regressions surface immediately at worker boot.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -81,6 +100,7 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+Adding or removing env var fields affects every consumer that destructures the parsed env object. Check `server/worker/config/env.ts` and `server/worker/index.ts` (listed in depended_on_by) before changing field names or optionality. Do not add secrets or service-role keys to `baseEnvSchema`.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

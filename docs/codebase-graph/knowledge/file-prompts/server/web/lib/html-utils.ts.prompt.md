@@ -4,30 +4,40 @@
 ```json
 {
   "path": "server/web/lib/html-utils.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Provide HTML-escaping and form-field formatting utilities for building XSS-safe notification emails from submitted form data.",
+  "confidence": "verified",
+  "reviewed_hash": "56f24fe3381c",
+  "symbols": {
+    "escapeHtml": {
+      "purpose": "Escape the five HTML-special characters (&, <, >, \", ') to their entity equivalents.",
+      "confidence": "verified"
+    },
+    "formatFieldValue": {
+      "purpose": "Format a submitted form field value as a display string, handling checkbox arrays, date formatting, file objects, and a String() fallback.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/web/lib/html-utils.ts" language="ts" loc="65" blast_radius="medium" current_hash="56f24fe3381c" review_status="unreviewed">
+<file_context path="server/web/lib/html-utils.ts" language="ts" loc="65" blast_radius="medium" current_hash="56f24fe3381c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provide HTML-escaping and form-field formatting utilities for building XSS-safe notification emails from submitted form data.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Ported from `oldeditor/server/lib/htmlUtils.ts` to keep v2 form-submission emails identical to v1. `formatFieldValue` intentionally calls `String()` as the final fallback — for plain objects this yields `"[object Object]"`, matching v1 behavior that tests assert. The eslint-disable comments on the checkbox and date branches are intentional: the linter sees the types as always-truthy, but `false`/`""` legitimately arrive at runtime from form submissions.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] escapeHtml (line 11, exported) — Escape HTML to prevent XSS in email content. [docstring]
-- [fn] formatFieldValue (line 23, exported) — Format a submitted field value for email display. [docstring]
+- [fn] escapeHtml (line 11, exported) — Escape the five HTML-special characters (&, <, >, ", ') to their entity equivalents. [verified]
+- [fn] formatFieldValue (line 23, exported) — Format a submitted form field value as a display string, handling checkbox arrays, date formatting, file objects, and a String() fallback. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -55,11 +65,15 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `escapeHtml` escapes exactly five characters in this order: `&` → `&amp;`, `<` → `&lt;`, `>` → `&gt;`, `"` → `&quot;`, `'` → `&#039;`. The ampersand must be replaced first to avoid double-escaping.
+- `formatFieldValue` must preserve v1 behavior exactly: `String()` fallback for all unrecognized types (including plain objects → `"[object Object]"`), empty-string date values fall through to `String()` coercion rather than `new Date()`, checkbox non-array values use boolean coercion.
+- Both functions are pure and stateless — no side effects, no imports.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 11–18 (`escapeHtml`): the `&` replacement must remain first. If the order is changed, already-escaped sequences like `&amp;` will be double-escaped to `&amp;amp;`.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -68,6 +82,7 @@
 - server/web/lib/__tests__/html-utils.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run server/web/lib/__tests__/html-utils.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -82,6 +97,7 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+v1 parity is a hard constraint — do not change `formatFieldValue` fallback behavior or `escapeHtml` escape order without updating the test suite to reflect the new contract and confirming no live form-submission emails regress.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

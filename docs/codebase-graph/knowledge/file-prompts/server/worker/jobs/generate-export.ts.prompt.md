@@ -4,35 +4,78 @@
 ```json
 {
   "path": "server/worker/jobs/generate-export.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
-  "edges_extra": [],
+  "purpose": "Orchestrate the full export pipeline for a page: fetch page data via service-role RPC, generate a Vite webapp, upload files to R2, zip them, and optionally chain a push-to-github job.",
+  "confidence": "verified",
+  "reviewed_hash": "b29bbd84217e",
+  "symbols": {
+    "getR2PublicUrl": {
+      "purpose": "Resolve the public base URL for R2 download links (R2_MEDIA_BUCKET_PUBLIC_URL → R2_PUBLIC_URL → SDC default)",
+      "confidence": "verified"
+    },
+    "getSupabaseServiceClient": {
+      "purpose": "Return a Supabase service-role client from env; throws if not configured",
+      "confidence": "verified"
+    },
+    "handleGenerateExport": {
+      "purpose": "pg-boss job handler: queued → generating → generated (→ push-to-github if targetRepo set) or failed",
+      "confidence": "verified"
+    },
+    "isR2Available": {
+      "purpose": "Return true when R2_ENDPOINT, R2_ACCESS_KEY, and R2_SECRET_KEY are all set",
+      "confidence": "verified"
+    },
+    "toExportFiles": {
+      "purpose": "Convert InMemoryFile[] + DiskFile[] to ExportFile[] (base64-encodes media from disk) for the GitHub push job",
+      "confidence": "verified"
+    },
+    "uploadDiskFileToR2": {
+      "purpose": "Read a DiskFile from disk and PUT it to R2 under exports/{jobId}/{path}; returns the R2 key",
+      "confidence": "verified"
+    },
+    "uploadFileToR2": {
+      "purpose": "Stream a single InMemoryFile to R2 under exports/{jobId}/{path}; returns the R2 key",
+      "confidence": "verified"
+    }
+  },
+  "edges_extra": [
+    {
+      "target": "server/worker/services/job-status.ts",
+      "relationship": "shares_data_with",
+      "criticality": "high",
+      "note": "Both read/write the export_jobs Supabase table; status column transitions: queued→generating→generated→done|failed"
+    },
+    {
+      "target": "server/worker/services/zip-generator.ts",
+      "relationship": "calls",
+      "criticality": "medium",
+      "note": "createZipFromFiles produces site.zip at exports/{jobId}/site.zip in R2; download URL stored in manifest.downloadUrl"
+    }
+  ],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-export.ts" language="ts" loc="350" blast_radius="medium" current_hash="b29bbd84217e" review_status="unreviewed">
+<file_context path="server/worker/jobs/generate-export.ts" language="ts" loc="350" blast_radius="high" current_hash="b29bbd84217e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Orchestrate the full export pipeline for a page: fetch page data via service-role RPC, generate a Vite webapp, upload files to R2, zip them, and optionally chain a push-to-github job.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_jobs row for page_id+target_repo, (3) call get_full_page_service RPC (service-role bypasses RLS), (4) fetch published blog_posts (optional, caught), (5) generateWebapp into tmpdir, (6) batch-upload InMemoryFiles to R2 (BATCH_SIZE=10), (7) batch-upload DiskFiles (media) to R2, (7b) createZipFromFiles → site.zip key → downloadUrl, (8) updateJobStatus→generated with manifest, (9) if targetRepo: create a new pg-boss instance, createQueue, send push-to-github, stop.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getSupabaseServiceClient (line 15) — (purpose not filled) [heuristic]
-- [fn] isR2Available (line 24) — (purpose not filled) [heuristic]
-- [fn] getR2PublicUrl (line 33) — Public base URL for download links. [docstring]
-- [fn] uploadFileToR2 (line 47) — Stream a single InMemoryFile to R2 (or log path if R2 unavailable). [docstring]
-- [fn] uploadDiskFileToR2 (line 101) — Upload a DiskFile (binary media) to R2. [docstring]
-- [fn] toExportFiles (line 149) — Convert generated webapp output into the `ExportFile[]` shape the GitHub push expects. [docstring]
-- [fn] handleGenerateExport (line 167, exported) — (purpose not filled) [heuristic]
+- [fn] getSupabaseServiceClient (line 15) — Return a Supabase service-role client from env; throws if not configured [verified]
+- [fn] isR2Available (line 24) — Return true when R2_ENDPOINT, R2_ACCESS_KEY, and R2_SECRET_KEY are all set [verified]
+- [fn] getR2PublicUrl (line 33) — Resolve the public base URL for R2 download links (R2_MEDIA_BUCKET_PUBLIC_URL → R2_PUBLIC_URL → SDC default) [verified]
+- [fn] uploadFileToR2 (line 47) — Stream a single InMemoryFile to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
+- [fn] uploadDiskFileToR2 (line 101) — Read a DiskFile from disk and PUT it to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
+- [fn] toExportFiles (line 149) — Convert InMemoryFile[] + DiskFile[] to ExportFile[] (base64-encodes media from disk) for the GitHub push job [verified]
+- [fn] handleGenerateExport (line 167, exported) — pg-boss job handler: queued → generating → generated (→ push-to-github if targetRepo set) or failed [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -42,6 +85,7 @@
 - -> server/shared/page-adapter.ts::rpcResponseToAppPage (calls, medium)
 - -> server/worker/services/job-status.ts::updateJobStatus (calls, medium)
 - -> server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
+- -> server/worker/services/zip-generator.ts (calls, medium) — createZipFromFiles produces site.zip at exports/{jobId}/site.zip in R2; download URL stored in manifest.downloadUrl
 - -> server/worker/services/zip-generator.ts::createZipFromFiles (calls, medium)
 - -> server/shared/page-adapter.ts (imports, medium)
 - -> server/shared/types.ts (imports, medium)
@@ -63,17 +107,29 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> server/worker/services/job-status.ts (high) — Both read/write the export_jobs Supabase table; status column transitions: queued→generating→generated→done|failed
+- shares_data_with <- server/worker/services/job-status.ts (high) — Both operate on the export_jobs table; generate-export drives queued→generating→generated→failed transitions
 <!-- AUTO:END shared_state -->
 </shared_state>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- R2 key format: `exports/{jobId}/{file.path}` for both InMemoryFiles and DiskFiles; zip key: `exports/{jobId}/site.zip`.
+- Status machine (export_jobs table): queued → generating → generated → done|failed. The `pushing` state is written by the downstream push-to-github job, not here.
+- `supabaseAnonKey` (VITE_SUPABASE_PUBLISHABLE_KEY) is embedded in the exported site; the service-role key MUST NOT be passed to generateWebapp.
+- Blog posts are always fetched as a separate query after the RPC (blog_posts: [] is injected into the RpcFullPage stub) because the service RPC does not return them.
+- Upload failures per-file are caught and logged (error swallowed), but the job still proceeds to generated; only total generation failure escalates to `failed` (improvement-plan B6: asymmetry between per-file swallow and job-level rethrow).
+- pg-boss is instantiated ad-hoc (new PgBoss + start + send + stop) to enqueue push-to-github; this is a fresh connection per job, not the shared boss instance.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 263–270 (upload loop): per-file upload errors are caught and swallowed — a partially-uploaded export will still reach `generated` status, giving no signal that files are missing (improvement-plan B6).
+- Lines 101–140 (uploadDiskFileToR2): `readFileSync(file.diskPath)` is synchronous I/O on the event loop inside an async function; for large media files this blocks the Node.js thread (improvement-plan B4).
+- Lines 118–140 (uploadFileToR2, line 63–66): base64 content is decoded into a Buffer in memory before upload; very large files could spike RSS.
+- Lines 331–337 (pg-boss ad-hoc): creates a fresh PgBoss connection for each job, paying full connect+start overhead; also `createQueue` is idempotent but the stop() call may race if pg-boss drains in-flight work.
+- Line 183 (jobErr): `jobErr` is accessed unconditionally in the error string but TypeScript types it as `{ message: string } | null` — if `jobErr` is null (which is possible when data is missing for other reasons), this will throw a secondary TypeError and obscure the root cause.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -82,6 +138,7 @@
 - server/worker/jobs/__tests__/generate-export.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run server/worker/jobs/__tests__/generate-export.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

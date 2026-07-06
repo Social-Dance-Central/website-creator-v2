@@ -4,21 +4,37 @@
 ```json
 {
   "path": "src/components/editor/BackupIndicator.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
-  "edges_extra": [],
+  "purpose": "Display a Cloud/CloudOff icon with relative-time label in the editor toolbar showing local backup status.",
+  "confidence": "verified",
+  "reviewed_hash": "ba469a1e59ec",
+  "symbols": {
+    "BackupIndicator": {
+      "purpose": "Toolbar widget: shows green Cloud when lastBackupTime is set, refreshes label every 30 s via setInterval, renders tooltip with storage hint.",
+      "confidence": "verified"
+    },
+    "relativeTime": {
+      "purpose": "Converts a Date to a human-readable relative string (just now / Xm ago / Xh ago / Xd ago) without date-fns.",
+      "confidence": "verified"
+    }
+  },
+  "edges_extra": [
+    {
+      "target": "src/components/editor/BackupRecoveryDialog.tsx",
+      "relationship": "shares_data_with",
+      "criticality": "low",
+      "note": "Both components surface data written by useAutoBackup to localStorage under key prefix sdc_backup_{pageId}_{index}; indicator shows last-written time, dialog reads the full entry."
+    }
+  ],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/BackupIndicator.tsx" language="tsx" loc="68" blast_radius="medium" current_hash="ba469a1e59ec" review_status="unreviewed">
+<file_context path="src/components/editor/BackupIndicator.tsx" language="tsx" loc="68" blast_radius="medium" current_hash="ba469a1e59ec" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Display a Cloud/CloudOff icon with relative-time label in the editor toolbar showing local backup status.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +42,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] relativeTime (line 23) — (purpose not filled) [heuristic]
-- [fn] BackupIndicator (line 33, exported) — (purpose not filled) [heuristic]
+- [fn] relativeTime (line 23) — Converts a Date to a human-readable relative string (just now / Xm ago / Xh ago / Xd ago) without date-fns. [verified]
+- [fn] BackupIndicator (line 33, exported) — Toolbar widget: shows green Cloud when lastBackupTime is set, refreshes label every 30 s via setInterval, renders tooltip with storage hint. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -53,17 +69,23 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/editor/BackupRecoveryDialog.tsx (low) — Both components surface data written by useAutoBackup to localStorage under key prefix sdc_backup_{pageId}_{index}; indicator shows last-written time, dialog reads the full entry.
+- shares_data_with <- src/components/editor/BackupRecoveryDialog.tsx (low) — Both components surface data written by useAutoBackup to localStorage under key prefix sdc_backup_{pageId}_{index}; dialog reads the full BackupEntry, indicator shows last-written time.
 <!-- AUTO:END shared_state -->
 </shared_state>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- The 30-second refresh interval is only active when lastBackupTime is non-null; no interval leaks when there is no backup.
+- relativeTime has no dependency on date-fns; thresholds are: <45 s → "just now", <60 min → "Xm ago", <24 h → "Xh ago", else "Xd ago".
+- Component is purely display-only: it receives lastBackupTime as a prop (from useAutoBackup via EditorLayout/EditorToolbar) and does not read localStorage directly.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 37-41: setInterval tick uses a dummy state counter (setTick) to force re-render — this is intentional but fragile; any memoization of the parent that suppresses re-renders will cause the label to go stale.
+- Line 39: interval period is 30 s (30_000 ms); if the component is unmounted and remounted rapidly (e.g. sidebar resize), multiple intervals could exist momentarily before cleanup runs.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -72,6 +94,9 @@
 - src/components/editor/__tests__/BackupIndicator.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Test file: `src/components/editor/__tests__/BackupIndicator.test.tsx`
+- Run: `npx vitest run src/components/editor/__tests__/BackupIndicator.test.tsx`
+- Use vi.useFakeTimers() to advance the 30-second interval and assert label updates.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -86,6 +111,8 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+- Changing relativeTime thresholds requires updating BackupIndicator.test.tsx expectations.
+- The prop interface (lastBackupTime: Date | null) is consumed by EditorToolbar — any signature change requires updating EditorToolbar.tsx.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

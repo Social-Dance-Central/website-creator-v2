@@ -4,21 +4,37 @@
 ```json
 {
   "path": "server/worker/jobs/transcode-video.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
-  "edges_extra": [],
+  "purpose": "Transcode an uploaded hero/background video in R2 to web-safe H.264+faststart via ffmpeg, overwriting the same key in place and purging the CDN cache.",
+  "confidence": "verified",
+  "reviewed_hash": "e893b66fd0bc",
+  "symbols": {
+    "handleTranscodeVideo": {
+      "purpose": "pg-boss job handler: download R2 object by key, probe codec, remux (stream-copy) or re-encode to H.264/yuv420p/AAC+faststart, overwrite R2 key, purge CDN cache, clean up tempdir",
+      "confidence": "verified"
+    },
+    "probeVideo": {
+      "purpose": "Run ffprobe on a local file and return the first video stream's codec_name and pix_fmt",
+      "confidence": "verified"
+    }
+  },
+  "edges_extra": [
+    {
+      "target": "server/shared/r2-media.ts",
+      "relationship": "shares_data_with",
+      "criticality": "high",
+      "note": "Reads and overwrites the same R2 media object (media bucket) identified by key; uses getMediaObject, putMediaObject, mediaPublicUrlForKey, purgeMediaCdnCache"
+    }
+  ],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/transcode-video.ts" language="ts" loc="134" blast_radius="medium" current_hash="e893b66fd0bc" review_status="unreviewed">
+<file_context path="server/worker/jobs/transcode-video.ts" language="ts" loc="134" blast_radius="medium" current_hash="e893b66fd0bc" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Transcode an uploaded hero/background video in R2 to web-safe H.264+faststart via ffmpeg, overwriting the same key in place and purging the CDN cache.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +42,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] probeVideo (line 44) — Inspect the first video stream's codec + pixel format. [docstring]
-- [fn] handleTranscodeVideo (line 71, exported) — Transcode (or remux) `key`'s object in place to web-safe H.264 + faststart. [docstring]
+- [fn] probeVideo (line 44) — Run ffprobe on a local file and return the first video stream's codec_name and pix_fmt [verified]
+- [fn] handleTranscodeVideo (line 71, exported) — pg-boss job handler: download R2 object by key, probe codec, remux (stream-copy) or re-encode to H.264/yuv420p/AAC+faststart, overwrite R2 key, purge CDN cache, clean up tempdir [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -51,17 +67,28 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-- shares_data_with -> server/shared/r2-media.ts (high)
+- shares_data_with -> server/shared/r2-media.ts (high) — Reads and overwrites the same R2 media object (media bucket) identified by key; uses getMediaObject, putMediaObject, mediaPublicUrlForKey, purgeMediaCdnCache
 <!-- AUTO:END shared_state -->
 </shared_state>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Input: an R2 media-bucket key (not a full URL); the same key is overwritten in place so all pre-existing public URLs remain valid.
+- Fast path (alreadyWebSafe = codec h264 + pix_fmt yuv420p): stream-copy remux with `-c copy -movflags +faststart` only; no quality loss.
+- Slow path (all other codecs, e.g. HEVC from iPhone): full re-encode to libx264 high-profile / yuv420p / AAC 128k / CRF 23 / preset veryfast / scale to even width ≤1920 / +faststart.
+- tempdir is always cleaned up in the `finally` block regardless of success or failure.
+- Throws on ffmpeg failure so pg-boss can record and retry (no swallowed errors).
+- CDN cache purge is attempted after successful overwrite; purge failure would leave stale CDN entries (purgeMediaCdnCache does not throw on purge error per r2-media.ts convention).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Line 83 (writeFileSync): synchronous write of the downloaded video body to disk on the Node.js event loop — blocks the thread for large files (improvement-plan B4).
+- Line 125 (readFileSync): synchronous read of the transcoded output before PUT to R2 — same blocking concern for large outputs (improvement-plan B4).
+- Line 123 (execFileAsync maxBuffer 16MB): ffmpeg stderr is capped at 16MB; verbose ffmpeg output on long encodes could exceed this and cause the promise to reject with a buffer overflow error rather than a real transcode error.
+- Lines 76–132 (workDir in finally): rmSync is called with force:true, which silently ignores missing-file errors — safe, but means a failed mkdtempSync would still attempt rmSync on a garbage path.
+- No size guard before download: very large source files (multi-GB iPhone 4K) are fully buffered by getMediaObject before writing to disk; OOM risk on constrained worker instances.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -70,6 +97,7 @@
 - server/worker/jobs/__tests__/transcode-video.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run server/worker/jobs/__tests__/transcode-video.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

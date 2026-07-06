@@ -4,21 +4,54 @@
 ```json
 {
   "path": "server/worker/services/webapp-generator.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Assemble all InMemoryFile and DiskFile outputs for a standalone Vite webapp export: scaffold, data files, media, components, libs, hooks, types, assets, and index.css.",
+  "confidence": "verified",
+  "reviewed_hash": "6472ab2c49df",
+  "symbols": {
+    "collectIndexCss": {
+      "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
+      "confidence": "verified"
+    },
+    "extractChildPages": {
+      "purpose": "Collect sections with navigation_mode='page' (or hidden+hidden_location='page') and show!==false into child page descriptors (id, slug, title, label, section)",
+      "confidence": "verified"
+    },
+    "generateBlogDataFile": {
+      "purpose": "Emit src/data/blogData.ts with sanitized blog posts typed as BlogPost[] plus blogData alias",
+      "confidence": "verified"
+    },
+    "generatePageDataFile": {
+      "purpose": "Emit src/data/pageData.ts with sanitized page data typed as Page",
+      "confidence": "verified"
+    },
+    "generateWebapp": {
+      "purpose": "Main entry point: run 12 ordered steps to produce GenerateWebappOutput (files[], mediaFiles[], errors[], success)",
+      "confidence": "verified"
+    },
+    "getProjectRoot": {
+      "purpose": "Return process.cwd() as the project root for all file-collector calls",
+      "confidence": "verified"
+    },
+    "isR2Available": {
+      "purpose": "Return true when R2_ENDPOINT, R2_ACCESS_KEY, R2_SECRET_KEY env vars are all set",
+      "confidence": "verified"
+    },
+    "sanitizeForExport": {
+      "purpose": "Recursively convert null→undefined and strip undefined keys from objects/arrays for clean JSON serialization",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" loc="358" blast_radius="medium" current_hash="6472ab2c49df" review_status="unreviewed">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" loc="358" blast_radius="medium" current_hash="6472ab2c49df" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Assemble all InMemoryFile and DiskFile outputs for a standalone Vite webapp export: scaffold, data files, media, components, libs, hooks, types, assets, and index.css.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,14 +59,14 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getProjectRoot (line 47) — (purpose not filled) [heuristic]
-- [fn] sanitizeForExport (line 55, exported) — Recursively sanitize data for export — convert null → undefined, remove undefined entries from objects. [docstring]
-- [fn] extractChildPages (line 75, exported) — Extract child pages from sections with navigation_mode === 'page' or navigation_mode === 'hidden' with hidden_location === 'page'. [docstring]
-- [fn] generatePageDataFile (line 120) — (purpose not filled) [heuristic]
-- [fn] generateBlogDataFile (line 130) — (purpose not filled) [heuristic]
-- [fn] collectIndexCss (line 143) — (purpose not filled) [heuristic]
-- [fn] isR2Available (line 154) — (purpose not filled) [heuristic]
-- [fn] generateWebapp (line 168, exported) — Generate all static site files from page data. [docstring]
+- [fn] getProjectRoot (line 47) — Return process.cwd() as the project root for all file-collector calls [verified]
+- [fn] sanitizeForExport (line 55, exported) — Recursively convert null→undefined and strip undefined keys from objects/arrays for clean JSON serialization [verified]
+- [fn] extractChildPages (line 75, exported) — Collect sections with navigation_mode='page' (or hidden+hidden_location='page') and show!==false into child page descriptors (id, slug, title, label, section) [verified]
+- [fn] generatePageDataFile (line 120) — Emit src/data/pageData.ts with sanitized page data typed as Page [verified]
+- [fn] generateBlogDataFile (line 130) — Emit src/data/blogData.ts with sanitized blog posts typed as BlogPost[] plus blogData alias [verified]
+- [fn] collectIndexCss (line 143) — Read src/index.css from project root into an InMemoryFile, or return null if absent [verified]
+- [fn] isR2Available (line 154) — Return true when R2_ENDPOINT, R2_ACCESS_KEY, R2_SECRET_KEY env vars are all set [verified]
+- [fn] generateWebapp (line 168, exported) — Main entry point: run 12 ordered steps to produce GenerateWebappOutput (files[], mediaFiles[], errors[], success) [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -78,11 +111,22 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- 12-step ordered pipeline: (1) scaffold files, (2) media (embedMedia when R2 absent, passthrough when R2 configured), (2b) extractChildPages → pageDataWithChildren, (3) data files (pageData.ts + blogData.ts), (4) index.html, (4b) sitemap.xml + robots.txt, (5) App.tsx + page components (Blog pages only when hasBlog), (6) public/ui/shared components, (7) lib/root-lib/shared-registry/constants, (8) hooks, (9) types, (10) index.css, (11) static branding + font assets, (12) filter BLOCKED_FILES.
+- When R2 is available, media URLs in pageData/blogData are NOT rewritten — they remain pointing to the R2/CDN origin; media download (embedMedia) is skipped entirely.
+- child_pages is injected into pageData before generating pageData.ts and index.html; sections with show===false are excluded from child pages.
+- BLOCKED_FILES = ["src/hooks/index.tsx", "src/hooks/index.ts"] — these barrel files are explicitly filtered out after collection to prevent editor-only hook re-exports reaching the export.
+- sanitizeForExport strips null values (converts to undefined then removes); JSON.stringify omits undefined keys, so nulls become absent in the emitted data files.
+- generateWebapp catches all errors in a top-level try/catch and returns {success:false, files:[], mediaFiles:[], errors:[...]} rather than throwing.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Line 47 (getProjectRoot = process.cwd()): all file-collector calls use the CWD at runtime; if the worker process is started from a directory other than the repo root, all collectors will silently produce empty arrays and the export will be missing all source files.
+- Lines 198–208 (isR2Available branch): when R2 is configured, media URLs in the export data still point to the live Supabase/R2 CDN; if those URLs become unavailable (e.g. bucket policy change), the exported site breaks without any local media fallback.
+- Lines 248–249 (hasBlog check): uses `input.blogData?.length ?? 0`; if blogData is undefined (not just empty), blog pages are omitted even if the page has a blog section — callers must pass an empty array rather than undefined to get correct behavior.
+- Lines 328–336 (BLOCKED_FILES filter): filter runs after all collectors have pushed files; duplicate paths between scaffold and collector outputs (e.g. if a collector emits src/main.tsx) are not detected — the last writer wins silently.
+- Line 286 (collectSharedRegistryFiles): only color-tokens.ts is registered in SHARED_REGISTRY_FILES; any new server/shared module needed by exported components must be manually added there or exports fail at Vite build time (the @shared/color-tokens export incident pattern — see file-collector.ts change-protocol).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -92,6 +136,7 @@
 - server/worker/services/__tests__/webapp-generator.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run server/worker/services/__tests__/webapp-generator.test.ts server/worker/services/__tests__/export-import-resolution.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

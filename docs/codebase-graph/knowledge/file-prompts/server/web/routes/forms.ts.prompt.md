@@ -4,21 +4,34 @@
 ```json
 {
   "path": "server/web/routes/forms.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Handle public form submissions by building an HTML notification email and dispatching it via Resend, with graceful no-op degradation when the API key is absent.",
+  "confidence": "verified",
+  "reviewed_hash": "1d7dad82aff0",
+  "symbols": {
+    "buildEmailHtml": {
+      "purpose": "Assembles the full notification email HTML from field rows plus optional form/page titles",
+      "confidence": "verified"
+    },
+    "buildFieldRows": {
+      "purpose": "Renders labeled HTML table rows from explicit fields metadata or formData key-value pairs, escaping all values",
+      "confidence": "verified"
+    },
+    "POST /api/v1/submit-form": {
+      "purpose": "Accept form submission: formLimiter → validate(submitFormSchema) → send Resend email; no-ops if notificationEmail or RESEND_API_KEY absent",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/forms.ts" language="ts" loc="187" blast_radius="medium" current_hash="1d7dad82aff0" review_status="unreviewed">
+<file_context path="server/web/routes/forms.ts" language="ts" loc="187" blast_radius="medium" current_hash="1d7dad82aff0" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Handle public form submissions by building an HTML notification email and dispatching it via Resend, with graceful no-op degradation when the API key is absent.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +39,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] buildFieldRows (line 44) — Build the field-row HTML for the notification email. [docstring]
-- [fn] buildEmailHtml (line 75) — (purpose not filled) [heuristic]
+- [fn] buildFieldRows (line 44) — Renders labeled HTML table rows from explicit fields metadata or formData key-value pairs, escaping all values [verified]
+- [fn] buildEmailHtml (line 75) — Assembles the full notification email HTML from field rows plus optional form/page titles [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,17 +71,25 @@
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/submit-form (line 121) — (purpose not filled)
+- POST /api/v1/submit-form (line 121) — Accept form submission: formLimiter → validate(submitFormSchema) → send Resend email; no-ops if notificationEmail or RESEND_API_KEY absent
 <!-- AUTO:END endpoints -->
 </endpoints>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- POST /api/v1/submit-form chain: formLimiter → validate(submitFormSchema) → handler. No requireAuth — this endpoint is intentionally public so website visitors can submit forms.
+- notificationEmail must pass Zod .email() validation before Resend is called; invalid addresses are rejected at the validate middleware layer.
+- Two graceful-degrade paths: (1) missing notificationEmail → 200 success with no email sent; (2) missing RESEND_API_KEY → 200 success with warning. Neither path throws.
+- All user-supplied strings rendered into email HTML are passed through escapeHtml (lines 63, 85-86) — XSS in the notification email is prevented.
+- formData values are not length-limited by the schema; a malicious caller could send large payloads that inflate email size (no per-field max).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 121-183: No authentication on submit-form — rate limiting via formLimiter is the only abuse defense; if the limiter is misconfigured this endpoint is open to spam.
+- Lines 49-59: When `fields` is not supplied (the normal v2 client path), all formData keys are rendered as labels in the email. A caller can inject arbitrary key names that appear verbatim (though escaped) in the recipient's inbox.
+- Line 142: RESEND_API_KEY is read directly from process.env, not from the validated env singleton — consistent with the comment but means it is not checked at startup; misconfiguration is only discovered on the first form submission.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -77,6 +98,7 @@
 - server/web/routes/__tests__/forms.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Run: `npx vitest run server/web/routes/__tests__/forms.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

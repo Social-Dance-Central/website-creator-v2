@@ -4,21 +4,30 @@
 ```json
 {
   "path": "server/worker/config/env.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Load and validate worker process environment variables at startup using workerEnvSchema, throwing a descriptive error if any required vars are missing.",
+  "confidence": "verified",
+  "reviewed_hash": "0d6658ed6bd3",
+  "symbols": {
+    "env": {
+      "purpose": "Module-level singleton WorkerEnv object; consumed by all worker jobs and services",
+      "confidence": "verified"
+    },
+    "loadEnv": {
+      "purpose": "Parses process.env via workerEnvSchema.safeParse; throws formatted error listing missing/invalid fields on failure",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/config/env.ts" language="ts" loc="17" blast_radius="medium" current_hash="0d6658ed6bd3" review_status="unreviewed">
+<file_context path="server/worker/config/env.ts" language="ts" loc="17" blast_radius="medium" current_hash="0d6658ed6bd3" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Load and validate worker process environment variables at startup using workerEnvSchema, throwing a descriptive error if any required vars are missing.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +35,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] loadEnv (line 4) — (purpose not filled) [heuristic]
+- [fn] loadEnv (line 4) — Parses process.env via workerEnvSchema.safeParse; throws formatted error listing missing/invalid fields on failure [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -54,11 +63,15 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- loadEnv() is called at module-load time (line 16: `export const env = loadEnv()`); the worker process fails fast at startup if required vars are missing rather than failing at first use.
+- Delegates schema definition to server/shared/env.ts (workerEnvSchema + WorkerEnv type) — this file contains no schema logic, only the parse-or-throw bootstrap.
+- All four consumer files (generate-export, push-to-github, job-status, zip-generator) import `env` from here; changing the export name or signature breaks all of them.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 5-13: Validation error message is constructed from `result.error.flatten().fieldErrors` and thrown as a plain Error. The message includes env var names and their validation errors — if this error is ever caught and forwarded to an external sink (log aggregator, Sentry), it would list which required secrets are absent, which could aid an attacker in understanding the deployment configuration.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -67,6 +80,8 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- No dedicated test file. Behavior is validated indirectly via any worker test that sets up the env correctly.
+- To exercise the failure path: temporarily unset a required env var and start the worker process — it should throw and exit with a descriptive message.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

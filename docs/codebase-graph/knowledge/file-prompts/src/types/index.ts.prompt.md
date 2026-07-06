@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/types/index.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Export all application TypeScript types as z.infer<> derivations from Zod schemas, plus two hand-authored interfaces (EffectiveColors, StyleSettings); contains zero runtime values.",
+  "confidence": "verified",
+  "reviewed_hash": "475dfdef3a22",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/types/index.ts" language="ts" loc="130" blast_radius="high" current_hash="475dfdef3a22" review_status="unreviewed">
+<file_context path="src/types/index.ts" language="ts" loc="130" blast_radius="high" current_hash="475dfdef3a22" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Export all application TypeScript types as z.infer<> derivations from Zod schemas, plus two hand-authored interfaces (EffectiveColors, StyleSettings); contains zero runtime values.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -97,6 +97,9 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- This file must remain a type-only barrel: every export uses `type` or is derived via `z.infer<typeof …>`. Adding any runtime value would create real import edges in all 143+ consumers.
+- `EffectiveColors` keys are driven by `COLOR_TOKENS[number]["eff"]` from `server/shared/color-tokens.ts` — changing that registry automatically changes this type.
+- `StyleSettings` interface documents the shape passed to public style helpers; it must stay in sync with the page schema's style fields.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -173,6 +176,8 @@
 - src/store/__tests__/editor-store.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- No direct tests; the types are validated indirectly by every test that constructs Page/Section/etc. objects.
+- `npx vitest run src/store/__tests__/editor-store.test.ts src/lib/supabase/__tests__/adapters.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

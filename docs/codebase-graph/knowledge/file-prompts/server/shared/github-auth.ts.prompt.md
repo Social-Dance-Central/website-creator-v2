@@ -4,38 +4,80 @@
 ```json
 {
   "path": "server/shared/github-auth.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Provide GitHub App authentication utilities — JWT generation and installation access token exchange — shared by the web server and export worker.",
+  "confidence": "verified",
+  "reviewed_hash": "b2a986be09e7",
+  "symbols": {
+    "asn1": {
+      "purpose": "Encode a tag-length-value ASN.1 TLV structure.",
+      "confidence": "verified"
+    },
+    "asn1Len": {
+      "purpose": "Encode an ASN.1 length field in DER form.",
+      "confidence": "verified"
+    },
+    "concatBytes": {
+      "purpose": "Concatenate multiple Uint8Array buffers into one.",
+      "confidence": "verified"
+    },
+    "derToPem": {
+      "purpose": "Encode a DER byte array to PEM format with the given header label.",
+      "confidence": "verified"
+    },
+    "generateGitHubAppJWT": {
+      "purpose": "Generate a signed RS256 JWT for GitHub App authentication using GITHUB_APP_ID and GITHUB_APP_PRIVATE_KEY.",
+      "confidence": "verified"
+    },
+    "getInstallationAccessToken": {
+      "purpose": "Exchange a GitHub App JWT for a short-lived installation access token using GITHUB_APP_INSTALLATION_ID.",
+      "confidence": "verified"
+    },
+    "getInstallationOwner": {
+      "purpose": "Fetch the GitHub login of the installation owner from the first listed repository.",
+      "confidence": "verified"
+    },
+    "pemNormalize": {
+      "purpose": "Normalize a PEM string by stripping surrounding quotes and normalizing line endings.",
+      "confidence": "verified"
+    },
+    "pemToDer": {
+      "purpose": "Strip PEM headers and decode base64 body to raw DER bytes.",
+      "confidence": "verified"
+    },
+    "pkcs1DerToPkcs8Der": {
+      "purpose": "Wrap a PKCS#1 RSA DER key in a PKCS#8 container for use with the Web Crypto API.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/github-auth.ts" language="ts" loc="248" blast_radius="medium" current_hash="b2a986be09e7" review_status="unreviewed">
+<file_context path="server/shared/github-auth.ts" language="ts" loc="248" blast_radius="medium" current_hash="b2a986be09e7" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provide GitHub App authentication utilities — JWT generation and installation access token exchange — shared by the web server and export worker.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+The typical call chain is `getInstallationAccessToken` → `generateGitHubAppJWT` → `jose.importPKCS8` + `jose.SignJWT`. GitHub App private keys may arrive as PKCS#1 PEM (BEGIN RSA PRIVATE KEY) from the GitHub UI; `pkcs1DerToPkcs8Der` converts them in-process so `jose` (which only accepts PKCS#8) can import them without requiring an external tool. All three exported functions are used by callers that pass env-var values at call time — no secrets are stored in module scope.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] pemNormalize (line 34) — (purpose not filled) [heuristic]
-- [fn] pemToDer (line 45) — (purpose not filled) [heuristic]
-- [fn] derToPem (line 54) — (purpose not filled) [heuristic]
-- [fn] asn1Len (line 60) — (purpose not filled) [heuristic]
-- [fn] asn1 (line 71) — (purpose not filled) [heuristic]
-- [fn] concatBytes (line 80) — (purpose not filled) [heuristic]
-- [fn] pkcs1DerToPkcs8Der (line 91) — (purpose not filled) [heuristic]
-- [fn] generateGitHubAppJWT (line 107, exported) — (purpose not filled) [heuristic]
-- [fn] getInstallationAccessToken (line 171, exported) — (purpose not filled) [heuristic]
-- [fn] getInstallationOwner (line 215, exported) — (purpose not filled) [heuristic]
+- [fn] pemNormalize (line 34) — Normalize a PEM string by stripping surrounding quotes and normalizing line endings. [verified]
+- [fn] pemToDer (line 45) — Strip PEM headers and decode base64 body to raw DER bytes. [verified]
+- [fn] derToPem (line 54) — Encode a DER byte array to PEM format with the given header label. [verified]
+- [fn] asn1Len (line 60) — Encode an ASN.1 length field in DER form. [verified]
+- [fn] asn1 (line 71) — Encode a tag-length-value ASN.1 TLV structure. [verified]
+- [fn] concatBytes (line 80) — Concatenate multiple Uint8Array buffers into one. [verified]
+- [fn] pkcs1DerToPkcs8Der (line 91) — Wrap a PKCS#1 RSA DER key in a PKCS#8 container for use with the Web Crypto API. [verified]
+- [fn] generateGitHubAppJWT (line 107, exported) — Generate a signed RS256 JWT for GitHub App authentication using GITHUB_APP_ID and GITHUB_APP_PRIVATE_KEY. [verified]
+- [fn] getInstallationAccessToken (line 171, exported) — Exchange a GitHub App JWT for a short-lived installation access token using GITHUB_APP_INSTALLATION_ID. [verified]
+- [fn] getInstallationOwner (line 215, exported) — Fetch the GitHub login of the installation owner from the first listed repository. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -63,11 +105,19 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- No secrets are stored in module scope — all three exported functions receive `appId`, `privateKey`, and/or `installationId` as call-time parameters sourced from env vars (GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY, GITHUB_APP_INSTALLATION_ID).
+- `generateGitHubAppJWT` rejects OpenSSH keys and encrypted PKCS#8 keys with explicit errors before attempting import; PKCS#1 keys (BEGIN RSA PRIVATE KEY) are converted to PKCS#8 in-process via `pkcs1DerToPkcs8Der`.
+- JWT claims: `iat = now - 60` (60-second clock-skew tolerance), `exp = now + 600` (10-minute GitHub App JWT maximum), `iss = appId`. Algorithm is always RS256.
+- Both `getInstallationAccessToken` and `getInstallationOwner` set a 15-second `AbortController` timeout and always call `clearTimeout` in a `finally` block.
+- `pemNormalize` strips surrounding single or double quotes to handle env vars that arrive JSON-encoded; it also normalizes `\r\n` and literal `\n` escape sequences to real newlines.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 107–165 (`generateGitHubAppJWT`): the function logs `"[github-auth] Private key header: ..."` to stdout at every call. This log line includes the PEM header text (e.g., `-----BEGIN RSA PRIVATE KEY-----`) but not the key body — safe, but review any log aggregation pipeline before adding further diagnostic logging that touches key material.
+- Lines 91–101 (`pkcs1DerToPkcs8Der`): the ASN.1 wrapping is hand-rolled using hardcoded RSA OID bytes. If GitHub ever issues non-RSA App keys, this conversion path will produce corrupt PKCS#8 and `jose.importPKCS8` will throw an opaque error.
+- Lines 171–208 (`getInstallationAccessToken`): the 15-second timeout aborts the fetch but does not retry. A transient GitHub API blip will surface as a hard failure in the export pipeline.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -77,6 +127,8 @@
 - server/web/routes/__tests__/github.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run server/shared/__tests__/github-auth.test.ts`
+Route-level integration: `npx vitest run server/web/routes/__tests__/github.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -91,6 +143,7 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+Do not log, store, or expose key material beyond the PEM header line already logged. When changing JWT claim values (iat offset, exp window) verify against the GitHub App JWT documentation — GitHub enforces a 10-minute maximum. Any change to the PKCS#1→PKCS#8 conversion path must be validated against a real GitHub App private key before merging.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

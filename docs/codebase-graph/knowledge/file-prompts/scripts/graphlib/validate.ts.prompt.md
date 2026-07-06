@@ -4,30 +4,40 @@
 ```json
 {
   "path": "scripts/graphlib/validate.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Validate knowledge-graph nodes and edges for schema correctness (errors) and semantic completeness (warnings), including import-cycle detection.",
+  "confidence": "verified",
+  "reviewed_hash": "b9edacf8a8b2",
+  "symbols": {
+    "findCycles": {
+      "purpose": "Detect import cycles among file nodes using deterministic DFS over the imports adjacency map.",
+      "confidence": "verified"
+    },
+    "validateKnowledge": {
+      "purpose": "Validate all KGNode and KGEdge records, returning categorized errors and warnings.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/validate.ts" language="ts" loc="99" blast_radius="medium" current_hash="b9edacf8a8b2" review_status="unreviewed">
+<file_context path="scripts/graphlib/validate.ts" language="ts" loc="99" blast_radius="medium" current_hash="b9edacf8a8b2" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Validate knowledge-graph nodes and edges for schema correctness (errors) and semantic completeness (warnings), including import-cycle detection.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Schema violations (duplicate ids, invalid types/relationships/criticalities, dangling edge endpoints, parent mismatch) are hard errors that fail `graph:check`. Semantic gaps (unfilled purposes on substantive nodes, import cycles) are warnings — reported but not fatal, so the repo owns fixing them incrementally.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] validateKnowledge (line 19, exported) — (purpose not filled) [heuristic]
-- [fn] findCycles (line 72, exported) — DFS cycle detection over the imports adjacency (deterministic order). [docstring]
+- [fn] validateKnowledge (line 19, exported) — Validate all KGNode and KGEdge records, returning categorized errors and warnings. [verified]
+- [fn] findCycles (line 72, exported) — Detect import cycles among file nodes using deterministic DFS over the imports adjacency map. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -55,11 +65,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Schema errors are hard: duplicate node ids, invalid `type`/`relationship`/`criticality` values, dangling edge endpoints (source or target not in node id set), and symbol node `parent` mismatches all go to `errors[]`.
+- Semantic warnings are soft: unfilled `purpose` strings on substantive (non-test) nodes go to `warnings[]`; import cycles go to `warnings[]` (capped at 10 shown, remainder counted).
+- `findCycles` uses WHITE/GRAY/BLACK DFS with sorted adjacency lists for deterministic output. It only traverses file-level import edges (no `::` in source or target).
+- `validateKnowledge` does not modify the input arrays — it is a pure read-only validation pass.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 72–98 (`findCycles`): the DFS uses a shared mutable `stack` and `color` map across recursive calls. The function is synchronous and single-threaded, so this is safe, but any refactor to async or parallel traversal would introduce race conditions.
+- Lines 63–65 (cycle cap): only the first 10 cycles are shown in warnings. A repo with many cycles will underreport; do not rely on the count alone for cycle remediation — run a dedicated cycle-analysis tool.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -68,6 +84,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No dedicated test file currently covers this file directly (see AUTO test-files span). Exercise via integration: `npx vitest run scripts/graphlib/__tests__/` runs the full graphlib suite which invokes `validateKnowledge` through `knowledge-emit.ts`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -82,6 +99,7 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+Outputs are committed and CI-diffed — after changing builder logic run `npm run graph:build` and commit the regenerated `docs/codebase-graph/` alongside the code change.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/pageRole.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Map PageRole values to human-readable labels and Badge variants so EditorToolbar and PageSelector display consistent role badges.",
+  "confidence": "verified",
+  "reviewed_hash": "a0e8396981ac",
+  "symbols": {
+    "getRoleBadge": {
+      "purpose": "Return { label, variant } for a PageRole, defaulting to viewer when role is undefined",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/pageRole.ts" language="ts" loc="30" blast_radius="medium" current_hash="a0e8396981ac" review_status="unreviewed">
+<file_context path="src/components/editor/pageRole.ts" language="ts" loc="30" blast_radius="medium" current_hash="a0e8396981ac" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Map PageRole values to human-readable labels and Badge variants so EditorToolbar and PageSelector display consistent role badges.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getRoleBadge (line 27, exported) — Resolve the label + Badge variant for a page role (defaults to viewer). [docstring]
+- [fn] getRoleBadge (line 27, exported) — Return { label, variant } for a PageRole, defaulting to viewer when role is undefined [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -55,11 +60,14 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- ROLE_BADGES must contain an entry for every value of PageRole; getRoleBadge defaults to "viewer" for undefined/unknown roles, so new roles must be added here before being used in UI.
+- Both EditorToolbar and PageSelector consume getRoleBadge — badge label/variant changes propagate to both without further edits.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- lines 19-24: ROLE_BADGES map — if PageRole gains a new value in queries.ts without a corresponding entry here, getRoleBadge silently falls back to viewer badge, hiding the real role.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -68,6 +76,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No dedicated test file. Pure mapping function — unit test by calling getRoleBadge with each PageRole value and undefined, asserting expected label and variant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

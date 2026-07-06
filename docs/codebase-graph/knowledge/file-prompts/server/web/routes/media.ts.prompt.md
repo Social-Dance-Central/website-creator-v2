@@ -4,21 +4,50 @@
 ```json
 {
   "path": "server/web/routes/media.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Expose R2 media management endpoints: presigned upload URLs, deletion, video transcode enqueueing, page-media cleanup, and bulk Supabase-to-R2 migration.",
+  "confidence": "verified",
+  "reviewed_hash": "a9b2ca38efc3",
+  "symbols": {
+    "deriveMigrationFilename": {
+      "purpose": "Builds {hash}-{basename} filename for a source URL to guarantee collision-safe R2 keys",
+      "confidence": "verified"
+    },
+    "POST /api/v1/cleanup-page-media": {
+      "purpose": "Bulk-delete all R2 keys under pages/{pageId}/: requireAuth → requireAdmin → validate(cleanupPageMediaSchema)",
+      "confidence": "verified"
+    },
+    "POST /api/v1/delete-media": {
+      "purpose": "Delete R2 objects by key array: requireAuth → validate(deleteMediaSchema); IDOR — no ownership check (S2)",
+      "confidence": "verified"
+    },
+    "POST /api/v1/migrate-media-to-r2": {
+      "purpose": "Fetch-and-copy external URLs into R2: requireAuth → requireAdmin → uploadLimiter → validate(migrateMediaSchema); partial failures logged, not fatal",
+      "confidence": "verified"
+    },
+    "POST /api/v1/transcode-video": {
+      "purpose": "Enqueue pg-boss transcode-video job: requireAuth → uploadLimiter → validate(transcodeVideoSchema); fire-and-forget, non-R2 URLs are no-ops",
+      "confidence": "verified"
+    },
+    "POST /api/v1/upload-url": {
+      "purpose": "Generate presigned R2 upload URL: requireAuth → uploadLimiter → validate(uploadUrlSchema); no-ops with {configured:false} if R2 absent",
+      "confidence": "verified"
+    },
+    "shortHash": {
+      "purpose": "Deterministic 8-char hex hash of a string used to prefix migrated filenames to prevent collisions",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/media.ts" language="ts" loc="267" blast_radius="medium" current_hash="a9b2ca38efc3" review_status="unreviewed">
+<file_context path="server/web/routes/media.ts" language="ts" loc="267" blast_radius="medium" current_hash="a9b2ca38efc3" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Expose R2 media management endpoints: presigned upload URLs, deletion, video transcode enqueueing, page-media cleanup, and bulk Supabase-to-R2 migration.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +55,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] shortHash (line 22) — Derive a short, stable hex token (8 chars) from a string. [docstring]
-- [fn] deriveMigrationFilename (line 35) — Build a collision-safe filename for a source URL: `{hash}-{basename}`, where basename is the last path segment of the URL (sanitized). [docstring]
+- [fn] shortHash (line 22) — Deterministic 8-char hex hash of a string used to prefix migrated filenames to prevent collisions [verified]
+- [fn] deriveMigrationFilename (line 35) — Builds {hash}-{basename} filename for a source URL to guarantee collision-safe R2 keys [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -66,21 +95,30 @@
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/upload-url (line 82) — (purpose not filled)
-- POST /api/v1/delete-media (line 111) — (purpose not filled)
-- POST /api/v1/transcode-video (line 139) — (purpose not filled)
-- POST /api/v1/cleanup-page-media (line 188) — (purpose not filled)
-- POST /api/v1/migrate-media-to-r2 (line 221) — (purpose not filled)
+- POST /api/v1/upload-url (line 82) — Generate presigned R2 upload URL: requireAuth → uploadLimiter → validate(uploadUrlSchema); no-ops with {configured:false} if R2 absent
+- POST /api/v1/delete-media (line 111) — Delete R2 objects by key array: requireAuth → validate(deleteMediaSchema); IDOR — no ownership check (S2)
+- POST /api/v1/transcode-video (line 139) — Enqueue pg-boss transcode-video job: requireAuth → uploadLimiter → validate(transcodeVideoSchema); fire-and-forget, non-R2 URLs are no-ops
+- POST /api/v1/cleanup-page-media (line 188) — Bulk-delete all R2 keys under pages/{pageId}/: requireAuth → requireAdmin → validate(cleanupPageMediaSchema)
+- POST /api/v1/migrate-media-to-r2 (line 221) — Fetch-and-copy external URLs into R2: requireAuth → requireAdmin → uploadLimiter → validate(migrateMediaSchema); partial failures logged, not fatal
 <!-- AUTO:END endpoints -->
 </endpoints>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- POST /api/v1/upload-url chain: requireAuth → uploadLimiter → validate(uploadUrlSchema). Path regex `^[a-zA-Z0-9/_-]+$` prevents path traversal in the R2 key.
+- POST /api/v1/delete-media chain: requireAuth → validate(deleteMediaSchema). NO ownership check — any authenticated user can delete arbitrary R2 keys by supplying them in the `keys` array (IDOR, tracked as S2).
+- POST /api/v1/transcode-video chain: requireAuth → uploadLimiter → validate(transcodeVideoSchema). Fire-and-forget: enqueue failure returns 500 but the upload itself is unaffected.
+- POST /api/v1/cleanup-page-media chain: requireAuth → requireAdmin → validate(cleanupPageMediaSchema). Admin gate prevents arbitrary users from bulk-deleting page media.
+- POST /api/v1/migrate-media-to-r2 chain: requireAuth → requireAdmin → uploadLimiter → validate(migrateMediaSchema). Admin gate; url array capped at 200 items.
+- contentType on upload-url is an enum (ALLOWED_CONTENT_TYPES) — only safe media MIME types can produce presigned URLs; arbitrary types are rejected by Zod before R2 is called.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 111-131 (POST /api/v1/delete-media): IDOR — deleteMediaSchema accepts any `keys` array with no ownership or prefix check; an authenticated (non-admin) user can delete any object in the R2 bucket by guessing or knowing its key. Tracked as S2 in docs/improvement-plan.md.
+- Lines 159-174 (POST /api/v1/transcode-video): Per-request PgBoss instantiation (same B2 pattern as exports.ts) — new PgBoss + start + stop on each call. Under concurrent transcode requests this will thrash DB connections.
+- Lines 37-45 (deriveMigrationFilename): `decodeURIComponent` on URL path segments from caller-supplied URLs — a malformed percent-encoding would throw URIError; caught by the outer try/catch but silently falls back to "file" basename, potentially causing R2 key collisions for multiple bad URLs.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -90,6 +128,7 @@
 - server/web/routes/__tests__/media.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Run all media tests: `npx vitest run server/web/routes/__tests__/media.test.ts server/web/routes/__tests__/media-transcode.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

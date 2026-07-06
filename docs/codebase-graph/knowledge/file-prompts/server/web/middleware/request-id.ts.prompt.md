@@ -4,21 +4,26 @@
 ```json
 {
   "path": "server/web/middleware/request-id.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Assign a unique request-ID to every inbound HTTP request, honoring x-request-id if supplied, and echo it in the response header.",
+  "confidence": "verified",
+  "reviewed_hash": "781c190d126d",
+  "symbols": {
+    "requestId": {
+      "purpose": "Express middleware; reads x-request-id header or generates UUID, stamps req.requestId and sets x-request-id response header",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/request-id.ts" language="ts" loc="10" blast_radius="medium" current_hash="781c190d126d" review_status="unreviewed">
+<file_context path="server/web/middleware/request-id.ts" language="ts" loc="10" blast_radius="medium" current_hash="781c190d126d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Assign a unique request-ID to every inbound HTTP request, honoring x-request-id if supplied, and echo it in the response header.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] requestId (line 4, exported) — (purpose not filled) [heuristic]
+- [fn] requestId (line 4, exported) — Express middleware; reads x-request-id header or generates UUID, stamps req.requestId and sets x-request-id response header [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -51,11 +56,14 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Trusts the inbound `x-request-id` header without validation — the value is echoed back as-is, so a caller can inject arbitrary strings into the response header and into error log lines.
+- Must run before errorHandler so that `req.requestId` is populated when an error response is sent.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Line 5: `x-request-id` is accepted verbatim from the client; no length or character validation. Downstream code (error-handler, logging) embeds the value in logs — a very long or specially crafted value could pollute log lines or inflate log storage.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -64,6 +72,8 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- No dedicated test file exists. Covered indirectly via integration tests in server/web/__tests__/index.test.ts.
+- To test in isolation: `npx vitest run server/web/__tests__/index.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

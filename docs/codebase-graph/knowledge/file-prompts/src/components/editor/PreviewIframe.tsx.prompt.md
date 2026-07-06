@@ -4,21 +4,42 @@
 ```json
 {
   "path": "src/components/editor/PreviewIframe.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Mount children into an isolated iframe via React createPortal, mirroring parent stylesheets via MutationObserver, to provide a sandboxed live preview at configurable viewport widths.",
+  "confidence": "verified",
+  "reviewed_hash": "d1b19db84d5e",
+  "symbols": {
+    "IframePortal": {
+      "purpose": "Inner component: owns the real iframe element, sets up MutationObserver, portals children into iframe body via createPortal wrapped in PreviewDocumentProvider",
+      "confidence": "verified"
+    },
+    "keyForNode": {
+      "purpose": "Compute a stable deduplication key for a head element (link href or style content hash)",
+      "confidence": "verified"
+    },
+    "PreviewIframe": {
+      "purpose": "Public wrapper: renders IframePortal in browser, plain div in JSDOM test environment",
+      "confidence": "verified"
+    },
+    "PreviewSize": {
+      "purpose": "Union type: 'desktop' | 'tablet' | 'mobile'",
+      "confidence": "verified"
+    },
+    "syncHead": {
+      "purpose": "Clone/remove stylesheet/preconnect/preload nodes from parent head into iframe head",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/PreviewIframe.tsx" language="tsx" loc="165" blast_radius="medium" current_hash="d1b19db84d5e" review_status="unreviewed">
+<file_context path="src/components/editor/PreviewIframe.tsx" language="tsx" loc="165" blast_radius="medium" current_hash="d1b19db84d5e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Mount children into an isolated iframe via React createPortal, mirroring parent stylesheets via MutationObserver, to provide a sandboxed live preview at configurable viewport widths.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,10 +47,10 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] keyForNode (line 32) — (purpose not filled) [heuristic]
-- [fn] syncHead (line 44) — (purpose not filled) [heuristic]
-- [fn] IframePortal (line 71) — (purpose not filled) [heuristic]
-- [fn] PreviewIframe (line 146, exported) — (purpose not filled) [heuristic]
+- [fn] keyForNode (line 32) — Compute a stable deduplication key for a head element (link href or style content hash) [verified]
+- [fn] syncHead (line 44) — Clone/remove stylesheet/preconnect/preload nodes from parent head into iframe head [verified]
+- [fn] IframePortal (line 71) — Inner component: owns the real iframe element, sets up MutationObserver, portals children into iframe body via createPortal wrapped in PreviewDocumentProvider [verified]
+- [fn] PreviewIframe (line 146, exported) — Public wrapper: renders IframePortal in browser, plain div in JSDOM test environment [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -56,11 +77,20 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- LOAD-BEARING: children are rendered via React createPortal into the iframe body, keeping them in the SAME React tree as the parent. This is what allows PreviewNavContext, PreviewDocumentContext, and EditorLanguageContext to flow into the preview without any re-wiring. Replacing createPortal with a separate React root (e.g., ReactDOM.createRoot) would silently break all context-based preview interception.
+- PreviewDocumentProvider wraps the portal so that children can call usePreviewDocument() to get the iframe's Document instead of the parent's window.document (needed for DOM queries like getElementById within the iframe).
+- MutationObserver on document.head keeps iframe stylesheets in sync with parent dynamically — removing it would cause the preview to diverge after hot-module-replacement or dynamic style injection.
+- IS_JSDOM guard at line 155: in JSDOM test environments, renders a plain div instead of the iframe so tests can assert on content without dealing with iframe DOM lifecycle.
+- syncHead uses a keyed deduplication scheme (CLONE_MARKER attribute) to avoid duplicating style nodes across re-renders.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- lines 135-143: createPortal call — the portal target is iframe body; if mountNode becomes stale (iframe remounted) while the portal still exists, React will throw. The callback ref pattern (setIframeRef) mitigates this by resetting mountNode to null on unmount.
+- lines 114-125: MutationObserver — observes document.head with subtree+characterData; high-frequency style changes (e.g., Tailwind JIT) will trigger many syncHead calls. Currently acceptable but could become a perf issue with large style sheets.
+- lines 32-42: keyForNode — style nodes without an id are keyed by content length + 64-char prefix; if two different style blocks share the same prefix and length, one will be skipped (hash collision risk, low probability in practice).
+- lines 90-112: setIframeRef callback — uses a cast to write innerRef.current directly; this bypasses React's ref write protection and is intentional but must not be changed without understanding the dual-ref (internal + external via useImperativeHandle) pattern.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -69,6 +99,9 @@
 - src/components/editor/__tests__/PreviewIframe.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Test file: src/components/editor/__tests__/PreviewIframe.test.tsx
+Run: `npx vitest run src/components/editor/__tests__/PreviewIframe.test.tsx`
+Key scenarios: in JSDOM renders plain div (no iframe element); size prop maps to correct width class; children are rendered and accessible in test DOM; PreviewDocumentProvider value is the container document.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/components/editor/EditorSidebar.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the multi-tab editor sidebar with Content, Sections, Blog, Design, Analytics, Settings, and admin-only Advanced panels.",
+  "confidence": "verified",
+  "reviewed_hash": "1b9b507384d9",
+  "symbols": {
+    "EditorSidebar": {
+      "purpose": "6-tab sidebar component: shows language indicator bar, horizontally scrollable tab list, ScrollArea per tab; handles focusSectionId by switching to Sections tab and scrolling to the matching section card via double-rAF.",
+      "confidence": "verified"
+    },
+    "PlaceholderPanel": {
+      "purpose": "Empty-state fallback rendered inside any tab when page is null.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorSidebar.tsx" language="tsx" loc="249" blast_radius="medium" current_hash="1b9b507384d9" review_status="unreviewed">
+<file_context path="src/components/editor/EditorSidebar.tsx" language="tsx" loc="249" blast_radius="medium" current_hash="1b9b507384d9" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the multi-tab editor sidebar with Content, Sections, Blog, Design, Analytics, Settings, and admin-only Advanced panels.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +35,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PlaceholderPanel (line 53) — (purpose not filled) [heuristic]
-- [fn] EditorSidebar (line 62, exported) — (purpose not filled) [heuristic]
+- [fn] PlaceholderPanel (line 53) — Empty-state fallback rendered inside any tab when page is null. [verified]
+- [fn] EditorSidebar (line 62, exported) — 6-tab sidebar component: shows language indicator bar, horizontally scrollable tab list, ScrollArea per tab; handles focusSectionId by switching to Sections tab and scrolling to the matching section card via double-rAF. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -96,11 +105,19 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- The "Advanced" tab is only mounted when isAdmin is true (from auth-store); non-admin users never see it in the tab list or TabsContent.
+- focusSectionId handling uses double-rAF (two nested requestAnimationFrame calls) to ensure the DOM has settled after the tab switch before attempting scrollIntoView.
+- PlaceholderPanel is rendered inside every tab when page is null — panels must never be rendered without a page.
+- The active tab state lives in ui-store (activeTab / setActiveTab), not local component state, so it survives sidebar remounts.
+- The "analytics" tab value renders SEOPanel — the label/value mismatch ("Analytics" label, "analytics" value, SEOPanel content) is intentional UX naming; do not rename the value without updating ui-store consumers.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 85-97 (focusSectionId useEffect, v8 ignore): The double-rAF scroll is excluded from coverage. If SectionsPanel changes how it renders section cards (removing data-section-id attribute), the scroll silently no-ops without any error.
+- Lines 68-69 (useUIStore / useAuthStore): Both are imported from "@/store" — ensure the re-export barrel stays in sync if store files are renamed.
+- Lines 73-75 (updatePage inline fn): updatePage is defined inline each render; it is stable in practice (storeApi.getState() is stable) but is not memoized — passing it to child panels could cause unnecessary re-renders if panels use React.memo.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -109,6 +126,8 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- No direct test file covers EditorSidebar. It is exercised via EditorLayout.test.tsx.
+- To add direct tests: render with a mock storeApi and page, assert tab switching, focusSectionId scroll behavior (mock requestAnimationFrame), and Advanced tab visibility gated by isAdmin.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -123,6 +142,10 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+- Adding a new tab: add entry to TABS const AND a corresponding TabsContent block. If the tab should be admin-only, follow the Advanced tab pattern (conditional render outside TABS array).
+- Adding a new panel to an existing tab: wrap it in PanelErrorBoundary to avoid crashing the whole sidebar.
+- Renaming a tab value: update the TABS const, the TabsContent value, and any ui-store consumers that reference the string (activeTab comparisons, setActiveTab calls).
+- The sole caller is EditorLayout; prop interface changes (focusSectionId, onFocusHandled, storeApi) must be updated there.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

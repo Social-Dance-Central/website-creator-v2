@@ -4,21 +4,74 @@
 ```json
 {
   "path": "server/worker/services/file-collector.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Collect source files from fixed directories in the host codebase into InMemoryFile arrays for the static-export scaffold, applying import transforms and component swaps.",
+  "confidence": "verified",
+  "reviewed_hash": "a331b1f22de1",
+  "symbols": {
+    "applyImportTransforms": {
+      "purpose": "Apply regex transforms to file content: strip Supabase imports, rewrite @shared/→@/shared/, inject JSX type import for React 19",
+      "confidence": "verified"
+    },
+    "collectConstantFiles": {
+      "purpose": "Collect src/constants/ files with import transforms",
+      "confidence": "verified"
+    },
+    "collectFilesRecursive": {
+      "purpose": "Recursively collect .ts/.tsx (or specified extensions) files under a directory, skipping __tests__/test/node_modules",
+      "confidence": "verified"
+    },
+    "collectFontAssets": {
+      "purpose": "Read public/fonts/*.ttf/.woff/.woff2 as base64 InMemoryFiles",
+      "confidence": "verified"
+    },
+    "collectHookFiles": {
+      "purpose": "Collect src/hooks/public/ files, skipping useFormSubmit+use-mobile and substituting static export-swap versions",
+      "confidence": "verified"
+    },
+    "collectLibFiles": {
+      "purpose": "Collect src/lib/public/ files with import transforms",
+      "confidence": "verified"
+    },
+    "collectPublicComponentFiles": {
+      "purpose": "Collect src/components/public/ files, applying COMPONENT_SWAPS (BlogSection→BlogSectionExport) and import transforms",
+      "confidence": "verified"
+    },
+    "collectRootLibFiles": {
+      "purpose": "Collect a fixed allowlist of export-safe src/lib/*.ts files (utils, colors, logger, storage, sanitize, section-layout-matrix)",
+      "confidence": "verified"
+    },
+    "collectSharedComponentFiles": {
+      "purpose": "Collect src/components/shared/ files with import transforms",
+      "confidence": "verified"
+    },
+    "collectSharedRegistryFiles": {
+      "purpose": "Collect frontend-safe server/shared modules (currently only color-tokens.ts) emitted under src/shared/",
+      "confidence": "verified"
+    },
+    "collectStaticAssets": {
+      "purpose": "Read STATIC_BRANDING_ASSETS (sdc-symbol/logo/favicon.png) as base64 InMemoryFiles",
+      "confidence": "verified"
+    },
+    "collectTypeFiles": {
+      "purpose": "Collect src/types/ files plus src/vite-env.d.ts (synthesized if absent)",
+      "confidence": "verified"
+    },
+    "collectUIComponentFiles": {
+      "purpose": "Collect src/components/ui/ files, swapping sonner.tsx→sonner-static.tsx and calendar.tsx→calendar-export.tsx",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/file-collector.ts" language="ts" loc="501" blast_radius="medium" current_hash="a331b1f22de1" review_status="unreviewed">
+<file_context path="server/worker/services/file-collector.ts" language="ts" loc="501" blast_radius="medium" current_hash="a331b1f22de1" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Collect source files from fixed directories in the host codebase into InMemoryFile arrays for the static-export scaffold, applying import transforms and component swaps.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,19 +79,19 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] applyImportTransforms (line 42, exported) — (purpose not filled) [heuristic]
-- [fn] collectFilesRecursive (line 61) — (purpose not filled) [heuristic]
-- [fn] collectPublicComponentFiles (line 113, exported) — Collect public component files — preserves original paths [docstring]
-- [fn] collectUIComponentFiles (line 173, exported) — Collect UI component files — swaps sonner and calendar for static versions [docstring]
-- [fn] collectLibFiles (line 215, exported) — Collect lib files — recursively scans src/lib/public/ [docstring]
-- [fn] collectRootLibFiles (line 252, exported) — Collect export-safe root-level lib files (src/lib/*.ts). [docstring]
-- [fn] collectSharedRegistryFiles (line 284, exported) — Collect frontend-safe server/shared modules, emitting them under src/shared/. [docstring]
-- [fn] collectConstantFiles (line 306, exported) — Collect constant files — recursively scans src/constants/ [docstring]
-- [fn] collectSharedComponentFiles (line 328, exported) — Collect shared component files — recursively scans src/components/shared/ [docstring]
-- [fn] collectHookFiles (line 350, exported) — Collect hook files — recursively scans src/hooks/public/, swaps form + mobile [docstring]
-- [fn] collectTypeFiles (line 407, exported) — Collect type definition files [docstring]
-- [fn] collectStaticAssets (line 447, exported) — Collect static branding assets — base64 encoded binary files [docstring]
-- [fn] collectFontAssets (line 474, exported) — Collect font assets — base64 encoded binary font files from public/fonts/. [docstring]
+- [fn] applyImportTransforms (line 42, exported) — Apply regex transforms to file content: strip Supabase imports, rewrite @shared/→@/shared/, inject JSX type import for React 19 [verified]
+- [fn] collectFilesRecursive (line 61) — Recursively collect .ts/.tsx (or specified extensions) files under a directory, skipping __tests__/test/node_modules [verified]
+- [fn] collectPublicComponentFiles (line 113, exported) — Collect src/components/public/ files, applying COMPONENT_SWAPS (BlogSection→BlogSectionExport) and import transforms [verified]
+- [fn] collectUIComponentFiles (line 173, exported) — Collect src/components/ui/ files, swapping sonner.tsx→sonner-static.tsx and calendar.tsx→calendar-export.tsx [verified]
+- [fn] collectLibFiles (line 215, exported) — Collect src/lib/public/ files with import transforms [verified]
+- [fn] collectRootLibFiles (line 252, exported) — Collect a fixed allowlist of export-safe src/lib/*.ts files (utils, colors, logger, storage, sanitize, section-layout-matrix) [verified]
+- [fn] collectSharedRegistryFiles (line 284, exported) — Collect frontend-safe server/shared modules (currently only color-tokens.ts) emitted under src/shared/ [verified]
+- [fn] collectConstantFiles (line 306, exported) — Collect src/constants/ files with import transforms [verified]
+- [fn] collectSharedComponentFiles (line 328, exported) — Collect src/components/shared/ files with import transforms [verified]
+- [fn] collectHookFiles (line 350, exported) — Collect src/hooks/public/ files, skipping useFormSubmit+use-mobile and substituting static export-swap versions [verified]
+- [fn] collectTypeFiles (line 407, exported) — Collect src/types/ files plus src/vite-env.d.ts (synthesized if absent) [verified]
+- [fn] collectStaticAssets (line 447, exported) — Read STATIC_BRANDING_ASSETS (sdc-symbol/logo/favicon.png) as base64 InMemoryFiles [verified]
+- [fn] collectFontAssets (line 474, exported) — Read public/fonts/*.ttf/.woff/.woff2 as base64 InMemoryFiles [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -64,11 +117,21 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- All collectors scan only FIXED, hardcoded source directories (src/components/public, src/components/ui, src/lib/public, src/constants, src/components/shared, src/hooks/public, src/types, server/shared). Adding a new top-level src/ directory or a new server/shared module does NOT automatically include it in exports — it must be explicitly added to the relevant collector or to SHARED_REGISTRY_FILES/ROOT_LIB_FILES (root cause of the "@shared/color-tokens export incident" documented in docs/publish-export-pipeline.md).
+- @shared/* imports in collected files are rewritten to @/shared/* by applyImportTransforms so the export scaffold's `@` alias resolves them; server-only @shared/* modules deliberately absent from SHARED_REGISTRY_FILES will surface as loud build failures in the export.
+- Component swaps (COMPONENT_SWAPS, sonner-static, calendar-export, useFormSubmitStatic, use-mobile-static) use `existsSync` guard — if the swap file is missing the original is used (or the hook is silently skipped for form/mobile hooks).
+- collectFilesRecursive skips __tests__, test, and node_modules directories.
+- All text files are encoded utf8; binary assets (branding, fonts) are encoded base64.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Fixed directory list: new src/ subdirectories or new server/shared modules are silently omitted from exports unless explicitly registered. This was the root cause of the @shared/color-tokens export incident; see docs/publish-export-pipeline.md and SHARED_REGISTRY_FILES at line 279.
+- All readFileSync calls are synchronous I/O on the event loop (improvement-plan B4). The collector is called during generateWebapp which is already async, but these reads block the thread for large codebases.
+- COMPONENT_SWAPS (line 96): swap is keyed by `src/${relativePath}` path string; any rename of BlogSection.tsx or its export-swap counterpart silently falls back to the original file without error.
+- collectHookFiles (lines 357-360): useFormSubmit and use-mobile are skipped by path string match on relativePath — if those files move within hooks/public/ the skip logic breaks silently.
+- applyImportTransforms JSX inject (lines 46-51): uses a regex replace on the first React import only; files with no React import but JSX.Element usage will not get the inject.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -77,6 +140,7 @@
 - server/worker/services/__tests__/file-collector.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run server/worker/services/__tests__/file-collector.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -91,6 +155,7 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+IMPORTANT: This file scans only FIXED source directories. Any new top-level src/ directory or new server/shared module that exported files import must be explicitly added to the relevant collect* function or to SHARED_REGISTRY_FILES / ROOT_LIB_FILES — otherwise exports silently omit those files and the export Vite build fails at runtime with unresolved imports.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

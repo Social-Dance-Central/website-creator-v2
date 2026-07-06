@@ -4,21 +4,78 @@
 ```json
 {
   "path": "src/lib/supabase/queries.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Implement all Supabase data-access functions for pages, blog posts, collaborators, and ownership — bridging the RPC/table layer to typed app models.",
+  "confidence": "verified",
+  "reviewed_hash": "eb065b756188",
+  "symbols": {
+    "addCollaborator": {
+      "purpose": "Invite a collaborator by email via the owner-only add_collaborator RPC.",
+      "confidence": "verified"
+    },
+    "checkIsAdmin": {
+      "purpose": "Return true if the user has a role=admin row in user_roles, using maybeSingle to tolerate duplicates.",
+      "confidence": "verified"
+    },
+    "createPage": {
+      "purpose": "Create a new pages_v2 row + matching page_settings row for the current user and return its id.",
+      "confidence": "verified"
+    },
+    "deleteBlogPost": {
+      "purpose": "Delete a blog post row by id.",
+      "confidence": "verified"
+    },
+    "fetchBlogPosts": {
+      "purpose": "Fetch all blog posts for a page from the blog_posts table, filtering invalid rows via blogPostSchema.",
+      "confidence": "verified"
+    },
+    "fetchPage": {
+      "purpose": "Fetch a page by id via the get_full_page RPC with two-pass lenient Zod recovery, returning null on failure.",
+      "confidence": "verified"
+    },
+    "getPageOwnerEmail": {
+      "purpose": "Resolve a page owner's email via the SECURITY DEFINER get_page_owner_email RPC.",
+      "confidence": "verified"
+    },
+    "listCollaborators": {
+      "purpose": "List page_collaborators rows for a page, oldest invite first.",
+      "confidence": "verified"
+    },
+    "listMyPages": {
+      "purpose": "List every page the current user can edit (owned + accepted-collaborator), ordered most-recently-updated first.",
+      "confidence": "verified"
+    },
+    "mapRowToPageSummary": {
+      "purpose": "Map a raw pages_v2 row to a PageSummary (title from hero_content, slug fallback).",
+      "confidence": "verified"
+    },
+    "removeCollaborator": {
+      "purpose": "Delete a page_collaborators row by id.",
+      "confidence": "verified"
+    },
+    "saveBlogPost": {
+      "purpose": "Upsert a blog post row by page_id+slug conflict key.",
+      "confidence": "verified"
+    },
+    "savePage": {
+      "purpose": "Persist a full page via the save_full_page RPC (clean-replace semantics), returning true on success.",
+      "confidence": "verified"
+    },
+    "transferPageOwnership": {
+      "purpose": "Transfer page ownership by email via the admin-only transfer_page_ownership RPC.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/queries.ts" language="ts" loc="464" blast_radius="high" current_hash="eb065b756188" review_status="unreviewed">
+<file_context path="src/lib/supabase/queries.ts" language="ts" loc="464" blast_radius="high" current_hash="eb065b756188" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Implement all Supabase data-access functions for pages, blog posts, collaborators, and ownership — bridging the RPC/table layer to typed app models.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,21 +83,21 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] mapRowToPageSummary (line 39, exported) — Map a raw pages_v2 row to a {@link PageSummary} (title from hero_content, slug fallback). [docstring]
+- [fn] mapRowToPageSummary (line 39, exported) — Map a raw pages_v2 row to a PageSummary (title from hero_content, slug fallback). [verified]
 - [fn] resolvePageRole (line 59) — Resolve the current user's role on a page. [docstring]
-- [fn] listMyPages (line 78, exported) — List every page the current user can edit (owned + accepted-collaborator), ordered most-recently-updated first. [docstring]
-- [fn] createPage (line 125, exported) — Create a new page (pages_v2 row + matching page_settings row) for the current user and return its id. [docstring]
-- [fn] fetchPage (line 172, exported) — (purpose not filled) [heuristic]
-- [fn] savePage (line 226, exported) — (purpose not filled) [heuristic]
-- [fn] fetchBlogPosts (line 245, exported) — (purpose not filled) [heuristic]
-- [fn] saveBlogPost (line 264, exported) — (purpose not filled) [heuristic]
-- [fn] deleteBlogPost (line 278, exported) — (purpose not filled) [heuristic]
-- [fn] checkIsAdmin (line 293, exported) — (purpose not filled) [heuristic]
-- [fn] listCollaborators (line 343, exported) — List the collaborators of a page, oldest invite first. [docstring]
-- [fn] addCollaborator (line 373, exported) — Invite a collaborator by email via the owner-only `add_collaborator` RPC, which resolves the email to an auth user with elevated privileges. [docstring]
-- [fn] removeCollaborator (line 397, exported) — Remove a collaborator row by id. [docstring]
-- [fn] getPageOwnerEmail (line 426, exported) — Resolve a page's owner to an email via the admin-only `get_page_owner_email` RPC (SECURITY DEFINER reads auth.users, which the browser cannot). [docstring]
-- [fn] transferPageOwnership (line 447, exported) — Transfer a page to a new owner by email via the admin-only `transfer_page_ownership` RPC, which resolves the email to an auth user and reassigns owner_id with elevated privileges. [docstring]
+- [fn] listMyPages (line 78, exported) — List every page the current user can edit (owned + accepted-collaborator), ordered most-recently-updated first. [verified]
+- [fn] createPage (line 125, exported) — Create a new pages_v2 row + matching page_settings row for the current user and return its id. [verified]
+- [fn] fetchPage (line 172, exported) — Fetch a page by id via the get_full_page RPC with two-pass lenient Zod recovery, returning null on failure. [verified]
+- [fn] savePage (line 226, exported) — Persist a full page via the save_full_page RPC (clean-replace semantics), returning true on success. [verified]
+- [fn] fetchBlogPosts (line 245, exported) — Fetch all blog posts for a page from the blog_posts table, filtering invalid rows via blogPostSchema. [verified]
+- [fn] saveBlogPost (line 264, exported) — Upsert a blog post row by page_id+slug conflict key. [verified]
+- [fn] deleteBlogPost (line 278, exported) — Delete a blog post row by id. [verified]
+- [fn] checkIsAdmin (line 293, exported) — Return true if the user has a role=admin row in user_roles, using maybeSingle to tolerate duplicates. [verified]
+- [fn] listCollaborators (line 343, exported) — List page_collaborators rows for a page, oldest invite first. [verified]
+- [fn] addCollaborator (line 373, exported) — Invite a collaborator by email via the owner-only add_collaborator RPC. [verified]
+- [fn] removeCollaborator (line 397, exported) — Delete a page_collaborators row by id. [verified]
+- [fn] getPageOwnerEmail (line 426, exported) — Resolve a page owner's email via the SECURITY DEFINER get_page_owner_email RPC. [verified]
+- [fn] transferPageOwnership (line 447, exported) — Transfer page ownership by email via the admin-only transfer_page_ownership RPC. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -93,11 +150,18 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `fetchPage` calls the `get_full_page` RPC (p_page_id), not a direct table select; if strict `pageSchema.safeParse` fails, it performs a per-section lenient recovery via `parseSection` before giving up.
+- `savePage` calls the `save_full_page` RPC (p_page_id, p_page, p_settings, p_sections) which does a clean-replace of all sections — no incremental patch.
+- `addCollaborator` uses the `add_collaborator` RPC (p_page_id, p_email, p_role); `getPageOwnerEmail` uses `get_page_owner_email` (p_page_id); `transferPageOwnership` uses `transfer_page_ownership` (p_page_id, p_email) — all are SECURITY DEFINER RPCs.
+- All functions call `getSupabaseClient()` on entry; they never cache the client reference themselves.
+- Error-returning functions (fetchPage, fetchBlogPosts, listMyPages, listCollaborators) return null/[] on error rather than throwing; RPC-mutation functions (addCollaborator, transferPageOwnership) throw a user-friendly Error so callers can surface a toast.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 189–223 — two-pass lenient parse in `fetchPage`: if a section fails even `unknownSectionSchema`, it is silently dropped; a bad schema migration could silently discard sections without surfacing an error to the user.
+- Line 230 — `save_full_page` is a destructive clean-replace; passing an incomplete `sections` array will permanently delete sections not included.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -111,6 +175,7 @@
 - src/lib/supabase/__tests__/queries.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- `npx vitest run src/lib/supabase/__tests__/queries.test.ts src/lib/supabase/__tests__/collaborators.test.ts src/lib/supabase/__tests__/ownership.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

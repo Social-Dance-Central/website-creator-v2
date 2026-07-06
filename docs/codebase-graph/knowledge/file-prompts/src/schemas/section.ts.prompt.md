@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/schemas/section.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Define the Zod discriminated-union sectionSchema (24 variants), shared base fields, and the two-pass parseSection helper used for lenient DB recovery.",
+  "confidence": "verified",
+  "reviewed_hash": "40b3aa8c7a30",
+  "symbols": {
+    "parseSection": {
+      "purpose": "Parse raw unknown data: try strict sectionSchema first, fall back to unknownSectionSchema (preserving the row) rather than throwing.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/section.ts" language="ts" loc="140" blast_radius="high" current_hash="40b3aa8c7a30" review_status="unreviewed">
+<file_context path="src/schemas/section.ts" language="ts" loc="140" blast_radius="high" current_hash="40b3aa8c7a30" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Define the Zod discriminated-union sectionSchema (24 variants), shared base fields, and the two-pass parseSection helper used for lenient DB recovery.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] parseSection (line 133, exported) — (purpose not filled) [heuristic]
+- [fn] parseSection (line 133, exported) — Parse raw unknown data: try strict sectionSchema first, fall back to unknownSectionSchema (preserving the row) rather than throwing. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -57,11 +62,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `sectionSchema` is a `z.discriminatedUnion("type", [...])` with exactly 24 variants (one per entry in `sectionTypeSchema`); every entry in `sectionTypeSchema` must have a corresponding discriminated branch in `sectionSchema`.
+- Adding a new section type requires: (1) adding the string to `sectionTypeSchema`, (2) adding its content schema import and discriminated branch to `sectionSchema`, and (3) for the "hero" type specifically, new fields must also be added to `heroContentSchema` in `section-content.ts` AND to the HeroBlockSection spread in the renderer.
+- `parseSection` never throws: it tries strict `sectionSchema.safeParse` then falls back to `unknownSectionSchema.parse` (which will throw only if the row lacks the base fields — id, label, show, sort_order, layout, type).
+- `baseSectionFields` is a plain object spread (not a Zod schema), so each discriminated branch includes an independent copy; changing a base field requires updating all 24 branches via the shared spread.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 100–125 — discriminated union: adding a type to `sectionTypeSchema` without adding the corresponding branch to `sectionSchema` will cause all rows of that type to fall through to `unknownSectionSchema` silently (no build error, no runtime error).
+- Line 138 — `unknownSectionSchema.parse` (not safeParse) in the `parseSection` fallback will throw if a DB row is missing any of the required base fields; callers in `fetchPage` catch this per-section.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -70,6 +81,8 @@
 - src/components/public/sections/__tests__/HeroBlockSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- `npx vitest run src/components/public/sections/__tests__/HeroBlockSection.test.tsx`
+- The lenient parse path in `parseSection` is exercised indirectly via `src/lib/supabase/__tests__/queries.test.ts`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

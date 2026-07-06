@@ -4,21 +4,82 @@
 ```json
 {
   "path": "server/worker/services/github-push.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Implement the GitHub Git Data API push flow: delta-compare blobs, create tree with chunked stacking, commit, update branch ref, with exponential-backoff retry throughout.",
+  "confidence": "verified",
+  "reviewed_hash": "871c1b94aba8",
+  "symbols": {
+    "checkRepoExists": {
+      "purpose": "GET /repos/{owner}/{repo} and return true if HTTP 200",
+      "confidence": "verified"
+    },
+    "computeGitBlobSha": {
+      "purpose": "Compute Git blob SHA-1 locally (sha1('blob {len}\\0{bytes}')) for delta skip comparison",
+      "confidence": "verified"
+    },
+    "createBlobs": {
+      "purpose": "Upload only changed files as GitHub blobs (skip unchanged via local SHA comparison); returns full blob list",
+      "confidence": "verified"
+    },
+    "createCommit": {
+      "purpose": "POST a Git commit object referencing tree SHA and parent SHA",
+      "confidence": "verified"
+    },
+    "createTree": {
+      "purpose": "POST a Git tree to GitHub with dedicated retry loop (TREE_MAX_RETRIES=3, TREE_FETCH_TIMEOUT_MS=60s); supports chunked stacking when entry count > TREE_CHUNK_SIZE",
+      "confidence": "verified"
+    },
+    "delay": {
+      "purpose": "Promise-based sleep helper",
+      "confidence": "verified"
+    },
+    "ExportFile": {
+      "purpose": "Interface: path, content (string), encoding (utf-8|base64)",
+      "confidence": "verified"
+    },
+    "fetchWithRetry": {
+      "purpose": "Fetch with per-request AbortController timeout and exponential backoff on 5xx/429/403+Retry-After",
+      "confidence": "verified"
+    },
+    "getBranchParentSha": {
+      "purpose": "GET branch data and return current HEAD commit SHA",
+      "confidence": "verified"
+    },
+    "getExistingTree": {
+      "purpose": "Fetch the recursive tree for a commit SHA; returns treeSha + Map<path,sha> for delta comparison",
+      "confidence": "verified"
+    },
+    "githubHeaders": {
+      "purpose": "Return standard GitHub API request headers (Bearer token, Accept v3, Content-Type, User-Agent)",
+      "confidence": "verified"
+    },
+    "GitHubPushInput": {
+      "purpose": "Interface: files, repoName, token, owner, branch?, commitMessage?, pageTitle?",
+      "confidence": "verified"
+    },
+    "GitHubPushResult": {
+      "purpose": "Interface: success, commitSha?, commitUrl?, repoUrl?, error?, fileCount?",
+      "confidence": "verified"
+    },
+    "pushToGitHub": {
+      "purpose": "Main orchestrator: validate inputs, check repo, get branch SHA, delta-compare, create blobs+tree+commit, update ref",
+      "confidence": "verified"
+    },
+    "updateBranchRef": {
+      "purpose": "PATCH branch ref to point to new commit SHA (no retry — uses plain fetch)",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/github-push.ts" language="ts" loc="621" blast_radius="medium" current_hash="871c1b94aba8" review_status="unreviewed">
+<file_context path="server/worker/services/github-push.ts" language="ts" loc="621" blast_radius="medium" current_hash="871c1b94aba8" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Implement the GitHub Git Data API push flow: delta-compare blobs, create tree with chunked stacking, commit, update branch ref, with exponential-backoff retry throughout.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,18 +87,18 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] githubHeaders (line 100) — (purpose not filled) [heuristic]
-- [fn] delay (line 109) — (purpose not filled) [heuristic]
-- [fn] fetchWithRetry (line 117) — Fetch wrapper with exponential backoff retry and request timeout. [docstring]
-- [fn] computeGitBlobSha (line 180) — Compute a Git blob SHA-1 locally using GitHub's algorithm: sha1("blob {byte_length}\0{raw_bytes}") [docstring]
-- [fn] getExistingTree (line 196, exported) — Fetch the existing tree for a commit for delta comparison. [docstring]
-- [fn] createBlobs (line 238, exported) — Create blobs for files, skipping unchanged ones via delta comparison. [docstring]
-- [fn] createTree (line 315, exported) — Create a Git tree with dedicated retry logic. [docstring]
-- [fn] createCommit (line 398, exported) — Create a Git commit. [docstring]
-- [fn] updateBranchRef (line 431, exported) — Update branch ref to point to a new commit. [docstring]
-- [fn] checkRepoExists (line 456) — (purpose not filled) [heuristic]
-- [fn] getBranchParentSha (line 463) — (purpose not filled) [heuristic]
-- [fn] pushToGitHub (line 486, exported) — (purpose not filled) [heuristic]
+- [fn] githubHeaders (line 100) — Return standard GitHub API request headers (Bearer token, Accept v3, Content-Type, User-Agent) [verified]
+- [fn] delay (line 109) — Promise-based sleep helper [verified]
+- [fn] fetchWithRetry (line 117) — Fetch with per-request AbortController timeout and exponential backoff on 5xx/429/403+Retry-After [verified]
+- [fn] computeGitBlobSha (line 180) — Compute Git blob SHA-1 locally (sha1('blob {len}\0{bytes}')) for delta skip comparison [verified]
+- [fn] getExistingTree (line 196, exported) — Fetch the recursive tree for a commit SHA; returns treeSha + Map<path,sha> for delta comparison [verified]
+- [fn] createBlobs (line 238, exported) — Upload only changed files as GitHub blobs (skip unchanged via local SHA comparison); returns full blob list [verified]
+- [fn] createTree (line 315, exported) — POST a Git tree to GitHub with dedicated retry loop (TREE_MAX_RETRIES=3, TREE_FETCH_TIMEOUT_MS=60s); supports chunked stacking when entry count > TREE_CHUNK_SIZE [verified]
+- [fn] createCommit (line 398, exported) — POST a Git commit object referencing tree SHA and parent SHA [verified]
+- [fn] updateBranchRef (line 431, exported) — PATCH branch ref to point to new commit SHA (no retry — uses plain fetch) [verified]
+- [fn] checkRepoExists (line 456) — GET /repos/{owner}/{repo} and return true if HTTP 200 [verified]
+- [fn] getBranchParentSha (line 463) — GET branch data and return current HEAD commit SHA [verified]
+- [fn] pushToGitHub (line 486, exported) — Main orchestrator: validate inputs, check repo, get branch SHA, delta-compare, create blobs+tree+commit, update ref [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -65,11 +126,23 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Delta comparison: computeGitBlobSha uses Git's canonical blob SHA algorithm (sha1("blob {byteLen}\0{raw}")); unchanged files are reused by SHA reference, not re-uploaded.
+- Tree chunking: when delta entries > TREE_CHUNK_SIZE (100) and a base tree exists, tree entries are applied in stacked chunks (each chunk builds on the previous tree SHA) to avoid GitHub 422 on very large trees.
+- No-op push: if treeEntries is empty (nothing changed), returns success with the existing parentSha and no new commit — idempotent.
+- Deletion: files present in the existing tree but absent from the new file set are explicitly deleted via null-sha tree entries.
+- File limit: TREE_ENTRY_LIMIT=5000 hard cap returns an error; TREE_ENTRY_WARNING=3000 logs a warning.
+- Repos are NOT created automatically — the GitHub App installation lacks Administration permission; target repo must exist with an initialized default branch.
+- updateBranchRef uses plain fetch (no retry); a transient GitHub error there could leave a dangling commit with the branch not updated.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Line 437 (updateBranchRef): uses plain `fetch` with no retry or timeout; a transient 5xx from GitHub leaves the commit created but the branch ref not updated — the repo is in a half-pushed state with no automatic recovery path.
+- Lines 269–306 (createBlobs batching): BLOB_CONCURRENCY=10 batches with BATCH_DELAY_MS=1500ms between batches; for large exports (~130 files) this adds ~20s of artificial delay — tuning down delay or up concurrency may improve throughput but risks rate-limiting.
+- Lines 247–259 (computeGitBlobSha delta): SHA computed locally against the remote tree fetched at job start; if the remote branch is updated between tree fetch and commit (concurrent push), the branch update may fast-forward or conflict — no optimistic concurrency check.
+- Lines 536–547 (deletion logic): deletions are computed by diffing existingEntries keys against new file paths; if the existing tree fetch fails (returns empty map), no deletions are emitted and stale files accumulate in the repo silently.
+- Lines 578–597 (chunked tree stacking): each chunk's createTree uses TREE_FETCH_TIMEOUT_MS=60s but the outer createTree retry loop adds TREE_RETRY_BASE_DELAY_MS delays on top; for max chunks this could take several minutes and exceed pg-boss job timeout.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -79,6 +152,7 @@
 - server/worker/services/__tests__/github-push.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run server/worker/services/__tests__/github-push.test.ts server/worker/jobs/__tests__/push-to-github.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

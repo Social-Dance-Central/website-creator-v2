@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/AddSectionDialog.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a grouped section-type picker dialog used by both the sidebar and the preview's inter-section '+' gaps.",
+  "confidence": "verified",
+  "reviewed_hash": "47a54cee1484",
+  "symbols": {
+    "AddSectionDialog": {
+      "purpose": "Dialog component listing all section types from SECTION_TYPES_BY_CATEGORY; calls onAdd(type) and closes on selection.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/AddSectionDialog.tsx" language="tsx" loc="62" blast_radius="medium" current_hash="47a54cee1484" review_status="unreviewed">
+<file_context path="src/components/editor/AddSectionDialog.tsx" language="tsx" loc="62" blast_radius="medium" current_hash="47a54cee1484" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a grouped section-type picker dialog used by both the sidebar and the preview's inter-section '+' gaps.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] AddSectionDialog (line 17, exported) — (purpose not filled) [heuristic]
+- [fn] AddSectionDialog (line 17, exported) — Dialog component listing all section types from SECTION_TYPES_BY_CATEGORY; calls onAdd(type) and closes on selection. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -60,11 +65,14 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Dialog auto-closes after a selection (onOpenChange(false) called in onClick); callers must not re-open it from within onAdd.
+- Section type list is derived entirely from SECTION_TYPES_BY_CATEGORY; adding a new section type only requires updating that constant — no changes needed here.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Line 45: `st.value as SectionType` is an unchecked cast; if SECTION_TYPES_BY_CATEGORY contains a value not present in the SectionType union, the cast silently passes invalid data to onAdd and downstream store.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -73,6 +81,8 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- No direct test file. Covered indirectly through EditorLayout and SectionsPanel integration tests.
+- To test: render with open=true, click a section type button, assert onAdd called with the correct type and onOpenChange called with false.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -87,6 +97,8 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+- To add a new section type: update src/constants/section-types.ts only; this component requires no changes.
+- Changing the onAdd/onOpenChange prop signatures requires updating both callers: EditorLayout.tsx and panels/SectionsPanel.tsx.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

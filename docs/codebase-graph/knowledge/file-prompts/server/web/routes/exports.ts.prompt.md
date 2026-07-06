@@ -4,21 +4,34 @@
 ```json
 {
   "path": "server/web/routes/exports.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Expose REST endpoints for creating and polling page-export jobs, inserting rows into export_jobs and enqueuing a pg-boss generate-export task.",
+  "confidence": "verified",
+  "reviewed_hash": "0bcc631b70a7",
+  "symbols": {
+    "GET /api/v1/exports/:id": {
+      "purpose": "Poll export job status: requireAuth → fetch export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error",
+      "confidence": "verified"
+    },
+    "getSupabaseServiceClient": {
+      "purpose": "Factory that builds a Supabase service-role client from env; throws if not configured",
+      "confidence": "verified"
+    },
+    "POST /api/v1/exports": {
+      "purpose": "Create export job: requireAuth → exportLimiter → validate(createExportSchema) → insert export_jobs row → enqueue pg-boss job; returns 202 {jobId}",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/exports.ts" language="ts" loc="121" blast_radius="medium" current_hash="0bcc631b70a7" review_status="unreviewed">
+<file_context path="server/web/routes/exports.ts" language="ts" loc="121" blast_radius="medium" current_hash="0bcc631b70a7" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Expose REST endpoints for creating and polling page-export jobs, inserting rows into export_jobs and enqueuing a pg-boss generate-export task.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +39,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getSupabaseServiceClient (line 18) — (purpose not filled) [heuristic]
+- [fn] getSupabaseServiceClient (line 18) — Factory that builds a Supabase service-role client from env; throws if not configured [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,18 +71,26 @@
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/exports (line 25) — (purpose not filled)
-- GET /api/v1/exports/:id (line 81) — (purpose not filled)
+- POST /api/v1/exports (line 25) — Create export job: requireAuth → exportLimiter → validate(createExportSchema) → insert export_jobs row → enqueue pg-boss job; returns 202 {jobId}
+- GET /api/v1/exports/:id (line 81) — Poll export job status: requireAuth → fetch export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error
 <!-- AUTO:END endpoints -->
 </endpoints>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- POST /api/v1/exports chain: requireAuth → exportLimiter → validate(createExportSchema) → handler. Auth is enforced before rate-limiting.
+- GET /api/v1/exports/:id chain: requireAuth → handler. The DB query filters `.eq("user_id", userId)` so the status poll is ownership-safe.
+- POST /api/v1/exports does NOT verify that the authenticated user owns the pageId — any authenticated user can trigger an export for any pageId (IDOR, tracked as S1).
+- pg-boss enqueue is conditional on DATABASE_URL being set (lines 62-69). If DATABASE_URL is absent, the export_jobs row is inserted but no worker job is enqueued; the handler still returns 202. This is the B1 silent-skip issue.
+- A new PgBoss instance is created, started, used, and stopped per request (B2 per-request instantiation — expensive, no connection pooling).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 25-79 (POST /api/v1/exports): IDOR — pageId is accepted without ownership verification against Supabase; any authenticated user can queue an export for any page. Tracked as S1 in docs/improvement-plan.md.
+- Lines 62-69: Silent skip — if DATABASE_URL is unset, the code path skips pg-boss enqueue entirely and falls through to return 202 with a jobId. The export_jobs row exists but no worker will process it (B1).
+- Lines 60-69: Per-request PgBoss instantiation (B2) — `new PgBoss()` + `boss.start()` + `boss.stop()` on every POST is expensive and does not reuse connections; under load this risks exhausting the DB connection pool.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -78,6 +99,7 @@
 - server/web/routes/__tests__/exports.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Run: `npx vitest run server/web/routes/__tests__/exports.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

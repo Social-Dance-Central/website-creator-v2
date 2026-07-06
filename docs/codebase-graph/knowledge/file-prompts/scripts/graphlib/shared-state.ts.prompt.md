@@ -4,29 +4,39 @@
 ```json
 {
   "path": "scripts/graphlib/shared-state.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Derive shared_globals node annotations and shares_data_with edges by combining the curated SHARED_STATE_REGISTRY with syntactically detected zustand/context globals.",
+  "confidence": "verified",
+  "reviewed_hash": "c151408aad52",
+  "symbols": {
+    "deriveSharedState": {
+      "purpose": "Merge registry and detected globals, then emit shares_data_with edges for every file that calls/imports into a shared-state file.",
+      "confidence": "verified"
+    },
+    "SHARED_STATE_REGISTRY": {
+      "purpose": "Curated list of repo singletons (stores, supabase client, env, R2) with their coupling basis and criticality — extending this list is how new singletons get shares_data_with edges.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/shared-state.ts" language="ts" loc="104" blast_radius="medium" current_hash="c151408aad52" review_status="unreviewed">
+<file_context path="scripts/graphlib/shared-state.ts" language="ts" loc="104" blast_radius="medium" current_hash="c151408aad52" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Derive shared_globals node annotations and shares_data_with edges by combining the curated SHARED_STATE_REGISTRY with syntactically detected zustand/context globals.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+`SHARED_STATE_REGISTRY` is the authoritative extension point: adding a new entry here is the only way to give a file `shares_data_with` edges based on import coupling (used for `env.ts`) rather than call coupling (used for zustand stores and the R2 bucket). Syntactic detection from `scan.ts` supplements the registry for any zustand/context globals not yet listed, but registry entries take precedence and fix the criticality/basis.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] deriveSharedState (line 51, exported) — (purpose not filled) [heuristic]
+- [fn] deriveSharedState (line 51, exported) — Merge registry and detected globals, then emit shares_data_with edges for every file that calls/imports into a shared-state file. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -54,11 +64,18 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `SHARED_STATE_REGISTRY` entries take precedence over syntactically detected globals for the same file path — registry criticality and basis are not overridden by detection.
+- The `basis` field controls which scan edge relationships imply coupling: `"calls"` matches `calls` and `instantiates`; `"imports"` matches `imports` only. `env.ts` uses `"imports"` because reading the env object is an import, not a function call.
+- `deriveSharedState` emits at most one `shares_data_with` edge per ordered `(sourceFile, targetFile)` pair — duplicates from multiple call sites into the same shared-state file are collapsed.
+- Test files (`isTestPath`) are excluded from emitting `shares_data_with` edges as sources.
+- `globalsByFile` is the source of `shared_globals` arrays on KGNodes; it includes both registry globals and detected globals, sorted and deduped per file.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 30–37 (`SHARED_STATE_REGISTRY`): this is the authoritative extension point. Removing an entry silently drops all `shares_data_with` edges for that file across the entire graph — verify impact with `graph:build` diff before removing.
+- Lines 51–103 (`deriveSharedState`): the `entries` map is keyed by `path`; if two registry entries share the same path (which should not happen), the second would be silently dropped. The registry must maintain unique paths.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -67,6 +84,7 @@
 - scripts/graphlib/__tests__/shared-state.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run scripts/graphlib/__tests__/shared-state.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -81,6 +99,7 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+Outputs are committed and CI-diffed — after changing builder logic run `npm run graph:build` and commit the regenerated `docs/codebase-graph/` alongside the code change.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

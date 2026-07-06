@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/PageSelector.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a dropdown for switching between pages or creating a new one, with an unsaved-changes guard dialog before navigation.",
+  "confidence": "verified",
+  "reviewed_hash": "7f771be97834",
+  "symbols": {
+    "PageSelector": {
+      "purpose": "Dropdown + confirmation dialog component; gates page-switch and page-create on hasUnsavedChanges",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/PageSelector.tsx" language="tsx" loc="159" blast_radius="medium" current_hash="7f771be97834" review_status="unreviewed">
+<file_context path="src/components/editor/PageSelector.tsx" language="tsx" loc="159" blast_radius="medium" current_hash="7f771be97834" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a dropdown for switching between pages or creating a new one, with an unsaved-changes guard dialog before navigation.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PageSelector (line 45, exported) — (purpose not filled) [heuristic]
+- [fn] PageSelector (line 45, exported) — Dropdown + confirmation dialog component; gates page-switch and page-create on hasUnsavedChanges [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -73,11 +78,16 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Navigation (select or create) is always gated through handleSelect/handleCreate; direct calls to onSelectPage/onCreatePage are never made without checking hasUnsavedChanges.
+- Selecting the already-current page is a no-op (early return in handleSelect line 65); this prevents spurious confirmation dialogs.
+- canCreatePage=false hides the "New Page" item entirely; admins are the only callers who may set it true.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- lines 64-79: unsaved-changes guard — if hasUnsavedChanges prop is stale (e.g., parent doesn't update it in time), navigation fires without confirmation; parent must keep this prop current.
+- lines 81-84: handleConfirm — discards changes unconditionally; there is no save-first path in the confirmation dialog.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -86,6 +96,9 @@
 - src/components/editor/__tests__/PageSelector.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Test file: src/components/editor/__tests__/PageSelector.test.tsx
+Run: `npx vitest run src/components/editor/__tests__/PageSelector.test.tsx`
+Key scenarios: selecting same page does nothing; selecting different page with hasUnsavedChanges=true opens dialog; confirming calls onSelectPage; cancelling leaves pendingAction null; canCreatePage=false hides New Page item.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

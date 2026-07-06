@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/lib/supabase/client.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Provide a lazily-initialized, module-level singleton Supabase client used by every data-access layer in the app.",
+  "confidence": "verified",
+  "reviewed_hash": "b492f770b590",
+  "symbols": {
+    "getSupabaseClient": {
+      "purpose": "Return (and lazily create) the singleton SupabaseClient, throwing if VITE_SUPABASE_URL or VITE_SUPABASE_PUBLISHABLE_KEY are missing.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/client.ts" language="ts" loc="19" blast_radius="high" current_hash="b492f770b590" review_status="unreviewed">
+<file_context path="src/lib/supabase/client.ts" language="ts" loc="19" blast_radius="high" current_hash="b492f770b590" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provide a lazily-initialized, module-level singleton Supabase client used by every data-access layer in the app.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getSupabaseClient (line 6, exported) — (purpose not filled) [heuristic]
+- [fn] getSupabaseClient (line 6, exported) — Return (and lazily create) the singleton SupabaseClient, throwing if VITE_SUPABASE_URL or VITE_SUPABASE_PUBLISHABLE_KEY are missing. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -105,11 +110,15 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `getSupabaseClient` is a module-level singleton: the `_client` variable is shared across all callers in the same JS module instance; the client is created at most once per process.
+- Both `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` must be present in `import.meta.env` at first call; a missing value throws immediately with a descriptive error rather than returning null.
+- The exported publishable (anon) key is safe for browser use; never substitute a service-role key here.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Line 4 — `_client` module-level mutable: tests that import this module in the same Jest/Vitest worker share the singleton; resetting between tests requires a module reset or a mock that replaces `getSupabaseClient`.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -118,6 +127,8 @@
 - src/hooks/editor/__tests__/use-page-crud.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Covered indirectly via `src/hooks/editor/__tests__/use-page-crud.test.ts` which mocks `getSupabaseClient`.
+- `npx vitest run src/hooks/editor/__tests__/use-page-crud.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

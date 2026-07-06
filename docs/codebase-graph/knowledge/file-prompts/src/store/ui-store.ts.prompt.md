@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/store/ui-store.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Define the global Zustand UI store (useUIStore) that persists editor sidebar width to localStorage under the key 'sdc-ui-store', with a safe in-memory fallback.",
+  "confidence": "verified",
+  "reviewed_hash": "5d77a4b776d9",
+  "symbols": {
+    "makeSafeStorage": {
+      "purpose": "Return localStorage if available, or a Map-backed in-memory Storage fallback when localStorage throws (e.g. in test environments or private-browsing restrictions).",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/store/ui-store.ts" language="ts" loc="74" blast_radius="high" current_hash="5d77a4b776d9" review_status="unreviewed">
+<file_context path="src/store/ui-store.ts" language="ts" loc="74" blast_radius="high" current_hash="5d77a4b776d9" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Define the global Zustand UI store (useUIStore) that persists editor sidebar width to localStorage under the key 'sdc-ui-store', with a safe in-memory fallback.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] makeSafeStorage (line 5) — (purpose not filled) [heuristic]
+- [fn] makeSafeStorage (line 5) — Return localStorage if available, or a Map-backed in-memory Storage fallback when localStorage throws (e.g. in test environments or private-browsing restrictions). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -62,11 +67,16 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `useUIStore` is a module-level singleton (created via `create`, not `createStore`); it is shared across all components in the app — unlike `createEditorStore` which is per-mount.
+- Only `sidebarWidth` is persisted (partialize line 70); `activeTab`, `activeSectionId`, `isFullScreenPreview`, and `previewSlug` are ephemeral and reset on page reload.
+- The localStorage key is `"sdc-ui-store"` (line 68); changing this key discards all users' saved sidebar widths.
+- `makeSafeStorage` is called once at module initialization; if it returns the in-memory fallback, persistence is silently non-functional for that session.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 5–22 — `makeSafeStorage` silently swallows localStorage errors and returns an in-memory map; if localStorage is available but quota-exceeded on `setItem`, subsequent writes will throw uncaught (the try/catch only wraps the probe write).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -78,6 +88,8 @@
 - src/store/__tests__/ui-store.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- `npx vitest run src/store/__tests__/ui-store.test.ts`
+- Integration: `src/components/editor/__tests__/EditorLayout.test.tsx`, `src/components/editor/__tests__/LivePreview.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

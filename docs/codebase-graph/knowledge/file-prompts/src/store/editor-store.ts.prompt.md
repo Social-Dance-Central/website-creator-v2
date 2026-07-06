@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/store/editor-store.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (createEditorStore) that holds page state, section CRUD actions, and undo history.",
+  "confidence": "verified",
+  "reviewed_hash": "dc92bf5f67ed",
+  "symbols": {
+    "createEditorStore": {
+      "purpose": "Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY.",
+      "confidence": "verified"
+    },
+    "createNewSection": {
+      "purpose": "Build a new Section value with a fresh UUID, default label/layout, and caller-supplied overrides.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.ts" language="ts" loc="289" blast_radius="high" current_hash="dc92bf5f67ed" review_status="unreviewed">
+<file_context path="src/store/editor-store.ts" language="ts" loc="289" blast_radius="high" current_hash="dc92bf5f67ed" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (createEditorStore) that holds page state, section CRUD actions, and undo history.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +35,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] createNewSection (line 48) — (purpose not filled) [heuristic]
-- [fn] createEditorStore (line 64, exported) — (purpose not filled) [heuristic]
+- [fn] createNewSection (line 48) — Build a new Section value with a fresh UUID, default label/layout, and caller-supplied overrides. [verified]
+- [fn] createEditorStore (line 64, exported) — Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -105,11 +114,19 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `createEditorStore` returns a new vanilla Zustand store instance each call — it is NOT a module-level singleton. The store is created once per editor mount and passed as a prop (via React context) to all consumers; no component may import it at module scope.
+- Undo history (zundo `temporal`) tracks only `page` state (partialize line 263), not `blogPosts` or `saveStatus`; undo does not roll back save-status transitions.
+- Every section-mutating action (`addSection`, `removeSection`, `duplicateSection`, `reorderSections`) re-indexes `sort_order` as a dense 0-based integer sequence after the mutation.
+- `changeSectionType` resets `content` to `{}` on type change (discriminated union incompatibility) and clamps `layout` via `isLayoutAllowed`/`getDefaultLayout`; stale translation keys for the old type are never cleaned up (they are simply ignored by renderers).
+- Any mutation that modifies `page` sets `saveStatus = "dirty"` immediately; `markSaved` sets it to `"clean"` and stamps `lastSavedAt`.
+- History limit is `MAX_HISTORY` (from `src/constants/limits.ts`); equality comparison uses shallow key-by-key JSON.stringify to avoid spurious undo entries.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 263–283 — zundo equality function uses `JSON.stringify` per key; deeply nested page values (e.g. large sections arrays) are serialized on every state change, which can be slow for very large pages.
+- Line 130 — `duplicateSection` deep-clones via `JSON.parse(JSON.stringify(...))`, which drops any non-JSON-serializable values (e.g. `undefined` fields); should be safe given the Zod schemas but would silently strip optional undefined keys.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -125,6 +142,8 @@
 - src/store/__tests__/editor-store.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- `npx vitest run src/store/__tests__/editor-store.test.ts`
+- Integration coverage via: `src/hooks/editor/__tests__/use-page-crud.test.ts`, `src/hooks/editor/__tests__/use-auto-backup.test.ts`, `src/components/editor/panels/__tests__/SectionsPanel.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

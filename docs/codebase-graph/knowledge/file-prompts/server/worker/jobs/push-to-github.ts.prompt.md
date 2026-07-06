@@ -4,21 +4,33 @@
 ```json
 {
   "path": "server/worker/jobs/push-to-github.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
-  "edges_extra": [],
+  "purpose": "Handle the push-to-github pg-boss job: acquire a GitHub App installation token, resolve the owner, delegate file push to github-push service, and update export_jobs status to done or failed.",
+  "confidence": "verified",
+  "reviewed_hash": "6ca1da775632",
+  "symbols": {
+    "handlePushToGitHub": {
+      "purpose": "pg-boss job handler: sets status→pushing, calls pushToGitHub, sets status→done with commitUrl/sha/fileCount or status→failed then rethrows",
+      "confidence": "verified"
+    }
+  },
+  "edges_extra": [
+    {
+      "target": "server/worker/services/job-status.ts",
+      "relationship": "shares_data_with",
+      "criticality": "high",
+      "note": "Writes pushing and done|failed states to the export_jobs table; done payload includes commitUrl, repoUrl, commitSha, fileCount stored in metadata column"
+    }
+  ],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/push-to-github.ts" language="ts" loc="69" blast_radius="medium" current_hash="6ca1da775632" review_status="unreviewed">
+<file_context path="server/worker/jobs/push-to-github.ts" language="ts" loc="69" blast_radius="high" current_hash="6ca1da775632" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Handle the push-to-github pg-boss job: acquire a GitHub App installation token, resolve the owner, delegate file push to github-push service, and update export_jobs status to done or failed.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +38,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] handlePushToGitHub (line 7, exported) — (purpose not filled) [heuristic]
+- [fn] handlePushToGitHub (line 7, exported) — pg-boss job handler: sets status→pushing, calls pushToGitHub, sets status→done with commitUrl/sha/fileCount or status→failed then rethrows [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -53,17 +65,24 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> server/worker/services/job-status.ts (high) — Writes pushing and done|failed states to the export_jobs table; done payload includes commitUrl, repoUrl, commitSha, fileCount stored in metadata column
+- shares_data_with <- server/worker/services/job-status.ts (high) — push-to-github drives pushing→done→failed transitions on the same export_jobs row
 <!-- AUTO:END shared_state -->
 </shared_state>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Requires GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY, GITHUB_APP_INSTALLATION_ID in env; throws (→ failed) if any are absent.
+- Status transitions: (generated) → pushing → done | failed. The `done` state is the terminal success state for the full export+push pipeline.
+- On error: updateJobStatus→failed is called then the error is rethrown so pg-boss can record/retry the job.
+- The function returns the commitUrl string on success (consumed by the worker dispatcher for logging).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 62–66: error is rethrown after updateJobStatus→failed; if updateJobStatus itself throws, the rethrow is suppressed and pg-boss sees the updateJobStatus error instead of the original push error.
+- No retry orchestration at this layer — pg-boss retry policy (configured in index.ts) governs retries; the handler itself does not limit re-entrancy.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -72,6 +91,7 @@
 - server/worker/jobs/__tests__/push-to-github.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run server/worker/jobs/__tests__/push-to-github.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

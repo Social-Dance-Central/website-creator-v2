@@ -4,21 +4,26 @@
 ```json
 {
   "path": "server/web/routes/github.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Expose a GitHub App repo-existence check endpoint used by the editor's Advanced panel to validate a target repository name before export.",
+  "confidence": "verified",
+  "reviewed_hash": "e5bb1ee0fa9a",
+  "symbols": {
+    "POST /api/v1/check-repo": {
+      "purpose": "Verify repo exists: requireAuth → validate(checkRepoSchema) → GitHub App installation token → GET /repos/{owner}/{repo}; degrades to {exists:false} if creds absent",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/github.ts" language="ts" loc="64" blast_radius="medium" current_hash="e5bb1ee0fa9a" review_status="unreviewed">
+<file_context path="server/web/routes/github.ts" language="ts" loc="64" blast_radius="medium" current_hash="e5bb1ee0fa9a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Expose a GitHub App repo-existence check endpoint used by the editor's Advanced panel to validate a target repository name before export.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -58,17 +63,23 @@
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/check-repo (line 29) — (purpose not filled)
+- POST /api/v1/check-repo (line 29) — Verify repo exists: requireAuth → validate(checkRepoSchema) → GitHub App installation token → GET /repos/{owner}/{repo}; degrades to {exists:false} if creds absent
 <!-- AUTO:END endpoints -->
 </endpoints>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- POST /api/v1/check-repo chain: requireAuth → validate(checkRepoSchema) → handler. Auth is always enforced before any GitHub API call.
+- repoName is .trim().min(1) — consistent with the export path so a space-padded name that passes this check also passes the export path normalisation.
+- If GITHUB_APP_ID / GITHUB_APP_PRIVATE_KEY / GITHUB_APP_INSTALLATION_ID are absent, returns HTTP 200 `{exists:false, error:"GitHub not configured"}` rather than 500 — graceful degrade matching v1 behaviour.
+- The endpoint checks repos under the App installation's owner only; it cannot enumerate repos across arbitrary GitHub accounts.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 46-52: repoName is interpolated directly into the GitHub API URL path (`/repos/${owner}/${repoName}`). Although Zod enforces min(1) and trim(), there is no character-allowlist validation — a repoName containing `/` or `?` could alter the request path or add query parameters. Unlikely in practice (GitHub would 404) but worth noting.
+- Line 57: Error details from the GitHub API (including token-related messages) are forwarded to the client in the catch block `error.message`. Ensure these do not leak sensitive information.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -77,6 +88,7 @@
 - server/web/routes/__tests__/github.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Run: `npx vitest run server/web/routes/__tests__/github.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

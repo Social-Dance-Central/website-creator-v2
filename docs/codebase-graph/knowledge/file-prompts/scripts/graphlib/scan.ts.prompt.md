@@ -4,46 +4,120 @@
 ```json
 {
   "path": "scripts/graphlib/scan.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Extract symbol nodes, call/inherit/instantiate edges, endpoints, and shared-state globals from TypeScript source files via the TypeChecker.",
+  "confidence": "verified",
+  "reviewed_hash": "93722a022055",
+  "symbols": {
+    "bundleFor": {
+      "purpose": "Return the ProgramBundle whose tsconfig owns a given repo-relative path.",
+      "confidence": "verified"
+    },
+    "collectMountPrefixes": {
+      "purpose": "Collect Express app.use mount-prefix strings per router module path.",
+      "confidence": "verified"
+    },
+    "createPrograms": {
+      "purpose": "Build and return app, server, and scripts TypeScript ProgramBundles from their tsconfigs.",
+      "confidence": "verified"
+    },
+    "declToNodeId": {
+      "purpose": "Map a resolved TypeScript declaration to its existing knowledge-graph node id.",
+      "confidence": "verified"
+    },
+    "detectGlobals": {
+      "purpose": "Detect top-level zustand stores and React createContext calls in a source file.",
+      "confidence": "verified"
+    },
+    "extractEndpoints": {
+      "purpose": "Extract Express route nodes and pg-boss job nodes/edges from server source files.",
+      "confidence": "verified"
+    },
+    "extractFileEdges": {
+      "purpose": "Walk a source file's AST and emit calls/instantiates/inherits edges via the TypeChecker.",
+      "confidence": "verified"
+    },
+    "extractSymbolNodes": {
+      "purpose": "Extract top-level function and class symbol nodes from a source file.",
+      "confidence": "verified"
+    },
+    "hasModifier": {
+      "purpose": "Return true when an AST node has a given modifier kind.",
+      "confidence": "verified"
+    },
+    "isFunctionLike": {
+      "purpose": "Return true when an expression initializer is an arrow or function expression.",
+      "confidence": "verified"
+    },
+    "jsdocPurpose": {
+      "purpose": "Extract the first sentence of a node's JSDoc comment, whitespace-collapsed.",
+      "confidence": "verified"
+    },
+    "languageOf": {
+      "purpose": "Return 'tsx' for .tsx paths, 'ts' otherwise.",
+      "confidence": "verified"
+    },
+    "ownerIdOf": {
+      "purpose": "Return the knowledge-graph id of the top-level declaration that contains a node.",
+      "confidence": "verified"
+    },
+    "parseTsconfig": {
+      "purpose": "Parse a tsconfig file into a ParsedCommandLine using the TypeScript compiler API.",
+      "confidence": "verified"
+    },
+    "resolveDynamicImportBinding": {
+      "purpose": "Resolve a dynamic-import binding element to its target module node id.",
+      "confidence": "verified"
+    },
+    "resolveTargetId": {
+      "purpose": "Resolve an AST expression to a repo-internal knowledge-graph node id via the TypeChecker.",
+      "confidence": "verified"
+    },
+    "scanKnowledge": {
+      "purpose": "Orchestrate all scan passes and return the complete ScanResult for the repo.",
+      "confidence": "verified"
+    },
+    "sha12": {
+      "purpose": "Return the first 12 hex characters of a SHA-256 digest.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/scan.ts" language="ts" loc="600" blast_radius="medium" current_hash="93722a022055" review_status="unreviewed">
+<file_context path="scripts/graphlib/scan.ts" language="ts" loc="600" blast_radius="medium" current_hash="93722a022055" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Extract symbol nodes, call/inherit/instantiate edges, endpoints, and shared-state globals from TypeScript source files via the TypeChecker.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+`scanKnowledge` is the top-level orchestrator: it runs five sequential passes (A: symbol nodes + globals, B: semantic edges, C: import edges from structural graph, D: Express + pg-boss endpoints, E: shared-state edge derivation), deduplicates all edges, sorts everything for deterministic output, and returns a `ScanResult`. The checker discipline (only `getSymbolAtLocation` + `getAliasedSymbol`, never `getTypeAtLocation`) is a deliberate performance and determinism constraint — unresolvable callees silently emit no edge rather than blocking the build.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] parseTsconfig (line 41) — (purpose not filled) [heuristic]
-- [fn] createPrograms (line 51, exported) — (purpose not filled) [heuristic]
-- [fn] bundleFor (line 79) — Ownership rule: the program whose tsconfig include owns the path extracts that file. [docstring]
-- [fn] hasModifier (line 92) — (purpose not filled) [heuristic]
-- [fn] jsdocPurpose (line 98) — First sentence of the node's JSDoc, whitespace-collapsed, or undefined. [docstring]
-- [fn] languageOf (line 111) — (purpose not filled) [heuristic]
-- [fn] sha12 (line 115) — (purpose not filled) [heuristic]
-- [fn] isFunctionLike (line 121) — (purpose not filled) [heuristic]
-- [fn] extractSymbolNodes (line 125, exported) — (purpose not filled) [heuristic]
-- [fn] detectGlobals (line 160, exported) — Top-level zustand stores and React contexts defined in this file. [docstring]
-- [fn] ownerIdOf (line 204) — Innermost enclosing top-level declaration that has a symbol node, else the file. [docstring]
-- [fn] declToNodeId (line 228) — Map a resolved declaration to an existing node id (symbol node, class, or file). [docstring]
-- [fn] resolveTargetId (line 266) — Resolve an expression to a repo-internal node id, or null (external / test / same-file). [docstring]
-- [fn] resolveDynamicImportBinding (line 291) — Resolve `const { name } = await import("spec")` bindings to `spec::name`. [docstring]
-- [fn] extractFileEdges (line 311, exported) — (purpose not filled) [heuristic]
-- [fn] collectMountPrefixes (line 359) — `app.use("/prefix", …, someRouter)` → mount prefix per router module path. [docstring]
-- [fn] extractEndpoints (line 391, exported) — (purpose not filled) [heuristic]
-- [fn] scanKnowledge (line 513, exported) — (purpose not filled) [heuristic]
+- [fn] parseTsconfig (line 41) — Parse a tsconfig file into a ParsedCommandLine using the TypeScript compiler API. [verified]
+- [fn] createPrograms (line 51, exported) — Build and return app, server, and scripts TypeScript ProgramBundles from their tsconfigs. [verified]
+- [fn] bundleFor (line 79) — Return the ProgramBundle whose tsconfig owns a given repo-relative path. [verified]
+- [fn] hasModifier (line 92) — Return true when an AST node has a given modifier kind. [verified]
+- [fn] jsdocPurpose (line 98) — Extract the first sentence of a node's JSDoc comment, whitespace-collapsed. [verified]
+- [fn] languageOf (line 111) — Return 'tsx' for .tsx paths, 'ts' otherwise. [verified]
+- [fn] sha12 (line 115) — Return the first 12 hex characters of a SHA-256 digest. [verified]
+- [fn] isFunctionLike (line 121) — Return true when an expression initializer is an arrow or function expression. [verified]
+- [fn] extractSymbolNodes (line 125, exported) — Extract top-level function and class symbol nodes from a source file. [verified]
+- [fn] detectGlobals (line 160, exported) — Detect top-level zustand stores and React createContext calls in a source file. [verified]
+- [fn] ownerIdOf (line 204) — Return the knowledge-graph id of the top-level declaration that contains a node. [verified]
+- [fn] declToNodeId (line 228) — Map a resolved TypeScript declaration to its existing knowledge-graph node id. [verified]
+- [fn] resolveTargetId (line 266) — Resolve an AST expression to a repo-internal knowledge-graph node id via the TypeChecker. [verified]
+- [fn] resolveDynamicImportBinding (line 291) — Resolve a dynamic-import binding element to its target module node id. [verified]
+- [fn] extractFileEdges (line 311, exported) — Walk a source file's AST and emit calls/instantiates/inherits edges via the TypeChecker. [verified]
+- [fn] collectMountPrefixes (line 359) — Collect Express app.use mount-prefix strings per router module path. [verified]
+- [fn] extractEndpoints (line 391, exported) — Extract Express route nodes and pg-boss job nodes/edges from server source files. [verified]
+- [fn] scanKnowledge (line 513, exported) — Orchestrate all scan passes and return the complete ScanResult for the repo. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -76,11 +150,21 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Checker discipline: only `getSymbolAtLocation` and `getAliasedSymbol` are called — never `getTypeAtLocation` or `getResolvedSignature`. This is mandatory for performance and determinism; violations make the scan slow and non-deterministic.
+- `bundleFor` owns file-to-program assignment: `server/` → server bundle, `scripts/` → scripts bundle, everything else → app bundle. Files missing from their assigned program emit a warning and skip semantic extraction (not a hard error).
+- All output collections (symbolNodes, endpointNodes, edges) are sorted before being returned so `ScanResult` is byte-for-byte deterministic regardless of filesystem traversal order.
+- Edge deduplication in `scanKnowledge` uses the key `source|target|relationship`; first occurrence wins. Criticality from the first occurrence is kept — a calls edge cannot be upgraded to high by a later duplicate.
+- `extractEndpoints` only visits files whose path contains `/routes/` for Express routes. pg-boss job registration (`boss.work(queue, handler)`) is scanned across all server files.
+- JSX `<Foo/>` tags are emitted as `calls` edges. Intrinsic lowercase tags are skipped.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 266–308 (`resolveTargetId` + `resolveDynamicImportBinding`): the alias-unwrapping loop (max 10 iterations) is the source of cross-barrel edge attribution. Changing the loop limit or the `allowSameFile` logic will alter which edges are emitted for all files — verify with the scan test suite.
+- Lines 513–598 (`scanKnowledge`): pass ordering is load-bearing. Pass C (import edges) must happen before Pass E (shared-state derivation) because `deriveSharedState` consumes `rawEdges` which includes import edges needed for `env.ts`-style coupling. Reordering passes will silently drop `shares_data_with` edges.
+- Lines 391–506 (`extractEndpoints`): the two-pass structure for pg-boss (pass 1: register `boss.work`, pass 2: emit `boss.send*` edges) requires that all `jobNodeByQueue` entries are populated before the sender pass. Merging the passes into one loop would miss cross-file send→job edges.
+- Lines 359–383 (`collectMountPrefixes`): only the last identifier argument of `app.use(prefix, ..., router)` is checked. Middleware chains with multiple router arguments at the end will only attribute the prefix to the final one.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -89,6 +173,7 @@
 - scripts/graphlib/__tests__/scan.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run scripts/graphlib/__tests__/scan.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -103,6 +188,7 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+Outputs are committed and CI-diffed — after changing builder logic run `npm run graph:build` and commit the regenerated `docs/codebase-graph/` alongside the code change.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

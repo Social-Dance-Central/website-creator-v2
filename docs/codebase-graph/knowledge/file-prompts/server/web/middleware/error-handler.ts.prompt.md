@@ -4,21 +4,26 @@
 ```json
 {
   "path": "server/web/middleware/error-handler.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Provide Express 4-argument error-handling middleware that normalises thrown errors into JSON responses with statusCode and requestId.",
+  "confidence": "verified",
+  "reviewed_hash": "85cc01a610f4",
+  "symbols": {
+    "errorHandler": {
+      "purpose": "Express error-handler middleware; maps Error.statusCode → HTTP status, hides 5xx detail, echoes requestId",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/error-handler.ts" language="ts" loc="15" blast_radius="medium" current_hash="85cc01a610f4" review_status="unreviewed">
+<file_context path="server/web/middleware/error-handler.ts" language="ts" loc="15" blast_radius="medium" current_hash="85cc01a610f4" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provide Express 4-argument error-handling middleware that normalises thrown errors into JSON responses with statusCode and requestId.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] errorHandler (line 3, exported) — (purpose not filled) [heuristic]
+- [fn] errorHandler (line 3, exported) — Express error-handler middleware; maps Error.statusCode → HTTP status, hides 5xx detail, echoes requestId [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -51,11 +56,16 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- No auth guard — this is a catch-all error handler, intentionally public; auth errors reach it from upstream middleware.
+- 5xx responses always return the generic string "Internal server error" to avoid leaking implementation detail; 4xx responses echo the original error message.
+- The `next` parameter is intentionally unused but must be present; omitting it would demote this to a regular middleware and break Express error routing.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Line 11: conditional on `statusCode >= 500` hides detail — ensure all intentionally-public error messages are attached to errors with a statusCode < 500 (e.g. 400/401/403/404), otherwise they will be swallowed.
+- Line 6: `statusCode` is cast from `unknown` with no runtime guard beyond `??`; a thrown non-Error object with a non-numeric `statusCode` field would silently produce 500 rather than a type error.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -64,6 +74,8 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- No dedicated test file exists. Covered indirectly via integration tests in server/web/__tests__/index.test.ts.
+- To test in isolation: `npx vitest run server/web/__tests__/index.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

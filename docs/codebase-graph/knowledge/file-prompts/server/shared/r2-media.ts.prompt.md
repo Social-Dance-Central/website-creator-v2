@@ -113,7 +113,7 @@ Reads env vars at module-load time into module-level consts; the lazy S3Client s
 - global: r2:bucket
 - shares_data_with <- server/web/routes/health.ts (high)
 - shares_data_with <- server/web/routes/media.ts (high)
-- shares_data_with <- server/worker/jobs/transcode-video.ts (high)
+- shares_data_with <- server/worker/jobs/transcode-video.ts (high) — Reads and overwrites the same R2 media object (media bucket) identified by key; uses getMediaObject, putMediaObject, mediaPublicUrlForKey, purgeMediaCdnCache
 <!-- AUTO:END shared_state -->
 </shared_state>
 

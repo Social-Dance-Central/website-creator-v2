@@ -4,21 +4,82 @@
 ```json
 {
   "path": "server/worker/services/media-embedder.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Extract external media URLs from page/blog data, download them to disk under exportDir/media/, and rewrite the page data to use local paths for the static export.",
+  "confidence": "verified",
+  "reviewed_hash": "c77faf9cfbff",
+  "symbols": {
+    "addUrlToMap": {
+      "purpose": "Add a URL to the dedup map with its filename/localPath; for gallery images also adds thumbnailDownloadUrl/thumbnailLocalPath",
+      "confidence": "verified"
+    },
+    "downloadMediaFiles": {
+      "purpose": "Download all MediaMappings in batches of 5 (concurrent); returns DiskFile[] and string[] errors",
+      "confidence": "verified"
+    },
+    "embedMedia": {
+      "purpose": "Full pipeline: extractMediaUrls → downloadMediaFiles → rewriteMediaUrls for page and blog data",
+      "confidence": "verified"
+    },
+    "extractFieldUrls": {
+      "purpose": "Walk known page and blog image fields (logo, favicon, seo_image, hero_image, etc.) to collect URLs",
+      "confidence": "verified"
+    },
+    "extractMediaUrls": {
+      "purpose": "Two-pronged extraction: field-targeted (extractFieldUrls) then pattern-based (extractPatternUrls); returns deduplicated MediaMapping[]",
+      "confidence": "verified"
+    },
+    "extractPatternUrls": {
+      "purpose": "Recursively walk any object/array/string and extract https image URLs via EXTERNAL_IMAGE_URL_PATTERN regex",
+      "confidence": "verified"
+    },
+    "extractSectionImageUrls": {
+      "purpose": "Walk section fields (background_image, content.image, content.images, content.testimonials) to collect URLs; gallery sections get thumbnail treatment",
+      "confidence": "verified"
+    },
+    "getExtensionFromUrl": {
+      "purpose": "Detect image extension from URL by substring match against IMAGE_EXTENSIONS set",
+      "confidence": "verified"
+    },
+    "getSupabaseThumbUrl": {
+      "purpose": "Rewrite a Supabase storage public URL to its render/image endpoint with quality=75 for gallery thumbnails",
+      "confidence": "verified"
+    },
+    "isExcludedUrl": {
+      "purpose": "Return true for video-hosting domains (YouTube/Vimeo/etc.) and video-extension URLs — these are not downloaded",
+      "confidence": "verified"
+    },
+    "isHttpsUrl": {
+      "purpose": "Type guard: value is a string starting with https://",
+      "confidence": "verified"
+    },
+    "rewriteMediaUrls": {
+      "purpose": "Recursively rewrite all occurrences of original URLs in page data to their local /media/... paths",
+      "confidence": "verified"
+    },
+    "simpleHash": {
+      "purpose": "Compute a simple 32-bit integer hash of a string (used to disambiguate filenames)",
+      "confidence": "verified"
+    },
+    "streamToDisk": {
+      "purpose": "Stream a URL to destPath via a .tmp file; enforces MAX_DOWNLOAD_BYTES=10MB size limit (content-length check + post-download size check)",
+      "confidence": "verified"
+    },
+    "urlToFilename": {
+      "purpose": "Convert an external URL to a deterministic local filename: sanitize path segment + 8-char hash suffix",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/media-embedder.ts" language="ts" loc="445" blast_radius="medium" current_hash="c77faf9cfbff" review_status="unreviewed">
+<file_context path="server/worker/services/media-embedder.ts" language="ts" loc="445" blast_radius="medium" current_hash="c77faf9cfbff" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Extract external media URLs from page/blog data, download them to disk under exportDir/media/, and rewrite the page data to use local paths for the static export.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,21 +87,21 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] simpleHash (line 46) — (purpose not filled) [heuristic]
-- [fn] urlToFilename (line 56) — (purpose not filled) [heuristic]
-- [fn] getExtensionFromUrl (line 82) — (purpose not filled) [heuristic]
-- [fn] isExcludedUrl (line 90) — (purpose not filled) [heuristic]
-- [fn] isHttpsUrl (line 108) — (purpose not filled) [heuristic]
-- [fn] getSupabaseThumbUrl (line 114) — (purpose not filled) [heuristic]
-- [fn] addUrlToMap (line 122) — (purpose not filled) [heuristic]
-- [fn] extractFieldUrls (line 147) — (purpose not filled) [heuristic]
-- [fn] extractSectionImageUrls (line 176) — (purpose not filled) [heuristic]
-- [fn] extractPatternUrls (line 219) — (purpose not filled) [heuristic]
-- [fn] extractMediaUrls (line 247, exported) — Extract all media URLs from page data using two-pronged strategy. [docstring]
-- [fn] rewriteMediaUrls (line 257, exported) — Rewrite media URLs in page data to point to local paths [docstring]
-- [fn] streamToDisk (line 286) — Stream a single URL to disk at destPath, using a .tmp file during download. [docstring]
-- [fn] downloadMediaFiles (line 332, exported) — Download media files and stream them to disk under exportDir/media/. [docstring]
-- [fn] embedMedia (line 405, exported) — Full pipeline: extract URLs, download media, rewrite URLs in page/blog data. [docstring]
+- [fn] simpleHash (line 46) — Compute a simple 32-bit integer hash of a string (used to disambiguate filenames) [verified]
+- [fn] urlToFilename (line 56) — Convert an external URL to a deterministic local filename: sanitize path segment + 8-char hash suffix [verified]
+- [fn] getExtensionFromUrl (line 82) — Detect image extension from URL by substring match against IMAGE_EXTENSIONS set [verified]
+- [fn] isExcludedUrl (line 90) — Return true for video-hosting domains (YouTube/Vimeo/etc.) and video-extension URLs — these are not downloaded [verified]
+- [fn] isHttpsUrl (line 108) — Type guard: value is a string starting with https:// [verified]
+- [fn] getSupabaseThumbUrl (line 114) — Rewrite a Supabase storage public URL to its render/image endpoint with quality=75 for gallery thumbnails [verified]
+- [fn] addUrlToMap (line 122) — Add a URL to the dedup map with its filename/localPath; for gallery images also adds thumbnailDownloadUrl/thumbnailLocalPath [verified]
+- [fn] extractFieldUrls (line 147) — Walk known page and blog image fields (logo, favicon, seo_image, hero_image, etc.) to collect URLs [verified]
+- [fn] extractSectionImageUrls (line 176) — Walk section fields (background_image, content.image, content.images, content.testimonials) to collect URLs; gallery sections get thumbnail treatment [verified]
+- [fn] extractPatternUrls (line 219) — Recursively walk any object/array/string and extract https image URLs via EXTERNAL_IMAGE_URL_PATTERN regex [verified]
+- [fn] extractMediaUrls (line 247, exported) — Two-pronged extraction: field-targeted (extractFieldUrls) then pattern-based (extractPatternUrls); returns deduplicated MediaMapping[] [verified]
+- [fn] rewriteMediaUrls (line 257, exported) — Recursively rewrite all occurrences of original URLs in page data to their local /media/... paths [verified]
+- [fn] streamToDisk (line 286) — Stream a URL to destPath via a .tmp file; enforces MAX_DOWNLOAD_BYTES=10MB size limit (content-length check + post-download size check) [verified]
+- [fn] downloadMediaFiles (line 332, exported) — Download all MediaMappings in batches of 5 (concurrent); returns DiskFile[] and string[] errors [verified]
+- [fn] embedMedia (line 405, exported) — Full pipeline: extractMediaUrls → downloadMediaFiles → rewriteMediaUrls for page and blog data [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -66,11 +127,24 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Media is only embedded when R2 is NOT available (webapp-generator skips embedMedia when isR2Available()); in production R2 mode, original URLs remain in the page data pointing to the R2/CDN origin.
+- Downloaded files land at exportDir/media/{filename} (full size) and exportDir/media/t/{filename} (gallery thumbnails); DiskFile.path is `public/media/{filename}` and `public/media/t/{filename}` respectively.
+- URL deduplication: the Map<string, MediaMapping> keyed by original URL prevents double-downloads.
+- Gallery thumbnail treatment applies only to Supabase storage URLs (getSupabaseThumbUrl returns null for non-Supabase URLs; such images fall back to full-size only with a console.warn).
+- Download errors per URL are caught via Promise.allSettled and collected into errors[] without stopping other downloads (improvement-plan B6 pattern).
+- MAX_DOWNLOAD_BYTES = 10MB enforced both via content-length header (before download) and post-download file size (after stream).
+- streamToDisk uses a .tmp intermediate path + rename for atomicity; .tmp is unlinked on failure.
+- Video host domains (YouTube, Vimeo, TikTok, Dailymotion) and video-extension URLs (.mp4, .webm, etc.) are excluded from download.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 367–369 (EXTERNAL_IMAGE_URL_PATTERN.lastIndex reset): the regex is defined with the `g` flag and reused across calls; lastIndex is manually reset to 0 after the test() call at line 368 to prevent stale state — if this reset is removed or the call order changes, alternate calls will return wrong results (stateful regex bug).
+- Lines 389–397 (Promise.allSettled error collection): per-URL download errors are swallowed into errors[] and not propagated; a page with broken media URLs will still reach `generated` status with silently missing local assets (improvement-plan B6).
+- Lines 293–299 (content-length check): only checked if the header is present; servers that omit Content-Length allow arbitrarily large downloads up to MAX_DOWNLOAD_BYTES post-download check. The post-download check requires the full file to have already been written to disk before the size is enforced.
+- Lines 340–342 (BATCH_SIZE=5): all 5 concurrent downloads each do a HEAD request before the GET (line 366); under high latency this doubles the number of outbound connections per batch and adds latency.
+- Lines 56–79 (urlToFilename): hash collision between two different URLs producing the same 8-char hex suffix would cause one to silently overwrite the other on disk; probability is low but non-zero for large image sets.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -79,6 +153,7 @@
 - server/worker/services/__tests__/media-embedder.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run server/worker/services/__tests__/media-embedder.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

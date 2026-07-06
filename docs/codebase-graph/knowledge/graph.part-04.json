@@ -72,12 +72,12 @@
   {"id": "src/store/__tests__/editor-store.test.ts","type":"file","purpose":"","shared_globals":[],"language":"ts","confidence":"heuristic","loc":438},
   {"id": "src/store/__tests__/ui-store.test.ts","type":"file","purpose":"","shared_globals":[],"language":"ts","confidence":"heuristic","loc":97},
   {"id": "src/store/auth-store.ts","type":"file","purpose":"","shared_globals":["zustand:useAuthStore"],"language":"ts","confidence":"heuristic","loc":47},
-  {"id": "src/store/editor-store.ts","type":"file","purpose":"","shared_globals":["zustand:editorStore"],"language":"ts","confidence":"heuristic","loc":289},
-  {"id": "src/store/editor-store.ts::createEditorStore","type":"function","purpose":"","shared_globals":[],"language":"ts","parent":"src/store/editor-store.ts","line":64,"exported":true,"confidence":"heuristic"},
-  {"id": "src/store/editor-store.ts::createNewSection","type":"function","purpose":"","shared_globals":[],"language":"ts","parent":"src/store/editor-store.ts","line":48,"exported":false,"confidence":"heuristic"},
-  {"id": "src/store/index.ts","type":"file","purpose":"","shared_globals":[],"language":"ts","confidence":"heuristic","loc":7},
-  {"id": "src/store/ui-store.ts","type":"file","purpose":"","shared_globals":["zustand:useUIStore"],"language":"ts","confidence":"heuristic","loc":74},
-  {"id": "src/store/ui-store.ts::makeSafeStorage","type":"function","purpose":"","shared_globals":[],"language":"ts","parent":"src/store/ui-store.ts","line":5,"exported":false,"confidence":"heuristic"}
+  {"id": "src/store/editor-store.ts","type":"file","purpose":"Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (createEditorStore) that holds page state, section CRUD actions, and undo history.","shared_globals":["zustand:editorStore"],"language":"ts","confidence":"verified","loc":289},
+  {"id": "src/store/editor-store.ts::createEditorStore","type":"function","purpose":"Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY.","shared_globals":[],"language":"ts","parent":"src/store/editor-store.ts","line":64,"exported":true,"confidence":"verified"},
+  {"id": "src/store/editor-store.ts::createNewSection","type":"function","purpose":"Build a new Section value with a fresh UUID, default label/layout, and caller-supplied overrides.","shared_globals":[],"language":"ts","parent":"src/store/editor-store.ts","line":48,"exported":false,"confidence":"verified"},
+  {"id": "src/store/index.ts","type":"file","purpose":"Re-export all store factories, hooks, and types from editor-store, ui-store, and auth-store as a single public barrel.","shared_globals":[],"language":"ts","confidence":"verified","loc":7},
+  {"id": "src/store/ui-store.ts","type":"file","purpose":"Define the global Zustand UI store (useUIStore) that persists editor sidebar width to localStorage under the key 'sdc-ui-store', with a safe in-memory fallback.","shared_globals":["zustand:useUIStore"],"language":"ts","confidence":"verified","loc":74},
+  {"id": "src/store/ui-store.ts::makeSafeStorage","type":"function","purpose":"Return localStorage if available, or a Map-backed in-memory Storage fallback when localStorage throws (e.g. in test environments or private-browsing restrictions).","shared_globals":[],"language":"ts","parent":"src/store/ui-store.ts","line":5,"exported":false,"confidence":"verified"}
 ],
 "edges": [
   {"source": "src/contexts/__tests__/EditorLanguageContext.test.tsx","target":"src/contexts/EditorLanguageContext.tsx","relationship":"imports","criticality":"low"},

@@ -4,21 +4,38 @@
 ```json
 {
   "path": "src/components/editor/panels/AdvancedPanel.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the admin-only Advanced settings accordion with v1 full-page import, page ownership transfer, GitHub repo link, cookie consent toggle, media migration, and color-maintenance controls.",
+  "confidence": "verified",
+  "reviewed_hash": "6940ca88cd24",
+  "symbols": {
+    "AdvancedPanel": {
+      "purpose": "Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance",
+      "confidence": "verified"
+    },
+    "applyThemeColorToHtml": {
+      "purpose": "Wrap uncolored text nodes in a HTML fragment with a theme-color span, preserving existing colors",
+      "confidence": "verified"
+    },
+    "applyThemeColorToSections": {
+      "purpose": "Apply theme color to all uncolored rich-text fields across all page sections",
+      "confidence": "verified"
+    },
+    "recolorArrayField": {
+      "purpose": "Apply applyThemeColorToHtml to a named string field across an array of content objects",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" loc="512" blast_radius="medium" current_hash="6940ca88cd24" review_status="unreviewed">
+<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" loc="512" blast_radius="medium" current_hash="6940ca88cd24" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the admin-only Advanced settings accordion with v1 full-page import, page ownership transfer, GitHub repo link, cookie consent toggle, media migration, and color-maintenance controls.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,10 +43,10 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] applyThemeColorToHtml (line 45) — Wraps every uncolored text node of an HTML fragment in a `<span style="color:…">`, leaving any text already inside a colored element untouched. [docstring]
-- [fn] recolorArrayField (line 78) — Recolors a single HTML string field across every record of `content[key]` when it is an array of objects; otherwise leaves `content` untouched. [docstring]
-- [fn] applyThemeColorToSections (line 97) — Applies the theme color to all uncolored rich-text across the supported content fields of every section. [docstring]
-- [fn] AdvancedPanel (line 117, exported) — (purpose not filled) [heuristic]
+- [fn] applyThemeColorToHtml (line 45) — Wrap uncolored text nodes in a HTML fragment with a theme-color span, preserving existing colors [verified]
+- [fn] recolorArrayField (line 78) — Apply applyThemeColorToHtml to a named string field across an array of content objects [verified]
+- [fn] applyThemeColorToSections (line 97) — Apply theme color to all uncolored rich-text fields across all page sections [verified]
+- [fn] AdvancedPanel (line 117, exported) — Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -94,11 +111,21 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Color maintenance reads from useEffectiveColors(page) which is the same color pipeline as the public renderers — if a color_* column is not wired through use-effective-colors, applyThemeColorToHtml will receive a stale/default value and silently apply the wrong color.
+- hslToHex is called only when the effective color is not already a hex string; the fallback path for unexpected formats (e.g., rgb()) is not handled — would produce a malformed hex.
+- v1 import (convertV1FullPage) calls updatePage with result.updates which replaces sections wholesale; this is intentional but destructive — the slug is explicitly preserved by the converter, not by this component.
+- Ownership transfer calls transferPageOwnership then updatePage({ owner_id }) locally on success to keep local state consistent without a full page reload.
+- GitHub repo check is debounced 500ms and cancelled on component unmount or repoName change to avoid stale responses.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- lines 257-261: themeTextColor derivation — hslToHex is called for non-hex values but rgb/rgba/named colors are not handled; result would be an invalid hex string passed into inline styles.
+- lines 45-72: applyThemeColorToHtml — uses DOMParser in a browser context; will throw or behave unexpectedly in SSR/test environments without a DOM polyfill.
+- lines 97-109: applyThemeColorToSections — mutates a shallow copy of content (spread), not a deep clone; nested arrays are shared references. The map returns new Section objects but content sub-arrays (e.g., items) share the original array reference until recolorArrayField reassigns content[key]. This is safe given immutable reducer patterns but fragile if mutation is introduced upstream.
+- lines 191-223: handleTransferOwnership — on "ok" result, updatePage({ owner_id }) updates local state but the current user may now lack access; no redirect or role re-fetch occurs after transfer.
+- lines 263-265: handleApplyThemeColors — calls storeApi.getState().updatePage (bypasses the prop-based updatePage) to write sections; mixing the two update paths could cause race conditions if the parent also holds derived state from sections.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -107,6 +134,9 @@
 - src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Test file: src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
+Run: `npx vitest run src/components/editor/panels/__tests__/AdvancedPanel.test.tsx`
+Key scenarios: v1 import file selection triggers convertV1FullPage and shows confirmation dialog; confirming import calls updatePage with result.updates; ownership transfer shows dialog then calls transferPageOwnership; cookie toggle calls updatePage({ cookie_consent_enabled }); color maintenance apply calls storeApi.getState().updatePage with recolored sections.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

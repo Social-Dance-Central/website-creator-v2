@@ -4,21 +4,38 @@
 ```json
 {
   "path": "src/components/editor/EditorToolbar.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the top editor header bar with branding, page selector, role badge, undo/redo, save, publish, fullscreen, AI assistant, and logout controls.",
+  "confidence": "verified",
+  "reviewed_hash": "1c1d4a548658",
+  "symbols": {
+    "EditorToolbar": {
+      "purpose": "Top toolbar component; receives all editor action callbacks as props",
+      "confidence": "verified"
+    },
+    "formatTime": {
+      "purpose": "Format a Date to HH:MM locale string (local duplicate of EditorStatusBar's copy)",
+      "confidence": "verified"
+    },
+    "handleLogout": {
+      "purpose": "Sign out via Supabase, reset auth store, redirect to /sign-in",
+      "confidence": "verified"
+    },
+    "openAIAssistant": {
+      "purpose": "Open external AI assistant URL in new tab",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorToolbar.tsx" language="tsx" loc="283" blast_radius="medium" current_hash="1c1d4a548658" review_status="unreviewed">
+<file_context path="src/components/editor/EditorToolbar.tsx" language="tsx" loc="283" blast_radius="medium" current_hash="1c1d4a548658" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the top editor header bar with branding, page selector, role badge, undo/redo, save, publish, fullscreen, AI assistant, and logout controls.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,10 +43,10 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] formatTime (line 56) — (purpose not filled) [heuristic]
-- [fn] handleLogout (line 60) — (purpose not filled) [heuristic]
-- [fn] openAIAssistant (line 70) — (purpose not filled) [heuristic]
-- [fn] EditorToolbar (line 74, exported) — (purpose not filled) [heuristic]
+- [fn] formatTime (line 56) — Format a Date to HH:MM locale string (local duplicate of EditorStatusBar's copy) [verified]
+- [fn] handleLogout (line 60) — Sign out via Supabase, reset auth store, redirect to /sign-in [verified]
+- [fn] openAIAssistant (line 70) — Open external AI assistant URL in new tab [verified]
+- [fn] EditorToolbar (line 74, exported) — Top toolbar component; receives all editor action callbacks as props [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -82,11 +99,18 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- All editor actions (save, publish, undo, redo, fullscreen) are received as props and never initiated here; the toolbar is purely presentational/dispatch.
+- currentRole derivation (line 98-99): falls back to isAdmin ? "admin" : "owner" only when no page matches currentPageId — this keeps the badge correct during initial load before pages resolve.
+- handleLogout always redirects to /sign-in even if signOut() throws; local auth store is always reset regardless of network outcome.
+- formatTime is a local duplicate of EditorStatusBar's copy — keep both in sync or extract to a shared utility.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- lines 98-100: role badge fallback — if pages array is empty and isAdmin is false, the badge silently shows "Viewer"; not a bug but can mislead during loading.
+- lines 60-68: handleLogout — always redirects; a user mid-save will lose unsaved changes without warning.
+- line 71: AI assistant URL is hardcoded; must be updated here if the URL changes.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -95,6 +119,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No dedicated test file. Covered indirectly via EditorLayout integration. To add tests: render with each saveStatus variant and assert button disabled states; mock useAuthStore isAdmin to verify badge fallback.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

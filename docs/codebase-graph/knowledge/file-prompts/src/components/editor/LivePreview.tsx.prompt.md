@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/LivePreview.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the editor's live preview panel with viewport switching, language selector, sub-page navigation, and section scroll-to controls wrapping PreviewIframe.",
+  "confidence": "verified",
+  "reviewed_hash": "d3efeab01dc1",
+  "symbols": {
+    "LivePreview": {
+      "purpose": "Main preview panel component; manages previewSize state, delegates content rendering to PublicLanding or SectionPagePreview inside PreviewIframe",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/LivePreview.tsx" language="tsx" loc="233" blast_radius="medium" current_hash="d3efeab01dc1" review_status="unreviewed">
+<file_context path="src/components/editor/LivePreview.tsx" language="tsx" loc="233" blast_radius="medium" current_hash="d3efeab01dc1" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the editor's live preview panel with viewport switching, language selector, sub-page navigation, and section scroll-to controls wrapping PreviewIframe.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] LivePreview (line 54, exported) — (purpose not filled) [heuristic]
+- [fn] LivePreview (line 54, exported) — Main preview panel component; manages previewSize state, delegates content rendering to PublicLanding or SectionPagePreview inside PreviewIframe [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -75,11 +80,18 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Preview language is sourced solely from EditorLanguageContext (useEditorLanguage); the language Select in this component is a synced override of that same context, not independent state.
+- previewSlug (sub-page navigation) and previewBlogSlug are both tracked locally; clearing previewBlogSlug does NOT clear previewSlug (two independent nav layers).
+- PublicLanding renders for the main page, SectionPagePreview for sub-pages (when previewSlug is set) — swapping these would break the preview routing.
+- scrollToSection falls back to document.getElementById when iframeRef.current?.contentDocument is unavailable (e.g., in JSDOM where IframePortal is not rendered).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- lines 62-68: previewLanguage state — must remain the EditorLanguageContext single source of truth; do NOT add a separate useState for language or contexts will diverge.
+- lines 85-87: activeSection lookup — returns null if activeSectionId is set but not found in page.sections (e.g., stale id after section delete); scroll button then silently disappears, which is correct behaviour.
+- lines 92-99: scrollToSection — uses iframe contentDocument first, falls back to main document; in full-screen mode the iframe ref may be the same element so both should work, but test when changing full-screen layout.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -88,6 +100,9 @@
 - src/components/editor/__tests__/LivePreview.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Test file: src/components/editor/__tests__/LivePreview.test.tsx
+Run: `npx vitest run src/components/editor/__tests__/LivePreview.test.tsx`
+Key scenarios to cover: viewport cycle (desktop→mobile→tablet→desktop), language selector visibility (single vs multi language), back-button appearance for previewSlug/previewBlogSlug, scroll-to-section button conditional render.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

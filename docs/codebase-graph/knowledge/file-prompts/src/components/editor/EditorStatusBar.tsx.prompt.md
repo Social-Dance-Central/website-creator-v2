@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/components/editor/EditorStatusBar.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a slim footer bar showing live save status (dot + text) and hardwired keyboard shortcut hints.",
+  "confidence": "verified",
+  "reviewed_hash": "4d5afafa0e07",
+  "symbols": {
+    "EditorStatusBar": {
+      "purpose": "Footer bar component; accepts saveStatus + lastSavedAt, renders dot indicator and shortcut keys",
+      "confidence": "verified"
+    },
+    "formatTime": {
+      "purpose": "Format a Date to HH:MM locale string",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorStatusBar.tsx" language="tsx" loc="65" blast_radius="medium" current_hash="4d5afafa0e07" review_status="unreviewed">
+<file_context path="src/components/editor/EditorStatusBar.tsx" language="tsx" loc="65" blast_radius="medium" current_hash="4d5afafa0e07" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a slim footer bar showing live save status (dot + text) and hardwired keyboard shortcut hints.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +35,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] formatTime (line 16) — (purpose not filled) [heuristic]
-- [fn] EditorStatusBar (line 26, exported) — (purpose not filled) [heuristic]
+- [fn] formatTime (line 16) — Format a Date to HH:MM locale string [verified]
+- [fn] EditorStatusBar (line 26, exported) — Footer bar component; accepts saveStatus + lastSavedAt, renders dot indicator and shortcut keys [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -53,11 +62,16 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- The four saveStatus values ("clean" | "dirty" | "saving" | "error") map 1-to-1 to dot colours (green / amber / amber / destructive) and status text; adding a fifth state requires updating both.
+- SHORTCUTS is a static constant — it documents keyboard shortcuts wired in use-keyboard-shortcuts, not registered here; it must stay in sync with that hook.
+- The bar is intentionally hidden on small viewports (`hidden lg:flex`); it must never be the sole place save feedback appears.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- lines 27-43: dot colour + status text mapping — both branches must stay in sync; a mismatch silently shows wrong colour.
+- lines 20-23: SHORTCUTS array — must mirror actual key bindings in use-keyboard-shortcuts; stale labels confuse users.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -66,6 +80,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No dedicated test file. Covered indirectly via EditorLayout integration tests. Snapshot-test the four saveStatus states and verify dot class names if adding a test.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

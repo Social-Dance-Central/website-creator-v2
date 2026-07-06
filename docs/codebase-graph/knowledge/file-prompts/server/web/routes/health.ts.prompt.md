@@ -4,21 +4,26 @@
 ```json
 {
   "path": "server/web/routes/health.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Serve an unauthenticated health-check endpoint that reports process memory, uptime, and R2 configuration status for the web server.",
+  "confidence": "verified",
+  "reviewed_hash": "42c66cd190eb",
+  "symbols": {
+    "GET /api/v1/health": {
+      "purpose": "Returns JSON with status, service name, timestamp, memory (RSS/heap), uptime seconds, and r2MediaStatus snapshot",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/health.ts" language="ts" loc="24" blast_radius="medium" current_hash="42c66cd190eb" review_status="unreviewed">
+<file_context path="server/web/routes/health.ts" language="ts" loc="24" blast_radius="medium" current_hash="42c66cd190eb" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Serve an unauthenticated health-check endpoint that reports process memory, uptime, and R2 configuration status for the web server.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -52,17 +57,21 @@
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- GET /api/v1/health (line 6) — (purpose not filled)
+- GET /api/v1/health (line 6) — Returns JSON with status, service name, timestamp, memory (RSS/heap), uptime seconds, and r2MediaStatus snapshot
 <!-- AUTO:END endpoints -->
 </endpoints>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- GET /api/v1/health is unauthenticated — intentionally public so load balancers and uptime monitors can call it without credentials.
+- r2MediaStatus() returns a non-secret config snapshot (presence of env vars, not their values); verify this remains true if r2MediaStatus implementation changes.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 8-20: The response includes process memory figures and uptime. This is low-sensitivity operational data but confirms the service is running and leaks rough memory usage to any caller — consider gating behind an internal network or admin check if threat model requires it.
+- Line 19: r2MediaStatus() output is included verbatim; if that function is ever updated to include secret values, they would be exposed publicly.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -71,6 +80,8 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- No dedicated test file. Can be exercised via: `curl http://localhost:PORT/api/v1/health`
+- Integration-level: `npx vitest run server/web/__tests__/index.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

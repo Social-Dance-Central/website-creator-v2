@@ -4,7 +4,7 @@
 > and **unreviewed** when no agent has verified it yet. Re-verify a file's `.prompt.md` semantics, then stamp it:
 > `npm run graph:build -- --stamp <path…>`. CI fails when counts exceed `ratchet.json`.
 
-**48** verified · **0** stale (allowed 0) · **429** unreviewed (allowed 476) · 477 files total
+**96** verified · **0** stale (allowed 0) · **381** unreviewed (allowed 476) · 477 files total
 
 ## Stale
 
@@ -16,46 +16,26 @@
 - scripts/graphlib/__tests__/prompts.test.ts
 - scripts/graphlib/__tests__/scan.test.ts
 - scripts/graphlib/__tests__/shared-state.test.ts
-- scripts/graphlib/knowledge-emit.ts
-- scripts/graphlib/prompts.ts
-- scripts/graphlib/scan.ts
-- scripts/graphlib/shared-state.ts
-- scripts/graphlib/validate.ts
 - scripts/new-section.ts
 - server/shared/__tests__/github-auth.test.ts
 - server/shared/__tests__/r2-media-extended.test.ts
 - server/shared/__tests__/r2-media.test.ts
-- server/shared/env.ts
-- server/shared/github-auth.ts
-- server/shared/page-adapter.ts
 - server/test/supabase-mock.ts
 - server/web/__tests__/index.test.ts
 - server/web/index.ts
 - server/web/lib/__tests__/html-utils.test.ts
-- server/web/lib/html-utils.ts
 - server/web/middleware/__tests__/auth.test.ts
 - server/web/middleware/__tests__/authorize.test.ts
 - server/web/middleware/authorize.ts
-- server/web/middleware/error-handler.ts
-- server/web/middleware/request-id.ts
 - server/web/routes/__tests__/exports.test.ts
 - server/web/routes/__tests__/forms.test.ts
 - server/web/routes/__tests__/github.test.ts
 - server/web/routes/__tests__/media-transcode.test.ts
 - server/web/routes/__tests__/media.test.ts
-- server/web/routes/exports.ts
-- server/web/routes/forms.ts
-- server/web/routes/github.ts
-- server/web/routes/health.ts
-- server/web/routes/media.ts
 - server/worker/__tests__/index.test.ts
-- server/worker/config/env.ts
 - server/worker/jobs/__tests__/generate-export.test.ts
 - server/worker/jobs/__tests__/push-to-github.test.ts
 - server/worker/jobs/__tests__/transcode-video.test.ts
-- server/worker/jobs/generate-export.ts
-- server/worker/jobs/push-to-github.ts
-- server/worker/jobs/transcode-video.ts
 - server/worker/services/__tests__/export-import-resolution.test.ts
 - server/worker/services/__tests__/file-collector.test.ts
 - server/worker/services/__tests__/github-push.test.ts
@@ -63,32 +43,13 @@
 - server/worker/services/__tests__/media-embedder.test.ts
 - server/worker/services/__tests__/webapp-generator.test.ts
 - server/worker/services/__tests__/zip-generator.test.ts
-- server/worker/services/file-collector.ts
-- server/worker/services/github-push.ts
-- server/worker/services/job-status.ts
-- server/worker/services/media-embedder.ts
-- server/worker/services/webapp-generator.ts
-- server/worker/services/zip-generator.ts
 - server/worker/templates/__tests__/scaffold.test.ts
-- server/worker/templates/scaffold.ts
-- src/App.tsx
 - src/components/editor/__tests__/BackupIndicator.test.tsx
 - src/components/editor/__tests__/BackupRecoveryDialog.test.tsx
 - src/components/editor/__tests__/EditorLayout.test.tsx
 - src/components/editor/__tests__/LivePreview.test.tsx
 - src/components/editor/__tests__/PageSelector.test.tsx
 - src/components/editor/__tests__/PreviewIframe.test.tsx
-- src/components/editor/AddSectionDialog.tsx
-- src/components/editor/BackupIndicator.tsx
-- src/components/editor/BackupRecoveryDialog.tsx
-- src/components/editor/EditorLayout.tsx
-- src/components/editor/EditorSidebar.tsx
-- src/components/editor/EditorStatusBar.tsx
-- src/components/editor/EditorToolbar.tsx
-- src/components/editor/LivePreview.tsx
-- src/components/editor/pageRole.ts
-- src/components/editor/PageSelector.tsx
-- src/components/editor/PanelErrorBoundary.tsx
 - src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
 - src/components/editor/panels/__tests__/AnimationEditor.test.tsx
 - src/components/editor/panels/__tests__/BlogPanel.test.tsx
@@ -107,7 +68,6 @@
 - src/components/editor/panels/__tests__/MediaMigrationSection.test.tsx
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx
 - src/components/editor/panels/__tests__/SEOPanel.test.tsx
-- src/components/editor/panels/AdvancedPanel.tsx
 - src/components/editor/panels/AnimationEditor.tsx
 - src/components/editor/panels/BlogPanel.tsx
 - src/components/editor/panels/BlogPostEditor.tsx
@@ -137,7 +97,6 @@
 - src/components/editor/panels/SocialLinksEditor.tsx
 - src/components/editor/panels/ThemesEditor.tsx
 - src/components/editor/panels/TypographyEditor.tsx
-- src/components/editor/PreviewIframe.tsx
 - src/components/editor/section-editors/__tests__/AttributesEditor.test.tsx
 - src/components/editor/section-editors/__tests__/ButtonEditor.test.tsx
 - src/components/editor/section-editors/__tests__/CountdownEditor.test.tsx
@@ -397,8 +356,6 @@
 - src/lib/supabase/__tests__/ownership.test.ts
 - src/lib/supabase/__tests__/queries.test.ts
 - src/lib/supabase/adapters.ts
-- src/lib/supabase/client.ts
-- src/lib/supabase/queries.ts
 - src/lib/v1-import.ts
 - src/lib/v1-page-import.ts
 - src/main.tsx
@@ -430,20 +387,47 @@
 - src/schemas/index.ts
 - src/schemas/page.ts
 - src/schemas/section-content.ts
-- src/schemas/section.ts
 - src/schemas/translation.ts
 - src/store/__tests__/auth-store.test.ts
 - src/store/__tests__/editor-store.test.ts
 - src/store/__tests__/ui-store.test.ts
 - src/store/auth-store.ts
-- src/store/editor-store.ts
-- src/store/index.ts
-- src/store/ui-store.ts
 - src/test/setup.ts
-- src/types/index.ts
 
 ## Orphaned META.symbols entries (symbol no longer in scan)
 
+- scripts/graphlib/shared-state.ts :: SHARED_STATE_REGISTRY
+- server/shared/env.ts :: WorkerEnv
+- server/shared/env.ts :: baseEnvSchema
+- server/shared/env.ts :: workerEnvSchema
+- server/shared/page-adapter.ts :: DbSection
+- server/shared/page-adapter.ts :: RpcBlogPost
+- server/shared/page-adapter.ts :: RpcFullPage
+- server/shared/page-adapter.ts :: RpcPageRow
+- server/shared/page-adapter.ts :: RpcSectionEntry
+- server/shared/page-adapter.ts :: RpcSettingsRow
+- server/shared/page-adapter.ts :: RpcTranslationRow
+- server/worker/config/env.ts :: env
+- server/worker/services/github-push.ts :: ExportFile
+- server/worker/services/github-push.ts :: GitHubPushInput
+- server/worker/services/github-push.ts :: GitHubPushResult
+- server/worker/services/job-status.ts :: JobStatus
+- server/worker/templates/scaffold.ts :: BLOG_PAGE
+- server/worker/templates/scaffold.ts :: BLOG_POST_PAGE
+- server/worker/templates/scaffold.ts :: INDEX_PAGE
+- server/worker/templates/scaffold.ts :: MAIN_TSX
+- server/worker/templates/scaffold.ts :: NOT_FOUND_PAGE
+- server/worker/templates/scaffold.ts :: PACKAGE_JSON
+- server/worker/templates/scaffold.ts :: POSTCSS_CONFIG
+- server/worker/templates/scaffold.ts :: RAILPACK_JSON
+- server/worker/templates/scaffold.ts :: SECTION_PAGE
+- server/worker/templates/scaffold.ts :: SERVER_JS
+- server/worker/templates/scaffold.ts :: SITE_CONFIG
+- server/worker/templates/scaffold.ts :: TAILWIND_CONFIG
+- server/worker/templates/scaffold.ts :: TSCONFIG
+- server/worker/templates/scaffold.ts :: TSCONFIG_NODE
+- server/worker/templates/scaffold.ts :: VITE_CONFIG
+- src/components/editor/PreviewIframe.tsx :: PreviewSize
 - src/components/public/navigation/LanguageSwitcher.tsx :: LanguageSwitcherStyle
 - src/components/public/navigation/NavigationHeader.tsx :: NavItem
 - src/components/shared/rich-text-classes.ts :: richTextContentClass

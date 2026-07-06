@@ -4,30 +4,68 @@
 ```json
 {
   "path": "server/shared/page-adapter.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Transform raw Supabase DB rows (RpcFullPage shape) into app Page/Section plain objects, serving as the single shared adapter for both the editor and the export worker.",
+  "confidence": "verified",
+  "reviewed_hash": "d008cecc4bc6",
+  "symbols": {
+    "DbSection": {
+      "purpose": "Raw DB section row shape as returned by Supabase.",
+      "confidence": "verified"
+    },
+    "dbSectionToApp": {
+      "purpose": "Convert a DbSection row to a flat app Section plain object, resolving bg_type/bg_value into typed background fields.",
+      "confidence": "verified"
+    },
+    "RpcBlogPost": {
+      "purpose": "Raw blog post row from the RPC response.",
+      "confidence": "verified"
+    },
+    "RpcFullPage": {
+      "purpose": "Complete RPC response shape combining page, settings, sections, translations, and blog posts.",
+      "confidence": "verified"
+    },
+    "RpcPageRow": {
+      "purpose": "Raw page row shape from the get_full_page RPC or direct table query.",
+      "confidence": "verified"
+    },
+    "rpcResponseToAppPage": {
+      "purpose": "Convert a full RpcFullPage response to a flat app Page plain object including all hero, settings, color, and CTA fields.",
+      "confidence": "verified"
+    },
+    "RpcSectionEntry": {
+      "purpose": "Single section entry with its per-locale content translations.",
+      "confidence": "verified"
+    },
+    "RpcSettingsRow": {
+      "purpose": "Raw page_settings row with SEO fields and the settings JSONB blob.",
+      "confidence": "verified"
+    },
+    "RpcTranslationRow": {
+      "purpose": "Raw per-locale translation row for hero content and SEO overrides.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-adapter.ts" language="ts" loc="342" blast_radius="medium" current_hash="d008cecc4bc6" review_status="unreviewed">
+<file_context path="server/shared/page-adapter.ts" language="ts" loc="342" blast_radius="medium" current_hash="d008cecc4bc6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Transform raw Supabase DB rows (RpcFullPage shape) into app Page/Section plain objects, serving as the single shared adapter for both the editor and the export worker.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+This file is intentionally loosely typed (returns `Record<string, unknown>`) so it can be compiled in both the `src/` (Vite, `@/` alias) and `server/` (tsc, no alias) build contexts without importing `Page`/`Section` from `@/types`. The editor re-applies the typed contract via thin wrappers in `src/lib/supabase/adapters.ts`; the worker uses the plain object directly. Any new DB field that the editor or worker needs must be added to BOTH the `DbSection`/`RpcPageRow`/`RpcSettingsRow` interfaces AND the corresponding mapping in `dbSectionToApp`/`rpcResponseToAppPage` — omitting either half causes silent field loss.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] dbSectionToApp (line 103, exported) — (purpose not filled) [heuristic]
-- [fn] rpcResponseToAppPage (line 176, exported) — (purpose not filled) [heuristic]
+- [fn] dbSectionToApp (line 103, exported) — Convert a DbSection row to a flat app Section plain object, resolving bg_type/bg_value into typed background fields. [verified]
+- [fn] rpcResponseToAppPage (line 176, exported) — Convert a full RpcFullPage response to a flat app Page plain object including all hero, settings, color, and CTA fields. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -56,11 +94,19 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Single implementation rule: there must be exactly one `dbSectionToApp` and one `rpcResponseToAppPage` in the repo. The editor's `src/lib/supabase/adapters.ts` re-exports them with typed wrappers; it must not reimplement the mapping logic.
+- `dbSectionToApp` resolves `bg_type`/`bg_value` into typed `background_color`/`background_image`/`background_video` fields. `bg_type === "default"` maps `background_type` to `undefined` (omitted from output). Both `"solid"` and `"gradient"` set `background_color` from `bg_value`.
+- `undefined` values are stripped from the output objects via `Object.fromEntries(Object.entries(...).filter(...))` — no `delete` calls. This keeps downstream Zod validators from seeing extra `undefined` keys.
+- Color token keys are spread from `COLOR_DB_KEYS` (imported from `server/shared/color-tokens.ts`) — adding a new color token requires updating that shared registry, not this file directly.
+- The module uses `.js` extension on the `color-tokens` import (`COLOR_DB_KEYS from "./color-tokens.js"`) for compatibility with the server tsc ESM build.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 103–162 (`dbSectionToApp`): adding a field here without adding it to `DbSection` (or vice versa) creates a silent type gap — TypeScript will not catch runtime-only field names accessed via `design["key"]`.
+- Lines 176–341 (`rpcResponseToAppPage`): the entire settings JSONB blob is spread via `settingsJsonb["key"]` casts. There is no Zod validation here — the worker trusts the DB shape. If a DB migration renames a settings key without updating this function, the app will silently receive `undefined` for that field.
+- Lines 242–245 (COLOR_DB_KEYS spread): color tokens are spread wholesale; a new color token added to `color-tokens.ts` is automatically included here, but a token removed from that registry will silently stop being populated without a type error.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -69,6 +115,7 @@
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+The AUTO test-files span shows `src/components/public/hero/__tests__/hero-text-colors.test.tsx` as the only file currently importing this adapter indirectly. No dedicated adapter unit test exists. When adding new field mappings, add a direct unit test that feeds a synthetic `RpcFullPage` fixture and asserts the output object contains the expected keys and values.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -83,6 +130,7 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+This is the single DB→app transform shared by editor and worker. Any field mapping change must be verified against both consumers: run the editor locally and trigger a worker export, then confirm the field appears correctly in both. Adding a new DB field requires updating the interface, the mapping function, and ideally a unit test fixture — all three in the same PR to avoid drift.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

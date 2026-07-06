@@ -4,21 +4,37 @@
 ```json
 {
   "path": "src/components/editor/BackupRecoveryDialog.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
-  "edges_extra": [],
+  "purpose": "Show an AlertDialog when a newer localStorage backup exists, letting the user restore or discard it.",
+  "confidence": "verified",
+  "reviewed_hash": "f5a2b83b6338",
+  "symbols": {
+    "BackupRecoveryDialog": {
+      "purpose": "AlertDialog component: displays backup age (date-fns formatDistanceToNow) and changed-section count; calls onRestore or onDiscard; focuses container div on open to suppress button focus rings.",
+      "confidence": "verified"
+    },
+    "countChangedSections": {
+      "purpose": "Computes the number of sections that differ between backup and current saved state (added + modified + removed).",
+      "confidence": "verified"
+    }
+  },
+  "edges_extra": [
+    {
+      "target": "src/components/editor/BackupIndicator.tsx",
+      "relationship": "shares_data_with",
+      "criticality": "low",
+      "note": "Both components surface data written by useAutoBackup to localStorage under key prefix sdc_backup_{pageId}_{index}; dialog reads the full BackupEntry, indicator shows last-written time."
+    }
+  ],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/BackupRecoveryDialog.tsx" language="tsx" loc="122" blast_radius="medium" current_hash="f5a2b83b6338" review_status="unreviewed">
+<file_context path="src/components/editor/BackupRecoveryDialog.tsx" language="tsx" loc="122" blast_radius="medium" current_hash="f5a2b83b6338" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Show an AlertDialog when a newer localStorage backup exists, letting the user restore or discard it.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +42,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] countChangedSections (line 30) — (purpose not filled) [heuristic]
-- [fn] BackupRecoveryDialog (line 52, exported) — (purpose not filled) [heuristic]
+- [fn] countChangedSections (line 30) — Computes the number of sections that differ between backup and current saved state (added + modified + removed). [verified]
+- [fn] BackupRecoveryDialog (line 52, exported) — AlertDialog component: displays backup age (date-fns formatDistanceToNow) and changed-section count; calls onRestore or onDiscard; focuses container div on open to suppress button focus rings. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -57,17 +73,25 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/components/editor/BackupIndicator.tsx (low) — Both components surface data written by useAutoBackup to localStorage under key prefix sdc_backup_{pageId}_{index}; dialog reads the full BackupEntry, indicator shows last-written time.
+- shares_data_with <- src/components/editor/BackupIndicator.tsx (low) — Both components surface data written by useAutoBackup to localStorage under key prefix sdc_backup_{pageId}_{index}; indicator shows last-written time, dialog reads the full entry.
 <!-- AUTO:END shared_state -->
 </shared_state>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Returns null early when backup prop is null; the AlertDialog is never rendered in that state.
+- countChangedSections counts both sections missing from backup (deletions) and sections added/modified vs current — it is an approximate diff count, not a patch.
+- Focus management: popupRef is passed as initialFocus so neither action button auto-focuses on open, avoiding an unintended focus ring. Do not remove this pattern.
+- localStorage key pattern used by the underlying backup lib: `sdc_backup_{pageId}_{index}` (slots) and `sdc_backup_index_{pageId}` (index).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 59-63 (changedCount useMemo): When currentSections is undefined, falls back to backup.sectionCount which is a stored integer — this path does not perform a real diff and may misreport the count if the backup index is stale.
+- Lines 72-73: formatDistanceToNow from date-fns uses the system locale at render time; no locale is explicitly passed, so it will use the default (en-US on most environments) regardless of the page's default_language setting.
+- Line 77: AlertDialog does not have an onOpenChange handler — the dialog cannot be dismissed by pressing Escape or clicking the overlay; only the explicit Discard/Restore buttons close it. This is intentional (force a decision) but would be a bug if the design intent changes.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -76,6 +100,9 @@
 - src/components/editor/__tests__/BackupRecoveryDialog.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Test file: `src/components/editor/__tests__/BackupRecoveryDialog.test.tsx`
+- Run: `npx vitest run src/components/editor/__tests__/BackupRecoveryDialog.test.tsx`
+- Key cases: renders null when backup=null; shows correct changedCount; Restore calls onRestore; Discard calls onDiscard; dialog cannot be closed by Escape (no onOpenChange).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -90,6 +117,9 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+- BackupEntry type is imported from src/lib/backup.ts; any change to that shape (e.g. adding fields) requires checking this file's rendering and countChangedSections logic.
+- The only caller is EditorLayout; prop changes must be reflected there.
+- If the backup localStorage key prefix (sdc_backup) changes in src/lib/backup.ts, update the invariants note above and verify the dialog still finds entries correctly.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

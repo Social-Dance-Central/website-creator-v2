@@ -4,21 +4,26 @@
 ```json
 {
   "path": "server/worker/services/zip-generator.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Pack in-memory export files and on-disk media into a site.zip archive and upload it to the public R2 media bucket.",
+  "confidence": "verified",
+  "reviewed_hash": "62ff7d898172",
+  "symbols": {
+    "createZipFromFiles": {
+      "purpose": "Builds a JSZip archive from InMemoryFile + DiskFile inputs, guards against OOM via 200 MB cap, uploads to R2 under exports/{jobId}/site.zip, returns the key or null when cap exceeded.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/zip-generator.ts" language="ts" loc="100" blast_radius="medium" current_hash="62ff7d898172" review_status="unreviewed">
+<file_context path="server/worker/services/zip-generator.ts" language="ts" loc="100" blast_radius="medium" current_hash="62ff7d898172" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Pack in-memory export files and on-disk media into a site.zip archive and upload it to the public R2 media bucket.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] createZipFromFiles (line 31, exported) — (purpose not filled) [heuristic]
+- [fn] createZipFromFiles (line 31, exported) — Builds a JSZip archive from InMemoryFile + DiskFile inputs, guards against OOM via 200 MB cap, uploads to R2 under exports/{jobId}/site.zip, returns the key or null when cap exceeded. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -40,6 +45,7 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- server/worker/jobs/generate-export.ts (calls, medium) — createZipFromFiles produces site.zip at exports/{jobId}/site.zip in R2; download URL stored in manifest.downloadUrl
 - <- server/worker/jobs/generate-export.ts::handleGenerateExport (calls, medium)
 - <- server/worker/jobs/generate-export.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -53,11 +59,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- ZIP is built entirely in memory via JSZip; total input must not exceed MAX_ZIP_INPUT_BYTES (200 MB) or null is returned without uploading.
+- Output key is always `exports/{jobId}/site.zip` in the PUBLIC media bucket (R2_MEDIA_BUCKET / sdc-media), not the private exports/staging bucket.
+- Missing/unreadable media files are silently skipped during size estimation but will throw at readFileSync time if they actually disappear between the check and the read.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 38-56: Size estimation uses statSync for disk files but base64 byte estimate is approximate (floor of 3/4 ratio); actual compressed zip could still OOM for highly compressible content. The 200 MB cap is conservative but not guaranteed to prevent all OOM.
+- Lines 70-71: readFileSync is called inside the zip loop with no error handling; if a media file is deleted between size check and read, the worker job will crash.
+- Lines 76-96: S3Client is constructed with empty-string credentials when env vars are absent rather than throwing early; the PutObjectCommand will fail at runtime with an obscure auth error instead of a clear config error.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -66,6 +78,8 @@
 - server/worker/services/__tests__/zip-generator.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Test file: `server/worker/services/__tests__/zip-generator.test.ts`
+- Run: `npx vitest run server/worker/services/__tests__/zip-generator.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -80,6 +94,9 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+- Caller (generate-export.ts::handleGenerateExport) passes InMemoryFile[] + DiskFile[]; changing those type shapes requires updating server/shared/types.ts and the caller.
+- Bucket choice (R2_MEDIA_BUCKET vs R2_EXPORTS_BUCKET) is intentional — do not switch without verifying download URL resolution end-to-end.
+- If the 200 MB cap changes, update the console.warn message and any docs that reference the limit.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

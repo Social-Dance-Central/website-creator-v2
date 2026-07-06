@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/PanelErrorBoundary.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Provide a React class error boundary that catches panel render errors and displays an inline error message instead of crashing the editor.",
+  "confidence": "verified",
+  "reviewed_hash": "e8422d0ba6e6",
+  "symbols": {
+    "PanelErrorBoundary": {
+      "purpose": "React.Component error boundary; renders destructive-styled error message on uncaught panel error",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/PanelErrorBoundary.tsx" language="tsx" loc="28" blast_radius="medium" current_hash="e8422d0ba6e6" review_status="unreviewed">
+<file_context path="src/components/editor/PanelErrorBoundary.tsx" language="tsx" loc="28" blast_radius="medium" current_hash="e8422d0ba6e6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provide a React class error boundary that catches panel render errors and displays an inline error message instead of crashing the editor.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [class] PanelErrorBoundary (line 7, exported) — (purpose not filled) [heuristic]
+- [class] PanelErrorBoundary (line 7, exported) — React.Component error boundary; renders destructive-styled error message on uncaught panel error [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -52,11 +57,15 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Uses getDerivedStateFromError (not componentDidCatch) — error is captured but not logged anywhere; add componentDidCatch if error reporting is needed.
+- Once an error is caught, the boundary stays in error state for the lifetime of the component instance; there is no reset/retry mechanism. A parent re-mount is required to recover.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- lines 13-15: getDerivedStateFromError — errors are swallowed silently with no logging or Sentry reporting; production errors in panels will be invisible in observability tools.
+- No retry/reset: if the wrapped panel's error is transient (e.g., network-dependent), the user must reload the page.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -65,6 +74,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No dedicated test file. To test: render PanelErrorBoundary with a child that throws; assert the destructive error message renders with the thrown message text.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

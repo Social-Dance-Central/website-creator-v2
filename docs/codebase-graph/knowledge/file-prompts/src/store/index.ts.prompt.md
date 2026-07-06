@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/store/index.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Re-export all store factories, hooks, and types from editor-store, ui-store, and auth-store as a single public barrel.",
+  "confidence": "verified",
+  "reviewed_hash": "89ced7a06d28",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/index.ts" language="ts" loc="7" blast_radius="high" current_hash="89ced7a06d28" review_status="unreviewed">
+<file_context path="src/store/index.ts" language="ts" loc="7" blast_radius="high" current_hash="89ced7a06d28" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Re-export all store factories, hooks, and types from editor-store, ui-store, and auth-store as a single public barrel.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -75,6 +75,8 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- This file contains only re-exports; adding any runtime value here would create real import-time side effects for all 22+ consumers.
+- All three stores (editor, ui, auth) must be exported here for consumers that import from `@/store`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -100,6 +102,8 @@
 - src/hooks/editor/__tests__/use-page-crud.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- No direct tests; coverage is exercised through all panel/hook tests that import from this barrel.
+- `npx vitest run src/store/__tests__/editor-store.test.ts src/hooks/editor/__tests__/use-page-crud.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
