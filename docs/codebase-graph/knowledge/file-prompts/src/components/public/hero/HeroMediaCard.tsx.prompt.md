@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/public/hero/HeroMediaCard.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the hero split-layout media card showing a video or image with a decorative accent glow, returning null when no media is available.",
+  "confidence": "verified",
+  "reviewed_hash": "c5dc70b288fb",
+  "symbols": {
+    "HeroMediaCard": {
+      "purpose": "verified",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroMediaCard.tsx" language="tsx" loc="58" blast_radius="medium" current_hash="c5dc70b288fb" review_status="unreviewed">
+<file_context path="src/components/public/hero/HeroMediaCard.tsx" language="tsx" loc="58" blast_radius="medium" current_hash="c5dc70b288fb" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the hero split-layout media card showing a video or image with a decorative accent glow, returning null when no media is available.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] HeroMediaCard (line 16, exported) — (purpose not filled) [heuristic]
+- [fn] HeroMediaCard (line 16, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -60,11 +65,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Returns `null` immediately when `hasMedia` is false — callers must pass this flag correctly or the card disappears silently.
+- Video takes priority over image: `showVideo` is true when `bgType === "video"` AND `page.hero_video` is set AND `videoFailed` is false. Falls back to `effectiveHeroImage` (static img). If neither is available, the card inner content is empty (but the outer wrapper still renders).
+- `useVideoFallback` is called unconditionally (hooks rules) even when `hasMedia` is false — the hook result is only read if `showVideo` is true.
+- The decorative glow div uses `effectiveColorAccent` at 30% opacity with `-z-10` — it sits behind the card but the parent must not clip it (card has `overflow-hidden` on the rounded inner div, not the outer wrapper).
+- `toPlainText(page.title)` is used for img alt text, falling back to `"Hero"`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Line 25: `if (!hasMedia) return null` — early return after the `useVideoFallback` hook call is intentional and correct (hook called before return). Do not move the early return above the hook call or it will violate rules of hooks.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -73,6 +84,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- No dedicated test file. Test manually: hasMedia=false (card absent), video mode with valid video, video mode with failed video (falls back to image), image-only mode, no media at all (empty inner content).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -4,31 +4,45 @@
 ```json
 {
   "path": "src/components/public/SectionPagePreview.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.",
+  "confidence": "verified",
+  "reviewed_hash": "862bbe0caba7",
+  "symbols": {
+    "getAlignmentClasses": {
+      "purpose": "verified",
+      "confidence": "verified"
+    },
+    "renderSectionContent": {
+      "purpose": "verified",
+      "confidence": "verified"
+    },
+    "SectionPagePreview": {
+      "purpose": "verified",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" loc="431" blast_radius="medium" current_hash="862bbe0caba7" review_status="unreviewed">
+<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" loc="431" blast_radius="medium" current_hash="862bbe0caba7" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+SectionPagePreview is ONE OF THREE near-triplicated public renderers, together with `src/components/public/PublicLanding.tsx` and `src/pages/SectionPage.tsx`. Approximately 500 LOC of structural logic is shared across all three (improvement-plan task D1). Any rendering change here almost always needs the same change in the other two.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getAlignmentClasses (line 36) — (purpose not filled) [heuristic]
-- [fn] renderSectionContent (line 61) — (purpose not filled) [heuristic]
-- [fn] SectionPagePreview (line 85, exported) — (purpose not filled) [heuristic]
+- [fn] getAlignmentClasses (line 36) — verified [verified]
+- [fn] renderSectionContent (line 61) — verified [verified]
+- [fn] SectionPagePreview (line 85, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -95,11 +109,22 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `mainSection` is the section whose `page_slug === slug` and `navigation_mode === "page"` (or `"hidden"` with `hidden_location === "page"`). If not found, renders a "Section not found" error div instead of crashing.
+- `childSections` are sections with `navigation_mode === "hidden"`, `hidden_location === "parent"`, and `hidden_parent_id === mainSection.id`. They are rendered after `mainSection` in sort order, effectively as sub-content of the page.
+- Editor-only: new sections inserted via `AddSectionGap` on a sub-page automatically receive `childOverrides` (`navigation_mode: "hidden"`, `hidden_location: "parent"`, `hidden_parent_id: mainSection.id`) so they are anchored to the correct parent and do not leak to the main landing page.
+- BottomCTA and FloatingCTA are only shown on sub-pages when `page.bottom_cta_all_pages` / `page.floating_cta_all_pages` are truthy (lines 365, 388). This differs from `PublicLanding` where the CTAs show unconditionally when enabled.
+- `buildThemeVars` (line 343) emits the same CSS custom properties as `PublicLanding`. Both must be kept in sync with the same `buildThemeVars` call signature.
+- `PreviewNavProvider` is wrapped with `value={onPreviewNavigate ?? null}` (no `isPreview` guard), unlike `PublicLanding` which passes `isPreview ? onPreviewNavigate : null`. This means sub-page preview nav is always wired if the prop is provided.
+- `PublicLanguageProvider` is wired at the root, feeding `usePublicLanguageCode()` for UI-chrome translation (e.g. pricing "Most Popular" badge, period labels) in all descendant section components.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 146–156 (`mainSection` lookup): the `find` matches on `page_slug === slug`. If a page has two sections with the same `page_slug`, the first one wins silently. This is not validated.
+- Lines 277–329 (card-grid packing loop): mirrors the same logic as `PublicLanding` lines 251–301. Changes to the packing algorithm must be applied identically in both files.
+- Lines 260–266 (`childOverrides`): the overrides object is constructed once per render and captured by all `AddSectionGap` closures. If `mainSection` changes between renders, old closures may reference a stale `hidden_parent_id`. This is safe in practice because `mainSection` only changes when `slug` changes (full remount).
+- Line 332 (`PreviewNavProvider value={onPreviewNavigate ?? null}`): unlike `PublicLanding`, this does not gate on `isPreview`. Ensure callers do not pass a non-null `onPreviewNavigate` on the published site.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -110,6 +135,9 @@
 - src/components/public/__tests__/SectionPagePreview.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Test files: `src/components/public/__tests__/SectionPagePreview.test.tsx`, `SectionPagePreview.coverage.test.tsx`, `SectionPagePreview.extra.test.tsx`
+- Run: `npx vitest run src/components/public/__tests__/SectionPagePreview.test.tsx src/components/public/__tests__/SectionPagePreview.coverage.test.tsx src/components/public/__tests__/SectionPagePreview.extra.test.tsx`
+- Key scenarios: renders "Section not found" for unknown slug; renders mainSection and childSections; card-grid grouping; BottomCTA/FloatingCTA only shown when `*_all_pages` flag is true; editor AddSectionGap uses correct childOverrides.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -124,6 +152,7 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+TRIPLICATION SYNC RULE: This file is one of three near-identical public renderers. Before committing any change, check whether the same change is required in `src/components/public/PublicLanding.tsx` and `src/pages/SectionPage.tsx`. Structural changes (section filtering, card-grid packing, SectionWrapper props, theme-vars, CTA logic, context providers) almost always require identical edits in all three files. Reference improvement-plan task D1 in PRs that touch this file.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

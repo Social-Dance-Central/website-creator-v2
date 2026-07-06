@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/components/public/FooterSection.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the page footer with business info, social links, internal/external footer links, optional language switcher slot, and a conditional 'Powered by' branding bar.",
+  "confidence": "verified",
+  "reviewed_hash": "6403194a1998",
+  "symbols": {
+    "FooterSection": {
+      "purpose": "verified",
+      "confidence": "verified"
+    },
+    "getSocialIcon": {
+      "purpose": "verified",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/FooterSection.tsx" language="tsx" loc="228" blast_radius="medium" current_hash="6403194a1998" review_status="unreviewed">
+<file_context path="src/components/public/FooterSection.tsx" language="tsx" loc="228" blast_radius="medium" current_hash="6403194a1998" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the page footer with business info, social links, internal/external footer links, optional language switcher slot, and a conditional 'Powered by' branding bar.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +35,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getSocialIcon (line 26) — Returns a simple SVG icon for social platforms (using non-deprecated lucide icons where possible). [docstring]
-- [fn] FooterSection (line 72, exported) — (purpose not filled) [heuristic]
+- [fn] getSocialIcon (line 26) — verified [verified]
+- [fn] FooterSection (line 72, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -59,11 +68,19 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- All social link icons for deprecated Lucide brand icons (Facebook, Instagram, Twitter/X, YouTube, LinkedIn) are rendered as inline SVGs. Non-brand platforms (TikTok, Threads, Pinterest, WhatsApp) use generic Lucide icons. Unknown platforms return `null` and are silently skipped.
+- `business_website` and `social_links[].url` are normalised at render time: if the value does not start with `"http"` the component prepends `"https://"`. This normalisation is not stored back; callers must not rely on the rendered href matching the raw stored value.
+- `show_footer_branding !== false` (i.e. `undefined` or `true`) shows the "Powered by Social Dance Central" bar. Only an explicit `false` hides it.
+- The `languageSwitcher` prop is an optional `React.ReactNode` slot rendered above the bottom bar; it is used by `SectionPage` to inject an inline language switcher when `language_switcher_position === "footer"`. Callers that do not need it simply omit the prop.
+- Internal footer links (`type === "internal"`) render as native `<a href="/${target}">` but intercept clicks in preview mode via `onPreviewNavigate`. External links always open in a new tab with `rel="noopener noreferrer"`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 130–150 (social links): `getSocialIcon` returns `null` for unknown platforms and the map skips them. Adding a new platform requires a new case in `getSocialIcon`; failing to do so silently drops the link without error.
+- Lines 160–193 (footer links): the `internal` branch's click handler only calls `onPreviewNavigate` when both `isPreview` and `onPreviewNavigate` are truthy. On the published site these are both absent, so native browser navigation happens — do not add an `e.preventDefault()` outside the guard.
+- Line 207 (`© {new Date().getFullYear()}`): the copyright year is evaluated at render time, not build time, so it updates automatically but requires JS to be running (SSR safe since it's client-rendered).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -72,6 +89,9 @@
 - src/components/public/__tests__/FooterSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Test file: `src/components/public/__tests__/FooterSection.test.tsx`
+- Run: `npx vitest run src/components/public/__tests__/FooterSection.test.tsx`
+- Key scenarios: renders business name and description; social links render correct icons and href normalisation; internal footer links call `onPreviewNavigate` in preview mode; `show_footer_branding: false` hides the branding bar; `languageSwitcher` slot renders when provided.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

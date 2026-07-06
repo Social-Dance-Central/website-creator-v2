@@ -4,21 +4,34 @@
 ```json
 {
   "path": "src/components/public/blog/BlogPostCard.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render blog post preview cards (grid and list variants) with context-aware navigation: Link in published, div+callback or anchor in preview.",
+  "confidence": "verified",
+  "reviewed_hash": "2a7e5517ce8f",
+  "symbols": {
+    "BlogPostCard": {
+      "purpose": "verified",
+      "confidence": "verified"
+    },
+    "BlogPostListCard": {
+      "purpose": "verified",
+      "confidence": "verified"
+    },
+    "hasValidSlug": {
+      "purpose": "verified",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/blog/BlogPostCard.tsx" language="tsx" loc="247" blast_radius="medium" current_hash="2a7e5517ce8f" review_status="unreviewed">
+<file_context path="src/components/public/blog/BlogPostCard.tsx" language="tsx" loc="247" blast_radius="medium" current_hash="2a7e5517ce8f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render blog post preview cards (grid and list variants) with context-aware navigation: Link in published, div+callback or anchor in preview.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,9 +39,9 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] hasValidSlug (line 31) — (purpose not filled) [heuristic]
-- [fn] BlogPostCard (line 38, exported) — Grid-style blog post card. [docstring]
-- [fn] BlogPostListCard (line 163, exported) — List-style blog post card for compact layouts. [docstring]
+- [fn] hasValidSlug (line 31) — verified [verified]
+- [fn] BlogPostCard (line 38, exported) — verified [verified]
+- [fn] BlogPostListCard (line 163, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,11 +71,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Navigation priority: `onClick` prop wins first; then `isPreview` mode (div+`onBlogNavigate` callback, or `<a target="_blank">` fallback); then published mode uses react-router `<Link>`.
+- `hasValidSlug` guard: posts with empty/undefined slug always render an inert `<div>` wrapper — no `<a>` or `<Link>` is emitted.
+- Tags are capped at 3 (`post.tags.slice(0, 3)`); further tags are silently truncated.
+- Both `BlogPostCard` (grid) and `BlogPostListCard` (compact horizontal) share the same navigation branching logic and `hasValidSlug` guard.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 108–157 (`BlogPostCard` navigation branching): the three-way `onClick` → `isPreview` → published branch must stay in that exact priority order; swapping would break editor preview navigation.
+- The `variant` prop is declared in `BlogPostCardProps` but never read in `BlogPostCard` — it's a dead prop that could mislead future editors. `BlogPostListCard` exists as a separate export instead.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -71,6 +90,8 @@
 - src/components/public/blog/__tests__/BlogPostCard.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Run: `npx vitest run src/components/public/blog/__tests__/BlogPostCard.test.tsx`
+- Covers: no-slug inert wrapper, published Link, title/excerpt/tags/date/author/image rendering, preview+onBlogNavigate click+keydown, preview without callback (target=_blank), custom onClick, BlogPostListCard published+preview+image.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

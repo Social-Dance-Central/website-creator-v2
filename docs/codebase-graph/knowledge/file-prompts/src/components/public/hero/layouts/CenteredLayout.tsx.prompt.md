@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/public/hero/layouts/CenteredLayout.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Renders the centered hero layout with title, tagline, info line, and CTAs horizontally centered, plus an optional language switcher.",
+  "confidence": "verified",
+  "reviewed_hash": "5dc3a265d47d",
+  "symbols": {
+    "CenteredLayout": {
+      "purpose": "Centered hero layout: full-width section with all content center-aligned; accepts pre-built backgroundNode, infoNodeCentered, ctaNodeCentered, shadowNode, scrollNode, and an optional languageSwitcherNode.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/layouts/CenteredLayout.tsx" language="tsx" loc="86" blast_radius="medium" current_hash="5dc3a265d47d" review_status="unreviewed">
+<file_context path="src/components/public/hero/layouts/CenteredLayout.tsx" language="tsx" loc="86" blast_radius="medium" current_hash="5dc3a265d47d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Renders the centered hero layout with title, tagline, info line, and CTAs horizontally centered, plus an optional language switcher.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] CenteredLayout (line 28, exported) — (purpose not filled) [heuristic]
+- [fn] CenteredLayout (line 28, exported) — Centered hero layout: full-width section with all content center-aligned; accepts pre-built backgroundNode, infoNodeCentered, ctaNodeCentered, shadowNode, scrollNode, and an optional languageSwitcherNode. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -59,11 +64,18 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Content contract: receives backgroundNode, heroLogoNode, infoNodeCentered, ctaNodeCentered, shadowNode, scrollNode, languageSwitcherNode as pre-built ReactNodes from HeroSection — it does not fetch or derive data itself.
+- Renders title and tagline directly (not via HeroTextContent) using SafeHtml/richTextHtml — this is intentional because centered layout has its own font-size scale (text-5xl md:text-7xl vs the left/right text-4xl scale).
+- `titleAs` (default "h1") is passed to `SafeHtml as={titleAs}` — the SEO h1 invariant is enforced here: callers that want a non-h1 must pass the tag explicitly.
+- `showTitle=false` renders the title as `sr-only` (not omitted), preserving SEO while hiding it visually. Same for `showTagline`.
+- languageSwitcherNode is the only layout that accepts a language switcher slot (other layouts do not have this prop).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 54–61: title SafeHtml — font-size classes differ from other layouts (text-5xl md:text-7xl); do not unify without checking all layout visual specs.
+- Lines 63–70: tagline uses `richTextHtml` + SafeHtml mode="permissive" with `richTextContentClass` — must stay in sync with the same pattern in LeftLayout and MinimalLayout.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -72,6 +84,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No direct test coverage. Exercised indirectly via `src/components/public/hero/__tests__/hero-text-colors.test.tsx` when page.hero_layout is "centered" (the default). Run: `npx vitest run src/components/public/hero/__tests__/hero-text-colors.test.tsx`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -86,6 +99,9 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+- New hero fields that need to appear in the centered layout must be: (1) added to heroContentSchema, (2) threaded into one of the pre-built nodes in HeroSection, OR (3) added as a new prop to CenteredLayout and plumbed through HeroSection's centered case (lines 287–307).
+- Do not change the `sr-only` visibility pattern without updating all other layouts that follow the same pattern (LeftLayout, MinimalLayout, StackedLayout).
+- The languageSwitcherNode slot is unique to CenteredLayout — if other layouts need it, add the prop there separately.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

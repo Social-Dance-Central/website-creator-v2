@@ -4,29 +4,35 @@
 ```json
 {
   "path": "src/components/editor/shared/SectionBackgroundEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a card-wrapped editor panel for section background type, color, gradient, image, video, overlay, and visual divider settings.",
+  "confidence": "verified",
+  "reviewed_hash": "9b9c2b17d2b4",
+  "symbols": {
+    "SectionBackgroundEditor": {
+      "purpose": "Controlled editor panel that dispatches background/divider field updates via a single onChange callback.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/SectionBackgroundEditor.tsx" language="tsx" loc="240" blast_radius="medium" current_hash="9b9c2b17d2b4" review_status="unreviewed">
+<file_context path="src/components/editor/shared/SectionBackgroundEditor.tsx" language="tsx" loc="240" blast_radius="medium" current_hash="9b9c2b17d2b4" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a card-wrapped editor panel for section background type, color, gradient, image, video, overlay, and visual divider settings.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Purely controlled — no local state. The five background types are: default (transparent), solid (single ColorField), gradient (two ColorFields + live 135deg preview strip), image (ImageUpload + overlay-opacity range slider + live preview thumbnail), video (VideoUpload + overlay-opacity range slider). All types share the DividerSelector at the bottom. The onChange prop receives a flat Record<string, unknown> with the changed field key(s), matching the section schema column names (background_type, background_color, gradient_start, gradient_end, background_image, background_video, overlay_opacity, divider_type, divider_color, divider_intensity).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SectionBackgroundEditor (line 55, exported) — (purpose not filled) [heuristic]
+- [fn] SectionBackgroundEditor (line 55, exported) — Controlled editor panel that dispatches background/divider field updates via a single onChange callback. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -69,11 +75,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Component is fully controlled; callers must persist and re-supply all props on each render — no internal state.
+- The overlay-opacity range fires onChange({ overlay_opacity: Number }) at step=5 increments (0–100); both image and video modes share the same field name.
+- Gradient defaults (gradientStartDefault, gradientEndDefault) are only used as CSS fallbacks in the preview strip when the saved values are undefined/empty; they do not write to the section record.
+- DividerSelector is always rendered regardless of background type (it lives in a separate visual section after a border-t divider).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 152–160 / 205–213: the native <input type="range"> is used instead of the shared Slider component — if the design system Slider gains new behavior (debounce, snapping), this won't inherit it automatically.
+- Adding a new BackgroundType requires adding a branch both in the JSX conditionals and ensuring the schema/adapter layer handles the new value; forgetting either causes silent data loss on the published site.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -82,6 +94,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No dedicated test file. Verify in the editor: switching background type shows/hides the correct controls; overlay slider updates the preview thumbnail opacity in real time; gradient preview strip updates on color change; DividerSelector is always visible. If adding tests: `npx vitest run src/components/editor/shared/`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

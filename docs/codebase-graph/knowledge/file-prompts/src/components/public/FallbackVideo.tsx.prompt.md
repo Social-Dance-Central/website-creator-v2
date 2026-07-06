@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/public/FallbackVideo.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render an autoplaying muted background video element that detects and reports codec/load failures so callers can degrade to a gradient or image.",
+  "confidence": "verified",
+  "reviewed_hash": "8c0f4e8a001f",
+  "symbols": {
+    "FallbackVideo": {
+      "purpose": "verified",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/FallbackVideo.tsx" language="tsx" loc="96" blast_radius="medium" current_hash="8c0f4e8a001f" review_status="unreviewed">
+<file_context path="src/components/public/FallbackVideo.tsx" language="tsx" loc="96" blast_radius="medium" current_hash="8c0f4e8a001f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render an autoplaying muted background video element that detects and reports codec/load failures so callers can degrade to a gradient or image.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] FallbackVideo (line 29, exported) — Autoplaying, muted, inline background video that reports failure so callers can fall back to a gradient or image. [docstring]
+- [fn] FallbackVideo (line 29, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,11 +63,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `src` must be set via the video `src` ATTRIBUTE, not via `<source>` children. A failing `<source>` fires `error` on the source element only; `video.error` stays null, making the component's error handler blind.
+- Failure is latched per URL via `failedSrc` state: the component renders `null` for a known-failed URL but re-arms on URL change. Callers must not cache failure at a higher level in a way that prevents the retry.
+- `onFail` is routed through a ref (`onFailRef`) to avoid re-arming the watchdog effect every time the parent re-renders with a new inline callback closure.
+- The watchdog timeout is fixed at 8 000 ms (line 64). A video that never reaches `readyState >= HAVE_METADATA` within that window is treated as failed. This window must remain generous enough for slow mobile connections.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 40–75 (watchdog effect): the `[src]` dependency is intentional and load-bearing. Adding any other dependency risks re-arming the countdown mid-play and misfire-failing a perfectly healthy video.
+- Lines 88–91 (onError handler): both the JSX `onError` and the effect `fail()` path must call `onFailRef.current?.()` — not `onFail` directly — to avoid stale-closure bugs.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -71,6 +82,9 @@
 - src/components/public/__tests__/FallbackVideo.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Test file: `src/components/public/__tests__/FallbackVideo.test.tsx`
+- Run: `npx vitest run src/components/public/__tests__/FallbackVideo.test.tsx`
+- Key scenarios to cover: (1) renders null when `video.error` is already set on mount; (2) calls `onFail` and renders null when the watchdog fires (readyState stays HAVE_NOTHING after 8 s); (3) does NOT call `onFail` when `loadeddata` fires; (4) re-arms and renders when `src` changes after failure.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

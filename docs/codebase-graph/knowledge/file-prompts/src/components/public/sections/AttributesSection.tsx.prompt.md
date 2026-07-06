@@ -4,30 +4,40 @@
 ```json
 {
   "path": "src/components/public/sections/AttributesSection.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Renders a flex-wrap row of icon+label attribute badges with optional URLs, glow-color theming, and preview-nav intercept for internal links.",
+  "confidence": "verified",
+  "reviewed_hash": "34e2b8530362",
+  "symbols": {
+    "AttributesSection": {
+      "purpose": "verified",
+      "confidence": "verified"
+    },
+    "toAttributeItem": {
+      "purpose": "verified",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/AttributesSection.tsx" language="tsx" loc="106" blast_radius="medium" current_hash="34e2b8530362" review_status="unreviewed">
+<file_context path="src/components/public/sections/AttributesSection.tsx" language="tsx" loc="106" blast_radius="medium" current_hash="34e2b8530362" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Renders a flex-wrap row of icon+label attribute badges with optional URLs, glow-color theming, and preview-nav intercept for internal links.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+`toAttributeItem` normalises the `attributes` array which accepts either plain strings or objects with `{label, icon?, url?}` — unknown shapes are filtered out. Badges without a URL render as `<span>`; badges with a URL render as `<a>` with `target="_blank"` unless the URL is internal (internalPathSlug returns a slug), in which case onPreviewNavigate intercepts the click in editor preview. Glow color is applied via inline alpha-suffixed hex (`${glowColor}26` fill, `${glowColor}4d` border, `${glowColor}40` hover).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toAttributeItem (line 17) — (purpose not filled) [heuristic]
-- [fn] AttributesSection (line 29, exported) — (purpose not filled) [heuristic]
+- [fn] toAttributeItem (line 17) — verified [verified]
+- [fn] AttributesSection (line 29, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,11 +68,19 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Consumes content fields: `attributes` (unknown[], normalised by toAttributeItem), `glowColor` (optional hex string), `alignment` ("left"|"center"|"right", default "left") — all passed from SectionRenderer.
+- Paired editor: AttributesSectionEditor (inferred from CODEMAP renderer↔editor matrix).
+- No rich-text rendering — labels are plain strings; RichTextContent/SafeHtml are not used.
+- Internal link detection uses `internalPathSlug(attribute.url)` — if non-null, onClick calls previewNavigate and prevents default; otherwise the link opens externally.
+- usePreviewNav() returns null outside the editor preview — gated on `previewNavigate !== null`.
+- `toAttributeItem` must remain a pure function (no hooks, no side effects) — it is called inside `.map()`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 84 (onClick intercept): `e.preventDefault()` + `previewNavigate(slug)` — if the previewIntercept guard is wrong, internal links will open externally in preview.
+- Lines 85-86 (hover color): inline onMouseEnter/onMouseLeave mutate element style directly — these bypass React state, so they won't survive re-renders correctly if glowColor changes mid-render.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -71,6 +89,9 @@
 - src/components/public/sections/__tests__/AttributesSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Test file: `src/components/public/sections/__tests__/AttributesSection.test.tsx`
+Run: `npx vitest run src/components/public/sections/__tests__/AttributesSection.test.tsx`
+Key cases: plain string attribute renders label, object with icon renders icon, URL attribute renders `<a>`, no-URL renders `<span>`, glowColor applies inline style, empty attributes shows "No attributes added yet", alignment classes applied correctly.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

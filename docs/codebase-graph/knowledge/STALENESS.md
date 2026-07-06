@@ -4,7 +4,7 @@
 > and **unreviewed** when no agent has verified it yet. Re-verify a file's `.prompt.md` semantics, then stamp it:
 > `npm run graph:build -- --stamp <path…>`. CI fails when counts exceed `ratchet.json`.
 
-**140** verified · **0** stale (allowed 0) · **337** unreviewed (allowed 476) · 477 files total
+**188** verified · **0** stale (allowed 0) · **289** unreviewed (allowed 476) · 477 files total
 
 ## Stale
 
@@ -89,23 +89,11 @@
 - src/components/editor/section-editors/__tests__/SectionEditorRegistry.test.tsx
 - src/components/editor/section-editors/__tests__/TestimonialsEditor.test.tsx
 - src/components/editor/section-editors/__tests__/TicketTailorEditor.test.tsx
-- src/components/editor/section-editors/SectionEditorRegistry.tsx
-- src/components/editor/section-editors/ShortcodeEditor.tsx
-- src/components/editor/section-editors/TestimonialsEditor.tsx
-- src/components/editor/section-editors/TicketTailorEditor.tsx
-- src/components/editor/section-editors/VideoEditor.tsx
 - src/components/editor/shared/__tests__/ColorField.test.tsx
 - src/components/editor/shared/__tests__/ImageUpload.test.tsx
 - src/components/editor/shared/__tests__/NavigationModeSelector.test.tsx
 - src/components/editor/shared/__tests__/RichTextEditor.test.tsx
 - src/components/editor/shared/__tests__/VideoUpload.test.tsx
-- src/components/editor/shared/ColorPickerPopover.tsx
-- src/components/editor/shared/DividerSelector.tsx
-- src/components/editor/shared/KineticDecor.tsx
-- src/components/editor/shared/NavigationModeSelector.tsx
-- src/components/editor/shared/PanelSection.tsx
-- src/components/editor/shared/SectionBackgroundEditor.tsx
-- src/components/editor/shared/VideoUpload.tsx
 - src/components/public/__tests__/BottomCTA.test.tsx
 - src/components/public/__tests__/CardGridRow.test.tsx
 - src/components/public/__tests__/CardSpanHandle.test.tsx
@@ -120,44 +108,14 @@
 - src/components/public/__tests__/SectionPagePreview.extra.test.tsx
 - src/components/public/__tests__/SectionPagePreview.test.tsx
 - src/components/public/__tests__/SectionWrapper.test.tsx
-- src/components/public/AddSectionGap.tsx
 - src/components/public/blog/__tests__/BlogPostCard.test.tsx
-- src/components/public/blog/BlogIndexContent.tsx
-- src/components/public/blog/BlogPostCard.tsx
-- src/components/public/blog/BlogPostContent.tsx
-- src/components/public/BottomCTA.tsx
-- src/components/public/CardGridRow.tsx
-- src/components/public/CardSpanHandle.tsx
-- src/components/public/FallbackVideo.tsx
-- src/components/public/FloatingCTA.tsx
-- src/components/public/FloatingLanguageSwitcher.tsx
-- src/components/public/FooterSection.tsx
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx
-- src/components/public/hero/HeroBackground.tsx
-- src/components/public/hero/HeroCTAButtons.tsx
-- src/components/public/hero/HeroInfoLine.tsx
-- src/components/public/hero/HeroMediaCard.tsx
-- src/components/public/hero/HeroScrollIndicator.tsx
-- src/components/public/hero/HeroSection.tsx
-- src/components/public/hero/HeroShadowDivider.tsx
-- src/components/public/hero/HeroTextContent.tsx
-- src/components/public/hero/layouts/CenteredLayout.tsx
-- src/components/public/hero/layouts/LeftLayout.tsx
-- src/components/public/hero/layouts/MinimalLayout.tsx
-- src/components/public/hero/layouts/RightLayout.tsx
-- src/components/public/hero/layouts/SplitLayout.tsx
-- src/components/public/hero/layouts/StackedLayout.tsx
 - src/components/public/navigation/__tests__/LanguageSwitcher.test.tsx
 - src/components/public/navigation/__tests__/MobileMenu.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.coverage.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.extra.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.test.tsx
-- src/components/public/navigation/MobileMenu.tsx
-- src/components/public/PublicLanding.tsx
-- src/components/public/PublicLanguageContext.tsx
 - src/components/public/ScrollIndicator.tsx
-- src/components/public/SectionDivider.tsx
-- src/components/public/SectionPagePreview.tsx
 - src/components/public/sections/__tests__/AttributesSection.test.tsx
 - src/components/public/sections/__tests__/BlogSection.test.tsx
 - src/components/public/sections/__tests__/CountdownSection.test.tsx
@@ -182,11 +140,6 @@
 - src/components/public/sections/__tests__/ShortcodeSection.test.tsx
 - src/components/public/sections/__tests__/TicketTailorSection.test.tsx
 - src/components/public/sections/__tests__/VideoSection.test.tsx
-- src/components/public/sections/AboutSection.tsx
-- src/components/public/sections/AttributesSection.tsx
-- src/components/public/sections/BlogSection.tsx
-- src/components/public/sections/ButtonSection.tsx
-- src/components/public/sections/CountdownSection.tsx
 - src/components/public/sections/DetailsSection.tsx
 - src/components/public/sections/DownloadsSection.tsx
 - src/components/public/sections/EnhancedGallerySection.tsx
@@ -206,7 +159,6 @@
 - src/components/public/sections/TestimonialsSection.tsx
 - src/components/public/sections/TicketTailorSection.tsx
 - src/components/public/sections/VideoSection.tsx
-- src/components/public/SectionWrapper.tsx
 - src/components/shared/__tests__/SafeHtml.test.tsx
 - src/components/ui/alert.tsx
 - src/components/ui/checkbox.tsx
@@ -386,6 +338,12 @@
 - src/components/editor/PreviewIframe.tsx :: PreviewSize
 - src/components/editor/panels/AnimationEditor.tsx :: CTA_ANIMATION_OPTIONS
 - src/components/editor/section-editors/iconUtils.ts :: AVAILABLE_ICONS
+- src/components/editor/shared/NavigationModeSelector.tsx :: NavigationModeSelectorProps
+- src/components/editor/shared/PanelSection.tsx :: panelDivisionClass
+- src/components/editor/shared/PanelSection.tsx :: panelHeadingClass
+- src/components/public/blog/BlogIndexContent.tsx :: BlogIndexContentColors
+- src/components/public/blog/BlogPostContent.tsx :: BlogPostContentColors
+- src/components/public/hero/HeroSection.tsx :: HeroTitleTag
 - src/components/public/navigation/LanguageSwitcher.tsx :: LanguageSwitcherStyle
 - src/components/public/navigation/NavigationHeader.tsx :: NavItem
 - src/components/shared/rich-text-classes.ts :: richTextContentClass

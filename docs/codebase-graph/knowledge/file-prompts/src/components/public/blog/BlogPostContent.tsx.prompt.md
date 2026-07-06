@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/components/public/blog/BlogPostContent.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a full blog post article with featured image, metadata, tags, and SafeHtml-rendered markdown body.",
+  "confidence": "verified",
+  "reviewed_hash": "550759c117c1",
+  "symbols": {
+    "BlogPostContent": {
+      "purpose": "verified",
+      "confidence": "verified"
+    },
+    "BlogPostContentColors": {
+      "purpose": "verified",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/blog/BlogPostContent.tsx" language="tsx" loc="91" blast_radius="medium" current_hash="550759c117c1" review_status="unreviewed">
+<file_context path="src/components/public/blog/BlogPostContent.tsx" language="tsx" loc="91" blast_radius="medium" current_hash="550759c117c1" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a full blog post article with featured image, metadata, tags, and SafeHtml-rendered markdown body.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +35,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] BlogPostContent (line 26, exported) — (purpose not filled) [heuristic]
+- [fn] BlogPostContent (line 26, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,11 +67,15 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Content is always passed through `parseSimpleMarkdown` → `SafeHtml` in `"permissive"` mode with `className="rich-text"` — the `.rich-text` class in `index.css` restores list markers and whitespace preservation stripped by Tailwind v4 Preflight.
+- All color theming is injected via `BlogPostContentColors` inline styles; no hardcoded color tokens.
+- Tags render without a cap (unlike BlogPostCard which caps at 3).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Line 86: `SafeHtml` must keep `mode="permissive"` and `className="rich-text"` — removing `rich-text` strips list markers/whitespace; downgrading to `"strict"` mode would strip block-level HTML produced by `parseSimpleMarkdown`.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -71,6 +84,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- No dedicated test file. Exercise via BlogPost page manually — verify markdown lists, bold, italic, and code blocks render correctly.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

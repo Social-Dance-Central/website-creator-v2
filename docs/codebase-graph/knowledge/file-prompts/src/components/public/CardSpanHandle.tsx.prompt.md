@@ -4,29 +4,35 @@
 ```json
 {
   "path": "src/components/public/CardSpanHandle.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render an editor-preview-only drag/click handle on a card's right edge that snaps the card between 1 and 2 grid-column slots.",
+  "confidence": "verified",
+  "reviewed_hash": "8a2979e49d79",
+  "symbols": {
+    "CardSpanHandle": {
+      "purpose": "Editor-only resize handle supporting pointer drag, click-to-toggle, and keyboard (arrow keys / Enter / Space); never rendered on the published site.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CardSpanHandle.tsx" language="tsx" loc="96" blast_radius="medium" current_hash="8a2979e49d79" review_status="unreviewed">
+<file_context path="src/components/public/CardSpanHandle.tsx" language="tsx" loc="96" blast_radius="medium" current_hash="8a2979e49d79" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render an editor-preview-only drag/click handle on a card's right edge that snaps the card between 1 and 2 grid-column slots.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+This is an EDITOR-ONLY affordance rendered inside the public card tree during preview — it must never appear on the published/exported site. CardGridRow mounts it only when canResize (isPreview && onCardSpanChange && columns >= 3). Interaction model: pointer capture is used for drag tracking so the handle stays responsive even when the cursor leaves the button; CLICK_SLOP_PX=4 distinguishes a tap from a drag; a tap toggles between 1 and maxSpan; a drag snaps to round(startSpan + dx/slotWidth). slotWidth is estimated from the card's current DOM width divided by its current span. maxSpan is capped at min(2, cols) so a 2-col row can never produce a span-2 card.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] CardSpanHandle (line 25, exported) — (purpose not filled) [heuristic]
+- [fn] CardSpanHandle (line 25, exported) — Editor-only resize handle supporting pointer drag, click-to-toggle, and keyboard (arrow keys / Enter / Space); never rendered on the published site. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -52,11 +58,18 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- This is an EDITOR-ONLY affordance rendered inside the public tree during preview — it must render nothing when not in editor context; CardGridRow is responsible for the canResize guard.
+- onPreview provides live draft feedback (parent stores draft span); onCommit finalises the value and clears the draft. These two callbacks must not be swapped.
+- Pointer capture (setPointerCapture / releasePointerCapture) is mandatory for reliable cross-device drag; removing it breaks drags that move outside the button bounds.
+- The button's onClick calls e.stopPropagation() to prevent the click from bubbling to the SectionWrapper's edit-section click handler.
+- span and cols are read-only inputs; the component never writes to the store directly — it delegates entirely to onCommit.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 35–38 (slotWidth calculation): slotWidth is derived from the card's live DOM width at drag-start; if the card has no width (e.g. hidden or zero-size), slotWidth falls back to cardWidth which may also be 0 — in that case the drag target is clamped to startSpan (no movement), which is correct but may feel broken to the user.
+- Lines 60–64 (pointerUp commit on drag): uses e.clientX at pointerUp combined with d.startX from ref — if the browser fires pointerUp without a prior pointerMove (e.g. fast tap on mobile), d.moved stays false and the toggle path runs, which is correct; but if the ref is unexpectedly null on pointerUp (concurrent React render), the function returns early without committing.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -65,6 +78,8 @@
 - src/components/public/__tests__/CardSpanHandle.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/components/public/__tests__/CardSpanHandle.test.tsx`
+Key scenarios: click-to-toggle calls onCommit with toggled span; drag beyond CLICK_SLOP_PX calls onPreview during move and onCommit on release; ArrowRight commits maxSpan, ArrowLeft commits 1, Enter/Space toggles; pointer capture is set on pointerDown and released on pointerUp; onClick stopPropagation prevents bubbling.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

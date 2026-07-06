@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/public/hero/HeroBackground.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the hero section's layered background (image with blur+overlay, video with overlay, or gradient fallback) and preload the hero image for faster first paint.",
+  "confidence": "verified",
+  "reviewed_hash": "a4939e3f37d4",
+  "symbols": {
+    "HeroBackground": {
+      "purpose": "verified",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroBackground.tsx" language="tsx" loc="114" blast_radius="medium" current_hash="a4939e3f37d4" review_status="unreviewed">
+<file_context path="src/components/public/hero/HeroBackground.tsx" language="tsx" loc="114" blast_radius="medium" current_hash="a4939e3f37d4" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the hero section's layered background (image with blur+overlay, video with overlay, or gradient fallback) and preload the hero image for faster first paint.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] HeroBackground (line 16, exported) — (purpose not filled) [heuristic]
+- [fn] HeroBackground (line 16, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,11 +63,18 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Layer ordering (absolute, inset-0): image div → image overlay div → video container → video overlay div → gradient fallback div. Each layer is conditionally rendered and mutually exclusive: gradient only shows when neither usable image nor usable video exists.
+- `useVideoFallback` latches a per-URL `failed` flag; when the video fails to decode/autoplay (e.g. HEVC on Android, non-faststart on iOS), the gradient fallback renders instead without requiring a page reload.
+- The `pulseGlow` / hero glow animation for the hero is NOT in this file — it lives in the parent HeroSection. This file is purely background layers.
+- Blur is applied via CSS `filter: blur(Xpx)` on the image/video container div (not the overlay), paired with `scale(1.1)` to prevent edge artifacts from the blur.
+- Hero image is preloaded via a dynamically-appended `<link rel="preload" as="image">` in a `useEffect` that cleans up on unmount or image change.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 76–87 (gradient fallback condition): the double-negated condition `!(bgType === "image" && effectiveHeroImage) && !(bgType === "video" && page.hero_video && !videoFailed)` must cover exactly the cases where no usable image or video exists. Simplifying it incorrectly can show gradient on top of a valid image/video.
+- Lines 56–59 (image div style): `backgroundColor: "#1a0a2e"` is a hardcoded dark fallback shown while the image loads — changing it affects the flash-of-background color before the image decodes.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -71,6 +83,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- No dedicated test file. Test manually: image bg with blur, video bg with overlay opacity, video fallback (use a corrupt/HEVC video to trigger videoFailed), gradient-only (no image/video set).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

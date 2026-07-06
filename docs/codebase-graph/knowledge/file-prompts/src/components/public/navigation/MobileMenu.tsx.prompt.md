@@ -4,29 +4,35 @@
 ```json
 {
   "path": "src/components/public/navigation/MobileMenu.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Renders the collapsible mobile navigation drawer with accordion sub-menus, scroll-anchor links, and preview-mode intercept support.",
+  "confidence": "verified",
+  "reviewed_hash": "ce6a0e3d4f4f",
+  "symbols": {
+    "MobileMenu": {
+      "purpose": "verified",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/MobileMenu.tsx" language="tsx" loc="186" blast_radius="medium" current_hash="ce6a0e3d4f4f" review_status="unreviewed">
+<file_context path="src/components/public/navigation/MobileMenu.tsx" language="tsx" loc="186" blast_radius="medium" current_hash="ce6a0e3d4f4f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Renders the collapsible mobile navigation drawer with accordion sub-menus, scroll-anchor links, and preview-mode intercept support.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Handles three NavItem link types: "scroll" (hash anchor `/#section-{target}`), "page" (React Router Link or preview button), and default external/anchor links. Parent items with children split their label (navigates) from a ChevronDown toggle button (expands accordion) — no duplicate self-link. Depth-based indent is computed arithmetically (16 + depth*16 px paddingLeft).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] MobileMenu (line 16, exported) — (purpose not filled) [heuristic]
+- [fn] MobileMenu (line 16, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -54,11 +60,21 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- KNOWN IMPORT CYCLE (tracked in improvement plan, do NOT fix here): MobileMenu imports the NavItem type from NavigationHeader.tsx, while NavigationHeader imports and renders MobileMenu. This is a deliberate type-only cross-import; the cycle is tracked in docs/improvement-plan.md.
+- NavItem type is imported from NavigationHeader.tsx (type-only cross-import); do not duplicate the type definition here.
+- onClose() must be called on every navigation action (link click, preview navigate, label click) to close the drawer.
+- Preview mode: when isPreview && onPreviewNavigate are both truthy, all "page" nav items render as buttons that call onPreviewNavigate(slug) instead of React Router Links.
+- target.replace("/", "") strips the leading slash before passing to onPreviewNavigate — this must match PreviewNavContext slug convention.
+- Accordion state (openItems Set) is local; it resets on remount (e.g. drawer close/open).
+- No rich-text rendering — nav labels are plain strings.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 4-5: `import type { NavItem } from "./NavigationHeader"` — type-only cross-import that forms the known cycle with NavigationHeader; do not convert to a value import.
+- Lines 55-82 (parent label rendering): scroll vs page vs link branch must stay in sync with the leaf-node branch (lines 117-174) for consistent behaviour.
+- Lines 88-101 (chevron toggle): e.stopPropagation() is required to prevent the accordion toggle from also triggering the label's navigation handler.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -67,6 +83,9 @@
 - src/components/public/navigation/__tests__/MobileMenu.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Test file: `src/components/public/navigation/__tests__/MobileMenu.test.tsx`
+Run: `npx vitest run src/components/public/navigation/__tests__/MobileMenu.test.tsx`
+Key cases: accordion open/close, scroll-type link renders `<a href>`, page-type in preview renders button calling onPreviewNavigate, onClose called on every navigation action, nested items indented correctly.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

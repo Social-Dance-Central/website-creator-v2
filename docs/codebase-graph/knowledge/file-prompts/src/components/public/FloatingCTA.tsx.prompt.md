@@ -4,21 +4,34 @@
 ```json
 {
   "path": "src/components/public/FloatingCTA.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a fixed bottom-right floating call-to-action button with configurable animation, button style (solid/outline/gradient), and anchor or click-handler CTA routing.",
+  "confidence": "verified",
+  "reviewed_hash": "d33066f1bd69",
+  "symbols": {
+    "FloatingCTA": {
+      "purpose": "verified",
+      "confidence": "verified"
+    },
+    "getAnimationClass": {
+      "purpose": "verified",
+      "confidence": "verified"
+    },
+    "getButtonStyle": {
+      "purpose": "verified",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/FloatingCTA.tsx" language="tsx" loc="122" blast_radius="medium" current_hash="d33066f1bd69" review_status="unreviewed">
+<file_context path="src/components/public/FloatingCTA.tsx" language="tsx" loc="122" blast_radius="medium" current_hash="d33066f1bd69" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a fixed bottom-right floating call-to-action button with configurable animation, button style (solid/outline/gradient), and anchor or click-handler CTA routing.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,9 +39,9 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getAnimationClass (line 30) — (purpose not filled) [heuristic]
-- [fn] getButtonStyle (line 42) — (purpose not filled) [heuristic]
-- [fn] FloatingCTA (line 76, exported) — (purpose not filled) [heuristic]
+- [fn] getAnimationClass (line 30) — verified [verified]
+- [fn] getButtonStyle (line 42) — verified [verified]
+- [fn] FloatingCTA (line 76, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -66,11 +79,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- When `useCtaAnchorProps` resolves a valid anchor, the CTA renders as a real `<a>` element (via Base UI `render` prop) so the browser handles scroll, external navigation, and `target` natively. The editor preview iframe intercepts click events upstream; this component must not add its own `onClick` suppression on the anchor branch.
+- `--cta-glow` CSS variable must always be set on the button's inline `style` (all three style branches: solid, outline, gradient). The `pulseGlow` keyframe in `index.css` reads this variable; omitting it makes the glow animate with the wrong colour.
+- `getButtonStyle` mirrors `usePublicStyles.getButtonStyle` — any new button style variant added here must be added in both places to avoid visual divergence between the floating CTA and other CTA buttons.
+- The `buttonTextColor` default is `"#FFFFFF"` at the component boundary; callers that pass `colors.buttonText` (a resolved string) must ensure it is not an empty string or the button text may become invisible.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 42–74 (`getButtonStyle`): the `backgroundClip`/`backgroundOrigin: "border-box"` pair on the gradient branch is intentional to prevent gradient clamping showing through the shared Button's 1 px transparent border. Do not remove without testing the gradient style visually.
+- Lines 96–120 (render): the dual-branch (anchor vs. onClick) pattern means adding a new prop that should apply to both branches requires updating both `<Button>` JSX nodes.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -79,6 +98,9 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- No dedicated test file exists. This component is exercised indirectly via PublicLanding tests.
+- Run: `npx vitest run src/components/public/__tests__/PublicLanding.test.tsx`
+- Manual checks: verify pulse-glow animation colour matches the button background for all three button styles; confirm anchor rendering with scroll-to-section target and external URL target.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

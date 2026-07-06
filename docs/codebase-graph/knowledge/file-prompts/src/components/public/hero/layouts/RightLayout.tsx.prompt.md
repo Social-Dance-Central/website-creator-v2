@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/public/hero/layouts/RightLayout.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Renders the right-aligned hero layout: text on the right side, with an optional media card on the left in a two-column grid.",
+  "confidence": "verified",
+  "reviewed_hash": "915ccb814135",
+  "symbols": {
+    "RightLayout": {
+      "purpose": "Right-aligned hero layout: text in max-w-2xl ml-auto column, or a two-column grid with media left and text right when showMediaCard && hasMedia.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/layouts/RightLayout.tsx" language="tsx" loc="47" blast_radius="medium" current_hash="915ccb814135" review_status="unreviewed">
+<file_context path="src/components/public/hero/layouts/RightLayout.tsx" language="tsx" loc="47" blast_radius="medium" current_hash="915ccb814135" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Renders the right-aligned hero layout: text on the right side, with an optional media card on the left in a two-column grid.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] RightLayout (line 15, exported) — (purpose not filled) [heuristic]
+- [fn] RightLayout (line 15, exported) — Right-aligned hero layout: text in max-w-2xl ml-auto column, or a two-column grid with media left and text right when showMediaCard && hasMedia. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -52,11 +57,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Content contract: receives backgroundNode, heroLogoNode, textContentNodeRight (pre-built HeroTextContent with aligned="right"), mediaNode, shadowNode, scrollNode — does not render title/tagline directly; delegates entirely to textContentNodeRight.
+- Two rendering modes: (a) when `showMediaCard && hasMedia` → two-column grid (media order-2 lg:order-1 left, text order-1 lg:order-2 right); (b) otherwise → text in `max-w-2xl ml-auto` (right-aligned single column).
+- Unlike CenteredLayout/LeftLayout/MinimalLayout, does NOT re-render title/tagline itself — all text content comes through textContentNodeRight, so `titleAs` is already baked into that pre-built node by HeroSection.
+- heroLogoNode renders outside the media/text grid (above it), which means it always appears full-width regardless of layout mode.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 32–38: grid column order — `order-2 lg:order-1` / `order-1 lg:order-2` makes media appear after text on mobile but before text on desktop; inverting these would flip the visual layout on desktop.
+- Lines 35: media is always in the left column (`order-1` on lg), text always right (`order-2` on lg) — this is opposite to SplitLayout which puts text left and media right.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -65,6 +76,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No direct test coverage. To exercise: set page.hero_layout="right" and run `npx vitest run src/components/public/hero/__tests__/hero-text-colors.test.tsx`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -79,6 +91,9 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+- New hero text fields are already handled via textContentNodeRight (pre-built by HeroSection) — no changes needed here unless the layout structure itself changes.
+- To add an infoNode slot, add it as a prop and thread through HeroSection's right-case (lines 323–335).
+- If media column order needs to change (e.g. media right, text left), update both `order-*` classes and document the deviation from current spec.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

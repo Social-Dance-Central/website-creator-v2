@@ -4,29 +4,35 @@
 ```json
 {
   "path": "src/components/editor/shared/ColorPickerPopover.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a shared color picker popover combining preset swatches, a native color input, and a hex text field with an optional reset-to-default action.",
+  "confidence": "verified",
+  "reviewed_hash": "432f893af6d8",
+  "symbols": {
+    "ColorPickerPopover": {
+      "purpose": "Controlled popover that fires onChange with a hex string on any interaction and onReset when the user clears a custom color.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ColorPickerPopover.tsx" language="tsx" loc="114" blast_radius="medium" current_hash="432f893af6d8" review_status="unreviewed">
+<file_context path="src/components/editor/shared/ColorPickerPopover.tsx" language="tsx" loc="114" blast_radius="medium" current_hash="432f893af6d8" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a shared color picker popover combining preset swatches, a native color input, and a hex text field with an optional reset-to-default action.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Ported from the v1 editor so that the title/subtitle color pickers and the rich-text color control share one consistent UX. The trigger button shows a small color bar under a palette icon using the effectiveColor (custom value OR defaultColor), making the current state visible without opening the popover.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ColorPickerPopover (line 34, exported) — (purpose not filled) [heuristic]
+- [fn] ColorPickerPopover (line 34, exported) — Controlled popover that fires onChange with a hex string on any interaction and onReset when the user clears a custom color. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -67,11 +73,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Values must round-trip through sanitizeHex before being fed to the native `<input type="color">` — the native picker shows black for any non-6-digit-hex, empty, or uppercase value (line 85). The hex text field (line 90) accepts the raw string directly so users can type incrementally; callers are responsible for sanitising before persisting. The "Reset to default" button is shown only when `isCustom` is true (value is a non-empty string), hiding it when the field is in default state.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Line 85: `sanitizeHex(effectiveColor) ?? "#000000"` — if sanitizeHex returns null (non-hex string), the native picker silently falls back to black, which can look like a bug when the text field shows a different color. Callers should always pass a valid hex or CSS color that sanitizeHex can handle. Adding more color formats (e.g., hsl, rgb) requires updating sanitizeHex in src/lib/colors.ts, not this component.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -80,6 +88,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No test file covers this component. Manual verification: open any editor panel that includes a color picker (e.g., SectionsPanel section card, HeroSectionEditor, RichTextEditor toolbar), confirm preset swatches call onChange, native picker and hex input call onChange, and "Reset to default" calls onReset and hides itself.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

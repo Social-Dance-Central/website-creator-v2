@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/public/hero/HeroShadowDivider.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Renders an absolutely-positioned gradient overlay at the bottom of the hero that fades into the page background color.",
+  "confidence": "verified",
+  "reviewed_hash": "3d26000c16f7",
+  "symbols": {
+    "HeroShadowDivider": {
+      "purpose": "Gradient fade strip at hero bottom; height controlled by intensity (subtle=h-16, normal=h-32, strong=h-48); returns null when disabled.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroShadowDivider.tsx" language="tsx" loc="33" blast_radius="medium" current_hash="3d26000c16f7" review_status="unreviewed">
+<file_context path="src/components/public/hero/HeroShadowDivider.tsx" language="tsx" loc="33" blast_radius="medium" current_hash="3d26000c16f7" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Renders an absolutely-positioned gradient overlay at the bottom of the hero that fades into the page background color.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] HeroShadowDivider (line 15, exported) — (purpose not filled) [heuristic]
+- [fn] HeroShadowDivider (line 15, exported) — Gradient fade strip at hero bottom; height controlled by intensity (subtle=h-16, normal=h-32, strong=h-48); returns null when disabled. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -53,11 +58,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Returns null (renders nothing) when `enabled` is false; callers need not guard against undefined output.
+- The three intensity values map to fixed Tailwind height classes: subtle=h-16 (4rem), normal=h-32 (8rem), strong=h-48 (12rem). Any new intensity value must be added to `intensityConfig` or the lookup will return `undefined`, producing no class.
+- `effectiveColorBackground` must be a valid CSS color string (already converted via `toCSS` by the caller — HeroSection line 271); passing a raw design-token or hex without conversion will break the gradient.
+- Absolutely positioned (`absolute bottom-0 left-0 right-0`) — the parent section must have `position: relative` (all layout wrappers use `relative`).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 9–13: `intensityConfig` record — adding or renaming keys here changes visual output site-wide; the type must stay in sync with the prop union `"subtle" | "normal" | "strong"`.
+- Line 28: inline `background` gradient — depends on `toCSS` having already produced a valid CSS color; raw hex or token strings will render as a black-to-transparent stripe.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -66,6 +77,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No direct test coverage. Visual check: toggle `hero_shadow_enabled` and cycle through intensity values in the editor preview to confirm h-16/h-32/h-48 heights and correct fade color.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -80,6 +92,8 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+- Adding a new intensity level requires: (1) extend the union type in the prop interface, (2) add an entry to `intensityConfig`, (3) update the heroContentSchema to include the new value so the editor can surface it.
+- Never pass raw color values — always call `toCSS()` before passing `effectiveColorBackground`.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

@@ -4,29 +4,35 @@
 ```json
 {
   "path": "src/components/public/sections/ButtonSection.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Renders a standalone CTA button section with icon, alignment, style variant, and optional subtitle, using the shared cta-link anchor convention.",
+  "confidence": "verified",
+  "reviewed_hash": "387eb9d1a92f",
+  "symbols": {
+    "ButtonSection": {
+      "purpose": "verified",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/ButtonSection.tsx" language="tsx" loc="78" blast_radius="medium" current_hash="387eb9d1a92f" review_status="unreviewed">
+<file_context path="src/components/public/sections/ButtonSection.tsx" language="tsx" loc="78" blast_radius="medium" current_hash="387eb9d1a92f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Renders a standalone CTA button section with icon, alignment, style variant, and optional subtitle, using the shared cta-link anchor convention.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Renders a real `<a>` anchor when useCtaAnchorProps returns a non-null props object (covers url, scroll, whatsapp, internal page types); falls back to a `<button>` for unresolvable targets. Icon selection is driven by buttonType: whatsapp→MessageCircle, scroll→ArrowDown, default→ExternalLink. Label is rendered via RichButtonLabel to support markdown-style bold/italic in button text.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ButtonSection (line 14, exported) — (purpose not filled) [heuristic]
+- [fn] ButtonSection (line 14, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -54,11 +60,19 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Consumes content fields: `buttonLabel`, `buttonType`, `buttonTarget`, `buttonAlignment`, `buttonStyle`, `buttonSubtitle` — all passed from SectionRenderer.
+- Paired editor: ButtonSectionEditor (inferred from CODEMAP renderer↔editor matrix).
+- The anchor/button decision is driven entirely by `useCtaAnchorProps(buttonType, buttonTarget)` returning null or an AnchorHTMLAttributes object — this hook also handles editor preview intercept internally.
+- No rich-text rendering of the section body — buttonLabel goes through RichButtonLabel (markdown-in-label only), not SafeHtml/RichTextContent.
+- buttonStyle must be one of "primary" | "outline" | "secondary" — any other value falls through to the primary variant class.
+- alignment is sanitised to "left"|"center"|"right" before use; invalid values default to "center".
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 58-65 (`<a {...anchor}>`): spreading anchor props from useCtaAnchorProps means any change to that hook's return shape directly affects this component — check hook signature before modifying.
+- Lines 35-44 (getIcon): icon selection is keyed on buttonType string equality — adding a new buttonType requires updating this switch or it will silently render ExternalLink.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -67,6 +81,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No direct test coverage. Test via SectionRenderer integration with section.type="button". Verify: (1) `<a>` rendered when useCtaAnchorProps returns non-null, (2) `<button>` rendered when it returns null, (3) correct icon for each buttonType, (4) alignment class applied, (5) variant class applied for each buttonStyle value.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

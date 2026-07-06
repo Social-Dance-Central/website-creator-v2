@@ -4,29 +4,35 @@
 ```json
 {
   "path": "src/components/public/AddSectionGap.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render an editor-preview-only hover-reveal '+' button in the gap between sections so the user can insert a new section at that position.",
+  "confidence": "verified",
+  "reviewed_hash": "c132d3b64d2f",
+  "symbols": {
+    "AddSectionGap": {
+      "purpose": "Editor-only affordance that fires onClick when the user activates the add-section gap button; renders nothing meaningful outside editor preview context.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/AddSectionGap.tsx" language="tsx" loc="32" blast_radius="medium" current_hash="c132d3b64d2f" review_status="unreviewed">
+<file_context path="src/components/public/AddSectionGap.tsx" language="tsx" loc="32" blast_radius="medium" current_hash="c132d3b64d2f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render an editor-preview-only hover-reveal '+' button in the gap between sections so the user can insert a new section at that position.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Lives in the public component tree but is an editor-only affordance. Callers (PublicLanding, SectionPagePreview) conditionally mount it only when isPreview && onAddSectionAfter are both truthy — it is never rendered on the published/exported site. The button and dashed connector line are opacity-0 by default and revealed on group-hover so the gap is invisible until the user hovers it.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] AddSectionGap (line 11, exported) — (purpose not filled) [heuristic]
+- [fn] AddSectionGap (line 11, exported) — Editor-only affordance that fires onClick when the user activates the add-section gap button; renders nothing meaningful outside editor preview context. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -54,11 +60,15 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- This is an EDITOR-ONLY affordance rendered inside the public tree during preview — it must render nothing (callers must not mount it) when not in editor preview context; mounting it on a published page would expose editor chrome to visitors.
+- The button's onClick calls e.stopPropagation() before invoking the onClick prop to prevent the click from bubbling to section-level click handlers in the preview.
+- The component has no internal state and no async behavior — it is purely a styled trigger.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- The component itself has no guard against being rendered outside editor preview — the caller is solely responsible for the isPreview check. Any future refactor that unconditionally mounts AddSectionGap in a public renderer would expose editor UI on live pages.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -67,6 +77,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No dedicated test file. Verify in editor preview: hovering the gap between sections reveals the dashed line and "Add section" button; clicking fires the onAddSectionAfter callback; the button does not appear on the published site. If adding tests: `npx vitest run src/components/public/`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

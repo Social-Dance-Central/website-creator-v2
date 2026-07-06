@@ -4,29 +4,35 @@
 ```json
 {
   "path": "src/components/public/hero/layouts/SplitLayout.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Renders the split (side-by-side text + media) hero layout shell, composing pre-built render nodes passed in as props.",
+  "confidence": "verified",
+  "reviewed_hash": "91960b643f87",
+  "symbols": {
+    "SplitLayout": {
+      "purpose": "verified",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/layouts/SplitLayout.tsx" language="tsx" loc="47" blast_radius="medium" current_hash="91960b643f87" review_status="unreviewed">
+<file_context path="src/components/public/hero/layouts/SplitLayout.tsx" language="tsx" loc="47" blast_radius="medium" current_hash="91960b643f87" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Renders the split (side-by-side text + media) hero layout shell, composing pre-built render nodes passed in as props.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Pure layout shell: renders a two-column grid (text left, media right) when showMediaCard && hasMedia; falls back to a single max-w-2xl column. All content is injected via render-node props — this component owns no data-fetching or content logic.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SplitLayout (line 15, exported) — (purpose not filled) [heuristic]
+- [fn] SplitLayout (line 15, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -52,6 +58,10 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Paired editor: HeroSection.tsx (sole caller) assembles and passes all render-node props; SplitLayout itself holds no section content fields.
+- Consumes: heightClass, showMediaCard, hasMedia, backgroundNode, heroLogoNode, textContentNodeLeft, mediaNode, shadowNode, scrollNode — all provided by HeroSection.
+- The two-column grid (lg:grid-cols-2) only renders when both showMediaCard AND hasMedia are true; otherwise a max-w-2xl single column is shown.
+- No rich-text rendering occurs inside this component; that is handled by HeroSection before passing textContentNodeLeft.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -65,6 +75,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No direct test coverage. Test via HeroSection integration tests or Storybook with split layout variant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

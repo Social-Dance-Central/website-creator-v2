@@ -4,29 +4,35 @@
 ```json
 {
   "path": "src/components/public/hero/layouts/StackedLayout.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Renders the stacked (centered, top-media then text) hero layout, including inline title/tagline rich-text and video/image fallback logic.",
+  "confidence": "verified",
+  "reviewed_hash": "77ad1791c928",
+  "symbols": {
+    "StackedLayout": {
+      "purpose": "verified",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/layouts/StackedLayout.tsx" language="tsx" loc="121" blast_radius="medium" current_hash="77ad1791c928" review_status="unreviewed">
+<file_context path="src/components/public/hero/layouts/StackedLayout.tsx" language="tsx" loc="121" blast_radius="medium" current_hash="77ad1791c928" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Renders the stacked (centered, top-media then text) hero layout, including inline title/tagline rich-text and video/image fallback logic.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Unlike SplitLayout, StackedLayout owns its own rich-text rendering: it renders page.title via SafeHtml+parseSimpleMarkdown and page.tagline via SafeHtml+richTextHtml (mode permissive, class richTextContentClass). Media (video or image) appears at the top of the column; text content is center-aligned below it. titleAs/showTitle/showTagline props support the synthetic hero-section-in-page embedding pattern (sr-only when hidden).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] StackedLayout (line 32, exported) — (purpose not filled) [heuristic]
+- [fn] StackedLayout (line 32, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -64,11 +70,21 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Paired editor: HeroSection.tsx (sole caller) — provides all render-node props plus page, fonts, and color tokens.
+- Consumes content fields from Page: page.title (plain+markdown), page.tagline (rich-text), page.hero_video, page.hero_background_type, effectiveHeroImage.
+- tagline MUST be rendered through SafeHtml with mode="permissive" and richTextContentClass so the .rich-text CSS class is applied — do not remove this class or switch to a plain div.
+- title is rendered through SafeHtml+parseSimpleMarkdown (simple markdown, NOT richTextHtml) — this is intentional, title is not a full rich-text field.
+- Video fallback: useVideoFallback hook tracks failure; if failed or no video, falls through to effectiveHeroImage img tag.
+- titleAs prop defaults to "h1"; set to "h2"/"h3" by the hero-in-page embedding pattern to avoid duplicate h1.
+- showTitle=false / showTagline=false render as sr-only (accessible but visually hidden) rather than omitting the DOM node.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 88-98 (title SafeHtml): uses parseSimpleMarkdown, NOT richTextHtml — swapping these would change rendering semantics.
+- Lines 100-108 (tagline SafeHtml): mode="permissive" + richTextContentClass required; removing either breaks rich-text display convention.
+- Lines 53-55 (video logic): showVideo depends on hero_background_type === "video" AND hero_video truthy AND !videoFailed — all three must hold.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -77,6 +93,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No direct test coverage. Test via HeroSection integration tests with layout="stacked". Verify: (1) sr-only class applied when showTitle=false/showTagline=false, (2) FallbackVideo renders on videoFailed=false, img on videoFailed=true, (3) richTextContentClass present on tagline wrapper.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

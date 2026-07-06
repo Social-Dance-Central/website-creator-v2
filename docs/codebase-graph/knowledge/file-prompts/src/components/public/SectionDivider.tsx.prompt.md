@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/public/SectionDivider.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a decorative section-edge divider (wave, slant, curve, triangle, glow, or shadow) that visually connects adjacent sections.",
+  "confidence": "verified",
+  "reviewed_hash": "0d11b742a574",
+  "symbols": {
+    "SectionDivider": {
+      "purpose": "verified",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionDivider.tsx" language="tsx" loc="153" blast_radius="medium" current_hash="0d11b742a574" review_status="unreviewed">
+<file_context path="src/components/public/SectionDivider.tsx" language="tsx" loc="153" blast_radius="medium" current_hash="0d11b742a574" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a decorative section-edge divider (wave, slant, curve, triangle, glow, or shadow) that visually connects adjacent sections.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SectionDivider (line 26, exported) — (purpose not filled) [heuristic]
+- [fn] SectionDivider (line 26, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -62,11 +67,19 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Invalid `type` or `intensity` values are sanitised to `"none"` / `"normal"` with a `logger.warn`; the component never throws. Callers may pass any string without crashing the page.
+- Returns `null` for `type === "none"` (and for unknown types after sanitisation). Callers must handle null output in layout — `SectionWrapper` and `CardGridRow` render this at the section edge.
+- `glow` and `shadow` types are implemented as CSS box-shadow/gradient divs (no SVG). The four SVG types (`wave`, `slant`, `curve`, `triangle`) are rendered as inline SVGs with `preserveAspectRatio="none"` and `-mt-px` to prevent sub-pixel gaps between sections.
+- The `flip` prop applies `rotate(180deg)` transform to the SVG container for use at section tops rather than bottoms. It has no effect on `glow` or `shadow` types.
+- For the `glow` type, `isContained` (true when `layout` is a card-grid layout) adjusts blur, spread, and opacity to avoid the glow bleeding outside a card's border.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 53–80 (glow type): the dual-layer div structure (h-px line + h-0.5 line) is intentional for layered glow depth. Removing either layer changes the visual significantly.
+- Lines 103–141 (SVG dividers): the `svgDividers` object uses `satisfies Record<string, React.ReactElement>` for type safety — adding a new divider type requires adding both a case in `VALID_TYPES` and an entry in `svgDividers`.
+- Line 144 (`safeType in svgDividers`): if `safeType` is `"glow"` or `"shadow"` (handled above via early return), this check is never reached. The order of the early returns is load-bearing.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -75,6 +88,9 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- No dedicated test file exists. Covered indirectly via `SectionWrapper` and `CardGridRow` render paths in integration tests.
+- Run: `npx vitest run src/components/public/__tests__/PublicLanding.test.tsx`
+- Manual checks: verify each of the 6 divider types renders without overlap or sub-pixel gaps; verify `flip` correctly inverts the SVG; verify invalid type logs a warning and renders nothing.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

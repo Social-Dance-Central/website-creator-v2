@@ -4,30 +4,44 @@
 ```json
 {
   "path": "src/components/editor/shared/NavigationModeSelector.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a section-level navigation-mode picker (menu/submenu/page/hidden) with conditional slug input and parent-section selectors.",
+  "confidence": "verified",
+  "reviewed_hash": "6c0318755ed3",
+  "symbols": {
+    "NavigationModeSelector": {
+      "purpose": "Editor control that lets the user set a section's navigation_mode and its associated parent/slug/hidden fields.",
+      "confidence": "verified"
+    },
+    "NavigationModeSelectorProps": {
+      "purpose": "Props interface for NavigationModeSelector.",
+      "confidence": "verified"
+    },
+    "PageSlugInput": {
+      "purpose": "Internal slug input with reserved-slug validation and lowercase-alphanumeric sanitization.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/NavigationModeSelector.tsx" language="tsx" loc="315" blast_radius="medium" current_hash="6c0318755ed3" review_status="unreviewed">
+<file_context path="src/components/editor/shared/NavigationModeSelector.tsx" language="tsx" loc="315" blast_radius="medium" current_hash="6c0318755ed3" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a section-level navigation-mode picker (menu/submenu/page/hidden) with conditional slug input and parent-section selectors.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Handles four navigation modes: "menu" (scroll-to anchor on main page), "submenu" (nested under a parent section in the nav), "page" (own URL slug, optionally nested), and "hidden" (rendered but not linked — sub-modes: main page without nav link, separate URL, or embedded on another page). Mode changes clear irrelevant fields (page_slug, parent_section_id, hidden_location, hidden_parent_id) to avoid stale data. PageSlugInput enforces lowercase alphanumeric-and-dash-only input and warns on reserved slugs via isReservedSlug.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PageSlugInput (line 23) — (purpose not filled) [heuristic]
-- [fn] NavigationModeSelector (line 71, exported) — (purpose not filled) [heuristic]
+- [fn] PageSlugInput (line 23) — Internal slug input with reserved-slug validation and lowercase-alphanumeric sanitization. [verified]
+- [fn] NavigationModeSelector (line 71, exported) — Editor control that lets the user set a section's navigation_mode and its associated parent/slug/hidden fields. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -65,11 +79,18 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Switching away from "submenu" or "page" clears parent_section_id; switching away from "page" clears page_slug; switching away from "hidden" clears hidden_location and hidden_parent_id. Stale field values must never persist across mode switches.
+- parentCandidates excludes the current section, any section already in submenu mode, and any section whose parent is this section (prevents trivial parent cycles — but does not detect deeper cycles).
+- hiddenParentCandidates requires a page_slug and must be either "page" mode or "hidden" + hidden_location==="page".
+- The slug input sanitizes to lowercase a-z, 0-9, and hyphens on every keystroke; the reserved-slug check runs on every value change via useEffect.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 80–85 (parentCandidates filter): only prevents one-hop cycles; a section A→B→A chain where B is set as parent of A is not caught. Deep cycle detection would require traversal.
+- Lines 96–106 (handleModeChange): field-clearing logic uses spread conditionals; adding a new mode without updating this block will leave orphan field values in the section record.
+- Lines 165–213 (parent select SelectValue render prop): resolves UUID to label inline — if `parentCandidates` does not include the stored `parent_section_id` (e.g. section was deleted), the trigger silently shows the placeholder instead of surfacing a broken reference.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -78,6 +99,8 @@
 - src/components/editor/shared/__tests__/NavigationModeSelector.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/components/editor/shared/__tests__/NavigationModeSelector.test.tsx`
+Key scenarios to cover: mode switching clears correct sibling fields; reserved-slug warning appears/disappears; parentCandidates excludes submenu sections and self; hiddenParentCandidates requires page_slug; slug sanitization strips non-alphanumeric chars.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

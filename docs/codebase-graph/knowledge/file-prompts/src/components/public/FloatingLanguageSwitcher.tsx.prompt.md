@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/public/FloatingLanguageSwitcher.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a fixed bottom-left language switcher dropdown (flag + label) that lets visitors switch the page language when language_switcher_position is 'floating'.",
+  "confidence": "verified",
+  "reviewed_hash": "f2d729147386",
+  "symbols": {
+    "FloatingLanguageSwitcher": {
+      "purpose": "verified",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/FloatingLanguageSwitcher.tsx" language="tsx" loc="143" blast_radius="medium" current_hash="f2d729147386" review_status="unreviewed">
+<file_context path="src/components/public/FloatingLanguageSwitcher.tsx" language="tsx" loc="143" blast_radius="medium" current_hash="f2d729147386" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a fixed bottom-left language switcher dropdown (flag + label) that lets visitors switch the page language when language_switcher_position is 'floating'.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] FloatingLanguageSwitcher (line 24, exported) — (purpose not filled) [heuristic]
+- [fn] FloatingLanguageSwitcher (line 24, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,11 +63,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Returns `null` (renders nothing) when `enabledLanguages.length <= 1`. Callers should still pass the correct `enabledLanguages` array; do not pre-filter at the call site or the guard is bypassed.
+- Keyboard accessibility: Escape closes the panel (line 44–46) and mousedown-outside closes it (line 39–42). Both listeners are only attached while `isOpen` is true and are cleaned up on close or unmount.
+- `displayStyle` prop controls label text: `"flags-only"` hides the text label on the trigger button; `"full-names"` shows native name; default (codes) shows uppercased language code. The same switch applies to both the trigger and the list items — changes must be applied consistently in both rendering paths.
+- Only rendered by `PublicLanding` (and `SectionPage`). `SectionPagePreview` does not render this component — the floating language switcher is suppressed in preview mode (`!isPreview` guard in `PublicLanding` line 454).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 37–53 (click-outside / Escape effect): the effect is gated on `isOpen`. Adding state dependencies carelessly can cause the listener to be torn down and re-attached on every render, creating duplicate-listener bugs.
+- Lines 70–116 (expanded panel): the panel uses `position: absolute; bottom: full` relative to the fixed trigger; on very small screens the panel may overflow the top of the viewport. No clamping logic exists.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -71,6 +82,9 @@
 - src/components/public/__tests__/FloatingLanguageSwitcher.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Test file: `src/components/public/__tests__/FloatingLanguageSwitcher.test.tsx`
+- Run: `npx vitest run src/components/public/__tests__/FloatingLanguageSwitcher.test.tsx`
+- Key scenarios: renders null with only one language; opens/closes panel on trigger click; closes on Escape; closes on outside click; calls `onLanguageChange` with correct code on selection; respects `displayStyle` prop in rendered labels.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -4,32 +4,50 @@
 ```json
 {
   "path": "src/components/public/sections/BlogSection.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Renders a blog post listing section supporting grid, list, and featured layouts with card sub-components and effective-color theming.",
+  "confidence": "verified",
+  "reviewed_hash": "81733ad832c9",
+  "symbols": {
+    "BlogCard": {
+      "purpose": "verified",
+      "confidence": "verified"
+    },
+    "BlogListCard": {
+      "purpose": "verified",
+      "confidence": "verified"
+    },
+    "BlogSection": {
+      "purpose": "verified",
+      "confidence": "verified"
+    },
+    "formatDate": {
+      "purpose": "verified",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/BlogSection.tsx" language="tsx" loc="220" blast_radius="medium" current_hash="81733ad832c9" review_status="unreviewed">
+<file_context path="src/components/public/sections/BlogSection.tsx" language="tsx" loc="220" blast_radius="medium" current_hash="81733ad832c9" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Renders a blog post listing section supporting grid, list, and featured layouts with card sub-components and effective-color theming.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Posts are read from `section.content.posts` (array of BlogPost) — there is no Supabase integration yet; a comment in the source notes this as future work. Layout variants: "grid" (default, 3-col), "list" (BlogListCard), "featured" (first post large left + 2 smaller right, only when posts.length >= 3). onBlogNavigate is suppressed in isPreview mode (no click handlers on cards). No rich-text rendering — all text fields (title, excerpt) are plain strings from BlogPost type.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] formatDate (line 23) — (purpose not filled) [heuristic]
-- [fn] BlogCard (line 40) — (purpose not filled) [heuristic]
-- [fn] BlogListCard (line 86) — (purpose not filled) [heuristic]
-- [fn] BlogSection (line 124, exported) — (purpose not filled) [heuristic]
+- [fn] formatDate (line 23) — verified [verified]
+- [fn] BlogCard (line 40) — verified [verified]
+- [fn] BlogListCard (line 86) — verified [verified]
+- [fn] BlogSection (line 124, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,11 +76,20 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Consumes content fields from section.content: `title` (string), `blogLayout` ("grid"|"list"|"featured"), `showViewAll` (boolean, default true), `posts` (BlogPost[]).
+- Paired editor: BlogSectionEditor (inferred from CODEMAP renderer↔editor matrix).
+- No rich-text rendering — post title/excerpt are plain strings; SafeHtml/RichTextContent are not used.
+- "featured" layout requires posts.length >= 3; falls through to "grid" if fewer posts (the ternary checks layout === "featured" && posts.length >= 3).
+- Card click handlers are only wired when isPreview is false — in preview, cards are non-interactive.
+- effectiveColors maps to cardBackground, cardText, heading, secondaryText, primary — these are applied as inline styles; CSS variable fallbacks handle undefined values.
+- Supabase post fetching is NOT implemented; posts must be embedded in section.content.posts.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Line 171: `layout === "featured" && posts.length >= 3 && posts[0]` — if this guard is changed, the featured layout can render with fewer than 3 posts and the right column `posts.slice(1,3)` may be empty.
+- Lines 40-84 (BlogCard) and 86-122 (BlogListCard): both components guard `onClick` with `!isPreview` — removing this guard would make cards clickable in preview and potentially cause navigation errors.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -71,6 +98,9 @@
 - src/components/public/sections/__tests__/BlogSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Test file: `src/components/public/sections/__tests__/BlogSection.test.tsx`
+Run: `npx vitest run src/components/public/sections/__tests__/BlogSection.test.tsx`
+Key cases: empty posts shows empty state, grid layout renders cards, list layout renders BlogListCard, featured layout requires >=3 posts, isPreview disables card click handlers, showViewAll=false hides "View All" button.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

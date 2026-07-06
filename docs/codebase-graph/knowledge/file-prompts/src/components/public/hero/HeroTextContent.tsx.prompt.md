@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/public/hero/HeroTextContent.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Renders the hero text block (title, tagline, info line, primary and secondary CTA buttons) for left- or right-aligned split/right layouts.",
+  "confidence": "verified",
+  "reviewed_hash": "8889e324eaa2",
+  "symbols": {
+    "HeroTextContent": {
+      "purpose": "Left/right-aligned hero text column: title via SafeHtml with configurable heading tag, rich-text tagline, HeroInfoLine, and up to two anchor CTA buttons.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroTextContent.tsx" language="tsx" loc="123" blast_radius="medium" current_hash="8889e324eaa2" review_status="unreviewed">
+<file_context path="src/components/public/hero/HeroTextContent.tsx" language="tsx" loc="123" blast_radius="medium" current_hash="8889e324eaa2" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Renders the hero text block (title, tagline, info line, primary and secondary CTA buttons) for left- or right-aligned split/right layouts.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] HeroTextContent (line 40, exported) — (purpose not filled) [heuristic]
+- [fn] HeroTextContent (line 40, exported) — Left/right-aligned hero text column: title via SafeHtml with configurable heading tag, rich-text tagline, HeroInfoLine, and up to two anchor CTA buttons. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -65,11 +70,18 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `titleAs` (default "h1") is forwarded directly to `SafeHtml as={titleAs}`, controlling which HTML heading tag the page title renders as. HeroSection passes the `titleAs` it received from its caller, so the in-page "hero" section type passes "h2" (via HeroBlockSection default) to avoid a second h1 on the page — this is the SEO invariant.
+- When `showTitle` is false the title is still rendered but with `sr-only` (screen-reader only), preserving SEO while hiding it visually. Same pattern for `showTagline`, `showLocation`, `showDates`.
+- CTA buttons render as real `<a>` anchors when `mainAnchor`/`secondaryAnchor` props are provided (via the `render` prop on Base UI Button); they fall back to a plain button when anchor is null.
+- `aligned` controls text alignment and CTA justify — "left" → `text-left` / `justify-start`; "right" → `text-right` / `justify-end`. Only split/right layouts use "right".
+- `page.title` is processed through `parseSimpleMarkdown` (inline markdown only, no block elements), while `page.tagline` is rendered as rich-text via `RichTextContent`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 66–72: `SafeHtml as={titleAs}` — changing the default from "h1" here or removing the prop would silently produce duplicate h1s when HeroTextContent is reused by other layouts that rely on the default.
+- Lines 98–118: CTA button pair — both buttons share the same `getButtonStyle()` and animation class; if new CTA fields are added to Page they must also be threaded in through HeroSection's textContentNodeLeft/Right pre-built nodes (lines 207–253 in HeroSection) or they won't appear.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -78,6 +90,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No direct test coverage. HeroSection is tested via `src/components/public/hero/__tests__/hero-text-colors.test.tsx` which exercises color prop threading but not this component directly. Run: `npx vitest run src/components/public/hero/__tests__/hero-text-colors.test.tsx`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -92,6 +105,9 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+- New hero text fields (e.g. a subtitle) must be: (1) added to heroContentSchema, (2) added to the Page type, (3) threaded through HeroSection's pre-built `textContentNodeLeft` and `textContentNodeRight` (lines 207–253), and (4) added as a prop here.
+- Never change the `titleAs` default away from "h1" — the only callers that want non-h1 are the in-page hero section type and they explicitly pass the tag.
+- Preserve the `sr-only` / visible toggle pattern for showTitle/showTagline/showLocation/showDates — hiding via display:none would remove content from the accessibility tree.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

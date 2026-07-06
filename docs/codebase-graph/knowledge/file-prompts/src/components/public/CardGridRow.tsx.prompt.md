@@ -4,31 +4,45 @@
 ```json
 {
   "path": "src/components/public/CardGridRow.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a responsive row of card-layout sections, switching between CSS grid and flex layout based on whether any card uses a wide span, with optional editor resize handles.",
+  "confidence": "verified",
+  "reviewed_hash": "975520d7fb21",
+  "symbols": {
+    "CardGridRow": {
+      "purpose": "Public component that lays out N card sections in a responsive row and wires CardSpanHandle for editor preview resize.",
+      "confidence": "verified"
+    },
+    "getAlignmentClasses": {
+      "purpose": "Map optional alignment prop to Tailwind text-alignment class.",
+      "confidence": "verified"
+    },
+    "getContainerMaxWidth": {
+      "purpose": "Return container max-width class based on column count (4→7xl, 3→6xl, 2→5xl).",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CardGridRow.tsx" language="tsx" loc="197" blast_radius="medium" current_hash="975520d7fb21" review_status="unreviewed">
+<file_context path="src/components/public/CardGridRow.tsx" language="tsx" loc="197" blast_radius="medium" current_hash="975520d7fb21" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a responsive row of card-layout sections, switching between CSS grid and flex layout based on whether any card uses a wide span, with optional editor resize handles.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Layout strategy: rows with no span-2 cards use the legacy "flex flex-col sm:flex-row flex-wrap justify-center" container so existing pages render pixel-identically. Rows that contain at least one span-2 card switch to a fixed CSS grid (GRID_COLS_CLASS[columns]) so col-span-2 is honoured. The draft state provides live resize feedback while a CardSpanHandle is being dragged — the committed value is only written to the store via onCardSpanChange. Spacer sections (isSpacerSection) are rendered borderless with no title/subtitle/content. Section title and description are rendered directly in CardGridRow (not delegated to renderSection) so the card layout can control their alignment and sr-only visibility; section-type-specific content is rendered via the renderSection prop.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getAlignmentClasses (line 29) — (purpose not filled) [heuristic]
-- [fn] getContainerMaxWidth (line 38) — (purpose not filled) [heuristic]
-- [fn] CardGridRow (line 68, exported) — (purpose not filled) [heuristic]
+- [fn] getAlignmentClasses (line 29) — Map optional alignment prop to Tailwind text-alignment class. [verified]
+- [fn] getContainerMaxWidth (line 38) — Return container max-width class based on column count (4→7xl, 3→6xl, 2→5xl). [verified]
+- [fn] CardGridRow (line 68, exported) — Public component that lays out N card sections in a responsive row and wires CardSpanHandle for editor preview resize. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -77,11 +91,19 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- GRID_COLS_CLASS and COL_SPAN2_CLASS must be full literal Tailwind class strings — Tailwind v4 only emits classes it can see verbatim in source; never construct them dynamically.
+- canResize is true only when isPreview && onCardSpanChange && columns >= 3; 2-column rows do not show the resize handle (a span-2 card in a 2-col row would fill the row, making resize meaningless).
+- Draft span is local state for live feedback only; it is never persisted. onCardSpanChange is called only when the committed span differs from the stored baseSpan.
+- The divider is rendered using the last section in the row (lastSection) so that the row's bottom divider is always controlled by the last card's settings.
+- effectiveCols passed to renderSection = Math.max(1, Math.round(columns / span)) so a span-2 card in a 4-col row acts like a 2-col card for content layout purposes.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 22–27 (GRID_COLS_CLASS): only columns 2, 3, 4 are defined; passing any other column count falls back to "grid-cols-1 sm:grid-cols-2" silently. If new column counts are added to the schema, GRID_COLS_CLASS must be updated.
+- Lines 93–99 (containerClass): the switch from flex to grid happens when any section has span >= 2 OR the draft shows span >= 2. If getCardSpan logic changes, existing pages may unexpectedly shift between flex and grid layout, altering alignment of partial rows.
+- Lines 156–165 (SafeHtml title): applies getSectionAnimationClass() and getAnimationSpeedClass() directly — these are called multiple times per section render; if they have side effects or randomness, results will differ between calls.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -90,6 +112,8 @@
 - src/components/public/__tests__/CardGridRow.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/components/public/__tests__/CardGridRow.test.tsx`
+Key scenarios: flex layout when no card has span >= 2; grid layout when a card has card_span set to wide; draft span triggers grid layout during drag; spacer section renders borderless with no content; divider uses last section's divider_type; effectiveCols passed to renderSection matches columns/span.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -4,29 +4,35 @@
 ```json
 {
   "path": "src/components/editor/section-editors/TicketTailorEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Provide a debounced editor for pasting TicketTailor embed codes with alignment controls and contextual instructions.",
+  "confidence": "verified",
+  "reviewed_hash": "1c7ad3ec733b",
+  "symbols": {
+    "TicketTailorEditor": {
+      "purpose": "Editor that stores ticketTailorShortcode (debounced 500 ms) and ticketTailorAlignment in section content.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/TicketTailorEditor.tsx" language="tsx" loc="97" blast_radius="medium" current_hash="1c7ad3ec733b" review_status="unreviewed">
+<file_context path="src/components/editor/section-editors/TicketTailorEditor.tsx" language="tsx" loc="97" blast_radius="medium" current_hash="1c7ad3ec733b" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provide a debounced editor for pasting TicketTailor embed codes with alignment controls and contextual instructions.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+The debounce (500 ms) on shortcode changes prevents spamming onContentChange while the user types multi-line embed HTML. The local state (`localShortcode`) keeps the textarea responsive while the debounce timer runs. The alignment default is "none" (Original) — unlike ShortcodeEditor which defaults to "center".
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] TicketTailorEditor (line 24, exported) — (purpose not filled) [heuristic]
+- [fn] TicketTailorEditor (line 24, exported) — Editor that stores ticketTailorShortcode (debounced 500 ms) and ticketTailorAlignment in section content. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -60,11 +66,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+TT's widget.css forces the embedded iframe to a fixed ~300px width. Full-width rendering is restored in index.css via `.ticket-tailor-container ... iframe { width: 100% !important }` — do NOT attempt to fix the width inside this component or the TT widget script. The debounce timer is cleaned up on unmount (line 36–39); any refactor must preserve this to avoid state updates after unmount. The `onKeyDown` stopPropagation on the Textarea (line 69) prevents editor hotkeys from firing while typing the embed code.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 31–33: the `useEffect` that syncs `localShortcode` from props — if `shortcodeFromContent` changes externally (e.g. undo/redo) while a debounce is in flight, the debounce will overwrite the incoming value 500 ms later. Lines 41–48: the debounce handler — cancelling the timer on each keystroke means rapid typing only persists the last value; acceptable for embed code entry. Do NOT reduce debounce below 300 ms or the content store will be thrashed.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -73,6 +81,8 @@
 - src/components/editor/section-editors/__tests__/TicketTailorEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/components/editor/section-editors/__tests__/TicketTailorEditor.test.tsx`
+Cover: typing in the textarea triggers onContentChange after debounce delay, alignment radio changes fire onContentChange immediately, cleanup clears the debounce timer on unmount.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

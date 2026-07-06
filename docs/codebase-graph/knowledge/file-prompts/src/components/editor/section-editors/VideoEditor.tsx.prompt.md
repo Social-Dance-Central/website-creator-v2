@@ -4,29 +4,35 @@
 ```json
 {
   "path": "src/components/editor/section-editors/VideoEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a video section editor supporting YouTube, Vimeo URL entry, or direct file upload with an optional caption field.",
+  "confidence": "verified",
+  "reviewed_hash": "cc6c6b36646e",
+  "symbols": {
+    "VideoEditor": {
+      "purpose": "Editor that stores videoType, videoUrl, and caption in section content; switches between URL input and VideoUpload based on videoType.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/VideoEditor.tsx" language="tsx" loc="72" blast_radius="medium" current_hash="cc6c6b36646e" review_status="unreviewed">
+<file_context path="src/components/editor/section-editors/VideoEditor.tsx" language="tsx" loc="72" blast_radius="medium" current_hash="cc6c6b36646e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a video section editor supporting YouTube, Vimeo URL entry, or direct file upload with an optional caption field.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+videoType controls which input is shown: "youtube" and "vimeo" show a URL text field; "upload" shows the VideoUpload component. The caption field is always visible regardless of videoType. pageId is forwarded to VideoUpload to scope uploaded files to the correct page.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] VideoEditor (line 14, exported) — (purpose not filled) [heuristic]
+- [fn] VideoEditor (line 14, exported) — Editor that stores videoType, videoUrl, and caption in section content; switches between URL input and VideoUpload based on videoType. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -64,11 +70,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+videoType defaults to "youtube" when content.videoType is absent or not a string. Each field (videoType, videoUrl, caption) is written independently via separate onContentChange calls — they are not batched. Changing videoType does not clear videoUrl, so switching back restores the previously entered URL.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 35–58: the conditional branch on videoType — adding a new video source type requires updating both the SelectItem list (lines 27–32) and the conditional render logic here. Missing a branch will silently show a URL input instead of the intended control.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -77,6 +85,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No test file covers this component. Manual verification: open a video section in the editor, switch between YouTube/Vimeo/Upload, confirm URL input placeholder changes and VideoUpload renders on "upload". Check caption field persists across type switches.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

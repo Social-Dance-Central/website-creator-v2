@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/public/hero/layouts/MinimalLayout.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Renders the minimal hero layout using a color-only gradient background (no image/video) with centered title, tagline, and CTAs.",
+  "confidence": "verified",
+  "reviewed_hash": "ff7e4c3267ca",
+  "symbols": {
+    "MinimalLayout": {
+      "purpose": "Minimal hero layout: gradient-only background via minimalBackgroundNode (no HeroBackground), centered text, no info line, no media card.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/layouts/MinimalLayout.tsx" language="tsx" loc="77" blast_radius="medium" current_hash="ff7e4c3267ca" review_status="unreviewed">
+<file_context path="src/components/public/hero/layouts/MinimalLayout.tsx" language="tsx" loc="77" blast_radius="medium" current_hash="ff7e4c3267ca" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Renders the minimal hero layout using a color-only gradient background (no image/video) with centered title, tagline, and CTAs.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] MinimalLayout (line 26, exported) — (purpose not filled) [heuristic]
+- [fn] MinimalLayout (line 26, exported) — Minimal hero layout: gradient-only background via minimalBackgroundNode (no HeroBackground), centered text, no info line, no media card. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -59,11 +64,19 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Content contract: receives minimalBackgroundNode (a plain gradient div, NOT HeroBackground), heroLogoNode, ctaNodeCentered, shadowNode, scrollNode — no infoNode slot (location/dates are not shown in minimal layout).
+- Intentionally omits HeroInfoLine — the minimal layout is designed for clean, text-only heroes without event metadata.
+- `titleAs` (default "h1") passed to `SafeHtml as={titleAs}` — SEO h1 invariant applies; in-page hero callers pass "h2".
+- `showTitle=false` and `showTagline=false` use `sr-only` — same pattern as all other layouts.
+- Uses `minimalBackgroundNode` (gradient from background+primary colors via `getGradientStyle`) instead of HeroBackground, so it never shows a hero image or video.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Line 45: `minimalBackgroundNode` — must be the gradient div pre-built in HeroSection (lines 255–265), not backgroundNode; if HeroSection passes the wrong node the minimal layout loses its color-only background contract.
+- Lines 50–56: title SafeHtml — no drop-shadow-lg class here (unlike centered/left), intentional for the minimal aesthetic.
+- Lines 59–65: tagline — uses `richTextHtml` + SafeHtml mode="permissive" with `richTextContentClass`; must stay in sync with other layouts.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -72,6 +85,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No direct test coverage. To exercise: set page.hero_layout="minimal" and run `npx vitest run src/components/public/hero/__tests__/hero-text-colors.test.tsx`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -86,6 +100,9 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+- If location/dates info needs to appear in minimal layout, add an infoNode slot as a new prop and thread it through HeroSection's minimal case (lines 381–401).
+- Never swap minimalBackgroundNode for backgroundNode — the distinction between gradient-only and image/video backgrounds is the core design invariant of this layout.
+- Keep sr-only visibility pattern consistent with all other layouts.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

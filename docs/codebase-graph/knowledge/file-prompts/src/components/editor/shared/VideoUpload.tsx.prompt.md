@@ -4,29 +4,35 @@
 ```json
 {
   "path": "src/components/editor/shared/VideoUpload.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a tabbed video picker that accepts file upload or direct URL input and delegates upload to the media-upload library.",
+  "confidence": "verified",
+  "reviewed_hash": "88188b285886",
+  "symbols": {
+    "VideoUpload": {
+      "purpose": "Controlled editor component for picking or uploading a video; calls onChange with the final CDN URL.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/VideoUpload.tsx" language="tsx" loc="115" blast_radius="medium" current_hash="88188b285886" review_status="unreviewed">
+<file_context path="src/components/editor/shared/VideoUpload.tsx" language="tsx" loc="115" blast_radius="medium" current_hash="88188b285886" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a tabbed video picker that accepts file upload or direct URL input and delegates upload to the media-upload library.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Two UI states: (1) a value is set — shows a native <video> preview with a destructive remove button; (2) no value — shows a two-tab panel: "Upload" (file input, mp4/webm, 50 MB limit noted in UI) and "URL" (text input + submit button, Enter key triggers submit). Upload path calls uploadVideo(file, path) from src/lib/media-upload.ts which handles R2 upload and returns { url }; the returned URL is passed to onChange. Errors are logged via logger.error but not surfaced to the user as a toast. Note: uploaded videos are auto-transcoded server-side to H.264+faststart via the transcode-video queue — the URL returned by uploadVideo may briefly point to the original until transcoding completes.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] VideoUpload (line 17, exported) — (purpose not filled) [heuristic]
+- [fn] VideoUpload (line 17, exported) — Controlled editor component for picking or uploading a video; calls onChange with the final CDN URL. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -70,11 +76,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Uploaded hero/bg videos are auto-transcoded server-side to H.264+faststart via the transcode-video queue; the component itself is unaware of transcoding state — the URL it receives back from uploadVideo may be the pre-transcode original until the worker finishes.
+- File input is reset (event.target.value = "") after every upload attempt (success or failure) so the same file can be re-selected.
+- onChange("") is the canonical signal to clear the video; callers must treat an empty string as "no video".
+- Accepted MIME types in the file input are video/mp4 and video/webm only; the 50 MB limit is a UI hint — enforcement is server-side.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 22–36 (handleFileUpload): upload errors are swallowed after logger.error — no user-facing feedback on failure; a failed upload leaves the component in its empty/uploading state with no indication to the user.
+- Line 29 (uploadVideo call): path is constructed as `pages/${pageId}` when pageId is provided; if pageId is undefined the path falls back to "uploads" — videos uploaded without a pageId are not scoped to any page, which may complicate cleanup/deletion.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -83,6 +95,8 @@
 - src/components/editor/shared/__tests__/VideoUpload.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/components/editor/shared/__tests__/VideoUpload.test.tsx`
+Key scenarios: file upload triggers uploadVideo and calls onChange with result URL; upload failure logs error and does not call onChange; URL tab submits on Enter key and button click; remove button calls onChange(""); isUploading disables the file input.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

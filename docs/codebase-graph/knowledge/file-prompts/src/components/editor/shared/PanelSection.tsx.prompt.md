@@ -4,31 +4,53 @@
 ```json
 {
   "path": "src/components/editor/shared/PanelSection.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Provide shared heading and section-wrapper primitives (PanelSection, PanelDivisionHeading, CollapsibleDivision) used across editor sidebar panels.",
+  "confidence": "verified",
+  "reviewed_hash": "b51d6bc2fc3c",
+  "symbols": {
+    "CollapsibleDivision": {
+      "purpose": "Collapsible icon+title header with chevron indicator; collapsed by default.",
+      "confidence": "verified"
+    },
+    "panelDivisionClass": {
+      "purpose": "Shared Tailwind className string for top-level panel division headings.",
+      "confidence": "verified"
+    },
+    "PanelDivisionHeading": {
+      "purpose": "Non-collapsible top-level heading with a leading lucide icon, used across editor tabs.",
+      "confidence": "verified"
+    },
+    "panelHeadingClass": {
+      "purpose": "Shared Tailwind className string for uppercase Unbounded panel sub-headings.",
+      "confidence": "verified"
+    },
+    "PanelSection": {
+      "purpose": "Non-collapsible labeled section wrapper with optional right-aligned action slot.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/PanelSection.tsx" language="tsx" loc="102" blast_radius="medium" current_hash="b51d6bc2fc3c" review_status="unreviewed">
+<file_context path="src/components/editor/shared/PanelSection.tsx" language="tsx" loc="102" blast_radius="medium" current_hash="b51d6bc2fc3c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provide shared heading and section-wrapper primitives (PanelSection, PanelDivisionHeading, CollapsibleDivision) used across editor sidebar panels.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Exports two class-name constants (panelHeadingClass, panelDivisionClass) so consumers stay visually consistent without duplicating Tailwind strings. PanelSection is the plain labeled wrapper; CollapsibleDivision wraps the same heading style in a Radix Collapsible for sections that need expand/collapse. PanelDivisionHeading is the non-interactive top-of-tab divider. No state of its own.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PanelDivisionHeading (line 26, exported) — Top-level section/division heading with a leading lucide icon — the shared style used across tabs (Hero Section, Call to Action, Design, SEO Settings…). [docstring]
-- [fn] CollapsibleDivision (line 58, exported) — Collapsible section division — a clickable icon + title header with a chevron that collapses its content, matching the SEO panel's card collapse behavior. [docstring]
-- [fn] PanelSection (line 91, exported) — (purpose not filled) [heuristic]
+- [fn] PanelDivisionHeading (line 26, exported) — Non-collapsible top-level heading with a leading lucide icon, used across editor tabs. [verified]
+- [fn] CollapsibleDivision (line 58, exported) — Collapsible icon+title header with chevron indicator; collapsed by default. [verified]
+- [fn] PanelSection (line 91, exported) — Non-collapsible labeled section wrapper with optional right-aligned action slot. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -60,11 +82,15 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- panelHeadingClass and panelDivisionClass are the single source of truth for panel heading typography; all consumers must import rather than re-declare these strings.
+- CollapsibleDivision is collapsed by default (defaultOpen=false); callers may override per section.
+- PanelSection renders a <section> element with an <h3> — must remain a semantic heading for sidebar accessibility; do not demote to a <div>.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Renaming panelHeadingClass or panelDivisionClass will silently break all importers (EditorSidebar, FooterInfoEditor, SEOPanel) since they spread or reference these strings directly — search all usages before renaming.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -73,6 +99,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No dedicated test file. Verify visually in the editor sidebar: PanelSection renders a titled group; CollapsibleDivision toggles open/closed on click; PanelDivisionHeading shows the icon and title at the correct size. If adding tests: `npx vitest run src/components/editor/shared/` covers the shared directory.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

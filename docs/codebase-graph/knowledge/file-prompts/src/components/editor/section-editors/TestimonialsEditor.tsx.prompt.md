@@ -4,29 +4,35 @@
 ```json
 {
   "path": "src/components/editor/section-editors/TestimonialsEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Manage an ordered list of testimonial items with rich-text quotes, author metadata, star ratings, and optional author photos.",
+  "confidence": "verified",
+  "reviewed_hash": "909bb8a9941a",
+  "symbols": {
+    "TestimonialsEditor": {
+      "purpose": "Editor that adds/removes/updates Testimonial objects stored as content.testimonials array via onContentChange.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/TestimonialsEditor.tsx" language="tsx" loc="113" blast_radius="medium" current_hash="909bb8a9941a" review_status="unreviewed">
+<file_context path="src/components/editor/section-editors/TestimonialsEditor.tsx" language="tsx" loc="113" blast_radius="medium" current_hash="909bb8a9941a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Manage an ordered list of testimonial items with rich-text quotes, author metadata, star ratings, and optional author photos.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Each testimonial is stored inline as an element of the content.testimonials array; there is no separate data model. The star rating click-toggle pattern (clicking the active star sets rating to undefined) on line 88 is intentional UX — do not change to a clear button without updating tests.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] TestimonialsEditor (line 23, exported) — (purpose not filled) [heuristic]
+- [fn] TestimonialsEditor (line 23, exported) — Editor that adds/removes/updates Testimonial objects stored as content.testimonials array via onContentChange. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -62,11 +68,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+content.testimonials must be a valid array at all times; the guard on line 24 (`Array.isArray`) normalises undefined/null to []. Every mutation (add/update/remove) produces a new array reference and calls onContentChange once — no partial updates. The ImageUpload on line 98 receives `sectionId` (not `pageId`) as its `pageId` prop; this is intentional and keeps uploads scoped to the section.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Line 45: `key={index}` on the Card — React list keys by array index can cause stale state when items are reordered or removed from the middle of the list. If drag-to-reorder is ever added, keys must switch to stable IDs.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -75,6 +83,8 @@
 - src/components/editor/section-editors/__tests__/TestimonialsEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/components/editor/section-editors/__tests__/TestimonialsEditor.test.tsx`
+Cover: add testimonial, remove testimonial, update quote/author fields, star toggle (set and unset rating), authorImage upload callback.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

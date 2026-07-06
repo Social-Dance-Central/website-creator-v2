@@ -4,31 +4,45 @@
 ```json
 {
   "path": "src/components/editor/section-editors/SectionEditorRegistry.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Dispatch a section-type string to its lazy-loaded editor component, wrapping it in a Suspense boundary for code splitting.",
+  "confidence": "verified",
+  "reviewed_hash": "ef4705e9ab64",
+  "symbols": {
+    "EditorFallback": {
+      "purpose": "Pulse skeleton shown while a lazy editor chunk loads.",
+      "confidence": "verified"
+    },
+    "SectionEditorRegistry": {
+      "purpose": "Top-level switch that maps every SECTION_TYPE constant to the correct editor component.",
+      "confidence": "verified"
+    },
+    "UnknownEditor": {
+      "purpose": "Fallback displayed when sectionType has no registered case.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/SectionEditorRegistry.tsx" language="tsx" loc="112" blast_radius="medium" current_hash="ef4705e9ab64" review_status="unreviewed">
+<file_context path="src/components/editor/section-editors/SectionEditorRegistry.tsx" language="tsx" loc="112" blast_radius="medium" current_hash="ef4705e9ab64" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Dispatch a section-type string to its lazy-loaded editor component, wrapping it in a Suspense boundary for code splitting.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+This is the single source of truth for which editor UI renders for each section type. Every new section type added to SECTION_TYPE constants must also get a case here, or that section type will fall through to UnknownEditor and be uneditable in the editor panel.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] EditorFallback (line 37) — (purpose not filled) [heuristic]
-- [fn] UnknownEditor (line 41) — (purpose not filled) [heuristic]
-- [fn] SectionEditorRegistry (line 53, exported) — (purpose not filled) [heuristic]
+- [fn] EditorFallback (line 37) — Pulse skeleton shown while a lazy editor chunk loads. [verified]
+- [fn] UnknownEditor (line 41) — Fallback displayed when sectionType has no registered case. [verified]
+- [fn] SectionEditorRegistry (line 53, exported) — Top-level switch that maps every SECTION_TYPE constant to the correct editor component. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -77,11 +91,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Dispatch contract: every value in SECTION_TYPE constants must have a matching `case` in the `renderEditor` switch or that section type becomes uneditable (falls through to UnknownEditor). SECTION_TYPE.EMPTY is the only valid case that intentionally returns null. Adding a new section type always requires two coordinated changes: (1) add the constant to src/constants/section-types.ts, (2) add the case here with a corresponding lazy-loaded editor component.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 53–111: The switch block — adding a case without a lazy import or removing a case silently breaks editability for that section type. All editor imports at lines 5–27 must remain lazy (`React.lazy`) to preserve code splitting; converting any to eager imports will bloat the initial editor bundle.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -90,6 +106,8 @@
 - src/components/editor/section-editors/__tests__/SectionEditorRegistry.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/components/editor/section-editors/__tests__/SectionEditorRegistry.test.tsx`
+Tests verify that each SECTION_TYPE renders the correct editor and that unknown types render the fallback message.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

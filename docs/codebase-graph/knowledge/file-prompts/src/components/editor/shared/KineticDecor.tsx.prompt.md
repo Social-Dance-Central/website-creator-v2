@@ -4,33 +4,55 @@
 ```json
 {
   "path": "src/components/editor/shared/KineticDecor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Provide purely decorative Kinetic Flow brand-geometry SVG marks in two layouts: a full-bleed floating background and a compact inline row.",
+  "confidence": "verified",
+  "reviewed_hash": "3cc0e564c54e",
+  "symbols": {
+    "CirclePlusMark": {
+      "purpose": "Internal SVG: circle with plus, emotion-pink.",
+      "confidence": "verified"
+    },
+    "KineticDecorBackground": {
+      "purpose": "Full-bleed fixed layer with scattered floating marks and ambient gradient glows, used behind sign-in screen.",
+      "confidence": "verified"
+    },
+    "KineticDecorRow": {
+      "purpose": "Small inline row of CSS-shaped brand accents, used in sidebar footer.",
+      "confidence": "verified"
+    },
+    "SquareMark": {
+      "purpose": "Internal SVG: outlined square with diagonal cross, energy-blue.",
+      "confidence": "verified"
+    },
+    "TriangleMark": {
+      "purpose": "Internal SVG: filled triangle, shine-teal.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/KineticDecor.tsx" language="tsx" loc="88" blast_radius="medium" current_hash="3cc0e564c54e" review_status="unreviewed">
+<file_context path="src/components/editor/shared/KineticDecor.tsx" language="tsx" loc="88" blast_radius="medium" current_hash="3cc0e564c54e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provide purely decorative Kinetic Flow brand-geometry SVG marks in two layouts: a full-bleed floating background and a compact inline row.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Brand hexes (#1B62F3, #37DBE0, #E992F0) are hard-coded intentionally — these are decorative marks tied to the Kinetic Flow identity palette, not theme-driven surfaces. Changing them requires a brand decision, not a token wiring update. The float animation is controlled by the `kinetic-float` CSS class defined in index.css and respects `prefers-reduced-motion`.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SquareMark (line 20) — (purpose not filled) [heuristic]
-- [fn] CirclePlusMark (line 29) — (purpose not filled) [heuristic]
-- [fn] TriangleMark (line 38) — (purpose not filled) [heuristic]
-- [fn] KineticDecorBackground (line 50, exported) — Full-bleed scattered watermarks for a screen background. [docstring]
-- [fn] KineticDecorRow (line 79, exported) — Small inline row of brand shapes — used as a sidebar footer accent. [docstring]
+- [fn] SquareMark (line 20) — Internal SVG: outlined square with diagonal cross, energy-blue. [verified]
+- [fn] CirclePlusMark (line 29) — Internal SVG: circle with plus, emotion-pink. [verified]
+- [fn] TriangleMark (line 38) — Internal SVG: filled triangle, shine-teal. [verified]
+- [fn] KineticDecorBackground (line 50, exported) — Full-bleed fixed layer with scattered floating marks and ambient gradient glows, used behind sign-in screen. [verified]
+- [fn] KineticDecorRow (line 79, exported) — Small inline row of CSS-shaped brand accents, used in sidebar footer. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -56,11 +78,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+All SVG marks carry `aria-hidden="true"` — they are purely decorative and must never convey information. KineticDecorBackground uses `position: fixed` (not absolute) so it stays behind content even in scrolling containers. KineticDecorRow uses CSS div shapes (not SVGs) intentionally for the compact row form; the opacity values (0.20, 0.15, 0.05) are calibrated for legibility against both light and dark editor backgrounds.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Line 54: `position: fixed` on KineticDecorBackground — this places the layer relative to the viewport, not a scroll container. If this component is ever used inside a transformed/isolated stacking context (e.g., a modal with `transform`), fixed positioning will break and the layer will misalign. Line 51: the `floating` prop controls whether `kinetic-float` is applied — if the CSS class is renamed in index.css, all floating animation silently stops with no type error.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -69,6 +93,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No test file covers this component. Manual verification: view the sign-in page at /sign-in, confirm the background marks render and float (with animation), then verify they are absent from the accessibility tree (aria-hidden). Test KineticDecorRow by inspecting the editor sidebar footer.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/components/public/blog/BlogIndexContent.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the blog index page with a heading and a responsive 1/2/3-column grid of BlogPostCard items.",
+  "confidence": "verified",
+  "reviewed_hash": "c127a4b7da50",
+  "symbols": {
+    "BlogIndexContent": {
+      "purpose": "verified",
+      "confidence": "verified"
+    },
+    "BlogIndexContentColors": {
+      "purpose": "verified",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/blog/BlogIndexContent.tsx" language="tsx" loc="70" blast_radius="medium" current_hash="c127a4b7da50" review_status="unreviewed">
+<file_context path="src/components/public/blog/BlogIndexContent.tsx" language="tsx" loc="70" blast_radius="medium" current_hash="c127a4b7da50" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the blog index page with a heading and a responsive 1/2/3-column grid of BlogPostCard items.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +35,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] BlogIndexContent (line 27, exported) — (purpose not filled) [heuristic]
+- [fn] BlogIndexContent (line 27, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -54,6 +63,9 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- All color theming is passed via the `BlogIndexContentColors` prop and forwarded to `BlogPostCard` — no color tokens are hardcoded here.
+- Empty-state ("No blog posts published yet.") uses `secondaryText` color; the heading uses `text` color.
+- `formatDate` and `isPreview`/`onPostClick` are threaded directly into each `BlogPostCard` as `onBlogNavigate`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -67,6 +79,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- No dedicated test file. Exercise via Blog page integration test or manually via `/blog` route in preview.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

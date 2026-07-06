@@ -4,31 +4,45 @@
 ```json
 {
   "path": "src/components/public/PublicLanding.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Orchestrate the full public landing page: hero, sorted section list (with card-grid row packing), bottom/floating CTAs, footer, cookie consent, and language switcher.",
+  "confidence": "verified",
+  "reviewed_hash": "57c4d2822185",
+  "symbols": {
+    "getAlignmentClasses": {
+      "purpose": "verified",
+      "confidence": "verified"
+    },
+    "PublicLanding": {
+      "purpose": "verified",
+      "confidence": "verified"
+    },
+    "renderContent": {
+      "purpose": "verified",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PublicLanding.tsx" language="tsx" loc="493" blast_radius="medium" current_hash="57c4d2822185" review_status="unreviewed">
+<file_context path="src/components/public/PublicLanding.tsx" language="tsx" loc="493" blast_radius="medium" current_hash="57c4d2822185" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Orchestrate the full public landing page: hero, sorted section list (with card-grid row packing), bottom/floating CTAs, footer, cookie consent, and language switcher.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+PublicLanding is ONE OF THREE near-triplicated public renderers, together with `src/pages/SectionPage.tsx` and `src/components/public/SectionPagePreview.tsx`. These three share approximately 500 LOC of structural logic. Any rendering change here — section iteration, card-grid row packing, SectionWrapper prop set, theme-vars application, CTA resolution, language/context wiring — almost certainly needs the same change in the other two (improvement-plan task D1).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getAlignmentClasses (line 43) — (purpose not filled) [heuristic]
-- [fn] renderContent (line 66) — (purpose not filled) [heuristic]
-- [fn] PublicLanding (line 90, exported) — (purpose not filled) [heuristic]
+- [fn] getAlignmentClasses (line 43) — verified [verified]
+- [fn] renderContent (line 66) — verified [verified]
+- [fn] PublicLanding (line 90, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -98,11 +112,20 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Sections with `navigation_mode === "page"` are excluded from the main page render (line 146). They are rendered by `SectionPagePreview` / `SectionPage` on their own route. Sections with `navigation_mode === "hidden"` and `hidden_location === "main"` (or no `hidden_location`) are shown on the main page.
+- Card-grid sections (those whose `layout` returns a non-null column count from `getCardGridColumns`) are grouped into `CardGridRow` spans — consecutive same-layout sections are packed until the row is full by span units. Non-grid sections are wrapped individually in `SectionWrapper`.
+- `PreviewNavProvider` and `PublicLanguageProvider` are both wrapped at the root of the JSX. Consumers of either context anywhere in the tree rely on these providers being present. Do not remove either wrapper.
+- `buildThemeVars` (line 384) emits the CSS custom properties (`--primary`, `--accent`, `--shadow-card-custom`, `--border-radius-card`, etc.) on the root div. All section renderers and `SectionWrapper` read these vars; the same call must be present in `SectionPage` and `SectionPagePreview` to avoid drift.
+- `useHashScroll` is only enabled in the non-preview, non-null-page path (line 325). Do not call it unconditionally; the hook reads `window.location.hash` which is meaningless inside the editor preview iframe.
+- Floating language switcher is suppressed in preview mode (`!isPreview` at line 454). Preview language is driven by `previewLanguage` prop instead.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 234–318 (`sectionElements` memo): the card-grid packing loop mutates index `i` and `j` manually. Off-by-one errors here silently skip or duplicate sections. Any change must be mirrored in `SectionPagePreview` (lines 277–329) and `SectionPage`.
+- Lines 346–364 (`runCta`): preview CTA handling uses `internalPathSlug` to distinguish internal sub-page slugs from external URLs; a null slug means the root page (`onPreviewNavigate(null)`). The `whatsapp` guard must remain before the generic `window.open` fallback.
+- Lines 384–391 (theme vars): `buildThemeVars` output is spread into the root div's `style`. If the color token objects passed to it are not fully resolved (e.g. still contain raw `ColorValue` objects instead of CSS strings) the CSS vars will be broken.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -113,6 +136,9 @@
 - src/components/public/__tests__/PublicLanding.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Test files: `src/components/public/__tests__/PublicLanding.test.tsx`, `PublicLanding.coverage.test.tsx`, `PublicLanding.extra.test.tsx`
+- Run: `npx vitest run src/components/public/__tests__/PublicLanding.test.tsx src/components/public/__tests__/PublicLanding.coverage.test.tsx src/components/public/__tests__/PublicLanding.extra.test.tsx`
+- Coverage push target (improvement plan): lines 29.5% → 82.7% (PR #211). Intentionally untested areas are documented in `.context/analysis/`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -127,6 +153,7 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+TRIPLICATION SYNC RULE: This file is one of three near-identical public renderers. Before committing any change, check whether the same change is required in `src/pages/SectionPage.tsx` and `src/components/public/SectionPagePreview.tsx`. Structural changes (section filtering, card-grid packing, SectionWrapper props, theme-vars, CTA logic, context providers) almost always require identical edits in all three files. Reference improvement-plan task D1 in PRs that touch this file.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

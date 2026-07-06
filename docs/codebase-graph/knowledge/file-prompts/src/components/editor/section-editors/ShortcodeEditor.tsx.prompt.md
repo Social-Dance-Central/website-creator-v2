@@ -4,29 +4,35 @@
 ```json
 {
   "path": "src/components/editor/section-editors/ShortcodeEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a code editor panel for pasting arbitrary shortcode/embed snippets with a security warning and alignment controls.",
+  "confidence": "verified",
+  "reviewed_hash": "66569b091eee",
+  "symbols": {
+    "ShortcodeEditor": {
+      "purpose": "Editor form that stores shortcodeContent and shortcodeAlignment in section content via onContentChange.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/ShortcodeEditor.tsx" language="tsx" loc="71" blast_radius="medium" current_hash="66569b091eee" review_status="unreviewed">
+<file_context path="src/components/editor/section-editors/ShortcodeEditor.tsx" language="tsx" loc="71" blast_radius="medium" current_hash="66569b091eee" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a code editor panel for pasting arbitrary shortcode/embed snippets with a security warning and alignment controls.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Structurally mirrors TicketTailorEditor but without debouncing — changes are propagated immediately via onContentChange. The security warning (AlertTriangle) is intentional and must remain visible to users pasting arbitrary embed code.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ShortcodeEditor (line 23, exported) — (purpose not filled) [heuristic]
+- [fn] ShortcodeEditor (line 23, exported) — Editor form that stores shortcodeContent and shortcodeAlignment in section content via onContentChange. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -60,11 +66,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Alignment defaults to "center" for any value not in the explicit union ("none" | "left" | "right") — "center" and any unknown value both collapse to "center" by the fallback in line 25. The `onKeyDown` stopPropagation on the Textarea (line 44) prevents editor-level keyboard shortcuts from firing while the user types in the code box; do not remove it.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Line 25: alignment fallback — the ternary only whitelists "none", "left", "right"; "center" falls to the else branch and becomes the default. Any refactor of BlockAlignment must update this guard. Line 44: stopPropagation on keydown — removing this will cause editor hot-keys to fire mid-typing.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -73,6 +81,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No test file covers this component. Manual verification: open a shortcode section in the editor, paste embed HTML, confirm onContentChange fires with `{ shortcodeContent }`, and toggle alignment radios to confirm `{ shortcodeAlignment }` updates.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

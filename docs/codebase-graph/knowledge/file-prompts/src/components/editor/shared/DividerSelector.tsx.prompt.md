@@ -4,29 +4,35 @@
 ```json
 {
   "path": "src/components/editor/shared/DividerSelector.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a visual radio-grid picker for section bottom divider shapes with a live preview, optional color picker, and intensity controls.",
+  "confidence": "verified",
+  "reviewed_hash": "148fb00690d6",
+  "symbols": {
+    "DividerSelector": {
+      "purpose": "Compound editor widget that combines divider type selection, SectionDivider live preview, ColorField, and intensity RadioGroup into one panel.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/DividerSelector.tsx" language="tsx" loc="299" blast_radius="medium" current_hash="148fb00690d6" review_status="unreviewed">
+<file_context path="src/components/editor/shared/DividerSelector.tsx" language="tsx" loc="299" blast_radius="medium" current_hash="148fb00690d6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a visual radio-grid picker for section bottom divider shapes with a live preview, optional color picker, and intensity controls.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Restored from the v1 oldeditor. The component renders the live SectionDivider preview using the same component used in public rendering, ensuring editor fidelity. Color and intensity sections are always mounted but visually dimmed (opacity-50 pointer-events-none) when not applicable — this avoids layout shift when the user toggles divider types.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] DividerSelector (line 91, exported) — (purpose not filled) [heuristic]
+- [fn] DividerSelector (line 91, exported) — Compound editor widget that combines divider type selection, SectionDivider live preview, ColorField, and intensity RadioGroup into one panel. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -62,11 +68,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+showColorPicker is false for "none" and "shadow" — shadow uses an automatic gradient, not a user color (line 104). showIntensityOptions is true only for "glow" and "shadow" (line 105). The targetColor (line 107) falls back through: dividerColor → pageBackgroundColor → CSS var background; callers must pass pageBackgroundColor for accurate preview. The onColorChange callback receives `undefined` (not empty string) when the user clicks "Auto" reset (line 215).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 104–105: the showColorPicker/showIntensityOptions booleans — adding a new divider type requires updating both booleans and the SectionDivider type cast on line 169. The type cast on lines 169–176 is not exhaustive; passing an unrecognised type will silently render nothing in SectionDivider. Line 187: text color heuristic for the "Next Section" preview cell uses string-includes("--background") which is fragile if CSS var naming changes.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -75,6 +83,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No test file covers this component. Manual verification via SectionBackgroundEditor: select each divider type, confirm preview updates, color picker appears/disappears correctly, intensity options appear only for glow/shadow, "Auto" reset fires onColorChange(undefined).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

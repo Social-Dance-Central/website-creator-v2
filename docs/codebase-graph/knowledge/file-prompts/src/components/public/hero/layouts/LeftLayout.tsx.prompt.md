@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/public/hero/layouts/LeftLayout.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Renders the left-aligned hero layout with title and tagline constrained to max-w-2xl on the left side of the viewport.",
+  "confidence": "verified",
+  "reviewed_hash": "fe9f917d97c3",
+  "symbols": {
+    "LeftLayout": {
+      "purpose": "Left-aligned hero layout: content constrained to max-w-2xl left column; accepts pre-built backgroundNode, infoNode, ctaNode, shadowNode, scrollNode.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/layouts/LeftLayout.tsx" language="tsx" loc="82" blast_radius="medium" current_hash="fe9f917d97c3" review_status="unreviewed">
+<file_context path="src/components/public/hero/layouts/LeftLayout.tsx" language="tsx" loc="82" blast_radius="medium" current_hash="fe9f917d97c3" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Renders the left-aligned hero layout with title and tagline constrained to max-w-2xl on the left side of the viewport.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] LeftLayout (line 27, exported) — (purpose not filled) [heuristic]
+- [fn] LeftLayout (line 27, exported) — Left-aligned hero layout: content constrained to max-w-2xl left column; accepts pre-built backgroundNode, infoNode, ctaNode, shadowNode, scrollNode. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -59,11 +64,18 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Content contract: receives backgroundNode, heroLogoNode, infoNode (non-centered), ctaNode (non-centered), shadowNode, scrollNode as pre-built ReactNodes — does not derive data itself.
+- Renders title and tagline directly (not via HeroTextContent), same as CenteredLayout. Title font-size is text-4xl md:text-5xl lg:text-6xl (smaller than centered).
+- `titleAs` (default "h1") passed to `SafeHtml as={titleAs}` — SEO h1 invariant preserved; callers pass "h2" for in-page hero use.
+- `showTitle=false` and `showTagline=false` use `sr-only` — same visibility pattern as all other layouts.
+- Content is constrained to `max-w-2xl` left column — no media card slot (use SplitLayout or RightLayout for media+text).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 53–59: title SafeHtml — font-size scale differs from CenteredLayout; do not unify without checking design specs.
+- Lines 62–69: tagline uses `richTextHtml` + SafeHtml mode="permissive" with `richTextContentClass` — must stay in sync with CenteredLayout and MinimalLayout.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -72,6 +84,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No direct test coverage. To exercise: set page.hero_layout="left" in a test page and run `npx vitest run src/components/public/hero/__tests__/hero-text-colors.test.tsx`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -86,6 +99,8 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+- New hero fields visible in this layout must be threaded through HeroSection's left-case pre-built nodes or added as new props here and plumbed through HeroSection lines 360–380.
+- Keep the `sr-only` visibility pattern consistent with all other layouts — never use display:none for show/hide.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

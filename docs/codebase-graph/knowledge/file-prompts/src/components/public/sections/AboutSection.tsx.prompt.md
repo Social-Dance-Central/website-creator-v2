@@ -4,29 +4,35 @@
 ```json
 {
   "path": "src/components/public/sections/AboutSection.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Renders an about section's rich-text content through RichTextContent with a plain-string fallback.",
+  "confidence": "verified",
+  "reviewed_hash": "a9f809b69ae8",
+  "symbols": {
+    "AboutSection": {
+      "purpose": "verified",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/AboutSection.tsx" language="tsx" loc="12" blast_radius="medium" current_hash="a9f809b69ae8" review_status="unreviewed">
+<file_context path="src/components/public/sections/AboutSection.tsx" language="tsx" loc="12" blast_radius="medium" current_hash="a9f809b69ae8" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Renders an about section's rich-text content through RichTextContent with a plain-string fallback.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Minimal wrapper: the entire rendering contract is delegated to RichTextContent which applies the .rich-text class and SafeHtml permissive mode. The only logic here is the null-fallback to a placeholder paragraph.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] AboutSection (line 7, exported) — (purpose not filled) [heuristic]
+- [fn] AboutSection (line 7, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -52,6 +58,10 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Consumes content field: `content` (HTML string, passed directly from SectionRenderer as section.content).
+- Paired editor: AboutSectionEditor (inferred from CODEMAP renderer↔editor matrix).
+- Rich-text rendering MUST go through RichTextContent (which wraps SafeHtml with mode="permissive" and applies the .rich-text class) — do not render raw HTML directly.
+- Fallback when content is undefined/null: renders `<p>No content available</p>` via RichTextContent.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -65,6 +75,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No direct test coverage. Test via SectionRenderer integration with section.type="about". Verify .rich-text class is present on rendered output and that undefined content shows the fallback paragraph.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/public/hero/HeroScrollIndicator.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Renders an animated bounce-chevron button that scrolls the user to the first section or one viewport-height down.",
+  "confidence": "verified",
+  "reviewed_hash": "ed8e86bb5bf4",
+  "symbols": {
+    "HeroScrollIndicator": {
+      "purpose": "Animated chevron button that smooth-scrolls to a target section by DOM id, or one viewport height if no id supplied.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroScrollIndicator.tsx" language="tsx" loc="39" blast_radius="medium" current_hash="ed8e86bb5bf4" review_status="unreviewed">
+<file_context path="src/components/public/hero/HeroScrollIndicator.tsx" language="tsx" loc="39" blast_radius="medium" current_hash="ed8e86bb5bf4" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Renders an animated bounce-chevron button that scrolls the user to the first section or one viewport-height down.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] HeroScrollIndicator (line 11, exported) — (purpose not filled) [heuristic]
+- [fn] HeroScrollIndicator (line 11, exported) — Animated chevron button that smooth-scrolls to a target section by DOM id, or one viewport height if no id supplied. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -53,11 +58,16 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Uses `usePreviewDocument()` to resolve the correct document root (preview iframe vs published window), so getElementById and scrollBy always target the right document.
+- When `targetSectionId` is provided, resolves the element and scrolls to it; falls back to scrolling one viewport height via `defaultView ?? window` if the element is not found.
+- The button is absolutely positioned (bottom-8, left-1/2) and z-10 — it sits above background layers but below modals.
+- Color defaults to `var(--primary-foreground)` (the on-primary text color); callers may pass a custom hex/CSS string.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 16–26: scroll logic — `previewDoc.getElementById` is the preview-aware lookup; removing the fallback `defaultView ?? window` would break published-page scrolling when no targetSectionId is passed.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -66,6 +76,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No direct test coverage. To manually verify: load a published page or the editor preview, confirm the chevron appears at the bottom-center of the hero and clicking it smooth-scrolls to `#section-<id>`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -80,6 +91,8 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+- Always pass scroll actions through `previewDoc` (not bare `document`/`window`) to keep preview-iframe and published-page behavior in sync.
+- If `targetSectionId` format changes (currently `section-${firstSection.id}`), update HeroSection line 281 to match.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

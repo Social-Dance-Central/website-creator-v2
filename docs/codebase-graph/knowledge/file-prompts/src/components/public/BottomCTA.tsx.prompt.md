@@ -4,32 +4,50 @@
 ```json
 {
   "path": "src/components/public/BottomCTA.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a full-width call-to-action section with configurable heading, description, background, and animated anchor button placed below the main page content.",
+  "confidence": "verified",
+  "reviewed_hash": "46461ead9106",
+  "symbols": {
+    "BottomCTA": {
+      "purpose": "Public CTA section component; renders as a real anchor via useCtaAnchorProps or falls back to a button with onCTAClick.",
+      "confidence": "verified"
+    },
+    "getAnimationClass": {
+      "purpose": "Map animationType string to a Tailwind animation class for the CTA button.",
+      "confidence": "verified"
+    },
+    "getBackgroundStyle": {
+      "purpose": "Compute inline CSSProperties for the section background (solid/gradient/image/default).",
+      "confidence": "verified"
+    },
+    "getButtonStyle": {
+      "purpose": "Compute inline CSSProperties for solid/outline/gradient button styles including --cta-glow custom property.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/BottomCTA.tsx" language="tsx" loc="172" blast_radius="medium" current_hash="46461ead9106" review_status="unreviewed">
+<file_context path="src/components/public/BottomCTA.tsx" language="tsx" loc="172" blast_radius="medium" current_hash="46461ead9106" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a full-width call-to-action section with configurable heading, description, background, and animated anchor button placed below the main page content.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Button is rendered as a real <a> anchor when useCtaAnchorProps returns non-null (scroll-to-section, external URL, or internal page nav); falls back to a plain Button with onCTAClick when the target is empty/unsafe. The --cta-glow CSS custom property is set on the button's inline style so the pulseGlow keyframe (index.css) tracks the button's own color rather than the global --glow-color card token. Button styles (solid/outline/gradient) mirror usePublicStyles.getButtonStyle — keep them in sync if either changes. Background image type renders an absolute black/50 overlay div on top of the background-image container.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getAnimationClass (line 37) — (purpose not filled) [heuristic]
-- [fn] getButtonStyle (line 49) — (purpose not filled) [heuristic]
-- [fn] getBackgroundStyle (line 83) — (purpose not filled) [heuristic]
-- [fn] BottomCTA (line 104, exported) — (purpose not filled) [heuristic]
+- [fn] getAnimationClass (line 37) — Map animationType string to a Tailwind animation class for the CTA button. [verified]
+- [fn] getButtonStyle (line 49) — Compute inline CSSProperties for solid/outline/gradient button styles including --cta-glow custom property. [verified]
+- [fn] getBackgroundStyle (line 83) — Compute inline CSSProperties for the section background (solid/gradient/image/default). [verified]
+- [fn] BottomCTA (line 104, exported) — Public CTA section component; renders as a real anchor via useCtaAnchorProps or falls back to a button with onCTAClick. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -67,11 +85,18 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- --cta-glow must always be set on the button's inline style so the pulseGlow keyframe animates the correct color; omitting it causes the glow to use the global card --glow-color (the "weird band" bug from CTA glow band fix memory entry).
+- getButtonStyle and getBackgroundStyle are pure functions with no side effects; they must remain synchronous and free of hooks.
+- The anchor branch (render={<a {...anchor} />}) is used when useCtaAnchorProps returns non-null; the button+onCTAClick branch is the fallback — never both simultaneously.
+- needsLightText is derived solely from bgType (solid/gradient/image force white text); the "default" type inherits the page's text color.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 49–81 (getButtonStyle): gradient style sets backgroundClip and backgroundOrigin to "border-box" to prevent gradient clamping artifacts at the Button's transparent border — removing these properties re-introduces the frame artifact.
+- getButtonStyle duplicates logic from usePublicStyles.getButtonStyle; divergence between the two will cause visual inconsistency between BottomCTA and section-level CTA buttons.
+- Lines 56–65 (outline style): uses primaryColor for both border and text color — if primaryColor is very light, the button may be invisible against a light background.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -80,6 +105,8 @@
 - src/components/public/__tests__/BottomCTA.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/components/public/__tests__/BottomCTA.test.tsx`
+Key scenarios: anchor rendered when useCtaAnchorProps returns props; button+onCTAClick rendered when anchor is null; needsLightText applies text-white for solid/gradient/image bgType; getAnimationClass returns correct Tailwind class per animationType; --cta-glow is set in button inline style; background image overlay div is rendered.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

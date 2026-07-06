@@ -4,30 +4,44 @@
 ```json
 {
   "path": "src/components/public/hero/HeroSection.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Orchestrates the full hero section by resolving colors, CTAs, and visibility flags, then dispatching to the correct layout component based on page.hero_layout.",
+  "confidence": "verified",
+  "reviewed_hash": "63cef7f4504a",
+  "symbols": {
+    "getHeightClass": {
+      "purpose": "Maps hero_height string to a Tailwind min-h class; falls back to min-h-screen.",
+      "confidence": "verified"
+    },
+    "HeroSection": {
+      "purpose": "Root hero component: resolves styles/CTAs, pre-builds shared sub-nodes, then switches to the correct layout (centered/split/right/stacked/left/minimal).",
+      "confidence": "verified"
+    },
+    "HeroTitleTag": {
+      "purpose": "Union type 'h1'|'h2'|'h3'|'p' for the hero title heading element.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroSection.tsx" language="tsx" loc="405" blast_radius="medium" current_hash="63cef7f4504a" review_status="unreviewed">
+<file_context path="src/components/public/hero/HeroSection.tsx" language="tsx" loc="405" blast_radius="medium" current_hash="63cef7f4504a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Orchestrates the full hero section by resolving colors, CTAs, and visibility flags, then dispatching to the correct layout component based on page.hero_layout.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+HeroSection is reused in two contexts: (1) as the page-level hero rendered by PublicLanding (titleAs="h1", showScrollIndicator=true, showBackground=true — all defaults), and (2) as the in-page "hero" section type rendered by HeroBlockSection, which passes titleAs="h2" (its default), showScrollIndicator=false, and showBackground=false so the surrounding section container's background shows through. This dual-use is the key architectural point: the same component serves both roles via three opt-in/opt-out props.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getHeightClass (line 45) — (purpose not filled) [heuristic]
-- [fn] HeroSection (line 54, exported) — (purpose not filled) [heuristic]
+- [fn] getHeightClass (line 45) — Maps hero_height string to a Tailwind min-h class; falls back to min-h-screen. [verified]
+- [fn] HeroSection (line 54, exported) — Root hero component: resolves styles/CTAs, pre-builds shared sub-nodes, then switches to the correct layout (centered/split/right/stacked/left/minimal). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -89,11 +103,25 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- SEO h1 invariant: `titleAs` defaults to "h1" for the page hero. HeroBlockSection (the in-page hero section type) passes `titleAs="h2"` so the page never gets a second `<h1>`. The prop threads: HeroSection prop → HeroTextContent prop (for split/right layouts) → `SafeHtml as={titleAs}`, and separately → each layout component's own `titleAs` prop → its own `SafeHtml as={titleAs}` call. Both paths must receive the same tag.
+- `showBackground=false` suppresses `HeroBackground` and the gradient div; the parent section container's background color shows through. This is used by the in-page "hero" section type to avoid a nested background layer.
+- `showScrollIndicator=false` sets `scrollNode = null`; no chevron is rendered for in-page heroes.
+- `sections` and `sortedSections` are both accepted aliases for the same data (line 65: `sections ?? sortedSections ?? []`). The first section's id is used to build the scroll target `section-${firstSection.id}`.
+- `show_hero_buttons` page flag gates both CTAs at once; individual CTA labels are only forwarded when this flag is true (or absent/undefined, which defaults to true).
+- `heroLayout` defaults to "centered" when `page.hero_layout` is absent. Unknown layout values fall through to `return null` (default switch case).
+- Pre-built nodes (backgroundNode, heroLogoNode, mediaNode, infoNode/infoNodeCentered, ctaNode/ctaNodeCentered, textContentNodeLeft/Right, shadowNode, scrollNode) are constructed before the switch so each layout receives the same resolved data without duplicating logic.
+- `minimalBackgroundNode` is a plain gradient div (not HeroBackground) — the minimal layout intentionally skips the media/image background system and uses only colors.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 65: `sections ?? sortedSections ?? []` — both prop aliases resolve here; removing either alias would silently break the callers that use the other name.
+- Lines 87–88: `useCtaAnchorProps` calls — these hooks must be called unconditionally (React rules); do not move them inside the switch.
+- Lines 207–253: pre-built `textContentNodeLeft` / `textContentNodeRight` — new hero Page fields must be threaded here or they won't reach HeroTextContent (and the editor schema change alone won't be enough).
+- Lines 255–265: `minimalBackgroundNode` — uses `getGradientStyle` with background+primary colors, not HeroBackground; if the gradient API changes this node must be updated separately.
+- Lines 278–283: `scrollNode` construction — `section-${firstSection.id}` is the DOM id contract; must match the id rendered by section wrappers.
+- Lines 285–403: switch on `heroLayout` — adding a new layout requires a new case and a new layout component; falling through to `default: return null` means a misconfigured layout silently renders nothing.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -102,6 +130,8 @@
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/components/public/hero/__tests__/hero-text-colors.test.tsx`
+This test covers color prop threading (headingColor, taglineColor, infoColor) through HeroSection into the layout components. It does not cover the scroll indicator, shadow divider, or layout switching logic.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -116,6 +146,11 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+- New hero Page fields: add to heroContentSchema AND thread through the pre-built nodes in HeroSection (lines 207–253 for textContent nodes; lines 119–283 for other nodes) or they will be silently dropped.
+- New layout variant: add a new layout component file, import it here, add a switch case, and update heroContentSchema to include the new layout value.
+- New height option: add to `getHeightClass` switch (lines 46–52) and to heroContentSchema.
+- titleAs must be forwarded to every layout component that renders the title directly (CenteredLayout, LeftLayout, MinimalLayout, StackedLayout) and to textContentNodeLeft/Right (which pass it to HeroTextContent). RightLayout and SplitLayout receive textContentNodes already built with the correct tag.
+- Always call hooks (usePublicStyles, useCtaAnchorProps) unconditionally at the top of the component, never inside the switch.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

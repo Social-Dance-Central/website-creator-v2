@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/public/PublicLanguageContext.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Provide and expose the current page language code via React context so descendant section components can render UI-chrome strings in the correct language.",
+  "confidence": "verified",
+  "reviewed_hash": "899cc097f1f5",
+  "symbols": {
+    "usePublicLanguageCode": {
+      "purpose": "verified",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PublicLanguageContext.tsx" language="tsx" loc="21" blast_radius="medium" current_hash="899cc097f1f5" review_status="unreviewed">
+<file_context path="src/components/public/PublicLanguageContext.tsx" language="tsx" loc="21" blast_radius="medium" current_hash="899cc097f1f5" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provide and expose the current page language code via React context so descendant section components can render UI-chrome strings in the correct language.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] usePublicLanguageCode (line 18, exported) — Returns the current page language code, or "en" outside a provider. [docstring]
+- [fn] usePublicLanguageCode (line 18, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -62,11 +67,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- The context default value is `"en"`. Components that call `usePublicLanguageCode()` outside a provider receive `"en"` — they render correctly in isolation (unit tests, Storybook) without requiring a wrapper.
+- `PublicLanguageProvider` is re-exported directly as the context's `.Provider` (line 15). It is wired into ALL THREE public renderers: `PublicLanding`, `SectionPagePreview`, and `src/pages/SectionPage.tsx`. Any new public renderer must also wrap with `PublicLanguageProvider` or UI-chrome strings will silently fall back to English regardless of page language.
+- The context carries a plain language code string (e.g. `"es"`, `"fr"`), not a locale object. Consumers pass this code to `ui-strings.ts`'s `t()` function to resolve translated UI-chrome strings (e.g. pricing "Most Popular" badge, period labels). Do not change the type to anything other than `string` without updating all consumers.
+- Currently only `PricingSection` consumes `usePublicLanguageCode` for UI-chrome translation. Additional section components that need translated labels should call the same hook.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Line 13 (context default `"en"`): changing the default breaks the contract that components render correctly outside a provider. Do not change to `null` or `undefined` without updating every consumer to handle the falsy case.
+- Line 15 (`PublicLanguageProvider = PublicLanguageContext.Provider`): this is a direct reference — if the context object is ever recreated or renamed, `PublicLanguageProvider` must be re-exported from the new context.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -75,6 +86,9 @@
 - src/components/public/sections/__tests__/PricingSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- No dedicated test file. Covered indirectly via `src/components/public/sections/__tests__/PricingSection.test.tsx` (the only consumer that uses `usePublicLanguageCode`).
+- Run: `npx vitest run src/components/public/sections/__tests__/PricingSection.test.tsx`
+- To test in isolation: render a component that calls `usePublicLanguageCode()` with and without a `<PublicLanguageProvider value="fr">` wrapper and assert the returned string.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
