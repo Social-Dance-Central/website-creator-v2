@@ -85,8 +85,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### scripts/
 
-- graphify.ts — 409 LOC — (no exports)
+- graphify.ts — 32 LOC — (no exports)
 - new-section.ts — 148 LOC — (no exports)
+
+### scripts/graphlib/
+
+- structural.ts — 411 LOC — ROOT, OUT_DIR, ExportEntry, ImportEntry, FileNode, rel, getOrCreate, collectFiles, resolveSpecifier, lineOf, +8 more
 
 ### server/shared/
 
