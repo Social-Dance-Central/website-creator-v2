@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/scan.ts" language="ts" loc="572" blast_radius="medium" current_hash="4f477241f0b7" review_status="unreviewed">
+<file_context path="scripts/graphlib/scan.ts" language="ts" loc="600" blast_radius="medium" current_hash="93722a022055" review_status="unreviewed">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,10 +39,11 @@
 - [fn] ownerIdOf (line 204) — Innermost enclosing top-level declaration that has a symbol node, else the file. [docstring]
 - [fn] declToNodeId (line 228) — Map a resolved declaration to an existing node id (symbol node, class, or file). [docstring]
 - [fn] resolveTargetId (line 266) — Resolve an expression to a repo-internal node id, or null (external / test / same-file). [docstring]
-- [fn] extractFileEdges (line 283, exported) — (purpose not filled) [heuristic]
-- [fn] collectMountPrefixes (line 331) — `app.use("/prefix", …, someRouter)` → mount prefix per router module path. [docstring]
-- [fn] extractEndpoints (line 363, exported) — (purpose not filled) [heuristic]
-- [fn] scanKnowledge (line 485, exported) — (purpose not filled) [heuristic]
+- [fn] resolveDynamicImportBinding (line 291) — Resolve `const { name } = await import("spec")` bindings to `spec::name`. [docstring]
+- [fn] extractFileEdges (line 311, exported) — (purpose not filled) [heuristic]
+- [fn] collectMountPrefixes (line 359) — `app.use("/prefix", …, someRouter)` → mount prefix per router module path. [docstring]
+- [fn] extractEndpoints (line 391, exported) — (purpose not filled) [heuristic]
+- [fn] scanKnowledge (line 513, exported) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -52,6 +53,7 @@
 - -> scripts/graphlib/structural.ts::isTestPath (calls, medium)
 - -> scripts/graphlib/structural.ts::lineOf (calls, medium)
 - -> scripts/graphlib/structural.ts::rel (calls, medium)
+- -> scripts/graphlib/structural.ts::resolveSpecifier (calls, medium)
 - -> scripts/graphlib/shared-state.ts (imports, medium)
 - -> scripts/graphlib/structural.ts (imports, medium)
 - -> scripts/graphlib/types.ts (imports, medium)

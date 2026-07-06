@@ -58,6 +58,7 @@
 - <- scripts/graphlib/prompts.ts::renderPromptFile (calls, medium)
 - <- scripts/graphlib/scan.ts::extractEndpoints (calls, medium)
 - <- scripts/graphlib/scan.ts::extractSymbolNodes (calls, medium)
+- <- scripts/graphlib/scan.ts::resolveDynamicImportBinding (calls, medium)
 - <- scripts/graphlib/scan.ts::resolveTargetId (calls, medium)
 - <- scripts/graphlib/scan.ts::scanKnowledge (calls, medium)
 - <- scripts/graphlib/shared-state.ts::deriveSharedState (calls, medium)

@@ -54,6 +54,7 @@
 - <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx::EnhancedGalleryEditor (calls, medium)
 - <- src/components/editor/section-editors/GalleryEditor.tsx::GalleryEditor (calls, medium)
 - <- src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
+- <- src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
 - <- src/components/editor/shared/VideoUpload.tsx::VideoUpload (calls, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx (imports, medium)

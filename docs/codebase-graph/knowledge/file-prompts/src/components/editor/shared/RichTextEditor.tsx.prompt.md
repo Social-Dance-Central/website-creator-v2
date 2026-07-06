@@ -45,6 +45,7 @@
 - -> src/components/ui/popover.tsx::PopoverTrigger (calls, medium)
 - -> src/components/ui/separator.tsx::Separator (calls, medium)
 - -> src/components/ui/toggle.tsx::Toggle (calls, medium)
+- -> src/lib/media-upload.ts::uploadImage (calls, medium)
 - -> src/components/editor/shared/ColorPickerPopover.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/dropdown-menu.tsx (imports, medium)

@@ -18,7 +18,7 @@
     "typecheck": "tsc -b",
     "size": "size-limit",
     "graph:build": "tsx scripts/graphify.ts",
-    "graph:check": "tsx scripts/graphify.ts && git diff --exit-code -- docs/codebase-graph"
+    "graph:check": "tsx scripts/graphify.ts --check && git diff --exit-code -- docs/codebase-graph && test -z \"$(git status --porcelain -- docs/codebase-graph)\""
   },
   "size-limit": [
     {

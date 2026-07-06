@@ -23,7 +23,7 @@ import ts from "typescript";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { ROOT, isTestPath, lineOf, rel } from "./structural.ts";
+import { ROOT, isTestPath, lineOf, rel, resolveSpecifier } from "./structural.ts";
 import type { StructuralResult } from "./structural.ts";
 import type { KGEdge, KGNode, ScanResult } from "./types.ts";
 import { deriveSharedState } from "./shared-state.ts";
@@ -276,8 +276,36 @@ function resolveTargetId(expr: ts.Node, ctx: ResolveContext, opts?: { allowSameF
   const abs = path.resolve(decl.getSourceFile().fileName);
   if (!ctx.fileSet.has(abs)) return null; // external package / lib
   const declRel = rel(abs);
+  // `const { fn } = await import("./mod")` binds a local BindingElement — chase
+  // the dynamic-import specifier to the real declaring module (lazy worker
+  // handlers, React on-demand imports).
+  if (ts.isBindingElement(decl)) {
+    const viaImport = resolveDynamicImportBinding(decl, abs, ctx);
+    if (viaImport) return viaImport;
+  }
   if ((declRel === ctx.currentRel && !opts?.allowSameFile) || isTestPath(declRel)) return null;
   return declToNodeId(decl, declRel, ctx.names);
+}
+
+/** Resolve `const { name } = await import("spec")` bindings to `spec::name`. */
+function resolveDynamicImportBinding(decl: ts.BindingElement, declAbs: string, ctx: ResolveContext): string | null {
+  const pattern = decl.parent;
+  const vd = pattern.parent;
+  if (!ts.isObjectBindingPattern(pattern) || !ts.isVariableDeclaration(vd) || !vd.initializer) return null;
+  let init: ts.Expression = vd.initializer;
+  if (ts.isAwaitExpression(init)) init = init.expression;
+  if (!ts.isCallExpression(init) || init.expression.kind !== ts.SyntaxKind.ImportKeyword) return null;
+  const arg0 = init.arguments[0];
+  if (arg0 === undefined || !ts.isStringLiteral(arg0)) return null;
+  const targetRel = resolveSpecifier(arg0.text, declAbs, ctx.fileSet);
+  if (!targetRel || targetRel === ctx.currentRel || isTestPath(targetRel)) return null;
+  const name = decl.propertyName && ts.isIdentifier(decl.propertyName)
+    ? decl.propertyName.text
+    : ts.isIdentifier(decl.name)
+      ? decl.name.text
+      : null;
+  if (name !== null && ctx.names.get(targetRel)?.has(name)) return `${targetRel}::${name}`;
+  return targetRel;
 }
 
 export function extractFileEdges(sf: ts.SourceFile, ctx: ResolveContext): KGEdge[] {

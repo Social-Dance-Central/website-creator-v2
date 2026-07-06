@@ -32,6 +32,9 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/worker/jobs/generate-export.ts::handleGenerateExport (calls, medium)
+- -> server/worker/jobs/push-to-github.ts::handlePushToGitHub (calls, medium)
+- -> server/worker/jobs/transcode-video.ts::handleTranscodeVideo (calls, medium)
 - -> server/shared/env.ts (imports, medium)
 - -> server/worker/jobs/generate-export.ts (imports, medium)
 - -> server/worker/jobs/push-to-github.ts (imports, medium)

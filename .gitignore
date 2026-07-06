@@ -9,7 +9,9 @@ coverage
 *.tsbuildinfo
 .DS_Store
 .omc/
-.claude/
+# Ignore local Claude state but keep committed, team-shared skills
+.claude/*
+!.claude/skills/
 oldeditor/node_modules
 oldeditor/dist
 oldeditor/server-dist

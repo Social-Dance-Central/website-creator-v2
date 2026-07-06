@@ -1501,6 +1501,7 @@
   {"source": "src/components/editor/shared/RichTextEditor.tsx::RichTextEditor","target":"src/components/ui/popover.tsx::PopoverTrigger","relationship":"calls","criticality":"medium"},
   {"source": "src/components/editor/shared/RichTextEditor.tsx::RichTextEditor","target":"src/components/ui/separator.tsx::Separator","relationship":"calls","criticality":"medium"},
   {"source": "src/components/editor/shared/RichTextEditor.tsx::RichTextEditor","target":"src/components/ui/toggle.tsx::Toggle","relationship":"calls","criticality":"medium"},
+  {"source": "src/components/editor/shared/RichTextEditor.tsx::RichTextEditor","target":"src/lib/media-upload.ts::uploadImage","relationship":"calls","criticality":"medium"},
   {"source": "src/components/editor/shared/SectionBackgroundEditor.tsx","target":"src/components/editor/shared/ColorField.tsx","relationship":"imports","criticality":"medium"},
   {"source": "src/components/editor/shared/SectionBackgroundEditor.tsx","target":"src/components/editor/shared/DividerSelector.tsx","relationship":"imports","criticality":"medium"},
   {"source": "src/components/editor/shared/SectionBackgroundEditor.tsx","target":"src/components/editor/shared/ImageUpload.tsx","relationship":"imports","criticality":"medium"},

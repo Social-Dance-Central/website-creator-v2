@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/__tests__/scan.test.ts" language="ts" loc="343" blast_radius="low" current_hash="3a9827b6d5f1" review_status="unreviewed" template="light">
+<file_context path="scripts/graphlib/__tests__/scan.test.ts" language="ts" loc="365" blast_radius="low" current_hash="e15942fb06fd" review_status="unreviewed" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

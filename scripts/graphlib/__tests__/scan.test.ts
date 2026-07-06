@@ -53,6 +53,12 @@ const FIXTURE_SOURCES: Record<string, string> = {
     "export const make = () => new Base();",
     "export const Comp = () => { helper(); helper(); return <Widget />; };",
   ].join("\n"),
+  "lazy.ts": [
+    "export const lazyCall = async () => {",
+    '  const { helper } = await import("./util");',
+    "  helper();",
+    "};",
+  ].join("\n"),
   "store.ts": [
     'import { create } from "zustand";',
     'import { createContext } from "react";',
@@ -176,6 +182,22 @@ describe("extractFileEdges", () => {
     expect(edges).toContainEqual({
       source: `${fxPath("consumer.tsx")}::Comp`,
       target: `${fxPath("widget.tsx")}::Widget`,
+      relationship: "calls",
+      criticality: "medium",
+    });
+  });
+
+  it("resolves `const { fn } = await import()` bindings to the declaring module", () => {
+    const relPath = fxPath("lazy.ts");
+    const edges = extractFileEdges(fx.sf("lazy.ts"), {
+      checker: fx.checker,
+      currentRel: relPath,
+      fileSet: fx.fileSet,
+      names: fx.names,
+    });
+    expect(edges).toContainEqual({
+      source: `${relPath}::lazyCall`,
+      target: `${fxPath("util.ts")}::helper`,
       relationship: "calls",
       criticality: "medium",
     });
