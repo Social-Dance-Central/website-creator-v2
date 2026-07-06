@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/panels/DesignPanel.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the Design tab accordion container housing Brand, Themes, Colors, Typography, Animations, Effects, and CTA Effects sub-editors plus the footer-branding toggle.",
+  "confidence": "verified",
+  "reviewed_hash": "370ce5a7a7a6",
+  "symbols": {
+    "DesignPanel": {
+      "purpose": "Top-level accordion container for all visual design sub-editors; writes show_footer_branding to page via storeApi",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/DesignPanel.tsx" language="tsx" loc="142" blast_radius="medium" current_hash="370ce5a7a7a6" review_status="unreviewed">
+<file_context path="src/components/editor/panels/DesignPanel.tsx" language="tsx" loc="142" blast_radius="medium" current_hash="370ce5a7a7a6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the Design tab accordion container housing Brand, Themes, Colors, Typography, Animations, Effects, and CTA Effects sub-editors plus the footer-branding toggle.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] DesignPanel (line 31, exported) — (purpose not filled) [heuristic]
+- [fn] DesignPanel (line 31, exported) — Top-level accordion container for all visual design sub-editors; writes show_footer_branding to page via storeApi [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -77,6 +82,9 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- The only page field written directly by this file is `show_footer_branding` (via `storeApi.getState().updatePage`). All other design fields are delegated to child sub-editors.
+- `show_footer_branding` defaults to `true` when absent (`page.show_footer_branding !== false`).
+- The Accordion opens `brand-media`, `themes`, and `colors` by default; other sections (typography, animations, effects, cta-effects) are collapsed on load.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -90,6 +98,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No tests cover this file directly. Manual verification: open the editor Design tab and confirm all accordion sections render, sub-editors receive page/storeApi props, and toggling the footer-branding switch updates the page in the store.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/panels/seo/SEOScore.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Renders an SVG circular gauge of the overall SEO score plus four category progress bars (title, description, content, technical).",
+  "confidence": "verified",
+  "reviewed_hash": "558ef11a9ca8",
+  "symbols": {
+    "SEOScore": {
+      "purpose": "Display-only widget; accepts a 0-100 score and a breakdown object; uses hard-coded circumference of 220 for the SVG arc.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/SEOScore.tsx" language="tsx" loc="97" blast_radius="medium" current_hash="558ef11a9ca8" review_status="unreviewed">
+<file_context path="src/components/editor/panels/seo/SEOScore.tsx" language="tsx" loc="97" blast_radius="medium" current_hash="558ef11a9ca8" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Renders an SVG circular gauge of the overall SEO score plus four category progress bars (title, description, content, technical).
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SEOScore (line 13, exported) — (purpose not filled) [heuristic]
+- [fn] SEOScore (line 13, exported) — Display-only widget; accepts a 0-100 score and a breakdown object; uses hard-coded circumference of 220 for the SVG arc. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -53,11 +58,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Each of the four breakdown categories has a max of 25 pts (total = 100). The circumference constant (220) used for the SVG arc dash calculation must match the circle geometry (r=35, viewBox 80×80); if radius changes, circumference must be recalculated (2πr ≈ 219.9). Color thresholds: ≥80 green, ≥60 yellow, ≥40 orange, <40 red.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 35–58: The hard-coded `circumference = 220` must stay in sync with `r="35"` on the SVG circle; mismatches silently break the arc fill. The `strokeDasharray` calculation uses `(score / 100) * circumference` — circumference is not 2πr exactly (2π×35 ≈ 219.9) which introduces a tiny rounding gap at score=100.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -66,6 +73,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No dedicated test file. Covered indirectly via SEOScorePanel tests: `npx vitest run src/components/editor/panels/seo/__tests__/SEOScorePanel.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

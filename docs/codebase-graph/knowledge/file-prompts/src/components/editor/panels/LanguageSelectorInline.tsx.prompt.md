@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/panels/LanguageSelectorInline.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the Content-tab editing-language switcher with per-language buttons and a 'Copy from default' shortcut to seed a new translation.",
+  "confidence": "verified",
+  "reviewed_hash": "9c47ad92ba8a",
+  "symbols": {
+    "LanguageSelectorInline": {
+      "purpose": "Inline language picker sourcing active language from EditorLanguageContext; returns null when only one language enabled; copy-from-default writes translations only (never top-level page fields)",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/LanguageSelectorInline.tsx" language="tsx" loc="105" blast_radius="medium" current_hash="9c47ad92ba8a" review_status="unreviewed">
+<file_context path="src/components/editor/panels/LanguageSelectorInline.tsx" language="tsx" loc="105" blast_radius="medium" current_hash="9c47ad92ba8a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the Content-tab editing-language switcher with per-language buttons and a 'Copy from default' shortcut to seed a new translation.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] LanguageSelectorInline (line 22, exported) — (purpose not filled) [heuristic]
+- [fn] LanguageSelectorInline (line 22, exported) — Inline language picker sourcing active language from EditorLanguageContext; returns null when only one language enabled; copy-from-default writes translations only (never top-level page fields) [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -65,6 +70,10 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Returns `null` (renders nothing) when `enabledLanguages.length <= 1` — never shows a single-language selector.
+- Active language state lives solely in `EditorLanguageContext`; this component only calls `setLanguage()` — it never writes language configuration to the page store itself.
+- "Copy from default" (`handleCopyFromDefault`) calls `copyFromDefault(page)` from the context and persists only `{ translations: updatedPage.translations }` — it never overwrites top-level page fields. The default language's content in translations is never written (copies go into `translations[targetLang]` only).
+- Default language resolved as `page.default_language ?? "en"`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -78,6 +87,8 @@
 - src/components/editor/panels/__tests__/LanguageSelectorInline.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Test file: `src/components/editor/panels/__tests__/LanguageSelectorInline.test.tsx`
+Run: `npx vitest run src/components/editor/panels/__tests__/LanguageSelectorInline.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

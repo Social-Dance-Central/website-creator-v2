@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/section-editors/HtmlBlockEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the editor panel for html-block sections, writing title, htmlContent, and htmlBlockAlignment content fields.",
+  "confidence": "verified",
+  "reviewed_hash": "1ec37e00e4d7",
+  "symbols": {
+    "HtmlBlockEditor": {
+      "purpose": "verified",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/HtmlBlockEditor.tsx" language="tsx" loc="83" blast_radius="medium" current_hash="1ec37e00e4d7" review_status="unreviewed">
+<file_context path="src/components/editor/section-editors/HtmlBlockEditor.tsx" language="tsx" loc="83" blast_radius="medium" current_hash="1ec37e00e4d7" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the editor panel for html-block sections, writing title, htmlContent, and htmlBlockAlignment content fields.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] HtmlBlockEditor (line 24, exported) — (purpose not filled) [heuristic]
+- [fn] HtmlBlockEditor (line 24, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -62,11 +67,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Writes three content fields: `title` (optional string), `htmlContent` (raw HTML string), and `htmlBlockAlignment` ("none"|"left"|"center"|"right"). Paired renderer: `src/components/public/sections/HtmlBlockSection.tsx`, which passes `htmlContent` through `SafeHtml` with shadow-DOM isolation — `<style>` tags inside the blob are scoped to a shadow root so they cannot bleed into the page. Iframes are allowlisted to trusted providers only (Eventbrite, YouTube, Vimeo, Google Maps); all others are stripped by the sanitiser. The editor itself shows a security warning banner and blocks keyboard shortcuts from propagating out of the textarea via `onKeyDown stopPropagation`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 27 (alignment defaulting): the conditional only checks "none"|"left"|"right" — "center" is the fallback for any unrecognised value including undefined, which is intentional but non-obvious. Lines 56–57 (onKeyDown stopPropagation): removing this breaks editor keyboard shortcut isolation when typing in the textarea.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -75,6 +82,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No dedicated test file. Manual: open the editor panel for an html-block section, paste an iframe embed, confirm alignment radio changes propagate, confirm the security warning banner is visible.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

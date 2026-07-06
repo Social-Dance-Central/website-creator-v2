@@ -4,29 +4,35 @@
 ```json
 {
   "path": "src/components/editor/panels/BrandMediaEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Renders the Brand sub-panel in the Design tab with logo upload and logo alt-text fields, writing page.logo and page.logo_alt via EditorStoreApi.",
+  "confidence": "verified",
+  "reviewed_hash": "70d6a4547a38",
+  "symbols": {
+    "BrandMediaEditor": {
+      "purpose": "Design-tab sub-panel component that provides logo image upload and alt-text input, persisting changes to the page record via storeApi.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/BrandMediaEditor.tsx" language="tsx" loc="49" blast_radius="medium" current_hash="70d6a4547a38" review_status="unreviewed">
+<file_context path="src/components/editor/panels/BrandMediaEditor.tsx" language="tsx" loc="49" blast_radius="medium" current_hash="70d6a4547a38" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Renders the Brand sub-panel in the Design tab with logo upload and logo alt-text fields, writing page.logo and page.logo_alt via EditorStoreApi.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Hero background media (image/video) was moved to the Content tab's Hero Media section. This panel is intentionally scoped to logo only. The `logo_alt` field placeholder falls back to `page.title` for a sensible default.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] BrandMediaEditor (line 19, exported) — (purpose not filled) [heuristic]
+- [fn] BrandMediaEditor (line 19, exported) — Design-tab sub-panel component that provides logo image upload and alt-text input, persisting changes to the page record via storeApi. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -60,11 +66,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Writes page fields: `logo` (URL string) and `logo_alt` (string). Both updates use `storeApi.getState().updatePage(...)`. The ImageUpload component returns a URL on successful upload; an empty string is passed as the current value when `page.logo` is null/undefined (line 29).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+(none)
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -73,6 +81,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests cover this file. Manual check: open the Design tab → Brand section in the editor, upload a logo and confirm `page.logo` updates in the store; set alt text and confirm `page.logo_alt` updates.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

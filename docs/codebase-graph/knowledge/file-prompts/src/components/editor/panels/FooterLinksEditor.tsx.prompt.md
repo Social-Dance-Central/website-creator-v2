@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/panels/FooterLinksEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Manage the page footer_links array, allowing add/remove/edit of external URL or internal page links with label and target fields.",
+  "confidence": "verified",
+  "reviewed_hash": "4ad17e04942a",
+  "symbols": {
+    "FooterLinksEditor": {
+      "purpose": "CRUD editor for footer_links; resolves internal link targets from sections with navigation_mode='page' and a page_slug; resets target when link type changes",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/FooterLinksEditor.tsx" language="tsx" loc="179" blast_radius="medium" current_hash="4ad17e04942a" review_status="unreviewed">
+<file_context path="src/components/editor/panels/FooterLinksEditor.tsx" language="tsx" loc="179" blast_radius="medium" current_hash="4ad17e04942a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Manage the page footer_links array, allowing add/remove/edit of external URL or internal page links with label and target fields.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] FooterLinksEditor (line 27, exported) — (purpose not filled) [heuristic]
+- [fn] FooterLinksEditor (line 27, exported) — CRUD editor for footer_links; resolves internal link targets from sections with navigation_mode='page' and a page_slug; resets target when link type changes [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -68,6 +73,10 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Writes only `footer_links` (type `FooterLink[]`) to the page via `storeApi.getState().updatePage`.
+- When link type changes from "url" to "internal" (or vice versa), `target` is reset to `""` to avoid stale values.
+- Internal page targets are resolved from `page.sections` filtered to `navigation_mode === "page"` with a non-empty `page_slug`; stored as `page_slug` value (or `section-{id}` fallback).
+- `footer_links` defaults to `[]` when absent from page.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -82,6 +91,8 @@
 - src/components/editor/panels/__tests__/LinkEditors.a11y.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Test files: `src/components/editor/panels/__tests__/FooterLinksEditor.test.tsx`, `src/components/editor/panels/__tests__/LinkEditors.a11y.test.tsx`
+Run: `npx vitest run src/components/editor/panels/__tests__/FooterLinksEditor.test.tsx src/components/editor/panels/__tests__/LinkEditors.a11y.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

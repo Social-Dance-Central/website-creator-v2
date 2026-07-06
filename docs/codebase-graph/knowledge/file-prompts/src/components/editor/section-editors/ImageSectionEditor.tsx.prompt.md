@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/section-editors/ImageSectionEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the editor panel for image sections, writing image, caption, altText, linkType, and linkTarget content fields.",
+  "confidence": "verified",
+  "reviewed_hash": "55a75de6d480",
+  "symbols": {
+    "ImageSectionEditor": {
+      "purpose": "verified",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/ImageSectionEditor.tsx" language="tsx" loc="119" blast_radius="medium" current_hash="55a75de6d480" review_status="unreviewed">
+<file_context path="src/components/editor/section-editors/ImageSectionEditor.tsx" language="tsx" loc="119" blast_radius="medium" current_hash="55a75de6d480" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the editor panel for image sections, writing image, caption, altText, linkType, and linkTarget content fields.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ImageSectionEditor (line 16, exported) — (purpose not filled) [heuristic]
+- [fn] ImageSectionEditor (line 16, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -62,11 +67,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Writes five content fields: `image` (URL string via ImageUpload), `caption` (optional string), `altText` (string), `linkType` ("url"|"whatsapp"|"scroll"|undefined), and `linkTarget` (string|undefined). When linkType is cleared (NO_LINK sentinel "none"), both `linkType` and `linkTarget` are set to `undefined` to avoid stale orphaned values. For `scroll` type, `linkTarget` stores the section UUID and a `sections` prop list is used to resolve labels in the Select display. Paired renderer: `src/components/public/sections/ImageSection.tsx`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 25–30 (handleLinkTypeChange): clears both linkType and linkTarget when set to NO_LINK or null — intentional to avoid stale linkTarget, but means switching back from "scroll" loses the previously selected section. Lines 80–100 (scroll+sections branch): the SelectValue render-prop `(v) =>` resolves a UUID to a label; this is a base-ui-specific pattern that breaks if the Select component is swapped.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -75,6 +82,7 @@
 - src/components/editor/section-editors/__tests__/ImageSectionEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Test file: `src/components/editor/section-editors/__tests__/ImageSectionEditor.test.tsx`. Run: `npx vitest run src/components/editor/section-editors/__tests__/ImageSectionEditor.test.tsx`. Verify: image upload sets `image` field; link type selector clears both fields when set to "No link"; scroll type shows section dropdown instead of text input.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

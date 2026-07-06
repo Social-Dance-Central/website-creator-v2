@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/panels/seo/SEOChecklist.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Renders a pass/fail/warning checklist of SEO criteria as a styled icon+label list.",
+  "confidence": "verified",
+  "reviewed_hash": "e919a63cd8f3",
+  "symbols": {
+    "SEOChecklist": {
+      "purpose": "Pure display component; accepts pre-computed ChecklistItem array and renders status icons with hint text.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/SEOChecklist.tsx" language="tsx" loc="51" blast_radius="medium" current_hash="e919a63cd8f3" review_status="unreviewed">
+<file_context path="src/components/editor/panels/seo/SEOChecklist.tsx" language="tsx" loc="51" blast_radius="medium" current_hash="e919a63cd8f3" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Renders a pass/fail/warning checklist of SEO criteria as a styled icon+label list.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SEOChecklist (line 13, exported) — (purpose not filled) [heuristic]
+- [fn] SEOChecklist (line 13, exported) — Pure display component; accepts pre-computed ChecklistItem array and renders status icons with hint text. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -52,6 +57,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Pure display component — receives a pre-scored `ChecklistItem[]` from SEOScorePanel and renders it; has no state and performs no scoring itself. Hints are shown only when `status !== "pass"`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -65,6 +71,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No dedicated test file. Covered indirectly via SEOScorePanel tests: `npx vitest run src/components/editor/panels/seo/__tests__/SEOScorePanel.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

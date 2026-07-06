@@ -4,29 +4,35 @@
 ```json
 {
   "path": "src/components/editor/panels/BlogPanel.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Renders the Blog tab panel listing all posts for a page with create, publish/unpublish, and delete actions, delegating to BlogPostEditor for editing.",
+  "confidence": "verified",
+  "reviewed_hash": "d970f90a4386",
+  "symbols": {
+    "BlogPanel": {
+      "purpose": "Tab panel component that fetches, lists, and manages blog posts for a given pageId, mounting BlogPostEditor inline for create/edit flows.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/BlogPanel.tsx" language="tsx" loc="195" blast_radius="medium" current_hash="d970f90a4386" review_status="unreviewed">
+<file_context path="src/components/editor/panels/BlogPanel.tsx" language="tsx" loc="195" blast_radius="medium" current_hash="d970f90a4386" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Renders the Blog tab panel listing all posts for a page with create, publish/unpublish, and delete actions, delegating to BlogPostEditor for editing.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+State machine for the panel view: `editingPost === null` shows the list, `"new"` creates a new post, and a `BlogPost` object edits an existing one. The component owns no EditorStore state — all mutations go directly to Supabase via `saveBlogPost` / `deleteBlogPost` / `fetchBlogPosts`.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] BlogPanel (line 33, exported) — (purpose not filled) [heuristic]
+- [fn] BlogPanel (line 33, exported) — Tab panel component that fetches, lists, and manages blog posts for a given pageId, mounting BlogPostEditor inline for create/edit flows. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -76,11 +82,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Does not write to the EditorStore or Page record. Blog post data flows exclusively through `src/lib/supabase/queries.ts` (`fetchBlogPosts`, `saveBlogPost`, `deleteBlogPost`). The `published_at` field is set to the current ISO timestamp on publish and to `null` on unpublish (line 52–53). On successful save, the local `posts` list is updated optimistically without re-fetching from Supabase.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 49–63: `handleTogglePublish` performs an optimistic local update before confirming success — if `saveBlogPost` returns false, the UI is reverted via toast error but the state array is NOT rolled back (the updated object was already spliced in at line 57 inside the `if (ok)` branch, so the rollback is correct). Verify this branch stays inside the `if (ok)` guard on any refactor.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -89,6 +97,7 @@
 - src/components/editor/panels/__tests__/BlogPanel.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run src/components/editor/panels/__tests__/BlogPanel.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

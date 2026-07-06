@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/panels/seo/SERPPreview.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Renders a Google Search Result snippet mockup with live character-count indicators for title (60-char) and description (160-char) limits.",
+  "confidence": "verified",
+  "reviewed_hash": "708762d1da6f",
+  "symbols": {
+    "SERPPreview": {
+      "purpose": "Pure display component; truncates title at 57+… and description at 157+… to match Google's displayed limits; shows canonical URL with favicon or an amber prompt when URL is absent.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/SERPPreview.tsx" language="tsx" loc="97" blast_radius="medium" current_hash="708762d1da6f" review_status="unreviewed">
+<file_context path="src/components/editor/panels/seo/SERPPreview.tsx" language="tsx" loc="97" blast_radius="medium" current_hash="708762d1da6f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Renders a Google Search Result snippet mockup with live character-count indicators for title (60-char) and description (160-char) limits.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SERPPreview (line 10, exported) — (purpose not filled) [heuristic]
+- [fn] SERPPreview (line 10, exported) — Pure display component; truncates title at 57+… and description at 157+… to match Google's displayed limits; shows canonical URL with favicon or an amber prompt when URL is absent. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -52,11 +57,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Title truncated at 57 chars (appends "...") to stay within Google's ~60-char display limit; description at 157 chars (appends "...") for the 160-char limit. Character-count badges are coloured green (in-range), red (over), or yellow (under). When `url` is undefined or blank, a favicon/URL row is replaced with an amber prompt instructing the user to set a canonical URL.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 22–29: truncation thresholds (57/157) are hard-coded approximations of Google's pixel-based limits — if the thresholds change, update both the truncation slice and the character-count colour logic (lines 66–90) consistently.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -65,6 +72,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No dedicated test file. Covered indirectly via SEOScorePanel tests: `npx vitest run src/components/editor/panels/seo/__tests__/SEOScorePanel.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

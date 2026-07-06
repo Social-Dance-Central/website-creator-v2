@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/panels/LanguageEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Manage enabled languages and default language for the page, and embed LanguageSwitcherAppearance when more than one language is active.",
+  "confidence": "verified",
+  "reviewed_hash": "2e93f64d9566",
+  "symbols": {
+    "LanguageEditor": {
+      "purpose": "Collapsible panel for adding/removing enabled_languages and changing default_language; removing a language purges its translations key and switches editor context to default",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/LanguageEditor.tsx" language="tsx" loc="218" blast_radius="medium" current_hash="2e93f64d9566" review_status="unreviewed">
+<file_context path="src/components/editor/panels/LanguageEditor.tsx" language="tsx" loc="218" blast_radius="medium" current_hash="2e93f64d9566" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Manage enabled languages and default language for the page, and embed LanguageSwitcherAppearance when more than one language is active.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] LanguageEditor (line 45, exported) — (purpose not filled) [heuristic]
+- [fn] LanguageEditor (line 45, exported) — Collapsible panel for adding/removing enabled_languages and changing default_language; removing a language purges its translations key and switches editor context to default [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -84,11 +89,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Adding a language writes `enabled_languages` (appending the new code) to the page; the default language is never changed by this action.
+- Removing a language: (1) filters it from `enabled_languages`, (2) purges its key from `page.translations` (so translations[langCode] is deleted), (3) if the active editor language equals the removed code, `setLanguage(defaultLanguage)` is called to reset the context. The default language is protected — the remove button is not shown for it.
+- `handleSetDefault` writes only `default_language`; it does not move translations or alter `enabled_languages`.
+- `LanguageSwitcherAppearance` is only rendered when `enabledLanguages.length > 1`.
+- Default language resolved as `page.default_language ?? "en"`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 70-80 (handleRemove): destructive — purges all translations for the removed language with no undo. The AlertDialog guard is the only safeguard.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -97,6 +108,8 @@
 - src/components/editor/panels/__tests__/LanguageEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Test file: `src/components/editor/panels/__tests__/LanguageEditor.test.tsx`
+Run: `npx vitest run src/components/editor/panels/__tests__/LanguageEditor.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

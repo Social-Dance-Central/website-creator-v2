@@ -4,32 +4,50 @@
 ```json
 {
   "path": "src/components/editor/panels/CTAEffectsEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Renders CTA button style controls (solid/outline/gradient), gradient direction and colors, with a live preview button that mirrors the public site rendering.",
+  "confidence": "verified",
+  "reviewed_hash": "69f21115a4a6",
+  "symbols": {
+    "CTAEffectsEditor": {
+      "purpose": "Design-tab panel component that exposes button style, gradient direction, and gradient color pickers with a live preview.",
+      "confidence": "verified"
+    },
+    "getBorderRadiusValue": {
+      "purpose": "Maps a border-radius token string (none/small/medium/large) to a CSS pixel value for the preview button.",
+      "confidence": "verified"
+    },
+    "getButtonPreviewStyle": {
+      "purpose": "Resolves the inline style object for the preview button based on the page's button_style, color_accent, color_button_text, and gradient fields.",
+      "confidence": "verified"
+    },
+    "gradientCss": {
+      "purpose": "Produces a CSS gradient string mirroring use-public-styles.getGradientStyle for consistent preview/site parity.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/CTAEffectsEditor.tsx" language="tsx" loc="148" blast_radius="medium" current_hash="69f21115a4a6" review_status="unreviewed">
+<file_context path="src/components/editor/panels/CTAEffectsEditor.tsx" language="tsx" loc="148" blast_radius="medium" current_hash="69f21115a4a6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Renders CTA button style controls (solid/outline/gradient), gradient direction and colors, with a live preview button that mirrors the public site rendering.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+`gradientCss` intentionally duplicates the logic from `use-public-styles.getGradientStyle` so the preview button matches site rendering without importing from the public layer. If gradient logic changes in the public hook, this function must be updated in sync.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getBorderRadiusValue (line 28) — (purpose not filled) [heuristic]
-- [fn] gradientCss (line 39) — Mirrors use-public-styles.getGradientStyle so the preview matches the site. [docstring]
-- [fn] getButtonPreviewStyle (line 50) — Resolves the preview button style from the page's CTA settings. [docstring]
-- [fn] CTAEffectsEditor (line 66, exported) — (purpose not filled) [heuristic]
+- [fn] getBorderRadiusValue (line 28) — Maps a border-radius token string (none/small/medium/large) to a CSS pixel value for the preview button. [verified]
+- [fn] gradientCss (line 39) — Produces a CSS gradient string mirroring use-public-styles.getGradientStyle for consistent preview/site parity. [verified]
+- [fn] getButtonPreviewStyle (line 50) — Resolves the inline style object for the preview button based on the page's button_style, color_accent, color_button_text, and gradient fields. [verified]
+- [fn] CTAEffectsEditor (line 66, exported) — Design-tab panel component that exposes button style, gradient direction, and gradient color pickers with a live preview. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -69,11 +87,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Writes page fields: `button_style`, `gradient_direction`, `button_gradient_start`, `button_gradient_end`. Does NOT write `color_accent` or `color_button_text` — those are set in ColorsEditor and only read here for preview. The gradient color pickers use `color_primary` and `color_gradient_end` as default values but write to the dedicated `button_gradient_start` / `button_gradient_end` columns. Preview border radius is read from `card_border_radius` (set in EffectsEditor), not a CTA-specific field.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 39–47: `gradientCss` is a manual copy of `use-public-styles.getGradientStyle`. Drift between these two functions will cause the preview to visually diverge from the published page. Line 139: preview border radius reads `card_border_radius` — this is the card radius token shared with section cards, not a dedicated button radius token; if button and card radii are ever decoupled, a new field and this read will need updating.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -82,6 +102,7 @@
 - src/components/editor/panels/__tests__/CTAEffectsEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run src/components/editor/panels/__tests__/CTAEffectsEditor.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

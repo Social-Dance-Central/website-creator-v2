@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/section-editors/CountdownEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the editor panel for countdown sections, writing target date/time, expired message, display style, and alignment into section content.",
+  "confidence": "verified",
+  "reviewed_hash": "403fc61d9940",
+  "symbols": {
+    "CountdownEditor": {
+      "purpose": "Default-exported editor component for the countdown section type.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/CountdownEditor.tsx" language="tsx" loc="120" blast_radius="medium" current_hash="403fc61d9940" review_status="unreviewed">
+<file_context path="src/components/editor/section-editors/CountdownEditor.tsx" language="tsx" loc="120" blast_radius="medium" current_hash="403fc61d9940" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the editor panel for countdown sections, writing target date/time, expired message, display style, and alignment into section content.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] CountdownEditor (line 30, exported) — (purpose not filled) [heuristic]
+- [fn] CountdownEditor (line 30, exported) — Default-exported editor component for the countdown section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -59,11 +64,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Writes content fields: `countdownTargetDate` (string, ISO date), `countdownTargetTime` (string HH:MM, default "00:00"), `countdownExpiredText` (string), `countdownStyle` (one of: cards|simple|flip|minimal|circles|underline, default "cards"), `countdownAlignment` (left|center|right, default "center"). Paired public renderer: `CountdownSection` (src/components/public/sections/CountdownSection.tsx). All fields default-guarded at read time so missing keys never crash.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Line 34: style fallback — only the six explicit literals are accepted; any new style variant must be added to both the STYLES array and the type union or it silently falls back to "cards".
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -72,6 +79,7 @@
 - src/components/editor/section-editors/__tests__/CountdownEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+npx vitest run src/components/editor/section-editors/__tests__/CountdownEditor.test.tsx
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

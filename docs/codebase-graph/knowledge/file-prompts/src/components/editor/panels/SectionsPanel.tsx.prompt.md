@@ -4,30 +4,40 @@
 ```json
 {
   "path": "src/components/editor/panels/SectionsPanel.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the editor's Sections tab: drag-and-drop sortable section list with per-section inline editor, visibility toggle, type/layout selectors, Import JSON, and Export JSON.",
+  "confidence": "verified",
+  "reviewed_hash": "a676d2ab5c45",
+  "symbols": {
+    "SectionsPanel": {
+      "purpose": "Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list.",
+      "confidence": "verified"
+    },
+    "SortableSectionCard": {
+      "purpose": "Inner sortable card rendering one section's controls (label, type, layout, background, content editor, navigation badge, up/down arrows).",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" loc="1022" blast_radius="medium" current_hash="a676d2ab5c45" review_status="unreviewed">
+<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" loc="1022" blast_radius="medium" current_hash="a676d2ab5c45" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the editor's Sections tab: drag-and-drop sortable section list with per-section inline editor, visibility toggle, type/layout selectors, Import JSON, and Export JSON.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Known god-file (improvement-plan C1). SortableSectionCard is the inner workhorse (~570 LOC); SectionsPanel is the outer shell (~310 LOC). Both live in the same file because they share tight prop contracts and no other consumer needs either in isolation.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SortableSectionCard (line 138) — (purpose not filled) [heuristic]
-- [fn] SectionsPanel (line 712, exported) — (purpose not filled) [heuristic]
+- [fn] SortableSectionCard (line 138) — Inner sortable card rendering one section's controls (label, type, layout, background, content editor, navigation badge, up/down arrows). [verified]
+- [fn] SectionsPanel (line 712, exported) — Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -95,11 +105,23 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Import JSON contract: `parseSectionsFromJson` expects `{version:1, sections:[]}` shape; imported sections are appended (not replaced) with sort_order = existing.length + i.
+- `section.label` is the editable heading shown in the card title Input — it is NOT `section.content.title`; callers of Import JSON must populate `label` not `content.title` for the panel header to reflect the section name.
+- Non-default language content writes ONLY to `page.translations` (via `updateSectionTranslation`); it never touches `section.content` so the default language content is always preserved.
+- Background fields (background_type, background_color, gradient_start, etc.) live on the section root, NOT in `section.content`; `handleBackgroundChange` calls `updateSection` (root write), `handleContentChange` calls `updateSectionContent` (content write) — mixing these up is a silent no-op bug.
+- Page-filter select values are namespaced with the `page:` prefix (PAGE_FILTER_PREFIX constant) so a user page slug of "all" or "main" can never collide with the built-in filter sentinels.
+- DnD `handleDragEnd` reorders against the FULL section list (`storeApi.getState().page.sections`), not the filtered visible list, to preserve the global order when a filter is active.
+- Up/down arrows operate on `visibleSectionIds` (filtered list), so move targets are relative to what is currently shown, not global neighbours.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 1–708 (SortableSectionCard): God-file C1. Any edit here touches section content, background, navigation, type-change confirmation, and translation routing simultaneously — high regression surface.
+- Lines 176–191 (handleContentChange): Translation branching — the `isDefaultLanguage` guard is load-bearing; removing or inverting it would silently corrupt default content when editing a secondary language.
+- Lines 825–845 (handleImportFile): Import appends (merge), not replaces; the `parseSectionsFromJson` parser is the sole validation gate — invalid JSON surfaces as a toast error only, no schema enforcement beyond what the parser does.
+- Lines 860–878 (handleDragEnd): Reorders against the full store snapshot (not React state) to avoid stale-closure bugs — do not switch to local `sections` state here.
+- Line 364 (`useUIStore.getState().setPreviewSlug`): Direct singleton call inside a JSX onClick — bypasses React data flow; changing the ui-store shape breaks this silently.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -108,6 +130,11 @@
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Test file: `src/components/editor/panels/__tests__/SectionsPanel.test.tsx`
+- Run: `npx vitest run src/components/editor/panels/__tests__/SectionsPanel.test.tsx`
+- Heavy mocks: RichTextEditor, ColorPickerPopover, SectionEditorRegistry, SectionBackgroundEditor, NavigationModeSelector, AddSectionDialog, useEffectiveColors, sonner/toast.
+- Store seeded via `createEditorStore()` directly (no MSW).
+- DnD interactions are NOT covered by tests (dnd-kit requires pointer events not supported in jsdom); test coverage is limited to render, visibility toggle, type select, and Import/Export button presence.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

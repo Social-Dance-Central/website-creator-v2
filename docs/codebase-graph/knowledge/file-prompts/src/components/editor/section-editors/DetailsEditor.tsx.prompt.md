@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/components/editor/section-editors/DetailsEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the editor panel for event-details sections, writing dance styles, instructors, DJs, dress code, and custom detail pairs into section content.",
+  "confidence": "verified",
+  "reviewed_hash": "687c7dacaab8",
+  "symbols": {
+    "DetailsEditor": {
+      "purpose": "Default-exported editor component for the details section type.",
+      "confidence": "verified"
+    },
+    "StringList": {
+      "purpose": "Internal reusable controlled list widget for adding/removing string items.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/DetailsEditor.tsx" language="tsx" loc="157" blast_radius="medium" current_hash="687c7dacaab8" review_status="unreviewed">
+<file_context path="src/components/editor/section-editors/DetailsEditor.tsx" language="tsx" loc="157" blast_radius="medium" current_hash="687c7dacaab8" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the editor panel for event-details sections, writing dance styles, instructors, DJs, dress code, and custom detail pairs into section content.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +35,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] StringList (line 18) — (purpose not filled) [heuristic]
-- [fn] DetailsEditor (line 65, exported) — (purpose not filled) [heuristic]
+- [fn] StringList (line 18) — Internal reusable controlled list widget for adding/removing string items. [verified]
+- [fn] DetailsEditor (line 65, exported) — Default-exported editor component for the details section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -59,11 +68,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Writes content fields: `danceStyles` (string[]), `instructors` (string[]), `djs` (string[]), `dressCode` (string), `customDetails` (array of {title, description}). Paired public renderer: `DetailsSection` (src/components/public/sections/DetailsSection.tsx). All arrays default to [] and strings to "" when missing so the editor is safe to mount on an empty content object.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+(none)
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -72,6 +83,7 @@
 - src/components/editor/section-editors/__tests__/DetailsEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+npx vitest run src/components/editor/section-editors/__tests__/DetailsEditor.test.tsx
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

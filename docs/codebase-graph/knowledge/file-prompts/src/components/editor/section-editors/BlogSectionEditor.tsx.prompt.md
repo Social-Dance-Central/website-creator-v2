@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/section-editors/BlogSectionEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Edits blog-section display settings, writing content.title, content.blogLayout, content.postCount, and content.showViewAll consumed by BlogSection renderer.",
+  "confidence": "verified",
+  "reviewed_hash": "16d317ef672d",
+  "symbols": {
+    "BlogSectionEditor": {
+      "purpose": "Configuration-only editor (posts managed in Blog tab); controls section title, layout mode (grid/list/featured), post count (1–50), and View All toggle.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/BlogSectionEditor.tsx" language="tsx" loc="81" blast_radius="medium" current_hash="16d317ef672d" review_status="unreviewed">
+<file_context path="src/components/editor/section-editors/BlogSectionEditor.tsx" language="tsx" loc="81" blast_radius="medium" current_hash="16d317ef672d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Edits blog-section display settings, writing content.title, content.blogLayout, content.postCount, and content.showViewAll consumed by BlogSection renderer.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] BlogSectionEditor (line 12, exported) — (purpose not filled) [heuristic]
+- [fn] BlogSectionEditor (line 12, exported) — Configuration-only editor (posts managed in Blog tab); controls section title, layout mode (grid/list/featured), post count (1–50), and View All toggle. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -62,11 +67,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Writes `content.title` (string), `content.blogLayout` ("grid"|"list"|"featured"), `content.postCount` (number ≥1), and `content.showViewAll` (boolean) via `onContentChange`. Paired renderer: `src/components/public/sections/BlogSection.tsx`, which reads the same four fields from `section.content`. Note: `postCount` is written by this editor but the current BlogSection renderer does not yet slice posts by `postCount` — it reads all posts from `content.posts`; the field is reserved for future Supabase integration. `showViewAll` defaults to `true` in the renderer via `content.showViewAll !== false` (not a boolean cast), so any truthy non-false value shows the button.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 61–64: `postCount` is only saved when `parseInt` succeeds and the value is ≥1 — entering 0 or a non-number is silently ignored, leaving the previous value in state. The `featured` layout in the renderer only activates when `posts.length >= 3`; editing this editor's layout to "featured" with fewer posts silently falls back to "grid" in the renderer.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -75,6 +82,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No dedicated test file. Manual test: set layout to "featured" with <3 posts and confirm renderer falls back to grid.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

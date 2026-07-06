@@ -52,11 +52,16 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Purely presentational: accepts pre-computed `occurrences` and `density` props; does NO text scanning or keyword detection itself. All analysis logic lives in the parent (SEOScorePanel).
+- Density thresholds: < 0.5% = Low (yellow), > 3% = High (red), 0.5–3% = Optimal (green). These are hard-coded constants with no configuration.
+- When `keyword` is falsy (empty string, null, undefined) the component renders an empty-state prompt and does NOT render the analysis grid — early return guards this.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 28–34 (`getDensityStatus`): Hard-coded density thresholds (0.5 / 3.0) — any change here changes the UX signal for all users. No tests exercise the boundary values.
+- `occurrences` interface is fixed to four boolean fields (title, description, heroTitle, tagline); adding a new location check requires updating both this component's props interface and SEOScorePanel's computation.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

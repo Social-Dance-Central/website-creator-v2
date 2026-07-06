@@ -62,11 +62,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Writes exactly two page fields: `font_heading` and `font_body`. No other page fields are touched.
+- Default values are applied at read time via nullish coalescing (`page.font_heading ?? "Outfit"`, `page.font_body ?? "Inter"`) — the page fields may be null/undefined; the component always shows a valid font name.
+- `updatePage({ font_heading: v ?? undefined })` pattern: if the Select emits an empty string (cleared), it is coerced to undefined rather than persisting an empty string — keeps the page field cleanly absent when unset.
+- Font lists (HEADING_FONTS, BODY_FONTS) are static — adding a new font requires editing this file and ensuring the font is loaded via the public renderer's Google Fonts import.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 68–83 / 91–108 (font Selects): Font preview in SelectItems uses `style={{ fontFamily: f.value }}` inline — these fonts only render correctly in the editor if they are loaded (e.g. via a `<link>` to Google Fonts). If the font load fails silently, the preview falls back to the browser default with no error.
+- Lines 127–140 (Popular Pairings): Each pairing button calls `updatePage` with both `font_heading` and `font_body` simultaneously — a single click replaces both fields with no confirmation.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

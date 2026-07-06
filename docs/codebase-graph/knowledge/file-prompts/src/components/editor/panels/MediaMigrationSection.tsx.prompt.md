@@ -4,21 +4,33 @@
 ```json
 {
   "path": "src/components/editor/panels/MediaMigrationSection.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
-  "edges_extra": [],
+  "purpose": "Scan a page for external media URLs, migrate them to Cloudflare R2 via POST /api/v1/migrate-media-to-r2, and rewrite all page URL references; also repairs stale R2 URL prefixes via /api/v1/health.",
+  "confidence": "verified",
+  "reviewed_hash": "b051bc89526e",
+  "symbols": {
+    "MediaMigrationSection": {
+      "purpose": "Admin panel card orchestrating external-media scan, R2 migration (POST /api/v1/migrate-media-to-r2), URL rewrite across full serialized page JSON, and stale-prefix repair via /api/v1/health",
+      "confidence": "verified"
+    }
+  },
+  "edges_extra": [
+    {
+      "target": "server/web/routes/media.ts",
+      "relationship": "calls",
+      "criticality": "high",
+      "note": "POSTs to /api/v1/migrate-media-to-r2 handled by this server route"
+    }
+  ],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/MediaMigrationSection.tsx" language="tsx" loc="279" blast_radius="medium" current_hash="b051bc89526e" review_status="unreviewed">
+<file_context path="src/components/editor/panels/MediaMigrationSection.tsx" language="tsx" loc="279" blast_radius="medium" current_hash="b051bc89526e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Scan a page for external media URLs, migrate them to Cloudflare R2 via POST /api/v1/migrate-media-to-r2, and rewrite all page URL references; also repairs stale R2 URL prefixes via /api/v1/health.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,12 +38,13 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] MediaMigrationSection (line 52, exported) — (purpose not filled) [heuristic]
+- [fn] MediaMigrationSection (line 52, exported) — Admin panel card orchestrating external-media scan, R2 migration (POST /api/v1/migrate-media-to-r2), URL rewrite across full serialized page JSON, and stale-prefix repair via /api/v1/health [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/web/routes/media.ts (calls, high) — POSTs to /api/v1/migrate-media-to-r2 handled by this server route
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/card.tsx::Card (calls, medium)
 - -> src/components/ui/card.tsx::CardContent (calls, medium)
@@ -71,11 +84,20 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Migration flow: scan (`scanExternalMediaUrls`) → POST `/api/v1/migrate-media-to-r2` with `{ pageId, urls }` and Supabase Bearer token → receive `{ configured, urlMapping, errors, migrated }` → if `migrated > 0`, apply URL mapping via full string-replace across `JSON.stringify(page)` → call `storeApi.getState().setPage(next)` then `savePage()`.
+- If `result.configured === false`, the migration is aborted with a toast; no page writes occur.
+- Repair flow: GET `/api/v1/health` → read `r2Media.publicUrl` → regex-replace all `pages/<id>/media/...` key occurrences in the serialized page to point to the current base → `setPage` + `savePage`.
+- Both operations are guarded against concurrent execution via `isMigrating`/`isRepairing` flags; the buttons are disabled while either is active.
+- `isMigrating` and `isRepairing` are independent flags — repair is blocked while migrating, and migration is blocked while repairing.
+- URL scan state (`urls`) is initialized from `scanExternalMediaUrls(page)` on mount and refreshed after each migrate/repair via `rescan()` which reads from the live store (not the stale prop).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 111-118 (handleMigrate): replaces URLs across the full serialized page JSON using `split/join` — a naive string replace that could corrupt a URL if a source URL appears as a substring of another. No collision detection.
+- Lines 164-175 (handleRepair): builds a regex from the page UUID (`escId`) to match R2 media keys; the eslint disable comment acknowledges the dynamic RegExp (UUID is regex-escaped, so not a real injection risk, but changes to key path format `pages/<id>/media/` would silently miss existing refs).
+- Lines 113-116: `JSON.parse(serialized)` after replace — malformed JSON from a bad URL would throw and leave the store unmodified (caught by outer try/catch), which is correct behavior but can be confusing.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -84,6 +106,8 @@
 - src/components/editor/panels/__tests__/MediaMigrationSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Test file: `src/components/editor/panels/__tests__/MediaMigrationSection.test.tsx`
+Run: `npx vitest run src/components/editor/panels/__tests__/MediaMigrationSection.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

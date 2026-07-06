@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/components/editor/section-editors/EnhancedGalleryEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the editor panel for enhanced-gallery sections, managing image list and all display settings (layout, columns, gap, hover effect, roundness, captions, border, glow) via upload or URL.",
+  "confidence": "verified",
+  "reviewed_hash": "f868fc617109",
+  "symbols": {
+    "EnhancedGalleryEditor": {
+      "purpose": "Default-exported editor component for the enhanced-gallery section type.",
+      "confidence": "verified"
+    },
+    "normalizeImages": {
+      "purpose": "Coerces legacy string-URL array items into GalleryImage objects.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/EnhancedGalleryEditor.tsx" language="tsx" loc="326" blast_radius="medium" current_hash="f868fc617109" review_status="unreviewed">
+<file_context path="src/components/editor/section-editors/EnhancedGalleryEditor.tsx" language="tsx" loc="326" blast_radius="medium" current_hash="f868fc617109" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the editor panel for enhanced-gallery sections, managing image list and all display settings (layout, columns, gap, hover effect, roundness, captions, border, glow) via upload or URL.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +35,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] normalizeImages (line 27) — (purpose not filled) [heuristic]
-- [fn] EnhancedGalleryEditor (line 34, exported) — (purpose not filled) [heuristic]
+- [fn] normalizeImages (line 27) — Coerces legacy string-URL array items into GalleryImage objects. [verified]
+- [fn] EnhancedGalleryEditor (line 34, exported) — Default-exported editor component for the enhanced-gallery section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -71,11 +80,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Writes content fields: `enhancedGalleryImages` ({url, altText?, caption?, width?, height?}[]), `enhancedGalleryLayout` (strip|masonry|grid|justified), `enhancedGalleryColumns` (number, only for grid/masonry), `enhancedGalleryGap` (tight|normal|wide), `enhancedGalleryHoverEffect` (zoom|lift|glow|overlay), `enhancedGalleryRoundness` (none|sm|md|lg|full), `enhancedGalleryImageFit` (cover|contain), `enhancedGalleryShowCaptions` (boolean), `enhancedGalleryBorderEnabled` (boolean), `enhancedGalleryBorderColor` (hex), `enhancedGalleryGlowEnabled` (boolean), `enhancedGalleryGlowColor` (hex), `enhancedGalleryOverlayText` (string). Upload path is `pages/${pageId}` or "uploads". `normalizeImages` handles legacy plain-string-URL arrays. Paired public renderer: `EnhancedGallerySection` (src/components/public/sections/EnhancedGallerySection.tsx).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Line 54: `showColumns` is derived from layout — columns control only renders for grid/masonry; adding a new layout that needs columns requires updating this predicate. Lines 48-51: border and glow ColorField controls are conditionally rendered; their values persist in content even when the feature is toggled off (renderer must handle this gracefully).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -84,6 +95,7 @@
 - src/components/editor/section-editors/__tests__/EnhancedGalleryEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+npx vitest run src/components/editor/section-editors/__tests__/EnhancedGalleryEditor.test.tsx
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

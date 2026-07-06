@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/components/editor/section-editors/iconUtils.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Export the canonical AVAILABLE_ICONS registry and getIconComponent resolver used by icon-picker UIs across section editors.",
+  "confidence": "verified",
+  "reviewed_hash": "60b83805b695",
+  "symbols": {
+    "AVAILABLE_ICONS": {
+      "purpose": "verified",
+      "confidence": "verified"
+    },
+    "getIconComponent": {
+      "purpose": "verified",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/iconUtils.ts" language="ts" loc="127" blast_radius="medium" current_hash="60b83805b695" review_status="unreviewed">
+<file_context path="src/components/editor/section-editors/iconUtils.ts" language="ts" loc="127" blast_radius="medium" current_hash="60b83805b695" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Export the canonical AVAILABLE_ICONS registry and getIconComponent resolver used by icon-picker UIs across section editors.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +35,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getIconComponent (line 123, exported) — (purpose not filled) [heuristic]
+- [fn] getIconComponent (line 123, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -54,11 +63,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+`AVAILABLE_ICONS` is the single source of truth for every icon name string stored in section content (e.g. highlights, attributes). Icon names are kebab-case strings (e.g. "map-pin", "cup-soda"). `getIconComponent` falls back to `Sparkles` for any unknown or undefined name — callers must not assume a non-null result implies a known icon. Adding a new icon requires both a new import from lucide-react and a new entry in `AVAILABLE_ICONS`; removing an entry silently degrades existing saved content to the Sparkles fallback at render time. This file has no section renderer counterpart; it is a shared utility consumed by AttributesEditor and HighlightsEditor only.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 26–121 (AVAILABLE_ICONS array): removing or renaming any entry silently degrades saved content to Sparkles fallback with no error; coordinate with any data-migration when removing entries. Line 124 (getIconComponent fallback): the Sparkles default means a bad icon name is invisible at edit time.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -67,6 +78,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No dedicated test file. Covered indirectly by AttributesEditor and HighlightsEditor tests. Verify getIconComponent("unknown") returns Sparkles and getIconComponent(undefined) returns Sparkles.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

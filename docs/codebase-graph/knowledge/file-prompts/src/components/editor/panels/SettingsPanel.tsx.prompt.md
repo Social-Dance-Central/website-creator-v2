@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/panels/SettingsPanel.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Compose the editor's Settings tab by rendering FooterInfoEditor and LanguageEditor as a thin layout wrapper.",
+  "confidence": "verified",
+  "reviewed_hash": "5b134dfde6c7",
+  "symbols": {
+    "SettingsPanel": {
+      "purpose": "Exported panel: stacks FooterInfoEditor and LanguageEditor in a space-y-6 container; owns no local state.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SettingsPanel.tsx" language="tsx" loc="23" blast_radius="medium" current_hash="5b134dfde6c7" review_status="unreviewed">
+<file_context path="src/components/editor/panels/SettingsPanel.tsx" language="tsx" loc="23" blast_radius="medium" current_hash="5b134dfde6c7" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Compose the editor's Settings tab by rendering FooterInfoEditor and LanguageEditor as a thin layout wrapper.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SettingsPanel (line 15, exported) — (purpose not filled) [heuristic]
+- [fn] SettingsPanel (line 15, exported) — Exported panel: stacks FooterInfoEditor and LanguageEditor in a space-y-6 container; owns no local state. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -56,11 +61,14 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Pure layout wrapper: owns no local state and no direct page-field writes. All state and mutations are delegated entirely to FooterInfoEditor and LanguageEditor.
+- Both child editors receive the same `(page, updatePage)` prop pair — any change to this prop contract requires updating both children simultaneously.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- No significant danger zones — this is a thin composition layer. Risk is in the children (FooterInfoEditor, LanguageEditor), not here.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

@@ -4,29 +4,39 @@
 ```json
 {
   "path": "src/components/editor/panels/AnimationEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Renders animation settings selectors (intensity, speed, section entrance, CTA animations) and writes them to page fields via EditorStoreApi.",
+  "confidence": "verified",
+  "reviewed_hash": "ecc2b93bc365",
+  "symbols": {
+    "AnimationEditor": {
+      "purpose": "Editor panel component that renders animation intensity, speed, section entrance, and CTA animation selectors with a live preview.",
+      "confidence": "verified"
+    },
+    "CTA_ANIMATION_OPTIONS": {
+      "purpose": "Shared static option list used for every CTA animation Select control.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/AnimationEditor.tsx" language="tsx" loc="176" blast_radius="medium" current_hash="ecc2b93bc365" review_status="unreviewed">
+<file_context path="src/components/editor/panels/AnimationEditor.tsx" language="tsx" loc="176" blast_radius="medium" current_hash="ecc2b93bc365" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Renders animation settings selectors (intensity, speed, section entrance, CTA animations) and writes them to page fields via EditorStoreApi.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Floating and bottom CTA animation selectors fall back to the main CTA animation value when their page fields are unset (lines 39–40), so changing `cta_animation_type` implicitly affects all three unless overridden.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] AnimationEditor (line 32, exported) — (purpose not filled) [heuristic]
+- [fn] AnimationEditor (line 32, exported) — Editor panel component that renders animation intensity, speed, section entrance, and CTA animation selectors with a live preview. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -62,11 +72,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Writes page fields: `animation_style`, `animation_speed`, `section_animation_type`, `cta_animation_type`, `floating_cta_animation_type`, `bottom_cta_animation_type`. All updates go through `storeApi.getState().updatePage(...)`. Floating/bottom animation selects never write `undefined` — they write the resolved fallback string value, so the DB column is always populated on change.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 38–40: fallback chain — `floatingCtaAnimation` and `bottomCtaAnimation` derive from `mainCtaAnimation` at render time. If a user sets floating to "none" and then changes main CTA, the floating select will visually show "none" (the stored value) but the preview box always shows the resolved fallback. This is correct but subtle — do not change without testing the three-way fallback contract.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -75,6 +87,7 @@
 - src/components/editor/panels/__tests__/AnimationEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run src/components/editor/panels/__tests__/AnimationEditor.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

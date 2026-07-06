@@ -4,30 +4,40 @@
 ```json
 {
   "path": "src/components/editor/panels/ContentPanel.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Renders the Content tab accordion for editing hero layout, display toggles, text content, media, and effects fields on the page record with i18n support.",
+  "confidence": "verified",
+  "reviewed_hash": "80d8fa0f0303",
+  "symbols": {
+    "ContentPanel": {
+      "purpose": "Editor accordion panel that writes hero layout/height, display toggles, translatable text fields, hero image/video, blur, overlay, and shadow to the page via EditorStoreApi and EditorLanguageContext.",
+      "confidence": "verified"
+    },
+    "ToggleRow": {
+      "purpose": "Local helper component rendering a labelled Switch row with optional description in a muted rounded container.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" loc="411" blast_radius="medium" current_hash="80d8fa0f0303" review_status="unreviewed">
+<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" loc="411" blast_radius="medium" current_hash="80d8fa0f0303" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Renders the Content tab accordion for editing hero layout, display toggles, text content, media, and effects fields on the page record with i18n support.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Translatable fields (`title`, `tagline`, `location_text`, `main_cta_label`, etc.) are read via `getTranslatedValue` and written via `setT` which dispatches to `updatePage({ [field]: value })` on the default language or to `updatePage({ translations: ... })` on non-default languages. Non-translatable fields (`hero_layout`, `hero_height`, booleans, media URLs, numeric sliders) always write directly to the page record. The `show_media_card` toggle is only rendered for layouts that support a media card: `split`, `right`, `stacked`.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ToggleRow (line 39) — (purpose not filled) [heuristic]
-- [fn] ContentPanel (line 63, exported) — (purpose not filled) [heuristic]
+- [fn] ToggleRow (line 39) — Local helper component rendering a labelled Switch row with optional description in a muted rounded container. [verified]
+- [fn] ContentPanel (line 63, exported) — Editor accordion panel that writes hero layout/height, display toggles, translatable text fields, hero image/video, blur, overlay, and shadow to the page via EditorStoreApi and EditorLanguageContext. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -87,11 +97,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Translatable page fields written: `title`, `tagline`, `location_text` (via `setT`). Non-translatable page fields written: `hero_layout`, `hero_height`, `show_hero_logo`, `show_hero_title`, `show_hero_tagline`, `show_hero_location`, `show_hero_dates`, `show_media_card`, `hero_title_color`, `hero_tagline_color`, `hero_info_color`, `start_date`, `end_date`, `hero_image_alt`, `hero_background_type`, `hero_image`, `hero_video`, `hero_blur`, `hero_overlay_opacity`, `hero_shadow_enabled`, `hero_shadow_intensity` (all via `up`). Hero per-text color pickers (`hero_title_color`, `hero_tagline_color`, `hero_info_color`) write non-empty hex strings or empty string on reset — they do NOT map to `color_*` columns consumed by `useEffectiveColors`; they are separate per-hero override fields read directly by the hero renderer. The color-no-op rule does not apply to these hero-specific override fields.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 86–87: `supportsMediaCard` derives from `heroLayout` at render time — if new layout values are added to the Select, this array must be updated or `show_media_card` toggle will silently not appear for supported layouts. Line 269–272: `start_date`/`end_date` inputs call `new Date(e.target.value).toISOString()` — this converts local date string to UTC midnight, which may shift the displayed date by one day in timezones west of UTC. Clearing the field passes `undefined` (correct).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -100,6 +112,7 @@
 - src/components/editor/panels/__tests__/ContentPanel.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run src/components/editor/panels/__tests__/ContentPanel.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

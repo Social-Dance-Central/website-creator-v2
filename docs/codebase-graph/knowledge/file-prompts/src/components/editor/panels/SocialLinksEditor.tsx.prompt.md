@@ -67,11 +67,16 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- All mutations go through `save(updated: SocialLink[])` which calls `storeApi.getState().updatePage({ social_links: updated })` — always replaces the full array, never patches individual items directly.
+- New links default to `{ platform: "instagram", url: "" }` — the platform dropdown starts on Instagram, not undefined.
+- `platformIcon` covers only tiktok/threads/pinterest/whatsapp with distinct icons; all other platforms (facebook, instagram, twitter, youtube, linkedin) fall through to the Share2 default — this is intentional but means most platforms share the generic icon.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 77–118 (links.map with index key): Uses array index as React key — reorder or splice operations will produce wrong DOM reconciliation. Safe only because there is no drag-and-drop reorder for social links.
+- No URL validation: any string is accepted as a social link URL; renderer must handle empty/malformed URLs gracefully.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -80,6 +85,10 @@
 - src/components/editor/panels/__tests__/LinkEditors.a11y.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Test file: `src/components/editor/panels/__tests__/LinkEditors.a11y.test.tsx`
+- Run: `npx vitest run src/components/editor/panels/__tests__/LinkEditors.a11y.test.tsx`
+- Tests accessibility only: verifies all form controls have accessible names (label[for], aria-label, etc.); uses a render-only storeApi stub (no event-handler coverage).
+- Functional coverage (add/remove/update link) is NOT tested.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

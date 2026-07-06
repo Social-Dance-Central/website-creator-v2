@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/section-editors/ButtonEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Edits button-section fields, writing content.buttonLabel, buttonType, buttonTarget, buttonAlignment, buttonStyle, and buttonSubtitle consumed by ButtonSection renderer.",
+  "confidence": "verified",
+  "reviewed_hash": "64b3c31b197d",
+  "symbols": {
+    "ButtonEditor": {
+      "purpose": "Section editor for the standalone CTA button; supports url/whatsapp/scroll action types; scroll mode shows a section-picker Select when sections prop is provided.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/ButtonEditor.tsx" language="tsx" loc="139" blast_radius="medium" current_hash="64b3c31b197d" review_status="unreviewed">
+<file_context path="src/components/editor/section-editors/ButtonEditor.tsx" language="tsx" loc="139" blast_radius="medium" current_hash="64b3c31b197d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Edits button-section fields, writing content.buttonLabel, buttonType, buttonTarget, buttonAlignment, buttonStyle, and buttonSubtitle consumed by ButtonSection renderer.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ButtonEditor (line 14, exported) — (purpose not filled) [heuristic]
+- [fn] ButtonEditor (line 14, exported) — Section editor for the standalone CTA button; supports url/whatsapp/scroll action types; scroll mode shows a section-picker Select when sections prop is provided. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -65,11 +70,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Writes `content.buttonLabel`, `content.buttonType` ("url"|"whatsapp"|"scroll"), `content.buttonTarget`, `content.buttonAlignment` ("left"|"center"|"right"), `content.buttonStyle` ("primary"|"outline"|"secondary"), and `content.buttonSubtitle` via `onContentChange`. Paired renderer: `src/components/public/sections/ButtonSection.tsx`, which receives these six fields as direct props and uses `useCtaAnchorProps(buttonType, buttonTarget)` to resolve the anchor. For `buttonType="scroll"`, the renderer scrolls to the element whose `id` matches `buttonTarget`; this editor shows a section-picker Select (passing section UUIDs) when the optional `sections` prop is provided, but falls back to a plain input otherwise.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 60–66: `SelectValue` render prop resolves the stored section UUID to a label — if `sections` prop is stale or missing the matching section, the Select shows the raw UUID. The `sections` prop is optional; when absent with `buttonType="scroll"`, the editor shows a plain text input (line 77–88), meaning the user must manually type a section ID — no validation that the ID exists.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -78,6 +85,8 @@
 - src/components/editor/section-editors/__tests__/ButtonEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run src/components/editor/section-editors/__tests__/ButtonEditor.test.tsx`
+Tests cover: rendering all fields, label/target/subtitle editing, whatsapp/url/scroll type switching, alignment and style radio selection, section-picker combobox vs. plain input fallback.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

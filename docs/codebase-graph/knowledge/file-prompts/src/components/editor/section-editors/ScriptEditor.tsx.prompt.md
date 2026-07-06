@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/section-editors/ScriptEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the editor panel for script sections, writing scriptContent and scriptAlignment content fields.",
+  "confidence": "verified",
+  "reviewed_hash": "543eabb1f38c",
+  "symbols": {
+    "ScriptEditor": {
+      "purpose": "verified",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/ScriptEditor.tsx" language="tsx" loc="71" blast_radius="medium" current_hash="543eabb1f38c" review_status="unreviewed">
+<file_context path="src/components/editor/section-editors/ScriptEditor.tsx" language="tsx" loc="71" blast_radius="medium" current_hash="543eabb1f38c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the editor panel for script sections, writing scriptContent and scriptAlignment content fields.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ScriptEditor (line 23, exported) — (purpose not filled) [heuristic]
+- [fn] ScriptEditor (line 23, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -60,11 +65,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Writes two content fields: `scriptContent` (raw script/HTML string) and `scriptAlignment` ("none"|"left"|"center"|"right"). Structurally parallel to HtmlBlockEditor but without the `title` field and with a `scriptAlignment` key instead of `htmlBlockAlignment`. Paired renderer: `src/components/public/sections/ScriptSection.tsx`, which passes `scriptContent` through `SafeHtml` with shadow-DOM isolation — `<style>` tags inside the blob are scoped to a shadow root to prevent page-wide bleed. Unlike HtmlBlock, no iframe allowlist is applied: arbitrary `<script>` tags are permitted, making this the higher-risk embed path. The editor shows a security warning banner and blocks keyboard shortcut propagation from the textarea via `onKeyDown stopPropagation`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Line 25 (alignment defaulting): same pattern as HtmlBlockEditor — "center" is the catch-all fallback for any unrecognised value. Line 44 (onKeyDown stopPropagation): removing this breaks keyboard shortcut isolation when typing in the textarea. Security: ScriptSection passes content directly to SafeHtml without an iframe allowlist, so arbitrary `<script>` tags execute in the shadow root — this is intentional (tracking pixels, chat widgets) but must never be relaxed to allow cross-origin exfiltration paths.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -73,6 +80,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No dedicated test file. Manual: open the editor panel for a script section, paste a `<script>` tag, confirm scriptAlignment radio changes propagate, confirm the security warning banner is visible, confirm typing in the textarea does not trigger editor-level keyboard shortcuts.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

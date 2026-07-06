@@ -4,30 +4,40 @@
 ```json
 {
   "path": "src/components/editor/panels/CTAPanel.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Renders accordion editors for Main CTA, Bottom CTA, and Floating CTA buttons with type/target/label controls and background style options, supporting i18n.",
+  "confidence": "verified",
+  "reviewed_hash": "fd8c9615665e",
+  "symbols": {
+    "CTAPanel": {
+      "purpose": "Editor panel managing all three CTA variants (hero main+secondary, bottom section, floating button) with translatable labels and targets via EditorLanguageContext.",
+      "confidence": "verified"
+    },
+    "TargetInput": {
+      "purpose": "Renders either a section-picker Select or a plain URL/phone Input depending on the ctaType prop.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/CTAPanel.tsx" language="tsx" loc="471" blast_radius="medium" current_hash="fd8c9615665e" review_status="unreviewed">
+<file_context path="src/components/editor/panels/CTAPanel.tsx" language="tsx" loc="471" blast_radius="medium" current_hash="fd8c9615665e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Renders accordion editors for Main CTA, Bottom CTA, and Floating CTA buttons with type/target/label controls and background style options, supporting i18n.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Three CTA variants are managed: (1) Main CTA with optional secondary button in the hero, (2) Bottom CTA section with heading/description/background style, (3) Floating CTA fixed button. Secondary CTA existence is inferred from whether any of its three fields (`secondary_cta_label`, `secondary_cta_type`, `secondary_cta_target`) are defined — removing it sets all three to `undefined`. Bottom and floating CTA types fall back to `main_cta_type` when unset. The `TargetInput` helper switches between a section-picker Select and a plain Input based on `ctaType`.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] TargetInput (line 36) — (purpose not filled) [heuristic]
-- [fn] CTAPanel (line 88, exported) — (purpose not filled) [heuristic]
+- [fn] TargetInput (line 36) — Renders either a section-picker Select or a plain URL/phone Input depending on the ctaType prop. [verified]
+- [fn] CTAPanel (line 88, exported) — Editor panel managing all three CTA variants (hero main+secondary, bottom section, floating button) with translatable labels and targets via EditorLanguageContext. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -83,11 +93,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Translatable page fields written (via `setT`): `main_cta_label`, `main_cta_target`, `secondary_cta_label`, `secondary_cta_target`, `bottom_cta_heading`, `bottom_cta_description`, `bottom_cta_label`, `bottom_cta_target`, `floating_cta_label`, `floating_cta_target`. Non-translatable page fields written (via `up`): `show_hero_buttons`, `main_cta_type`, `secondary_cta_type`, `secondary_cta_label` (undefined on remove), `secondary_cta_target` (undefined on remove), `show_bottom_cta`, `bottom_cta_all_pages`, `bottom_cta_type`, `bottom_cta_bg_type`, `bottom_cta_bg_color`, `bottom_cta_bg_gradient_start`, `bottom_cta_bg_gradient_end`, `bottom_cta_bg_image`, `show_floating_cta`, `floating_cta_all_pages`, `floating_cta_type`. The `bottom_cta_bg_color` field written by the solid-background ColorField is NOT a `color_*` token — it is a section-specific background override read directly by the bottom CTA renderer, not by `useEffectiveColors`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 111–114: `hasSecondaryCta` is computed by checking whether any of three fields is non-undefined — this means a secondary CTA with an empty label but defined type will still show the edit UI. Line 123–124: `bottomCtaType` and `floatingCtaType` fall back to `main_cta_type` at render time; if a user sets main CTA to "whatsapp" and bottom CTA has never been set, the bottom CTA will render as "whatsapp" without the user explicitly choosing it. Lines 57–59 in `TargetInput`: the base-ui `SelectValue` render prop receives the raw section UUID as `v` — the section lookup `sections.find((s) => s.id === v)` will silently show the UUID if the section was deleted, rather than showing an error.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -97,6 +109,7 @@
 - src/components/editor/panels/__tests__/CTAPanel.behavior.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run src/components/editor/panels/__tests__/CTAPanel.a11y.test.tsx src/components/editor/panels/__tests__/CTAPanel.behavior.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

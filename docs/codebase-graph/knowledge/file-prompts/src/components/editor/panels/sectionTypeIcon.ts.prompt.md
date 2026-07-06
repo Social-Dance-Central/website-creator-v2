@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/components/editor/panels/sectionTypeIcon.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Map a section-type string to its Lucide icon component and human-readable label by looking up SECTION_TYPES, falling back to FileText / raw type string.",
+  "confidence": "verified",
+  "reviewed_hash": "426150402c57",
+  "symbols": {
+    "getSectionTypeIcon": {
+      "purpose": "Return the LucideIcon for a section type value; falls back to FileText when the type is unknown.",
+      "confidence": "verified"
+    },
+    "getSectionTypeLabel": {
+      "purpose": "Return the display label for a section type value; falls back to the raw type string.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sectionTypeIcon.ts" language="ts" loc="70" blast_radius="medium" current_hash="426150402c57" review_status="unreviewed">
+<file_context path="src/components/editor/panels/sectionTypeIcon.ts" language="ts" loc="70" blast_radius="medium" current_hash="426150402c57" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Map a section-type string to its Lucide icon component and human-readable label by looking up SECTION_TYPES, falling back to FileText / raw type string.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +35,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getSectionTypeIcon (line 61, exported) — (purpose not filled) [heuristic]
-- [fn] getSectionTypeLabel (line 67, exported) — (purpose not filled) [heuristic]
+- [fn] getSectionTypeIcon (line 61, exported) — Return the LucideIcon for a section type value; falls back to FileText when the type is unknown. [verified]
+- [fn] getSectionTypeLabel (line 67, exported) — Return the display label for a section type value; falls back to the raw type string. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -53,11 +62,14 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- ICON_MAP keys must match the `icon` field values used in SECTION_TYPES constant exactly (string literal, case-sensitive); any mismatch silently falls back to FileText rather than throwing.
+- Adding a new section type requires both adding its icon to ICON_MAP and adding the entry to SECTION_TYPES in `src/constants/section-types.ts`; updating only one side produces a FileText fallback with no runtime error.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 35–58 (ICON_MAP): Static map that must stay in sync with SECTION_TYPES `icon` strings; silently degrades to FileText on mismatch with no type error because the map is keyed by `string`.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

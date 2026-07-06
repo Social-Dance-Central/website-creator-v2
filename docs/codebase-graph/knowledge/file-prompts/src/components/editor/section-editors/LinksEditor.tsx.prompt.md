@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/section-editors/LinksEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the editor panel for links sections, managing a list of link items each with label, type, and target fields.",
+  "confidence": "verified",
+  "reviewed_hash": "71a562c1560f",
+  "symbols": {
+    "LinksEditor": {
+      "purpose": "verified",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/LinksEditor.tsx" language="tsx" loc="113" blast_radius="medium" current_hash="71a562c1560f" review_status="unreviewed">
+<file_context path="src/components/editor/section-editors/LinksEditor.tsx" language="tsx" loc="113" blast_radius="medium" current_hash="71a562c1560f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the editor panel for links sections, managing a list of link items each with label, type, and target fields.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] LinksEditor (line 20, exported) — (purpose not filled) [heuristic]
+- [fn] LinksEditor (line 20, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -62,11 +67,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Writes a single content field: `links` (array of `{label: string, type: "url"|"whatsapp"|"scroll", target: string}`). For `scroll` type with a non-empty `sections` prop, `target` stores a section UUID and a dropdown resolves it to a label (same base-ui SelectValue render-prop pattern as ImageSectionEditor). For other types, `target` is a free-text string. Paired renderer: `src/components/public/sections/LinksSection.tsx`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 72–92 (scroll+sections branch): when `sections` is undefined or empty, falls back to a plain text Input for the scroll target even in scroll mode — the stored value will be the raw string, not a UUID. Lines 61 and 75 (onValueChange): `v ?? ""` guards against null from base-ui but type coercion still loses the "url"|"whatsapp"|"scroll" union type safety.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -75,6 +82,7 @@
 - src/components/editor/section-editors/__tests__/LinksEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Test file: `src/components/editor/section-editors/__tests__/LinksEditor.test.tsx`. Run: `npx vitest run src/components/editor/section-editors/__tests__/LinksEditor.test.tsx`. Verify: add/remove links, type switching, scroll type with sections shows dropdown, scroll type without sections shows plain text input.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

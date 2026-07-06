@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/section-editors/LocationEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the editor panel for location sections, writing venueName, address, city, and country content fields.",
+  "confidence": "verified",
+  "reviewed_hash": "b5105deb1c0e",
+  "symbols": {
+    "LocationEditor": {
+      "purpose": "verified",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/LocationEditor.tsx" language="tsx" loc="62" blast_radius="medium" current_hash="b5105deb1c0e" review_status="unreviewed">
+<file_context path="src/components/editor/section-editors/LocationEditor.tsx" language="tsx" loc="62" blast_radius="medium" current_hash="b5105deb1c0e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the editor panel for location sections, writing venueName, address, city, and country content fields.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] LocationEditor (line 10, exported) — (purpose not filled) [heuristic]
+- [fn] LocationEditor (line 10, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -54,11 +59,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Writes four content fields: `venueName`, `address`, `city`, and `country` (all plain strings). No map embed or coordinates — the renderer (`src/components/public/sections/LocationSection.tsx`) displays these as text; a Google Maps embed is expected to be added separately via an HtmlBlock section. Simplest editor in the batch: pure text inputs, no rich text, no conditionals.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+(none)
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -67,6 +74,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No dedicated test file. Manual: verify each input field triggers onContentChange with the correct key.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

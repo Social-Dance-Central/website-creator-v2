@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/components/editor/section-editors/FormEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the editor panel for form sections, managing drag-sortable field definitions, submission settings, and spam-protection config written into section content.",
+  "confidence": "verified",
+  "reviewed_hash": "61e2014fa012",
+  "symbols": {
+    "FormEditor": {
+      "purpose": "Default-exported editor component for the form section type.",
+      "confidence": "verified"
+    },
+    "SortableField": {
+      "purpose": "Internal dnd-kit sortable card that renders controls for a single form field.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/FormEditor.tsx" language="tsx" loc="407" blast_radius="medium" current_hash="61e2014fa012" review_status="unreviewed">
+<file_context path="src/components/editor/section-editors/FormEditor.tsx" language="tsx" loc="407" blast_radius="medium" current_hash="61e2014fa012" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the editor panel for form sections, managing drag-sortable field definitions, submission settings, and spam-protection config written into section content.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +35,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SortableField (line 60) — (purpose not filled) [heuristic]
-- [fn] FormEditor (line 175, exported) — (purpose not filled) [heuristic]
+- [fn] SortableField (line 60) — Internal dnd-kit sortable card that renders controls for a single form field. [verified]
+- [fn] FormEditor (line 175, exported) — Default-exported editor component for the form section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -69,11 +78,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Writes content fields: `fields` (FormField[]: {id, label, type, required, options?, acceptedFileTypes?}), `formTitle`, `formDescription`, `submitLabel`, `successMessage`, `notificationEmail` (required for submissions to work — shown with destructive border when empty), `emailSubject`, `spamProtection` ({enableHoneypot, enableTimeCheck, minimumTime, maxSubmissionsPerHour}). Field IDs generated as `field_${Date.now()}`. Drag reorder via @dnd-kit/sortable. Multi-line option paste splits on newlines into separate options. Paired public renderer: `FormSection` (src/components/public/sections/FormSection.tsx).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 220-243: multi-line clipboard paste into an option input splices lines into the options array — the single-line path manually reconstructs the value to avoid double browser events (fragile to input-event model changes). Lines 136-157: Enter keydown in an option input focuses the last input via a 50ms setTimeout + DOM query; may break if the Card structure changes.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -82,6 +93,7 @@
 - src/components/editor/section-editors/__tests__/FormEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+npx vitest run src/components/editor/section-editors/__tests__/FormEditor.test.tsx
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

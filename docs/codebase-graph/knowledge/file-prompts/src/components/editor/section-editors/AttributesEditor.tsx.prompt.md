@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/components/editor/section-editors/AttributesEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Edits the 'attributes' section's badge list and alignment, writing content.attributes (AttributeItem[]) and content.alignment consumed by AttributesSection renderer.",
+  "confidence": "verified",
+  "reviewed_hash": "1c2979146c34",
+  "symbols": {
+    "AttributesEditor": {
+      "purpose": "Full CRUD UI for icon-labelled attribute badges with optional URLs; handles alignment toggle; normalises bare URLs to https://.",
+      "confidence": "verified"
+    },
+    "normalizeAttributes": {
+      "purpose": "Coerces legacy string-array or object-array attributes to AttributeItem[]; defaults missing icon to 'check'.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/AttributesEditor.tsx" language="tsx" loc="205" blast_radius="medium" current_hash="1c2979146c34" review_status="unreviewed">
+<file_context path="src/components/editor/section-editors/AttributesEditor.tsx" language="tsx" loc="205" blast_radius="medium" current_hash="1c2979146c34" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Edits the 'attributes' section's badge list and alignment, writing content.attributes (AttributeItem[]) and content.alignment consumed by AttributesSection renderer.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +35,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] normalizeAttributes (line 24) — (purpose not filled) [heuristic]
-- [fn] AttributesEditor (line 33, exported) — (purpose not filled) [heuristic]
+- [fn] normalizeAttributes (line 24) — Coerces legacy string-array or object-array attributes to AttributeItem[]; defaults missing icon to 'check'. [verified]
+- [fn] AttributesEditor (line 33, exported) — Full CRUD UI for icon-labelled attribute badges with optional URLs; handles alignment toggle; normalises bare URLs to https://. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -70,11 +79,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Writes `content.attributes` (AttributeItem[] with `{ icon, label, url? }`) and `content.alignment` ("left"|"center"|"right") via `onContentChange`. Paired renderer: `src/components/public/sections/AttributesSection.tsx`, which reads the same `attributes` array and `alignment` prop. Legacy string-array attributes (pre-normalisation) are coerced to objects by `normalizeAttributes`; the renderer has its own equivalent `toAttributeItem` coercion — both must handle the same legacy format. URL normalisation (prepend `https://` if no scheme) is applied in both `addAttribute` and `updateUrl`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 46–55 (`addAttribute`): duplicate-label guard uses strict equality on `label` — renaming an attribute requires remove+add, not inline edit. Lines 63–67 (`updateUrl`): URL input uses `onBlur` (not `onChange`) so unsaved edits are lost if the popover closes without blur. The `ToggleGroup` `onValueChange` receives a string[] but picks `v[0]` — if the ToggleGroup ever allows multi-select this silently drops extra selections.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -83,6 +94,8 @@
 - src/components/editor/section-editors/__tests__/AttributesEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run src/components/editor/section-editors/__tests__/AttributesEditor.test.tsx`
+Tests cover: render (labels, existing badges, multi-attrs, legacy string normalisation), add (Enter key, duplicate prevention, empty label, URL scheme normalisation), remove (× button), alignment toggle.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

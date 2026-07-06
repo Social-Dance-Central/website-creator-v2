@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/section-editors/PricingEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the editor panel for pricing sections, managing the tiers array and pricingColumns layout field.",
+  "confidence": "verified",
+  "reviewed_hash": "a955d53d2b15",
+  "symbols": {
+    "PricingEditor": {
+      "purpose": "verified",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/PricingEditor.tsx" language="tsx" loc="205" blast_radius="medium" current_hash="a955d53d2b15" review_status="unreviewed">
+<file_context path="src/components/editor/section-editors/PricingEditor.tsx" language="tsx" loc="205" blast_radius="medium" current_hash="a955d53d2b15" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the editor panel for pricing sections, managing the tiers array and pricingColumns layout field.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PricingEditor (line 37, exported) — (purpose not filled) [heuristic]
+- [fn] PricingEditor (line 37, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -68,11 +73,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Writes two content fields: `tiers` (array of PricingTier) and `pricingColumns` (number, 2|3|4). Each PricingTier has: `name`, `price` (number), `currency` ("$"|"€"|"£"|"R$"), `period` ("one-time"|"month"|"year"|"event"), `features` (string array — each feature is rich HTML from RichTextEditor), `ctaLabel`, `ctaTarget` (optional URL string), `highlighted` (boolean). `highlighted` is NOT mutually exclusive — multiple tiers can be featured simultaneously. Paired renderer: `src/components/public/sections/PricingSection.tsx`. Period labels are translated via `ui-strings.ts` in the renderer, not in this editor.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Line 133 (price parsing): `parseFloat(e.target.value) || 0` — entering "0" legitimately is fine but entering a non-numeric string also silently gives 0 with no user feedback. Lines 119 and 142 (currency/period onValueChange): `v ?? ""` guards null but casts to string, losing union type safety. Features use array index as React `key` (line 155) — reordering features will cause RichTextEditor state churn.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -81,6 +88,7 @@
 - src/components/editor/section-editors/__tests__/PricingEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Test file: `src/components/editor/section-editors/__tests__/PricingEditor.test.tsx`. Run: `npx vitest run src/components/editor/section-editors/__tests__/PricingEditor.test.tsx`. Verify: add/remove tiers, add/remove features within a tier, highlighted toggle, pricingColumns select, price and currency fields.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

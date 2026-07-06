@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/panels/LanguageSwitcherAppearance.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Edit language_switcher_position and language_switcher_style page fields and render a live preview using the real LanguageSwitcher component.",
+  "confidence": "verified",
+  "reviewed_hash": "e5d435832725",
+  "symbols": {
+    "LanguageSwitcherAppearance": {
+      "purpose": "Appearance sub-panel writing language_switcher_position (navbar/hero/floating/footer/hidden) and language_switcher_style (dropdown/flags-only/full-names/compact) to page; returns null when fewer than 2 languages enabled",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/LanguageSwitcherAppearance.tsx" language="tsx" loc="166" blast_radius="medium" current_hash="e5d435832725" review_status="unreviewed">
+<file_context path="src/components/editor/panels/LanguageSwitcherAppearance.tsx" language="tsx" loc="166" blast_radius="medium" current_hash="e5d435832725" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Edit language_switcher_position and language_switcher_style page fields and render a live preview using the real LanguageSwitcher component.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] LanguageSwitcherAppearance (line 73, exported) — (purpose not filled) [heuristic]
+- [fn] LanguageSwitcherAppearance (line 73, exported) — Appearance sub-panel writing language_switcher_position (navbar/hero/floating/footer/hidden) and language_switcher_style (dropdown/flags-only/full-names/compact) to page; returns null when fewer than 2 languages enabled [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -62,6 +67,11 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Returns `null` when `enabledLanguages.length <= 1`; only shown by LanguageEditor when >1 language is active.
+- Writes `language_switcher_position` (one of: navbar/hero/floating/footer/hidden) and `language_switcher_style` (one of: dropdown/flags-only/full-names/compact) directly to the page via `updatePage`.
+- The Style select and live preview are hidden when `currentPosition === "hidden"`.
+- The live preview uses a local `previewLang` state (initialized to `page.default_language ?? "en"`) that lets the user click through languages in the preview without changing the actual page language config.
+- Defaults: position resolves as `page.language_switcher_position ?? "navbar"`, style as `page.language_switcher_style ?? "dropdown"`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -75,6 +85,8 @@
 - src/components/editor/panels/__tests__/LanguageSwitcherAppearance.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Test file: `src/components/editor/panels/__tests__/LanguageSwitcherAppearance.test.tsx`
+Run: `npx vitest run src/components/editor/panels/__tests__/LanguageSwitcherAppearance.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

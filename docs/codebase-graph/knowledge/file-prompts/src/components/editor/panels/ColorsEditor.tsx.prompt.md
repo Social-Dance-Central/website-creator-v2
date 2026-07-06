@@ -4,29 +4,35 @@
 ```json
 {
   "path": "src/components/editor/panels/ColorsEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Renders color picker inputs for all page color fields grouped by category, writing each color_* DB column directly via EditorStoreApi.",
+  "confidence": "verified",
+  "reviewed_hash": "35dc37ab5a70",
+  "symbols": {
+    "ColorsEditor": {
+      "purpose": "Design-tab panel that exposes ColorField pickers for all 15 page color columns grouped as Brand, Background, Text, Nav & Footer, and Effects.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/ColorsEditor.tsx" language="tsx" loc="73" blast_radius="medium" current_hash="35dc37ab5a70" review_status="unreviewed">
+<file_context path="src/components/editor/panels/ColorsEditor.tsx" language="tsx" loc="73" blast_radius="medium" current_hash="35dc37ab5a70" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Renders color picker inputs for all page color fields grouped by category, writing each color_* DB column directly via EditorStoreApi.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Each ColorField writes the exact `color_*` DB column name as the page field key. The `useEffectiveColors` hook downstream reads these same columns — if a picker writes to anything other than a recognized `color_*` column the renderer silently ignores it. All 15 pickers in this file map 1:1 to recognized columns.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ColorsEditor (line 15, exported) — (purpose not filled) [heuristic]
+- [fn] ColorsEditor (line 15, exported) — Design-tab panel that exposes ColorField pickers for all 15 page color columns grouped as Brand, Background, Text, Nav & Footer, and Effects. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -56,11 +62,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Writes the following page fields (all must be exact DB column names for useEffectiveColors to pick them up): `color_primary`, `color_secondary`, `color_accent`, `color_background`, `color_surface`, `color_card`, `color_text`, `color_text_secondary`, `color_heading`, `color_card_text`, `color_nav`, `color_nav_text`, `color_footer`, `color_border`, `color_gradient_end`, `color_glow`, `color_hero_overlay`, `color_button_text`, `color_link`. Each ColorField calls `storeApi.getState().updatePage({ [field]: val })` via the `up` helper. Adding a new color requires both a new ColorField here and a corresponding entry in useEffectiveColors.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+(none)
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -69,6 +77,7 @@
 - src/components/editor/panels/__tests__/ColorsEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run src/components/editor/panels/__tests__/ColorsEditor.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

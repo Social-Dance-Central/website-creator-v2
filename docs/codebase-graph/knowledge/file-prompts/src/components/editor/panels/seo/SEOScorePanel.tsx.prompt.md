@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/panels/seo/SEOScorePanel.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Composes the full SEO analysis panel from a Page object, computing scores, keyword density, and checklist via useMemo then rendering SERPPreview, SEOScore, KeywordAnalysis, and SEOChecklist.",
+  "confidence": "verified",
+  "reviewed_hash": "d01422120b87",
+  "symbols": {
+    "SEOScorePanel": {
+      "purpose": "Orchestrator component; all scoring logic lives here in a single useMemo; reads page fields: seo_title, title, seo_description, tagline, focus_keyword, hero_image_alt, logo_alt, hero_image, logo, seo_image, favicon, canonical_url, robots_index, og_title, og_description.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/SEOScorePanel.tsx" language="tsx" loc="139" blast_radius="medium" current_hash="d01422120b87" review_status="unreviewed">
+<file_context path="src/components/editor/panels/seo/SEOScorePanel.tsx" language="tsx" loc="139" blast_radius="medium" current_hash="d01422120b87" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Composes the full SEO analysis panel from a Page object, computing scores, keyword density, and checklist via useMemo then rendering SERPPreview, SEOScore, KeywordAnalysis, and SEOChecklist.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SEOScorePanel (line 18, exported) — (purpose not filled) [heuristic]
+- [fn] SEOScorePanel (line 18, exported) — Orchestrator component; all scoring logic lives here in a single useMemo; reads page fields: seo_title, title, seo_description, tagline, focus_keyword, hero_image_alt, logo_alt, hero_image, logo, seo_image, favicon, canonical_url, robots_index, og_title, og_description. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -62,11 +67,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+All scoring logic is in a single `useMemo([page])` — the four subscores (title 0–25, description 0–25, content 0–25, technical 0–25) sum to a `totalScore` capped at 100. Keyword matching uses a safe literal substring split (not RegExp) to avoid ReDoS from arbitrary user keywords. The `seo_image` field is the OG/social image (v2 naming, ported from v1 `og_image`). `robots_index !== false` earns technical points — undefined also earns them (opt-out model).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 65–100: totalScore cap at 100 via `Math.min` — if new scoring categories are added without rebalancing the per-category max, scores will silently be capped and the category breakdown will misrepresent the actual contribution. Lines 40–43: `seo_title ?? page.title` fallback means an empty string `""` for seo_title still wins over page.title; the v1 field name was `og_image` which was renamed to `seo_image` in v2 — do not reintroduce the old name.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -75,6 +82,8 @@
 - src/components/editor/panels/seo/__tests__/SEOScorePanel.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run src/components/editor/panels/seo/__tests__/SEOScorePanel.test.tsx`
+Tests cover: SERP title/description/URL rendering, score range (0–100), four category labels, keyword analysis presence, all checklist items, score-calculation for good vs. empty page.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

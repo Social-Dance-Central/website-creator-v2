@@ -58,11 +58,18 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `applyTheme` writes ALL 19 color_* fields at once via `storeApi.getState().updatePage(theme.colors)` — a full replacement of the color token set, not a partial patch. Silent no-op if the store's updatePage ignores unknown keys (safe by current schema).
+- The 19 color fields written are: color_primary, color_secondary, color_accent, color_background, color_text, color_border, color_card, color_text_secondary, color_footer, color_surface, color_heading, color_card_text, color_nav, color_nav_text, color_gradient_end, color_hero_overlay, color_button_text, color_link, color_glow.
+- `isThemeActive` uses a two-field heuristic (`color_primary` + `color_background`) — a theme is considered "active" only when BOTH match the page. Partial matches show no ring. This means a user who customized individual colors may still see a theme highlighted.
+- "Reset to Default Colors" applies the "light" preset (not a true reset to undefined/null); custom colors that fall outside all presets cannot be recovered after reset unless via undo.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 266–269 (`applyTheme`): Bulk-writes all 19 color tokens in one `updatePage` call — destructive to any per-field customizations the user made since the last preset application. No confirmation dialog.
+- Lines 271–274 (`isThemeActive`): Two-field equality check is a heuristic; adding new fields to a preset without updating this check will not affect the active-ring indicator but may mislead users.
+- Lines 336–341 ("Reset to Default Colors"): Applies the "light" preset as the reset target — if the "light" preset definition changes, the reset behavior changes silently with it.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

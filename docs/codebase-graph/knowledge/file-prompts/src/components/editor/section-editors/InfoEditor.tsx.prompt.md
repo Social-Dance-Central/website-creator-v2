@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/section-editors/InfoEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the editor panel for info/accordion sections, managing the items array with title, content (rich text), and openByDefault fields.",
+  "confidence": "verified",
+  "reviewed_hash": "55eb65356f10",
+  "symbols": {
+    "InfoEditor": {
+      "purpose": "verified",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/InfoEditor.tsx" language="tsx" loc="96" blast_radius="medium" current_hash="55eb65356f10" review_status="unreviewed">
+<file_context path="src/components/editor/section-editors/InfoEditor.tsx" language="tsx" loc="96" blast_radius="medium" current_hash="55eb65356f10" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the editor panel for info/accordion sections, managing the items array with title, content (rich text), and openByDefault fields.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] InfoEditor (line 20, exported) — (purpose not filled) [heuristic]
+- [fn] InfoEditor (line 20, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -60,11 +65,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Writes a single content field: `items` (array of `{title: string, content: string, openByDefault?: boolean}`). `content` per item is rich HTML produced by RichTextEditor. `openByDefault` is mutually exclusive across items — setting one to true via `setDefaultOpen` flips all others to false in the same write. Paired renderer: `src/components/public/sections/InfoSection.tsx`, which renders items as an accordion.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 34–36 (setDefaultOpen): sets openByDefault on every item in the same call — if called with value=false it clears all items' openByDefault, not just the target index. This is intentional (mutual exclusion) but the logic is subtle. Key indices used as React `key` prop (line 52) can cause state churn on reorder.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -73,6 +80,7 @@
 - src/components/editor/section-editors/__tests__/InfoEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Test file: `src/components/editor/section-editors/__tests__/InfoEditor.test.tsx`. Run: `npx vitest run src/components/editor/section-editors/__tests__/InfoEditor.test.tsx`. Verify: add/remove items, openByDefault toggle mutual exclusion, rich text content field updates propagate via onContentChange.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

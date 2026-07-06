@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/media.ts" language="ts" loc="267" blast_radius="medium" current_hash="a9b2ca38efc3" review_status="verified">
+<file_context path="server/web/routes/media.ts" language="ts" loc="267" blast_radius="high" current_hash="a9b2ca38efc3" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -83,6 +83,7 @@ Expose R2 media management endpoints: presigned upload URLs, deletion, video tra
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/MediaMigrationSection.tsx (calls, high) — POSTs to /api/v1/migrate-media-to-r2 handled by this server route
 - <- server/web/index.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

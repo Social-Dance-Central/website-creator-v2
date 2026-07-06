@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/section-editors/AboutEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Edits the 'about' section's rich-text body, writing content.text (HTML string) consumed by AboutSection renderer.",
+  "confidence": "verified",
+  "reviewed_hash": "8d515284c829",
+  "symbols": {
+    "AboutEditor": {
+      "purpose": "Minimal wrapper: extracts content.text, delegates editing to RichTextEditor, emits { text: html } via onContentChange.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/AboutEditor.tsx" language="tsx" loc="24" blast_radius="medium" current_hash="8d515284c829" review_status="unreviewed">
+<file_context path="src/components/editor/section-editors/AboutEditor.tsx" language="tsx" loc="24" blast_radius="medium" current_hash="8d515284c829" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Edits the 'about' section's rich-text body, writing content.text (HTML string) consumed by AboutSection renderer.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] AboutEditor (line 10, exported) — (purpose not filled) [heuristic]
+- [fn] AboutEditor (line 10, exported) — Minimal wrapper: extracts content.text, delegates editing to RichTextEditor, emits { text: html } via onContentChange. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -54,6 +59,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Writes `content.text` (HTML string) via `onContentChange({ text: html })`. Paired renderer: `src/components/public/sections/AboutSection.tsx`, which receives `content` as a raw string prop and passes it to `RichTextContent`. The key name `text` must remain in sync between this editor and the section adapter that unpacks it for the renderer.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -67,6 +73,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No dedicated test file. Test via the RichTextEditor integration: `npx vitest run src/components/editor/shared/__tests__/`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

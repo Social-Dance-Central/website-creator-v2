@@ -4,21 +4,38 @@
 ```json
 {
   "path": "src/components/editor/panels/EffectsEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Edit card border-radius and shadow/glow effect style for the page, with an inline live preview that mirrors the chosen style.",
+  "confidence": "verified",
+  "reviewed_hash": "90bccdc5212e",
+  "symbols": {
+    "EffectsEditor": {
+      "purpose": "Panel editor writing card_border_radius and card_effect_style to page; resolves backward-compat from card_glow_enabled/card_shadow_intensity",
+      "confidence": "verified"
+    },
+    "getBorderRadiusValue": {
+      "purpose": "Maps border-radius token string (none/small/medium/large) to a CSS pixel value",
+      "confidence": "verified"
+    },
+    "getPreviewShadow": {
+      "purpose": "Maps effect style string to an inline box-shadow value for non-glow styles",
+      "confidence": "verified"
+    },
+    "isGlowStyle": {
+      "purpose": "Returns true when the effect style string starts with 'glow-'",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/EffectsEditor.tsx" language="tsx" loc="123" blast_radius="medium" current_hash="90bccdc5212e" review_status="unreviewed">
+<file_context path="src/components/editor/panels/EffectsEditor.tsx" language="tsx" loc="123" blast_radius="medium" current_hash="90bccdc5212e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Edit card border-radius and shadow/glow effect style for the page, with an inline live preview that mirrors the chosen style.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,10 +43,10 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getBorderRadiusValue (line 23) — (purpose not filled) [heuristic]
-- [fn] getPreviewShadow (line 33) — (purpose not filled) [heuristic]
-- [fn] isGlowStyle (line 44) — (purpose not filled) [heuristic]
-- [fn] EffectsEditor (line 48, exported) — (purpose not filled) [heuristic]
+- [fn] getBorderRadiusValue (line 23) — Maps border-radius token string (none/small/medium/large) to a CSS pixel value [verified]
+- [fn] getPreviewShadow (line 33) — Maps effect style string to an inline box-shadow value for non-glow styles [verified]
+- [fn] isGlowStyle (line 44) — Returns true when the effect style string starts with 'glow-' [verified]
+- [fn] EffectsEditor (line 48, exported) — Panel editor writing card_border_radius and card_effect_style to page; resolves backward-compat from card_glow_enabled/card_shadow_intensity [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -65,11 +82,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Writes only `card_border_radius` and `card_effect_style` to the page store.
+- Backward-compat resolution order (lines 54-59): `card_effect_style` takes priority; if absent, falls back to `card_glow_enabled === true` → "glow-medium"; then derives from `card_shadow_intensity` ("none" → "none", otherwise "shadow-{intensity}").
+- The live preview applies a CSS class `card-glow-{subtle|medium|strong}` for glow styles and an inline `boxShadow` for shadow styles; the two are mutually exclusive (glow class wins, boxShadow is undefined).
+- `--glow-color` CSS var on the preview div resolves to `page.color_glow ?? page.color_primary ?? "#6366f1"`.
+- `card_border_radius` defaults to "large" (16px) when absent.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 54-59: backward-compat effect style resolution. Changing the fallback order or field names here will alter displayed values for pages that have only legacy fields (`card_glow_enabled`, `card_shadow_intensity`).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -78,6 +101,8 @@
 - src/components/editor/panels/__tests__/EffectsEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Test file: `src/components/editor/panels/__tests__/EffectsEditor.test.tsx`
+Run: `npx vitest run src/components/editor/panels/__tests__/EffectsEditor.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

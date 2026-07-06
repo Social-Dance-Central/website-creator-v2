@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/components/editor/section-editors/DownloadsEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the editor panel for downloads sections, managing a list of downloadable files via upload or URL and writing them into section content.",
+  "confidence": "verified",
+  "reviewed_hash": "3b574168b3f2",
+  "symbols": {
+    "DownloadsEditor": {
+      "purpose": "Default-exported editor component for the downloads section type.",
+      "confidence": "verified"
+    },
+    "formatFileSize": {
+      "purpose": "Utility that formats a byte count into a human-readable string (B/KB/MB/GB).",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/DownloadsEditor.tsx" language="tsx" loc="182" blast_radius="medium" current_hash="3b574168b3f2" review_status="unreviewed">
+<file_context path="src/components/editor/section-editors/DownloadsEditor.tsx" language="tsx" loc="182" blast_radius="medium" current_hash="3b574168b3f2" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the editor panel for downloads sections, managing a list of downloadable files via upload or URL and writing them into section content.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +35,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] formatFileSize (line 32) — (purpose not filled) [heuristic]
-- [fn] DownloadsEditor (line 40, exported) — (purpose not filled) [heuristic]
+- [fn] formatFileSize (line 32) — Utility that formats a byte count into a human-readable string (B/KB/MB/GB). [verified]
+- [fn] DownloadsEditor (line 40, exported) — Default-exported editor component for the downloads section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -68,11 +77,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Writes content field: `files` (DownloadFile[]: {name, url, fileName, fileSize, fileType, description?}). Upload path is `pages/${sectionId}/downloads` via `uploadFile`. FILE_UPLOAD_ACCEPT is an explicit MIME-type list (not `image/*`) to match server-side ALLOWED_FILE_TYPES. Paired public renderer: `DownloadsSection` (src/components/public/sections/DownloadsSection.tsx).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 13-15: FILE_UPLOAD_ACCEPT is a hardcoded explicit MIME-type list — must stay in sync with server-side ALLOWED_FILE_TYPES; adding a new type here without adding it server-side will silently fail at upload. Line 54: upload path embeds `sectionId` (not `pageId`), which differs from gallery editors that use `pageId`.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -81,6 +92,7 @@
 - src/components/editor/section-editors/__tests__/DownloadsEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+npx vitest run src/components/editor/section-editors/__tests__/DownloadsEditor.test.tsx
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

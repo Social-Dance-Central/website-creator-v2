@@ -4,7 +4,7 @@
 > and **unreviewed** when no agent has verified it yet. Re-verify a file's `.prompt.md` semantics, then stamp it:
 > `npm run graph:build -- --stamp <path…>`. CI fails when counts exceed `ratchet.json`.
 
-**96** verified · **0** stale (allowed 0) · **381** unreviewed (allowed 476) · 477 files total
+**140** verified · **0** stale (allowed 0) · **337** unreviewed (allowed 476) · 477 files total
 
 ## Stale
 
@@ -68,32 +68,8 @@
 - src/components/editor/panels/__tests__/MediaMigrationSection.test.tsx
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx
 - src/components/editor/panels/__tests__/SEOPanel.test.tsx
-- src/components/editor/panels/AnimationEditor.tsx
-- src/components/editor/panels/BlogPanel.tsx
-- src/components/editor/panels/BlogPostEditor.tsx
-- src/components/editor/panels/BrandMediaEditor.tsx
-- src/components/editor/panels/ColorsEditor.tsx
-- src/components/editor/panels/ContentPanel.tsx
-- src/components/editor/panels/CTAEffectsEditor.tsx
-- src/components/editor/panels/CTAPanel.tsx
-- src/components/editor/panels/DesignPanel.tsx
-- src/components/editor/panels/EffectsEditor.tsx
-- src/components/editor/panels/FooterInfoEditor.tsx
-- src/components/editor/panels/FooterLinksEditor.tsx
-- src/components/editor/panels/LanguageEditor.tsx
-- src/components/editor/panels/LanguageSelectorInline.tsx
-- src/components/editor/panels/LanguageSwitcherAppearance.tsx
-- src/components/editor/panels/MediaMigrationSection.tsx
-- src/components/editor/panels/SectionsPanel.tsx
-- src/components/editor/panels/sectionTypeIcon.ts
 - src/components/editor/panels/seo/__tests__/SEOScorePanel.test.tsx
 - src/components/editor/panels/seo/KeywordAnalysis.tsx
-- src/components/editor/panels/seo/SEOChecklist.tsx
-- src/components/editor/panels/seo/SEOScore.tsx
-- src/components/editor/panels/seo/SEOScorePanel.tsx
-- src/components/editor/panels/seo/SERPPreview.tsx
-- src/components/editor/panels/SEOPanel.tsx
-- src/components/editor/panels/SettingsPanel.tsx
 - src/components/editor/panels/SocialLinksEditor.tsx
 - src/components/editor/panels/ThemesEditor.tsx
 - src/components/editor/panels/TypographyEditor.tsx
@@ -113,26 +89,6 @@
 - src/components/editor/section-editors/__tests__/SectionEditorRegistry.test.tsx
 - src/components/editor/section-editors/__tests__/TestimonialsEditor.test.tsx
 - src/components/editor/section-editors/__tests__/TicketTailorEditor.test.tsx
-- src/components/editor/section-editors/AboutEditor.tsx
-- src/components/editor/section-editors/AttributesEditor.tsx
-- src/components/editor/section-editors/BlogSectionEditor.tsx
-- src/components/editor/section-editors/ButtonEditor.tsx
-- src/components/editor/section-editors/CountdownEditor.tsx
-- src/components/editor/section-editors/DetailsEditor.tsx
-- src/components/editor/section-editors/DownloadsEditor.tsx
-- src/components/editor/section-editors/EnhancedGalleryEditor.tsx
-- src/components/editor/section-editors/FormEditor.tsx
-- src/components/editor/section-editors/GalleryEditor.tsx
-- src/components/editor/section-editors/HeroSectionEditor.tsx
-- src/components/editor/section-editors/HighlightsEditor.tsx
-- src/components/editor/section-editors/HtmlBlockEditor.tsx
-- src/components/editor/section-editors/iconUtils.ts
-- src/components/editor/section-editors/ImageSectionEditor.tsx
-- src/components/editor/section-editors/InfoEditor.tsx
-- src/components/editor/section-editors/LinksEditor.tsx
-- src/components/editor/section-editors/LocationEditor.tsx
-- src/components/editor/section-editors/PricingEditor.tsx
-- src/components/editor/section-editors/ScriptEditor.tsx
 - src/components/editor/section-editors/SectionEditorRegistry.tsx
 - src/components/editor/section-editors/ShortcodeEditor.tsx
 - src/components/editor/section-editors/TestimonialsEditor.tsx
@@ -428,6 +384,8 @@
 - server/worker/templates/scaffold.ts :: TSCONFIG_NODE
 - server/worker/templates/scaffold.ts :: VITE_CONFIG
 - src/components/editor/PreviewIframe.tsx :: PreviewSize
+- src/components/editor/panels/AnimationEditor.tsx :: CTA_ANIMATION_OPTIONS
+- src/components/editor/section-editors/iconUtils.ts :: AVAILABLE_ICONS
 - src/components/public/navigation/LanguageSwitcher.tsx :: LanguageSwitcherStyle
 - src/components/public/navigation/NavigationHeader.tsx :: NavItem
 - src/components/shared/rich-text-classes.ts :: richTextContentClass

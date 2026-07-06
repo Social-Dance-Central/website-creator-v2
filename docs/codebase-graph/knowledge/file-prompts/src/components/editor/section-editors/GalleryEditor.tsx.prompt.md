@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/components/editor/section-editors/GalleryEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the editor panel for basic gallery sections, managing an ordered image list with alt text and captions via file upload or URL.",
+  "confidence": "verified",
+  "reviewed_hash": "71be44675d5e",
+  "symbols": {
+    "GalleryEditor": {
+      "purpose": "Default-exported editor component for the gallery section type.",
+      "confidence": "verified"
+    },
+    "normalizeImages": {
+      "purpose": "Coerces legacy string-URL array items into GalleryImage objects.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/GalleryEditor.tsx" language="tsx" loc="220" blast_radius="medium" current_hash="71be44675d5e" review_status="unreviewed">
+<file_context path="src/components/editor/section-editors/GalleryEditor.tsx" language="tsx" loc="220" blast_radius="medium" current_hash="71be44675d5e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the editor panel for basic gallery sections, managing an ordered image list with alt text and captions via file upload or URL.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +35,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] normalizeImages (line 23) — (purpose not filled) [heuristic]
-- [fn] GalleryEditor (line 31, exported) — (purpose not filled) [heuristic]
+- [fn] normalizeImages (line 23) — Coerces legacy string-URL array items into GalleryImage objects. [verified]
+- [fn] GalleryEditor (line 31, exported) — Default-exported editor component for the gallery section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -66,11 +75,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Writes content field: `images` ({url, altText?, caption?}[]). Upload path is `pages/${pageId}` or "uploads" via `uploadImage`. `normalizeImages` handles legacy plain-string-URL arrays. Up/down reorder buttons clamp at array bounds. Paired public renderer: `GallerySection` (src/components/public/sections/GallerySection.tsx).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+(none)
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -79,6 +90,7 @@
 - src/components/editor/section-editors/__tests__/GalleryEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+npx vitest run src/components/editor/section-editors/__tests__/GalleryEditor.test.tsx
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

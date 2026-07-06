@@ -4,32 +4,50 @@
 ```json
 {
   "path": "src/components/editor/panels/BlogPostEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Renders the create/edit form for a single blog post with rich-text content, SEO fields, and image upload, saving via Supabase on submit.",
+  "confidence": "verified",
+  "reviewed_hash": "ef64cb8cfdc2",
+  "symbols": {
+    "BlogPostEditor": {
+      "purpose": "Form component for creating or editing a blog post; calls saveBlogPost and notifies parent via onSaved callback.",
+      "confidence": "verified"
+    },
+    "emptyForm": {
+      "purpose": "Returns a zeroed FormData object used as initial state for new-post creation.",
+      "confidence": "verified"
+    },
+    "generateSlug": {
+      "purpose": "Converts a title string into a URL-safe slug by lowercasing and replacing non-alphanumeric runs with hyphens.",
+      "confidence": "verified"
+    },
+    "postToForm": {
+      "purpose": "Maps a BlogPost record to FormData, serializing tags array to a comma-joined string.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/BlogPostEditor.tsx" language="tsx" loc="280" blast_radius="medium" current_hash="ef64cb8cfdc2" review_status="unreviewed">
+<file_context path="src/components/editor/panels/BlogPostEditor.tsx" language="tsx" loc="280" blast_radius="medium" current_hash="ef64cb8cfdc2" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Renders the create/edit form for a single blog post with rich-text content, SEO fields, and image upload, saving via Supabase on submit.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Standalone form — no EditorStore dependency. All data flows through local `form` state then to `saveBlogPost`. The `id` is `initialPost.id` for edits or `crypto.randomUUID()` for new posts. Slug auto-generation runs at save time if the slug field is left blank (line 81).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] generateSlug (line 27) — (purpose not filled) [heuristic]
-- [fn] emptyForm (line 34) — (purpose not filled) [heuristic]
-- [fn] postToForm (line 53) — (purpose not filled) [heuristic]
-- [fn] BlogPostEditor (line 70, exported) — (purpose not filled) [heuristic]
+- [fn] generateSlug (line 27) — Converts a title string into a URL-safe slug by lowercasing and replacing non-alphanumeric runs with hyphens. [verified]
+- [fn] emptyForm (line 34) — Returns a zeroed FormData object used as initial state for new-post creation. [verified]
+- [fn] postToForm (line 53) — Maps a BlogPost record to FormData, serializing tags array to a comma-joined string. [verified]
+- [fn] BlogPostEditor (line 70, exported) — Form component for creating or editing a blog post; calls saveBlogPost and notifies parent via onSaved callback. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -73,11 +91,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Writes only to the `blog_posts` Supabase table via `saveBlogPost`. Does not touch the Page record or EditorStore. `published_at` is preserved from `initialPost` when re-saving a published post (line 100), set to `now` on first publish, and set to `null` when unpublished. Tags are stored as a string array in the DB but edited as a comma-separated string in the form.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 88–106: `handleSave` constructs the full `BlogPost` object client-side including `id` and timestamps — there is no server-side ID generation. If `crypto.randomUUID()` is unavailable (old browser), the save will produce a post with an undefined id. Line 81: slug falls back to `generateSlug(form.title)` at save time but the slug input shows a placeholder — user may be confused if they intended a custom slug and left it blank.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -86,6 +106,7 @@
 - src/components/editor/panels/__tests__/BlogPostEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run src/components/editor/panels/__tests__/BlogPostEditor.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -4,21 +4,34 @@
 ```json
 {
   "path": "src/components/editor/section-editors/HeroSectionEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the accordion-based editor panel for hero-block sections, writing layout, display toggles, text content, color overrides, and CTA button config into section content using heroContentSchema field names.",
+  "confidence": "verified",
+  "reviewed_hash": "d1991d80f48b",
+  "symbols": {
+    "CtaTargetInput": {
+      "purpose": "Internal input that renders either a URL input, a phone input, or a section picker depending on ctaType.",
+      "confidence": "verified"
+    },
+    "HeroSectionEditor": {
+      "purpose": "Default-exported editor component for the hero-block section type.",
+      "confidence": "verified"
+    },
+    "ToggleRow": {
+      "purpose": "Internal labelled Switch row used for show/hide display toggles.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/HeroSectionEditor.tsx" language="tsx" loc="337" blast_radius="medium" current_hash="d1991d80f48b" review_status="unreviewed">
+<file_context path="src/components/editor/section-editors/HeroSectionEditor.tsx" language="tsx" loc="337" blast_radius="medium" current_hash="d1991d80f48b" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the accordion-based editor panel for hero-block sections, writing layout, display toggles, text content, color overrides, and CTA button config into section content using heroContentSchema field names.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,9 +39,9 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ToggleRow (line 40) — (purpose not filled) [heuristic]
-- [fn] CtaTargetInput (line 64) — (purpose not filled) [heuristic]
-- [fn] HeroSectionEditor (line 107, exported) — (purpose not filled) [heuristic]
+- [fn] ToggleRow (line 40) — Internal labelled Switch row used for show/hide display toggles. [verified]
+- [fn] CtaTargetInput (line 64) — Internal input that renders either a URL input, a phone input, or a section picker depending on ctaType. [verified]
+- [fn] HeroSectionEditor (line 107, exported) — Default-exported editor component for the hero-block section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -75,11 +88,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Writes content fields using the same names as the page-level heroContentSchema: `hero_layout` (centered|split|left|right|stacked|minimal), `hero_height` (full|large|medium|small), `show_hero_logo`, `show_hero_title`, `show_hero_tagline`, `show_hero_location`, `show_hero_dates` (booleans), `title` (string, markdown-flavored), `hero_title_color`, `hero_tagline_color`, `hero_info_color` (hex via ColorPickerPopover), `tagline` (rich-text HTML), `location_text`, `start_date`, `end_date` (ISO strings), `show_hero_buttons` (boolean), `main_cta_label`, `main_cta_type` (url|whatsapp|scroll-to-section), `main_cta_target`, `secondary_cta_label`, `secondary_cta_type`, `secondary_cta_target`. Any new hero field must be added to both heroContentSchema AND the HeroBlockSection spread. Paired public renderer: `HeroBlockSection` (src/components/public/sections/HeroBlockSection.tsx). No test file covers this editor directly (see prompt testing block).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 123-126: `hasSecondaryCta` is derived by checking for any of three keys in content — removing a CTA clears all three keys (line 295); partial clears will leave hasSecondaryCta true. Line 246: start/end date written as full ISO string from a date-only input; read back with `.split("T")[0]` — timezone mismatch can shift date display by one day. Any new hero content field must be added to heroContentSchema in addition to this editor or the field will not be persisted through the schema validation layer.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -88,6 +103,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No direct test file exists for this editor. Integration-level coverage comes from HeroBlockSection.test.tsx (renderer side). When adding tests: npx vitest run src/components/public/sections/__tests__/HeroBlockSection.test.tsx
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

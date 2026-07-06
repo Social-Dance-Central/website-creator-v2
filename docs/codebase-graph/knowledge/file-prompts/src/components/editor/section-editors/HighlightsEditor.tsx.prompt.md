@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/section-editors/HighlightsEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the editor panel for highlights sections, managing an icon-picker and rich-text content per highlight item plus display-mode and alignment controls.",
+  "confidence": "verified",
+  "reviewed_hash": "33a73b367b74",
+  "symbols": {
+    "HighlightsEditor": {
+      "purpose": "Default-exported editor component for the highlights section type.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/HighlightsEditor.tsx" language="tsx" loc="137" blast_radius="medium" current_hash="33a73b367b74" review_status="unreviewed">
+<file_context path="src/components/editor/section-editors/HighlightsEditor.tsx" language="tsx" loc="137" blast_radius="medium" current_hash="33a73b367b74" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the editor panel for highlights sections, managing an icon-picker and rich-text content per highlight item plus display-mode and alignment controls.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] HighlightsEditor (line 22, exported) — (purpose not filled) [heuristic]
+- [fn] HighlightsEditor (line 22, exported) — Default-exported editor component for the highlights section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -67,11 +72,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Writes content fields: `highlights` ({text: string (rich-text HTML), icon?: string}[]), `highlightsDisplayMode` (grid|lines, default "grid"), `highlightsAlignment` (left|center|right, default "left"). New highlights default to icon "sparkles". Icon picker uses `AVAILABLE_ICONS` and `getIconComponent` from iconUtils. RichTextEditor used per-item for text. Paired public renderer: `HighlightsSection` (src/components/public/sections/HighlightsSection.tsx).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 52-58: ToggleGroup `onValueChange` receives string[] but takes `v[0]`; if the user deselects the active item the array is empty and the fallback is the current value (no deselect possible, which is intentional but silent). Same pattern on lines 63-72 for alignment.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -80,6 +87,7 @@
 - src/components/editor/section-editors/__tests__/HighlightsEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+npx vitest run src/components/editor/section-editors/__tests__/HighlightsEditor.test.tsx
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

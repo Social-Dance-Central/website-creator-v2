@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/panels/FooterInfoEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Edit footer business information fields (name, description, address, email, phone, website) with translation-aware writes for the active editor language.",
+  "confidence": "verified",
+  "reviewed_hash": "cb193c777408",
+  "symbols": {
+    "FooterInfoEditor": {
+      "purpose": "Form editor for footer business fields; translatable fields (business_name, business_description) route through EditorLanguageContext; non-translatable fields (address, email, phone, website) always write to top-level Page",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/FooterInfoEditor.tsx" language="tsx" loc="100" blast_radius="medium" current_hash="cb193c777408" review_status="unreviewed">
+<file_context path="src/components/editor/panels/FooterInfoEditor.tsx" language="tsx" loc="100" blast_radius="medium" current_hash="cb193c777408" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Edit footer business information fields (name, description, address, email, phone, website) with translation-aware writes for the active editor language.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] FooterInfoEditor (line 15, exported) — (purpose not filled) [heuristic]
+- [fn] FooterInfoEditor (line 15, exported) — Form editor for footer business fields; translatable fields (business_name, business_description) route through EditorLanguageContext; non-translatable fields (address, email, phone, website) always write to top-level Page [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -64,6 +69,8 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `business_name` and `business_description` are translatable: when `isDefaultLanguage` is true they are written directly to top-level Page fields; when editing a non-default language they are written into `page.translations[langCode]` via `updateTranslation`. The default language's entry is never written to `translations[defaultLanguage]`.
+- `business_address`, `business_email`, `business_phone`, and `business_website` are NOT translatable and always write to top-level Page fields regardless of the active editor language.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -77,6 +84,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No tests cover this file directly. Manual verification: switch editor language and confirm business_name/description route to translations; verify address/email/phone/website always write to top-level page fields.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
