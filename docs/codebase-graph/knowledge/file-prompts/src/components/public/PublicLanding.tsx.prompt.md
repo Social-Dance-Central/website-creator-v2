@@ -22,7 +22,13 @@
     }
   },
   "edges_extra": [],
-  "edge_overrides": []
+  "edge_overrides": [
+    {
+      "target": "src/lib/public/theme-vars.ts::buildThemeVars",
+      "relationship": "calls",
+      "criticality": "high"
+    }
+  ]
 }
 ```
 <!-- META:END -->
@@ -48,6 +54,7 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/theme-vars.ts::buildThemeVars (calls, high)
 - -> src/components/public/AddSectionGap.tsx::AddSectionGap (calls, medium)
 - -> src/components/public/BottomCTA.tsx::BottomCTA (calls, medium)
 - -> src/components/public/CardGridRow.tsx::CardGridRow (calls, medium)
@@ -76,7 +83,6 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 - -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
 - -> src/lib/public/section-navigation.ts::goToSection (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
-- -> src/lib/public/theme-vars.ts::buildThemeVars (calls, medium)
 - -> src/lib/public/title-heading.ts::getTitleSizeClasses (calls, medium)
 - -> src/lib/public/url-utils.ts::internalPathSlug (calls, medium)
 - -> src/lib/public/url-utils.ts::normalizeUrl (calls, medium)

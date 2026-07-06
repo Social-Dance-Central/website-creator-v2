@@ -77,6 +77,7 @@ Update the export_jobs Supabase table row with a new status and optional error_m
 <!-- AUTO:BEGIN shared_state -->
 - shares_data_with -> server/worker/jobs/generate-export.ts (high) — Both operate on the export_jobs table; generate-export drives queued→generating→generated→failed transitions
 - shares_data_with -> server/worker/jobs/push-to-github.ts (high) — push-to-github drives pushing→done→failed transitions on the same export_jobs row
+- shares_data_with <- server/web/routes/exports.ts (high) — Cross-process coupling via the export_jobs Supabase table: GET /api/v1/exports/:id polls the status/metadata/error_message columns that updateJobStatus writes (queued→generating→generated→pushing→done|failed).
 - shares_data_with <- server/worker/jobs/generate-export.ts (high) — Both read/write the export_jobs Supabase table; status column transitions: queued→generating→generated→done|failed
 - shares_data_with <- server/worker/jobs/push-to-github.ts (high) — Writes pushing and done|failed states to the export_jobs table; done payload includes commitUrl, repoUrl, commitSha, fileCount stored in metadata column
 <!-- AUTO:END shared_state -->

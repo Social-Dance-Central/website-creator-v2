@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/theme-vars.ts" language="ts" loc="57" blast_radius="medium" current_hash="8e9f72b08d2c" review_status="verified">
+<file_context path="src/lib/public/theme-vars.ts" language="ts" loc="57" blast_radius="high" current_hash="8e9f72b08d2c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -47,9 +47,9 @@ Single source for all --* CSS custom property names consumed by index.css, Tailw
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
-- <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
-- <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
+- <- src/components/public/PublicLanding.tsx::PublicLanding (calls, high)
+- <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, high)
+- <- src/pages/SectionPage.tsx::SectionPage (calls, high)
 - <- src/components/public/PublicLanding.tsx (imports, medium)
 - <- src/components/public/SectionPagePreview.tsx (imports, medium)
 - <- src/pages/SectionPage.tsx (imports, medium)

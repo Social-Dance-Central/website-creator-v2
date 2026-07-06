@@ -21,7 +21,20 @@
       "confidence": "verified"
     }
   },
-  "edges_extra": [],
+  "edges_extra": [
+    {
+      "target": "server/worker/jobs/generate-export.ts",
+      "relationship": "shares_data_with",
+      "criticality": "high",
+      "note": "Cross-process coupling via the export_jobs Supabase table: POST inserts the queued row (id/user_id/page_id/target_repo) that handleGenerateExport reads back (page_id, target_repo) to drive the export."
+    },
+    {
+      "target": "server/worker/services/job-status.ts",
+      "relationship": "shares_data_with",
+      "criticality": "high",
+      "note": "Cross-process coupling via the export_jobs Supabase table: GET /api/v1/exports/:id polls the status/metadata/error_message columns that updateJobStatus writes (queued→generating→generated→pushing→done|failed)."
+    }
+  ],
   "edge_overrides": []
 }
 ```
@@ -65,7 +78,8 @@ Expose REST endpoints for creating and polling page-export jobs, inserting rows 
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> server/worker/jobs/generate-export.ts (high) — Cross-process coupling via the export_jobs Supabase table: POST inserts the queued row (id/user_id/page_id/target_repo) that handleGenerateExport reads back (page_id, target_repo) to drive the export.
+- shares_data_with -> server/worker/services/job-status.ts (high) — Cross-process coupling via the export_jobs Supabase table: GET /api/v1/exports/:id polls the status/metadata/error_message columns that updateJobStatus writes (queued→generating→generated→pushing→done|failed).
 <!-- AUTO:END shared_state -->
 </shared_state>
 

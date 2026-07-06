@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" loc="441" blast_radius="medium" current_hash="69cd1dba6ba8" review_status="verified">
+<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" loc="441" blast_radius="high" current_hash="69cd1dba6ba8" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -101,6 +101,7 @@ Orchestrate the full editor shell: toolbar, resizable sidebar/preview panels, mo
 - shares_data_with -> src/contexts/EditorLanguageContext.tsx (medium)
 - shares_data_with -> src/store/editor-store.ts (high)
 - shares_data_with -> src/store/ui-store.ts (medium)
+- shares_data_with <- src/hooks/editor/use-auto-backup.ts (high) — Writes localStorage keys sdc_backup_<pageId>_<index> / sdc_backup_index_<pageId>; EditorLayout reads them directly via getLatestBackup/isBackupNewer to offer the recovery dialog and clears them via clearBackups after restore/discard.
 <!-- AUTO:END shared_state -->
 </shared_state>
 

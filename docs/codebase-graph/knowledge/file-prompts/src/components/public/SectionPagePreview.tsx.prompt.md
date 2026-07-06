@@ -22,7 +22,13 @@
     }
   },
   "edges_extra": [],
-  "edge_overrides": []
+  "edge_overrides": [
+    {
+      "target": "src/lib/public/theme-vars.ts::buildThemeVars",
+      "relationship": "calls",
+      "criticality": "high"
+    }
+  ]
 }
 ```
 <!-- META:END -->
@@ -48,6 +54,7 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/theme-vars.ts::buildThemeVars (calls, high)
 - -> src/components/public/AddSectionGap.tsx::AddSectionGap (calls, medium)
 - -> src/components/public/BottomCTA.tsx::BottomCTA (calls, medium)
 - -> src/components/public/CardGridRow.tsx::CardGridRow (calls, medium)
@@ -71,7 +78,6 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 - -> src/lib/public/pricing-layout.ts::pricingCardMaxWidthClass (calls, medium)
 - -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
-- -> src/lib/public/theme-vars.ts::buildThemeVars (calls, medium)
 - -> src/lib/public/title-heading.ts::getTitleSizeClasses (calls, medium)
 - -> src/lib/section-layout-matrix.ts::getCardGridColumns (calls, medium)
 - -> src/lib/section-layout-matrix.ts::getCardSpan (calls, medium)

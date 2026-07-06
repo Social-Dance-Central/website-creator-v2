@@ -18,7 +18,18 @@
     }
   },
   "edges_extra": [],
-  "edge_overrides": []
+  "edge_overrides": [
+    {
+      "target": "src/lib/sanitize.ts",
+      "relationship": "calls",
+      "criticality": "high"
+    },
+    {
+      "target": "src/lib/sanitize.ts",
+      "relationship": "imports",
+      "criticality": "high"
+    }
+  ]
 }
 ```
 <!-- META:END -->
@@ -42,8 +53,8 @@ Convert a subset of Markdown (bold, italic, links, newlines) to sanitized HTML f
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/lib/sanitize.ts::sanitizeStrict (calls, medium)
-- -> src/lib/sanitize.ts (imports, medium)
+- -> src/lib/sanitize.ts::sanitizeStrict (calls, high)
+- -> src/lib/sanitize.ts (imports, high)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

@@ -19,6 +19,12 @@
   },
   "edges_extra": [
     {
+      "target": "src/components/editor/EditorLayout.tsx",
+      "relationship": "shares_data_with",
+      "criticality": "high",
+      "note": "Writes localStorage keys sdc_backup_<pageId>_<index> / sdc_backup_index_<pageId>; EditorLayout reads them directly via getLatestBackup/isBackupNewer to offer the recovery dialog and clears them via clearBackups after restore/discard."
+    },
+    {
       "target": "src/hooks/editor/use-backup-recovery.ts",
       "relationship": "shares_data_with",
       "criticality": "high",
@@ -65,6 +71,7 @@ Debounce-and-save full page snapshots to localStorage on every store change, exp
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
+- shares_data_with -> src/components/editor/EditorLayout.tsx (high) — Writes localStorage keys sdc_backup_<pageId>_<index> / sdc_backup_index_<pageId>; EditorLayout reads them directly via getLatestBackup/isBackupNewer to offer the recovery dialog and clears them via clearBackups after restore/discard.
 - shares_data_with -> src/hooks/editor/use-backup-recovery.ts (high) — Writes localStorage keys sdc_backup_<pageId>_<index> and sdc_backup_index_<pageId>; use-backup-recovery reads them via getLatestBackup to decide whether to show the recovery dialog.
 - shares_data_with <- src/hooks/editor/use-backup-recovery.ts (high) — use-auto-backup writes localStorage keys sdc_backup_<pageId>_<index> / sdc_backup_index_<pageId>; this hook reads them via getLatestBackup to decide whether to surface the recovery dialog.
 <!-- AUTO:END shared_state -->

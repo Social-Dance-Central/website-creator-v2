@@ -18,7 +18,13 @@
     }
   },
   "edges_extra": [],
-  "edge_overrides": []
+  "edge_overrides": [
+    {
+      "target": "src/lib/public/theme-vars.ts::buildThemeVars",
+      "relationship": "calls",
+      "criticality": "high"
+    }
+  ]
 }
 ```
 <!-- META:END -->
@@ -45,6 +51,7 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/theme-vars.ts::buildThemeVars (calls, high)
 - -> src/components/public/BottomCTA.tsx::BottomCTA (calls, medium)
 - -> src/components/public/CardGridRow.tsx::CardGridRow (calls, medium)
 - -> src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
@@ -70,7 +77,6 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 - -> src/lib/public/rich-text.ts::richTextHtml (calls, medium)
 - -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
-- -> src/lib/public/theme-vars.ts::buildThemeVars (calls, medium)
 - -> src/lib/section-layout-matrix.ts::getCardGridColumns (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/lib/supabase/queries.ts::fetchPage (calls, medium)

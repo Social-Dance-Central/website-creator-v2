@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/sanitize.ts" language="ts" loc="92" blast_radius="medium" current_hash="2e4e3b9c626a" review_status="verified">
+<file_context path="src/lib/sanitize.ts" language="ts" loc="92" blast_radius="high" current_hash="2e4e3b9c626a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -68,11 +68,11 @@ Provide three DOMPurify-backed HTML sanitization modes (strict, permissive, embe
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/shared/SafeHtml.tsx::SafeHtml (calls, medium)
-- <- src/lib/public/simple-markdown.ts::parseInlineLabel (calls, medium)
-- <- src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
-- <- src/components/shared/SafeHtml.tsx (imports, medium)
-- <- src/lib/public/simple-markdown.ts (imports, medium)
+- <- src/components/shared/SafeHtml.tsx::SafeHtml (calls, high)
+- <- src/lib/public/simple-markdown.ts::parseInlineLabel (calls, high)
+- <- src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, high)
+- <- src/components/shared/SafeHtml.tsx (imports, high)
+- <- src/lib/public/simple-markdown.ts (imports, high)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

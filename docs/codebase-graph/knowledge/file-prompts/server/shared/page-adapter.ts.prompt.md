@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-adapter.ts" language="ts" loc="342" blast_radius="medium" current_hash="d008cecc4bc6" review_status="verified">
+<file_context path="server/shared/page-adapter.ts" language="ts" loc="342" blast_radius="high" current_hash="d008cecc4bc6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -78,7 +78,7 @@ This file is intentionally loosely typed (returns `Record<string, unknown>`) so 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- server/worker/jobs/generate-export.ts::handleGenerateExport (calls, medium)
+- <- server/worker/jobs/generate-export.ts::handleGenerateExport (calls, high)
 - <- src/lib/supabase/adapters.ts::dbSectionToApp (calls, medium)
 - <- src/lib/supabase/adapters.ts::rpcResponseToAppPage (calls, medium)
 - <- server/worker/jobs/generate-export.ts (imports, medium)

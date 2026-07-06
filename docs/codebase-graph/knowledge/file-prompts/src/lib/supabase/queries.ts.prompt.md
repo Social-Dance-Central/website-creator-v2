@@ -121,10 +121,10 @@ Implement all Supabase data-access functions for pages, blog posts, collaborator
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/hooks/editor/use-page-crud.ts::usePageCrud (calls, high)
 - <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
 - <- src/components/editor/panels/BlogPostEditor.tsx::BlogPostEditor (calls, medium)
-- <- src/hooks/editor/use-page-crud.ts::usePageCrud (calls, medium)
 - <- src/pages/Edit.tsx::Edit (calls, medium)
 - <- src/pages/PagePreview.tsx::PagePreview (calls, medium)
 - <- src/pages/SectionPage.tsx::SectionPage (calls, medium)

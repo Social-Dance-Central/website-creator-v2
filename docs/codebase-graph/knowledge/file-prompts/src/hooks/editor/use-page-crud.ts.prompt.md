@@ -14,7 +14,18 @@
     }
   },
   "edges_extra": [],
-  "edge_overrides": []
+  "edge_overrides": [
+    {
+      "target": "src/lib/supabase/queries.ts::fetchPage",
+      "relationship": "calls",
+      "criticality": "high"
+    },
+    {
+      "target": "src/lib/supabase/queries.ts::savePage",
+      "relationship": "calls",
+      "criticality": "high"
+    }
+  ]
 }
 ```
 <!-- META:END -->
@@ -37,10 +48,10 @@ Provides loadPage, loadPageById, and savePage operations against Supabase, wirin
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/supabase/queries.ts::fetchPage (calls, high)
+- -> src/lib/supabase/queries.ts::savePage (calls, high)
 - -> src/lib/logger.ts (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
-- -> src/lib/supabase/queries.ts::fetchPage (calls, medium)
-- -> src/lib/supabase/queries.ts::savePage (calls, medium)
 - -> src/store/editor-store.ts (calls, medium)
 - -> src/lib/logger.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)

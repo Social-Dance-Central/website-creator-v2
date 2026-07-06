@@ -51,7 +51,13 @@
       "note": "createZipFromFiles produces site.zip at exports/{jobId}/site.zip in R2; download URL stored in manifest.downloadUrl"
     }
   ],
-  "edge_overrides": []
+  "edge_overrides": [
+    {
+      "target": "server/shared/page-adapter.ts",
+      "relationship": "calls",
+      "criticality": "high"
+    }
+  ]
 }
 ```
 <!-- META:END -->
@@ -81,8 +87,8 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/page-adapter.ts::rpcResponseToAppPage (calls, high)
 - -> server/worker/index.ts::job:push-to-github (calls, high)
-- -> server/shared/page-adapter.ts::rpcResponseToAppPage (calls, medium)
 - -> server/worker/services/job-status.ts::updateJobStatus (calls, medium)
 - -> server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
 - -> server/worker/services/zip-generator.ts (calls, medium) — createZipFromFiles produces site.zip at exports/{jobId}/site.zip in R2; download URL stored in manifest.downloadUrl
@@ -108,6 +114,7 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - shares_data_with -> server/worker/services/job-status.ts (high) — Both read/write the export_jobs Supabase table; status column transitions: queued→generating→generated→done|failed
+- shares_data_with <- server/web/routes/exports.ts (high) — Cross-process coupling via the export_jobs Supabase table: POST inserts the queued row (id/user_id/page_id/target_repo) that handleGenerateExport reads back (page_id, target_repo) to drive the export.
 - shares_data_with <- server/worker/services/job-status.ts (high) — Both operate on the export_jobs table; generate-export drives queued→generating→generated→failed transitions
 <!-- AUTO:END shared_state -->
 </shared_state>

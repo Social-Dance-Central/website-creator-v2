@@ -18,7 +18,18 @@
     }
   },
   "edges_extra": [],
-  "edge_overrides": []
+  "edge_overrides": [
+    {
+      "target": "src/lib/sanitize.ts",
+      "relationship": "calls",
+      "criticality": "high"
+    },
+    {
+      "target": "src/lib/sanitize.ts",
+      "relationship": "imports",
+      "criticality": "high"
+    }
+  ]
 }
 ```
 <!-- META:END -->
@@ -43,10 +54,10 @@ EmbedShadow is intentionally internal (not exported). The shadow root is attache
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/lib/sanitize.ts::sanitizeEmbed (calls, medium)
-- -> src/lib/sanitize.ts::sanitizePermissive (calls, medium)
-- -> src/lib/sanitize.ts::sanitizeStrict (calls, medium)
-- -> src/lib/sanitize.ts (imports, medium)
+- -> src/lib/sanitize.ts::sanitizeEmbed (calls, high)
+- -> src/lib/sanitize.ts::sanitizePermissive (calls, high)
+- -> src/lib/sanitize.ts::sanitizeStrict (calls, high)
+- -> src/lib/sanitize.ts (imports, high)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
