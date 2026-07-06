@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/hooks/editor/use-keyboard-shortcuts.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Registers global keydown shortcuts (Ctrl/Cmd+S save, Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z/Y redo, Escape exit fullscreen) for the editor.",
+  "confidence": "verified",
+  "reviewed_hash": "74cff40fc3eb",
+  "symbols": {
+    "useKeyboardShortcuts": {
+      "purpose": "registers editor global keydown shortcuts; dispatches to store.temporal undo/redo, onSave callback, and UIStore fullscreen toggle",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-keyboard-shortcuts.ts" language="ts" loc="53" blast_radius="medium" current_hash="74cff40fc3eb" review_status="unreviewed">
+<file_context path="src/hooks/editor/use-keyboard-shortcuts.ts" language="ts" loc="53" blast_radius="medium" current_hash="74cff40fc3eb" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Registers global keydown shortcuts (Ctrl/Cmd+S save, Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z/Y redo, Escape exit fullscreen) for the editor.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useKeyboardShortcuts (line 9, exported) — (purpose not filled) [heuristic]
+- [fn] useKeyboardShortcuts (line 9, exported) — registers editor global keydown shortcuts; dispatches to store.temporal undo/redo, onSave callback, and UIStore fullscreen toggle [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -53,11 +58,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Binding list (verified against source lines 19-44): Escape exits fullscreen preview (no mod); Ctrl/Cmd+Z undo; Ctrl/Cmd+Shift+Z or Ctrl/Cmd+Y redo; Ctrl/Cmd+S save. These four bindings must stay in sync with EditorStatusBar SHORTCUTS display — if either changes, both must be updated together.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 19-25: Escape handler calls useUIStore.getState() inside the event callback (not a React hook call) — correct pattern, but any refactor that wraps this in a hook call will violate rules-of-hooks.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -66,6 +73,8 @@
 - src/hooks/editor/__tests__/use-keyboard-shortcuts.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/hooks/editor/__tests__/use-keyboard-shortcuts.test.ts`
+Tests use renderHook + synthetic KeyboardEvent dispatch on window. Covers: Ctrl+S, Meta+S, plain S (no-op), Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y, Escape with/without fullscreen, unmount cleanup.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

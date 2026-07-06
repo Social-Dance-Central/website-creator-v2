@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/ui/checkbox.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Wrap base-ui Checkbox.Root with project styling (checked/focus/invalid/disabled states) and a CheckIcon indicator; exposes Checkbox as the single export.",
+  "confidence": "verified",
+  "reviewed_hash": "ffab01da29fc",
+  "symbols": {
+    "Checkbox": {
+      "purpose": "styled wrapper around CheckboxPrimitive.Root + Indicator; used only in FormSection",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/checkbox.tsx" language="tsx" loc="28" blast_radius="medium" current_hash="ffab01da29fc" review_status="unreviewed">
+<file_context path="src/components/ui/checkbox.tsx" language="tsx" loc="28" blast_radius="medium" current_hash="ffab01da29fc" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Wrap base-ui Checkbox.Root with project styling (checked/focus/invalid/disabled states) and a CheckIcon indicator; exposes Checkbox as the single export.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Checkbox (line 6) — (purpose not filled) [heuristic]
+- [fn] Checkbox (line 6) — styled wrapper around CheckboxPrimitive.Root + Indicator; used only in FormSection [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -53,11 +58,16 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Built on base-ui `Checkbox.Root` + `Checkbox.Indicator` — state (checked/indeterminate) is controlled by base-ui data attributes (`data-checked`), not React state.
+- `aria-invalid` + `aria-checked` combination styles the border/ring for validation errors; both attributes must be present for the combined selector to fire.
+- The `after:` pseudo-element adds a larger invisible hit target (`-inset-x-3 -inset-y-2`) — do not remove it as it improves mobile tap accuracy.
+- Used only in FormSection (public renderer) — visual changes affect the public-facing form, not just the editor.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Line 11: the `after:absolute after:-inset-x-3 after:-inset-y-2` hit-target expansion requires the parent to have `position: relative` or the expanded area will bleed into adjacent elements.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -66,6 +76,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests. Manual: verify checked/unchecked toggle, focus ring, disabled opacity, and aria-invalid styling in FormSection on the public page renderer.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

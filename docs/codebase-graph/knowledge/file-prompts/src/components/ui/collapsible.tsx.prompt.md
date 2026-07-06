@@ -4,21 +4,34 @@
 ```json
 {
   "path": "src/components/ui/collapsible.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Re-export base-ui Collapsible.Root/Trigger/Panel as thin data-slot wrappers (no additional styling); used exclusively in editor panel UI.",
+  "confidence": "verified",
+  "reviewed_hash": "ead4349ff7b0",
+  "symbols": {
+    "Collapsible": {
+      "purpose": "thin wrapper over CollapsiblePrimitive.Root; passes data-slot=collapsible",
+      "confidence": "verified"
+    },
+    "CollapsibleContent": {
+      "purpose": "thin wrapper over CollapsiblePrimitive.Panel; passes data-slot=collapsible-content",
+      "confidence": "verified"
+    },
+    "CollapsibleTrigger": {
+      "purpose": "thin wrapper over CollapsiblePrimitive.Trigger; passes data-slot=collapsible-trigger",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/collapsible.tsx" language="tsx" loc="22" blast_radius="medium" current_hash="ead4349ff7b0" review_status="unreviewed">
+<file_context path="src/components/ui/collapsible.tsx" language="tsx" loc="22" blast_radius="medium" current_hash="ead4349ff7b0" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Re-export base-ui Collapsible.Root/Trigger/Panel as thin data-slot wrappers (no additional styling); used exclusively in editor panel UI.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,9 +39,9 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Collapsible (line 5) — (purpose not filled) [heuristic]
-- [fn] CollapsibleTrigger (line 9) — (purpose not filled) [heuristic]
-- [fn] CollapsibleContent (line 15) — (purpose not filled) [heuristic]
+- [fn] Collapsible (line 5) — thin wrapper over CollapsiblePrimitive.Root; passes data-slot=collapsible [verified]
+- [fn] CollapsibleTrigger (line 9) — thin wrapper over CollapsiblePrimitive.Trigger; passes data-slot=collapsible-trigger [verified]
+- [fn] CollapsibleContent (line 15) — thin wrapper over CollapsiblePrimitive.Panel; passes data-slot=collapsible-content [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -60,11 +73,16 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Purely structural re-exports — no Tailwind classes, no styling; all visual treatment is left to callers.
+- `CollapsibleContent` maps to `CollapsiblePrimitive.Panel` (not `.Content`) — base-ui uses "Panel" for the expand/collapse region.
+- Used exclusively in editor panels (LanguageEditor, SectionsPanel, SEOPanel, PanelSection); changes here ripple to all editor collapsible UI.
+- The `"use client"` directive is required because base-ui Collapsible uses browser event listeners.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Line 15: `CollapsibleContent` uses `CollapsiblePrimitive.Panel` — if base-ui renames this sub-component the export silently breaks (no runtime error, just missing animation/panel behavior).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -73,6 +91,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests. Manual: verify expand/collapse animation in editor SectionsPanel and SEOPanel; confirm PanelSection CollapsibleDivision toggles correctly.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

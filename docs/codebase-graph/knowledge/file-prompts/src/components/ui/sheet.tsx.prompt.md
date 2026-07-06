@@ -4,21 +4,62 @@
 ```json
 {
   "path": "src/components/ui/sheet.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Wrap @base-ui/react/dialog into a slide-in Sheet panel with top/right/bottom/left side variants, backdrop, and auto close button used in the editor layout.",
+  "confidence": "verified",
+  "reviewed_hash": "a8ff25079c11",
+  "symbols": {
+    "Sheet": {
+      "purpose": "root dialog state (data-slot=sheet)",
+      "confidence": "verified"
+    },
+    "SheetClose": {
+      "purpose": "close action (data-slot=sheet-close)",
+      "confidence": "verified"
+    },
+    "SheetContent": {
+      "purpose": "slide panel (data-slot=sheet-content); side=top|right|bottom|left; showCloseButton prop",
+      "confidence": "verified"
+    },
+    "SheetDescription": {
+      "purpose": "accessible description (data-slot=sheet-description)",
+      "confidence": "verified"
+    },
+    "SheetFooter": {
+      "purpose": "footer layout div (data-slot=sheet-footer)",
+      "confidence": "verified"
+    },
+    "SheetHeader": {
+      "purpose": "header layout div (data-slot=sheet-header)",
+      "confidence": "verified"
+    },
+    "SheetOverlay": {
+      "purpose": "backdrop (data-slot=sheet-overlay); blurred bg-black/10",
+      "confidence": "verified"
+    },
+    "SheetPortal": {
+      "purpose": "portal wrapper (data-slot=sheet-portal)",
+      "confidence": "verified"
+    },
+    "SheetTitle": {
+      "purpose": "accessible title (data-slot=sheet-title)",
+      "confidence": "verified"
+    },
+    "SheetTrigger": {
+      "purpose": "open trigger (data-slot=sheet-trigger)",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/sheet.tsx" language="tsx" loc="139" blast_radius="medium" current_hash="a8ff25079c11" review_status="unreviewed">
+<file_context path="src/components/ui/sheet.tsx" language="tsx" loc="139" blast_radius="medium" current_hash="a8ff25079c11" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Wrap @base-ui/react/dialog into a slide-in Sheet panel with top/right/bottom/left side variants, backdrop, and auto close button used in the editor layout.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,16 +67,16 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Sheet (line 10) — (purpose not filled) [heuristic]
-- [fn] SheetTrigger (line 14) — (purpose not filled) [heuristic]
-- [fn] SheetClose (line 18) — (purpose not filled) [heuristic]
-- [fn] SheetPortal (line 22) — (purpose not filled) [heuristic]
-- [fn] SheetOverlay (line 26) — (purpose not filled) [heuristic]
-- [fn] SheetContent (line 39) — (purpose not filled) [heuristic]
-- [fn] SheetHeader (line 83) — (purpose not filled) [heuristic]
-- [fn] SheetFooter (line 93) — (purpose not filled) [heuristic]
-- [fn] SheetTitle (line 103) — (purpose not filled) [heuristic]
-- [fn] SheetDescription (line 116) — (purpose not filled) [heuristic]
+- [fn] Sheet (line 10) — root dialog state (data-slot=sheet) [verified]
+- [fn] SheetTrigger (line 14) — open trigger (data-slot=sheet-trigger) [verified]
+- [fn] SheetClose (line 18) — close action (data-slot=sheet-close) [verified]
+- [fn] SheetPortal (line 22) — portal wrapper (data-slot=sheet-portal) [verified]
+- [fn] SheetOverlay (line 26) — backdrop (data-slot=sheet-overlay); blurred bg-black/10 [verified]
+- [fn] SheetContent (line 39) — slide panel (data-slot=sheet-content); side=top|right|bottom|left; showCloseButton prop [verified]
+- [fn] SheetHeader (line 83) — header layout div (data-slot=sheet-header) [verified]
+- [fn] SheetFooter (line 93) — footer layout div (data-slot=sheet-footer) [verified]
+- [fn] SheetTitle (line 103) — accessible title (data-slot=sheet-title) [verified]
+- [fn] SheetDescription (line 116) — accessible description (data-slot=sheet-description) [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -64,11 +105,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Built on `@base-ui/react/dialog` (not radix); uses `data-starting-style`/`data-ending-style` for enter/exit animations instead of radix `data-state`.
+- Side is controlled via `data-side` on `SheetContent` — four side variants (top/right/bottom/left) are styled with Tailwind arbitrary-data selectors.
+- `showCloseButton` (default true) renders a ghost icon Button via base-ui `render` prop pattern; remove only when providing a custom close control.
+- `SheetOverlay` uses `backdrop-blur-xs` behind a `supports-backdrop-filter` guard.
+- Editor-only; used only in `EditorLayout`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 55–57: long compound className on SheetContent encodes all 4 side variants; edits here easily break slide-in direction or size.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -77,6 +124,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests. Manual: trigger sheet from EditorLayout on mobile breakpoint, verify slide-in/out animation and backdrop blur render correctly for each side.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

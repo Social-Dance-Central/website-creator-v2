@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/ui/separator.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Wrap @base-ui/react/separator into a styled Separator component with horizontal/vertical orientation support.",
+  "confidence": "verified",
+  "reviewed_hash": "082aff76b823",
+  "symbols": {
+    "Separator": {
+      "purpose": "thin divider line (data-slot=separator); orientation=horizontal|vertical via data-horizontal/data-vertical attributes",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/separator.tsx" language="tsx" loc="24" blast_radius="medium" current_hash="082aff76b823" review_status="unreviewed">
+<file_context path="src/components/ui/separator.tsx" language="tsx" loc="24" blast_radius="medium" current_hash="082aff76b823" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Wrap @base-ui/react/separator into a styled Separator component with horizontal/vertical orientation support.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Separator (line 5) — (purpose not filled) [heuristic]
+- [fn] Separator (line 5) — thin divider line (data-slot=separator); orientation=horizontal|vertical via data-horizontal/data-vertical attributes [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -57,6 +62,9 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Orientation defaults to `"horizontal"` (h-px w-full); pass `orientation="vertical"` for w-px self-stretch.
+- Styling via `data-horizontal`/`data-vertical` base-ui attributes — do not override with conflicting h/w utilities.
+- No "use client" — safe to render server-side.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -70,6 +78,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests. Visual: appears in RichTextEditor toolbar, SectionsPanel, and SEOScorePanel — verify correct h-px line renders at all sites.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -4,21 +4,38 @@
 ```json
 {
   "path": "src/components/public/sections/FormSection.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a configurable contact/enquiry form with honeypot+time-check spam protection, client-side validation, and submission to POST /api/submit-form.",
+  "confidence": "verified",
+  "reviewed_hash": "f37c59d556ce",
+  "symbols": {
+    "cls": {
+      "purpose": "Joins truthy class strings into a single className string.",
+      "confidence": "verified"
+    },
+    "FormSection": {
+      "purpose": "Public section renderer; consumes formTitle, formDescription, fields, submitLabel, successMessage, notificationEmail, emailSubject, pageId, sectionId, pageTitle, spamProtection.",
+      "confidence": "verified"
+    },
+    "toFormFields": {
+      "purpose": "Filters unknown[] to FormField[] requiring an id property.",
+      "confidence": "verified"
+    },
+    "toSpamProtection": {
+      "purpose": "Coerces unknown to SpamProtection; defaults enableHoneypot+enableTimeCheck+minimumTime=3.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" loc="479" blast_radius="medium" current_hash="f37c59d556ce" review_status="unreviewed">
+<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" loc="479" blast_radius="medium" current_hash="f37c59d556ce" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a configurable contact/enquiry form with honeypot+time-check spam protection, client-side validation, and submission to POST /api/submit-form.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,10 +43,10 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toFormFields (line 47) — (purpose not filled) [heuristic]
-- [fn] toSpamProtection (line 53) — (purpose not filled) [heuristic]
-- [fn] cls (line 58) — (purpose not filled) [heuristic]
-- [fn] FormSection (line 62, exported) — (purpose not filled) [heuristic]
+- [fn] toFormFields (line 47) — Filters unknown[] to FormField[] requiring an id property. [verified]
+- [fn] toSpamProtection (line 53) — Coerces unknown to SpamProtection; defaults enableHoneypot+enableTimeCheck+minimumTime=3. [verified]
+- [fn] cls (line 58) — Joins truthy class strings into a single className string. [verified]
+- [fn] FormSection (line 62, exported) — Public section renderer; consumes formTitle, formDescription, fields, submitLabel, successMessage, notificationEmail, emailSubject, pageId, sectionId, pageTitle, spamProtection. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -71,11 +88,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Consumes content fields: `formTitle`, `formDescription`, `fields` (FormField[]: id, label, type, required, options, acceptedFileTypes), `submitLabel`, `successMessage`, `notificationEmail`, `emailSubject`, `pageId`, `sectionId`, `pageTitle`, `spamProtection` ({enableHoneypot, enableTimeCheck, minimumTime, maxSubmissionsPerHour}). Submits to `POST /api/submit-form` (NOT /api/v1/submit-form — note path). Security invariant: `notificationEmail` is currently client-supplied in the payload and NOT validated server-side against the page config (see inline TODO at line 136 — this is a known open security issue: arbitrary email redirect). File inputs read as data-URL via FileReader and embedded in JSON payload. `usePreviewDocument()` used to click hidden file inputs inside the preview iframe. No paired editor recorded in CODEMAP matrix.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 136-156: SECURITY — `notificationEmail` and `emailSubject` are trusted from client payload; server must validate against page config before fixing (see TODO). Lines 116-128: spam-protection checks run before `validate()` — swapping order would expose validation errors to bots. Lines 176-202: file upload reads full file as data-URL into JSON — large files will cause oversized payloads.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -87,6 +106,7 @@
 - src/components/public/sections/__tests__/FormSection.extra.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run src/components/public/sections/__tests__/FormSection.a11y.test.tsx src/components/public/sections/__tests__/FormSection.behavior.test.tsx src/components/public/sections/__tests__/FormSection.coverage.test.tsx src/components/public/sections/__tests__/FormSection.extra.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

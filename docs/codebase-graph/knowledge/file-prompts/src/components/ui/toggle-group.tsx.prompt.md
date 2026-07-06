@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/components/ui/toggle-group.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Wrap @base-ui/react/toggle-group into ToggleGroup and ToggleGroupItem with shared variant/size/spacing/orientation context propagated from parent to items.",
+  "confidence": "verified",
+  "reviewed_hash": "0edd71799780",
+  "symbols": {
+    "ToggleGroup": {
+      "purpose": "group container (data-slot=toggle-group); propagates variant/size/spacing/orientation via ToggleGroupContext",
+      "confidence": "verified"
+    },
+    "ToggleGroupItem": {
+      "purpose": "individual toggle item (data-slot=toggle-group-item); reads context for variant/size; applies outline border-collapse at spacing=0",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/toggle-group.tsx" language="tsx" loc="90" blast_radius="medium" current_hash="0edd71799780" review_status="unreviewed">
+<file_context path="src/components/ui/toggle-group.tsx" language="tsx" loc="90" blast_radius="medium" current_hash="0edd71799780" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Wrap @base-ui/react/toggle-group into ToggleGroup and ToggleGroupItem with shared variant/size/spacing/orientation context propagated from parent to items.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +35,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ToggleGroup (line 23) — (purpose not filled) [heuristic]
-- [fn] ToggleGroupItem (line 59) — (purpose not filled) [heuristic]
+- [fn] ToggleGroup (line 23) — group container (data-slot=toggle-group); propagates variant/size/spacing/orientation via ToggleGroupContext [verified]
+- [fn] ToggleGroupItem (line 59) — individual toggle item (data-slot=toggle-group-item); reads context for variant/size; applies outline border-collapse at spacing=0 [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -60,6 +69,11 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `ToggleGroupContext` propagates `variant`/`size`/`spacing`/`orientation` — items read context and fall back to their own props only when context values are undefined.
+- `spacing=0` (default) collapses gaps and removes per-item border-radius, merging items into a segmented control with shared border via outline variant.
+- `data-spacing`, `data-variant`, `data-size`, `data-orientation` are set as data-attributes on the group for CSS targeting.
+- `ToggleGroupItem` re-uses `TogglePrimitive` (not `ToggleGroupPrimitive.Item`) — it is a standalone toggle that visually integrates with the group context.
+- `toggleVariants` is imported from `toggle.tsx` — changing those variant definitions affects both standalone Toggles and grouped items.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -73,6 +87,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests. Manual: check RichTextEditor toolbar alignment/justify buttons (ToggleGroup with spacing=0) render as seamless segmented control with correct pressed state.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

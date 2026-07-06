@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/components/public/sections/HighlightsSection.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render highlight bullet items (rich-text + icon) in either a stacked lines layout or a wrapped card grid, with configurable alignment and card-column awareness.",
+  "confidence": "verified",
+  "reviewed_hash": "264fd27bd284",
+  "symbols": {
+    "HighlightsSection": {
+      "purpose": "Public section renderer; consumes highlights, displayMode ('lines' vs wrap), alignment, cardColumns; renders each item via SafeHtml permissive mode with rich-text class and getIconComponent.",
+      "confidence": "verified"
+    },
+    "toHighlightItem": {
+      "purpose": "Coerces unknown to HighlightItem (requires text string) or null.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/HighlightsSection.tsx" language="tsx" loc="123" blast_radius="medium" current_hash="264fd27bd284" review_status="unreviewed">
+<file_context path="src/components/public/sections/HighlightsSection.tsx" language="tsx" loc="123" blast_radius="medium" current_hash="264fd27bd284" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render highlight bullet items (rich-text + icon) in either a stacked lines layout or a wrapped card grid, with configurable alignment and card-column awareness.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +35,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toHighlightItem (line 17) — (purpose not filled) [heuristic]
-- [fn] HighlightsSection (line 27, exported) — (purpose not filled) [heuristic]
+- [fn] toHighlightItem (line 17) — Coerces unknown to HighlightItem (requires text string) or null. [verified]
+- [fn] HighlightsSection (line 27, exported) — Public section renderer; consumes highlights, displayMode ('lines' vs wrap), alignment, cardColumns; renders each item via SafeHtml permissive mode with rich-text class and getIconComponent. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -55,6 +64,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Consumes content fields: `highlights` ({text: string, icon?: string}[]), `displayMode` ("lines"|other, default wrap), `alignment` ("left"|"center"|"right"), `cardColumns` (number|undefined). Each item renders rich-text via `SafeHtml mode="permissive"` with `.rich-text` class. Icons resolved via `getIconComponent`. In "lines" mode items stack full-width and `cardColumns` is ignored. In wrap mode `cardColumns >= 4` switches to full-width at lg. No paired editor recorded in CODEMAP matrix.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -68,6 +78,7 @@
 - src/components/public/sections/__tests__/HighlightsSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run src/components/public/sections/__tests__/HighlightsSection.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

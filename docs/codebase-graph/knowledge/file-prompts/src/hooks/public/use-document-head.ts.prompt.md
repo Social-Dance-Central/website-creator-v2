@@ -4,21 +4,34 @@
 ```json
 {
   "path": "src/hooks/public/use-document-head.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Imperatively manages all document <head> SEO/OG/hreflang/font tags via effects, upsert-in-place to avoid duplicates.",
+  "confidence": "verified",
+  "reviewed_hash": "4b07b8fa89f4",
+  "symbols": {
+    "getOgLocale": {
+      "purpose": "maps 2-char lang code to og:locale string (e.g. en→en_US)",
+      "confidence": "verified"
+    },
+    "updateMetaTag": {
+      "purpose": "upsert helper for meta[name] and meta[property] tags",
+      "confidence": "verified"
+    },
+    "useDocumentHead": {
+      "purpose": "two-effect hook: (1) writes title, favicon, theme-color, description, og:*/twitter:* tags, canonical link, robots, twitter:card, hreflang alternate links, og:locale; (2) injects Google Fonts stylesheet for non-default heading/body fonts",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-document-head.ts" language="ts" loc="235" blast_radius="medium" current_hash="4b07b8fa89f4" review_status="unreviewed">
+<file_context path="src/hooks/public/use-document-head.ts" language="ts" loc="235" blast_radius="medium" current_hash="4b07b8fa89f4" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Imperatively manages all document <head> SEO/OG/hreflang/font tags via effects, upsert-in-place to avoid duplicates.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,9 +39,9 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useDocumentHead (line 25, exported) — (purpose not filled) [heuristic]
-- [fn] updateMetaTag (line 189) — (purpose not filled) [heuristic]
-- [fn] getOgLocale (line 210) — (purpose not filled) [heuristic]
+- [fn] useDocumentHead (line 25, exported) — two-effect hook: (1) writes title, favicon, theme-color, description, og:*/twitter:* tags, canonical link, robots, twitter:card, hreflang alternate links, og:locale; (2) injects Google Fonts stylesheet for non-default heading/body fonts [verified]
+- [fn] updateMetaTag (line 189) — upsert helper for meta[name] and meta[property] tags [verified]
+- [fn] getOgLocale (line 210) — maps 2-char lang code to og:locale string (e.g. en→en_US) [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,11 +71,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Effect 1 (lines 26-152) writes: document.title (from title), link[rel='icon'] (favicon, falls back to SDC_DEFAULTS.favicon), meta[name='theme-color'], meta[name='description'], og:title+twitter:title, og:description+twitter:description, og:image+twitter:image, og:image:alt+twitter:image:alt, og:url (canonicalUrl or window.location.href), og:type (default "website"), link[rel='canonical'] (created or removed), meta[name='robots'] (default "index, follow"), meta[name='twitter:card'] (default "summary_large_image"), link[rel='alternate'][hreflang] tags (per lang + x-default, only when enabledLanguages.length > 1), og:locale + og:locale:alternate. All tags are upserted via updateMetaTag (no duplicates). Effect 2 (lines 154-186) injects a single link[data-dynamic-font='typography'] Google Fonts stylesheet, skipping default fonts Outfit (heading) and Inter (body); cleans up on unmount.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 96-132: hreflang links are fully removed and re-added on every effect run (querySelectorAll + forEach remove) — safe for SPA but produces a momentary DOM gap on language change. Line 68: og:url always falls back to window.location.href when canonicalUrl absent; server-rendering this hook would produce wrong URLs. Font effect (line 157) skips fontBody if it equals fontHeading — adding a third default font name requires updating the guard conditions.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -71,6 +86,8 @@
 - src/hooks/public/__tests__/use-document-head.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/hooks/public/__tests__/use-document-head.test.ts`
+afterEach cleans all meta/link tags. Covers: title set/no-change, favicon create/update/default, description create/update, robots default/noindex/nofollow/both, og:title+twitter:title, og:description, og:image, og:type default/custom, canonical create/remove, twitter:card default/custom, hreflang single-lang (none) / multi-lang (N+x-default) / non-default ?lang= param, Google Fonts inject/skip-Outfit/skip-Inter/unmount-cleanup.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

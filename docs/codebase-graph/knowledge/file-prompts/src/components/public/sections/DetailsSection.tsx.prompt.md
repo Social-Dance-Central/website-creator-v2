@@ -4,21 +4,34 @@
 ```json
 {
   "path": "src/components/public/sections/DetailsSection.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render event detail cards (dance styles, instructors, DJs, dress code, custom details) from section content fields into a responsive two-column grid.",
+  "confidence": "verified",
+  "reviewed_hash": "0c0ab005a49c",
+  "symbols": {
+    "DetailsSection": {
+      "purpose": "Public section renderer for event details; consumes danceStyles, instructors, djs, dressCode, customDetails content fields.",
+      "confidence": "verified"
+    },
+    "toDetailItems": {
+      "purpose": "Filters an unknown[] to DetailItem[] via object type guard.",
+      "confidence": "verified"
+    },
+    "toStringArray": {
+      "purpose": "Filters an unknown[] to string[] via type guard.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/DetailsSection.tsx" language="tsx" loc="117" blast_radius="medium" current_hash="0c0ab005a49c" review_status="unreviewed">
+<file_context path="src/components/public/sections/DetailsSection.tsx" language="tsx" loc="117" blast_radius="medium" current_hash="0c0ab005a49c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render event detail cards (dance styles, instructors, DJs, dress code, custom details) from section content fields into a responsive two-column grid.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,9 +39,9 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toStringArray (line 18) — (purpose not filled) [heuristic]
-- [fn] toDetailItems (line 22) — (purpose not filled) [heuristic]
-- [fn] DetailsSection (line 26, exported) — (purpose not filled) [heuristic]
+- [fn] toStringArray (line 18) — Filters an unknown[] to string[] via type guard. [verified]
+- [fn] toDetailItems (line 22) — Filters an unknown[] to DetailItem[] via object type guard. [verified]
+- [fn] DetailsSection (line 26, exported) — Public section renderer for event details; consumes danceStyles, instructors, djs, dressCode, customDetails content fields. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -53,6 +66,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Consumes content fields: `danceStyles` (string[]), `instructors` (string[]), `djs` (string[]), `dressCode` (string), `customDetails` ({title?,description?,label?,value?}[]). Each field is optional and defaults to empty/undefined — missing fields simply render no card. No paired editor recorded in CODEMAP renderer↔editor matrix for this section type (details editor unknown).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -66,6 +80,7 @@
 - src/components/public/sections/__tests__/DetailsSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run src/components/public/sections/__tests__/DetailsSection.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

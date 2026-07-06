@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/hooks/editor/use-before-unload.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Attach and remove a beforeunload guard on the window whenever the editor store's saveStatus transitions to or from 'dirty'.",
+  "confidence": "verified",
+  "reviewed_hash": "a8a079f3fec3",
+  "symbols": {
+    "useBeforeUnload": {
+      "purpose": "Hook(store: EditorStoreApi): void — subscribes to saveStatus; adds beforeunload listener when dirty, removes it otherwise; cleanup removes listener unconditionally.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-before-unload.ts" language="ts" loc="29" blast_radius="medium" current_hash="a8a079f3fec3" review_status="unreviewed">
+<file_context path="src/hooks/editor/use-before-unload.ts" language="ts" loc="29" blast_radius="medium" current_hash="a8a079f3fec3" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Attach and remove a beforeunload guard on the window whenever the editor store's saveStatus transitions to or from 'dirty'.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useBeforeUnload (line 4, exported) — (purpose not filled) [heuristic]
+- [fn] useBeforeUnload (line 4, exported) — Hook(store: EditorStoreApi): void — subscribes to saveStatus; adds beforeunload listener when dirty, removes it otherwise; cleanup removes listener unconditionally. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -52,11 +57,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+The beforeunload handler calls e.preventDefault() but does NOT set e.returnValue — modern browsers show a generic "Leave site?" dialog regardless of returnValue; this is intentional (browsers no longer honour custom messages). The listener is added/removed reactively on every store state change, not just on saveStatus transitions, so it correctly tracks the current dirty state even if saveStatus changes multiple times before unmount. Cleanup unconditionally removes the listener to avoid leaks if the component unmounts while dirty.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 10–16 (subscribe callback): addEventListener is called inside the subscribe callback on every state emission — if the store fires rapidly, duplicate listeners accumulate. This is safe only because addEventListener deduplicates identical listener+options combos on the same target; any change to the handler function reference would break deduplication and leak listeners.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -65,6 +72,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No test coverage. Behaviour requires a browser-like environment with window.addEventListener and BeforeUnloadEvent; add tests using jsdom and a mock EditorStoreApi that emits saveStatus changes.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

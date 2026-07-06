@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/public/sections/HtmlBlockSection.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render arbitrary user HTML through SafeHtml in embed (shadow-DOM isolated) mode with optional title and alignment/full-width layout variants.",
+  "confidence": "verified",
+  "reviewed_hash": "a57caf87f77e",
+  "symbols": {
+    "HtmlBlockSection": {
+      "purpose": "Public section renderer; consumes htmlContent, title, alignment, isFullWidth; passes SafeHtml mode='embed' so <style> tags run inside a shadow root, isolating user CSS from the page.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/HtmlBlockSection.tsx" language="tsx" loc="57" blast_radius="medium" current_hash="a57caf87f77e" review_status="unreviewed">
+<file_context path="src/components/public/sections/HtmlBlockSection.tsx" language="tsx" loc="57" blast_radius="medium" current_hash="a57caf87f77e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render arbitrary user HTML through SafeHtml in embed (shadow-DOM isolated) mode with optional title and alignment/full-width layout variants.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] HtmlBlockSection (line 10, exported) — (purpose not filled) [heuristic]
+- [fn] HtmlBlockSection (line 10, exported) — Public section renderer; consumes htmlContent, title, alignment, isFullWidth; passes SafeHtml mode='embed' so <style> tags run inside a shadow root, isolating user CSS from the page. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -52,6 +57,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Consumes content fields: `htmlContent` (string), `title` (string), `alignment` ("left"|"center"|"right"|"none"), `isFullWidth` (bool). When `alignment === "none"` or `isFullWidth === true`, renders full-width with no max-width wrapper. Otherwise constrains to `max-w-4xl` container. `SafeHtml mode="embed"` renders `<style>` tags inside a shadow root for CSS isolation — user styles cannot bleed into page Tailwind utilities. No paired editor recorded in CODEMAP matrix; no direct tests.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -65,6 +71,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No direct test file. Manual: add an HtmlBlock section with a `<style>` tag that sets `* { color: red }` and verify it does not bleed outside the section (shadow-DOM isolation via SafeHtml embed mode).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

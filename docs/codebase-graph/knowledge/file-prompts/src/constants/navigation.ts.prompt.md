@@ -4,21 +4,34 @@
 ```json
 {
   "path": "src/constants/navigation.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Define the NAV_MODE enum, its derived union type, and a labelled descriptor array for section navigation visibility pickers.",
+  "confidence": "verified",
+  "reviewed_hash": "99b5d30cecfc",
+  "symbols": {
+    "NAV_MODE": {
+      "purpose": "Enum-style `as const` object with keys MENU, SUBMENU, PAGE, HIDDEN mapping to string values.",
+      "confidence": "verified"
+    },
+    "NAV_MODES": {
+      "purpose": "Array<{ value: NavModeValue; label: string; description: string }> — all 4 modes with display metadata for pickers.",
+      "confidence": "verified"
+    },
+    "NavModeValue": {
+      "purpose": "Union type derived from NAV_MODE values via `typeof NAV_MODE[keyof typeof NAV_MODE]`.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/navigation.ts" language="ts" loc="16" blast_radius="medium" current_hash="99b5d30cecfc" review_status="unreviewed">
+<file_context path="src/constants/navigation.ts" language="ts" loc="16" blast_radius="medium" current_hash="99b5d30cecfc" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Define the NAV_MODE enum, its derived union type, and a labelled descriptor array for section navigation visibility pickers.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -51,11 +64,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+NAV_MODES array must stay in sync with NAV_MODE object — every key must have a descriptor entry. NavModeValue is derived from NAV_MODE values so adding a mode requires updating both. The 'hidden' mode means the section renders but is excluded from nav links; 'page' means it renders as a standalone routed page rather than an anchor scroll target.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+No high-risk lines. Renaming a NAV_MODE string value breaks persisted page data — add a migration if any value string changes.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -64,6 +79,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No direct test coverage. Validated indirectly through any nav-mode picker or section editor integration test.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

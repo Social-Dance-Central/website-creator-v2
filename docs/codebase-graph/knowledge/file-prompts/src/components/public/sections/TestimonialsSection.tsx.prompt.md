@@ -4,30 +4,40 @@
 ```json
 {
   "path": "src/components/public/sections/TestimonialsSection.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a responsive grid of testimonial cards with author avatar, star rating, and rich-text quote, all color-tokenized via effectiveColors.",
+  "confidence": "verified",
+  "reviewed_hash": "46ba410c9a60",
+  "symbols": {
+    "TestimonialsSection": {
+      "purpose": "default-exported public section component; renders testimonial cards grid",
+      "confidence": "verified"
+    },
+    "toTestimonialItem": {
+      "purpose": "runtime validator that narrows unknown[] items to typed TestimonialItem or null",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/TestimonialsSection.tsx" language="tsx" loc="168" blast_radius="medium" current_hash="46ba410c9a60" review_status="unreviewed">
+<file_context path="src/components/public/sections/TestimonialsSection.tsx" language="tsx" loc="168" blast_radius="medium" current_hash="46ba410c9a60" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a responsive grid of testimonial cards with author avatar, star rating, and rich-text quote, all color-tokenized via effectiveColors.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Receives pre-validated effectiveColors from the SectionWrapper layer; does not read color stores directly. Quote HTML is rendered through SafeHtml in permissive mode — never inject unescaped quote string directly. Avatar fallback uses first char of authorName, so authorName is required (validated by toTestimonialItem).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toTestimonialItem (line 28) — (purpose not filled) [heuristic]
-- [fn] TestimonialsSection (line 41, exported) — (purpose not filled) [heuristic]
+- [fn] toTestimonialItem (line 28) — runtime validator that narrows unknown[] items to typed TestimonialItem or null [verified]
+- [fn] TestimonialsSection (line 41, exported) — default-exported public section component; renders testimonial cards grid [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -55,11 +65,18 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `toTestimonialItem` guards the `unknown[]` input; only items with a string `authorName` are rendered — the list silently drops malformed entries.
+- Star rating renders only when `rating > 0`; a zero rating is treated as unrated.
+- Quote is stripped of leading/trailing `"` chars before re-wrapping, so double-quoting is prevented.
+- Color values are always passed through `toCSS()` — never concatenate raw color strings into style props.
+- `SafeHtml` is used in permissive mode for quotes; any future addition of script-injectable content to quotes would be a security regression.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 156–162: SafeHtml in permissive mode renders quote HTML — do not switch to `dangerouslySetInnerHTML` or widen the mode further.
+- Lines 59–66: inline border styles set width/style/color together; removing any one while leaving others will produce malformed borders.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -68,6 +85,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No test file currently covers this component. Manual verification: add testimonials via the editor and confirm grid layout, avatar fallback initial, star rendering, and color token application in the public renderer.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/constants/colors.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Define SDC brand fallback color tokens (HSL strings) and default asset paths re-exported through constants/index.ts.",
+  "confidence": "verified",
+  "reviewed_hash": "a11aebb0d1bb",
+  "symbols": {
+    "DEFAULT_ASSETS": {
+      "purpose": "Record of 3 brand asset paths (logo, favicon, banner) as `as const`.",
+      "confidence": "verified"
+    },
+    "DEFAULT_COLORS": {
+      "purpose": "Record of 14 HSL color tokens (primary, secondary, accent, background, gradientEnd, text, cardBackground, secondaryText, buttonText, border, heroOverlay, link, footerBg, glow) as `as const`.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/colors.ts" language="ts" loc="23" blast_radius="medium" current_hash="a11aebb0d1bb" review_status="unreviewed">
+<file_context path="src/constants/colors.ts" language="ts" loc="23" blast_radius="medium" current_hash="a11aebb0d1bb" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Define SDC brand fallback color tokens (HSL strings) and default asset paths re-exported through constants/index.ts.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -51,11 +60,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+DEFAULT_COLORS is a strict subset of SDC_DEFAULTS.colors in src/lib/public/branding-defaults.ts — branding-defaults is the authoritative brand fallback consumed by use-effective-colors. DEFAULT_COLORS is missing tokens added later (heading, cardText, surface, nav, navText) and exists primarily as a re-export convenience; prefer SDC_DEFAULTS for any color logic. DEFAULT_ASSETS paths mirror SDC_DEFAULTS asset fields exactly.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+DEFAULT_COLORS is out of sync with SDC_DEFAULTS.colors (missing 5 tokens). Consumers that import from here instead of branding-defaults may silently miss nav/heading/surface/cardText tokens. Do not add new color logic here — extend SDC_DEFAULTS instead.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -64,6 +75,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No direct test coverage. Indirectly exercised via use-effective-colors tests (src/hooks/public/__tests__/use-effective-colors.test.ts) through SDC_DEFAULTS.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

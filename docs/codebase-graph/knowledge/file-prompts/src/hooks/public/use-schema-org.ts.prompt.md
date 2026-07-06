@@ -4,21 +4,34 @@
 ```json
 {
   "path": "src/hooks/public/use-schema-org.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Injects and maintains a single JSON-LD <script> tag with Organization, WebSite, and optional FAQPage schemas derived from page fields.",
+  "confidence": "verified",
+  "reviewed_hash": "8606ea18954e",
+  "symbols": {
+    "buildFaqSchema": {
+      "purpose": "builds FAQPage schema from first visible info-type section's items array, or returns null",
+      "confidence": "verified"
+    },
+    "stripHtmlTags": {
+      "purpose": "strips HTML tags and decodes common entities for JSON-LD safe text",
+      "confidence": "verified"
+    },
+    "useSchemaOrg": {
+      "purpose": "effect hook: emits Organization (only when business_name present, with optional logo/email/phone/address/sameAs), WebSite (always, uses seo_title/seo_description with toPlainText fallback, optional inLanguage/availableLanguage), FAQPage (when info section exists); single [data-schema-org='true'] script tag upserted; skipped when enabled=false or page=null; script removed on cleanup",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-schema-org.ts" language="ts" loc="168" blast_radius="medium" current_hash="8606ea18954e" review_status="unreviewed">
+<file_context path="src/hooks/public/use-schema-org.ts" language="ts" loc="168" blast_radius="medium" current_hash="8606ea18954e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Injects and maintains a single JSON-LD <script> tag with Organization, WebSite, and optional FAQPage schemas derived from page fields.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,9 +39,9 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] stripHtmlTags (line 16) — Strip HTML tags and decode common entities for JSON-LD text content. [docstring]
-- [fn] buildFaqSchema (line 31) — Build a FAQPage schema from the first visible info section, or null if none. [docstring]
-- [fn] useSchemaOrg (line 75, exported) — Injects Schema.org JSON-LD structured data into the document head on the live public pages, mirroring the v1 editor's `useSchemaOrg`. [docstring]
+- [fn] stripHtmlTags (line 16) — strips HTML tags and decodes common entities for JSON-LD safe text [verified]
+- [fn] buildFaqSchema (line 31) — builds FAQPage schema from first visible info-type section's items array, or returns null [verified]
+- [fn] useSchemaOrg (line 75, exported) — effect hook: emits Organization (only when business_name present, with optional logo/email/phone/address/sameAs), WebSite (always, uses seo_title/seo_description with toPlainText fallback, optional inLanguage/availableLanguage), FAQPage (when info section exists); single [data-schema-org='true'] script tag upserted; skipped when enabled=false or page=null; script removed on cleanup [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,11 +71,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Single [data-schema-org="true"] script tag is upserted (found-then-update, else create) — concurrent callers or re-renders never produce duplicate tags. Cleanup removes the script on unmount/effect re-run (line 163-165). Schema emission order: Organization (if business_name) → WebSite (always) → FAQPage (if first visible info section has items). WebSite uses seo_title/seo_description with toPlainText(page.title)/toPlainText(page.tagline) fallback. Organization.url falls back to window.location.origin when business_website is absent. FAQPage is built only from the first section where show===true and type==="info" with non-empty items; items missing title or answer are silently skipped. enabled=false (editor preview) skips injection entirely without unmounting the hook.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 16-28: stripHtmlTags uses regex (not a DOM parser) — intentional for JSON-LD safety, but entity list is fixed (nbsp/amp/lt/gt/quot/&#39;/&#x27; only); uncommon HTML entities in FAQ content will survive as literal text. Line 85: origin computed from window.location.origin — returns "" in non-browser environments, producing an invalid URL field. buildFaqSchema only inspects the first info section; pages with multiple info sections have their second+ sections silently ignored for FAQ schema.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -72,6 +87,8 @@
 - src/hooks/public/__tests__/use-schema-org.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/hooks/public/__tests__/use-schema-org.test.ts`
+afterEach removes the [data-schema-org] script. Covers: single WebSite script injected, seo_title/seo_description preferred, Organization added only when business_name present (with all optional fields), Organization omits absent fields, availableLanguage only when >1 language, disabled=false skips injection, null page skips injection, script removed on unmount. Coverage test file also exists: `src/hooks/public/__tests__/use-schema-org.coverage.test.ts`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

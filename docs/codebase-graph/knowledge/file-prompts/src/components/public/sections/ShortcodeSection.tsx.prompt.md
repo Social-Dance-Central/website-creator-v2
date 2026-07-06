@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/public/sections/ShortcodeSection.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Execute arbitrary owner-authored shortcode/HTML embeds via live DOM script injection, structurally identical to ScriptSection.",
+  "confidence": "verified",
+  "reviewed_hash": "d0699e8d565c",
+  "symbols": {
+    "ShortcodeSection": {
+      "purpose": "default export; injects <script> tags via useEffect DOM manipulation; non-script HTML via SafeHtml embed mode",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/ShortcodeSection.tsx" language="tsx" loc="83" blast_radius="medium" current_hash="d0699e8d565c" review_status="unreviewed">
+<file_context path="src/components/public/sections/ShortcodeSection.tsx" language="tsx" loc="83" blast_radius="medium" current_hash="d0699e8d565c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Execute arbitrary owner-authored shortcode/HTML embeds via live DOM script injection, structurally identical to ScriptSection.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ShortcodeSection (line 14, exported) — (purpose not filled) [heuristic]
+- [fn] ShortcodeSection (line 14, exported) — default export; injects <script> tags via useEffect DOM manipulation; non-script HTML via SafeHtml embed mode [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -52,11 +57,22 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- SECURITY: `shortcodeContent` executes live `<script>` tags in the page DOM. Field must only be writable by authenticated site owners.
+- Implementation is structurally identical to ScriptSection (same script-clone pattern, same cleanup, same alignment/width logic).
+- Scripts are re-cloned via `document.createElement("script")` — required for browser script execution.
+- The useEffect cleanup removes all injected script elements and clears innerHTML on unmount/content change.
+- Non-script HTML is rendered via `SafeHtml mode="embed"` — shadow DOM isolates styles; scripts still run in main page context.
+- Container CSS class prefix is `shortcode-container` (vs `script-container` in ScriptSection) — both are semantic markers only.
+- `alignment="none"` or falsy skips the flex-alignment wrapper (`isOriginal` path).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 22-47: useEffect script injection — structurally identical to ScriptSection; same clone-pattern requirement applies.
+- Lines 72-79: `nonScriptContent` regex — strips all `<script>` tags; same risk as ScriptSection if regex is modified.
+- SECURITY: no sanitization of `shortcodeContent` — access control must be enforced at the API/editor layer.
+- Container class `shortcode-container` (vs `script-container`) is the only structural difference from ScriptSection; do not conflate the two in CSS targeting.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -65,6 +81,7 @@
 - src/components/public/sections/__tests__/ShortcodeSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Run: `npx vitest run src/components/public/sections/__tests__/ShortcodeSection.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

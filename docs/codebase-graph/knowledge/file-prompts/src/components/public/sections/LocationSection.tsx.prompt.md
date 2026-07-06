@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/public/sections/LocationSection.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render venue name and address fields with primary-color icons; no external deps.",
+  "confidence": "verified",
+  "reviewed_hash": "742a6ac1bada",
+  "symbols": {
+    "LocationSection": {
+      "purpose": "default export; displays venueName (Navigation icon) and address/city/country (MapPin icon)",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/LocationSection.tsx" language="tsx" loc="36" blast_radius="medium" current_hash="742a6ac1bada" review_status="unreviewed">
+<file_context path="src/components/public/sections/LocationSection.tsx" language="tsx" loc="36" blast_radius="medium" current_hash="742a6ac1bada" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render venue name and address fields with primary-color icons; no external deps.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] LocationSection (line 10, exported) — (purpose not filled) [heuristic]
+- [fn] LocationSection (line 10, exported) — default export; displays venueName (Navigation icon) and address/city/country (MapPin icon) [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -51,11 +56,16 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Each block (venue name, address) only renders when at least one field within it is truthy — no empty icon rows.
+- City and country are joined with `", "` and only if at least one is truthy.
+- Icon color is driven by CSS custom property `--primary-color` via inline style — follows the page theme token.
+- No external library deps; lucide-react icons only.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- No direct tests — changes must be validated via SectionRenderer integration tests or manual preview.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -64,6 +74,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- No dedicated test file. Exercise via: `npx vitest run src/components/public/sections/__tests__/SectionRenderer.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

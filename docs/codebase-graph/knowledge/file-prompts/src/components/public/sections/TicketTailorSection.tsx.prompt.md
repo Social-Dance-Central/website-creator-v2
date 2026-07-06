@@ -4,31 +4,45 @@
 ```json
 {
   "path": "src/components/public/sections/TicketTailorSection.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Dynamically inject the TicketTailor inline widget script from a user-supplied shortcode or HTML snippet, with URL validation and alignment control.",
+  "confidence": "verified",
+  "reviewed_hash": "5ff870e8071a",
+  "symbols": {
+    "isValidAttrValue": {
+      "purpose": "allowlist-validates individual widget attribute values before injecting onto script element",
+      "confidence": "verified"
+    },
+    "parseTicketTailorInput": {
+      "purpose": "parses shortcode/HTML to extract a tickettailor.com URL and safe data-inline- attributes",
+      "confidence": "verified"
+    },
+    "TicketTailorSection": {
+      "purpose": "default-exported public section; manages widget script lifecycle via useEffect + containerRef",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/TicketTailorSection.tsx" language="tsx" loc="183" blast_radius="medium" current_hash="5ff870e8071a" review_status="unreviewed">
+<file_context path="src/components/public/sections/TicketTailorSection.tsx" language="tsx" loc="183" blast_radius="medium" current_hash="5ff870e8071a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Dynamically inject the TicketTailor inline widget script from a user-supplied shortcode or HTML snippet, with URL validation and alignment control.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Full-width display is NOT controlled here. TT's widget.css hardcodes the iframe to ~300px; index.css `.ticket-tailor-container ... iframe { width: 100% !important }` restores full width. The component adds `ticket-tailor-container` class and alignment-specific max-w-4xl + margin classes on top of that. Do not attempt to fix width in-component.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isValidAttrValue (line 17) — (purpose not filled) [heuristic]
-- [fn] parseTicketTailorInput (line 32) — (purpose not filled) [heuristic]
-- [fn] TicketTailorSection (line 85, exported) — (purpose not filled) [heuristic]
+- [fn] isValidAttrValue (line 17) — allowlist-validates individual widget attribute values before injecting onto script element [verified]
+- [fn] parseTicketTailorInput (line 32) — parses shortcode/HTML to extract a tickettailor.com URL and safe data-inline- attributes [verified]
+- [fn] TicketTailorSection (line 85, exported) — default-exported public section; manages widget script lifecycle via useEffect + containerRef [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -53,11 +67,19 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- TT's widget.css forces the injected iframe to ~300px wide. Full-width rendering is restored ONLY via the `ticket-tailor-container` CSS class hook in index.css (`iframe { width: 100% !important }`). Never attempt to fix width inside this component.
+- URL must match `TICKETTAILOR_URL_PATTERN` (`^https://(www\.)?tickettailor\.com/`) or parsing returns `url: null` and an error is shown. This is the XSS/injection guard.
+- `isValidAttrValue` is the only allowlist gate before attribute values are set on the script element; extending supported attributes requires adding a case there.
+- The script element is injected into `widgetDiv` (child of containerRef), not the containerRef directly, so cleanup can safely call `containerEl.innerHTML = ""` without leaving orphaned scripts.
+- `alignment` is included in the useEffect dep array so the widget re-renders when alignment changes (even though the alignment class is on the wrapper, not the widget itself).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 106–137: direct DOM mutation (innerHTML, createElement, appendChild) — React reconciler has no visibility here; ensure cleanup always runs before re-injection.
+- Lines 17–30 (`isValidAttrValue`): adding a new attribute key without an explicit case falls through to `return true`, bypassing validation — always add an explicit case.
+- Lines 59–60: URL regex validation is the only security gate against script injection via the `url=` or `data-url=` param.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -66,6 +88,9 @@
 - src/components/public/sections/__tests__/TicketTailorSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run src/components/public/sections/__tests__/TicketTailorSection.test.tsx`
+
+Tests cover: empty state placeholder, invalid shortcode error, non-TT domain rejection, valid data-url/id shortcodes (no error), loading indicator, and all three alignment class combinations (center/left/right/none).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

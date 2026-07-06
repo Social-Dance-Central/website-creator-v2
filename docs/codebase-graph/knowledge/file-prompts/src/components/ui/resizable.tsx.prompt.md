@@ -4,21 +4,34 @@
 ```json
 {
   "path": "src/components/ui/resizable.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Wrap react-resizable-panels (pinned v2.x) into styled ResizablePanelGroup, ResizablePanel, and ResizableHandle components used by the editor layout.",
+  "confidence": "verified",
+  "reviewed_hash": "95a14eeed088",
+  "symbols": {
+    "ResizableHandle": {
+      "purpose": "drag handle (data-slot=resizable-handle); optional visual grip via withHandle prop",
+      "confidence": "verified"
+    },
+    "ResizablePanel": {
+      "purpose": "individual panel (data-slot=resizable-panel)",
+      "confidence": "verified"
+    },
+    "ResizablePanelGroup": {
+      "purpose": "flex panel container (data-slot=resizable-panel-group); direction via data-[panel-group-direction]",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/resizable.tsx" language="tsx" loc="54" blast_radius="medium" current_hash="95a14eeed088" review_status="unreviewed">
+<file_context path="src/components/ui/resizable.tsx" language="tsx" loc="54" blast_radius="medium" current_hash="95a14eeed088" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Wrap react-resizable-panels (pinned v2.x) into styled ResizablePanelGroup, ResizablePanel, and ResizableHandle components used by the editor layout.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,9 +39,9 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ResizablePanelGroup (line 6) — (purpose not filled) [heuristic]
-- [fn] ResizablePanel (line 22) — (purpose not filled) [heuristic]
-- [fn] ResizableHandle (line 28) — (purpose not filled) [heuristic]
+- [fn] ResizablePanelGroup (line 6) — flex panel container (data-slot=resizable-panel-group); direction via data-[panel-group-direction] [verified]
+- [fn] ResizablePanel (line 22) — individual panel (data-slot=resizable-panel) [verified]
+- [fn] ResizableHandle (line 28) — drag handle (data-slot=resizable-handle); optional visual grip via withHandle prop [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -55,6 +68,11 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Uses `react-resizable-panels` pinned to v2.x per repo policy — do not upgrade to v3+ without verifying EditorLayout.
+- All components carry `data-slot` attributes for targeted styling.
+- `ResizableHandle` exposes an optional `withHandle` boolean to render a visual GripVertical grip.
+- Direction (horizontal/vertical) is set on `PanelGroup` and propagated via `data-[panel-group-direction]`; handle styling adapts automatically.
+- No "use client" directive — used only inside the editor (already client context).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -68,6 +86,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests. Manual: open editor, drag the panel resize handle between sidebar and canvas, verify resize works in both orientations.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

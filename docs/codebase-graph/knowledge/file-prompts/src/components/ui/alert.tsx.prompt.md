@@ -4,21 +4,38 @@
 ```json
 {
   "path": "src/components/ui/alert.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Provide a cva-based Alert primitive (default/destructive variants) with composable AlertTitle, AlertDescription, and AlertAction sub-components; no base-ui dependency.",
+  "confidence": "verified",
+  "reviewed_hash": "126a26b401ab",
+  "symbols": {
+    "Alert": {
+      "purpose": "root alert div; accepts variant prop; sets role=alert and data-slot=alert",
+      "confidence": "verified"
+    },
+    "AlertAction": {
+      "purpose": "absolute-positioned action slot (top-right); triggers pr-18 padding on Alert",
+      "confidence": "verified"
+    },
+    "AlertDescription": {
+      "purpose": "muted helper-text slot; styles nested <p> spacing and <a> links",
+      "confidence": "verified"
+    },
+    "AlertTitle": {
+      "purpose": "bold label slot; auto-aligns to col-start-2 when a leading SVG icon is present",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/alert.tsx" language="tsx" loc="77" blast_radius="medium" current_hash="126a26b401ab" review_status="unreviewed">
+<file_context path="src/components/ui/alert.tsx" language="tsx" loc="77" blast_radius="medium" current_hash="126a26b401ab" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provide a cva-based Alert primitive (default/destructive variants) with composable AlertTitle, AlertDescription, and AlertAction sub-components; no base-ui dependency.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,10 +43,10 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Alert (line 22) — (purpose not filled) [heuristic]
-- [fn] AlertTitle (line 37) — (purpose not filled) [heuristic]
-- [fn] AlertDescription (line 50) — (purpose not filled) [heuristic]
-- [fn] AlertAction (line 66) — (purpose not filled) [heuristic]
+- [fn] Alert (line 22) — root alert div; accepts variant prop; sets role=alert and data-slot=alert [verified]
+- [fn] AlertTitle (line 37) — bold label slot; auto-aligns to col-start-2 when a leading SVG icon is present [verified]
+- [fn] AlertDescription (line 50) — muted helper-text slot; styles nested <p> spacing and <a> links [verified]
+- [fn] AlertAction (line 66) — absolute-positioned action slot (top-right); triggers pr-18 padding on Alert [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -62,11 +79,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Pure CVA/div implementation — no base-ui dependency; can be used in any render context (editor and public).
+- `AlertAction` triggers `has-data-[slot=alert-action]:pr-18` on Alert via CSS `:has()` selector — the padding is automatic when AlertAction is present as a child, not a prop.
+- SVG icons placed as direct children of Alert auto-span 2 rows and shift AlertTitle/AlertDescription to col-start-2 via CSS `has-[>svg]` — do not wrap icons in extra divs.
+- Visual changes ripple to all 4 editor section-editors (HtmlBlockEditor, ScriptEditor, ShortcodeEditor, TicketTailorEditor) — test across all callers after styling changes.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 6–20 (`alertVariants` cva): base class string uses CSS `:has()` selectors for grid layout and slot detection — these are load-bearing and order-sensitive; modifying grid-cols or gap values breaks icon alignment.
+- Lines 66–74 (`AlertAction`): absolute positioning relies on Alert's `has-data-[slot=alert-action]:relative` — if Alert loses `relative`, AlertAction will escape its container.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -75,6 +98,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests. Manual: verify default and destructive variants render correctly, icon grid alignment with a leading SVG, and AlertAction absolute positioning in TicketTailorEditor and HtmlBlockEditor.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

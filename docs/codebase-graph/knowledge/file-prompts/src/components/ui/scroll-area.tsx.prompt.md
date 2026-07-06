@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/components/ui/scroll-area.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Wrap @base-ui/react/scroll-area into styled ScrollArea (with optional viewportRef) and ScrollBar components used throughout the editor sidebar and section editors.",
+  "confidence": "verified",
+  "reviewed_hash": "93ad2e89e508",
+  "symbols": {
+    "ScrollArea": {
+      "purpose": "root+viewport wrapper (data-slot=scroll-area/scroll-area-viewport); accepts viewportRef for imperative scroll",
+      "confidence": "verified"
+    },
+    "ScrollBar": {
+      "purpose": "scrollbar+thumb (data-slot=scroll-area-scrollbar/scroll-area-thumb); orientation=vertical|horizontal",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/scroll-area.tsx" language="tsx" loc="60" blast_radius="medium" current_hash="93ad2e89e508" review_status="unreviewed">
+<file_context path="src/components/ui/scroll-area.tsx" language="tsx" loc="60" blast_radius="medium" current_hash="93ad2e89e508" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Wrap @base-ui/react/scroll-area into styled ScrollArea (with optional viewportRef) and ScrollBar components used throughout the editor sidebar and section editors.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +35,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ScrollArea (line 8) — (purpose not filled) [heuristic]
-- [fn] ScrollBar (line 35) — (purpose not filled) [heuristic]
+- [fn] ScrollArea (line 8) — root+viewport wrapper (data-slot=scroll-area/scroll-area-viewport); accepts viewportRef for imperative scroll [verified]
+- [fn] ScrollBar (line 35) — scrollbar+thumb (data-slot=scroll-area-scrollbar/scroll-area-thumb); orientation=vertical|horizontal [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,6 +67,11 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `ScrollArea` inlines `ScrollBar` (vertical) and `Corner` automatically; callers do not need to add them manually.
+- `viewportRef` prop threads a ref to the inner Viewport div for imperative scroll control.
+- `ScrollBar` is exported separately for cases requiring a standalone horizontal bar.
+- Uses `data-horizontal`/`data-vertical` base-ui attributes to switch flex-direction and dimensions.
+- Editor-only; no public renderer uses it.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -71,6 +85,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests. Manual: open EditorSidebar with many sections, verify custom scrollbar appears and thumb tracks scroll position.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

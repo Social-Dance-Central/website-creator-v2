@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/components/public/sections/GallerySection.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a basic responsive image grid with keyboard-navigable lightbox portaled into the preview iframe document.",
+  "confidence": "verified",
+  "reviewed_hash": "ea7f888e921d",
+  "symbols": {
+    "GallerySection": {
+      "purpose": "Public section renderer; consumes content.images and cardColumns; adapts column count when inside a card-grid.",
+      "confidence": "verified"
+    },
+    "normalizeImages": {
+      "purpose": "Coerces unknown[] to GalleryImage[], accepting string URLs or objects with url/altText/caption/width/height.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/GallerySection.tsx" language="tsx" loc="193" blast_radius="medium" current_hash="ea7f888e921d" review_status="unreviewed">
+<file_context path="src/components/public/sections/GallerySection.tsx" language="tsx" loc="193" blast_radius="medium" current_hash="ea7f888e921d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a basic responsive image grid with keyboard-navigable lightbox portaled into the preview iframe document.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +35,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] normalizeImages (line 15) — (purpose not filled) [heuristic]
-- [fn] GallerySection (line 34, exported) — (purpose not filled) [heuristic]
+- [fn] normalizeImages (line 15) — Coerces unknown[] to GalleryImage[], accepting string URLs or objects with url/altText/caption/width/height. [verified]
+- [fn] GallerySection (line 34, exported) — Public section renderer; consumes content.images and cardColumns; adapts column count when inside a card-grid. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,6 +67,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Consumes content fields: `images` (GalleryImage[] or string[]), `cardColumns` (number|undefined). Grid is always aspect-square with object-contain. `cardColumns >= 4` collapses to single column at lg breakpoint. Lightbox portaled into `usePreviewDocument().body`; keyboard (Esc/←/→) and scroll-lock bound to preview iframe `defaultView`. No paired editor recorded in CODEMAP matrix.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -71,6 +81,7 @@
 - src/components/public/sections/__tests__/GallerySection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run src/components/public/sections/__tests__/GallerySection.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

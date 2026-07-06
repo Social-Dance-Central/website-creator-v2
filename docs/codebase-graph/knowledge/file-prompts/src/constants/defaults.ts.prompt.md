@@ -4,21 +4,94 @@
 ```json
 {
   "path": "src/constants/defaults.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Define editor-wide scalar defaults for fonts, animations, layouts, statuses, and per-section-type display labels.",
+  "confidence": "verified",
+  "reviewed_hash": "200d54515318",
+  "symbols": {
+    "DEFAULT_ANIMATION_SPEED": {
+      "purpose": "Default animation speed string ('normal').",
+      "confidence": "verified"
+    },
+    "DEFAULT_ANIMATION_STYLE": {
+      "purpose": "Default animation style string ('normal').",
+      "confidence": "verified"
+    },
+    "DEFAULT_BLOG_LAYOUT": {
+      "purpose": "Default blog layout value ('grid') as const.",
+      "confidence": "verified"
+    },
+    "DEFAULT_BLOG_POST_COUNT": {
+      "purpose": "Default number of blog posts to display (6).",
+      "confidence": "verified"
+    },
+    "DEFAULT_BUTTON_STYLE": {
+      "purpose": "Default button style ('solid').",
+      "confidence": "verified"
+    },
+    "DEFAULT_CARD_BORDER_RADIUS": {
+      "purpose": "Default card border radius ('large').",
+      "confidence": "verified"
+    },
+    "DEFAULT_CARD_SHADOW_INTENSITY": {
+      "purpose": "Default card shadow intensity ('medium').",
+      "confidence": "verified"
+    },
+    "DEFAULT_CTA_ANIMATION": {
+      "purpose": "Default CTA animation style ('pulse-glow').",
+      "confidence": "verified"
+    },
+    "DEFAULT_FONT_BODY": {
+      "purpose": "Default body font family string ('Inter').",
+      "confidence": "verified"
+    },
+    "DEFAULT_FONT_HEADING": {
+      "purpose": "Default heading font family string ('Outfit').",
+      "confidence": "verified"
+    },
+    "DEFAULT_GRADIENT_DIRECTION": {
+      "purpose": "Default gradient direction ('diagonal').",
+      "confidence": "verified"
+    },
+    "DEFAULT_HERO_HEIGHT": {
+      "purpose": "Default hero height value ('full') as const.",
+      "confidence": "verified"
+    },
+    "DEFAULT_HERO_LAYOUT": {
+      "purpose": "Default hero layout value ('centered') as const.",
+      "confidence": "verified"
+    },
+    "DEFAULT_LANGUAGE": {
+      "purpose": "Default page language code ('en').",
+      "confidence": "verified"
+    },
+    "DEFAULT_PAGE_STATUS": {
+      "purpose": "Default page publication status ('draft') as const.",
+      "confidence": "verified"
+    },
+    "DEFAULT_SECTION_ANIMATION": {
+      "purpose": "Default section entry animation ('fade-up').",
+      "confidence": "verified"
+    },
+    "DEFAULT_SECTION_LABELS": {
+      "purpose": "Record<SectionTypeValue, string> mapping every section type enum value to a human-readable label.",
+      "confidence": "verified"
+    },
+    "DEFAULT_SECTION_LAYOUT": {
+      "purpose": "Default section layout value ('card') as const.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/defaults.ts" language="ts" loc="50" blast_radius="medium" current_hash="200d54515318" review_status="unreviewed">
+<file_context path="src/constants/defaults.ts" language="ts" loc="50" blast_radius="medium" current_hash="200d54515318" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Define editor-wide scalar defaults for fonts, animations, layouts, statuses, and per-section-type display labels.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -52,11 +125,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+DEFAULT_SECTION_LABELS must stay exhaustive over SectionTypeValue — adding a new SECTION_TYPE without a matching label entry here is a TypeScript error (Record<SectionTypeValue, string> enforces totality). editor-store.ts imports several of these defaults to seed initial state; renaming a constant here requires updating editor-store usages. DEFAULT_HERO_LAYOUT ('centered') must match a value in HERO_LAYOUT from hero-layouts.ts — these are kept in sync manually.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+DEFAULT_SECTION_LABELS (lines 24–49): adding a SECTION_TYPE without a label breaks the Record constraint at compile time. Renaming any exported constant ripples into editor-store.ts and any component importing from constants/index.ts.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -65,6 +140,7 @@
 - src/store/__tests__/editor-store.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Indirectly covered via src/store/__tests__/editor-store.test.ts which exercises store initialisation using these defaults. Run: `npx vitest run src/store/__tests__/editor-store.test.ts`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

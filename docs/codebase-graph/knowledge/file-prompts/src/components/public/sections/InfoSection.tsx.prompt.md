@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/components/public/sections/InfoSection.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a FAQ-style accordion section where each item has a title (simple-markdown) and rich-text content body.",
+  "confidence": "verified",
+  "reviewed_hash": "4b2900f8cf79",
+  "symbols": {
+    "InfoSection": {
+      "purpose": "default export; accordion list, keys on defaultValue to force remount on toggle change",
+      "confidence": "verified"
+    },
+    "toInfoItem": {
+      "purpose": "runtime type-guard that coerces unknown array elements to InfoItem",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/InfoSection.tsx" language="tsx" loc="66" blast_radius="medium" current_hash="4b2900f8cf79" review_status="unreviewed">
+<file_context path="src/components/public/sections/InfoSection.tsx" language="tsx" loc="66" blast_radius="medium" current_hash="4b2900f8cf79" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a FAQ-style accordion section where each item has a title (simple-markdown) and rich-text content body.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +35,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toInfoItem (line 20) — (purpose not filled) [heuristic]
-- [fn] InfoSection (line 27, exported) — (purpose not filled) [heuristic]
+- [fn] toInfoItem (line 20) — runtime type-guard that coerces unknown array elements to InfoItem [verified]
+- [fn] InfoSection (line 27, exported) — default export; accordion list, keys on defaultValue to force remount on toggle change [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -60,11 +69,18 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `toInfoItem` silently drops any element missing a string `title` or `content` — never throws.
+- The Accordion is keyed on `defaultValue[0]` so changing the `openByDefault` flag in the editor forces a remount and re-applies the default open state.
+- Accordion is uncontrolled (`defaultValue`) — after mount the user can freely open/close items; the live-preview remount pattern is intentional.
+- Item content is rendered via `SafeHtml mode="permissive"` — rich HTML including links and headings is allowed.
+- Item titles are rendered via `parseSimpleMarkdown` (bold/italic only), not full rich-text.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Line 41: `key={defaultValue[0] ?? "none"}` on Accordion — removing this key causes editor live-preview to not reflect openByDefault changes.
+- Lines 57-58: `SafeHtml mode="permissive"` on content — changing to `mode="strict"` will strip block-level HTML from accordion bodies.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -73,6 +89,7 @@
 - src/components/public/sections/__tests__/InfoSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Run: `npx vitest run src/components/public/sections/__tests__/InfoSection.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

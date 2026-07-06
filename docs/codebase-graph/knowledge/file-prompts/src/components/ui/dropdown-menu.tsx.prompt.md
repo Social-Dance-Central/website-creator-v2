@@ -4,21 +4,82 @@
 ```json
 {
   "path": "src/components/ui/dropdown-menu.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Wrap base-ui Menu primitives into a full dropdown-menu system with items, checkbox items, radio items, sub-menus, separators, shortcuts, and default/destructive variants.",
+  "confidence": "verified",
+  "reviewed_hash": "1c1ae4ec02de",
+  "symbols": {
+    "DropdownMenu": {
+      "purpose": "root Menu.Root wrapper",
+      "confidence": "verified"
+    },
+    "DropdownMenuCheckboxItem": {
+      "purpose": "item with right-side CheckIcon indicator",
+      "confidence": "verified"
+    },
+    "DropdownMenuContent": {
+      "purpose": "positioned popup with slide/fade animations; owns positioner defaults (bottom/start/4px)",
+      "confidence": "verified"
+    },
+    "DropdownMenuGroup": {
+      "purpose": "thin group wrapper",
+      "confidence": "verified"
+    },
+    "DropdownMenuItem": {
+      "purpose": "interactive item; default/destructive variant via data-variant",
+      "confidence": "verified"
+    },
+    "DropdownMenuLabel": {
+      "purpose": "muted group label; inset prop shifts left padding",
+      "confidence": "verified"
+    },
+    "DropdownMenuPortal": {
+      "purpose": "thin portal wrapper",
+      "confidence": "verified"
+    },
+    "DropdownMenuRadioGroup": {
+      "purpose": "radio group wrapper",
+      "confidence": "verified"
+    },
+    "DropdownMenuRadioItem": {
+      "purpose": "item with right-side CheckIcon radio indicator",
+      "confidence": "verified"
+    },
+    "DropdownMenuSeparator": {
+      "purpose": "full-width 1px border divider",
+      "confidence": "verified"
+    },
+    "DropdownMenuShortcut": {
+      "purpose": "right-aligned keyboard shortcut label",
+      "confidence": "verified"
+    },
+    "DropdownMenuSub": {
+      "purpose": "submenu root wrapper",
+      "confidence": "verified"
+    },
+    "DropdownMenuSubContent": {
+      "purpose": "reuses DropdownMenuContent with w-auto/min-w overrides",
+      "confidence": "verified"
+    },
+    "DropdownMenuSubTrigger": {
+      "purpose": "submenu trigger with auto ChevronRight",
+      "confidence": "verified"
+    },
+    "DropdownMenuTrigger": {
+      "purpose": "thin trigger wrapper",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/dropdown-menu.tsx" language="tsx" loc="269" blast_radius="medium" current_hash="1c1ae4ec02de" review_status="unreviewed">
+<file_context path="src/components/ui/dropdown-menu.tsx" language="tsx" loc="269" blast_radius="medium" current_hash="1c1ae4ec02de" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Wrap base-ui Menu primitives into a full dropdown-menu system with items, checkbox items, radio items, sub-menus, separators, shortcuts, and default/destructive variants.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,21 +87,21 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] DropdownMenu (line 9) — (purpose not filled) [heuristic]
-- [fn] DropdownMenuPortal (line 13) — (purpose not filled) [heuristic]
-- [fn] DropdownMenuTrigger (line 17) — (purpose not filled) [heuristic]
-- [fn] DropdownMenuContent (line 21) — (purpose not filled) [heuristic]
-- [fn] DropdownMenuGroup (line 52) — (purpose not filled) [heuristic]
-- [fn] DropdownMenuLabel (line 56) — (purpose not filled) [heuristic]
-- [fn] DropdownMenuItem (line 76) — (purpose not filled) [heuristic]
-- [fn] DropdownMenuSub (line 99) — (purpose not filled) [heuristic]
-- [fn] DropdownMenuSubTrigger (line 103) — (purpose not filled) [heuristic]
-- [fn] DropdownMenuSubContent (line 127) — (purpose not filled) [heuristic]
-- [fn] DropdownMenuCheckboxItem (line 148) — (purpose not filled) [heuristic]
-- [fn] DropdownMenuRadioGroup (line 182) — (purpose not filled) [heuristic]
-- [fn] DropdownMenuRadioItem (line 191) — (purpose not filled) [heuristic]
-- [fn] DropdownMenuSeparator (line 223) — (purpose not filled) [heuristic]
-- [fn] DropdownMenuShortcut (line 236) — (purpose not filled) [heuristic]
+- [fn] DropdownMenu (line 9) — root Menu.Root wrapper [verified]
+- [fn] DropdownMenuPortal (line 13) — thin portal wrapper [verified]
+- [fn] DropdownMenuTrigger (line 17) — thin trigger wrapper [verified]
+- [fn] DropdownMenuContent (line 21) — positioned popup with slide/fade animations; owns positioner defaults (bottom/start/4px) [verified]
+- [fn] DropdownMenuGroup (line 52) — thin group wrapper [verified]
+- [fn] DropdownMenuLabel (line 56) — muted group label; inset prop shifts left padding [verified]
+- [fn] DropdownMenuItem (line 76) — interactive item; default/destructive variant via data-variant [verified]
+- [fn] DropdownMenuSub (line 99) — submenu root wrapper [verified]
+- [fn] DropdownMenuSubTrigger (line 103) — submenu trigger with auto ChevronRight [verified]
+- [fn] DropdownMenuSubContent (line 127) — reuses DropdownMenuContent with w-auto/min-w overrides [verified]
+- [fn] DropdownMenuCheckboxItem (line 148) — item with right-side CheckIcon indicator [verified]
+- [fn] DropdownMenuRadioGroup (line 182) — radio group wrapper [verified]
+- [fn] DropdownMenuRadioItem (line 191) — item with right-side CheckIcon radio indicator [verified]
+- [fn] DropdownMenuSeparator (line 223) — full-width 1px border divider [verified]
+- [fn] DropdownMenuShortcut (line 236) — right-aligned keyboard shortcut label [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -69,11 +130,21 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Built on base-ui `Menu` primitive (not Radix) — sub-components use `MenuPrimitive.*` naming; `DropdownMenuSub` maps to `MenuPrimitive.SubmenuRoot`, not `.Sub`.
+- `DropdownMenuContent` always injects its own `MenuPrimitive.Portal` + `MenuPrimitive.Positioner` — callers must not add a second portal; `DropdownMenuPortal` is a separate thin wrapper for manual portal use.
+- `DropdownMenuSubContent` reuses `DropdownMenuContent` component (not the primitive directly), inheriting all positioner defaults then overriding align/side/offsets and width.
+- `data-variant` on `DropdownMenuItem` drives destructive styling via Tailwind `data-[variant=destructive]:` selectors — must pass `variant="destructive"` prop, not a className.
+- `inset` prop on label/item/checkbox/radio shifts left padding to `pl-7` via `data-inset` attribute selector; use it to align items that appear alongside icon-leading items.
+- Used in editor only (PageSelector, RichTextEditor) — no public renderer dependency.
+- `"use client"` directive required; base-ui Menu uses browser event listeners and portals.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 33–49 (`DropdownMenuContent`): positioner wraps the popup; removing or reordering `Positioner`/`Portal` nesting breaks floating positioning for all menu instances.
+- Lines 127–146 (`DropdownMenuSubContent`): delegates to `DropdownMenuContent` — if `DropdownMenuContent`'s signature changes (e.g. positioner props removed from spread), sub-content silently loses positioning.
+- Lines 148–179 (`DropdownMenuCheckboxItem`) and 191–221 (`DropdownMenuRadioItem`): indicator span is `absolute right-2`; the parent item needs `pr-8` to avoid text overlapping the indicator — do not reduce item right padding.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -82,6 +153,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests. Manual: verify open/close, keyboard navigation, destructive variant styling, checkbox/radio item indicators, sub-menu flyout, and shortcut label alignment in PageSelector and RichTextEditor toolbar.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

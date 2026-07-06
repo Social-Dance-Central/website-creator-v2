@@ -4,21 +4,38 @@
 ```json
 {
   "path": "src/components/ui/tooltip.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Wrap @base-ui/react/tooltip into TooltipProvider, Tooltip, TooltipTrigger, and TooltipContent with positioned arrow used in the editor.",
+  "confidence": "verified",
+  "reviewed_hash": "2cea2294d494",
+  "symbols": {
+    "Tooltip": {
+      "purpose": "root state (data-slot=tooltip)",
+      "confidence": "verified"
+    },
+    "TooltipContent": {
+      "purpose": "portal+positioner+popup+arrow (data-slot=tooltip-content); side/align/offsets; supports kbd slot",
+      "confidence": "verified"
+    },
+    "TooltipProvider": {
+      "purpose": "delay/hover config provider (data-slot=tooltip-provider); default delay=0",
+      "confidence": "verified"
+    },
+    "TooltipTrigger": {
+      "purpose": "trigger element (data-slot=tooltip-trigger)",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/tooltip.tsx" language="tsx" loc="67" blast_radius="medium" current_hash="2cea2294d494" review_status="unreviewed">
+<file_context path="src/components/ui/tooltip.tsx" language="tsx" loc="67" blast_radius="medium" current_hash="2cea2294d494" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Wrap @base-ui/react/tooltip into TooltipProvider, Tooltip, TooltipTrigger, and TooltipContent with positioned arrow used in the editor.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,10 +43,10 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] TooltipProvider (line 7) — (purpose not filled) [heuristic]
-- [fn] Tooltip (line 20) — (purpose not filled) [heuristic]
-- [fn] TooltipTrigger (line 24) — (purpose not filled) [heuristic]
-- [fn] TooltipContent (line 28) — (purpose not filled) [heuristic]
+- [fn] TooltipProvider (line 7) — delay/hover config provider (data-slot=tooltip-provider); default delay=0 [verified]
+- [fn] Tooltip (line 20) — root state (data-slot=tooltip) [verified]
+- [fn] TooltipTrigger (line 24) — trigger element (data-slot=tooltip-trigger) [verified]
+- [fn] TooltipContent (line 28) — portal+positioner+popup+arrow (data-slot=tooltip-content); side/align/offsets; supports kbd slot [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -56,6 +73,12 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `TooltipProvider` default `delay=0` means tooltips show instantly — adjust at usage site if hover delay is desired.
+- `TooltipContent` renders inside a Portal; the `Positioner` layer (not `Popup`) controls placement; side/align props must be passed to `TooltipContent` (forwarded internally).
+- Includes a styled `Arrow` sub-component; arrow position adapts per `data-side`.
+- Supports a `kbd` slot: child with `data-slot=kbd` triggers `pr-1.5` on the popup.
+- Animation triggers on `data-[state=delayed-open]` AND `data-open`; ensure TooltipProvider delay is consistent with animation expectations.
+- Editor-only; currently only wired to `BackupIndicator`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -69,6 +92,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests. Manual: hover over the BackupIndicator in the editor header, verify tooltip appears with arrow pointing correctly and fades in.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

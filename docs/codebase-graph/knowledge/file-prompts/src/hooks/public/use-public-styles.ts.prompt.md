@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/hooks/public/use-public-styles.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Returns canonical style-helper functions (animation classes, card styles, gradient/button inline styles) derived from StyleSettings and color tokens.",
+  "confidence": "verified",
+  "reviewed_hash": "7663b0c2b386",
+  "symbols": {
+    "usePublicStyles": {
+      "purpose": "pure factory (no React state/effects) returning: getAnimationSpeedClass, getSectionAnimationClass, getCtaAnimationClass, getBorderRadiusValue, getShadowValue, getGradientStyle, getButtonStyle; getButtonStyle and getGradientStyle are the canonical CTA style source — drift risk from CTAEffectsEditor (duplicates gradientCss) and BottomCTA (duplicates getButtonStyle)",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-public-styles.ts" language="ts" loc="178" blast_radius="medium" current_hash="7663b0c2b386" review_status="unreviewed">
+<file_context path="src/hooks/public/use-public-styles.ts" language="ts" loc="178" blast_radius="medium" current_hash="7663b0c2b386" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Returns canonical style-helper functions (animation classes, card styles, gradient/button inline styles) derived from StyleSettings and color tokens.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] usePublicStyles (line 20, exported) — Provides style helper functions for public-facing pages. [docstring]
+- [fn] usePublicStyles (line 20, exported) — pure factory (no React state/effects) returning: getAnimationSpeedClass, getSectionAnimationClass, getCtaAnimationClass, getBorderRadiusValue, getShadowValue, getGradientStyle, getButtonStyle; getButtonStyle and getGradientStyle are the canonical CTA style source — drift risk from CTAEffectsEditor (duplicates gradientCss) and BottomCTA (duplicates getButtonStyle) [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -60,11 +65,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+usePublicStyles is a pure factory with no React state or effects — safe to call outside React render (confirmed by tests). getButtonStyle (lines 130-166) is the canonical CTA button style source: sets --cta-glow CSS custom property for the pulseGlow keyframe (solid→accent, gradient→start color, outline→accent). getGradientStyle (lines 105-117) is the canonical gradient source; direction defaults to "diagonal" (135deg) for unknown values. CTAEffectsEditor duplicates gradientCss logic and BottomCTA duplicates getButtonStyle — drift between those and this hook is an ongoing risk. animationStyle="none" gates ALL animation class functions to return "" regardless of sub-settings.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 141-158: gradient button sets backgroundClip+backgroundOrigin both to "border-box" to prevent visible gradient-clamped border ring — removing either property reintroduces the purple/pink frame bug. Lines 130-166: --cta-glow must be set for every button style branch or the pulseGlow animation falls back to the card --glow-color (the original "weird band" bug). Drift from CTAEffectsEditor and BottomCTA duplicates is a recurring maintenance hazard.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -73,6 +80,8 @@
 - src/hooks/public/__tests__/use-public-styles.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/hooks/public/__tests__/use-public-styles.test.ts`
+Hook called directly (no renderHook needed — pure factory). Covers: getAnimationSpeedClass (none/slow/fast/normal), getSectionAnimationClass (none/all types/unknown default), getCtaAnimationClass (none/all types/unknown default), getBorderRadiusValue (none/small/medium/large/unknown default), getShadowValue (none/subtle/medium/strong/unknown default), getGradientStyle (diagonal/horizontal/vertical/radial/unknown default), getButtonStyle (solid/outline/gradient/gradient with custom start+end).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

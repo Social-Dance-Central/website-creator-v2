@@ -4,31 +4,45 @@
 ```json
 {
   "path": "src/components/public/sections/VideoSection.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a YouTube, Vimeo, or uploaded video with 16:9 responsive iframe or native <video>, plus optional HTML-entity-decoded caption.",
+  "confidence": "verified",
+  "reviewed_hash": "826c4d36cd37",
+  "symbols": {
+    "getVimeoEmbedUrl": {
+      "purpose": "extracts numeric Vimeo video ID; returns player.vimeo.com embed URL or null",
+      "confidence": "verified"
+    },
+    "getYouTubeEmbedUrl": {
+      "purpose": "extracts 11-char video ID from watch/youtu.be/embed URLs; returns youtube-nocookie.com embed URL or null",
+      "confidence": "verified"
+    },
+    "VideoSection": {
+      "purpose": "default-exported public section; dispatches to upload/<video> or iframe embed path",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/VideoSection.tsx" language="tsx" loc="78" blast_radius="medium" current_hash="826c4d36cd37" review_status="unreviewed">
+<file_context path="src/components/public/sections/VideoSection.tsx" language="tsx" loc="78" blast_radius="medium" current_hash="826c4d36cd37" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a YouTube, Vimeo, or uploaded video with 16:9 responsive iframe or native <video>, plus optional HTML-entity-decoded caption.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Uses youtube-nocookie.com embed domain (not youtube.com) to avoid "Error 153" player configuration errors when the embed lacks a usable Referer header. referrerPolicy="strict-origin-when-cross-origin" is set on the iframe for the same reason.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getYouTubeEmbedUrl (line 9) — (purpose not filled) [heuristic]
-- [fn] getVimeoEmbedUrl (line 19) — (purpose not filled) [heuristic]
-- [fn] VideoSection (line 25, exported) — (purpose not filled) [heuristic]
+- [fn] getYouTubeEmbedUrl (line 9) — extracts 11-char video ID from watch/youtu.be/embed URLs; returns youtube-nocookie.com embed URL or null [verified]
+- [fn] getVimeoEmbedUrl (line 19) — extracts numeric Vimeo video ID; returns player.vimeo.com embed URL or null [verified]
+- [fn] VideoSection (line 25, exported) — default-exported public section; dispatches to upload/<video> or iframe embed path [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -54,11 +68,20 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- YouTube embeds always use `youtube-nocookie.com` (not `youtube.com`) to avoid "Error 153" when the page has no usable Referer; do not change the domain.
+- `referrerPolicy="strict-origin-when-cross-origin"` on the iframe is paired with the nocookie domain — remove neither independently.
+- YouTube regex extracts exactly an 11-character video ID (`[a-zA-Z0-9_-]{11}`); IDs shorter or longer return null → "Invalid video URL" fallback.
+- Vimeo regex matches only numeric IDs (`\d+`); channel/group URLs with non-numeric paths return null.
+- Unknown `videoType` values (e.g. "twitch") produce `embedUrl = null` → "Invalid video URL" — no crash.
+- `caption` is decoded with `decodeEntities` before render; do not render it via `dangerouslySetInnerHTML`.
+- 16:9 aspect ratio is maintained via `paddingBottom: "56.25%"` on the wrapper div with absolute-positioned iframe — do not change to a fixed-height approach.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 9–17 (`getYouTubeEmbedUrl`): regex anchors to 11-char ID — widening the character class or removing the length constraint could allow injected path segments into the embed src.
+- Lines 57–65: iframe `src` is built from the embed URL functions only — never interpolate `videoUrl` directly into `src`.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -67,6 +90,9 @@
 - src/components/public/sections/__tests__/VideoSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run src/components/public/sections/__tests__/VideoSection.test.tsx`
+
+Tests cover: empty/no URL placeholder, upload type `<video>`+`<source>`, YouTube watch/youtu.be/embed URL formats, invalid YouTube URL, Vimeo numeric ID, invalid Vimeo URL, unknown videoType, caption rendering, missing caption, and HTML entity decoding in caption.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

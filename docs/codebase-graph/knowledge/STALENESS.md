@@ -4,7 +4,7 @@
 > and **unreviewed** when no agent has verified it yet. Re-verify a file's `.prompt.md` semantics, then stamp it:
 > `npm run graph:build -- --stamp <path…>`. CI fails when counts exceed `ratchet.json`.
 
-**188** verified · **0** stale (allowed 0) · **289** unreviewed (allowed 476) · 477 files total
+**236** verified · **0** stale (allowed 0) · **241** unreviewed (allowed 476) · 477 files total
 
 ## Stale
 
@@ -140,45 +140,8 @@
 - src/components/public/sections/__tests__/ShortcodeSection.test.tsx
 - src/components/public/sections/__tests__/TicketTailorSection.test.tsx
 - src/components/public/sections/__tests__/VideoSection.test.tsx
-- src/components/public/sections/DetailsSection.tsx
-- src/components/public/sections/DownloadsSection.tsx
-- src/components/public/sections/EnhancedGallerySection.tsx
-- src/components/public/sections/FormSection.tsx
-- src/components/public/sections/GallerySection.tsx
-- src/components/public/sections/HeroBlockSection.tsx
-- src/components/public/sections/HighlightsSection.tsx
-- src/components/public/sections/HtmlBlockSection.tsx
-- src/components/public/sections/ImageSection.tsx
-- src/components/public/sections/InfoSection.tsx
-- src/components/public/sections/LinksSection.tsx
-- src/components/public/sections/LocationSection.tsx
-- src/components/public/sections/PricingSection.tsx
-- src/components/public/sections/ScriptSection.tsx
-- src/components/public/sections/SectionRenderer.tsx
-- src/components/public/sections/ShortcodeSection.tsx
-- src/components/public/sections/TestimonialsSection.tsx
-- src/components/public/sections/TicketTailorSection.tsx
-- src/components/public/sections/VideoSection.tsx
 - src/components/shared/__tests__/SafeHtml.test.tsx
-- src/components/ui/alert.tsx
-- src/components/ui/checkbox.tsx
-- src/components/ui/collapsible.tsx
-- src/components/ui/dialog.tsx
-- src/components/ui/dropdown-menu.tsx
-- src/components/ui/popover.tsx
-- src/components/ui/resizable.tsx
-- src/components/ui/scroll-area.tsx
-- src/components/ui/separator.tsx
-- src/components/ui/sheet.tsx
-- src/components/ui/toggle-group.tsx
-- src/components/ui/toggle.tsx
-- src/components/ui/tooltip.tsx
-- src/constants/colors.ts
-- src/constants/defaults.ts
-- src/constants/hero-layouts.ts
 - src/constants/index.ts
-- src/constants/limits.ts
-- src/constants/navigation.ts
 - src/contexts/__tests__/EditorLanguageContext.test.tsx
 - src/contexts/PreviewViewportContext.tsx
 - src/hooks/editor/__tests__/use-auto-backup.coverage.test.ts
@@ -187,12 +150,7 @@
 - src/hooks/editor/__tests__/use-export.test.ts
 - src/hooks/editor/__tests__/use-keyboard-shortcuts.test.ts
 - src/hooks/editor/__tests__/use-page-crud.test.ts
-- src/hooks/editor/use-auto-backup.ts
 - src/hooks/editor/use-backup-recovery.ts
-- src/hooks/editor/use-before-unload.ts
-- src/hooks/editor/use-export.ts
-- src/hooks/editor/use-keyboard-shortcuts.ts
-- src/hooks/editor/use-page-crud.ts
 - src/hooks/public/__tests__/use-cta-handlers.test.ts
 - src/hooks/public/__tests__/use-document-head.test.ts
 - src/hooks/public/__tests__/use-effective-colors.test.ts
@@ -203,12 +161,6 @@
 - src/hooks/public/__tests__/use-schema-org.test.ts
 - src/hooks/public/__tests__/use-scroll-reveal.test.ts
 - src/hooks/public/__tests__/use-video-fallback.test.ts
-- src/hooks/public/use-cta-handlers.ts
-- src/hooks/public/use-document-head.ts
-- src/hooks/public/use-hash-scroll.ts
-- src/hooks/public/use-public-language.ts
-- src/hooks/public/use-public-styles.ts
-- src/hooks/public/use-schema-org.ts
 - src/hooks/public/use-scroll-reveal.ts
 - src/hooks/public/use-style-settings.ts
 - src/hooks/public/use-video-fallback.ts
@@ -351,12 +303,59 @@
 - src/components/ui/button.tsx :: buttonVariants
 - src/components/ui/select.tsx :: Select
 - src/components/ui/tabs.tsx :: tabsListVariants
+- src/components/ui/toggle.tsx :: toggleVariants
+- src/constants/colors.ts :: DEFAULT_ASSETS
+- src/constants/colors.ts :: DEFAULT_COLORS
+- src/constants/defaults.ts :: DEFAULT_ANIMATION_SPEED
+- src/constants/defaults.ts :: DEFAULT_ANIMATION_STYLE
+- src/constants/defaults.ts :: DEFAULT_BLOG_LAYOUT
+- src/constants/defaults.ts :: DEFAULT_BLOG_POST_COUNT
+- src/constants/defaults.ts :: DEFAULT_BUTTON_STYLE
+- src/constants/defaults.ts :: DEFAULT_CARD_BORDER_RADIUS
+- src/constants/defaults.ts :: DEFAULT_CARD_SHADOW_INTENSITY
+- src/constants/defaults.ts :: DEFAULT_CTA_ANIMATION
+- src/constants/defaults.ts :: DEFAULT_FONT_BODY
+- src/constants/defaults.ts :: DEFAULT_FONT_HEADING
+- src/constants/defaults.ts :: DEFAULT_GRADIENT_DIRECTION
+- src/constants/defaults.ts :: DEFAULT_HERO_HEIGHT
+- src/constants/defaults.ts :: DEFAULT_HERO_LAYOUT
+- src/constants/defaults.ts :: DEFAULT_LANGUAGE
+- src/constants/defaults.ts :: DEFAULT_PAGE_STATUS
+- src/constants/defaults.ts :: DEFAULT_SECTION_ANIMATION
+- src/constants/defaults.ts :: DEFAULT_SECTION_LABELS
+- src/constants/defaults.ts :: DEFAULT_SECTION_LAYOUT
+- src/constants/hero-layouts.ts :: HERO_LAYOUT
+- src/constants/hero-layouts.ts :: HERO_LAYOUTS
+- src/constants/hero-layouts.ts :: HeroLayoutValue
+- src/constants/limits.ts :: BACKUP_DEBOUNCE_MS
+- src/constants/limits.ts :: BACKUP_RECOVERY_THRESHOLD_MS
+- src/constants/limits.ts :: EXPORT_POLL_INTERVAL_MS
+- src/constants/limits.ts :: JSON_BODY_LIMIT
+- src/constants/limits.ts :: MAX_BACKUPS_PER_PAGE
+- src/constants/limits.ts :: MAX_BLOG_POSTS
+- src/constants/limits.ts :: MAX_EXPORT_MEDIA_SIZE
+- src/constants/limits.ts :: MAX_FILE_UPLOAD_SIZE
+- src/constants/limits.ts :: MAX_HISTORY
+- src/constants/limits.ts :: MAX_IMAGE_UPLOAD_SIZE
+- src/constants/limits.ts :: MAX_SECTIONS
+- src/constants/limits.ts :: MAX_VIDEO_UPLOAD_SIZE
+- src/constants/limits.ts :: SAVE_DEBOUNCE_MS
+- src/constants/navigation.ts :: NAV_MODE
+- src/constants/navigation.ts :: NAV_MODES
+- src/constants/navigation.ts :: NavModeValue
 - src/constants/section-types.ts :: SECTION_CATEGORY
 - src/constants/section-types.ts :: SECTION_TYPE
 - src/constants/section-types.ts :: SECTION_TYPES
 - src/constants/section-types.ts :: SECTION_TYPES_BY_CATEGORY
 - src/constants/section-types.ts :: SectionTypeConfig
 - src/constants/section-types.ts :: SectionTypeValue
+- src/hooks/editor/use-auto-backup.ts :: UseAutoBackupResult
+- src/hooks/editor/use-export.ts :: CreateExportResponse
+- src/hooks/editor/use-export.ts :: ExportJobResponse
+- src/hooks/editor/use-export.ts :: ExportJobResult
+- src/hooks/editor/use-export.ts :: ExportStatus
+- src/hooks/editor/use-export.ts :: IN_PROGRESS_STATUSES
+- src/hooks/editor/use-export.ts :: UseExportResult
 - src/lib/logger.ts :: logger
 - src/lib/public/cta-link.ts :: CtaAnchorProps
 - src/lib/public/cta-link.ts :: ResolvedCtaLink

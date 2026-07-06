@@ -4,21 +4,34 @@
 ```json
 {
   "path": "src/components/public/sections/HeroBlockSection.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a mid-page hero band by building a synthetic Page from section content and delegating to HeroSection, preventing a second h1 and suppressing page-level media bleed.",
+  "confidence": "verified",
+  "reviewed_hash": "93aee956552b",
+  "symbols": {
+    "bool": {
+      "purpose": "Type-guards unknown to boolean | undefined.",
+      "confidence": "verified"
+    },
+    "HeroBlockSection": {
+      "purpose": "Public section renderer for the 'hero' section type; consumes title, tagline, location_text, start_date, end_date, hero_layout, hero_height, hero_title_color, hero_tagline_color, hero_info_color, show_hero_* flags, CTA fields; inherits colors/fonts/logo from page; renders HeroSection with titleAs (default h2), showScrollIndicator=false, showBackground=false.",
+      "confidence": "verified"
+    },
+    "str": {
+      "purpose": "Type-guards unknown to string | undefined.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/HeroBlockSection.tsx" language="tsx" loc="109" blast_radius="medium" current_hash="93aee956552b" review_status="unreviewed">
+<file_context path="src/components/public/sections/HeroBlockSection.tsx" language="tsx" loc="109" blast_radius="medium" current_hash="93aee956552b" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a mid-page hero band by building a synthetic Page from section content and delegating to HeroSection, preventing a second h1 and suppressing page-level media bleed.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,9 +39,9 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] str (line 35) — (purpose not filled) [heuristic]
-- [fn] bool (line 38) — (purpose not filled) [heuristic]
-- [fn] HeroBlockSection (line 42, exported) — (purpose not filled) [heuristic]
+- [fn] str (line 35) — Type-guards unknown to string | undefined. [verified]
+- [fn] bool (line 38) — Type-guards unknown to boolean | undefined. [verified]
+- [fn] HeroBlockSection (line 42, exported) — Public section renderer for the 'hero' section type; consumes title, tagline, location_text, start_date, end_date, hero_layout, hero_height, hero_title_color, hero_tagline_color, hero_info_color, show_hero_* flags, CTA fields; inherits colors/fonts/logo from page; renders HeroSection with titleAs (default h2), showScrollIndicator=false, showBackground=false. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -57,11 +70,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Consumes content fields (all from section content record): `title`, `tagline`, `location_text`, `start_date`, `end_date`, `hero_layout`, `hero_height` (default "large"), `hero_title_color`, `hero_tagline_color`, `hero_info_color`, `show_hero_logo`, `show_hero_title`, `show_hero_tagline`, `show_hero_location`, `show_hero_dates`, `show_hero_buttons`, `main_cta_label`, `main_cta_type`, `main_cta_target`, `secondary_cta_label`, `secondary_cta_type`, `secondary_cta_target`. Hero background fields (`hero_background_type`, `hero_image`, `hero_video`, etc.) and `show_media_card` are explicitly cleared to undefined/false to prevent page-level hero media bleed. `hero_shadow_enabled` forced false — divider fades to page background token, not section background. Color tokens (heading/primary/etc.) come from real `page` via `useEffectiveColors`. New hero content fields MUST be added to both `heroContentSchema` AND the HeroBlockSection spread. This is the "hero" section type. No direct tests — covered via integration. Paired editor: not recorded in CODEMAP matrix.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 53-91: synthetic `heroPage` spread — any new Page hero field added to HeroSection must be explicitly overridden here (set to undefined or from content) or the real page's hero value will leak into the section band. Lines 75-76: `show_media_card: false` and `hero_shadow_enabled: false` are intentional hard overrides — do not make these passthrough.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -70,6 +85,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No direct test file. Manual: add a "hero" section in the editor preview and verify title renders as h2 (not h1), page hero media does not appear, and section SectionWrapper background is used as backdrop.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

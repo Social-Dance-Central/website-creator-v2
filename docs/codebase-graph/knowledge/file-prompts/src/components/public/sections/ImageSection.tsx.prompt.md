@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/public/sections/ImageSection.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a section image with optional CTA link, hover scale effect, alt text, and caption.",
+  "confidence": "verified",
+  "reviewed_hash": "1ac6c178a07d",
+  "symbols": {
+    "ImageSection": {
+      "purpose": "default export; renders <figure> with optional <a> wrapper from useCtaAnchorProps",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/ImageSection.tsx" language="tsx" loc="51" blast_radius="medium" current_hash="1ac6c178a07d" review_status="unreviewed">
+<file_context path="src/components/public/sections/ImageSection.tsx" language="tsx" loc="51" blast_radius="medium" current_hash="1ac6c178a07d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a section image with optional CTA link, hover scale effect, alt text, and caption.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ImageSection (line 12, exported) — (purpose not filled) [heuristic]
+- [fn] ImageSection (line 12, exported) — default export; renders <figure> with optional <a> wrapper from useCtaAnchorProps [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -54,11 +59,16 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- When `image` is falsy a placeholder div is rendered — never a broken `<img>`.
+- `useCtaAnchorProps` returns null when linkType/linkTarget are absent; the image then renders without an anchor wrapper.
+- `decodeEntities` is applied to both altText and caption before rendering to prevent double-encoding.
+- The `<figure>`/`<figcaption>` semantic structure must be preserved for accessibility.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 38-43: anchor wrapper conditional — removing it breaks clickable-image CTA links silently (no error, just no navigation).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -67,6 +77,7 @@
 - src/components/public/sections/__tests__/ImageSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Run: `npx vitest run src/components/public/sections/__tests__/ImageSection.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

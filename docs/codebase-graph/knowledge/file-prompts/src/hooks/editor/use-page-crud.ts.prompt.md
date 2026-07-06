@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/hooks/editor/use-page-crud.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Provides loadPage, loadPageById, and savePage operations against Supabase, wiring auth/admin branching and editor-store state updates.",
+  "confidence": "verified",
+  "reviewed_hash": "cabde9d5e04d",
+  "symbols": {
+    "usePageCrud": {
+      "purpose": "hook exposing isLoading, isSaving, error, loadPage, loadPageById, savePage; loadPage has owner→admin→random fallback logic; savePage drives markSaving/markSaved/markError on the editor store",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" loc="146" blast_radius="medium" current_hash="cabde9d5e04d" review_status="unreviewed">
+<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" loc="146" blast_radius="medium" current_hash="cabde9d5e04d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provides loadPage, loadPageById, and savePage operations against Supabase, wiring auth/admin branching and editor-store state updates.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] usePageCrud (line 17, exported) — (purpose not filled) [heuristic]
+- [fn] usePageCrud (line 17, exported) — hook exposing isLoading, isSaving, error, loadPage, loadPageById, savePage; loadPage has owner→admin→random fallback logic; savePage drives markSaving/markSaved/markError on the editor store [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -66,11 +71,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+loadPage branching (lines 30-88): first queries owned pages (limit 10, most-recent first); if found, loads rows[0]. If no owned pages and not admin, shows friendly empty-state error — no auto-create. If admin, falls back to random page from any (limit 100). isLoadingRef guards against concurrent calls. savePage (lines 121-142): calls markSaving before query, markSaved/markError after; always sets isSaving=false in finally. loadPageById (lines 99-119) has no admin branching — caller is responsible for passing a valid ID.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 55-60: useAuthStore.getState().isAdmin read inside async callback (not a hook call) — correct, but admin gate logic must be kept in sync with RLS policy changes. Lines 67-76: admin random-page query capped at 100 rows; a system with >100 pages gives non-uniform random distribution skewed to first 100 rows.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -79,6 +86,8 @@
 - src/hooks/editor/__tests__/use-page-crud.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/hooks/editor/__tests__/use-page-crud.test.ts`
+Supabase client and queries are fully mocked via vi.mock. Covers: savePage success/failure/throw/no-page; loadPage owned found, fetchPage null; loadPageById found/null/throw/isLoading lifecycle; loadPage non-admin empty state, admin random fallback, admin no pages anywhere.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

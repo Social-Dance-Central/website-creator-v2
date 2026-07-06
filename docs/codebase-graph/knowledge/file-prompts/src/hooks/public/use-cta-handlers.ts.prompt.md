@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/hooks/public/use-cta-handlers.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Produces memoized click handlers for main, bottom, and floating CTAs, routing whatsapp/url/scroll-to-section actions with preview-mode guards.",
+  "confidence": "verified",
+  "reviewed_hash": "c4df101ce6fe",
+  "symbols": {
+    "useCTAHandlers": {
+      "purpose": "returns handleCTA, handleBottomCTA, handleFloatingCTA; bottom/floating CTAs inherit from main via resolveInheritedCta; scroll targets use previewDoc for in-iframe accuracy",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-cta-handlers.ts" language="ts" loc="67" blast_radius="medium" current_hash="c4df101ce6fe" review_status="unreviewed">
+<file_context path="src/hooks/public/use-cta-handlers.ts" language="ts" loc="67" blast_radius="medium" current_hash="c4df101ce6fe" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Produces memoized click handlers for main, bottom, and floating CTAs, routing whatsapp/url/scroll-to-section actions with preview-mode guards.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useCTAHandlers (line 14, exported) — (purpose not filled) [heuristic]
+- [fn] useCTAHandlers (line 14, exported) — returns handleCTA, handleBottomCTA, handleFloatingCTA; bottom/floating CTAs inherit from main via resolveInheritedCta; scroll targets use previewDoc for in-iframe accuracy [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -62,11 +67,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+handleCTA (lines 27-45): explicit type/target args override page.main_cta_* defaults. whatsapp and url types are no-ops in preview mode (isPreview guard at lines 33, 36). scroll-to-section always proceeds (preview routing handled by goToSection/onPreviewNavigate). handleBottomCTA and handleFloatingCTA both call resolveInheritedCta to inherit main CTA type/target when their own fields are absent, then delegate to handleCTA. previewDoc from usePreviewDocument ensures scroll targets resolve in the iframe document, not the parent window.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 19-25: normalizeUrl prepends https:// for bare domains but does not validate or sanitize — malformed URLs will propagate to window.open. Any new CTA type must be added to both handleCTA switch and tests; unknown types silently do nothing.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -75,6 +82,8 @@
 - src/hooks/public/__tests__/use-cta-handlers.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/hooks/public/__tests__/use-cta-handlers.test.ts`
+goToSection is mocked; window.open is stubbed via Object.defineProperty. Covers: whatsapp open/preview-no-op, url open/https-prepend/preview-no-op, scroll-to-section goToSection call/explicit-override, handleBottomCTA inherit/own, handleFloatingCTA inherit/own.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

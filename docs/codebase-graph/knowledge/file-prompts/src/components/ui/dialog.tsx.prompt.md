@@ -4,21 +4,62 @@
 ```json
 {
   "path": "src/components/ui/dialog.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Compose base-ui Dialog primitives into a styled modal system with backdrop blur, animated popup, optional close button (icon-sm Button), and header/footer/title/description slots.",
+  "confidence": "verified",
+  "reviewed_hash": "dd373d38c46f",
+  "symbols": {
+    "Dialog": {
+      "purpose": "root wrapper over DialogPrimitive.Root",
+      "confidence": "verified"
+    },
+    "DialogClose": {
+      "purpose": "thin close wrapper",
+      "confidence": "verified"
+    },
+    "DialogContent": {
+      "purpose": "main popup; includes DialogOverlay, optional close XIcon Button, open/close animations",
+      "confidence": "verified"
+    },
+    "DialogDescription": {
+      "purpose": "muted description slot with link styling",
+      "confidence": "verified"
+    },
+    "DialogFooter": {
+      "purpose": "bottom bar with optional built-in Close button; reverses column on mobile",
+      "confidence": "verified"
+    },
+    "DialogHeader": {
+      "purpose": "flex-col gap-2 layout slot",
+      "confidence": "verified"
+    },
+    "DialogOverlay": {
+      "purpose": "backdrop with blur + fade animations; maps Backdrop.Props",
+      "confidence": "verified"
+    },
+    "DialogPortal": {
+      "purpose": "thin portal wrapper",
+      "confidence": "verified"
+    },
+    "DialogTitle": {
+      "purpose": "font-heading title slot",
+      "confidence": "verified"
+    },
+    "DialogTrigger": {
+      "purpose": "thin trigger wrapper",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/dialog.tsx" language="tsx" loc="159" blast_radius="medium" current_hash="dd373d38c46f" review_status="unreviewed">
+<file_context path="src/components/ui/dialog.tsx" language="tsx" loc="159" blast_radius="medium" current_hash="dd373d38c46f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Compose base-ui Dialog primitives into a styled modal system with backdrop blur, animated popup, optional close button (icon-sm Button), and header/footer/title/description slots.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,16 +67,16 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Dialog (line 8) — (purpose not filled) [heuristic]
-- [fn] DialogTrigger (line 12) — (purpose not filled) [heuristic]
-- [fn] DialogPortal (line 16) — (purpose not filled) [heuristic]
-- [fn] DialogClose (line 20) — (purpose not filled) [heuristic]
-- [fn] DialogOverlay (line 24) — (purpose not filled) [heuristic]
-- [fn] DialogContent (line 40) — (purpose not filled) [heuristic]
-- [fn] DialogHeader (line 81) — (purpose not filled) [heuristic]
-- [fn] DialogFooter (line 91) — (purpose not filled) [heuristic]
-- [fn] DialogTitle (line 118) — (purpose not filled) [heuristic]
-- [fn] DialogDescription (line 131) — (purpose not filled) [heuristic]
+- [fn] Dialog (line 8) — root wrapper over DialogPrimitive.Root [verified]
+- [fn] DialogTrigger (line 12) — thin trigger wrapper [verified]
+- [fn] DialogPortal (line 16) — thin portal wrapper [verified]
+- [fn] DialogClose (line 20) — thin close wrapper [verified]
+- [fn] DialogOverlay (line 24) — backdrop with blur + fade animations; maps Backdrop.Props [verified]
+- [fn] DialogContent (line 40) — main popup; includes DialogOverlay, optional close XIcon Button, open/close animations [verified]
+- [fn] DialogHeader (line 81) — flex-col gap-2 layout slot [verified]
+- [fn] DialogFooter (line 91) — bottom bar with optional built-in Close button; reverses column on mobile [verified]
+- [fn] DialogTitle (line 118) — font-heading title slot [verified]
+- [fn] DialogDescription (line 131) — muted description slot with link styling [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -66,11 +107,20 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `DialogContent` always renders `DialogOverlay` internally — callers must not add a second overlay manually.
+- `showCloseButton` (default `true`) controls the XIcon `Button` inside `DialogContent`; `DialogFooter` has its own independent `showCloseButton` (default `false`) for a text "Close" button — the two are orthogonal.
+- The close XIcon button uses `render={}` prop pattern (base-ui render-as) to inject `Button variant="ghost" size="icon-sm"` — changing Button's API affects this without a type error.
+- `DialogOverlay` maps to `DialogPrimitive.Backdrop` (not `.Overlay`) — base-ui naming convention.
+- Used by both editor (AddSectionDialog) and public renderer (CookieConsent) — visual changes ripple to both surfaces.
+- `z-50` on overlay and popup; overlay uses `isolate` to create a stacking context — do not remove `isolate` or overlay may bleed through other z-50 elements.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 40–79 (`DialogContent`): `DialogPortal` + `DialogOverlay` are embedded here — extracting or reordering them will break the portal/backdrop layering for all callers.
+- Lines 61–75: close button uses base-ui `render={}` prop; if Button removes or changes `render` support this breaks silently (no TypeScript error at the call site).
+- Lines 91–116 (`DialogFooter`): negative margin `-mx-4 -mb-4` compensates for `DialogContent`'s `p-4` padding to achieve a flush bottom bar — changing DialogContent padding requires updating these offsets.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -79,6 +129,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests. Manual: verify open/close animations, backdrop blur, close button (icon + footer variants), and CookieConsent dialog on public pages; also verify AddSectionDialog in the editor.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

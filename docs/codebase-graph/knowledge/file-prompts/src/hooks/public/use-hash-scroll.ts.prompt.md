@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/hooks/public/use-hash-scroll.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Scrolls to the URL-hash section on initial load, compensating for late layout shifts, and stops once the user scrolls manually.",
+  "confidence": "verified",
+  "reviewed_hash": "37d747ee8975",
+  "symbols": {
+    "useHashScroll": {
+      "purpose": "useLayoutEffect hook: reads window.location.hash, scrolls to matching element with 64px header offset, retries up to 30 rAF frames for layout shifts, stops on user wheel/touch/key/pointer or window load",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-hash-scroll.ts" language="ts" loc="80" blast_radius="medium" current_hash="37d747ee8975" review_status="unreviewed">
+<file_context path="src/hooks/public/use-hash-scroll.ts" language="ts" loc="80" blast_radius="medium" current_hash="37d747ee8975" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Scrolls to the URL-hash section on initial load, compensating for late layout shifts, and stops once the user scrolls manually.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useHashScroll (line 14, exported) — On a fresh load at `/#section-<id>` (e.g. [docstring]
+- [fn] useHashScroll (line 14, exported) — useLayoutEffect hook: reads window.location.hash, scrolls to matching element with 64px header offset, retries up to 30 rAF frames for layout shifts, stops on user wheel/touch/key/pointer or window load [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -54,11 +59,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+HEADER_OFFSET is hardcoded at 64px (line 5), matching the published nav `h-16` — must stay in sync with nav height. done.current ref prevents re-running after user interaction or after 30 rAF attempts. useLayoutEffect (not useEffect) ensures scroll fires before paint. User-scroll stop events (wheel, touchstart, keydown, pointerdown) are registered with { passive: true, once: true }. window 'load' event triggers one final correction for settled layout.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 57-65: rAF loop runs up to 30 frames (~0.5s at 60fps) — if images/fonts take longer, the final scroll correction may miss. Lines 29-33: scrollToTarget silently no-ops when element is absent (no error); hash typos produce invisible failures.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -67,6 +74,8 @@
 - src/hooks/public/__tests__/use-hash-scroll.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/hooks/public/__tests__/use-hash-scroll.test.ts`
+jsdom stubs window.scrollTo and getBoundingClientRect. Covers: no hash (no scroll), ready=false (no scroll), hash+element present (scrollTo called with {behavior:'instant'}), hash+element absent (no scroll), near-top clamp to 0, unmount cleanup (removeEventListener called).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

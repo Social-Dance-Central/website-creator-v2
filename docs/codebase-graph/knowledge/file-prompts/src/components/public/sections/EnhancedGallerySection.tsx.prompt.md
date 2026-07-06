@@ -4,21 +4,34 @@
 ```json
 {
   "path": "src/components/public/sections/EnhancedGallerySection.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a feature-rich image gallery supporting strip, masonry, grid, and justified layouts with lightbox, hover effects, captions, glow/border styling, and touch swipe.",
+  "confidence": "verified",
+  "reviewed_hash": "483fb755b1ef",
+  "symbols": {
+    "EnhancedGallerySection": {
+      "purpose": "Public section renderer; consumes images, layout, columns, gap, hoverEffect, overlayText, borderEnabled, borderColor, glowEnabled, glowColor, roundness, showCaptions, imageFit, cardColumns.",
+      "confidence": "verified"
+    },
+    "getHoverClasses": {
+      "purpose": "Returns Tailwind transition class string for zoom or lift hover effect.",
+      "confidence": "verified"
+    },
+    "normalizeImages": {
+      "purpose": "Coerces unknown[] to GalleryImage[] accepting both string URLs and objects.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/EnhancedGallerySection.tsx" language="tsx" loc="450" blast_radius="medium" current_hash="483fb755b1ef" review_status="unreviewed">
+<file_context path="src/components/public/sections/EnhancedGallerySection.tsx" language="tsx" loc="450" blast_radius="medium" current_hash="483fb755b1ef" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a feature-rich image gallery supporting strip, masonry, grid, and justified layouts with lightbox, hover effects, captions, glow/border styling, and touch swipe.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,9 +39,9 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] normalizeImages (line 41) — (purpose not filled) [heuristic]
-- [fn] getHoverClasses (line 60) — (purpose not filled) [heuristic]
-- [fn] EnhancedGallerySection (line 68, exported) — (purpose not filled) [heuristic]
+- [fn] normalizeImages (line 41) — Coerces unknown[] to GalleryImage[] accepting both string URLs and objects. [verified]
+- [fn] getHoverClasses (line 60) — Returns Tailwind transition class string for zoom or lift hover effect. [verified]
+- [fn] EnhancedGallerySection (line 68, exported) — Public section renderer; consumes images, layout, columns, gap, hoverEffect, overlayText, borderEnabled, borderColor, glowEnabled, glowColor, roundness, showCaptions, imageFit, cardColumns. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -59,11 +72,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Consumes content fields: `images` (GalleryImage[] or string[]), `layout` ("strip"|"masonry"|"grid"|"justified", default "strip"), `columns` (2-5, default 3), `gap` ("tight"|"normal"|"wide"), `hoverEffect` ("zoom"|"lift"|"overlay"|"glow"), `overlayText` (bool), `borderEnabled`/`borderColor`, `glowEnabled`/`glowColor`, `roundness` ("none"|"sm"|"md"|"lg"|"full"), `showCaptions` (bool), `imageFit` ("cover"|other), `cardColumns` (number|undefined). Lightbox portaled via `createPortal` into `usePreviewDocument().body` — keyboard (Esc/←/→) and scroll-lock bound to preview iframe `defaultView`. No paired editor recorded in CODEMAP matrix.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 116-140: lightbox key handler and scroll-lock attach to `previewDoc.defaultView ?? window` — must remain in sync with GallerySection.tsx which uses the same pattern. Lines 184-202: glow/border inline styles computed via useMemo — changing CSS variable names here breaks visual parity with theme tokens.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -73,6 +88,7 @@
 - src/components/public/sections/__tests__/EnhancedGallerySection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run src/components/public/sections/__tests__/EnhancedGallerySection.test.tsx src/components/public/sections/__tests__/EnhancedGallerySection.extra.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

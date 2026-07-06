@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/public/sections/ScriptSection.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Execute arbitrary owner-authored HTML/script embeds via live DOM injection with alignment and width controls.",
+  "confidence": "verified",
+  "reviewed_hash": "159fa678e429",
+  "symbols": {
+    "ScriptSection": {
+      "purpose": "default export; injects <script> tags via useEffect DOM manipulation; non-script HTML via SafeHtml embed mode",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/ScriptSection.tsx" language="tsx" loc="83" blast_radius="medium" current_hash="159fa678e429" review_status="unreviewed">
+<file_context path="src/components/public/sections/ScriptSection.tsx" language="tsx" loc="83" blast_radius="medium" current_hash="159fa678e429" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Execute arbitrary owner-authored HTML/script embeds via live DOM injection with alignment and width controls.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ScriptSection (line 14, exported) — (purpose not filled) [heuristic]
+- [fn] ScriptSection (line 14, exported) — default export; injects <script> tags via useEffect DOM manipulation; non-script HTML via SafeHtml embed mode [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -52,11 +57,21 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- SECURITY: `scriptContent` executes live `<script>` tags in the page DOM. Field must only be writable by authenticated site owners; no public-user input path is acceptable.
+- Scripts are re-cloned via `document.createElement("script")` because innerHTML-injected scripts do not execute — this is the required browser workaround.
+- The useEffect cleanup removes all injected script elements and clears innerHTML on unmount/content change.
+- Non-script HTML (after stripping `<script>` tags) is rendered via `SafeHtml mode="embed"` — shadow DOM isolates its styles from the page.
+- Shadow DOM boundary isolates styles only; scripts still execute in the main page context.
+- `alignment="none"` or falsy disables the flex-alignment wrapper entirely (`isOriginal` path).
+- `isFullWidth` forces `w-full` on the container class; `isHalfWidth` adds `overflow-hidden w-full` to prevent overflow in card-grid slots.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 22-47: useEffect script injection — the clone-to-new-script pattern is required; reverting to innerHTML will silently skip script execution.
+- Lines 72-79: `nonScriptContent` regex — the `[\s\S]*?` pattern strips ALL script tags; multi-script embeds are handled correctly but regex changes risk leaving script tags in SafeHtml.
+- SECURITY: no sanitization of `scriptContent` — access control must be enforced at the API/editor layer, not here.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -65,6 +80,7 @@
 - src/components/public/sections/__tests__/ScriptSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Run: `npx vitest run src/components/public/sections/__tests__/ScriptSection.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

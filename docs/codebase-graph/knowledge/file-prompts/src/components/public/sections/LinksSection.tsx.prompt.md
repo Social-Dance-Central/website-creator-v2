@@ -4,21 +4,34 @@
 ```json
 {
   "path": "src/components/public/sections/LinksSection.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a 2-column grid of CTA link buttons supporting url, whatsapp, and scroll-anchor link types.",
+  "confidence": "verified",
+  "reviewed_hash": "edab7f16155b",
+  "symbols": {
+    "getIcon": {
+      "purpose": "maps link type string to lucide icon (ExternalLink/MessageCircle/ChevronDown)",
+      "confidence": "verified"
+    },
+    "LinksSection": {
+      "purpose": "default export; renders anchor or button per item via buildCtaAnchorProps",
+      "confidence": "verified"
+    },
+    "toLinkItem": {
+      "purpose": "runtime type-guard coercing unknown array elements to LinkItem",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/LinksSection.tsx" language="tsx" loc="70" blast_radius="medium" current_hash="edab7f16155b" review_status="unreviewed">
+<file_context path="src/components/public/sections/LinksSection.tsx" language="tsx" loc="70" blast_radius="medium" current_hash="edab7f16155b" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a 2-column grid of CTA link buttons supporting url, whatsapp, and scroll-anchor link types.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,9 +39,9 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toLinkItem (line 17) — (purpose not filled) [heuristic]
-- [fn] getIcon (line 28) — (purpose not filled) [heuristic]
-- [fn] LinksSection (line 39, exported) — (purpose not filled) [heuristic]
+- [fn] toLinkItem (line 17) — runtime type-guard coercing unknown array elements to LinkItem [verified]
+- [fn] getIcon (line 28) — maps link type string to lucide icon (ExternalLink/MessageCircle/ChevronDown) [verified]
+- [fn] LinksSection (line 39, exported) — default export; renders anchor or button per item via buildCtaAnchorProps [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -61,11 +74,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `toLinkItem` requires both `label` (string) and `target` (string); `type` defaults to `"url"` if absent.
+- When `buildCtaAnchorProps` returns null (e.g. empty target) a `<button>` is rendered instead of `<a>` — no dead anchors.
+- Icon selection in `getIcon` uses exact string match: `"whatsapp"`, `"scroll"`, or default ExternalLink.
+- Link rows use a 2-column responsive grid (`grid-cols-1 sm:grid-cols-2`).
+- Uses `buildCtaAnchorProps` (not the `use*` hook) because it needs preview contexts passed explicitly.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 55-65: anchor-vs-button fallback — `buildCtaAnchorProps` returning null falls back to a non-navigating `<button>`; verify CTA logic before changing null conditions.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -74,6 +93,7 @@
 - src/components/public/sections/__tests__/LinksSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Run: `npx vitest run src/components/public/sections/__tests__/LinksSection.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

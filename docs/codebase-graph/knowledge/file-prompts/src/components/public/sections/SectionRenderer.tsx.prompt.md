@@ -4,21 +4,54 @@
 ```json
 {
   "path": "src/components/public/sections/SectionRenderer.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Dispatch every known SECTION_TYPE to its React.lazy-loaded component wrapped in Suspense for code splitting.",
+  "confidence": "verified",
+  "reviewed_hash": "e491acf97f99",
+  "symbols": {
+    "arr": {
+      "purpose": "type-narrowing helper: unknown -> unknown[]|undefined",
+      "confidence": "verified"
+    },
+    "bool": {
+      "purpose": "type-narrowing helper: unknown -> boolean|undefined",
+      "confidence": "verified"
+    },
+    "getContent": {
+      "purpose": "safely extracts section.content as Record<string,unknown>",
+      "confidence": "verified"
+    },
+    "num": {
+      "purpose": "type-narrowing helper: unknown -> number|undefined",
+      "confidence": "verified"
+    },
+    "SectionFallback": {
+      "purpose": "Suspense skeleton (animate-pulse) shown while lazy chunk loads",
+      "confidence": "verified"
+    },
+    "SectionRenderer": {
+      "purpose": "exported named component; the sole section dispatch hub — all SECTION_TYPE cases must have a case here",
+      "confidence": "verified"
+    },
+    "str": {
+      "purpose": "type-narrowing helper: unknown -> string|undefined",
+      "confidence": "verified"
+    },
+    "UnknownSectionFallback": {
+      "purpose": "renders italic error text for unrecognized section types",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" loc="343" blast_radius="medium" current_hash="e491acf97f99" review_status="unreviewed">
+<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" loc="343" blast_radius="medium" current_hash="e491acf97f99" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Dispatch every known SECTION_TYPE to its React.lazy-loaded component wrapped in Suspense for code splitting.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,14 +59,14 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] UnknownSectionFallback (line 45) — (purpose not filled) [heuristic]
-- [fn] SectionFallback (line 53) — (purpose not filled) [heuristic]
-- [fn] getContent (line 59) — (purpose not filled) [heuristic]
-- [fn] str (line 63) — (purpose not filled) [heuristic]
-- [fn] num (line 67) — (purpose not filled) [heuristic]
-- [fn] bool (line 71) — (purpose not filled) [heuristic]
-- [fn] arr (line 75) — (purpose not filled) [heuristic]
-- [fn] SectionRenderer (line 83, exported) — Maps a section type string to its corresponding React component. [docstring]
+- [fn] UnknownSectionFallback (line 45) — renders italic error text for unrecognized section types [verified]
+- [fn] SectionFallback (line 53) — Suspense skeleton (animate-pulse) shown while lazy chunk loads [verified]
+- [fn] getContent (line 59) — safely extracts section.content as Record<string,unknown> [verified]
+- [fn] str (line 63) — type-narrowing helper: unknown -> string|undefined [verified]
+- [fn] num (line 67) — type-narrowing helper: unknown -> number|undefined [verified]
+- [fn] bool (line 71) — type-narrowing helper: unknown -> boolean|undefined [verified]
+- [fn] arr (line 75) — type-narrowing helper: unknown -> unknown[]|undefined [verified]
+- [fn] SectionRenderer (line 83, exported) — exported named component; the sole section dispatch hub — all SECTION_TYPE cases must have a case here [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -87,11 +120,25 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- SectionRenderer is THE dispatch hub: every value in `SECTION_TYPE` must have a corresponding `case` in the `renderContent` switch; missing cases silently fall to `UnknownSectionFallback`.
+- Adding a new section type requires: section component file, editor component, Zod schema, SECTION_TYPE constant entry, AND a new case here — the full chain.
+- All section components are loaded via `React.lazy` — never imported eagerly here (code-splitting invariant).
+- `isHalfWidth` is derived from `cardColumns != null` — any section inside a card-grid row is treated as half-width for overflow purposes.
+- `isFullWidth` is derived from `section.layout === "full-width"`.
+- The `SECTION_TYPE.HERO` case requires the `page` prop; it renders null without it — callers must pass page for hero sections.
+- `SECTION_TYPE.EMPTY` renders null (spacer card).
+- Helper functions `str/num/bool/arr` are pure type-narrowing utilities; they never throw.
+- Pricing "Most Popular" and period labels auto-translate inside PricingSection via `t()` + `PublicLanguageContext` — no translation logic lives here.
+- ScriptSection and ShortcodeSection execute live scripts; shadow DOM isolates styles only.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 103-338: the `renderContent` switch — every SECTION_TYPE must be explicitly cased; the `default` falls through to `UnknownSectionFallback` with no error, so a missing case is invisible at runtime.
+- Lines 7-29: all lazy imports — adding a new section component here without a corresponding `case` in the switch is a dead import.
+- Lines 319-330: HERO case — silently renders null when `page` prop is absent; callers (PublicLanding, SectionPage) must always pass `page` for hero sections.
+- Lines 95-100: `isHalfWidth` derived from `cardColumns != null` — changing this derivation affects overflow behavior of all card-grid section types.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -102,6 +149,7 @@
 - src/components/public/sections/__tests__/SectionRenderer.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Run: `npx vitest run src/components/public/sections/__tests__/SectionRenderer.test.tsx src/components/public/sections/__tests__/SectionRenderer.extra.test.tsx src/components/public/sections/__tests__/HeroBlockSection.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -4,21 +4,46 @@
 ```json
 {
   "path": "src/components/ui/popover.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Wrap @base-ui/react/popover primitives into styled Popover, PopoverTrigger, PopoverContent, PopoverHeader, PopoverTitle, and PopoverDescription components for the editor.",
+  "confidence": "verified",
+  "reviewed_hash": "67aa5f28d07c",
+  "symbols": {
+    "Popover": {
+      "purpose": "root state container (data-slot=popover)",
+      "confidence": "verified"
+    },
+    "PopoverContent": {
+      "purpose": "portal+positioner+popup (data-slot=popover-content); accepts align/alignOffset/side/sideOffset",
+      "confidence": "verified"
+    },
+    "PopoverDescription": {
+      "purpose": "accessible description (data-slot=popover-description)",
+      "confidence": "verified"
+    },
+    "PopoverHeader": {
+      "purpose": "layout div (data-slot=popover-header)",
+      "confidence": "verified"
+    },
+    "PopoverTitle": {
+      "purpose": "accessible title (data-slot=popover-title)",
+      "confidence": "verified"
+    },
+    "PopoverTrigger": {
+      "purpose": "trigger element (data-slot=popover-trigger)",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/popover.tsx" language="tsx" loc="91" blast_radius="medium" current_hash="67aa5f28d07c" review_status="unreviewed">
+<file_context path="src/components/ui/popover.tsx" language="tsx" loc="91" blast_radius="medium" current_hash="67aa5f28d07c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Wrap @base-ui/react/popover primitives into styled Popover, PopoverTrigger, PopoverContent, PopoverHeader, PopoverTitle, and PopoverDescription components for the editor.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,12 +51,12 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Popover (line 8) — (purpose not filled) [heuristic]
-- [fn] PopoverTrigger (line 12) — (purpose not filled) [heuristic]
-- [fn] PopoverContent (line 16) — (purpose not filled) [heuristic]
-- [fn] PopoverHeader (line 50) — (purpose not filled) [heuristic]
-- [fn] PopoverTitle (line 60) — (purpose not filled) [heuristic]
-- [fn] PopoverDescription (line 70) — (purpose not filled) [heuristic]
+- [fn] Popover (line 8) — root state container (data-slot=popover) [verified]
+- [fn] PopoverTrigger (line 12) — trigger element (data-slot=popover-trigger) [verified]
+- [fn] PopoverContent (line 16) — portal+positioner+popup (data-slot=popover-content); accepts align/alignOffset/side/sideOffset [verified]
+- [fn] PopoverHeader (line 50) — layout div (data-slot=popover-header) [verified]
+- [fn] PopoverTitle (line 60) — accessible title (data-slot=popover-title) [verified]
+- [fn] PopoverDescription (line 70) — accessible description (data-slot=popover-description) [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -64,6 +89,10 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- All sub-components carry `data-slot` attributes; consumers may target these for styling.
+- `PopoverContent` merges positioning props (align/side/offsets) into a separate `Positioner` layer — do not pass them to `Popup` directly.
+- Animation uses base-ui `data-open`/`data-closed` + `data-side` attributes; Tailwind `animate-in`/`animate-out` classes.
+- Editor-only component; no public renderer uses it.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -77,6 +106,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests. Manual: open ColorPickerPopover or AttributesEditor popover in editor, verify open/close animation and positioning.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

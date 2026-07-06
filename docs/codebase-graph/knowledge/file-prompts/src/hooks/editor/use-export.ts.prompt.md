@@ -4,21 +4,58 @@
 ```json
 {
   "path": "src/hooks/editor/use-export.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Manage export job lifecycle: POST to create a job then poll GET status until terminal, exposing status, result, and error to callers.",
+  "confidence": "verified",
+  "reviewed_hash": "7141ec3c888e",
+  "symbols": {
+    "CreateExportResponse": {
+      "purpose": "Interface: { jobId } — shape of POST /api/v1/exports response.",
+      "confidence": "verified"
+    },
+    "ExportJobResponse": {
+      "purpose": "Interface: { id, status, result, error, updated_at } — shape of GET /api/v1/exports/:jobId response.",
+      "confidence": "verified"
+    },
+    "ExportJobResult": {
+      "purpose": "Interface: { commitUrl?, repoUrl?, commitSha?, fileCount?, downloadUrl? }.",
+      "confidence": "verified"
+    },
+    "ExportStatus": {
+      "purpose": "Union type: 'idle' | 'queued' | 'generating' | 'generated' | 'pushing' | 'done' | 'failed'.",
+      "confidence": "verified"
+    },
+    "getAuthHeader": {
+      "purpose": "Async helper: fetches Supabase session access token and returns 'Bearer <token>' string; throws if unauthenticated.",
+      "confidence": "verified"
+    },
+    "IN_PROGRESS_STATUSES": {
+      "purpose": "Array of ExportStatus values considered in-progress; drives React Query polling enablement.",
+      "confidence": "verified"
+    },
+    "isInProgress": {
+      "purpose": "Helper: returns true when status is in IN_PROGRESS_STATUSES.",
+      "confidence": "verified"
+    },
+    "useExport": {
+      "purpose": "Hook(): UseExportResult — calls POST /api/v1/exports to create job, polls GET /api/v1/exports/:jobId every 2000 ms while in-progress; treats 'generated' as terminal success when no targetRepo provided.",
+      "confidence": "verified"
+    },
+    "UseExportResult": {
+      "purpose": "Interface: { startExport, status, result, error, isExporting }.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-export.ts" language="ts" loc="158" blast_radius="medium" current_hash="7141ec3c888e" review_status="unreviewed">
+<file_context path="src/hooks/editor/use-export.ts" language="ts" loc="158" blast_radius="medium" current_hash="7141ec3c888e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Manage export job lifecycle: POST to create a job then poll GET status until terminal, exposing status, result, and error to callers.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,9 +63,9 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isInProgress (line 39) — (purpose not filled) [heuristic]
-- [fn] getAuthHeader (line 43) — (purpose not filled) [heuristic]
-- [fn] useExport (line 63, exported) — (purpose not filled) [heuristic]
+- [fn] isInProgress (line 39) — Helper: returns true when status is in IN_PROGRESS_STATUSES. [verified]
+- [fn] getAuthHeader (line 43) — Async helper: fetches Supabase session access token and returns 'Bearer <token>' string; throws if unauthenticated. [verified]
+- [fn] useExport (line 63, exported) — Hook(): UseExportResult — calls POST /api/v1/exports to create job, polls GET /api/v1/exports/:jobId every 2000 ms while in-progress; treats 'generated' as terminal success when no targetRepo provided. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -55,11 +92,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Endpoint contract: job creation is POST /api/v1/exports (body: { pageId, targetRepo? }), returns { jobId }. Status polling is GET /api/v1/exports/:jobId, returns ExportJobResponse. Poll interval is hardcoded at 2000 ms (matching EXPORT_POLL_INTERVAL_MS in limits.ts — must stay in sync). Terminal states: 'done' and 'failed' stop polling (React Query enabled flag becomes false). Special case: when hasTargetRepo is false, 'generated' is treated as 'done' because the backend never advances to 'pushing'. Auth: every request carries a Supabase Bearer token fetched fresh per request — if the session expires mid-export, the next poll throws "Not authenticated" and transitions to 'failed'.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 101–105 (generated-as-done shortcut): hasTargetRepo.current is set at startExport call time; if the ref is stale from a previous export call, 'generated' may be misclassified. startExport always resets hasTargetRepo.current before setting jobId so ordering is safe as long as startExport is not called concurrently. Lines 87–89 (polling enabled guard): polling is gated on both jobId != null AND isInProgress(status); if status reaches 'done'/'failed' before jobData effect fires, polling stops correctly — but a rapid double-call to startExport could reset status to 'queued' while a previous poll is still in flight.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -68,6 +107,7 @@
 - src/hooks/editor/__tests__/use-export.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Covered by src/hooks/editor/__tests__/use-export.test.ts. Run: `npx vitest run src/hooks/editor/__tests__/use-export.test.ts`. Tests should mock fetch for both POST /api/v1/exports and GET /api/v1/exports/:jobId, and mock getSupabaseClient to return a fake session token.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

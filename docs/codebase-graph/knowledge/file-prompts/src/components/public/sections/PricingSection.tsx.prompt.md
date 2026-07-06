@@ -4,21 +4,34 @@
 ```json
 {
   "path": "src/components/public/sections/PricingSection.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a responsive pricing-tier grid with highlighted card, translated period labels, and CTA buttons.",
+  "confidence": "verified",
+  "reviewed_hash": "ce547ae3ec82",
+  "symbols": {
+    "getPeriodLabel": {
+      "purpose": "translates period string (month/year/event) via ui-strings t() + lang code",
+      "confidence": "verified"
+    },
+    "PricingSection": {
+      "purpose": "default export; grid layout via pricingEffectiveColumns, mostPopular badge via t()",
+      "confidence": "verified"
+    },
+    "toTier": {
+      "purpose": "runtime coercion of unknown array element to PricingTier shape",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/PricingSection.tsx" language="tsx" loc="147" blast_radius="medium" current_hash="ce547ae3ec82" review_status="unreviewed">
+<file_context path="src/components/public/sections/PricingSection.tsx" language="tsx" loc="147" blast_radius="medium" current_hash="ce547ae3ec82" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a responsive pricing-tier grid with highlighted card, translated period labels, and CTA buttons.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,9 +39,9 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getPeriodLabel (line 28) — (purpose not filled) [heuristic]
-- [fn] toTier (line 37) — (purpose not filled) [heuristic]
-- [fn] PricingSection (line 61, exported) — (purpose not filled) [heuristic]
+- [fn] getPeriodLabel (line 28) — translates period string (month/year/event) via ui-strings t() + lang code [verified]
+- [fn] toTier (line 37) — runtime coercion of unknown array element to PricingTier shape [verified]
+- [fn] PricingSection (line 61, exported) — default export; grid layout via pricingEffectiveColumns, mostPopular badge via t() [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -72,11 +85,21 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- "Most Popular" badge text comes from `t("mostPopular", lang)` via `usePublicLanguageCode` — never hardcoded; auto-translates.
+- Period labels (`/month`, `/year`, `/event`) come from `t("perMonth"/"perYear"/"perEvent", lang)` — also auto-translated.
+- Effective column count is computed by `pricingEffectiveColumns(tierCount, columns)` — it caps columns at tier count so no empty columns appear.
+- `GRID_CLASS` lookup falls back to the 3-column class if effectiveCols is not 1/2/3/4.
+- Highlighted tier CTA always uses `variant="secondary"` (bg-background) to contrast against the primary background.
+- Feature text is rendered via `SafeHtml mode="strict"` — only inline formatting; no block elements allowed in feature items.
+- CTA buttons are rendered as `<a>` via `render` prop when `buildCtaAnchorProps` returns non-null.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 90-93: highlighted badge uses `t("mostPopular", lang)` — any rename of that key in ui-strings.ts silently breaks the badge text across all languages.
+- Lines 28-35: `getPeriodLabel` switch — adding a new period value requires both a new case here AND a new key in ui-strings.ts.
+- Lines 74-75: `GRID_CLASS` lookup with fallback — effectiveCols outside 1-4 silently falls back to 3-col layout.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -85,6 +108,7 @@
 - src/components/public/sections/__tests__/PricingSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Run: `npx vitest run src/components/public/sections/__tests__/PricingSection.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

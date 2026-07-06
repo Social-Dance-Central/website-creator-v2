@@ -4,11 +4,21 @@
 ```json
 {
   "path": "src/hooks/editor/use-auto-backup.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
-  "edges_extra": [],
+  "purpose": "Debounce-and-save full page snapshots to localStorage on every store change, exposing backup status and an imperative triggerBackup for pre-save flushes.",
+  "confidence": "verified",
+  "reviewed_hash": "cd8ce594ad74",
+  "symbols": {
+    "UseAutoBackupResult": "Interface: { lastBackupTime: Date | null; isBackingUp: boolean; triggerBackup: () => void }.",
+    "useAutoBackup": "Hook(store: EditorStoreApi, debounceMs?: number): UseAutoBackupResult — subscribes to store, debounces backup writes, skips initial page load to avoid spurious recovery prompts."
+  },
+  "edges_extra": [
+    {
+      "kind": "shares_data_with",
+      "target": "src/hooks/editor/use-backup-recovery.ts",
+      "weight": "high",
+      "note": "Writes localStorage keys sdc_backup_<pageId>_<index> and sdc_backup_index_<pageId>; use-backup-recovery reads them via getLatestBackup to decide whether to show the recovery dialog."
+    }
+  ],
   "edge_overrides": []
 }
 ```
@@ -55,11 +65,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+localStorage key format: slot keys are `sdc_backup_<pageId>_<index>` (index 0..MAX_BACKUPS_PER_PAGE-1); index key is `sdc_backup_index_<pageId>`. The ring buffer rotates via modulo MAX_BACKUPS_PER_PAGE (5). Debounce contract: the timer is reset on every store change; backup only writes after debounceMs (default 2000 ms) of silence. Page-switch invariant: when pageId changes, currentPageIdRef and previousPageRef are reset and NO backup is written for the newly loaded page — this prevents a spurious recovery dialog on every open. The hook compares the full page JSON (not just sections) so palette/hero/SEO edits also trigger backups. triggerBackup() flushes immediately, cancels any pending debounce, and is intended for pre-save use.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 54–58 (page-switch guard): the equality check `pageId !== currentPageIdRef.current` is the only thing preventing a backup write on initial load. If this guard is removed or broken, every page open creates a backup newer than the saved version and the recovery dialog appears falsely. Lines 66–80 (debounce timer): window.clearTimeout must be called with the stored timer ID on cleanup; forgetting to clear on unmount leaks a timer that writes to localStorage after the component is gone.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -69,6 +81,7 @@
 - src/hooks/editor/__tests__/use-auto-backup.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Two test files: unit tests and coverage tests. Run: `npx vitest run src/hooks/editor/__tests__/use-auto-backup.test.ts src/hooks/editor/__tests__/use-auto-backup.coverage.test.ts`. Tests use fake timers to control debounce and a mock EditorStoreApi.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

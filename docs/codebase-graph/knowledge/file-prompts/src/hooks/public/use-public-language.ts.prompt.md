@@ -4,21 +4,42 @@
 ```json
 {
   "path": "src/hooks/public/use-public-language.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Manages active language for public pages via priority chain (forcedLanguage > URL ?lang= > localStorage > browser > default) with popstate sync.",
+  "confidence": "verified",
+  "reviewed_hash": "d3d3625efc70",
+  "symbols": {
+    "detectBrowserLanguage": {
+      "purpose": "matches navigator.languages against enabledLanguages (exact then base-lang fallback)",
+      "confidence": "verified"
+    },
+    "getStoredLanguage": {
+      "purpose": "reads sdc-language key from localStorage",
+      "confidence": "verified"
+    },
+    "getUrlLanguage": {
+      "purpose": "reads ?lang= from window.location.search",
+      "confidence": "verified"
+    },
+    "storeLanguage": {
+      "purpose": "writes sdc-language key to localStorage",
+      "confidence": "verified"
+    },
+    "usePublicLanguage": {
+      "purpose": "hook returning currentLanguage, setLanguage, enabledLanguages, hasMultipleLanguages, getTranslatedValue, getTranslatedSectionContent, getTranslatedPage; setLanguage updates URL and localStorage; popstate listener syncs language on browser back/forward",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-public-language.ts" language="ts" loc="240" blast_radius="medium" current_hash="d3d3625efc70" review_status="unreviewed">
+<file_context path="src/hooks/public/use-public-language.ts" language="ts" loc="240" blast_radius="medium" current_hash="d3d3625efc70" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Manages active language for public pages via priority chain (forcedLanguage > URL ?lang= > localStorage > browser > default) with popstate sync.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,11 +47,11 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] detectBrowserLanguage (line 28) — (purpose not filled) [heuristic]
-- [fn] getUrlLanguage (line 49) — (purpose not filled) [heuristic]
-- [fn] getStoredLanguage (line 55) — (purpose not filled) [heuristic]
-- [fn] storeLanguage (line 64) — (purpose not filled) [heuristic]
-- [fn] usePublicLanguage (line 73, exported) — (purpose not filled) [heuristic]
+- [fn] detectBrowserLanguage (line 28) — matches navigator.languages against enabledLanguages (exact then base-lang fallback) [verified]
+- [fn] getUrlLanguage (line 49) — reads ?lang= from window.location.search [verified]
+- [fn] getStoredLanguage (line 55) — reads sdc-language key from localStorage [verified]
+- [fn] storeLanguage (line 64) — writes sdc-language key to localStorage [verified]
+- [fn] usePublicLanguage (line 73, exported) — hook returning currentLanguage, setLanguage, enabledLanguages, hasMultipleLanguages, getTranslatedValue, getTranslatedSectionContent, getTranslatedPage; setLanguage updates URL and localStorage; popstate listener syncs language on browser back/forward [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -60,11 +81,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Language priority (getInitialLanguage, lines 78-99): forcedLanguage > URL ?lang= > localStorage (key "sdc-language") > browser navigator.languages > defaultLanguage. setLanguage (lines 109-124): removes ?lang= param when switching to defaultLanguage, sets it for non-default; always persists to localStorage. popstate listener (lines 126-138) re-reads URL on browser back/forward. getTranslatedPage (lines 183-228) merges translation fields shallowly onto the page object; section content is spread-merged so untranslated fields survive. getTranslatedValue and getTranslatedSectionContent both fall back to the base page field when translation key is absent.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Line 101: useState initializer (getInitialLanguage) runs only on mount; forcedLanguage changes after mount are handled by a separate useEffect (lines 103-107) — if forcedLanguage arrives late (async) the initial render may briefly show the wrong language. Line 184: getTranslatedPage returns `page as unknown as Page` when page is null — callers must guard for null before calling.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -73,6 +96,8 @@
 - src/hooks/public/__tests__/use-public-language.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/hooks/public/__tests__/use-public-language.test.ts`
+beforeEach/afterEach clear localStorage and URL lang param. Covers: initial selection (default/forced/URL/localStorage/browser fallback), hasMultipleLanguages, setLanguage (switch/invalid/localStorage/URL-param add+remove), getTranslatedValue (default/translated/missing/null page), getTranslatedSectionContent (default/translated/missing/null page), getTranslatedPage (as-is/merged fields/section label), popstate (lang param added/removed).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

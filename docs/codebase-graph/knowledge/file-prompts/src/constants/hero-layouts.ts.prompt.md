@@ -4,21 +4,34 @@
 ```json
 {
   "path": "src/constants/hero-layouts.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Define the HERO_LAYOUT enum, its derived union type, and a labelled descriptor array for UI layout pickers.",
+  "confidence": "verified",
+  "reviewed_hash": "432f559cd6c3",
+  "symbols": {
+    "HERO_LAYOUT": {
+      "purpose": "Enum-style `as const` object with keys CENTERED, SPLIT, LEFT, RIGHT, STACKED, MINIMAL mapping to string values.",
+      "confidence": "verified"
+    },
+    "HERO_LAYOUTS": {
+      "purpose": "Array<{ value: HeroLayoutValue; label: string; description: string }> — all 6 layouts with display metadata for pickers.",
+      "confidence": "verified"
+    },
+    "HeroLayoutValue": {
+      "purpose": "Union type derived from HERO_LAYOUT values via `typeof HERO_LAYOUT[keyof typeof HERO_LAYOUT]`.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/hero-layouts.ts" language="ts" loc="20" blast_radius="medium" current_hash="432f559cd6c3" review_status="unreviewed">
+<file_context path="src/constants/hero-layouts.ts" language="ts" loc="20" blast_radius="medium" current_hash="432f559cd6c3" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Define the HERO_LAYOUT enum, its derived union type, and a labelled descriptor array for UI layout pickers.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -51,11 +64,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+HERO_LAYOUTS array must stay in sync with HERO_LAYOUT object — every key in the enum must have a corresponding descriptor entry. HeroLayoutValue is derived from HERO_LAYOUT values so adding a new layout requires updating both the object and the array. DEFAULT_HERO_LAYOUT in defaults.ts must always be a valid HeroLayoutValue.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+No high-risk lines. Renaming a HERO_LAYOUT key string value breaks any persisted page data that stores the layout string; always add a migration if a value changes.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -64,6 +79,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No direct test coverage. Validated indirectly through any hero layout picker or editor integration test.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

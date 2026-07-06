@@ -4,21 +4,74 @@
 ```json
 {
   "path": "src/constants/limits.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Declare numeric limits and timing constants (undo depth, upload sizes, debounces, poll intervals) shared across backup, upload, store, and export subsystems.",
+  "confidence": "verified",
+  "reviewed_hash": "0ae1aa46da03",
+  "symbols": {
+    "BACKUP_DEBOUNCE_MS": {
+      "purpose": "Debounce delay before writing a backup (2000 ms).",
+      "confidence": "verified"
+    },
+    "BACKUP_RECOVERY_THRESHOLD_MS": {
+      "purpose": "Backup must be newer than saved version by this margin to trigger recovery dialog (30 000 ms).",
+      "confidence": "verified"
+    },
+    "EXPORT_POLL_INTERVAL_MS": {
+      "purpose": "Polling interval for export job status (2000 ms).",
+      "confidence": "verified"
+    },
+    "JSON_BODY_LIMIT": {
+      "purpose": "Express/server JSON body size limit string ('10mb').",
+      "confidence": "verified"
+    },
+    "MAX_BACKUPS_PER_PAGE": {
+      "purpose": "Max localStorage backup slots per page (5, ring-buffer).",
+      "confidence": "verified"
+    },
+    "MAX_BLOG_POSTS": {
+      "purpose": "Max blog posts per page (100).",
+      "confidence": "verified"
+    },
+    "MAX_EXPORT_MEDIA_SIZE": {
+      "purpose": "Max total media size per export bundle (200 MB).",
+      "confidence": "verified"
+    },
+    "MAX_FILE_UPLOAD_SIZE": {
+      "purpose": "Max generic file upload size in bytes (6 MB).",
+      "confidence": "verified"
+    },
+    "MAX_HISTORY": {
+      "purpose": "Max undo/redo history depth (30 entries).",
+      "confidence": "verified"
+    },
+    "MAX_IMAGE_UPLOAD_SIZE": {
+      "purpose": "Max image upload size in bytes (5 MB).",
+      "confidence": "verified"
+    },
+    "MAX_SECTIONS": {
+      "purpose": "Max sections allowed per page (100).",
+      "confidence": "verified"
+    },
+    "MAX_VIDEO_UPLOAD_SIZE": {
+      "purpose": "Max video upload size in bytes (50 MB).",
+      "confidence": "verified"
+    },
+    "SAVE_DEBOUNCE_MS": {
+      "purpose": "Debounce delay before auto-saving to server (2000 ms).",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/limits.ts" language="ts" loc="14" blast_radius="medium" current_hash="0ae1aa46da03" review_status="unreviewed">
+<file_context path="src/constants/limits.ts" language="ts" loc="14" blast_radius="medium" current_hash="0ae1aa46da03" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Declare numeric limits and timing constants (undo depth, upload sizes, debounces, poll intervals) shared across backup, upload, store, and export subsystems.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -54,11 +107,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+MAX_BACKUPS_PER_PAGE (5) controls the localStorage ring-buffer slot count in src/lib/backup.ts — reducing it silently discards older slots without clearing them. BACKUP_DEBOUNCE_MS is the default used by useAutoBackup (overrideable via param). EXPORT_POLL_INTERVAL_MS (2000) is hardcoded as refetchInterval in useExport's useQuery — the constant and the hook value must agree. SAVE_DEBOUNCE_MS and BACKUP_DEBOUNCE_MS are both 2000 ms by design (coordinated flush window). JSON_BODY_LIMIT is a server-side string consumed by Express middleware, not enforced client-side.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+MAX_BACKUPS_PER_PAGE (line 3): decreasing this value orphans localStorage slots without cleanup — run clearBackups for all pages before deploying a lower value. MAX_EXPORT_MEDIA_SIZE is a soft advisory limit referenced in export logic, not enforced by the file-size check on individual uploads.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -68,6 +123,7 @@
 - src/lib/__tests__/media-upload.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Covered indirectly via backup and media-upload tests. Run: `npx vitest run src/lib/__tests__/backup.test.ts src/lib/__tests__/media-upload.test.ts`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

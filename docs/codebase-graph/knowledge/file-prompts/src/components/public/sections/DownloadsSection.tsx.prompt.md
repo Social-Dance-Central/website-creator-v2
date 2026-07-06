@@ -4,21 +4,38 @@
 ```json
 {
   "path": "src/components/public/sections/DownloadsSection.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a list of downloadable file links with icon, name, description, and size from content.files array.",
+  "confidence": "verified",
+  "reviewed_hash": "b1f01253cbec",
+  "symbols": {
+    "DownloadsSection": {
+      "purpose": "Public section renderer consuming content.files; renders each valid item as an anchor with download attribute.",
+      "confidence": "verified"
+    },
+    "formatFileSize": {
+      "purpose": "Formats byte count to human-readable B/KB/MB string.",
+      "confidence": "verified"
+    },
+    "getFileIcon": {
+      "purpose": "Returns a lucide icon component keyed by fileType MIME substring (pdf, zip, sheet/excel/csv, default File).",
+      "confidence": "verified"
+    },
+    "toDownloadFile": {
+      "purpose": "Coerces an unknown item to DownloadFileItem or null; requires url string.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/DownloadsSection.tsx" language="tsx" loc="102" blast_radius="medium" current_hash="b1f01253cbec" review_status="unreviewed">
+<file_context path="src/components/public/sections/DownloadsSection.tsx" language="tsx" loc="102" blast_radius="medium" current_hash="b1f01253cbec" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a list of downloadable file links with icon, name, description, and size from content.files array.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,10 +43,10 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toDownloadFile (line 16) — (purpose not filled) [heuristic]
-- [fn] getFileIcon (line 30) — (purpose not filled) [heuristic]
-- [fn] formatFileSize (line 43) — (purpose not filled) [heuristic]
-- [fn] DownloadsSection (line 50, exported) — (purpose not filled) [heuristic]
+- [fn] toDownloadFile (line 16) — Coerces an unknown item to DownloadFileItem or null; requires url string. [verified]
+- [fn] getFileIcon (line 30) — Returns a lucide icon component keyed by fileType MIME substring (pdf, zip, sheet/excel/csv, default File). [verified]
+- [fn] formatFileSize (line 43) — Formats byte count to human-readable B/KB/MB string. [verified]
+- [fn] DownloadsSection (line 50, exported) — Public section renderer consuming content.files; renders each valid item as an anchor with download attribute. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -54,6 +71,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Consumes content field: `files` (unknown[]), each coerced via `toDownloadFile` (requires `url: string`); optional fields `fileName`, `name`, `description`, `fileType`, `fileSize`. Renders a native `<a download>` anchor — no API call; no paired editor in CODEMAP matrix recorded.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -67,6 +85,7 @@
 - src/components/public/sections/__tests__/DownloadsSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run src/components/public/sections/__tests__/DownloadsSection.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

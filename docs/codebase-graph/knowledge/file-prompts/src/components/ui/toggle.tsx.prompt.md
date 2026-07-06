@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/components/ui/toggle.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Wrap @base-ui/react/toggle into a styled Toggle component and export toggleVariants CVA config consumed by ToggleGroupItem and RichTextEditor.",
+  "confidence": "verified",
+  "reviewed_hash": "38b81d3872be",
+  "symbols": {
+    "Toggle": {
+      "purpose": "stateful press toggle (data-slot=toggle); variant=default|outline; size=default|sm|lg",
+      "confidence": "verified"
+    },
+    "toggleVariants": {
+      "purpose": "CVA variant config shared by Toggle and ToggleGroupItem",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/toggle.tsx" language="tsx" loc="44" blast_radius="medium" current_hash="38b81d3872be" review_status="unreviewed">
+<file_context path="src/components/ui/toggle.tsx" language="tsx" loc="44" blast_radius="medium" current_hash="38b81d3872be" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Wrap @base-ui/react/toggle into a styled Toggle component and export toggleVariants CVA config consumed by ToggleGroupItem and RichTextEditor.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +35,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Toggle (line 28) — (purpose not filled) [heuristic]
+- [fn] Toggle (line 28) — stateful press toggle (data-slot=toggle); variant=default|outline; size=default|sm|lg [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -55,6 +64,10 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `toggleVariants` is the shared CVA config consumed by both `Toggle` and `ToggleGroupItem` — changes cascade to all toggle usages.
+- Pressed state styled via `aria-pressed:bg-muted` and `data-[state=on]:bg-muted`; base-ui toggle sets both.
+- No "use client" directive — but base-ui Toggle is interactive; parent page must be a client boundary.
+- SVG icons inside receive automatic `size-4`/`size-3.5` sizing unless a `size-*` class is already set.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -68,6 +81,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests. Manual: verify bold/italic/underline toggles in RichTextEditor show correct pressed (bg-muted) state on click.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
