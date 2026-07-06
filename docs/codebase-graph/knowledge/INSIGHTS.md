@@ -216,9 +216,9 @@ dimensions/lazy-loading (**P5**).
 
 **Other:** Sentry SDKs installed but never initialized server-side (**O1**, PR #163). Orphan dead
 code: `src/components/public/ScrollIndicator.tsx` and `src/contexts/PreviewViewportContext.tsx` are
-imported by nothing (**DC4**), plus dead exports (**DC5/DC6**). The knowledge layer itself is young:
-476/477 file purposes are machine drafts (`graph.index.json` `review_status`), so treat `.prompt.md`
-purposes as hints until verified. `FormSection.tsx` carries a documented TODO that the server trusts
+imported by nothing (**DC4**), plus dead exports (**DC5/DC6**). The knowledge layer is fully
+reviewed as of the wave-2 enrichment campaign (477/477 `verified` in `graph.index.json`
+`review_status`); the `ratchet.json` gate keeps it that way — re-verify + re-stamp files you change. `FormSection.tsx` carries a documented TODO that the server trusts
 client-supplied form config (**B3**).
 
 ## 4. Codebase Wikipedia
