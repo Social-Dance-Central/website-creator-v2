@@ -4,21 +4,50 @@
 ```json
 {
   "path": "src/components/ui/card.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Provide a plain-div card component set with size variant (default/sm), shadow-card token, and slot-driven sub-components (header, title, description, action, content, footer).",
+  "confidence": "verified",
+  "reviewed_hash": "9fb8dd04de82",
+  "symbols": {
+    "Card": {
+      "purpose": "Root flex-col container; data-slot='card', data-size prop drives spacing via group-data-[size=sm] selectors; applies shadow-card token and rounded-xl border.",
+      "confidence": "verified"
+    },
+    "CardAction": {
+      "purpose": "Top-right action slot; col-start-2 row-span-2 in header grid.",
+      "confidence": "verified"
+    },
+    "CardContent": {
+      "purpose": "Main body padding wrapper; adjusts px at size=sm.",
+      "confidence": "verified"
+    },
+    "CardDescription": {
+      "purpose": "Muted small text for secondary card description.",
+      "confidence": "verified"
+    },
+    "CardFooter": {
+      "purpose": "Muted footer with border-t, rounded-b-xl; padding adjusts at size=sm.",
+      "confidence": "verified"
+    },
+    "CardHeader": {
+      "purpose": "@container/card-header grid; auto-adapts to two columns when CardAction present (has-data-[slot=card-action]).",
+      "confidence": "verified"
+    },
+    "CardTitle": {
+      "purpose": "font-heading medium text; shrinks at size=sm via group-data-[size=sm]/card:text-sm.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/card.tsx" language="tsx" loc="104" blast_radius="high" current_hash="9fb8dd04de82" review_status="unreviewed">
+<file_context path="src/components/ui/card.tsx" language="tsx" loc="104" blast_radius="high" current_hash="9fb8dd04de82" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provide a plain-div card component set with size variant (default/sm), shadow-card token, and slot-driven sub-components (header, title, description, action, content, footer).
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,13 +55,13 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Card (line 5) — (purpose not filled) [heuristic]
-- [fn] CardHeader (line 23) — (purpose not filled) [heuristic]
-- [fn] CardTitle (line 36) — (purpose not filled) [heuristic]
-- [fn] CardDescription (line 49) — (purpose not filled) [heuristic]
-- [fn] CardAction (line 59) — (purpose not filled) [heuristic]
-- [fn] CardContent (line 72) — (purpose not filled) [heuristic]
-- [fn] CardFooter (line 82) — (purpose not filled) [heuristic]
+- [fn] Card (line 5) — Root flex-col container; data-slot='card', data-size prop drives spacing via group-data-[size=sm] selectors; applies shadow-card token and rounded-xl border. [verified]
+- [fn] CardHeader (line 23) — @container/card-header grid; auto-adapts to two columns when CardAction present (has-data-[slot=card-action]). [verified]
+- [fn] CardTitle (line 36) — font-heading medium text; shrinks at size=sm via group-data-[size=sm]/card:text-sm. [verified]
+- [fn] CardDescription (line 49) — Muted small text for secondary card description. [verified]
+- [fn] CardAction (line 59) — Top-right action slot; col-start-2 row-span-2 in header grid. [verified]
+- [fn] CardContent (line 72) — Main body padding wrapper; adjusts px at size=sm. [verified]
+- [fn] CardFooter (line 82) — Muted footer with border-t, rounded-b-xl; padding adjusts at size=sm. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -87,11 +116,21 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `shadow-card` is a custom CSS token (not a Tailwind built-in); defined via `@theme inline` in the project's base CSS — do not replace with `shadow-*` utilities.
+- `size` prop sets `data-size` attribute; all sub-components read it via `group-data-[size=sm]/card:` selectors (group name `card`).
+- `has-data-[slot=card-footer]:pb-0` on Card removes bottom padding when footer is present (footer provides its own padding).
+- `has-[>img:first-child]:pt-0` / `*:[img:first-child]:rounded-t-xl` handle flush top image layout; images must be direct children of Card.
+- `CardHeader` uses `@container/card-header` for future container-query use; `has-data-[slot=card-action]:grid-cols-[1fr_auto]` is a CSS-only two-column trigger.
+- `CardTitle` uses `div`, not `h*` — callers must control heading semantics if needed.
+- Used in both editor panels AND public blog/pricing renderers — visual changes ripple everywhere.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- `shadow-card` token must be defined in `@theme inline` CSS; if the token is missing the card renders flat with no shadow and no build error.
+- `CardTitle` is a `div`, not a heading; adding `as` prop or changing to `h3` would break the HTML semantics contract callers rely on.
+- Image children must be direct Card children for `has-[>img:first-child]` to match; wrapping images in a div breaks flush-top and rounded-corner logic.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -100,6 +139,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests. Visual check: inspect Card usage in SectionsPanel (section cards), BlogPostCard (public), and PricingEditor; verify shadow-card token renders, size=sm tightens spacing, and footer muted band appears correctly.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

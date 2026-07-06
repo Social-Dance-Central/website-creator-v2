@@ -4,30 +4,40 @@
 ```json
 {
   "path": "src/components/shared/SafeHtml.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Sanitize and render HTML in strict, permissive, or embed mode, isolating embed content that contains a <style> block into an open shadow root to prevent global CSS leakage.",
+  "confidence": "verified",
+  "reviewed_hash": "6ae8b282d12d",
+  "symbols": {
+    "EmbedShadow": {
+      "purpose": "Internal component that mounts sanitized embed HTML into an open shadow root via useEffect, injecting a baseline :host style and optional HTML-block media sizing rules to prevent page CSS cross-contamination.",
+      "confidence": "verified"
+    },
+    "SafeHtml": {
+      "purpose": "Public entry point: dispatches to EmbedShadow when mode=embed AND the sanitized output contains a real <style> element, otherwise renders via dangerouslySetInnerHTML into a configurable Tag element.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/shared/SafeHtml.tsx" language="tsx" loc="80" blast_radius="high" current_hash="6ae8b282d12d" review_status="unreviewed">
+<file_context path="src/components/shared/SafeHtml.tsx" language="tsx" loc="80" blast_radius="high" current_hash="6ae8b282d12d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Sanitize and render HTML in strict, permissive, or embed mode, isolating embed content that contains a <style> block into an open shadow root to prevent global CSS leakage.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+EmbedShadow is intentionally internal (not exported). The shadow root is attached in useEffect with an idempotency guard (host.shadowRoot ?? host.attachShadow) so React StrictMode double-invoke does not throw. The `as` prop is ignored for the shadow path because EmbedShadow always renders a <div> host.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] EmbedShadow (line 36) — (purpose not filled) [heuristic]
-- [fn] SafeHtml (line 61, exported) — (purpose not filled) [heuristic]
+- [fn] EmbedShadow (line 36) — Internal component that mounts sanitized embed HTML into an open shadow root via useEffect, injecting a baseline :host style and optional HTML-block media sizing rules to prevent page CSS cross-contamination. [verified]
+- [fn] SafeHtml (line 61, exported) — Public entry point: dispatches to EmbedShadow when mode=embed AND the sanitized output contains a real <style> element, otherwise renders via dangerouslySetInnerHTML into a configurable Tag element. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -92,11 +102,19 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Shadow isolation (EmbedShadow) is triggered ONLY when mode="embed" AND the sanitized HTML contains a real `<style` opening tag (regex /<style[\s>]/i, line 72); attribute values containing the substring "style" do not trigger isolation.
+- sanitizeEmbed is always called first in embed mode; shadow vs light-DOM is decided on the already-sanitized clean string — scripts/event handlers are stripped before any DOM insertion regardless of path.
+- HTML-block media sizing (HTML_BLOCK_MEDIA_CSS: iframe 16:9 aspect-ratio, full-width, img max-width) is injected into the shadow baseline ONLY when the host element carries the class "html-block-content" (line 46); Script/Shortcode embeds without that class keep their authored iframe/video sizes.
+- Shadow root is opened with mode:"open" (line 54) — isolation is for CSS containment only, not security; scripts within the shadow can still reach document globals.
+- For non-embed modes, sanitizeStrict (strict) or sanitizePermissive (permissive) is applied and the result is injected via dangerouslySetInnerHTML into Tag (line 77–78); the Tag defaults to "div".
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 54–56: EmbedShadow sets root.innerHTML on every render (clean or baseline change); this tears down and rebuilds all shadow DOM children including any third-party widget scripts that self-initialized — do not trigger unnecessary re-renders of embed sections.
+- Line 72 regex: the style-detection pattern matches the sanitized string, not the raw html prop. If sanitizeEmbed ever wraps or reformats the tag (e.g. adding attributes), the regex must be updated accordingly.
+- The `as` prop is documented as ignored for embed+style paths (line 14 JSDoc) but there is no runtime guard — passing a heading tag with mode="embed" and a style block silently falls back to <div>, which may surprise callers expecting the provided element type.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -105,6 +123,8 @@
 - src/components/shared/__tests__/SafeHtml.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+npx vitest run src/components/shared/__tests__/SafeHtml.test.tsx
+Tests cover: shadow isolation when <style> present (html-block-content class); light-DOM path when no <style>; stray "<style" in attribute does not trigger isolation; html-block media CSS injected only with html-block-content class; media CSS absent for non-html-block embeds; scripts stripped in both light and shadow paths; strict mode renders in light DOM.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

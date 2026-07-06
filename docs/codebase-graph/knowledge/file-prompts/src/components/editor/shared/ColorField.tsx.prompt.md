@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/shared/ColorField.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a native color swatch + hex text box pair that sanitizes values through sanitizeHex so the swatch never shows black for invalid/partial inputs.",
+  "confidence": "verified",
+  "reviewed_hash": "205c3aaa90a1",
+  "symbols": {
+    "ColorField": {
+      "purpose": "Shared color picker component: swatch always receives a valid 6-digit hex via sanitizeHex; text box is buffered locally and committed only on blur or Enter; supports allowUnset to commit empty string for 'auto' semantics.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ColorField.tsx" language="tsx" loc="143" blast_radius="high" current_hash="205c3aaa90a1" review_status="unreviewed">
+<file_context path="src/components/editor/shared/ColorField.tsx" language="tsx" loc="143" blast_radius="high" current_hash="205c3aaa90a1" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a native color swatch + hex text box pair that sanitizes values through sanitizeHex so the swatch never shows black for invalid/partial inputs.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ColorField (line 42, exported) — (purpose not filled) [heuristic]
+- [fn] ColorField (line 42, exported) — Shared color picker component: swatch always receives a valid 6-digit hex via sanitizeHex; text box is buffered locally and committed only on blur or Enter; supports allowUnset to commit empty string for 'auto' semantics. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -67,11 +72,18 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- The color swatch (`<input type="color">`) must always receive a value from `sanitizeHex` — never a raw `value` prop. Bypassing this causes black render for uppercase hex, empty, or partial values (the regression this file fixes).
+- The text box is buffered via local `text` state; `onChange` is only called from `commitText()` (on blur or Enter), never on each keystroke. Callers must not expect real-time updates from the text box.
+- When `allowUnset` is false and the text box is cleared/invalid, `commitText()` reverts to `resolvedText` — `onChange("")` is never called without `allowUnset: true`.
+- `swatchDraft` is cleared once `sanitizeHex(value) === swatchDraft` (store caught up); external value changes must flow through normally after that point.
+- `sanitizeHex` is the single normalization gate — do not add alternative hex paths that bypass it.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 71–85: `swatchDraft` / `swatchValue` local echo for drag. If the store is very slow (heavy re-renders), the `useEffect` clearing `swatchDraft` may not fire until after several frames, causing a brief disconnect between swatch and text box. Do not remove the `useEffect` cleanup or the drag will permanently latch.
+- Line 54: the `?? "#000000"` hard-coded fallback means a completely bad `defaultValue` silently shows black instead of throwing — callers should always pass a valid 6-digit hex as `defaultValue`.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -80,6 +92,9 @@
 - src/components/editor/shared/__tests__/ColorField.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run src/components/editor/shared/__tests__/ColorField.test.tsx`
+
+Tests cover: swatch always gets valid hex (fallback, uppercase normalization), text box buffering (commit on blur/Enter, revert on invalid), allowUnset empty-string commit, drag no-jump regression (swatchDraft tracks pointer while store lags), and aria-label conventions.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

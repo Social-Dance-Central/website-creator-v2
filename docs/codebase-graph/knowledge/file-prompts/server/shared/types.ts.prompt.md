@@ -4,21 +4,26 @@
 ```json
 {
   "path": "server/shared/types.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Define the shared output file types (InMemoryFile, DiskFile, OutputFile, MediaMapping) and input/output contracts for the webapp generator pipeline.",
+  "confidence": "verified",
+  "reviewed_hash": "83763a9102ae",
+  "symbols": {
+    "isDiskFile": {
+      "purpose": "Type guard: return true when an OutputFile has a diskPath property (disk-backed binary), false for in-memory text files.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/types.ts" language="ts" loc="61" blast_radius="high" current_hash="83763a9102ae" review_status="unreviewed">
+<file_context path="server/shared/types.ts" language="ts" loc="61" blast_radius="high" current_hash="83763a9102ae" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Define the shared output file types (InMemoryFile, DiskFile, OutputFile, MediaMapping) and input/output contracts for the webapp generator pipeline.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isDiskFile (line 25, exported) — Type guard to distinguish disk-backed files from in-memory files [docstring]
+- [fn] isDiskFile (line 25, exported) — Type guard: return true when an OutputFile has a diskPath property (disk-backed binary), false for in-memory text files. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -55,6 +60,11 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `InMemoryFile.encoding` is always `"utf8"` or `"base64"`; `DiskFile.encoding` is always `"binary"`. Never mix these literals.
+- `isDiskFile` discriminates on presence of `"diskPath"` key — never rename that property without updating the type guard.
+- `DiskFile.diskPath` is an absolute `/tmp/...` path; callers must not persist it across process restarts.
+- `MediaMapping.filename` is expected to be collision-safe (hash-prefixed) by the migrate endpoint caller — this module does not enforce uniqueness.
+- `GenerateWebappOutput.files` contains only `InMemoryFile` (text) while `mediaFiles` contains only `DiskFile` (binary) — do not mix them.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -70,6 +80,8 @@
 - server/worker/services/__tests__/zip-generator.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run server/worker/services/__tests__/export-import-resolution.test.ts server/worker/services/__tests__/media-embedder.test.ts server/worker/services/__tests__/zip-generator.test.ts`
+Types are exercised transitively; `isDiskFile` is specifically validated in zip-generator and media-embedder tests which import `DiskFile` / `InMemoryFile` directly.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

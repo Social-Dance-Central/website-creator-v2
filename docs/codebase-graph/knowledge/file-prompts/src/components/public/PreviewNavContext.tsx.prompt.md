@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/public/PreviewNavContext.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Provide a context function that switches the editor preview pane to an internal sub-page slug without triggering real browser navigation.",
+  "confidence": "verified",
+  "reviewed_hash": "2cb765656fa3",
+  "symbols": {
+    "usePreviewNav": {
+      "purpose": "Return the PreviewNavigate function when inside PublicLanding/SectionPagePreview preview, or null in the exported site; callers must null-check before intercepting link clicks.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PreviewNavContext.tsx" language="tsx" loc="26" blast_radius="high" current_hash="2cb765656fa3" review_status="unreviewed">
+<file_context path="src/components/public/PreviewNavContext.tsx" language="tsx" loc="26" blast_radius="high" current_hash="2cb765656fa3" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provide a context function that switches the editor preview pane to an internal sub-page slug without triggering real browser navigation.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] usePreviewNav (line 23, exported) — Returns the preview-navigation fn inside the editor preview, else `null`. [docstring]
+- [fn] usePreviewNav (line 23, exported) — Return the PreviewNavigate function when inside PublicLanding/SectionPagePreview preview, or null in the exported site; callers must null-check before intercepting link clicks. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -68,11 +73,15 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `usePreviewNav()` returns `null` in the exported site and in plain tests without a provider — every caller must null-check before intercepting clicks; skipping the null check causes a TypeError in production.
+- The `slug` argument is the page slug without a leading slash; `null` navigates back to the main page. Callers must strip the leading `/` before passing (verified by AttributesSection test: `"/about"` → calls navigate with `"about"`).
+- `PreviewNavProvider` is provided only by `PublicLanding` and `SectionPagePreview` inside the editor; do not provide it in the exported static site.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- The context works across the iframe boundary only because `PreviewIframe` uses `createPortal` (same React tree). If the rendering strategy changes to a true cross-origin iframe or a separate React root, context will not flow and `usePreviewNav()` will return `null` inside the preview — all internal link intercepts would silently fall back to real navigation.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -81,6 +90,9 @@
 - src/components/public/sections/__tests__/AttributesSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run src/components/public/sections/__tests__/AttributesSection.test.tsx`
+
+PreviewNavContext is exercised indirectly: the AttributesSection test wraps with `<PreviewNavProvider value={previewNavigate}>` and asserts that clicking an internal `/about` link calls `previewNavigate("about")` (slug without leading slash). No-provider behavior (null, falls through to normal anchor) is tested by rendering AttributesSection without a provider.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

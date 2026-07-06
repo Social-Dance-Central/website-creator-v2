@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/shared/RichButtonLabel.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a CTA button label as a sanitized inline <span> supporting **bold** and *italic* markdown, without block-level rich-text styling or link parsing.",
+  "confidence": "inferred",
+  "reviewed_hash": "92b253eb43c7",
+  "symbols": {
+    "RichButtonLabel": {
+      "purpose": "Inline-emphasis-only label renderer: parses **bold**/*italic* via parseInlineLabel, sanitizes via SafeHtml strict mode, renders as <span> so it stays valid inside <button> or <a>.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/shared/RichButtonLabel.tsx" language="tsx" loc="30" blast_radius="high" current_hash="92b253eb43c7" review_status="unreviewed">
+<file_context path="src/components/shared/RichButtonLabel.tsx" language="tsx" loc="30" blast_radius="high" current_hash="92b253eb43c7" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a CTA button label as a sanitized inline <span> supporting **bold** and *italic* markdown, without block-level rich-text styling or link parsing.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] RichButtonLabel (line 18, exported) — Renders a CTA / button label with inline emphasis (**bold**, *italic*). [docstring]
+- [fn] RichButtonLabel (line 18, exported) — Inline-emphasis-only label renderer: parses **bold**/*italic* via parseInlineLabel, sanitizes via SafeHtml strict mode, renders as <span> so it stays valid inside <button> or <a>. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -67,6 +72,10 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Returns null when label is falsy (line 19); callers must not rely on a non-null DOM node.
+- Always renders as <span> (not a block element) so it stays valid inside <button> and <a> host elements.
+- Uses SafeHtml mode="strict" — only inline elements permitted by sanitizeStrict are preserved; links, images, and block elements in the label string are stripped.
+- parseInlineLabel handles only **bold** and *italic* markdown; no link or heading conversion occurs — a CTA label that is itself an anchor would be a misuse.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -80,6 +89,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests. Manual verification: set a CTA label with **bold** and *italic* markdown in the editor; confirm the public button renders the correct <strong>/<em> markup and that no <a> or block elements appear even if the raw label contains them.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

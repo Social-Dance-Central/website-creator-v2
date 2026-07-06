@@ -4,21 +4,26 @@
 ```json
 {
   "path": "server/web/middleware/validate.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Provide an Express middleware factory that validates req.body against a Zod schema and returns 400 with field errors on failure.",
+  "confidence": "inferred",
+  "reviewed_hash": "37461cc16a45",
+  "symbols": {
+    "validate": {
+      "purpose": "Return an Express middleware that runs safeParse on req.body, responds 400 with flattened fieldErrors on failure, or replaces req.body with parsed data and calls next().",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/validate.ts" language="ts" loc="19" blast_radius="high" current_hash="37461cc16a45" review_status="unreviewed">
+<file_context path="server/web/middleware/validate.ts" language="ts" loc="19" blast_radius="high" current_hash="37461cc16a45" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provide an Express middleware factory that validates req.body against a Zod schema and returns 400 with field errors on failure.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] validate (line 4, exported) — (purpose not filled) [heuristic]
+- [fn] validate (line 4, exported) — Return an Express middleware that runs safeParse on req.body, responds 400 with flattened fieldErrors on failure, or replaces req.body with parsed data and calls next(). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -66,11 +71,15 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `validate` must only call `next()` after replacing `req.body` with `result.data` (the Zod-coerced value), never with the raw unvalidated body.
+- On validation failure, respond with HTTP 400 and `{ error, details }` shape; do not call `next()`.
+- The middleware must return `void` from the outer factory — callers depend on the Express `RequestHandler` signature.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Line 15: `req.body = result.data` is an unsafe assignment (eslint suppressed). If the schema uses `.passthrough()` or `.strip()` the caller's downstream type safety depends on what Zod actually emits — verify schema strictness before adding new routes.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -79,6 +88,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+NO TESTS COVER THIS FILE. Manual verification: add a route using `validate(schema)` in a test Express app, POST invalid body → expect 400 + fieldErrors shape; POST valid body → expect next() called with coerced data on req.body.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

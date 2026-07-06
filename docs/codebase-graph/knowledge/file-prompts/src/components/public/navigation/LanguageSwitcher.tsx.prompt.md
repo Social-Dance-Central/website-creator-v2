@@ -4,29 +4,46 @@
 ```json
 {
   "path": "src/components/public/navigation/LanguageSwitcher.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
-  "edges_extra": [],
+  "purpose": "Render a multi-style language switcher UI (dropdown, flags-only, compact, full-names) that calls a parent-supplied callback on language change.",
+  "confidence": "verified",
+  "reviewed_hash": "ee3808459918",
+  "symbols": {
+    "LanguageSwitcher": {
+      "purpose": "Render language switcher with four display modes; returns null when enabledLanguages.length <= 1.",
+      "confidence": "verified"
+    },
+    "LanguageSwitcherStyle": {
+      "purpose": "Union type for the four display modes: dropdown | flags-only | full-names | compact.",
+      "confidence": "verified"
+    }
+  },
+  "edges_extra": [
+    {
+      "target": "src/components/public/navigation/LanguageSwitcher.tsx",
+      "relationship": "shares_data_with",
+      "criticality": "low",
+      "note": "Attaches document-level mousedown and keydown listeners when dropdown is open; must clean up in useEffect return or events leak."
+    }
+  ],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/LanguageSwitcher.tsx" language="tsx" loc="202" blast_radius="high" current_hash="ee3808459918" review_status="unreviewed">
+<file_context path="src/components/public/navigation/LanguageSwitcher.tsx" language="tsx" loc="202" blast_radius="high" current_hash="ee3808459918" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a multi-style language switcher UI (dropdown, flags-only, compact, full-names) that calls a parent-supplied callback on language change.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Compact mode cycles through enabledLanguages by index on each click (no dropdown). Dropdown and full-names modes share the same open/close toggle and keyboard-escape handler wired via useEffect. textColor/backgroundColor props are passed as hex strings and run through toCSS() before being applied as inline style — they are not Tailwind classes.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] LanguageSwitcher (line 18, exported) — (purpose not filled) [heuristic]
+- [fn] LanguageSwitcher (line 18, exported) — Render language switcher with four display modes; returns null when enabledLanguages.length <= 1. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -62,11 +79,18 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Returns null when enabledLanguages.length <= 1 (line 59); all callers must handle no-render.
+- Document-level mousedown + keydown listeners are registered only while isOpen=true and removed on cleanup (lines 40–46); adding new open-state side effects must follow the same pattern.
+- handleSelect always closes the dropdown after calling onLanguageChange (line 49–51); callers rely on this to avoid stale-open state.
+- In compact mode, handleCompactClick wraps the index with modulo so it never goes out of bounds, with a nullish-coalescing fallback to currentLanguage (line 56).
+- All color values flow through toCSS() before use as inline styles — raw hex strings are never applied directly to style props.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 40–46: document-level event listeners are attached globally, not to the dropdown container — a missed cleanup (e.g. breaking out of useEffect return early) would cause stale handlers across re-renders.
+- The `edges_extra` entry above notes this global listener coupling; no other file tracks it automatically.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -75,6 +99,8 @@
 - src/components/public/navigation/__tests__/LanguageSwitcher.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+npx vitest run src/components/public/navigation/__tests__/LanguageSwitcher.test.tsx
+Tests cover: null render when single language; dropdown open/close/select/aria-selected; flags-only per-button render + click; compact cycle; full-names open + native names; Escape key closes dropdown.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

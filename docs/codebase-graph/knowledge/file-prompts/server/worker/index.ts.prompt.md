@@ -4,21 +4,38 @@
 ```json
 {
   "path": "server/worker/index.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Bootstrap the pg-boss background worker: start a liveness HTTP server, validate env, and lazily register three job queues or enter stub mode if env is invalid.",
+  "confidence": "verified",
+  "reviewed_hash": "76fc2cea6369",
+  "symbols": {
+    "job:generate-export": {
+      "purpose": "pg-boss worker for 'generate-export' queue: calls handleGenerateExport(jobId) per job, swallows errors so pg-boss does not retry.",
+      "confidence": "verified"
+    },
+    "job:push-to-github": {
+      "purpose": "pg-boss worker for 'push-to-github' queue: calls handlePushToGitHub(jobId, targetRepo, files) per job, swallows errors.",
+      "confidence": "verified"
+    },
+    "job:transcode-video": {
+      "purpose": "pg-boss worker for 'transcode-video' queue: calls handleTranscodeVideo(key) per job and rethrows errors so pg-boss retries (retryLimit=3, retryDelay=30s).",
+      "confidence": "verified"
+    },
+    "startHealthServer": {
+      "purpose": "Bind an HTTP server on PORT (default 8080) that responds 200 to GET /api/v1/health; logs and continues if the port is already taken.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/index.ts" language="ts" loc="146" blast_radius="high" current_hash="76fc2cea6369" review_status="unreviewed">
+<file_context path="server/worker/index.ts" language="ts" loc="146" blast_radius="high" current_hash="76fc2cea6369" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Bootstrap the pg-boss background worker: start a liveness HTTP server, validate env, and lazily register three job queues or enter stub mode if env is invalid.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +43,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] startHealthServer (line 17) — (purpose not filled) [heuristic]
+- [fn] startHealthServer (line 17) — Bind an HTTP server on PORT (default 8080) that responds 200 to GET /api/v1/health; logs and continues if the port is already taken. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -60,19 +77,28 @@
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- job:generate-export (line 79) — (purpose not filled)
-- job:push-to-github (line 94) — (purpose not filled)
-- job:transcode-video (line 109) — (purpose not filled)
+- job:generate-export (line 79) — pg-boss worker for 'generate-export' queue: calls handleGenerateExport(jobId) per job, swallows errors so pg-boss does not retry.
+- job:push-to-github (line 94) — pg-boss worker for 'push-to-github' queue: calls handlePushToGitHub(jobId, targetRepo, files) per job, swallows errors.
+- job:transcode-video (line 109) — pg-boss worker for 'transcode-video' queue: calls handleTranscodeVideo(key) per job and rethrows errors so pg-boss retries (retryLimit=3, retryDelay=30s).
 <!-- AUTO:END endpoints -->
 </endpoints>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `startHealthServer()` runs unconditionally before env validation — it must never depend on env vars so it stays alive in stub mode.
+- Job handler modules (`generate-export.js`, `push-to-github.js`, `transcode-video.js`) must remain lazy `await import(...)` inside `startWorker()`; static imports would cause `config/env.js` to throw before stub-mode can engage (see comment lines 3–6).
+- All three pg-boss queues must be created with `boss.createQueue()` before `boss.work()` is called; pg-boss v10 does not auto-create queues.
+- `generate-export` and `push-to-github` handlers swallow errors (no rethrow); `transcode-video` rethrows so pg-boss applies the retry policy (retryLimit=3). Do not change this asymmetry without understanding retry implications.
+- Graceful shutdown calls `boss.stop({ graceful: true, timeout: 10_000 })` then `process.exit(0)` on SIGTERM/SIGINT — the timeout must not exceed the platform's shutdown grace window.
+- Stub mode keeps the process alive with `setInterval(() => {}, 60_000)` so Railway does not recycle the container; do not remove it.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 53–55: lazy imports of job handlers use `.js` extensions (ESM). Adding a new job handler must follow the same pattern or the module will fail to resolve at runtime.
+- Lines 79–126: the `jobs` array passed to each `work()` callback is processed in a sequential `for` loop with individual try/catch. A slow job blocks the next job in the same batch; consider this when increasing batch sizes.
+- Lines 131–138: SIGTERM/SIGINT handlers call `process.exit(0)` after `boss.stop()`. Tests must snapshot and restore process listeners (as the test file does) or these handlers leak and kill the test runner.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -81,6 +107,9 @@
 - server/worker/__tests__/index.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run server/worker/__tests__/index.test.ts`
+
+Tests cover stub mode (missing env → no pg-boss), full mode (valid env → pg-boss started, queues created, handlers registered), error swallowing for generate-export and push-to-github, rethrow for transcode-video not directly tested (handler mock always resolves). Signal cleanup is handled by beforeEach/afterEach listener snapshots.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

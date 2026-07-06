@@ -4,21 +4,42 @@
 ```json
 {
   "path": "src/components/ui/tabs.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Wrap @base-ui/react Tabs primitives with project tokens, exposing default/line variants and horizontal/vertical orientation.",
+  "confidence": "verified",
+  "reviewed_hash": "84c1ebcee9c6",
+  "symbols": {
+    "Tabs": {
+      "purpose": "Root tab container; forwards orientation to data-attr for CSS-driven flex layout.",
+      "confidence": "verified"
+    },
+    "TabsContent": {
+      "purpose": "Tab panel wrapper with outline-none and flex-1 layout.",
+      "confidence": "verified"
+    },
+    "TabsList": {
+      "purpose": "Tab strip with default (muted bg pill) or line (transparent underline) variants via CVA.",
+      "confidence": "verified"
+    },
+    "tabsListVariants": {
+      "purpose": "CVA variant definition for TabsList, exported for external composition.",
+      "confidence": "verified"
+    },
+    "TabsTrigger": {
+      "purpose": "Individual tab button; active state via data-active, line-variant underline via ::after.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/tabs.tsx" language="tsx" loc="81" blast_radius="high" current_hash="84c1ebcee9c6" review_status="unreviewed">
+<file_context path="src/components/ui/tabs.tsx" language="tsx" loc="81" blast_radius="high" current_hash="84c1ebcee9c6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Wrap @base-ui/react Tabs primitives with project tokens, exposing default/line variants and horizontal/vertical orientation.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,10 +47,10 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Tabs (line 6) — (purpose not filled) [heuristic]
-- [fn] TabsList (line 39) — (purpose not filled) [heuristic]
-- [fn] TabsTrigger (line 54) — (purpose not filled) [heuristic]
-- [fn] TabsContent (line 70) — (purpose not filled) [heuristic]
+- [fn] Tabs (line 6) — Root tab container; forwards orientation to data-attr for CSS-driven flex layout. [verified]
+- [fn] TabsList (line 39) — Tab strip with default (muted bg pill) or line (transparent underline) variants via CVA. [verified]
+- [fn] TabsTrigger (line 54) — Individual tab button; active state via data-active, line-variant underline via ::after. [verified]
+- [fn] TabsContent (line 70) — Tab panel wrapper with outline-none and flex-1 layout. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -64,11 +85,15 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `tabsListVariants` is exported and consumed externally — its variant keys (`default`/`line`) are part of the public API; renaming them breaks callers.
+- Orientation is set via `data-orientation` on Root and read back via `group-data-horizontal/tabs` / `group-data-vertical/tabs` group selectors on children — Root and children must stay in the same group scope.
+- The `line` variant active indicator is a CSS `::after` pseudo-element driven by `data-active` on TabsTrigger; it does not apply a background to the trigger itself.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- No tests cover this file; EditorSidebar (the main panel switcher) depends on correct tab activation — test manually after class changes.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -77,6 +102,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests. Manually verify in `/dev/editor`: EditorSidebar panel tabs switch correctly; ImageUpload URL/Upload tabs work; both horizontal and line variants render as expected.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

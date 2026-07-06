@@ -4,21 +4,33 @@
 ```json
 {
   "path": "src/components/public/CookieConsent.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
-  "edges_extra": [],
+  "purpose": "Render a footer-triggered cookie preferences dialog that persists analytics/marketing choices to localStorage under the key 'cookie_preferences'.",
+  "confidence": "inferred",
+  "reviewed_hash": "a28b801b82a0",
+  "symbols": {
+    "CookieConsent": {
+      "purpose": "Public cookie consent dialog: reads/writes cookiePrefsSchema-validated JSON from localStorage key 'cookie_preferences' via getStorageItem/setStorageItem; essential cookies are always true and non-toggleable; Cancel reverts in-flight changes to the last saved state.",
+      "confidence": "verified"
+    }
+  },
+  "edges_extra": [
+    {
+      "target": "src/lib/storage.ts",
+      "relationship": "shares_data_with",
+      "criticality": "medium",
+      "note": "reads and writes localStorage key 'cookie_preferences' using getStorageItem/setStorageItem"
+    }
+  ],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CookieConsent.tsx" language="tsx" loc="181" blast_radius="high" current_hash="a28b801b82a0" review_status="unreviewed">
+<file_context path="src/components/public/CookieConsent.tsx" language="tsx" loc="181" blast_radius="high" current_hash="a28b801b82a0" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a footer-triggered cookie preferences dialog that persists analytics/marketing choices to localStorage under the key 'cookie_preferences'.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +38,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] CookieConsent (line 40, exported) — (purpose not filled) [heuristic]
+- [fn] CookieConsent (line 40, exported) — Public cookie consent dialog: reads/writes cookiePrefsSchema-validated JSON from localStorage key 'cookie_preferences' via getStorageItem/setStorageItem; essential cookies are always true and non-toggleable; Cancel reverts in-flight changes to the last saved state. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -66,17 +78,24 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/lib/storage.ts (medium) — reads and writes localStorage key 'cookie_preferences' using getStorageItem/setStorageItem
 <!-- AUTO:END shared_state -->
 </shared_state>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `essential` is always `true` and its Switch is always `disabled` — never make it toggleable.
+- `handleCancel` must revert in-flight React state to the last persisted value (re-reads localStorage); it must not commit the unsaved state.
+- `handleSave` always writes `essential: true` regardless of UI state.
+- The localStorage key is `"cookie_preferences"` (constant `STORAGE_KEY`); changing it would orphan existing user consent records.
+- Stored JSON is validated against `cookiePrefsSchema` on read; malformed data is silently treated as absent (no prefs set).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 51–57: prefs are loaded from localStorage in `useEffect` on mount. In SSR or pre-render contexts `localStorage` is unavailable — `getStorageItem` must handle that gracefully (check its implementation before using this component server-side).
+- Lines 70–80: `handleCancel` reads localStorage again to revert state. If `setStorageItem` failed silently on a previous save, Cancel will revert to stale data rather than the user's intended state.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -85,6 +104,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+NO TESTS COVER THIS FILE. Manual verification: open any public page footer, click "Manage Cookies", toggle analytics/marketing, Save — confirm `cookie_preferences` key appears in `localStorage` with correct shape. Cancel without saving — confirm toggles revert. Refresh page — confirm saved choices are restored.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

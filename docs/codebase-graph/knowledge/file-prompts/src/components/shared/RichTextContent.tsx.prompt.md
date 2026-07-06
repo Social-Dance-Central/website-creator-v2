@@ -4,29 +4,35 @@
 ```json
 {
   "path": "src/components/shared/RichTextContent.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Provide the canonical permissive renderer for Tiptap rich-text fields, emitting the .rich-text class and shared theme-aware styling so content renders identically across preview, publish, and export.",
+  "confidence": "inferred",
+  "reviewed_hash": "7886295cfa11",
+  "symbols": {
+    "RichTextContent": {
+      "purpose": "Canonical rich-text renderer: upgrades legacy markdown/plain via richTextHtml, sanitizes permissively via SafeHtml, always emits .rich-text class (list markers + whitespace) and richTextContentClass (theme-var typography).",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/shared/RichTextContent.tsx" language="tsx" loc="41" blast_radius="high" current_hash="7886295cfa11" review_status="unreviewed">
+<file_context path="src/components/shared/RichTextContent.tsx" language="tsx" loc="41" blast_radius="high" current_hash="7886295cfa11" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provide the canonical permissive renderer for Tiptap rich-text fields, emitting the .rich-text class and shared theme-aware styling so content renders identically across preview, publish, and export.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+This is the single source of truth for rich-text rendering on the public site. Any new rich-text field (subtitle, tagline, body copy) should route through RichTextContent rather than calling SafeHtml + richTextContentClass directly, to guarantee `.rich-text` is always present.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] RichTextContent (line 30, exported) — Canonical renderer for permissive rich-text fields (subtitles, taglines and rich body copy) authored in the shared RichTextEditor (Tiptap). [docstring]
+- [fn] RichTextContent (line 30, exported) — Canonical rich-text renderer: upgrades legacy markdown/plain via richTextHtml, sanitizes permissively via SafeHtml, always emits .rich-text class (list markers + whitespace) and richTextContentClass (theme-var typography). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -64,6 +70,10 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Always emits className="rich-text {richTextContentClass} {callerClass}" — the `rich-text` class (defined in src/index.css @layer base) restores ul/ol markers stripped by Tailwind Preflight and preserves typed whitespace; it must never be removed from this concatenation.
+- Delegates sanitization to SafeHtml mode="permissive" via richTextHtml; callers must not pre-sanitize or double-sanitize the html prop.
+- richTextHtml upgrades legacy plain-text or markdown values to HTML before render — callers should not branch on content format themselves.
+- The `as` prop lets callers change the container element (e.g. "p", "span") but the same class string is always applied regardless of element type.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -77,6 +87,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests. Manual verification: author subtitles, taglines, and body copy with lists, links, and headings; confirm .rich-text class is present in the DOM, list markers are visible, and theme link/heading colors apply. Also verify legacy plain-text values render as plain paragraphs (richTextHtml upgrade path).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

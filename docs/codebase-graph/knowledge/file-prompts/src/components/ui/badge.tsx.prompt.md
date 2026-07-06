@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/components/ui/badge.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Provide a polymorphic Badge component backed by @base-ui/react/use-render and cva, with six variants (default, secondary, destructive, outline, ghost, link).",
+  "confidence": "verified",
+  "reviewed_hash": "968b0403af74",
+  "symbols": {
+    "Badge": {
+      "purpose": "Inline status label rendered via useRender (default tag span); accepts variant, render (polymorphic slot), and all span props; exposes badgeVariants for external composition.",
+      "confidence": "verified"
+    },
+    "badgeVariants": {
+      "purpose": "cva function defining six badge variants and shared base classes (h-5, rounded-4xl, focus-visible ring, aria-invalid destructive ring).",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/badge.tsx" language="tsx" loc="53" blast_radius="high" current_hash="968b0403af74" review_status="unreviewed">
+<file_context path="src/components/ui/badge.tsx" language="tsx" loc="53" blast_radius="high" current_hash="968b0403af74" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provide a polymorphic Badge component backed by @base-ui/react/use-render and cva, with six variants (default, secondary, destructive, outline, ghost, link).
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +35,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Badge (line 30) — (purpose not filled) [heuristic]
+- [fn] Badge (line 30) — Inline status label rendered via useRender (default tag span); accepts variant, render (polymorphic slot), and all span props; exposes badgeVariants for external composition. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -70,11 +79,18 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Uses `@base-ui/react/use-render` + `mergeProps` for polymorphism; the `render` prop overrides the default `span` tag (e.g. render as `<a>` for link badges).
+- `badgeVariants` is exported for external `cn(badgeVariants({variant}), ...)` composition — do not inline the classes.
+- State object `{ slot: "badge", variant }` is passed to `useRender`; downstream render props receive this.
+- Icon sizing is forced via `[&>svg]:size-3!` (important); do not add conflicting size classes to child SVGs.
+- Hover behaviour on link variants uses `[a]:hover:` selector (parent-anchor pattern, not `group-hover`).
+- Used in both editor panels AND public blog renderers — visual changes ripple everywhere.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- `mergeProps` merges className strings additively; passing conflicting Tailwind classes via `className` prop will not reliably override cva defaults without a `cn`/`twMerge` call on the caller side.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -83,6 +99,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests. Visual check: inspect Badge in EditorSidebar (status badges), BlogPostCard (category badge), and LanguageSelectorInline to confirm all six variants render at correct size and colour.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

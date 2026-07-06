@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/shared/LoadingScreen.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a full-viewport centered spinner with an optional status message, used as a page-level loading placeholder.",
+  "confidence": "inferred",
+  "reviewed_hash": "a1412a0ea6c6",
+  "symbols": {
+    "LoadingScreen": {
+      "purpose": "Full-screen loading overlay with a spinning border animation and configurable message string; defaults message to 'Loading...'.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/shared/LoadingScreen.tsx" language="tsx" loc="11" blast_radius="high" current_hash="a1412a0ea6c6" review_status="unreviewed">
+<file_context path="src/components/shared/LoadingScreen.tsx" language="tsx" loc="11" blast_radius="high" current_hash="a1412a0ea6c6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a full-viewport centered spinner with an optional status message, used as a page-level loading placeholder.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] LoadingScreen (line 1, exported) — (purpose not filled) [heuristic]
+- [fn] LoadingScreen (line 1, exported) — Full-screen loading overlay with a spinning border animation and configurable message string; defaults message to 'Loading...'. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -60,6 +65,9 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Uses bg-background and text-muted-foreground — depends on the project's design-token CSS vars being present in the host document; never works in an isolated shadow root.
+- message defaults to "Loading..." when not provided; callers may pass a custom string for context-specific feedback.
+- The spinner is a pure CSS border animation (border-t-transparent) with no JS state — suitable for Suspense boundaries and data-fetch gates.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -73,6 +81,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests. Manual verification: render in any of its callers (Edit, PagePreview, Blog, BlogPost, SectionPage) while data is loading and confirm the spinner and message text appear centered on a full-viewport background.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

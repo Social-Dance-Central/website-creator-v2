@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/middleware/rate-limit.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Export four express-rate-limit middleware instances (global, form, export, upload) with distinct windows and per-user or per-IP keying.",
+  "confidence": "verified",
+  "reviewed_hash": "2cc32565bc2b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +14,14 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/rate-limit.ts" language="ts" loc="37" blast_radius="high" current_hash="2cc32565bc2b" review_status="unreviewed">
+<file_context path="server/web/middleware/rate-limit.ts" language="ts" loc="37" blast_radius="high" current_hash="2cc32565bc2b" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Export four express-rate-limit middleware instances (global, form, export, upload) with distinct windows and per-user or per-IP keying.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Four pre-configured `express-rate-limit` instances with different windows and limits: `globalLimiter` (100 req/min, IP-keyed, applied at server level), `formLimiter` (5 req/15 min, explicit IP key), `exportLimiter` (10 req/hr, user-id or IP), `uploadLimiter` (30 req/hr, user-id or IP). Export/upload limiters prefer `req.user.id` so authenticated users share a per-account quota rather than per-IP.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -59,6 +60,10 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- All four limiters use `standardHeaders: true, legacyHeaders: false` — clients receive `RateLimit-*` headers (RFC 6585 draft) not deprecated `X-RateLimit-*`.
+- `exportLimiter` and `uploadLimiter` key on `req.user?.id ?? req.ip ?? "unknown"` — `requireAuth` must run before these limiters in the middleware chain so `req.user.id` is populated; otherwise all unauthenticated requests collapse to a single IP bucket.
+- `formLimiter` explicitly keys on `req.ip ?? "unknown"` (not user ID) — it applies to public form submission which has no auth.
+- Error response shapes are plain objects `{ error: "..." }` — do not change the key name; clients parse this shape.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -72,6 +77,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+NO TESTS COVER THIS FILE directly. Manual verification: use `curl` or a load-testing tool (e.g. `autocannon`) against a local server instance and confirm HTTP 429 responses with `RateLimit-*` headers appear after the configured request counts within the window.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

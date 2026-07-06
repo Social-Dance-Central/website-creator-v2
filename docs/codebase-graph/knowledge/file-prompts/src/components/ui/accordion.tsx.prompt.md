@@ -4,21 +4,38 @@
 ```json
 {
   "path": "src/components/ui/accordion.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Wrap @base-ui/react/accordion primitives with project design tokens, exposing Accordion, AccordionItem, AccordionTrigger, and AccordionContent as styled, composable components.",
+  "confidence": "inferred",
+  "reviewed_hash": "38fec90a34d8",
+  "symbols": {
+    "Accordion": {
+      "purpose": "Root accordion container; wraps AccordionPrimitive.Root with flex-col layout and data-slot='accordion'.",
+      "confidence": "verified"
+    },
+    "AccordionContent": {
+      "purpose": "Animated panel (data-open/data-closed animations) with h-(--accordion-panel-height) CSS var for smooth height transition; inner div applies link underline and paragraph spacing.",
+      "confidence": "verified"
+    },
+    "AccordionItem": {
+      "purpose": "Single accordion item with bottom border via not-last:border-b and data-slot='accordion-item'.",
+      "confidence": "verified"
+    },
+    "AccordionTrigger": {
+      "purpose": "Accessible trigger button inside AccordionPrimitive.Header; toggles ChevronDown/ChevronUp icons via group-aria-expanded; carries focus-visible ring styling.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/accordion.tsx" language="tsx" loc="73" blast_radius="high" current_hash="38fec90a34d8" review_status="unreviewed">
+<file_context path="src/components/ui/accordion.tsx" language="tsx" loc="73" blast_radius="high" current_hash="38fec90a34d8" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Wrap @base-ui/react/accordion primitives with project design tokens, exposing Accordion, AccordionItem, AccordionTrigger, and AccordionContent as styled, composable components.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,10 +43,10 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Accordion (line 6) — (purpose not filled) [heuristic]
-- [fn] AccordionItem (line 16) — (purpose not filled) [heuristic]
-- [fn] AccordionTrigger (line 26) — (purpose not filled) [heuristic]
-- [fn] AccordionContent (line 49) — (purpose not filled) [heuristic]
+- [fn] Accordion (line 6) — Root accordion container; wraps AccordionPrimitive.Root with flex-col layout and data-slot='accordion'. [verified]
+- [fn] AccordionItem (line 16) — Single accordion item with bottom border via not-last:border-b and data-slot='accordion-item'. [verified]
+- [fn] AccordionTrigger (line 26) — Accessible trigger button inside AccordionPrimitive.Header; toggles ChevronDown/ChevronUp icons via group-aria-expanded; carries focus-visible ring styling. [verified]
+- [fn] AccordionContent (line 49) — Animated panel (data-open/data-closed animations) with h-(--accordion-panel-height) CSS var for smooth height transition; inner div applies link underline and paragraph spacing. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -66,11 +83,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- All four components are thin wrappers over @base-ui/react/accordion primitives; accessibility (role=button, aria-expanded, aria-controls) is managed entirely by the primitive — do not add redundant ARIA attributes.
+- AccordionContent panel height is driven by the CSS custom property --accordion-panel-height (set by the base-ui primitive); the h-(--accordion-panel-height) class and data-starting-style:h-0/data-ending-style:h-0 create the smooth open/close animation — removing either breaks the animation.
+- AccordionTrigger uses group-aria-expanded/accordion-trigger to toggle ChevronDown/ChevronUp visibility; the two icons are always present in DOM and toggled via show/hide classes — not conditional rendering.
+- cn() merges caller className after the default classes so callers can extend but not accidentally override structural classes (flex, items-start) without explicitly targeting them.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- AccordionContent uses data-open/data-closed animation classes (animate-accordion-down/animate-accordion-up) which must be defined in the Tailwind config or CSS; if those keyframes are missing the panel will snap open/closed with no transition.
+- The h-(--accordion-panel-height) class depends on @base-ui injecting the CSS var into the panel element; upgrading base-ui may change how/when that var is set.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -79,6 +102,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests. Manual verification: render InfoSection (the public consumer) with FAQ content; confirm open/close animation, ChevronDown/Up swap, and focus-visible ring on trigger. Editor consumers (AdvancedPanel, ContentPanel, CTAPanel, DesignPanel, HeroSectionEditor) can be tested in the editor UI.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

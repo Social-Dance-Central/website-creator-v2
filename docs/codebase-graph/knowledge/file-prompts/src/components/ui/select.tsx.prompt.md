@@ -4,21 +4,62 @@
 ```json
 {
   "path": "src/components/ui/select.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Wrap @base-ui/react/select primitives into a fully styled dropdown with positioner, scroll arrows, and item-check indicator; marked 'use client'.",
+  "confidence": "verified",
+  "reviewed_hash": "57384ec3fa8b",
+  "symbols": {
+    "Select": {
+      "purpose": "Root re-export of SelectPrimitive.Root (no wrapper).",
+      "confidence": "verified"
+    },
+    "SelectContent": {
+      "purpose": "Popup via Portal+Positioner; accepts side/align/offset/alignItemWithTrigger; animated open/close with zoom+fade; scroll arrows rendered inside.",
+      "confidence": "verified"
+    },
+    "SelectGroup": {
+      "purpose": "Scroll-padded group container (scroll-my-1 p-1); data-slot='select-group'.",
+      "confidence": "verified"
+    },
+    "SelectItem": {
+      "purpose": "Row item with absolute CheckIcon indicator at right-2; focus:bg-accent; data-disabled pointer-events-none.",
+      "confidence": "verified"
+    },
+    "SelectLabel": {
+      "purpose": "Muted xs group label inside SelectGroup.",
+      "confidence": "verified"
+    },
+    "SelectScrollDownButton": {
+      "purpose": "Sticky bottom scroll arrow (ChevronDown) via ScrollDownArrow primitive.",
+      "confidence": "verified"
+    },
+    "SelectScrollUpButton": {
+      "purpose": "Sticky top scroll arrow (ChevronUp) via ScrollUpArrow primitive.",
+      "confidence": "verified"
+    },
+    "SelectSeparator": {
+      "purpose": "Full-width 1px border-t divider (h-px bg-border).",
+      "confidence": "verified"
+    },
+    "SelectTrigger": {
+      "purpose": "Trigger button with size prop (default h-9 | sm h-7); chevron icon appended via SelectPrimitive.Icon; data-placeholder muted colour.",
+      "confidence": "verified"
+    },
+    "SelectValue": {
+      "purpose": "Flex value display (flex-1 text-left); data-slot='select-value'.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/select.tsx" language="tsx" loc="202" blast_radius="high" current_hash="57384ec3fa8b" review_status="unreviewed">
+<file_context path="src/components/ui/select.tsx" language="tsx" loc="202" blast_radius="high" current_hash="57384ec3fa8b" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Wrap @base-ui/react/select primitives into a fully styled dropdown with positioner, scroll arrows, and item-check indicator; marked 'use client'.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,15 +67,15 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SelectGroup (line 11) — (purpose not filled) [heuristic]
-- [fn] SelectValue (line 21) — (purpose not filled) [heuristic]
-- [fn] SelectTrigger (line 31) — (purpose not filled) [heuristic]
-- [fn] SelectContent (line 59) — (purpose not filled) [heuristic]
-- [fn] SelectLabel (line 98) — (purpose not filled) [heuristic]
-- [fn] SelectItem (line 111) — (purpose not filled) [heuristic]
-- [fn] SelectSeparator (line 139) — (purpose not filled) [heuristic]
-- [fn] SelectScrollUpButton (line 152) — (purpose not filled) [heuristic]
-- [fn] SelectScrollDownButton (line 171) — (purpose not filled) [heuristic]
+- [fn] SelectGroup (line 11) — Scroll-padded group container (scroll-my-1 p-1); data-slot='select-group'. [verified]
+- [fn] SelectValue (line 21) — Flex value display (flex-1 text-left); data-slot='select-value'. [verified]
+- [fn] SelectTrigger (line 31) — Trigger button with size prop (default h-9 | sm h-7); chevron icon appended via SelectPrimitive.Icon; data-placeholder muted colour. [verified]
+- [fn] SelectContent (line 59) — Popup via Portal+Positioner; accepts side/align/offset/alignItemWithTrigger; animated open/close with zoom+fade; scroll arrows rendered inside. [verified]
+- [fn] SelectLabel (line 98) — Muted xs group label inside SelectGroup. [verified]
+- [fn] SelectItem (line 111) — Row item with absolute CheckIcon indicator at right-2; focus:bg-accent; data-disabled pointer-events-none. [verified]
+- [fn] SelectSeparator (line 139) — Full-width 1px border-t divider (h-px bg-border). [verified]
+- [fn] SelectScrollUpButton (line 152) — Sticky top scroll arrow (ChevronUp) via ScrollUpArrow primitive. [verified]
+- [fn] SelectScrollDownButton (line 171) — Sticky bottom scroll arrow (ChevronDown) via ScrollDownArrow primitive. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -100,11 +141,22 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- File is `"use client"` — do not use in RSC without a client boundary wrapper.
+- `Select` is a direct re-export of `SelectPrimitive.Root` (no wrapper function); type is `SelectPrimitive.Root`.
+- `SelectContent` merges `Positioner` + `Popup` into one component; positioning props (side, align, offsets, alignItemWithTrigger) belong to Positioner and are destructured out before spreading onto Popup.
+- `data-open`/`data-closed` drive animate-in/animate-out; `data-[align-trigger=true]:animate-none` disables animation when item aligns with trigger (avoids jank).
+- Width is set via CSS custom property `w-(--anchor-width)` (base-ui injects this); do not hardcode a width.
+- `SelectItem` right-pad `pr-8` reserves space for the CheckIcon indicator; the indicator container is absolutely positioned at `right-2`.
+- Scroll arrows (`SelectScrollUpButton`/`SelectScrollDownButton`) use `ScrollUpArrow`/`ScrollDownArrow` primitives (auto-show when content overflows); they are rendered inside Popup, not Positioner.
+- Used in editor panels AND public FormSection — changes ripple to both contexts.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- `"use client"` directive is required; rendering this in an RSC without a boundary throws a hydration error.
+- `SelectContent` splits positioner props from popup props manually; adding new `SelectPrimitive.Positioner` props requires destructuring them out explicitly or they spread onto Popup and cause React warnings.
+- `w-(--anchor-width)` relies on a CSS custom property injected by base-ui's Positioner; hardcoding a width overrides this and breaks dynamic sizing.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -113,6 +165,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests. Manual check: open a Select in TypographyEditor or ContentPanel; verify dropdown positions correctly (alignItemWithTrigger), scroll arrows appear on long lists, selected item shows CheckIcon, and keyboard navigation works.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

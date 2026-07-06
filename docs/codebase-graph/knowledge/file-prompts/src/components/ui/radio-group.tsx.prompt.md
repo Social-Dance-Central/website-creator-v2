@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/components/ui/radio-group.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Compose @base-ui/react/radio and radio-group primitives into styled RadioGroup and RadioGroupItem with checked/invalid/disabled states.",
+  "confidence": "verified",
+  "reviewed_hash": "e008134cd819",
+  "symbols": {
+    "RadioGroup": {
+      "purpose": "Grid container (gap-2, w-full) around RadioGroupPrimitive; data-slot='radio-group'.",
+      "confidence": "verified"
+    },
+    "RadioGroupItem": {
+      "purpose": "Circular radio button (size-4, rounded-full); uses data-checked for fill/text-primary-foreground; contains RadioPrimitive.Indicator with absolute centered dot; extended tap target via after:-inset-x-3/-inset-y-2.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/radio-group.tsx" language="tsx" loc="37" blast_radius="high" current_hash="e008134cd819" review_status="unreviewed">
+<file_context path="src/components/ui/radio-group.tsx" language="tsx" loc="37" blast_radius="high" current_hash="e008134cd819" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Compose @base-ui/react/radio and radio-group primitives into styled RadioGroup and RadioGroupItem with checked/invalid/disabled states.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +35,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] RadioGroup (line 6) — (purpose not filled) [heuristic]
-- [fn] RadioGroupItem (line 16) — (purpose not filled) [heuristic]
+- [fn] RadioGroup (line 6) — Grid container (gap-2, w-full) around RadioGroupPrimitive; data-slot='radio-group'. [verified]
+- [fn] RadioGroupItem (line 16) — Circular radio button (size-4, rounded-full); uses data-checked for fill/text-primary-foreground; contains RadioPrimitive.Indicator with absolute centered dot; extended tap target via after:-inset-x-3/-inset-y-2. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -66,11 +75,19 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Uses `@base-ui/react/radio` + `@base-ui/react/radio-group`; checked state is driven by `data-checked` attribute (base-ui convention), NOT `:checked` pseudo-class.
+- `RadioGroupItem` renders `RadioPrimitive.Indicator` internally (not separately exported); the white dot is an absolutely-positioned `<span>`, not an SVG.
+- Extended tap target via `after:-inset-x-3 -inset-y-2` (pseudo-element); do not add `overflow-hidden` to RadioGroupItem or the tap area collapses.
+- `aria-invalid:aria-checked:border-primary` overrides destructive border when the item is both invalid AND checked.
+- `dark:bg-input/30` gives dark-mode background before selection; `dark:data-checked:bg-primary` fills on check.
+- Used only in editor section editors (no public renderer usage).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Adding `overflow-hidden` to `RadioGroupItem` will clip the `after:` pseudo-element tap-target extension, reducing the effective click area to 16×16px.
+- The indicator dot is positioned with `absolute top-1/2 left-1/2 -translate-*`; the parent `RadioPrimitive.Root` must remain `relative` (it is, via `relative` in className) — removing it breaks dot placement.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -79,6 +96,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests. Manual check: open ButtonEditor or DividerSelector in the editor and verify checked state fills circle with primary colour, unchecked shows border only, and disabled state reduces opacity.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

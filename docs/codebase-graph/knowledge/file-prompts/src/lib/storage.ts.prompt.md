@@ -48,7 +48,7 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with <- src/components/public/CookieConsent.tsx (medium) — reads and writes localStorage key 'cookie_preferences' using getStorageItem/setStorageItem
 <!-- AUTO:END shared_state -->
 </shared_state>
 

@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/lib/public/rich-text.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Provide richTextHtml() and toPlainText() to normalize subtitle/tagline fields that may contain Tiptap HTML or legacy inline markdown.",
+  "confidence": "verified",
+  "reviewed_hash": "51df91a3906e",
+  "symbols": {
+    "richTextHtml": {
+      "purpose": "Pass HTML values through unchanged; upgrade legacy plain-text/markdown values via parseSimpleMarkdown so bold/italic/links still render.",
+      "confidence": "verified"
+    },
+    "toPlainText": {
+      "purpose": "Strip HTML tags and inline markdown to plain text for SEO meta, OG tags, schema.org, and alt text; regex-based, no DOM required.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/rich-text.ts" language="ts" loc="39" blast_radius="high" current_hash="51df91a3906e" review_status="unreviewed">
+<file_context path="src/lib/public/rich-text.ts" language="ts" loc="39" blast_radius="high" current_hash="51df91a3906e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provide richTextHtml() and toPlainText() to normalize subtitle/tagline fields that may contain Tiptap HTML or legacy inline markdown.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +35,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] richTextHtml (line 14, exported) — Render helper for subtitle / tagline fields that now hold rich HTML from the RichTextEditor. [docstring]
-- [fn] toPlainText (line 25, exported) — Strip HTML tags and inline markdown down to plain text. [docstring]
+- [fn] richTextHtml (line 14, exported) — Pass HTML values through unchanged; upgrade legacy plain-text/markdown values via parseSimpleMarkdown so bold/italic/links still render. [verified]
+- [fn] toPlainText (line 25, exported) — Strip HTML tags and inline markdown to plain text for SEO meta, OG tags, schema.org, and alt text; regex-based, no DOM required. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -76,11 +85,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- richTextHtml() passes HTML values straight through (SafeHtml sanitizes downstream); it must never double-sanitize.
+- HTML detection uses HTML_TAG_RE (/<\/?[a-z][\s\S]*>/i); any string with an HTML tag is treated as rich HTML — legacy markdown containing a literal "<" that isn't a tag would be misclassified.
+- toPlainText() is regex-only (no DOM) — safe for static export and SSR; it handles the common HTML entities (&amp; &lt; &gt; &nbsp;) but not the full entity set.
+- toPlainText() is the canonical source for SEO meta/OG/schema.org text — all such fields must route through it to strip markup.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Line 6 (HTML_TAG_RE): The regex is intentionally broad; a plain-text subtitle containing something like "a < b" (comparison) will be detected as HTML and passed through as-is rather than markdown-upgraded. Low probability in practice but worth noting.
+- Lines 27–37 (toPlainText): Only decodes five HTML entities; encoded characters like &mdash; or &rsquo; will appear as literal entity strings in plain text output fed to SEO tags.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -89,6 +104,7 @@
 - src/lib/__tests__/rich-text.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Run: `npx vitest run src/lib/__tests__/rich-text.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/contexts/EditorLanguageContext.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Provide editor-side translation state and pure page-mutation helpers for reading and writing per-language content.",
+  "confidence": "verified",
+  "reviewed_hash": "88c7d4fd5cb6",
+  "symbols": {
+    "EditorLanguageProvider": {
+      "purpose": "Context provider holding current editor language and memoised mutation callbacks; no localStorage persistence.",
+      "confidence": "verified"
+    },
+    "useEditorLanguage": {
+      "purpose": "Hook that returns EditorLanguageContextType; throws when used outside the provider.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/contexts/EditorLanguageContext.tsx" language="tsx" loc="215" blast_radius="high" current_hash="88c7d4fd5cb6" review_status="unreviewed">
+<file_context path="src/contexts/EditorLanguageContext.tsx" language="tsx" loc="215" blast_radius="high" current_hash="88c7d4fd5cb6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provide editor-side translation state and pure page-mutation helpers for reading and writing per-language content.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +35,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] EditorLanguageProvider (line 50, exported) — (purpose not filled) [heuristic]
-- [fn] useEditorLanguage (line 208, exported) — (purpose not filled) [heuristic]
+- [fn] EditorLanguageProvider (line 50, exported) — Context provider holding current editor language and memoised mutation callbacks; no localStorage persistence. [verified]
+- [fn] useEditorLanguage (line 208, exported) — Hook that returns EditorLanguageContextType; throws when used outside the provider. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -81,11 +90,18 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- All mutation functions (`updateTranslation`, `updateSectionTranslation`, `copyFromDefault`) are pure — they return a new Page and never mutate; callers are responsible for persisting the result.
+- On the default language (`isDefaultLanguage === true`), all reads go directly to top-level page fields and all writes update those fields — translations[defaultLanguage] is never written.
+- `getTranslatedValue` / `getTranslatedSectionContent` always fall back to the default-language value when the translation key is missing — UI never shows undefined for a known field.
+- `TRANSLATABLE_PAGE_FIELDS` is the authoritative list of page-level fields with per-language translations; it must mirror `translationSchema` in the schemas module.
+- No localStorage or URL persistence — language state resets to `defaultLanguage` prop on provider remount (e.g. page navigation).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- `copyFromDefault` (lines 144–175) copies entire section content objects into the translation store; for sections with large binary-ish blobs this could balloon `page.translations` — consider field-allowlisting for new section types.
+- Adding a new translatable page field requires updating `TRANSLATABLE_PAGE_FIELDS` (line 8) AND `translationSchema` to keep them in sync; mismatches cause silent gaps in `copyFromDefault`.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -102,6 +118,7 @@
 - src/contexts/__tests__/EditorLanguageContext.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run src/contexts/__tests__/EditorLanguageContext.test.tsx src/components/editor/panels/__tests__/LanguageEditor.test.tsx src/components/editor/panels/__tests__/LanguageSelectorInline.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

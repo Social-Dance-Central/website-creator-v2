@@ -4,7 +4,7 @@
 > and **unreviewed** when no agent has verified it yet. Re-verify a file's `.prompt.md` semantics, then stamp it:
 > `npm run graph:build -- --stamp <path…>`. CI fails when counts exceed `ratchet.json`.
 
-**1** verified · **0** stale (allowed 0) · **476** unreviewed (allowed 476) · 477 files total
+**48** verified · **0** stale (allowed 0) · **429** unreviewed (allowed 476) · 477 files total
 
 ## Stale
 
@@ -20,33 +20,24 @@
 - scripts/graphlib/prompts.ts
 - scripts/graphlib/scan.ts
 - scripts/graphlib/shared-state.ts
-- scripts/graphlib/structural.ts
-- scripts/graphlib/types.ts
 - scripts/graphlib/validate.ts
 - scripts/new-section.ts
 - server/shared/__tests__/github-auth.test.ts
 - server/shared/__tests__/r2-media-extended.test.ts
 - server/shared/__tests__/r2-media.test.ts
-- server/shared/color-tokens.ts
 - server/shared/env.ts
 - server/shared/github-auth.ts
 - server/shared/page-adapter.ts
-- server/shared/r2-media.ts
-- server/shared/types.ts
 - server/test/supabase-mock.ts
 - server/web/__tests__/index.test.ts
-- server/web/config/env.ts
 - server/web/index.ts
 - server/web/lib/__tests__/html-utils.test.ts
 - server/web/lib/html-utils.ts
 - server/web/middleware/__tests__/auth.test.ts
 - server/web/middleware/__tests__/authorize.test.ts
-- server/web/middleware/auth.ts
 - server/web/middleware/authorize.ts
 - server/web/middleware/error-handler.ts
-- server/web/middleware/rate-limit.ts
 - server/web/middleware/request-id.ts
-- server/web/middleware/validate.ts
 - server/web/routes/__tests__/exports.test.ts
 - server/web/routes/__tests__/forms.test.ts
 - server/web/routes/__tests__/github.test.ts
@@ -59,7 +50,6 @@
 - server/web/routes/media.ts
 - server/worker/__tests__/index.test.ts
 - server/worker/config/env.ts
-- server/worker/index.ts
 - server/worker/jobs/__tests__/generate-export.test.ts
 - server/worker/jobs/__tests__/push-to-github.test.ts
 - server/worker/jobs/__tests__/transcode-video.test.ts
@@ -194,14 +184,11 @@
 - src/components/editor/shared/__tests__/NavigationModeSelector.test.tsx
 - src/components/editor/shared/__tests__/RichTextEditor.test.tsx
 - src/components/editor/shared/__tests__/VideoUpload.test.tsx
-- src/components/editor/shared/ColorField.tsx
 - src/components/editor/shared/ColorPickerPopover.tsx
 - src/components/editor/shared/DividerSelector.tsx
-- src/components/editor/shared/ImageUpload.tsx
 - src/components/editor/shared/KineticDecor.tsx
 - src/components/editor/shared/NavigationModeSelector.tsx
 - src/components/editor/shared/PanelSection.tsx
-- src/components/editor/shared/RichTextEditor.tsx
 - src/components/editor/shared/SectionBackgroundEditor.tsx
 - src/components/editor/shared/VideoUpload.tsx
 - src/components/public/__tests__/BottomCTA.test.tsx
@@ -226,7 +213,6 @@
 - src/components/public/BottomCTA.tsx
 - src/components/public/CardGridRow.tsx
 - src/components/public/CardSpanHandle.tsx
-- src/components/public/CookieConsent.tsx
 - src/components/public/FallbackVideo.tsx
 - src/components/public/FloatingCTA.tsx
 - src/components/public/FloatingLanguageSwitcher.tsx
@@ -251,11 +237,7 @@
 - src/components/public/navigation/__tests__/NavigationHeader.coverage.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.extra.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.test.tsx
-- src/components/public/navigation/LanguageSwitcher.tsx
 - src/components/public/navigation/MobileMenu.tsx
-- src/components/public/navigation/NavigationHeader.tsx
-- src/components/public/PreviewDocumentContext.tsx
-- src/components/public/PreviewNavContext.tsx
 - src/components/public/PublicLanding.tsx
 - src/components/public/PublicLanguageContext.tsx
 - src/components/public/ScrollIndicator.tsx
@@ -311,33 +293,16 @@
 - src/components/public/sections/VideoSection.tsx
 - src/components/public/SectionWrapper.tsx
 - src/components/shared/__tests__/SafeHtml.test.tsx
-- src/components/shared/LoadingScreen.tsx
-- src/components/shared/rich-text-classes.ts
-- src/components/shared/RichButtonLabel.tsx
-- src/components/shared/RichTextContent.tsx
-- src/components/shared/SafeHtml.tsx
-- src/components/ui/accordion.tsx
-- src/components/ui/alert-dialog.tsx
 - src/components/ui/alert.tsx
-- src/components/ui/badge.tsx
-- src/components/ui/button.tsx
-- src/components/ui/card.tsx
 - src/components/ui/checkbox.tsx
 - src/components/ui/collapsible.tsx
 - src/components/ui/dialog.tsx
 - src/components/ui/dropdown-menu.tsx
-- src/components/ui/input.tsx
-- src/components/ui/label.tsx
 - src/components/ui/popover.tsx
-- src/components/ui/radio-group.tsx
 - src/components/ui/resizable.tsx
 - src/components/ui/scroll-area.tsx
-- src/components/ui/select.tsx
 - src/components/ui/separator.tsx
 - src/components/ui/sheet.tsx
-- src/components/ui/switch.tsx
-- src/components/ui/tabs.tsx
-- src/components/ui/textarea.tsx
 - src/components/ui/toggle-group.tsx
 - src/components/ui/toggle.tsx
 - src/components/ui/tooltip.tsx
@@ -347,9 +312,7 @@
 - src/constants/index.ts
 - src/constants/limits.ts
 - src/constants/navigation.ts
-- src/constants/section-types.ts
 - src/contexts/__tests__/EditorLanguageContext.test.tsx
-- src/contexts/EditorLanguageContext.tsx
 - src/contexts/PreviewViewportContext.tsx
 - src/hooks/editor/__tests__/use-auto-backup.coverage.test.ts
 - src/hooks/editor/__tests__/use-auto-backup.test.ts
@@ -375,7 +338,6 @@
 - src/hooks/public/__tests__/use-video-fallback.test.ts
 - src/hooks/public/use-cta-handlers.ts
 - src/hooks/public/use-document-head.ts
-- src/hooks/public/use-effective-colors.ts
 - src/hooks/public/use-hash-scroll.ts
 - src/hooks/public/use-public-language.ts
 - src/hooks/public/use-public-styles.ts
@@ -402,9 +364,7 @@
 - src/lib/__tests__/v1-page-import.test.ts
 - src/lib/backup.ts
 - src/lib/errors.ts
-- src/lib/logger.ts
 - src/lib/markdown.ts
-- src/lib/media-upload.ts
 - src/lib/media/__tests__/external-media-urls.test.ts
 - src/lib/media/external-media-urls.ts
 - src/lib/public/__tests__/cta-link.test.ts
@@ -419,21 +379,15 @@
 - src/lib/public/__tests__/ui-strings.test.ts
 - src/lib/public/__tests__/url-utils.test.ts
 - src/lib/public/branding-defaults.ts
-- src/lib/public/cta-link.ts
 - src/lib/public/decode-entities.ts
 - src/lib/public/icon-utils.ts
-- src/lib/public/LanguageFlag.tsx
-- src/lib/public/languages.ts
 - src/lib/public/pricing-layout.ts
-- src/lib/public/rich-text.ts
 - src/lib/public/section-navigation.ts
-- src/lib/public/simple-markdown.ts
 - src/lib/public/theme-vars.ts
 - src/lib/public/title-heading.ts
 - src/lib/public/ui-strings.ts
 - src/lib/public/url-utils.ts
 - src/lib/sanitize.ts
-- src/lib/section-layout-matrix.ts
 - src/lib/section-transfer.ts
 - src/lib/site-name.ts
 - src/lib/slug.ts
@@ -445,7 +399,6 @@
 - src/lib/supabase/adapters.ts
 - src/lib/supabase/client.ts
 - src/lib/supabase/queries.ts
-- src/lib/utils.ts
 - src/lib/v1-import.ts
 - src/lib/v1-page-import.ts
 - src/main.tsx
@@ -491,7 +444,27 @@
 
 ## Orphaned META.symbols entries (symbol no longer in scan)
 
-(none)
+- src/components/public/navigation/LanguageSwitcher.tsx :: LanguageSwitcherStyle
+- src/components/public/navigation/NavigationHeader.tsx :: NavItem
+- src/components/shared/rich-text-classes.ts :: richTextContentClass
+- src/components/ui/badge.tsx :: badgeVariants
+- src/components/ui/button.tsx :: buttonVariants
+- src/components/ui/select.tsx :: Select
+- src/components/ui/tabs.tsx :: tabsListVariants
+- src/constants/section-types.ts :: SECTION_CATEGORY
+- src/constants/section-types.ts :: SECTION_TYPE
+- src/constants/section-types.ts :: SECTION_TYPES
+- src/constants/section-types.ts :: SECTION_TYPES_BY_CATEGORY
+- src/constants/section-types.ts :: SectionTypeConfig
+- src/constants/section-types.ts :: SectionTypeValue
+- src/lib/logger.ts :: logger
+- src/lib/public/cta-link.ts :: CtaAnchorProps
+- src/lib/public/cta-link.ts :: ResolvedCtaLink
+- src/lib/public/languages.ts :: Language
+- src/lib/public/languages.ts :: SUPPORTED_LANGUAGES
+- src/lib/section-layout-matrix.ts :: ALLOWED_LAYOUTS
+- src/lib/section-layout-matrix.ts :: ALL_LAYOUTS
+- src/lib/section-layout-matrix.ts :: CARD_GRID_COLUMNS
 
 ## edge_overrides that matched no edge
 

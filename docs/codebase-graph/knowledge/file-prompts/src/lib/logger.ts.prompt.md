@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/lib/logger.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Expose a structured console logger that gates debug output to DEV mode and formats all levels as [LEVEL] message {context}.",
+  "confidence": "verified",
+  "reviewed_hash": "c3a020635d18",
+  "symbols": {
+    "logger": {
+      "purpose": "Singleton object with debug/info/warn/error methods; debug is suppressed outside import.meta.env.DEV.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/logger.ts" language="ts" loc="31" blast_radius="high" current_hash="c3a020635d18" review_status="unreviewed">
+<file_context path="src/lib/logger.ts" language="ts" loc="31" blast_radius="high" current_hash="c3a020635d18" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Expose a structured console logger that gates debug output to DEV mode and formats all levels as [LEVEL] message {context}.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -91,11 +96,15 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `logger.debug` is stripped to a no-op in production builds (gated on `import.meta.env.DEV`); `info`, `warn`, and `error` always emit — do not use `debug` for messages that operators need in production.
+- All levels format as `[LEVEL] message {"key":"val"}` via `formatMessage` — the shape is relied on by any log-scraping tooling; do not change the bracket/space format.
+- This file imports nothing and exports only `logger` — keep it a leaf module.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- `formatMessage` is not exported and is implicitly tested only via `logger.*` — if extracted or renamed, update the test file `src/lib/__tests__/logger.test.ts`.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -104,6 +113,7 @@
 - src/lib/__tests__/logger.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run src/lib/__tests__/logger.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

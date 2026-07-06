@@ -4,21 +4,46 @@
 ```json
 {
   "path": "src/constants/section-types.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Define the canonical section-type registry (enum, config list, category map) that drives renderer↔editor dispatch and the Add Section dialog.",
+  "confidence": "verified",
+  "reviewed_hash": "88b398994bcc",
+  "symbols": {
+    "SECTION_CATEGORY": {
+      "purpose": "Const-enum of the six section categories (content/media/venue/commerce/embed/layout).",
+      "confidence": "verified"
+    },
+    "SECTION_TYPE": {
+      "purpose": "Const-enum of all valid section type string values.",
+      "confidence": "verified"
+    },
+    "SECTION_TYPES": {
+      "purpose": "Ordered list of all SectionTypeConfig entries used by the Add Section dialog and editor registry.",
+      "confidence": "verified"
+    },
+    "SECTION_TYPES_BY_CATEGORY": {
+      "purpose": "SECTION_TYPES grouped by category string for category-grouped UI rendering.",
+      "confidence": "verified"
+    },
+    "SectionTypeConfig": {
+      "purpose": "Shape of each section registry entry: value, label, icon, description, category.",
+      "confidence": "verified"
+    },
+    "SectionTypeValue": {
+      "purpose": "Union type derived from SECTION_TYPE values.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/section-types.ts" language="ts" loc="80" blast_radius="high" current_hash="88b398994bcc" review_status="unreviewed">
+<file_context path="src/constants/section-types.ts" language="ts" loc="80" blast_radius="high" current_hash="88b398994bcc" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Define the canonical section-type registry (enum, config list, category map) that drives renderer↔editor dispatch and the Add Section dialog.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -58,11 +83,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Adding a section type requires ALL FOUR of: (1) a new key in `SECTION_TYPE`, (2) a `SectionTypeConfig` entry in `SECTION_TYPES`, (3) a renderer case in `SectionRenderer.tsx`, and (4) an editor case in `SectionEditorRegistry.tsx` — omitting any one causes a silent no-op or runtime crash.
+- `SectionTypeValue` is a derived union; it must not be declared manually — it auto-widens when `SECTION_TYPE` grows.
+- `SECTION_TYPES_BY_CATEGORY` is computed at module load time; its keys are the string values of `SECTION_CATEGORY`, not the enum keys.
+- The `"hero"` type is categorized as `"layout"` and must not produce a second `<h1>` (uses synthetic Page + `titleAs` prop in its renderer).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Removing or renaming a `SECTION_TYPE` value is a breaking data migration — existing pages in the DB store the string value; a rename orphans those sections.
+- `SECTION_TYPES` order controls Add Section dialog display order — reordering changes user-facing UX.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -74,6 +105,7 @@
 - src/components/public/sections/__tests__/SectionRenderer.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run src/components/editor/section-editors/__tests__/SectionEditorRegistry.test.tsx src/components/public/sections/__tests__/SectionRenderer.test.tsx src/components/public/sections/__tests__/SectionRenderer.extra.test.tsx src/components/public/sections/__tests__/HeroBlockSection.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/shared/rich-text-classes.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Export the shared Tailwind-class string that styles Tiptap HTML output using theme CSS vars, restoring list markers and nested-list hierarchy that Tailwind Preflight strips.",
+  "confidence": "inferred",
+  "reviewed_hash": "15d5ae1ad724",
+  "symbols": {
+    "richTextContentClass": {
+      "purpose": "Tailwind arbitrary-property class string consumed by RichTextContent and hero layouts to apply theme-var-driven typography to Tiptap-generated HTML.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/shared/rich-text-classes.ts" language="ts" loc="23" blast_radius="high" current_hash="15d5ae1ad724" review_status="unreviewed">
+<file_context path="src/components/shared/rich-text-classes.ts" language="ts" loc="23" blast_radius="high" current_hash="15d5ae1ad724" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Export the shared Tailwind-class string that styles Tiptap HTML output using theme CSS vars, restoring list markers and nested-list hierarchy that Tailwind Preflight strips.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -56,11 +61,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- richTextContentClass uses CSS theme vars (--link-color, --heading-color, --border-color) via Tailwind's [color:var()] arbitrary syntax; these vars must be injected by the page's EffectiveColors/SectionWrapper system — omitting them silently loses link/heading color.
+- Nested list marker classes ([&_ul_ul]:list-[circle], [&_ul_ul_ul]:list-[square], [&_ol_ol]:list-[lower-alpha], [&_ol_ol_ol]:list-[lower-roman]) mirror the `.rich-text` rules in src/index.css; both sets must be kept in sync to avoid divergence between editor and public view.
+- Body text color is intentionally NOT set here (left to inherit), so caller-supplied color classes (subtitle_color, tagline color) take precedence.
+- The class string does NOT include `.rich-text` — that class is added by RichTextContent separately; the two together restore list markers stripped by Tailwind Preflight.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Adding new list-depth or element rules here must be mirrored in src/index.css `.rich-text` selector rules (and vice-versa) or editor and public renderers will diverge.
+- Hero layouts (CenteredLayout, LeftLayout, MinimalLayout, StackedLayout) import this directly alongside SafeHtml — if the class string ever uses classes that conflict with hero-level color overrides, hero text colors will break silently.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -69,6 +80,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests. Manual verification: author a rich-text field with nested lists (bullet > circle > square, ordered > lower-alpha > lower-roman), links, h1–h3, blockquotes, and images in the editor; confirm identical rendering on the public page and in export.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

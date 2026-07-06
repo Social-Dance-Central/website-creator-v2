@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/lib/utils.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Export the cn() class-name merge helper (clsx + tailwind-merge) used across all UI components.",
+  "confidence": "verified",
+  "reviewed_hash": "7c8c3dfc0cdd",
+  "symbols": {
+    "cn": {
+      "purpose": "Merge class name inputs with clsx then deduplicate Tailwind classes with tailwind-merge.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/utils.ts" language="ts" loc="7" blast_radius="high" current_hash="7c8c3dfc0cdd" review_status="unreviewed">
+<file_context path="src/lib/utils.ts" language="ts" loc="7" blast_radius="high" current_hash="7c8c3dfc0cdd" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Export the cn() class-name merge helper (clsx + tailwind-merge) used across all UI components.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] cn (line 4, exported) — (purpose not filled) [heuristic]
+- [fn] cn (line 4, exported) — Merge class name inputs with clsx then deduplicate Tailwind classes with tailwind-merge. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -91,6 +96,8 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- cn() is the canonical class-name merge utility; all UI components must use it rather than raw clsx or string concatenation to avoid Tailwind class-ordering conflicts.
+- Output is always a deduplicated, whitespace-normalized class string (tailwind-merge guarantee).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -104,6 +111,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- No dedicated test file; behaviour covered transitively by component tests. Manual check: import cn and verify conflicting classes (e.g. "p-2 p-4") collapse to the latter.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/ui/input.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Wrap @base-ui/react/input as a styled full-width text field with focus-ring, disabled, and aria-invalid states.",
+  "confidence": "verified",
+  "reviewed_hash": "5bfea978840f",
+  "symbols": {
+    "Input": {
+      "purpose": "Single text/file input; data-slot='input'; h-9, rounded-lg, muted bg, focus-visible ring-3, aria-invalid destructive ring; delegates all native input props including type.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/input.tsx" language="tsx" loc="21" blast_radius="high" current_hash="5bfea978840f" review_status="unreviewed">
+<file_context path="src/components/ui/input.tsx" language="tsx" loc="21" blast_radius="high" current_hash="5bfea978840f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Wrap @base-ui/react/input as a styled full-width text field with focus-ring, disabled, and aria-invalid states.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Input (line 6) — (purpose not filled) [heuristic]
+- [fn] Input (line 6) — Single text/file input; data-slot='input'; h-9, rounded-lg, muted bg, focus-visible ring-3, aria-invalid destructive ring; delegates all native input props including type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -92,11 +97,19 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Wraps `@base-ui/react/input` (InputPrimitive), not a raw `<input>`; primitive adds accessible value/change handling.
+- `data-slot="input"` is used by sibling-selector patterns in other components (e.g. Label `peer-disabled`).
+- `aria-invalid` drives destructive border/ring; callers set `aria-invalid` attribute — no `isInvalid` prop exists.
+- File input styling: `file:inline-flex file:h-6 file:border-0 file:bg-transparent` — only cosmetic; native file picker behaviour is unchanged.
+- `md:text-sm` prevents iOS zoom (base is `text-base` on mobile); do not lower base size below 16px equivalent.
+- Used across virtually every editor form field and some public section forms — changes have maximum blast radius.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- `text-base` (16px) on mobile is intentional to prevent iOS auto-zoom on focus; lowering to `text-sm` globally will cause iOS zoom on every form field across the entire app.
+- `@base-ui/react/input` is not a raw `<input>`; some native attributes (e.g. `size`) may behave differently — test file inputs and number inputs specifically.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -105,6 +118,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests. Manual check: verify focus ring (ring-3), disabled state (cursor-not-allowed, opacity-50), and aria-invalid destructive styles in any editor panel (e.g. SEOPanel title field); also check file input styling in ImageUpload.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

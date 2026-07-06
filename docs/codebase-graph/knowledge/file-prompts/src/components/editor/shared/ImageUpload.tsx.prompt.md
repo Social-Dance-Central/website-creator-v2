@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/shared/ImageUpload.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a two-tab (file upload / URL paste) image picker that calls uploadImage via src/lib/media-upload and notifies the parent via onChange.",
+  "confidence": "verified",
+  "reviewed_hash": "a57464d00714",
+  "symbols": {
+    "ImageUpload": {
+      "purpose": "Editor image field: shows a preview + remove button when value is set; otherwise shows Upload/URL tabs; calls uploadImage(file, 'pages/<pageId>') on file select or commits trimmed URL on Enter/button click.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ImageUpload.tsx" language="tsx" loc="111" blast_radius="high" current_hash="a57464d00714" review_status="unreviewed">
+<file_context path="src/components/editor/shared/ImageUpload.tsx" language="tsx" loc="111" blast_radius="high" current_hash="a57464d00714" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a two-tab (file upload / URL paste) image picker that calls uploadImage via src/lib/media-upload and notifies the parent via onChange.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ImageUpload (line 17, exported) — (purpose not filled) [heuristic]
+- [fn] ImageUpload (line 17, exported) — Editor image field: shows a preview + remove button when value is set; otherwise shows Upload/URL tabs; calls uploadImage(file, 'pages/<pageId>') on file select or commits trimmed URL on Enter/button click. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -80,11 +85,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `onChange("")` is the contract for removal — callers must treat empty string as "no image".
+- Upload path is `pages/<pageId>` when `pageId` is provided, `uploads` otherwise; never change the path template without auditing all callers that expect the `pages/` prefix for media isolation.
+- File input is reset (`event.target.value = ""`) after every upload attempt (success or error) so the same file can be re-uploaded.
+- URL tab commits the raw trimmed string without validation — callers are responsible for handling non-image URLs.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 21–36: upload errors are logged via `logger.error` but not surfaced to the user (no toast). The spinner disappears silently on failure — consider whether callers need error feedback.
+- Line 42: URL tab accepts any non-empty trimmed string as a valid image URL — no format or reachability check. External URLs are accepted as-is; CSP on production blocks some external resources.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -93,6 +104,9 @@
 - src/components/editor/shared/__tests__/ImageUpload.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run src/components/editor/shared/__tests__/ImageUpload.test.tsx`
+
+Tests cover: empty state (Upload/URL tabs, label, format hint), URL tab (input, Enter, empty guard), preview state (img shown, tabs hidden, remove), file upload (uploadImage called with correct path, onChange called with URL). Upload error path (logger.error, no toast) is not tested.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

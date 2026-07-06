@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/color-tokens.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Declare the single-source-of-truth color-token registry mapping EffectiveColors properties to DB columns and SDC_DEFAULTS keys.",
+  "confidence": "verified",
+  "reviewed_hash": "749e36d77b82",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +14,14 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/color-tokens.ts" language="ts" loc="65" blast_radius="high" current_hash="749e36d77b82" review_status="unreviewed">
+<file_context path="server/shared/color-tokens.ts" language="ts" loc="65" blast_radius="high" current_hash="749e36d77b82" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Declare the single-source-of-truth color-token registry mapping EffectiveColors properties to DB columns and SDC_DEFAULTS keys.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Intentionally dependency-free so it is importable from both the Vite (src/) build via the `@shared` alias and the NodeNext (server/) build via a relative `.js` import. Never import SDC_DEFAULTS here — the `def` string is validated at the point of use in the editor hook.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -55,6 +56,11 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Every `ColorTokenDescriptor` entry requires all three of `eff` (camelCase EffectiveColors key), `db` (DB column / settings-jsonb key in `color_*` form), and `def` (key into `SDC_DEFAULTS.colors`). `fb` is optional fallback chain.
+- `COLOR_TOKENS` is declared `as const satisfies readonly ColorTokenDescriptor[]` — TypeScript enforces the descriptor shape at compile time; do not weaken to a plain array.
+- `COLOR_DB_KEYS` is derived via `.map(t => t.db)` and is the canonical list used by read/write adapters — it must stay in sync automatically (do not maintain a separate copy).
+- This file must remain free of any imports (pure data) so both build targets (Vite `@shared` alias and NodeNext relative import) can consume it without cross-target side effects.
+- Adding a new token requires: one entry here + one default value in `SDC_DEFAULTS.colors` + one line in `buildThemeVars` if a dedicated CSS variable is needed.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -68,6 +74,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+NO TESTS COVER THIS FILE directly. Manual verification: add a token entry, run `npx tsc --noEmit` from the repo root to confirm the `satisfies` constraint compiles, then check that `use-effective-colors.ts` and `page-adapter.ts` pick up the new key without manual edits (they iterate `COLOR_TOKENS`).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

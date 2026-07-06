@@ -4,21 +4,50 @@
 ```json
 {
   "path": "src/lib/public/cta-link.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Resolve CTA/nav action types and targets into real <a href> anchor props, intercepting clicks in the editor preview.",
+  "confidence": "verified",
+  "reviewed_hash": "15b2b4d7ab33",
+  "symbols": {
+    "buildCtaAnchorProps": {
+      "purpose": "Pure function building spreadable <a> props; intercepts scroll/internal-page clicks inside the editor preview.",
+      "confidence": "verified"
+    },
+    "CtaAnchorProps": {
+      "purpose": "Spreadable props for an <a> element: href, optional target/rel, optional onClick.",
+      "confidence": "verified"
+    },
+    "isExternalHref": {
+      "purpose": "Return true if href starts with http://, https://, or //.",
+      "confidence": "verified"
+    },
+    "resolveCtaLink": {
+      "purpose": "Map a CTA type+target pair to a ResolvedCtaLink; returns null for empty or unsafe targets.",
+      "confidence": "verified"
+    },
+    "ResolvedCtaLink": {
+      "purpose": "Discriminated union describing the resolved link kind: scroll, internal-page, or external.",
+      "confidence": "verified"
+    },
+    "resolveInheritedCta": {
+      "purpose": "Resolve secondary CTA (bottom/floating) by inheriting type+target from the primary CTA when own-target is blank.",
+      "confidence": "verified"
+    },
+    "useCtaAnchorProps": {
+      "purpose": "Hook wrapping buildCtaAnchorProps that reads preview context automatically.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/cta-link.ts" language="ts" loc="168" blast_radius="high" current_hash="15b2b4d7ab33" review_status="unreviewed">
+<file_context path="src/lib/public/cta-link.ts" language="ts" loc="168" blast_radius="high" current_hash="15b2b4d7ab33" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Resolve CTA/nav action types and targets into real <a href> anchor props, intercepting clicks in the editor preview.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,11 +55,11 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isExternalHref (line 37) — (purpose not filled) [heuristic]
-- [fn] resolveCtaLink (line 51, exported) — Map a CTA action (`type` + `target`) to a concrete link destination. [docstring]
-- [fn] resolveInheritedCta (line 93, exported) — Resolve the effective CTA action for a secondary CTA (bottom / floating) that inherits from the main CTA. [docstring]
-- [fn] buildCtaAnchorProps (line 121, exported) — Build spreadable `<a>` props for a CTA destination. [docstring]
-- [fn] useCtaAnchorProps (line 159, exported) — Hook form of {@link buildCtaAnchorProps} for single-use components. [docstring]
+- [fn] isExternalHref (line 37) — Return true if href starts with http://, https://, or //. [verified]
+- [fn] resolveCtaLink (line 51, exported) — Map a CTA type+target pair to a ResolvedCtaLink; returns null for empty or unsafe targets. [verified]
+- [fn] resolveInheritedCta (line 93, exported) — Resolve secondary CTA (bottom/floating) by inheriting type+target from the primary CTA when own-target is blank. [verified]
+- [fn] buildCtaAnchorProps (line 121, exported) — Pure function building spreadable <a> props; intercepts scroll/internal-page clicks inside the editor preview. [verified]
+- [fn] useCtaAnchorProps (line 159, exported) — Hook wrapping buildCtaAnchorProps that reads preview context automatically. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -90,11 +119,20 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- All CTAs must render as real <a href> anchors so they work on the published site with zero JS.
+- Scroll targets use root-anchored hrefs (/#section-<id>) so they function correctly when triggered from a sub-page (navigates home then use-hash-scroll finishes the scroll on load).
+- "page"-mode sections with a page_slug override scroll resolution and produce an internal-page link instead.
+- In editor preview (previewNavigate non-null), scroll and internal-page clicks are intercepted via onClick; external/WhatsApp links keep native new-tab behaviour even inside the preview.
+- resolveInheritedCta inherits type AND target together — never mixes the type of one CTA with the target of another.
+- resolveCtaLink returns null for empty/unsafe targets (javascript:, data:, whitespace-only); callers must handle null by rendering an inert fallback.
+- buildCtaAnchorProps is pure (no hooks) — safe to call inside .map() loops; useCtaAnchorProps is the hook convenience wrapper.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 58–68: scroll-type resolution depends on sections array being passed correctly; omitting it (default []) means "page"-mode section targets will always fall through to in-page anchor behaviour instead of internal-page navigation.
+- Lines 77–83: internalPathSlug() determines whether a target is treated as an internal path or external URL — its logic is an indirect dep; changes there change CTA routing without touching this file.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -103,6 +141,7 @@
 - src/lib/public/__tests__/cta-link.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Run: `npx vitest run src/lib/public/__tests__/cta-link.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

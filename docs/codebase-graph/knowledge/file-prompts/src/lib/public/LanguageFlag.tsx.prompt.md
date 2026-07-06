@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/lib/public/LanguageFlag.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a language flag as either an inline <img> (when flagImage is set) or an emoji <span>, falling back to a globe emoji for undefined language.",
+  "confidence": "verified",
+  "reviewed_hash": "f602a93ced81",
+  "symbols": {
+    "LanguageFlag": {
+      "purpose": "Display a language flag image or emoji given a Language object; renders globe emoji when language is undefined.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/LanguageFlag.tsx" language="tsx" loc="29" blast_radius="high" current_hash="f602a93ced81" review_status="unreviewed">
+<file_context path="src/lib/public/LanguageFlag.tsx" language="tsx" loc="29" blast_radius="high" current_hash="f602a93ced81" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a language flag as either an inline <img> (when flagImage is set) or an emoji <span>, falling back to a globe emoji for undefined language.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] LanguageFlag (line 7, exported) — Renders a language flag — either as an inline image (for languages with flagImage) or as an emoji character (default). [docstring]
+- [fn] LanguageFlag (line 7, exported) — Display a language flag image or emoji given a Language object; renders globe emoji when language is undefined. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -64,6 +69,9 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- When language is undefined, renders a globe emoji span (not null/empty) — callers can always render this component without a null guard.
+- flagImage path takes precedence over the emoji flag; the <img> is always inline-block with 1em square dimensions to align with surrounding text.
+- The img alt text is always "<language.name> flag" — changing the pattern would affect screen-reader output across editor and public language switchers.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -77,6 +85,7 @@
 - src/lib/public/__tests__/LanguageFlag.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Run: `npx vitest run src/lib/public/__tests__/LanguageFlag.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -4,21 +4,34 @@
 ```json
 {
   "path": "src/lib/public/languages.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Declare the Language interface and SUPPORTED_LANGUAGES registry (ISO 639-1 codes, names, flags) for multi-language page support.",
+  "confidence": "verified",
+  "reviewed_hash": "9c41d6c4223c",
+  "symbols": {
+    "getLanguageByCode": {
+      "purpose": "Look up a Language by its ISO 639-1 code; returns undefined if not found.",
+      "confidence": "verified"
+    },
+    "Language": {
+      "purpose": "Interface describing a supported language: ISO code, display name, native name, emoji flag, and optional flagImage path.",
+      "confidence": "verified"
+    },
+    "SUPPORTED_LANGUAGES": {
+      "purpose": "Static registry of ~45 languages curated for international dance communities.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/languages.ts" language="ts" loc="70" blast_radius="high" current_hash="9c41d6c4223c" review_status="unreviewed">
+<file_context path="src/lib/public/languages.ts" language="ts" loc="70" blast_radius="high" current_hash="9c41d6c4223c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Declare the Language interface and SUPPORTED_LANGUAGES registry (ISO 639-1 codes, names, flags) for multi-language page support.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +39,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getLanguageByCode (line 67, exported) — (purpose not filled) [heuristic]
+- [fn] getLanguageByCode (line 67, exported) — Look up a Language by its ISO 639-1 code; returns undefined if not found. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -65,11 +78,16 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- All codes are ISO 639-1 (2-letter); getLanguageByCode returns undefined for unrecognised codes — callers must handle this.
+- Languages with sub-national flags that lack a standard emoji (e.g. Catalan) use flagImage pointing to a file under /branding/; the emoji flag field is still required but acts as a fallback.
+- SUPPORTED_LANGUAGES is a static array (not a Map); getLanguageByCode is O(n) linear scan — fine at ~45 entries.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Line 24 (Catalan): flagImage: "/branding/flag-ca.png" — this static asset must exist at that path in the public dir; removing or renaming it breaks the Catalan flag display without a compile error.
+- Basque (eu) uses the Spanish flag emoji (🇪🇸) which may be politically contentious; same for Tamil (ta) sharing the Indian flag with Hindi.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -79,6 +97,7 @@
 - src/lib/public/__tests__/languages.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Run: `npx vitest run src/lib/public/__tests__/languages.test.ts src/lib/public/__tests__/LanguageFlag.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

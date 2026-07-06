@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/lib/public/simple-markdown.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Convert a subset of Markdown (bold, italic, links, newlines) to sanitized HTML for section descriptions and CTA labels.",
+  "confidence": "verified",
+  "reviewed_hash": "7ce4fbd11181",
+  "symbols": {
+    "parseInlineLabel": {
+      "purpose": "Parse only **bold** and *italic* for CTA/button labels; omits link and newline support to avoid nested <a> inside <a>.",
+      "confidence": "verified"
+    },
+    "parseSimpleMarkdown": {
+      "purpose": "Parse **bold**, *italic*, [link](url), and newlines to HTML; HTML-escapes input first, then passes through sanitizeStrict.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/simple-markdown.ts" language="ts" loc="52" blast_radius="high" current_hash="7ce4fbd11181" review_status="unreviewed">
+<file_context path="src/lib/public/simple-markdown.ts" language="ts" loc="52" blast_radius="high" current_hash="7ce4fbd11181" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Convert a subset of Markdown (bold, italic, links, newlines) to sanitized HTML for section descriptions and CTA labels.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +35,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] parseSimpleMarkdown (line 8, exported) — Simple markdown parser for section descriptions. [docstring]
-- [fn] parseInlineLabel (line 37, exported) — Inline-emphasis parser for CTA / button labels. [docstring]
+- [fn] parseSimpleMarkdown (line 8, exported) — Parse **bold**, *italic*, [link](url), and newlines to HTML; HTML-escapes input first, then passes through sanitizeStrict. [verified]
+- [fn] parseInlineLabel (line 37, exported) — Parse only **bold** and *italic* for CTA/button labels; omits link and newline support to avoid nested <a> inside <a>. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -78,11 +87,18 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Both functions HTML-escape (&, <, >) before injecting any tags — XSS via user-supplied text is blocked at the source level.
+- sanitizeStrict is called last to enforce an allowlist of safe tags; the output is always sanitized HTML, never raw user text.
+- parseInlineLabel intentionally omits link and newline support — it is used inside <a> elements and a nested <a> would be invalid HTML.
+- Bold must be processed before italic (** before *) to prevent partial matches consuming asterisks from bold syntax.
+- parseSimpleMarkdown links always open in a new tab (_blank + noopener noreferrer); this is hardcoded and not configurable.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 21–24 (link regex): the href value ($2) is embedded directly into the href attribute string before sanitizeStrict runs. If sanitizeStrict's allowlist permits arbitrary href values (e.g. javascript:), a crafted URL could survive. Verify sanitizeStrict strips unsafe protocols.
+- Lines 15–18 (entity escaping order): escaping must happen before bold/italic replacement; reversing the order would allow injecting unescaped HTML via crafted input like `**<script>**`.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -91,6 +107,7 @@
 - src/lib/__tests__/simple-markdown.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Run: `npx vitest run src/lib/__tests__/simple-markdown.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

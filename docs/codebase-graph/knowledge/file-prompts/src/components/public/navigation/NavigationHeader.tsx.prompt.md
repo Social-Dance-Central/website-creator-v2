@@ -4,29 +4,39 @@
 ```json
 {
   "path": "src/components/public/navigation/NavigationHeader.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the sticky navigation bar with logo, desktop/mobile nav tree, scroll-progress bar, and optional language switcher, handling both preview-iframe and published-site scroll contexts.",
+  "confidence": "verified",
+  "reviewed_hash": "b53becf7f22c",
+  "symbols": {
+    "NavigationHeader": {
+      "purpose": "Sticky nav component that builds a NavItem tree from sections via useMemo, tracks scroll progress via usePreviewDocument, and delegates mobile rendering to MobileMenu.",
+      "confidence": "verified"
+    },
+    "NavItem": {
+      "purpose": "Exported interface describing one navigation entry: id, label, scroll/page type, target, and optional children for submenus.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/NavigationHeader.tsx" language="tsx" loc="397" blast_radius="high" current_hash="b53becf7f22c" review_status="unreviewed">
+<file_context path="src/components/public/navigation/NavigationHeader.tsx" language="tsx" loc="397" blast_radius="high" current_hash="b53becf7f22c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the sticky navigation bar with logo, desktop/mobile nav tree, scroll-progress bar, and optional language switcher, handling both preview-iframe and published-site scroll contexts.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+navItems is built via useMemo purely from sections — no external state. Scroll tracking targets previewDoc (the iframe document in editor mode) not window, so the progress bar works in both contexts. MobileMenu is imported from the same navigation/ directory, creating a known circular import (NavigationHeader imports MobileMenu; MobileMenu imports NavigationHeader types/NavItem) — tracked in improvement plan.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] NavigationHeader (line 37, exported) — (purpose not filled) [heuristic]
+- [fn] NavigationHeader (line 37, exported) — Sticky nav component that builds a NavItem tree from sections via useMemo, tracks scroll progress via usePreviewDocument, and delegates mobile rendering to MobileMenu. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -75,11 +85,19 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- navItems is derived purely from sections via useMemo (lines 62–108); sections with show=false or navigation_mode="hidden" or isSpacerSection type are excluded.
+- Scroll listener attaches to previewDoc.defaultView ?? window (lines 113–138); always uses rAF-throttled updateProgress, never raw scroll handlers.
+- In preview mode, scroll nav items call goToSection (via scrollToSection) rather than following native anchors; handleNavClick calls e.preventDefault() for scroll items in preview (lines 158–168).
+- LanguageSwitcher is rendered twice in the DOM simultaneously — once in the desktop flex row and once in the mobile controls row — both conditional on languageSwitcherPosition="navbar" and enabledLanguages.length > 1.
+- NavItem.type="page" renders as Link (router) or preview button; type="scroll" renders as <a href="/#section-{id}">.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- KNOWN IMPORT CYCLE (tracked in improvement plan): NavigationHeader.tsx imports MobileMenu.tsx, and MobileMenu.tsx imports the NavItem type from NavigationHeader.tsx (see depended_on_by: MobileMenu imports NavigationHeader). Do not worsen this cycle; the fix is to extract NavItem into a separate types file.
+- Lines 318–348: logo click in non-preview uses window.location.pathname check to decide whether to scrollToTop or follow the router Link — this relies on the published site using "/" as the root path, which breaks if the app is hosted under a subpath.
+- Double-rAF in logo preview click (lines 320–323): `requestAnimationFrame(() => { requestAnimationFrame(...) })` is a workaround for navigation timing; fragile if router navigation latency changes.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -91,6 +109,8 @@
 - src/components/public/navigation/__tests__/NavigationHeader.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+npx vitest run src/components/public/navigation/__tests__/NavigationHeader.test.tsx src/components/public/navigation/__tests__/NavigationHeader.coverage.test.tsx src/components/public/navigation/__tests__/NavigationHeader.extra.test.tsx src/components/public/navigation/__tests__/MobileMenu.test.tsx
+Tests cover: visible/hidden/navigation_mode=hidden section filtering; logo text and img; mobile menu open/close toggle; language switcher presence/absence; page-type section Link rendering.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

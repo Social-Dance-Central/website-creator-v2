@@ -4,21 +4,66 @@
 ```json
 {
   "path": "src/lib/section-layout-matrix.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Define and enforce allowed layout combinations per section type, providing helpers for card-grid column counts, span logic, and layout validation.",
+  "confidence": "verified",
+  "reviewed_hash": "9d5f5da2d1d4",
+  "symbols": {
+    "ALL_LAYOUTS": {
+      "purpose": "Ordered array of all possible SectionLayout values.",
+      "confidence": "verified"
+    },
+    "ALLOWED_LAYOUTS": {
+      "purpose": "Per-section-type allowed layout arrays; single source of truth consumed by editor dropdown and validators.",
+      "confidence": "verified"
+    },
+    "CARD_GRID_COLUMNS": {
+      "purpose": "Constant map of card-grid layout keys to their cards-per-row count (2/3/4); single source of truth for renderers.",
+      "confidence": "verified"
+    },
+    "getAllowedLayouts": {
+      "purpose": "Return the allowed layouts for a section type, falling back to ALL_LAYOUTS for unknown types.",
+      "confidence": "verified"
+    },
+    "getCardGridColumns": {
+      "purpose": "Returns the cards-per-row count for a card-grid layout, or undefined if not a card-grid layout.",
+      "confidence": "verified"
+    },
+    "getCardSpan": {
+      "purpose": "Resolve how many grid slots a card occupies, clamped to the row column count; span-2 only valid for 3/4-up rows.",
+      "confidence": "verified"
+    },
+    "getDefaultLayout": {
+      "purpose": "Return the safest fallback layout for a section type ('card' when permitted, else first allowed).",
+      "confidence": "verified"
+    },
+    "isCardGridLayout": {
+      "purpose": "True if the layout is one of the side-by-side card variants (card-half/card-third/card-quarter).",
+      "confidence": "verified"
+    },
+    "isLayoutAllowed": {
+      "purpose": "Check whether a layout string is valid for a section type; permissive (true) for unknown types.",
+      "confidence": "verified"
+    },
+    "isSpacerSection": {
+      "purpose": "True for the 'empty' section type, the borderless spacer used for grid alignment.",
+      "confidence": "verified"
+    },
+    "supportsCardSpan": {
+      "purpose": "True if the layout is a card-grid type where cards are allowed to span 2 slots (3-up or 4-up).",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/section-layout-matrix.ts" language="ts" loc="156" blast_radius="high" current_hash="9d5f5da2d1d4" review_status="unreviewed">
+<file_context path="src/lib/section-layout-matrix.ts" language="ts" loc="156" blast_radius="high" current_hash="9d5f5da2d1d4" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Define and enforce allowed layout combinations per section type, providing helpers for card-grid column counts, span logic, and layout validation.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,14 +71,14 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getCardGridColumns (line 25, exported) — Returns the cards-per-row for a card-grid layout, or undefined if not one. [docstring]
-- [fn] isCardGridLayout (line 30, exported) — True for the side-by-side card layouts (card-half / card-third / card-quarter). [docstring]
-- [fn] getCardSpan (line 40, exported) — Resolves how many slots a card occupies in a card-grid row of `cols` columns. [docstring]
-- [fn] supportsCardSpan (line 46, exported) — True for card-grid layouts where a card is allowed to span 2 slots (3/4-up). [docstring]
-- [fn] isSpacerSection (line 110, exported) — True for the borderless, contentless spacer card used for grid alignment. [docstring]
-- [fn] isLayoutAllowed (line 129, exported) — Check if a layout is allowed for a given section type. [docstring]
-- [fn] getAllowedLayouts (line 144, exported) — Get allowed layouts for a section type. [docstring]
-- [fn] getDefaultLayout (line 152, exported) — Get the default (fallback) layout for a section type. [docstring]
+- [fn] getCardGridColumns (line 25, exported) — Returns the cards-per-row count for a card-grid layout, or undefined if not a card-grid layout. [verified]
+- [fn] isCardGridLayout (line 30, exported) — True if the layout is one of the side-by-side card variants (card-half/card-third/card-quarter). [verified]
+- [fn] getCardSpan (line 40, exported) — Resolve how many grid slots a card occupies, clamped to the row column count; span-2 only valid for 3/4-up rows. [verified]
+- [fn] supportsCardSpan (line 46, exported) — True if the layout is a card-grid type where cards are allowed to span 2 slots (3-up or 4-up). [verified]
+- [fn] isSpacerSection (line 110, exported) — True for the 'empty' section type, the borderless spacer used for grid alignment. [verified]
+- [fn] isLayoutAllowed (line 129, exported) — Check whether a layout string is valid for a section type; permissive (true) for unknown types. [verified]
+- [fn] getAllowedLayouts (line 144, exported) — Return the allowed layouts for a section type, falling back to ALL_LAYOUTS for unknown types. [verified]
+- [fn] getDefaultLayout (line 152, exported) — Return the safest fallback layout for a section type ('card' when permitted, else first allowed). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -75,11 +120,18 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- ALLOWED_LAYOUTS is the single source of truth for editor dropdown filtering and layout validation — do not duplicate per-section checks elsewhere.
+- CARD_GRID_COLUMNS is the single source of truth for cards-per-row; renderers must use getCardGridColumns/isCardGridLayout instead of hard-coded string comparisons.
+- getCardSpan clamps span to the column count; span-2 is a no-op in 2-up rows (col < 3 always returns 1).
+- isLayoutAllowed returns true for unknown section types (future-proof permissive behaviour); this is intentional.
+- getDefaultLayout prefers "card" and falls back to the first allowed layout, never returns a value outside the allowed set.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 68–107 (ALLOWED_LAYOUTS): Adding a new section type here without a matching entry in src/constants/section-types.ts will create an invisible mismatch; both must be updated together.
+- Lines 52–59 (NARROW_OK / WIDE_ONLY): shared readonly arrays — mutating them (e.g. via type assertion) would corrupt all consumers simultaneously.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -88,6 +140,7 @@
 - src/lib/__tests__/section-layout-matrix.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Run: `npx vitest run src/lib/__tests__/section-layout-matrix.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

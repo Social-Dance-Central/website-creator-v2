@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/ui/textarea.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Provide a styled native textarea with field-sizing-content auto-resize and project Tailwind tokens.",
+  "confidence": "verified",
+  "reviewed_hash": "55af53aae69c",
+  "symbols": {
+    "Textarea": {
+      "purpose": "Auto-sizing textarea with border, focus ring, disabled, and aria-invalid states; accepts all native textarea props.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/textarea.tsx" language="tsx" loc="19" blast_radius="high" current_hash="55af53aae69c" review_status="unreviewed">
+<file_context path="src/components/ui/textarea.tsx" language="tsx" loc="19" blast_radius="high" current_hash="55af53aae69c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provide a styled native textarea with field-sizing-content auto-resize and project Tailwind tokens.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Textarea (line 5) — (purpose not filled) [heuristic]
+- [fn] Textarea (line 5) — Auto-sizing textarea with border, focus ring, disabled, and aria-invalid states; accepts all native textarea props. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -81,11 +86,14 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Uses CSS `field-sizing-content` for auto-resize (no JS scroll-height calculation) — browser support is Chrome 123+/Firefox 129+; Safari as of 17.4; confirm polyfill strategy before targeting older browsers.
+- `min-h-16` sets the minimum height floor; removing it collapses the textarea to a single line when empty.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- `field-sizing-content` is a relatively new CSS property — if removed or unsupported the textarea will not auto-resize (affects HtmlBlockEditor, ScriptEditor, and other free-text editors).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -94,6 +102,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests. Manually verify auto-resize in HtmlBlockEditor or ScriptEditor by typing multiple lines; confirm disabled and aria-invalid visual states in CTAPanel/SEOPanel.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

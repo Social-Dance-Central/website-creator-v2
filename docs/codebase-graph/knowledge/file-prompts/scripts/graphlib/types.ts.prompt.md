@@ -4,9 +4,9 @@
 ```json
 {
   "path": "scripts/graphlib/types.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Define all shared TypeScript types and constants for the knowledge-graph layer (schema codebase-knowledge-graph/v1).",
+  "confidence": "verified",
+  "reviewed_hash": "66abb1267e2c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +14,14 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/types.ts" language="ts" loc="103" blast_radius="high" current_hash="66abb1267e2c" review_status="unreviewed">
+<file_context path="scripts/graphlib/types.ts" language="ts" loc="103" blast_radius="high" current_hash="66abb1267e2c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Define all shared TypeScript types and constants for the knowledge-graph layer (schema codebase-knowledge-graph/v1).
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Zero-dependency pure-types module consumed by every graphlib sub-module (scan, prompts, knowledge-emit, shared-state, validate). Node IDs follow the encoding: `path/to/file.ts` for files, `path/to/file.ts::Name` for declarations, `path/to/file.ts::METHOD /route` for endpoints.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -55,6 +56,10 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Node ID encoding is a hard contract: `file.ts` for files, `file.ts::Symbol` for declarations, `file.ts::METHOD /route` for endpoints, `file.ts::job:<queue>` for pg-boss jobs. All graphlib modules that produce or consume IDs must follow this scheme.
+- `SEMANTIC_SPAN_IDS` is a `const` tuple — its order and values determine which prompt-file spans survive a rebuild. Adding a span ID here requires corresponding builder support in knowledge-emit.ts; removing one silently discards existing agent content.
+- `Confidence` type must always include `"verified"` and `"inferred"` as the two agent-settable values; `"docstring"` and `"heuristic"` are scanner-assigned and must not be used by agents.
+- `PromptMeta.symbols` values are `{ purpose: string; confidence: Confidence }` objects OR the string shorthand accepted by the builder — keep both forms compatible.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -70,6 +75,8 @@
 - scripts/graphlib/__tests__/shared-state.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run scripts/graphlib/__tests__/prompts.test.ts scripts/graphlib/__tests__/scan.test.ts scripts/graphlib/__tests__/shared-state.test.ts`
+Types are exercised transitively through all three test suites — no direct type-import tests exist, but TypeScript compilation of any test file validates structural compatibility.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

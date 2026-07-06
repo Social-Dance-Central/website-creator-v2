@@ -4,21 +4,26 @@
 ```json
 {
   "path": "server/web/config/env.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Validate and freeze the web server's environment variables via Zod at boot time, throwing on any invalid or missing required values.",
+  "confidence": "verified",
+  "reviewed_hash": "ce92b2c2d0a5",
+  "symbols": {
+    "loadEnv": {
+      "purpose": "Parse process.env against the Zod envSchema and throw a descriptive Error listing all field failures if validation fails.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/web/config/env.ts" language="ts" loc="51" blast_radius="high" current_hash="ce92b2c2d0a5" review_status="unreviewed">
+<file_context path="server/web/config/env.ts" language="ts" loc="51" blast_radius="high" current_hash="ce92b2c2d0a5" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Validate and freeze the web server's environment variables via Zod at boot time, throwing on any invalid or missing required values.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] loadEnv (line 38) — (purpose not filled) [heuristic]
+- [fn] loadEnv (line 38) — Parse process.env against the Zod envSchema and throw a descriptive Error listing all field failures if validation fails. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -55,11 +60,18 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `env` is a module-level singleton created by calling `loadEnv()` at import time — any missing or invalid required var throws immediately on server start, not at request time.
+- `SUPABASE_SERVICE_ROLE_KEY` is the only truly required string (`.min(1)`); all other vars are optional or have defaults (`NODE_ENV` defaults to `"development"`, `PORT` defaults to `8080`).
+- `optionalUrl` preprocesses empty string to `undefined` before URL validation — never set an env var to `""` expecting it to be ignored; it will be.
+- `RESEND_FROM_EMAIL` uses the same empty-string-to-undefined preprocess and must be a valid email when set.
+- `WebEnv` is exported as a type alias of `z.infer<typeof envSchema>` — consumers must import `env` (the value) not re-parse `process.env` themselves.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 38-50 (`loadEnv`): throws synchronously at module import; any downstream module that imports `env` will also fail to load if env is invalid. This is intentional but means a missing `SUPABASE_SERVICE_ROLE_KEY` prevents the entire web server from starting.
+- Tests that need to vary env values must mock this module (`vi.mock("../../config/env.js", () => ({ env: envMock }))`) rather than mutating `process.env` after import, since `loadEnv()` has already run.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -68,6 +80,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+NO TESTS COVER THIS FILE directly. Manual verification: set an invalid `PORT=notanumber` or unset `SUPABASE_SERVICE_ROLE_KEY` and confirm the server throws a descriptive error listing field failures on startup. All consumers (auth.ts, authorize.ts, routes/exports.ts, routes/github.ts) mock this module in their test suites.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

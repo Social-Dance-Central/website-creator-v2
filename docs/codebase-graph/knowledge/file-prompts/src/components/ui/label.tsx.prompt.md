@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/ui/label.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a styled <label> that inherits disabled state from a parent group and from a sibling peer input.",
+  "confidence": "verified",
+  "reviewed_hash": "fc58859ab5ee",
+  "symbols": {
+    "Label": {
+      "purpose": "Styled label element; data-slot='label'; disables pointer-events/opacity when group-data-[disabled=true] or peer-disabled; flex row with gap-2 for icon+text patterns.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/label.tsx" language="tsx" loc="19" blast_radius="high" current_hash="fc58859ab5ee" review_status="unreviewed">
+<file_context path="src/components/ui/label.tsx" language="tsx" loc="19" blast_radius="high" current_hash="fc58859ab5ee" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a styled <label> that inherits disabled state from a parent group and from a sibling peer input.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Label (line 5) — (purpose not filled) [heuristic]
+- [fn] Label (line 5) — Styled label element; data-slot='label'; disables pointer-events/opacity when group-data-[disabled=true] or peer-disabled; flex row with gap-2 for icon+text patterns. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -92,11 +97,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- No Radix/base-ui primitive; plain `<label>` with `data-slot="label"`.
+- Disabled state has two sources: `group-data-[disabled=true]:` (parent group sets `data-disabled="true"`) and `peer-disabled:` (sibling input is disabled); both must be preserved.
+- `select-none` prevents text selection during drag interactions common in editor panels.
+- No `for`/`htmlFor` wiring built in — callers must pass `htmlFor` explicitly.
+- Used in nearly every editor panel and section editor — changes ripple to all form-label pairings.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- No base-ui primitive — if disabled-state styling ever needs to respond to a base-ui `data-disabled` attribute, the selector must be updated from `group-data-[disabled=true]` to match the actual attribute name emitted by the primitive.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -105,6 +116,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests. Manual check: pair Label with a disabled Input in any editor panel and confirm pointer-events and opacity reflect disabled state via both peer-disabled and group-data-[disabled=true] paths.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

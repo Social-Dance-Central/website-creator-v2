@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/components/editor/shared/RichTextEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the tiptap-based rich text editor with full toolbar (formatting, lists, links, inline images, color) whose HTML output matches the public RichTextContent renderer.",
+  "confidence": "verified",
+  "reviewed_hash": "eed42f5452ce",
+  "symbols": {
+    "RichTextEditor": {
+      "purpose": "Full tiptap editor component: mounts StarterKit + TextAlign + Link + Underline + TextStyle + Color + FontSize + InlineImage; applies class 'rich-text' to the editable div for index.css list-marker rules; tracks themeTextColor and re-colors matching text on change.",
+      "confidence": "verified"
+    },
+    "sizeToMaxWidth": {
+      "purpose": "Map an image size keyword (small/medium/large/full) to a CSS max-width percentage string; unknown values default to 50%.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/RichTextEditor.tsx" language="tsx" loc="500" blast_radius="high" current_hash="eed42f5452ce" review_status="unreviewed">
+<file_context path="src/components/editor/shared/RichTextEditor.tsx" language="tsx" loc="500" blast_radius="high" current_hash="eed42f5452ce" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the tiptap-based rich text editor with full toolbar (formatting, lists, links, inline images, color) whose HTML output matches the public RichTextContent renderer.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +35,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] sizeToMaxWidth (line 76) — (purpose not filled) [heuristic]
-- [fn] RichTextEditor (line 185, exported) — (purpose not filled) [heuristic]
+- [fn] sizeToMaxWidth (line 76) — Map an image size keyword (small/medium/large/full) to a CSS max-width percentage string; unknown values default to 50%. [verified]
+- [fn] RichTextEditor (line 185, exported) — Full tiptap editor component: mounts StarterKit + TextAlign + Link + Underline + TextStyle + Color + FontSize + InlineImage; applies class 'rich-text' to the editable div for index.css list-marker rules; tracks themeTextColor and re-colors matching text on change. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -89,11 +98,20 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- The editor's `editorProps.attributes.class` must include `rich-text` — this class in `index.css` restores Tailwind v4 Preflight-stripped `ul`/`ol` list markers so bullets in the editor match published output (WYSIWYG contract).
+- `parseOptions: { preserveWhitespace: "full" }` must be set on both `useEditor` and `setContent` calls; removing it silently collapses multi-space runs and newlines on load/reload.
+- `InlineImage` renders sizing via an inline `style` attribute (`max-width: ...`) — not CSS classes — so the markup renders identically in the editor and via public `dangerouslySetInnerHTML` with no external CSS required.
+- `themeTextColor` re-color logic (lines 241–263) only swaps text runs whose stored color equals the OLD theme color; user-picked custom colors are not touched. The effect must guard `from === to` before calling `setColor` so it never clobbers a highlighted selection.
+- Image uploads in `handleImageUpload` enforce file type (`image/*`) and size (≤5 MB) before calling `uploadImage`; do not remove these guards.
+- `sizeToMaxWidth` uses a `switch`, not object indexing, to avoid the `security/detect-object-injection` eslint sink on DOM-derived keys.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 227–234: the `content` sync `useEffect` compares `content !== editor.getHTML()` to avoid loops. If the serialized HTML differs from the stored value only in attribute ordering, this will thrash on every render. Do not change the comparison to `===` without testing round-trip stability.
+- Lines 241–263: `themeTextColor` effect walks every text node via `doc.descendants` and dispatches a transaction on each theme change. In a large document with many text nodes this is O(n) per prop change — avoid triggering rapid color changes.
+- Lines 284–310: `handleImageUpload` is declared inside the render (not `useCallback`), so it gets a new reference each render; `fileInputRef` is used to avoid stale closure issues. The hidden `<input type="file">` is not reset on `pageId` change — a stale pageId could route to the wrong upload path if the component is reused across pages without unmounting.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -102,6 +120,9 @@
 - src/components/editor/shared/__tests__/RichTextEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run src/components/editor/shared/__tests__/RichTextEditor.test.tsx`
+
+Tests require jsdom polyfills for `Range.getClientRects`, `Range.getBoundingClientRect`, `ResizeObserver`, and `document.elementFromPoint` (installed in `beforeAll`/`afterAll` within the test file — do NOT add them to `src/test/setup.ts`). Covers: FontSize extension, sizeToMaxWidth, InlineImage renderHTML, all formatting marks, alignment, color, lists, blockquote, hr, hardBreak, undo/redo, and component-level upload/link/theme-color flows.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

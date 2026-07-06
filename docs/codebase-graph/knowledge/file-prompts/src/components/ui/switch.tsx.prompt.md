@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/ui/switch.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Wrap @base-ui/react Switch primitive with project Tailwind tokens and a sm/default size prop.",
+  "confidence": "verified",
+  "reviewed_hash": "5762b1a46dd7",
+  "symbols": {
+    "Switch": {
+      "purpose": "Styled toggle switch with sm/default sizes, focus ring, aria-invalid, and disabled states.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/switch.tsx" language="tsx" loc="31" blast_radius="high" current_hash="5762b1a46dd7" review_status="unreviewed">
+<file_context path="src/components/ui/switch.tsx" language="tsx" loc="31" blast_radius="high" current_hash="5762b1a46dd7" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Wrap @base-ui/react Switch primitive with project Tailwind tokens and a sm/default size prop.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Switch (line 5) — (purpose not filled) [heuristic]
+- [fn] Switch (line 5) — Styled toggle switch with sm/default sizes, focus ring, aria-invalid, and disabled states. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -80,11 +85,14 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Size variants are applied via `data-size` on Root and read back via `group-data-[size=*]/switch` on Thumb — both attributes must stay in sync if sizes change.
+- Checked/unchecked state styling uses `data-checked`/`data-unchecked` data attributes from @base-ui; do not replace with `:checked` pseudo-class (base-ui does not set the native checked prop on the root element).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- No tests cover this file; all 14+ callers in editor panels rely on visual/a11y behavior being correct — manually verify toggle animation and focus ring after any class changes.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -93,6 +101,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests. Manually test in `/dev/editor`: toggle a switch (e.g. DesignPanel dark mode), confirm thumb slides and bg changes; confirm keyboard focus ring appears.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

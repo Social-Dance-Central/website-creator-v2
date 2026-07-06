@@ -4,23 +4,33 @@
 ```json
 {
   "path": "server/web/middleware/auth.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Provide Express middleware that enforces Supabase Bearer-token authentication and admin-role authorization for API routes.",
+  "confidence": "verified",
+  "reviewed_hash": "e3966d2726db",
+  "symbols": {
+    "requireAdmin": {
+      "purpose": "Require requireAuth to have run first, then query user_roles via the service-role client and respond 403 or 500 if the admin row is absent.",
+      "confidence": "verified"
+    },
+    "requireAuth": {
+      "purpose": "Validate a Bearer token via Supabase getUser, attach {id, email} to req.user, or respond 401.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/auth.ts" language="ts" loc="90" blast_radius="high" current_hash="e3966d2726db" review_status="unreviewed">
+<file_context path="server/web/middleware/auth.ts" language="ts" loc="90" blast_radius="high" current_hash="e3966d2726db" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provide Express middleware that enforces Supabase Bearer-token authentication and admin-role authorization for API routes.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Two Supabase clients are created on every request (not cached): one anon-key client for token validation via `getUser`, one service-role client for the `user_roles` RLS-bypass lookup. `requireAdmin` must always be composed after `requireAuth` — it reads `req.user.id` which is only set by `requireAuth`.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -28,8 +38,8 @@
 <!-- AUTO:BEGIN owns -->
 - [fn] createTokenValidationClient (line 5) — (purpose not filled) [heuristic]
 - [fn] createServiceRoleClient (line 12) — (purpose not filled) [heuristic]
-- [fn] requireAuth (line 19, exported) — (purpose not filled) [heuristic]
-- [fn] requireAdmin (line 52, exported) — Require the authenticated user to have the app-wide `admin` role. [docstring]
+- [fn] requireAuth (line 19, exported) — Validate a Bearer token via Supabase getUser, attach {id, email} to req.user, or respond 401. [verified]
+- [fn] requireAdmin (line 52, exported) — Require requireAuth to have run first, then query user_roles via the service-role client and respond 403 or 500 if the admin row is absent. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -64,11 +74,19 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `requireAuth` must run before `requireAdmin` in any middleware chain; `requireAdmin` does not re-validate the token, only checks `req.user.id`.
+- `requireAuth` attaches `req.user = { id: user.id, email: user.email }` — downstream handlers may assume both fields are present when `requireAuth` has passed.
+- `requireAdmin` uses a service-role Supabase client (bypasses RLS) to query `user_roles` with `.eq("role", "admin").maybeSingle()` — the role string must be exactly `"admin"`.
+- A missing `VITE_SUPABASE_URL` or `VITE_SUPABASE_PUBLISHABLE_KEY` causes `createTokenValidationClient` to throw, resulting in a 401 "Token validation failed" response.
+- A missing `SUPABASE_SERVICE_ROLE_KEY` causes `createServiceRoleClient` to throw, resulting in a 500 "Server not configured for admin checks" response (verified by test at line 135).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 5-17: Supabase clients are created on every `requireAuth` / `requireAdmin` invocation (no singleton caching) — high-traffic routes will pay the construction cost on each request.
+- Lines 30-31 (`requireAuth`): `supabase.auth.getUser(token)` validates the JWT remotely; any network failure hits the catch block and returns 401 "Token validation failed" — callers cannot distinguish a bad token from a Supabase outage.
+- Lines 68-86 (`requireAdmin`): the service-role client has full DB access; a bug in the query (e.g. dropping the `.eq("role", "admin")` filter) would grant admin to all authenticated users.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -77,6 +95,8 @@
 - server/web/middleware/__tests__/auth.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run server/web/middleware/__tests__/auth.test.ts`
+Tests mock `../../config/env.js` with a mutable `envMock` object and `@supabase/supabase-js` with `createClientMock`. The `makeSupabaseClient` / `makeQueryBuilder` helpers live in `server/test/supabase-mock.js`. All 401/403/500 branches plus the happy path are covered.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/hooks/public/use-effective-colors.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Resolve a page's EffectiveColors by merging page color_* fields through the COLOR_TOKENS fallback chain onto SDC brand defaults.",
+  "confidence": "verified",
+  "reviewed_hash": "b4a01a48f130",
+  "symbols": {
+    "useEffectiveColors": {
+      "purpose": "Pure function (named hook) that maps a Partial<Page> to EffectiveColors using the token registry precedence: page field → fallback chain → SDC default.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-effective-colors.ts" language="ts" loc="36" blast_radius="high" current_hash="b4a01a48f130" review_status="unreviewed">
+<file_context path="src/hooks/public/use-effective-colors.ts" language="ts" loc="36" blast_radius="high" current_hash="b4a01a48f130" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Resolve a page's EffectiveColors by merging page color_* fields through the COLOR_TOKENS fallback chain onto SDC brand defaults.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useEffectiveColors (line 19, exported) — Computes effective color values for a page by merging user-defined colors with SDC brand defaults. [docstring]
+- [fn] useEffectiveColors (line 19, exported) — Pure function (named hook) that maps a Partial<Page> to EffectiveColors using the token registry precedence: page field → fallback chain → SDC default. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -70,11 +75,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Color resolution precedence (per token): `page[t.db]` → fallback chain `t.fb` (first non-null page field in array) → `SDC_DEFAULTS.colors[t.def]`. A color picker that does not write to the correct `color_*` DB column will be silently ignored here.
+- The full pipeline for a new color token: add to `COLOR_TOKENS` (server/shared/color-tokens.ts) → wire schema field → adapter writes `color_*` column → this hook picks it up → callers pass `EffectiveColors` to CSS-var writers. Any gap in this chain = silent no-op.
+- `logo`, `banner`, and `heroImage` are resolved separately (direct page fields, not COLOR_TOKENS) and always fall back to `SDC_DEFAULTS`.
+- Despite the `use*` naming convention this is a pure function with no hooks inside — it can safely be called outside React render if needed.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- The `fb` fallback chain (lines 24–25) iterates `t.fb` keys against page fields; if a fallback key string does not match a real `color_*` column name the chain silently skips it without error.
+- `SDC_DEFAULTS.colors[t.def]` is type-checked at compile time — a `def` key added to COLOR_TOKENS without a matching entry in `SDC_DEFAULTS.colors` is a compile error, not a runtime error.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -85,6 +96,7 @@
 - src/lib/public/__tests__/theme-vars.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run src/hooks/public/__tests__/use-effective-colors.test.ts src/components/public/hero/__tests__/hero-text-colors.test.tsx src/lib/public/__tests__/theme-vars.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

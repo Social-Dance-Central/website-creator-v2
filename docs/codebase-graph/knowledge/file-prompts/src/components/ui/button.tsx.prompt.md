@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/components/ui/button.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Wrap @base-ui/react/button with cva-driven variant/size system (6 variants × 8 sizes) and expose buttonVariants for external composition.",
+  "confidence": "verified",
+  "reviewed_hash": "f3aef38b4236",
+  "symbols": {
+    "Button": {
+      "purpose": "Accessible button built on ButtonPrimitive; applies cva classes for variant (default|outline|secondary|ghost|destructive|link) and size (default|xs|sm|lg|icon|icon-xs|icon-sm|icon-lg); data-slot='button'.",
+      "confidence": "verified"
+    },
+    "buttonVariants": {
+      "purpose": "cva function encoding all variant/size combinations; exported for reuse in alert-dialog and any external compound components.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/button.tsx" language="tsx" loc="59" blast_radius="high" current_hash="f3aef38b4236" review_status="unreviewed">
+<file_context path="src/components/ui/button.tsx" language="tsx" loc="59" blast_radius="high" current_hash="f3aef38b4236" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Wrap @base-ui/react/button with cva-driven variant/size system (6 variants × 8 sizes) and expose buttonVariants for external composition.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +35,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Button (line 43) — (purpose not filled) [heuristic]
+- [fn] Button (line 43) — Accessible button built on ButtonPrimitive; applies cva classes for variant (default|outline|secondary|ghost|destructive|link) and size (default|xs|sm|lg|icon|icon-xs|icon-sm|icon-lg); data-slot='button'. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -92,11 +101,21 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Built on `@base-ui/react/button` (ButtonPrimitive), which handles `disabled` and `aria-*` natively; do not replicate disabled logic.
+- `buttonVariants` is exported and reused by alert-dialog.tsx (AlertDialogCancel render prop) and any compound components — keep it stable.
+- `data-slot="button"` is required for in-data-[slot=button-group] selectors used by button-group containers.
+- Icon-only sizes (icon, icon-xs, icon-sm, icon-lg) set `size-*` (square); all others set `h-*` + `px-*`.
+- `has-data-[icon=inline-start/end]` adjusts padding for icon slots; child icons must carry the `data-icon` attribute.
+- Tailwind v4 Preflight removes default button cursor; `cursor-pointer` is restored globally in `index.css` — do not add it here or it duplicates.
+- `active:not-aria-[haspopup]:translate-y-px` skips press animation for trigger buttons (dropdowns/popovers).
+- Used across editor AND public renderers (hero CTAs, cookie consent, form sections) — changes have maximum blast radius.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Tailwind v4 Preflight resets `cursor` on buttons to `default`; `cursor-pointer` is restored globally in `index.css` — adding it here would be a no-op but is still redundant; removing the index.css rule would break all buttons sitewide.
+- Do not add `type="button"` in the component; `ButtonPrimitive` handles form submission semantics. Callers should set `type` explicitly where needed.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -105,6 +124,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests. Visual check: verify all size/variant combinations in the editor toolbar and hero CTA buttons on a published page; confirm disabled state (opacity-50, no pointer-events) and focus ring (ring-3 ring-ring/50) appear correctly.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

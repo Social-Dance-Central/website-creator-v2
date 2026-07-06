@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/public/PreviewDocumentContext.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Expose the Document the current page renders into so scroll/getElementById calls resolve correctly inside the editor's iframe createPortal.",
+  "confidence": "inferred",
+  "reviewed_hash": "29f1998044a6",
+  "symbols": {
+    "usePreviewDocument": {
+      "purpose": "Return the iframe's Document when inside PreviewIframe's portal, or the global document otherwise; use this for all getElementById and scroll-target lookups.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PreviewDocumentContext.tsx" language="tsx" loc="28" blast_radius="high" current_hash="29f1998044a6" review_status="unreviewed">
+<file_context path="src/components/public/PreviewDocumentContext.tsx" language="tsx" loc="28" blast_radius="high" current_hash="29f1998044a6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Expose the Document the current page renders into so scroll/getElementById calls resolve correctly inside the editor's iframe createPortal.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] usePreviewDocument (line 25, exported) — The document the page is rendered into (iframe doc in the editor preview, global `document` otherwise). [docstring]
+- [fn] usePreviewDocument (line 25, exported) — Return the iframe's Document when inside PreviewIframe's portal, or the global document otherwise; use this for all getElementById and scroll-target lookups. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -86,11 +91,15 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Every component that calls `document.getElementById` or performs scroll-target lookups on public page elements must call `usePreviewDocument()` instead of the global `document`; using the global silently fails in the editor preview (iframe body is a different document).
+- `usePreviewDocument()` falls back to the global `document` when no provider is present — this preserves production and test behavior without requiring provider wrapping everywhere.
+- `PreviewDocumentProvider` must be provided by `PreviewIframe` with the iframe's `contentDocument`; no other component should provide it.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Line 26: the `?? document` fallback references the global `document` at call time, not at module load time — safe for SSR as long as `usePreviewDocument()` is only called inside a React render (where `document` exists in the browser). Calling it in a module-level initializer would throw in Node/SSR.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -99,6 +108,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+NO TESTS COVER THIS FILE directly. Indirectly exercised by any test that renders a consumer (e.g. NavigationHeader, ScrollIndicator) without a provider — the fallback to global `document` must not throw. Manual verification: open the editor preview, trigger a scroll-to-section CTA — confirm the section is found and scrolled to inside the iframe.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
