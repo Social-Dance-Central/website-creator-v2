@@ -4,29 +4,35 @@
 ```json
 {
   "path": "src/pages/Blog.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the public blog index page by fetching the first page row for theming and all published blog posts, then composing nav, content, and cookie consent.",
+  "confidence": "verified",
+  "reviewed_hash": "0b3649541a3a",
+  "symbols": {
+    "Blog": {
+      "purpose": "React page component that fetches page theming + published posts and renders the blog index with nav and cookie consent.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/Blog.tsx" language="tsx" loc="137" blast_radius="medium" current_hash="0b3649541a3a" review_status="unreviewed">
+<file_context path="src/pages/Blog.tsx" language="tsx" loc="137" blast_radius="medium" current_hash="0b3649541a3a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the public blog index page by fetching the first page row for theming and all published blog posts, then composing nav, content, and cookie consent.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Fetches the first row of pages_v2 (.limit(1)) solely for theming/nav/SEO data; then fetches blog_posts filtered by that page's id and published=true. Not a multi-tenant page selector — assumes a single-page workspace.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Blog (line 13) — (purpose not filled) [heuristic]
+- [fn] Blog (line 13) — React page component that fetches page theming + published posts and renders the blog index with nav and cookie consent. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -70,11 +76,19 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Two-phase fetch: page row first, then posts gated on page being set (useEffect dependency on page).
+- If page is null after a 1-second timeout, loading is set to false and an empty post list is shown rather than hanging forever.
+- Theme colors are derived twice: once via flat color_* field access (for NavigationHeader/BlogIndexContent props) and once via useEffectiveColors (for CookieConsent). The effectiveColors object passed to BlogIndexContent is a partial plain object, not the full EffectiveColors shape from the hook.
+- formatDate always uses "en-US" locale regardless of page language — locale-aware date formatting is not implemented here.
+- cookie_consent_enabled defaults to true (hidden only when explicitly false).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 33-38: raw cast `as unknown as Page` from a bare Supabase select("*") — no adapter mapping; page row fields that differ from the Page type are silently mistyped.
+- Lines 83-91: partial effectiveColors object — passed to BlogIndexContent without using useEffectiveColors; if BlogIndexContent reads keys not in this subset (e.g. heading, nav), it gets undefined.
+- Line 66-73: formatDate hardcodes "en-US" locale — will format dates incorrectly for non-English pages.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -83,6 +97,7 @@
 - src/pages/__tests__/Blog.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/pages/__tests__/Blog.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

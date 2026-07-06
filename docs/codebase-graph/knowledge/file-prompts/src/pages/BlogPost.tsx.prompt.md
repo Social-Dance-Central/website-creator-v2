@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/pages/BlogPost.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a public blog-post detail page, fetching the post and page styling from Supabase and composing nav, CTAs, and cookie consent.",
+  "confidence": "verified",
+  "reviewed_hash": "f4884aa83c9e",
+  "symbols": {
+    "BlogPost": {
+      "purpose": "default export page component",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/BlogPost.tsx" language="tsx" loc="233" blast_radius="medium" current_hash="f4884aa83c9e" review_status="unreviewed">
+<file_context path="src/pages/BlogPost.tsx" language="tsx" loc="233" blast_radius="medium" current_hash="f4884aa83c9e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a public blog-post detail page, fetching the post and page styling from Supabase and composing nav, CTAs, and cookie consent.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] BlogPost (line 27) — (purpose not filled) [heuristic]
+- [fn] BlogPost (line 27) — default export page component [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -82,11 +87,18 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- When `pageProp` is supplied (preview mode), page-styling is not re-fetched from Supabase; the component respects that prop as authoritative.
+- When no `pageProp`, the component fetches ANY first page (`limit(1)`) purely for color/style tokens — not a specific page match; this is intentional but fragile for multi-page tenants.
+- `isPreview=false` filters `blog_posts` to `published=true`; preview mode bypasses that filter and shows drafts.
+- Bottom CTA shows only when `show_bottom_cta !== false && bottom_cta_all_pages` AND a label exists; FloatingCTA likewise requires `show_floating_cta && floating_cta_all_pages`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 56–67: page-styling fetch uses `limit(1).maybeSingle()` without an owner filter — in a multi-page tenant this will return an arbitrary page's colors.
+- Lines 104–109: color fallbacks inline-duplicate SDC_DEFAULTS logic already handled by `useEffectiveColors`; `ctaColors` (line 117) uses `useEffectiveColors` but inline colors do not — two color systems in one component.
+- Lines 125–130: `resolveInheritedCta` called with potentially-undefined `page` fields — safe because undefined propagates through, but easy to break with type-narrowing refactors.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -95,6 +107,9 @@
 - src/pages/__tests__/BlogPost.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Test file: `src/pages/__tests__/BlogPost.test.tsx`
+- Run: `npx vitest run src/pages/__tests__/BlogPost.test.tsx`
+- Key scenarios to cover: published-post render, draft hidden when `isPreview=false`, not-found state, loading state, CTA conditional visibility.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

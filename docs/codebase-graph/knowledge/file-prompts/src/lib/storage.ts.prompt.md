@@ -4,21 +4,34 @@
 ```json
 {
   "path": "src/lib/storage.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Provide safe localStorage wrappers that catch exceptions, parse/validate via Zod, and return null on any failure.",
+  "confidence": "verified",
+  "reviewed_hash": "0622fb46b194",
+  "symbols": {
+    "getStorageItem": {
+      "purpose": "type-safe localStorage getter with Zod schema validation; returns null on missing/invalid/parse-error",
+      "confidence": "verified"
+    },
+    "removeStorageItem": {
+      "purpose": "localStorage remover that silently swallows Safari private-mode SecurityError",
+      "confidence": "verified"
+    },
+    "setStorageItem": {
+      "purpose": "localStorage setter that JSON-serialises value; returns false on QuotaExceeded or Safari private-mode error",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/storage.ts" language="ts" loc="31" blast_radius="medium" current_hash="0622fb46b194" review_status="unreviewed">
+<file_context path="src/lib/storage.ts" language="ts" loc="31" blast_radius="medium" current_hash="0622fb46b194" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provide safe localStorage wrappers that catch exceptions, parse/validate via Zod, and return null on any failure.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,9 +39,9 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getStorageItem (line 3, exported) — (purpose not filled) [heuristic]
-- [fn] setStorageItem (line 15, exported) — (purpose not filled) [heuristic]
-- [fn] removeStorageItem (line 24, exported) — (purpose not filled) [heuristic]
+- [fn] getStorageItem (line 3, exported) — type-safe localStorage getter with Zod schema validation; returns null on missing/invalid/parse-error [verified]
+- [fn] setStorageItem (line 15, exported) — localStorage setter that JSON-serialises value; returns false on QuotaExceeded or Safari private-mode error [verified]
+- [fn] removeStorageItem (line 24, exported) — localStorage remover that silently swallows Safari private-mode SecurityError [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -54,6 +67,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Safe localStorage wrapper contract: all three functions catch every exception (QuotaExceededError, SecurityError in Safari private mode, JSON parse errors) and return a safe value instead of throwing. `getStorageItem` additionally validates the parsed value against the caller-supplied Zod schema and returns null when validation fails — callers must never assume a non-null return is structurally valid beyond what the schema enforces. The `key` namespace is caller-controlled; the only known key in use is `'cookie_preferences'` (CookieConsent).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -67,6 +81,7 @@
 - src/lib/__tests__/storage.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/lib/__tests__/storage.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

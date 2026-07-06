@@ -4,21 +4,78 @@
 ```json
 {
   "path": "src/lib/v1-import.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Convert a parsed v1 section export into v2-shaped raw section objects, splitting multi-concern sections and stringifying numeric ids.",
+  "confidence": "verified",
+  "reviewed_hash": "03f850ce5597",
+  "symbols": {
+    "baseFrom": {
+      "purpose": "internal: copies STYLE_FIELDS + nav context onto primary output, stringifying ids",
+      "confidence": "verified"
+    },
+    "clean": {
+      "purpose": "internal: removes undefined-valued keys from a RawSection",
+      "confidence": "verified"
+    },
+    "convertSection": {
+      "purpose": "internal: dispatches by type and emits 1..n v2 sections per v1 section",
+      "confidence": "verified"
+    },
+    "convertV1Export": {
+      "purpose": "entry point: extracts raw sections from any v1 shape and flatMaps through convertSection",
+      "confidence": "verified"
+    },
+    "extractRawSections": {
+      "purpose": "internal: unwraps flat array or {sections:[]} wrapper",
+      "confidence": "verified"
+    },
+    "extraPlacement": {
+      "purpose": "internal: computes hidden/page nav placement for split-off sections",
+      "confidence": "verified"
+    },
+    "isBlankHtml": {
+      "purpose": "internal: true when HTML string has no visible text after tag/&nbsp; strip",
+      "confidence": "verified"
+    },
+    "isNumericId": {
+      "purpose": "internal: true when object has a numeric id field (v1 Date.now() ids)",
+      "confidence": "verified"
+    },
+    "isV1Export": {
+      "purpose": "detects v1 export by exportVersion key or numeric section ids",
+      "confidence": "verified"
+    },
+    "makeExtra": {
+      "purpose": "internal: builds a split-off section with synthetic id suffix and extraPlacement",
+      "confidence": "verified"
+    },
+    "nonEmptyArray": {
+      "purpose": "internal: type-guarded non-empty array check",
+      "confidence": "verified"
+    },
+    "pick": {
+      "purpose": "internal: returns subset of RawSection by key allowlist",
+      "confidence": "verified"
+    },
+    "RawSection": {
+      "purpose": "type alias for a loose pre-validation section record (Record<string,unknown>)",
+      "confidence": "verified"
+    },
+    "str": {
+      "purpose": "internal: safely coerces primitive to string, never '[object Object]'",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/v1-import.ts" language="ts" loc="290" blast_radius="medium" current_hash="03f850ce5597" review_status="unreviewed">
+<file_context path="src/lib/v1-import.ts" language="ts" loc="290" blast_radius="medium" current_hash="03f850ce5597" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Convert a parsed v1 section export into v2-shaped raw section objects, splitting multi-concern sections and stringifying numeric ids.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,19 +83,19 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isNumericId (line 23) — (purpose not filled) [heuristic]
-- [fn] isV1Export (line 31, exported) — Detect a v1 export: either it carries the top-level `exportVersion` marker, or one of its sections has a numeric `id` (v1 used `Date.now()` numbers). [docstring]
-- [fn] extractRawSections (line 43) — (purpose not filled) [heuristic]
-- [fn] str (line 61) — (purpose not filled) [heuristic]
-- [fn] isBlankHtml (line 68) — True when an HTML string has no visible text (after stripping tags/&nbsp;). [docstring]
-- [fn] nonEmptyArray (line 77) — (purpose not filled) [heuristic]
-- [fn] pick (line 81) — (purpose not filled) [heuristic]
-- [fn] clean (line 89) — (purpose not filled) [heuristic]
-- [fn] baseFrom (line 148) — Copy styling + navigation context from a source section (ids stringified). [docstring]
-- [fn] extraPlacement (line 164) — Navigation placement for a split-off ("extra") section so it renders in the same place as its source: as a child of the same sub-page when the source is a page anchor or a sub-page child, otherwise hidden on the main … [docstring]
-- [fn] makeExtra (line 184) — Build a split-off section that inherits light styling but not the heading. [docstring]
-- [fn] convertSection (line 207) — Convert one v1 section into one or more v2-shaped sections. [docstring]
-- [fn] convertV1Export (line 287, exported) — Convert a parsed v1 export into a flat array of v2-shaped raw sections. [docstring]
+- [fn] isNumericId (line 23) — internal: true when object has a numeric id field (v1 Date.now() ids) [verified]
+- [fn] isV1Export (line 31, exported) — detects v1 export by exportVersion key or numeric section ids [verified]
+- [fn] extractRawSections (line 43) — internal: unwraps flat array or {sections:[]} wrapper [verified]
+- [fn] str (line 61) — internal: safely coerces primitive to string, never '[object Object]' [verified]
+- [fn] isBlankHtml (line 68) — internal: true when HTML string has no visible text after tag/&nbsp; strip [verified]
+- [fn] nonEmptyArray (line 77) — internal: type-guarded non-empty array check [verified]
+- [fn] pick (line 81) — internal: returns subset of RawSection by key allowlist [verified]
+- [fn] clean (line 89) — internal: removes undefined-valued keys from a RawSection [verified]
+- [fn] baseFrom (line 148) — internal: copies STYLE_FIELDS + nav context onto primary output, stringifying ids [verified]
+- [fn] extraPlacement (line 164) — internal: computes hidden/page nav placement for split-off sections [verified]
+- [fn] makeExtra (line 184) — internal: builds a split-off section with synthetic id suffix and extraPlacement [verified]
+- [fn] convertSection (line 207) — internal: dispatches by type and emits 1..n v2 sections per v1 section [verified]
+- [fn] convertV1Export (line 287, exported) — entry point: extracts raw sections from any v1 shape and flatMaps through convertSection [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -66,6 +123,11 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+v1 data mapped: flat section arrays or `{sections:[]}` wrapper objects where section ids are `Date.now()` numbers; section `type` values include "button", "image", "about", "info", "form", "highlights", "gallery" (unknown types pass through). Content is an embedded `content` object per section. Navigation sub-page structure (`navigation_mode`, `page_slug`, `hidden_parent_id`) is preserved but numeric ids are stringified so `remapReferences` in section-transfer.ts can assign final UUIDs.
+
+Intentionally dropped / not mapped: v1 `id` numbers become synthetic string ids (`str(src.id)`) that are temporary — callers must run `remapReferences`/`finalizeSections` before persistence. No v1 hero or page-level metadata is handled here (that is v1-page-import.ts). Split-off sections get an empty `label` and do not carry the source section's heading or description. The `STYLE_FIELDS` allowlist is the only styling copied to extras; rich content (e.g. `highlights` on a `button` section) is silently discarded if it has no dedicated split type.
+
+Pure functions — no id generation, no side effects.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -81,6 +143,7 @@
 - src/lib/__tests__/v1-import.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/lib/__tests__/v1-import.test.ts src/lib/__tests__/v1-import.coverage.test.ts src/lib/__tests__/section-transfer.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

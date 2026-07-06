@@ -4,32 +4,54 @@
 ```json
 {
   "path": "src/lib/supabase/adapters.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Translate between DB rows/RPC responses and app-model types for sections and pages, wrapping the single-sourced shared/page-adapter.",
+  "confidence": "verified",
+  "reviewed_hash": "795c736468bf",
+  "symbols": {
+    "appPageToDbWrites": {
+      "purpose": "Decompose a Page app model into page/settings/sections DB write payloads for save_full_page RPC.",
+      "confidence": "verified"
+    },
+    "appSectionToDb": {
+      "purpose": "Convert a Section app model to DbSectionForSave for editor saves.",
+      "confidence": "verified"
+    },
+    "DbSectionForSave": {
+      "purpose": "Type for a section serialised for the save_full_page RPC (editor-only, never in shared adapter).",
+      "confidence": "verified"
+    },
+    "dbSectionToApp": {
+      "purpose": "Convert a DbSection row to a Section app model (delegates to shared adapter).",
+      "confidence": "verified"
+    },
+    "rpcResponseToAppPage": {
+      "purpose": "Convert an RpcFullPage RPC response to a Page app model, patching github_repo_name from the column.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/adapters.ts" language="ts" loc="221" blast_radius="medium" current_hash="795c736468bf" review_status="unreviewed">
+<file_context path="src/lib/supabase/adapters.ts" language="ts" loc="221" blast_radius="medium" current_hash="795c736468bf" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Translate between DB rows/RPC responses and app-model types for sections and pages, wrapping the single-sourced shared/page-adapter.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+This file is the DB ↔ app model boundary for the editor save path. The shared adapter (server/shared/page-adapter.ts) handles read/load; this file adds the write direction and the save-side DbSectionForSave type. It is the single source of truth for which Section fields are persisted to which DB columns.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] dbSectionToApp (line 45, exported) — (purpose not filled) [heuristic]
-- [fn] appSectionToDb (line 53, exported) — (purpose not filled) [heuristic]
-- [fn] rpcResponseToAppPage (line 116, exported) — (purpose not filled) [heuristic]
-- [fn] appPageToDbWrites (line 139, exported) — (purpose not filled) [heuristic]
+- [fn] dbSectionToApp (line 45, exported) — Convert a DbSection row to a Section app model (delegates to shared adapter). [verified]
+- [fn] appSectionToDb (line 53, exported) — Convert a Section app model to DbSectionForSave for editor saves. [verified]
+- [fn] rpcResponseToAppPage (line 116, exported) — Convert an RpcFullPage RPC response to a Page app model, patching github_repo_name from the column. [verified]
+- [fn] appPageToDbWrites (line 139, exported) — Decompose a Page app model into page/settings/sections DB write payloads for save_full_page RPC. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -60,11 +82,19 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- dbSectionToApp and rpcResponseToAppPage are thin typed wrappers over the shared adapter; the real mapping logic lives in server/shared/page-adapter.ts.
+- appSectionToDb packs bg_type/bg_value from background_type + background_color/image/video; the four bg_type values ("default","solid","gradient","image","video") must stay in sync with the DB enum and the shared adapter.
+- appPageToDbWrites uses COLOR_DB_KEYS from shared color-tokens as the source of truth for color field names in settings jsonb; adding a new color token requires updating color-tokens.ts, not this file.
+- rpcResponseToAppPage prefers the pages_v2.github_repo_name column over the legacy settings jsonb value when the column is non-null (migration compatibility).
+- appPageToDbWrites sets custom_css and custom_head_html to undefined (not null) so save_full_page's COALESCE guard leaves those columns unchanged.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 68-95: designFields list in appSectionToDb — any field added to Section's design shape must be listed here or it will be silently dropped on save.
+- Lines 159-183: settingsFields list in appPageToDbWrites — same: new Page-level settings fields must be added here to persist.
+- Lines 120-126: github_repo_name column patch in rpcResponseToAppPage — null-check uses != null (not !== undefined) to catch both null and undefined; be careful not to tighten to strict equality.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -74,6 +104,8 @@
 - src/lib/supabase/__tests__/adapters.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/lib/supabase/__tests__/adapters.test.ts`
+Also related: `npx vitest run src/components/public/hero/__tests__/hero-text-colors.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

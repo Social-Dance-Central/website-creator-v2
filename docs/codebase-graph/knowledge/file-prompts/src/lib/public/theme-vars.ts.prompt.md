@@ -4,29 +4,35 @@
 ```json
 {
   "path": "src/lib/public/theme-vars.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Build the full set of CSS custom properties (--background, --primary, etc.) from EffectiveColors for the three public renderers.",
+  "confidence": "verified",
+  "reviewed_hash": "8e9f72b08d2c",
+  "symbols": {
+    "buildThemeVars": {
+      "purpose": "Map EffectiveColors + border/shadow/heading-font opts to a CSSProperties object of CSS custom properties.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/theme-vars.ts" language="ts" loc="57" blast_radius="medium" current_hash="8e9f72b08d2c" review_status="unreviewed">
+<file_context path="src/lib/public/theme-vars.ts" language="ts" loc="57" blast_radius="medium" current_hash="8e9f72b08d2c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Build the full set of CSS custom properties (--background, --primary, etc.) from EffectiveColors for the three public renderers.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Single source for all --* CSS custom property names consumed by index.css, Tailwind @theme mappings, and shadcn utilities. The three public renderers (PublicLanding, SectionPage, SectionPagePreview) spread the result onto their root element; they must never define --* vars independently.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] buildThemeVars (line 21, exported) — Builds the page's theme CSS custom properties from its effective colors. [docstring]
+- [fn] buildThemeVars (line 21, exported) — Map EffectiveColors + border/shadow/heading-font opts to a CSSProperties object of CSS custom properties. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,11 +64,15 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- buildThemeVars maps EffectiveColors → CSS custom properties; the exact var names (--background, --primary, --card, --ring, --glow-color, --shadow-card-custom, --border-radius-card, --font-heading, etc.) are load-bearing for index.css and all renderers — renaming any key silently breaks theming across the whole site.
+- All values must be COMPLETE color strings (hsl(...) or hex) via toCSS(); bare HSL triplets break Tailwind v4 color-mix() and bg-* utilities.
+- --primary-foreground, --secondary-foreground, and --accent-foreground all map to colors.buttonText; change only if the design system explicitly splits them.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 26-55: the returned object — every key is a CSS custom property name referenced by index.css and Tailwind @theme; any addition, removal, or rename here must be mirrored in those files or theming silently breaks.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -71,6 +81,7 @@
 - src/lib/public/__tests__/theme-vars.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/lib/public/__tests__/theme-vars.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

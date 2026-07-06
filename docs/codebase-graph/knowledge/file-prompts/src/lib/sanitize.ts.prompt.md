@@ -4,21 +4,46 @@
 ```json
 {
   "path": "src/lib/sanitize.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Provide three DOMPurify-backed HTML sanitization modes (strict, permissive, embed) that form the XSS boundary for all SafeHtml and rich-text rendering.",
+  "confidence": "verified",
+  "reviewed_hash": "2e4e3b9c626a",
+  "symbols": {
+    "ALLOWED_IFRAME_HOSTS": {
+      "purpose": "const",
+      "confidence": "verified"
+    },
+    "ensureIframeHook": {
+      "purpose": "fn",
+      "confidence": "verified"
+    },
+    "isAllowedIframeSrc": {
+      "purpose": "fn",
+      "confidence": "verified"
+    },
+    "sanitizeEmbed": {
+      "purpose": "fn",
+      "confidence": "verified"
+    },
+    "sanitizePermissive": {
+      "purpose": "fn",
+      "confidence": "verified"
+    },
+    "sanitizeStrict": {
+      "purpose": "fn",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/sanitize.ts" language="ts" loc="92" blast_radius="medium" current_hash="2e4e3b9c626a" review_status="unreviewed">
+<file_context path="src/lib/sanitize.ts" language="ts" loc="92" blast_radius="medium" current_hash="2e4e3b9c626a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provide three DOMPurify-backed HTML sanitization modes (strict, permissive, embed) that form the XSS boundary for all SafeHtml and rich-text rendering.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,11 +51,11 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isAllowedIframeSrc (line 19) — (purpose not filled) [heuristic]
-- [fn] ensureIframeHook (line 38) — (purpose not filled) [heuristic]
-- [fn] sanitizeStrict (line 51, exported) — (purpose not filled) [heuristic]
-- [fn] sanitizePermissive (line 59, exported) — (purpose not filled) [heuristic]
-- [fn] sanitizeEmbed (line 80, exported) — Embed-grade sanitizer for owner-authored widget blocks (HTML Block, and the non-script remainder of Script/Shortcode embeds). [docstring]
+- [fn] isAllowedIframeSrc (line 19) — fn [verified]
+- [fn] ensureIframeHook (line 38) — fn [verified]
+- [fn] sanitizeStrict (line 51, exported) — fn [verified]
+- [fn] sanitizePermissive (line 59, exported) — fn [verified]
+- [fn] sanitizeEmbed (line 80, exported) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -59,11 +84,43 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+## sanitizeStrict (line 51) — used by SafeHtml and simple-markdown for rich-text fields
+- Allowed tags: p, br, strong, em, u, a, ul, ol, li, h1–h6, blockquote, img, span.
+- Allowed attributes: href, target, rel, src, alt, width, height.
+- javascript:/data:/vbscript: URI blocking: enforced via `ALLOWED_URI_REGEXP`:
+  `/^(?:(?:https?|mailto):|[^a-z]|[a-z+.-]+(?:[^a-z+.-:]|$))/i`
+  This pattern allows only `https:`, `http:`, `mailto:` schemes and non-alphabetic or unrecognized scheme starts. Any `href` or `src` value beginning with `javascript:`, `data:`, or `vbscript:` does NOT match and is stripped by DOMPurify. This is the sole URI filter for strict mode — simple-markdown's link safety depends entirely on this regexp.
+- No iframes, no style, no form elements.
+
+## sanitizePermissive (line 59) — used by SafeHtml for HTML Block embeds without `<style>`
+- Base profile: DOMPurify `USE_PROFILES: { html: true }` (permits full HTML tag set minus dangerous ones).
+- Additionally allows: iframe (host-restricted), with attributes: allow, allowfullscreen, frameborder, loading, referrerpolicy, title.
+- Forbidden tags: form, input, textarea, select, button, object, embed.
+- javascript:/data:/vbscript: URI blocking: handled by DOMPurify's built-in URI sanitization in the html profile (DOMPurify strips dangerous URIs from href/src/action by default in html profile mode). No explicit `ALLOWED_URI_REGEXP` here — relies on DOMPurify defaults.
+- iframe host restriction: enforced via the global `uponSanitizeElement` hook registered once by `ensureIframeHook()`. Hook checks `src` against `ALLOWED_IFRAME_HOSTS` using exact hostname match or subdomain suffix match (`.endsWith(".${allowed}")`). Non-matching iframes are removed via `parentNode.removeChild`. Hosts: google.com, maps.google.com, www.google.com, youtube.com, www.youtube.com, youtube-nocookie.com, www.youtube-nocookie.com, player.vimeo.com, www.tickettailor.com.
+- `<script>` and event handlers: stripped by DOMPurify in html profile mode.
+
+## sanitizeEmbed (line 80) — used by SafeHtml for HTML Block + Script/Shortcode self-contained embeds
+- Same as sanitizePermissive but additionally allows `<style>` tags (ADD_TAGS: ["iframe", "style"]).
+- `FORCE_BODY: true` prevents a leading `<style>` from being hoisted into `<head>` and dropped.
+- `<script>` and inline event handlers are still stripped by DOMPurify.
+- iframe host restriction applies via the same shared `ensureIframeHook`.
+- Do NOT use for ordinary rich-text — `<style>` leaks global CSS.
+
+## Shared iframe hook
+- Registered once via module-level `iframeHookRegistered` flag; subsequent calls to `ensureIframeHook()` are no-ops.
+- Protocol-relative and relative `src` values are resolved against `https://invalid.local` dummy base; relative/empty src resolves to that base and is rejected.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 7–17 (ALLOWED_IFRAME_HOSTS): must stay in sync with CSP `frameSrc` directive in `server/web/index.ts`; adding a host here without updating CSP will cause browser CSP blocks on production.
+- Lines 19–32 (isAllowedIframeSrc): subdomain matching uses `host.endsWith(".${allowed}")` — a host like `evil-youtube.com` would NOT match `youtube.com` (correct), but an attacker-controlled subdomain of an allowed host WOULD be permitted (e.g. `attacker.maps.google.com`). This is an accepted tradeoff; do not extend to untrusted multi-tenant domains.
+- Lines 37–49 (ensureIframeHook): registered as a global DOMPurify hook — applies to ALL DOMPurify.sanitize calls in the process, not just the ones in this file. Module-level singleton flag prevents double-registration but means the hook cannot be unregistered at runtime.
+- Lines 51–57 (sanitizeStrict / ALLOWED_URI_REGEXP): this regexp is the only URI safety gate for strict mode and all simple-markdown links. Any relaxation of this regexp is a security change. Verify against OWASP URI bypass patterns before modifying.
+- Lines 59–69 (sanitizePermissive): relies on DOMPurify html-profile defaults for URI sanitization (no explicit ALLOWED_URI_REGEXP) — verify DOMPurify version strips data:/javascript: in href when upgrading the dompurify package.
+- Lines 80–91 (sanitizeEmbed): `<style>` is intentionally allowed; misuse in rich-text fields leaks global CSS — call site discipline is required.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -72,6 +129,10 @@
 - src/lib/__tests__/sanitize.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Test file: `src/lib/__tests__/sanitize.test.ts` — run with `npx vitest run src/lib/__tests__/sanitize.test.ts`.
+- Critical test cases to verify: `javascript:` href stripped by sanitizeStrict; `data:` href stripped by sanitizeStrict; `vbscript:` href stripped; `<iframe src="https://www.youtube.com/...">` preserved by sanitizePermissive/sanitizeEmbed; `<iframe src="https://evil.com/">` removed; `<style>` stripped by sanitizeStrict and sanitizePermissive, preserved by sanitizeEmbed; `<script>` stripped by all modes; `<form>` stripped by sanitizePermissive and sanitizeEmbed.
+- DOMPurify requires a real DOM; vitest/jsdom provides this — no additional setup needed.
+- The global iframe hook is registered once per process; test isolation may require resetting `iframeHookRegistered` if tests modify DOMPurify state.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -86,6 +147,12 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+SECURITY BOUNDARY — any relaxation of allowed tags, attributes, URI patterns, or iframe hosts is a security change and MUST go through security review before merging.
+- Adding an allowed tag/attribute: verify it cannot be used as an XSS vector in combination with existing allowed attributes.
+- Modifying ALLOWED_URI_REGEXP: test against full OWASP URI bypass list; do not weaken without explicit sign-off.
+- Adding an iframe host: also update CSP `frameSrc` in `server/web/index.ts` and document the trust rationale.
+- Upgrading dompurify package: re-verify that html-profile URI sanitization still blocks data:/javascript: in href/src/action.
+- Removing sanitizeStrict: would break simple-markdown link safety — coordinate with `src/lib/public/simple-markdown.ts`.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

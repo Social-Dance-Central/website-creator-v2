@@ -4,29 +4,40 @@
 ```json
 {
   "path": "src/pages/DevEditorPreview.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Mount EditorLayout with an in-memory sample page for DEV-only visual inspection of editor chrome without Supabase auth.",
+  "confidence": "verified",
+  "reviewed_hash": "70f047477b57",
+  "symbols": {
+    "DevEditorPreview": {
+      "purpose": "default export dev harness component",
+      "confidence": "verified"
+    },
+    "SAMPLE_PAGE": {
+      "purpose": "in-memory fixture page",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" loc="113" blast_radius="medium" current_hash="70f047477b57" review_status="unreviewed">
+<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" loc="113" blast_radius="medium" current_hash="70f047477b57" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Mount EditorLayout with an in-memory sample page for DEV-only visual inspection of editor chrome without Supabase auth.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+- This route is gated behind `import.meta.env.DEV` in App.tsx and is unreachable in production builds.
+- The SAMPLE_PAGE fixture intentionally uses a non-blue (forest-green) theme to exercise the card glow color-tracking fix.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] DevEditorPreview (line 98, exported) — (purpose not filled) [heuristic]
+- [fn] DevEditorPreview (line 98, exported) — default export dev harness component [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -57,11 +68,15 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- The EditorStore is created once per mount via `useRef` guard (storeApiRef.current check) — same pattern as Edit.tsx; the store must never be re-created on re-render.
+- This route is DEV-only: gated by `import.meta.env.DEV` in App.tsx and never reachable in production. Not part of the shipped product.
+- `SAMPLE_PAGE` is cast `as unknown as Page` to satisfy the type without a full Page fixture; keep it representative of real page shape when adding fields.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 99–103: store is created and `setPage` called synchronously inside render (not in an effect) — intentional for SSR-safe single-init, but adding side effects here would break React's render purity contract.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -70,6 +85,8 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- No tests cover this file (DEV-only harness, not part of the product surface).
+- Manual verification: run `npm run dev` and navigate to `/dev/editor`; confirm EditorLayout renders with green-theme SAMPLE_PAGE, no auth redirect.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

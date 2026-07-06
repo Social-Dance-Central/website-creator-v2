@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/schemas/translation.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Define the Zod schema for a per-language translation overlay that overrides page-level text fields.",
+  "confidence": "verified",
+  "reviewed_hash": "d38634b964b6",
+  "symbols": {
+    "translationSchema": {
+      "purpose": "Zod object covering all translatable page-level fields (title, tagline, location_text, CTA labels/targets, business copy, seo_title, seo_description) plus an optional sections record keyed by section id for per-section content overrides.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/translation.ts" language="ts" loc="32" blast_radius="medium" current_hash="d38634b964b6" review_status="unreviewed">
+<file_context path="src/schemas/translation.ts" language="ts" loc="32" blast_radius="medium" current_hash="d38634b964b6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Define the Zod schema for a per-language translation overlay that overrides page-level text fields.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -53,11 +58,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+translationSchema must mirror TRANSLATABLE_PAGE_FIELDS as declared in EditorLanguageContext — any field added here that is not in that constant will be validated but never offered in the language editor UI, and vice versa. The sections record uses z.record(z.unknown()) for the content sub-object; actual validation of section content is deferred to merge time against the specific sectionContentSchemaMap entry.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 3–31 (translationSchema fields): adding a top-level translatable field requires a matching entry in TRANSLATABLE_PAGE_FIELDS in EditorLanguageContext and a column in the Supabase translations JSONB; skipping either causes silent data loss or UI gaps.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -66,6 +73,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No direct test file. Validate with `npx tsc --noEmit`; integration-test translation roundtrips manually via the language editor in the editor UI.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -80,6 +88,7 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+Adding a translatable field: (1) add optional field here, (2) add key to TRANSLATABLE_PAGE_FIELDS in EditorLanguageContext, (3) confirm the Supabase translations JSONB column stores arbitrary keys (no migration needed for JSONB). Run `npm run graph:build -- --stamp src/schemas/translation.ts` after changes.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

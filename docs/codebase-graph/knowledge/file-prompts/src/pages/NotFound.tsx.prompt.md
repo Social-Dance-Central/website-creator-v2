@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/pages/NotFound.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a branded 404 screen and navigate home; also used programmatically by PagePreview and SectionPage for not-found states.",
+  "confidence": "verified",
+  "reviewed_hash": "f03034d852f3",
+  "symbols": {
+    "NotFound": {
+      "purpose": "default export 404 component",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/NotFound.tsx" language="tsx" loc="44" blast_radius="medium" current_hash="f03034d852f3" review_status="unreviewed">
+<file_context path="src/pages/NotFound.tsx" language="tsx" loc="44" blast_radius="medium" current_hash="f03034d852f3" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a branded 404 screen and navigate home; also used programmatically by PagePreview and SectionPage for not-found states.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] NotFound (line 6) — (purpose not filled) [heuristic]
+- [fn] NotFound (line 6) — default export 404 component [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -57,11 +62,14 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Used both as the catch-all router 404 route (App.tsx) and as an inline fallback rendered by PagePreview and SectionPage when a slug/section is not found — do not add router-dependent hooks without verifying the non-route usage still works.
+- The `useEffect` on `location.pathname` is a no-op body (comment only) — it exists as an analytics hook placeholder; do not remove it without checking if any monitoring relies on it.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 10–12: empty `useEffect` — silently dropped if linter removes unused effects; adding real logging here is safe but must not import auth/Supabase (this component is rendered unauthenticated).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -70,6 +78,9 @@
 - src/pages/__tests__/NotFound.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Test file: `src/pages/__tests__/NotFound.test.tsx`
+- Run: `npx vitest run src/pages/__tests__/NotFound.test.tsx`
+- Must test both router-mounted usage and direct JSX rendering (as used by PagePreview/SectionPage).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

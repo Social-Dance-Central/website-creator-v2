@@ -4,21 +4,42 @@
 ```json
 {
   "path": "src/lib/media/external-media-urls.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Scan a serialised Page for external asset URLs eligible for R2 migration, excluding embed hosts and already-migrated R2 assets.",
+  "confidence": "verified",
+  "reviewed_hash": "001e60b43e04",
+  "symbols": {
+    "isSupabaseStorageUrl": {
+      "purpose": "internal: true for *.supabase.co /storage/v1/object/public/ paths (no extension needed)",
+      "confidence": "verified"
+    },
+    "pathExtension": {
+      "purpose": "internal: lowercased extension of the URL's last path segment",
+      "confidence": "verified"
+    },
+    "R2_MEDIA_HOST": {
+      "purpose": "exported constant: public hostname of the R2 media bucket (media.socialdancecentral.com)",
+      "confidence": "verified"
+    },
+    "scanExternalMediaUrls": {
+      "purpose": "serialises the full Page to JSON, regex-matches all https:// URLs, de-dupes, filters via shouldMigrate, caps at MAX_URLS=200; returns {urls, truncated}",
+      "confidence": "verified"
+    },
+    "shouldMigrate": {
+      "purpose": "internal: keep Supabase Storage URLs or known asset extensions; drop embed hosts, R2 host, R2 key-path pattern, unparseable URLs",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/media/external-media-urls.ts" language="ts" loc="132" blast_radius="medium" current_hash="001e60b43e04" review_status="unreviewed">
+<file_context path="src/lib/media/external-media-urls.ts" language="ts" loc="132" blast_radius="medium" current_hash="001e60b43e04" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Scan a serialised Page for external asset URLs eligible for R2 migration, excluding embed hosts and already-migrated R2 assets.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,10 +47,10 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isSupabaseStorageUrl (line 75) — True for a Supabase Storage public object URL (often has no file extension). [docstring]
-- [fn] pathExtension (line 83) — Lowercased extension of the URL's last path segment, or "" if none. [docstring]
-- [fn] shouldMigrate (line 94) — Decide whether a single URL should be migrated to R2. [docstring]
-- [fn] scanExternalMediaUrls (line 116, exported) — Collect the de-duplicated set of external asset URLs referenced anywhere in the page that should be migrated to R2. [docstring]
+- [fn] isSupabaseStorageUrl (line 75) — internal: true for *.supabase.co /storage/v1/object/public/ paths (no extension needed) [verified]
+- [fn] pathExtension (line 83) — internal: lowercased extension of the URL's last path segment [verified]
+- [fn] shouldMigrate (line 94) — internal: keep Supabase Storage URLs or known asset extensions; drop embed hosts, R2 host, R2 key-path pattern, unparseable URLs [verified]
+- [fn] scanExternalMediaUrls (line 116, exported) — serialises the full Page to JSON, regex-matches all https:// URLs, de-dupes, filters via shouldMigrate, caps at MAX_URLS=200; returns {urls, truncated} [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -55,6 +76,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+The scan serialises the entire `Page` object to JSON and regex-matches every `https://` URL — this catches references embedded in rich-text HTML, gallery arrays, hero config, and any other nested field without requiring structural traversal. The backslash exclusion in `HTTPS_URL_PATTERN` is intentional (raw `\` in a URL causes HTTP 400 on server-side fetch). `R2_MEDIA_HOST` and `EXCLUDED_EMBED_HOSTS` must stay in sync with `server/shared/r2-media.ts` and `server/worker/services/media-embedder.ts` respectively; divergence causes already-migrated assets or embed URLs to be re-queued. `MAX_URLS = 200` mirrors the `/migrate-media-to-r2` endpoint's `.max(200)` validation — exceeding it truncates silently from the client side; the `truncated` flag lets the UI warn the user. Supabase Storage URLs are always included regardless of extension because they often lack one.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -68,6 +90,7 @@
 - src/lib/media/__tests__/external-media-urls.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/lib/media/__tests__/external-media-urls.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

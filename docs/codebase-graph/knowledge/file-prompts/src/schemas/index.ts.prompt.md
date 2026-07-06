@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/schemas/index.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Re-exports all Zod schema modules (common, section-content, section, page, blog, translation) as a single public entry point.",
+  "confidence": "verified",
+  "reviewed_hash": "e0444d0b5814",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +14,14 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/index.ts" language="ts" loc="7" blast_radius="low" current_hash="e0444d0b5814" review_status="unreviewed">
+<file_context path="src/schemas/index.ts" language="ts" loc="7" blast_radius="low" current_hash="e0444d0b5814" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Re-exports all Zod schema modules (common, section-content, section, page, blog, translation) as a single public entry point.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Pure barrel file — no logic, no symbols of its own. Adding a new schema module requires adding one `export * from` line here and a corresponding file under `src/schemas/`.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -56,11 +57,14 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- All six sub-modules are re-exported with `export *`; any name collision between modules would be a compile error caught immediately.
+- The graph records `blast_radius="low"` because nothing imports this barrel directly (consumers import sub-modules directly); if that changes this file becomes high blast-radius.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Removing or renaming any `export *` line silently drops all exported names from that sub-module for any consumer that imports from `src/schemas/index.ts` (currently none per graph, but this may change).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -69,6 +73,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No test file imports this barrel directly. Schema correctness is tested via the individual sub-module tests. This file itself requires no dedicated tests.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

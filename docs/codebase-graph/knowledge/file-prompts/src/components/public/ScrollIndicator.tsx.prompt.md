@@ -4,29 +4,39 @@
 ```json
 {
   "path": "src/components/public/ScrollIndicator.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render an animated bouncing chevron button at hero bottom that scrolls to a target section or one viewport down.",
+  "confidence": "verified",
+  "reviewed_hash": "c706a5a7bc2d",
+  "symbols": {
+    "ScrollIndicator": {
+      "purpose": "fn",
+      "confidence": "verified"
+    },
+    "ScrollIndicatorProps": {
+      "purpose": "interface",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/ScrollIndicator.tsx" language="tsx" loc="46" blast_radius="low" current_hash="c706a5a7bc2d" review_status="unreviewed">
+<file_context path="src/components/public/ScrollIndicator.tsx" language="tsx" loc="46" blast_radius="low" current_hash="c706a5a7bc2d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render an animated bouncing chevron button at hero bottom that scrolls to a target section or one viewport down.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Orphan candidate: `depended_on_by` AUTO span is empty — no file in the graph imports ScrollIndicator directly. Tracked as a DC (dead-code) task in docs/improvement-plan.md. Uses PreviewDocumentContext so it scrolls correctly both in the editor preview iframe and in published pages.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ScrollIndicator (line 14, exported) — (purpose not filled) [heuristic]
+- [fn] ScrollIndicator (line 14, exported) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -52,11 +62,15 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Uses `usePreviewDocument()` rather than `document` directly so scrolling works correctly inside the editor preview iframe (which has its own document) and on the published page.
+- Fallback scroll (`view.scrollBy`) moves exactly one viewport height when no `targetSectionId` is provided or when the target element is not found.
+- Keyboard accessible: Enter and Space keys trigger the same handler as onClick (role="button", tabIndex=0).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 24–26: `previewDoc.defaultView ?? window` — if `defaultView` is null (detached document) the fallback is the top-level `window`, which may scroll the editor shell instead of the preview frame. Only relevant in edge-case detached iframes.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

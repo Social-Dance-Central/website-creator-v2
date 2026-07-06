@@ -4,30 +4,42 @@
 ```json
 {
   "path": "src/pages/SectionPage.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a sub-page rooted at a single section (by page_slug), composing child sections, nav, CTAs, footer, and i18n.",
+  "confidence": "verified",
+  "reviewed_hash": "ae90cba250b5",
+  "symbols": {
+    "getAlignmentClasses": {
+      "purpose": "title alignment helper",
+      "confidence": "verified"
+    },
+    "SectionPage": {
+      "purpose": "default export section sub-page renderer",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/SectionPage.tsx" language="tsx" loc="469" blast_radius="medium" current_hash="ae90cba250b5" review_status="unreviewed">
+<file_context path="src/pages/SectionPage.tsx" language="tsx" loc="469" blast_radius="medium" current_hash="ae90cba250b5" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a sub-page rooted at a single section (by page_slug), composing child sections, nav, CTAs, footer, and i18n.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+- Resolves the owning page by querying sections on `design->>page_slug` (JSONB filter), then hydrates via `get_full_page` RPC — not a raw pages_v2 select.
+- Renders both the main section (navigation_mode="page") and child sections (navigation_mode="hidden", hidden_location="parent") in sort order.
+- Card-grid layouts are collapsed into CardGridRow groups using the layout-matrix; non-grid layouts use renderWrappedSection.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getAlignmentClasses (line 36) — (purpose not filled) [heuristic]
-- [fn] SectionPage (line 54) — (purpose not filled) [heuristic]
+- [fn] getAlignmentClasses (line 36) — title alignment helper [verified]
+- [fn] SectionPage (line 54) — default export section sub-page renderer [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -94,11 +106,19 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- SectionPage is ONE OF THREE near-triplicated public renderers alongside `src/components/public/PublicLanding.tsx` and `src/components/public/SectionPagePreview.tsx` (improvement-plan D1). Any rendering change — color token wiring, CTA logic, footer props, theme-var application, language provider — MUST be mirrored in PublicLanding.tsx and SectionPagePreview.tsx.
+- Page resolution queries `sections` on `design->>page_slug` JSONB filter then hydrates via `fetchPage` RPC — not a raw pages_v2 select. This is the only correct way to resolve a sub-page URL to its owning page.
+- `buildThemeVars` must be kept in sync with PublicLanding and SectionPagePreview so CSS variable names don't diverge across the three renderers.
+- In preview mode (`isPreview=true`), a missing section shows an inline message instead of the full NotFound page — do not collapse this distinction.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 85–111: `idResult` uses `.single()` (not `.maybeSingle()`) — throws if zero rows, which is caught and turned into notFound; switching to `maybeSingle` would silently return null instead of throwing, changing error path behaviour.
+- Lines 316–355: card-grid grouping loop is imperative (while loop with manual index); off-by-one bugs are easy to introduce when touching layout-matrix logic.
+- Lines 265–292: `renderWrappedSection` closes over many memoized values — its `useCallback` deps array at line 291 must stay complete; missing a dep causes stale renders of section content.
+- Lines 363–368: `buildThemeVars` call inlined into style prop — if this renderer and PublicLanding drift in which vars they pass, section sub-pages will have different visual behaviour from the main landing.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -109,6 +129,9 @@
 - src/pages/__tests__/SectionPage.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Test files: `src/pages/__tests__/SectionPage.test.tsx`, `SectionPage.extra.test.tsx`, `SectionPage.coverage.test.tsx`
+- Run: `npx vitest run src/pages/__tests__/SectionPage.test.tsx src/pages/__tests__/SectionPage.extra.test.tsx src/pages/__tests__/SectionPage.coverage.test.tsx`
+- Key scenarios: slug resolves to section → renders content; section not found in preview mode → inline message; section not found in public → NotFound; child sections rendered in sort order; card-grid grouping.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -123,6 +146,10 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+TRIPLICATION SYNC RULE: SectionPage.tsx is one of three near-identical public renderers. Any change to rendering logic, color/theme wiring, CTA props, footer props, language provider, or SEO hooks MUST be applied identically to:
+1. `src/components/public/PublicLanding.tsx`
+2. `src/components/public/SectionPagePreview.tsx`
+Failure to mirror changes will cause visual/behavioral drift between the landing page, sub-page previews, and published sub-pages. Reference improvement-plan task D1 for the planned de-duplication.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

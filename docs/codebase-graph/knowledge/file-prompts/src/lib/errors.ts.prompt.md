@@ -4,21 +4,34 @@
 ```json
 {
   "path": "src/lib/errors.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Define AppError (typed operational error with code + statusCode) and utility helpers for error-type narrowing and safe message extraction.",
+  "confidence": "verified",
+  "reviewed_hash": "8532a405f3fb",
+  "symbols": {
+    "AppError": {
+      "purpose": "class",
+      "confidence": "verified"
+    },
+    "getErrorMessage": {
+      "purpose": "fn",
+      "confidence": "verified"
+    },
+    "isAppError": {
+      "purpose": "fn",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/errors.ts" language="ts" loc="29" blast_radius="medium" current_hash="8532a405f3fb" review_status="unreviewed">
+<file_context path="src/lib/errors.ts" language="ts" loc="29" blast_radius="medium" current_hash="8532a405f3fb" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Define AppError (typed operational error with code + statusCode) and utility helpers for error-type narrowing and safe message extraction.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,9 +39,9 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [class] AppError (line 1, exported) — (purpose not filled) [heuristic]
-- [fn] isAppError (line 20, exported) — (purpose not filled) [heuristic]
-- [fn] getErrorMessage (line 24, exported) — (purpose not filled) [heuristic]
+- [class] AppError (line 1, exported) — class [verified]
+- [fn] isAppError (line 20, exported) — fn [verified]
+- [fn] getErrorMessage (line 24, exported) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -54,11 +67,16 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `AppError` always sets `this.name = "AppError"` — use `isAppError()` (instanceof check) rather than `error.name` for narrowing, since subclasses may override name.
+- `isOperational` flag: true (default) = expected application error safe to surface to user; false = programming error or unexpected failure.
+- `getErrorMessage` never throws: handles `Error`, `string`, or any other unknown type with a fallback literal.
+- `code` is a free-form string (no enum enforced); convention is SCREAMING_SNAKE (e.g. `"NOT_FOUND"`).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 1–18: `AppError` is only imported by `src/pages/SignIn.tsx` per the graph — consider whether server-side code (server/) also needs it or has its own parallel class.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -67,6 +85,8 @@
 - src/lib/__tests__/errors.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Test file: `src/lib/__tests__/errors.test.ts` — run with `npx vitest run src/lib/__tests__/errors.test.ts`.
+- Key cases: AppError instanceof check, isAppError type guard, getErrorMessage for Error/string/unknown, default statusCode/isOperational values.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -4,29 +4,35 @@
 ```json
 {
   "path": "server/web/middleware/authorize.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Guard routes by verifying the authenticated user owns the requested page via a Supabase ownership check.",
+  "confidence": "verified",
+  "reviewed_hash": "f17cc6ad15be",
+  "symbols": {
+    "authorizeOwnership": {
+      "purpose": "fn",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/authorize.ts" language="ts" loc="50" blast_radius="low" current_hash="f17cc6ad15be" review_status="unreviewed">
+<file_context path="server/web/middleware/authorize.ts" language="ts" loc="50" blast_radius="low" current_hash="f17cc6ad15be" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Guard routes by verifying the authenticated user owns the requested page via a Supabase ownership check.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+`depended_on_by` AUTO span is empty — the graph does not detect dynamic route-level middleware wiring. This middleware is applied per-route, not globally. The deep-analysis memo (docs/improvement-plan.md) flags IDOR risk on exports/media routes — this middleware is the primary countermeasure; any route that mutates page data must apply it.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] authorizeOwnership (line 5, exported) — (purpose not filled) [heuristic]
+- [fn] authorizeOwnership (line 5, exported) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -51,11 +57,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- If `pageId` is absent from both body and `req.params`, the middleware calls `next()` without any ownership check — routes that always require a page must supply pageId or apply a separate guard.
+- Ownership is verified by querying `pages_v2` with both `id = pageId` AND `owner_id = req.user.id`; a missing row returns 403, not 404, to avoid leaking existence.
+- The Supabase client is constructed per-request with the caller's Bearer token so the RLS context matches the authenticated user.
+- `req.user` must be populated by an upstream auth middleware before this runs; missing user → 401 (not 403).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 7–11 (`pageId` extraction): if both `body.pageId` and `req.params.pageId` are absent the middleware calls `next()` unconditionally — any route that relies on this middleware for access control MUST supply pageId or the check is silently skipped (IDOR risk flagged in improvement plan).
+- Lines 33–41 (Supabase client per request): a new client is instantiated on every call. Under high load this may exhaust connection limits; consider pooling or caching the client.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -64,6 +76,7 @@
 - server/web/middleware/__tests__/authorize.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run server/web/middleware/__tests__/authorize.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

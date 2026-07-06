@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/main.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Mount the React application root into the DOM under StrictMode.",
+  "confidence": "verified",
+  "reviewed_hash": "30b149d95334",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +14,14 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/main.tsx" language="tsx" loc="14" blast_radius="low" current_hash="30b149d95334" review_status="unreviewed">
+<file_context path="src/main.tsx" language="tsx" loc="14" blast_radius="low" current_hash="30b149d95334" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Mount the React application root into the DOM under StrictMode.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+No tests cover this file and none are expected — it is the Vite entry point. No depended_on_by entries; nothing imports this file.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -52,11 +53,14 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Throws immediately if `#root` element is not found — the HTML template must contain `<div id="root">`.
+- Wrapped in React `StrictMode`, which double-invokes effects in development to surface side-effect bugs.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Line 6–7: throws synchronously if `#root` is missing — an incorrect HTML template (e.g. after a Vite config change) will silently white-screen with an uncaught error rather than a useful message.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

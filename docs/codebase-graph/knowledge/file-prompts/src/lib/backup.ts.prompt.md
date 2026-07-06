@@ -4,21 +4,46 @@
 ```json
 {
   "path": "src/lib/backup.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Persist and retrieve rotating full-page snapshots in localStorage, with legacy section-only migration and recency comparison.",
+  "confidence": "verified",
+  "reviewed_hash": "0156243d235d",
+  "symbols": {
+    "BackupEntry": {
+      "purpose": "interface",
+      "confidence": "verified"
+    },
+    "clearBackups": {
+      "purpose": "fn",
+      "confidence": "verified"
+    },
+    "getAllBackups": {
+      "purpose": "fn",
+      "confidence": "verified"
+    },
+    "getLatestBackup": {
+      "purpose": "fn",
+      "confidence": "verified"
+    },
+    "isBackupNewer": {
+      "purpose": "fn",
+      "confidence": "verified"
+    },
+    "saveBackup": {
+      "purpose": "fn",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/backup.ts" language="ts" loc="138" blast_radius="medium" current_hash="0156243d235d" review_status="unreviewed">
+<file_context path="src/lib/backup.ts" language="ts" loc="138" blast_radius="medium" current_hash="0156243d235d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Persist and retrieve rotating full-page snapshots in localStorage, with legacy section-only migration and recency comparison.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -30,11 +55,11 @@
 - [fn] getBackupKey (line 41) — (purpose not filled) [heuristic]
 - [fn] getIndexKey (line 45) — (purpose not filled) [heuristic]
 - [fn] getCurrentIndex (line 49) — (purpose not filled) [heuristic]
-- [fn] saveBackup (line 58, exported) — (purpose not filled) [heuristic]
-- [fn] getLatestBackup (line 81, exported) — (purpose not filled) [heuristic]
-- [fn] getAllBackups (line 102, exported) — (purpose not filled) [heuristic]
-- [fn] clearBackups (line 121, exported) — (purpose not filled) [heuristic]
-- [fn] isBackupNewer (line 132, exported) — (purpose not filled) [heuristic]
+- [fn] saveBackup (line 58, exported) — fn [verified]
+- [fn] getLatestBackup (line 81, exported) — fn [verified]
+- [fn] getAllBackups (line 102, exported) — fn [verified]
+- [fn] clearBackups (line 121, exported) — fn [verified]
+- [fn] isBackupNewer (line 132, exported) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -68,11 +93,26 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- localStorage key formats:
+  - Per-slot: `sdc_backup_<pageId>_<index>` (index 0..MAX_BACKUPS_PER_PAGE-1, currently 0..4).
+  - Current write-head index: `sdc_backup_index_<pageId>`.
+- Ring-buffer rotation: `nextIndex = (currentIndex + 1) % MAX_BACKUPS_PER_PAGE` (MAX=5); oldest slot is silently overwritten.
+- `saveBackup` stores a `structuredClone` of the full Page (palette, hero, SEO, styles, sections) — not just sections.
+- Legacy migration: pre-migration entries stored only `sections` (no `page`). `normalizeBackup` detects this and wraps them into `{ sections }` as a minimal Page so restore merges gracefully. Always read via `normalizeBackup`.
+- `getLatestBackup` iterates backwards from the current write-head to find the most recent entry for `pageId`; it filters by `backup.pageId === pageId` for safety against slot reuse across pages.
+- `getAllBackups` returns all slots sorted descending by `timestamp`; sort is by ISO string parsed as Date.
+- `isBackupNewer(backup, compareTime)`: returns true when `compareTime` is null (no server record) or backup is strictly newer.
+- All localStorage calls are wrapped in try/catch; failures log a warning and return null/[] rather than throw.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 41–46 (key helpers): key format is implicit string concatenation — changing `BACKUP_KEY_PREFIX` or the separator will orphan all existing backups in users' browsers.
+- Lines 58–79 (saveBackup): `structuredClone` will throw for non-cloneable values (e.g. functions) if any future Page field holds one.
+- Lines 85–99 (getLatestBackup): iterates all slots; if MAX_BACKUPS_PER_PAGE is increased the worst-case reads grow linearly.
+- Lines 102–118 (getAllBackups): no cap on returned entries; sort is O(n log n) over all slots.
+- Ring index is per-pageId; multiple tabs writing the same pageId will race on the index key.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -84,6 +124,10 @@
 - src/lib/__tests__/backup.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Test files: `src/lib/__tests__/backup.test.ts`, `src/hooks/editor/__tests__/use-backup-recovery.test.ts`, `src/components/editor/__tests__/BackupRecoveryDialog.test.tsx`, `src/components/editor/__tests__/EditorLayout.test.tsx`.
+- Run unit tests: `npx vitest run src/lib/__tests__/backup.test.ts`.
+- localStorage is not available in jsdom by default — tests must mock or use a localStorage polyfill (e.g. `vi.stubGlobal("localStorage", ...)`).
+- Key scenarios: ring rotation wraps at MAX_BACKUPS_PER_PAGE, legacy `sections`-only entries normalize correctly, pageId filter prevents cross-page returns, isBackupNewer with null compareTime returns true.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

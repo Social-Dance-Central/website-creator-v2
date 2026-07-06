@@ -4,29 +4,35 @@
 ```json
 {
   "path": "src/lib/site-name.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Derives a friendly possessive website title from a user's email local-part, falling back to 'My Website'.",
+  "confidence": "verified",
+  "reviewed_hash": "8ab8bcbe33dc",
+  "symbols": {
+    "defaultSiteTitleFromEmail": {
+      "purpose": "Splits email local-part on dots/underscores/hyphens, title-cases each word, returns 'Name's Website' or 'My Website' on empty/null/undefined input.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/site-name.ts" language="ts" loc="18" blast_radius="low" current_hash="8ab8bcbe33dc" review_status="unreviewed">
+<file_context path="src/lib/site-name.ts" language="ts" loc="18" blast_radius="low" current_hash="8ab8bcbe33dc" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Derives a friendly possessive website title from a user's email local-part, falling back to 'My Website'.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Used at site-creation time to pre-populate a default page title from the authenticated user's email. No runtime dependencies; pure string manipulation.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] defaultSiteTitleFromEmail (line 5, exported) — (purpose not filled) [heuristic]
+- [fn] defaultSiteTitleFromEmail (line 5, exported) — Splits email local-part on dots/underscores/hyphens, title-cases each word, returns 'Name's Website' or 'My Website' on empty/null/undefined input. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -51,11 +57,16 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Returns `"My Website"` for `null`, `undefined`, `""`, addresses with no local-part (`@x.com`), and local-parts that consist entirely of separators (`___@x.com`).
+- Splits on regex `/[._-]+/` so consecutive separators collapse to one word boundary.
+- Title-cases only the first character of each word; the rest of each segment is preserved as-is (e.g. `ABC` stays `ABC`).
+- Result always ends with `"'s Website"`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Line 10: the split regex `/[._-]+/` determines word boundaries; changing it alters output for all existing stored email addresses and would produce different default titles for existing users.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -64,6 +75,8 @@
 - src/lib/__tests__/site-name.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/lib/__tests__/site-name.test.ts`
+Tests cover: simple email, dotted local-part, underscore/hyphen separators, names ending in "s", already-capitalized and all-caps local-parts, empty/null/undefined fallback, no-usable-chars fallback.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

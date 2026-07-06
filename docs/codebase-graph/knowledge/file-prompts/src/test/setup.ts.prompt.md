@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/test/setup.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Bootstraps the Vitest test environment by importing jest-dom matchers and shimming missing jsdom globals.",
+  "confidence": "verified",
+  "reviewed_hash": "07228fd4fe28",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +14,14 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/test/setup.ts" language="ts" loc="20" blast_radius="low" current_hash="07228fd4fe28" review_status="unreviewed">
+<file_context path="src/test/setup.ts" language="ts" loc="20" blast_radius="low" current_hash="07228fd4fe28" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Bootstraps the Vitest test environment by importing jest-dom matchers and shimming missing jsdom globals.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Registered as `setupFiles` in `vitest.config.ts` so it runs before every test file regardless of environment. The PointerEvent shim is guarded so it only applies in jsdom (where `MouseEvent` is defined) and skips node-environment tests.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -51,11 +52,15 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Line 1: `import "@testing-library/jest-dom/vitest"` — patches `expect` with DOM matchers (toBeInTheDocument, toHaveValue, etc.) globally for all tests.
+- Lines 8–19: PointerEvent shim — patches `globalThis.PointerEvent` only when `MouseEvent` is present (jsdom) and `PointerEvent` is absent. The shim extends `MouseEvent` and exposes `pointerId` (default 0) and `pointerType` (default "mouse"). Without this shim, base-ui `Switch` and other pointer-aware components throw "PointerEvent is not defined" in jsdom, failing any test that clicks them.
+- The guard `typeof globalThis.MouseEvent !== "undefined"` makes the file safe for `// @vitest-environment node` tests, which also receive this setup file via `setupFiles` but have no DOM globals.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 8–19: the PointerEvent shim is load-bearing for any test that interacts with base-ui pointer-aware components (Switch, etc.). Removing or weakening the guard breaks those tests in jsdom. The shim must extend `MouseEvent` (not a plain class) because jsdom's event dispatch checks the prototype chain.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -64,6 +69,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+This file is the setupFile itself — it has no dedicated test. It is consumed automatically by Vitest via `setupFiles: [path.resolve(import.meta.dirname, "./src/test/setup.ts")]` in `vitest.config.ts`. To verify it works: run `npx vitest run` and confirm that any test clicking a base-ui Switch component passes without "PointerEvent is not defined". Breakage manifests as a throw in the entire test suite, not a single test failure.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

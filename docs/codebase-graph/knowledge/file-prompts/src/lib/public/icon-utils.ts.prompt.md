@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/lib/public/icon-utils.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Map string icon names to lucide-react LucideIcon components via a curated ICON_MAP, with Sparkles as the fallback.",
+  "confidence": "verified",
+  "reviewed_hash": "dff07c52b2af",
+  "symbols": {
+    "getIconComponent": {
+      "purpose": "returns a LucideIcon component for the given name string; unknown or absent name returns Sparkles",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/icon-utils.ts" language="ts" loc="258" blast_radius="medium" current_hash="dff07c52b2af" review_status="unreviewed">
+<file_context path="src/lib/public/icon-utils.ts" language="ts" loc="258" blast_radius="medium" current_hash="dff07c52b2af" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Map string icon names to lucide-react LucideIcon components via a curated ICON_MAP, with Sparkles as the fallback.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getIconComponent (line 254, exported) — Returns a lucide-react icon component for the given icon name string. [docstring]
+- [fn] getIconComponent (line 254, exported) — returns a LucideIcon component for the given name string; unknown or absent name returns Sparkles [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -54,6 +59,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+`ICON_MAP` is a closed static registry — icon names are kebab-case strings (e.g. `"map-pin"`, `"ice-cream"`). Adding a new icon requires importing the lucide-react component and adding an entry; removing or renaming an entry silently falls back to Sparkles for any stored icon name that matched the old key, so existing page data with that name will visually regress without a migration. The map covers ~100 curated icons across transport, food, nature, entertainment, health, and misc categories — it is not exhaustive of lucide-react's full set by design. `getIconComponent` never throws.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -67,6 +73,7 @@
 - src/lib/public/__tests__/icon-utils.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/lib/public/__tests__/icon-utils.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/hooks/public/use-video-fallback.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Track per-URL video load failure with a URL-keyed latch so swapping the src automatically resets the failed state.",
+  "confidence": "verified",
+  "reviewed_hash": "d78539ea22e5",
+  "symbols": {
+    "useVideoFallback": {
+      "purpose": "fn",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-video-fallback.ts" language="ts" loc="20" blast_radius="medium" current_hash="d78539ea22e5" review_status="unreviewed">
+<file_context path="src/hooks/public/use-video-fallback.ts" language="ts" loc="20" blast_radius="medium" current_hash="d78539ea22e5" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Track per-URL video load failure with a URL-keyed latch so swapping the src automatically resets the failed state.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useVideoFallback (line 10, exported) — Failure latch for parents that render their own fallback around `FallbackVideo`. [docstring]
+- [fn] useVideoFallback (line 10, exported) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,11 +63,16 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `failed` is true IFF `src` is truthy AND `failedSrc === src` — a null/undefined src never reports failed even after `onFail()` is called.
+- `onFail` is memoized with `useCallback([src])` — identity-stable while src is unchanged, new reference on src change; safe to pass directly to child event props without extra memo.
+- Latch is per-URL: changing `src` to a different URL automatically yields `failed=false` without any explicit reset, because `failedSrc` still holds the old URL.
+- No network side-effects — purely state management; actual video error handling is in the calling component.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 14–18: `failed` expression relies on reference equality of `failedSrc === src`; callers passing object-derived URLs that change identity each render will cause the latch to never stick — ensure `src` is stable string.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -71,6 +81,8 @@
 - src/hooks/public/__tests__/use-video-fallback.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Test file: `src/hooks/public/__tests__/use-video-fallback.test.ts` — run with `npx vitest run src/hooks/public/__tests__/use-video-fallback.test.ts`.
+- Coverage: initial failed=false for string/null/undefined src; latch after onFail; auto-reset on src change; onFail stability; null-src never fails even after onFail.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

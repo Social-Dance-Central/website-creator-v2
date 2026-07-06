@@ -4,21 +4,50 @@
 ```json
 {
   "path": "src/lib/section-transfer.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Serialize and parse section JSON for editor export/import, assigning fresh IDs and remapping anchor references while supporting both v1 and v2 payload formats.",
+  "confidence": "verified",
+  "reviewed_hash": "976602b47602",
+  "symbols": {
+    "exportSectionsToJson": {
+      "purpose": "fn",
+      "confidence": "verified"
+    },
+    "finalizeSections": {
+      "purpose": "fn",
+      "confidence": "verified"
+    },
+    "finalizeSectionsWithIdMap": {
+      "purpose": "fn",
+      "confidence": "verified"
+    },
+    "parseSectionsFromJson": {
+      "purpose": "fn",
+      "confidence": "verified"
+    },
+    "remapReferences": {
+      "purpose": "fn",
+      "confidence": "verified"
+    },
+    "remapReferencesWithIdMap": {
+      "purpose": "fn",
+      "confidence": "verified"
+    },
+    "SectionExportPayload": {
+      "purpose": "interface",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/section-transfer.ts" language="ts" loc="182" blast_radius="medium" current_hash="976602b47602" review_status="unreviewed">
+<file_context path="src/lib/section-transfer.ts" language="ts" loc="182" blast_radius="medium" current_hash="976602b47602" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Serialize and parse section JSON for editor export/import, assigning fresh IDs and remapping anchor references while supporting both v1 and v2 payload formats.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,13 +55,13 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] exportSectionsToJson (line 18, exported) — Serialize sections to a pretty-printed JSON string. [docstring]
+- [fn] exportSectionsToJson (line 18, exported) — fn [verified]
 - [fn] idToString (line 30) — Safely coerce an id-like value to a string (never produces "[object Object]"). [docstring]
-- [fn] remapReferences (line 43, exported) — Assign a fresh `crypto.randomUUID()` to every section and rewrite reference fields (`hidden_parent_id`, `parent_section_id`) through the old→new id map so anchor↔child linkage survives re-id-ing. [docstring]
-- [fn] remapReferencesWithIdMap (line 52, exported) — Like {@link remapReferences} but also returns the old→new id map, so callers (e.g. [docstring]
-- [fn] parseSectionsFromJson (line 93, exported) — Parse + validate a JSON string into Section[]. [docstring]
-- [fn] finalizeSections (line 139, exported) — Turn raw (v1-converted or native) section objects into validated Section[]: assigns fresh ids, remaps references, validates each, and re-indexes `sort_order` by position. [docstring]
-- [fn] finalizeSectionsWithIdMap (line 148, exported) — Like {@link finalizeSections} but also returns the old→new section id map, for callers that need to remap id references outside the section objects (page-level CTA targets, scroll-to-section buttons, etc.). [docstring]
+- [fn] remapReferences (line 43, exported) — fn [verified]
+- [fn] remapReferencesWithIdMap (line 52, exported) — fn [verified]
+- [fn] parseSectionsFromJson (line 93, exported) — fn [verified]
+- [fn] finalizeSections (line 139, exported) — fn [verified]
+- [fn] finalizeSectionsWithIdMap (line 148, exported) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -65,11 +94,24 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Pure functions — no side effects, no network calls, no localStorage.
+- Export format: `{ version: 1, sections: Section[] }` — pretty-printed JSON (2-space indent).
+- Import accepts three shapes: v1 export (`{ exportVersion, sections }` with numeric ids), bare array, or `{ sections: [...] }` object. Unknown shapes throw a descriptive Error.
+- ID re-assignment: every imported section gets a fresh `crypto.randomUUID()`. Reference fields `hidden_parent_id` and `parent_section_id` are rewritten through the old→new id map. Numeric ids from v1 exports are coerced to string via `idToString` before map lookup.
+- References that don't resolve to a known section id are dropped (set to `undefined`), not kept as stale ids.
+- `sort_order` is re-indexed from 0 by emission order in `finalizeSections` — input `sort_order` values are ignored.
+- Validation: each section is run through `parseSection` (Zod schema); any failure collects an error message and throws a single combined Error after processing all sections.
+- `remapReferencesWithIdMap` and `finalizeSectionsWithIdMap` expose the old→new id map so callers (e.g. the full-page importer) can remap id references that live outside section objects (CTA targets, scroll-to-section buttons).
+- Empty input to `parseSectionsFromJson` throws "No sections found"; empty input to `finalizeSections` returns `[]` (callers decide if empty is an error).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 27 (REFERENCE_FIELDS): only `hidden_parent_id` and `parent_section_id` are rewritten; any future id-reference field added to Section must also be added here or cross-section links will break on import.
+- Lines 52–78 (remapReferencesWithIdMap): uses a `__newId` temp property attached to the raw object — if a section's content legitimately contains `__newId` as a key it will be deleted. Unlikely but fragile.
+- Lines 93–129 (parseSectionsFromJson): throws on any invalid section; a single malformed section blocks the entire import. This is intentional but can frustrate imports of large files with one bad section.
+- Lines 148–181 (finalizeSectionsWithIdMap): `sort_order` injected before validation (line 161) — the schema must accept a numeric `sort_order`; if the schema ever makes it optional this injection becomes unnecessary noise.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -78,6 +120,9 @@
 - src/lib/__tests__/section-transfer.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Test file: `src/lib/__tests__/section-transfer.test.ts` — run with `npx vitest run src/lib/__tests__/section-transfer.test.ts`.
+- Key cases: v1 export accepted and converted; bare array accepted; object-with-sections accepted; unknown shape throws; empty sections throws; fresh UUIDs assigned; reference fields remapped; stale references dropped; sort_order re-indexed; invalid section shape throws combined error message.
+- `crypto.randomUUID()` available in Node 19+; vitest jsdom environment provides it.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

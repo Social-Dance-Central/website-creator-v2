@@ -4,21 +4,38 @@
 ```json
 {
   "path": "src/store/auth-store.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Provide a Zustand global store for Supabase auth state (user, admin flag, loading/initialized flags) shared across editor components.",
+  "confidence": "verified",
+  "reviewed_hash": "8ab7a93b82d6",
+  "symbols": {
+    "AuthActions": {
+      "purpose": "Interface: setUser, setAdmin, setLoading, setInitialized, reset — all store mutators.",
+      "confidence": "verified"
+    },
+    "AuthState": {
+      "purpose": "Interface: user (User|null), isAdmin, isLoading, isInitialized — the pure data slice of the store.",
+      "confidence": "verified"
+    },
+    "AuthStore": {
+      "purpose": "Combined type alias AuthState & AuthActions; the full store shape.",
+      "confidence": "verified"
+    },
+    "useAuthStore": {
+      "purpose": "Zustand store hook; setInitialized atomically sets isInitialized=true and isLoading=false; reset returns to initialState (isLoading=true, everything else falsy/null).",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/store/auth-store.ts" language="ts" loc="47" blast_radius="medium" current_hash="8ab7a93b82d6" review_status="unreviewed">
+<file_context path="src/store/auth-store.ts" language="ts" loc="47" blast_radius="medium" current_hash="8ab7a93b82d6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provide a Zustand global store for Supabase auth state (user, admin flag, loading/initialized flags) shared across editor components.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -58,11 +75,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+setInitialized always sets both isInitialized=true and isLoading=false atomically — never split these into separate calls. reset() restores exactly initialState (isLoading=true, all others falsy/null); consumers must not assume the store starts initialized. isLoading starts as true so UI correctly blocks until Supabase auth resolves.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 40–42 (setInitialized): must always flip both flags together; separating them can cause a flash-of-unauthenticated-content window. Lines 21–26 (initialState): isLoading=true is intentional — changing it to false breaks the initialization guard in Edit.tsx.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -71,6 +90,7 @@
 - src/store/__tests__/auth-store.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/store/__tests__/auth-store.test.ts`. Tests cover default state, setUser (set + clear), setInitialized (dual-flag), setAdmin, and reset. Each test calls reset() in beforeEach to isolate state.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -85,6 +105,7 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+Adding a new state field: add to AuthState interface, initialState object, and a corresponding action in AuthActions. All shared_state consumers (EditorSidebar, EditorToolbar, Edit.tsx) must be reviewed for impact. Run `npm run graph:build -- --stamp src/store/auth-store.ts` after changes.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

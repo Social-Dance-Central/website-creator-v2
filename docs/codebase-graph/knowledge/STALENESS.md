@@ -4,7 +4,7 @@
 > and **unreviewed** when no agent has verified it yet. Re-verify a file's `.prompt.md` semantics, then stamp it:
 > `npm run graph:build -- --stamp <path…>`. CI fails when counts exceed `ratchet.json`.
 
-**236** verified · **0** stale (allowed 0) · **241** unreviewed (allowed 476) · 477 files total
+**288** verified · **0** stale (allowed 0) · **189** unreviewed (allowed 476) · 477 files total
 
 ## Stale
 
@@ -12,21 +12,16 @@
 
 ## Unreviewed
 
-- scripts/graphify.ts
 - scripts/graphlib/__tests__/prompts.test.ts
 - scripts/graphlib/__tests__/scan.test.ts
 - scripts/graphlib/__tests__/shared-state.test.ts
-- scripts/new-section.ts
 - server/shared/__tests__/github-auth.test.ts
 - server/shared/__tests__/r2-media-extended.test.ts
 - server/shared/__tests__/r2-media.test.ts
-- server/test/supabase-mock.ts
 - server/web/__tests__/index.test.ts
-- server/web/index.ts
 - server/web/lib/__tests__/html-utils.test.ts
 - server/web/middleware/__tests__/auth.test.ts
 - server/web/middleware/__tests__/authorize.test.ts
-- server/web/middleware/authorize.ts
 - server/web/routes/__tests__/exports.test.ts
 - server/web/routes/__tests__/forms.test.ts
 - server/web/routes/__tests__/github.test.ts
@@ -115,7 +110,6 @@
 - src/components/public/navigation/__tests__/NavigationHeader.coverage.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.extra.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.test.tsx
-- src/components/public/ScrollIndicator.tsx
 - src/components/public/sections/__tests__/AttributesSection.test.tsx
 - src/components/public/sections/__tests__/BlogSection.test.tsx
 - src/components/public/sections/__tests__/CountdownSection.test.tsx
@@ -141,16 +135,13 @@
 - src/components/public/sections/__tests__/TicketTailorSection.test.tsx
 - src/components/public/sections/__tests__/VideoSection.test.tsx
 - src/components/shared/__tests__/SafeHtml.test.tsx
-- src/constants/index.ts
 - src/contexts/__tests__/EditorLanguageContext.test.tsx
-- src/contexts/PreviewViewportContext.tsx
 - src/hooks/editor/__tests__/use-auto-backup.coverage.test.ts
 - src/hooks/editor/__tests__/use-auto-backup.test.ts
 - src/hooks/editor/__tests__/use-backup-recovery.test.ts
 - src/hooks/editor/__tests__/use-export.test.ts
 - src/hooks/editor/__tests__/use-keyboard-shortcuts.test.ts
 - src/hooks/editor/__tests__/use-page-crud.test.ts
-- src/hooks/editor/use-backup-recovery.ts
 - src/hooks/public/__tests__/use-cta-handlers.test.ts
 - src/hooks/public/__tests__/use-document-head.test.ts
 - src/hooks/public/__tests__/use-effective-colors.test.ts
@@ -161,9 +152,6 @@
 - src/hooks/public/__tests__/use-schema-org.test.ts
 - src/hooks/public/__tests__/use-scroll-reveal.test.ts
 - src/hooks/public/__tests__/use-video-fallback.test.ts
-- src/hooks/public/use-scroll-reveal.ts
-- src/hooks/public/use-style-settings.ts
-- src/hooks/public/use-video-fallback.ts
 - src/lib/__tests__/backup.test.ts
 - src/lib/__tests__/colors.test.ts
 - src/lib/__tests__/errors.test.ts
@@ -181,11 +169,7 @@
 - src/lib/__tests__/v1-import.coverage.test.ts
 - src/lib/__tests__/v1-import.test.ts
 - src/lib/__tests__/v1-page-import.test.ts
-- src/lib/backup.ts
-- src/lib/errors.ts
-- src/lib/markdown.ts
 - src/lib/media/__tests__/external-media-urls.test.ts
-- src/lib/media/external-media-urls.ts
 - src/lib/public/__tests__/cta-link.test.ts
 - src/lib/public/__tests__/decode-entities.test.ts
 - src/lib/public/__tests__/icon-utils.test.ts
@@ -197,28 +181,10 @@
 - src/lib/public/__tests__/title-heading.test.ts
 - src/lib/public/__tests__/ui-strings.test.ts
 - src/lib/public/__tests__/url-utils.test.ts
-- src/lib/public/branding-defaults.ts
-- src/lib/public/decode-entities.ts
-- src/lib/public/icon-utils.ts
-- src/lib/public/pricing-layout.ts
-- src/lib/public/section-navigation.ts
-- src/lib/public/theme-vars.ts
-- src/lib/public/title-heading.ts
-- src/lib/public/ui-strings.ts
-- src/lib/public/url-utils.ts
-- src/lib/sanitize.ts
-- src/lib/section-transfer.ts
-- src/lib/site-name.ts
-- src/lib/slug.ts
-- src/lib/storage.ts
 - src/lib/supabase/__tests__/adapters.test.ts
 - src/lib/supabase/__tests__/collaborators.test.ts
 - src/lib/supabase/__tests__/ownership.test.ts
 - src/lib/supabase/__tests__/queries.test.ts
-- src/lib/supabase/adapters.ts
-- src/lib/v1-import.ts
-- src/lib/v1-page-import.ts
-- src/main.tsx
 - src/pages/__tests__/AuthCallback.test.tsx
 - src/pages/__tests__/Blog.test.tsx
 - src/pages/__tests__/BlogPost.test.tsx
@@ -232,27 +198,9 @@
 - src/pages/__tests__/SectionPage.extra.test.tsx
 - src/pages/__tests__/SectionPage.test.tsx
 - src/pages/__tests__/SignIn.test.tsx
-- src/pages/AuthCallback.tsx
-- src/pages/Blog.tsx
-- src/pages/BlogPost.tsx
-- src/pages/DevEditorPreview.tsx
-- src/pages/Edit.tsx
-- src/pages/Index.tsx
-- src/pages/NotFound.tsx
-- src/pages/PagePreview.tsx
-- src/pages/SectionPage.tsx
-- src/pages/SignIn.tsx
-- src/schemas/blog.ts
-- src/schemas/common.ts
-- src/schemas/index.ts
-- src/schemas/page.ts
-- src/schemas/section-content.ts
-- src/schemas/translation.ts
 - src/store/__tests__/auth-store.test.ts
 - src/store/__tests__/editor-store.test.ts
 - src/store/__tests__/ui-store.test.ts
-- src/store/auth-store.ts
-- src/test/setup.ts
 
 ## Orphaned META.symbols entries (symbol no longer in scan)
 
@@ -267,6 +215,10 @@
 - server/shared/page-adapter.ts :: RpcSectionEntry
 - server/shared/page-adapter.ts :: RpcSettingsRow
 - server/shared/page-adapter.ts :: RpcTranslationRow
+- server/test/supabase-mock.ts :: QueryBuilderMock
+- server/test/supabase-mock.ts :: QueryResult
+- server/test/supabase-mock.ts :: SupabaseClientMock
+- server/test/supabase-mock.ts :: SupabaseClientMockOptions
 - server/worker/config/env.ts :: env
 - server/worker/services/github-push.ts :: ExportFile
 - server/worker/services/github-push.ts :: GitHubPushInput
@@ -293,6 +245,7 @@
 - src/components/editor/shared/NavigationModeSelector.tsx :: NavigationModeSelectorProps
 - src/components/editor/shared/PanelSection.tsx :: panelDivisionClass
 - src/components/editor/shared/PanelSection.tsx :: panelHeadingClass
+- src/components/public/ScrollIndicator.tsx :: ScrollIndicatorProps
 - src/components/public/blog/BlogIndexContent.tsx :: BlogIndexContentColors
 - src/components/public/blog/BlogPostContent.tsx :: BlogPostContentColors
 - src/components/public/hero/HeroSection.tsx :: HeroTitleTag
@@ -349,21 +302,88 @@
 - src/constants/section-types.ts :: SECTION_TYPES_BY_CATEGORY
 - src/constants/section-types.ts :: SectionTypeConfig
 - src/constants/section-types.ts :: SectionTypeValue
+- src/contexts/PreviewViewportContext.tsx :: PreviewViewportContext
+- src/contexts/PreviewViewportContext.tsx :: PreviewViewportContextType
+- src/contexts/PreviewViewportContext.tsx :: PreviewViewportProviderProps
+- src/contexts/PreviewViewportContext.tsx :: VIEWPORT_WIDTHS
+- src/contexts/PreviewViewportContext.tsx :: ViewportSize
 - src/hooks/editor/use-auto-backup.ts :: UseAutoBackupResult
+- src/hooks/editor/use-backup-recovery.ts :: BACKUP_BUFFER_MS
+- src/hooks/editor/use-backup-recovery.ts :: UseBackupRecoveryResult
 - src/hooks/editor/use-export.ts :: CreateExportResponse
 - src/hooks/editor/use-export.ts :: ExportJobResponse
 - src/hooks/editor/use-export.ts :: ExportJobResult
 - src/hooks/editor/use-export.ts :: ExportStatus
 - src/hooks/editor/use-export.ts :: IN_PROGRESS_STATUSES
 - src/hooks/editor/use-export.ts :: UseExportResult
+- src/lib/backup.ts :: BackupEntry
 - src/lib/logger.ts :: logger
+- src/lib/media/external-media-urls.ts :: R2_MEDIA_HOST
+- src/lib/public/branding-defaults.ts :: SDC_DEFAULTS
 - src/lib/public/cta-link.ts :: CtaAnchorProps
 - src/lib/public/cta-link.ts :: ResolvedCtaLink
 - src/lib/public/languages.ts :: Language
 - src/lib/public/languages.ts :: SUPPORTED_LANGUAGES
+- src/lib/public/title-heading.ts :: TitleHeadingLevel
+- src/lib/public/ui-strings.ts :: UiStringKey
+- src/lib/sanitize.ts :: ALLOWED_IFRAME_HOSTS
 - src/lib/section-layout-matrix.ts :: ALLOWED_LAYOUTS
 - src/lib/section-layout-matrix.ts :: ALL_LAYOUTS
 - src/lib/section-layout-matrix.ts :: CARD_GRID_COLUMNS
+- src/lib/section-transfer.ts :: SectionExportPayload
+- src/lib/slug.ts :: RESERVED_SLUGS
+- src/lib/supabase/adapters.ts :: DbSectionForSave
+- src/lib/v1-import.ts :: RawSection
+- src/lib/v1-page-import.ts :: FullPageImportResult
+- src/pages/DevEditorPreview.tsx :: SAMPLE_PAGE
+- src/schemas/blog.ts :: blogPostSchema
+- src/schemas/common.ts :: alignmentSchema
+- src/schemas/common.ts :: attributeItemSchema
+- src/schemas/common.ts :: blockAlignmentSchema
+- src/schemas/common.ts :: customDetailSchema
+- src/schemas/common.ts :: downloadFileSchema
+- src/schemas/common.ts :: faqItemSchema
+- src/schemas/common.ts :: footerLinkSchema
+- src/schemas/common.ts :: formFieldSchema
+- src/schemas/common.ts :: galleryImageSchema
+- src/schemas/common.ts :: highlightItemSchema
+- src/schemas/common.ts :: linkItemSchema
+- src/schemas/common.ts :: pricingTierSchema
+- src/schemas/common.ts :: socialLinkSchema
+- src/schemas/common.ts :: spamProtectionSchema
+- src/schemas/common.ts :: testimonialItemSchema
+- src/schemas/page.ts :: pageSchema
+- src/schemas/section-content.ts :: aboutContentSchema
+- src/schemas/section-content.ts :: attributesContentSchema
+- src/schemas/section-content.ts :: blogContentSchema
+- src/schemas/section-content.ts :: buttonContentSchema
+- src/schemas/section-content.ts :: countdownContentSchema
+- src/schemas/section-content.ts :: detailsContentSchema
+- src/schemas/section-content.ts :: downloadsContentSchema
+- src/schemas/section-content.ts :: emptyContentSchema
+- src/schemas/section-content.ts :: enhancedGalleryContentSchema
+- src/schemas/section-content.ts :: formContentSchema
+- src/schemas/section-content.ts :: galleryContentSchema
+- src/schemas/section-content.ts :: heroContentSchema
+- src/schemas/section-content.ts :: highlightsContentSchema
+- src/schemas/section-content.ts :: htmlBlockContentSchema
+- src/schemas/section-content.ts :: imageContentSchema
+- src/schemas/section-content.ts :: infoContentSchema
+- src/schemas/section-content.ts :: linksContentSchema
+- src/schemas/section-content.ts :: locationContentSchema
+- src/schemas/section-content.ts :: pricingContentSchema
+- src/schemas/section-content.ts :: scriptContentSchema
+- src/schemas/section-content.ts :: sectionContentSchemaMap
+- src/schemas/section-content.ts :: shortcodeContentSchema
+- src/schemas/section-content.ts :: testimonialsContentSchema
+- src/schemas/section-content.ts :: ticketTailorContentSchema
+- src/schemas/section-content.ts :: unknownContentSchema
+- src/schemas/section-content.ts :: videoContentSchema
+- src/schemas/translation.ts :: translationSchema
+- src/store/auth-store.ts :: AuthActions
+- src/store/auth-store.ts :: AuthState
+- src/store/auth-store.ts :: AuthStore
+- src/store/auth-store.ts :: useAuthStore
 
 ## edge_overrides that matched no edge
 

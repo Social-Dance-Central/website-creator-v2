@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/constants/index.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Re-export all domain constants (section types, hero layouts, navigation, colors, limits, defaults) from a single entry point.",
+  "confidence": "verified",
+  "reviewed_hash": "bc284b84dff8",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +14,14 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/index.ts" language="ts" loc="7" blast_radius="low" current_hash="bc284b84dff8" review_status="unreviewed">
+<file_context path="src/constants/index.ts" language="ts" loc="7" blast_radius="low" current_hash="bc284b84dff8" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Re-export all domain constants (section types, hero layouts, navigation, colors, limits, defaults) from a single entry point.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Pure barrel — no logic, no symbols of its own. `depended_on_by` AUTO span is empty, meaning no file imports via this barrel in the current graph snapshot; consumers likely import sub-modules directly. No tests expected.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -56,6 +57,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Pure barrel re-export only — no logic or values defined here. Adding a new constants sub-module requires a corresponding `export * from` line in this file for consumers that import from `@/constants`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

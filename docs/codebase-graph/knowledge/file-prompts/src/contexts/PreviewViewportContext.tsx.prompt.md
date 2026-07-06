@@ -4,30 +4,60 @@
 ```json
 {
   "path": "src/contexts/PreviewViewportContext.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Provide the editor preview viewport size (desktop/tablet/mobile) and derived pixel width to child components.",
+  "confidence": "verified",
+  "reviewed_hash": "315f543a47bf",
+  "symbols": {
+    "PreviewViewportContext": {
+      "purpose": "const",
+      "confidence": "verified"
+    },
+    "PreviewViewportContextType": {
+      "purpose": "interface",
+      "confidence": "verified"
+    },
+    "PreviewViewportProvider": {
+      "purpose": "fn",
+      "confidence": "verified"
+    },
+    "PreviewViewportProviderProps": {
+      "purpose": "interface",
+      "confidence": "verified"
+    },
+    "usePreviewViewport": {
+      "purpose": "fn",
+      "confidence": "verified"
+    },
+    "VIEWPORT_WIDTHS": {
+      "purpose": "const",
+      "confidence": "verified"
+    },
+    "ViewportSize": {
+      "purpose": "type",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/contexts/PreviewViewportContext.tsx" language="tsx" loc="54" blast_radius="low" current_hash="315f543a47bf" review_status="unreviewed">
+<file_context path="src/contexts/PreviewViewportContext.tsx" language="tsx" loc="54" blast_radius="low" current_hash="315f543a47bf" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provide the editor preview viewport size (desktop/tablet/mobile) and derived pixel width to child components.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Orphan candidate: `depended_on_by` AUTO span is empty — no file in the graph imports this context directly. Tracked as a DC task in docs/improvement-plan.md. VIEWPORT_WIDTHS (desktop:1280, tablet:820, mobile:390) are the canonical preview frame pixel widths; changing them affects all responsive preview rendering.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PreviewViewportProvider (line 25, exported) — (purpose not filled) [heuristic]
-- [fn] usePreviewViewport (line 47, exported) — (purpose not filled) [heuristic]
+- [fn] PreviewViewportProvider (line 25, exported) — fn [verified]
+- [fn] usePreviewViewport (line 47, exported) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -52,6 +82,9 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `usePreviewViewport()` throws if called outside a `PreviewViewportProvider` — all consumers must be descendants of the provider.
+- `VIEWPORT_WIDTHS` (desktop:1280, tablet:820, mobile:390) are the canonical preview frame pixel widths; changing them changes how the editor preview iframe is sized and what `isMobile`/`isTablet` report.
+- Value is memoized on `size` — the provider does not re-render children unless `size` prop changes.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

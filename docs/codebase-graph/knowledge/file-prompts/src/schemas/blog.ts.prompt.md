@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/schemas/blog.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Define the Zod validation schema for blog post records fetched from Supabase.",
+  "confidence": "verified",
+  "reviewed_hash": "30ddbe433ef9",
+  "symbols": {
+    "blogPostSchema": {
+      "purpose": "Zod object schema for a blog post; fields cover identity (id, page_id, slug), content (title, content, excerpt, featured_image), authorship (author, tags, published, published_at), timestamps, and optional SEO overrides (seo_title, seo_description, focus_keyword).",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/blog.ts" language="ts" loc="22" blast_radius="medium" current_hash="30ddbe433ef9" review_status="unreviewed">
+<file_context path="src/schemas/blog.ts" language="ts" loc="22" blast_radius="medium" current_hash="30ddbe433ef9" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Define the Zod validation schema for blog post records fetched from Supabase.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -53,11 +58,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+blogPostSchema is the source of truth for the BlogPost type inferred in src/types/index.ts; any field rename here is a DB migration (column rename in Supabase) plus a type update. The schema matches the Supabase `blog_posts` table columns exactly — do not add client-only fields here.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 3–21 (blogPostSchema): renaming any field breaks queries.ts and the types barrel simultaneously; no tests directly exercise this schema.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -66,6 +73,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No direct test coverage. Changes should be validated by running `npx vitest run` and confirming queries.ts consumers still type-check: `npx tsc --noEmit`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -80,6 +88,7 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+Field renames are DB migrations: rename the Supabase column, update this schema, update src/types/index.ts, update any SELECT in src/lib/supabase/queries.ts. Adding optional SEO fields is low-risk. Run `npm run graph:build -- --stamp src/schemas/blog.ts` after changes.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

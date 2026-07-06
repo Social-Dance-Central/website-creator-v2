@@ -4,21 +4,126 @@
 ```json
 {
   "path": "src/schemas/section-content.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Define per-section-type Zod content schemas and export the sectionContentSchemaMap registry keyed by all SectionTypeValue values.",
+  "confidence": "verified",
+  "reviewed_hash": "c65871c12362",
+  "symbols": {
+    "aboutContentSchema": {
+      "purpose": "Zod schema for 'about' section: optional text, title, alignment.",
+      "confidence": "verified"
+    },
+    "attributesContentSchema": {
+      "purpose": "Zod schema for 'attributes' section: optional attributes array, title, alignment.",
+      "confidence": "verified"
+    },
+    "blogContentSchema": {
+      "purpose": "Zod schema for 'blog' section: optional blogLayout enum, postCount, showViewAll, title, alignment.",
+      "confidence": "verified"
+    },
+    "buttonContentSchema": {
+      "purpose": "Zod schema for 'button' section: optional buttonLabel, buttonType enum, buttonTarget, buttonAlignment, buttonStyle enum, buttonSubtitle, title, alignment.",
+      "confidence": "verified"
+    },
+    "countdownContentSchema": {
+      "purpose": "Zod schema for 'countdown' section: optional target date/time/timezone/expiredText, countdownStyle enum, countdownAlignment, title, alignment.",
+      "confidence": "verified"
+    },
+    "detailsContentSchema": {
+      "purpose": "Zod schema for 'details' section: optional danceStyles/instructors/djs/dressCode arrays, customDetails, title, alignment.",
+      "confidence": "verified"
+    },
+    "downloadsContentSchema": {
+      "purpose": "Zod schema for 'downloads' section: optional files array (downloadFileSchema), title, alignment.",
+      "confidence": "verified"
+    },
+    "emptyContentSchema": {
+      "purpose": "Zod object with no fields, used for placeholder/empty sections.",
+      "confidence": "verified"
+    },
+    "enhancedGalleryContentSchema": {
+      "purpose": "Zod schema for 'enhanced_gallery' section: optional enhancedGalleryImages, layout/columns/gap/hoverEffect/overlayText/border/glow/roundness/captions/imageFit settings, title, alignment.",
+      "confidence": "verified"
+    },
+    "formContentSchema": {
+      "purpose": "Zod schema for 'form' section: optional formTitle/Description, fields array, submitLabel, successMessage, notificationEmail (email or empty), emailSubject, spamProtection, title, alignment.",
+      "confidence": "verified"
+    },
+    "galleryContentSchema": {
+      "purpose": "Zod schema for 'gallery' section: images array with string→object preprocess migration, title, alignment.",
+      "confidence": "verified"
+    },
+    "heroContentSchema": {
+      "purpose": "Zod schema for 'hero' section content; mirrors page-level hero fields (title, tagline, location_text, start/end_date, hero_layout/height/colors, show_hero_* flags, main/secondary CTA) so a synthetic Page spread works; NO background/overlay/shadow fields — SectionWrapper provides those; new hero fields must be added here AND spread in HeroBlockSection.",
+      "confidence": "verified"
+    },
+    "highlightsContentSchema": {
+      "purpose": "Zod schema for 'highlights' section: optional highlights array, displayMode, highlightsAlignment, title, alignment.",
+      "confidence": "verified"
+    },
+    "htmlBlockContentSchema": {
+      "purpose": "Zod schema for 'html_block' section: optional htmlContent, htmlBlockAlignment (blockAlignment), title, alignment.",
+      "confidence": "verified"
+    },
+    "imageContentSchema": {
+      "purpose": "Zod schema for 'image' section: optional image url, caption, altText, title, alignment, linkType/linkTarget for on-click navigation.",
+      "confidence": "verified"
+    },
+    "infoContentSchema": {
+      "purpose": "Zod schema for 'info' (FAQ) section: optional items (faqItemSchema), title, alignment.",
+      "confidence": "verified"
+    },
+    "linksContentSchema": {
+      "purpose": "Zod schema for 'links' section: optional links array (linkItemSchema), title, alignment.",
+      "confidence": "verified"
+    },
+    "locationContentSchema": {
+      "purpose": "Zod schema for 'location' section: optional venueName, address, city, country, title, alignment.",
+      "confidence": "verified"
+    },
+    "pricingContentSchema": {
+      "purpose": "Zod schema for 'pricing' section: optional tiers array, pricingColumns literal union (2|3|4), title, alignment.",
+      "confidence": "verified"
+    },
+    "scriptContentSchema": {
+      "purpose": "Zod schema for 'script' section: optional scriptContent, scriptAlignment (blockAlignment), title, alignment.",
+      "confidence": "verified"
+    },
+    "sectionContentSchemaMap": {
+      "purpose": "Record<SectionTypeValue, ZodTypeAny> mapping every known section type to its content schema; registering a new type here is required for schema validation to work.",
+      "confidence": "verified"
+    },
+    "shortcodeContentSchema": {
+      "purpose": "Zod schema for 'shortcode' section: optional shortcodeContent, shortcodeAlignment (blockAlignment), title, alignment.",
+      "confidence": "verified"
+    },
+    "testimonialsContentSchema": {
+      "purpose": "Zod schema for 'testimonials' section: optional testimonials array, title, alignment.",
+      "confidence": "verified"
+    },
+    "ticketTailorContentSchema": {
+      "purpose": "Zod schema for 'ticket_tailor' section: optional ticketTailorShortcode, ticketTailorAlignment (blockAlignment), title, alignment.",
+      "confidence": "verified"
+    },
+    "unknownContentSchema": {
+      "purpose": "z.record(z.unknown()) fallback for unrecognised section content.",
+      "confidence": "verified"
+    },
+    "videoContentSchema": {
+      "purpose": "Zod schema for 'video' section: optional videoType, videoUrl, caption, title, alignment.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/section-content.ts" language="ts" loc="279" blast_radius="medium" current_hash="c65871c12362" review_status="unreviewed">
+<file_context path="src/schemas/section-content.ts" language="ts" loc="279" blast_radius="medium" current_hash="c65871c12362" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Define per-section-type Zod content schemas and export the sectionContentSchemaMap registry keyed by all SectionTypeValue values.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -54,11 +159,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+sectionContentSchemaMap must have exactly one entry per SectionTypeValue — TypeScript enforces this via the Record<SectionTypeValue, ZodTypeAny> type. heroContentSchema is where new hero section fields go; after adding a field here, also spread it in HeroBlockSection so the renderer picks it up. All content schemas use .passthrough() (except emptyContentSchema and unknownContentSchema) so unknown legacy fields are preserved rather than stripped. galleryContentSchema includes a string→object preprocess migration for legacy image URLs — do not remove this without a data migration.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 71–82 (galleryContentSchema preprocess): removes the legacy string-URL migration at your peril — old pages with string image arrays will fail validation. Lines 224–247 (heroContentSchema): intentionally omits background/overlay/blur/shadow fields; adding them here would conflict with SectionWrapper's own background system. Lines 253–278 (sectionContentSchemaMap): adding a new section type requires a simultaneous entry here AND in SectionTypeValue enum in section-types.ts, or the Record type will reject compilation.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -67,6 +174,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No direct test file imports this module. Validate with `npx tsc --noEmit` (catches missing sectionContentSchemaMap entries) and `npx vitest run` (section renderer tests exercise parse paths indirectly). Adding a new section type: confirm the schema parses a minimal content object without throwing.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -81,6 +189,7 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+Adding a new section type: (1) define the content schema here, (2) add to sectionContentSchemaMap, (3) add to SectionTypeValue enum in section-types.ts, (4) add to sectionSchema union in section.ts, (5) run `npx tsx scripts/new-section.ts` for stub files. Field renames within an existing schema are DB migrations (content is stored as JSONB). Run `npm run graph:build -- --stamp src/schemas/section-content.ts` after changes.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

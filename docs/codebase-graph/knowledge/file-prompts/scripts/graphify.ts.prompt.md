@@ -4,21 +4,26 @@
 ```json
 {
   "path": "scripts/graphify.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Orchestrate generation of the committed codebase graph (structural layer) and semantic knowledge layer written to docs/codebase-graph/.",
+  "confidence": "verified",
+  "reviewed_hash": "0d66d0a08cdf",
+  "symbols": {
+    "main": {
+      "purpose": "Entry point: parses --check and --stamp CLI flags, runs runStructural→emitStructural→scanKnowledge→buildKnowledge in sequence, prints summary counts and warnings, exits non-zero on errors or ratchet violations when --check is set.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphify.ts" language="ts" loc="67" blast_radius="low" current_hash="0d66d0a08cdf" review_status="unreviewed">
+<file_context path="scripts/graphify.ts" language="ts" loc="67" blast_radius="low" current_hash="0d66d0a08cdf" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Orchestrate generation of the committed codebase graph (structural layer) and semantic knowledge layer written to docs/codebase-graph/.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] main (line 26) — (purpose not filled) [heuristic]
+- [fn] main (line 26) — Entry point: parses --check and --stamp CLI flags, runs runStructural→emitStructural→scanKnowledge→buildKnowledge in sequence, prints summary counts and warnings, exits non-zero on errors or ratchet violations when --check is set. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,11 +63,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+graphify.ts is the orchestrator of THIS knowledge pipeline — its outputs (graph.json, CODEMAP.md, knowledge/) are committed and CI-diffed via `npm run graph:check`. The pipeline must remain deterministic (no timestamps, sorted keys/paths) so diffs are meaningful. --check mode exits non-zero only on errors or ratchet violations, not on warnings alone. --stamp updates reviewed_hash in prompt files without re-generating structure.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 43–46 (pipeline sequence): runStructural → emitStructural → scanKnowledge → buildKnowledge order is load-bearing; scan depends on structural output and build depends on scan. Lines 61–63 (exit code logic): check mode must not set exitCode=1 for warnings only, only for errors/ratchet violations.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -71,6 +78,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No unit tests. Validate by running `npm run graph:build` (should complete without errors) and `npm run graph:check` (should exit 0 when graph is fresh). After any change to graphify.ts itself, run both commands and commit the resulting docs/codebase-graph/ diff.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -85,6 +93,7 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+Changes to CLI flags or pipeline steps must keep deterministic output. After modifying, run `npm run graph:build` and commit the docs/codebase-graph/ output together with the script change so CI graph:check passes. Run `npm run graph:build -- --stamp scripts/graphify.ts` to mark this file reviewed.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

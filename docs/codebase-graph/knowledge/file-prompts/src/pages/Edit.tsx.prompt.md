@@ -4,29 +4,36 @@
 ```json
 {
   "path": "src/pages/Edit.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Guard the editor behind Supabase magic-link auth, create the per-mount EditorStore, and render EditorLayout with multi-page support.",
+  "confidence": "verified",
+  "reviewed_hash": "7f84f73f546e",
+  "symbols": {
+    "Edit": {
+      "purpose": "default export editor route component",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/Edit.tsx" language="tsx" loc="165" blast_radius="medium" current_hash="7f84f73f546e" review_status="unreviewed">
+<file_context path="src/pages/Edit.tsx" language="tsx" loc="165" blast_radius="medium" current_hash="7f84f73f546e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Guard the editor behind Supabase magic-link auth, create the per-mount EditorStore, and render EditorLayout with multi-page support.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+- Supports both `/edit` (loads most-recent page or auto-creates first) and `/edit/:pageId` (deep-link to a specific page).
+- URL is the source of truth for which page is loaded; changing `:pageId` param re-triggers the load effect.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Edit (line 22, exported) — (purpose not filled) [heuristic]
+- [fn] Edit (line 22, exported) — default export editor route component [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -68,11 +75,18 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `createEditorStore()` is called once per mount via `useRef` guard — this is THE store-lifetime contract. The store must NOT be re-created on re-render; all editor state lives in this single instance for the duration of the page visit.
+- Editor is behind magic-link auth: unauthenticated users are redirected to `/sign-in` both on initial check and on any subsequent auth-state-change event (subscription wired in the same effect).
+- The `:pageId` URL param is the source of truth; navigating to `/edit/:id` triggers `loadPageById` independently of the already-loaded page, making deep links and browser refresh safe.
+- `refreshPages` is called after auth succeeds AND after page creation, keeping the page list in sync without a full remount.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 29–32: EditorStore created in render body via ref-guard — correct pattern, but adding any store-creation side effects here would violate React render purity.
+- Lines 46–89: auth effect subscribes to `onAuthStateChange` with `navigate` as a dependency; if `navigate` identity changes (router upgrade), stale closure could produce double-redirect.
+- Lines 41–44: `refreshPages` closes over `useAuthStore.getState().isAdmin` at call time via `getState()` — this is correct (avoids stale closure on the store slice), but is an unusual pattern; preserve it when refactoring.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -83,6 +97,9 @@
 - src/pages/__tests__/Edit.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Test files: `src/pages/__tests__/Edit.test.tsx`, `Edit.extra.test.tsx`, `Edit.coverage.test.tsx`
+- Run: `npx vitest run src/pages/__tests__/Edit.test.tsx src/pages/__tests__/Edit.extra.test.tsx src/pages/__tests__/Edit.coverage.test.tsx`
+- Key scenarios: unauthenticated redirect to /sign-in, pageId param loads correct page, store created only once, create-page flow, admin-only create button visibility.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

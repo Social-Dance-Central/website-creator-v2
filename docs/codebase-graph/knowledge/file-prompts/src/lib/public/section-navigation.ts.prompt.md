@@ -4,29 +4,35 @@
 ```json
 {
   "path": "src/lib/public/section-navigation.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Provide a single goToSection entry-point handling page-mode routing, same-page scrolling, and cross-route hash navigation for CTAs and nav menus.",
+  "confidence": "verified",
+  "reviewed_hash": "d4715744c73d",
+  "symbols": {
+    "goToSection": {
+      "purpose": "Resolve a section target and navigate or scroll appropriately across page-mode, in-page, and cross-route cases.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/section-navigation.ts" language="ts" loc="96" blast_radius="medium" current_hash="d4715744c73d" review_status="unreviewed">
+<file_context path="src/lib/public/section-navigation.ts" language="ts" loc="96" blast_radius="medium" current_hash="d4715744c73d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provide a single goToSection entry-point handling page-mode routing, same-page scrolling, and cross-route hash navigation for CTAs and nav menus.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Centralises navigation logic that previously diverged across NavigationHeader, CTA buttons, and floating CTAs. Any new entry point (e.g. a sidebar menu) should call goToSection rather than re-implementing scroll/route logic.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] goToSection (line 35, exported) — (purpose not filled) [heuristic]
+- [fn] goToSection (line 35, exported) — Resolve a section target and navigate or scroll appropriately across page-mode, in-page, and cross-route cases. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,11 +64,18 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Section element IDs in the DOM must follow the pattern `section-<sectionId>` for goToSection to locate them.
+- Page-mode sections (navigation_mode === "page") are navigated to via `/<page_slug>`, never scrolled.
+- Cross-route home-page sections are navigated via `/#section-<id>` and finished by use-hash-scroll on mount.
+- In editor preview, the retry-scroll loop uses requestAnimationFrame (max 60 attempts) before giving up.
+- The defensive fallback (isPreview true but no onPreviewNavigate and no DOM element) falls through to real window.location navigation so links are never dead ends.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 42-50: page-mode branch — changing slug format breaks all page-type section links site-wide.
+- Lines 63-79: preview retry loop — 60 rAF attempts is a fixed budget; increasing it risks hangs, decreasing it causes missed scrolls on slow renders.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -71,6 +84,7 @@
 - src/lib/public/__tests__/section-navigation.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/lib/public/__tests__/section-navigation.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

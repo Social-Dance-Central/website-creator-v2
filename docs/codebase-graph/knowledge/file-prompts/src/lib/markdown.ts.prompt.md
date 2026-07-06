@@ -4,31 +4,45 @@
 ```json
 {
   "path": "src/lib/markdown.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Converts a restricted subset of Markdown (bold, italic, links) to sanitized HTML, blocking dangerous URL protocols.",
+  "confidence": "verified",
+  "reviewed_hash": "da9ead268a85",
+  "symbols": {
+    "escapeAttr": {
+      "purpose": "HTML-escapes &, \", ', <, > for safe use in href attribute values.",
+      "confidence": "verified"
+    },
+    "isAllowedUrl": {
+      "purpose": "Rejects javascript:, data:, and vbscript: URLs; allows everything else.",
+      "confidence": "verified"
+    },
+    "parseSimpleMarkdown": {
+      "purpose": "Transforms plain text with **bold**, *italic*, and [link](url) syntax into escaped HTML; exported public API.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/markdown.ts" language="ts" loc="36" blast_radius="low" current_hash="da9ead268a85" review_status="unreviewed">
+<file_context path="src/lib/markdown.ts" language="ts" loc="36" blast_radius="low" current_hash="da9ead268a85" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Converts a restricted subset of Markdown (bold, italic, links) to sanitized HTML, blocking dangerous URL protocols.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Only `parseSimpleMarkdown` is exported. `isAllowedUrl` and `escapeAttr` are private helpers. The supported syntax is intentionally minimal: no headings, no lists, no code blocks — only **bold**, *italic*, and [text](url) links.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isAllowedUrl (line 3) — (purpose not filled) [heuristic]
-- [fn] escapeAttr (line 13) — (purpose not filled) [heuristic]
-- [fn] parseSimpleMarkdown (line 22, exported) — (purpose not filled) [heuristic]
+- [fn] isAllowedUrl (line 3) — Rejects javascript:, data:, and vbscript: URLs; allows everything else. [verified]
+- [fn] escapeAttr (line 13) — HTML-escapes &, ", ', <, > for safe use in href attribute values. [verified]
+- [fn] parseSimpleMarkdown (line 22, exported) — Transforms plain text with **bold**, *italic*, and [link](url) syntax into escaped HTML; exported public API. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -53,11 +67,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `parseSimpleMarkdown("")` always returns `""` (falsy short-circuit).
+- All `&`, `<`, `>` in input text are HTML-escaped before any pattern substitution runs, so injected markup is impossible via raw text.
+- `isAllowedUrl` blocks `javascript:`, `data:`, and `vbscript:` (case-insensitive, leading-whitespace-trimmed). A blocked URL causes the link to render as plain text (just the link label), never a bare `href`.
+- `escapeAttr` escapes `"` and `'` in addition to `&<>`, making href values safe for double-quoted attributes.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 29–34: the link regex and `isAllowedUrl` check are the XSS boundary. Adding new URL schemes to the allowlist or weakening the protocol regex is a security change requiring review.
+- Lines 13–20: `escapeAttr` must escape both quote characters; removing either breaks attribute injection protection.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -66,6 +86,8 @@
 - src/lib/__tests__/markdown.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/lib/__tests__/markdown.test.ts`
+Tests cover: empty input, bold, italic, safe links (https), blocked javascript: and data: links, and HTML entity escaping. vbscript: is not explicitly tested but is covered by the same regex.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

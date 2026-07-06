@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/pages/PagePreview.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Resolve a URL slug to a page via Supabase, hydrate it through get_full_page RPC, and render via PublicLanding.",
+  "confidence": "verified",
+  "reviewed_hash": "17fbe68c9990",
+  "symbols": {
+    "PagePreview": {
+      "purpose": "default export slug-based page preview component",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/PagePreview.tsx" language="tsx" loc="77" blast_radius="medium" current_hash="17fbe68c9990" review_status="unreviewed">
+<file_context path="src/pages/PagePreview.tsx" language="tsx" loc="77" blast_radius="medium" current_hash="17fbe68c9990" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Resolve a URL slug to a page via Supabase, hydrate it through get_full_page RPC, and render via PublicLanding.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PagePreview (line 11) — (purpose not filled) [heuristic]
+- [fn] PagePreview (line 11) — default export slug-based page preview component [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -64,11 +69,16 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Slug resolution uses `generateSlug(title)` client-side over a full `pages_v2` title scan — not a DB-side slug column. Changing `generateSlug` logic will break existing preview URLs without a data migration.
+- Page hydration goes through `fetchPage` (get_full_page RPC + adapter) not a raw `select *`; sections and nav fields must be unpacked this way or they will be missing.
+- Delegates all rendering to `PublicLanding` — this component is purely a data-fetching shell.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 27–35: fetches ALL page `id` + `title` rows to find a slug match client-side — will become slow/incorrect at scale; no RLS-based per-owner filter is applied.
+- Lines 37–39: `generateSlug` called client-side on every title; if slug generation changes (casing, special chars), previously valid preview links silently break.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -77,6 +87,9 @@
 - src/pages/__tests__/PagePreview.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Test file: `src/pages/__tests__/PagePreview.test.tsx`
+- Run: `npx vitest run src/pages/__tests__/PagePreview.test.tsx`
+- Key scenarios: slug match found → renders PublicLanding; no match → renders NotFound; Supabase error → renders NotFound; loading state.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

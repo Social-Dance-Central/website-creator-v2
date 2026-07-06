@@ -4,29 +4,39 @@
 ```json
 {
   "path": "src/lib/public/title-heading.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Map a section's TitleHeadingLevel (h1/h2/h3) to responsive Tailwind text-size classes for default and card layout variants.",
+  "confidence": "verified",
+  "reviewed_hash": "e765e13371c4",
+  "symbols": {
+    "getTitleSizeClasses": {
+      "purpose": "Return responsive Tailwind text-size classes for a given heading level and layout variant.",
+      "confidence": "verified"
+    },
+    "TitleHeadingLevel": {
+      "purpose": "Union type 'h1'|'h2'|'h3' for section title semantic heading level.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/title-heading.ts" language="ts" loc="32" blast_radius="medium" current_hash="e765e13371c4" review_status="unreviewed">
+<file_context path="src/lib/public/title-heading.ts" language="ts" loc="32" blast_radius="medium" current_hash="e765e13371c4" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Map a section's TitleHeadingLevel (h1/h2/h3) to responsive Tailwind text-size classes for default and card layout variants.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Tailwind Preflight resets heading font-size to 1rem, so the semantic tag alone gives no visual size difference. These classes are the sole driver of visual heading scale for section titles.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getTitleSizeClasses (line 14, exported) — Maps a section title's heading level to responsive Tailwind text-size classes. [docstring]
+- [fn] getTitleSizeClasses (line 14, exported) — Return responsive Tailwind text-size classes for a given heading level and layout variant. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -56,11 +66,15 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Undefined level defaults to "h2" in both variants.
+- "default" variant base H2 = `text-xl sm:text-2xl md:text-3xl`; "card" variant base H2 = `text-lg sm:text-xl md:text-2xl`.
+- Classes must use only Tailwind v4 utility names present in the project config; arbitrary values are not used here.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 18-30: the two lookup maps — changing any class string here affects visual heading scale across all public section renderers and card grids simultaneously.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -69,6 +83,7 @@
 - src/lib/public/__tests__/title-heading.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/lib/public/__tests__/title-heading.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

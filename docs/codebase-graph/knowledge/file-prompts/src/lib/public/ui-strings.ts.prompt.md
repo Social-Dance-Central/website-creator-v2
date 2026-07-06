@@ -4,29 +4,39 @@
 ```json
 {
   "path": "src/lib/public/ui-strings.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Provide t() for translating baked-in UI-chrome strings (pricing labels, period suffixes) keyed by UiStringKey and ISO 639-1 language code.",
+  "confidence": "verified",
+  "reviewed_hash": "da38745b4823",
+  "symbols": {
+    "t": {
+      "purpose": "Translate a UiStringKey to the given lang with fallback to English.",
+      "confidence": "verified"
+    },
+    "UiStringKey": {
+      "purpose": "Union of string keys: 'mostPopular'|'perMonth'|'perYear'|'perEvent'.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ui-strings.ts" language="ts" loc="227" blast_radius="medium" current_hash="da38745b4823" review_status="unreviewed">
+<file_context path="src/lib/public/ui-strings.ts" language="ts" loc="227" blast_radius="medium" current_hash="da38745b4823" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provide t() for translating baked-in UI-chrome strings (pricing labels, period suffixes) keyed by UiStringKey and ISO 639-1 language code.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+The t() dict for UI-chrome translation keyed by language via PublicLanguageContext. Extend by adding a new UiStringKey entry with translations; renames break all callsites silently since the key type is a string union, not an enum.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] t (line 217, exported) — Translate a built-in UI string to `lang`, falling back to English when the language (or that key for the language) has no entry. [docstring]
+- [fn] t (line 217, exported) — Translate a UiStringKey to the given lang with fallback to English. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -53,11 +63,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- English ("en") is always present in every LangTable and acts as the universal fallback; never remove it.
+- t() tries the exact lang code first, then the base subtag (e.g. "pt" from "pt-BR"), then falls back to "en" — unknown locales are always safe.
+- Period labels (perMonth, perYear, perEvent) include a leading "/" so they slot directly into pricing markup; do not strip it.
+- Adding a new UiStringKey requires updating the UiStringKey union type AND UI_STRINGS object simultaneously; a key present in one but not the other is a TypeScript compile error.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 16-16: UiStringKey union — renaming any key silently breaks PricingSection callers since they pass string literals matching this type.
+- Lines 21-210: UI_STRINGS table — removing "en" from any LangTable causes t() to return undefined and crash at runtime.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -66,6 +82,7 @@
 - src/lib/public/__tests__/ui-strings.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/lib/public/__tests__/ui-strings.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

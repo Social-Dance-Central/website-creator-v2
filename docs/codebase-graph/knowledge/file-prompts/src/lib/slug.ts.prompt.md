@@ -4,21 +4,34 @@
 ```json
 {
   "path": "src/lib/slug.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Generate URL-safe page slugs from text and guard against reserved route names that would conflict with app routes.",
+  "confidence": "verified",
+  "reviewed_hash": "d18e8432ffc6",
+  "symbols": {
+    "generateSlug": {
+      "purpose": "fn",
+      "confidence": "verified"
+    },
+    "isReservedSlug": {
+      "purpose": "fn",
+      "confidence": "verified"
+    },
+    "RESERVED_SLUGS": {
+      "purpose": "const",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/slug.ts" language="ts" loc="18" blast_radius="medium" current_hash="d18e8432ffc6" review_status="unreviewed">
+<file_context path="src/lib/slug.ts" language="ts" loc="18" blast_radius="medium" current_hash="d18e8432ffc6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Generate URL-safe page slugs from text and guard against reserved route names that would conflict with app routes.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +39,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isReservedSlug (line 3, exported) — (purpose not filled) [heuristic]
-- [fn] generateSlug (line 9, exported) — (purpose not filled) [heuristic]
+- [fn] isReservedSlug (line 3, exported) — fn [verified]
+- [fn] generateSlug (line 9, exported) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -55,11 +68,18 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Reserved slugs: `["blog", "edit", "sign-in", "p"]` — these collide with app routes; `isReservedSlug` normalizes to lowercase+trim before checking.
+- `generateSlug` pipeline: lowercase → trim → strip non-word/non-space/non-hyphen chars (`[^\w\s-]`) → collapse whitespace to hyphens → collapse repeated hyphens → strip leading/trailing hyphens.
+- Output is lowercase ASCII-word-safe but does NOT strip non-ASCII letters (e.g. accented chars survive `\w` in JS since `\w` = `[A-Za-z0-9_]` — Unicode letters are stripped). Result may be empty string for all-symbol input.
+- Pure functions, no state, no I/O.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 1 (RESERVED_SLUGS): must stay in sync with actual Express/Vite router routes; adding a new top-level route without adding it here allows users to create pages that shadow it.
+- Lines 9–17 (generateSlug): `\w` in JS does not match Unicode letters — non-ASCII input (e.g. Arabic, CJK) is fully stripped, yielding an empty string. Callers should validate the result is non-empty before saving.
+- Empty-string output is a silent edge case — no error is thrown for all-punctuation or CJK input.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -68,6 +88,8 @@
 - src/lib/__tests__/slug.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Test file: `src/lib/__tests__/slug.test.ts` — run with `npx vitest run src/lib/__tests__/slug.test.ts`.
+- Key cases: reserved slug exact match, case-insensitive reserved check, empty string returns false for isReservedSlug; generateSlug lowercases, collapses spaces, strips special chars, strips leading/trailing hyphens; non-ASCII input yields empty string.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

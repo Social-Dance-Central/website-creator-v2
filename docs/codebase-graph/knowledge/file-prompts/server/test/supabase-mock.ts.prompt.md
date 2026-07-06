@@ -4,30 +4,56 @@
 ```json
 {
   "path": "server/test/supabase-mock.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Provide fully-typed chainable Supabase client and query-builder stubs for server unit tests.",
+  "confidence": "verified",
+  "reviewed_hash": "7e91268cd173",
+  "symbols": {
+    "makeQueryBuilder": {
+      "purpose": "fn",
+      "confidence": "verified"
+    },
+    "makeSupabaseClient": {
+      "purpose": "fn",
+      "confidence": "verified"
+    },
+    "QueryBuilderMock": {
+      "purpose": "interface",
+      "confidence": "verified"
+    },
+    "QueryResult": {
+      "purpose": "interface",
+      "confidence": "verified"
+    },
+    "SupabaseClientMock": {
+      "purpose": "interface",
+      "confidence": "verified"
+    },
+    "SupabaseClientMockOptions": {
+      "purpose": "interface",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/test/supabase-mock.ts" language="ts" loc="96" blast_radius="low" current_hash="7e91268cd173" review_status="unreviewed">
+<file_context path="server/test/supabase-mock.ts" language="ts" loc="96" blast_radius="low" current_hash="7e91268cd173" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provide fully-typed chainable Supabase client and query-builder stubs for server unit tests.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Not a *.test.ts file so it is held to full strict TypeScript rules (no `any`). Five test files import it; it has no `depended_on_by` AUTO entries because the graph tracks only non-test imports, but it is effectively a shared test fixture for all server middleware and route tests.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] makeQueryBuilder (line 41, exported) — A chainable query-builder stub. [docstring]
-- [fn] makeSupabaseClient (line 78, exported) — Build a fake Supabase client. [docstring]
+- [fn] makeQueryBuilder (line 41, exported) — fn [verified]
+- [fn] makeSupabaseClient (line 78, exported) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -52,11 +78,15 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `makeQueryBuilder` must remain fully chainable: every filter/mutation method returns the same builder instance so callers can chain `.select().eq().eq().single()` without breaks.
+- The `then` implementation makes the builder directly awaitable (thenable), mirroring how server code awaits `insert()`/`update().eq()` chains without calling `.single()`.
+- No `any` types permitted — the file is subject to strict repo type rules despite living under `server/test/`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 41–55 (`makeQueryBuilder`): the `then` implementation is synchronous — `onFulfilled(result)` is called immediately, not via a microtask. This differs from a real Promise and can mask timing-sensitive bugs in tests that expect microtask resolution order.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -69,6 +99,12 @@
 - server/worker/services/__tests__/job-status.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run the consuming test suites to validate mock contracts:
+- `npx vitest run server/web/middleware/__tests__/auth.test.ts`
+- `npx vitest run server/web/middleware/__tests__/authorize.test.ts`
+- `npx vitest run server/web/routes/__tests__/exports.test.ts`
+- `npx vitest run server/worker/jobs/__tests__/generate-export.test.ts`
+- `npx vitest run server/worker/services/__tests__/job-status.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

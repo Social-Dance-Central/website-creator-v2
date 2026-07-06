@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/pages/Index.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render the SDC marketing landing page with animated starfield background and a login CTA that navigates to /sign-in.",
+  "confidence": "verified",
+  "reviewed_hash": "8c0fbbdca420",
+  "symbols": {
+    "Index": {
+      "purpose": "default export marketing splash component",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/Index.tsx" language="tsx" loc="140" blast_radius="medium" current_hash="8c0fbbdca420" review_status="unreviewed">
+<file_context path="src/pages/Index.tsx" language="tsx" loc="140" blast_radius="medium" current_hash="8c0fbbdca420" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render the SDC marketing landing page with animated starfield background and a login CTA that navigates to /sign-in.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Index (line 5) — (purpose not filled) [heuristic]
+- [fn] Index (line 5) — default export marketing splash component [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -53,11 +58,14 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Pure marketing splash — no Supabase calls, no auth checks. Sole action is navigating to `/sign-in`.
+- Star positions are generated with `Math.random()` at render time; they are not stable across re-renders (cosmetic, intentional).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 11–57: 170 DOM nodes created per render for the star field via `Array.from` — avoid adding state that causes frequent re-renders or star positions will jump.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -66,6 +74,8 @@
 - src/pages/__tests__/Index.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Test file: `src/pages/__tests__/Index.test.tsx`
+- Run: `npx vitest run src/pages/__tests__/Index.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -4,31 +4,45 @@
 ```json
 {
   "path": "src/lib/public/url-utils.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Normalize URLs to safe, protocol-complete strings and classify them as external, internal, or anchor for CTA link rendering.",
+  "confidence": "verified",
+  "reviewed_hash": "bcaa6d170579",
+  "symbols": {
+    "internalPathSlug": {
+      "purpose": "Extract slug (without leading slash) from internal paths; return null for external/anchor/mailto/tel.",
+      "confidence": "verified"
+    },
+    "isExternalUrl": {
+      "purpose": "Return true if normalizeUrl resolves to http:// or https://.",
+      "confidence": "verified"
+    },
+    "normalizeUrl": {
+      "purpose": "Add https:// if no protocol present; block javascript:/data:/vbscript: schemes by returning '#'.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/url-utils.ts" language="ts" loc="76" blast_radius="medium" current_hash="bcaa6d170579" review_status="unreviewed">
+<file_context path="src/lib/public/url-utils.ts" language="ts" loc="76" blast_radius="medium" current_hash="bcaa6d170579" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Normalize URLs to safe, protocol-complete strings and classify them as external, internal, or anchor for CTA link rendering.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Used by cta-link.ts (resolveCtaLink, buildCtaAnchorProps), PublicLanding, and AttributesSection to classify links before rendering them as anchors or triggering navigation.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] normalizeUrl (line 9, exported) — Normalize a URL by adding https:// protocol if missing. [docstring]
-- [fn] isExternalUrl (line 59, exported) — Check if a URL is external (starts with http:// or https://). [docstring]
-- [fn] internalPathSlug (line 70, exported) — If `target` resolves to an internal path (e.g. [docstring]
+- [fn] normalizeUrl (line 9, exported) — Add https:// if no protocol present; block javascript:/data:/vbscript: schemes by returning '#'. [verified]
+- [fn] isExternalUrl (line 59, exported) — Return true if normalizeUrl resolves to http:// or https://. [verified]
+- [fn] internalPathSlug (line 70, exported) — Extract slug (without leading slash) from internal paths; return null for external/anchor/mailto/tel. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,11 +72,18 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- normalizeUrl always returns a non-empty string; for empty/unsafe input it returns "#".
+- Blocked schemes (javascript:, data:, vbscript:) are caught case-insensitively and collapsed to "#" — this is the XSS guard for all link rendering.
+- A bare slug with no dot is treated as an internal path ("/<slug>"), not external.
+- internalPathSlug strips query and hash after the slug via split(/[?#]/)[0].
+- isExternalUrl delegates fully to normalizeUrl; do not call it on already-normalised URLs expecting a different result.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 13-20: XSS blocklist — the lowercase comparison is security-critical; adding new schemes must be done here, not in callers.
+- Lines 43-45: wa.me heuristic — matches "wa.me" anywhere in the string; overly broad but intentional for WhatsApp short URLs.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -71,6 +92,7 @@
 - src/lib/public/__tests__/url-utils.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/lib/public/__tests__/url-utils.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

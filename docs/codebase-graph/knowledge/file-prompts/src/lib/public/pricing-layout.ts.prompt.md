@@ -4,21 +4,34 @@
 ```json
 {
   "path": "src/lib/public/pricing-layout.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Provide shared column-count and card-width math for the Pricing section so renderer and section-wrapper agree on layout.",
+  "confidence": "verified",
+  "reviewed_hash": "60b66341815e",
+  "symbols": {
+    "pricingCardMaxWidthClass": {
+      "purpose": "returns 'max-w-[90rem]' only when effective columns === 4, else undefined (letting default max-w-4xl apply); reads content defensively as unknown",
+      "confidence": "verified"
+    },
+    "pricingConfiguredColumns": {
+      "purpose": "normalises raw columns config to 2|3|4; defaults to 3 for any other value",
+      "confidence": "verified"
+    },
+    "pricingEffectiveColumns": {
+      "purpose": "caps configured columns at actual tier count (min 1) to prevent empty columns",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/pricing-layout.ts" language="ts" loc="37" blast_radius="medium" current_hash="60b66341815e" review_status="unreviewed">
+<file_context path="src/lib/public/pricing-layout.ts" language="ts" loc="37" blast_radius="medium" current_hash="60b66341815e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provide shared column-count and card-width math for the Pricing section so renderer and section-wrapper agree on layout.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,9 +39,9 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] pricingConfiguredColumns (line 11, exported) — Normalize the configured columns-per-row to a supported value (2/3/4). [docstring]
-- [fn] pricingEffectiveColumns (line 19, exported) — Columns actually rendered: the configured value capped at the tier count so we never render empty columns. [docstring]
-- [fn] pricingCardMaxWidthClass (line 31, exported) — A wider card-container class so a 4-up pricing row uses most of the screen on wide (16:9) displays instead of being squeezed into the default card width. [docstring]
+- [fn] pricingConfiguredColumns (line 11, exported) — normalises raw columns config to 2|3|4; defaults to 3 for any other value [verified]
+- [fn] pricingEffectiveColumns (line 19, exported) — caps configured columns at actual tier count (min 1) to prevent empty columns [verified]
+- [fn] pricingCardMaxWidthClass (line 31, exported) — returns 'max-w-[90rem]' only when effective columns === 4, else undefined (letting default max-w-4xl apply); reads content defensively as unknown [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,6 +71,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+The three exported functions form a single computation chain: `pricingConfiguredColumns` → `pricingEffectiveColumns` → (implicitly) `pricingCardMaxWidthClass`. All three callers (PricingSection, PublicLanding, SectionPagePreview) must use the same functions to stay consistent — any direct column arithmetic in a renderer risks disagreement with the wrapper's width class. Supported column values are exactly 2, 3, 4; any other configured value (including undefined) normalises to 3. `pricingCardMaxWidthClass` reads `content` as `unknown` and is safe to call from wrappers that do not know the section content shape.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -71,6 +85,7 @@
 - src/lib/public/__tests__/pricing-layout.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/lib/public/__tests__/pricing-layout.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/hooks/public/use-style-settings.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Derive a typed StyleSettings object from a partial Page, applying sensible defaults for animation, card, typography, and button style fields.",
+  "confidence": "verified",
+  "reviewed_hash": "d0bbcbadc979",
+  "symbols": {
+    "useStyleSettings": {
+      "purpose": "fn",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-style-settings.ts" language="ts" loc="23" blast_radius="medium" current_hash="d0bbcbadc979" review_status="unreviewed">
+<file_context path="src/hooks/public/use-style-settings.ts" language="ts" loc="23" blast_radius="medium" current_hash="d0bbcbadc979" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Derive a typed StyleSettings object from a partial Page, applying sensible defaults for animation, card, typography, and button style fields.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useStyleSettings (line 7, exported) — Computes style settings from a page object with sensible defaults. [docstring]
+- [fn] useStyleSettings (line 7, exported) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,11 +63,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Pure function — no side effects, no state, no React lifecycle hooks despite the "use" prefix. Safe to call outside React if needed.
+- Every field uses `?? default` (nullish coalescing), so `null` and `undefined` both fall through to defaults; a `false` value would be preserved (no fields are boolean in practice).
+- `floatingCtaAnimationType` and `bottomCtaAnimationType` cascade: first from their own page field, then from `cta_animation_type`, then from `"pulse-glow"`.
+- Default fonts: `fontHeading="Outfit"`, `fontBody="Inter"` — changing these defaults affects every public page that hasn't explicitly set a font.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 8–21: all defaults are hardcoded literals; a rename or value change here silently affects all 4 public-renderer call sites (PublicLanding, SectionPagePreview, BlogPost, SectionPage).
+- No test coverage — behavior is implicitly exercised through integration tests of the calling renderers only.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -71,6 +82,9 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- No dedicated test file. Covered implicitly by callers' integration tests.
+- To add unit tests: `src/hooks/public/__tests__/use-style-settings.test.ts` — run with `npx vitest run src/hooks/public/__tests__/use-style-settings.test.ts`.
+- Key cases to cover: each field default when page prop is absent/null/undefined, cascade for floatingCtaAnimationType/bottomCtaAnimationType.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -4,21 +4,34 @@
 ```json
 {
   "path": "src/lib/v1-page-import.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Convert a v1 full-page JSON export into v2 page-field updates and sections, remapping renamed fields and CTA target ids.",
+  "confidence": "verified",
+  "reviewed_hash": "fbf0f49df07e",
+  "symbols": {
+    "convertV1FullPage": {
+      "purpose": "parses JSON, applies PAGE_FIELD_RENAMES, validates each field independently via pageSchema.shape, routes sections through convertV1Export+finalizeSectionsWithIdMap, and remaps CTA/button scroll targets using the returned idMap",
+      "confidence": "verified"
+    },
+    "FullPageImportResult": {
+      "purpose": "interface: {updates: Partial<Page>, sectionCount: number, warnings: string[]}",
+      "confidence": "verified"
+    },
+    "isV1FullPage": {
+      "purpose": "detects a full-page (vs sections-only) v1 export by checking for page-schema keys beyond the exportVersion/sectionCount/sections meta set",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/v1-page-import.ts" language="ts" loc="151" blast_radius="medium" current_hash="fbf0f49df07e" review_status="unreviewed">
+<file_context path="src/lib/v1-page-import.ts" language="ts" loc="151" blast_radius="medium" current_hash="fbf0f49df07e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Convert a v1 full-page JSON export into v2 page-field updates and sections, remapping renamed fields and CTA target ids.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +39,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isV1FullPage (line 64, exported) — Detect a v1 *full page* export: a non-array object carrying at least one real page-level field (title, colors, hero, fonts, …). [docstring]
-- [fn] convertV1FullPage (line 79, exported) — Convert a v1 full-page export (JSON string) into page-field updates + sections. [docstring]
+- [fn] isV1FullPage (line 64, exported) — detects a full-page (vs sections-only) v1 export by checking for page-schema keys beyond the exportVersion/sectionCount/sections meta set [verified]
+- [fn] convertV1FullPage (line 79, exported) — parses JSON, applies PAGE_FIELD_RENAMES, validates each field independently via pageSchema.shape, routes sections through convertV1Export+finalizeSectionsWithIdMap, and remaps CTA/button scroll targets using the returned idMap [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,6 +71,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+v1 data mapped: the complete `page-data.json` payload from a v1 backup — flat page-level fields (colors, hero, fonts, SEO, CTAs) plus a `sections` array routed through `convertV1Export`. Four v1 field names that were renamed in v2 are translated via PAGE_FIELD_RENAMES (`color_card_background`→`color_card`, `color_secondary_text`→`color_text_secondary`, `color_footer_background`→`color_footer`, `og_image`→`seo_image`); the rename only applies when the v2 target key is not already present in the import.
+
+Intentionally dropped / SKIP_FIELDS: `id`, `owner_id`, `created_at`, `updated_at`, `page_views`, `slug` (keeps current page's URL), `sections` (handled separately). Any page field that fails its per-field Zod safeParse is dropped and added to `warnings` rather than aborting the whole import. Sections are converted via `convertV1Export` then passed to `finalizeSectionsWithIdMap`, which returns an `idMap` of old→new UUID; the importer walks `CTA_TARGET_FIELDS` on the page object and `buttonTarget` on button sections to rewrite dangling references.
+
+Sections-only exports (containing only `exportVersion`/`exportDate`/`sectionCount`/`sections` keys) are explicitly rejected by `isV1FullPage`.
+
+Pure functions — no side effects.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -72,6 +92,7 @@
 - src/lib/__tests__/v1-page-import.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/lib/__tests__/v1-page-import.test.ts src/components/editor/panels/__tests__/AdvancedPanel.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

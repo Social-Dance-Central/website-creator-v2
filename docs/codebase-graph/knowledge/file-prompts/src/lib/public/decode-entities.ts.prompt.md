@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/lib/public/decode-entities.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Decode a fixed set of HTML entities in plain-text fields imported from the v1 editor, which stored those fields HTML-escaped.",
+  "confidence": "verified",
+  "reviewed_hash": "f5b2b21a88cf",
+  "symbols": {
+    "decodeEntities": {
+      "purpose": "replaces &lt; &gt; &quot; &#39; &#x27; &nbsp; &amp; in that order (amp last to prevent double-decode cascades); short-circuits when no '&' present",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/decode-entities.ts" language="ts" loc="21" blast_radius="medium" current_hash="f5b2b21a88cf" review_status="unreviewed">
+<file_context path="src/lib/public/decode-entities.ts" language="ts" loc="21" blast_radius="medium" current_hash="f5b2b21a88cf" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Decode a fixed set of HTML entities in plain-text fields imported from the v1 editor, which stored those fields HTML-escaped.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] decodeEntities (line 10, exported) — Decode the handful of HTML entities that can appear in plain-text fields (captions, alt text) imported from the v1 editor, which stored such fields HTML-escaped. [docstring]
+- [fn] decodeEntities (line 10, exported) — replaces &lt; &gt; &quot; &#39; &#x27; &nbsp; &amp; in that order (amp last to prevent double-decode cascades); short-circuits when no '&' present [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,6 +63,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Handles only the specific entities produced by v1's HTML-escape pass. `&amp;` is decoded last to prevent cascading double-decode (e.g. `&amp;lt;` → `&lt;`, not `<`). The early-exit on `!text.includes("&")` makes it safe to call on every plain-text render without measurable cost. Entities not in the list (e.g. `&#160;`, `&mdash;`) are passed through unchanged — callers that need broader entity coverage must use a dedicated library. Not for use on HTML intended for `dangerouslySetInnerHTML` — use only on plain React text nodes (captions, alt text).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -71,6 +77,7 @@
 - src/lib/public/__tests__/decode-entities.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/lib/public/__tests__/decode-entities.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

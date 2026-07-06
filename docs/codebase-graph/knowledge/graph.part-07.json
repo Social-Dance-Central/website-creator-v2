@@ -3,8 +3,8 @@
 "part": "graph.part-07.json",
 "scopes": ["scripts/"],
 "nodes": [
-  {"id": "scripts/graphify.ts","type":"file","purpose":"","shared_globals":[],"language":"ts","confidence":"heuristic","loc":67},
-  {"id": "scripts/graphify.ts::main","type":"function","purpose":"","shared_globals":[],"language":"ts","parent":"scripts/graphify.ts","line":26,"exported":false,"confidence":"heuristic"},
+  {"id": "scripts/graphify.ts","type":"file","purpose":"Orchestrate generation of the committed codebase graph (structural layer) and semantic knowledge layer written to docs/codebase-graph/.","shared_globals":[],"language":"ts","confidence":"verified","loc":67},
+  {"id": "scripts/graphify.ts::main","type":"function","purpose":"Entry point: parses --check and --stamp CLI flags, runs runStructural→emitStructural→scanKnowledge→buildKnowledge in sequence, prints summary counts and warnings, exits non-zero on errors or ratchet violations when --check is set.","shared_globals":[],"language":"ts","parent":"scripts/graphify.ts","line":26,"exported":false,"confidence":"verified"},
   {"id": "scripts/graphlib/__tests__/prompts.test.ts","type":"file","purpose":"","shared_globals":[],"language":"ts","confidence":"heuristic","loc":165},
   {"id": "scripts/graphlib/__tests__/scan.test.ts","type":"file","purpose":"","shared_globals":[],"language":"ts","confidence":"heuristic","loc":365},
   {"id": "scripts/graphlib/__tests__/shared-state.test.ts","type":"file","purpose":"","shared_globals":[],"language":"ts","confidence":"heuristic","loc":75},
@@ -73,7 +73,7 @@
   {"id": "scripts/graphlib/validate.ts","type":"file","purpose":"Validate knowledge-graph nodes and edges for schema correctness (errors) and semantic completeness (warnings), including import-cycle detection.","shared_globals":[],"language":"ts","confidence":"verified","loc":99},
   {"id": "scripts/graphlib/validate.ts::findCycles","type":"function","purpose":"Detect import cycles among file nodes using deterministic DFS over the imports adjacency map.","shared_globals":[],"language":"ts","parent":"scripts/graphlib/validate.ts","line":72,"exported":true,"confidence":"verified"},
   {"id": "scripts/graphlib/validate.ts::validateKnowledge","type":"function","purpose":"Validate all KGNode and KGEdge records, returning categorized errors and warnings.","shared_globals":[],"language":"ts","parent":"scripts/graphlib/validate.ts","line":19,"exported":true,"confidence":"verified"},
-  {"id": "scripts/new-section.ts","type":"file","purpose":"","shared_globals":[],"language":"ts","confidence":"heuristic","loc":148}
+  {"id": "scripts/new-section.ts","type":"file","purpose":"Scaffold a new section type by generating three stub files (editor, renderer, test) and printing the 5-step manual wiring checklist.","shared_globals":[],"language":"ts","confidence":"verified","loc":148}
 ],
 "edges": [
   {"source": "scripts/graphify.ts","target":"scripts/graphlib/knowledge-emit.ts","relationship":"imports","criticality":"medium"},

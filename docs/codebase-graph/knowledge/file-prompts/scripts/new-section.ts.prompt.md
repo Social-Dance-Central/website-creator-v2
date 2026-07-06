@@ -4,9 +4,9 @@
 ```json
 {
   "path": "scripts/new-section.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Scaffold a new section type by generating three stub files (editor, renderer, test) and printing the 5-step manual wiring checklist.",
+  "confidence": "verified",
+  "reviewed_hash": "28ab6195248b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/new-section.ts" language="ts" loc="148" blast_radius="low" current_hash="28ab6195248b" review_status="unreviewed">
+<file_context path="scripts/new-section.ts" language="ts" loc="148" blast_radius="low" current_hash="28ab6195248b" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Scaffold a new section type by generating three stub files (editor, renderer, test) and printing the 5-step manual wiring checklist.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -51,11 +51,13 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Generates exactly 3 files: `src/components/editor/section-editors/{Pascal}Editor.tsx`, `src/components/public/sections/{Pascal}Section.tsx`, `src/test/sections/{Pascal}Section.test.tsx`. The scaffold is a stub only — 5 manual wiring steps remain (section-types.ts constant + SECTION_TYPES array, defaults.ts DEFAULT_SECTION_LABELS, section-content.ts schema + sectionContentSchemaMap entry, section.ts union + enum, index.ts registrations). Refuses to overwrite existing files without --force.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+Lines 37–43 (target paths): hardcoded to section-editors/, sections/, test/sections/ — if these directories are ever reorganised the scaffolder silently writes to wrong locations. Lines 46–54 (--force guard): without --force, existing files are never overwritten; with --force all 3 are unconditionally replaced.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -64,6 +66,7 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No automated tests. Validate manually: `npx tsx scripts/new-section.ts smoke_test 'Smoke Test'` — confirm 3 files created, then delete them. Run with an existing type to confirm --force guard works.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -78,6 +81,7 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+If the manual wiring steps change (e.g. a new required registration file), update the printed checklist at lines 124–147. If directory conventions change, update the path constants at lines 37–39. Run `npm run graph:build -- --stamp scripts/new-section.ts` after changes.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

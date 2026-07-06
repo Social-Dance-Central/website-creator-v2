@@ -4,29 +4,35 @@
 ```json
 {
   "path": "server/web/index.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Bootstrap the Express server with ordered security, routing, and SPA-fallback middleware, then start listening.",
+  "confidence": "verified",
+  "reviewed_hash": "07d7daac0f36",
+  "symbols": {
+    "start": {
+      "purpose": "fn",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/web/index.ts" language="ts" loc="108" blast_radius="low" current_hash="07d7daac0f36" review_status="unreviewed">
+<file_context path="server/web/index.ts" language="ts" loc="108" blast_radius="low" current_hash="07d7daac0f36" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Bootstrap the Express server with ordered security, routing, and SPA-fallback middleware, then start listening.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+No tests cover this file directly (integration/e2e would be required). Prod CSP (noted in project memory) blocks external resources not listed in the directives here — keep frameSrc in sync with ALLOWED_IFRAME_HOSTS in src/lib/sanitize.ts (comment on line 39 calls this out).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] start (line 76) — (purpose not filled) [heuristic]
+- [fn] start (line 76) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -59,11 +65,18 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Middleware registration ORDER is load-bearing and must not be reordered: (1) helmet/CSP → (2) cors → (3) requestId → (4) express.json (10 MB limit) → (5) API routers at /api/v1 with globalLimiter → (6) errorHandler → (7) static assets / SPA fallback. Placing errorHandler before routers silently swallows errors; placing static before errorHandler causes 500s to serve HTML.
+- CSP is disabled in dev (`isDev ? false`) and enforced in prod. Prod CSP blocks all external resources not explicitly listed — adding a new external dependency (CDN, font, iframe host) requires updating both the directives here AND ALLOWED_IFRAME_HOSTS in src/lib/sanitize.ts (frameSrc comment on line 39).
+- Rate limiter (`globalLimiter`) is applied only to `/api/v1` routes; static file serving is intentionally excluded to avoid penalising asset fetches.
+- Graceful shutdown: SIGTERM/SIGINT close the HTTP server cleanly, with a 10 s hard-kill timeout to prevent zombie processes on Railway.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 21–50 (CSP directives): `frameSrc` must stay in sync with `ALLOWED_IFRAME_HOSTS` in `src/lib/sanitize.ts`. Divergence silently allows iframes in editor embeds that the browser then blocks on published pages (or vice versa).
+- Lines 67–71 (router registration): adding a new router at `/api/v1` must include `globalLimiter`; omitting it creates an unthrottled endpoint.
+- Lines 97–104 (graceful shutdown): the 10 s hard-kill timeout (`setTimeout → process.exit(1)`) is not cleared on successful close — in practice this is fine but the timer reference is leaked.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

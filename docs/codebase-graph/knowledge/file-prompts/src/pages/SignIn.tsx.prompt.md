@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/pages/SignIn.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Provide the magic-link email sign-in form; redirects to /edit if already authenticated.",
+  "confidence": "verified",
+  "reviewed_hash": "4f682b30fdcd",
+  "symbols": {
+    "BrandWordmark": {
+      "purpose": "internal SDC stacked wordmark",
+      "confidence": "verified"
+    },
+    "SignIn": {
+      "purpose": "default export sign-in page component",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/SignIn.tsx" language="tsx" loc="189" blast_radius="medium" current_hash="4f682b30fdcd" review_status="unreviewed">
+<file_context path="src/pages/SignIn.tsx" language="tsx" loc="189" blast_radius="medium" current_hash="4f682b30fdcd" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Provide the magic-link email sign-in form; redirects to /edit if already authenticated.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +35,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] BrandWordmark (line 14) — Stacked SOCIAL / DANCE / CENTRAL wordmark in Unbounded, with a kinetic gradient underline accent beneath "DANCE" (cosmetic gradient only). [docstring]
-- [fn] SignIn (line 30) — (purpose not filled) [heuristic]
+- [fn] BrandWordmark (line 14) — internal SDC stacked wordmark [verified]
+- [fn] SignIn (line 30) — default export sign-in page component [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -64,11 +73,17 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Sends a Supabase OTP magic link with `emailRedirectTo: ${origin}/auth/callback` — the redirect target must match the allowed redirect URLs configured in the Supabase project dashboard.
+- On mount, checks for an existing session and immediately navigates to `/edit` if one is found — prevents double sign-in for already-authenticated users.
+- Authentication is magic-link only (no password); `signInWithOtp` is the sole auth path.
+- `BrandWordmark` is an internal presentational component only; it carries no logic and must not receive props.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 53–56: `emailRedirectTo` uses `window.location.origin` — in production this must match Supabase allowed redirect URLs exactly; a trailing slash mismatch will silently fail auth.
+- Lines 37–45: session check on mount uses `getSession()` not `onAuthStateChange`; there is no subscription cleanup, so if the session is established asynchronously (e.g. OAuth) after mount, the redirect will not fire.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -77,6 +92,9 @@
 - src/pages/__tests__/SignIn.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Test file: `src/pages/__tests__/SignIn.test.tsx`
+- Run: `npx vitest run src/pages/__tests__/SignIn.test.tsx`
+- Key scenarios: already-authenticated → redirect to /edit; form submit → `signInWithOtp` called with correct email and redirectTo; OTP success → email-sent state shown; OTP error → toast error shown.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/lib/public/branding-defaults.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Define the SDC brand-kit fallback colors and asset paths used when a page owner has not set their own branding.",
+  "confidence": "verified",
+  "reviewed_hash": "2bb330773760",
+  "symbols": {
+    "hslToCSS": {
+      "purpose": "converts a bare HSL string (e.g. '222 90% 53%') to a CSS hsl() string",
+      "confidence": "verified"
+    },
+    "SDC_DEFAULTS": {
+      "purpose": "const object with logo/favicon/banner paths and a colors map keyed by COLOR_TOKENS names (HSL strings, no hsl() wrapper)",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/branding-defaults.ts" language="ts" loc="38" blast_radius="medium" current_hash="2bb330773760" review_status="unreviewed">
+<file_context path="src/lib/public/branding-defaults.ts" language="ts" loc="38" blast_radius="medium" current_hash="2bb330773760" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Define the SDC brand-kit fallback colors and asset paths used when a page owner has not set their own branding.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +35,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] hslToCSS (line 35, exported) — Convert an HSL value string to a CSS hsl() string. [docstring]
+- [fn] hslToCSS (line 35, exported) — converts a bare HSL string (e.g. '222 90% 53%') to a CSS hsl() string [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -56,6 +65,7 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+`SDC_DEFAULTS` is the single source of truth for SDC brand-kit fallback values. Its `colors` keys match the COLOR_TOKENS definition used by `use-effective-colors.ts` — if a new token is added there, a matching default must be added here or the effective-colors hook will produce undefined for pages with no custom color set. All color values are bare HSL strings (no `hsl()` wrapper); `hslToCSS` adds the wrapper when needed for CSS output. The `logo`/`favicon`/`banner` paths are public-folder relative paths served from the static assets directory.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -69,6 +79,7 @@
 - src/hooks/public/__tests__/use-effective-colors.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/hooks/public/__tests__/use-effective-colors.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

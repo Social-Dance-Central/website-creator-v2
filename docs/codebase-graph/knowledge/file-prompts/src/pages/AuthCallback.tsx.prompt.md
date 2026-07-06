@@ -4,29 +4,35 @@
 ```json
 {
   "path": "src/pages/AuthCallback.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Handle magic-link auth callback: redirect to /edit on SIGNED_IN or to /sign-in on error, showing a spinner meanwhile.",
+  "confidence": "verified",
+  "reviewed_hash": "ee61ced41686",
+  "symbols": {
+    "AuthCallback": {
+      "purpose": "React page component that processes the Supabase auth callback and routes based on outcome.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/AuthCallback.tsx" language="tsx" loc="41" blast_radius="medium" current_hash="ee61ced41686" review_status="unreviewed">
+<file_context path="src/pages/AuthCallback.tsx" language="tsx" loc="41" blast_radius="medium" current_hash="ee61ced41686" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Handle magic-link auth callback: redirect to /edit on SIGNED_IN or to /sign-in on error, showing a spinner meanwhile.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Mounted at the /auth/callback route by App.tsx. It bridges the Supabase magic-link flow: the browser lands here after the link is clicked, and this component decides where to send the user next.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] AuthCallback (line 7) — (purpose not filled) [heuristic]
+- [fn] AuthCallback (line 7) — React page component that processes the Supabase auth callback and routes based on outcome. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -53,11 +59,16 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Subscribes to onAuthStateChange on mount and unsubscribes on unmount via the returned subscription.
+- SIGNED_IN + session → navigate to /edit (replace: true so back-button skips callback).
+- URL hash error_description present → toast the decoded error and navigate to /sign-in.
+- Shows only a spinner while waiting; no user-actionable controls.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 12-17: onAuthStateChange subscription — this fires asynchronously; if the hash-error branch (lines 20-24) also triggers a navigate, both branches may race. The subscription must be cleaned up or a navigation could fire after unmount.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -66,6 +77,7 @@
 - src/pages/__tests__/AuthCallback.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run src/pages/__tests__/AuthCallback.test.tsx`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/hooks/public/use-scroll-reveal.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Expose a ref-callback hook that triggers CSS entrance animations via IntersectionObserver, with reduced-motion and SSR fallbacks.",
+  "confidence": "verified",
+  "reviewed_hash": "c532983558d9",
+  "symbols": {
+    "useScrollReveal": {
+      "purpose": "fn",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-scroll-reveal.ts" language="ts" loc="91" blast_radius="medium" current_hash="c532983558d9" review_status="unreviewed">
+<file_context path="src/hooks/public/use-scroll-reveal.ts" language="ts" loc="91" blast_radius="medium" current_hash="c532983558d9" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Expose a ref-callback hook that triggers CSS entrance animations via IntersectionObserver, with reduced-motion and SSR fallbacks.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useScrollReveal (line 22, exported) — (purpose not filled) [heuristic]
+- [fn] useScrollReveal (line 22, exported) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -52,11 +57,19 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Run-once guarantee: once `is-visible` is added the element is unobserved and `hasRevealedRef` is latched true; subsequent ref-callback calls with the same node are no-ops.
+- Threshold default is `0` (any pixel visible triggers), not the IntersectionObserver default of `0`, but rootMargin defaults to `"0px 0px -50px 0px"` to offset the bottom edge by 50px.
+- Prefers-reduced-motion: checked on mount via `window.matchMedia("(prefers-reduced-motion: reduce)")` and kept reactive via a `change` listener; when true, `is-visible` is applied immediately without an observer.
+- SSR / no-IO guard: if `typeof IntersectionObserver === "undefined"` (jsdom, old browsers), content is revealed immediately.
+- `disabled` prop suppresses both observation and the `scroll-reveal` className — used by preview mode to avoid animations.
+- Observer is disconnected on unmount (cleanup in both the ref-callback and a useEffect) — no leaks.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 50–84 (ref callback): recreates observer on every dependency change; callers must not pass unstable `threshold`/`rootMargin` objects or this will create a new IO per render.
+- Lines 36–42 (matchMedia listener): wires a persistent event listener; the cleanup is paired with the `useEffect` — if extracted, the listener will leak.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -65,6 +78,9 @@
 - src/hooks/public/__tests__/use-scroll-reveal.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Test file: `src/hooks/public/__tests__/use-scroll-reveal.test.ts` — run with `npx vitest run src/hooks/public/__tests__/use-scroll-reveal.test.ts`.
+- Coverage: IO mock installed via `Object.defineProperty`; tests cover enabled/disabled, intersecting/not-intersecting, run-once unobserve, unmount disconnect, reduced-motion immediate-reveal, and null-ref guard.
+- matchMedia is mocked per-test; set `matches: true` to test reduced-motion path.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

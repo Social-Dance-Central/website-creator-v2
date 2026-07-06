@@ -8,14 +8,20 @@
   "confidence": "verified",
   "reviewed_hash": "cd8ce594ad74",
   "symbols": {
-    "UseAutoBackupResult": "Interface: { lastBackupTime: Date | null; isBackingUp: boolean; triggerBackup: () => void }.",
-    "useAutoBackup": "Hook(store: EditorStoreApi, debounceMs?: number): UseAutoBackupResult — subscribes to store, debounces backup writes, skips initial page load to avoid spurious recovery prompts."
+    "useAutoBackup": {
+      "purpose": "Hook(store: EditorStoreApi, debounceMs?: number): UseAutoBackupResult — subscribes to store, debounces backup writes, skips initial page load to avoid spurious recovery prompts.",
+      "confidence": "verified"
+    },
+    "UseAutoBackupResult": {
+      "purpose": "Interface: { lastBackupTime: Date | null; isBackingUp: boolean; triggerBackup: () => void }.",
+      "confidence": "verified"
+    }
   },
   "edges_extra": [
     {
-      "kind": "shares_data_with",
       "target": "src/hooks/editor/use-backup-recovery.ts",
-      "weight": "high",
+      "relationship": "shares_data_with",
+      "criticality": "high",
       "note": "Writes localStorage keys sdc_backup_<pageId>_<index> and sdc_backup_index_<pageId>; use-backup-recovery reads them via getLatestBackup to decide whether to show the recovery dialog."
     }
   ],
@@ -24,11 +30,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-auto-backup.ts" language="ts" loc="110" blast_radius="medium" current_hash="cd8ce594ad74" review_status="unreviewed">
+<file_context path="src/hooks/editor/use-auto-backup.ts" language="ts" loc="110" blast_radius="high" current_hash="cd8ce594ad74" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Debounce-and-save full page snapshots to localStorage on every store change, exposing backup status and an imperative triggerBackup for pre-save flushes.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -36,7 +42,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useAutoBackup (line 14, exported) — (purpose not filled) [heuristic]
+- [fn] useAutoBackup (line 14, exported) — Hook(store: EditorStoreApi, debounceMs?: number): UseAutoBackupResult — subscribes to store, debounces backup writes, skips initial page load to avoid spurious recovery prompts. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -59,7 +65,8 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/hooks/editor/use-backup-recovery.ts (high) — Writes localStorage keys sdc_backup_<pageId>_<index> and sdc_backup_index_<pageId>; use-backup-recovery reads them via getLatestBackup to decide whether to show the recovery dialog.
+- shares_data_with <- src/hooks/editor/use-backup-recovery.ts (high) — use-auto-backup writes localStorage keys sdc_backup_<pageId>_<index> / sdc_backup_index_<pageId>; this hook reads them via getLatestBackup to decide whether to surface the recovery dialog.
 <!-- AUTO:END shared_state -->
 </shared_state>
 

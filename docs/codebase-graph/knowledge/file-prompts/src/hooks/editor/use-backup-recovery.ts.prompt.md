@@ -4,29 +4,50 @@
 ```json
 {
   "path": "src/hooks/editor/use-backup-recovery.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
-  "edges_extra": [],
+  "purpose": "Detect a localStorage backup newer than the saved page and expose restore/discard handlers for the recovery dialog.",
+  "confidence": "verified",
+  "reviewed_hash": "c7136090e355",
+  "symbols": {
+    "BACKUP_BUFFER_MS": {
+      "purpose": "const",
+      "confidence": "verified"
+    },
+    "useBackupRecovery": {
+      "purpose": "fn",
+      "confidence": "verified"
+    },
+    "UseBackupRecoveryResult": {
+      "purpose": "interface",
+      "confidence": "verified"
+    }
+  },
+  "edges_extra": [
+    {
+      "target": "src/hooks/editor/use-auto-backup.ts",
+      "relationship": "shares_data_with",
+      "criticality": "high",
+      "note": "use-auto-backup writes localStorage keys sdc_backup_<pageId>_<index> / sdc_backup_index_<pageId>; this hook reads them via getLatestBackup to decide whether to surface the recovery dialog."
+    }
+  ],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-backup-recovery.ts" language="ts" loc="71" blast_radius="low" current_hash="c7136090e355" review_status="unreviewed">
+<file_context path="src/hooks/editor/use-backup-recovery.ts" language="ts" loc="71" blast_radius="high" current_hash="c7136090e355" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Detect a localStorage backup newer than the saved page and expose restore/discard handlers for the recovery dialog.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+`depended_on_by` AUTO span is empty — callers wire this hook at the editor shell level, not via a tracked import chain. The `BACKUP_BUFFER_MS` constant (30 s) intentionally gives the DB a grace window: a backup taken just before a successful save should not trigger the recovery dialog. Legacy backups (no `.id` field) compare only sections; full backups compare the whole page object.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useBackupRecovery (line 16, exported) — (purpose not filled) [heuristic]
+- [fn] useBackupRecovery (line 16, exported) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -49,17 +70,26 @@
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/hooks/editor/use-auto-backup.ts (high) — use-auto-backup writes localStorage keys sdc_backup_<pageId>_<index> / sdc_backup_index_<pageId>; this hook reads them via getLatestBackup to decide whether to surface the recovery dialog.
+- shares_data_with <- src/hooks/editor/use-auto-backup.ts (high) — Writes localStorage keys sdc_backup_<pageId>_<index> and sdc_backup_index_<pageId>; use-backup-recovery reads them via getLatestBackup to decide whether to show the recovery dialog.
 <!-- AUTO:END shared_state -->
 </shared_state>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- A backup is only surfaced when its timestamp is strictly greater than `page.updated_at + BACKUP_BUFFER_MS` (30 s), preventing false positives immediately after a successful save.
+- Legacy backups (no `.id` on the stored page) are compared section-array-only; full backups compare the entire page object via JSON.stringify — order matters, callers must not sort fields differently.
+- `handleRestore` merges the snapshot onto the current page with spread (`{ ...page, ...backup.page }`), preserving any in-memory fields (e.g. unsaved UI state) that are not part of the stored backup.
+- `handleDiscard` calls `clearBackups(page.id)` — permanently deletes all backup slots for the page from localStorage.
+- `dismissed` state ensures the dialog cannot reappear in the same mount after the user acts.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Lines 37–38 (JSON.stringify comparison): relies on stable key order in both the stored backup and the live page object. If any producer sorts keys differently, identical content will appear different and trigger a spurious recovery prompt.
+- Lines 44–52 (`handleRestore`): the spread merge `{ ...page, ...backup.page }` means a full backup can overwrite fields that were intentionally modified after the backup was taken but before the user saw the dialog (e.g. a concurrent auto-save).
+- Lines 55–62 (`handleDiscard`): `clearBackups` deletes ALL backup slots for the page, not just the one shown — there is no way to recover after dismissing.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -68,6 +98,7 @@
 - src/hooks/editor/__tests__/use-backup-recovery.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run src/hooks/editor/__tests__/use-backup-recovery.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
