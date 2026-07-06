@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/routes/__tests__/media-transcode.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Exercise the /transcode-video route (R2 config, non-R2 URL, missing DATABASE_URL, successful enqueue, pg-boss failure) and /migrate-media-to-r2 filename derivation/validation.",
+  "confidence": "verified",
+  "reviewed_hash": "bb07b9d371cd",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/media-transcode.test.ts" language="ts" loc="267" blast_radius="low" current_hash="bb07b9d371cd" review_status="unreviewed" template="light">
+<file_context path="server/web/routes/__tests__/media-transcode.test.ts" language="ts" loc="267" blast_radius="low" current_hash="bb07b9d371cd" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Exercise the /transcode-video route (R2 config, non-R2 URL, missing DATABASE_URL, successful enqueue, pg-boss failure) and /migrate-media-to-r2 filename derivation/validation.
 <!-- AUTO:END purpose -->
 </purpose>
 

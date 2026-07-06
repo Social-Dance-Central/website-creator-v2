@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/__tests__/TicketTailorSection.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify TicketTailorSection shows empty state, error alert for invalid/non-TT-domain shortcodes, no alert for valid data-url or id= shortcodes, loading indicator, and correct max-width alignment classes.",
+  "confidence": "verified",
+  "reviewed_hash": "2df07f900375",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/TicketTailorSection.test.tsx" language="tsx" loc="99" blast_radius="low" current_hash="2df07f900375" review_status="unreviewed" template="light">
+<file_context path="src/components/public/sections/__tests__/TicketTailorSection.test.tsx" language="tsx" loc="99" blast_radius="low" current_hash="2df07f900375" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify TicketTailorSection shows empty state, error alert for invalid/non-TT-domain shortcodes, no alert for valid data-url or id= shortcodes, loading indicator, and correct max-width alignment classes.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -30,6 +30,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Security contract: shortcodes with a url= attribute pointing to a non-tickettailor.com domain are rejected with an error alert. Valid formats are data-url="https://www.tickettailor.com/..." and id="evt...". Alignment none removes the max-w-4xl cap entirely.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

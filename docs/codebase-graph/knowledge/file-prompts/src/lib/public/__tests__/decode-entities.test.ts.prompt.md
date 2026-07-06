@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/__tests__/decode-entities.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify decodeEntities correctly decodes named, numeric, and hex HTML entities while processing &amp; last to prevent double-decoding.",
+  "confidence": "verified",
+  "reviewed_hash": "a3ea23c5c7ef",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/__tests__/decode-entities.test.ts" language="ts" loc="32" blast_radius="low" current_hash="a3ea23c5c7ef" review_status="unreviewed" template="light">
+<file_context path="src/lib/public/__tests__/decode-entities.test.ts" language="ts" loc="32" blast_radius="low" current_hash="a3ea23c5c7ef" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify decodeEntities correctly decodes named, numeric, and hex HTML entities while processing &amp; last to prevent double-decoding.
 <!-- AUTO:END purpose -->
 </purpose>
 

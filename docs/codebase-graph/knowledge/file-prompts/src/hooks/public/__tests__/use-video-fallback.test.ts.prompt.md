@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/hooks/public/__tests__/use-video-fallback.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test useVideoFallback: failed latch set by onFail, reset on src change, callback stability, null/undefined src no-ops, and failed=false guard when src is null.",
+  "confidence": "verified",
+  "reviewed_hash": "6b894a282b56",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/__tests__/use-video-fallback.test.ts" language="ts" loc="80" blast_radius="low" current_hash="6b894a282b56" review_status="unreviewed" template="light">
+<file_context path="src/hooks/public/__tests__/use-video-fallback.test.ts" language="ts" loc="80" blast_radius="low" current_hash="6b894a282b56" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test useVideoFallback: failed latch set by onFail, reset on src change, callback stability, null/undefined src no-ops, and failed=false guard when src is null.
 <!-- AUTO:END purpose -->
 </purpose>
 

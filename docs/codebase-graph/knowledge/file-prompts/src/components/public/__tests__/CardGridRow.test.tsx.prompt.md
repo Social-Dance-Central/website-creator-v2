@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/__tests__/CardGridRow.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Tests CardGridRow rendering: section labels, renderSection output, subtitle display, spacer suppression, show_title sr-only flag, and cardColumns argument forwarding.",
+  "confidence": "verified",
+  "reviewed_hash": "d8eba8a8bf12",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/CardGridRow.test.tsx" language="tsx" loc="227" blast_radius="low" current_hash="d8eba8a8bf12" review_status="unreviewed" template="light">
+<file_context path="src/components/public/__tests__/CardGridRow.test.tsx" language="tsx" loc="227" blast_radius="low" current_hash="d8eba8a8bf12" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Tests CardGridRow rendering: section labels, renderSection output, subtitle display, spacer suppression, show_title sr-only flag, and cardColumns argument forwarding.
 <!-- AUTO:END purpose -->
 </purpose>
 

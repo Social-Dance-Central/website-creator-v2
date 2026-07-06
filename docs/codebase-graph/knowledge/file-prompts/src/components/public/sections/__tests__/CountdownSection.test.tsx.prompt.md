@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/__tests__/CountdownSection.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test CountdownSection: no-date prompt, past-date expired text, active countdown labels across all style variants (cards/simple/flip/minimal/circles/underline), alignment classes, and clean unmount.",
+  "confidence": "verified",
+  "reviewed_hash": "3c95a8049816",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/CountdownSection.test.tsx" language="tsx" loc="127" blast_radius="low" current_hash="3c95a8049816" review_status="unreviewed" template="light">
+<file_context path="src/components/public/sections/__tests__/CountdownSection.test.tsx" language="tsx" loc="127" blast_radius="low" current_hash="3c95a8049816" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test CountdownSection: no-date prompt, past-date expired text, active countdown labels across all style variants (cards/simple/flip/minimal/circles/underline), alignment classes, and clean unmount.
 <!-- AUTO:END purpose -->
 </purpose>
 

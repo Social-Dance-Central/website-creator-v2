@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/__tests__/ui-strings.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Tests the t() translation helper for known locales, English defaults, unknown-language fallback, undefined language fallback, and full locale subtag resolution.",
+  "confidence": "verified",
+  "reviewed_hash": "299dc0cf2e2c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/__tests__/ui-strings.test.ts" language="ts" loc="33" blast_radius="low" current_hash="299dc0cf2e2c" review_status="unreviewed" template="light">
+<file_context path="src/lib/public/__tests__/ui-strings.test.ts" language="ts" loc="33" blast_radius="low" current_hash="299dc0cf2e2c" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Tests the t() translation helper for known locales, English defaults, unknown-language fallback, undefined language fallback, and full locale subtag resolution.
 <!-- AUTO:END purpose -->
 </purpose>
 

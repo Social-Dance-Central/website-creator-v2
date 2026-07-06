@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/__tests__/AnimationEditor.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify AnimationEditor renders all animation selects and calls updatePage with the correct field when each select changes.",
+  "confidence": "verified",
+  "reviewed_hash": "07d0588b760f",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/AnimationEditor.test.tsx" language="tsx" loc="157" blast_radius="low" current_hash="07d0588b760f" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/panels/__tests__/AnimationEditor.test.tsx" language="tsx" loc="157" blast_radius="low" current_hash="07d0588b760f" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify AnimationEditor renders all animation selects and calls updatePage with the correct field when each select changes.
 <!-- AUTO:END purpose -->
 </purpose>
 

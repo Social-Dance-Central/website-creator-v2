@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/__tests__/SectionPagePreview.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test SectionPagePreview core contracts: null-page guard, slug-not-found message, main section label, child section rendering, and menu-section exclusion from sub-page body.",
+  "confidence": "verified",
+  "reviewed_hash": "de9548c03271",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/SectionPagePreview.test.tsx" language="tsx" loc="159" blast_radius="low" current_hash="de9548c03271" review_status="unreviewed" template="light">
+<file_context path="src/components/public/__tests__/SectionPagePreview.test.tsx" language="tsx" loc="159" blast_radius="low" current_hash="de9548c03271" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test SectionPagePreview core contracts: null-page guard, slug-not-found message, main section label, child section rendering, and menu-section exclusion from sub-page body.
 <!-- AUTO:END purpose -->
 </purpose>
 

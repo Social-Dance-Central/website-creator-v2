@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/__tests__/PricingSection.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify PricingSection renders tier names, prices, period labels, CTA buttons, highlighted badge, translated UI strings via PublicLanguageProvider, configurable column layout, and filters invalid tiers.",
+  "confidence": "verified",
+  "reviewed_hash": "7df005ae169c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/PricingSection.test.tsx" language="tsx" loc="240" blast_radius="low" current_hash="7df005ae169c" review_status="unreviewed" template="light">
+<file_context path="src/components/public/sections/__tests__/PricingSection.test.tsx" language="tsx" loc="240" blast_radius="low" current_hash="7df005ae169c" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify PricingSection renders tier names, prices, period labels, CTA buttons, highlighted badge, translated UI strings via PublicLanguageProvider, configurable column layout, and filters invalid tiers.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -31,6 +31,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Wraps renders in MemoryRouter (PricingSection uses Link). Translation tests use PublicLanguageProvider with value="es" and verify "Más popular" / "/mes" appear while English strings are absent. Column-clamping test confirms that columns={4} with only 2 tiers falls back to md:grid-cols-2.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

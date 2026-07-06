@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/section-editors/__tests__/EnhancedGalleryEditor.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test EnhancedGalleryEditor settings selects, image add/remove/reorder/upload, alt-text/caption editing, caption/border/glow switches, and column visibility by layout.",
+  "confidence": "verified",
+  "reviewed_hash": "75c948891a4a",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/EnhancedGalleryEditor.test.tsx" language="tsx" loc="440" blast_radius="low" current_hash="75c948891a4a" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/section-editors/__tests__/EnhancedGalleryEditor.test.tsx" language="tsx" loc="440" blast_radius="low" current_hash="75c948891a4a" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test EnhancedGalleryEditor settings selects, image add/remove/reorder/upload, alt-text/caption editing, caption/border/glow switches, and column visibility by layout.
 <!-- AUTO:END purpose -->
 </purpose>
 

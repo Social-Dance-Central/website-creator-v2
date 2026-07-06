@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/hooks/public/__tests__/use-scroll-reveal.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test useScrollReveal: IntersectionObserver observe/unobserve lifecycle, is-visible class toggling on intersection, disabled/null-ref no-ops, prefers-reduced-motion bypass, and disconnect on unmount.",
+  "confidence": "verified",
+  "reviewed_hash": "d4ef894f0659",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/__tests__/use-scroll-reveal.test.ts" language="ts" loc="155" blast_radius="low" current_hash="d4ef894f0659" review_status="unreviewed" template="light">
+<file_context path="src/hooks/public/__tests__/use-scroll-reveal.test.ts" language="ts" loc="155" blast_radius="low" current_hash="d4ef894f0659" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test useScrollReveal: IntersectionObserver observe/unobserve lifecycle, is-visible class toggling on intersection, disabled/null-ref no-ops, prefers-reduced-motion bypass, and disconnect on unmount.
 <!-- AUTO:END purpose -->
 </purpose>
 

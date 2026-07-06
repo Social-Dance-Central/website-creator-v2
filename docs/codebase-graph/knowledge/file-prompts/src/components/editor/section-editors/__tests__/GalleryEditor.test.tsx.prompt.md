@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/section-editors/__tests__/GalleryEditor.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test GalleryEditor image add via URL/Enter/slot-button, remove, alt-text/caption/URL editing, reorder up/down with disabled boundary buttons, and file-upload via uploadImage.",
+  "confidence": "verified",
+  "reviewed_hash": "41df8848a33a",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/GalleryEditor.test.tsx" language="tsx" loc="251" blast_radius="low" current_hash="41df8848a33a" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/section-editors/__tests__/GalleryEditor.test.tsx" language="tsx" loc="251" blast_radius="low" current_hash="41df8848a33a" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test GalleryEditor image add via URL/Enter/slot-button, remove, alt-text/caption/URL editing, reorder up/down with disabled boundary buttons, and file-upload via uploadImage.
 <!-- AUTO:END purpose -->
 </purpose>
 

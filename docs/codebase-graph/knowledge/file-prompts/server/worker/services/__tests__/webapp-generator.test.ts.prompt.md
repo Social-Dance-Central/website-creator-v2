@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/services/__tests__/webapp-generator.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify sanitizeForExport prunes null keys recursively and extractChildPages filters page-mode sections correctly.",
+  "confidence": "verified",
+  "reviewed_hash": "56361d745192",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/__tests__/webapp-generator.test.ts" language="ts" loc="79" blast_radius="low" current_hash="56361d745192" review_status="unreviewed" template="light">
+<file_context path="server/worker/services/__tests__/webapp-generator.test.ts" language="ts" loc="79" blast_radius="low" current_hash="56361d745192" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify sanitizeForExport prunes null keys recursively and extractChildPages filters page-mode sections correctly.
 <!-- AUTO:END purpose -->
 </purpose>
 

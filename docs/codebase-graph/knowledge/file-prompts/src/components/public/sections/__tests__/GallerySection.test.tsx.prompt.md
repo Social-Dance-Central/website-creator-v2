@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/__tests__/GallerySection.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify GallerySection renders thumbnails with correct alt text, shows empty state, and drives lightbox open/close/navigate including wrap-around and single-image navigation suppression.",
+  "confidence": "verified",
+  "reviewed_hash": "ca02a4c16478",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/GallerySection.test.tsx" language="tsx" loc="124" blast_radius="low" current_hash="ca02a4c16478" review_status="unreviewed" template="light">
+<file_context path="src/components/public/sections/__tests__/GallerySection.test.tsx" language="tsx" loc="124" blast_radius="low" current_hash="ca02a4c16478" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify GallerySection renders thumbnails with correct alt text, shows empty state, and drives lightbox open/close/navigate including wrap-around and single-image navigation suppression.
 <!-- AUTO:END purpose -->
 </purpose>
 

@@ -4,21 +4,30 @@
 ```json
 {
   "path": "src/components/editor/panels/SocialLinksEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render an editor panel that adds, removes, and updates page.social_links entries with platform selector and URL input.",
+  "confidence": "verified",
+  "reviewed_hash": "90a682b7ca47",
+  "symbols": {
+    "platformIcon": {
+      "purpose": "Return a lucide icon for tiktok/threads/pinterest/whatsapp; all other platforms fall back to Share2.",
+      "confidence": "verified"
+    },
+    "SocialLinksEditor": {
+      "purpose": "Editor component that manages the page.social_links array via storeApi.updatePage, always replacing the full array.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SocialLinksEditor.tsx" language="tsx" loc="124" blast_radius="medium" current_hash="90a682b7ca47" review_status="unreviewed">
+<file_context path="src/components/editor/panels/SocialLinksEditor.tsx" language="tsx" loc="124" blast_radius="medium" current_hash="90a682b7ca47" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render an editor panel that adds, removes, and updates page.social_links entries with platform selector and URL input.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +35,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] platformIcon (line 33) — (purpose not filled) [heuristic]
-- [fn] SocialLinksEditor (line 43, exported) — (purpose not filled) [heuristic]
+- [fn] platformIcon (line 33) — Return a lucide icon for tiktok/threads/pinterest/whatsapp; all other platforms fall back to Share2. [verified]
+- [fn] SocialLinksEditor (line 43, exported) — Editor component that manages the page.social_links array via storeApi.updatePage, always replacing the full array. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

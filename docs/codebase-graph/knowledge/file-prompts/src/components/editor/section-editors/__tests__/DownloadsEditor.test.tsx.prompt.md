@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/section-editors/__tests__/DownloadsEditor.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test DownloadsEditor add-by-URL (with optional name and filename fallback), file removal, display-name/description editing, and file-size formatting.",
+  "confidence": "verified",
+  "reviewed_hash": "bdf650d819b2",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/DownloadsEditor.test.tsx" language="tsx" loc="161" blast_radius="low" current_hash="bdf650d819b2" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/section-editors/__tests__/DownloadsEditor.test.tsx" language="tsx" loc="161" blast_radius="low" current_hash="bdf650d819b2" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test DownloadsEditor add-by-URL (with optional name and filename fallback), file removal, display-name/description editing, and file-size formatting.
 <!-- AUTO:END purpose -->
 </purpose>
 

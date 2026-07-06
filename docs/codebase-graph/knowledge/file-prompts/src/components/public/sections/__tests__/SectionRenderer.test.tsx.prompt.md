@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/__tests__/SectionRenderer.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify SectionRenderer dispatches the correct lazy component for DOWNLOADS, COUNTDOWN, GALLERY, ENHANCED_GALLERY, FORM, TICKET_TAILOR, EMPTY, unknown type, and ABOUT section types via Suspense.",
+  "confidence": "verified",
+  "reviewed_hash": "8e9c0f58cb31",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/SectionRenderer.test.tsx" language="tsx" loc="188" blast_radius="low" current_hash="8e9c0f58cb31" review_status="unreviewed" template="light">
+<file_context path="src/components/public/sections/__tests__/SectionRenderer.test.tsx" language="tsx" loc="188" blast_radius="low" current_hash="8e9c0f58cb31" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify SectionRenderer dispatches the correct lazy component for DOWNLOADS, COUNTDOWN, GALLERY, ENHANCED_GALLERY, FORM, TICKET_TAILOR, EMPTY, unknown type, and ABOUT section types via Suspense.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -32,6 +32,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Each test uses act+await new Promise(r=>setTimeout(r,0)) to flush the lazy Suspense chunk. EMPTY section type asserts textContent is empty string (component returns null). Unknown type asserts /Unknown section type/ fallback text. IntersectionObserver and matchMedia are stubbed in beforeAll.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

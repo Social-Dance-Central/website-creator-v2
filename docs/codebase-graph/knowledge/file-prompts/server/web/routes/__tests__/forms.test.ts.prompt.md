@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/routes/__tests__/forms.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Exercise the /submit-form route covering missing formData, absent notificationEmail, missing RESEND_API_KEY, Resend error/throw, and success paths.",
+  "confidence": "verified",
+  "reviewed_hash": "e42daa24bd92",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/forms.test.ts" language="ts" loc="126" blast_radius="low" current_hash="e42daa24bd92" review_status="unreviewed" template="light">
+<file_context path="server/web/routes/__tests__/forms.test.ts" language="ts" loc="126" blast_radius="low" current_hash="e42daa24bd92" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Exercise the /submit-form route covering missing formData, absent notificationEmail, missing RESEND_API_KEY, Resend error/throw, and success paths.
 <!-- AUTO:END purpose -->
 </purpose>
 

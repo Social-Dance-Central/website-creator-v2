@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/section-editors/__tests__/PricingEditor.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Tests PricingEditor tier management: rendering existing tiers, columns-per-row select, adding/removing tiers, editing name/CTA/highlighted fields, and per-tier feature add/remove.",
+  "confidence": "verified",
+  "reviewed_hash": "7ea66d2ad9fe",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/PricingEditor.test.tsx" language="tsx" loc="204" blast_radius="low" current_hash="7ea66d2ad9fe" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/section-editors/__tests__/PricingEditor.test.tsx" language="tsx" loc="204" blast_radius="low" current_hash="7ea66d2ad9fe" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Tests PricingEditor tier management: rendering existing tiers, columns-per-row select, adding/removing tiers, editing name/CTA/highlighted fields, and per-tier feature add/remove.
 <!-- AUTO:END purpose -->
 </purpose>
 

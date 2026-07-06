@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/panels/TypographyEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render font selectors and pairing shortcuts that write page.font_heading and page.font_body via storeApi.updatePage.",
+  "confidence": "verified",
+  "reviewed_hash": "b0bb38665d75",
+  "symbols": {
+    "TypographyEditor": {
+      "purpose": "Editor component that writes exactly font_heading and font_body; defaults to Outfit/Inter via nullish coalescing; coerces empty Select value to undefined.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/TypographyEditor.tsx" language="tsx" loc="145" blast_radius="medium" current_hash="b0bb38665d75" review_status="unreviewed">
+<file_context path="src/components/editor/panels/TypographyEditor.tsx" language="tsx" loc="145" blast_radius="medium" current_hash="b0bb38665d75" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render font selectors and pairing shortcuts that write page.font_heading and page.font_body via storeApi.updatePage.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] TypographyEditor (line 52, exported) — (purpose not filled) [heuristic]
+- [fn] TypographyEditor (line 52, exported) — Editor component that writes exactly font_heading and font_body; defaults to Outfit/Inter via nullish coalescing; coerces empty Select value to undefined. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -81,6 +86,9 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- No test file covers this component directly.
+- Manual check: open the editor Design panel, change heading/body font selects, verify `font_heading`/`font_body` update in the store and the live preview reflects the new font.
+- Also verify clicking a Popular Pairing button updates both fields simultaneously and the in-panel typography preview updates inline.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

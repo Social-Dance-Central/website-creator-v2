@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/__tests__/ContentPanel.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify ContentPanel accordion sections render hero text, layout, display-toggle, and media fields and call updatePage on each interaction.",
+  "confidence": "verified",
+  "reviewed_hash": "2a9eb43ba94b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/ContentPanel.test.tsx" language="tsx" loc="366" blast_radius="low" current_hash="2a9eb43ba94b" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/panels/__tests__/ContentPanel.test.tsx" language="tsx" loc="366" blast_radius="low" current_hash="2a9eb43ba94b" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify ContentPanel accordion sections render hero text, layout, display-toggle, and media fields and call updatePage on each interaction.
 <!-- AUTO:END purpose -->
 </purpose>
 

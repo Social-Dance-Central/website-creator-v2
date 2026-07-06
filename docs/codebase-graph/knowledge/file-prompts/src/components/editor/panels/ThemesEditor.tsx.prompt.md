@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/panels/ThemesEditor.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a grid of 8 colour-theme presets and apply all 19 color_* page fields at once when a preset is selected.",
+  "confidence": "verified",
+  "reviewed_hash": "de84a4f2ab4f",
+  "symbols": {
+    "ThemesEditor": {
+      "purpose": "Editor component that bulk-writes all 19 color_* fields via storeApi.updatePage(theme.colors); active preset detected by color_primary + color_background heuristic.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/ThemesEditor.tsx" language="tsx" loc="347" blast_radius="medium" current_hash="de84a4f2ab4f" review_status="unreviewed">
+<file_context path="src/components/editor/panels/ThemesEditor.tsx" language="tsx" loc="347" blast_radius="medium" current_hash="de84a4f2ab4f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a grid of 8 colour-theme presets and apply all 19 color_* page fields at once when a preset is selected.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ThemesEditor (line 266, exported) — (purpose not filled) [heuristic]
+- [fn] ThemesEditor (line 266, exported) — Editor component that bulk-writes all 19 color_* fields via storeApi.updatePage(theme.colors); active preset detected by color_primary + color_background heuristic. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -78,6 +83,9 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- No test file covers this component directly.
+- Manual check: open the editor Design panel, click each preset card, verify all 19 color_* fields update in the store and the preview re-renders with the new palette.
+- Regression risk: `applyTheme` bulk-writes with no confirmation — verify the "Reset to Default Colors" button applies the "light" preset and not an empty/undefined state.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/section-editors/__tests__/HighlightsEditor.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Tests HighlightsEditor CRUD operations: rendering display-style/alignment controls, adding/removing highlights, updating rich-text content, and toggling grid vs lines display mode.",
+  "confidence": "verified",
+  "reviewed_hash": "6a395fa80c1d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/HighlightsEditor.test.tsx" language="tsx" loc="159" blast_radius="low" current_hash="6a395fa80c1d" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/section-editors/__tests__/HighlightsEditor.test.tsx" language="tsx" loc="159" blast_radius="low" current_hash="6a395fa80c1d" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Tests HighlightsEditor CRUD operations: rendering display-style/alignment controls, adding/removing highlights, updating rich-text content, and toggling grid vs lines display mode.
 <!-- AUTO:END purpose -->
 </purpose>
 

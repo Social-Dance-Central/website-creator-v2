@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/__tests__/theme-vars.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Tests buildThemeVars output completeness and correct mapping of color tokens to CSS custom-property names across all three page renderers.",
+  "confidence": "verified",
+  "reviewed_hash": "7321f20254ec",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/__tests__/theme-vars.test.ts" language="ts" loc="71" blast_radius="low" current_hash="7321f20254ec" review_status="unreviewed" template="light">
+<file_context path="src/lib/public/__tests__/theme-vars.test.ts" language="ts" loc="71" blast_radius="low" current_hash="7321f20254ec" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Tests buildThemeVars output completeness and correct mapping of color tokens to CSS custom-property names across all three page renderers.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -33,6 +33,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Calls useEffectiveColors at module top level (not inside a React component); a disable-rule-of-hooks comment explains this is intentional because the hook is a pure function despite its name. Includes a snapshot-style key-set assertion to guard against accidental variable additions or removals.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

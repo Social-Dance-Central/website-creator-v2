@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/section-editors/__tests__/SectionEditorRegistry.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Tests SectionEditorRegistry lazy-dispatch: verifies every SECTION_TYPE constant routes to the correct stubbed editor, null for empty spacer, and UnknownEditor for unrecognised types.",
+  "confidence": "verified",
+  "reviewed_hash": "c1a77462b04c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/SectionEditorRegistry.test.tsx" language="tsx" loc="120" blast_radius="low" current_hash="c1a77462b04c" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/section-editors/__tests__/SectionEditorRegistry.test.tsx" language="tsx" loc="120" blast_radius="low" current_hash="c1a77462b04c" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Tests SectionEditorRegistry lazy-dispatch: verifies every SECTION_TYPE constant routes to the correct stubbed editor, null for empty spacer, and UnknownEditor for unrecognised types.
 <!-- AUTO:END purpose -->
 </purpose>
 

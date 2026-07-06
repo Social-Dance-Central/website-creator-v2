@@ -3,7 +3,7 @@
 "part": "graph.part-03.json",
 "scopes": ["src/components/"],
 "nodes": [
-  {"id": "src/components/shared/__tests__/SafeHtml.test.tsx","type":"file","purpose":"","shared_globals":[],"language":"tsx","confidence":"heuristic","loc":107},
+  {"id": "src/components/shared/__tests__/SafeHtml.test.tsx","type":"file","purpose":"Verify SafeHtml isolates embed content with a style block in a shadow root, renders styleless embeds in the light DOM, strips scripts in both paths, and injects html-block media sizing only for the html-block-content class.","shared_globals":[],"language":"tsx","confidence":"verified","loc":107},
   {"id": "src/components/shared/LoadingScreen.tsx","type":"file","purpose":"Render a full-viewport centered spinner with an optional status message, used as a page-level loading placeholder.","shared_globals":[],"language":"tsx","confidence":"inferred","loc":11},
   {"id": "src/components/shared/LoadingScreen.tsx::LoadingScreen","type":"function","purpose":"Full-screen loading overlay with a spinning border animation and configurable message string; defaults message to 'Loading...'.","shared_globals":[],"language":"tsx","parent":"src/components/shared/LoadingScreen.tsx","line":1,"exported":true,"confidence":"verified"},
   {"id": "src/components/shared/rich-text-classes.ts","type":"file","purpose":"Export the shared Tailwind-class string that styles Tiptap HTML output using theme CSS vars, restoring list markers and nested-list hierarchy that Tailwind Preflight strips.","shared_globals":[],"language":"ts","confidence":"inferred","loc":23},

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/section-editors/__tests__/ImageSectionEditor.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Tests ImageSectionEditor core fields and optional on-click link controls across url, whatsapp, and scroll link types.",
+  "confidence": "verified",
+  "reviewed_hash": "32193399b0e4",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/ImageSectionEditor.test.tsx" language="tsx" loc="88" blast_radius="low" current_hash="32193399b0e4" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/section-editors/__tests__/ImageSectionEditor.test.tsx" language="tsx" loc="88" blast_radius="low" current_hash="32193399b0e4" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Tests ImageSectionEditor core fields and optional on-click link controls across url, whatsapp, and scroll link types.
 <!-- AUTO:END purpose -->
 </purpose>
 

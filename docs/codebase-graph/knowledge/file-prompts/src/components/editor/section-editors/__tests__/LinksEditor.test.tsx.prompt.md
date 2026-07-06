@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/section-editors/__tests__/LinksEditor.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Tests LinksEditor CRUD: empty state, adding/removing links, label/target field updates, whatsapp placeholder, and scroll-to-section selector vs fallback text input.",
+  "confidence": "verified",
+  "reviewed_hash": "7f37cf318eac",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/LinksEditor.test.tsx" language="tsx" loc="148" blast_radius="low" current_hash="7f37cf318eac" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/section-editors/__tests__/LinksEditor.test.tsx" language="tsx" loc="148" blast_radius="low" current_hash="7f37cf318eac" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Tests LinksEditor CRUD: empty state, adding/removing links, label/target field updates, whatsapp placeholder, and scroll-to-section selector vs fallback text input.
 <!-- AUTO:END purpose -->
 </purpose>
 

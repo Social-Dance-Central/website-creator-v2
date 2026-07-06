@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/pages/__tests__/NotFound.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Smoke-tests the NotFound page: verifies the 404 heading, dance-floor error message, and Back to Home button are all rendered.",
+  "confidence": "verified",
+  "reviewed_hash": "c26a9632a9ac",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/__tests__/NotFound.test.tsx" language="tsx" loc="28" blast_radius="low" current_hash="c26a9632a9ac" review_status="unreviewed" template="light">
+<file_context path="src/pages/__tests__/NotFound.test.tsx" language="tsx" loc="28" blast_radius="low" current_hash="c26a9632a9ac" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Smoke-tests the NotFound page: verifies the 404 heading, dance-floor error message, and Back to Home button are all rendered.
 <!-- AUTO:END purpose -->
 </purpose>
 

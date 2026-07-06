@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/hooks/public/__tests__/use-document-head.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test useDocumentHead DOM side-effects: title, favicon, meta description, robots, Open Graph tags, canonical URL, Twitter card, hreflang links for multi-language pages, and Google Fonts link lifecycle.",
+  "confidence": "verified",
+  "reviewed_hash": "fa8695f354c0",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/__tests__/use-document-head.test.ts" language="ts" loc="235" blast_radius="low" current_hash="fa8695f354c0" review_status="unreviewed" template="light">
+<file_context path="src/hooks/public/__tests__/use-document-head.test.ts" language="ts" loc="235" blast_radius="low" current_hash="fa8695f354c0" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test useDocumentHead DOM side-effects: title, favicon, meta description, robots, Open Graph tags, canonical URL, Twitter card, hreflang links for multi-language pages, and Google Fonts link lifecycle.
 <!-- AUTO:END purpose -->
 </purpose>
 

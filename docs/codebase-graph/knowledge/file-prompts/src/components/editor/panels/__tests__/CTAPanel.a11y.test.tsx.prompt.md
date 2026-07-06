@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/__tests__/CTAPanel.a11y.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify CTAPanel form controls all have accessible names for scroll-to-section, url, and whatsapp action types.",
+  "confidence": "verified",
+  "reviewed_hash": "578990dc46ae",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/CTAPanel.a11y.test.tsx" language="tsx" loc="74" blast_radius="low" current_hash="578990dc46ae" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/panels/__tests__/CTAPanel.a11y.test.tsx" language="tsx" loc="74" blast_radius="low" current_hash="578990dc46ae" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify CTAPanel form controls all have accessible names for scroll-to-section, url, and whatsapp action types.
 <!-- AUTO:END purpose -->
 </purpose>
 

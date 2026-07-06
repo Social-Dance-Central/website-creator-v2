@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/__tests__/DownloadsSection.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test DownloadsSection: empty-state variants, download link href/download/target attributes, name/fileName fallback, description, KB/MB size formatting, and null-item filtering.",
+  "confidence": "verified",
+  "reviewed_hash": "105ca08fcf5b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/DownloadsSection.test.tsx" language="tsx" loc="85" blast_radius="low" current_hash="105ca08fcf5b" review_status="unreviewed" template="light">
+<file_context path="src/components/public/sections/__tests__/DownloadsSection.test.tsx" language="tsx" loc="85" blast_radius="low" current_hash="105ca08fcf5b" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test DownloadsSection: empty-state variants, download link href/download/target attributes, name/fileName fallback, description, KB/MB size formatting, and null-item filtering.
 <!-- AUTO:END purpose -->
 </purpose>
 

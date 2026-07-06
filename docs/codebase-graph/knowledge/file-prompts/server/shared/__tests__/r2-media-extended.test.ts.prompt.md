@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/__tests__/r2-media-extended.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Exercise r2-media object get/put, CDN URL helpers, purgeMediaCdnCache, and migrateUrlsToR2 SSRF guard/content-type/size-cap/S3-failure branches not covered by r2-media.test.ts.",
+  "confidence": "verified",
+  "reviewed_hash": "cdc6e29790ba",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/__tests__/r2-media-extended.test.ts" language="ts" loc="388" blast_radius="low" current_hash="cdc6e29790ba" review_status="unreviewed" template="light">
+<file_context path="server/shared/__tests__/r2-media-extended.test.ts" language="ts" loc="388" blast_radius="low" current_hash="cdc6e29790ba" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Exercise r2-media object get/put, CDN URL helpers, purgeMediaCdnCache, and migrateUrlsToR2 SSRF guard/content-type/size-cap/S3-failure branches not covered by r2-media.test.ts.
 <!-- AUTO:END purpose -->
 </purpose>
 

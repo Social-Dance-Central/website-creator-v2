@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/__tests__/BlogPostEditor.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify BlogPostEditor form renders new/edit modes, validates title, auto-generates slugs, and calls saveBlogPost then onSaved on success.",
+  "confidence": "verified",
+  "reviewed_hash": "c03470a772a5",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/BlogPostEditor.test.tsx" language="tsx" loc="212" blast_radius="low" current_hash="c03470a772a5" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/panels/__tests__/BlogPostEditor.test.tsx" language="tsx" loc="212" blast_radius="low" current_hash="c03470a772a5" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify BlogPostEditor form renders new/edit modes, validates title, auto-generates slugs, and calls saveBlogPost then onSaved on success.
 <!-- AUTO:END purpose -->
 </purpose>
 

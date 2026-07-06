@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/supabase/__tests__/adapters.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Tests dbSectionToApp, appSectionToDb, rpcResponseToAppPage, and appPageToDbWrites bidirectional mapping contracts including background-type routing, design-jsonb packing, and new parity field placement.",
+  "confidence": "verified",
+  "reviewed_hash": "7ef7de50ba6b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/__tests__/adapters.test.ts" language="ts" loc="773" blast_radius="low" current_hash="7ef7de50ba6b" review_status="unreviewed" template="light">
+<file_context path="src/lib/supabase/__tests__/adapters.test.ts" language="ts" loc="773" blast_radius="low" current_hash="7ef7de50ba6b" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Tests dbSectionToApp, appSectionToDb, rpcResponseToAppPage, and appPageToDbWrites bidirectional mapping contracts including background-type routing, design-jsonb packing, and new parity field placement.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -31,6 +31,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Includes explicit round-trip suites (dbSectionToApp → appSectionToDb and appPageToDbWrites → rpcResponseToAppPage) to guard against field-placement regressions; extended parity field tests cover SEO, color, and hero fields added after the initial schema.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

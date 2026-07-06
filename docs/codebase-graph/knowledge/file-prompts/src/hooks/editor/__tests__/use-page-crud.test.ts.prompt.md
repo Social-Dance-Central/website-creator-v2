@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/hooks/editor/__tests__/use-page-crud.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test usePageCrud: savePage success/failure/no-page paths, loadPage owned-page and admin random-fallback branches, loadPageById happy/error/loading-state paths, and non-admin empty-state error.",
+  "confidence": "verified",
+  "reviewed_hash": "4c5710e3cd6c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/__tests__/use-page-crud.test.ts" language="ts" loc="298" blast_radius="low" current_hash="4c5710e3cd6c" review_status="unreviewed" template="light">
+<file_context path="src/hooks/editor/__tests__/use-page-crud.test.ts" language="ts" loc="298" blast_radius="low" current_hash="4c5710e3cd6c" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test usePageCrud: savePage success/failure/no-page paths, loadPage owned-page and admin random-fallback branches, loadPageById happy/error/loading-state paths, and non-admin empty-state error.
 <!-- AUTO:END purpose -->
 </purpose>
 

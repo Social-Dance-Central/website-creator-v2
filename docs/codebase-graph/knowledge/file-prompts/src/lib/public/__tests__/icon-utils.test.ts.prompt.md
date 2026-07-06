@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/__tests__/icon-utils.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify getIconComponent returns the correct Lucide icon for known names and falls back to Sparkles for unknown/empty/undefined inputs.",
+  "confidence": "verified",
+  "reviewed_hash": "e5bed8b9101f",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/__tests__/icon-utils.test.ts" language="ts" loc="70" blast_radius="low" current_hash="e5bed8b9101f" review_status="unreviewed" template="light">
+<file_context path="src/lib/public/__tests__/icon-utils.test.ts" language="ts" loc="70" blast_radius="low" current_hash="e5bed8b9101f" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify getIconComponent returns the correct Lucide icon for known names and falls back to Sparkles for unknown/empty/undefined inputs.
 <!-- AUTO:END purpose -->
 </purpose>
 

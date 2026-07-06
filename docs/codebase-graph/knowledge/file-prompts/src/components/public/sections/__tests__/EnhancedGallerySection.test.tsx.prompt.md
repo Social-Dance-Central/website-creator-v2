@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/__tests__/EnhancedGallerySection.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify EnhancedGallerySection renders correctly across all four layouts (strip, grid, masonry, justified), empty state, caption display, and lightbox open/navigate/close interactions.",
+  "confidence": "verified",
+  "reviewed_hash": "06936e3db040",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/EnhancedGallerySection.test.tsx" language="tsx" loc="164" blast_radius="low" current_hash="06936e3db040" review_status="unreviewed" template="light">
+<file_context path="src/components/public/sections/__tests__/EnhancedGallerySection.test.tsx" language="tsx" loc="164" blast_radius="low" current_hash="06936e3db040" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify EnhancedGallerySection renders correctly across all four layouts (strip, grid, masonry, justified), empty state, caption display, and lightbox open/navigate/close interactions.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -30,6 +30,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Requires a globalThis IntersectionObserver stub (installed in beforeAll). Accepts images as either object array ({url, altText, caption}) or plain string URL array. Lightbox navigation tested via aria-label buttons; single-image case suppresses next/previous buttons.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/__tests__/PreviewIframe.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify PreviewIframe jsdom fallback renders children without an iframe and applies correct width classes per device size.",
+  "confidence": "verified",
+  "reviewed_hash": "c95e0c742a10",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/__tests__/PreviewIframe.test.tsx" language="tsx" loc="77" blast_radius="low" current_hash="c95e0c742a10" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/__tests__/PreviewIframe.test.tsx" language="tsx" loc="77" blast_radius="low" current_hash="c95e0c742a10" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify PreviewIframe jsdom fallback renders children without an iframe and applies correct width classes per device size.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -30,6 +30,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Only the jsdom (IS_JSDOM) fallback branch is tested; the IframePortal branch is v8-ignored in production and requires a real browser context unavailable in jsdom.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

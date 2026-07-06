@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/__tests__/r2-media.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Exercise r2-media configuration detection, presigned-upload URL generation, migrateUrlsToR2 batch download/upload, deleteMediaObjects chunking, and listKeysByPrefix pagination.",
+  "confidence": "verified",
+  "reviewed_hash": "a52f5e8a0d97",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/__tests__/r2-media.test.ts" language="ts" loc="322" blast_radius="low" current_hash="a52f5e8a0d97" review_status="unreviewed" template="light">
+<file_context path="server/shared/__tests__/r2-media.test.ts" language="ts" loc="322" blast_radius="low" current_hash="a52f5e8a0d97" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Exercise r2-media configuration detection, presigned-upload URL generation, migrateUrlsToR2 batch download/upload, deleteMediaObjects chunking, and listKeysByPrefix pagination.
 <!-- AUTO:END purpose -->
 </purpose>
 

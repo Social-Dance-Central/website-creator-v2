@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/__tests__/LanguageSwitcherAppearance.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test LanguageSwitcherAppearance position/style controls: null for single language, position buttons call updatePage, hidden position hides style select and preview.",
+  "confidence": "verified",
+  "reviewed_hash": "cf51d6ac8521",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/LanguageSwitcherAppearance.test.tsx" language="tsx" loc="157" blast_radius="low" current_hash="cf51d6ac8521" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/panels/__tests__/LanguageSwitcherAppearance.test.tsx" language="tsx" loc="157" blast_radius="low" current_hash="cf51d6ac8521" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test LanguageSwitcherAppearance position/style controls: null for single language, position buttons call updatePage, hidden position hides style select and preview.
 <!-- AUTO:END purpose -->
 </purpose>
 

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/services/__tests__/media-embedder.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify media-embedder extracts, downloads, and rewrites media URLs including gallery thumbnails and content-type rejection.",
+  "confidence": "verified",
+  "reviewed_hash": "65bf54c3a433",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/__tests__/media-embedder.test.ts" language="ts" loc="489" blast_radius="low" current_hash="65bf54c3a433" review_status="unreviewed" template="light">
+<file_context path="server/worker/services/__tests__/media-embedder.test.ts" language="ts" loc="489" blast_radius="low" current_hash="65bf54c3a433" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify media-embedder extracts, downloads, and rewrites media URLs including gallery thumbnails and content-type rejection.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -31,6 +31,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+IO tests (downloadMediaFiles, embedMedia) create real temp directories via mkdtempSync and stub fetch globally with vi.stubGlobal; each suite tears down via afterEach rmSync + vi.unstubAllGlobals.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

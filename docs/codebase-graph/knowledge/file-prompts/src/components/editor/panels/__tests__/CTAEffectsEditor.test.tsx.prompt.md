@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/__tests__/CTAEffectsEditor.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify CTAEffectsEditor renders button-style select and gradient color fields, showing direction/color controls only in gradient mode.",
+  "confidence": "verified",
+  "reviewed_hash": "27ec8c878ecb",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/CTAEffectsEditor.test.tsx" language="tsx" loc="130" blast_radius="low" current_hash="27ec8c878ecb" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/panels/__tests__/CTAEffectsEditor.test.tsx" language="tsx" loc="130" blast_radius="low" current_hash="27ec8c878ecb" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify CTAEffectsEditor renders button-style select and gradient color fields, showing direction/color controls only in gradient mode.
 <!-- AUTO:END purpose -->
 </purpose>
 

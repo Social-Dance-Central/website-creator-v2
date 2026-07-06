@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/hooks/public/__tests__/use-public-language.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test usePublicLanguage: initial language resolution (forcedLanguage, URL param, localStorage, default), setLanguage with URL/storage side-effects, getTranslatedValue/Section/Page helpers, and popstate handling.",
+  "confidence": "verified",
+  "reviewed_hash": "b364f2de6bf2",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/__tests__/use-public-language.test.ts" language="ts" loc="319" blast_radius="low" current_hash="b364f2de6bf2" review_status="unreviewed" template="light">
+<file_context path="src/hooks/public/__tests__/use-public-language.test.ts" language="ts" loc="319" blast_radius="low" current_hash="b364f2de6bf2" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test usePublicLanguage: initial language resolution (forcedLanguage, URL param, localStorage, default), setLanguage with URL/storage side-effects, getTranslatedValue/Section/Page helpers, and popstate handling.
 <!-- AUTO:END purpose -->
 </purpose>
 

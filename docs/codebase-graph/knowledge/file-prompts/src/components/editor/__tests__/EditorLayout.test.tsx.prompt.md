@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/__tests__/EditorLayout.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify EditorLayout renders toolbar/sidebar/preview, handles fullscreen toggling, and manages backup recovery dialog flow.",
+  "confidence": "verified",
+  "reviewed_hash": "726727470fce",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/__tests__/EditorLayout.test.tsx" language="tsx" loc="329" blast_radius="low" current_hash="726727470fce" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/__tests__/EditorLayout.test.tsx" language="tsx" loc="329" blast_radius="low" current_hash="726727470fce" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify EditorLayout renders toolbar/sidebar/preview, handles fullscreen toggling, and manages backup recovery dialog flow.
 <!-- AUTO:END purpose -->
 </purpose>
 

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/__tests__/LanguageFlag.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Render LanguageFlag and verify it shows a globe emoji for undefined language, a flag emoji span for emoji-only languages, and an img for languages with flagImage.",
+  "confidence": "verified",
+  "reviewed_hash": "ca706bd08d8f",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/__tests__/LanguageFlag.test.tsx" language="tsx" loc="66" blast_radius="low" current_hash="ca706bd08d8f" review_status="unreviewed" template="light">
+<file_context path="src/lib/public/__tests__/LanguageFlag.test.tsx" language="tsx" loc="66" blast_radius="low" current_hash="ca706bd08d8f" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render LanguageFlag and verify it shows a globe emoji for undefined language, a flag emoji span for emoji-only languages, and an img for languages with flagImage.
 <!-- AUTO:END purpose -->
 </purpose>
 

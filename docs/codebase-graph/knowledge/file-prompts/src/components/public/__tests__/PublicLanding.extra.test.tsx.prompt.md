@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/__tests__/PublicLanding.extra.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test PublicLanding orchestration: show=false filtering, hidden_location variants, FloatingCTA/BottomCTA visibility toggles, cookie consent, and section sort order.",
+  "confidence": "verified",
+  "reviewed_hash": "a0ac09292cc4",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/PublicLanding.extra.test.tsx" language="tsx" loc="235" blast_radius="low" current_hash="a0ac09292cc4" review_status="unreviewed" template="light">
+<file_context path="src/components/public/__tests__/PublicLanding.extra.test.tsx" language="tsx" loc="235" blast_radius="low" current_hash="a0ac09292cc4" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test PublicLanding orchestration: show=false filtering, hidden_location variants, FloatingCTA/BottomCTA visibility toggles, cookie consent, and section sort order.
 <!-- AUTO:END purpose -->
 </purpose>
 

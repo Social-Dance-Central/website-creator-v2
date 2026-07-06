@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/__tests__/LinksSection.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify LinksSection renders URL, WhatsApp, and scroll link types as correct anchors with proper hrefs, shows empty state for missing or malformed links, and renders label text.",
+  "confidence": "verified",
+  "reviewed_hash": "7bf0394d3c02",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/LinksSection.test.tsx" language="tsx" loc="132" blast_radius="low" current_hash="7bf0394d3c02" review_status="unreviewed" template="light">
+<file_context path="src/components/public/sections/__tests__/LinksSection.test.tsx" language="tsx" loc="132" blast_radius="low" current_hash="7bf0394d3c02" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify LinksSection renders URL, WhatsApp, and scroll link types as correct anchors with proper hrefs, shows empty state for missing or malformed links, and renders label text.
 <!-- AUTO:END purpose -->
 </purpose>
 

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/__tests__/BlogSection.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test BlogSection across grid/list/featured layouts: empty state, title fallback, post card rendering, featured-layout <3-post fallback, View All visibility, and onBlogNavigate callbacks.",
+  "confidence": "verified",
+  "reviewed_hash": "60f1dd6693b4",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/BlogSection.test.tsx" language="tsx" loc="269" blast_radius="low" current_hash="60f1dd6693b4" review_status="unreviewed" template="light">
+<file_context path="src/components/public/sections/__tests__/BlogSection.test.tsx" language="tsx" loc="269" blast_radius="low" current_hash="60f1dd6693b4" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test BlogSection across grid/list/featured layouts: empty state, title fallback, post card rendering, featured-layout <3-post fallback, View All visibility, and onBlogNavigate callbacks.
 <!-- AUTO:END purpose -->
 </purpose>
 

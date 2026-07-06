@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/shared/__tests__/NavigationModeSelector.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Tests NavigationModeSelector: mode rendering (menu/submenu/page/hidden), conditional extras (slug input, reserved-slug error, nest-under/parent selectors), mode-change callbacks, and slug sanitization.",
+  "confidence": "verified",
+  "reviewed_hash": "2151ce445a44",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/__tests__/NavigationModeSelector.test.tsx" language="tsx" loc="202" blast_radius="low" current_hash="2151ce445a44" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/shared/__tests__/NavigationModeSelector.test.tsx" language="tsx" loc="202" blast_radius="low" current_hash="2151ce445a44" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Tests NavigationModeSelector: mode rendering (menu/submenu/page/hidden), conditional extras (slug input, reserved-slug error, nest-under/parent selectors), mode-change callbacks, and slug sanitization.
 <!-- AUTO:END purpose -->
 </purpose>
 

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/store/__tests__/editor-store.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test editor-store section CRUD, reorder, undo/redo (limit=30), save lifecycle, and layout-clamping on section type changes.",
+  "confidence": "verified",
+  "reviewed_hash": "31e1ac087fec",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/__tests__/editor-store.test.ts" language="ts" loc="438" blast_radius="low" current_hash="31e1ac087fec" review_status="unreviewed" template="light">
+<file_context path="src/store/__tests__/editor-store.test.ts" language="ts" loc="438" blast_radius="low" current_hash="31e1ac087fec" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test editor-store section CRUD, reorder, undo/redo (limit=30), save lifecycle, and layout-clamping on section type changes.
 <!-- AUTO:END purpose -->
 </purpose>
 

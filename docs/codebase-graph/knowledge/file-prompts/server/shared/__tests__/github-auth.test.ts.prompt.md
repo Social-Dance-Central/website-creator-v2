@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/__tests__/github-auth.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Exercise GitHub App JWT generation (PKCS#8/PKCS#1/OpenSSH key handling, claims, PEM normalization) and installation token/owner API flows.",
+  "confidence": "verified",
+  "reviewed_hash": "3d0bb555adc5",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/__tests__/github-auth.test.ts" language="ts" loc="225" blast_radius="low" current_hash="3d0bb555adc5" review_status="unreviewed" template="light">
+<file_context path="server/shared/__tests__/github-auth.test.ts" language="ts" loc="225" blast_radius="low" current_hash="3d0bb555adc5" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Exercise GitHub App JWT generation (PKCS#8/PKCS#1/OpenSSH key handling, claims, PEM normalization) and installation token/owner API flows.
 <!-- AUTO:END purpose -->
 </purpose>
 

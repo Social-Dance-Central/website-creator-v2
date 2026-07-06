@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/__tests__/PageSelector.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify PageSelector dropdown lists pages with role tags, guards unsaved-change switches with a confirmation dialog, and fires onSelectPage.",
+  "confidence": "verified",
+  "reviewed_hash": "adeaa2726592",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/__tests__/PageSelector.test.tsx" language="tsx" loc="108" blast_radius="low" current_hash="adeaa2726592" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/__tests__/PageSelector.test.tsx" language="tsx" loc="108" blast_radius="low" current_hash="adeaa2726592" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify PageSelector dropdown lists pages with role tags, guards unsaved-change switches with a confirmation dialog, and fires onSelectPage.
 <!-- AUTO:END purpose -->
 </purpose>
 

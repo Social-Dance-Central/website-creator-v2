@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/pages/__tests__/BlogPost.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Tests the BlogPost page across loading, not-found, and preview-mode scenarios, verifying the post title renders and the Post Not Found fallback shows with Back to Blog button.",
+  "confidence": "verified",
+  "reviewed_hash": "70227c89fba6",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/__tests__/BlogPost.test.tsx" language="tsx" loc="113" blast_radius="low" current_hash="70227c89fba6" review_status="unreviewed" template="light">
+<file_context path="src/pages/__tests__/BlogPost.test.tsx" language="tsx" loc="113" blast_radius="low" current_hash="70227c89fba6" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Tests the BlogPost page across loading, not-found, and preview-mode scenarios, verifying the post title renders and the Post Not Found fallback shows with Back to Blog button.
 <!-- AUTO:END purpose -->
 </purpose>
 

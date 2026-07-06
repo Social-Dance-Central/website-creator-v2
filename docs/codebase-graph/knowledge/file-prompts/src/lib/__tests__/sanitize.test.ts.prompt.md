@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/__tests__/sanitize.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify sanitizeStrict, sanitizePermissive, and sanitizeEmbed XSS contracts including iframe allowlist, style-block handling, and script stripping.",
+  "confidence": "verified",
+  "reviewed_hash": "2b4dc76c862b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/__tests__/sanitize.test.ts" language="ts" loc="102" blast_radius="low" current_hash="2b4dc76c862b" review_status="unreviewed" template="light">
+<file_context path="src/lib/__tests__/sanitize.test.ts" language="ts" loc="102" blast_radius="low" current_hash="2b4dc76c862b" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify sanitizeStrict, sanitizePermissive, and sanitizeEmbed XSS contracts including iframe allowlist, style-block handling, and script stripping.
 <!-- AUTO:END purpose -->
 </purpose>
 

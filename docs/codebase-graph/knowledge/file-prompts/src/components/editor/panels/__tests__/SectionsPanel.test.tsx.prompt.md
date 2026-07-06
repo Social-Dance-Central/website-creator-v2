@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/__tests__/SectionsPanel.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test SectionsPanel full section lifecycle: add, delete, duplicate, reorder, label-edit, visibility toggle, type-change dialog, and page filter against the real editor store.",
+  "confidence": "verified",
+  "reviewed_hash": "edd91deca0b7",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/SectionsPanel.test.tsx" language="tsx" loc="640" blast_radius="low" current_hash="edd91deca0b7" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/panels/__tests__/SectionsPanel.test.tsx" language="tsx" loc="640" blast_radius="low" current_hash="edd91deca0b7" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test SectionsPanel full section lifecycle: add, delete, duplicate, reorder, label-edit, visibility toggle, type-change dialog, and page filter against the real editor store.
 <!-- AUTO:END purpose -->
 </purpose>
 

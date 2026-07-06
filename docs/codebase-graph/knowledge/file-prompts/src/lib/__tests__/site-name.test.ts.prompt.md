@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/__tests__/site-name.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify defaultSiteTitleFromEmail derives possessive titles from email local parts including dot/underscore/hyphen word splitting and fallbacks for empty input.",
+  "confidence": "verified",
+  "reviewed_hash": "dc7fffcc9876",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/__tests__/site-name.test.ts" language="ts" loc="37" blast_radius="low" current_hash="dc7fffcc9876" review_status="unreviewed" template="light">
+<file_context path="src/lib/__tests__/site-name.test.ts" language="ts" loc="37" blast_radius="low" current_hash="dc7fffcc9876" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify defaultSiteTitleFromEmail derives possessive titles from email local parts including dot/underscore/hyphen word splitting and fallbacks for empty input.
 <!-- AUTO:END purpose -->
 </purpose>
 

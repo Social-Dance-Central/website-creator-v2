@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/__tests__/section-navigation.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Tests goToSection routing contracts: page-mode navigation, inline hash-scroll, cross-page fallback, and preview-iframe callback delegation.",
+  "confidence": "verified",
+  "reviewed_hash": "bc292af1d04c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/__tests__/section-navigation.test.ts" language="ts" loc="77" blast_radius="low" current_hash="bc292af1d04c" review_status="unreviewed" template="light">
+<file_context path="src/lib/public/__tests__/section-navigation.test.ts" language="ts" loc="77" blast_radius="low" current_hash="bc292af1d04c" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Tests goToSection routing contracts: page-mode navigation, inline hash-scroll, cross-page fallback, and preview-iframe callback delegation.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -31,6 +31,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Uses a writable window.location stub to observe href assignments; one case explicitly reproduces the published-subpage bug where a preview render with no callback must fall back to real navigation rather than dead-ending.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

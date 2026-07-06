@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/__tests__/getBackgroundStyle.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Tests getBackgroundStyle gradient mode: CSS-var fallback when stops are unset, per-stop fallback, explicit hex pair, and bare HSL triplet wrapping.",
+  "confidence": "verified",
+  "reviewed_hash": "4e3015474667",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/getBackgroundStyle.test.ts" language="ts" loc="33" blast_radius="low" current_hash="4e3015474667" review_status="unreviewed" template="light">
+<file_context path="src/components/public/__tests__/getBackgroundStyle.test.ts" language="ts" loc="33" blast_radius="low" current_hash="4e3015474667" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Tests getBackgroundStyle gradient mode: CSS-var fallback when stops are unset, per-stop fallback, explicit hex pair, and bare HSL triplet wrapping.
 <!-- AUTO:END purpose -->
 </purpose>
 

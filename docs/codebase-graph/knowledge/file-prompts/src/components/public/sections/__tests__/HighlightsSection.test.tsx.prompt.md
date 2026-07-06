@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/__tests__/HighlightsSection.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify HighlightsSection renders text and icons, applies alignment classes, filters invalid items, supports both card and lines display modes, and handles named vs fallback icons.",
+  "confidence": "verified",
+  "reviewed_hash": "6c533ed6cfe3",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/HighlightsSection.test.tsx" language="tsx" loc="149" blast_radius="low" current_hash="6c533ed6cfe3" review_status="unreviewed" template="light">
+<file_context path="src/components/public/sections/__tests__/HighlightsSection.test.tsx" language="tsx" loc="149" blast_radius="low" current_hash="6c533ed6cfe3" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify HighlightsSection renders text and icons, applies alignment classes, filters invalid items, supports both card and lines display modes, and handles named vs fallback icons.
 <!-- AUTO:END purpose -->
 </purpose>
 

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/hero/__tests__/hero-text-colors.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify hero_title_color/hero_tagline_color/hero_info_color reach the DOM across layouts and survive the appPageToDbWrites→rpcResponseToAppPage adapter round-trip.",
+  "confidence": "verified",
+  "reviewed_hash": "84e00efbc025",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/__tests__/hero-text-colors.test.tsx" language="tsx" loc="142" blast_radius="low" current_hash="84e00efbc025" review_status="unreviewed" template="light">
+<file_context path="src/components/public/hero/__tests__/hero-text-colors.test.tsx" language="tsx" loc="142" blast_radius="low" current_hash="84e00efbc025" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify hero_title_color/hero_tagline_color/hero_info_color reach the DOM across layouts and survive the appPageToDbWrites→rpcResponseToAppPage adapter round-trip.
 <!-- AUTO:END purpose -->
 </purpose>
 

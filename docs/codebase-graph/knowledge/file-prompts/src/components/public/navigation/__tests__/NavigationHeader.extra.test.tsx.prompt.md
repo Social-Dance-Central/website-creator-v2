@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/navigation/__tests__/NavigationHeader.extra.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test NavigationHeader extra branches: preview logo button/callback, preview page-nav button, submenu parent trigger, scroll-section anchor href, floating switcher position, and mobile menu contents.",
+  "confidence": "verified",
+  "reviewed_hash": "a2ec71dd5857",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/__tests__/NavigationHeader.extra.test.tsx" language="tsx" loc="236" blast_radius="low" current_hash="a2ec71dd5857" review_status="unreviewed" template="light">
+<file_context path="src/components/public/navigation/__tests__/NavigationHeader.extra.test.tsx" language="tsx" loc="236" blast_radius="low" current_hash="a2ec71dd5857" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test NavigationHeader extra branches: preview logo button/callback, preview page-nav button, submenu parent trigger, scroll-section anchor href, floating switcher position, and mobile menu contents.
 <!-- AUTO:END purpose -->
 </purpose>
 

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/section-editors/__tests__/TestimonialsEditor.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Tests TestimonialsEditor CRUD: empty state, rendering cards, adding/removing testimonials, authorName/authorTitle field updates, star-rating selection, and toggle-off deselection.",
+  "confidence": "verified",
+  "reviewed_hash": "c9fc8cd2ce97",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/TestimonialsEditor.test.tsx" language="tsx" loc="186" blast_radius="low" current_hash="c9fc8cd2ce97" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/section-editors/__tests__/TestimonialsEditor.test.tsx" language="tsx" loc="186" blast_radius="low" current_hash="c9fc8cd2ce97" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Tests TestimonialsEditor CRUD: empty state, rendering cards, adding/removing testimonials, authorName/authorTitle field updates, star-rating selection, and toggle-off deselection.
 <!-- AUTO:END purpose -->
 </purpose>
 

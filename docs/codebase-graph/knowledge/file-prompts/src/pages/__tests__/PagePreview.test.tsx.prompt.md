@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/pages/__tests__/PagePreview.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Tests the PagePreview page across loading, not-found (404), and successful slug-resolved render scenarios, verifying PublicLanding receives the fetched page.",
+  "confidence": "verified",
+  "reviewed_hash": "780e89590048",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/__tests__/PagePreview.test.tsx" language="tsx" loc="107" blast_radius="low" current_hash="780e89590048" review_status="unreviewed" template="light">
+<file_context path="src/pages/__tests__/PagePreview.test.tsx" language="tsx" loc="107" blast_radius="low" current_hash="780e89590048" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Tests the PagePreview page across loading, not-found (404), and successful slug-resolved render scenarios, verifying PublicLanding receives the fetched page.
 <!-- AUTO:END purpose -->
 </purpose>
 

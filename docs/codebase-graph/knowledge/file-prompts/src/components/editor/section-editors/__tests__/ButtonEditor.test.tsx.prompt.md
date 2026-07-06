@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/section-editors/__tests__/ButtonEditor.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test ButtonEditor fields for label, action type (url/whatsapp/scroll), alignment, style, and subtitle, verifying onContentChange is called with correct keys.",
+  "confidence": "verified",
+  "reviewed_hash": "3326bcfec392",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/ButtonEditor.test.tsx" language="tsx" loc="176" blast_radius="low" current_hash="3326bcfec392" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/section-editors/__tests__/ButtonEditor.test.tsx" language="tsx" loc="176" blast_radius="low" current_hash="3326bcfec392" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test ButtonEditor fields for label, action type (url/whatsapp/scroll), alignment, style, and subtitle, verifying onContentChange is called with correct keys.
 <!-- AUTO:END purpose -->
 </purpose>
 

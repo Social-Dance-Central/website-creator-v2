@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/__tests__/LivePreview.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify LivePreview renders landing/section views, cycles device sizes, shows language selector, and handles previewSlug navigation.",
+  "confidence": "verified",
+  "reviewed_hash": "6c145d09f6d5",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/__tests__/LivePreview.test.tsx" language="tsx" loc="234" blast_radius="low" current_hash="6c145d09f6d5" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/__tests__/LivePreview.test.tsx" language="tsx" loc="234" blast_radius="low" current_hash="6c145d09f6d5" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify LivePreview renders landing/section views, cycles device sizes, shows language selector, and handles previewSlug navigation.
 <!-- AUTO:END purpose -->
 </purpose>
 

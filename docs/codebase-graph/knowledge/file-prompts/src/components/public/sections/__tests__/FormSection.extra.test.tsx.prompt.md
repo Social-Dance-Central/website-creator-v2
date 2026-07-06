@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/__tests__/FormSection.extra.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Cover uncovered FormSection field-type branches (select, date, single checkbox, honeypot spam protection) and UI states (required asterisk, submitting disabled button, form-level time-check error).",
+  "confidence": "verified",
+  "reviewed_hash": "492b48854eb7",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/FormSection.extra.test.tsx" language="tsx" loc="197" blast_radius="low" current_hash="492b48854eb7" review_status="unreviewed" template="light">
+<file_context path="src/components/public/sections/__tests__/FormSection.extra.test.tsx" language="tsx" loc="197" blast_radius="low" current_hash="492b48854eb7" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Cover uncovered FormSection field-type branches (select, date, single checkbox, honeypot spam protection) and UI states (required asterisk, submitting disabled button, form-level time-check error).
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -30,6 +30,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Honeypot test queries the hidden input by name="website_url" and fills it to verify fetch is never called. Submitting-state test uses a never-resolving fetch promise to keep the button in the "Submitting" disabled state. Passes spamProtection={enableHoneypot:false, enableTimeCheck:false} to isolate field-type branches from spam guards.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

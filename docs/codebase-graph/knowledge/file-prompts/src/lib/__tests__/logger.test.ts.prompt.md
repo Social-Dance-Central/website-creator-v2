@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/__tests__/logger.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test logger utility: info/warn/error/debug methods emit correct [LEVEL] prefixed console calls with optional JSON-serialised context, and debug respects import.meta.env.DEV flag.",
+  "confidence": "verified",
+  "reviewed_hash": "5f21cd85194d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/__tests__/logger.test.ts" language="ts" loc="103" blast_radius="low" current_hash="5f21cd85194d" review_status="unreviewed" template="light">
+<file_context path="src/lib/__tests__/logger.test.ts" language="ts" loc="103" blast_radius="low" current_hash="5f21cd85194d" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test logger utility: info/warn/error/debug methods emit correct [LEVEL] prefixed console calls with optional JSON-serialised context, and debug respects import.meta.env.DEV flag.
 <!-- AUTO:END purpose -->
 </purpose>
 

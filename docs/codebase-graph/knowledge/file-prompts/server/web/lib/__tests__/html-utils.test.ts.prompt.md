@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/lib/__tests__/html-utils.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Exercise escapeHtml XSS-safety and formatFieldValue type-dispatch (null, checkbox, date, file, number, string) for server-side form email rendering.",
+  "confidence": "verified",
+  "reviewed_hash": "6f2a79f56d4a",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/lib/__tests__/html-utils.test.ts" language="ts" loc="95" blast_radius="low" current_hash="6f2a79f56d4a" review_status="unreviewed" template="light">
+<file_context path="server/web/lib/__tests__/html-utils.test.ts" language="ts" loc="95" blast_radius="low" current_hash="6f2a79f56d4a" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Exercise escapeHtml XSS-safety and formatFieldValue type-dispatch (null, checkbox, date, file, number, string) for server-side form email rendering.
 <!-- AUTO:END purpose -->
 </purpose>
 

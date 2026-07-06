@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/pages/__tests__/Edit.coverage.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Tests Edit page error-state rendering: verifies the error message and Try Again button display, and that clicking Try Again dispatches loadPage or loadPageById depending on the URL param.",
+  "confidence": "verified",
+  "reviewed_hash": "b929b393123e",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/__tests__/Edit.coverage.test.tsx" language="tsx" loc="115" blast_radius="low" current_hash="b929b393123e" review_status="unreviewed" template="light">
+<file_context path="src/pages/__tests__/Edit.coverage.test.tsx" language="tsx" loc="115" blast_radius="low" current_hash="b929b393123e" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Tests Edit page error-state rendering: verifies the error message and Try Again button display, and that clicking Try Again dispatches loadPage or loadPageById depending on the URL param.
 <!-- AUTO:END purpose -->
 </purpose>
 

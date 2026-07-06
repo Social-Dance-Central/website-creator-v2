@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/__tests__/markdown.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify parseSimpleMarkdown converts bold/italic/links to HTML, escapes entities, and strips dangerous javascript:/data: link schemes.",
+  "confidence": "verified",
+  "reviewed_hash": "b7508d611d0a",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/__tests__/markdown.test.ts" language="ts" loc="37" blast_radius="low" current_hash="b7508d611d0a" review_status="unreviewed" template="light">
+<file_context path="src/lib/__tests__/markdown.test.ts" language="ts" loc="37" blast_radius="low" current_hash="b7508d611d0a" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify parseSimpleMarkdown converts bold/italic/links to HTML, escapes entities, and strips dangerous javascript:/data: link schemes.
 <!-- AUTO:END purpose -->
 </purpose>
 

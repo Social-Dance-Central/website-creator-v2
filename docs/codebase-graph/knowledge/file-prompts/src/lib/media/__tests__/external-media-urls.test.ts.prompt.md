@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/media/__tests__/external-media-urls.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify scanExternalMediaUrls identifies migratable asset URLs in Page objects while excluding embed hosts, own R2/Supabase domains, and non-asset links.",
+  "confidence": "verified",
+  "reviewed_hash": "bf699e3fb191",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/media/__tests__/external-media-urls.test.ts" language="ts" loc="92" blast_radius="low" current_hash="bf699e3fb191" review_status="unreviewed" template="light">
+<file_context path="src/lib/media/__tests__/external-media-urls.test.ts" language="ts" loc="92" blast_radius="low" current_hash="bf699e3fb191" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify scanExternalMediaUrls identifies migratable asset URLs in Page objects while excluding embed hosts, own R2/Supabase domains, and non-asset links.
 <!-- AUTO:END purpose -->
 </purpose>
 

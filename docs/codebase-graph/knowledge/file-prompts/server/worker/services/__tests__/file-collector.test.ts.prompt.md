@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/services/__tests__/file-collector.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify file-collector helpers collect, transform, and swap source files correctly for static export bundles.",
+  "confidence": "verified",
+  "reviewed_hash": "5a584c7f88f4",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/__tests__/file-collector.test.ts" language="ts" loc="440" blast_radius="low" current_hash="5a584c7f88f4" review_status="unreviewed" template="light">
+<file_context path="server/worker/services/__tests__/file-collector.test.ts" language="ts" loc="440" blast_radius="low" current_hash="5a584c7f88f4" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify file-collector helpers collect, transform, and swap source files correctly for static export bundles.
 <!-- AUTO:END purpose -->
 </purpose>
 

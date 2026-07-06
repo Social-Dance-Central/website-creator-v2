@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/store/__tests__/ui-store.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test ui-store actions (setActiveTab, toggleFullScreenPreview, setSidebarWidth, setActiveSectionId, setPreviewSlug) and verify slice independence.",
+  "confidence": "verified",
+  "reviewed_hash": "e32c85992e67",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/__tests__/ui-store.test.ts" language="ts" loc="97" blast_radius="low" current_hash="e32c85992e67" review_status="unreviewed" template="light">
+<file_context path="src/store/__tests__/ui-store.test.ts" language="ts" loc="97" blast_radius="low" current_hash="e32c85992e67" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test ui-store actions (setActiveTab, toggleFullScreenPreview, setSidebarWidth, setActiveSectionId, setPreviewSlug) and verify slice independence.
 <!-- AUTO:END purpose -->
 </purpose>
 

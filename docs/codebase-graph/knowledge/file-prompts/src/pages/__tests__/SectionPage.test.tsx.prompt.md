@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/pages/__tests__/SectionPage.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test SectionPage in loading, 404-error, and preview-prop modes covering hero render, nav links, and section-not-found fallback.",
+  "confidence": "verified",
+  "reviewed_hash": "2f198dcd61be",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/__tests__/SectionPage.test.tsx" language="tsx" loc="210" blast_radius="low" current_hash="2f198dcd61be" review_status="unreviewed" template="light">
+<file_context path="src/pages/__tests__/SectionPage.test.tsx" language="tsx" loc="210" blast_radius="low" current_hash="2f198dcd61be" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test SectionPage in loading, 404-error, and preview-prop modes covering hero render, nav links, and section-not-found fallback.
 <!-- AUTO:END purpose -->
 </purpose>
 

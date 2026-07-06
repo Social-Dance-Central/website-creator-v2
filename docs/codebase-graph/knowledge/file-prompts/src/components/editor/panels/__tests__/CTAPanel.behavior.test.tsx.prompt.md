@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/__tests__/CTAPanel.behavior.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test CTAPanel store-update contracts for hero-button visibility, main/secondary/bottom/floating CTA fields, and action-type switching.",
+  "confidence": "verified",
+  "reviewed_hash": "8a9e8eba0540",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/CTAPanel.behavior.test.tsx" language="tsx" loc="325" blast_radius="low" current_hash="8a9e8eba0540" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/panels/__tests__/CTAPanel.behavior.test.tsx" language="tsx" loc="325" blast_radius="low" current_hash="8a9e8eba0540" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test CTAPanel store-update contracts for hero-button visibility, main/secondary/bottom/floating CTA fields, and action-type switching.
 <!-- AUTO:END purpose -->
 </purpose>
 

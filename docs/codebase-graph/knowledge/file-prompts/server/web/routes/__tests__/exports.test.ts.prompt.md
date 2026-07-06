@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/routes/__tests__/exports.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Exercise export-job creation (UUID validation, Supabase insert errors, pg-boss conditional enqueue) and job-status retrieval routes via supertest.",
+  "confidence": "verified",
+  "reviewed_hash": "1db113899908",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/exports.test.ts" language="ts" loc="220" blast_radius="low" current_hash="1db113899908" review_status="unreviewed" template="light">
+<file_context path="server/web/routes/__tests__/exports.test.ts" language="ts" loc="220" blast_radius="low" current_hash="1db113899908" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Exercise export-job creation (UUID validation, Supabase insert errors, pg-boss conditional enqueue) and job-status retrieval routes via supertest.
 <!-- AUTO:END purpose -->
 </purpose>
 

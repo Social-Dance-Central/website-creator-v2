@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/__tests__/rich-text.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify richTextHtml passes HTML through unchanged and upgrades legacy markdown, and toPlainText strips tags, markdown markers, and decodes entities.",
+  "confidence": "verified",
+  "reviewed_hash": "74e6b55fab69",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/__tests__/rich-text.test.ts" language="ts" loc="49" blast_radius="low" current_hash="74e6b55fab69" review_status="unreviewed" template="light">
+<file_context path="src/lib/__tests__/rich-text.test.ts" language="ts" loc="49" blast_radius="low" current_hash="74e6b55fab69" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify richTextHtml passes HTML through unchanged and upgrades legacy markdown, and toPlainText strips tags, markdown markers, and decodes entities.
 <!-- AUTO:END purpose -->
 </purpose>
 

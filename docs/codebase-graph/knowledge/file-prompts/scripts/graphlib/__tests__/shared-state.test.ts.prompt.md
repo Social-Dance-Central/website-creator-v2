@@ -4,9 +4,9 @@
 ```json
 {
   "path": "scripts/graphlib/__tests__/shared-state.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Exercise deriveSharedState including criticality mapping, deduplication, test-file/self-edge skipping, env.ts import coupling, and global registry detection.",
+  "confidence": "verified",
+  "reviewed_hash": "28a49bf56a3f",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/__tests__/shared-state.test.ts" language="ts" loc="75" blast_radius="low" current_hash="28a49bf56a3f" review_status="unreviewed" template="light">
+<file_context path="scripts/graphlib/__tests__/shared-state.test.ts" language="ts" loc="75" blast_radius="low" current_hash="28a49bf56a3f" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Exercise deriveSharedState including criticality mapping, deduplication, test-file/self-edge skipping, env.ts import coupling, and global registry detection.
 <!-- AUTO:END purpose -->
 </purpose>
 

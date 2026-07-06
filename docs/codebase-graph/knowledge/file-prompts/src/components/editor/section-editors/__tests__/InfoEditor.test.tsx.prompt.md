@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/section-editors/__tests__/InfoEditor.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Tests InfoEditor accordion-item management: empty state, adding/removing/reordering items, title input, open-by-default switch exclusivity, and RichTextEditor integration.",
+  "confidence": "verified",
+  "reviewed_hash": "48f89eaac7b8",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/InfoEditor.test.tsx" language="tsx" loc="172" blast_radius="low" current_hash="48f89eaac7b8" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/section-editors/__tests__/InfoEditor.test.tsx" language="tsx" loc="172" blast_radius="low" current_hash="48f89eaac7b8" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Tests InfoEditor accordion-item management: empty state, adding/removing/reordering items, title input, open-by-default switch exclusivity, and RichTextEditor integration.
 <!-- AUTO:END purpose -->
 </purpose>
 

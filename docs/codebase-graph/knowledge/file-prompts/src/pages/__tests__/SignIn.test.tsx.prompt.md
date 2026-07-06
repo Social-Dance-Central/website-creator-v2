@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/pages/__tests__/SignIn.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test SignIn page rendering and magic-link OTP flow, verifying form fields, button labels, and post-submit email-sent state.",
+  "confidence": "verified",
+  "reviewed_hash": "9a8855634c13",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/__tests__/SignIn.test.tsx" language="tsx" loc="87" blast_radius="low" current_hash="9a8855634c13" review_status="unreviewed" template="light">
+<file_context path="src/pages/__tests__/SignIn.test.tsx" language="tsx" loc="87" blast_radius="low" current_hash="9a8855634c13" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test SignIn page rendering and magic-link OTP flow, verifying form fields, button labels, and post-submit email-sent state.
 <!-- AUTO:END purpose -->
 </purpose>
 

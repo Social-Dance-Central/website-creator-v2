@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/navigation/__tests__/NavigationHeader.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test NavigationHeader core contracts: anchor rendering for visible sections, hidden/navigation_mode filtering, logo text/image, mobile menu open/close, language switcher visibility, and page-type Links.",
+  "confidence": "verified",
+  "reviewed_hash": "5a18b6b0e008",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/__tests__/NavigationHeader.test.tsx" language="tsx" loc="178" blast_radius="low" current_hash="5a18b6b0e008" review_status="unreviewed" template="light">
+<file_context path="src/components/public/navigation/__tests__/NavigationHeader.test.tsx" language="tsx" loc="178" blast_radius="low" current_hash="5a18b6b0e008" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test NavigationHeader core contracts: anchor rendering for visible sections, hidden/navigation_mode filtering, logo text/image, mobile menu open/close, language switcher visibility, and page-type Links.
 <!-- AUTO:END purpose -->
 </purpose>
 

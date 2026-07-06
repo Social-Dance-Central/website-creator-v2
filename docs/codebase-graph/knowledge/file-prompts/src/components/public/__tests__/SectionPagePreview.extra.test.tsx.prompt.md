@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/__tests__/SectionPagePreview.extra.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test SectionPagePreview extra branches: hidden_location=page resolution, show=false child exclusion, BottomCTA/FloatingCTA all-pages flags, and isPreview navigation header.",
+  "confidence": "verified",
+  "reviewed_hash": "a2186c0eda9b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/SectionPagePreview.extra.test.tsx" language="tsx" loc="210" blast_radius="low" current_hash="a2186c0eda9b" review_status="unreviewed" template="light">
+<file_context path="src/components/public/__tests__/SectionPagePreview.extra.test.tsx" language="tsx" loc="210" blast_radius="low" current_hash="a2186c0eda9b" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test SectionPagePreview extra branches: hidden_location=page resolution, show=false child exclusion, BottomCTA/FloatingCTA all-pages flags, and isPreview navigation header.
 <!-- AUTO:END purpose -->
 </purpose>
 

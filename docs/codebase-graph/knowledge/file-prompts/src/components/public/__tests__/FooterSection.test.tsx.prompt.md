@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/__tests__/FooterSection.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Tests FooterSection rendering: business info fields, website href normalization, social links href/aria-label/target, footer link types (external/internal/preview intercept), branding toggle, and language-switcher slot.",
+  "confidence": "verified",
+  "reviewed_hash": "e7f552681f9a",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/FooterSection.test.tsx" language="tsx" loc="207" blast_radius="low" current_hash="e7f552681f9a" review_status="unreviewed" template="light">
+<file_context path="src/components/public/__tests__/FooterSection.test.tsx" language="tsx" loc="207" blast_radius="low" current_hash="e7f552681f9a" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Tests FooterSection rendering: business info fields, website href normalization, social links href/aria-label/target, footer link types (external/internal/preview intercept), branding toggle, and language-switcher slot.
 <!-- AUTO:END purpose -->
 </purpose>
 

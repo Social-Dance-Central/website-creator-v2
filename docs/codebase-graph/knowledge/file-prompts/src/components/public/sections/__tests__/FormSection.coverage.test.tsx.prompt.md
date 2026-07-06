@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/__tests__/FormSection.coverage.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Cover FormSection field-type branches missed by the behavior suite: file field rendering, checkbox-with-options interaction and validation, phone tel input, and textarea value persistence.",
+  "confidence": "verified",
+  "reviewed_hash": "db0c76fd7d50",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/FormSection.coverage.test.tsx" language="tsx" loc="122" blast_radius="low" current_hash="db0c76fd7d50" review_status="unreviewed" template="light">
+<file_context path="src/components/public/sections/__tests__/FormSection.coverage.test.tsx" language="tsx" loc="122" blast_radius="low" current_hash="db0c76fd7d50" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Cover FormSection field-type branches missed by the behavior suite: file field rendering, checkbox-with-options interaction and validation, phone tel input, and textarea value persistence.
 <!-- AUTO:END purpose -->
 </purpose>
 

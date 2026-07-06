@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/__tests__/v1-page-import.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify isV1FullPage detection and convertV1FullPage field renames, identity-field drops, section conversion, scroll-target remapping, and error handling.",
+  "confidence": "verified",
+  "reviewed_hash": "2374e46be47f",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/__tests__/v1-page-import.test.ts" language="ts" loc="163" blast_radius="low" current_hash="2374e46be47f" review_status="unreviewed" template="light">
+<file_context path="src/lib/__tests__/v1-page-import.test.ts" language="ts" loc="163" blast_radius="low" current_hash="2374e46be47f" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify isV1FullPage detection and convertV1FullPage field renames, identity-field drops, section conversion, scroll-target remapping, and error handling.
 <!-- AUTO:END purpose -->
 </purpose>
 

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/services/__tests__/job-status.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify updateJobStatus writes status, error_message, and metadata to the export_jobs table and swallows Supabase errors.",
+  "confidence": "verified",
+  "reviewed_hash": "de99ed49aa55",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/__tests__/job-status.test.ts" language="ts" loc="73" blast_radius="low" current_hash="de99ed49aa55" review_status="unreviewed" template="light">
+<file_context path="server/worker/services/__tests__/job-status.test.ts" language="ts" loc="73" blast_radius="low" current_hash="de99ed49aa55" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify updateJobStatus writes status, error_message, and metadata to the export_jobs table and swallows Supabase errors.
 <!-- AUTO:END purpose -->
 </purpose>
 

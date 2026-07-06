@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/__tests__/BottomCTA.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Tests BottomCTA renders scroll-to-section CTAs as root-anchored hash links and external-URL CTAs as new-tab anchors on the published (non-preview) site.",
+  "confidence": "verified",
+  "reviewed_hash": "517abedd7b70",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/BottomCTA.test.tsx" language="tsx" loc="40" blast_radius="low" current_hash="517abedd7b70" review_status="unreviewed" template="light">
+<file_context path="src/components/public/__tests__/BottomCTA.test.tsx" language="tsx" loc="40" blast_radius="low" current_hash="517abedd7b70" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Tests BottomCTA renders scroll-to-section CTAs as root-anchored hash links and external-URL CTAs as new-tab anchors on the published (non-preview) site.
 <!-- AUTO:END purpose -->
 </purpose>
 

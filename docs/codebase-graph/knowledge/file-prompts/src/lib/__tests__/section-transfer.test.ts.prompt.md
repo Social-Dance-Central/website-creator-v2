@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/__tests__/section-transfer.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify parseSectionsFromJson/exportSectionsToJson round-trip and remapReferences correctly assign UUID ids, relink anchor↔child references, and reject invalid JSON.",
+  "confidence": "verified",
+  "reviewed_hash": "bcfa01b6de81",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/__tests__/section-transfer.test.ts" language="ts" loc="147" blast_radius="low" current_hash="bcfa01b6de81" review_status="unreviewed" template="light">
+<file_context path="src/lib/__tests__/section-transfer.test.ts" language="ts" loc="147" blast_radius="low" current_hash="bcfa01b6de81" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify parseSectionsFromJson/exportSectionsToJson round-trip and remapReferences correctly assign UUID ids, relink anchor↔child references, and reject invalid JSON.
 <!-- AUTO:END purpose -->
 </purpose>
 

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/__tests__/FooterLinksEditor.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test FooterLinksEditor CRUD operations: adding, editing, removing footer links and rendering internal-page warnings.",
+  "confidence": "verified",
+  "reviewed_hash": "07eba03b75b6",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/FooterLinksEditor.test.tsx" language="tsx" loc="189" blast_radius="low" current_hash="07eba03b75b6" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/panels/__tests__/FooterLinksEditor.test.tsx" language="tsx" loc="189" blast_radius="low" current_hash="07eba03b75b6" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test FooterLinksEditor CRUD operations: adding, editing, removing footer links and rendering internal-page warnings.
 <!-- AUTO:END purpose -->
 </purpose>
 

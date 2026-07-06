@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/pages/__tests__/Index.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Smoke-tests the Index landing page: verifies brand text, Log In button, waitlist link href, and tagline text are all rendered.",
+  "confidence": "verified",
+  "reviewed_hash": "8c826603c1f3",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/__tests__/Index.test.tsx" language="tsx" loc="33" blast_radius="low" current_hash="8c826603c1f3" review_status="unreviewed" template="light">
+<file_context path="src/pages/__tests__/Index.test.tsx" language="tsx" loc="33" blast_radius="low" current_hash="8c826603c1f3" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Smoke-tests the Index landing page: verifies brand text, Log In button, waitlist link href, and tagline text are all rendered.
 <!-- AUTO:END purpose -->
 </purpose>
 

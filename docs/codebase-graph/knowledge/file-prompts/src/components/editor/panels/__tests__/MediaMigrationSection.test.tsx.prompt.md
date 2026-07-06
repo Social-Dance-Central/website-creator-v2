@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/__tests__/MediaMigrationSection.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test MediaMigrationSection scan, migrate-to-R2, and fix-media-links flows including toast feedback for success, error, warning, and info outcomes.",
+  "confidence": "verified",
+  "reviewed_hash": "6a627b1f19ff",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/MediaMigrationSection.test.tsx" language="tsx" loc="330" blast_radius="low" current_hash="6a627b1f19ff" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/panels/__tests__/MediaMigrationSection.test.tsx" language="tsx" loc="330" blast_radius="low" current_hash="6a627b1f19ff" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test MediaMigrationSection scan, migrate-to-R2, and fix-media-links flows including toast feedback for success, error, warning, and info outcomes.
 <!-- AUTO:END purpose -->
 </purpose>
 

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/templates/__tests__/scaffold.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify scaffold generators produce valid package.json, HTML, sitemap, robots.txt, and App.tsx templates for exported websites.",
+  "confidence": "verified",
+  "reviewed_hash": "1352d060ad64",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/__tests__/scaffold.test.ts" language="ts" loc="380" blast_radius="low" current_hash="1352d060ad64" review_status="unreviewed" template="light">
+<file_context path="server/worker/templates/__tests__/scaffold.test.ts" language="ts" loc="380" blast_radius="low" current_hash="1352d060ad64" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify scaffold generators produce valid package.json, HTML, sitemap, robots.txt, and App.tsx templates for exported websites.
 <!-- AUTO:END purpose -->
 </purpose>
 

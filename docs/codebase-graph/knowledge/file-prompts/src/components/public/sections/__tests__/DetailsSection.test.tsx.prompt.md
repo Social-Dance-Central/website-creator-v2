@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/__tests__/DetailsSection.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test DetailsSection rendering: dance styles, instructors, DJs, dress code, and custom details (title/description and label/value fallback), including non-string item filtering.",
+  "confidence": "verified",
+  "reviewed_hash": "c9297dd6218b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/DetailsSection.test.tsx" language="tsx" loc="147" blast_radius="low" current_hash="c9297dd6218b" review_status="unreviewed" template="light">
+<file_context path="src/components/public/sections/__tests__/DetailsSection.test.tsx" language="tsx" loc="147" blast_radius="low" current_hash="c9297dd6218b" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test DetailsSection rendering: dance styles, instructors, DJs, dress code, and custom details (title/description and label/value fallback), including non-string item filtering.
 <!-- AUTO:END purpose -->
 </purpose>
 

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/jobs/__tests__/generate-export.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Exercise handleGenerateExport orchestration covering job-not-found, RPC failure, webapp-generation failure, success with/without target_repo, R2 upload errors, and media-file handling.",
+  "confidence": "verified",
+  "reviewed_hash": "fed1039482c6",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/__tests__/generate-export.test.ts" language="ts" loc="349" blast_radius="low" current_hash="fed1039482c6" review_status="unreviewed" template="light">
+<file_context path="server/worker/jobs/__tests__/generate-export.test.ts" language="ts" loc="349" blast_radius="low" current_hash="fed1039482c6" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Exercise handleGenerateExport orchestration covering job-not-found, RPC failure, webapp-generation failure, success with/without target_repo, R2 upload errors, and media-file handling.
 <!-- AUTO:END purpose -->
 </purpose>
 

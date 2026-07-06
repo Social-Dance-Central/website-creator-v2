@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/supabase/__tests__/queries.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Tests mapRowToPageSummary and async query functions (listMyPages, createPage, fetchPage, savePage, blog CRUD, checkIsAdmin, ownership) against a mocked Supabase client.",
+  "confidence": "verified",
+  "reviewed_hash": "60a51b590e99",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/__tests__/queries.test.ts" language="ts" loc="635" blast_radius="low" current_hash="60a51b590e99" review_status="unreviewed" template="light">
+<file_context path="src/lib/supabase/__tests__/queries.test.ts" language="ts" loc="635" blast_radius="low" current_hash="60a51b590e99" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Tests mapRowToPageSummary and async query functions (listMyPages, createPage, fetchPage, savePage, blog CRUD, checkIsAdmin, ownership) against a mocked Supabase client.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -30,6 +30,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Uses a table-dispatching from() stub to serve different chainable builders per table name; createPage asserts the generated slug matches /^page-[0-9a-f]{8}$/ when no slug is provided; settings insert errors are intentionally non-fatal (id still returned).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

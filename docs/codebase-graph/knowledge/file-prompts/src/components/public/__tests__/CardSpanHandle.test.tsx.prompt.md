@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/__tests__/CardSpanHandle.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Tests CardSpanHandle pointer-drag and keyboard controls: aria-label toggling, tap-to-commit, ArrowLeft/Right/Enter/Space keybindings, drag preview/commit with clamping, and 2-column edge case.",
+  "confidence": "verified",
+  "reviewed_hash": "b8ccae54ad21",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/CardSpanHandle.test.tsx" language="tsx" loc="193" blast_radius="low" current_hash="b8ccae54ad21" review_status="unreviewed" template="light">
+<file_context path="src/components/public/__tests__/CardSpanHandle.test.tsx" language="tsx" loc="193" blast_radius="low" current_hash="b8ccae54ad21" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Tests CardSpanHandle pointer-drag and keyboard controls: aria-label toggling, tap-to-commit, ArrowLeft/Right/Enter/Space keybindings, drag preview/commit with clamping, and 2-column edge case.
 <!-- AUTO:END purpose -->
 </purpose>
 

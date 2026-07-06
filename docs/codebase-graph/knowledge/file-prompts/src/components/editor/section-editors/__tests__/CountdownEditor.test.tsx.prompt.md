@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/section-editors/__tests__/CountdownEditor.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test CountdownEditor date/time/expired-message inputs, six display-style and three alignment radio options, and stored-value pre-filling.",
+  "confidence": "verified",
+  "reviewed_hash": "620caa9f5448",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/CountdownEditor.test.tsx" language="tsx" loc="161" blast_radius="low" current_hash="620caa9f5448" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/section-editors/__tests__/CountdownEditor.test.tsx" language="tsx" loc="161" blast_radius="low" current_hash="620caa9f5448" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test CountdownEditor date/time/expired-message inputs, six display-style and three alignment radio options, and stored-value pre-filling.
 <!-- AUTO:END purpose -->
 </purpose>
 

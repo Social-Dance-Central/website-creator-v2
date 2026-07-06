@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/seo/__tests__/SEOScorePanel.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test SEOScorePanel renders SERP preview, 0-100 score with category labels, keyword analysis, checklist items, and score-calculation logic.",
+  "confidence": "verified",
+  "reviewed_hash": "a29ea5fd9a4d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/__tests__/SEOScorePanel.test.tsx" language="tsx" loc="161" blast_radius="low" current_hash="a29ea5fd9a4d" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/panels/seo/__tests__/SEOScorePanel.test.tsx" language="tsx" loc="161" blast_radius="low" current_hash="a29ea5fd9a4d" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test SEOScorePanel renders SERP preview, 0-100 score with category labels, keyword analysis, checklist items, and score-calculation logic.
 <!-- AUTO:END purpose -->
 </purpose>
 

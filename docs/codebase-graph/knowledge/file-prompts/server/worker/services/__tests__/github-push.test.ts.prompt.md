@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/services/__tests__/github-push.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify pushToGitHub and its sub-functions handle no-op pushes, deltas, chunked trees, rate-limiting, and guard clauses correctly.",
+  "confidence": "verified",
+  "reviewed_hash": "043c7b33ee9f",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/__tests__/github-push.test.ts" language="ts" loc="1243" blast_radius="low" current_hash="043c7b33ee9f" review_status="unreviewed" template="light">
+<file_context path="server/worker/services/__tests__/github-push.test.ts" language="ts" loc="1243" blast_radius="low" current_hash="043c7b33ee9f" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify pushToGitHub and its sub-functions handle no-op pushes, deltas, chunked trees, rate-limiting, and guard clauses correctly.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -30,6 +30,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Several suites use vi.useFakeTimers + vi.runAllTimersAsync to skip BATCH_DELAY_MS between blob batches and retry delays inside createTree/fetchWithRetry; the chunked-tree and too-many-entries tests are marked timeout 30_000ms due to the large fixture arrays.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

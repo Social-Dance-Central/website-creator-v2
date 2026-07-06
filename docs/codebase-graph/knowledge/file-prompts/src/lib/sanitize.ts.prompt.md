@@ -9,27 +9,27 @@
   "reviewed_hash": "2e4e3b9c626a",
   "symbols": {
     "ALLOWED_IFRAME_HOSTS": {
-      "purpose": "const",
+      "purpose": "List the iframe src hosts allowed in permissive/embed HTML; must stay in sync with the CSP frameSrc directive in server/web/index.ts.",
       "confidence": "verified"
     },
     "ensureIframeHook": {
-      "purpose": "fn",
+      "purpose": "Register the global one-time DOMPurify uponSanitizeElement hook that removes any iframe whose src host is not allowlisted.",
       "confidence": "verified"
     },
     "isAllowedIframeSrc": {
-      "purpose": "fn",
+      "purpose": "Test an iframe src against ALLOWED_IFRAME_HOSTS by resolved hostname (exact or subdomain), rejecting relative/unparseable URLs.",
       "confidence": "verified"
     },
     "sanitizeEmbed": {
-      "purpose": "fn",
+      "purpose": "Sanitize like permissive but additionally keep <style> blocks (FORCE_BODY) for self-contained widget embeds; scripts/handlers still stripped.",
       "confidence": "verified"
     },
     "sanitizePermissive": {
-      "purpose": "fn",
+      "purpose": "Sanitize with DOMPurify's html profile plus host-restricted iframes; forms/object/embed forbidden.",
       "confidence": "verified"
     },
     "sanitizeStrict": {
-      "purpose": "fn",
+      "purpose": "Sanitize rich-text HTML to a fixed tag/attr whitelist with ALLOWED_URI_REGEXP limiting hrefs to http(s)/mailto — the XSS gate for markdown links.",
       "confidence": "verified"
     }
   },
@@ -51,11 +51,11 @@ Provide three DOMPurify-backed HTML sanitization modes (strict, permissive, embe
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isAllowedIframeSrc (line 19) — fn [verified]
-- [fn] ensureIframeHook (line 38) — fn [verified]
-- [fn] sanitizeStrict (line 51, exported) — fn [verified]
-- [fn] sanitizePermissive (line 59, exported) — fn [verified]
-- [fn] sanitizeEmbed (line 80, exported) — fn [verified]
+- [fn] isAllowedIframeSrc (line 19) — Test an iframe src against ALLOWED_IFRAME_HOSTS by resolved hostname (exact or subdomain), rejecting relative/unparseable URLs. [verified]
+- [fn] ensureIframeHook (line 38) — Register the global one-time DOMPurify uponSanitizeElement hook that removes any iframe whose src host is not allowlisted. [verified]
+- [fn] sanitizeStrict (line 51, exported) — Sanitize rich-text HTML to a fixed tag/attr whitelist with ALLOWED_URI_REGEXP limiting hrefs to http(s)/mailto — the XSS gate for markdown links. [verified]
+- [fn] sanitizePermissive (line 59, exported) — Sanitize with DOMPurify's html profile plus host-restricted iframes; forms/object/embed forbidden. [verified]
+- [fn] sanitizeEmbed (line 80, exported) — Sanitize like permissive but additionally keep <style> blocks (FORCE_BODY) for self-contained widget embeds; scripts/handlers still stripped. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

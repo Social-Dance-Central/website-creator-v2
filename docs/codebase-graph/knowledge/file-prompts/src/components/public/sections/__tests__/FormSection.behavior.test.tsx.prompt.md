@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/__tests__/FormSection.behavior.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Exercise FormSection render, required-field validation, time-check spam protection, successful and failed submission flows including success state reset and network-error messaging.",
+  "confidence": "verified",
+  "reviewed_hash": "ad901cd3e633",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/FormSection.behavior.test.tsx" language="tsx" loc="273" blast_radius="low" current_hash="ad901cd3e633" review_status="unreviewed" template="light">
+<file_context path="src/components/public/sections/__tests__/FormSection.behavior.test.tsx" language="tsx" loc="273" blast_radius="low" current_hash="ad901cd3e633" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Exercise FormSection render, required-field validation, time-check spam protection, successful and failed submission flows including success state reset and network-error messaging.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -30,6 +30,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Time-check spam-protection test uses vi.useFakeTimers({toFake:["Date"]}) and vi.setSystemTime to pin Date.now(); advances only 2 s of a 10 s minimum to trigger the block. Successful-submission and network-error tests stub global fetch. afterEach restores real timers and unstubs globals.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

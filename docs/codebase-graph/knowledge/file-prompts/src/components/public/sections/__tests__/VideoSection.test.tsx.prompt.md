@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/__tests__/VideoSection.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify VideoSection renders empty state, upload video element, YouTube/Vimeo iframes with correct embed URLs, invalid-URL messages for unrecognizable IDs, caption display and HTML entity decoding.",
+  "confidence": "verified",
+  "reviewed_hash": "b575751a32a5",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/VideoSection.test.tsx" language="tsx" loc="139" blast_radius="low" current_hash="b575751a32a5" review_status="unreviewed" template="light">
+<file_context path="src/components/public/sections/__tests__/VideoSection.test.tsx" language="tsx" loc="139" blast_radius="low" current_hash="b575751a32a5" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify VideoSection renders empty state, upload video element, YouTube/Vimeo iframes with correct embed URLs, invalid-URL messages for unrecognizable IDs, caption display and HTML entity decoding.
 <!-- AUTO:END purpose -->
 </purpose>
 

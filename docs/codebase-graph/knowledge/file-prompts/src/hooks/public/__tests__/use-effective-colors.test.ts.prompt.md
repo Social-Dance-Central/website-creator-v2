@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/hooks/public/__tests__/use-effective-colors.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test useEffectiveColors fallback chains for all color tokens (heading, cardText, surface, nav, secondary, link, glow) against SDC_DEFAULTS and verify full palette snapshots.",
+  "confidence": "verified",
+  "reviewed_hash": "e4f0fb700d40",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/__tests__/use-effective-colors.test.ts" language="ts" loc="112" blast_radius="low" current_hash="e4f0fb700d40" review_status="unreviewed" template="light">
+<file_context path="src/hooks/public/__tests__/use-effective-colors.test.ts" language="ts" loc="112" blast_radius="low" current_hash="e4f0fb700d40" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test useEffectiveColors fallback chains for all color tokens (heading, cardText, surface, nav, secondary, link, glow) against SDC_DEFAULTS and verify full palette snapshots.
 <!-- AUTO:END purpose -->
 </purpose>
 

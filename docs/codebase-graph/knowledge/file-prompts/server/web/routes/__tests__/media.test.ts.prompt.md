@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/routes/__tests__/media.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Exercise media API routes (/upload-url, /delete-media, /cleanup-page-media, /migrate-media-to-r2) including R2 configured/unconfigured and error paths via supertest.",
+  "confidence": "verified",
+  "reviewed_hash": "4b3eb852499e",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/media.test.ts" language="ts" loc="254" blast_radius="low" current_hash="4b3eb852499e" review_status="unreviewed" template="light">
+<file_context path="server/web/routes/__tests__/media.test.ts" language="ts" loc="254" blast_radius="low" current_hash="4b3eb852499e" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Exercise media API routes (/upload-url, /delete-media, /cleanup-page-media, /migrate-media-to-r2) including R2 configured/unconfigured and error paths via supertest.
 <!-- AUTO:END purpose -->
 </purpose>
 

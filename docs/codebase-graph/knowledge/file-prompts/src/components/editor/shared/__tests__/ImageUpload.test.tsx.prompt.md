@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/shared/__tests__/ImageUpload.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Tests ImageUpload UI: Upload/URL tabs, URL input submission via button and Enter, image preview and removal, and file-upload path calling uploadImage and emitting the resulting URL.",
+  "confidence": "verified",
+  "reviewed_hash": "808d34324304",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/__tests__/ImageUpload.test.tsx" language="tsx" loc="160" blast_radius="low" current_hash="808d34324304" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/shared/__tests__/ImageUpload.test.tsx" language="tsx" loc="160" blast_radius="low" current_hash="808d34324304" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Tests ImageUpload UI: Upload/URL tabs, URL input submission via button and Enter, image preview and removal, and file-upload path calling uploadImage and emitting the resulting URL.
 <!-- AUTO:END purpose -->
 </purpose>
 

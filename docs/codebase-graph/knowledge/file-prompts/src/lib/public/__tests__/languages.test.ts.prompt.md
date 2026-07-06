@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/__tests__/languages.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify SUPPORTED_LANGUAGES list integrity (required fields, no duplicate codes, Catalan flagImage) and getLanguageByCode lookup including case-sensitivity.",
+  "confidence": "verified",
+  "reviewed_hash": "2433b856c6e2",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/__tests__/languages.test.ts" language="ts" loc="68" blast_radius="low" current_hash="2433b856c6e2" review_status="unreviewed" template="light">
+<file_context path="src/lib/public/__tests__/languages.test.ts" language="ts" loc="68" blast_radius="low" current_hash="2433b856c6e2" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify SUPPORTED_LANGUAGES list integrity (required fields, no duplicate codes, Catalan flagImage) and getLanguageByCode lookup including case-sensitivity.
 <!-- AUTO:END purpose -->
 </purpose>
 

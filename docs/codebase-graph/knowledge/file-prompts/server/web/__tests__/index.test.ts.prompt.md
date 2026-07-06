@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/__tests__/index.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Document that server/web/index.ts is intentionally skipped because it is a process-entry-point calling process.exit and is not feasible to unit-test.",
+  "confidence": "verified",
+  "reviewed_hash": "3aca4ca2849e",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/__tests__/index.test.ts" language="ts" loc="22" blast_radius="low" current_hash="3aca4ca2849e" review_status="unreviewed" template="light">
+<file_context path="server/web/__tests__/index.test.ts" language="ts" loc="22" blast_radius="low" current_hash="3aca4ca2849e" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Document that server/web/index.ts is intentionally skipped because it is a process-entry-point calling process.exit and is not feasible to unit-test.
 <!-- AUTO:END purpose -->
 </purpose>
 

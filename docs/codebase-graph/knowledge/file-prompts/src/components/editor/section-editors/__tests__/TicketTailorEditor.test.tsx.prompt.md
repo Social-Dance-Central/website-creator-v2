@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/section-editors/__tests__/TicketTailorEditor.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Tests TicketTailorEditor: shortcode textarea display/debounce (500 ms via fake timers), alignment radio group immediate callbacks, and existing-value pre-population.",
+  "confidence": "verified",
+  "reviewed_hash": "ff8990bb59e8",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/TicketTailorEditor.test.tsx" language="tsx" loc="112" blast_radius="low" current_hash="ff8990bb59e8" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/section-editors/__tests__/TicketTailorEditor.test.tsx" language="tsx" loc="112" blast_radius="low" current_hash="ff8990bb59e8" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Tests TicketTailorEditor: shortcode textarea display/debounce (500 ms via fake timers), alignment radio group immediate callbacks, and existing-value pre-population.
 <!-- AUTO:END purpose -->
 </purpose>
 

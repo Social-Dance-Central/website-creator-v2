@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/contexts/__tests__/EditorLanguageContext.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify EditorLanguageContext provider/hook: initial state, setLanguage isDefaultLanguage tracking, getTranslatedValue/getTranslatedSectionContent fallback, updateTranslation/updateSectionTranslation merging, and copyFromDefault section copying.",
+  "confidence": "verified",
+  "reviewed_hash": "be3ed8bc7d41",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/contexts/__tests__/EditorLanguageContext.test.tsx" language="tsx" loc="233" blast_radius="low" current_hash="be3ed8bc7d41" review_status="unreviewed" template="light">
+<file_context path="src/contexts/__tests__/EditorLanguageContext.test.tsx" language="tsx" loc="233" blast_radius="low" current_hash="be3ed8bc7d41" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify EditorLanguageContext provider/hook: initial state, setLanguage isDefaultLanguage tracking, getTranslatedValue/getTranslatedSectionContent fallback, updateTranslation/updateSectionTranslation merging, and copyFromDefault section copying.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -31,6 +31,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Uses renderHook with a wrapper providing EditorLanguageProvider(defaultLanguage="en"). updateTranslation on the default language mutates the page object directly (no translations key); on a non-default language it merges into page.translations[lang]. copyFromDefault skips empty string fields. updateSectionTranslation writes to translations.sections[sectionId].content on non-default languages.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

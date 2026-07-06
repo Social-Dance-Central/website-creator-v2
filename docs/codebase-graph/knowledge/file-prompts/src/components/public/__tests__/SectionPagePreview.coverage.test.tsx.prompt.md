@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/__tests__/SectionPagePreview.coverage.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Cover SectionPagePreview branch gaps: section description, show_subtitle=false, AddSectionGap in isPreview mode, card-grid child sections, and cookie consent disabled.",
+  "confidence": "verified",
+  "reviewed_hash": "f3a02d3c706c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/SectionPagePreview.coverage.test.tsx" language="tsx" loc="184" blast_radius="low" current_hash="f3a02d3c706c" review_status="unreviewed" template="light">
+<file_context path="src/components/public/__tests__/SectionPagePreview.coverage.test.tsx" language="tsx" loc="184" blast_radius="low" current_hash="f3a02d3c706c" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Cover SectionPagePreview branch gaps: section description, show_subtitle=false, AddSectionGap in isPreview mode, card-grid child sections, and cookie consent disabled.
 <!-- AUTO:END purpose -->
 </purpose>
 

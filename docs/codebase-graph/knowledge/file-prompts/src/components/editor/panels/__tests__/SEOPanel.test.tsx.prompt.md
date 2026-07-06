@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/__tests__/SEOPanel.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test SEOPanel four-collapsible structure: SEO title/description/keyword fields, robots switches, social OG fields, and canonical URL warning.",
+  "confidence": "verified",
+  "reviewed_hash": "e36da8b3c428",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/SEOPanel.test.tsx" language="tsx" loc="196" blast_radius="low" current_hash="e36da8b3c428" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/panels/__tests__/SEOPanel.test.tsx" language="tsx" loc="196" blast_radius="low" current_hash="e36da8b3c428" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test SEOPanel four-collapsible structure: SEO title/description/keyword fields, robots switches, social OG fields, and canonical URL warning.
 <!-- AUTO:END purpose -->
 </purpose>
 

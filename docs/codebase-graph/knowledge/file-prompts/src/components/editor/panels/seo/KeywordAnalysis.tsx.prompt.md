@@ -4,21 +4,26 @@
 ```json
 {
   "path": "src/components/editor/panels/seo/KeywordAnalysis.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
-  "symbols": {},
+  "purpose": "Render a keyword-density badge and per-location occurrence grid for a pre-computed focus keyword analysis from SEOScorePanel.",
+  "confidence": "verified",
+  "reviewed_hash": "6f1f04ee52e0",
+  "symbols": {
+    "KeywordAnalysis": {
+      "purpose": "Purely presentational component; shows empty-state when keyword is falsy; classifies density as Low/Optimal/High at thresholds 0.5% and 3%.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/KeywordAnalysis.tsx" language="tsx" loc="97" blast_radius="medium" current_hash="6f1f04ee52e0" review_status="unreviewed">
+<file_context path="src/components/editor/panels/seo/KeywordAnalysis.tsx" language="tsx" loc="97" blast_radius="medium" current_hash="6f1f04ee52e0" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render a keyword-density badge and per-location occurrence grid for a pre-computed focus keyword analysis from SEOScorePanel.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] KeywordAnalysis (line 14, exported) — (purpose not filled) [heuristic]
+- [fn] KeywordAnalysis (line 14, exported) — Purely presentational component; shows empty-state when keyword is falsy; classifies density as Low/Optimal/High at thresholds 0.5% and 3%. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -70,6 +75,9 @@
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- No test file covers this component directly; it is exercised indirectly via SEOScorePanel.
+- Unit test candidate: render with density=0, 0.5, 3, 3.1 and verify Low/Optimal/High badge colours respectively.
+- Also test the empty-state render path (keyword="") to confirm the analysis grid is absent.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

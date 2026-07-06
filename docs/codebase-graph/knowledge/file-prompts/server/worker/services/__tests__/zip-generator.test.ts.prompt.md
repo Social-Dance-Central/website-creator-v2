@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/services/__tests__/zip-generator.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify createZipFromFiles zips in-memory and disk files then uploads to R2, respecting bucket override and size cap.",
+  "confidence": "verified",
+  "reviewed_hash": "736d17c2560b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/__tests__/zip-generator.test.ts" language="ts" loc="100" blast_radius="low" current_hash="736d17c2560b" review_status="unreviewed" template="light">
+<file_context path="server/worker/services/__tests__/zip-generator.test.ts" language="ts" loc="100" blast_radius="low" current_hash="736d17c2560b" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify createZipFromFiles zips in-memory and disk files then uploads to R2, respecting bucket override and size cap.
 <!-- AUTO:END purpose -->
 </purpose>
 

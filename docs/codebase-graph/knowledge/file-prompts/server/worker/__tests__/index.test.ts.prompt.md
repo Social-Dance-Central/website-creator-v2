@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/__tests__/index.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Exercise worker bootstrap in stub mode (invalid env skips pg-boss) and full mode (valid env starts pg-boss, registers queues, dispatches handlers, handles SIGTERM graceful shutdown).",
+  "confidence": "verified",
+  "reviewed_hash": "02aa3627febf",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/__tests__/index.test.ts" language="ts" loc="267" blast_radius="low" current_hash="02aa3627febf" review_status="unreviewed" template="light">
+<file_context path="server/worker/__tests__/index.test.ts" language="ts" loc="267" blast_radius="low" current_hash="02aa3627febf" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Exercise worker bootstrap in stub mode (invalid env skips pg-boss) and full mode (valid env starts pg-boss, registers queues, dispatches handlers, handles SIGTERM graceful shutdown).
 <!-- AUTO:END purpose -->
 </purpose>
 

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/__tests__/BackupRecoveryDialog.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify BackupRecoveryDialog renders correctly, computes changed-section diffs, and fires onRestore/onDiscard callbacks.",
+  "confidence": "verified",
+  "reviewed_hash": "a80c4123e07d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/__tests__/BackupRecoveryDialog.test.tsx" language="tsx" loc="163" blast_radius="low" current_hash="a80c4123e07d" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/__tests__/BackupRecoveryDialog.test.tsx" language="tsx" loc="163" blast_radius="low" current_hash="a80c4123e07d" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify BackupRecoveryDialog renders correctly, computes changed-section diffs, and fires onRestore/onDiscard callbacks.
 <!-- AUTO:END purpose -->
 </purpose>
 

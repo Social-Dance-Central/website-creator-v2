@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/__tests__/title-heading.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Tests getTitleSizeClasses Tailwind size mappings for h1/h2/h3 heading levels across default and card variants, including relative ordering and undefined fallbacks.",
+  "confidence": "verified",
+  "reviewed_hash": "e114f6ba1fcb",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/__tests__/title-heading.test.ts" language="ts" loc="91" blast_radius="low" current_hash="e114f6ba1fcb" review_status="unreviewed" template="light">
+<file_context path="src/lib/public/__tests__/title-heading.test.ts" language="ts" loc="91" blast_radius="low" current_hash="e114f6ba1fcb" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Tests getTitleSizeClasses Tailwind size mappings for h1/h2/h3 heading levels across default and card variants, including relative ordering and undefined fallbacks.
 <!-- AUTO:END purpose -->
 </purpose>
 

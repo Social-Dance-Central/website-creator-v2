@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/__tests__/FormSection.a11y.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Assert FormSection accessibility contracts: every visible form control has an accessible name and ids remain unique when the component renders multiple times on a page.",
+  "confidence": "verified",
+  "reviewed_hash": "711caf69e4dc",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/FormSection.a11y.test.tsx" language="tsx" loc="73" blast_radius="low" current_hash="711caf69e4dc" review_status="unreviewed" template="light">
+<file_context path="src/components/public/sections/__tests__/FormSection.a11y.test.tsx" language="tsx" loc="73" blast_radius="low" current_hash="711caf69e4dc" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Assert FormSection accessibility contracts: every visible form control has an accessible name and ids remain unique when the component renders multiple times on a page.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -30,6 +30,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Custom hasAccessibleName helper checks for label[for], wrapping label, aria-label, aria-labelledby, and title; skips hidden/submit/button/reset/image inputs and aria-hidden subtrees. Tests id uniqueness by rendering two FormSection instances side-by-side and asserting no duplicated id values.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

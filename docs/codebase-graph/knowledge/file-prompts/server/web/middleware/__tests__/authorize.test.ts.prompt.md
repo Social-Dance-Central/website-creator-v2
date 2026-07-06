@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/middleware/__tests__/authorize.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Exercise authorizeOwnership middleware covering no-pageId passthrough, unauthenticated 401, unconfigured 500, missing Bearer token, ownership success, and 403 denial.",
+  "confidence": "verified",
+  "reviewed_hash": "425369602fe7",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/__tests__/authorize.test.ts" language="ts" loc="138" blast_radius="low" current_hash="425369602fe7" review_status="unreviewed" template="light">
+<file_context path="server/web/middleware/__tests__/authorize.test.ts" language="ts" loc="138" blast_radius="low" current_hash="425369602fe7" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Exercise authorizeOwnership middleware covering no-pageId passthrough, unauthenticated 401, unconfigured 500, missing Bearer token, ownership success, and 403 denial.
 <!-- AUTO:END purpose -->
 </purpose>
 

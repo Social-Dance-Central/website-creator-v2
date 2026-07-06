@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/__tests__/HeroBlockSection.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify HeroBlockSection renders via SectionRenderer with correct SEO heading level (h2 default, configurable), no scroll chevron, no leaked page title, suppressed background-image and shadow, and correct schema round-trip.",
+  "confidence": "verified",
+  "reviewed_hash": "475f82f92825",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/HeroBlockSection.test.tsx" language="tsx" loc="152" blast_radius="low" current_hash="475f82f92825" review_status="unreviewed" template="light">
+<file_context path="src/components/public/sections/__tests__/HeroBlockSection.test.tsx" language="tsx" loc="152" blast_radius="low" current_hash="475f82f92825" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify HeroBlockSection renders via SectionRenderer with correct SEO heading level (h2 default, configurable), no scroll chevron, no leaked page title, suppressed background-image and shadow, and correct schema round-trip.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -33,6 +33,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Renders via SectionRenderer (not HeroBlockSection directly) to exercise the lazy Suspense path; uses a generous 5 s waitFor timeout because the hero chunk can be slow under parallel test load. The section hero type is distinct from the page hero — it must never emit h1 and must not bleed the page title into its content. matchMedia is stubbed in beforeAll for jsdom compatibility.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/__tests__/PublicLanding.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test PublicLanding core rendering: hero section, nav links, section/page-navigation filtering, BottomCTA presence, and null-page guard.",
+  "confidence": "verified",
+  "reviewed_hash": "eed683e1e3a5",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/PublicLanding.test.tsx" language="tsx" loc="150" blast_radius="low" current_hash="eed683e1e3a5" review_status="unreviewed" template="light">
+<file_context path="src/components/public/__tests__/PublicLanding.test.tsx" language="tsx" loc="150" blast_radius="low" current_hash="eed683e1e3a5" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test PublicLanding core rendering: hero section, nav links, section/page-navigation filtering, BottomCTA presence, and null-page guard.
 <!-- AUTO:END purpose -->
 </purpose>
 

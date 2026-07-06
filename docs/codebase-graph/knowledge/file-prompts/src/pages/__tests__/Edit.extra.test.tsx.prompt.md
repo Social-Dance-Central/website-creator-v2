@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/pages/__tests__/Edit.extra.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Tests Edit page auth branches: EditorLayout renders on valid session, navigate('/sign-in') fires on null session, on auth exception, and on onAuthStateChange SIGNED_OUT event.",
+  "confidence": "verified",
+  "reviewed_hash": "de5755765e59",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/__tests__/Edit.extra.test.tsx" language="tsx" loc="158" blast_radius="low" current_hash="de5755765e59" review_status="unreviewed" template="light">
+<file_context path="src/pages/__tests__/Edit.extra.test.tsx" language="tsx" loc="158" blast_radius="low" current_hash="de5755765e59" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Tests Edit page auth branches: EditorLayout renders on valid session, navigate('/sign-in') fires on null session, on auth exception, and on onAuthStateChange SIGNED_OUT event.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -30,6 +30,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+useNavigate is patched to return a stable mock function (not a fresh vi.fn() per render) to avoid an infinite async re-render loop caused by the auth effect depending on navigate identity.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

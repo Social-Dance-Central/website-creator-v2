@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/__tests__/media-upload.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify uploadImage/uploadVideo/uploadFile MIME-type guards, size limits, R2 presigned-URL path, and Supabase fallback behaviour.",
+  "confidence": "verified",
+  "reviewed_hash": "0fddb4c311d4",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/__tests__/media-upload.test.ts" language="ts" loc="428" blast_radius="low" current_hash="0fddb4c311d4" review_status="unreviewed" template="light">
+<file_context path="src/lib/__tests__/media-upload.test.ts" language="ts" loc="428" blast_radius="low" current_hash="0fddb4c311d4" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify uploadImage/uploadVideo/uploadFile MIME-type guards, size limits, R2 presigned-URL path, and Supabase fallback behaviour.
 <!-- AUTO:END purpose -->
 </purpose>
 

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/__tests__/LanguageSelectorInline.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test LanguageSelectorInline renders null for single languages, shows language buttons with Active/Default badges, and calls updatePage when Copy from default is confirmed.",
+  "confidence": "verified",
+  "reviewed_hash": "e9512803c451",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/LanguageSelectorInline.test.tsx" language="tsx" loc="149" blast_radius="low" current_hash="e9512803c451" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/panels/__tests__/LanguageSelectorInline.test.tsx" language="tsx" loc="149" blast_radius="low" current_hash="e9512803c451" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test LanguageSelectorInline renders null for single languages, shows language buttons with Active/Default badges, and calls updatePage when Copy from default is confirmed.
 <!-- AUTO:END purpose -->
 </purpose>
 

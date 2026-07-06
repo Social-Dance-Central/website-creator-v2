@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/section-editors/__tests__/AttributesEditor.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test AttributesEditor add/remove/dedup attribute badges, URL-scheme normalisation, alignment toggle, and legacy string-array data normalisation.",
+  "confidence": "verified",
+  "reviewed_hash": "035d0cb75633",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/AttributesEditor.test.tsx" language="tsx" loc="148" blast_radius="low" current_hash="035d0cb75633" review_status="unreviewed" template="light">
+<file_context path="src/components/editor/section-editors/__tests__/AttributesEditor.test.tsx" language="tsx" loc="148" blast_radius="low" current_hash="035d0cb75633" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test AttributesEditor add/remove/dedup attribute badges, URL-scheme normalisation, alignment toggle, and legacy string-array data normalisation.
 <!-- AUTO:END purpose -->
 </purpose>
 

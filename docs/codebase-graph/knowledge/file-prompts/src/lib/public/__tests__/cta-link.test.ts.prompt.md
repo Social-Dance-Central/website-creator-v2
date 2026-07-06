@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/public/__tests__/cta-link.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify resolveCtaLink, resolveInheritedCta, and buildCtaAnchorProps resolve scroll/whatsapp/url/internal CTA types and intercept preview navigation correctly.",
+  "confidence": "verified",
+  "reviewed_hash": "2e40181bbe72",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/__tests__/cta-link.test.ts" language="ts" loc="158" blast_radius="low" current_hash="2e40181bbe72" review_status="unreviewed" template="light">
+<file_context path="src/lib/public/__tests__/cta-link.test.ts" language="ts" loc="158" blast_radius="low" current_hash="2e40181bbe72" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify resolveCtaLink, resolveInheritedCta, and buildCtaAnchorProps resolve scroll/whatsapp/url/internal CTA types and intercept preview navigation correctly.
 <!-- AUTO:END purpose -->
 </purpose>
 

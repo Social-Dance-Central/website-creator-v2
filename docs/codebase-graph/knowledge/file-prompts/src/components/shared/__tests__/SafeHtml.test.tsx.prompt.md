@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/shared/__tests__/SafeHtml.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify SafeHtml isolates embed content with a style block in a shadow root, renders styleless embeds in the light DOM, strips scripts in both paths, and injects html-block media sizing only for the html-block-content class.",
+  "confidence": "verified",
+  "reviewed_hash": "34240f734f1c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/shared/__tests__/SafeHtml.test.tsx" language="tsx" loc="107" blast_radius="low" current_hash="34240f734f1c" review_status="unreviewed" template="light">
+<file_context path="src/components/shared/__tests__/SafeHtml.test.tsx" language="tsx" loc="107" blast_radius="low" current_hash="34240f734f1c" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify SafeHtml isolates embed content with a style block in a shadow root, renders styleless embeds in the light DOM, strips scripts in both paths, and injects html-block media sizing only for the html-block-content class.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -30,6 +30,7 @@
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Shadow-DOM isolation is conditional: triggered only when the HTML contains a real &lt;style&gt; element (not just the substring in an attribute). The html-block-content class controls whether the injected baseline style includes aspect-ratio:16/9 media sizing. Script stripping is asserted in both the light-DOM and shadow-DOM paths. Strict mode always renders in the light DOM regardless of content.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

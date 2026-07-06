@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/hooks/editor/__tests__/use-backup-recovery.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Test useBackupRecovery: recovery banner visibility rules (stale, matching-content, newer-and-different), handleRestore merges backup into store, handleDiscard clears storage, and legacy section-only backup compat.",
+  "confidence": "verified",
+  "reviewed_hash": "7ba7ef663492",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/__tests__/use-backup-recovery.test.ts" language="ts" loc="211" blast_radius="low" current_hash="7ba7ef663492" review_status="unreviewed" template="light">
+<file_context path="src/hooks/editor/__tests__/use-backup-recovery.test.ts" language="ts" loc="211" blast_radius="low" current_hash="7ba7ef663492" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Test useBackupRecovery: recovery banner visibility rules (stale, matching-content, newer-and-different), handleRestore merges backup into store, handleDiscard clears storage, and legacy section-only backup compat.
 <!-- AUTO:END purpose -->
 </purpose>
 

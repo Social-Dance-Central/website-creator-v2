@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/__tests__/simple-markdown.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Verify parseInlineLabel converts bold/italic markdown to HTML spans, leaves link syntax as literal text, and sanitizes raw HTML to prevent XSS.",
+  "confidence": "verified",
+  "reviewed_hash": "1bcb635f5788",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/__tests__/simple-markdown.test.ts" language="ts" loc="30" blast_radius="low" current_hash="1bcb635f5788" review_status="unreviewed" template="light">
+<file_context path="src/lib/__tests__/simple-markdown.test.ts" language="ts" loc="30" blast_radius="low" current_hash="1bcb635f5788" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify parseInlineLabel converts bold/italic markdown to HTML spans, leaves link syntax as literal text, and sanitizes raw HTML to prevent XSS.
 <!-- AUTO:END purpose -->
 </purpose>
 

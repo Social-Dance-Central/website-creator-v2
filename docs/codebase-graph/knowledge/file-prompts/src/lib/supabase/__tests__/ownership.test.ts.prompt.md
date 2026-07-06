@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/supabase/__tests__/ownership.test.ts",
-  "purpose": "",
-  "confidence": "heuristic",
-  "reviewed_hash": "unreviewed",
+  "purpose": "Tests getPageOwnerEmail and transferPageOwnership RPC wrappers for success data pass-through, null/missing data handling, status variants, and friendly error throwing.",
+  "confidence": "verified",
+  "reviewed_hash": "25e59e12d2ad",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/__tests__/ownership.test.ts" language="ts" loc="83" blast_radius="low" current_hash="25e59e12d2ad" review_status="unreviewed" template="light">
+<file_context path="src/lib/supabase/__tests__/ownership.test.ts" language="ts" loc="83" blast_radius="low" current_hash="25e59e12d2ad" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Tests getPageOwnerEmail and transferPageOwnership RPC wrappers for success data pass-through, null/missing data handling, status variants, and friendly error throwing.
 <!-- AUTO:END purpose -->
 </purpose>
 
