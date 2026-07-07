@@ -78,7 +78,7 @@ Writes page fields: `logo` (URL string) and `logo_alt` (string). Both updates us
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/editor/panels/__tests__/BrandMediaEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No automated tests cover this file. Manual check: open the Design tab → Brand section in the editor, upload a logo and confirm `page.logo` updates in the store; set alt text and confirm `page.logo_alt` updates.

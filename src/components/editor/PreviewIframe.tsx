@@ -67,6 +67,12 @@ function syncHead(targetDoc: Document): void {
 const IS_JSDOM =
   typeof navigator !== "undefined" && /jsdom/i.test(navigator.userAgent);
 
+/* v8 ignore start */
+// IframePortal requires a real browser context (callback-ref iframe init,
+// syncHead stylesheet cloning, MutationObserver head-sync). jsdom's iframe
+// contentDocument is always null in the vitest VM context even though jsdom
+// supports it in isolation — the IframePortal branch never executes in tests.
+// syncHead and keyForNode are tested directly in PreviewIframe.portal.test.tsx.
 // Inner component that owns the iframe — only rendered in non-JSDOM environments
 function IframePortal({
   size,
@@ -142,6 +148,7 @@ function IframePortal({
     </>
   );
 }
+/* v8 ignore stop */
 
 export function PreviewIframe({ size, children, iframeRef }: PreviewIframeProps) {
   const widthClass =

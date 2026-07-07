@@ -77,7 +77,7 @@ Validate and freeze the web server's environment variables via Zod at boot time,
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- server/web/config/__tests__/env.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 NO TESTS COVER THIS FILE directly. Manual verification: set an invalid `PORT=notanumber` or unset `SUPABASE_SERVICE_ROLE_KEY` and confirm the server throws a descriptive error listing field failures on startup. All consumers (auth.ts, authorize.ts, routes/exports.ts, routes/github.ts) mock this module in their test suites.

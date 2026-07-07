@@ -133,10 +133,12 @@ Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (creat
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/__tests__/EditorLayout.test.tsx
+- src/components/editor/panels/__tests__/SectionsPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx
 - src/hooks/editor/__tests__/use-auto-backup.coverage.test.ts
 - src/hooks/editor/__tests__/use-auto-backup.test.ts
 - src/hooks/editor/__tests__/use-backup-recovery.test.ts
+- src/hooks/editor/__tests__/use-before-unload.test.ts
 - src/hooks/editor/__tests__/use-keyboard-shortcuts.test.ts
 - src/hooks/editor/__tests__/use-page-crud.test.ts
 - src/store/__tests__/editor-store.test.ts

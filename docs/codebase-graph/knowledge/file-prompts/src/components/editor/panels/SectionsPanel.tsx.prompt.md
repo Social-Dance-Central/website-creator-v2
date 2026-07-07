@@ -127,6 +127,7 @@ Known god-file (improvement-plan C1). SortableSectionCard is the inner workhorse
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/panels/__tests__/SectionsPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

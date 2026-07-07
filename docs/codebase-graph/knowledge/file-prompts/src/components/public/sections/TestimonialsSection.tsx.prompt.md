@@ -82,7 +82,7 @@ Receives pre-validated effectiveColors from the SectionWrapper layer; does not r
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/public/sections/__tests__/TestimonialsSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No test file currently covers this component. Manual verification: add testimonials via the editor and confirm grid layout, avatar fallback initial, star rendering, and color token application in the public renderer.

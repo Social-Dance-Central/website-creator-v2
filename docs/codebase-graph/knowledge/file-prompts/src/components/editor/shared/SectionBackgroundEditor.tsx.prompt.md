@@ -91,7 +91,7 @@ Purely controlled — no local state. The five background types are: default (tr
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/editor/shared/__tests__/SectionBackgroundEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No dedicated test file. Verify in the editor: switching background type shows/hides the correct controls; overlay slider updates the preview thumbnail opacity in real time; gradient preview strip updates on color change; DividerSelector is always visible. If adding tests: `npx vitest run src/components/editor/shared/`.

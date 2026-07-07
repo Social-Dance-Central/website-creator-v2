@@ -109,6 +109,7 @@ Lines 86–87: `supportsMediaCard` derives from `heroLayout` at render time — 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/panels/__tests__/ContentPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/ContentPanel.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

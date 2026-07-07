@@ -48,7 +48,6 @@ Expose the Document the current page renders into so scroll/getElementById calls
 - <- src/components/public/hero/HeroScrollIndicator.tsx::HeroScrollIndicator (calls, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
-- <- src/components/public/ScrollIndicator.tsx::ScrollIndicator (calls, medium)
 - <- src/components/public/sections/EnhancedGallerySection.tsx::EnhancedGallerySection (calls, medium)
 - <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
 - <- src/components/public/sections/GallerySection.tsx::GallerySection (calls, medium)
@@ -60,7 +59,6 @@ Expose the Document the current page renders into so scroll/getElementById calls
 - <- src/components/public/hero/HeroScrollIndicator.tsx (imports, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx (imports, medium)
 - <- src/components/public/PublicLanding.tsx (imports, medium)
-- <- src/components/public/ScrollIndicator.tsx (imports, medium)
 - <- src/components/public/sections/EnhancedGallerySection.tsx (imports, medium)
 - <- src/components/public/sections/FormSection.tsx (imports, medium)
 - <- src/components/public/sections/GallerySection.tsx (imports, medium)
@@ -76,7 +74,6 @@ Expose the Document the current page renders into so scroll/getElementById calls
 - global: context:PreviewDocumentContext
 - shares_data_with <- src/components/editor/PreviewIframe.tsx (medium)
 - shares_data_with <- src/components/public/PublicLanding.tsx (medium)
-- shares_data_with <- src/components/public/ScrollIndicator.tsx (medium)
 - shares_data_with <- src/components/public/hero/HeroScrollIndicator.tsx (medium)
 - shares_data_with <- src/components/public/navigation/NavigationHeader.tsx (medium)
 - shares_data_with <- src/components/public/sections/EnhancedGallerySection.tsx (medium)

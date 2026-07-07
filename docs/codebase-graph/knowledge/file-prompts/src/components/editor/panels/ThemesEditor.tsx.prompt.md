@@ -80,7 +80,7 @@ Render a grid of 8 colour-theme presets and apply all 19 color_* page fields at 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/editor/panels/__tests__/ThemesEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No test file covers this component directly.

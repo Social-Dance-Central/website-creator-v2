@@ -116,7 +116,7 @@ Render the top editor header bar with branding, page selector, role badge, undo/
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/editor/__tests__/EditorToolbar.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No dedicated test file. Covered indirectly via EditorLayout integration. To add tests: render with each saveStatus variant and assert button disabled states; mock useAuthStore isAdmin to verify badge fallback.

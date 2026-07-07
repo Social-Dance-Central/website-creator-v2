@@ -100,7 +100,7 @@ Lines 123-126: `hasSecondaryCta` is derived by checking for any of three keys in
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/editor/section-editors/__tests__/HeroSectionEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No direct test file exists for this editor. Integration-level coverage comes from HeroBlockSection.test.tsx (renderer side). When adding tests: npx vitest run src/components/public/sections/__tests__/HeroBlockSection.test.tsx

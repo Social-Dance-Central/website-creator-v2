@@ -104,6 +104,7 @@ Lines 136-156: SECURITY — `notificationEmail` and `emailSubject` are trusted f
 - src/components/public/sections/__tests__/FormSection.behavior.test.tsx
 - src/components/public/sections/__tests__/FormSection.coverage.test.tsx
 - src/components/public/sections/__tests__/FormSection.extra.test.tsx
+- src/components/public/sections/__tests__/FormSection.gaps.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 `npx vitest run src/components/public/sections/__tests__/FormSection.a11y.test.tsx src/components/public/sections/__tests__/FormSection.behavior.test.tsx src/components/public/sections/__tests__/FormSection.coverage.test.tsx src/components/public/sections/__tests__/FormSection.extra.test.tsx`

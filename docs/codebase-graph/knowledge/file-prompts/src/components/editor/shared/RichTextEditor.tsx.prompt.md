@@ -117,6 +117,7 @@ Render the tiptap-based rich text editor with full toolbar (formatting, lists, l
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/shared/__tests__/RichTextEditor.coverage.test.tsx
 - src/components/editor/shared/__tests__/RichTextEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

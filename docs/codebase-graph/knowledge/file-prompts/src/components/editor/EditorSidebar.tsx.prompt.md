@@ -123,7 +123,7 @@ Render the multi-tab editor sidebar with Content, Sections, Blog, Design, Analyt
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/editor/__tests__/EditorSidebar.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No direct test file covers EditorSidebar. It is exercised via EditorLayout.test.tsx.

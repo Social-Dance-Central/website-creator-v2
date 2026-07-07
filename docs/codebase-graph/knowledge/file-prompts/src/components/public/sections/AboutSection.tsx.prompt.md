@@ -72,7 +72,7 @@ Minimal wrapper: the entire rendering contract is delegated to RichTextContent w
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/public/sections/__tests__/AboutSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No direct test coverage. Test via SectionRenderer integration with section.type="about". Verify .rich-text class is present on rendered output and that undefined content shows the fallback paragraph.

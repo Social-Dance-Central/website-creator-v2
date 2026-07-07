@@ -81,7 +81,7 @@ Edit footer business information fields (name, description, address, email, phon
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/editor/panels/__tests__/FooterInfoEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No tests cover this file directly. Manual verification: switch editor language and confirm business_name/description route to translations; verify address/email/phone/website always write to top-level page fields.

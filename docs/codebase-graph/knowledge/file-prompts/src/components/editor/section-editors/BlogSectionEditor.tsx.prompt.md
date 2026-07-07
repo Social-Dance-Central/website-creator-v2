@@ -79,7 +79,7 @@ Lines 61–64: `postCount` is only saved when `parseInt` succeeds and the value 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/editor/section-editors/__tests__/BlogSectionEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No dedicated test file. Manual test: set layout to "featured" with <3 posts and confirm renderer falls back to grid.

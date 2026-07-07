@@ -1,0 +1,222 @@
+/**
+ * EditorSidebar tests.
+ *
+ * Strategy: mock ALL heavy panel children as testid stubs to avoid
+ * supabase/RTE/upload side-effects. Wrap in EditorLanguageProvider.
+ * Assert tab switching renders the correct stub.
+ */
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { EditorSidebar } from "../EditorSidebar";
+import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
+import { useUIStore, useAuthStore } from "@/store";
+import type { Page } from "@/types";
+import type { EditorStoreApi } from "@/store";
+
+// ── Mocks ──────────────────────────────────────────────────────────────────
+
+vi.mock("../panels/BlogPanel", () => ({
+  BlogPanel: () => <div data-testid="blog-panel" />,
+}));
+
+vi.mock("../panels/SettingsPanel", () => ({
+  SettingsPanel: () => <div data-testid="settings-panel" />,
+}));
+
+vi.mock("../panels/AdvancedPanel", () => ({
+  AdvancedPanel: () => <div data-testid="advanced-panel" />,
+}));
+
+vi.mock("../panels/ContentPanel", () => ({
+  ContentPanel: () => <div data-testid="content-panel" />,
+}));
+
+vi.mock("../panels/CTAPanel", () => ({
+  CTAPanel: () => <div data-testid="cta-panel" />,
+}));
+
+vi.mock("../panels/SocialLinksEditor", () => ({
+  SocialLinksEditor: () => <div data-testid="social-links-editor" />,
+}));
+
+vi.mock("../panels/FooterLinksEditor", () => ({
+  FooterLinksEditor: () => <div data-testid="footer-links-editor" />,
+}));
+
+vi.mock("../panels/SectionsPanel", () => ({
+  SectionsPanel: () => <div data-testid="sections-panel" />,
+}));
+
+vi.mock("../panels/DesignPanel", () => ({
+  DesignPanel: () => <div data-testid="design-panel" />,
+}));
+
+vi.mock("../panels/SEOPanel", () => ({
+  SEOPanel: () => <div data-testid="seo-panel" />,
+}));
+
+vi.mock("../panels/LanguageSelectorInline", () => ({
+  LanguageSelectorInline: () => <div data-testid="language-selector-inline" />,
+}));
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+
+function makePage(overrides: Partial<Page> = {}): Page {
+  return {
+    id: "page-1",
+    owner_id: "owner-1",
+    title: "Test Page",
+    sections: [],
+    default_language: "en",
+    enabled_languages: ["en"],
+    ...overrides,
+  } as unknown as Page;
+}
+
+function makeStore(updatePage = vi.fn()): EditorStoreApi {
+  return {
+    getState: () => ({ updatePage }),
+  } as unknown as EditorStoreApi;
+}
+
+function renderSidebar(page: Page | null = makePage(), extraProps: Record<string, unknown> = {}) {
+  const storeApi = makeStore();
+  render(
+    <EditorLanguageProvider defaultLanguage="en">
+      <EditorSidebar page={page} storeApi={storeApi} {...extraProps} />
+    </EditorLanguageProvider>,
+  );
+}
+
+// ── Tests ──────────────────────────────────────────────────────────────────
+
+describe("EditorSidebar", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    useUIStore.setState({ activeTab: "content" });
+    useAuthStore.setState({ isAdmin: false });
+  });
+
+  describe("tab list", () => {
+    it("renders Content tab", () => {
+      renderSidebar();
+      expect(screen.getByRole("tab", { name: "Content" })).toBeInTheDocument();
+    });
+
+    it("renders Sections tab", () => {
+      renderSidebar();
+      expect(screen.getByRole("tab", { name: "Sections" })).toBeInTheDocument();
+    });
+
+    it("renders Blog tab", () => {
+      renderSidebar();
+      expect(screen.getByRole("tab", { name: "Blog" })).toBeInTheDocument();
+    });
+
+    it("renders Design tab", () => {
+      renderSidebar();
+      expect(screen.getByRole("tab", { name: "Design" })).toBeInTheDocument();
+    });
+
+    it("renders Settings tab", () => {
+      renderSidebar();
+      expect(screen.getByRole("tab", { name: "Settings" })).toBeInTheDocument();
+    });
+
+    it("does not render Advanced tab when isAdmin is false", () => {
+      renderSidebar();
+      expect(screen.queryByRole("tab", { name: "Advanced" })).not.toBeInTheDocument();
+    });
+
+    it("renders Advanced tab when isAdmin is true", () => {
+      useAuthStore.setState({ isAdmin: true });
+      renderSidebar();
+      expect(screen.getByRole("tab", { name: "Advanced" })).toBeInTheDocument();
+    });
+  });
+
+  describe("tab switching", () => {
+    it("shows ContentPanel stub on the Content tab (default)", () => {
+      renderSidebar();
+      expect(screen.getByTestId("content-panel")).toBeInTheDocument();
+    });
+
+    it("shows SectionsPanel stub when Sections tab is clicked", async () => {
+      const user = userEvent.setup();
+      renderSidebar();
+      await user.click(screen.getByRole("tab", { name: "Sections" }));
+      expect(screen.getByTestId("sections-panel")).toBeInTheDocument();
+    });
+
+    it("shows BlogPanel stub when Blog tab is clicked", async () => {
+      const user = userEvent.setup();
+      renderSidebar();
+      await user.click(screen.getByRole("tab", { name: "Blog" }));
+      expect(screen.getByTestId("blog-panel")).toBeInTheDocument();
+    });
+
+    it("shows DesignPanel stub when Design tab is clicked", async () => {
+      const user = userEvent.setup();
+      renderSidebar();
+      await user.click(screen.getByRole("tab", { name: "Design" }));
+      expect(screen.getByTestId("design-panel")).toBeInTheDocument();
+    });
+
+    it("shows SEOPanel stub when Analytics tab is clicked", async () => {
+      const user = userEvent.setup();
+      renderSidebar();
+      await user.click(screen.getByRole("tab", { name: "Analytics" }));
+      expect(screen.getByTestId("seo-panel")).toBeInTheDocument();
+    });
+
+    it("shows SettingsPanel stub when Settings tab is clicked", async () => {
+      const user = userEvent.setup();
+      renderSidebar();
+      await user.click(screen.getByRole("tab", { name: "Settings" }));
+      expect(screen.getByTestId("settings-panel")).toBeInTheDocument();
+    });
+
+    it("shows AdvancedPanel stub when Advanced tab is clicked (admin only)", async () => {
+      useAuthStore.setState({ isAdmin: true });
+      const user = userEvent.setup();
+      renderSidebar();
+      await user.click(screen.getByRole("tab", { name: "Advanced" }));
+      expect(screen.getByTestId("advanced-panel")).toBeInTheDocument();
+    });
+  });
+
+  describe("null page (no page loaded)", () => {
+    it("renders placeholder when page is null and Content tab active", () => {
+      renderSidebar(null);
+      expect(screen.getByText("Content panel")).toBeInTheDocument();
+    });
+
+    it("renders placeholder when page is null and Sections tab clicked", async () => {
+      const user = userEvent.setup();
+      renderSidebar(null);
+      await user.click(screen.getByRole("tab", { name: "Sections" }));
+      expect(screen.getByText("Sections panel")).toBeInTheDocument();
+    });
+  });
+
+  describe("language indicator", () => {
+    it("shows language indicator bar when page has default_language set", () => {
+      renderSidebar(makePage({ default_language: "en" }));
+      // The language indicator shows the native name of English
+      expect(screen.getByText(/Editing in/)).toBeInTheDocument();
+    });
+  });
+
+  describe("content tab sub-panels", () => {
+    it("renders SocialLinksEditor stub in Content tab", () => {
+      renderSidebar();
+      expect(screen.getByTestId("social-links-editor")).toBeInTheDocument();
+    });
+
+    it("renders FooterLinksEditor stub in Content tab", () => {
+      renderSidebar();
+      expect(screen.getByTestId("footer-links-editor")).toBeInTheDocument();
+    });
+  });
+});

@@ -83,7 +83,7 @@ Render font selectors and pairing shortcuts that write page.font_heading and pag
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/editor/panels/__tests__/TypographyEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No test file covers this component directly.

@@ -102,6 +102,7 @@ Button is rendered as a real <a> anchor when useCtaAnchorProps returns non-null 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/__tests__/BottomCTA.coverage.test.tsx
 - src/components/public/__tests__/BottomCTA.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

@@ -69,7 +69,7 @@ Assign a unique request-ID to every inbound HTTP request, honoring x-request-id 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- server/web/middleware/__tests__/request-id.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No dedicated test file exists. Covered indirectly via integration tests in server/web/__tests__/index.test.ts.

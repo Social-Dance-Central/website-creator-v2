@@ -74,7 +74,7 @@ Four pre-configured `express-rate-limit` instances with different windows and li
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- server/web/middleware/__tests__/rate-limit.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 NO TESTS COVER THIS FILE directly. Manual verification: use `curl` or a load-testing tool (e.g. `autocannon`) against a local server instance and confirm HTTP 429 responses with `RateLimit-*` headers appear after the configured request counts within the window.

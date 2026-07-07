@@ -77,7 +77,7 @@ Line 25 (alignment defaulting): same pattern as HtmlBlockEditor — "center" is 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/editor/section-editors/__tests__/ScriptEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No dedicated test file. Manual: open the editor panel for a script section, paste a `<script>` tag, confirm scriptAlignment radio changes propagate, confirm the security warning banner is visible, confirm typing in the textarea does not trigger editor-level keyboard shortcuts.

@@ -87,19 +87,30 @@ Re-export all store factories, hooks, and types from editor-store, ui-store, and
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/__tests__/EditorSidebar.test.tsx
+- src/components/editor/__tests__/EditorToolbar.test.tsx
+- src/components/editor/panels/__tests__/AdvancedPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
 - src/components/editor/panels/__tests__/AnimationEditor.test.tsx
+- src/components/editor/panels/__tests__/BrandMediaEditor.test.tsx
 - src/components/editor/panels/__tests__/CTAEffectsEditor.test.tsx
 - src/components/editor/panels/__tests__/CTAPanel.a11y.test.tsx
 - src/components/editor/panels/__tests__/CTAPanel.behavior.test.tsx
+- src/components/editor/panels/__tests__/CTAPanel.coverage.test.tsx
+- src/components/editor/panels/__tests__/ColorsEditor.coverage.test.tsx
 - src/components/editor/panels/__tests__/ColorsEditor.test.tsx
+- src/components/editor/panels/__tests__/ContentPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/ContentPanel.test.tsx
 - src/components/editor/panels/__tests__/EffectsEditor.test.tsx
 - src/components/editor/panels/__tests__/FooterLinksEditor.test.tsx
 - src/components/editor/panels/__tests__/LanguageSelectorInline.test.tsx
 - src/components/editor/panels/__tests__/LinkEditors.a11y.test.tsx
 - src/components/editor/panels/__tests__/MediaMigrationSection.test.tsx
+- src/components/editor/panels/__tests__/SocialLinksEditor.test.tsx
+- src/components/editor/panels/__tests__/ThemesEditor.test.tsx
+- src/components/editor/panels/__tests__/TypographyEditor.test.tsx
 - src/hooks/editor/__tests__/use-page-crud.test.ts
+- src/pages/__tests__/DevEditorPreview.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No direct tests; coverage is exercised through all panel/hook tests that import from this barrel.

@@ -71,7 +71,7 @@ Writes four content fields: `venueName`, `address`, `city`, and `country` (all p
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/editor/section-editors/__tests__/LocationEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No dedicated test file. Manual: verify each input field triggers onContentChange with the correct key.
