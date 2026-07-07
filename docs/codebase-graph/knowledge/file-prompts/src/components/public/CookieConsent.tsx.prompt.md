@@ -101,7 +101,7 @@ Render a footer-triggered cookie preferences dialog that persists analytics/mark
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/public/__tests__/CookieConsent.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 NO TESTS COVER THIS FILE. Manual verification: open any public page footer, click "Manage Cookies", toggle analytics/marketing, Save — confirm `cookie_preferences` key appears in `localStorage` with correct shape. Cancel without saving — confirm toggles revert. Refresh page — confirm saved choices are restored.

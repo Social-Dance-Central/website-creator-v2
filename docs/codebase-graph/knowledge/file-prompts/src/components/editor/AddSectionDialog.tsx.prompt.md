@@ -78,7 +78,7 @@ Render a grouped section-type picker dialog used by both the sidebar and the pre
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/editor/__tests__/AddSectionDialog.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No direct test file. Covered indirectly through EditorLayout and SectionsPanel integration tests.

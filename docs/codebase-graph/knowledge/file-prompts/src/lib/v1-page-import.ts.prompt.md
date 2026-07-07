@@ -88,6 +88,7 @@ Pure functions — no side effects.
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/panels/__tests__/AdvancedPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
 - src/lib/__tests__/v1-page-import.test.ts
 <!-- AUTO:END test-files -->

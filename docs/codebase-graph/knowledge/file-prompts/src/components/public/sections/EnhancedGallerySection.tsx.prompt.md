@@ -84,6 +84,7 @@ Lines 116-140: lightbox key handler and scroll-lock attach to `previewDoc.defaul
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/sections/__tests__/EnhancedGallerySection.branches.test.tsx
 - src/components/public/sections/__tests__/EnhancedGallerySection.extra.test.tsx
 - src/components/public/sections/__tests__/EnhancedGallerySection.test.tsx
 <!-- AUTO:END test-files -->

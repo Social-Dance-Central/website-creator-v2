@@ -80,7 +80,7 @@ Lines 104–105: the showColorPicker/showIntensityOptions booleans — adding a 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/editor/shared/__tests__/DividerSelector.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No test file covers this component. Manual verification via SectionBackgroundEditor: select each divider type, confirm preview updates, color picker appears/disappears correctly, intensity options appear only for glow/shadow, "Auto" reset fires onColorChange(undefined).

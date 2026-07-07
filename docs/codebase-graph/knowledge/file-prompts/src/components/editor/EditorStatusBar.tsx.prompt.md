@@ -77,7 +77,7 @@ Render a slim footer bar showing live save status (dot + text) and hardwired key
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/editor/__tests__/EditorStatusBar.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No dedicated test file. Covered indirectly via EditorLayout integration tests. Snapshot-test the four saveStatus states and verify dot class names if adding a test.

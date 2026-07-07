@@ -104,6 +104,7 @@ Render the editor's SEO tab with four collapsible cards: SEO score preview, sear
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/panels/__tests__/SEOPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/SEOPanel.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

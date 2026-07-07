@@ -17,11 +17,11 @@ export default defineConfig({
       include: ["src/**", "server/**"],
       exclude: ["oldeditor/**"],
       // Global lines floor — fails `test:coverage` (and therefore CI) on
-      // regression. Set ~3pts under the measured ~82.7% so routine refactors
+      // regression. Set ~3pts under the measured ~88.9% so routine refactors
       // have headroom; raise it as coverage grows. Lines only (not per-file):
       // src/** still includes some untested client files, so a per-file floor
       // would fail immediately.
-      thresholds: { lines: 79 },
+      thresholds: { lines: 85 },
     },
     // server-dist holds tsc-compiled copies of the server tests (tsc -b emits
     // them during typecheck/build); exclude it or every server test runs twice.

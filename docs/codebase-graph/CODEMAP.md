@@ -77,7 +77,6 @@
 ## Contexts
 
 - `src/contexts/EditorLanguageContext.tsx` — EditorLanguageProvider, useEditorLanguage
-- `src/contexts/PreviewViewportContext.tsx` — PreviewViewportProvider, usePreviewViewport
 
 ## Files by directory
 
@@ -103,6 +102,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - prompts.test.ts 🧪 — 165 LOC — (no exports)
 - scan.test.ts 🧪 — 365 LOC — (no exports)
 - shared-state.test.ts 🧪 — 75 LOC — (no exports)
+
+### server/__tests__/
+
+- start-all.test.ts 🧪 — 20 LOC — (no exports)
 
 ### server/shared/
 
@@ -135,6 +138,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - env.ts — 51 LOC — WebEnv, env
 
+### server/web/config/__tests__/
+
+- env.test.ts 🧪 — 90 LOC — (no exports)
+
 ### server/web/lib/
 
 - html-utils.ts — 65 LOC — escapeHtml, formatFieldValue
@@ -156,6 +163,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - auth.test.ts 🧪 — 208 LOC — (no exports)
 - authorize.test.ts 🧪 — 138 LOC — (no exports)
+- error-handler.test.ts 🧪 — 87 LOC — (no exports)
+- rate-limit.test.ts 🧪 — 129 LOC — (no exports)
+- request-id.test.ts 🧪 — 65 LOC — (no exports)
 
 ### server/web/routes/
 
@@ -179,11 +189,16 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/__tests__/
 
+- index.coverage.test.ts 🧪 — 368 LOC — (no exports)
 - index.test.ts 🧪 — 267 LOC — (no exports)
 
 ### server/worker/config/
 
 - env.ts — 17 LOC — env
+
+### server/worker/config/__tests__/
+
+- env.test.ts 🧪 — 88 LOC — (no exports)
 
 ### server/worker/jobs/
 
@@ -242,15 +257,21 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - pageRole.ts — 30 LOC — getRoleBadge
 - PageSelector.tsx — 159 LOC — PageSelector
 - PanelErrorBoundary.tsx — 28 LOC — PanelErrorBoundary
-- PreviewIframe.tsx — 165 LOC — PreviewSize, PreviewIframe
+- PreviewIframe.tsx — 172 LOC — PreviewSize, PreviewIframe
 
 ### src/components/editor/__tests__/
 
+- AddSectionDialog.test.tsx 🧪 — 98 LOC — (no exports)
 - BackupIndicator.test.tsx 🧪 — 62 LOC — (no exports)
 - BackupRecoveryDialog.test.tsx 🧪 — 163 LOC — (no exports)
 - EditorLayout.test.tsx 🧪 — 329 LOC — (no exports)
+- EditorSidebar.test.tsx 🧪 — 223 LOC — (no exports)
+- EditorStatusBar.test.tsx 🧪 — 89 LOC — (no exports)
+- EditorToolbar.test.tsx 🧪 — 235 LOC — (no exports)
 - LivePreview.test.tsx 🧪 — 234 LOC — (no exports)
 - PageSelector.test.tsx 🧪 — 108 LOC — (no exports)
+- PanelErrorBoundary.test.tsx 🧪 — 92 LOC — (no exports)
+- PreviewIframe.portal.test.tsx 🧪 — 247 LOC — (no exports)
 - PreviewIframe.test.tsx 🧪 — 77 LOC — (no exports)
 
 ### src/components/editor/panels/
@@ -282,24 +303,35 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/editor/panels/__tests__/
 
+- AdvancedPanel.coverage.test.tsx 🧪 — 424 LOC — (no exports)
 - AdvancedPanel.test.tsx 🧪 — 530 LOC — (no exports)
 - AnimationEditor.test.tsx 🧪 — 157 LOC — (no exports)
 - BlogPanel.test.tsx 🧪 — 267 LOC — (no exports)
 - BlogPostEditor.test.tsx 🧪 — 212 LOC — (no exports)
+- BrandMediaEditor.test.tsx 🧪 — 112 LOC — (no exports)
+- ColorsEditor.coverage.test.tsx 🧪 — 212 LOC — (no exports)
 - ColorsEditor.test.tsx 🧪 — 162 LOC — (no exports)
+- ContentPanel.coverage.test.tsx 🧪 — 320 LOC — (no exports)
 - ContentPanel.test.tsx 🧪 — 366 LOC — (no exports)
 - CTAEffectsEditor.test.tsx 🧪 — 130 LOC — (no exports)
 - CTAPanel.a11y.test.tsx 🧪 — 74 LOC — (no exports)
 - CTAPanel.behavior.test.tsx 🧪 — 325 LOC — (no exports)
+- CTAPanel.coverage.test.tsx 🧪 — 351 LOC — (no exports)
 - EffectsEditor.test.tsx 🧪 — 128 LOC — (no exports)
+- FooterInfoEditor.test.tsx 🧪 — 142 LOC — (no exports)
 - FooterLinksEditor.test.tsx 🧪 — 189 LOC — (no exports)
 - LanguageEditor.test.tsx 🧪 — 274 LOC — (no exports)
 - LanguageSelectorInline.test.tsx 🧪 — 149 LOC — (no exports)
 - LanguageSwitcherAppearance.test.tsx 🧪 — 157 LOC — (no exports)
 - LinkEditors.a11y.test.tsx 🧪 — 69 LOC — (no exports)
 - MediaMigrationSection.test.tsx 🧪 — 330 LOC — (no exports)
+- SectionsPanel.coverage.test.tsx 🧪 — 487 LOC — (no exports)
 - SectionsPanel.test.tsx 🧪 — 640 LOC — (no exports)
+- SEOPanel.coverage.test.tsx 🧪 — 241 LOC — (no exports)
 - SEOPanel.test.tsx 🧪 — 196 LOC — (no exports)
+- SocialLinksEditor.test.tsx 🧪 — 157 LOC — (no exports)
+- ThemesEditor.test.tsx 🧪 — 156 LOC — (no exports)
+- TypographyEditor.test.tsx 🧪 — 131 LOC — (no exports)
 
 ### src/components/editor/panels/seo/
 
@@ -344,21 +376,29 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/components/editor/section-editors/__tests__/
 
 - AttributesEditor.test.tsx 🧪 — 148 LOC — (no exports)
+- BlogSectionEditor.test.tsx 🧪 — 107 LOC — (no exports)
 - ButtonEditor.test.tsx 🧪 — 176 LOC — (no exports)
 - CountdownEditor.test.tsx 🧪 — 161 LOC — (no exports)
 - DetailsEditor.test.tsx 🧪 — 175 LOC — (no exports)
 - DownloadsEditor.test.tsx 🧪 — 161 LOC — (no exports)
 - EnhancedGalleryEditor.test.tsx 🧪 — 440 LOC — (no exports)
+- FormEditor.coverage.test.tsx 🧪 — 247 LOC — (no exports)
 - FormEditor.test.tsx 🧪 — 337 LOC — (no exports)
 - GalleryEditor.test.tsx 🧪 — 251 LOC — (no exports)
+- HeroSectionEditor.test.tsx 🧪 — 327 LOC — (no exports)
 - HighlightsEditor.test.tsx 🧪 — 159 LOC — (no exports)
+- HtmlBlockEditor.test.tsx 🧪 — 110 LOC — (no exports)
 - ImageSectionEditor.test.tsx 🧪 — 88 LOC — (no exports)
 - InfoEditor.test.tsx 🧪 — 172 LOC — (no exports)
 - LinksEditor.test.tsx 🧪 — 148 LOC — (no exports)
+- LocationEditor.test.tsx 🧪 — 102 LOC — (no exports)
 - PricingEditor.test.tsx 🧪 — 204 LOC — (no exports)
+- ScriptEditor.test.tsx 🧪 — 87 LOC — (no exports)
 - SectionEditorRegistry.test.tsx 🧪 — 120 LOC — (no exports)
+- ShortcodeEditor.test.tsx 🧪 — 99 LOC — (no exports)
 - TestimonialsEditor.test.tsx 🧪 — 186 LOC — (no exports)
 - TicketTailorEditor.test.tsx 🧪 — 112 LOC — (no exports)
+- VideoEditor.test.tsx 🧪 — 134 LOC — (no exports)
 
 ### src/components/editor/shared/
 
@@ -376,9 +416,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/components/editor/shared/__tests__/
 
 - ColorField.test.tsx 🧪 — 278 LOC — (no exports)
+- DividerSelector.test.tsx 🧪 — 192 LOC — (no exports)
 - ImageUpload.test.tsx 🧪 — 160 LOC — (no exports)
 - NavigationModeSelector.test.tsx 🧪 — 202 LOC — (no exports)
+- RichTextEditor.coverage.test.tsx 🧪 — 484 LOC — (no exports)
 - RichTextEditor.test.tsx 🧪 — 951 LOC — (no exports)
+- SectionBackgroundEditor.test.tsx 🧪 — 168 LOC — (no exports)
 - VideoUpload.test.tsx 🧪 — 161 LOC — (no exports)
 
 ### src/components/public/
@@ -396,16 +439,17 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PreviewNavContext.tsx — 26 LOC — PreviewNavigate, PreviewNavProvider, usePreviewNav
 - PublicLanding.tsx — 493 LOC — PublicLanding
 - PublicLanguageContext.tsx — 21 LOC — PublicLanguageProvider, usePublicLanguageCode
-- ScrollIndicator.tsx — 46 LOC — ScrollIndicator
 - SectionDivider.tsx — 153 LOC — SectionDivider
 - SectionPagePreview.tsx — 431 LOC — SectionPagePreview
 - SectionWrapper.tsx — 322 LOC — getBackgroundStyle, SectionWrapper
 
 ### src/components/public/__tests__/
 
+- BottomCTA.coverage.test.tsx 🧪 — 339 LOC — (no exports)
 - BottomCTA.test.tsx 🧪 — 40 LOC — (no exports)
 - CardGridRow.test.tsx 🧪 — 227 LOC — (no exports)
 - CardSpanHandle.test.tsx 🧪 — 193 LOC — (no exports)
+- CookieConsent.test.tsx 🧪 — 214 LOC — (no exports)
 - FallbackVideo.test.tsx 🧪 — 161 LOC — (no exports)
 - FloatingLanguageSwitcher.test.tsx 🧪 — 187 LOC — (no exports)
 - FooterSection.test.tsx 🧪 — 207 LOC — (no exports)
@@ -464,6 +508,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - MobileMenu.test.tsx 🧪 — 187 LOC — (no exports)
 - NavigationHeader.coverage.test.tsx 🧪 — 171 LOC — (no exports)
 - NavigationHeader.extra.test.tsx 🧪 — 236 LOC — (no exports)
+- NavigationHeader.gaps.test.tsx 🧪 — 436 LOC — (no exports)
 - NavigationHeader.test.tsx 🧪 — 178 LOC — (no exports)
 
 ### src/components/public/sections/
@@ -495,28 +540,36 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/public/sections/__tests__/
 
+- AboutSection.test.tsx 🧪 — 45 LOC — (no exports)
 - AttributesSection.test.tsx 🧪 — 130 LOC — (no exports)
 - BlogSection.test.tsx 🧪 — 269 LOC — (no exports)
+- ButtonSection.test.tsx 🧪 — 130 LOC — (no exports)
 - CountdownSection.test.tsx 🧪 — 127 LOC — (no exports)
 - DetailsSection.test.tsx 🧪 — 147 LOC — (no exports)
 - DownloadsSection.test.tsx 🧪 — 85 LOC — (no exports)
+- EnhancedGallerySection.branches.test.tsx 🧪 — 459 LOC — (no exports)
 - EnhancedGallerySection.extra.test.tsx 🧪 — 250 LOC — (no exports)
 - EnhancedGallerySection.test.tsx 🧪 — 164 LOC — (no exports)
 - FormSection.a11y.test.tsx 🧪 — 73 LOC — (no exports)
 - FormSection.behavior.test.tsx 🧪 — 273 LOC — (no exports)
 - FormSection.coverage.test.tsx 🧪 — 122 LOC — (no exports)
 - FormSection.extra.test.tsx 🧪 — 197 LOC — (no exports)
+- FormSection.gaps.test.tsx 🧪 — 232 LOC — (no exports)
 - GallerySection.test.tsx 🧪 — 124 LOC — (no exports)
 - HeroBlockSection.test.tsx 🧪 — 152 LOC — (no exports)
 - HighlightsSection.test.tsx 🧪 — 149 LOC — (no exports)
+- HtmlBlockSection.test.tsx 🧪 — 116 LOC — (no exports)
 - ImageSection.test.tsx 🧪 — 79 LOC — (no exports)
 - InfoSection.test.tsx 🧪 — 107 LOC — (no exports)
 - LinksSection.test.tsx 🧪 — 132 LOC — (no exports)
+- LocationSection.test.tsx 🧪 — 74 LOC — (no exports)
 - PricingSection.test.tsx 🧪 — 240 LOC — (no exports)
 - ScriptSection.test.tsx 🧪 — 113 LOC — (no exports)
 - SectionRenderer.extra.test.tsx 🧪 — 253 LOC — (no exports)
 - SectionRenderer.test.tsx 🧪 — 188 LOC — (no exports)
 - ShortcodeSection.test.tsx 🧪 — 146 LOC — (no exports)
+- TestimonialsSection.test.tsx 🧪 — 168 LOC — (no exports)
+- TicketTailorSection.coverage.test.tsx 🧪 — 204 LOC — (no exports)
 - TicketTailorSection.test.tsx 🧪 — 99 LOC — (no exports)
 - VideoSection.test.tsx 🧪 — 139 LOC — (no exports)
 
@@ -573,7 +626,6 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/contexts/
 
 - EditorLanguageContext.tsx — 215 LOC — EditorLanguageProvider, useEditorLanguage
-- PreviewViewportContext.tsx — 54 LOC — PreviewViewportProvider, usePreviewViewport
 
 ### src/contexts/__tests__/
 
@@ -593,6 +645,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - use-auto-backup.coverage.test.ts 🧪 — 194 LOC — (no exports)
 - use-auto-backup.test.ts 🧪 — 148 LOC — (no exports)
 - use-backup-recovery.test.ts 🧪 — 211 LOC — (no exports)
+- use-before-unload.test.ts 🧪 — 119 LOC — (no exports)
 - use-export.test.ts 🧪 — 214 LOC — (no exports)
 - use-keyboard-shortcuts.test.ts 🧪 — 136 LOC — (no exports)
 - use-page-crud.test.ts 🧪 — 298 LOC — (no exports)
@@ -731,6 +784,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - AuthCallback.test.tsx 🧪 — 44 LOC — (no exports)
 - Blog.test.tsx 🧪 — 64 LOC — (no exports)
 - BlogPost.test.tsx 🧪 — 113 LOC — (no exports)
+- DevEditorPreview.test.tsx 🧪 — 98 LOC — (no exports)
 - Edit.coverage.test.tsx 🧪 — 115 LOC — (no exports)
 - Edit.extra.test.tsx 🧪 — 158 LOC — (no exports)
 - Edit.test.tsx 🧪 — 93 LOC — (no exports)

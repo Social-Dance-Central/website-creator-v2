@@ -104,6 +104,7 @@ Bootstrap the pg-boss background worker: start a liveness HTTP server, validate 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/worker/__tests__/index.coverage.test.ts
 - server/worker/__tests__/index.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

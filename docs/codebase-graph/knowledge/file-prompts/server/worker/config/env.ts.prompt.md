@@ -77,7 +77,7 @@ Load and validate worker process environment variables at startup using workerEn
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- server/worker/config/__tests__/env.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No dedicated test file. Behavior is validated indirectly via any worker test that sets up the env correctly.

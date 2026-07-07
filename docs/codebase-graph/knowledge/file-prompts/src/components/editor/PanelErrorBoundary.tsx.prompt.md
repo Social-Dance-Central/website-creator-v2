@@ -71,7 +71,7 @@ Provide a React class error boundary that catches panel render errors and displa
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/editor/__tests__/PanelErrorBoundary.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No dedicated test file. To test: render PanelErrorBoundary with a child that throws; assert the destructive error message renders with the thrown message text.

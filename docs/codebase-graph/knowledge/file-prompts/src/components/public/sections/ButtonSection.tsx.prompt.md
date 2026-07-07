@@ -78,7 +78,7 @@ Renders a real `<a>` anchor when useCtaAnchorProps returns a non-null props obje
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/public/sections/__tests__/ButtonSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No direct test coverage. Test via SectionRenderer integration with section.type="button". Verify: (1) `<a>` rendered when useCtaAnchorProps returns non-null, (2) `<button>` rendered when it returns null, (3) correct icon for each buttonType, (4) alignment class applied, (5) variant class applied for each buttonStyle value.

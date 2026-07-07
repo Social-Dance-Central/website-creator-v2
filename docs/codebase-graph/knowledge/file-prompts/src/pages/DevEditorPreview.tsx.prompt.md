@@ -82,7 +82,7 @@ Mount EditorLayout with an in-memory sample page for DEV-only visual inspection 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/pages/__tests__/DevEditorPreview.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No tests cover this file (DEV-only harness, not part of the product surface).

@@ -159,7 +159,7 @@ Smaller category — the codebase is fairly clean:
 
 Graph-derived (from `graph.json` `importedBy` analysis, verified by grep on 2026-07-05):
 
-- [ ] **DC4 — Orphan files (nothing imports them):**
+- [x] **DC4 — Orphan files (nothing imports them):** *(deleted in coverage push round 2)*
   - `src/components/public/ScrollIndicator.tsx` (46 LOC) — superseded by `src/components/public/hero/HeroScrollIndicator.tsx`
   - `src/contexts/PreviewViewportContext.tsx` (54 LOC) — provider + hook never mounted anywhere
 - [ ] **DC5 — Dead exported symbols (confirmed unused in-module too):**
@@ -208,7 +208,7 @@ Ranked by lines saved / files touched:
 ## 8. Observability & test coverage
 
 - [PR #163] **O1:** Sentry deps (`@sentry/node`, `@sentry/react`) are installed but never initialized in `server/web`/`server/worker` — land PR #163, then consider the React client too.
-- [ ] **T1:** 6 public section renderers have no direct test file (graph: no `__tests__` importer): `AboutSection`, `ButtonSection`, `HeroBlockSection`*, `HtmlBlockSection`, `LocationSection`, `TestimonialsSection` (*HeroBlock is covered indirectly via `SectionRenderer` tests). Cross-check the intentionally-untested list from the coverage push (PR #211) and add direct tests where warranted.
+- [x] **T1:** 6 public section renderers have no direct test file (graph: no `__tests__` importer): `AboutSection`, `ButtonSection`, `HeroBlockSection`*, `HtmlBlockSection`, `LocationSection`, `TestimonialsSection` (*HeroBlock is covered indirectly via `SectionRenderer` tests). Cross-check the intentionally-untested list from the coverage push (PR #211) and add direct tests where warranted. *(done in coverage push round 2 — direct tests added for all five missing sections; HeroBlockSection already had one)*
 
 **Explicitly NOT needed (verified clean):** console.logs, eslint-disables (13, justified), file naming, `any` abuse in component props, color-picker unification (ColorField already adopted).
 

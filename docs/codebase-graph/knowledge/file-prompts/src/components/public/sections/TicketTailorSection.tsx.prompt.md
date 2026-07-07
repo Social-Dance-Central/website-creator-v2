@@ -85,6 +85,7 @@ Full-width display is NOT controlled here. TT's widget.css hardcodes the iframe 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/sections/__tests__/TicketTailorSection.coverage.test.tsx
 - src/components/public/sections/__tests__/TicketTailorSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

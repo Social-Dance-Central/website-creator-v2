@@ -168,6 +168,7 @@ Implement all Supabase data-access functions for pages, blog posts, collaborator
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/__tests__/PageSelector.test.tsx
+- src/components/editor/panels/__tests__/AdvancedPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
 - src/hooks/editor/__tests__/use-page-crud.test.ts
 - src/lib/supabase/__tests__/collaborators.test.ts

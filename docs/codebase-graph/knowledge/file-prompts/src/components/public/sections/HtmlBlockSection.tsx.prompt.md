@@ -68,7 +68,7 @@ Consumes content fields: `htmlContent` (string), `title` (string), `alignment` (
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/public/sections/__tests__/HtmlBlockSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No direct test file. Manual: add an HtmlBlock section with a `<style>` tag that sets `* { color: red }` and verify it does not bleed outside the section (shadow-DOM isolation via SafeHtml embed mode).

@@ -71,7 +71,7 @@ Render venue name and address fields with primary-color icons; no external deps.
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/public/sections/__tests__/LocationSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No dedicated test file. Exercise via: `npx vitest run src/components/public/sections/__tests__/SectionRenderer.test.tsx`

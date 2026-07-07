@@ -71,7 +71,7 @@ Provide Express 4-argument error-handling middleware that normalises thrown erro
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- server/web/middleware/__tests__/error-handler.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No dedicated test file exists. Covered indirectly via integration tests in server/web/__tests__/index.test.ts.

@@ -82,7 +82,7 @@ Lines 35–58: the conditional branch on videoType — adding a new video source
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/editor/section-editors/__tests__/VideoEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No test file covers this component. Manual verification: open a video section in the editor, switch between YouTube/Vimeo/Upload, confirm URL input placeholder changes and VideoUpload renders on "upload". Check caption field persists across type switches.

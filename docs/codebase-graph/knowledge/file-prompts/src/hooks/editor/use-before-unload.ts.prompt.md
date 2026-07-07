@@ -69,7 +69,7 @@ Lines 10–16 (subscribe callback): addEventListener is called inside the subscr
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/hooks/editor/__tests__/use-before-unload.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No test coverage. Behaviour requires a browser-like environment with window.addEventListener and BeforeUnloadEvent; add tests using jsdom and a mock EditorStoreApi that emits saveStatus changes.

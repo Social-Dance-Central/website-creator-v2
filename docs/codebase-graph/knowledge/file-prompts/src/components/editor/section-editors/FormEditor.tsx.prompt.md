@@ -90,6 +90,7 @@ Lines 220-243: multi-line clipboard paste into an option input splices lines int
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/section-editors/__tests__/FormEditor.coverage.test.tsx
 - src/components/editor/section-editors/__tests__/FormEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

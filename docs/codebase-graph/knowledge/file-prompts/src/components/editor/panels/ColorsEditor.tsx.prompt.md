@@ -74,6 +74,7 @@ Writes the following page fields (all must be exact DB column names for useEffec
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/panels/__tests__/ColorsEditor.coverage.test.tsx
 - src/components/editor/panels/__tests__/ColorsEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

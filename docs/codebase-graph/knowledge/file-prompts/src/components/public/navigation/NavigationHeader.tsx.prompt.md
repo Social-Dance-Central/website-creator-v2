@@ -106,6 +106,7 @@ navItems is built via useMemo purely from sections — no external state. Scroll
 - src/components/public/navigation/__tests__/MobileMenu.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.coverage.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.extra.test.tsx
+- src/components/public/navigation/__tests__/NavigationHeader.gaps.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

@@ -1,0 +1,118 @@
+/**
+ * Tests for src/hooks/editor/use-before-unload.ts
+ *
+ * Uses renderHook + a real createEditorStore() so we exercise the actual
+ * store subscription. The hook adds/removes a beforeunload listener based on
+ * saveStatus. We spy on window.addEventListener / removeEventListener to
+ * observe those calls, and dispatch a synthetic BeforeUnloadEvent to confirm
+ * e.preventDefault() is invoked when the store is dirty.
+ */
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { renderHook } from "@testing-library/react";
+import { act } from "react";
+import { createEditorStore } from "@/store/editor-store";
+import { useBeforeUnload } from "../use-before-unload";
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+function makeStore(initialDirty = false) {
+  return createEditorStore(
+    initialDirty ? { saveStatus: "dirty" } : { saveStatus: "clean" },
+  );
+}
+
+// ── Tests ─────────────────────────────────────────────────────────────────────
+
+describe("useBeforeUnload", () => {
+  let addSpy: ReturnType<typeof vi.spyOn>;
+  let removeSpy: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    addSpy = vi.spyOn(window, "addEventListener");
+    removeSpy = vi.spyOn(window, "removeEventListener");
+  });
+
+  afterEach(() => {
+    addSpy.mockRestore();
+    removeSpy.mockRestore();
+  });
+
+  it("does not register beforeunload when store starts clean", () => {
+    const store = makeStore(false);
+    renderHook(() => { useBeforeUnload(store); });
+    const beforeunloadCalls = addSpy.mock.calls.filter((call: unknown[]) => call[0] === "beforeunload");
+    expect(beforeunloadCalls).toHaveLength(0);
+  });
+
+  it("registers beforeunload immediately when store starts dirty", () => {
+    const store = makeStore(true);
+    renderHook(() => { useBeforeUnload(store); });
+    const beforeunloadCalls = addSpy.mock.calls.filter((call: unknown[]) => call[0] === "beforeunload");
+    expect(beforeunloadCalls.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("adds beforeunload listener when store transitions to dirty", () => {
+    const store = makeStore(false);
+    renderHook(() => { useBeforeUnload(store); });
+    addSpy.mockClear();
+
+    act(() => {
+      store.getState().markDirty();
+    });
+
+    const calls = addSpy.mock.calls.filter((call: unknown[]) => call[0] === "beforeunload");
+    expect(calls.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("removes beforeunload listener when store transitions to clean", () => {
+    const store = makeStore(true);
+    renderHook(() => { useBeforeUnload(store); });
+    removeSpy.mockClear();
+
+    act(() => {
+      store.getState().markSaved();
+    });
+
+    const calls = removeSpy.mock.calls.filter((call: unknown[]) => call[0] === "beforeunload");
+    expect(calls.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("removes beforeunload listener and unsubscribes on unmount", () => {
+    const store = makeStore(true);
+    const { unmount } = renderHook(() => { useBeforeUnload(store); });
+    removeSpy.mockClear();
+
+    unmount();
+
+    const calls = removeSpy.mock.calls.filter((call: unknown[]) => call[0] === "beforeunload");
+    expect(calls.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("calls e.preventDefault() on the beforeunload event when store is dirty", () => {
+    const store = makeStore(true);
+    renderHook(() => { useBeforeUnload(store); });
+
+    const event = new Event("beforeunload") as BeforeUnloadEvent;
+    const preventDefaultSpy = vi.spyOn(event, "preventDefault");
+
+    window.dispatchEvent(event);
+
+    expect(preventDefaultSpy).toHaveBeenCalled();
+  });
+
+  it("does NOT call e.preventDefault() on the beforeunload event when store is clean", () => {
+    const store = makeStore(false);
+    renderHook(() => { useBeforeUnload(store); });
+
+    // Transition to dirty then back to clean
+    act(() => { store.getState().markDirty(); });
+    act(() => { store.getState().markSaved(); });
+
+    const event = new Event("beforeunload") as BeforeUnloadEvent;
+    const preventDefaultSpy = vi.spyOn(event, "preventDefault");
+
+    window.dispatchEvent(event);
+
+    expect(preventDefaultSpy).not.toHaveBeenCalled();
+  });
+});

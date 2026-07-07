@@ -99,6 +99,7 @@ Define the canonical section-type registry (enum, config list, category map) tha
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/__tests__/AddSectionDialog.test.tsx
 - src/components/editor/section-editors/__tests__/SectionEditorRegistry.test.tsx
 - src/components/public/sections/__tests__/HeroBlockSection.test.tsx
 - src/components/public/sections/__tests__/SectionRenderer.extra.test.tsx

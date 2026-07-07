@@ -79,7 +79,7 @@ Lines 27 (alignment defaulting): the conditional only checks "none"|"left"|"righ
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/editor/section-editors/__tests__/HtmlBlockEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No dedicated test file. Manual: open the editor panel for an html-block section, paste an iframe embed, confirm alignment radio changes propagate, confirm the security warning banner is visible.

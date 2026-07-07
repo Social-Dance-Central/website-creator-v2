@@ -78,7 +78,7 @@ Line 25: alignment fallback — the ternary only whitelists "none", "left", "rig
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/editor/section-editors/__tests__/ShortcodeEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No test file covers this component. Manual verification: open a shortcode section in the editor, paste embed HTML, confirm onContentChange fires with `{ shortcodeContent }`, and toggle alignment radios to confirm `{ shortcodeAlignment }` updates.

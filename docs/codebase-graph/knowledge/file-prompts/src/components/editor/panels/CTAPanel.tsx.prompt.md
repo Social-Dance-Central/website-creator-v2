@@ -107,6 +107,7 @@ Lines 111–114: `hasSecondaryCta` is computed by checking whether any of three 
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/panels/__tests__/CTAPanel.a11y.test.tsx
 - src/components/editor/panels/__tests__/CTAPanel.behavior.test.tsx
+- src/components/editor/panels/__tests__/CTAPanel.coverage.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 `npx vitest run src/components/editor/panels/__tests__/CTAPanel.a11y.test.tsx src/components/editor/panels/__tests__/CTAPanel.behavior.test.tsx`

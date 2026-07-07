@@ -92,6 +92,7 @@ Render an editor panel that adds, removes, and updates page.social_links entries
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/panels/__tests__/LinkEditors.a11y.test.tsx
+- src/components/editor/panels/__tests__/SocialLinksEditor.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - Test file: `src/components/editor/panels/__tests__/LinkEditors.a11y.test.tsx`
