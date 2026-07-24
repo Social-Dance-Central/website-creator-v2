@@ -118,6 +118,8 @@ export const pageSchema = z.object({
   business_website: z.string().optional(),
   /** When false, hides the "Powered by Social Dance Central" footer badge. Defaults to shown. */
   show_footer_branding: z.boolean().optional(),
+  /** Explicit footer text color. When unset, footer text auto-contrasts against the footer background. */
+  color_footer_text: z.string().optional(),
 
   // SEO
   seo_title: z.string().optional(),

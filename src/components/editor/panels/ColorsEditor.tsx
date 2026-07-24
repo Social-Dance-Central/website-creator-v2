@@ -53,6 +53,7 @@ export function ColorsEditor({ page, storeApi }: ColorsEditorProps) {
           <ColorField id="color_nav" label="Nav Background" value={page.color_nav} defaultValue="#ffffff" onChange={(v) => { up("color_nav", v); }} />
           <ColorField id="color_nav_text" label="Nav Text" value={page.color_nav_text} defaultValue="#111827" onChange={(v) => { up("color_nav_text", v); }} />
           <ColorField id="color_footer" label="Footer Background" value={page.color_footer} defaultValue="#1f2937" onChange={(v) => { up("color_footer", v); }} />
+          <ColorField id="color_footer_text" label="Footer Text" value={page.color_footer_text} defaultValue="#ffffff" onChange={(v) => { up("color_footer_text", v); }} />
           <ColorField id="color_border" label="Border" value={page.color_border} defaultValue="#e5e7eb" onChange={(v) => { up("color_border", v); }} />
         </div>
       </div>

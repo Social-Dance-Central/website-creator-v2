@@ -303,6 +303,8 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     business_address: settingsJsonb["business_address"] as string | undefined,
     business_website: settingsJsonb["business_website"] as string | undefined,
     show_footer_branding: settingsJsonb["show_footer_branding"] as boolean | undefined,
+    // Optional explicit footer text color; when unset the footer auto-contrasts.
+    color_footer_text: settingsJsonb["color_footer_text"] as string | undefined,
 
     // Language
     default_language: page.default_locale,
