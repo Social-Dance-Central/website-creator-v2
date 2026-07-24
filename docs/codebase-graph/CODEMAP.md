@@ -128,7 +128,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/web/
 
-- index.ts — 108 LOC — (no exports)
+- index.ts — 113 LOC — (no exports)
 
 ### server/web/__tests__/
 
