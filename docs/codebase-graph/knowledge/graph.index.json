@@ -17,7 +17,7 @@
       "scopes": [
         "src/components/public/"
       ],
-      "node_count": 230,
+      "node_count": 231,
       "edge_count": 590
     },
     {
@@ -69,7 +69,7 @@
       "api_endpoint": 13,
       "class": 2,
       "file": 523,
-      "function": 695
+      "function": 696
     },
     "edges_by_relationship": {
       "calls": 1266,

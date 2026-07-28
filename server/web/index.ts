@@ -22,8 +22,11 @@ app.use(helmet({
   contentSecurityPolicy: isDev ? false : {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "https://cdn.tickettailor.com"],
-      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+      // cdn.trustindex.io: Trustindex Google-Reviews widget pasted into a Script
+      // section — its loader.js runs, appends per-widget data scripts, and injects
+      // a remote <link rel=stylesheet>, so it needs both script-src and style-src.
+      scriptSrc: ["'self'", "https://cdn.tickettailor.com", "https://cdn.trustindex.io"],
+      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdn.trustindex.io"],
       fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
       imgSrc: ["'self'", "https:", "data:"],
       mediaSrc: ["'self'", "https:", "data:", "blob:"],
@@ -34,6 +37,8 @@ app.use(helmet({
         // (src/lib/media-upload.ts → tryR2Upload). Without this the browser blocks
         // the PUT and uploads silently fall back to Supabase Storage.
         "https://*.r2.cloudflarestorage.com",
+        // Trustindex reviews widget may fetch assets/data via XHR/fetch.
+        "https://cdn.trustindex.io",
       ],
       // Keep in sync with ALLOWED_IFRAME_HOSTS in src/lib/sanitize.ts
       frameSrc: [

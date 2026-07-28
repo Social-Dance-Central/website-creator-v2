@@ -6,7 +6,7 @@
   "path": "src/components/public/FooterSection.tsx",
   "purpose": "Render the page footer with business info, social links, internal/external footer links, optional language switcher slot, and a conditional 'Powered by' branding bar.",
   "confidence": "verified",
-  "reviewed_hash": "6403194a1998",
+  "reviewed_hash": "0944581ea140",
   "symbols": {
     "FooterSection": {
       "purpose": "verified",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/FooterSection.tsx" language="tsx" loc="228" blast_radius="medium" current_hash="6403194a1998" review_status="verified">
+<file_context path="src/components/public/FooterSection.tsx" language="tsx" loc="265" blast_radius="medium" current_hash="0944581ea140" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -36,7 +36,8 @@ Render the page footer with business info, social links, internal/external foote
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] getSocialIcon (line 26) — verified [verified]
-- [fn] FooterSection (line 72, exported) — verified [verified]
+- [fn] isDarkColor (line 78) — Whether a resolved CSS color (hex `#rrggbb`/`#rgb` or `hsl(h s% l%)`, as produced by `toCSS`) reads as dark, so footer text can auto-contrast. [docstring]
+- [fn] FooterSection (line 94, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 

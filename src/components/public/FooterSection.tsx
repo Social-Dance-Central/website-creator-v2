@@ -69,6 +69,28 @@ function getSocialIcon(platform: string) {
   }
 }
 
+/**
+ * Whether a resolved CSS color (hex `#rrggbb`/`#rgb` or `hsl(h s% l%)`, as
+ * produced by `toCSS`) reads as dark, so footer text can auto-contrast. Falls
+ * back to `false` (treat as light) for any unrecognized format, preserving the
+ * previous token-driven colors.
+ */
+function isDarkColor(css: string): boolean {
+  const c = (css || "").trim();
+  if (c.startsWith("#")) {
+    let h = c.slice(1);
+    if (h.length === 3) h = h.split("").map((x) => x + x).join("");
+    if (h.length !== 6) return false;
+    const r = parseInt(h.slice(0, 2), 16);
+    const g = parseInt(h.slice(2, 4), 16);
+    const b = parseInt(h.slice(4, 6), 16);
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.55;
+  }
+  const hsl = c.match(/hsl\(\s*[\d.]+\s+[\d.]+%\s+([\d.]+)%/i);
+  if (hsl) return parseFloat(hsl[1] ?? "100") < 55;
+  return false;
+}
+
 export function FooterSection({
   page,
   effectiveColorFooterBg,
@@ -82,6 +104,21 @@ export function FooterSection({
   onPreviewNavigate,
   languageSwitcher,
 }: FooterSectionProps) {
+  // Footer text color: an explicit user-chosen `color_footer_text` wins;
+  // otherwise auto-contrast against the (often dark) footer background so text
+  // stays legible without a dedicated token.
+  const explicitFooterText = page.color_footer_text?.trim();
+  const footerIsDark = isDarkColor(effectiveColorFooterBg);
+  const footerHeadingColor = explicitFooterText || (footerIsDark ? "#ffffff" : effectiveColorText);
+  const footerBodyColor = explicitFooterText || (footerIsDark ? "rgba(255,255,255,0.82)" : effectiveColorSecondaryText);
+  const footerLinkColor = explicitFooterText || (footerIsDark ? "#ffffff" : effectiveColorLink);
+  const footerIconColor = explicitFooterText || (footerIsDark ? "#ffffff" : effectiveColorPrimary);
+  const footerIconBg = explicitFooterText
+    ? `${explicitFooterText}26`
+    : footerIsDark
+      ? "rgba(255,255,255,0.14)"
+      : `${effectiveColorPrimary}26`;
+
   return (
     <footer
       className="border-t py-12"
@@ -96,17 +133,17 @@ export function FooterSection({
           <div>
             <h3
               className="font-bold text-lg mb-4"
-              style={{ fontFamily: `'${fontHeading}', system-ui, sans-serif`, color: effectiveColorText }}
+              style={{ fontFamily: `'${fontHeading}', system-ui, sans-serif`, color: footerHeadingColor }}
             >
               {page.business_name ?? toPlainText(page.title)}
             </h3>
             {page.business_description && (
-              <p style={{ color: effectiveColorSecondaryText }} className="mb-4">
+              <p style={{ color: footerBodyColor}} className="mb-4">
                 {page.business_description}
               </p>
             )}
           </div>
-          <div className="space-y-2 text-sm" style={{ color: effectiveColorSecondaryText }}>
+          <div className="space-y-2 text-sm" style={{ color: footerBodyColor}}>
             {page.business_address && <p>{page.business_address}</p>}
             {page.business_email && <p>{page.business_email}</p>}
             {page.business_phone && <p>{page.business_phone}</p>}
@@ -116,7 +153,7 @@ export function FooterSection({
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:underline"
-                style={{ color: effectiveColorLink }}
+                style={{ color: footerLinkColor }}
               >
                 {page.business_website}
               </a>
@@ -138,8 +175,8 @@ export function FooterSection({
                   rel="noopener noreferrer"
                   className="p-3 rounded-full transition-colors hover:opacity-80"
                   style={{
-                    backgroundColor: `${effectiveColorPrimary}26`,
-                    color: effectiveColorPrimary,
+                    backgroundColor: footerIconBg,
+                    color: footerIconColor,
                   }}
                   aria-label={link.platform}
                 >
@@ -170,7 +207,7 @@ export function FooterSection({
                     href={`/${link.target}`}
                     onClick={handleClick}
                     className="text-sm hover:underline transition-colors"
-                    style={{ color: effectiveColorSecondaryText }}
+                    style={{ color: footerBodyColor}}
                   >
                     {link.label}
                   </a>
@@ -184,7 +221,7 @@ export function FooterSection({
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-sm hover:underline transition-colors"
-                  style={{ color: effectiveColorSecondaryText }}
+                  style={{ color: footerBodyColor}}
                 >
                   {link.label}
                 </a>
@@ -201,7 +238,7 @@ export function FooterSection({
         {/* Bottom bar */}
         <div
           className="flex flex-col md:flex-row justify-between items-center gap-4 pt-8 border-t text-sm"
-          style={{ borderColor: effectiveColorBorder, color: effectiveColorSecondaryText }}
+          style={{ borderColor: effectiveColorBorder, color: footerBodyColor}}
         >
           <p>© {new Date().getFullYear()} {page.business_name ?? toPlainText(page.title)}</p>
           {page.show_footer_branding !== false && (
@@ -210,7 +247,7 @@ export function FooterSection({
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-2 hover:opacity-80 transition-opacity"
-              style={{ color: effectiveColorSecondaryText }}
+              style={{ color: footerBodyColor}}
             >
               <img
                 src="/branding/sdc-symbol.png"
