@@ -6,7 +6,7 @@
   "path": "server/web/index.ts",
   "purpose": "Bootstrap the Express server with ordered security, routing, and SPA-fallback middleware, then start listening.",
   "confidence": "verified",
-  "reviewed_hash": "68d182461628",
+  "reviewed_hash": "679598a3b0d2",
   "symbols": {
     "start": {
       "purpose": "fn",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/index.ts" language="ts" loc="113" blast_radius="low" current_hash="68d182461628" review_status="verified">
+<file_context path="server/web/index.ts" language="ts" loc="86" blast_radius="low" current_hash="679598a3b0d2" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -32,7 +32,7 @@ No tests cover this file directly (integration/e2e would be required). Prod CSP 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] start (line 81) — fn [verified]
+- [fn] start (line 54) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
 
