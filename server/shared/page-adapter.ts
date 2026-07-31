@@ -74,7 +74,12 @@ export interface RpcSettingsRow {
 
 export interface RpcSectionEntry {
   section: DbSection;
-  translations: Array<{ locale: string; content: Record<string, unknown> }>;
+  translations: Array<{
+    locale: string;
+    content: Record<string, unknown>;
+    label?: string | null;
+    description?: string | null;
+  }>;
 }
 
 export interface RpcTranslationRow {
@@ -165,12 +170,20 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
 // RPC response → App Page
 // ---------------------------------------------------------------------------
 
+interface TranslationSectionEntry {
+  label?: string;
+  description?: string;
+  content?: Record<string, unknown>;
+}
+
 interface Translation {
   title?: string;
   tagline?: string;
   location_text?: string;
   seo_title?: string;
   seo_description?: string;
+  sections?: Record<string, TranslationSectionEntry>;
+  [key: string]: unknown;
 }
 
 export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> {
@@ -179,17 +192,33 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
   const heroContent: Record<string, unknown> = page.hero_content;
   const settingsJsonb: Record<string, unknown> = settings?.settings ?? {};
 
-  // Build translation record keyed by locale
+  // Build translation record keyed by locale.
+  // Page-level: every field packed into hero_content on save comes back (spread),
+  // with SEO restored from the dedicated meta columns. Symmetric with the save
+  // side (appPageToDbWrites) so all translatable page fields round-trip.
   const translationsRecord: Record<string, Translation> = {};
   for (const t of translations) {
     const heroFields = t.hero_content ?? {};
     translationsRecord[t.locale] = {
-      title: (heroFields["title"] as string | undefined) ?? undefined,
-      tagline: (heroFields["tagline"] as string | undefined) ?? undefined,
-      location_text: (heroFields["location_text"] as string | undefined) ?? undefined,
+      ...heroFields,
       seo_title: t.meta_title ?? undefined,
       seo_description: t.meta_description ?? undefined,
     };
+  }
+  // Section-level: fold each section's per-locale override into
+  // translations[locale].sections[sectionId] — the shape the editor writes and
+  // the public renderer merges. A locale with only section overrides (no
+  // page_translations row) still gets a bucket here.
+  for (const entry of sections) {
+    for (const st of entry.translations) {
+      const bucket = (translationsRecord[st.locale] ??= {});
+      const sectionsMap = (bucket.sections ??= {});
+      sectionsMap[entry.section.id] = {
+        content: st.content,
+        label: st.label ?? undefined,
+        description: st.description ?? undefined,
+      };
+    }
   }
 
   const appPage: Record<string, unknown> = {

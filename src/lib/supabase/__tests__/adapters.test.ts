@@ -770,3 +770,119 @@ describe("edge cases", () => {
     expect(section?.card_style).toBe("borderless");
   });
 });
+
+// ---------------------------------------------------------------------------
+// Per-language content: appPageToDbWrites → rpcResponseToAppPage round-trip.
+// Guards the multi-language persistence gap: translations must serialize into the
+// p_translations payload on save AND fold back onto page.translations on load.
+// ---------------------------------------------------------------------------
+
+describe("translations write→read round-trip", () => {
+  function makeAppPageWithTranslations(): Parameters<typeof appPageToDbWrites>[0] {
+    return {
+      id: "page-1",
+      slug: "multi-lang",
+      status: "draft",
+      sections: [
+        {
+          id: "sect-1",
+          type: "about",
+          label: "About",
+          show: true,
+          sort_order: 0,
+          layout: "card",
+          content: { bio: "Hello" },
+        },
+      ],
+      translations: {
+        es: {
+          title: "Título ES",
+          tagline: "Lema ES",
+          main_cta_label: "Reservar",
+          seo_title: "SEO ES",
+          seo_description: "Desc ES",
+          sections: {
+            "sect-1": {
+              label: "Acerca",
+              description: "Descripción",
+              content: { bio: "Hola" },
+            },
+          },
+        },
+      },
+    } as Parameters<typeof appPageToDbWrites>[0];
+  }
+
+  it("serializes page + section translations into the p_translations payload", () => {
+    const { translations } = appPageToDbWrites(makeAppPageWithTranslations());
+
+    expect(translations.page).toHaveLength(1);
+    expect(translations.page[0]).toMatchObject({
+      locale: "es",
+      meta_title: "SEO ES",
+      meta_description: "Desc ES",
+    });
+    // Page-level non-SEO fields live in hero_content; SEO goes to the columns,
+    // and `sections` must NOT leak into hero_content.
+    expect(translations.page[0].hero_content).toMatchObject({
+      title: "Título ES",
+      tagline: "Lema ES",
+      main_cta_label: "Reservar",
+    });
+    const heroContent = translations.page[0].hero_content as Record<string, unknown>;
+    expect(heroContent.seo_title).toBeUndefined();
+    expect(heroContent.sections).toBeUndefined();
+
+    expect(translations.sections).toHaveLength(1);
+    expect(translations.sections[0]).toEqual({
+      section_id: "sect-1",
+      locale: "es",
+      content: { bio: "Hola" },
+      label: "Acerca",
+      description: "Descripción",
+    });
+  });
+
+  it("recovers all translated content through rpcResponseToAppPage", () => {
+    const { translations } = appPageToDbWrites(makeAppPageWithTranslations());
+
+    // Synthesize the get_full_page read shape from exactly what save produced.
+    const rpc: RpcFullPage = {
+      ...makeRpcFullPage([
+        {
+          section: makeDbSection({ id: "sect-1", content: { bio: "Hello" } }),
+          translations: translations.sections
+            .filter((s) => s.section_id === "sect-1")
+            .map((s) => ({
+              locale: s.locale as string,
+              content: s.content as Record<string, unknown>,
+              label: s.label as string | null,
+              description: s.description as string | null,
+            })),
+        },
+      ]),
+      translations: translations.page.map((p) => ({
+        locale: p.locale as string,
+        hero_content: p.hero_content as Record<string, unknown>,
+        meta_title: p.meta_title as string | null,
+        meta_description: p.meta_description as string | null,
+      })),
+    };
+
+    const page = rpcResponseToAppPage(rpc);
+    const es = page.translations?.["es"];
+    expect(es).toBeDefined();
+    expect(es?.title).toBe("Título ES");
+    expect(es?.tagline).toBe("Lema ES");
+    // Non-standard translatable page field round-trips via the hero_content spread.
+    expect(es?.main_cta_label).toBe("Reservar");
+    expect(es?.seo_title).toBe("SEO ES");
+    expect(es?.seo_description).toBe("Desc ES");
+    // Section-level override folded back under sections[sectionId].
+    expect(es?.sections?.["sect-1"]).toEqual({
+      content: { bio: "Hola" },
+      label: "Acerca",
+      description: "Descripción",
+    });
+  });
+});
