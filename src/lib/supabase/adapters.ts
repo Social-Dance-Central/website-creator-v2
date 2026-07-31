@@ -134,6 +134,12 @@ interface PageDbWrites {
   page: Record<string, unknown>;
   settings: Record<string, unknown>;
   sections: DbSectionForSave[];
+  // Per-language content for save_full_page's p_translations arg (full-replace).
+  // `page` rows target page_translations, `sections` rows target section_translations.
+  translations: {
+    page: Array<Record<string, unknown>>;
+    sections: Array<Record<string, unknown>>;
+  };
 }
 
 export function appPageToDbWrites(appPage: Page): PageDbWrites {
@@ -189,6 +195,46 @@ export function appPageToDbWrites(appPage: Page): PageDbWrites {
     }
   }
 
+  // Pack per-language translations for save_full_page's p_translations arg.
+  // Symmetric with the read side (rpcResponseToAppPage): every page-level field
+  // is stored in hero_content jsonb (SEO routed to the dedicated meta columns),
+  // and each section override becomes one row per (section, locale). We serialize
+  // whatever the editor stored — no fixed field list — so new translatable fields
+  // round-trip automatically. Mirrors import_full_page's INSERT column shapes.
+  const pageTranslations: Array<Record<string, unknown>> = [];
+  const sectionTranslations: Array<Record<string, unknown>> = [];
+  const translations = (appPage.translations ?? {}) as Record<
+    string,
+    {
+      sections?: Record<
+        string,
+        { label?: string; description?: string; content?: Record<string, unknown> }
+      >;
+      seo_title?: string;
+      seo_description?: string;
+      [key: string]: unknown;
+    }
+  >;
+  for (const [locale, translation] of Object.entries(translations)) {
+    const { sections: sectionOverrides, seo_title, seo_description, ...heroContentFields } =
+      translation;
+    pageTranslations.push({
+      locale,
+      hero_content: heroContentFields,
+      meta_title: seo_title ?? null,
+      meta_description: seo_description ?? null,
+    });
+    for (const [sectionId, entry] of Object.entries(sectionOverrides ?? {})) {
+      sectionTranslations.push({
+        section_id: sectionId,
+        locale,
+        content: entry.content ?? {},
+        label: entry.label ?? null,
+        description: entry.description ?? null,
+      });
+    }
+  }
+
   return {
     page: {
       slug: appPage.slug,
@@ -217,5 +263,6 @@ export function appPageToDbWrites(appPage: Page): PageDbWrites {
       settings: settingsJsonb,
     },
     sections: (appPage.sections ?? []).map((s) => appSectionToDb(s)),
+    translations: { page: pageTranslations, sections: sectionTranslations },
   };
 }

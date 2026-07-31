@@ -6,7 +6,7 @@
   "path": "server/shared/page-adapter.ts",
   "purpose": "Transform raw Supabase DB rows (RpcFullPage shape) into app Page/Section plain objects, serving as the single shared adapter for both the editor and the export worker.",
   "confidence": "verified",
-  "reviewed_hash": "500bb548a990",
+  "reviewed_hash": "87f1adb6bc58",
   "symbols": {
     "DbSection": {
       "purpose": "Raw DB section row shape as returned by Supabase.",
@@ -33,7 +33,7 @@
       "confidence": "verified"
     },
     "RpcSectionEntry": {
-      "purpose": "Single section entry with its per-locale content translations.",
+      "purpose": "Single section entry with its per-locale content/label/description translations.",
       "confidence": "verified"
     },
     "RpcSettingsRow": {
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-adapter.ts" language="ts" loc="344" blast_radius="high" current_hash="500bb548a990" review_status="verified">
+<file_context path="server/shared/page-adapter.ts" language="ts" loc="373" blast_radius="high" current_hash="87f1adb6bc58" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -64,8 +64,8 @@ This file is intentionally loosely typed (returns `Record<string, unknown>`) so 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] dbSectionToApp (line 103, exported) — Convert a DbSection row to a flat app Section plain object, resolving bg_type/bg_value into typed background fields. [verified]
-- [fn] rpcResponseToAppPage (line 176, exported) — Convert a full RpcFullPage response to a flat app Page plain object including all hero, settings, color, and CTA fields. [verified]
+- [fn] dbSectionToApp (line 108, exported) — Convert a DbSection row to a flat app Section plain object, resolving bg_type/bg_value into typed background fields. [verified]
+- [fn] rpcResponseToAppPage (line 189, exported) — Convert a full RpcFullPage response to a flat app Page plain object including all hero, settings, color, and CTA fields. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -99,6 +99,7 @@ This file is intentionally loosely typed (returns `Record<string, unknown>`) so 
 - `undefined` values are stripped from the output objects via `Object.fromEntries(Object.entries(...).filter(...))` — no `delete` calls. This keeps downstream Zod validators from seeing extra `undefined` keys.
 - Color token keys are spread from `COLOR_DB_KEYS` (imported from `server/shared/color-tokens.ts`) — adding a new color token requires updating that shared registry, not this file directly.
 - The module uses `.js` extension on the `color-tokens` import (`COLOR_DB_KEYS from "./color-tokens.js"`) for compatibility with the server tsc ESM build.
+- Translations round-trip: page-level per-locale fields are rebuilt by spreading `hero_content` wholesale (plus SEO from the `meta_title`/`meta_description` columns), and section-level overrides are folded from `sections[].translations` into `translations[locale].sections[sectionId]` ({content, label, description}). This is the mirror of `appPageToDbWrites` in `src/lib/supabase/adapters.ts` (which packs the same shape for `save_full_page`'s `p_translations`) — the two must stay symmetric or per-language content silently drops on save/reload.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -115,7 +116,7 @@ This file is intentionally loosely typed (returns `Record<string, unknown>`) so 
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-The AUTO test-files span shows `src/components/public/hero/__tests__/hero-text-colors.test.tsx` as the only file currently importing this adapter indirectly. No dedicated adapter unit test exists. When adding new field mappings, add a direct unit test that feeds a synthetic `RpcFullPage` fixture and asserts the output object contains the expected keys and values.
+`src/lib/supabase/__tests__/adapters.test.ts` drives this adapter via the editor wrappers, including a `translations write→read round-trip` suite that runs `appPageToDbWrites` → synthesizes the `RpcFullPage` read shape → `rpcResponseToAppPage` and asserts page-level + section-level translations survive. When adding new field mappings, extend that round-trip fixture (feed a synthetic `RpcFullPage` and assert the output keys/values).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

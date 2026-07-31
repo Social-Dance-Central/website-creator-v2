@@ -1,5 +1,41 @@
 import "@testing-library/jest-dom/vitest";
 
+// Web Storage polyfill for DOM tests. jsdom normally supplies window.localStorage,
+// but on Node 22+ a broken experimental `localStorage` global (unusable without
+// `--localstorage-file`) shadows it, leaving `localStorage`/`window.localStorage`
+// undefined — every test touching storage then throws "Cannot read properties of
+// undefined". The project targets Node 20 (where jsdom's storage works), so this
+// only activates on newer local Node versions and is a no-op in CI. Guarded on a
+// DOM environment (window present) so // @vitest-environment node tests skip it.
+if (typeof globalThis.window !== "undefined" && typeof globalThis.localStorage === "undefined") {
+  class MemoryStorage implements Storage {
+    private store = new Map<string, string>();
+    get length(): number {
+      return this.store.size;
+    }
+    clear(): void {
+      this.store.clear();
+    }
+    getItem(key: string): string | null {
+      return this.store.has(key) ? (this.store.get(key) as string) : null;
+    }
+    key(index: number): string | null {
+      return Array.from(this.store.keys())[index] ?? null;
+    }
+    removeItem(key: string): void {
+      this.store.delete(key);
+    }
+    setItem(key: string, value: string): void {
+      this.store.set(key, value);
+    }
+  }
+  for (const name of ["localStorage", "sessionStorage"] as const) {
+    const storage = new MemoryStorage();
+    Object.defineProperty(globalThis, name, { value: storage, configurable: true, writable: true });
+    Object.defineProperty(globalThis.window, name, { value: storage, configurable: true, writable: true });
+  }
+}
+
 // base-ui Switch (and other pointer-aware components) call `new PointerEvent()`
 // internally when handling clicks. jsdom doesn't provide PointerEvent, so we
 // shim it so Switch tests don't throw "PointerEvent is not defined".

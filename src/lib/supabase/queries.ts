@@ -225,13 +225,14 @@ export async function fetchPage(pageId: string): Promise<Page | null> {
 
 export async function savePage(page: Page): Promise<boolean> {
   const supabase = getSupabaseClient();
-  const { page: pagePayload, settings, sections } = appPageToDbWrites(page);
+  const { page: pagePayload, settings, sections, translations } = appPageToDbWrites(page);
 
   const { error } = await supabase.rpc("save_full_page", {
     p_page_id: page.id,
     p_page: pagePayload,
     p_settings: settings,
     p_sections: sections,
+    p_translations: translations,
   });
 
   if (error) {
