@@ -11,17 +11,25 @@ import { SERPPreview } from "./SERPPreview";
 import { SEOScore } from "./SEOScore";
 import { KeywordAnalysis } from "./KeywordAnalysis";
 import { SEOChecklist } from "./SEOChecklist";
+import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import type { Page } from "@/types";
 
 type ChecklistItem = { label: string; status: "pass" | "fail" | "warning"; hint?: string };
 
 export function SEOScorePanel({ page }: { page: Page }) {
+  // Score/preview the text for the language currently being edited (not just the
+  // default) so the SERP preview and keyword analysis reflect what the visitor
+  // will actually see in that language.
+  const { currentLanguage, getTranslatedValue } = useEditorLanguage();
+
   const analysis = useMemo(() => {
+    const tv = (field: Parameters<typeof getTranslatedValue>[1]) =>
+      getTranslatedValue(page, field) as string | undefined;
     const keyword = (page.focus_keyword ?? "").toLowerCase();
-    const title = page.seo_title ?? page.title ?? "";
-    const description = page.seo_description ?? "";
-    const heroTitle = page.title ?? "";
-    const tagline = page.tagline ?? "";
+    const title = tv("seo_title") ?? tv("title") ?? "";
+    const description = tv("seo_description") ?? "";
+    const heroTitle = tv("title") ?? "";
+    const tagline = tv("tagline") ?? "";
 
     const occurrences = {
       title: keyword ? title.toLowerCase().includes(keyword) : false,
@@ -117,7 +125,9 @@ export function SEOScorePanel({ page }: { page: Page }) {
       totalScore,
       checklist,
     };
-  }, [page]);
+    // currentLanguage is a dep so the analysis recomputes when the editing
+    // language changes even though getTranslatedValue's identity also tracks it.
+  }, [page, currentLanguage, getTranslatedValue]);
 
   return (
     <div className="space-y-4">

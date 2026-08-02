@@ -30,8 +30,31 @@ interface EditorLanguageContextType {
   setLanguage: (lang: string) => void;
   getTranslatedValue: (page: Page, field: TranslationKey) => unknown;
   getTranslatedSectionContent: (page: Page, sectionId: string, field: string) => unknown;
+  /**
+   * Read a section's translatable top-level text field (its title/`label` or
+   * subtitle/`description`) for the current language, falling back to the
+   * default. These live on the section root — NOT inside `content` — so they
+   * need their own accessor separate from `getTranslatedSectionContent`.
+   */
+  getTranslatedSectionField: (
+    page: Page,
+    sectionId: string,
+    field: "label" | "description",
+  ) => string | undefined;
   updateTranslation: (page: Page, field: TranslationKey, value: unknown) => Page;
   updateSectionTranslation: (page: Page, sectionId: string, field: string, value: unknown) => Page;
+  /**
+   * Write a section's translatable top-level text field (`label`/`description`).
+   * On the default language it updates the section root; otherwise it writes the
+   * per-language override at `translations[lang].sections[id][field]` (top-level,
+   * matching the public renderer's merge shape). Returns a new Page.
+   */
+  updateSectionField: (
+    page: Page,
+    sectionId: string,
+    field: "label" | "description",
+    value: string,
+  ) => Page;
   /**
    * Seed the current (non-default) language with every translatable page field and
    * each section's label/description/content copied from the default language.
@@ -96,6 +119,26 @@ export function EditorLanguageProvider({
     [currentLanguage, isDefaultLanguage],
   );
 
+  const getTranslatedSectionField = useCallback(
+    (page: Page, sectionId: string, field: "label" | "description"): string | undefined => {
+      const section = page.sections?.find((s) => s.id === sectionId);
+      if (!section) return undefined;
+
+      if (isDefaultLanguage) {
+        return section[field] ?? undefined;
+      }
+
+      const sectionTranslation = page.translations?.[currentLanguage]?.sections?.[sectionId];
+      const translated = sectionTranslation?.[field];
+      if (translated !== undefined) {
+        return translated;
+      }
+      // Fallback to default
+      return section[field] ?? undefined;
+    },
+    [currentLanguage, isDefaultLanguage],
+  );
+
   const updateTranslation = useCallback(
     (page: Page, field: TranslationKey, value: unknown): Page => {
       if (isDefaultLanguage) {
@@ -132,6 +175,32 @@ export function EditorLanguageProvider({
 
       sectionContent[field] = value;
       sectionEntry.content = sectionContent;
+      sectionsTranslation[sectionId] = sectionEntry;
+      langTranslation.sections = sectionsTranslation;
+      translations[currentLanguage] = langTranslation;
+
+      return { ...page, translations };
+    },
+    [currentLanguage, isDefaultLanguage],
+  );
+
+  const updateSectionField = useCallback(
+    (page: Page, sectionId: string, field: "label" | "description", value: string): Page => {
+      if (isDefaultLanguage) {
+        const sections = page.sections?.map((s) =>
+          s.id === sectionId ? { ...s, [field]: value } : s,
+        );
+        return { ...page, sections };
+      }
+
+      const translations = { ...(page.translations ?? {}) };
+      const langTranslation = { ...(translations[currentLanguage] ?? {}) };
+      const sectionsTranslation = { ...(langTranslation.sections ?? {}) };
+      const sectionEntry = { ...(sectionsTranslation[sectionId] ?? {}) };
+
+      // label/description are top-level on the section translation (siblings of
+      // `content`), matching translationSchema + the public renderer's merge.
+      sectionEntry[field] = value;
       sectionsTranslation[sectionId] = sectionEntry;
       langTranslation.sections = sectionsTranslation;
       translations[currentLanguage] = langTranslation;
@@ -181,8 +250,10 @@ export function EditorLanguageProvider({
       setLanguage,
       getTranslatedValue,
       getTranslatedSectionContent,
+      getTranslatedSectionField,
       updateTranslation,
       updateSectionTranslation,
+      updateSectionField,
       copyFromDefault,
     }),
     [
@@ -191,8 +262,10 @@ export function EditorLanguageProvider({
       setLanguage,
       getTranslatedValue,
       getTranslatedSectionContent,
+      getTranslatedSectionField,
       updateTranslation,
       updateSectionTranslation,
+      updateSectionField,
       copyFromDefault,
     ],
   );
