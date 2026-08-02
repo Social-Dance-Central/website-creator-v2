@@ -6,7 +6,7 @@
   "path": "src/contexts/EditorLanguageContext.tsx",
   "purpose": "Provide editor-side translation state and pure page-mutation helpers for reading and writing per-language content.",
   "confidence": "verified",
-  "reviewed_hash": "88c7d4fd5cb6",
+  "reviewed_hash": "3ab4b16b32a0",
   "symbols": {
     "EditorLanguageProvider": {
       "purpose": "Context provider holding current editor language and memoised mutation callbacks; no localStorage persistence.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/contexts/EditorLanguageContext.tsx" language="tsx" loc="215" blast_radius="high" current_hash="88c7d4fd5cb6" review_status="verified">
+<file_context path="src/contexts/EditorLanguageContext.tsx" language="tsx" loc="288" blast_radius="high" current_hash="3ab4b16b32a0" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,8 @@ Provide editor-side translation state and pure page-mutation helpers for reading
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] EditorLanguageProvider (line 50, exported) — Context provider holding current editor language and memoised mutation callbacks; no localStorage persistence. [verified]
-- [fn] useEditorLanguage (line 208, exported) — Hook that returns EditorLanguageContextType; throws when used outside the provider. [verified]
+- [fn] EditorLanguageProvider (line 73, exported) — Context provider holding current editor language and memoised mutation callbacks; no localStorage persistence. [verified]
+- [fn] useEditorLanguage (line 281, exported) — Hook that returns EditorLanguageContextType; throws when used outside the provider. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

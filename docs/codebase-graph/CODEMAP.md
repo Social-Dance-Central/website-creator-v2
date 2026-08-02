@@ -293,7 +293,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageSelectorInline.tsx — 105 LOC — LanguageSelectorInline
 - LanguageSwitcherAppearance.tsx — 166 LOC — LanguageSwitcherAppearance
 - MediaMigrationSection.tsx — 279 LOC — MediaMigrationSection
-- SectionsPanel.tsx — 1022 LOC — SectionsPanel
+- SectionsPanel.tsx — 1042 LOC — SectionsPanel
 - sectionTypeIcon.ts — 70 LOC — getSectionTypeIcon, getSectionTypeLabel
 - SEOPanel.tsx — 302 LOC — SEOPanel
 - SettingsPanel.tsx — 23 LOC — SettingsPanel
@@ -625,11 +625,11 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/contexts/
 
-- EditorLanguageContext.tsx — 215 LOC — EditorLanguageProvider, useEditorLanguage
+- EditorLanguageContext.tsx — 288 LOC — EditorLanguageProvider, useEditorLanguage
 
 ### src/contexts/__tests__/
 
-- EditorLanguageContext.test.tsx 🧪 — 233 LOC — (no exports)
+- EditorLanguageContext.test.tsx 🧪 — 302 LOC — (no exports)
 
 ### src/hooks/editor/
 
