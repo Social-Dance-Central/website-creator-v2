@@ -338,12 +338,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - KeywordAnalysis.tsx — 97 LOC — KeywordAnalysis
 - SEOChecklist.tsx — 51 LOC — SEOChecklist
 - SEOScore.tsx — 97 LOC — SEOScore
-- SEOScorePanel.tsx — 139 LOC — SEOScorePanel
+- SEOScorePanel.tsx — 149 LOC — SEOScorePanel
 - SERPPreview.tsx — 97 LOC — SERPPreview
 
 ### src/components/editor/panels/seo/__tests__/
 
-- SEOScorePanel.test.tsx 🧪 — 161 LOC — (no exports)
+- SEOScorePanel.test.tsx 🧪 — 197 LOC — (no exports)
 
 ### src/components/editor/section-editors/
 

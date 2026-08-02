@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/seo/SEOScorePanel.tsx",
   "purpose": "Composes the full SEO analysis panel from a Page object, computing scores, keyword density, and checklist via useMemo then rendering SERPPreview, SEOScore, KeywordAnalysis, and SEOChecklist.",
   "confidence": "verified",
-  "reviewed_hash": "d01422120b87",
+  "reviewed_hash": "1c8ea287ea11",
   "symbols": {
     "SEOScorePanel": {
       "purpose": "Orchestrator component; all scoring logic lives here in a single useMemo; reads page fields: seo_title, title, seo_description, tagline, focus_keyword, hero_image_alt, logo_alt, hero_image, logo, seo_image, favicon, canonical_url, robots_index, og_title, og_description.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/SEOScorePanel.tsx" language="tsx" loc="139" blast_radius="medium" current_hash="d01422120b87" review_status="verified">
+<file_context path="src/components/editor/panels/seo/SEOScorePanel.tsx" language="tsx" loc="149" blast_radius="medium" current_hash="1c8ea287ea11" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,7 +31,7 @@ Composes the full SEO analysis panel from a Page object, computing scores, keywo
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SEOScorePanel (line 18, exported) — Orchestrator component; all scoring logic lives here in a single useMemo; reads page fields: seo_title, title, seo_description, tagline, focus_keyword, hero_image_alt, logo_alt, hero_image, logo, seo_image, favicon, canonical_url, robots_index, og_title, og_description. [verified]
+- [fn] SEOScorePanel (line 19, exported) — Orchestrator component; all scoring logic lives here in a single useMemo; reads page fields: seo_title, title, seo_description, tagline, focus_keyword, hero_image_alt, logo_alt, hero_image, logo, seo_image, favicon, canonical_url, robots_index, og_title, og_description. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -42,11 +42,13 @@ Composes the full SEO analysis panel from a Page object, computing scores, keywo
 - -> src/components/editor/panels/seo/SEOScore.tsx::SEOScore (calls, medium)
 - -> src/components/editor/panels/seo/SERPPreview.tsx::SERPPreview (calls, medium)
 - -> src/components/ui/separator.tsx::Separator (calls, medium)
+- -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
 - -> src/components/editor/panels/seo/KeywordAnalysis.tsx (imports, medium)
 - -> src/components/editor/panels/seo/SEOChecklist.tsx (imports, medium)
 - -> src/components/editor/panels/seo/SEOScore.tsx (imports, medium)
 - -> src/components/editor/panels/seo/SERPPreview.tsx (imports, medium)
 - -> src/components/ui/separator.tsx (imports, medium)
+- -> src/contexts/EditorLanguageContext.tsx (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -61,7 +63,7 @@ Composes the full SEO analysis panel from a Page object, computing scores, keywo
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/contexts/EditorLanguageContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
