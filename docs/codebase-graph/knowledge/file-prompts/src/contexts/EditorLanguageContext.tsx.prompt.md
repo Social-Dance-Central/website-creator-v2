@@ -6,7 +6,7 @@
   "path": "src/contexts/EditorLanguageContext.tsx",
   "purpose": "Provide editor-side translation state and pure page-mutation helpers for reading and writing per-language content.",
   "confidence": "verified",
-  "reviewed_hash": "88c7d4fd5cb6",
+  "reviewed_hash": "3ab4b16b32a0",
   "symbols": {
     "EditorLanguageProvider": {
       "purpose": "Context provider holding current editor language and memoised mutation callbacks; no localStorage persistence.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/contexts/EditorLanguageContext.tsx" language="tsx" loc="215" blast_radius="high" current_hash="88c7d4fd5cb6" review_status="verified">
+<file_context path="src/contexts/EditorLanguageContext.tsx" language="tsx" loc="288" blast_radius="high" current_hash="3ab4b16b32a0" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,8 @@ Provide editor-side translation state and pure page-mutation helpers for reading
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] EditorLanguageProvider (line 50, exported) — Context provider holding current editor language and memoised mutation callbacks; no localStorage persistence. [verified]
-- [fn] useEditorLanguage (line 208, exported) — Hook that returns EditorLanguageContextType; throws when used outside the provider. [verified]
+- [fn] EditorLanguageProvider (line 73, exported) — Context provider holding current editor language and memoised mutation callbacks; no localStorage persistence. [verified]
+- [fn] useEditorLanguage (line 281, exported) — Hook that returns EditorLanguageContextType; throws when used outside the provider. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,6 +58,7 @@ Provide editor-side translation state and pure page-mutation helpers for reading
 - <- src/components/editor/panels/LanguageEditor.tsx::LanguageEditor (calls, medium)
 - <- src/components/editor/panels/LanguageSelectorInline.tsx::LanguageSelectorInline (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::SortableSectionCard (calls, medium)
+- <- src/components/editor/panels/seo/SEOScorePanel.tsx::SEOScorePanel (calls, medium)
 - <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
 - <- src/components/editor/EditorLayout.tsx (imports, medium)
 - <- src/components/editor/EditorSidebar.tsx (imports, medium)
@@ -68,6 +69,7 @@ Provide editor-side translation state and pure page-mutation helpers for reading
 - <- src/components/editor/panels/LanguageEditor.tsx (imports, medium)
 - <- src/components/editor/panels/LanguageSelectorInline.tsx (imports, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
+- <- src/components/editor/panels/seo/SEOScorePanel.tsx (imports, medium)
 - <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -85,6 +87,7 @@ Provide editor-side translation state and pure page-mutation helpers for reading
 - shares_data_with <- src/components/editor/panels/LanguageSelectorInline.tsx (medium)
 - shares_data_with <- src/components/editor/panels/SEOPanel.tsx (medium)
 - shares_data_with <- src/components/editor/panels/SectionsPanel.tsx (medium)
+- shares_data_with <- src/components/editor/panels/seo/SEOScorePanel.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
@@ -121,6 +124,7 @@ Provide editor-side translation state and pure page-mutation helpers for reading
 - src/components/editor/panels/__tests__/SEOPanel.test.tsx
 - src/components/editor/panels/__tests__/SectionsPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx
+- src/components/editor/panels/seo/__tests__/SEOScorePanel.test.tsx
 - src/contexts/__tests__/EditorLanguageContext.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

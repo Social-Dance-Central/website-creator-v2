@@ -5,9 +5,17 @@
  * We test the composed output: SERP preview, score, keyword analysis, checklist.
  */
 import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render as rtlRender, screen, act } from "@testing-library/react";
+import type { ReactElement } from "react";
 import { SEOScorePanel } from "../SEOScorePanel";
+import { EditorLanguageProvider, useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import type { Page } from "@/types";
+
+// SEOScorePanel reads the active editing language via useEditorLanguage, so it
+// must render inside the provider. The default language ("en") resolves to the
+// raw page values, keeping the existing assertions valid.
+const render = (ui: ReactElement) =>
+  rtlRender(<EditorLanguageProvider>{ui}</EditorLanguageProvider>);
 
 function makePage(overrides: Partial<Page> = {}): Page {
   return {
@@ -155,6 +163,34 @@ describe("SEOScorePanel", () => {
       const scoreEls = screen.getAllByText(/^\d+$/);
       const score = parseInt(scoreEls[0]!.textContent ?? "1", 10);
       expect(score).toBeLessThan(10);
+    });
+  });
+
+  describe("language awareness", () => {
+    function Switcher() {
+      const { setLanguage } = useEditorLanguage();
+      return <button onClick={() => { setLanguage("es"); }}>switch-es</button>;
+    }
+
+    it("analyzes the active language's seo_title (not the default) after switching", () => {
+      const page = makePage({
+        seo_title: "English Title",
+        translations: {
+          es: { seo_title: "Título Español" },
+        } as unknown as Page["translations"],
+      });
+      rtlRender(
+        <EditorLanguageProvider>
+          <Switcher />
+          <SEOScorePanel page={page} />
+        </EditorLanguageProvider>,
+      );
+      // Default language shows the English SERP title.
+      expect(screen.getByText("English Title")).toBeInTheDocument();
+      // Switching to Spanish re-scores against the translated title.
+      act(() => { screen.getByText("switch-es").click(); });
+      expect(screen.getByText("Título Español")).toBeInTheDocument();
+      expect(screen.queryByText("English Title")).not.toBeInTheDocument();
     });
   });
 });

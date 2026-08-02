@@ -177,6 +177,75 @@ describe("EditorLanguageProvider — updateSectionTranslation", () => {
   });
 });
 
+describe("EditorLanguageProvider — getTranslatedSectionField (title/subtitle)", () => {
+  it("returns the section root label/description on the default language", () => {
+    const page = makePage({
+      sections: [{ id: "sec-1", label: "About", description: "Sub" } as unknown as NonNullable<Page["sections"]>[number]],
+    });
+    const { result } = renderHook(() => useEditorLanguage(), { wrapper });
+    expect(result.current.getTranslatedSectionField(page, "sec-1", "label")).toBe("About");
+    expect(result.current.getTranslatedSectionField(page, "sec-1", "description")).toBe("Sub");
+  });
+
+  it("returns the translated label/description when set for the language", () => {
+    const page = makePage({
+      sections: [{ id: "sec-1", label: "About", description: "Sub" } as unknown as NonNullable<Page["sections"]>[number]],
+      translations: {
+        es: { sections: { "sec-1": { label: "Acerca", description: "Subtítulo" } } } as unknown as Record<string, unknown>,
+      },
+    });
+    const { result } = renderHook(() => useEditorLanguage(), { wrapper });
+    act(() => { result.current.setLanguage("es"); });
+    expect(result.current.getTranslatedSectionField(page, "sec-1", "label")).toBe("Acerca");
+    expect(result.current.getTranslatedSectionField(page, "sec-1", "description")).toBe("Subtítulo");
+  });
+
+  it("falls back to the default when the translation lacks the field", () => {
+    const page = makePage({
+      sections: [{ id: "sec-1", label: "About", description: "Sub" } as unknown as NonNullable<Page["sections"]>[number]],
+      translations: { es: { sections: { "sec-1": { label: "Acerca" } } } as unknown as Record<string, unknown> },
+    });
+    const { result } = renderHook(() => useEditorLanguage(), { wrapper });
+    act(() => { result.current.setLanguage("es"); });
+    // description not translated → default
+    expect(result.current.getTranslatedSectionField(page, "sec-1", "description")).toBe("Sub");
+  });
+
+  it("returns undefined when the section is missing", () => {
+    const page = makePage({ sections: [] });
+    const { result } = renderHook(() => useEditorLanguage(), { wrapper });
+    expect(result.current.getTranslatedSectionField(page, "missing", "label")).toBeUndefined();
+  });
+});
+
+describe("EditorLanguageProvider — updateSectionField (title/subtitle)", () => {
+  it("updates the section root on the default language", () => {
+    const page = makePage({
+      sections: [{ id: "sec-1", label: "Old", description: "OldSub" } as unknown as NonNullable<Page["sections"]>[number]],
+    });
+    const { result } = renderHook(() => useEditorLanguage(), { wrapper });
+    const updated = result.current.updateSectionField(page, "sec-1", "description", "NewSub");
+    expect(updated.sections![0]?.description).toBe("NewSub");
+    expect(updated.translations).toBeUndefined();
+  });
+
+  it("writes a top-level per-language override without touching the default", () => {
+    const page = makePage({
+      sections: [{ id: "sec-1", label: "About", description: "Sub" } as unknown as NonNullable<Page["sections"]>[number]],
+    });
+    const { result } = renderHook(() => useEditorLanguage(), { wrapper });
+    act(() => { result.current.setLanguage("es"); });
+    const updated = result.current.updateSectionField(page, "sec-1", "description", "Subtítulo");
+    const esTranslation = updated.translations?.["es"] as Record<string, unknown>;
+    const sections = esTranslation?.sections as Record<string, Record<string, unknown>>;
+    // stored at top level (sibling of content), NOT under content
+    expect(sections?.["sec-1"]?.description).toBe("Subtítulo");
+    expect(sections?.["sec-1"]?.content).toBeUndefined();
+    // default section untouched
+    expect(updated.sections![0]?.description).toBe("Sub");
+  });
+});
+
 describe("EditorLanguageProvider — copyFromDefault", () => {
   it("is a no-op on the default language (returns the same page)", () => {
     const page = makePage({ title: "Hello" });

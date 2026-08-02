@@ -140,7 +140,9 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
     isDefaultLanguage,
     currentLanguage,
     getTranslatedSectionContent,
+    getTranslatedSectionField,
     updateSectionTranslation,
+    updateSectionField,
   } = useEditorLanguage();
   const currentLang = getLanguageByCode(currentLanguage);
 
@@ -197,6 +199,21 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
     [section.id, storeApi],
   );
 
+  // Title (label) and subtitle (description) are translatable top-level section
+  // text. On the default language they update the section root; on a translation
+  // they must write the per-language override instead of overwriting the default.
+  const handleMetaChange = useCallback(
+    (field: "label" | "description", value: string) => {
+      if (isDefaultLanguage) {
+        storeApi.getState().updateSection(section.id, { [field]: value });
+        return;
+      }
+      const newPage = updateSectionField(page, section.id, field, value);
+      storeApi.getState().updatePage({ translations: newPage.translations });
+    },
+    [isDefaultLanguage, page, section.id, storeApi, updateSectionField],
+  );
+
   const upSection = (updates: Partial<Omit<Section, "type" | "id">>) => {
     storeApi.getState().updateSection(section.id, updates);
   };
@@ -238,6 +255,9 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
           getTranslatedSectionContent(page, section.id, field),
         ]),
       );
+  // Active-language title/subtitle for the inputs (fall back to the default).
+  const displayLabel = getTranslatedSectionField(page, section.id, "label") ?? "";
+  const displayDescription = getTranslatedSectionField(page, section.id, "description") ?? "";
   // Background fields live on the section root (see schema + adapters), not in
   // `content`. handleBackgroundChange writes them via updateSection (root), so
   // they must be read from the section root too — otherwise the editor always
@@ -384,8 +404,8 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
                 <div className="flex-1 space-y-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <Input
-                      value={section.label}
-                      onChange={(e) => { upSection({ label: e.target.value }); }}
+                      value={displayLabel}
+                      onChange={(e) => { handleMetaChange("label", e.target.value); }}
                       placeholder="Section title"
                       className="font-medium h-8 flex-1"
                     />
@@ -458,8 +478,8 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
                       </div>
                     </div>
                     <RichTextEditor
-                      content={section.description ?? ""}
-                      onChange={(html) => { upSection({ description: html }); }}
+                      content={displayDescription}
+                      onChange={(html) => { handleMetaChange("description", html); }}
                       minHeight="70px"
                       pageId={pageId}
                       themeTextColor={toHexDefault(effectiveColors.text)}

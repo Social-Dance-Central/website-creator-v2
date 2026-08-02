@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/seo/__tests__/SEOScorePanel.test.tsx",
   "purpose": "Test SEOScorePanel renders SERP preview, 0-100 score with category labels, keyword analysis, checklist items, and score-calculation logic.",
   "confidence": "verified",
-  "reviewed_hash": "a29ea5fd9a4d",
+  "reviewed_hash": "cd47a8c8b70c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/__tests__/SEOScorePanel.test.tsx" language="tsx" loc="161" blast_radius="low" current_hash="a29ea5fd9a4d" review_status="verified" template="light">
+<file_context path="src/components/editor/panels/seo/__tests__/SEOScorePanel.test.tsx" language="tsx" loc="197" blast_radius="low" current_hash="cd47a8c8b70c" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -25,6 +25,7 @@ Test SEOScorePanel renders SERP preview, 0-100 score with category labels, keywo
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/editor/panels/seo/SEOScorePanel.tsx
+- src/contexts/EditorLanguageContext.tsx
 - src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>

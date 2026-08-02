@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/SectionsPanel.tsx",
   "purpose": "Render the editor's Sections tab: drag-and-drop sortable section list with per-section inline editor, visibility toggle, type/layout selectors, Import JSON, and Export JSON.",
   "confidence": "verified",
-  "reviewed_hash": "a676d2ab5c45",
+  "reviewed_hash": "87e3e0a2178c",
   "symbols": {
     "SectionsPanel": {
       "purpose": "Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" loc="1022" blast_radius="medium" current_hash="a676d2ab5c45" review_status="verified">
+<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" loc="1042" blast_radius="medium" current_hash="87e3e0a2178c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -37,7 +37,7 @@ Known god-file (improvement-plan C1). SortableSectionCard is the inner workhorse
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] SortableSectionCard (line 138) — Inner sortable card rendering one section's controls (label, type, layout, background, content editor, navigation badge, up/down arrows). [verified]
-- [fn] SectionsPanel (line 712, exported) — Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list. [verified]
+- [fn] SectionsPanel (line 732, exported) — Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
