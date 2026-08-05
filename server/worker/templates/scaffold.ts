@@ -498,7 +498,7 @@ function generatePosthogSnippet(pageData: Record<string, unknown>): string {
       (function(){
         var prefs=null;try{prefs=JSON.parse(localStorage.getItem('cookie_preferences')||'null')}catch(e){}
         var analytics=prefs&&typeof prefs.analytics==='boolean'?prefs.analytics:null;
-        posthog.init('${key}',{api_host:'${host}',persistence:analytics===true?'localStorage+cookie':'memory',opt_out_capturing_by_default:analytics===false,capture_pageview:true});
+        posthog.init('${key}',{api_host:'${host}',defaults:'2026-05-30',persistence:analytics===true?'localStorage+cookie':'memory',opt_out_capturing_by_default:analytics===false});
       })();
     </script>`;
 }

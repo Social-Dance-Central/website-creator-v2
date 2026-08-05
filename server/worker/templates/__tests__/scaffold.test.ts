@@ -357,6 +357,11 @@ describe("generateIndexHtml", () => {
       expect(html).toContain("persistence:analytics===true?'localStorage+cookie':'memory'");
     });
 
+    it("initializes with the modern defaults snapshot", () => {
+      const html = generateIndexHtml(enabled);
+      expect(html).toContain("defaults:'2026-05-30'");
+    });
+
     it("defaults the api_host to EU cloud when unset", () => {
       const html = generateIndexHtml(enabled);
       expect(html).toContain("api_host:'https://eu.i.posthog.com'");
