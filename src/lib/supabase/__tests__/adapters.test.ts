@@ -362,6 +362,18 @@ describe("rpcResponseToAppPage", () => {
     expect(page.color_primary).toBeUndefined();
   });
 
+  it("reads PostHog analytics fields from the settings jsonb", () => {
+    const base = makeRpcFullPage();
+    const inner = (base.settings as { settings: Record<string, unknown> }).settings;
+    inner["posthog_enabled"] = true;
+    inner["posthog_api_key"] = "phc_abc123";
+    inner["posthog_api_host"] = "https://eu.i.posthog.com";
+    const page = rpcResponseToAppPage(base);
+    expect(page.posthog_enabled).toBe(true);
+    expect(page.posthog_api_key).toBe("phc_abc123");
+    expect(page.posthog_api_host).toBe("https://eu.i.posthog.com");
+  });
+
   it("handles empty sections array", () => {
     const rpc = makeRpcFullPage([]);
     const page = rpcResponseToAppPage(rpc);
@@ -437,6 +449,20 @@ describe("appPageToDbWrites", () => {
     const inner = settings["settings"] as Record<string, unknown>;
     expect(inner["color_primary"]).toBe("#aabbcc");
     expect(inner["font_heading"]).toBe("Roboto");
+  });
+
+  it("packs PostHog analytics fields into settings.settings jsonb", () => {
+    const appPage = {
+      ...makeAppPage(),
+      posthog_enabled: true,
+      posthog_api_key: "phc_abc123",
+      posthog_api_host: "https://eu.i.posthog.com",
+    };
+    const { settings } = appPageToDbWrites(appPage);
+    const inner = settings["settings"] as Record<string, unknown>;
+    expect(inner["posthog_enabled"]).toBe(true);
+    expect(inner["posthog_api_key"]).toBe("phc_abc123");
+    expect(inner["posthog_api_host"]).toBe("https://eu.i.posthog.com");
   });
 
   it("maps sections through appSectionToDb", () => {

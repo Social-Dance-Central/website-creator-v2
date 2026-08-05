@@ -361,6 +361,11 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     twitter_card_type: settingsJsonb["twitter_card_type"] as string | undefined,
     cookie_consent_enabled: settingsJsonb["cookie_consent_enabled"] as boolean | undefined,
 
+    // Analytics (PostHog)
+    posthog_enabled: settingsJsonb["posthog_enabled"] as boolean | undefined,
+    posthog_api_key: settingsJsonb["posthog_api_key"] as string | undefined,
+    posthog_api_host: settingsJsonb["posthog_api_host"] as string | undefined,
+
     // Sections
     sections: sections.map((entry) => dbSectionToApp(entry.section)),
 

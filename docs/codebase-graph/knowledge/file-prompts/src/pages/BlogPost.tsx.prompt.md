@@ -6,7 +6,7 @@
   "path": "src/pages/BlogPost.tsx",
   "purpose": "Render a public blog-post detail page, fetching the post and page styling from Supabase and composing nav, CTAs, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "f4884aa83c9e",
+  "reviewed_hash": "01f7d00744f9",
   "symbols": {
     "BlogPost": {
       "purpose": "default export page component",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/BlogPost.tsx" language="tsx" loc="233" blast_radius="medium" current_hash="f4884aa83c9e" review_status="verified">
+<file_context path="src/pages/BlogPost.tsx" language="tsx" loc="243" blast_radius="medium" current_hash="01f7d00744f9" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,7 +31,7 @@ Render a public blog-post detail page, fetching the post and page styling from S
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] BlogPost (line 27) — default export page component [verified]
+- [fn] BlogPost (line 28) — default export page component [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -39,6 +39,7 @@ Render a public blog-post detail page, fetching the post and page styling from S
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/blog/BlogPostContent.tsx::BlogPostContent (calls, medium)
 - -> src/components/public/BottomCTA.tsx::BottomCTA (calls, medium)
+- -> src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - -> src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - -> src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
 - -> src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
@@ -54,6 +55,7 @@ Render a public blog-post detail page, fetching the post and page styling from S
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/components/public/blog/BlogPostContent.tsx (imports, medium)
 - -> src/components/public/BottomCTA.tsx (imports, medium)
+- -> src/components/public/CookieBanner.tsx (imports, medium)
 - -> src/components/public/CookieConsent.tsx (imports, medium)
 - -> src/components/public/FloatingCTA.tsx (imports, medium)
 - -> src/components/public/navigation/NavigationHeader.tsx (imports, medium)

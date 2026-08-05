@@ -6,7 +6,7 @@
   "path": "src/components/public/CookieConsent.tsx",
   "purpose": "Render a footer-triggered cookie preferences dialog that persists analytics/marketing choices to localStorage under the key 'cookie_preferences'.",
   "confidence": "inferred",
-  "reviewed_hash": "a28b801b82a0",
+  "reviewed_hash": "0aaf519b0f10",
   "symbols": {
     "CookieConsent": {
       "purpose": "Public cookie consent dialog: reads/writes cookiePrefsSchema-validated JSON from localStorage key 'cookie_preferences' via getStorageItem/setStorageItem; essential cookies are always true and non-toggleable; Cancel reverts in-flight changes to the last saved state.",
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CookieConsent.tsx" language="tsx" loc="181" blast_radius="high" current_hash="a28b801b82a0" review_status="verified">
+<file_context path="src/components/public/CookieConsent.tsx" language="tsx" loc="176" blast_radius="high" current_hash="0aaf519b0f10" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -38,7 +38,7 @@ Render a footer-triggered cookie preferences dialog that persists analytics/mark
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] CookieConsent (line 40, exported) — Public cookie consent dialog: reads/writes cookiePrefsSchema-validated JSON from localStorage key 'cookie_preferences' via getStorageItem/setStorageItem; essential cookies are always true and non-toggleable; Cancel reverts in-flight changes to the last saved state. [verified]
+- [fn] CookieConsent (line 33, exported) — Public cookie consent dialog: reads/writes cookiePrefsSchema-validated JSON from localStorage key 'cookie_preferences' via getStorageItem/setStorageItem; essential cookies are always true and non-toggleable; Cancel reverts in-flight changes to the last saved state. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -51,12 +51,13 @@ Render a footer-triggered cookie preferences dialog that persists analytics/mark
 - -> src/components/ui/dialog.tsx::DialogTitle (calls, medium)
 - -> src/components/ui/dialog.tsx::DialogTrigger (calls, medium)
 - -> src/components/ui/switch.tsx::Switch (calls, medium)
-- -> src/lib/storage.ts::getStorageItem (calls, medium)
-- -> src/lib/storage.ts::setStorageItem (calls, medium)
+- -> src/lib/cookie-consent.ts::applyPosthogConsent (calls, medium)
+- -> src/lib/cookie-consent.ts::getCookiePreferences (calls, medium)
+- -> src/lib/cookie-consent.ts::saveCookiePreferences (calls, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/dialog.tsx (imports, medium)
 - -> src/components/ui/switch.tsx (imports, medium)
-- -> src/lib/storage.ts (imports, medium)
+- -> src/lib/cookie-consent.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

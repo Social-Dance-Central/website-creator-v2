@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/AdvancedPanel.tsx",
   "purpose": "Render the admin-only Advanced settings accordion with v1 full-page import, page ownership transfer, GitHub repo link, cookie consent toggle, media migration, and color-maintenance controls.",
   "confidence": "verified",
-  "reviewed_hash": "6940ca88cd24",
+  "reviewed_hash": "fcb4c926ceb6",
   "symbols": {
     "AdvancedPanel": {
       "purpose": "Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" loc="512" blast_radius="medium" current_hash="6940ca88cd24" review_status="verified">
+<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" loc="577" blast_radius="medium" current_hash="fcb4c926ceb6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -126,6 +126,10 @@ Render the admin-only Advanced settings accordion with v1 full-page import, page
 - lines 97-109: applyThemeColorToSections — mutates a shallow copy of content (spread), not a deep clone; nested arrays are shared references. The map returns new Section objects but content sub-arrays (e.g., items) share the original array reference until recolorArrayField reassigns content[key]. This is safe given immutable reducer patterns but fragile if mutation is introduced upstream.
 - lines 191-223: handleTransferOwnership — on "ok" result, updatePage({ owner_id }) updates local state but the current user may now lack access; no redirect or role re-fetch occurs after transfer.
 - lines 263-265: handleApplyThemeColors — calls storeApi.getState().updatePage (bypasses the prop-based updatePage) to write sections; mixing the two update paths could cause race conditions if the parent also holds derived state from sections.
+- PostHog section depends on the cookie banner: the PostHog Switch is disabled when
+  `cookie_consent_enabled === false`, and the Cookie Consent toggle coerces `posthog_enabled`
+  off in the same `updatePage` call when the banner is turned off. Keep both sides of this
+  invariant in sync with the export-side backstop in scaffold.ts (`generatePosthogSnippet`).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

@@ -343,6 +343,57 @@ describe("generateIndexHtml", () => {
     expect(html).toContain('href="/about"');
     expect(html).toContain("About");
   });
+
+  describe("PostHog analytics injection", () => {
+    const enabled = {
+      posthog_enabled: true,
+      cookie_consent_enabled: true,
+      posthog_api_key: "phc_abc123",
+    };
+
+    it("injects the PostHog snippet when enabled with a key", () => {
+      const html = generateIndexHtml(enabled);
+      expect(html).toContain("posthog.init('phc_abc123'");
+      expect(html).toContain("persistence:analytics===true?'localStorage+cookie':'memory'");
+    });
+
+    it("defaults the api_host to EU cloud when unset", () => {
+      const html = generateIndexHtml(enabled);
+      expect(html).toContain("api_host:'https://eu.i.posthog.com'");
+    });
+
+    it("uses a provided https api_host", () => {
+      const html = generateIndexHtml({ ...enabled, posthog_api_host: "https://us.i.posthog.com" });
+      expect(html).toContain("api_host:'https://us.i.posthog.com'");
+    });
+
+    it("omits the snippet when posthog is disabled", () => {
+      const html = generateIndexHtml({ ...enabled, posthog_enabled: false });
+      expect(html).not.toContain("posthog.init");
+    });
+
+    it("omits the snippet when the cookie banner is disabled (defensive backstop)", () => {
+      const html = generateIndexHtml({ ...enabled, cookie_consent_enabled: false });
+      expect(html).not.toContain("posthog.init");
+    });
+
+    it("omits the snippet when no key is set", () => {
+      const html = generateIndexHtml({ ...enabled, posthog_api_key: "" });
+      expect(html).not.toContain("posthog.init");
+    });
+
+    it("sanitizes the key so it cannot break out of the JS string", () => {
+      const html = generateIndexHtml({ ...enabled, posthog_api_key: "phc_x'});alert(1)//" });
+      // Quotes/parens/semicolons stripped → only the safe token chars remain.
+      expect(html).toContain("posthog.init('phc_xalert1'");
+      expect(html).not.toContain("alert(1)");
+    });
+
+    it("falls back to the EU host for a non-https api_host", () => {
+      const html = generateIndexHtml({ ...enabled, posthog_api_host: "javascript:alert(1)" });
+      expect(html).toContain("api_host:'https://eu.i.posthog.com'");
+    });
+  });
 });
 
 // ── generateAppTsx ────────────────────────────────────────────────────────────

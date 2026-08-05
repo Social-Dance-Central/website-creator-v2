@@ -451,6 +451,58 @@ function escapeHtml(str: string): string {
     .replace(/'/g, "&#039;");
 }
 
+// ── PostHog analytics injection ───────────────────────────────────────────────
+
+const POSTHOG_DEFAULT_HOST = "https://eu.i.posthog.com";
+
+/** PostHog project keys look like `phc_<token>`; allow only safe token chars so the
+ *  value cannot break out of the inline JS string context. */
+function sanitizePosthogKey(key: string): string {
+  return key.replace(/[^A-Za-z0-9_]/g, "");
+}
+
+/** Only accept a valid https URL; strip trailing slashes. Falls back to the EU host. */
+function sanitizePosthogHost(host: string): string {
+  if (!host) return POSTHOG_DEFAULT_HOST;
+  try {
+    const u = new URL(host);
+    if (u.protocol !== "https:") return POSTHOG_DEFAULT_HOST;
+    return (u.origin + u.pathname).replace(/\/+$/, "");
+  } catch {
+    return POSTHOG_DEFAULT_HOST;
+  }
+}
+
+/**
+ * Builds the PostHog loader for the exported `<head>`. Returns `""` (no injection)
+ * unless analytics is enabled, the cookie banner is enabled, and a non-empty key is set —
+ * the `cookie_consent_enabled !== false` clause is a defensive backstop mirroring the
+ * Advanced-panel dependency (analytics never ships without the banner).
+ *
+ * Runtime behaviour is cookieless/anonymous by default (`persistence:'memory'`, capturing
+ * on) and only upgrades to cookie-based tracking once the visitor consents. The inline
+ * script reads the stored consent decision synchronously so an explicit opt-out is honored
+ * on first paint (no stray anonymous pageview).
+ */
+function generatePosthogSnippet(pageData: Record<string, unknown>): string {
+  const enabled = pageData.posthog_enabled === true;
+  const cookieBannerEnabled = pageData.cookie_consent_enabled !== false;
+  const key = sanitizePosthogKey(toStr(pageData.posthog_api_key));
+  if (!enabled || !cookieBannerEnabled || !key) return "";
+  const host = sanitizePosthogHost(toStr(pageData.posthog_api_host));
+
+  return `
+    <!-- PostHog analytics (cookieless by default; upgrades to cookie-based on consent) -->
+    <script>
+      !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture identify alias set_config register register_once unregister opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing reset group setPersonProperties".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+      (function(){
+        var prefs=null;try{prefs=JSON.parse(localStorage.getItem('cookie_preferences')||'null')}catch(e){}
+        var analytics=prefs&&typeof prefs.analytics==='boolean'?prefs.analytics:null;
+        posthog.init('${key}',{api_host:'${host}',persistence:analytics===true?'localStorage+cookie':'memory',opt_out_capturing_by_default:analytics===false,capture_pageview:true});
+      })();
+    </script>`;
+}
+
 function normalizeFaviconPath(faviconPath: string): string {
   if (!faviconPath) return "/favicon.ico";
   if (faviconPath.startsWith("http://") || faviconPath.startsWith("https://")) return faviconPath;
@@ -706,6 +758,7 @@ export function generateIndexHtml(
         }
       })();
     </script>
+${generatePosthogSnippet(pageData)}
   </head>
   <body>
     <div id="root">${noscriptContent}</div>

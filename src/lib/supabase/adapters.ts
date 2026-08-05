@@ -185,6 +185,7 @@ export function appPageToDbWrites(appPage: Page): PageDbWrites {
     "language_switcher_text_color", "language_switcher_bg_color",
     "github_repo_name", "footer_links", "seo_keywords", "logo_alt", "page_views",
     "robots_index", "cookie_consent_enabled",
+    "posthog_enabled", "posthog_api_key", "posthog_api_host",
     "focus_keyword", "canonical_url", "robots_follow",
     "og_title", "og_description", "og_image_alt", "twitter_card_type",
   ] as const;
