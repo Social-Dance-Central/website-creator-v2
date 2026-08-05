@@ -237,7 +237,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/templates/__tests__/
 
-- scaffold.test.ts 🧪 — 431 LOC — (no exports)
+- scaffold.test.ts 🧪 — 436 LOC — (no exports)
 
 ### src/
 
