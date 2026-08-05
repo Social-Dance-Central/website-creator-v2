@@ -3,7 +3,7 @@
  * Tests: dialog trigger, toggle switches, save/cancel behavior, localStorage persistence.
  * jsdom has localStorage available (vitest config sets url: "http://localhost:3000").
  */
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, fireEvent, screen } from "@testing-library/react";
 import { CookieConsent } from "@/components/public/CookieConsent";
 
@@ -209,5 +209,48 @@ describe("CookieConsent — loading saved preferences", () => {
     fireEvent.click(screen.getByText("Manage Cookies"));
     const switchesAfter = screen.getAllByRole("switch");
     expect(switchesAfter[1]!.getAttribute("aria-checked")).toBe("true");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// PostHog consent — save drives opt-in/opt-out
+// ---------------------------------------------------------------------------
+describe("CookieConsent — PostHog consent on save", () => {
+  const posthog = {
+    set_config: vi.fn(),
+    opt_in_capturing: vi.fn(),
+    opt_out_capturing: vi.fn(),
+  };
+
+  beforeEach(() => {
+    posthog.set_config.mockClear();
+    posthog.opt_in_capturing.mockClear();
+    posthog.opt_out_capturing.mockClear();
+    (window as unknown as { posthog?: typeof posthog }).posthog = posthog;
+  });
+
+  afterEach(() => {
+    delete (window as unknown as { posthog?: typeof posthog }).posthog;
+  });
+
+  it("upgrades persistence and opts in when Analytics is saved on", () => {
+    render(<CookieConsent {...DEFAULT_PROPS} />);
+    fireEvent.click(screen.getByText("Manage Cookies"));
+    fireEvent.click(screen.getAllByRole("switch")[1]!); // Analytics on
+    fireEvent.click(screen.getByRole("button", { name: "Save Preferences" }));
+
+    expect(posthog.set_config).toHaveBeenCalledWith({ persistence: "localStorage+cookie" });
+    expect(posthog.opt_in_capturing).toHaveBeenCalled();
+    expect(posthog.opt_out_capturing).not.toHaveBeenCalled();
+  });
+
+  it("opts out when Analytics is saved off", () => {
+    render(<CookieConsent {...DEFAULT_PROPS} />);
+    fireEvent.click(screen.getByText("Manage Cookies"));
+    // Analytics defaults off; save directly.
+    fireEvent.click(screen.getByRole("button", { name: "Save Preferences" }));
+
+    expect(posthog.opt_out_capturing).toHaveBeenCalled();
+    expect(posthog.opt_in_capturing).not.toHaveBeenCalled();
   });
 });

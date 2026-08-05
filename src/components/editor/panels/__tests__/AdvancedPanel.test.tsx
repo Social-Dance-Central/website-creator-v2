@@ -202,6 +202,56 @@ describe("AdvancedPanel", () => {
         expect.objectContaining({ cookie_consent_enabled: false }),
       );
     });
+
+    it("coerces posthog_enabled off when the cookie banner is disabled", async () => {
+      const user = userEvent.setup();
+      const updatePage = vi.fn();
+      renderPanel(
+        makePage({ cookie_consent_enabled: true, posthog_enabled: true }),
+        updatePage,
+      );
+      await user.click(screen.getByText("Cookie Consent"));
+      await user.click(await screen.findByRole("switch"));
+      expect(updatePage).toHaveBeenCalledWith(
+        expect.objectContaining({ cookie_consent_enabled: false, posthog_enabled: false }),
+      );
+    });
+  });
+
+  describe("posthog analytics", () => {
+    it("calls updatePage with posthog_enabled=true when toggled on", async () => {
+      const user = userEvent.setup();
+      const updatePage = vi.fn();
+      renderPanel(makePage({ cookie_consent_enabled: true }), updatePage);
+      await user.click(screen.getByText("Analytics (PostHog)"));
+      await user.click(await screen.findByRole("switch"));
+      expect(updatePage).toHaveBeenCalledWith(
+        expect.objectContaining({ posthog_enabled: true }),
+      );
+    });
+
+    it("disables the PostHog toggle when the cookie banner is off", async () => {
+      const user = userEvent.setup();
+      renderPanel(makePage({ cookie_consent_enabled: false }));
+      await user.click(screen.getByText("Analytics (PostHog)"));
+      // base-ui Switch reflects disabled state via aria-disabled, not the native attribute.
+      expect(await screen.findByRole("switch")).toHaveAttribute("aria-disabled", "true");
+    });
+
+    it("calls updatePage with posthog_api_key when the key input is typed into", async () => {
+      const user = userEvent.setup();
+      const updatePage = vi.fn();
+      renderPanel(
+        makePage({ cookie_consent_enabled: true, posthog_enabled: true, posthog_api_key: "" }),
+        updatePage,
+      );
+      await user.click(screen.getByText("Analytics (PostHog)"));
+      const keyInput = await screen.findByPlaceholderText("phc_...");
+      await user.type(keyInput, "p");
+      expect(updatePage).toHaveBeenCalledWith(
+        expect.objectContaining({ posthog_api_key: "p" }),
+      );
+    });
   });
 
   describe("github section", () => {

@@ -141,6 +141,13 @@ export const pageSchema = z.object({
   // (only admins can set it, via the Advanced panel).
   cookie_consent_enabled: z.boolean().optional(),
 
+  // Analytics (PostHog) — admin-only, export-only. Injected into the published index.html;
+  // never fires in the editor preview. Requires the cookie banner to be enabled
+  // (posthog_enabled is coerced off when cookie_consent_enabled is false).
+  posthog_enabled: z.boolean().optional(),
+  posthog_api_key: z.string().optional(),
+  posthog_api_host: z.string().optional(),
+
   // Content
   sections: z.array(sectionSchema).optional(),
   social_links: z.array(socialLinkSchema).optional(),

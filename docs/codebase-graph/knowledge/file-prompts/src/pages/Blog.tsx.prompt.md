@@ -6,7 +6,7 @@
   "path": "src/pages/Blog.tsx",
   "purpose": "Render the public blog index page by fetching the first page row for theming and all published blog posts, then composing nav, content, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "0b3649541a3a",
+  "reviewed_hash": "7b6f3072b84f",
   "symbols": {
     "Blog": {
       "purpose": "React page component that fetches page theming + published posts and renders the blog index with nav and cookie consent.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/Blog.tsx" language="tsx" loc="137" blast_radius="medium" current_hash="0b3649541a3a" review_status="verified">
+<file_context path="src/pages/Blog.tsx" language="tsx" loc="147" blast_radius="medium" current_hash="7b6f3072b84f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -32,13 +32,14 @@ Fetches the first row of pages_v2 (.limit(1)) solely for theming/nav/SEO data; t
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Blog (line 13) — React page component that fetches page theming + published posts and renders the blog index with nav and cookie consent. [verified]
+- [fn] Blog (line 14) — React page component that fetches page theming + published posts and renders the blog index with nav and cookie consent. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/blog/BlogIndexContent.tsx::BlogIndexContent (calls, medium)
+- -> src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - -> src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - -> src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
 - -> src/components/shared/LoadingScreen.tsx::LoadingScreen (calls, medium)
@@ -48,6 +49,7 @@ Fetches the first row of pages_v2 (.limit(1)) solely for theming/nav/SEO data; t
 - -> src/lib/public/branding-defaults.ts::hslToCSS (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/components/public/blog/BlogIndexContent.tsx (imports, medium)
+- -> src/components/public/CookieBanner.tsx (imports, medium)
 - -> src/components/public/CookieConsent.tsx (imports, medium)
 - -> src/components/public/navigation/NavigationHeader.tsx (imports, medium)
 - -> src/components/shared/LoadingScreen.tsx (imports, medium)

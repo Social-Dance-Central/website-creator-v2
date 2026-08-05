@@ -5,9 +5,13 @@
  */
 
 import { useState, useEffect } from "react";
-import { z } from "zod";
 import { Cookie } from "lucide-react";
-import { getStorageItem, setStorageItem } from "@/lib/storage";
+import {
+  type CookiePreferences,
+  getCookiePreferences,
+  saveCookiePreferences,
+  applyPosthogConsent,
+} from "@/lib/cookie-consent";
 import {
   Dialog,
   DialogContent,
@@ -26,17 +30,6 @@ interface CookieConsentProps {
   effectiveColorSecondaryText: string;
 }
 
-const cookiePrefsSchema = z.object({
-  essential: z.boolean(),
-  analytics: z.boolean(),
-  marketing: z.boolean(),
-  savedAt: z.string(),
-});
-
-type CookiePreferences = z.infer<typeof cookiePrefsSchema>;
-
-const STORAGE_KEY = "cookie_preferences";
-
 export function CookieConsent({
   effectiveColorPrimary,
   effectiveColorFooterBg,
@@ -49,7 +42,7 @@ export function CookieConsent({
   const [marketing, setMarketing] = useState(false);
 
   useEffect(() => {
-    const saved = getStorageItem<CookiePreferences>(STORAGE_KEY, cookiePrefsSchema);
+    const saved = getCookiePreferences();
     if (saved) {
       setAnalytics(saved.analytics);
       setMarketing(saved.marketing);
@@ -63,12 +56,14 @@ export function CookieConsent({
       marketing,
       savedAt: new Date().toISOString(),
     };
-    setStorageItem(STORAGE_KEY, prefs);
+    saveCookiePreferences(prefs);
+    // Drive PostHog: on → upgrade to cookie-based tracking; off → full opt-out.
+    applyPosthogConsent();
     setIsOpen(false);
   };
 
   const handleCancel = () => {
-    const saved = getStorageItem<CookiePreferences>(STORAGE_KEY, cookiePrefsSchema);
+    const saved = getCookiePreferences();
     if (saved) {
       setAnalytics(saved.analytics);
       setMarketing(saved.marketing);

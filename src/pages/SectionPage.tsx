@@ -26,6 +26,7 @@ import { getCardGridColumns } from "@/lib/section-layout-matrix";
 import { NavigationHeader } from "@/components/public/navigation/NavigationHeader";
 import { FooterSection } from "@/components/public/FooterSection";
 import { CookieConsent } from "@/components/public/CookieConsent";
+import { CookieBanner } from "@/components/public/CookieBanner";
 import { PublicLanguageProvider } from "@/components/public/PublicLanguageContext";
 import { BottomCTA } from "@/components/public/BottomCTA";
 import { FloatingCTA } from "@/components/public/FloatingCTA";
@@ -452,13 +453,22 @@ const SectionPage = ({
       />
 
       {page.cookie_consent_enabled !== false && (
-        <CookieConsent
-          effectiveColorPrimary={toCSS(colors.primary)}
-          effectiveColorFooterBg={toCSS(colors.footerBg)}
-          effectiveColorBorder={toCSS(colors.border)}
-          effectiveColorText={toCSS(colors.text)}
-          effectiveColorSecondaryText={toCSS(colors.secondaryText)}
-        />
+        <>
+          <CookieConsent
+            effectiveColorPrimary={toCSS(colors.primary)}
+            effectiveColorFooterBg={toCSS(colors.footerBg)}
+            effectiveColorBorder={toCSS(colors.border)}
+            effectiveColorText={toCSS(colors.text)}
+            effectiveColorSecondaryText={toCSS(colors.secondaryText)}
+          />
+          <CookieBanner
+            effectiveColorPrimary={toCSS(colors.primary)}
+            effectiveColorFooterBg={toCSS(colors.footerBg)}
+            effectiveColorBorder={toCSS(colors.border)}
+            effectiveColorText={toCSS(colors.text)}
+            effectiveColorSecondaryText={toCSS(colors.secondaryText)}
+          />
+        </>
       )}
     </div>
     </PublicLanguageProvider>

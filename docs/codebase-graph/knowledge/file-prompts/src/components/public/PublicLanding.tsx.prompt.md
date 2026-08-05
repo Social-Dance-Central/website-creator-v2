@@ -6,7 +6,7 @@
   "path": "src/components/public/PublicLanding.tsx",
   "purpose": "Orchestrate the full public landing page: hero, sorted section list (with card-grid row packing), bottom/floating CTAs, footer, cookie consent, and language switcher.",
   "confidence": "verified",
-  "reviewed_hash": "57c4d2822185",
+  "reviewed_hash": "31acd6f10fd5",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "verified",
@@ -33,7 +33,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PublicLanding.tsx" language="tsx" loc="493" blast_radius="medium" current_hash="57c4d2822185" review_status="verified">
+<file_context path="src/components/public/PublicLanding.tsx" language="tsx" loc="503" blast_radius="medium" current_hash="31acd6f10fd5" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -46,9 +46,9 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getAlignmentClasses (line 43) — verified [verified]
-- [fn] renderContent (line 66) — verified [verified]
-- [fn] PublicLanding (line 90, exported) — verified [verified]
+- [fn] getAlignmentClasses (line 44) — verified [verified]
+- [fn] renderContent (line 67) — verified [verified]
+- [fn] PublicLanding (line 91, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,6 +58,7 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 - -> src/components/public/AddSectionGap.tsx::AddSectionGap (calls, medium)
 - -> src/components/public/BottomCTA.tsx::BottomCTA (calls, medium)
 - -> src/components/public/CardGridRow.tsx::CardGridRow (calls, medium)
+- -> src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - -> src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - -> src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
 - -> src/components/public/FloatingLanguageSwitcher.tsx::FloatingLanguageSwitcher (calls, medium)
@@ -92,9 +93,8 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 - -> src/components/public/AddSectionGap.tsx (imports, medium)
 - -> src/components/public/BottomCTA.tsx (imports, medium)
 - -> src/components/public/CardGridRow.tsx (imports, medium)
-- -> src/components/public/CookieConsent.tsx (imports, medium)
-- -> src/components/public/FloatingCTA.tsx (imports, medium)
-- …and 29 more — query the graph parts for the full list
+- -> src/components/public/CookieBanner.tsx (imports, medium)
+- …and 31 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

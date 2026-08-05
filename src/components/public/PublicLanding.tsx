@@ -33,6 +33,7 @@ import { FloatingCTA } from "./FloatingCTA";
 import { FloatingLanguageSwitcher } from "./FloatingLanguageSwitcher";
 import type { LanguageSwitcherStyle } from "./navigation/LanguageSwitcher";
 import { CookieConsent } from "./CookieConsent";
+import { CookieBanner } from "./CookieBanner";
 import { NavigationHeader } from "./navigation/NavigationHeader";
 import { HeroSection } from "./hero/HeroSection";
 import { PreviewNavProvider } from "./PreviewNavContext";
@@ -477,13 +478,22 @@ export function PublicLanding({
 
       {/* Cookie banner is enabled by default; only an admin disabling it (storing `false`) hides it. */}
       {page.cookie_consent_enabled !== false && (
-        <CookieConsent
-          effectiveColorPrimary={toCSS(colors.primary)}
-          effectiveColorFooterBg={toCSS(colors.footerBg)}
-          effectiveColorBorder={toCSS(colors.border)}
-          effectiveColorText={toCSS(colors.text)}
-          effectiveColorSecondaryText={toCSS(colors.secondaryText)}
-        />
+        <>
+          <CookieConsent
+            effectiveColorPrimary={toCSS(colors.primary)}
+            effectiveColorFooterBg={toCSS(colors.footerBg)}
+            effectiveColorBorder={toCSS(colors.border)}
+            effectiveColorText={toCSS(colors.text)}
+            effectiveColorSecondaryText={toCSS(colors.secondaryText)}
+          />
+          <CookieBanner
+            effectiveColorPrimary={toCSS(colors.primary)}
+            effectiveColorFooterBg={toCSS(colors.footerBg)}
+            effectiveColorBorder={toCSS(colors.border)}
+            effectiveColorText={toCSS(colors.text)}
+            effectiveColorSecondaryText={toCSS(colors.secondaryText)}
+          />
+        </>
       )}
     </div>
     </PublicLanguageProvider>

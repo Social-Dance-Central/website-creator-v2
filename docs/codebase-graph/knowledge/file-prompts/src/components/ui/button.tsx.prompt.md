@@ -85,11 +85,11 @@ Wrap @base-ui/react/button with cva-driven variant/size system (6 variants × 8 
 - <- src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
 - <- src/components/editor/shared/VideoUpload.tsx::VideoUpload (calls, medium)
 - <- src/components/public/BottomCTA.tsx::BottomCTA (calls, medium)
+- <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - <- src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
 - <- src/components/public/hero/HeroCTAButtons.tsx::HeroCTAButtons (calls, medium)
-- <- src/components/public/hero/HeroTextContent.tsx::HeroTextContent (calls, medium)
-- …and 65 more — query the graph parts for the full list
+- …and 67 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Emit all static scaffold files for the exported Vite/React site: package.json, configs, index.html, App.tsx, page templates, sitemap, and robots.txt.",
   "confidence": "verified",
-  "reviewed_hash": "9435e88905c6",
+  "reviewed_hash": "f6f5ed24dfc3",
   "symbols": {
     "BLOG_PAGE": {
       "purpose": "src/pages/Blog.tsx template string with useEffectiveColors wiring (exported constant).",
@@ -131,7 +131,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" loc="1149" blast_radius="medium" current_hash="9435e88905c6" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" loc="1202" blast_radius="medium" current_hash="f6f5ed24dfc3" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -151,14 +151,17 @@ Emit all static scaffold files for the exported Vite/React site: package.json, c
 - [fn] getExportDevDependencies (line 109) — Picks only EXPORT_DEV_DEPENDENCIES from workspace devDeps. [verified]
 - [fn] generatePackageJson (line 125, exported) — Generates the exported site's package.json string with filtered deps. [verified]
 - [fn] escapeHtml (line 445) — HTML-escapes a string for safe attribute/text injection. [verified]
-- [fn] normalizeFaviconPath (line 454) — Ensures favicon path starts with '/' or is absolute. [verified]
-- [fn] generateSitemapXml (line 464, exported) — Builds sitemap.xml from page + blog data using canonical_url. [verified]
-- [fn] generateRobotsTxt (line 505, exported) — Generates robots.txt; includes Sitemap URL when canonical_url is set. [verified]
-- [fn] generateJsonLdSchemas (line 518) — Emits WebSite + Organization + DanceSchool/DanceEvent JSON-LD blocks. [verified]
-- [fn] toStr (line 596) — Coerces unknown to string with fallback. [verified]
-- [fn] generateCrawlerFallback (line 602) — Produces noscript HTML for crawlers with title, nav, and copyright. [verified]
-- [fn] generateIndexHtml (line 630, exported) — Generates index.html with meta tags, OG, JSON-LD, dynamic URL script, and noscript fallback. [verified]
-- [fn] generateAppTsx (line 719, exported) — Generates App.tsx template; includes Blog routes only when hasBlog is true. [verified]
+- [fn] sanitizePosthogKey (line 460) — PostHog project keys look like `phc_<token>`; allow only safe token chars so the value cannot break out of the inline JS string context. [docstring]
+- [fn] sanitizePosthogHost (line 465) — Only accept a valid https URL; strip trailing slashes. [docstring]
+- [fn] generatePosthogSnippet (line 487) — Builds the PostHog loader for the exported `<head>`. [docstring]
+- [fn] normalizeFaviconPath (line 506) — Ensures favicon path starts with '/' or is absolute. [verified]
+- [fn] generateSitemapXml (line 516, exported) — Builds sitemap.xml from page + blog data using canonical_url. [verified]
+- [fn] generateRobotsTxt (line 557, exported) — Generates robots.txt; includes Sitemap URL when canonical_url is set. [verified]
+- [fn] generateJsonLdSchemas (line 570) — Emits WebSite + Organization + DanceSchool/DanceEvent JSON-LD blocks. [verified]
+- [fn] toStr (line 648) — Coerces unknown to string with fallback. [verified]
+- [fn] generateCrawlerFallback (line 654) — Produces noscript HTML for crawlers with title, nav, and copyright. [verified]
+- [fn] generateIndexHtml (line 682, exported) — Generates index.html with meta tags, OG, JSON-LD, dynamic URL script, and noscript fallback. [verified]
+- [fn] generateAppTsx (line 772, exported) — Generates App.tsx template; includes Blog routes only when hasBlog is true. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -195,6 +198,12 @@ Emit all static scaffold files for the exported Vite/React site: package.json, c
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Lines 14-56 (EDITOR_ONLY_DEPENDENCIES / EXPORT_DEV_DEPENDENCIES): Adding a new runtime dep to the main package.json without adding it to EDITOR_ONLY_DEPENDENCIES will silently leak it into the exported bundle.
 - Lines 630-715 (generateIndexHtml): The inline `<script>` block embeds canonicalBase via string interpolation with a single-quote escape — any canonical URL containing a single quote would break the JS. The escapeHtml helper is NOT applied here; only `replace(/\\/+$/, "").replace(/'/g, "\\'")` is used (line 646).
+- generatePosthogSnippet: injects PostHog into the exported `<head>`. The API key and host
+  are embedded inside an inline JS single-quote string, so they MUST be sanitized —
+  `sanitizePosthogKey` strips to `[A-Za-z0-9_]` and `sanitizePosthogHost` accepts only a
+  valid https URL (else falls back to the EU host). Never interpolate these raw. The snippet
+  is emitted only when `posthog_enabled && cookie_consent_enabled !== false && key` (the
+  cookie-banner clause is a defensive backstop mirroring the Advanced-panel dependency).
 - Lines 719-799 (generateAppTsx): Template strings must stay in sync with src/App.tsx routing — missing/extra routes here produce incorrect published output.
 - BLOG_PAGE / BLOG_POST_PAGE (lines 824-1077): These are the most complex templates and mirror the live src/pages/Blog.tsx and src/pages/BlogPost.tsx. Schema.org JSON-LD injection in BLOG_POST_PAGE uses a dynamic script-append pattern that leaks a stale script if the component re-renders (cleaned up in useEffect return, but only by id).
 - TAILWIND_CONFIG (lines 230-309): Uses `require()` calls (tailwindcss-animate, @tailwindcss/typography) which will fail in ESM-only projects; the exported site uses CJS for config resolution so this is currently fine, but changing the export target's module system would break it.

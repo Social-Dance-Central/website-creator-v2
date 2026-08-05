@@ -6,7 +6,7 @@
   "path": "src/components/public/__tests__/CookieConsent.test.tsx",
   "purpose": "Verify CookieConsent dialog save/cancel flows, localStorage persistence, and analytics/marketing toggle state restore.",
   "confidence": "verified",
-  "reviewed_hash": "0a46290aef63",
+  "reviewed_hash": "988678ed0b8c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/CookieConsent.test.tsx" language="tsx" loc="214" blast_radius="low" current_hash="0a46290aef63" review_status="verified" template="light">
+<file_context path="src/components/public/__tests__/CookieConsent.test.tsx" language="tsx" loc="257" blast_radius="low" current_hash="988678ed0b8c" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

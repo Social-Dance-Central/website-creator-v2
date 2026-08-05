@@ -9,6 +9,7 @@ import { toCSS } from "@/lib/colors";
 import { NavigationHeader } from "@/components/public/navigation/NavigationHeader";
 import { BlogIndexContent } from "@/components/public/blog/BlogIndexContent";
 import { CookieConsent } from "@/components/public/CookieConsent";
+import { CookieBanner } from "@/components/public/CookieBanner";
 
 const Blog = () => {
   const [posts, setPosts] = useState<BlogPost[]>([]);
@@ -121,13 +122,22 @@ const Blog = () => {
       />
 
       {page?.cookie_consent_enabled !== false && (
-        <CookieConsent
-          effectiveColorPrimary={toCSS(colors.primary)}
-          effectiveColorFooterBg={toCSS(colors.footerBg)}
-          effectiveColorBorder={toCSS(colors.border)}
-          effectiveColorText={toCSS(colors.text)}
-          effectiveColorSecondaryText={toCSS(colors.secondaryText)}
-        />
+        <>
+          <CookieConsent
+            effectiveColorPrimary={toCSS(colors.primary)}
+            effectiveColorFooterBg={toCSS(colors.footerBg)}
+            effectiveColorBorder={toCSS(colors.border)}
+            effectiveColorText={toCSS(colors.text)}
+            effectiveColorSecondaryText={toCSS(colors.secondaryText)}
+          />
+          <CookieBanner
+            effectiveColorPrimary={toCSS(colors.primary)}
+            effectiveColorFooterBg={toCSS(colors.footerBg)}
+            effectiveColorBorder={toCSS(colors.border)}
+            effectiveColorText={toCSS(colors.text)}
+            effectiveColorSecondaryText={toCSS(colors.secondaryText)}
+          />
+        </>
       )}
     </div>
   );

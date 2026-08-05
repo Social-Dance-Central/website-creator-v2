@@ -28,7 +28,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { GitBranch, Cookie, ImageIcon, Upload, Loader2, Check, X, Palette, UserCog } from "lucide-react";
+import { GitBranch, Cookie, ImageIcon, Upload, Loader2, Check, X, Palette, UserCog, BarChart3 } from "lucide-react";
 import { MediaMigrationSection } from "./MediaMigrationSection";
 import { getPageOwnerEmail, transferPageOwnership } from "@/lib/supabase/queries";
 import { convertV1FullPage, type FullPageImportResult } from "@/lib/v1-page-import";
@@ -427,10 +427,75 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
               <Switch
                 checked={page.cookie_consent_enabled !== false}
                 onCheckedChange={(checked) => {
-                  updatePage({ cookie_consent_enabled: checked });
+                  // PostHog requires the cookie banner: disabling the banner forces analytics off.
+                  updatePage(
+                    checked
+                      ? { cookie_consent_enabled: true }
+                      : { cookie_consent_enabled: false, posthog_enabled: false },
+                  );
                 }}
               />
             </div>
+          </AccordionContent>
+        </AccordionItem>
+
+        {/* Analytics (PostHog) */}
+        <AccordionItem value="posthog" className="border rounded-lg px-3">
+          <AccordionTrigger className="text-sm font-medium py-3 hover:no-underline">
+            <span className="flex items-center gap-2">
+              <BarChart3 className="h-4 w-4 text-muted-foreground" />
+              Analytics (PostHog)
+            </span>
+          </AccordionTrigger>
+          <AccordionContent className="pb-4 space-y-4">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <Label className="text-sm">Enable PostHog</Label>
+                <p className="text-xs text-muted-foreground">
+                  {page.cookie_consent_enabled === false
+                    ? "Enable the cookie banner first to use analytics."
+                    : "Inject PostHog into the published site. Runs cookieless/anonymous until visitors consent."}
+                </p>
+              </div>
+              <Switch
+                checked={page.posthog_enabled === true}
+                disabled={page.cookie_consent_enabled === false}
+                onCheckedChange={(checked) => {
+                  updatePage({ posthog_enabled: checked });
+                }}
+              />
+            </div>
+
+            {page.posthog_enabled === true && page.cookie_consent_enabled !== false && (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="posthog_api_key" className="text-sm">
+                    Project API Key
+                  </Label>
+                  <Input
+                    id="posthog_api_key"
+                    value={page.posthog_api_key ?? ""}
+                    onChange={(e) => {
+                      updatePage({ posthog_api_key: e.target.value });
+                    }}
+                    placeholder="phc_..."
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="posthog_api_host" className="text-sm">
+                    API Host (optional)
+                  </Label>
+                  <Input
+                    id="posthog_api_host"
+                    value={page.posthog_api_host ?? ""}
+                    onChange={(e) => {
+                      updatePage({ posthog_api_host: e.target.value });
+                    }}
+                    placeholder="https://eu.i.posthog.com"
+                  />
+                </div>
+              </>
+            )}
           </AccordionContent>
         </AccordionItem>
 

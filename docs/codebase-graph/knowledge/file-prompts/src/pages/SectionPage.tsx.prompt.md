@@ -6,7 +6,7 @@
   "path": "src/pages/SectionPage.tsx",
   "purpose": "Render a sub-page rooted at a single section (by page_slug), composing child sections, nav, CTAs, footer, and i18n.",
   "confidence": "verified",
-  "reviewed_hash": "ae90cba250b5",
+  "reviewed_hash": "55cc99babcf9",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "title alignment helper",
@@ -29,7 +29,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/SectionPage.tsx" language="tsx" loc="469" blast_radius="medium" current_hash="ae90cba250b5" review_status="verified">
+<file_context path="src/pages/SectionPage.tsx" language="tsx" loc="479" blast_radius="medium" current_hash="55cc99babcf9" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -44,8 +44,8 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getAlignmentClasses (line 36) — title alignment helper [verified]
-- [fn] SectionPage (line 54) — default export section sub-page renderer [verified]
+- [fn] getAlignmentClasses (line 37) — title alignment helper [verified]
+- [fn] SectionPage (line 55) — default export section sub-page renderer [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -54,6 +54,7 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 - -> src/lib/public/theme-vars.ts::buildThemeVars (calls, high)
 - -> src/components/public/BottomCTA.tsx::BottomCTA (calls, medium)
 - -> src/components/public/CardGridRow.tsx::CardGridRow (calls, medium)
+- -> src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - -> src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - -> src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
 - -> src/components/public/FloatingLanguageSwitcher.tsx::FloatingLanguageSwitcher (calls, medium)
@@ -83,15 +84,14 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 - -> src/pages/NotFound.tsx::NotFound (calls, medium)
 - -> src/components/public/BottomCTA.tsx (imports, medium)
 - -> src/components/public/CardGridRow.tsx (imports, medium)
+- -> src/components/public/CookieBanner.tsx (imports, medium)
 - -> src/components/public/CookieConsent.tsx (imports, medium)
 - -> src/components/public/FloatingCTA.tsx (imports, medium)
 - -> src/components/public/FloatingLanguageSwitcher.tsx (imports, medium)
 - -> src/components/public/FooterSection.tsx (imports, medium)
 - -> src/components/public/navigation/LanguageSwitcher.tsx (imports, medium)
 - -> src/components/public/navigation/NavigationHeader.tsx (imports, medium)
-- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
-- -> src/components/public/sections/SectionRenderer.tsx (imports, medium)
-- …and 22 more — query the graph parts for the full list
+- …and 24 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

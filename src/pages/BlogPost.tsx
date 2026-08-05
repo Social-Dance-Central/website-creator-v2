@@ -16,6 +16,7 @@ import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
 import { resolveInheritedCta } from "@/lib/public/cta-link";
 import { BlogPostContent } from "@/components/public/blog/BlogPostContent";
 import { CookieConsent } from "@/components/public/CookieConsent";
+import { CookieBanner } from "@/components/public/CookieBanner";
 
 interface BlogPostProps {
   page?: Page;
@@ -217,13 +218,22 @@ const BlogPost = ({
       )}
 
       {page?.cookie_consent_enabled !== false && (
-        <CookieConsent
-          effectiveColorPrimary={toCSS(ctaColors.primary)}
-          effectiveColorFooterBg={toCSS(ctaColors.footerBg)}
-          effectiveColorBorder={toCSS(ctaColors.border)}
-          effectiveColorText={toCSS(ctaColors.text)}
-          effectiveColorSecondaryText={toCSS(ctaColors.secondaryText)}
-        />
+        <>
+          <CookieConsent
+            effectiveColorPrimary={toCSS(ctaColors.primary)}
+            effectiveColorFooterBg={toCSS(ctaColors.footerBg)}
+            effectiveColorBorder={toCSS(ctaColors.border)}
+            effectiveColorText={toCSS(ctaColors.text)}
+            effectiveColorSecondaryText={toCSS(ctaColors.secondaryText)}
+          />
+          <CookieBanner
+            effectiveColorPrimary={toCSS(ctaColors.primary)}
+            effectiveColorFooterBg={toCSS(ctaColors.footerBg)}
+            effectiveColorBorder={toCSS(ctaColors.border)}
+            effectiveColorText={toCSS(ctaColors.text)}
+            effectiveColorSecondaryText={toCSS(ctaColors.secondaryText)}
+          />
+        </>
       )}
     </div>
   );

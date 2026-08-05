@@ -242,6 +242,7 @@ const ROOT_LIB_FILES = [
   "src/lib/colors.ts",
   "src/lib/logger.ts",
   "src/lib/storage.ts",
+  "src/lib/cookie-consent.ts",
   "src/lib/sanitize.ts",
   "src/lib/section-layout-matrix.ts",
 ];
