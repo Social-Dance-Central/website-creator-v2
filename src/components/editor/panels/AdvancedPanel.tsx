@@ -416,12 +416,13 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
               Cookie Consent
             </span>
           </AccordionTrigger>
-          <AccordionContent className="pb-4">
+          <AccordionContent className="pb-4 space-y-4">
             <div className="flex items-center justify-between gap-4">
               <div>
                 <Label className="text-sm">Enable Cookie Banner</Label>
                 <p className="text-xs text-muted-foreground">
-                  Show a cookie consent notice to visitors
+                  Show a cookie consent notice to visitors. The banner only appears on the
+                  published site when analytics is also enabled.
                 </p>
               </div>
               <Switch
@@ -436,6 +437,46 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
                 }}
               />
             </div>
+
+            {page.cookie_consent_enabled !== false && (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="privacy_policy_url" className="text-sm">
+                    Privacy Policy URL (optional)
+                  </Label>
+                  <Input
+                    id="privacy_policy_url"
+                    value={page.privacy_policy_url ?? ""}
+                    onChange={(e) => {
+                      updatePage({ privacy_policy_url: e.target.value });
+                    }}
+                    placeholder="https://example.com/privacy"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Linked from the banner and the &ldquo;Manage Cookies&rdquo; dialog.
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="cookie_banner_text" className="text-sm">
+                    Banner Text (optional)
+                  </Label>
+                  <textarea
+                    id="cookie_banner_text"
+                    value={page.cookie_banner_text ?? ""}
+                    onChange={(e) => {
+                      updatePage({ cookie_banner_text: e.target.value });
+                    }}
+                    rows={3}
+                    placeholder="Leave blank to use the built-in, language-aware notice."
+                    className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Overrides the default notice for all languages. Leave blank to keep the
+                    translated default.
+                  </p>
+                </div>
+              </>
+            )}
           </AccordionContent>
         </AccordionItem>
 
@@ -492,6 +533,24 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
                       updatePage({ posthog_api_host: e.target.value });
                     }}
                     placeholder="https://eu.i.posthog.com"
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <Label className="text-sm">Require consent before tracking</Label>
+                    <p className="text-xs text-muted-foreground">
+                      {page.posthog_consent_mode === "consent-first"
+                        ? "No analytics load until a visitor accepts (strictest; recommended for the EU)."
+                        : "Runs cookieless/anonymous immediately and upgrades to cookies on consent."}
+                    </p>
+                  </div>
+                  <Switch
+                    checked={page.posthog_consent_mode === "consent-first"}
+                    onCheckedChange={(checked) => {
+                      updatePage({
+                        posthog_consent_mode: checked ? "consent-first" : "cookieless-default",
+                      });
+                    }}
                   />
                 </div>
               </>

@@ -452,7 +452,8 @@ const SectionPage = ({
         onPreviewNavigate={onPreviewNavigate}
       />
 
-      {page.cookie_consent_enabled !== false && (
+      {/* Consent UI ships only when analytics does — no tracker, nothing to consent to. */}
+      {page.posthog_enabled === true && page.cookie_consent_enabled !== false && (
         <>
           <CookieConsent
             effectiveColorPrimary={toCSS(colors.primary)}
@@ -460,6 +461,7 @@ const SectionPage = ({
             effectiveColorBorder={toCSS(colors.border)}
             effectiveColorText={toCSS(colors.text)}
             effectiveColorSecondaryText={toCSS(colors.secondaryText)}
+            privacyPolicyUrl={page.privacy_policy_url}
           />
           <CookieBanner
             effectiveColorPrimary={toCSS(colors.primary)}
@@ -467,6 +469,8 @@ const SectionPage = ({
             effectiveColorBorder={toCSS(colors.border)}
             effectiveColorText={toCSS(colors.text)}
             effectiveColorSecondaryText={toCSS(colors.secondaryText)}
+            privacyPolicyUrl={page.privacy_policy_url}
+            bannerText={page.cookie_banner_text}
           />
         </>
       )}

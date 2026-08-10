@@ -13,7 +13,23 @@
  * markup with no other changes.
  */
 
-export type UiStringKey = "mostPopular" | "perMonth" | "perYear" | "perEvent";
+export type UiStringKey =
+  | "mostPopular"
+  | "perMonth"
+  | "perYear"
+  | "perEvent"
+  | "cookieNotice"
+  | "cookieAccept"
+  | "cookieDismiss"
+  | "cookieManage"
+  | "cookiePreferences"
+  | "cookieEssential"
+  | "cookieEssentialDesc"
+  | "cookieAnalytics"
+  | "cookieAnalyticsDesc"
+  | "cookieCancel"
+  | "cookieSave"
+  | "cookiePolicy";
 
 /** English is always present and acts as the fallback for every key. */
 type LangTable = { en: string } & Record<string, string>;
@@ -206,6 +222,129 @@ const UI_STRINGS: Record<UiStringKey, LangTable> = {
     uk: "/подія",
     ur: "/تقریب",
     vi: "/sự kiện",
+  },
+  // ── Cookie banner + preferences dialog ──────────────────────────────────────
+  // English is the guaranteed fallback; the common site languages are covered
+  // explicitly. Locales without an entry fall back to English via t().
+  cookieNotice: {
+    en: "We use privacy-friendly analytics to understand how visitors use this site. Accept to help us with anonymous, cookie-based insights, or dismiss to keep things anonymous.",
+    es: "Usamos analíticas respetuosas con la privacidad para entender cómo se usa este sitio. Acepta para ayudarnos con datos anónimos basados en cookies, o descarta para mantener todo anónimo.",
+    ca: "Fem servir analítiques respectuoses amb la privadesa per entendre com s'utilitza aquest lloc. Accepta per ajudar-nos amb dades anònimes basades en galetes, o descarta per mantenir-ho tot anònim.",
+    fr: "Nous utilisons des analyses respectueuses de la vie privée pour comprendre comment les visiteurs utilisent ce site. Acceptez pour nous aider avec des données anonymes basées sur les cookies, ou refusez pour rester anonyme.",
+    de: "Wir verwenden datenschutzfreundliche Analysen, um zu verstehen, wie Besucher diese Website nutzen. Akzeptieren Sie, um uns mit anonymen, cookiebasierten Einblicken zu helfen, oder lehnen Sie ab, um anonym zu bleiben.",
+    it: "Utilizziamo analisi rispettose della privacy per capire come i visitatori usano questo sito. Accetta per aiutarci con dati anonimi basati sui cookie, o rifiuta per restare anonimo.",
+    pt: "Usamos análises que respeitam a privacidade para entender como os visitantes usam este site. Aceite para nos ajudar com dados anônimos baseados em cookies, ou dispense para manter tudo anônimo.",
+    nl: "We gebruiken privacyvriendelijke analyses om te begrijpen hoe bezoekers deze site gebruiken. Accepteer om ons te helpen met anonieme, cookiegebaseerde inzichten, of sluit om anoniem te blijven.",
+  },
+  cookieAccept: {
+    en: "Accept",
+    es: "Aceptar",
+    ca: "Accepta",
+    fr: "Accepter",
+    de: "Akzeptieren",
+    it: "Accetta",
+    pt: "Aceitar",
+    nl: "Accepteren",
+  },
+  cookieDismiss: {
+    en: "Dismiss",
+    es: "Descartar",
+    ca: "Descarta",
+    fr: "Refuser",
+    de: "Ablehnen",
+    it: "Rifiuta",
+    pt: "Dispensar",
+    nl: "Sluiten",
+  },
+  cookieManage: {
+    en: "Manage Cookies",
+    es: "Gestionar cookies",
+    ca: "Gestiona les galetes",
+    fr: "Gérer les cookies",
+    de: "Cookies verwalten",
+    it: "Gestisci i cookie",
+    pt: "Gerenciar cookies",
+    nl: "Cookies beheren",
+  },
+  cookiePreferences: {
+    en: "Cookie Preferences",
+    es: "Preferencias de cookies",
+    ca: "Preferències de galetes",
+    fr: "Préférences de cookies",
+    de: "Cookie-Einstellungen",
+    it: "Preferenze cookie",
+    pt: "Preferências de cookies",
+    nl: "Cookievoorkeuren",
+  },
+  cookieEssential: {
+    en: "Essential",
+    es: "Esenciales",
+    ca: "Essencials",
+    fr: "Essentiels",
+    de: "Notwendig",
+    it: "Essenziali",
+    pt: "Essenciais",
+    nl: "Essentieel",
+  },
+  cookieEssentialDesc: {
+    en: "Required for the website to function. Cannot be disabled.",
+    es: "Necesarias para que el sitio funcione. No se pueden desactivar.",
+    ca: "Necessàries perquè el lloc funcioni. No es poden desactivar.",
+    fr: "Nécessaires au fonctionnement du site. Ne peuvent pas être désactivés.",
+    de: "Erforderlich für die Funktion der Website. Kann nicht deaktiviert werden.",
+    it: "Necessari al funzionamento del sito. Non possono essere disattivati.",
+    pt: "Necessárias para o site funcionar. Não podem ser desativadas.",
+    nl: "Vereist voor de werking van de website. Kan niet worden uitgeschakeld.",
+  },
+  cookieAnalytics: {
+    en: "Analytics",
+    es: "Analíticas",
+    ca: "Analítiques",
+    fr: "Analytique",
+    de: "Analyse",
+    it: "Analisi",
+    pt: "Análises",
+    nl: "Analyse",
+  },
+  cookieAnalyticsDesc: {
+    en: "Help us understand how visitors interact with our website.",
+    es: "Nos ayudan a entender cómo interactúan los visitantes con nuestro sitio.",
+    ca: "Ens ajuden a entendre com interactuen els visitants amb el nostre lloc.",
+    fr: "Nous aident à comprendre comment les visiteurs interagissent avec notre site.",
+    de: "Helfen uns zu verstehen, wie Besucher mit unserer Website interagieren.",
+    it: "Ci aiutano a capire come i visitatori interagiscono con il nostro sito.",
+    pt: "Ajudam-nos a entender como os visitantes interagem com o nosso site.",
+    nl: "Helpen ons te begrijpen hoe bezoekers met onze website omgaan.",
+  },
+  cookieCancel: {
+    en: "Cancel",
+    es: "Cancelar",
+    ca: "Cancel·la",
+    fr: "Annuler",
+    de: "Abbrechen",
+    it: "Annulla",
+    pt: "Cancelar",
+    nl: "Annuleren",
+  },
+  cookieSave: {
+    en: "Save Preferences",
+    es: "Guardar preferencias",
+    ca: "Desa les preferències",
+    fr: "Enregistrer les préférences",
+    de: "Einstellungen speichern",
+    it: "Salva preferenze",
+    pt: "Salvar preferências",
+    nl: "Voorkeuren opslaan",
+  },
+  cookiePolicy: {
+    en: "Privacy Policy",
+    es: "Política de privacidad",
+    ca: "Política de privadesa",
+    fr: "Politique de confidentialité",
+    de: "Datenschutzerklärung",
+    it: "Informativa sulla privacy",
+    pt: "Política de privacidade",
+    nl: "Privacybeleid",
   },
 };
 

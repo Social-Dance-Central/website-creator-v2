@@ -461,13 +461,17 @@ function sanitizePosthogKey(key: string): string {
   return key.replace(/[^A-Za-z0-9_]/g, "");
 }
 
-/** Only accept a valid https URL; strip trailing slashes. Falls back to the EU host. */
+/** Only accept a valid https URL; strip trailing slashes. Falls back to the EU host. Any
+ *  serialization containing characters that could break out of the inline-JS string context
+ *  (quotes, backslash, angle brackets, whitespace) is rejected outright. */
 function sanitizePosthogHost(host: string): string {
   if (!host) return POSTHOG_DEFAULT_HOST;
   try {
     const u = new URL(host);
     if (u.protocol !== "https:") return POSTHOG_DEFAULT_HOST;
-    return (u.origin + u.pathname).replace(/\/+$/, "");
+    const normalized = (u.origin + u.pathname).replace(/\/+$/, "");
+    if (/['"\\<>\s]/.test(normalized)) return POSTHOG_DEFAULT_HOST;
+    return normalized;
   } catch {
     return POSTHOG_DEFAULT_HOST;
   }
@@ -479,10 +483,14 @@ function sanitizePosthogHost(host: string): string {
  * the `cookie_consent_enabled !== false` clause is a defensive backstop mirroring the
  * Advanced-panel dependency (analytics never ships without the banner).
  *
- * Runtime behaviour is cookieless/anonymous by default (`persistence:'memory'`, capturing
- * on) and only upgrades to cookie-based tracking once the visitor consents. The inline
- * script reads the stored consent decision synchronously so an explicit opt-out is honored
- * on first paint (no stray anonymous pageview).
+ * Runtime behaviour depends on the consent mode:
+ *   - "cookieless-default" (legacy): cookieless/anonymous (`persistence:'memory'`) with
+ *     capturing ON, upgrading to cookie-based tracking once the visitor consents.
+ *   - "consent-first": capturing is held OFF until the visitor explicitly accepts, so no
+ *     events (or third-party asset request that reveals the visitor's IP) fire pre-consent.
+ * Either way the inline script reads the stored consent decision synchronously so a prior
+ * opt-out (or, in consent-first mode, the absence of consent) is honored on first paint —
+ * no stray pageview. Session recording is always disabled (analytics, not replay).
  */
 function generatePosthogSnippet(pageData: Record<string, unknown>): string {
   const enabled = pageData.posthog_enabled === true;
@@ -490,15 +498,19 @@ function generatePosthogSnippet(pageData: Record<string, unknown>): string {
   const key = sanitizePosthogKey(toStr(pageData.posthog_api_key));
   if (!enabled || !cookieBannerEnabled || !key) return "";
   const host = sanitizePosthogHost(toStr(pageData.posthog_api_host));
+  const consentFirst = pageData.posthog_consent_mode === "consent-first";
+  // In consent-first mode nothing is captured until analytics===true; otherwise capture runs
+  // unless the visitor has explicitly opted out. This literal is our own — never user input.
+  const optOutByDefault = consentFirst ? "analytics!==true" : "analytics===false";
 
   return `
-    <!-- PostHog analytics (cookieless by default; upgrades to cookie-based on consent) -->
+    <!-- PostHog analytics (${consentFirst ? "consent-first: no capture until the visitor accepts" : "cookieless by default; upgrades to cookie-based on consent"}) -->
     <script>
       !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture identify alias set_config register register_once unregister opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing reset group setPersonProperties".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
       (function(){
         var prefs=null;try{prefs=JSON.parse(localStorage.getItem('cookie_preferences')||'null')}catch(e){}
         var analytics=prefs&&typeof prefs.analytics==='boolean'?prefs.analytics:null;
-        posthog.init('${key}',{api_host:'${host}',defaults:'2026-05-30',persistence:analytics===true?'localStorage+cookie':'memory',opt_out_capturing_by_default:analytics===false});
+        posthog.init('${key}',{api_host:'${host}',defaults:'2026-05-30',persistence:analytics===true?'localStorage+cookie':'memory',opt_out_capturing_by_default:${optOutByDefault},disable_session_recording:true});
       })();
     </script>`;
 }
@@ -937,13 +949,14 @@ export default function Blog() {
         effectiveColorText={colors.text}
         fontHeading={styles.fontHeading}
       />
-      {(pageData as any).cookie_consent_enabled !== false && (
+      {(pageData as any).posthog_enabled === true && (pageData as any).cookie_consent_enabled !== false && (
         <CookieConsent
           effectiveColorPrimary={toCSS(colors.primary)}
           effectiveColorFooterBg={toCSS(colors.footerBg)}
           effectiveColorBorder={toCSS(colors.border)}
           effectiveColorText={toCSS(colors.text)}
           effectiveColorSecondaryText={toCSS(colors.secondaryText)}
+          privacyPolicyUrl={(pageData as any).privacy_policy_url}
         />
       )}
     </div>
@@ -1116,13 +1129,14 @@ export default function BlogPost() {
         effectiveColorText={colors.text}
         fontHeading={styles.fontHeading}
       />
-      {(pageData as any).cookie_consent_enabled !== false && (
+      {(pageData as any).posthog_enabled === true && (pageData as any).cookie_consent_enabled !== false && (
         <CookieConsent
           effectiveColorPrimary={toCSS(colors.primary)}
           effectiveColorFooterBg={toCSS(colors.footerBg)}
           effectiveColorBorder={toCSS(colors.border)}
           effectiveColorText={toCSS(colors.text)}
           effectiveColorSecondaryText={toCSS(colors.secondaryText)}
+          privacyPolicyUrl={(pageData as any).privacy_policy_url}
         />
       )}
     </div>

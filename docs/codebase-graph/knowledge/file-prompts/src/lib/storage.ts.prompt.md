@@ -54,8 +54,8 @@ Provide safe localStorage wrappers that catch exceptions, parse/validate via Zod
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/lib/cookie-consent.ts::getBannerSeen (calls, medium)
 - <- src/lib/cookie-consent.ts::getCookiePreferences (calls, medium)
-- <- src/lib/cookie-consent.ts::hasBannerBeenSeen (calls, medium)
 - <- src/lib/cookie-consent.ts::markBannerSeen (calls, medium)
 - <- src/lib/cookie-consent.ts::saveCookiePreferences (calls, medium)
 - <- src/lib/cookie-consent.ts (imports, medium)

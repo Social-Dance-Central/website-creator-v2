@@ -1,6 +1,8 @@
 /**
  * CookieConsent tests.
- * Tests: dialog trigger, toggle switches, save/cancel behavior, localStorage persistence.
+ * Footer "Manage Cookies" dialog. Offers only Essential + Analytics (no marketing scripts ship,
+ * so no marketing category). Tests: trigger, toggles, save/cancel, localStorage persistence, and
+ * that save drives PostHog opt-in/opt-out. Copy renders in English (no language provider here).
  * jsdom has localStorage available (vitest config sets url: "http://localhost:3000").
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
@@ -14,6 +16,8 @@ const DEFAULT_PROPS = {
   effectiveColorText: "#ffffff",
   effectiveColorSecondaryText: "#94a3b8",
 };
+
+const RECENT = new Date().toISOString();
 
 beforeEach(() => {
   localStorage.clear();
@@ -50,11 +54,13 @@ describe("CookieConsent — dialog content", () => {
     return result;
   }
 
-  it("renders the Essential, Analytics, and Marketing categories", () => {
+  it("renders the Essential and Analytics categories (no Marketing)", () => {
     open();
     expect(screen.getByText("Essential")).toBeTruthy();
     expect(screen.getByText("Analytics")).toBeTruthy();
-    expect(screen.getByText("Marketing")).toBeTruthy();
+    expect(screen.queryByText("Marketing")).toBeNull();
+    // Two switches: Essential (disabled) + Analytics.
+    expect(screen.getAllByRole("switch")).toHaveLength(2);
   });
 
   it("renders the Save Preferences button", () => {
@@ -65,6 +71,13 @@ describe("CookieConsent — dialog content", () => {
   it("renders the Cancel button", () => {
     open();
     expect(screen.getByRole("button", { name: "Cancel" })).toBeTruthy();
+  });
+
+  it("renders a privacy policy link when a URL is provided", () => {
+    render(<CookieConsent {...DEFAULT_PROPS} privacyPolicyUrl="https://example.com/privacy" />);
+    fireEvent.click(screen.getByText("Manage Cookies"));
+    const link = screen.getByRole("link", { name: "Privacy Policy" });
+    expect(link.getAttribute("href")).toBe("https://example.com/privacy");
   });
 });
 
@@ -79,7 +92,7 @@ describe("CookieConsent — save preferences", () => {
     expect(screen.queryByText("Cookie Preferences")).toBeNull();
   });
 
-  it("persists preferences to localStorage on save", () => {
+  it("persists preferences to localStorage on save (marketing always false)", () => {
     render(<CookieConsent {...DEFAULT_PROPS} />);
     fireEvent.click(screen.getByText("Manage Cookies"));
     fireEvent.click(screen.getByRole("button", { name: "Save Preferences" }));
@@ -88,6 +101,7 @@ describe("CookieConsent — save preferences", () => {
     expect(raw).not.toBeNull();
     const parsed = JSON.parse(raw!);
     expect(parsed.essential).toBe(true);
+    expect(parsed.marketing).toBe(false);
     expect(typeof parsed.savedAt).toBe("string");
   });
 
@@ -95,27 +109,13 @@ describe("CookieConsent — save preferences", () => {
     render(<CookieConsent {...DEFAULT_PROPS} />);
     fireEvent.click(screen.getByText("Manage Cookies"));
 
-    // Find the Analytics switch and toggle it
+    // switches[0] = Essential (disabled), switches[1] = Analytics
     const switches = screen.getAllByRole("switch");
-    // switches[0] = Essential (disabled), switches[1] = Analytics, switches[2] = Marketing
     fireEvent.click(switches[1]!);
     fireEvent.click(screen.getByRole("button", { name: "Save Preferences" }));
 
     const parsed = JSON.parse(localStorage.getItem("cookie_preferences")!);
-    // analytics was toggled from false → true
     expect(parsed.analytics).toBe(true);
-  });
-
-  it("saves marketing=true when the Marketing switch is toggled on before saving", () => {
-    render(<CookieConsent {...DEFAULT_PROPS} />);
-    fireEvent.click(screen.getByText("Manage Cookies"));
-
-    const switches = screen.getAllByRole("switch");
-    fireEvent.click(switches[2]!);
-    fireEvent.click(screen.getByRole("button", { name: "Save Preferences" }));
-
-    const parsed = JSON.parse(localStorage.getItem("cookie_preferences")!);
-    expect(parsed.marketing).toBe(true);
   });
 });
 
@@ -130,21 +130,16 @@ describe("CookieConsent — cancel", () => {
     expect(screen.queryByText("Cookie Preferences")).toBeNull();
   });
 
-  it("resets toggles to false when Cancel is clicked with no saved prefs", () => {
+  it("resets the Analytics toggle to false when Cancel is clicked with no saved prefs", () => {
     render(<CookieConsent {...DEFAULT_PROPS} />);
     fireEvent.click(screen.getByText("Manage Cookies"));
 
-    // Toggle Analytics on
     const switches = screen.getAllByRole("switch");
     fireEvent.click(switches[1]!);
-
-    // Cancel — should revert to false
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
 
-    // Reopen to verify state: aria-checked should be false after revert
     fireEvent.click(screen.getByText("Manage Cookies"));
     const switchesAfter = screen.getAllByRole("switch");
-    // aria-checked=false means the switch is off
     expect(switchesAfter[1]!.getAttribute("aria-checked")).toBe("false");
   });
 });
@@ -154,58 +149,31 @@ describe("CookieConsent — cancel", () => {
 // ---------------------------------------------------------------------------
 describe("CookieConsent — loading saved preferences", () => {
   it("loads saved analytics=true from localStorage on mount", () => {
-    const prefs = {
-      essential: true,
-      analytics: true,
-      marketing: false,
-      savedAt: new Date().toISOString(),
-    };
-    localStorage.setItem("cookie_preferences", JSON.stringify(prefs));
+    localStorage.setItem(
+      "cookie_preferences",
+      JSON.stringify({ essential: true, analytics: true, marketing: false, savedAt: RECENT }),
+    );
 
     render(<CookieConsent {...DEFAULT_PROPS} />);
     fireEvent.click(screen.getByText("Manage Cookies"));
 
     const switches = screen.getAllByRole("switch");
-    // Analytics switch should be checked: aria-checked="true"
     expect(switches[1]!.getAttribute("aria-checked")).toBe("true");
   });
 
-  it("loads saved marketing=true from localStorage on mount", () => {
-    const prefs = {
-      essential: true,
-      analytics: false,
-      marketing: true,
-      savedAt: new Date().toISOString(),
-    };
-    localStorage.setItem("cookie_preferences", JSON.stringify(prefs));
-
-    render(<CookieConsent {...DEFAULT_PROPS} />);
-    fireEvent.click(screen.getByText("Manage Cookies"));
-
-    const switches = screen.getAllByRole("switch");
-    expect(switches[2]!.getAttribute("aria-checked")).toBe("true");
-  });
-
   it("restores saved prefs on Cancel when saved prefs exist", () => {
-    const prefs = {
-      essential: true,
-      analytics: true,
-      marketing: false,
-      savedAt: new Date().toISOString(),
-    };
-    localStorage.setItem("cookie_preferences", JSON.stringify(prefs));
+    localStorage.setItem(
+      "cookie_preferences",
+      JSON.stringify({ essential: true, analytics: true, marketing: false, savedAt: RECENT }),
+    );
 
     render(<CookieConsent {...DEFAULT_PROPS} />);
     fireEvent.click(screen.getByText("Manage Cookies"));
 
-    // Toggle analytics OFF
     const switches = screen.getAllByRole("switch");
-    fireEvent.click(switches[1]!);
-
-    // Cancel should restore analytics=true
+    fireEvent.click(switches[1]!); // toggle analytics OFF
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
 
-    // Reopen and verify: analytics should be back to checked
     fireEvent.click(screen.getByText("Manage Cookies"));
     const switchesAfter = screen.getAllByRole("switch");
     expect(switchesAfter[1]!.getAttribute("aria-checked")).toBe("true");
@@ -220,12 +188,14 @@ describe("CookieConsent — PostHog consent on save", () => {
     set_config: vi.fn(),
     opt_in_capturing: vi.fn(),
     opt_out_capturing: vi.fn(),
+    reset: vi.fn(),
   };
 
   beforeEach(() => {
     posthog.set_config.mockClear();
     posthog.opt_in_capturing.mockClear();
     posthog.opt_out_capturing.mockClear();
+    posthog.reset.mockClear();
     (window as unknown as { posthog?: typeof posthog }).posthog = posthog;
   });
 
@@ -244,13 +214,14 @@ describe("CookieConsent — PostHog consent on save", () => {
     expect(posthog.opt_out_capturing).not.toHaveBeenCalled();
   });
 
-  it("opts out when Analytics is saved off", () => {
+  it("opts out and resets when Analytics is saved off", () => {
     render(<CookieConsent {...DEFAULT_PROPS} />);
     fireEvent.click(screen.getByText("Manage Cookies"));
     // Analytics defaults off; save directly.
     fireEvent.click(screen.getByRole("button", { name: "Save Preferences" }));
 
     expect(posthog.opt_out_capturing).toHaveBeenCalled();
+    expect(posthog.reset).toHaveBeenCalled();
     expect(posthog.opt_in_capturing).not.toHaveBeenCalled();
   });
 });
