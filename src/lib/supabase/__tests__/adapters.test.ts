@@ -844,19 +844,20 @@ describe("translations write→read round-trip", () => {
     const { translations } = appPageToDbWrites(makeAppPageWithTranslations());
 
     expect(translations.page).toHaveLength(1);
-    expect(translations.page[0]).toMatchObject({
+    const pageTr = translations.page[0]!;
+    expect(pageTr).toMatchObject({
       locale: "es",
       meta_title: "SEO ES",
       meta_description: "Desc ES",
     });
     // Page-level non-SEO fields live in hero_content; SEO goes to the columns,
     // and `sections` must NOT leak into hero_content.
-    expect(translations.page[0]?.hero_content).toMatchObject({
+    expect(pageTr.hero_content).toMatchObject({
       title: "Título ES",
       tagline: "Lema ES",
       main_cta_label: "Reservar",
     });
-    const heroContent = translations.page[0]?.hero_content as Record<string, unknown>;
+    const heroContent = pageTr.hero_content as Record<string, unknown>;
     expect(heroContent.seo_title).toBeUndefined();
     expect(heroContent.sections).toBeUndefined();
 
