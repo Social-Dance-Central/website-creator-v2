@@ -764,7 +764,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/lib/supabase/__tests__/
 
-- adapters.test.ts 🧪 — 915 LOC — (no exports)
+- adapters.test.ts 🧪 — 916 LOC — (no exports)
 - collaborators.test.ts 🧪 — 120 LOC — (no exports)
 - ownership.test.ts 🧪 — 83 LOC — (no exports)
 - queries.test.ts 🧪 — 726 LOC — (no exports)

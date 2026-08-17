@@ -807,6 +807,7 @@ describe("translations write→read round-trip", () => {
   function makeAppPageWithTranslations(): Parameters<typeof appPageToDbWrites>[0] {
     return {
       id: "page-1",
+      owner_id: "user-1",
       slug: "multi-lang",
       status: "draft",
       sections: [
@@ -850,12 +851,12 @@ describe("translations write→read round-trip", () => {
     });
     // Page-level non-SEO fields live in hero_content; SEO goes to the columns,
     // and `sections` must NOT leak into hero_content.
-    expect(translations.page[0].hero_content).toMatchObject({
+    expect(translations.page[0]?.hero_content).toMatchObject({
       title: "Título ES",
       tagline: "Lema ES",
       main_cta_label: "Reservar",
     });
-    const heroContent = translations.page[0].hero_content as Record<string, unknown>;
+    const heroContent = translations.page[0]?.hero_content as Record<string, unknown>;
     expect(heroContent.seo_title).toBeUndefined();
     expect(heroContent.sections).toBeUndefined();
 
