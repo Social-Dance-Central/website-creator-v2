@@ -12,7 +12,3 @@ coverage
 # Ignore local Claude state but keep committed, team-shared skills
 .claude/*
 !.claude/skills/
-oldeditor/node_modules
-oldeditor/dist
-oldeditor/server-dist
-oldeditor/coverage

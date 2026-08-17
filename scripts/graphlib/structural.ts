@@ -18,7 +18,6 @@ export const OUT_DIR = path.join(ROOT, "docs", "codebase-graph");
 const INCLUDE_DIRS = ["src", "server", "scripts"];
 const EXCLUDES = [
   "**/node_modules/**",
-  "oldeditor/**",
   "dist/**",
   "server-dist/**",
   "**/*.d.ts",

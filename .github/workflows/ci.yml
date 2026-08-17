@@ -3,9 +3,7 @@ name: CI
 on:
   push:
     branches: [main, prod]
-    paths-ignore: ["oldeditor/**"]
   pull_request:
-    paths-ignore: ["oldeditor/**"]
 
 jobs:
   ci:

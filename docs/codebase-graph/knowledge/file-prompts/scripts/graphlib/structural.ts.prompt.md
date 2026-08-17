@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/structural.ts",
   "purpose": "Collect, parse, and emit the structural codebase graph (graph.json + CODEMAP.md) using the TypeScript compiler API.",
   "confidence": "verified",
-  "reviewed_hash": "89a72b8c267d",
+  "reviewed_hash": "a89fe8a3bc1b",
   "symbols": {
     "buildCodemap": {
       "purpose": "Render CODEMAP.md: route table, renderer↔editor matrix, stores/hooks/contexts, per-directory file index.",
@@ -71,7 +71,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/structural.ts" language="ts" loc="411" blast_radius="high" current_hash="89a72b8c267d" review_status="verified">
+<file_context path="scripts/graphlib/structural.ts" language="ts" loc="410" blast_radius="high" current_hash="a89fe8a3bc1b" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -84,20 +84,20 @@ Extracted from the original scripts/graphify.ts and shared with the knowledge ph
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] rel (line 47, exported) — Convert an absolute path to a forward-slash repo-relative string. [verified]
-- [fn] getOrCreate (line 51, exported) — Return an existing Map value or insert and return a newly constructed default. [verified]
-- [fn] collectFiles (line 60, exported) — Enumerate all .ts/.tsx source files under src/, server/, scripts/ excluding node_modules, oldeditor, dist, and .d.ts files. [verified]
-- [fn] resolveSpecifier (line 66, exported) — Resolve an import specifier (@/, @shared/, relative, or .js-suffixed ESM) to a repo-relative path, or null if external/unresolvable. [verified]
-- [fn] lineOf (line 89, exported) — Return the 1-based line number of a TypeScript AST node within its source file. [verified]
-- [fn] hasExportModifier (line 93) — Test whether a statement carries the `export` modifier. [verified]
-- [fn] hasDefaultModifier (line 98) — Test whether a statement carries the `default` modifier. [verified]
-- [fn] extractExports (line 103, exported) — Walk top-level AST statements and return sorted ExportEntry records for all exported declarations. [verified]
-- [fn] extractImports (line 154, exported) — Collect static and dynamic import edges from a source file, deduped by resolved target. [verified]
-- [fn] extractRoutes (line 215, exported) — Extract Express router.<method>('/path', mw...) call sites from a route file's AST. [verified]
-- [fn] buildCodemap (line 249) — Render CODEMAP.md: route table, renderer↔editor matrix, stores/hooks/contexts, per-directory file index. [verified]
-- [fn] isTestPath (line 351, exported) — Return true when a repo-relative path belongs to a test file (*.test.ts(x) or __tests__). [verified]
-- [fn] runStructural (line 355, exported) — Run the full structural pipeline: collect files, parse ASTs, build FileNode list + importedBy edges + route list. [verified]
-- [fn] emitStructural (line 398, exported) — Write graph.json (one JSON node per line) and CODEMAP.md to docs/codebase-graph/. [verified]
+- [fn] rel (line 46, exported) — Convert an absolute path to a forward-slash repo-relative string. [verified]
+- [fn] getOrCreate (line 50, exported) — Return an existing Map value or insert and return a newly constructed default. [verified]
+- [fn] collectFiles (line 59, exported) — Enumerate all .ts/.tsx source files under src/, server/, scripts/ excluding node_modules, oldeditor, dist, and .d.ts files. [verified]
+- [fn] resolveSpecifier (line 65, exported) — Resolve an import specifier (@/, @shared/, relative, or .js-suffixed ESM) to a repo-relative path, or null if external/unresolvable. [verified]
+- [fn] lineOf (line 88, exported) — Return the 1-based line number of a TypeScript AST node within its source file. [verified]
+- [fn] hasExportModifier (line 92) — Test whether a statement carries the `export` modifier. [verified]
+- [fn] hasDefaultModifier (line 97) — Test whether a statement carries the `default` modifier. [verified]
+- [fn] extractExports (line 102, exported) — Walk top-level AST statements and return sorted ExportEntry records for all exported declarations. [verified]
+- [fn] extractImports (line 153, exported) — Collect static and dynamic import edges from a source file, deduped by resolved target. [verified]
+- [fn] extractRoutes (line 214, exported) — Extract Express router.<method>('/path', mw...) call sites from a route file's AST. [verified]
+- [fn] buildCodemap (line 248) — Render CODEMAP.md: route table, renderer↔editor matrix, stores/hooks/contexts, per-directory file index. [verified]
+- [fn] isTestPath (line 350, exported) — Return true when a repo-relative path belongs to a test file (*.test.ts(x) or __tests__). [verified]
+- [fn] runStructural (line 354, exported) — Run the full structural pipeline: collect files, parse ASTs, build FileNode list + importedBy edges + route list. [verified]
+- [fn] emitStructural (line 397, exported) — Write graph.json (one JSON node per line) and CODEMAP.md to docs/codebase-graph/. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
