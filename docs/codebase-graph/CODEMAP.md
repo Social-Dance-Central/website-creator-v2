@@ -93,7 +93,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - prompts.ts — 490 LOC — KNOWLEDGE_DIR_REL, PROMPTS_DIR_REL, promptPathFor, scaffoldMeta, normalizeMeta, serializeMeta, ParsedPrompt, parsePromptFile, AutoSections, renderPromptFile, +4 more
 - scan.ts — 600 LOC — createPrograms, extractSymbolNodes, detectGlobals, extractFileEdges, extractEndpoints, scanKnowledge
 - shared-state.ts — 104 LOC — SharedStateEntry, SHARED_STATE_REGISTRY, DetectedGlobal, SharedStateResult, deriveSharedState
-- structural.ts — 411 LOC — ROOT, OUT_DIR, ExportEntry, ImportEntry, FileNode, rel, getOrCreate, collectFiles, resolveSpecifier, lineOf, +8 more
+- structural.ts — 410 LOC — ROOT, OUT_DIR, ExportEntry, ImportEntry, FileNode, rel, getOrCreate, collectFiles, resolveSpecifier, lineOf, +8 more
 - types.ts — 103 LOC — NodeType, Relationship, Criticality, Confidence, KGNode, KGEdge, ReviewStatus, PromptMeta, SEMANTIC_SPAN_IDS, SemanticSpanId, +2 more
 - validate.ts — 99 LOC — ValidationResult, validateKnowledge, findCycles
 
@@ -764,7 +764,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/lib/supabase/__tests__/
 
-- adapters.test.ts 🧪 — 916 LOC — (no exports)
+- adapters.test.ts 🧪 — 917 LOC — (no exports)
 - collaborators.test.ts 🧪 — 120 LOC — (no exports)
 - ownership.test.ts 🧪 — 83 LOC — (no exports)
 - queries.test.ts 🧪 — 726 LOC — (no exports)

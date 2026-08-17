@@ -41,6 +41,5 @@ use it to answer structural AND semantic questions **without** reading whole sou
 
 ## Other conventions
 
-- `oldeditor/` is legacy — never read, modify, or index it.
 - The improvement backlog with stable task IDs (S1, D2, R1…) is in `docs/improvement-plan.md`;
   reference these IDs in PRs and tick items off as they land.
