@@ -6,7 +6,7 @@
   "path": "src/schemas/page.ts",
   "purpose": "Define the authoritative Zod schema for a Page record, including all color token fields derived from the shared COLOR_TOKENS registry.",
   "confidence": "verified",
-  "reviewed_hash": "0f37fc8ac855",
+  "reviewed_hash": "f0157283f0cd",
   "symbols": {
     "pageSchema": {
       "purpose": "Comprehensive Zod object schema for a page; groups: identity (id, owner_id, slug, title, tagline, location_text, start/end_date, status, attributes), branding (logo, favicon, banner, hero_image/video, hero_layout, hero_height, show_hero_*, hero_blur, hero_overlay_opacity, hero_shadow_*, hero_title/tagline/info_color), colors (all color_* fields from COLOR_TOKENS registry), typography (font_heading, font_body), animation/effects (animation_style/speed, cta/floating/bottom/section_animation_type, card_*, gradient_direction, button_style/gradient_start/end), main CTA (main_cta_label/target/type), secondary CTA (secondary_cta_label/target/type, show_hero_buttons), bottom CTA (show_bottom_cta, bottom_cta_*, bottom_cta_bg_*), floating CTA (show_floating_cta, floating_cta_*), footer/business (business_name/tagline/description/email/phone/address/website, show_footer_branding), SEO (seo_title/description/keywords/image, logo_alt, robots_index/follow, focus_keyword, canonical_url, og_*, twitter_card_type), privacy (cookie_consent_enabled), content (sections array, social_links, footer_links), metadata (page_views, created_at, updated_at), multi-language (translations record, default_language, enabled_languages, language_switcher_*), GitHub (github_repo_name).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/page.ts" language="ts" loc="173" blast_radius="medium" current_hash="0f37fc8ac855" review_status="verified">
+<file_context path="src/schemas/page.ts" language="ts" loc="185" blast_radius="medium" current_hash="f0157283f0cd" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -62,7 +62,7 @@ Define the authoritative Zod schema for a Page record, including all color token
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-pageSchema is the single source of truth for the Page type in src/types/index.ts. Color fields (color_*) are generated programmatically from COLOR_TOKENS in server/shared/color-tokens.ts — never hardcode them; add new color tokens there and they flow here automatically. The colorFields cast preserves precise `color_*` key names on the inferred type rather than collapsing to an index signature. cookie_consent_enabled defaults to shown when absent (only explicit false hides the banner). hero_layout enum values must stay in sync with HeroSection layout renderers.
+pageSchema is the single source of truth for the Page type in src/types/index.ts. Color fields (color_*) are generated programmatically from COLOR_TOKENS in server/shared/color-tokens.ts — never hardcode them; add new color tokens there and they flow here automatically. The colorFields cast preserves precise `color_*` key names on the inferred type rather than collapsing to an index signature. cookie_consent_enabled defaults to shown when absent (only explicit false hides the banner). hero_layout enum values must stay in sync with HeroSection layout renderers. `lenientPageSchema` is a load-time-recovery variant of pageSchema whose `sections` accept `sectionSchema.or(unknownSectionSchema)`; it is used ONLY by fetchPage's lenient pass so one section with invalid content degrades to a pass-through shape instead of nulling the whole page — keep it in sync with pageSchema (extend, don't fork).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

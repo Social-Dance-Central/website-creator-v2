@@ -6,7 +6,7 @@
   "path": "src/schemas/section-content.ts",
   "purpose": "Define per-section-type Zod content schemas and export the sectionContentSchemaMap registry keyed by all SectionTypeValue values.",
   "confidence": "verified",
-  "reviewed_hash": "c65871c12362",
+  "reviewed_hash": "d2c78d68ce72",
   "symbols": {
     "aboutContentSchema": {
       "purpose": "Zod schema for 'about' section: optional text, title, alignment.",
@@ -119,7 +119,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/section-content.ts" language="ts" loc="279" blast_radius="medium" current_hash="c65871c12362" review_status="verified">
+<file_context path="src/schemas/section-content.ts" language="ts" loc="283" blast_radius="medium" current_hash="d2c78d68ce72" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -159,7 +159,7 @@ Define per-section-type Zod content schemas and export the sectionContentSchemaM
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-sectionContentSchemaMap must have exactly one entry per SectionTypeValue — TypeScript enforces this via the Record<SectionTypeValue, ZodTypeAny> type. heroContentSchema is where new hero section fields go; after adding a field here, also spread it in HeroBlockSection so the renderer picks it up. All content schemas use .passthrough() (except emptyContentSchema and unknownContentSchema) so unknown legacy fields are preserved rather than stripped. galleryContentSchema includes a string→object preprocess migration for legacy image URLs — do not remove this without a data migration.
+sectionContentSchemaMap must have exactly one entry per SectionTypeValue — TypeScript enforces this via the Record<SectionTypeValue, ZodTypeAny> type. heroContentSchema is where new hero section fields go; after adding a field here, also spread it in HeroBlockSection so the renderer picks it up. All content schemas use .passthrough() (except emptyContentSchema and unknownContentSchema) so unknown legacy fields are preserved rather than stripped. galleryContentSchema includes a string→object preprocess migration for legacy image URLs — do not remove this without a data migration. pricingContentSchema.pricingColumns uses `.catch(3)` so an out-of-range legacy value (e.g. bulk-built pages storing 1) normalizes to the renderer default (pricingConfiguredColumns) instead of failing strict validation and nulling the whole page on load — keep enum-like content fields that the renderer already normalizes tolerant this way.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -171,7 +171,7 @@ Lines 71–82 (galleryContentSchema preprocess): removes the legacy string-URL m
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/schemas/__tests__/section-content.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No direct test file imports this module. Validate with `npx tsc --noEmit` (catches missing sectionContentSchemaMap entries) and `npx vitest run` (section renderer tests exercise parse paths indirectly). Adding a new section type: confirm the schema parses a minimal content object without throwing.
