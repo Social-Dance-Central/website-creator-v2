@@ -162,7 +162,11 @@ export const detailsContentSchema = z.object({
 
 export const pricingContentSchema = z.object({
   tiers: z.array(pricingTierSchema).optional(),
-  pricingColumns: z.union([z.literal(2), z.literal(3), z.literal(4)]).optional(),
+  // Columns-per-row is 2/3/4 in the editor, but legacy/bulk-built pages can carry
+  // an out-of-range value (e.g. 1). The renderer already normalizes anything that
+  // isn't 2/4 to 3 (pricingConfiguredColumns), so tolerate a bad stored value by
+  // catching it to 3 rather than failing the whole page's load-time validation.
+  pricingColumns: z.union([z.literal(2), z.literal(3), z.literal(4)]).catch(3).optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
 }).passthrough();

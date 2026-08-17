@@ -393,6 +393,97 @@ describe("fetchPage", () => {
     expect(page?.id).toBe("p1");
     expect(page?.slug).toBe("my-event");
   });
+
+  // Build a well-formed RPC page carrying the given section rows, so the tests
+  // below can exercise validation recovery for a single bad section.
+  function rpcPageWithSections(sections: Array<Record<string, unknown>>) {
+    return {
+      page: {
+        id: "p1",
+        owner_id: "u1",
+        slug: "my-event",
+        status: "published",
+        hero_layout: "centered",
+        hero_content: { title: "My Event" },
+        social_links: [],
+        nav_mode: null,
+        nav_links: [],
+        default_locale: "en",
+        github_repo_name: null,
+        custom_css: null,
+        custom_head_html: null,
+      },
+      settings: { meta_title: null, meta_description: null, og_image_url: null, favicon_url: null, settings: {} },
+      sections: sections.map((content, i) => ({
+        section: {
+          id: `sec-${String(i)}`,
+          page_id: "p1",
+          type: content.type,
+          layout: "card",
+          sort_order: i,
+          visible: true,
+          label: (content.label as string) ?? "Section",
+          description: null,
+          bg_type: "default",
+          bg_value: null,
+          content: content.content,
+          design: {},
+          created_at: "2024-01-01T00:00:00Z",
+          updated_at: "2024-01-01T00:00:00Z",
+        },
+        translations: [],
+      })),
+      translations: [],
+      blog_posts: [],
+    };
+  }
+
+  it("normalizes an out-of-range pricingColumns instead of nulling the page", async () => {
+    // Regression: a bulk-built page with pricingColumns=1 used to fail strict
+    // validation and return null ("Failed to load page data").
+    rpc.mockResolvedValueOnce({
+      data: rpcPageWithSections([
+        {
+          type: "pricing",
+          content: { tiers: [{ name: "Basic", price: 10, features: ["a"] }], pricingColumns: 1 },
+        },
+      ]),
+      error: null,
+    });
+
+    const page = await fetchPage("p1");
+
+    expect(page).not.toBeNull();
+    expect(page?.sections).toHaveLength(1);
+    // .catch(3) normalizes the runtime-harmless legacy value to the renderer default.
+    const content = (page?.sections?.[0] as { content: { pricingColumns?: number } }).content;
+    expect(content.pricingColumns).toBe(3);
+  });
+
+  it("loads the page with a degraded section when one section's content is invalid", async () => {
+    // A highlights item with a non-string `text` fails the strict content schema
+    // but survives as an unknown section — the lenient recovery must keep the
+    // whole page loadable instead of re-nulling it.
+    rpc.mockResolvedValueOnce({
+      data: rpcPageWithSections([
+        { type: "about", content: { text: "Fine section" } },
+        {
+          type: "highlights",
+          content: { highlights: [{ text: 123 }], highlightsDisplayMode: "grid" },
+        },
+      ]),
+      error: null,
+    });
+
+    const page = await fetchPage("p1");
+
+    expect(page).not.toBeNull();
+    expect(page?.sections).toHaveLength(2);
+    // The degraded section is carried through (content preserved, not dropped).
+    const degraded = page?.sections?.[1] as { type: string; content: { highlights: unknown[] } };
+    expect(degraded.type).toBe("highlights");
+    expect(degraded.content.highlights).toEqual([{ text: 123 }]);
+  });
 });
 
 // ---------------------------------------------------------------------------

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { sectionSchema } from "./section";
+import { sectionSchema, unknownSectionSchema } from "./section";
 import { socialLinkSchema, footerLinkSchema } from "./common";
 import { translationSchema } from "./translation";
 import { COLOR_TOKENS } from "@shared/color-tokens";
@@ -169,4 +169,16 @@ export const pageSchema = z.object({
 
   // GitHub
   github_repo_name: z.string().optional(),
+});
+
+/**
+ * Lenient variant of {@link pageSchema} used only by the editor's load-time
+ * recovery path (see `fetchPage`): a section whose `content` no longer matches
+ * its strict content schema is carried through as an {@link unknownSectionSchema}
+ * shape instead of nulling the entire page. Everything else is identical to
+ * `pageSchema`. The renderer/editor read section content defensively, so a
+ * degraded section still renders; on the next save it round-trips unchanged.
+ */
+export const lenientPageSchema = pageSchema.extend({
+  sections: z.array(sectionSchema.or(unknownSectionSchema)).optional(),
 });
