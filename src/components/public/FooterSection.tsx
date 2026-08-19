@@ -5,6 +5,7 @@
 
 import { Music, MessageCircle, Pin, AtSign } from "lucide-react";
 import { toPlainText } from "@/lib/public/rich-text";
+import { resolveFooterTextColors } from "@/lib/public/color-contrast";
 import type { Page, SocialLink, FooterLink } from "@/types";
 
 interface FooterSectionProps {
@@ -69,28 +70,6 @@ function getSocialIcon(platform: string) {
   }
 }
 
-/**
- * Whether a resolved CSS color (hex `#rrggbb`/`#rgb` or `hsl(h s% l%)`, as
- * produced by `toCSS`) reads as dark, so footer text can auto-contrast. Falls
- * back to `false` (treat as light) for any unrecognized format, preserving the
- * previous token-driven colors.
- */
-function isDarkColor(css: string): boolean {
-  const c = (css || "").trim();
-  if (c.startsWith("#")) {
-    let h = c.slice(1);
-    if (h.length === 3) h = h.split("").map((x) => x + x).join("");
-    if (h.length !== 6) return false;
-    const r = parseInt(h.slice(0, 2), 16);
-    const g = parseInt(h.slice(2, 4), 16);
-    const b = parseInt(h.slice(4, 6), 16);
-    return (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.55;
-  }
-  const hsl = c.match(/hsl\(\s*[\d.]+\s+[\d.]+%\s+([\d.]+)%/i);
-  if (hsl) return parseFloat(hsl[1] ?? "100") < 55;
-  return false;
-}
-
 export function FooterSection({
   page,
   effectiveColorFooterBg,
@@ -106,18 +85,23 @@ export function FooterSection({
 }: FooterSectionProps) {
   // Footer text color: an explicit user-chosen `color_footer_text` wins;
   // otherwise auto-contrast against the (often dark) footer background so text
-  // stays legible without a dedicated token.
-  const explicitFooterText = page.color_footer_text?.trim();
-  const footerIsDark = isDarkColor(effectiveColorFooterBg);
-  const footerHeadingColor = explicitFooterText || (footerIsDark ? "#ffffff" : effectiveColorText);
-  const footerBodyColor = explicitFooterText || (footerIsDark ? "rgba(255,255,255,0.82)" : effectiveColorSecondaryText);
-  const footerLinkColor = explicitFooterText || (footerIsDark ? "#ffffff" : effectiveColorLink);
-  const footerIconColor = explicitFooterText || (footerIsDark ? "#ffffff" : effectiveColorPrimary);
-  const footerIconBg = explicitFooterText
-    ? `${explicitFooterText}26`
-    : footerIsDark
-      ? "rgba(255,255,255,0.14)"
-      : `${effectiveColorPrimary}26`;
+  // stays legible without a dedicated token. Shared with CookieBanner via
+  // `resolveFooterTextColors` so the banner (which sits on the same footer
+  // background) can't drift from the footer.
+  const {
+    heading: footerHeadingColor,
+    body: footerBodyColor,
+    link: footerLinkColor,
+    icon: footerIconColor,
+    iconBg: footerIconBg,
+  } = resolveFooterTextColors({
+    footerBg: effectiveColorFooterBg,
+    override: page.color_footer_text,
+    text: effectiveColorText,
+    secondaryText: effectiveColorSecondaryText,
+    link: effectiveColorLink,
+    primary: effectiveColorPrimary,
+  });
 
   return (
     <footer

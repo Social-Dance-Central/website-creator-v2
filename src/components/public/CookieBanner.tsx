@@ -15,6 +15,7 @@ import { Cookie } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { t } from "@/lib/public/ui-strings";
+import { resolveFooterTextColors } from "@/lib/public/color-contrast";
 import {
   type CookiePreferences,
   getPosthog,
@@ -35,6 +36,8 @@ interface CookieBannerProps {
   privacyPolicyUrl?: string;
   /** Optional owner override for the notice body; falls back to the built-in localized copy. */
   bannerText?: string;
+  /** Explicit owner-chosen footer text color (`page.color_footer_text`); mirrors the footer. */
+  footerTextOverride?: string;
 }
 
 export function CookieBanner({
@@ -45,6 +48,7 @@ export function CookieBanner({
   effectiveColorSecondaryText,
   privacyPolicyUrl,
   bannerText,
+  footerTextOverride,
 }: CookieBannerProps) {
   const [isVisible, setIsVisible] = useState(false);
   const lang = usePublicLanguageCode();
@@ -91,6 +95,19 @@ export function CookieBanner({
 
   if (!isVisible) return null;
 
+  // The banner sits on the footer background, so derive its text color the same
+  // way the footer does (auto-contrast on dark backgrounds, explicit override
+  // wins) — otherwise the grey `secondaryText` token reads low-contrast on the
+  // common dark-footer theme while the footer beneath it turns white.
+  const { body: bodyColor } = resolveFooterTextColors({
+    footerBg: effectiveColorFooterBg,
+    override: footerTextOverride,
+    text: effectiveColorText,
+    secondaryText: effectiveColorSecondaryText,
+    link: effectiveColorPrimary,
+    primary: effectiveColorPrimary,
+  });
+
   return (
     <div
       ref={regionRef}
@@ -103,7 +120,7 @@ export function CookieBanner({
       <div className="mx-auto flex max-w-4xl flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-2">
           <Cookie className="mt-0.5 h-5 w-5 shrink-0" style={{ color: effectiveColorPrimary }} />
-          <p className="text-sm" style={{ color: effectiveColorSecondaryText }}>
+          <p className="text-sm" style={{ color: bodyColor }}>
             {bannerText || t("cookieNotice", lang)}
             {privacyPolicyUrl && (
               <>
@@ -127,7 +144,7 @@ export function CookieBanner({
             onClick={necessaryOnly}
             style={{
               borderColor: effectiveColorBorder,
-              color: effectiveColorSecondaryText,
+              color: bodyColor,
               backgroundColor: "transparent",
             }}
           >

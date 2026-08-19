@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/Blog.tsx" language="tsx" loc="147" blast_radius="medium" current_hash="7b6f3072b84f" review_status="verified">
+<file_context path="src/pages/Blog.tsx" language="tsx" loc="148" blast_radius="medium" current_hash="92a48de36a17" review_status="stale">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

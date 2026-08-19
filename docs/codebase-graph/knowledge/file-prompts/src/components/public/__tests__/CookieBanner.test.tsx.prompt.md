@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/CookieBanner.test.tsx" language="tsx" loc="185" blast_radius="low" current_hash="07c63850a6d4" review_status="verified" template="light">
+<file_context path="src/components/public/__tests__/CookieBanner.test.tsx" language="tsx" loc="221" blast_radius="low" current_hash="32ac41742fdf" review_status="stale" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
