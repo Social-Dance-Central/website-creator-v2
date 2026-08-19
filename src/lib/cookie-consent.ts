@@ -28,8 +28,8 @@ const CONSENT_TTL_MS = CONSENT_TTL_DAYS * 24 * 60 * 60 * 1000;
 export const cookiePrefsSchema = z.object({
   essential: z.boolean(),
   analytics: z.boolean(),
-  // Retained for backwards compatibility with previously-stored preferences. The UI no
-  // longer offers a marketing category (no marketing scripts ship), so this is always false.
+  // Marketing consent — gates the Meta Pixel (see @/lib/meta-pixel). Shown in the consent UI
+  // only when the pixel is enabled for the site; false otherwise.
   marketing: z.boolean(),
   savedAt: z.string(),
 });

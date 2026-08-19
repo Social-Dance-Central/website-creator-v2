@@ -414,8 +414,9 @@ export function SectionPagePreview({
         onPreviewNavigate={onPreviewNavigate}
       />
 
-      {/* Consent UI ships only when analytics does — no tracker, nothing to consent to. */}
-      {page.posthog_enabled === true && page.cookie_consent_enabled !== false && (
+      {/* Consent UI ships only when a tracker does — no tracker, nothing to consent to. */}
+      {(page.posthog_enabled === true || page.meta_pixel_enabled === true) &&
+        page.cookie_consent_enabled !== false && (
         <CookieConsent
           effectiveColorPrimary={toCSS(colors.primary)}
           effectiveColorFooterBg={toCSS(colors.footerBg)}
@@ -423,6 +424,8 @@ export function SectionPagePreview({
           effectiveColorText={toCSS(colors.text)}
           effectiveColorSecondaryText={toCSS(colors.secondaryText)}
           privacyPolicyUrl={page.privacy_policy_url}
+          analyticsEnabled={page.posthog_enabled === true}
+          marketingEnabled={page.meta_pixel_enabled === true}
         />
       )}
     </div>

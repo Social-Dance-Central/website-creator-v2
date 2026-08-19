@@ -254,6 +254,55 @@ describe("AdvancedPanel", () => {
     });
   });
 
+  describe("meta pixel", () => {
+    it("calls updatePage with meta_pixel_enabled=true when toggled on", async () => {
+      const user = userEvent.setup();
+      const updatePage = vi.fn();
+      renderPanel(makePage({ cookie_consent_enabled: true }), updatePage);
+      await user.click(screen.getByText("Marketing (Meta Pixel)"));
+      await user.click(await screen.findByRole("switch"));
+      expect(updatePage).toHaveBeenCalledWith(
+        expect.objectContaining({ meta_pixel_enabled: true }),
+      );
+    });
+
+    it("disables the Meta Pixel toggle when the cookie banner is off", async () => {
+      const user = userEvent.setup();
+      renderPanel(makePage({ cookie_consent_enabled: false }));
+      await user.click(screen.getByText("Marketing (Meta Pixel)"));
+      expect(await screen.findByRole("switch")).toHaveAttribute("aria-disabled", "true");
+    });
+
+    it("calls updatePage with meta_pixel_id when the id input is typed into", async () => {
+      const user = userEvent.setup();
+      const updatePage = vi.fn();
+      renderPanel(
+        makePage({ cookie_consent_enabled: true, meta_pixel_enabled: true, meta_pixel_id: "" }),
+        updatePage,
+      );
+      await user.click(screen.getByText("Marketing (Meta Pixel)"));
+      const idInput = await screen.findByPlaceholderText("1234567890");
+      await user.type(idInput, "9");
+      expect(updatePage).toHaveBeenCalledWith(
+        expect.objectContaining({ meta_pixel_id: "9" }),
+      );
+    });
+
+    it("coerces meta_pixel_enabled off when the cookie banner is disabled", async () => {
+      const user = userEvent.setup();
+      const updatePage = vi.fn();
+      renderPanel(
+        makePage({ cookie_consent_enabled: true, meta_pixel_enabled: true }),
+        updatePage,
+      );
+      await user.click(screen.getByText("Cookie Consent"));
+      await user.click(await screen.findByRole("switch"));
+      expect(updatePage).toHaveBeenCalledWith(
+        expect.objectContaining({ cookie_consent_enabled: false, meta_pixel_enabled: false }),
+      );
+    });
+  });
+
   describe("github section", () => {
     it("renders the Repository Name input after opening", async () => {
       renderPanel();

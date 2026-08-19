@@ -6,7 +6,7 @@
   "path": "src/lib/cookie-consent.ts",
   "purpose": "Shared cookie-consent state and PostHog consent helpers: persists the visitor's analytics decision in localStorage and drives PostHog between anonymous (cookieless 'memory'), identified (localStorage+cookie), and opted-out modes. Used by CookieConsent (footer dialog) and CookieBanner (first-visit notice).",
   "confidence": "heuristic",
-  "reviewed_hash": "05efee831228",
+  "reviewed_hash": "94d984c40e74",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/cookie-consent.ts" language="ts" loc="127" blast_radius="medium" current_hash="05efee831228" review_status="verified">
+<file_context path="src/lib/cookie-consent.ts" language="ts" loc="127" blast_radius="medium" current_hash="94d984c40e74" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -52,8 +52,10 @@ Shared cookie-consent state and PostHog consent helpers: persists the visitor's 
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
+- <- src/lib/meta-pixel.ts::applyMetaPixelConsent (calls, medium)
 - <- src/components/public/CookieBanner.tsx (imports, medium)
 - <- src/components/public/CookieConsent.tsx (imports, medium)
+- <- src/lib/meta-pixel.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

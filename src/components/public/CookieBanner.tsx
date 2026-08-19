@@ -1,12 +1,13 @@
 /**
  * @file CookieBanner.tsx
- * @description First-visit cookie notice for the published site. Its exact role depends on the
- * page's analytics consent mode: in the default "cookieless" posture PostHog is already
- * capturing anonymously and Accept upgrades to cookie-based tracking; in "consent-first" mode
- * PostHog captures nothing until Accept. Either way, Dismiss keeps things anonymous. The banner
- * only renders when PostHog is present (⇒ exported site with analytics enabled) and no
- * still-valid decision exists — so it never shows in the editor preview or for visitors who
- * decided within the consent TTL. Copy is rendered in the page's current language.
+ * @description First-visit cookie consent banner for the published site. Offers two choices:
+ * **Accept all** (grants analytics + marketing) or **Necessary only** (declines both). PostHog
+ * runs cookieless/anonymous (or, in consent-first mode, holds capture) until the visitor
+ * accepts; the Meta Pixel loads only on "Accept all". The banner renders only when a tracker is
+ * present on the page — PostHog (`getPosthog()`) or the Meta Pixel (`isMetaPixelConfigured()`) —
+ * and no still-valid decision exists, so it never shows in the editor preview, for returning
+ * visitors, or before a decision has aged past the consent TTL. Granular per-category control
+ * stays in the footer "Manage Cookies" dialog. Copy is rendered in the page's current language.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -22,6 +23,7 @@ import {
   shouldShowBanner,
   applyPosthogConsent,
 } from "@/lib/cookie-consent";
+import { isMetaPixelConfigured, applyMetaPixelConsent } from "@/lib/meta-pixel";
 
 interface CookieBannerProps {
   effectiveColorPrimary: string;
@@ -48,47 +50,44 @@ export function CookieBanner({
   const lang = usePublicLanguageCode();
   const regionRef = useRef<HTMLDivElement>(null);
 
-  const handleAccept = useCallback(() => {
+  // Record a decision for both trackers, remember the banner was shown, and reconcile the
+  // running trackers to the new choice.
+  const decide = useCallback((analytics: boolean, marketing: boolean) => {
     const now = new Date().toISOString();
-    const prefs: CookiePreferences = {
-      essential: true,
-      analytics: true,
-      marketing: false,
-      savedAt: now,
-    };
+    const prefs: CookiePreferences = { essential: true, analytics, marketing, savedAt: now };
     saveCookiePreferences(prefs);
     markBannerSeen(now);
     applyPosthogConsent();
+    applyMetaPixelConsent();
     setIsVisible(false);
   }, []);
 
-  const handleDismiss = useCallback(() => {
-    // Keep anonymous (cookieless) analytics; just remember the banner was shown.
-    markBannerSeen(new Date().toISOString());
-    setIsVisible(false);
-  }, []);
+  const acceptAll = useCallback(() => { decide(true, true); }, [decide]);
+  // Escape / "Necessary only" declines both — a safe, recorded reject that stops the re-prompt.
+  const necessaryOnly = useCallback(() => { decide(false, false); }, [decide]);
 
   useEffect(() => {
-    // Only meaningful on the exported site (PostHog present). Reconcile any existing
-    // decision, then show the banner only to undecided visitors (or once consent has expired).
-    if (!getPosthog()) return;
+    // Only meaningful on the exported site (a tracker is present). Reconcile any existing
+    // decision, then show the banner to undecided visitors (or once consent has expired).
+    if (!getPosthog() && !isMetaPixelConfigured()) return;
     applyPosthogConsent();
+    applyMetaPixelConsent();
     if (shouldShowBanner()) {
       setIsVisible(true);
     }
   }, []);
 
-  // Move keyboard focus to the notice when it appears, and let Escape dismiss it, so keyboard
-  // users can act on (or clear) the banner without hunting for it.
+  // Move keyboard focus to the notice when it appears, and let Escape decline (Necessary only),
+  // so keyboard users can act on the banner without hunting for it.
   useEffect(() => {
     if (!isVisible) return;
     regionRef.current?.focus();
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") handleDismiss();
+      if (e.key === "Escape") necessaryOnly();
     };
     document.addEventListener("keydown", onKeyDown);
     return () => { document.removeEventListener("keydown", onKeyDown); };
-  }, [isVisible, handleDismiss]);
+  }, [isVisible, necessaryOnly]);
 
   if (!isVisible) return null;
 
@@ -125,20 +124,20 @@ export function CookieBanner({
         <div className="flex shrink-0 gap-2 self-end sm:self-auto">
           <Button
             variant="outline"
-            onClick={handleDismiss}
+            onClick={necessaryOnly}
             style={{
               borderColor: effectiveColorBorder,
               color: effectiveColorSecondaryText,
               backgroundColor: "transparent",
             }}
           >
-            {t("cookieDismiss", lang)}
+            {t("cookieNecessaryOnly", lang)}
           </Button>
           <Button
-            onClick={handleAccept}
+            onClick={acceptAll}
             style={{ backgroundColor: effectiveColorPrimary, color: effectiveColorText }}
           >
-            {t("cookieAccept", lang)}
+            {t("cookieAcceptAll", lang)}
           </Button>
         </div>
       </div>

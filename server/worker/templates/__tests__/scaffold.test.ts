@@ -424,6 +424,53 @@ describe("generateIndexHtml", () => {
       expect(html).toContain("api_host:'https://eu.i.posthog.com'");
     });
   });
+
+  describe("Meta Pixel injection", () => {
+    const enabled = {
+      meta_pixel_enabled: true,
+      cookie_consent_enabled: true,
+      meta_pixel_id: "123456789",
+    };
+
+    it("injects the pixel id marker when enabled with an id", () => {
+      const html = generateIndexHtml(enabled);
+      expect(html).toContain("window.__metaPixelId='123456789'");
+    });
+
+    it("does not load fbevents.js or fire events in the head (consent-first)", () => {
+      const html = generateIndexHtml(enabled);
+      expect(html).not.toContain("fbevents.js");
+      expect(html).not.toContain("fbq('init'");
+      expect(html).not.toContain("fbq('track'");
+    });
+
+    it("emits no <noscript> tracking image (cannot be consent-gated)", () => {
+      const html = generateIndexHtml(enabled);
+      expect(html).not.toContain("facebook.com/tr");
+    });
+
+    it("omits the marker when the pixel is disabled", () => {
+      const html = generateIndexHtml({ ...enabled, meta_pixel_enabled: false });
+      expect(html).not.toContain("__metaPixelId");
+    });
+
+    it("omits the marker when the cookie banner is disabled (defensive backstop)", () => {
+      const html = generateIndexHtml({ ...enabled, cookie_consent_enabled: false });
+      expect(html).not.toContain("__metaPixelId");
+    });
+
+    it("omits the marker when no id is set", () => {
+      const html = generateIndexHtml({ ...enabled, meta_pixel_id: "" });
+      expect(html).not.toContain("__metaPixelId");
+    });
+
+    it("sanitizes the id to digits only so it cannot break out of the JS string", () => {
+      const html = generateIndexHtml({ ...enabled, meta_pixel_id: "123'});alert()//456" });
+      // Everything but the digits is stripped.
+      expect(html).toContain("window.__metaPixelId='123456'");
+      expect(html).not.toContain("alert");
+    });
+  });
 });
 
 // ── generateAppTsx ────────────────────────────────────────────────────────────

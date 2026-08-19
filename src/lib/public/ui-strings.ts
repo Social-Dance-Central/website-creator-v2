@@ -19,14 +19,16 @@ export type UiStringKey =
   | "perYear"
   | "perEvent"
   | "cookieNotice"
-  | "cookieAccept"
-  | "cookieDismiss"
+  | "cookieAcceptAll"
+  | "cookieNecessaryOnly"
   | "cookieManage"
   | "cookiePreferences"
   | "cookieEssential"
   | "cookieEssentialDesc"
   | "cookieAnalytics"
   | "cookieAnalyticsDesc"
+  | "cookieMarketing"
+  | "cookieMarketingDesc"
   | "cookieCancel"
   | "cookieSave"
   | "cookiePolicy";
@@ -227,34 +229,34 @@ const UI_STRINGS: Record<UiStringKey, LangTable> = {
   // English is the guaranteed fallback; the common site languages are covered
   // explicitly. Locales without an entry fall back to English via t().
   cookieNotice: {
-    en: "We use privacy-friendly analytics to understand how visitors use this site. Accept to help us with anonymous, cookie-based insights, or dismiss to keep things anonymous.",
-    es: "Usamos analíticas respetuosas con la privacidad para entender cómo se usa este sitio. Acepta para ayudarnos con datos anónimos basados en cookies, o descarta para mantener todo anónimo.",
-    ca: "Fem servir analítiques respectuoses amb la privadesa per entendre com s'utilitza aquest lloc. Accepta per ajudar-nos amb dades anònimes basades en galetes, o descarta per mantenir-ho tot anònim.",
-    fr: "Nous utilisons des analyses respectueuses de la vie privée pour comprendre comment les visiteurs utilisent ce site. Acceptez pour nous aider avec des données anonymes basées sur les cookies, ou refusez pour rester anonyme.",
-    de: "Wir verwenden datenschutzfreundliche Analysen, um zu verstehen, wie Besucher diese Website nutzen. Akzeptieren Sie, um uns mit anonymen, cookiebasierten Einblicken zu helfen, oder lehnen Sie ab, um anonym zu bleiben.",
-    it: "Utilizziamo analisi rispettose della privacy per capire come i visitatori usano questo sito. Accetta per aiutarci con dati anonimi basati sui cookie, o rifiuta per restare anonimo.",
-    pt: "Usamos análises que respeitam a privacidade para entender como os visitantes usam este site. Aceite para nos ajudar com dados anônimos baseados em cookies, ou dispense para manter tudo anônimo.",
-    nl: "We gebruiken privacyvriendelijke analyses om te begrijpen hoe bezoekers deze site gebruiken. Accepteer om ons te helpen met anonieme, cookiegebaseerde inzichten, of sluit om anoniem te blijven.",
+    en: "We use cookies for analytics and marketing to understand how visitors use this site and to measure our campaigns. Accept all to help us, or keep only what's necessary. You can change this anytime under “Manage Cookies”.",
+    es: "Usamos cookies de analítica y marketing para entender cómo se usa este sitio y medir nuestras campañas. Acepta todo para ayudarnos, o conserva solo lo necesario. Puedes cambiarlo cuando quieras en «Gestionar cookies».",
+    ca: "Fem servir galetes d'analítica i màrqueting per entendre com s'utilitza aquest lloc i mesurar les nostres campanyes. Accepta-ho tot per ajudar-nos, o conserva només el necessari. Ho pots canviar quan vulguis a «Gestiona les galetes».",
+    fr: "Nous utilisons des cookies d'analyse et de marketing pour comprendre l'utilisation du site et mesurer nos campagnes. Acceptez tout pour nous aider, ou ne gardez que le nécessaire. Vous pouvez changer à tout moment via « Gérer les cookies ».",
+    de: "Wir verwenden Cookies für Analyse und Marketing, um zu verstehen, wie die Website genutzt wird, und um unsere Kampagnen zu messen. Akzeptieren Sie alle, um uns zu helfen, oder behalten Sie nur das Nötige. Änderbar jederzeit unter „Cookies verwalten“.",
+    it: "Usiamo cookie di analisi e marketing per capire come viene usato il sito e misurare le nostre campagne. Accetta tutto per aiutarci, o mantieni solo il necessario. Puoi modificare in qualsiasi momento da «Gestisci i cookie».",
+    pt: "Usamos cookies de análise e marketing para entender como o site é usado e medir nossas campanhas. Aceite tudo para nos ajudar, ou mantenha apenas o necessário. Você pode alterar a qualquer momento em «Gerenciar cookies».",
+    nl: "We gebruiken cookies voor analyse en marketing om te begrijpen hoe deze site wordt gebruikt en om onze campagnes te meten. Accepteer alles om ons te helpen, of houd alleen het noodzakelijke. Je kunt dit altijd wijzigen via “Cookies beheren”.",
   },
-  cookieAccept: {
-    en: "Accept",
-    es: "Aceptar",
-    ca: "Accepta",
-    fr: "Accepter",
-    de: "Akzeptieren",
-    it: "Accetta",
-    pt: "Aceitar",
-    nl: "Accepteren",
+  cookieAcceptAll: {
+    en: "Accept all",
+    es: "Aceptar todo",
+    ca: "Accepta-ho tot",
+    fr: "Tout accepter",
+    de: "Alle akzeptieren",
+    it: "Accetta tutto",
+    pt: "Aceitar tudo",
+    nl: "Alles accepteren",
   },
-  cookieDismiss: {
-    en: "Dismiss",
-    es: "Descartar",
-    ca: "Descarta",
-    fr: "Refuser",
-    de: "Ablehnen",
-    it: "Rifiuta",
-    pt: "Dispensar",
-    nl: "Sluiten",
+  cookieNecessaryOnly: {
+    en: "Necessary only",
+    es: "Solo necesarias",
+    ca: "Només necessàries",
+    fr: "Nécessaires uniquement",
+    de: "Nur notwendige",
+    it: "Solo necessari",
+    pt: "Apenas necessários",
+    nl: "Alleen noodzakelijke",
   },
   cookieManage: {
     en: "Manage Cookies",
@@ -315,6 +317,26 @@ const UI_STRINGS: Record<UiStringKey, LangTable> = {
     it: "Ci aiutano a capire come i visitatori interagiscono con il nostro sito.",
     pt: "Ajudam-nos a entender como os visitantes interagem com o nosso site.",
     nl: "Helpen ons te begrijpen hoe bezoekers met onze website omgaan.",
+  },
+  cookieMarketing: {
+    en: "Marketing",
+    es: "Marketing",
+    ca: "Màrqueting",
+    fr: "Marketing",
+    de: "Marketing",
+    it: "Marketing",
+    pt: "Marketing",
+    nl: "Marketing",
+  },
+  cookieMarketingDesc: {
+    en: "Used for targeted advertising and measuring ad effectiveness.",
+    es: "Se usan para publicidad personalizada y para medir la eficacia de los anuncios.",
+    ca: "S'utilitzen per a publicitat personalitzada i per mesurar l'eficàcia dels anuncis.",
+    fr: "Utilisés pour la publicité ciblée et la mesure de l'efficacité des annonces.",
+    de: "Werden für zielgerichtete Werbung und die Messung der Anzeigenwirkung verwendet.",
+    it: "Usati per pubblicità mirata e per misurare l'efficacia degli annunci.",
+    pt: "Usados para publicidade direcionada e para medir a eficácia dos anúncios.",
+    nl: "Gebruikt voor gerichte advertenties en het meten van advertentie-effectiviteit.",
   },
   cookieCancel: {
     en: "Cancel",

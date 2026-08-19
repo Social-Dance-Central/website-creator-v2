@@ -6,7 +6,7 @@
   "path": "server/worker/services/file-collector.ts",
   "purpose": "Collect source files from fixed directories in the host codebase into InMemoryFile arrays for the static-export scaffold, applying import transforms and component swaps.",
   "confidence": "verified",
-  "reviewed_hash": "396749eeeba3",
+  "reviewed_hash": "ac3e88d59e99",
   "symbols": {
     "applyImportTransforms": {
       "purpose": "Apply regex transforms to file content: strip Supabase imports, rewrite @shared/→@/shared/, inject JSX type import for React 19",
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/file-collector.ts" language="ts" loc="502" blast_radius="medium" current_hash="396749eeeba3" review_status="verified">
+<file_context path="server/worker/services/file-collector.ts" language="ts" loc="503" blast_radius="medium" current_hash="ac3e88d59e99" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -84,14 +84,14 @@ Collect source files from fixed directories in the host codebase into InMemoryFi
 - [fn] collectPublicComponentFiles (line 113, exported) — Collect src/components/public/ files, applying COMPONENT_SWAPS (BlogSection→BlogSectionExport) and import transforms [verified]
 - [fn] collectUIComponentFiles (line 173, exported) — Collect src/components/ui/ files, swapping sonner.tsx→sonner-static.tsx and calendar.tsx→calendar-export.tsx [verified]
 - [fn] collectLibFiles (line 215, exported) — Collect src/lib/public/ files with import transforms [verified]
-- [fn] collectRootLibFiles (line 253, exported) — Collect a fixed allowlist of export-safe src/lib/*.ts files (utils, colors, logger, storage, sanitize, section-layout-matrix) [verified]
-- [fn] collectSharedRegistryFiles (line 285, exported) — Collect frontend-safe server/shared modules (currently only color-tokens.ts) emitted under src/shared/ [verified]
-- [fn] collectConstantFiles (line 307, exported) — Collect src/constants/ files with import transforms [verified]
-- [fn] collectSharedComponentFiles (line 329, exported) — Collect src/components/shared/ files with import transforms [verified]
-- [fn] collectHookFiles (line 351, exported) — Collect src/hooks/public/ files, skipping useFormSubmit+use-mobile and substituting static export-swap versions [verified]
-- [fn] collectTypeFiles (line 408, exported) — Collect src/types/ files plus src/vite-env.d.ts (synthesized if absent) [verified]
-- [fn] collectStaticAssets (line 448, exported) — Read STATIC_BRANDING_ASSETS (sdc-symbol/logo/favicon.png) as base64 InMemoryFiles [verified]
-- [fn] collectFontAssets (line 475, exported) — Read public/fonts/*.ttf/.woff/.woff2 as base64 InMemoryFiles [verified]
+- [fn] collectRootLibFiles (line 254, exported) — Collect a fixed allowlist of export-safe src/lib/*.ts files (utils, colors, logger, storage, sanitize, section-layout-matrix) [verified]
+- [fn] collectSharedRegistryFiles (line 286, exported) — Collect frontend-safe server/shared modules (currently only color-tokens.ts) emitted under src/shared/ [verified]
+- [fn] collectConstantFiles (line 308, exported) — Collect src/constants/ files with import transforms [verified]
+- [fn] collectSharedComponentFiles (line 330, exported) — Collect src/components/shared/ files with import transforms [verified]
+- [fn] collectHookFiles (line 352, exported) — Collect src/hooks/public/ files, skipping useFormSubmit+use-mobile and substituting static export-swap versions [verified]
+- [fn] collectTypeFiles (line 409, exported) — Collect src/types/ files plus src/vite-env.d.ts (synthesized if absent) [verified]
+- [fn] collectStaticAssets (line 449, exported) — Read STATIC_BRANDING_ASSETS (sdc-symbol/logo/favicon.png) as base64 InMemoryFiles [verified]
+- [fn] collectFontAssets (line 476, exported) — Read public/fonts/*.ttf/.woff/.woff2 as base64 InMemoryFiles [verified]
 <!-- AUTO:END owns -->
 </owns>
 

@@ -515,6 +515,36 @@ function generatePosthogSnippet(pageData: Record<string, unknown>): string {
     </script>`;
 }
 
+// ── Meta Pixel (Facebook Pixel) injection ─────────────────────────────────────
+
+/** Meta pixel ids are numeric; strip everything else so the value cannot break out of the
+ *  inline JS string context. */
+function sanitizeMetaPixelId(id: string): string {
+  return id.replace(/[^0-9]/g, "");
+}
+
+/**
+ * Builds the Meta Pixel marker for the exported `<head>`. Returns `""` (no injection) unless the
+ * pixel is enabled, the cookie banner is enabled, and a non-empty numeric id is set — the
+ * `cookie_consent_enabled !== false` clause mirrors the Advanced-panel dependency (the pixel never
+ * ships without the banner).
+ *
+ * Consent-first: unlike PostHog, this does NOT load `fbevents.js`, init, or send anything here.
+ * It only advertises the pixel id via `window.__metaPixelId`; `src/lib/meta-pixel.ts`
+ * (`applyMetaPixelConsent`) loads the base code + fires `PageView` only once the visitor grants
+ * marketing consent. No `<noscript>` image is emitted because it cannot be consent-gated.
+ */
+function generateMetaPixelSnippet(pageData: Record<string, unknown>): string {
+  const enabled = pageData.meta_pixel_enabled === true;
+  const cookieBannerEnabled = pageData.cookie_consent_enabled !== false;
+  const id = sanitizeMetaPixelId(toStr(pageData.meta_pixel_id));
+  if (!enabled || !cookieBannerEnabled || !id) return "";
+
+  return `
+    <!-- Meta Pixel (loaded only after the visitor grants marketing consent) -->
+    <script>window.__metaPixelId='${id}';</script>`;
+}
+
 function normalizeFaviconPath(faviconPath: string): string {
   if (!faviconPath) return "/favicon.ico";
   if (faviconPath.startsWith("http://") || faviconPath.startsWith("https://")) return faviconPath;
@@ -771,6 +801,7 @@ export function generateIndexHtml(
       })();
     </script>
 ${generatePosthogSnippet(pageData)}
+${generateMetaPixelSnippet(pageData)}
   </head>
   <body>
     <div id="root">${noscriptContent}</div>
@@ -949,7 +980,7 @@ export default function Blog() {
         effectiveColorText={colors.text}
         fontHeading={styles.fontHeading}
       />
-      {(pageData as any).posthog_enabled === true && (pageData as any).cookie_consent_enabled !== false && (
+      {((pageData as any).posthog_enabled === true || (pageData as any).meta_pixel_enabled === true) && (pageData as any).cookie_consent_enabled !== false && (
         <CookieConsent
           effectiveColorPrimary={toCSS(colors.primary)}
           effectiveColorFooterBg={toCSS(colors.footerBg)}
@@ -957,6 +988,8 @@ export default function Blog() {
           effectiveColorText={toCSS(colors.text)}
           effectiveColorSecondaryText={toCSS(colors.secondaryText)}
           privacyPolicyUrl={(pageData as any).privacy_policy_url}
+          analyticsEnabled={(pageData as any).posthog_enabled === true}
+          marketingEnabled={(pageData as any).meta_pixel_enabled === true}
         />
       )}
     </div>
@@ -1129,7 +1162,7 @@ export default function BlogPost() {
         effectiveColorText={colors.text}
         fontHeading={styles.fontHeading}
       />
-      {(pageData as any).posthog_enabled === true && (pageData as any).cookie_consent_enabled !== false && (
+      {((pageData as any).posthog_enabled === true || (pageData as any).meta_pixel_enabled === true) && (pageData as any).cookie_consent_enabled !== false && (
         <CookieConsent
           effectiveColorPrimary={toCSS(colors.primary)}
           effectiveColorFooterBg={toCSS(colors.footerBg)}
@@ -1137,6 +1170,8 @@ export default function BlogPost() {
           effectiveColorText={toCSS(colors.text)}
           effectiveColorSecondaryText={toCSS(colors.secondaryText)}
           privacyPolicyUrl={(pageData as any).privacy_policy_url}
+          analyticsEnabled={(pageData as any).posthog_enabled === true}
+          marketingEnabled={(pageData as any).meta_pixel_enabled === true}
         />
       )}
     </div>

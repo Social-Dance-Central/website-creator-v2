@@ -6,7 +6,7 @@
   "path": "src/components/public/CookieConsent.tsx",
   "purpose": "Render a footer-triggered cookie preferences dialog that persists analytics/marketing choices to localStorage under the key 'cookie_preferences'.",
   "confidence": "inferred",
-  "reviewed_hash": "0238704396fb",
+  "reviewed_hash": "33881ebee0ac",
   "symbols": {
     "CookieConsent": {
       "purpose": "Public cookie consent dialog: reads/writes cookiePrefsSchema-validated JSON from localStorage key 'cookie_preferences' via getStorageItem/setStorageItem; essential cookies are always true and non-toggleable; Cancel reverts in-flight changes to the last saved state.",
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CookieConsent.tsx" language="tsx" loc="183" blast_radius="high" current_hash="0238704396fb" review_status="verified">
+<file_context path="src/components/public/CookieConsent.tsx" language="tsx" loc="206" blast_radius="high" current_hash="33881ebee0ac" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -38,7 +38,7 @@ Render a footer-triggered cookie preferences dialog that persists analytics/mark
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] CookieConsent (line 40, exported) — Public cookie consent dialog: reads/writes cookiePrefsSchema-validated JSON from localStorage key 'cookie_preferences' via getStorageItem/setStorageItem; essential cookies are always true and non-toggleable; Cancel reverts in-flight changes to the last saved state. [verified]
+- [fn] CookieConsent (line 46, exported) — Public cookie consent dialog: reads/writes cookiePrefsSchema-validated JSON from localStorage key 'cookie_preferences' via getStorageItem/setStorageItem; essential cookies are always true and non-toggleable; Cancel reverts in-flight changes to the last saved state. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -55,12 +55,14 @@ Render a footer-triggered cookie preferences dialog that persists analytics/mark
 - -> src/lib/cookie-consent.ts::applyPosthogConsent (calls, medium)
 - -> src/lib/cookie-consent.ts::getCookiePreferences (calls, medium)
 - -> src/lib/cookie-consent.ts::saveCookiePreferences (calls, medium)
+- -> src/lib/meta-pixel.ts::applyMetaPixelConsent (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/dialog.tsx (imports, medium)
 - -> src/components/ui/switch.tsx (imports, medium)
 - -> src/lib/cookie-consent.ts (imports, medium)
+- -> src/lib/meta-pixel.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

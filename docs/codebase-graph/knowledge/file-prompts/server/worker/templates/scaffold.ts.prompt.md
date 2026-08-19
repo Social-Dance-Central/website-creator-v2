@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Emit all static scaffold files for the exported Vite/React site: package.json, configs, index.html, App.tsx, page templates, sitemap, and robots.txt.",
   "confidence": "verified",
-  "reviewed_hash": "ee97555d8b35",
+  "reviewed_hash": "7492886681f8",
   "symbols": {
     "BLOG_PAGE": {
       "purpose": "src/pages/Blog.tsx template string with useEffectiveColors wiring (exported constant).",
@@ -131,7 +131,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" loc="1216" blast_radius="medium" current_hash="ee97555d8b35" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" loc="1251" blast_radius="medium" current_hash="7492886681f8" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -154,14 +154,16 @@ Emit all static scaffold files for the exported Vite/React site: package.json, c
 - [fn] sanitizePosthogKey (line 460) — PostHog project keys look like `phc_<token>`; allow only safe token chars so the value cannot break out of the inline JS string context. [docstring]
 - [fn] sanitizePosthogHost (line 467) — Only accept a valid https URL; strip trailing slashes. [docstring]
 - [fn] generatePosthogSnippet (line 495) — Builds the PostHog loader for the exported `<head>`. [docstring]
-- [fn] normalizeFaviconPath (line 518) — Ensures favicon path starts with '/' or is absolute. [verified]
-- [fn] generateSitemapXml (line 528, exported) — Builds sitemap.xml from page + blog data using canonical_url. [verified]
-- [fn] generateRobotsTxt (line 569, exported) — Generates robots.txt; includes Sitemap URL when canonical_url is set. [verified]
-- [fn] generateJsonLdSchemas (line 582) — Emits WebSite + Organization + DanceSchool/DanceEvent JSON-LD blocks. [verified]
-- [fn] toStr (line 660) — Coerces unknown to string with fallback. [verified]
-- [fn] generateCrawlerFallback (line 666) — Produces noscript HTML for crawlers with title, nav, and copyright. [verified]
-- [fn] generateIndexHtml (line 694, exported) — Generates index.html with meta tags, OG, JSON-LD, dynamic URL script, and noscript fallback. [verified]
-- [fn] generateAppTsx (line 784, exported) — Generates App.tsx template; includes Blog routes only when hasBlog is true. [verified]
+- [fn] sanitizeMetaPixelId (line 522) — Meta pixel ids are numeric; strip everything else so the value cannot break out of the inline JS string context. [docstring]
+- [fn] generateMetaPixelSnippet (line 537) — Builds the Meta Pixel marker for the exported `<head>`. [docstring]
+- [fn] normalizeFaviconPath (line 548) — Ensures favicon path starts with '/' or is absolute. [verified]
+- [fn] generateSitemapXml (line 558, exported) — Builds sitemap.xml from page + blog data using canonical_url. [verified]
+- [fn] generateRobotsTxt (line 599, exported) — Generates robots.txt; includes Sitemap URL when canonical_url is set. [verified]
+- [fn] generateJsonLdSchemas (line 612) — Emits WebSite + Organization + DanceSchool/DanceEvent JSON-LD blocks. [verified]
+- [fn] toStr (line 690) — Coerces unknown to string with fallback. [verified]
+- [fn] generateCrawlerFallback (line 696) — Produces noscript HTML for crawlers with title, nav, and copyright. [verified]
+- [fn] generateIndexHtml (line 724, exported) — Generates index.html with meta tags, OG, JSON-LD, dynamic URL script, and noscript fallback. [verified]
+- [fn] generateAppTsx (line 815, exported) — Generates App.tsx template; includes Blog routes only when hasBlog is true. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

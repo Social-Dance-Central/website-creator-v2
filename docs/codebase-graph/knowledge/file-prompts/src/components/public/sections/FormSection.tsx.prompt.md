@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/FormSection.tsx",
   "purpose": "Render a configurable contact/enquiry form with honeypot+time-check spam protection, client-side validation, and submission to POST /api/submit-form.",
   "confidence": "verified",
-  "reviewed_hash": "f37c59d556ce",
+  "reviewed_hash": "8bc26a01cf1d",
   "symbols": {
     "cls": {
       "purpose": "Joins truthy class strings into a single className string.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" loc="479" blast_radius="medium" current_hash="f37c59d556ce" review_status="verified">
+<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" loc="483" blast_radius="medium" current_hash="8bc26a01cf1d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -43,10 +43,10 @@ Render a configurable contact/enquiry form with honeypot+time-check spam protect
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toFormFields (line 47) — Filters unknown[] to FormField[] requiring an id property. [verified]
-- [fn] toSpamProtection (line 53) — Coerces unknown to SpamProtection; defaults enableHoneypot+enableTimeCheck+minimumTime=3. [verified]
-- [fn] cls (line 58) — Joins truthy class strings into a single className string. [verified]
-- [fn] FormSection (line 62, exported) — Public section renderer; consumes formTitle, formDescription, fields, submitLabel, successMessage, notificationEmail, emailSubject, pageId, sectionId, pageTitle, spamProtection. [verified]
+- [fn] toFormFields (line 48) — Filters unknown[] to FormField[] requiring an id property. [verified]
+- [fn] toSpamProtection (line 54) — Coerces unknown to SpamProtection; defaults enableHoneypot+enableTimeCheck+minimumTime=3. [verified]
+- [fn] cls (line 59) — Joins truthy class strings into a single className string. [verified]
+- [fn] FormSection (line 63, exported) — Public section renderer; consumes formTitle, formDescription, fields, submitLabel, successMessage, notificationEmail, emailSubject, pageId, sectionId, pageTitle, spamProtection. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -63,6 +63,7 @@ Render a configurable contact/enquiry form with honeypot+time-check spam protect
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
+- -> src/lib/meta-pixel.ts::trackMetaPixelEvent (calls, medium)
 - -> src/components/public/PreviewDocumentContext.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/checkbox.tsx (imports, medium)
@@ -70,6 +71,7 @@ Render a configurable contact/enquiry form with honeypot+time-check spam protect
 - -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
+- -> src/lib/meta-pixel.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

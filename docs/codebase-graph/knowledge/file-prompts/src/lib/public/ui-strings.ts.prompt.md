@@ -6,7 +6,7 @@
   "path": "src/lib/public/ui-strings.ts",
   "purpose": "Provide t() for translating baked-in UI-chrome strings (pricing labels, period suffixes) keyed by UiStringKey and ISO 639-1 language code.",
   "confidence": "verified",
-  "reviewed_hash": "18f047adec5a",
+  "reviewed_hash": "3426432e5014",
   "symbols": {
     "t": {
       "purpose": "Translate a UiStringKey to the given lang with fallback to English.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ui-strings.ts" language="ts" loc="366" blast_radius="medium" current_hash="18f047adec5a" review_status="verified">
+<file_context path="src/lib/public/ui-strings.ts" language="ts" loc="388" blast_radius="medium" current_hash="3426432e5014" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -36,7 +36,7 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] t (line 356, exported) — Translate a UiStringKey to the given lang with fallback to English. [verified]
+- [fn] t (line 378, exported) — Translate a UiStringKey to the given lang with fallback to English. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
