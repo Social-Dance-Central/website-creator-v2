@@ -421,7 +421,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - NavigationModeSelector.test.tsx 🧪 — 202 LOC — (no exports)
 - RichTextEditor.coverage.test.tsx 🧪 — 484 LOC — (no exports)
 - RichTextEditor.test.tsx 🧪 — 951 LOC — (no exports)
-- SectionBackgroundEditor.test.tsx 🧪 — 168 LOC — (no exports)
+- SectionBackgroundEditor.test.tsx 🧪 — 169 LOC — (no exports)
 - VideoUpload.test.tsx 🧪 — 161 LOC — (no exports)
 
 ### src/components/public/
