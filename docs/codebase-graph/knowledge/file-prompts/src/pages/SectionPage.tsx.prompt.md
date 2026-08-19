@@ -29,7 +29,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/SectionPage.tsx" language="tsx" loc="486" blast_radius="medium" current_hash="893d877febbe" review_status="verified">
+<file_context path="src/pages/SectionPage.tsx" language="tsx" loc="487" blast_radius="medium" current_hash="5693bc5f5cfb" review_status="stale">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

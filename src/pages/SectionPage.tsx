@@ -472,6 +472,7 @@ const SectionPage = ({
             effectiveColorBorder={toCSS(colors.border)}
             effectiveColorText={toCSS(colors.text)}
             effectiveColorSecondaryText={toCSS(colors.secondaryText)}
+            footerTextOverride={page.color_footer_text}
             privacyPolicyUrl={page.privacy_policy_url}
             bannerText={page.cookie_banner_text}
           />

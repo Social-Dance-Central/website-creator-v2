@@ -430,15 +430,15 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BottomCTA.tsx — 172 LOC — BottomCTA
 - CardGridRow.tsx — 197 LOC — CardGridRow
 - CardSpanHandle.tsx — 96 LOC — CardSpanHandle
-- CookieBanner.tsx — 147 LOC — CookieBanner
+- CookieBanner.tsx — 164 LOC — CookieBanner
 - CookieConsent.tsx — 206 LOC — CookieConsent
 - FallbackVideo.tsx — 96 LOC — FallbackVideo
 - FloatingCTA.tsx — 122 LOC — FloatingCTA
 - FloatingLanguageSwitcher.tsx — 143 LOC — FloatingLanguageSwitcher
-- FooterSection.tsx — 265 LOC — FooterSection
+- FooterSection.tsx — 249 LOC — FooterSection
 - PreviewDocumentContext.tsx — 28 LOC — PreviewDocumentProvider, usePreviewDocument
 - PreviewNavContext.tsx — 26 LOC — PreviewNavigate, PreviewNavProvider, usePreviewNav
-- PublicLanding.tsx — 509 LOC — PublicLanding
+- PublicLanding.tsx — 510 LOC — PublicLanding
 - PublicLanguageContext.tsx — 21 LOC — PublicLanguageProvider, usePublicLanguageCode
 - SectionDivider.tsx — 153 LOC — SectionDivider
 - SectionPagePreview.tsx — 436 LOC — SectionPagePreview
@@ -450,7 +450,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BottomCTA.test.tsx 🧪 — 40 LOC — (no exports)
 - CardGridRow.test.tsx 🧪 — 227 LOC — (no exports)
 - CardSpanHandle.test.tsx 🧪 — 193 LOC — (no exports)
-- CookieBanner.test.tsx 🧪 — 185 LOC — (no exports)
+- CookieBanner.test.tsx 🧪 — 221 LOC — (no exports)
 - CookieConsent.test.tsx 🧪 — 207 LOC — (no exports)
 - FallbackVideo.test.tsx 🧪 — 161 LOC — (no exports)
 - FloatingLanguageSwitcher.test.tsx 🧪 — 187 LOC — (no exports)
@@ -730,6 +730,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/lib/public/
 
 - branding-defaults.ts — 38 LOC — SDC_DEFAULTS, hslToCSS
+- color-contrast.ts — 76 LOC — isDarkColor, FooterTextColorInput, FooterTextColors, resolveFooterTextColors
 - cta-link.ts — 175 LOC — ResolvedCtaLink, CtaAnchorProps, resolveCtaLink, resolveInheritedCta, buildCtaAnchorProps, useCtaAnchorProps
 - decode-entities.ts — 21 LOC — decodeEntities
 - icon-utils.ts — 258 LOC — getIconComponent
@@ -774,14 +775,14 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/pages/
 
 - AuthCallback.tsx — 41 LOC — AuthCallback
-- Blog.tsx — 147 LOC — Blog
-- BlogPost.tsx — 243 LOC — BlogPost
+- Blog.tsx — 148 LOC — Blog
+- BlogPost.tsx — 244 LOC — BlogPost
 - DevEditorPreview.tsx — 113 LOC — DevEditorPreview
 - Edit.tsx — 165 LOC — Edit
 - Index.tsx — 140 LOC — Index
 - NotFound.tsx — 44 LOC — NotFound
 - PagePreview.tsx — 77 LOC — PagePreview
-- SectionPage.tsx — 486 LOC — SectionPage
+- SectionPage.tsx — 487 LOC — SectionPage
 - SignIn.tsx — 203 LOC — SignIn
 
 ### src/pages/__tests__/

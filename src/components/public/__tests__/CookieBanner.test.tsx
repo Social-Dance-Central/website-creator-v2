@@ -121,6 +121,42 @@ describe("CookieBanner — content", () => {
   });
 });
 
+describe("CookieBanner — theming", () => {
+  // The banner sits on the footer background, so it must auto-contrast like the
+  // footer instead of always painting the grey `secondaryText` token.
+  it("auto-contrasts the notice + Necessary-only text to light on a dark footer bg", () => {
+    withPosthog();
+    // DEFAULT_PROPS.effectiveColorFooterBg is dark (#0f172a).
+    render(<CookieBanner {...DEFAULT_PROPS} bannerText="Notice." />);
+    const notice = screen.getByText("Notice.");
+    const necessary = screen.getByRole("button", { name: "Necessary only" });
+    expect(notice.style.color).toBe("rgba(255, 255, 255, 0.82)");
+    expect(necessary.style.color).toBe("rgba(255, 255, 255, 0.82)");
+  });
+
+  it("falls back to the muted secondary-text token on a light footer bg", () => {
+    withPosthog();
+    render(
+      <CookieBanner
+        {...DEFAULT_PROPS}
+        effectiveColorFooterBg="#ffffff"
+        effectiveColorSecondaryText="#64748b"
+        bannerText="Notice."
+      />,
+    );
+    expect(screen.getByText("Notice.").style.color).toBe("rgb(100, 116, 139)");
+  });
+
+  it("honors an explicit footer text override regardless of background", () => {
+    withPosthog();
+    render(<CookieBanner {...DEFAULT_PROPS} footerTextOverride="#ff0000" bannerText="Notice." />);
+    const notice = screen.getByText("Notice.");
+    const necessary = screen.getByRole("button", { name: "Necessary only" });
+    expect(notice.style.color).toBe("rgb(255, 0, 0)");
+    expect(necessary.style.color).toBe("rgb(255, 0, 0)");
+  });
+});
+
 describe("CookieBanner — actions", () => {
   it("Accept all stores analytics+marketing, marks seen, and upgrades PostHog", () => {
     withPosthog();

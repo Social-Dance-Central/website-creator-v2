@@ -33,7 +33,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PublicLanding.tsx" language="tsx" loc="509" blast_radius="medium" current_hash="6d1e52f66012" review_status="verified">
+<file_context path="src/components/public/PublicLanding.tsx" language="tsx" loc="510" blast_radius="medium" current_hash="15a05df31648" review_status="stale">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

@@ -232,6 +232,7 @@ const BlogPost = ({
             effectiveColorBorder={toCSS(ctaColors.border)}
             effectiveColorText={toCSS(ctaColors.text)}
             effectiveColorSecondaryText={toCSS(ctaColors.secondaryText)}
+            footerTextOverride={page?.color_footer_text}
           />
         </>
       )}

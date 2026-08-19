@@ -6,7 +6,7 @@
   "path": "src/components/public/FooterSection.tsx",
   "purpose": "Render the page footer with business info, social links, internal/external footer links, optional language switcher slot, and a conditional 'Powered by' branding bar.",
   "confidence": "verified",
-  "reviewed_hash": "0944581ea140",
+  "reviewed_hash": "645d10e6ad7a",
   "symbols": {
     "FooterSection": {
       "purpose": "verified",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/FooterSection.tsx" language="tsx" loc="265" blast_radius="medium" current_hash="0944581ea140" review_status="verified">
+<file_context path="src/components/public/FooterSection.tsx" language="tsx" loc="249" blast_radius="medium" current_hash="645d10e6ad7a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,15 +35,16 @@ Render the page footer with business info, social links, internal/external foote
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getSocialIcon (line 26) — verified [verified]
-- [fn] isDarkColor (line 78) — Whether a resolved CSS color (hex `#rrggbb`/`#rgb` or `hsl(h s% l%)`, as produced by `toCSS`) reads as dark, so footer text can auto-contrast. [docstring]
-- [fn] FooterSection (line 94, exported) — verified [verified]
+- [fn] getSocialIcon (line 27) — verified [verified]
+- [fn] FooterSection (line 73, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/color-contrast.ts::resolveFooterTextColors (calls, medium)
 - -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
+- -> src/lib/public/color-contrast.ts (imports, medium)
 - -> src/lib/public/rich-text.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -74,6 +75,10 @@ Render the page footer with business info, social links, internal/external foote
 - `show_footer_branding !== false` (i.e. `undefined` or `true`) shows the "Powered by Social Dance Central" bar. Only an explicit `false` hides it.
 - The `languageSwitcher` prop is an optional `React.ReactNode` slot rendered above the bottom bar; it is used by `SectionPage` to inject an inline language switcher when `language_switcher_position === "footer"`. Callers that do not need it simply omit the prop.
 - Internal footer links (`type === "internal"`) render as native `<a href="/${target}">` but intercept clicks in preview mode via `onPreviewNavigate`. External links always open in a new tab with `rel="noopener noreferrer"`.
+- Footer text colors (heading/body/link/icon/iconBg) come from `resolveFooterTextColors` in
+  `src/lib/public/color-contrast.ts` (`page.color_footer_text` override → else auto-contrast vs the
+  footer background → else theme token). This helper is SHARED with `CookieBanner`; keep the logic in
+  one place so the banner (which sits on the same footer background) can't drift from the footer.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
