@@ -112,7 +112,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - color-tokens.ts — 65 LOC — ColorTokenDescriptor, COLOR_TOKENS, COLOR_DB_KEYS
 - env.ts — 34 LOC — baseEnvSchema, workerEnvSchema, WorkerEnv
 - github-auth.ts — 248 LOC — generateGitHubAppJWT, getInstallationAccessToken, getInstallationOwner
-- page-adapter.ts — 378 LOC — DbSection, RpcPageRow, RpcSettingsRow, RpcSectionEntry, RpcTranslationRow, RpcBlogPost, RpcFullPage, dbSectionToApp, rpcResponseToAppPage
+- page-adapter.ts — 382 LOC — DbSection, RpcPageRow, RpcSettingsRow, RpcSectionEntry, RpcTranslationRow, RpcBlogPost, RpcFullPage, dbSectionToApp, rpcResponseToAppPage
 - r2-media.ts — 438 LOC — isR2MediaConfigured, r2MediaStatus, generateMediaUploadUrl, migrateUrlsToR2, mediaPublicUrlForKey, mediaKeyFromPublicUrl, getMediaObject, putMediaObject, purgeMediaCdnCache, listKeysByPrefix, +1 more
 - types.ts — 61 LOC — InMemoryFile, DiskFile, OutputFile, isDiskFile, MediaMapping, GenerateWebappInput, GenerateWebappOutput
 
@@ -214,7 +214,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/services/
 
-- file-collector.ts — 502 LOC — applyImportTransforms, collectPublicComponentFiles, collectUIComponentFiles, collectLibFiles, collectRootLibFiles, collectSharedRegistryFiles, collectConstantFiles, collectSharedComponentFiles, collectHookFiles, collectTypeFiles, +2 more
+- file-collector.ts — 503 LOC — applyImportTransforms, collectPublicComponentFiles, collectUIComponentFiles, collectLibFiles, collectRootLibFiles, collectSharedRegistryFiles, collectConstantFiles, collectSharedComponentFiles, collectHookFiles, collectTypeFiles, +2 more
 - github-push.ts — 621 LOC — ExportFile, GitHubPushInput, GitHubPushResult, getExistingTree, createBlobs, createTree, createCommit, updateBranchRef, pushToGitHub
 - job-status.ts — 40 LOC — JobStatus, updateJobStatus
 - media-embedder.ts — 445 LOC — extractMediaUrls, rewriteMediaUrls, downloadMediaFiles, embedMedia
@@ -233,11 +233,11 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/templates/
 
-- scaffold.ts — 1202 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, SERVER_JS, MAIN_TSX, +10 more
+- scaffold.ts — 1233 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, SERVER_JS, MAIN_TSX, +10 more
 
 ### server/worker/templates/__tests__/
 
-- scaffold.test.ts 🧪 — 436 LOC — (no exports)
+- scaffold.test.ts 🧪 — 483 LOC — (no exports)
 
 ### src/
 
@@ -276,7 +276,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/editor/panels/
 
-- AdvancedPanel.tsx — 577 LOC — AdvancedPanel
+- AdvancedPanel.tsx — 626 LOC — AdvancedPanel
 - AnimationEditor.tsx — 176 LOC — AnimationEditor
 - BlogPanel.tsx — 195 LOC — BlogPanel
 - BlogPostEditor.tsx — 280 LOC — BlogPostEditor
@@ -304,7 +304,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/components/editor/panels/__tests__/
 
 - AdvancedPanel.coverage.test.tsx 🧪 — 424 LOC — (no exports)
-- AdvancedPanel.test.tsx 🧪 — 580 LOC — (no exports)
+- AdvancedPanel.test.tsx 🧪 — 629 LOC — (no exports)
 - AnimationEditor.test.tsx 🧪 — 157 LOC — (no exports)
 - BlogPanel.test.tsx 🧪 — 267 LOC — (no exports)
 - BlogPostEditor.test.tsx 🧪 — 212 LOC — (no exports)
@@ -430,8 +430,8 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BottomCTA.tsx — 172 LOC — BottomCTA
 - CardGridRow.tsx — 197 LOC — CardGridRow
 - CardSpanHandle.tsx — 96 LOC — CardSpanHandle
-- CookieBanner.tsx — 111 LOC — CookieBanner
-- CookieConsent.tsx — 176 LOC — CookieConsent
+- CookieBanner.tsx — 108 LOC — CookieBanner
+- CookieConsent.tsx — 179 LOC — CookieConsent
 - FallbackVideo.tsx — 96 LOC — FallbackVideo
 - FloatingCTA.tsx — 122 LOC — FloatingCTA
 - FloatingLanguageSwitcher.tsx — 143 LOC — FloatingLanguageSwitcher
@@ -450,7 +450,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BottomCTA.test.tsx 🧪 — 40 LOC — (no exports)
 - CardGridRow.test.tsx 🧪 — 227 LOC — (no exports)
 - CardSpanHandle.test.tsx 🧪 — 193 LOC — (no exports)
-- CookieBanner.test.tsx 🧪 — 98 LOC — (no exports)
+- CookieBanner.test.tsx 🧪 — 143 LOC — (no exports)
 - CookieConsent.test.tsx 🧪 — 257 LOC — (no exports)
 - FallbackVideo.test.tsx 🧪 — 161 LOC — (no exports)
 - FloatingLanguageSwitcher.test.tsx 🧪 — 187 LOC — (no exports)
@@ -523,7 +523,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - DetailsSection.tsx — 117 LOC — DetailsSection
 - DownloadsSection.tsx — 102 LOC — DownloadsSection
 - EnhancedGallerySection.tsx — 450 LOC — EnhancedGallerySection
-- FormSection.tsx — 479 LOC — FormSection
+- FormSection.tsx — 483 LOC — FormSection
 - GallerySection.tsx — 193 LOC — GallerySection
 - HeroBlockSection.tsx — 109 LOC — HeroBlockSection
 - HighlightsSection.tsx — 123 LOC — HighlightsSection
@@ -687,6 +687,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - logger.ts — 31 LOC — logger
 - markdown.ts — 36 LOC — parseSimpleMarkdown
 - media-upload.ts — 272 LOC — UploadResult, uploadImage, uploadVideo, uploadFile, isAllowedFileType, isAllowedImageType
+- meta-pixel.ts — 115 LOC — getMetaPixelId, isMetaPixelConfigured, getMetaPixel, applyMetaPixelConsent, trackMetaPixelEvent
 - sanitize.ts — 92 LOC — ALLOWED_IFRAME_HOSTS, sanitizeStrict, sanitizePermissive, sanitizeEmbed
 - section-layout-matrix.ts — 156 LOC — CARD_GRID_COLUMNS, getCardGridColumns, isCardGridLayout, getCardSpan, supportsCardSpan, ALLOWED_LAYOUTS, isSpacerSection, ALL_LAYOUTS, isLayoutAllowed, getAllowedLayouts, +1 more
 - section-transfer.ts — 182 LOC — SectionExportPayload, exportSectionsToJson, remapReferences, remapReferencesWithIdMap, parseSectionsFromJson, finalizeSections, finalizeSectionsWithIdMap
@@ -705,6 +706,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - logger.test.ts 🧪 — 103 LOC — (no exports)
 - markdown.test.ts 🧪 — 37 LOC — (no exports)
 - media-upload.test.ts 🧪 — 428 LOC — (no exports)
+- meta-pixel.test.ts 🧪 — 122 LOC — (no exports)
 - rich-text.test.ts 🧪 — 49 LOC — (no exports)
 - sanitize.test.ts 🧪 — 102 LOC — (no exports)
 - section-layout-matrix.test.ts 🧪 — 170 LOC — (no exports)
@@ -728,7 +730,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/lib/public/
 
 - branding-defaults.ts — 38 LOC — SDC_DEFAULTS, hslToCSS
-- cta-link.ts — 168 LOC — ResolvedCtaLink, CtaAnchorProps, resolveCtaLink, resolveInheritedCta, buildCtaAnchorProps, useCtaAnchorProps
+- cta-link.ts — 175 LOC — ResolvedCtaLink, CtaAnchorProps, resolveCtaLink, resolveInheritedCta, buildCtaAnchorProps, useCtaAnchorProps
 - decode-entities.ts — 21 LOC — decodeEntities
 - icon-utils.ts — 258 LOC — getIconComponent
 - LanguageFlag.tsx — 29 LOC — LanguageFlag
@@ -744,7 +746,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/lib/public/__tests__/
 
-- cta-link.test.ts 🧪 — 158 LOC — (no exports)
+- cta-link.test.ts 🧪 — 163 LOC — (no exports)
 - decode-entities.test.ts 🧪 — 32 LOC — (no exports)
 - icon-utils.test.ts 🧪 — 70 LOC — (no exports)
 - LanguageFlag.test.tsx 🧪 — 66 LOC — (no exports)
@@ -758,13 +760,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/lib/supabase/
 
-- adapters.ts — 270 LOC — DbSection, RpcBlogPost, RpcFullPage, RpcPageRow, RpcSectionEntry, RpcSettingsRow, RpcTranslationRow, DbSectionForSave, dbSectionToApp, appSectionToDb, +2 more
+- adapters.ts — 271 LOC — DbSection, RpcBlogPost, RpcFullPage, RpcPageRow, RpcSectionEntry, RpcSettingsRow, RpcTranslationRow, DbSectionForSave, dbSectionToApp, appSectionToDb, +2 more
 - client.ts — 19 LOC — getSupabaseClient
 - queries.ts — 472 LOC — PageRole, PageSummary, mapRowToPageSummary, listMyPages, createPage, fetchPage, savePage, fetchBlogPosts, saveBlogPost, deleteBlogPost, +9 more
 
 ### src/lib/supabase/__tests__/
 
-- adapters.test.ts 🧪 — 917 LOC — (no exports)
+- adapters.test.ts 🧪 — 939 LOC — (no exports)
 - collaborators.test.ts 🧪 — 120 LOC — (no exports)
 - ownership.test.ts 🧪 — 83 LOC — (no exports)
 - queries.test.ts 🧪 — 726 LOC — (no exports)
@@ -804,7 +806,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - blog.ts — 22 LOC — blogPostSchema
 - common.ts — 101 LOC — socialLinkSchema, footerLinkSchema, galleryImageSchema, downloadFileSchema, formFieldSchema, spamProtectionSchema, highlightItemSchema, faqItemSchema, attributeItemSchema, linkItemSchema, +5 more
 - index.ts — 7 LOC — * from ./common, * from ./section-content, * from ./section, * from ./page, * from ./blog, * from ./translation
-- page.ts — 185 LOC — pageSchema, lenientPageSchema
+- page.ts — 192 LOC — pageSchema, lenientPageSchema
 - section-content.ts — 283 LOC — aboutContentSchema, highlightsContentSchema, infoContentSchema, attributesContentSchema, testimonialsContentSchema, blogContentSchema, countdownContentSchema, galleryContentSchema, imageContentSchema, videoContentSchema, +16 more
 - section.ts — 140 LOC — sectionTypeSchema, sectionLayoutSchema, backgroundTypeSchema, navigationModeSchema, sectionSchema, unknownSectionSchema, parseSection
 - translation.ts — 32 LOC — translationSchema

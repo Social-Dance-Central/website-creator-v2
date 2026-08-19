@@ -366,6 +366,10 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     posthog_api_key: settingsJsonb["posthog_api_key"] as string | undefined,
     posthog_api_host: settingsJsonb["posthog_api_host"] as string | undefined,
 
+    // Marketing (Meta Pixel)
+    meta_pixel_enabled: settingsJsonb["meta_pixel_enabled"] as boolean | undefined,
+    meta_pixel_id: settingsJsonb["meta_pixel_id"] as string | undefined,
+
     // Sections
     sections: sections.map((entry) => dbSectionToApp(entry.section)),
 

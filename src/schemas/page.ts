@@ -148,6 +148,13 @@ export const pageSchema = z.object({
   posthog_api_key: z.string().optional(),
   posthog_api_host: z.string().optional(),
 
+  // Marketing (Meta Pixel) — admin-only, export-only. Injected into the published index.html;
+  // never fires in the editor preview. Requires the cookie banner to be enabled
+  // (meta_pixel_enabled is coerced off when cookie_consent_enabled is false) and only loads
+  // once the visitor grants marketing consent.
+  meta_pixel_enabled: z.boolean().optional(),
+  meta_pixel_id: z.string().optional(),
+
   // Content
   sections: z.array(sectionSchema).optional(),
   social_links: z.array(socialLinkSchema).optional(),

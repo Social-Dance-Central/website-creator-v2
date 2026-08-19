@@ -21,6 +21,7 @@ import { normalizeUrl, internalPathSlug } from "./url-utils";
 import { goToSection } from "./section-navigation";
 import { usePreviewNav, type PreviewNavigate } from "@/components/public/PreviewNavContext";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
+import { trackMetaPixelEvent } from "@/lib/meta-pixel";
 
 export type ResolvedCtaLink =
   | { kind: "scroll"; href: string; sectionId: string; external: false }
@@ -151,6 +152,12 @@ export function buildCtaAnchorProps(
         nav(slug || null);
       };
     }
+  } else {
+    // Published site: report a CTA click as a Meta "Contact" event (no-op unless the pixel is
+    // loaded ⇒ marketing consent granted). Native navigation is unaffected.
+    props.onClick = () => {
+      trackMetaPixelEvent("Contact");
+    };
   }
   return props;
 }

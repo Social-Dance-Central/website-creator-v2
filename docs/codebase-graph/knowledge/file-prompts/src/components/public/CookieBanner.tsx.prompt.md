@@ -6,7 +6,7 @@
   "path": "src/components/public/CookieBanner.tsx",
   "purpose": "First-visit, informational cookie notice (Accept/Dismiss) for the published site. Does NOT block analytics — PostHog is already capturing anonymously on load. Accept upgrades to cookie-based tracking; Dismiss keeps anonymous. Renders only when window.posthog exists (exported site) and no prior decision, so it never shows in the editor preview.",
   "confidence": "heuristic",
-  "reviewed_hash": "646c0b20dc94",
+  "reviewed_hash": "4fd73c76ab93",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CookieBanner.tsx" language="tsx" loc="111" blast_radius="medium" current_hash="646c0b20dc94" review_status="verified">
+<file_context path="src/components/public/CookieBanner.tsx" language="tsx" loc="108" blast_radius="medium" current_hash="4fd73c76ab93" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,7 +26,7 @@ First-visit, informational cookie notice (Accept/Dismiss) for the published site
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] CookieBanner (line 31, exported) — (purpose not filled) [heuristic]
+- [fn] CookieBanner (line 33, exported) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -39,8 +39,11 @@ First-visit, informational cookie notice (Accept/Dismiss) for the published site
 - -> src/lib/cookie-consent.ts::hasBannerBeenSeen (calls, medium)
 - -> src/lib/cookie-consent.ts::markBannerSeen (calls, medium)
 - -> src/lib/cookie-consent.ts::saveCookiePreferences (calls, medium)
+- -> src/lib/meta-pixel.ts::applyMetaPixelConsent (calls, medium)
+- -> src/lib/meta-pixel.ts::isMetaPixelConfigured (calls, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/lib/cookie-consent.ts (imports, medium)
+- -> src/lib/meta-pixel.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
+import { trackMetaPixelEvent } from "@/lib/meta-pixel";
 
 interface FormField {
   id: string;
@@ -165,6 +166,9 @@ export default function FormSection({
         setErrors({ _form: "Submission failed. Please try again." });
       } else {
         setIsSubmitted(true);
+        // Report a successful submit as a Meta "Lead" event (no-op unless the pixel is loaded ⇒
+        // marketing consent granted on the published site).
+        trackMetaPixelEvent("Lead");
       }
     } catch {
       setErrors({ _form: "Network error. Please try again." });

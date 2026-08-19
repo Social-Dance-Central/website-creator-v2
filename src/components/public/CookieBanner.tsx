@@ -1,10 +1,11 @@
 /**
  * @file CookieBanner.tsx
- * @description First-visit, informational cookie notice for the published site. It does NOT
- * block analytics: PostHog is already capturing anonymously (cookieless) on load. Accepting
- * upgrades to cookie-based tracking; dismissing keeps anonymous mode. The banner only renders
- * when PostHog is present (⇒ exported site with analytics enabled) and no prior decision
- * exists — so it never shows in the editor preview or for returning visitors.
+ * @description First-visit cookie consent banner for the published site. Offers two choices:
+ * **Accept all** (grants analytics + marketing) or **Necessary only** (declines both). PostHog runs
+ * cookieless/anonymous until the visitor accepts; the Meta Pixel loads only on "Accept all". The
+ * banner renders only when a tracker is present on the page — PostHog (`getPosthog()`) or the Meta
+ * Pixel (`isMetaPixelConfigured()`) — and no prior decision exists, so it never shows in the editor
+ * preview or for returning visitors. Granular control stays in the footer "Manage Cookies" dialog.
  */
 
 import { useEffect, useState } from "react";
@@ -19,6 +20,7 @@ import {
   markBannerSeen,
   applyPosthogConsent,
 } from "@/lib/cookie-consent";
+import { isMetaPixelConfigured, applyMetaPixelConsent } from "@/lib/meta-pixel";
 
 interface CookieBannerProps {
   effectiveColorPrimary: string;
@@ -38,10 +40,11 @@ export function CookieBanner({
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    // Only meaningful on the exported site (PostHog present). Reconcile any existing
+    // Only meaningful on the exported site (a tracker is present). Reconcile any existing
     // decision, then show the banner only to first-time, undecided visitors.
-    if (!getPosthog()) return;
+    if (!getPosthog() && !isMetaPixelConfigured()) return;
     applyPosthogConsent();
+    applyMetaPixelConsent();
     if (!getCookiePreferences() && !hasBannerBeenSeen()) {
       setIsVisible(true);
     }
@@ -49,23 +52,13 @@ export function CookieBanner({
 
   if (!isVisible) return null;
 
-  const handleAccept = () => {
+  const decide = (analytics: boolean, marketing: boolean) => {
     const now = new Date().toISOString();
-    const prefs: CookiePreferences = {
-      essential: true,
-      analytics: true,
-      marketing: false,
-      savedAt: now,
-    };
+    const prefs: CookiePreferences = { essential: true, analytics, marketing, savedAt: now };
     saveCookiePreferences(prefs);
     markBannerSeen(now);
     applyPosthogConsent();
-    setIsVisible(false);
-  };
-
-  const handleDismiss = () => {
-    // Keep anonymous (cookieless) analytics; just remember the banner was shown.
-    markBannerSeen(new Date().toISOString());
+    applyMetaPixelConsent();
     setIsVisible(false);
   };
 
@@ -80,28 +73,32 @@ export function CookieBanner({
         <div className="flex items-start gap-2">
           <Cookie className="mt-0.5 h-5 w-5 shrink-0" style={{ color: effectiveColorPrimary }} />
           <p className="text-sm" style={{ color: effectiveColorSecondaryText }}>
-            We use privacy-friendly analytics to understand how visitors use this site.
-            Accept to help us with anonymous, cookie-based insights, or dismiss to keep
-            things anonymous.
+            We use cookies for analytics and marketing to understand how visitors use this site and
+            to measure our campaigns. Accept all to help us, or keep only what's necessary. You can
+            change this anytime under "Manage Cookies".
           </p>
         </div>
         <div className="flex shrink-0 gap-2 self-end sm:self-auto">
           <Button
             variant="outline"
-            onClick={handleDismiss}
+            onClick={() => {
+              decide(false, false);
+            }}
             style={{
               borderColor: effectiveColorBorder,
               color: effectiveColorSecondaryText,
               backgroundColor: "transparent",
             }}
           >
-            Dismiss
+            Necessary only
           </Button>
           <Button
-            onClick={handleAccept}
+            onClick={() => {
+              decide(true, true);
+            }}
             style={{ backgroundColor: effectiveColorPrimary, color: effectiveColorText }}
           >
-            Accept
+            Accept all
           </Button>
         </div>
       </div>

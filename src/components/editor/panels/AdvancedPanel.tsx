@@ -28,7 +28,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { GitBranch, Cookie, ImageIcon, Upload, Loader2, Check, X, Palette, UserCog, BarChart3 } from "lucide-react";
+import { GitBranch, Cookie, ImageIcon, Upload, Loader2, Check, X, Palette, UserCog, BarChart3, Megaphone } from "lucide-react";
 import { MediaMigrationSection } from "./MediaMigrationSection";
 import { getPageOwnerEmail, transferPageOwnership } from "@/lib/supabase/queries";
 import { convertV1FullPage, type FullPageImportResult } from "@/lib/v1-page-import";
@@ -427,11 +427,15 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
               <Switch
                 checked={page.cookie_consent_enabled !== false}
                 onCheckedChange={(checked) => {
-                  // PostHog requires the cookie banner: disabling the banner forces analytics off.
+                  // Analytics/marketing require the cookie banner: disabling it forces them off.
                   updatePage(
                     checked
                       ? { cookie_consent_enabled: true }
-                      : { cookie_consent_enabled: false, posthog_enabled: false },
+                      : {
+                          cookie_consent_enabled: false,
+                          posthog_enabled: false,
+                          meta_pixel_enabled: false,
+                        },
                   );
                 }}
               />
@@ -495,6 +499,51 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
                   />
                 </div>
               </>
+            )}
+          </AccordionContent>
+        </AccordionItem>
+
+        {/* Marketing (Meta Pixel) */}
+        <AccordionItem value="meta-pixel" className="border rounded-lg px-3">
+          <AccordionTrigger className="text-sm font-medium py-3 hover:no-underline">
+            <span className="flex items-center gap-2">
+              <Megaphone className="h-4 w-4 text-muted-foreground" />
+              Marketing (Meta Pixel)
+            </span>
+          </AccordionTrigger>
+          <AccordionContent className="pb-4 space-y-4">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <Label className="text-sm">Enable Meta Pixel</Label>
+                <p className="text-xs text-muted-foreground">
+                  {page.cookie_consent_enabled === false
+                    ? "Enable the cookie banner first to use the Meta Pixel."
+                    : "Inject the Meta (Facebook) Pixel into the published site. Loads only after visitors accept marketing cookies."}
+                </p>
+              </div>
+              <Switch
+                checked={page.meta_pixel_enabled === true}
+                disabled={page.cookie_consent_enabled === false}
+                onCheckedChange={(checked) => {
+                  updatePage({ meta_pixel_enabled: checked });
+                }}
+              />
+            </div>
+
+            {page.meta_pixel_enabled === true && page.cookie_consent_enabled !== false && (
+              <div className="space-y-2">
+                <Label htmlFor="meta_pixel_id" className="text-sm">
+                  Pixel ID
+                </Label>
+                <Input
+                  id="meta_pixel_id"
+                  value={page.meta_pixel_id ?? ""}
+                  onChange={(e) => {
+                    updatePage({ meta_pixel_id: e.target.value });
+                  }}
+                  placeholder="1234567890"
+                />
+              </div>
             )}
           </AccordionContent>
         </AccordionItem>
