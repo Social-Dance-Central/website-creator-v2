@@ -54,6 +54,9 @@ const SignIn = () => {
         email,
         options: {
           emailRedirectTo: `${window.location.origin}/auth/callback`,
+          // Sign-in is invite-only: never auto-create an auth.users row for an
+          // unknown email. Users must be provisioned in Supabase beforehand.
+          shouldCreateUser: false,
         },
       });
 
@@ -62,7 +65,18 @@ const SignIn = () => {
       setEmailSent(true);
       toast.success("Check your email for the sign-in link");
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error));
+      // With shouldCreateUser:false, an unregistered email fails with
+      // AuthApiError code "otp_disabled" ("Signups not allowed for otp").
+      const code =
+        error && typeof error === "object" && "code" in error
+          ? (error as { code?: string }).code
+          : undefined;
+      const msg = getErrorMessage(error);
+      if (code === "otp_disabled" || /signups? not allowed/i.test(msg)) {
+        toast.error("This email isn't registered — contact support for access.");
+      } else {
+        toast.error(msg);
+      }
     } finally {
       setIsLoading(false);
     }

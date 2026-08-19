@@ -156,8 +156,9 @@ describe("SectionBackgroundEditor", () => {
       // Open the select
       const trigger = screen.getByRole("combobox");
       await user.click(trigger);
-      // Select Solid Color
-      const solidOption = screen.getByRole("option", { name: "Solid Color" });
+      // Select Solid Color — findByRole retries until the base-ui portal
+      // listbox renders (getByRole can race the async open in jsdom).
+      const solidOption = await screen.findByRole("option", { name: "Solid Color" });
       await user.click(solidOption);
       expect(onChange).toHaveBeenCalledWith(
         expect.objectContaining({ background_type: "solid" }),

@@ -6,7 +6,7 @@
   "path": "src/pages/__tests__/SignIn.test.tsx",
   "purpose": "Test SignIn page rendering and magic-link OTP flow, verifying form fields, button labels, and post-submit email-sent state.",
   "confidence": "verified",
-  "reviewed_hash": "9a8855634c13",
+  "reviewed_hash": "ff1e49c44539",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/__tests__/SignIn.test.tsx" language="tsx" loc="87" blast_radius="low" current_hash="9a8855634c13" review_status="verified" template="light">
+<file_context path="src/pages/__tests__/SignIn.test.tsx" language="tsx" loc="131" blast_radius="low" current_hash="ff1e49c44539" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
