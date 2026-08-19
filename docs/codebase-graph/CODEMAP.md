@@ -780,7 +780,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - NotFound.tsx — 44 LOC — NotFound
 - PagePreview.tsx — 77 LOC — PagePreview
 - SectionPage.tsx — 479 LOC — SectionPage
-- SignIn.tsx — 189 LOC — SignIn
+- SignIn.tsx — 203 LOC — SignIn
 
 ### src/pages/__tests__/
 
@@ -797,7 +797,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - SectionPage.coverage.test.tsx 🧪 — 241 LOC — (no exports)
 - SectionPage.extra.test.tsx 🧪 — 262 LOC — (no exports)
 - SectionPage.test.tsx 🧪 — 210 LOC — (no exports)
-- SignIn.test.tsx 🧪 — 87 LOC — (no exports)
+- SignIn.test.tsx 🧪 — 131 LOC — (no exports)
 
 ### src/schemas/
 
