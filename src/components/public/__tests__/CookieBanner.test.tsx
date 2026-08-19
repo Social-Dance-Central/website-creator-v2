@@ -1,8 +1,8 @@
 /**
  * CookieBanner tests.
- * The banner is a first-visit, informational notice that only appears on the exported site
- * (PostHog present) for undecided visitors. Accept upgrades to cookie-based tracking; Dismiss
- * keeps anonymous mode. jsdom provides localStorage.
+ * The banner is a first-visit consent notice that only appears on the exported site (a tracker is
+ * present — PostHog or the Meta Pixel) for undecided visitors. "Accept all" grants analytics +
+ * marketing; "Necessary only" declines both. jsdom provides localStorage.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, fireEvent, screen } from "@testing-library/react";
@@ -26,6 +26,10 @@ function withPosthog() {
   (window as unknown as { posthog?: typeof posthog }).posthog = posthog;
 }
 
+function withMetaPixel(id = "123456789") {
+  (window as unknown as { __metaPixelId?: string }).__metaPixelId = id;
+}
+
 beforeEach(() => {
   localStorage.clear();
   posthog.set_config.mockClear();
@@ -34,11 +38,22 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  delete (window as unknown as { posthog?: typeof posthog }).posthog;
+  const w = window as unknown as {
+    posthog?: typeof posthog;
+    fbq?: unknown;
+    _fbq?: unknown;
+    __metaPixelId?: string;
+    __metaPixelLoaded?: boolean;
+  };
+  delete w.posthog;
+  delete w.fbq;
+  delete w._fbq;
+  delete w.__metaPixelId;
+  delete w.__metaPixelLoaded;
 });
 
 describe("CookieBanner — visibility", () => {
-  it("does not render when PostHog is absent (editor preview / analytics off)", () => {
+  it("does not render when no tracker is present (editor preview / trackers off)", () => {
     render(<CookieBanner {...DEFAULT_PROPS} />);
     expect(screen.queryByRole("region", { name: "Cookie notice" })).toBeNull();
   });
@@ -47,8 +62,14 @@ describe("CookieBanner — visibility", () => {
     withPosthog();
     render(<CookieBanner {...DEFAULT_PROPS} />);
     expect(screen.getByRole("region", { name: "Cookie notice" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Accept" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Dismiss" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Accept all" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Necessary only" })).toBeTruthy();
+  });
+
+  it("renders when only the Meta Pixel is configured (no PostHog)", () => {
+    withMetaPixel();
+    render(<CookieBanner {...DEFAULT_PROPS} />);
+    expect(screen.getByRole("region", { name: "Cookie notice" })).toBeTruthy();
   });
 
   it("does not render when a prior decision exists", () => {
@@ -70,28 +91,52 @@ describe("CookieBanner — visibility", () => {
 });
 
 describe("CookieBanner — actions", () => {
-  it("Accept stores analytics=true, marks seen, and upgrades PostHog", () => {
+  it("Accept all stores analytics+marketing, marks seen, and upgrades PostHog", () => {
     withPosthog();
     render(<CookieBanner {...DEFAULT_PROPS} />);
-    fireEvent.click(screen.getByRole("button", { name: "Accept" }));
+    fireEvent.click(screen.getByRole("button", { name: "Accept all" }));
 
     const prefs = JSON.parse(localStorage.getItem("cookie_preferences")!);
     expect(prefs.analytics).toBe(true);
+    expect(prefs.marketing).toBe(true);
     expect(localStorage.getItem("cookie_banner_seen")).not.toBeNull();
     expect(posthog.set_config).toHaveBeenCalledWith({ persistence: "localStorage+cookie" });
     expect(posthog.opt_in_capturing).toHaveBeenCalled();
     expect(screen.queryByRole("region", { name: "Cookie notice" })).toBeNull();
   });
 
-  it("Dismiss keeps anonymous mode (no prefs, no opt-out) but records the dismissal", () => {
+  it("Accept all loads the Meta Pixel when it is configured", () => {
+    withMetaPixel("987654321");
+    render(<CookieBanner {...DEFAULT_PROPS} />);
+    fireEvent.click(screen.getByRole("button", { name: "Accept all" }));
+
+    const prefs = JSON.parse(localStorage.getItem("cookie_preferences")!);
+    expect(prefs.marketing).toBe(true);
+    // The pixel base code defines window.fbq and marks itself loaded.
+    expect(typeof (window as unknown as { fbq?: unknown }).fbq).toBe("function");
+    expect((window as unknown as { __metaPixelLoaded?: boolean }).__metaPixelLoaded).toBe(true);
+  });
+
+  it("Necessary only declines both, records the dismissal, and opts PostHog out", () => {
     withPosthog();
     render(<CookieBanner {...DEFAULT_PROPS} />);
-    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    fireEvent.click(screen.getByRole("button", { name: "Necessary only" }));
 
-    expect(localStorage.getItem("cookie_preferences")).toBeNull();
+    const prefs = JSON.parse(localStorage.getItem("cookie_preferences")!);
+    expect(prefs.analytics).toBe(false);
+    expect(prefs.marketing).toBe(false);
     expect(localStorage.getItem("cookie_banner_seen")).not.toBeNull();
-    expect(posthog.opt_out_capturing).not.toHaveBeenCalled();
+    expect(posthog.opt_out_capturing).toHaveBeenCalled();
     expect(posthog.opt_in_capturing).not.toHaveBeenCalled();
     expect(screen.queryByRole("region", { name: "Cookie notice" })).toBeNull();
+  });
+
+  it("Necessary only does NOT load the Meta Pixel", () => {
+    withMetaPixel();
+    render(<CookieBanner {...DEFAULT_PROPS} />);
+    fireEvent.click(screen.getByRole("button", { name: "Necessary only" }));
+
+    expect((window as unknown as { __metaPixelLoaded?: boolean }).__metaPixelLoaded).toBeUndefined();
+    expect((window as unknown as { fbq?: unknown }).fbq).toBeUndefined();
   });
 });

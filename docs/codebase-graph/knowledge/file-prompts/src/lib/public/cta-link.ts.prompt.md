@@ -6,7 +6,7 @@
   "path": "src/lib/public/cta-link.ts",
   "purpose": "Resolve CTA/nav action types and targets into real <a href> anchor props, intercepting clicks in the editor preview.",
   "confidence": "verified",
-  "reviewed_hash": "15b2b4d7ab33",
+  "reviewed_hash": "43173d63b4b8",
   "symbols": {
     "buildCtaAnchorProps": {
       "purpose": "Pure function building spreadable <a> props; intercepts scroll/internal-page clicks inside the editor preview.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/cta-link.ts" language="ts" loc="168" blast_radius="high" current_hash="15b2b4d7ab33" review_status="verified">
+<file_context path="src/lib/public/cta-link.ts" language="ts" loc="175" blast_radius="high" current_hash="43173d63b4b8" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -55,11 +55,11 @@ Resolve CTA/nav action types and targets into real <a href> anchor props, interc
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isExternalHref (line 37) — Return true if href starts with http://, https://, or //. [verified]
-- [fn] resolveCtaLink (line 51, exported) — Map a CTA type+target pair to a ResolvedCtaLink; returns null for empty or unsafe targets. [verified]
-- [fn] resolveInheritedCta (line 93, exported) — Resolve secondary CTA (bottom/floating) by inheriting type+target from the primary CTA when own-target is blank. [verified]
-- [fn] buildCtaAnchorProps (line 121, exported) — Pure function building spreadable <a> props; intercepts scroll/internal-page clicks inside the editor preview. [verified]
-- [fn] useCtaAnchorProps (line 159, exported) — Hook wrapping buildCtaAnchorProps that reads preview context automatically. [verified]
+- [fn] isExternalHref (line 38) — Return true if href starts with http://, https://, or //. [verified]
+- [fn] resolveCtaLink (line 52, exported) — Map a CTA type+target pair to a ResolvedCtaLink; returns null for empty or unsafe targets. [verified]
+- [fn] resolveInheritedCta (line 94, exported) — Resolve secondary CTA (bottom/floating) by inheriting type+target from the primary CTA when own-target is blank. [verified]
+- [fn] buildCtaAnchorProps (line 122, exported) — Pure function building spreadable <a> props; intercepts scroll/internal-page clicks inside the editor preview. [verified]
+- [fn] useCtaAnchorProps (line 166, exported) — Hook wrapping buildCtaAnchorProps that reads preview context automatically. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -67,11 +67,13 @@ Resolve CTA/nav action types and targets into real <a href> anchor props, interc
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/PreviewDocumentContext.tsx::usePreviewDocument (calls, medium)
 - -> src/components/public/PreviewNavContext.tsx::usePreviewNav (calls, medium)
+- -> src/lib/meta-pixel.ts::trackMetaPixelEvent (calls, medium)
 - -> src/lib/public/section-navigation.ts::goToSection (calls, medium)
 - -> src/lib/public/url-utils.ts::internalPathSlug (calls, medium)
 - -> src/lib/public/url-utils.ts::normalizeUrl (calls, medium)
 - -> src/components/public/PreviewDocumentContext.tsx (imports, medium)
 - -> src/components/public/PreviewNavContext.tsx (imports, medium)
+- -> src/lib/meta-pixel.ts (imports, medium)
 - -> src/lib/public/section-navigation.ts (imports, medium)
 - -> src/lib/public/url-utils.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)

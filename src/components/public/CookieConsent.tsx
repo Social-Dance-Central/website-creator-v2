@@ -12,6 +12,7 @@ import {
   saveCookiePreferences,
   applyPosthogConsent,
 } from "@/lib/cookie-consent";
+import { applyMetaPixelConsent } from "@/lib/meta-pixel";
 import {
   Dialog,
   DialogContent,
@@ -59,6 +60,8 @@ export function CookieConsent({
     saveCookiePreferences(prefs);
     // Drive PostHog: on → upgrade to cookie-based tracking; off → full opt-out.
     applyPosthogConsent();
+    // Drive the Meta Pixel: marketing on → load + track; off → stay off / revoke.
+    applyMetaPixelConsent();
     setIsOpen(false);
   };
 
