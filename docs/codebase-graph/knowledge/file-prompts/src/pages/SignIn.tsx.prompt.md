@@ -6,7 +6,7 @@
   "path": "src/pages/SignIn.tsx",
   "purpose": "Provide the magic-link email sign-in form; redirects to /edit if already authenticated.",
   "confidence": "verified",
-  "reviewed_hash": "4f682b30fdcd",
+  "reviewed_hash": "5387f1d13d0f",
   "symbols": {
     "BrandWordmark": {
       "purpose": "internal SDC stacked wordmark",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/SignIn.tsx" language="tsx" loc="189" blast_radius="medium" current_hash="4f682b30fdcd" review_status="verified">
+<file_context path="src/pages/SignIn.tsx" language="tsx" loc="203" blast_radius="medium" current_hash="5387f1d13d0f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -76,6 +76,7 @@ Provide the magic-link email sign-in form; redirects to /edit if already authent
 - Sends a Supabase OTP magic link with `emailRedirectTo: ${origin}/auth/callback` — the redirect target must match the allowed redirect URLs configured in the Supabase project dashboard.
 - On mount, checks for an existing session and immediately navigates to `/edit` if one is found — prevents double sign-in for already-authenticated users.
 - Authentication is magic-link only (no password); `signInWithOtp` is the sole auth path.
+- Sign-in is invite-only: `signInWithOtp` is called with `shouldCreateUser: false`, so an unknown email never auto-creates an `auth.users` row. Legitimate users must be provisioned out-of-band (Supabase dashboard). An unregistered email fails with `AuthApiError` code `otp_disabled` ("Signups not allowed for otp"), which is surfaced as the explicit "This email isn't registered — contact support for access." toast.
 - `BrandWordmark` is an internal presentational component only; it carries no logic and must not receive props.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

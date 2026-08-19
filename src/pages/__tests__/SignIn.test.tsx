@@ -2,9 +2,10 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 
-const { mockGetSession, mockSignInWithOtp } = vi.hoisted(() => ({
+const { mockGetSession, mockSignInWithOtp, mockToastError } = vi.hoisted(() => ({
   mockGetSession: vi.fn(),
   mockSignInWithOtp: vi.fn(),
+  mockToastError: vi.fn(),
 }));
 
 vi.mock("@/lib/supabase/client", () => ({
@@ -14,6 +15,10 @@ vi.mock("@/lib/supabase/client", () => ({
       signInWithOtp: mockSignInWithOtp,
     },
   })),
+}));
+
+vi.mock("sonner", () => ({
+  toast: { error: mockToastError, success: vi.fn() },
 }));
 
 import SignIn from "@/pages/SignIn";
@@ -82,5 +87,44 @@ describe("SignIn page — email sent state", () => {
     fireEvent.click(getByRole("button", { name: /send magic link/i }));
     const btn = await findByRole("button", { name: /use different email/i });
     expect(btn).toBeTruthy();
+  });
+});
+
+describe("SignIn page — invite-only sign-in", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockGetSession.mockResolvedValue({ data: { session: null } });
+    mockSignInWithOtp.mockResolvedValue({ error: null });
+  });
+
+  it("requests OTP with shouldCreateUser:false so unknown emails aren't created", async () => {
+    const { getByLabelText, getByRole, findByText } = wrap(<SignIn />);
+    const input = getByLabelText(/email/i) as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "known@example.com" } });
+    fireEvent.click(getByRole("button", { name: /send magic link/i }));
+    await findByText(/check your email/i);
+    expect(mockSignInWithOtp).toHaveBeenCalledWith(
+      expect.objectContaining({
+        email: "known@example.com",
+        options: expect.objectContaining({ shouldCreateUser: false }),
+      }),
+    );
+  });
+
+  it("shows an explicit 'not registered' message for an unregistered email", async () => {
+    mockSignInWithOtp.mockResolvedValue({
+      error: Object.assign(new Error("Signups not allowed for otp"), {
+        code: "otp_disabled",
+      }),
+    });
+    const { getByLabelText, getByRole } = wrap(<SignIn />);
+    const input = getByLabelText(/email/i) as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "stranger@example.com" } });
+    fireEvent.click(getByRole("button", { name: /send magic link/i }));
+    await vi.waitFor(() => {
+      expect(mockToastError).toHaveBeenCalledWith(
+        expect.stringMatching(/isn't registered/i),
+      );
+    });
   });
 });
