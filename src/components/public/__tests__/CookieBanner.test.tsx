@@ -1,8 +1,9 @@
 /**
  * CookieBanner tests.
- * The banner is a first-visit consent notice that only appears on the exported site (a tracker is
- * present — PostHog or the Meta Pixel) for undecided visitors. "Accept all" grants analytics +
- * marketing; "Necessary only" declines both. jsdom provides localStorage.
+ * First-visit consent notice that appears on the exported site (a tracker is present — PostHog or
+ * the Meta Pixel) for undecided visitors, or once a prior decision has aged past the consent TTL.
+ * "Accept all" grants analytics + marketing; "Necessary only" (and Escape) declines both. Copy
+ * renders in English (no language provider in the test). jsdom provides localStorage.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, fireEvent, screen } from "@testing-library/react";
@@ -16,10 +17,14 @@ const DEFAULT_PROPS = {
   effectiveColorSecondaryText: "#94a3b8",
 };
 
+const RECENT = new Date().toISOString();
+const EXPIRED = new Date("2000-01-01T00:00:00.000Z").toISOString();
+
 const posthog = {
   set_config: vi.fn(),
   opt_in_capturing: vi.fn(),
   opt_out_capturing: vi.fn(),
+  reset: vi.fn(),
 };
 
 function withPosthog() {
@@ -35,6 +40,7 @@ beforeEach(() => {
   posthog.set_config.mockClear();
   posthog.opt_in_capturing.mockClear();
   posthog.opt_out_capturing.mockClear();
+  posthog.reset.mockClear();
 });
 
 afterEach(() => {
@@ -72,21 +78,46 @@ describe("CookieBanner — visibility", () => {
     expect(screen.getByRole("region", { name: "Cookie notice" })).toBeTruthy();
   });
 
-  it("does not render when a prior decision exists", () => {
+  it("does not render when a still-valid prior decision exists", () => {
     withPosthog();
     localStorage.setItem(
       "cookie_preferences",
-      JSON.stringify({ essential: true, analytics: true, marketing: false, savedAt: "x" }),
+      JSON.stringify({ essential: true, analytics: true, marketing: false, savedAt: RECENT }),
     );
     render(<CookieBanner {...DEFAULT_PROPS} />);
     expect(screen.queryByRole("region", { name: "Cookie notice" })).toBeNull();
   });
 
-  it("does not render when the banner was already seen", () => {
+  it("does not render when the banner was recently seen", () => {
     withPosthog();
-    localStorage.setItem("cookie_banner_seen", JSON.stringify({ seenAt: "x" }));
+    localStorage.setItem("cookie_banner_seen", JSON.stringify({ seenAt: RECENT }));
     render(<CookieBanner {...DEFAULT_PROPS} />);
     expect(screen.queryByRole("region", { name: "Cookie notice" })).toBeNull();
+  });
+
+  it("re-prompts when a prior decision has aged past the consent TTL", () => {
+    withPosthog();
+    localStorage.setItem(
+      "cookie_preferences",
+      JSON.stringify({ essential: true, analytics: true, marketing: false, savedAt: EXPIRED }),
+    );
+    render(<CookieBanner {...DEFAULT_PROPS} />);
+    expect(screen.getByRole("region", { name: "Cookie notice" })).toBeTruthy();
+  });
+});
+
+describe("CookieBanner — content", () => {
+  it("renders a privacy policy link when a URL is provided", () => {
+    withPosthog();
+    render(<CookieBanner {...DEFAULT_PROPS} privacyPolicyUrl="https://example.com/privacy" />);
+    const link = screen.getByRole("link", { name: "Privacy Policy" });
+    expect(link.getAttribute("href")).toBe("https://example.com/privacy");
+  });
+
+  it("uses the owner-provided banner text when set", () => {
+    withPosthog();
+    render(<CookieBanner {...DEFAULT_PROPS} bannerText="Custom cookie notice." />);
+    expect(screen.getByText("Custom cookie notice.")).toBeTruthy();
   });
 });
 
@@ -112,7 +143,6 @@ describe("CookieBanner — actions", () => {
 
     const prefs = JSON.parse(localStorage.getItem("cookie_preferences")!);
     expect(prefs.marketing).toBe(true);
-    // The pixel base code defines window.fbq and marks itself loaded.
     expect(typeof (window as unknown as { fbq?: unknown }).fbq).toBe("function");
     expect((window as unknown as { __metaPixelLoaded?: boolean }).__metaPixelLoaded).toBe(true);
   });
@@ -138,5 +168,17 @@ describe("CookieBanner — actions", () => {
 
     expect((window as unknown as { __metaPixelLoaded?: boolean }).__metaPixelLoaded).toBeUndefined();
     expect((window as unknown as { fbq?: unknown }).fbq).toBeUndefined();
+  });
+
+  it("Escape declines both (Necessary only) and dismisses the banner", () => {
+    withPosthog();
+    render(<CookieBanner {...DEFAULT_PROPS} />);
+    expect(screen.getByRole("region", { name: "Cookie notice" })).toBeTruthy();
+    fireEvent.keyDown(document, { key: "Escape" });
+
+    const prefs = JSON.parse(localStorage.getItem("cookie_preferences")!);
+    expect(prefs.analytics).toBe(false);
+    expect(prefs.marketing).toBe(false);
+    expect(screen.queryByRole("region", { name: "Cookie notice" })).toBeNull();
   });
 });

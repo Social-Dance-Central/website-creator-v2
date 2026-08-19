@@ -1,23 +1,26 @@
 /**
  * @file CookieBanner.tsx
  * @description First-visit cookie consent banner for the published site. Offers two choices:
- * **Accept all** (grants analytics + marketing) or **Necessary only** (declines both). PostHog runs
- * cookieless/anonymous until the visitor accepts; the Meta Pixel loads only on "Accept all". The
- * banner renders only when a tracker is present on the page — PostHog (`getPosthog()`) or the Meta
- * Pixel (`isMetaPixelConfigured()`) — and no prior decision exists, so it never shows in the editor
- * preview or for returning visitors. Granular control stays in the footer "Manage Cookies" dialog.
+ * **Accept all** (grants analytics + marketing) or **Necessary only** (declines both). PostHog
+ * runs cookieless/anonymous (or, in consent-first mode, holds capture) until the visitor
+ * accepts; the Meta Pixel loads only on "Accept all". The banner renders only when a tracker is
+ * present on the page — PostHog (`getPosthog()`) or the Meta Pixel (`isMetaPixelConfigured()`) —
+ * and no still-valid decision exists, so it never shows in the editor preview, for returning
+ * visitors, or before a decision has aged past the consent TTL. Granular per-category control
+ * stays in the footer "Manage Cookies" dialog. Copy is rendered in the page's current language.
  */
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Cookie } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { t } from "@/lib/public/ui-strings";
 import {
   type CookiePreferences,
   getPosthog,
-  getCookiePreferences,
   saveCookiePreferences,
-  hasBannerBeenSeen,
   markBannerSeen,
+  shouldShowBanner,
   applyPosthogConsent,
 } from "@/lib/cookie-consent";
 import { isMetaPixelConfigured, applyMetaPixelConsent } from "@/lib/meta-pixel";
@@ -28,6 +31,10 @@ interface CookieBannerProps {
   effectiveColorBorder: string;
   effectiveColorText: string;
   effectiveColorSecondaryText: string;
+  /** Optional link to the site's privacy / cookie policy, shown alongside the notice. */
+  privacyPolicyUrl?: string;
+  /** Optional owner override for the notice body; falls back to the built-in localized copy. */
+  bannerText?: string;
 }
 
 export function CookieBanner({
@@ -36,23 +43,16 @@ export function CookieBanner({
   effectiveColorBorder,
   effectiveColorText,
   effectiveColorSecondaryText,
+  privacyPolicyUrl,
+  bannerText,
 }: CookieBannerProps) {
   const [isVisible, setIsVisible] = useState(false);
+  const lang = usePublicLanguageCode();
+  const regionRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    // Only meaningful on the exported site (a tracker is present). Reconcile any existing
-    // decision, then show the banner only to first-time, undecided visitors.
-    if (!getPosthog() && !isMetaPixelConfigured()) return;
-    applyPosthogConsent();
-    applyMetaPixelConsent();
-    if (!getCookiePreferences() && !hasBannerBeenSeen()) {
-      setIsVisible(true);
-    }
-  }, []);
-
-  if (!isVisible) return null;
-
-  const decide = (analytics: boolean, marketing: boolean) => {
+  // Record a decision for both trackers, remember the banner was shown, and reconcile the
+  // running trackers to the new choice.
+  const decide = useCallback((analytics: boolean, marketing: boolean) => {
     const now = new Date().toISOString();
     const prefs: CookiePreferences = { essential: true, analytics, marketing, savedAt: now };
     saveCookiePreferences(prefs);
@@ -60,45 +60,84 @@ export function CookieBanner({
     applyPosthogConsent();
     applyMetaPixelConsent();
     setIsVisible(false);
-  };
+  }, []);
+
+  const acceptAll = useCallback(() => { decide(true, true); }, [decide]);
+  // Escape / "Necessary only" declines both — a safe, recorded reject that stops the re-prompt.
+  const necessaryOnly = useCallback(() => { decide(false, false); }, [decide]);
+
+  useEffect(() => {
+    // Only meaningful on the exported site (a tracker is present). Reconcile any existing
+    // decision, then show the banner to undecided visitors (or once consent has expired).
+    if (!getPosthog() && !isMetaPixelConfigured()) return;
+    applyPosthogConsent();
+    applyMetaPixelConsent();
+    if (shouldShowBanner()) {
+      setIsVisible(true);
+    }
+  }, []);
+
+  // Move keyboard focus to the notice when it appears, and let Escape decline (Necessary only),
+  // so keyboard users can act on the banner without hunting for it.
+  useEffect(() => {
+    if (!isVisible) return;
+    regionRef.current?.focus();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") necessaryOnly();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => { document.removeEventListener("keydown", onKeyDown); };
+  }, [isVisible, necessaryOnly]);
+
+  if (!isVisible) return null;
 
   return (
     <div
+      ref={regionRef}
       role="region"
       aria-label="Cookie notice"
-      className="fixed bottom-0 left-0 right-0 z-50 border-t p-4 shadow-lg"
+      tabIndex={-1}
+      className="fixed bottom-0 left-0 right-0 z-50 border-t p-4 shadow-lg outline-none"
       style={{ backgroundColor: effectiveColorFooterBg, borderTopColor: effectiveColorBorder }}
     >
       <div className="mx-auto flex max-w-4xl flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-2">
           <Cookie className="mt-0.5 h-5 w-5 shrink-0" style={{ color: effectiveColorPrimary }} />
           <p className="text-sm" style={{ color: effectiveColorSecondaryText }}>
-            We use cookies for analytics and marketing to understand how visitors use this site and
-            to measure our campaigns. Accept all to help us, or keep only what's necessary. You can
-            change this anytime under "Manage Cookies".
+            {bannerText || t("cookieNotice", lang)}
+            {privacyPolicyUrl && (
+              <>
+                {" "}
+                <a
+                  href={privacyPolicyUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline"
+                  style={{ color: effectiveColorPrimary }}
+                >
+                  {t("cookiePolicy", lang)}
+                </a>
+              </>
+            )}
           </p>
         </div>
         <div className="flex shrink-0 gap-2 self-end sm:self-auto">
           <Button
             variant="outline"
-            onClick={() => {
-              decide(false, false);
-            }}
+            onClick={necessaryOnly}
             style={{
               borderColor: effectiveColorBorder,
               color: effectiveColorSecondaryText,
               backgroundColor: "transparent",
             }}
           >
-            Necessary only
+            {t("cookieNecessaryOnly", lang)}
           </Button>
           <Button
-            onClick={() => {
-              decide(true, true);
-            }}
+            onClick={acceptAll}
             style={{ backgroundColor: effectiveColorPrimary, color: effectiveColorText }}
           >
-            Accept all
+            {t("cookieAcceptAll", lang)}
           </Button>
         </div>
       </div>

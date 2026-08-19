@@ -398,6 +398,31 @@ describe("generateIndexHtml", () => {
       const html = generateIndexHtml({ ...enabled, posthog_api_host: "javascript:alert(1)" });
       expect(html).toContain("api_host:'https://eu.i.posthog.com'");
     });
+
+    it("disables session recording", () => {
+      const html = generateIndexHtml(enabled);
+      expect(html).toContain("disable_session_recording:true");
+    });
+
+    it("captures unless opted out in the default (cookieless) mode", () => {
+      const html = generateIndexHtml(enabled);
+      expect(html).toContain("opt_out_capturing_by_default:analytics===false");
+    });
+
+    it("holds capture until consent in consent-first mode", () => {
+      const html = generateIndexHtml({ ...enabled, posthog_consent_mode: "consent-first" });
+      expect(html).toContain("opt_out_capturing_by_default:analytics!==true");
+    });
+
+    it("sanitizes the host so it cannot break out of the JS string", () => {
+      const html = generateIndexHtml({
+        ...enabled,
+        posthog_api_host: "https://evil.example.com'});alert(1)//",
+      });
+      expect(html).not.toContain("alert(1)");
+      // A URL with an illegal single-quote char is rejected → EU fallback.
+      expect(html).toContain("api_host:'https://eu.i.posthog.com'");
+    });
   });
 
   describe("Meta Pixel injection", () => {

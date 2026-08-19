@@ -6,7 +6,7 @@
   "path": "src/lib/cookie-consent.ts",
   "purpose": "Shared cookie-consent state and PostHog consent helpers: persists the visitor's analytics decision in localStorage and drives PostHog between anonymous (cookieless 'memory'), identified (localStorage+cookie), and opted-out modes. Used by CookieConsent (footer dialog) and CookieBanner (first-visit notice).",
   "confidence": "heuristic",
-  "reviewed_hash": "b56f45033bca",
+  "reviewed_hash": "94d984c40e74",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/cookie-consent.ts" language="ts" loc="77" blast_radius="medium" current_hash="b56f45033bca" review_status="verified">
+<file_context path="src/lib/cookie-consent.ts" language="ts" loc="127" blast_radius="medium" current_hash="94d984c40e74" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,12 +26,16 @@ Shared cookie-consent state and PostHog consent helpers: persists the visitor's 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getPosthog (line 40, exported) — Returns the PostHog global if the (exported) page loaded it, else undefined. [docstring]
-- [fn] getCookiePreferences (line 45, exported) — (purpose not filled) [heuristic]
-- [fn] saveCookiePreferences (line 49, exported) — (purpose not filled) [heuristic]
-- [fn] hasBannerBeenSeen (line 53, exported) — (purpose not filled) [heuristic]
-- [fn] markBannerSeen (line 57, exported) — (purpose not filled) [heuristic]
-- [fn] applyPosthogConsent (line 65, exported) — Push the current stored decision into PostHog. [docstring]
+- [fn] isExpired (line 42) — True when an ISO timestamp is missing, unparseable, or older than the consent TTL. [docstring]
+- [fn] getPosthog (line 58, exported) — Returns the PostHog global if the (exported) page loaded it, else undefined. [docstring]
+- [fn] getCookiePreferences (line 64, exported) — The raw stored preference, regardless of age (null if absent/invalid). [docstring]
+- [fn] getActiveCookiePreferences (line 72, exported) — The stored preference only if it is still within the consent TTL. [docstring]
+- [fn] saveCookiePreferences (line 78, exported) — (purpose not filled) [heuristic]
+- [fn] getBannerSeen (line 82) — (purpose not filled) [heuristic]
+- [fn] hasBannerBeenSeen (line 86, exported) — (purpose not filled) [heuristic]
+- [fn] markBannerSeen (line 90, exported) — (purpose not filled) [heuristic]
+- [fn] shouldShowBanner (line 99, exported) — Whether the first-visit banner should be shown. [docstring]
+- [fn] applyPosthogConsent (line 112, exported) — Push the current stored decision into PostHog. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 

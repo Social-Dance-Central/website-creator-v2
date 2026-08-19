@@ -140,6 +140,11 @@ export const pageSchema = z.object({
   // Defaults to enabled when absent: the banner shows unless this is explicitly `false`
   // (only admins can set it, via the Advanced panel).
   cookie_consent_enabled: z.boolean().optional(),
+  // Optional link to the site's privacy / cookie policy, surfaced in the banner + dialog.
+  privacy_policy_url: z.string().optional(),
+  // Optional owner override for the first-visit banner body. Falls back to the built-in,
+  // language-aware default when unset.
+  cookie_banner_text: z.string().optional(),
 
   // Analytics (PostHog) — admin-only, export-only. Injected into the published index.html;
   // never fires in the editor preview. Requires the cookie banner to be enabled
@@ -147,6 +152,11 @@ export const pageSchema = z.object({
   posthog_enabled: z.boolean().optional(),
   posthog_api_key: z.string().optional(),
   posthog_api_host: z.string().optional(),
+  // Consent posture for the injected analytics. "cookieless-default" (legacy behavior) loads
+  // PostHog anonymously (persistence:'memory') and captures before any decision;
+  // "consent-first" holds all capture until the visitor accepts. Defaults to
+  // "cookieless-default" when absent.
+  posthog_consent_mode: z.enum(["cookieless-default", "consent-first"]).optional(),
 
   // Marketing (Meta Pixel) — admin-only, export-only. Injected into the published index.html;
   // never fires in the editor preview. Requires the cookie banner to be enabled

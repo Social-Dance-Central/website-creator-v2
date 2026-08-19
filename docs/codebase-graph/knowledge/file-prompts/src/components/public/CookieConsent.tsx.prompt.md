@@ -6,7 +6,7 @@
   "path": "src/components/public/CookieConsent.tsx",
   "purpose": "Render a footer-triggered cookie preferences dialog that persists analytics/marketing choices to localStorage under the key 'cookie_preferences'.",
   "confidence": "inferred",
-  "reviewed_hash": "01c7df21a920",
+  "reviewed_hash": "33881ebee0ac",
   "symbols": {
     "CookieConsent": {
       "purpose": "Public cookie consent dialog: reads/writes cookiePrefsSchema-validated JSON from localStorage key 'cookie_preferences' via getStorageItem/setStorageItem; essential cookies are always true and non-toggleable; Cancel reverts in-flight changes to the last saved state.",
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CookieConsent.tsx" language="tsx" loc="179" blast_radius="high" current_hash="01c7df21a920" review_status="verified">
+<file_context path="src/components/public/CookieConsent.tsx" language="tsx" loc="206" blast_radius="high" current_hash="33881ebee0ac" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -38,12 +38,13 @@ Render a footer-triggered cookie preferences dialog that persists analytics/mark
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] CookieConsent (line 34, exported) — Public cookie consent dialog: reads/writes cookiePrefsSchema-validated JSON from localStorage key 'cookie_preferences' via getStorageItem/setStorageItem; essential cookies are always true and non-toggleable; Cancel reverts in-flight changes to the last saved state. [verified]
+- [fn] CookieConsent (line 46, exported) — Public cookie consent dialog: reads/writes cookiePrefsSchema-validated JSON from localStorage key 'cookie_preferences' via getStorageItem/setStorageItem; essential cookies are always true and non-toggleable; Cancel reverts in-flight changes to the last saved state. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/dialog.tsx::Dialog (calls, medium)
 - -> src/components/ui/dialog.tsx::DialogContent (calls, medium)
@@ -55,11 +56,14 @@ Render a footer-triggered cookie preferences dialog that persists analytics/mark
 - -> src/lib/cookie-consent.ts::getCookiePreferences (calls, medium)
 - -> src/lib/cookie-consent.ts::saveCookiePreferences (calls, medium)
 - -> src/lib/meta-pixel.ts::applyMetaPixelConsent (calls, medium)
+- -> src/lib/public/ui-strings.ts::t (calls, medium)
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/dialog.tsx (imports, medium)
 - -> src/components/ui/switch.tsx (imports, medium)
 - -> src/lib/cookie-consent.ts (imports, medium)
 - -> src/lib/meta-pixel.ts (imports, medium)
+- -> src/lib/public/ui-strings.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -81,6 +85,7 @@ Render a footer-triggered cookie preferences dialog that persists analytics/mark
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
+- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
 - shares_data_with -> src/lib/storage.ts (medium) — reads and writes localStorage key 'cookie_preferences' using getStorageItem/setStorageItem
 <!-- AUTO:END shared_state -->
 </shared_state>

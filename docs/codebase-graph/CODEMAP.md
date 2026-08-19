@@ -112,7 +112,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - color-tokens.ts — 65 LOC — ColorTokenDescriptor, COLOR_TOKENS, COLOR_DB_KEYS
 - env.ts — 34 LOC — baseEnvSchema, workerEnvSchema, WorkerEnv
 - github-auth.ts — 248 LOC — generateGitHubAppJWT, getInstallationAccessToken, getInstallationOwner
-- page-adapter.ts — 382 LOC — DbSection, RpcPageRow, RpcSettingsRow, RpcSectionEntry, RpcTranslationRow, RpcBlogPost, RpcFullPage, dbSectionToApp, rpcResponseToAppPage
+- page-adapter.ts — 388 LOC — DbSection, RpcPageRow, RpcSettingsRow, RpcSectionEntry, RpcTranslationRow, RpcBlogPost, RpcFullPage, dbSectionToApp, rpcResponseToAppPage
 - r2-media.ts — 438 LOC — isR2MediaConfigured, r2MediaStatus, generateMediaUploadUrl, migrateUrlsToR2, mediaPublicUrlForKey, mediaKeyFromPublicUrl, getMediaObject, putMediaObject, purgeMediaCdnCache, listKeysByPrefix, +1 more
 - types.ts — 61 LOC — InMemoryFile, DiskFile, OutputFile, isDiskFile, MediaMapping, GenerateWebappInput, GenerateWebappOutput
 
@@ -233,11 +233,11 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/templates/
 
-- scaffold.ts — 1233 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, SERVER_JS, MAIN_TSX, +10 more
+- scaffold.ts — 1251 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, SERVER_JS, MAIN_TSX, +10 more
 
 ### server/worker/templates/__tests__/
 
-- scaffold.test.ts 🧪 — 483 LOC — (no exports)
+- scaffold.test.ts 🧪 — 508 LOC — (no exports)
 
 ### src/
 
@@ -276,7 +276,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/editor/panels/
 
-- AdvancedPanel.tsx — 626 LOC — AdvancedPanel
+- AdvancedPanel.tsx — 685 LOC — AdvancedPanel
 - AnimationEditor.tsx — 176 LOC — AnimationEditor
 - BlogPanel.tsx — 195 LOC — BlogPanel
 - BlogPostEditor.tsx — 280 LOC — BlogPostEditor
@@ -430,18 +430,18 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BottomCTA.tsx — 172 LOC — BottomCTA
 - CardGridRow.tsx — 197 LOC — CardGridRow
 - CardSpanHandle.tsx — 96 LOC — CardSpanHandle
-- CookieBanner.tsx — 108 LOC — CookieBanner
-- CookieConsent.tsx — 179 LOC — CookieConsent
+- CookieBanner.tsx — 147 LOC — CookieBanner
+- CookieConsent.tsx — 206 LOC — CookieConsent
 - FallbackVideo.tsx — 96 LOC — FallbackVideo
 - FloatingCTA.tsx — 122 LOC — FloatingCTA
 - FloatingLanguageSwitcher.tsx — 143 LOC — FloatingLanguageSwitcher
 - FooterSection.tsx — 265 LOC — FooterSection
 - PreviewDocumentContext.tsx — 28 LOC — PreviewDocumentProvider, usePreviewDocument
 - PreviewNavContext.tsx — 26 LOC — PreviewNavigate, PreviewNavProvider, usePreviewNav
-- PublicLanding.tsx — 503 LOC — PublicLanding
+- PublicLanding.tsx — 509 LOC — PublicLanding
 - PublicLanguageContext.tsx — 21 LOC — PublicLanguageProvider, usePublicLanguageCode
 - SectionDivider.tsx — 153 LOC — SectionDivider
-- SectionPagePreview.tsx — 431 LOC — SectionPagePreview
+- SectionPagePreview.tsx — 436 LOC — SectionPagePreview
 - SectionWrapper.tsx — 322 LOC — getBackgroundStyle, SectionWrapper
 
 ### src/components/public/__tests__/
@@ -450,8 +450,8 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BottomCTA.test.tsx 🧪 — 40 LOC — (no exports)
 - CardGridRow.test.tsx 🧪 — 227 LOC — (no exports)
 - CardSpanHandle.test.tsx 🧪 — 193 LOC — (no exports)
-- CookieBanner.test.tsx 🧪 — 143 LOC — (no exports)
-- CookieConsent.test.tsx 🧪 — 257 LOC — (no exports)
+- CookieBanner.test.tsx 🧪 — 185 LOC — (no exports)
+- CookieConsent.test.tsx 🧪 — 207 LOC — (no exports)
 - FallbackVideo.test.tsx 🧪 — 161 LOC — (no exports)
 - FloatingLanguageSwitcher.test.tsx 🧪 — 187 LOC — (no exports)
 - FooterSection.test.tsx 🧪 — 207 LOC — (no exports)
@@ -682,7 +682,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - backup.ts — 138 LOC — BackupEntry, saveBackup, getLatestBackup, getAllBackups, clearBackups, isBackupNewer
 - colors.ts — 80 LOC — toCSS, hslToHex, hexToHSLValues, isHexColor, sanitizeHex, normalizeToHSL, toHSLValues
-- cookie-consent.ts — 77 LOC — STORAGE_KEY, BANNER_SEEN_KEY, cookiePrefsSchema, CookiePreferences, getPosthog, getCookiePreferences, saveCookiePreferences, hasBannerBeenSeen, markBannerSeen, applyPosthogConsent
+- cookie-consent.ts — 127 LOC — STORAGE_KEY, BANNER_SEEN_KEY, CONSENT_TTL_DAYS, cookiePrefsSchema, CookiePreferences, getPosthog, getCookiePreferences, getActiveCookiePreferences, saveCookiePreferences, hasBannerBeenSeen, +3 more
 - errors.ts — 29 LOC — AppError, isAppError, getErrorMessage
 - logger.ts — 31 LOC — logger
 - markdown.ts — 36 LOC — parseSimpleMarkdown
@@ -741,7 +741,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - simple-markdown.ts — 52 LOC — parseSimpleMarkdown, parseInlineLabel
 - theme-vars.ts — 57 LOC — buildThemeVars
 - title-heading.ts — 32 LOC — TitleHeadingLevel, getTitleSizeClasses
-- ui-strings.ts — 227 LOC — UiStringKey, t
+- ui-strings.ts — 388 LOC — UiStringKey, t
 - url-utils.ts — 76 LOC — normalizeUrl, isExternalUrl, internalPathSlug
 
 ### src/lib/public/__tests__/
@@ -781,7 +781,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - Index.tsx — 140 LOC — Index
 - NotFound.tsx — 44 LOC — NotFound
 - PagePreview.tsx — 77 LOC — PagePreview
-- SectionPage.tsx — 479 LOC — SectionPage
+- SectionPage.tsx — 486 LOC — SectionPage
 - SignIn.tsx — 203 LOC — SignIn
 
 ### src/pages/__tests__/
@@ -806,7 +806,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - blog.ts — 22 LOC — blogPostSchema
 - common.ts — 101 LOC — socialLinkSchema, footerLinkSchema, galleryImageSchema, downloadFileSchema, formFieldSchema, spamProtectionSchema, highlightItemSchema, faqItemSchema, attributeItemSchema, linkItemSchema, +5 more
 - index.ts — 7 LOC — * from ./common, * from ./section-content, * from ./section, * from ./page, * from ./blog, * from ./translation
-- page.ts — 192 LOC — pageSchema, lenientPageSchema
+- page.ts — 202 LOC — pageSchema, lenientPageSchema
 - section-content.ts — 283 LOC — aboutContentSchema, highlightsContentSchema, infoContentSchema, attributesContentSchema, testimonialsContentSchema, blogContentSchema, countdownContentSchema, galleryContentSchema, imageContentSchema, videoContentSchema, +16 more
 - section.ts — 140 LOC — sectionTypeSchema, sectionLayoutSchema, backgroundTypeSchema, navigationModeSchema, sectionSchema, unknownSectionSchema, parseSection
 - translation.ts — 32 LOC — translationSchema

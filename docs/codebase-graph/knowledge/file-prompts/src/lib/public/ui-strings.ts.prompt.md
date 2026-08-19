@@ -6,7 +6,7 @@
   "path": "src/lib/public/ui-strings.ts",
   "purpose": "Provide t() for translating baked-in UI-chrome strings (pricing labels, period suffixes) keyed by UiStringKey and ISO 639-1 language code.",
   "confidence": "verified",
-  "reviewed_hash": "da38745b4823",
+  "reviewed_hash": "3426432e5014",
   "symbols": {
     "t": {
       "purpose": "Translate a UiStringKey to the given lang with fallback to English.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/ui-strings.ts" language="ts" loc="227" blast_radius="medium" current_hash="da38745b4823" review_status="verified">
+<file_context path="src/lib/public/ui-strings.ts" language="ts" loc="388" blast_radius="medium" current_hash="3426432e5014" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -36,7 +36,7 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] t (line 217, exported) — Translate a UiStringKey to the given lang with fallback to English. [verified]
+- [fn] t (line 378, exported) — Translate a UiStringKey to the given lang with fallback to English. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -49,8 +49,12 @@ The t() dict for UI-chrome translation keyed by language via PublicLanguageConte
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
+- <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - <- src/components/public/sections/PricingSection.tsx::getPeriodLabel (calls, medium)
 - <- src/components/public/sections/PricingSection.tsx::PricingSection (calls, medium)
+- <- src/components/public/CookieBanner.tsx (imports, medium)
+- <- src/components/public/CookieConsent.tsx (imports, medium)
 - <- src/components/public/sections/PricingSection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
