@@ -1,5 +1,5 @@
 import { getSupabaseClient } from "./client";
-import { pageSchema } from "@/schemas/page";
+import { pageSchema, lenientPageSchema } from "@/schemas/page";
 import { blogPostSchema } from "@/schemas/blog";
 import { logger } from "@/lib/logger";
 import { parseSection } from "@/schemas/section";
@@ -210,10 +210,17 @@ export async function fetchPage(pageId: string): Promise<Page | null> {
     }
   }
 
-  const lenientResult = pageSchema.safeParse({ ...appPage, sections: parsedSections });
+  // Validate against the lenient page schema, whose `sections` accept the
+  // strict-or-unknown union — otherwise a section salvaged only as an unknown
+  // shape would fail the strict `pageSchema.sections` array here and re-null the
+  // whole page (defeating the point of the section-by-section recovery).
+  const lenientResult = lenientPageSchema.safeParse({ ...appPage, sections: parsedSections });
   if (lenientResult.success) {
     logger.warn("Page loaded via lenient section parse — some sections may be degraded", { pageId });
-    return lenientResult.data;
+    // Cast: the lenient schema's `sections` union includes the unknown-section
+    // shape, which the app `Section` type doesn't enumerate. Section content is
+    // read defensively downstream, so a degraded section is safe to surface.
+    return lenientResult.data as unknown as Page;
   }
 
   logger.error("Page data failed validation even after lenient section parse", {

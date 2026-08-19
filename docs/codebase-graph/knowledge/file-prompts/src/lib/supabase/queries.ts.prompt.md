@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/queries.ts",
   "purpose": "Implement all Supabase data-access functions for pages, blog posts, collaborators, and ownership — bridging the RPC/table layer to typed app models.",
   "confidence": "verified",
-  "reviewed_hash": "ae457dee7eba",
+  "reviewed_hash": "8c71caab6bea",
   "symbols": {
     "addCollaborator": {
       "purpose": "Invite a collaborator by email via the owner-only add_collaborator RPC.",
@@ -71,7 +71,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/queries.ts" language="ts" loc="465" blast_radius="high" current_hash="ae457dee7eba" review_status="verified">
+<file_context path="src/lib/supabase/queries.ts" language="ts" loc="472" blast_radius="high" current_hash="8c71caab6bea" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -88,16 +88,16 @@ Implement all Supabase data-access functions for pages, blog posts, collaborator
 - [fn] listMyPages (line 78, exported) — List every page the current user can edit (owned + accepted-collaborator), ordered most-recently-updated first. [verified]
 - [fn] createPage (line 125, exported) — Create a new pages_v2 row + matching page_settings row for the current user and return its id. [verified]
 - [fn] fetchPage (line 172, exported) — Fetch a page by id via the get_full_page RPC with two-pass lenient Zod recovery, returning null on failure. [verified]
-- [fn] savePage (line 226, exported) — Persist a full page via the save_full_page RPC (clean-replace semantics), returning true on success. [verified]
-- [fn] fetchBlogPosts (line 246, exported) — Fetch all blog posts for a page from the blog_posts table, filtering invalid rows via blogPostSchema. [verified]
-- [fn] saveBlogPost (line 265, exported) — Upsert a blog post row by page_id+slug conflict key. [verified]
-- [fn] deleteBlogPost (line 279, exported) — Delete a blog post row by id. [verified]
-- [fn] checkIsAdmin (line 294, exported) — Return true if the user has a role=admin row in user_roles, using maybeSingle to tolerate duplicates. [verified]
-- [fn] listCollaborators (line 344, exported) — List page_collaborators rows for a page, oldest invite first. [verified]
-- [fn] addCollaborator (line 374, exported) — Invite a collaborator by email via the owner-only add_collaborator RPC. [verified]
-- [fn] removeCollaborator (line 398, exported) — Delete a page_collaborators row by id. [verified]
-- [fn] getPageOwnerEmail (line 427, exported) — Resolve a page owner's email via the SECURITY DEFINER get_page_owner_email RPC. [verified]
-- [fn] transferPageOwnership (line 448, exported) — Transfer page ownership by email via the admin-only transfer_page_ownership RPC. [verified]
+- [fn] savePage (line 233, exported) — Persist a full page via the save_full_page RPC (clean-replace semantics), returning true on success. [verified]
+- [fn] fetchBlogPosts (line 253, exported) — Fetch all blog posts for a page from the blog_posts table, filtering invalid rows via blogPostSchema. [verified]
+- [fn] saveBlogPost (line 272, exported) — Upsert a blog post row by page_id+slug conflict key. [verified]
+- [fn] deleteBlogPost (line 286, exported) — Delete a blog post row by id. [verified]
+- [fn] checkIsAdmin (line 301, exported) — Return true if the user has a role=admin row in user_roles, using maybeSingle to tolerate duplicates. [verified]
+- [fn] listCollaborators (line 351, exported) — List page_collaborators rows for a page, oldest invite first. [verified]
+- [fn] addCollaborator (line 381, exported) — Invite a collaborator by email via the owner-only add_collaborator RPC. [verified]
+- [fn] removeCollaborator (line 405, exported) — Delete a page_collaborators row by id. [verified]
+- [fn] getPageOwnerEmail (line 434, exported) — Resolve a page owner's email via the SECURITY DEFINER get_page_owner_email RPC. [verified]
+- [fn] transferPageOwnership (line 455, exported) — Transfer page ownership by email via the admin-only transfer_page_ownership RPC. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -150,7 +150,7 @@ Implement all Supabase data-access functions for pages, blog posts, collaborator
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- `fetchPage` calls the `get_full_page` RPC (p_page_id), not a direct table select; if strict `pageSchema.safeParse` fails, it performs a per-section lenient recovery via `parseSection` before giving up.
+- `fetchPage` calls the `get_full_page` RPC (p_page_id), not a direct table select; if strict `pageSchema.safeParse` fails, it performs a per-section lenient recovery via `parseSection` and re-validates against `lenientPageSchema` (whose `sections` accept the strict-or-`unknownSectionSchema` union) before giving up. This means a single section with invalid `content` degrades to a pass-through shape instead of nulling the whole page — do NOT re-validate the recovered page against strict `pageSchema` or the recovery is defeated.
 - `savePage` calls the `save_full_page` RPC (p_page_id, p_page, p_settings, p_sections) which does a clean-replace of all sections — no incremental patch.
 - `addCollaborator` uses the `add_collaborator` RPC (p_page_id, p_email, p_role); `getPageOwnerEmail` uses `get_page_owner_email` (p_page_id); `transferPageOwnership` uses `transfer_page_ownership` (p_page_id, p_email) — all are SECURITY DEFINER RPCs.
 - All functions call `getSupabaseClient()` on entry; they never cache the client reference themselves.
@@ -160,7 +160,7 @@ Implement all Supabase data-access functions for pages, blog posts, collaborator
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 189–223 — two-pass lenient parse in `fetchPage`: if a section fails even `unknownSectionSchema`, it is silently dropped; a bad schema migration could silently discard sections without surfacing an error to the user.
+- Lines 189–228 — two-pass lenient parse in `fetchPage`: the recovery pass validates against `lenientPageSchema`, so a section that only satisfies `unknownSectionSchema` (bad `content`) is carried through degraded; only a section that fails BOTH strict and unknown parsing is silently dropped. A bad schema migration could still silently discard such sections without surfacing an error to the user.
 - Line 230 — `save_full_page` is a destructive clean-replace; passing an incomplete `sections` array will permanently delete sections not included.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
