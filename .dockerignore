@@ -2,9 +2,6 @@
 # Railpack copies every package.json/lock it finds in the context into its install
 # layer — keeping these out avoids pulling in unrelated manifests and bloating builds.
 
-# v1 editor snapshot — kept in-repo for reference only; never built or deployed.
-oldeditor/
-
 # Installed fresh / regenerated during the build — never ship the local copies.
 node_modules/
 dist/
