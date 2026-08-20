@@ -15,6 +15,7 @@ const DEFAULT_PROPS = {
   effectiveColorBorder: "#334155",
   effectiveColorText: "#ffffff",
   effectiveColorSecondaryText: "#94a3b8",
+  effectiveColorButtonText: "#111111",
 };
 
 const RECENT = new Date().toISOString();
@@ -88,6 +89,31 @@ describe("CookieConsent — categories", () => {
     fireEvent.click(screen.getByText("Manage Cookies"));
     const link = screen.getByRole("link", { name: "Privacy Policy" });
     expect(link.getAttribute("href")).toBe("https://example.com/privacy");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Theming — the dialog sits on the footer background, so its text must
+// auto-contrast like the footer instead of painting the raw grey tokens, and
+// the primary Save button must use the dedicated button-text token.
+// ---------------------------------------------------------------------------
+describe("CookieConsent — theming", () => {
+  it("auto-contrasts the title/labels to light on a dark footer bg", () => {
+    // DEFAULT_PROPS.effectiveColorFooterBg is dark (#0f172a).
+    render(<CookieConsent {...DEFAULT_PROPS} />);
+    fireEvent.click(screen.getByText("Manage Cookies"));
+    // Title uses the resolved heading color (white on dark).
+    expect(screen.getByText("Cookie Preferences").style.color).toBe("rgb(255, 255, 255)");
+    // Category description uses the resolved body color (translucent white on dark).
+    const essentialDesc = screen.getByText("Required for the website to function. Cannot be disabled.");
+    expect(essentialDesc.style.color).toBe("rgba(255, 255, 255, 0.82)");
+  });
+
+  it("paints the Save button with the button-text token, not the body text color", () => {
+    render(<CookieConsent {...DEFAULT_PROPS} effectiveColorButtonText="#123456" />);
+    fireEvent.click(screen.getByText("Manage Cookies"));
+    const save = screen.getByRole("button", { name: "Save Preferences" });
+    expect(save.style.color).toBe("rgb(18, 52, 86)");
   });
 });
 
