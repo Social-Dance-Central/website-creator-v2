@@ -438,10 +438,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - FooterSection.tsx — 249 LOC — FooterSection
 - PreviewDocumentContext.tsx — 28 LOC — PreviewDocumentProvider, usePreviewDocument
 - PreviewNavContext.tsx — 26 LOC — PreviewNavigate, PreviewNavProvider, usePreviewNav
-- PublicLanding.tsx — 513 LOC — PublicLanding
+- PublicLanding.tsx — 516 LOC — PublicLanding
 - PublicLanguageContext.tsx — 21 LOC — PublicLanguageProvider, usePublicLanguageCode
 - SectionDivider.tsx — 153 LOC — SectionDivider
-- SectionPagePreview.tsx — 438 LOC — SectionPagePreview
+- SectionPagePreview.tsx — 441 LOC — SectionPagePreview
 - SectionWrapper.tsx — 322 LOC — getBackgroundStyle, SectionWrapper
 
 ### src/components/public/__tests__/
@@ -658,7 +658,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - use-document-head.ts — 235 LOC — useDocumentHead
 - use-effective-colors.ts — 36 LOC — useEffectiveColors
 - use-hash-scroll.ts — 80 LOC — useHashScroll
-- use-public-language.ts — 240 LOC — usePublicLanguage
+- use-public-language.ts — 248 LOC — usePublicLanguage
 - use-public-styles.ts — 178 LOC — usePublicStyles
 - use-schema-org.ts — 168 LOC — useSchemaOrg
 - use-scroll-reveal.ts — 91 LOC — useScrollReveal
@@ -671,7 +671,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - use-document-head.test.ts 🧪 — 235 LOC — (no exports)
 - use-effective-colors.test.ts 🧪 — 112 LOC — (no exports)
 - use-hash-scroll.test.ts 🧪 — 110 LOC — (no exports)
-- use-public-language.test.ts 🧪 — 319 LOC — (no exports)
+- use-public-language.test.ts 🧪 — 347 LOC — (no exports)
 - use-public-styles.test.ts 🧪 — 249 LOC — (no exports)
 - use-schema-org.coverage.test.ts 🧪 — 236 LOC — (no exports)
 - use-schema-org.test.ts 🧪 — 151 LOC — (no exports)
