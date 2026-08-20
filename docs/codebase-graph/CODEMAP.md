@@ -293,7 +293,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageSelectorInline.tsx — 105 LOC — LanguageSelectorInline
 - LanguageSwitcherAppearance.tsx — 166 LOC — LanguageSwitcherAppearance
 - MediaMigrationSection.tsx — 279 LOC — MediaMigrationSection
-- PagesPanel.tsx — 949 LOC — PagesPanel
+- PagesPanel.tsx — 941 LOC — PagesPanel
 - SectionsPanel.tsx — 1177 LOC — SectionsPanel
 - sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
 - sectionVisual.ts — 39 LOC — getSectionCategory, TileStyle, getCategoryTileStyle
@@ -690,7 +690,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - markdown.ts — 36 LOC — parseSimpleMarkdown
 - media-upload.ts — 272 LOC — UploadResult, uploadImage, uploadVideo, uploadFile, isAllowedFileType, isAllowedImageType
 - meta-pixel.ts — 115 LOC — getMetaPixelId, isMetaPixelConfigured, getMetaPixel, applyMetaPixelConsent, trackMetaPixelEvent
-- page-nodes.ts — 248 LOC — MAIN_PAGE_ID, PageNodeKind, isPageNodeSection, pageNodeKind, getParentCandidates, getHiddenParentCandidates, newPageNodeOverrides, assignToMainPatch, assignToPageNodePatch, SectionAssignment, +4 more
+- page-nodes.ts — 254 LOC — MAIN_PAGE_ID, PageNodeKind, isPageNodeSection, pageNodeKind, getParentCandidates, getHiddenParentCandidates, newPageNodeOverrides, assignToMainPatch, assignToPageNodePatch, SectionAssignment, +4 more
 - sanitize.ts — 92 LOC — ALLOWED_IFRAME_HOSTS, sanitizeStrict, sanitizePermissive, sanitizeEmbed
 - section-layout-matrix.ts — 156 LOC — CARD_GRID_COLUMNS, getCardGridColumns, isCardGridLayout, getCardSpan, supportsCardSpan, ALLOWED_LAYOUTS, isSpacerSection, ALL_LAYOUTS, isLayoutAllowed, getAllowedLayouts, +1 more
 - section-transfer.ts — 182 LOC — SectionExportPayload, exportSectionsToJson, remapReferences, remapReferencesWithIdMap, parseSectionsFromJson, finalizeSections, finalizeSectionsWithIdMap
@@ -710,7 +710,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - markdown.test.ts 🧪 — 37 LOC — (no exports)
 - media-upload.test.ts 🧪 — 428 LOC — (no exports)
 - meta-pixel.test.ts 🧪 — 122 LOC — (no exports)
-- page-nodes.test.ts 🧪 — 209 LOC — (no exports)
+- page-nodes.test.ts 🧪 — 210 LOC — (no exports)
 - rich-text.test.ts 🧪 — 49 LOC — (no exports)
 - sanitize.test.ts 🧪 — 102 LOC — (no exports)
 - section-layout-matrix.test.ts 🧪 — 170 LOC — (no exports)

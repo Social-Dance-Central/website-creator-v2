@@ -82,7 +82,13 @@ export function newPageNodeOverrides(
     case "submenu":
       return { ...base, navigation_mode: "submenu", parent_section_id: opts.parentId };
     case "hidden":
-      return { ...base, navigation_mode: "hidden", hidden_location: opts.hiddenLocation ?? "main" };
+      // A hidden page is always reachable by its own direct URL (never "on main").
+      return {
+        ...base,
+        navigation_mode: "hidden",
+        hidden_location: opts.hiddenLocation ?? "page",
+        page_slug: opts.slug ?? "",
+      };
   }
 }
 

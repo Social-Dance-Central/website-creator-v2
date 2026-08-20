@@ -6,7 +6,7 @@
   "path": "src/lib/__tests__/page-nodes.test.ts",
   "purpose": "Unit tests for the page-nodes model: page-node detection and kind derivation, parent-candidate cycle rules, the field-patch builders, and content grouping/assignment.",
   "confidence": "heuristic",
-  "reviewed_hash": "22295a9f1a9f",
+  "reviewed_hash": "85f0124a2045",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/__tests__/page-nodes.test.ts" language="ts" loc="209" blast_radius="low" current_hash="22295a9f1a9f" review_status="verified" template="light">
+<file_context path="src/lib/__tests__/page-nodes.test.ts" language="ts" loc="210" blast_radius="low" current_hash="85f0124a2045" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

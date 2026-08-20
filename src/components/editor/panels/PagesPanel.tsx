@@ -366,7 +366,9 @@ function PageDetail({
 }) {
   const kind = pageNodeKind(node);
   const { label: kindLabel, icon: KindIcon } = KIND_META[kind];
-  const hasUrl = kind === "page" || (kind === "hidden" && node.hidden_location === "page");
+  // Sub-pages and hidden pages both own a direct URL (a hidden page is only ever
+  // reachable by its own link — never "on the main page").
+  const hasUrl = kind === "page" || kind === "hidden";
   const [panels, setPanels] = useState({ settings: true, sections: false });
 
   const update = (updates: Partial<Omit<Section, "type" | "id">>) => {
@@ -456,34 +458,24 @@ function PageDetail({
         >
           <div className="flex flex-col gap-3">
             {kind === "hidden" && (
-              <div>
-                <FieldLabel>Location</FieldLabel>
-                <Select
-                  value={node.hidden_location ?? "main"}
-                  onValueChange={(value) => {
-                    if (!value) return;
-                    update({
-                      hidden_location: value as Section["hidden_location"],
-                      ...(value !== "page" && { page_slug: undefined }),
-                    });
-                  }}
-                >
-                  <SelectTrigger className="h-9">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="main">On main page (no nav link)</SelectItem>
-                    <SelectItem value="page">On its own URL (direct link)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+              <p className="rounded-md bg-muted/50 px-2.5 py-2 text-[11px] text-muted-foreground">
+                A hidden page isn’t shown in the navigation — it’s only reachable by its
+                own direct URL below.
+              </p>
             )}
 
             {hasUrl && (
               <NodeSlugInput
                 value={node.page_slug ?? ""}
                 otherSlugs={otherSlugs}
-                onChange={(slug) => { update({ page_slug: slug }); }}
+                onChange={(slug) => {
+                  // Hidden pages always live on their own URL; keep the field consistent.
+                  update(
+                    kind === "hidden"
+                      ? { page_slug: slug, hidden_location: "page" }
+                      : { page_slug: slug },
+                  );
+                }}
               />
             )}
 
@@ -566,7 +558,7 @@ function AddPageDialog({
   const kinds: { kind: PageNodeKind; description: string }[] = [
     { kind: "page", description: "A page with its own URL, listed in the nav" },
     { kind: "submenu", description: "A dropdown item nested under a parent" },
-    { kind: "hidden", description: "A page not shown in the navigation" },
+    { kind: "hidden", description: "Reachable only by its own direct URL, not shown in the nav" },
   ];
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

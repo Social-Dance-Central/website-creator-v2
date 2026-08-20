@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/PagesPanel.tsx",
   "purpose": "The editor 'Pages' tab: renders the virtual Main page plus each page node (metadata section / auto-adopted legacy anchor), and lets the user add, edit, reorder, and delete sub-pages, submenus, and hidden pages by writing their structural nav fields through the store. Content-to-page assignment lives in the Sections tab, not here.",
   "confidence": "heuristic",
-  "reviewed_hash": "34af98193225",
+  "reviewed_hash": "b68341692da4",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" loc="949" blast_radius="medium" current_hash="34af98193225" review_status="verified">
+<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" loc="941" blast_radius="medium" current_hash="b68341692da4" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,11 +35,11 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 - [fn] NodeSlugInput (line 203) — (purpose not filled) [heuristic]
 - [fn] PageRow (line 243) — (purpose not filled) [heuristic]
 - [fn] PageDetail (line 354) — (purpose not filled) [heuristic]
-- [fn] AddPageDialog (line 557) — (purpose not filled) [heuristic]
-- [fn] orderTree (line 603) — (purpose not filled) [heuristic]
-- [fn] clampDepth (line 646) — (purpose not filled) [heuristic]
-- [fn] getProjection (line 650) — (purpose not filled) [heuristic]
-- [fn] PagesPanel (line 690, exported) — (purpose not filled) [heuristic]
+- [fn] AddPageDialog (line 549) — (purpose not filled) [heuristic]
+- [fn] orderTree (line 595) — (purpose not filled) [heuristic]
+- [fn] clampDepth (line 638) — (purpose not filled) [heuristic]
+- [fn] getProjection (line 642) — (purpose not filled) [heuristic]
+- [fn] PagesPanel (line 682, exported) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 

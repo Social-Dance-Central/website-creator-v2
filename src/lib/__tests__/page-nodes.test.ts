@@ -94,7 +94,8 @@ describe("field-patch builders", () => {
     });
     expect(newPageNodeOverrides("hidden", { label: "Secret" })).toMatchObject({
       navigation_mode: "hidden",
-      hidden_location: "main",
+      hidden_location: "page",
+      page_slug: "",
     });
   });
 
