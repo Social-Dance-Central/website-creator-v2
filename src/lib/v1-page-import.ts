@@ -15,7 +15,7 @@
  */
 
 import { pageSchema } from "@/schemas/page";
-import type { Page } from "@/types";
+import type { Page, Section } from "@/types";
 import { convertV1Export } from "@/lib/v1-import";
 import { finalizeSectionsWithIdMap } from "@/lib/section-transfer";
 
@@ -46,6 +46,63 @@ const SECTIONS_ONLY_META = new Set(["exportVersion", "exportDate", "sectionCount
 
 /** Page fields holding a section id for "scroll to section" CTAs. */
 const CTA_TARGET_FIELDS = ["main_cta_target", "bottom_cta_target", "floating_cta_target"] as const;
+
+/**
+ * Copy every v2-known page field from `raw` into an updates object, skipping
+ * identity/system fields ({@link SKIP_FIELDS}) and validating each field
+ * independently via `pageSchema.shape` so a single bad field is dropped (added
+ * to `warnings`) rather than failing the whole import. Shared by the v1 and v2
+ * full-page importers.
+ */
+export function copyKnownPageFields(
+  raw: Record<string, unknown>,
+): { updates: Record<string, unknown>; warnings: string[] } {
+  const shape = pageSchema.shape as Record<
+    string,
+    { safeParse: (v: unknown) => { success: boolean; data?: unknown } }
+  >;
+  const updates: Record<string, unknown> = {};
+  const warnings: string[] = [];
+
+  for (const key of Object.keys(shape)) {
+    if (SKIP_FIELDS.has(key) || !(key in raw)) continue;
+    const validator = shape[key];
+    if (!validator) continue;
+    const result = validator.safeParse(raw[key]);
+    if (result.success) {
+      updates[key] = result.data;
+    } else {
+      warnings.push(key);
+    }
+  }
+
+  return { updates, warnings };
+}
+
+/**
+ * Section ids are regenerated on import, so id references that live OUTSIDE the
+ * section objects must be remapped or they'd dangle: page-level "scroll to
+ * section" CTA targets and section-level button scroll targets. Mutates
+ * `updates` and the `button` sections in place. Shared by the v1 and v2 importers.
+ */
+export function remapSectionIdReferences(
+  updates: Record<string, unknown>,
+  sections: Section[],
+  idMap: Map<string, string>,
+): void {
+  for (const field of CTA_TARGET_FIELDS) {
+    const v = updates[field];
+    if (typeof v === "string" && idMap.has(v)) updates[field] = idMap.get(v);
+  }
+  for (const section of sections) {
+    if (section.type !== "button") continue;
+    const content = section.content as Record<string, unknown>;
+    const target = content.buttonTarget;
+    if (content.buttonType === "scroll" && typeof target === "string" && idMap.has(target)) {
+      content.buttonTarget = idMap.get(target);
+    }
+  }
+}
 
 export interface FullPageImportResult {
   /** Page-field updates to merge onto the current page (includes `sections`). */
@@ -102,21 +159,7 @@ export function convertV1FullPage(json: string): FullPageImportResult {
 
   // Copy only fields v2 knows, validating each independently so a single bad
   // field is dropped rather than failing the whole import.
-  const shape = pageSchema.shape as Record<string, { safeParse: (v: unknown) => { success: boolean; data?: unknown } }>;
-  const updates: Record<string, unknown> = {};
-  const warnings: string[] = [];
-
-  for (const key of Object.keys(shape)) {
-    if (SKIP_FIELDS.has(key) || !(key in raw)) continue;
-    const validator = shape[key];
-    if (!validator) continue;
-    const result = validator.safeParse(raw[key]);
-    if (result.success) {
-      updates[key] = result.data;
-    } else {
-      warnings.push(key);
-    }
-  }
+  const { updates, warnings } = copyKnownPageFields(raw);
 
   // Sections: route through the v1 converter (handles button+form splits etc.).
   const rawSections = Array.isArray(raw.sections) ? (raw.sections as unknown[]) : [];
@@ -125,20 +168,8 @@ export function convertV1FullPage(json: string): FullPageImportResult {
   );
 
   // Section ids were regenerated, so id references that live OUTSIDE the section
-  // objects must be remapped or they'd dangle: page-level "scroll to section"
-  // CTA targets and section-level button scroll targets.
-  for (const field of CTA_TARGET_FIELDS) {
-    const v = updates[field];
-    if (typeof v === "string" && idMap.has(v)) updates[field] = idMap.get(v);
-  }
-  for (const section of sections) {
-    if (section.type !== "button") continue;
-    const content = section.content as Record<string, unknown>;
-    const target = content.buttonTarget;
-    if (content.buttonType === "scroll" && typeof target === "string" && idMap.has(target)) {
-      content.buttonTarget = idMap.get(target);
-    }
-  }
+  // objects must be remapped or they'd dangle.
+  remapSectionIdReferences(updates, sections, idMap);
 
   updates.sections = sections;
 

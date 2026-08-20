@@ -44,6 +44,7 @@ Define the Zod validation schema for blog post records fetched from Supabase.
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/lib/full-page-transfer.ts (imports, medium)
 - <- src/lib/supabase/queries.ts (imports, medium)
 - <- src/schemas/index.ts (imports, medium)
 - <- src/types/index.ts (imports, medium)

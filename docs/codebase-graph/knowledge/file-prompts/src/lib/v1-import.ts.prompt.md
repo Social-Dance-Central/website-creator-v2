@@ -110,6 +110,7 @@ Convert a parsed v1 section export into v2-shaped raw section objects, splitting
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/lib/section-transfer.ts::parseSectionsFromJson (calls, medium)
 - <- src/lib/v1-page-import.ts::convertV1FullPage (calls, medium)
+- <- src/lib/full-page-transfer.ts (imports, medium)
 - <- src/lib/section-transfer.ts (imports, medium)
 - <- src/lib/v1-page-import.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

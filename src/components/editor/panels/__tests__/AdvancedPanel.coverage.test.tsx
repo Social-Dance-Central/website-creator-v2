@@ -29,6 +29,7 @@ vi.mock("@/lib/supabase/queries", () => ({
     email: "new@example.com",
     user_id: "uid-2",
   }),
+  saveBlogPost: vi.fn().mockResolvedValue(true),
 }));
 
 vi.mock("@/lib/supabase/client", () => ({
@@ -39,12 +40,14 @@ vi.mock("@/lib/supabase/client", () => ({
   }),
 }));
 
-vi.mock("@/lib/v1-page-import", () => ({
-  convertV1FullPage: vi.fn().mockReturnValue({
+vi.mock("@/lib/full-page-transfer", () => ({
+  importFullPage: vi.fn().mockReturnValue({
     updates: { title: "Imported Page" },
     sectionCount: 3,
     warnings: [],
+    blogPosts: [],
   }),
+  exportFullPageToJson: vi.fn().mockReturnValue("{}"),
 }));
 
 vi.mock("../MediaMigrationSection", () => ({
@@ -240,12 +243,13 @@ describe("AdvancedPanel coverage gaps", () => {
 
   describe("applyImport — no warnings path", () => {
     it("does NOT call toast.warning when import has zero warnings", async () => {
-      const { convertV1FullPage } = await import("@/lib/v1-page-import");
+      const { importFullPage } = await import("@/lib/full-page-transfer");
       const { toast } = await import("sonner");
-      vi.mocked(convertV1FullPage).mockReturnValueOnce({
+      vi.mocked(importFullPage).mockReturnValueOnce({
         updates: { title: "Clean Import" },
         sectionCount: 1,
         warnings: [],
+        blogPosts: [],
       });
 
       const user = userEvent.setup();

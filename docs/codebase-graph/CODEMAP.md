@@ -276,7 +276,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/editor/panels/
 
-- AdvancedPanel.tsx — 685 LOC — AdvancedPanel
+- AdvancedPanel.tsx — 740 LOC — AdvancedPanel
 - AnimationEditor.tsx — 176 LOC — AnimationEditor
 - BlogPanel.tsx — 195 LOC — BlogPanel
 - BlogPostEditor.tsx — 280 LOC — BlogPostEditor
@@ -303,8 +303,8 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/editor/panels/__tests__/
 
-- AdvancedPanel.coverage.test.tsx 🧪 — 424 LOC — (no exports)
-- AdvancedPanel.test.tsx 🧪 — 629 LOC — (no exports)
+- AdvancedPanel.coverage.test.tsx 🧪 — 428 LOC — (no exports)
+- AdvancedPanel.test.tsx 🧪 — 633 LOC — (no exports)
 - AnimationEditor.test.tsx 🧪 — 157 LOC — (no exports)
 - BlogPanel.test.tsx 🧪 — 267 LOC — (no exports)
 - BlogPostEditor.test.tsx 🧪 — 212 LOC — (no exports)
@@ -684,6 +684,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - colors.ts — 80 LOC — toCSS, hslToHex, hexToHSLValues, isHexColor, sanitizeHex, normalizeToHSL, toHSLValues
 - cookie-consent.ts — 127 LOC — STORAGE_KEY, BANNER_SEEN_KEY, CONSENT_TTL_DAYS, cookiePrefsSchema, CookiePreferences, getPosthog, getCookiePreferences, getActiveCookiePreferences, saveCookiePreferences, hasBannerBeenSeen, +3 more
 - errors.ts — 29 LOC — AppError, isAppError, getErrorMessage
+- full-page-transfer.ts — 175 LOC — FULL_PAGE_EXPORT_KIND, FullPageExportPayload, FullPageImportOutcome, exportFullPageToJson, isV2FullPageExport, convertV2FullPage, importFullPage
 - logger.ts — 31 LOC — logger
 - markdown.ts — 36 LOC — parseSimpleMarkdown
 - media-upload.ts — 272 LOC — UploadResult, uploadImage, uploadVideo, uploadFile, isAllowedFileType, isAllowedImageType
@@ -696,13 +697,14 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - storage.ts — 31 LOC — getStorageItem, setStorageItem, removeStorageItem
 - utils.ts — 7 LOC — cn
 - v1-import.ts — 290 LOC — RawSection, isV1Export, convertV1Export
-- v1-page-import.ts — 151 LOC — FullPageImportResult, isV1FullPage, convertV1FullPage
+- v1-page-import.ts — 182 LOC — copyKnownPageFields, remapSectionIdReferences, FullPageImportResult, isV1FullPage, convertV1FullPage
 
 ### src/lib/__tests__/
 
 - backup.test.ts 🧪 — 129 LOC — (no exports)
 - colors.test.ts 🧪 — 119 LOC — (no exports)
 - errors.test.ts 🧪 — 53 LOC — (no exports)
+- full-page-transfer.test.ts 🧪 — 191 LOC — (no exports)
 - logger.test.ts 🧪 — 103 LOC — (no exports)
 - markdown.test.ts 🧪 — 37 LOC — (no exports)
 - media-upload.test.ts 🧪 — 428 LOC — (no exports)

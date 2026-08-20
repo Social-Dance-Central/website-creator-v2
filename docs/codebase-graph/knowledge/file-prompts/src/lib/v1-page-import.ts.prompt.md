@@ -6,10 +6,14 @@
   "path": "src/lib/v1-page-import.ts",
   "purpose": "Convert a v1 full-page JSON export into v2 page-field updates and sections, remapping renamed fields and CTA target ids.",
   "confidence": "verified",
-  "reviewed_hash": "fbf0f49df07e",
+  "reviewed_hash": "26aa35bf1b70",
   "symbols": {
     "convertV1FullPage": {
       "purpose": "parses JSON, applies PAGE_FIELD_RENAMES, validates each field independently via pageSchema.shape, routes sections through convertV1Export+finalizeSectionsWithIdMap, and remaps CTA/button scroll targets using the returned idMap",
+      "confidence": "verified"
+    },
+    "copyKnownPageFields": {
+      "purpose": "shared helper: copy v2-known page fields (skipping SKIP_FIELDS), validating each via pageSchema.shape; bad fields → warnings. Reused by the v2 importer (full-page-transfer.ts)",
       "confidence": "verified"
     },
     "FullPageImportResult": {
@@ -19,6 +23,10 @@
     "isV1FullPage": {
       "purpose": "detects a full-page (vs sections-only) v1 export by checking for page-schema keys beyond the exportVersion/sectionCount/sections meta set",
       "confidence": "verified"
+    },
+    "remapSectionIdReferences": {
+      "purpose": "shared helper: rewrite page-level CTA targets + button scroll targets through the old→new section id map, in place. Reused by the v2 importer (full-page-transfer.ts)",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -27,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/v1-page-import.ts" language="ts" loc="151" blast_radius="medium" current_hash="fbf0f49df07e" review_status="verified">
+<file_context path="src/lib/v1-page-import.ts" language="ts" loc="182" blast_radius="medium" current_hash="26aa35bf1b70" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,8 +47,10 @@ Convert a v1 full-page JSON export into v2 page-field updates and sections, rema
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isV1FullPage (line 64, exported) — detects a full-page (vs sections-only) v1 export by checking for page-schema keys beyond the exportVersion/sectionCount/sections meta set [verified]
-- [fn] convertV1FullPage (line 79, exported) — parses JSON, applies PAGE_FIELD_RENAMES, validates each field independently via pageSchema.shape, routes sections through convertV1Export+finalizeSectionsWithIdMap, and remaps CTA/button scroll targets using the returned idMap [verified]
+- [fn] copyKnownPageFields (line 57, exported) — shared helper: copy v2-known page fields (skipping SKIP_FIELDS), validating each via pageSchema.shape; bad fields → warnings. Reused by the v2 importer (full-page-transfer.ts) [verified]
+- [fn] remapSectionIdReferences (line 88, exported) — shared helper: rewrite page-level CTA targets + button scroll targets through the old→new section id map, in place. Reused by the v2 importer (full-page-transfer.ts) [verified]
+- [fn] isV1FullPage (line 121, exported) — detects a full-page (vs sections-only) v1 export by checking for page-schema keys beyond the exportVersion/sectionCount/sections meta set [verified]
+- [fn] convertV1FullPage (line 136, exported) — parses JSON, applies PAGE_FIELD_RENAMES, validates each field independently via pageSchema.shape, routes sections through convertV1Export+finalizeSectionsWithIdMap, and remaps CTA/button scroll targets using the returned idMap [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,8 +68,9 @@ Convert a v1 full-page JSON export into v2 page-field updates and sections, rema
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
-- <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
+- <- src/lib/full-page-transfer.ts::convertV2FullPage (calls, medium)
+- <- src/lib/full-page-transfer.ts::importFullPage (calls, medium)
+- <- src/lib/full-page-transfer.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -88,8 +99,6 @@ Pure functions — no side effects.
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- src/components/editor/panels/__tests__/AdvancedPanel.coverage.test.tsx
-- src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
 - src/lib/__tests__/v1-page-import.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
