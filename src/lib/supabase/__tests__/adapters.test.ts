@@ -374,6 +374,16 @@ describe("rpcResponseToAppPage", () => {
     expect(page.posthog_api_host).toBe("https://eu.i.posthog.com");
   });
 
+  it("reads Meta Pixel fields from the settings jsonb", () => {
+    const base = makeRpcFullPage();
+    const inner = (base.settings as { settings: Record<string, unknown> }).settings;
+    inner["meta_pixel_enabled"] = true;
+    inner["meta_pixel_id"] = "123456789";
+    const page = rpcResponseToAppPage(base);
+    expect(page.meta_pixel_enabled).toBe(true);
+    expect(page.meta_pixel_id).toBe("123456789");
+  });
+
   it("handles empty sections array", () => {
     const rpc = makeRpcFullPage([]);
     const page = rpcResponseToAppPage(rpc);
@@ -463,6 +473,18 @@ describe("appPageToDbWrites", () => {
     expect(inner["posthog_enabled"]).toBe(true);
     expect(inner["posthog_api_key"]).toBe("phc_abc123");
     expect(inner["posthog_api_host"]).toBe("https://eu.i.posthog.com");
+  });
+
+  it("packs Meta Pixel fields into settings.settings jsonb", () => {
+    const appPage = {
+      ...makeAppPage(),
+      meta_pixel_enabled: true,
+      meta_pixel_id: "123456789",
+    };
+    const { settings } = appPageToDbWrites(appPage);
+    const inner = settings["settings"] as Record<string, unknown>;
+    expect(inner["meta_pixel_enabled"]).toBe(true);
+    expect(inner["meta_pixel_id"]).toBe("123456789");
   });
 
   it("maps sections through appSectionToDb", () => {

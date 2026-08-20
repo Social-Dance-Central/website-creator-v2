@@ -360,11 +360,21 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     og_image_alt: settingsJsonb["og_image_alt"] as string | undefined,
     twitter_card_type: settingsJsonb["twitter_card_type"] as string | undefined,
     cookie_consent_enabled: settingsJsonb["cookie_consent_enabled"] as boolean | undefined,
+    privacy_policy_url: settingsJsonb["privacy_policy_url"] as string | undefined,
+    cookie_banner_text: settingsJsonb["cookie_banner_text"] as string | undefined,
 
     // Analytics (PostHog)
     posthog_enabled: settingsJsonb["posthog_enabled"] as boolean | undefined,
     posthog_api_key: settingsJsonb["posthog_api_key"] as string | undefined,
     posthog_api_host: settingsJsonb["posthog_api_host"] as string | undefined,
+    posthog_consent_mode: settingsJsonb["posthog_consent_mode"] as
+      | "cookieless-default"
+      | "consent-first"
+      | undefined,
+
+    // Marketing (Meta Pixel)
+    meta_pixel_enabled: settingsJsonb["meta_pixel_enabled"] as boolean | undefined,
+    meta_pixel_id: settingsJsonb["meta_pixel_id"] as string | undefined,
 
     // Sections
     sections: sections.map((entry) => dbSectionToApp(entry.section)),

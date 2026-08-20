@@ -175,6 +175,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - src/hooks/public/__tests__/use-schema-org.coverage.test.ts
 - src/hooks/public/__tests__/use-schema-org.test.ts
 - src/lib/__tests__/backup.test.ts
+- src/lib/__tests__/full-page-transfer.test.ts
 - src/lib/__tests__/page-nodes.test.ts
 - src/lib/media/__tests__/external-media-urls.test.ts
 - src/lib/public/__tests__/cta-link.test.ts

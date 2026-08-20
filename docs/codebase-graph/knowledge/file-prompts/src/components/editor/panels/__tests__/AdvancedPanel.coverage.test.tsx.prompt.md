@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/__tests__/AdvancedPanel.coverage.test.tsx",
   "purpose": "Cover AdvancedPanel gaps: ownership transfer statuses, import error paths, recolor of nested section content, and repo status states.",
   "confidence": "verified",
-  "reviewed_hash": "bf2d0e9be32f",
+  "reviewed_hash": "11599bfceca7",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/AdvancedPanel.coverage.test.tsx" language="tsx" loc="424" blast_radius="low" current_hash="bf2d0e9be32f" review_status="verified" template="light">
+<file_context path="src/components/editor/panels/__tests__/AdvancedPanel.coverage.test.tsx" language="tsx" loc="428" blast_radius="low" current_hash="11599bfceca7" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -25,8 +25,8 @@ Cover AdvancedPanel gaps: ownership transfer statuses, import error paths, recol
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/editor/panels/AdvancedPanel.tsx
+- src/lib/full-page-transfer.ts
 - src/lib/supabase/queries.ts
-- src/lib/v1-page-import.ts
 - src/store/index.ts
 - src/types/index.ts
 <!-- AUTO:END covers -->

@@ -26,6 +26,7 @@ vi.mock("@/lib/supabase/queries", () => ({
     email: "new@example.com",
     user_id: "uid-2",
   }),
+  saveBlogPost: vi.fn().mockResolvedValue(true),
 }));
 
 vi.mock("@/lib/supabase/client", () => ({
@@ -36,12 +37,14 @@ vi.mock("@/lib/supabase/client", () => ({
   }),
 }));
 
-vi.mock("@/lib/v1-page-import", () => ({
-  convertV1FullPage: vi.fn().mockReturnValue({
+vi.mock("@/lib/full-page-transfer", () => ({
+  convertFullPage: vi.fn().mockReturnValue({
     updates: { title: "Imported Page" },
     sectionCount: 3,
     warnings: [],
+    blogPosts: [],
   }),
+  exportFullPageToJson: vi.fn().mockReturnValue("{}"),
 }));
 
 // MediaMigrationSection is a sibling module — mock via relative path alias
@@ -104,9 +107,9 @@ describe("AdvancedPanel", () => {
   });
 
   describe("accordion sections", () => {
-    it("renders Import Full Page (v1) accordion item", () => {
+    it("renders Import / Export Full Page accordion item", () => {
       renderPanel();
-      expect(screen.getByText("Import Full Page (v1)")).toBeInTheDocument();
+      expect(screen.getByText("Import / Export Full Page")).toBeInTheDocument();
     });
 
     it("renders Ownership accordion item", () => {
@@ -131,10 +134,10 @@ describe("AdvancedPanel", () => {
   });
 
   describe("import section (open by default)", () => {
-    it("shows Choose v1 page file button", async () => {
+    it("shows Choose full-page file button", async () => {
       renderPanel();
       expect(
-        await screen.findByRole("button", { name: /Choose a v1 page file/i }),
+        await screen.findByRole("button", { name: /Choose a full-page file/i }),
       ).toBeInTheDocument();
     });
   });
@@ -250,6 +253,55 @@ describe("AdvancedPanel", () => {
       await user.type(keyInput, "p");
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({ posthog_api_key: "p" }),
+      );
+    });
+  });
+
+  describe("meta pixel", () => {
+    it("calls updatePage with meta_pixel_enabled=true when toggled on", async () => {
+      const user = userEvent.setup();
+      const updatePage = vi.fn();
+      renderPanel(makePage({ cookie_consent_enabled: true }), updatePage);
+      await user.click(screen.getByText("Marketing (Meta Pixel)"));
+      await user.click(await screen.findByRole("switch"));
+      expect(updatePage).toHaveBeenCalledWith(
+        expect.objectContaining({ meta_pixel_enabled: true }),
+      );
+    });
+
+    it("disables the Meta Pixel toggle when the cookie banner is off", async () => {
+      const user = userEvent.setup();
+      renderPanel(makePage({ cookie_consent_enabled: false }));
+      await user.click(screen.getByText("Marketing (Meta Pixel)"));
+      expect(await screen.findByRole("switch")).toHaveAttribute("aria-disabled", "true");
+    });
+
+    it("calls updatePage with meta_pixel_id when the id input is typed into", async () => {
+      const user = userEvent.setup();
+      const updatePage = vi.fn();
+      renderPanel(
+        makePage({ cookie_consent_enabled: true, meta_pixel_enabled: true, meta_pixel_id: "" }),
+        updatePage,
+      );
+      await user.click(screen.getByText("Marketing (Meta Pixel)"));
+      const idInput = await screen.findByPlaceholderText("1234567890");
+      await user.type(idInput, "9");
+      expect(updatePage).toHaveBeenCalledWith(
+        expect.objectContaining({ meta_pixel_id: "9" }),
+      );
+    });
+
+    it("coerces meta_pixel_enabled off when the cookie banner is disabled", async () => {
+      const user = userEvent.setup();
+      const updatePage = vi.fn();
+      renderPanel(
+        makePage({ cookie_consent_enabled: true, meta_pixel_enabled: true }),
+        updatePage,
+      );
+      await user.click(screen.getByText("Cookie Consent"));
+      await user.click(await screen.findByRole("switch"));
+      expect(updatePage).toHaveBeenCalledWith(
+        expect.objectContaining({ cookie_consent_enabled: false, meta_pixel_enabled: false }),
       );
     });
   });
@@ -553,12 +605,13 @@ describe("AdvancedPanel", () => {
     }
 
     it("shows warning toast when import result has warnings", async () => {
-      const { convertV1FullPage } = await import("@/lib/v1-page-import");
+      const { convertFullPage } = await import("@/lib/full-page-transfer");
       const { toast } = await import("sonner");
-      vi.mocked(convertV1FullPage).mockReturnValueOnce({
+      vi.mocked(convertFullPage).mockReturnValueOnce({
         updates: { title: "Imported" },
         sectionCount: 2,
         warnings: ["unknown field: fooBar", "unknown field: bazQux"],
+        blogPosts: [],
       });
       const user = userEvent.setup();
       renderPanel();

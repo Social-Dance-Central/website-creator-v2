@@ -115,13 +115,18 @@ describe("resolveInheritedCta", () => {
 describe("buildCtaAnchorProps", () => {
   const doc = document;
 
-  it("on the published site (no preview): scroll links are plain native anchors", () => {
+  it("on the published site (no preview): scroll links are native anchors that report a CTA click", () => {
     const props = buildCtaAnchorProps("scroll-to-section", "abc", {
       previewNavigate: null,
       previewDoc: doc,
     });
-    expect(props).toEqual({ href: "/#section-abc" });
-    expect(props?.onClick).toBeUndefined();
+    expect(props?.href).toBe("/#section-abc");
+    // A Meta "Contact" tracking onClick is attached (a no-op without the pixel), but it must NOT
+    // preventDefault — native navigation still runs on the published site.
+    expect(typeof props?.onClick).toBe("function");
+    const preventDefault = vi.fn();
+    props?.onClick?.({ preventDefault } as unknown as React.MouseEvent);
+    expect(preventDefault).not.toHaveBeenCalled();
   });
 
   it("adds target/rel for external links", () => {

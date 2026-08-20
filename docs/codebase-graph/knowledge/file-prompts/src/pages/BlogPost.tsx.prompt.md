@@ -6,7 +6,7 @@
   "path": "src/pages/BlogPost.tsx",
   "purpose": "Render a public blog-post detail page, fetching the post and page styling from Supabase and composing nav, CTAs, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "01f7d00744f9",
+  "reviewed_hash": "f108cc0e19c6",
   "symbols": {
     "BlogPost": {
       "purpose": "default export page component",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/BlogPost.tsx" language="tsx" loc="243" blast_radius="medium" current_hash="01f7d00744f9" review_status="verified">
+<file_context path="src/pages/BlogPost.tsx" language="tsx" loc="246" blast_radius="medium" current_hash="f108cc0e19c6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

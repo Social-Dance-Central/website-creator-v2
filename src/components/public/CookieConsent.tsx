@@ -1,7 +1,11 @@
 /**
  * @file CookieConsent.tsx
- * @description Cookie preferences dialog triggered from footer.
- * Persists choices to localStorage via @/lib/storage.
+ * @description Cookie preferences dialog triggered from the footer. Lets a visitor grant or
+ * withdraw consent at any time and drives both trackers: PostHog via applyPosthogConsent
+ * (analytics) and the Meta Pixel via applyMetaPixelConsent (marketing). Only the categories that
+ * actually ship are shown — Analytics when PostHog is enabled, Marketing when the Meta Pixel is
+ * enabled — so a visitor never sees a toggle that does nothing. Choices persist to localStorage
+ * via @/lib/storage. Copy is rendered in the page's current language.
  */
 
 import { useState, useEffect } from "react";
@@ -12,6 +16,9 @@ import {
   saveCookiePreferences,
   applyPosthogConsent,
 } from "@/lib/cookie-consent";
+import { applyMetaPixelConsent } from "@/lib/meta-pixel";
+import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { t } from "@/lib/public/ui-strings";
 import {
   Dialog,
   DialogContent,
@@ -28,6 +35,12 @@ interface CookieConsentProps {
   effectiveColorBorder: string;
   effectiveColorText: string;
   effectiveColorSecondaryText: string;
+  /** Optional link to the site's privacy / cookie policy, shown inside the dialog. */
+  privacyPolicyUrl?: string;
+  /** Whether the Analytics (PostHog) category applies to this site. Hidden when false. */
+  analyticsEnabled?: boolean;
+  /** Whether the Marketing (Meta Pixel) category applies to this site. Hidden when false. */
+  marketingEnabled?: boolean;
 }
 
 export function CookieConsent({
@@ -36,10 +49,14 @@ export function CookieConsent({
   effectiveColorBorder,
   effectiveColorText,
   effectiveColorSecondaryText,
+  privacyPolicyUrl,
+  analyticsEnabled = true,
+  marketingEnabled = true,
 }: CookieConsentProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [analytics, setAnalytics] = useState(false);
   const [marketing, setMarketing] = useState(false);
+  const lang = usePublicLanguageCode();
 
   useEffect(() => {
     const saved = getCookiePreferences();
@@ -59,47 +76,47 @@ export function CookieConsent({
     saveCookiePreferences(prefs);
     // Drive PostHog: on → upgrade to cookie-based tracking; off → full opt-out.
     applyPosthogConsent();
+    // Drive the Meta Pixel: marketing on → load + track; off → stay off / revoke.
+    applyMetaPixelConsent();
     setIsOpen(false);
   };
 
   const handleCancel = () => {
     const saved = getCookiePreferences();
-    if (saved) {
-      setAnalytics(saved.analytics);
-      setMarketing(saved.marketing);
-    } else {
-      setAnalytics(false);
-      setMarketing(false);
-    }
+    setAnalytics(saved ? saved.analytics : false);
+    setMarketing(saved ? saved.marketing : false);
     setIsOpen(false);
   };
 
   const categories = [
     {
       id: "essential",
-      label: "Essential",
-      description: "Required for the website to function. Cannot be disabled.",
+      label: t("cookieEssential", lang),
+      description: t("cookieEssentialDesc", lang),
       checked: true,
       disabled: true,
       onChange: () => {},
+      show: true,
     },
     {
       id: "analytics",
-      label: "Analytics",
-      description: "Help us understand how visitors interact with our website.",
+      label: t("cookieAnalytics", lang),
+      description: t("cookieAnalyticsDesc", lang),
       checked: analytics,
       disabled: false,
       onChange: setAnalytics,
+      show: analyticsEnabled,
     },
     {
       id: "marketing",
-      label: "Marketing",
-      description: "Used for targeted advertising and measuring ad effectiveness.",
+      label: t("cookieMarketing", lang),
+      description: t("cookieMarketingDesc", lang),
       checked: marketing,
       disabled: false,
       onChange: setMarketing,
+      show: marketingEnabled,
     },
-  ];
+  ].filter((cat) => cat.show);
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
@@ -112,14 +129,16 @@ export function CookieConsent({
         }
       >
         <Cookie className="h-4 w-4" />
-        Manage Cookies
+        {t("cookieManage", lang)}
       </DialogTrigger>
       <DialogContent
         className="sm:max-w-md border"
         style={{ backgroundColor: effectiveColorFooterBg, borderColor: effectiveColorBorder }}
       >
         <DialogHeader>
-          <DialogTitle style={{ color: effectiveColorText }}>Cookie Preferences</DialogTitle>
+          <DialogTitle style={{ color: effectiveColorText }}>
+            {t("cookiePreferences", lang)}
+          </DialogTitle>
         </DialogHeader>
 
         <div className="space-y-3 py-4">
@@ -148,6 +167,17 @@ export function CookieConsent({
               </p>
             </div>
           ))}
+          {privacyPolicyUrl && (
+            <a
+              href={privacyPolicyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block text-sm underline"
+              style={{ color: effectiveColorPrimary }}
+            >
+              {t("cookiePolicy", lang)}
+            </a>
+          )}
         </div>
 
         <div className="flex justify-end gap-3 pt-2">
@@ -160,13 +190,13 @@ export function CookieConsent({
               backgroundColor: "transparent",
             }}
           >
-            Cancel
+            {t("cookieCancel", lang)}
           </Button>
           <Button
             onClick={handleSave}
             style={{ backgroundColor: effectiveColorPrimary, color: effectiveColorText }}
           >
-            Save Preferences
+            {t("cookieSave", lang)}
           </Button>
         </div>
       </DialogContent>
