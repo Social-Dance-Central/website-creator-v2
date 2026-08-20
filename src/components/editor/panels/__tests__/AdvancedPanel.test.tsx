@@ -26,6 +26,7 @@ vi.mock("@/lib/supabase/queries", () => ({
     email: "new@example.com",
     user_id: "uid-2",
   }),
+  saveBlogPost: vi.fn().mockResolvedValue(true),
 }));
 
 vi.mock("@/lib/supabase/client", () => ({
@@ -36,12 +37,14 @@ vi.mock("@/lib/supabase/client", () => ({
   }),
 }));
 
-vi.mock("@/lib/v1-page-import", () => ({
-  convertV1FullPage: vi.fn().mockReturnValue({
+vi.mock("@/lib/full-page-transfer", () => ({
+  convertFullPage: vi.fn().mockReturnValue({
     updates: { title: "Imported Page" },
     sectionCount: 3,
     warnings: [],
+    blogPosts: [],
   }),
+  exportFullPageToJson: vi.fn().mockReturnValue("{}"),
 }));
 
 // MediaMigrationSection is a sibling module — mock via relative path alias
@@ -104,9 +107,9 @@ describe("AdvancedPanel", () => {
   });
 
   describe("accordion sections", () => {
-    it("renders Import Full Page (v1) accordion item", () => {
+    it("renders Import / Export Full Page accordion item", () => {
       renderPanel();
-      expect(screen.getByText("Import Full Page (v1)")).toBeInTheDocument();
+      expect(screen.getByText("Import / Export Full Page")).toBeInTheDocument();
     });
 
     it("renders Ownership accordion item", () => {
@@ -131,10 +134,10 @@ describe("AdvancedPanel", () => {
   });
 
   describe("import section (open by default)", () => {
-    it("shows Choose v1 page file button", async () => {
+    it("shows Choose full-page file button", async () => {
       renderPanel();
       expect(
-        await screen.findByRole("button", { name: /Choose a v1 page file/i }),
+        await screen.findByRole("button", { name: /Choose a full-page file/i }),
       ).toBeInTheDocument();
     });
   });
@@ -602,12 +605,13 @@ describe("AdvancedPanel", () => {
     }
 
     it("shows warning toast when import result has warnings", async () => {
-      const { convertV1FullPage } = await import("@/lib/v1-page-import");
+      const { convertFullPage } = await import("@/lib/full-page-transfer");
       const { toast } = await import("sonner");
-      vi.mocked(convertV1FullPage).mockReturnValueOnce({
+      vi.mocked(convertFullPage).mockReturnValueOnce({
         updates: { title: "Imported" },
         sectionCount: 2,
         warnings: ["unknown field: fooBar", "unknown field: bazQux"],
+        blogPosts: [],
       });
       const user = userEvent.setup();
       renderPanel();

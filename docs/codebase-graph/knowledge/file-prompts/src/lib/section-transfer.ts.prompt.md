@@ -80,9 +80,9 @@ Serialize and parse section JSON for editor export/import, assigning fresh IDs a
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
-- <- src/lib/v1-page-import.ts::convertV1FullPage (calls, medium)
+- <- src/lib/full-page-transfer.ts::convertFullPage (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
-- <- src/lib/v1-page-import.ts (imports, medium)
+- <- src/lib/full-page-transfer.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

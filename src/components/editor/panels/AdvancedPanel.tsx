@@ -28,10 +28,14 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { GitBranch, Cookie, ImageIcon, Upload, Loader2, Check, X, Palette, UserCog, BarChart3, Megaphone } from "lucide-react";
+import { GitBranch, Cookie, ImageIcon, Upload, Download, Loader2, Check, X, Palette, UserCog, BarChart3, Megaphone } from "lucide-react";
 import { MediaMigrationSection } from "./MediaMigrationSection";
-import { getPageOwnerEmail, transferPageOwnership } from "@/lib/supabase/queries";
-import { convertV1FullPage, type FullPageImportResult } from "@/lib/v1-page-import";
+import { getPageOwnerEmail, transferPageOwnership, saveBlogPost } from "@/lib/supabase/queries";
+import {
+  exportFullPageToJson,
+  convertFullPage,
+  type FullPageImportResult,
+} from "@/lib/full-page-transfer";
 import { hslToHex } from "@/lib/colors";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import type { Page, Section } from "@/types";
@@ -222,6 +226,21 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
       });
   };
 
+  // Export the whole current page (settings, hero, theme, sections) + blog posts
+  // as a v2-native JSON file. Reads the live store so the newest edits are included.
+  const handleExportFullPage = (): void => {
+    const state = storeApi.getState();
+    const current = state.page ?? page;
+    const json = exportFullPageToJson(current, state.blogPosts);
+    const blob = new Blob([json], { type: "application/json;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `page-${current.slug || current.id}.json`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
+
   const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>): void => {
     const file = e.target.files?.[0];
     // Reset so the same file can be re-selected later.
@@ -230,7 +249,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
     void file
       .text()
       .then((text) => {
-        const result = convertV1FullPage(text);
+        const result = convertFullPage(text);
         setPending({ fileName: file.name, result });
       })
       .catch((err: unknown) => {
@@ -247,6 +266,20 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
     );
     if (result.warnings.length > 0) {
       toast.warning(`${String(result.warnings.length)} field(s) skipped: ${result.warnings.join(", ")}`);
+    }
+    // Blog posts persist independently of the page (they don't ride save_full_page),
+    // so bind them to this page id and upsert immediately (same-slug posts overwrite).
+    if (result.blogPosts.length > 0) {
+      const posts = result.blogPosts.map((p) => ({ ...p, page_id: page.id }));
+      storeApi.getState().setBlogPosts(posts);
+      void Promise.all(posts.map((p) => saveBlogPost(p)))
+        .then((results) => {
+          const ok = results.filter(Boolean).length;
+          toast.success(`Imported ${String(ok)} blog post${ok !== 1 ? "s" : ""}.`);
+        })
+        .catch(() => {
+          toast.error("Some blog posts failed to import.");
+        });
     }
     setPending(null);
   };
@@ -269,37 +302,55 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
     <div className="space-y-2">
       <Accordion multiple defaultValue={["import"]} className="space-y-2">
 
-        {/* Full page import (v1) */}
+        {/* Full page import / export */}
         <AccordionItem value="import" className="border rounded-lg px-3">
           <AccordionTrigger className="text-sm font-medium py-3 hover:no-underline">
             <span className="flex items-center gap-2">
               <Upload className="h-4 w-4 text-muted-foreground" />
-              Import Full Page (v1)
+              Import / Export Full Page
             </span>
           </AccordionTrigger>
-          <AccordionContent className="pb-4 space-y-3">
-            <p className="text-xs text-muted-foreground">
-              Import a complete v1 page export (the whole page object, incl. hero,
-              theme, colors, typography and sections). This <strong>overwrites this
-              page&apos;s settings and replaces all its sections</strong> — its URL
-              slug is kept. Review and Save afterwards.
-            </p>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => { importInputRef.current?.click(); }}
-              aria-label="Choose a v1 page file to import"
-            >
-              <Upload className="h-4 w-4 mr-2" />
-              Choose v1 page file…
-            </Button>
-            <input
-              ref={importInputRef}
-              type="file"
-              accept=".json,application/json"
-              className="hidden"
-              onChange={handleImportFile}
-            />
+          <AccordionContent className="pb-4 space-y-4">
+            <div className="space-y-2">
+              <p className="text-xs text-muted-foreground">
+                Download this whole page (hero, theme, colors, typography, sections
+                and blog posts) as a JSON file — useful for backups or reproducing a
+                real page in a local editor.
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleExportFullPage}
+                aria-label="Download this page as JSON"
+              >
+                <Download className="h-4 w-4 mr-2" />
+                Download full-page JSON
+              </Button>
+            </div>
+            <div className="space-y-2 border-t pt-3">
+              <p className="text-xs text-muted-foreground">
+                Import a full-page JSON export. This <strong>overwrites this
+                page&apos;s settings and replaces all its sections</strong> — its URL
+                slug is kept. Blog posts in the file are added to this page (posts
+                with the same slug are overwritten). Review and Save afterwards.
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => { importInputRef.current?.click(); }}
+                aria-label="Choose a full-page file to import"
+              >
+                <Upload className="h-4 w-4 mr-2" />
+                Choose full-page file…
+              </Button>
+              <input
+                ref={importInputRef}
+                type="file"
+                accept=".json,application/json"
+                className="hidden"
+                onChange={handleImportFile}
+              />
+            </div>
           </AccordionContent>
         </AccordionItem>
 
@@ -669,7 +720,11 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
             <AlertDialogTitle>Overwrite this page with the imported file?</AlertDialogTitle>
             <AlertDialogDescription>
               {pending
-                ? `"${pending.fileName}" will overwrite this page's settings, hero, theme and typography, and replace all ${String(pending.result.sectionCount)} section(s). The page URL slug is kept. You can undo section changes with Ctrl+Z; nothing is saved until you click Save.`
+                ? `"${pending.fileName}" will overwrite this page's settings, hero, theme and typography, and replace all ${String(pending.result.sectionCount)} section(s). The page URL slug is kept.${
+                    pending.result.blogPosts.length > 0
+                      ? ` ${String(pending.result.blogPosts.length)} blog post(s) will be imported and saved immediately (same-slug posts overwritten).`
+                      : ""
+                  } You can undo section changes with Ctrl+Z; page settings/sections aren't saved until you click Save.`
                 : ""}
             </AlertDialogDescription>
           </AlertDialogHeader>
