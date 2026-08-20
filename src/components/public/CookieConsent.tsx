@@ -66,13 +66,16 @@ export function CookieConsent({
   const [marketing, setMarketing] = useState(false);
   const lang = usePublicLanguageCode();
 
+  // Re-read persisted consent every time the dialog OPENS (not just on mount): the banner's
+  // "Accept all" writes to localStorage while this dialog is already mounted-but-closed, so a
+  // mount-only read leaves the toggles showing stale "unchecked" when the visitor later opens
+  // "Manage Cookies". Reloading on open keeps the dialog in sync with the banner's decision.
   useEffect(() => {
+    if (!isOpen) return;
     const saved = getCookiePreferences();
-    if (saved) {
-      setAnalytics(saved.analytics);
-      setMarketing(saved.marketing);
-    }
-  }, []);
+    setAnalytics(saved?.analytics ?? false);
+    setMarketing(saved?.marketing ?? false);
+  }, [isOpen]);
 
   const handleSave = () => {
     const prefs: CookiePreferences = {

@@ -6,7 +6,7 @@
   "path": "src/components/public/CookieConsent.tsx",
   "purpose": "Render a footer-triggered cookie preferences dialog that persists analytics/marketing choices to localStorage under the key 'cookie_preferences'.",
   "confidence": "inferred",
-  "reviewed_hash": "e2a555920a85",
+  "reviewed_hash": "81230c440b25",
   "symbols": {
     "CookieConsent": {
       "purpose": "Public cookie consent dialog: reads/writes cookiePrefsSchema-validated JSON from localStorage key 'cookie_preferences' via getStorageItem/setStorageItem; essential cookies are always true and non-toggleable; Cancel reverts in-flight changes to the last saved state.",
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CookieConsent.tsx" language="tsx" loc="227" blast_radius="high" current_hash="e2a555920a85" review_status="verified">
+<file_context path="src/components/public/CookieConsent.tsx" language="tsx" loc="230" blast_radius="high" current_hash="81230c440b25" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -106,7 +106,7 @@ Render a footer-triggered cookie preferences dialog that persists analytics/mark
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 51–57: prefs are loaded from localStorage in `useEffect` on mount. In SSR or pre-render contexts `localStorage` is unavailable — `getStorageItem` must handle that gracefully (check its implementation before using this component server-side).
+- Prefs are re-read from localStorage in a `useEffect` keyed on `isOpen` — every time the dialog OPENS, not just on mount. This keeps it in sync with the banner's "Accept all" (which writes prefs while this dialog is mounted-but-closed); a mount-only read would show stale unchecked toggles. In SSR / pre-render contexts `localStorage` is unavailable — `getStorageItem` must handle that gracefully.
 - Lines 70–80: `handleCancel` reads localStorage again to revert state. If `setStorageItem` failed silently on a previous save, Cancel will revert to stale data rather than the user's intended state.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
@@ -116,7 +116,7 @@ Render a footer-triggered cookie preferences dialog that persists analytics/mark
 - src/components/public/__tests__/CookieConsent.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-NO TESTS COVER THIS FILE. Manual verification: open any public page footer, click "Manage Cookies", toggle analytics/marketing, Save — confirm `cookie_preferences` key appears in `localStorage` with correct shape. Cancel without saving — confirm toggles revert. Refresh page — confirm saved choices are restored.
+Covered by `__tests__/CookieConsent.test.tsx` (categories, save/PostHog consent, reload-on-open sync with the banner, theming/contrast, Save-button token). Manual verification: open any public page footer, click "Manage Cookies", toggle analytics/marketing, Save — confirm `cookie_preferences` key appears in `localStorage` with correct shape. Cancel without saving — confirm toggles revert. On the exported site, click "Accept all" in the first-visit banner, then open "Manage Cookies" — confirm the toggles reflect the accepted state.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

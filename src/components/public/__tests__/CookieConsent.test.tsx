@@ -174,6 +174,26 @@ describe("CookieConsent — loading saved preferences", () => {
     expect(switches[2]!.getAttribute("aria-checked")).toBe("true");
   });
 
+  it("re-reads prefs each time it opens, reflecting a decision made while it was closed", () => {
+    // Simulates the banner's "Accept all": the dialog is mounted-but-closed at page load with
+    // no prefs, then a decision is written to localStorage, then the visitor opens the dialog.
+    render(<CookieConsent {...DEFAULT_PROPS} />);
+    // First open: no prefs yet → toggles start unchecked.
+    fireEvent.click(screen.getByText("Manage Cookies"));
+    expect(screen.getAllByRole("switch")[1]!.getAttribute("aria-checked")).toBe("false");
+    // Close, then a consent decision lands in localStorage (e.g. banner Accept all).
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    localStorage.setItem(
+      "cookie_preferences",
+      JSON.stringify({ essential: true, analytics: true, marketing: true, savedAt: RECENT }),
+    );
+    // Reopen: the dialog must reflect the freshly saved decision, not the stale mount state.
+    fireEvent.click(screen.getByText("Manage Cookies"));
+    const switches = screen.getAllByRole("switch");
+    expect(switches[1]!.getAttribute("aria-checked")).toBe("true");
+    expect(switches[2]!.getAttribute("aria-checked")).toBe("true");
+  });
+
   it("restores saved prefs on Cancel", () => {
     localStorage.setItem(
       "cookie_preferences",
