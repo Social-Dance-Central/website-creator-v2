@@ -6,7 +6,7 @@
   "path": "src/pages/SectionPage.tsx",
   "purpose": "Render a sub-page rooted at a single section (by page_slug), composing child sections, nav, CTAs, footer, and i18n.",
   "confidence": "verified",
-  "reviewed_hash": "893d877febbe",
+  "reviewed_hash": "a0aa94860124",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "title alignment helper",
@@ -29,7 +29,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/SectionPage.tsx" language="tsx" loc="487" blast_radius="medium" current_hash="5693bc5f5cfb" review_status="stale">
+<file_context path="src/pages/SectionPage.tsx" language="tsx" loc="488" blast_radius="medium" current_hash="a0aa94860124" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

@@ -136,7 +136,9 @@ const Blog = () => {
             effectiveColorBorder={toCSS(colors.border)}
             effectiveColorText={toCSS(colors.text)}
             effectiveColorSecondaryText={toCSS(colors.secondaryText)}
+            effectiveColorButtonText={toCSS(colors.buttonText)}
             footerTextOverride={page?.color_footer_text}
+            bannerText={page?.cookie_banner_text}
           />
         </>
       )}

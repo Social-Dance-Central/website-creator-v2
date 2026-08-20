@@ -32,6 +32,9 @@ interface CookieBannerProps {
   effectiveColorBorder: string;
   effectiveColorText: string;
   effectiveColorSecondaryText: string;
+  /** Text color for the primary "Accept all" button — the dedicated button-text token
+   * (mirrors CTA buttons), so it stays readable on the primary background. */
+  effectiveColorButtonText: string;
   /** Optional link to the site's privacy / cookie policy, shown alongside the notice. */
   privacyPolicyUrl?: string;
   /** Optional owner override for the notice body; falls back to the built-in localized copy. */
@@ -46,6 +49,7 @@ export function CookieBanner({
   effectiveColorBorder,
   effectiveColorText,
   effectiveColorSecondaryText,
+  effectiveColorButtonText,
   privacyPolicyUrl,
   bannerText,
   footerTextOverride,
@@ -152,7 +156,7 @@ export function CookieBanner({
           </Button>
           <Button
             onClick={acceptAll}
-            style={{ backgroundColor: effectiveColorPrimary, color: effectiveColorText }}
+            style={{ backgroundColor: effectiveColorPrimary, color: effectiveColorButtonText }}
           >
             {t("cookieAcceptAll", lang)}
           </Button>

@@ -15,6 +15,7 @@ const DEFAULT_PROPS = {
   effectiveColorBorder: "#334155",
   effectiveColorText: "#ffffff",
   effectiveColorSecondaryText: "#94a3b8",
+  effectiveColorButtonText: "#111111",
 };
 
 const RECENT = new Date().toISOString();
@@ -154,6 +155,22 @@ describe("CookieBanner — theming", () => {
     const necessary = screen.getByRole("button", { name: "Necessary only" });
     expect(notice.style.color).toBe("rgb(255, 0, 0)");
     expect(necessary.style.color).toBe("rgb(255, 0, 0)");
+  });
+
+  // The primary "Accept all" button sits on the primary background, so its label must use
+  // the dedicated button-text token — never the body/footer text color, which reads
+  // low-contrast (e.g. grey-on-dark-green) on common themes.
+  it("paints the Accept all button with the button-text token, not the body text color", () => {
+    withPosthog();
+    render(
+      <CookieBanner
+        {...DEFAULT_PROPS}
+        effectiveColorButtonText="#123456"
+        effectiveColorText="#ffffff"
+      />,
+    );
+    const accept = screen.getByRole("button", { name: "Accept all" });
+    expect(accept.style.color).toBe("rgb(18, 52, 86)");
   });
 });
 
