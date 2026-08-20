@@ -6,7 +6,7 @@
   "path": "src/components/public/__tests__/CookieBanner.test.tsx",
   "purpose": "Unit tests for CookieBanner: hidden without window.posthog or when a decision exists; Accept stores analytics:true, marks seen, and upgrades PostHog; Dismiss stays anonymous and records the dismissal.",
   "confidence": "heuristic",
-  "reviewed_hash": "07c63850a6d4",
+  "reviewed_hash": "de8540d92211",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/CookieBanner.test.tsx" language="tsx" loc="221" blast_radius="low" current_hash="32ac41742fdf" review_status="stale" template="light">
+<file_context path="src/components/public/__tests__/CookieBanner.test.tsx" language="tsx" loc="238" blast_radius="low" current_hash="de8540d92211" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

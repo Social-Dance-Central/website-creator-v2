@@ -6,7 +6,7 @@
   "path": "src/components/public/CookieBanner.tsx",
   "purpose": "First-visit cookie consent banner for the published site with two choices: Accept all (analytics + marketing) or Necessary only (declines both; Escape does the same). PostHog runs cookieless/held until acceptance; the Meta Pixel loads only on Accept all. Renders only when a tracker is present (getPosthog() or isMetaPixelConfigured()) and no still-valid decision exists, so it never shows in the editor preview. Sits on the footer background and derives its text color via resolveFooterTextColors so it auto-contrasts like the footer.",
   "confidence": "heuristic",
-  "reviewed_hash": "d94ed03d18bb",
+  "reviewed_hash": "e0195515d9d4",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CookieBanner.tsx" language="tsx" loc="164" blast_radius="medium" current_hash="d94ed03d18bb" review_status="verified">
+<file_context path="src/components/public/CookieBanner.tsx" language="tsx" loc="168" blast_radius="medium" current_hash="e0195515d9d4" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,7 +26,7 @@ First-visit cookie consent banner for the published site with two choices: Accep
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] CookieBanner (line 43, exported) — (purpose not filled) [heuristic]
+- [fn] CookieBanner (line 46, exported) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -80,6 +80,13 @@ First-visit cookie consent banner for the published site with two choices: Accep
   raw grey token reintroduces the low-contrast-on-dark-footer bug this file was fixed for.
 - `footerTextOverride` is fed from `page.color_footer_text`; when set it wins for both surfaces,
   mirroring the footer exactly.
+- The primary "Accept all" button sits on `effectiveColorPrimary`, so its label MUST use the
+  dedicated `effectiveColorButtonText` token (fed from `colors.buttonText`, the same token CTA
+  buttons use) — never `effectiveColorText`, which reads low-contrast (e.g. grey-on-dark-green)
+  on common themes.
+- `bannerText` (owner override, from `page.cookie_banner_text`) wins over the localized
+  `t("cookieNotice", lang)` fallback; every render site should forward it so the override
+  applies uniformly (landing + blog pages).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
