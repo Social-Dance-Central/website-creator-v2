@@ -28,9 +28,10 @@ import {
   Terminal,
   Brackets,
   SquareDashed,
+  Files,
   type LucideIcon,
 } from "lucide-react";
-import { SECTION_TYPES } from "@/constants/section-types";
+import { SECTION_TYPES, SECTION_TYPE } from "@/constants/section-types";
 
 const ICON_MAP: Record<string, LucideIcon> = {
   FileText,
@@ -56,14 +57,18 @@ const ICON_MAP: Record<string, LucideIcon> = {
   Terminal,
   Brackets,
   SquareDashed,
+  Files,
 };
 
 export function getSectionTypeIcon(type: string): LucideIcon {
+  // Metadata (page node) is intentionally absent from SECTION_TYPES, so resolve it here.
+  if (type === SECTION_TYPE.METADATA) return Files;
   const config = SECTION_TYPES.find((s) => s.value === type);
   if (!config) return FileText;
   return ICON_MAP[config.icon] ?? FileText;
 }
 
 export function getSectionTypeLabel(type: string): string {
+  if (type === SECTION_TYPE.METADATA) return "Page";
   return SECTION_TYPES.find((s) => s.value === type)?.label ?? type;
 }

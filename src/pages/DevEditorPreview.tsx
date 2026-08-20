@@ -8,7 +8,7 @@
  */
 
 import { useRef } from "react";
-import { createEditorStore } from "@/store";
+import { createEditorStore, useAuthStore } from "@/store";
 import type { EditorStoreApi } from "@/store";
 import { EditorLayout } from "@/components/editor/EditorLayout";
 import type { Page } from "@/types";
@@ -64,7 +64,7 @@ const SAMPLE_PAGE = {
       label: "Highlights",
       show: true,
       sort_order: 1,
-      layout: "grid",
+      layout: "card",
       content: {
         title: "Why organizers choose us",
         items: [
@@ -100,6 +100,9 @@ export default function DevEditorPreview() {
   if (!storeApiRef.current) {
     storeApiRef.current = createEditorStore();
     storeApiRef.current.getState().setPage(SAMPLE_PAGE);
+    // Dev harness has no auth; flag admin so admin-only chrome (e.g. the
+    // Advanced tab) is visible for local inspection.
+    useAuthStore.getState().setAdmin(true);
   }
   return (
     <EditorLayout

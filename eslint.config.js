@@ -8,7 +8,7 @@ import { FlatCompat } from "@eslint/eslintrc";
 const compat = new FlatCompat({ baseDirectory: import.meta.dirname });
 
 export default tseslint.config(
-  { ignores: ["dist", "server-dist", "node_modules", "coverage", "eslint.config.js", "server/start-all.mjs"] },
+  { ignores: ["dist", "server-dist", "node_modules", "coverage", ".context", "eslint.config.js", "server/start-all.mjs"] },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   ...compat.extends("plugin:security/recommended-legacy"),

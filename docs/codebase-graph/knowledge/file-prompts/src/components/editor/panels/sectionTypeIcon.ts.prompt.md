@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sectionTypeIcon.ts",
   "purpose": "Map a section-type string to its Lucide icon component and human-readable label by looking up SECTION_TYPES, falling back to FileText / raw type string.",
   "confidence": "verified",
-  "reviewed_hash": "426150402c57",
+  "reviewed_hash": "906ad968cac5",
   "symbols": {
     "getSectionTypeIcon": {
       "purpose": "Return the LucideIcon for a section type value; falls back to FileText when the type is unknown.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sectionTypeIcon.ts" language="ts" loc="70" blast_radius="medium" current_hash="426150402c57" review_status="verified">
+<file_context path="src/components/editor/panels/sectionTypeIcon.ts" language="ts" loc="75" blast_radius="medium" current_hash="906ad968cac5" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,8 @@ Map a section-type string to its Lucide icon component and human-readable label 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getSectionTypeIcon (line 61, exported) — Return the LucideIcon for a section type value; falls back to FileText when the type is unknown. [verified]
-- [fn] getSectionTypeLabel (line 67, exported) — Return the display label for a section type value; falls back to the raw type string. [verified]
+- [fn] getSectionTypeIcon (line 63, exported) — Return the LucideIcon for a section type value; falls back to FileText when the type is unknown. [verified]
+- [fn] getSectionTypeLabel (line 71, exported) — Return the display label for a section type value; falls back to the raw type string. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -49,7 +49,9 @@ Map a section-type string to its Lucide icon component and human-readable label 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/SectionsPanel.tsx::SortableSectionCard (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx::SectionRow (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx::SectionTile (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

@@ -91,7 +91,7 @@ Define and enforce allowed layout combinations per section type, providing helpe
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/SectionsPanel.tsx::SortableSectionCard (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
 - <- src/components/public/CardGridRow.tsx::CardGridRow (calls, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)

@@ -67,6 +67,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - <- src/components/editor/panels/LanguageSelectorInline.tsx (imports, medium)
 - <- src/components/editor/panels/LanguageSwitcherAppearance.tsx (imports, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx (imports, medium)
+- <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 - <- src/components/editor/panels/seo/SEOScorePanel.tsx (imports, medium)
 - <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
@@ -84,8 +85,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - <- src/components/public/FooterSection.tsx (imports, medium)
 - <- src/components/public/hero/HeroBackground.tsx (imports, medium)
 - <- src/components/public/hero/HeroMediaCard.tsx (imports, medium)
-- <- src/components/public/hero/HeroSection.tsx (imports, medium)
-- …and 39 more — query the graph parts for the full list
+- …and 41 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -138,7 +138,6 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - src/components/editor/panels/__tests__/MediaMigrationSection.test.tsx
 - src/components/editor/panels/__tests__/SEOPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/SEOPanel.test.tsx
-- src/components/editor/panels/__tests__/SectionsPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx
 - src/components/editor/panels/__tests__/SocialLinksEditor.test.tsx
 - src/components/editor/panels/__tests__/ThemesEditor.test.tsx
@@ -176,6 +175,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - src/hooks/public/__tests__/use-schema-org.coverage.test.ts
 - src/hooks/public/__tests__/use-schema-org.test.ts
 - src/lib/__tests__/backup.test.ts
+- src/lib/__tests__/page-nodes.test.ts
 - src/lib/media/__tests__/external-media-urls.test.ts
 - src/lib/public/__tests__/cta-link.test.ts
 - src/lib/public/__tests__/section-navigation.test.ts

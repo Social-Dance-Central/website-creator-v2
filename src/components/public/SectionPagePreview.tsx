@@ -255,7 +255,10 @@ export function SectionPagePreview({
   }
 
   const resolvedPage = page;
-  const allSections = [mainSection, ...childSections];
+  // A "metadata" page-node anchor renders nothing; drop it from the body and emit a
+  // lightweight page <h1> from its label (metadataHeader below), mirroring SectionPage.
+  const anchorIsMetadata = mainSection.type === "metadata";
+  const allSections = anchorIsMetadata ? [...childSections] : [mainSection, ...childSections];
   const elements: React.ReactNode[] = [];
   // Editor-only: inserting in a sub-page gap must link the new section as a
   // child of this page's main section, otherwise it would land on the main page.
@@ -359,6 +362,27 @@ export function SectionPagePreview({
         isPreview={isPreview}
         onPreviewNavigate={onPreviewNavigate}
       />
+
+      {anchorIsMetadata && (
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 mb-6">
+          <SafeHtml
+            as="h1"
+            html={parseSimpleMarkdown(mainSection.label)}
+            className={`text-2xl sm:text-3xl md:text-4xl font-bold ${mainSection.description ? "mb-3" : "mb-0"} ${getAlignmentClasses(mainSection.title_alignment)} ${mainSection.show_title === false ? "sr-only" : ""}`}
+            style={{
+              fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
+              color: toCSS(mainSection.title_color || colors.heading),
+            }}
+          />
+          {mainSection.description && (
+            <RichTextContent
+              html={mainSection.description}
+              className={`text-base sm:text-lg md:text-xl opacity-80 ${getAlignmentClasses(mainSection.title_alignment)} ${mainSection.show_subtitle === false ? "sr-only" : ""}`}
+              style={mainSection.subtitle_color ? { color: toCSS(mainSection.subtitle_color) } : undefined}
+            />
+          )}
+        </div>
+      )}
 
       {elements}
 

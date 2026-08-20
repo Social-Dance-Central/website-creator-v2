@@ -143,6 +143,10 @@ export function PublicLanding({
     () =>
       sections
         .filter((s) => {
+          // Page nodes are structural-only and render nothing on the main page.
+          // They must stay in `allVisibleSections` (the nav source) but never
+          // reach the render loop or the hero here.
+          if (s.type === "metadata") return false;
           if (!s.show) return false;
           if (s.navigation_mode === "page") return false;
           if (s.navigation_mode === "hidden") {

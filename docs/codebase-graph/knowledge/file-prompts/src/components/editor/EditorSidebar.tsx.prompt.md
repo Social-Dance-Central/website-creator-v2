@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorSidebar.tsx",
   "purpose": "Render the multi-tab editor sidebar with Content, Sections, Blog, Design, Analytics, Settings, and admin-only Advanced panels.",
   "confidence": "verified",
-  "reviewed_hash": "1b9b507384d9",
+  "reviewed_hash": "4785b2383828",
   "symbols": {
     "EditorSidebar": {
       "purpose": "6-tab sidebar component: shows language indicator bar, horizontally scrollable tab list, ScrollArea per tab; handles focusSectionId by switching to Sections tab and scrolling to the matching section card via double-rAF.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorSidebar.tsx" language="tsx" loc="249" blast_radius="medium" current_hash="1b9b507384d9" review_status="verified">
+<file_context path="src/components/editor/EditorSidebar.tsx" language="tsx" loc="260" blast_radius="medium" current_hash="4785b2383828" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,8 @@ Render the multi-tab editor sidebar with Content, Sections, Blog, Design, Analyt
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PlaceholderPanel (line 53) — Empty-state fallback rendered inside any tab when page is null. [verified]
-- [fn] EditorSidebar (line 62, exported) — 6-tab sidebar component: shows language indicator bar, horizontally scrollable tab list, ScrollArea per tab; handles focusSectionId by switching to Sections tab and scrolling to the matching section card via double-rAF. [verified]
+- [fn] PlaceholderPanel (line 55) — Empty-state fallback rendered inside any tab when page is null. [verified]
+- [fn] EditorSidebar (line 64, exported) — 6-tab sidebar component: shows language indicator bar, horizontally scrollable tab list, ScrollArea per tab; handles focusSectionId by switching to Sections tab and scrolling to the matching section card via double-rAF. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -50,6 +50,7 @@ Render the multi-tab editor sidebar with Content, Sections, Blog, Design, Analyt
 - -> src/components/editor/panels/DesignPanel.tsx::DesignPanel (calls, medium)
 - -> src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
 - -> src/components/editor/panels/LanguageSelectorInline.tsx::LanguageSelectorInline (calls, medium)
+- -> src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
 - -> src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
 - -> src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
 - -> src/components/editor/panels/SettingsPanel.tsx::SettingsPanel (calls, medium)
@@ -76,13 +77,12 @@ Render the multi-tab editor sidebar with Content, Sections, Blog, Design, Analyt
 - -> src/components/editor/panels/DesignPanel.tsx (imports, medium)
 - -> src/components/editor/panels/FooterLinksEditor.tsx (imports, medium)
 - -> src/components/editor/panels/LanguageSelectorInline.tsx (imports, medium)
+- -> src/components/editor/panels/PagesPanel.tsx (imports, medium)
 - -> src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 - -> src/components/editor/panels/SEOPanel.tsx (imports, medium)
 - -> src/components/editor/panels/SettingsPanel.tsx (imports, medium)
 - -> src/components/editor/panels/SocialLinksEditor.tsx (imports, medium)
-- -> src/components/editor/shared/PanelSection.tsx (imports, medium)
-- -> src/components/ui/badge.tsx (imports, medium)
-- …and 8 more — query the graph parts for the full list
+- …and 10 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
