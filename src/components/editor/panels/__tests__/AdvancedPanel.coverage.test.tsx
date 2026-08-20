@@ -41,7 +41,7 @@ vi.mock("@/lib/supabase/client", () => ({
 }));
 
 vi.mock("@/lib/full-page-transfer", () => ({
-  importFullPage: vi.fn().mockReturnValue({
+  convertFullPage: vi.fn().mockReturnValue({
     updates: { title: "Imported Page" },
     sectionCount: 3,
     warnings: [],
@@ -243,9 +243,9 @@ describe("AdvancedPanel coverage gaps", () => {
 
   describe("applyImport — no warnings path", () => {
     it("does NOT call toast.warning when import has zero warnings", async () => {
-      const { importFullPage } = await import("@/lib/full-page-transfer");
+      const { convertFullPage } = await import("@/lib/full-page-transfer");
       const { toast } = await import("sonner");
-      vi.mocked(importFullPage).mockReturnValueOnce({
+      vi.mocked(convertFullPage).mockReturnValueOnce({
         updates: { title: "Clean Import" },
         sectionCount: 1,
         warnings: [],

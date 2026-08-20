@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/AdvancedPanel.tsx",
   "purpose": "Render the admin-only Advanced settings accordion with v1 full-page import, page ownership transfer, GitHub repo link, cookie consent toggle, media migration, and color-maintenance controls.",
   "confidence": "verified",
-  "reviewed_hash": "2a84c86edc02",
+  "reviewed_hash": "f4744f2d176a",
   "symbols": {
     "AdvancedPanel": {
       "purpose": "Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" loc="740" blast_radius="medium" current_hash="2a84c86edc02" review_status="verified">
+<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" loc="740" blast_radius="medium" current_hash="f4744f2d176a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -72,8 +72,8 @@ Render the admin-only Advanced settings accordion with v1 full-page import, page
 - -> src/components/ui/switch.tsx::Switch (calls, medium)
 - -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
 - -> src/lib/colors.ts::hslToHex (calls, medium)
+- -> src/lib/full-page-transfer.ts::convertFullPage (calls, medium)
 - -> src/lib/full-page-transfer.ts::exportFullPageToJson (calls, medium)
-- -> src/lib/full-page-transfer.ts::importFullPage (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/lib/supabase/queries.ts::getPageOwnerEmail (calls, medium)
 - -> src/lib/supabase/queries.ts::saveBlogPost (calls, medium)

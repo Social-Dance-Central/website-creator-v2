@@ -38,7 +38,7 @@ vi.mock("@/lib/supabase/client", () => ({
 }));
 
 vi.mock("@/lib/full-page-transfer", () => ({
-  importFullPage: vi.fn().mockReturnValue({
+  convertFullPage: vi.fn().mockReturnValue({
     updates: { title: "Imported Page" },
     sectionCount: 3,
     warnings: [],
@@ -605,9 +605,9 @@ describe("AdvancedPanel", () => {
     }
 
     it("shows warning toast when import result has warnings", async () => {
-      const { importFullPage } = await import("@/lib/full-page-transfer");
+      const { convertFullPage } = await import("@/lib/full-page-transfer");
       const { toast } = await import("sonner");
-      vi.mocked(importFullPage).mockReturnValueOnce({
+      vi.mocked(convertFullPage).mockReturnValueOnce({
         updates: { title: "Imported" },
         sectionCount: 2,
         warnings: ["unknown field: fooBar", "unknown field: bazQux"],

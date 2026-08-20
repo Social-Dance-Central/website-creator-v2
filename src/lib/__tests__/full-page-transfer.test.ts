@@ -1,14 +1,12 @@
 import {
   exportFullPageToJson,
-  convertV2FullPage,
-  importFullPage,
-  isV2FullPageExport,
+  convertFullPage,
   FULL_PAGE_EXPORT_KIND,
 } from "@/lib/full-page-transfer";
 import type { BlogPost, Page } from "@/types";
 
-/** A v2 page with an anchor section, a scroll-button pointing at it, and CTAs. */
-const V2_PAGE = {
+/** A page with an anchor section, a scroll-button pointing at it, and CTAs. */
+const PAGE = {
   id: "old-page-id",
   owner_id: "old-owner",
   slug: "old-slug",
@@ -68,7 +66,7 @@ const UUID_RE = /^[0-9a-f-]{36}$/i;
 
 describe("exportFullPageToJson", () => {
   it("wraps the page + blog posts with a version/kind discriminator", () => {
-    const parsed = JSON.parse(exportFullPageToJson(V2_PAGE, [BLOG_POST])) as Record<string, unknown>;
+    const parsed = JSON.parse(exportFullPageToJson(PAGE, [BLOG_POST])) as Record<string, unknown>;
     expect(parsed.version).toBe(1);
     expect(parsed.kind).toBe(FULL_PAGE_EXPORT_KIND);
     expect((parsed.page as Record<string, unknown>).title).toBe("Mi Página");
@@ -77,22 +75,9 @@ describe("exportFullPageToJson", () => {
   });
 });
 
-describe("isV2FullPageExport", () => {
-  it("matches the wrapped kind + a nested page object", () => {
-    expect(isV2FullPageExport({ kind: FULL_PAGE_EXPORT_KIND, page: {} })).toBe(true);
-    expect(isV2FullPageExport({ page: { title: "x" } })).toBe(true);
-  });
-
-  it("does not match a bare flat page, arrays, or non-objects", () => {
-    expect(isV2FullPageExport({ title: "x", color_primary: "#fff" })).toBe(false);
-    expect(isV2FullPageExport([{ page: {} }])).toBe(false);
-    expect(isV2FullPageExport(null)).toBe(false);
-  });
-});
-
-describe("convertV2FullPage — round-trip", () => {
-  const json = exportFullPageToJson(V2_PAGE, [BLOG_POST]);
-  const { updates, sectionCount, warnings, blogPosts } = convertV2FullPage(json);
+describe("convertFullPage — round-trip", () => {
+  const json = exportFullPageToJson(PAGE, [BLOG_POST]);
+  const { updates, sectionCount, warnings, blogPosts } = convertFullPage(json);
   const u = updates as Record<string, unknown>;
 
   it("preserves settings / hero / colors / fonts", () => {
@@ -151,40 +136,31 @@ describe("convertV2FullPage — round-trip", () => {
     expect(post.slug).toBe("hello-world");
     expect(post.page_id).toBe("old-page-id"); // caller overwrites
   });
-
-  it("throws on invalid JSON", () => {
-    expect(() => convertV2FullPage("not json")).toThrow(/Invalid JSON/i);
-  });
 });
 
-describe("importFullPage — auto-detection", () => {
-  it("routes a v2 export through the v2 importer (with blog posts)", () => {
-    const json = exportFullPageToJson(V2_PAGE, [BLOG_POST]);
-    const result = importFullPage(json);
-    expect(result.sectionCount).toBe(2);
-    expect(result.blogPosts).toHaveLength(1);
+describe("convertFullPage — errors & edge cases", () => {
+  it("throws on invalid JSON", () => {
+    expect(() => convertFullPage("not json")).toThrow(/Invalid JSON/i);
   });
 
-  it("still imports a legacy v1 full-page file (no blog posts)", () => {
-    const V1_FULL_PAGE = {
-      id: "v1-id",
-      slug: "v1-slug",
-      title: "V1 Page",
-      color_card_background: "#111111", // v1 rename source
-      sections: [
-        { id: 1, type: "about", label: "x", layout: "card", show: true, content: { text: "<p>hi</p>" } },
-      ],
-    };
-    const result = importFullPage(JSON.stringify(V1_FULL_PAGE));
+  it("throws on an unrecognized (non-object) shape", () => {
+    expect(() => convertFullPage(JSON.stringify([1, 2, 3]))).toThrow(/Invalid format/i);
+  });
+
+  it("accepts a bare (unwrapped) page object with no blog posts", () => {
+    const bare = JSON.stringify({ title: "Bare", color_primary: "#00ff00", sections: [] });
+    const result = convertFullPage(bare);
     const u = result.updates as Record<string, unknown>;
-    expect(u.title).toBe("V1 Page");
-    expect(u.color_card).toBe("#111111"); // v1→v2 rename applied
-    expect(u.id).toBeUndefined();
+    expect(u.title).toBe("Bare");
     expect(result.blogPosts).toEqual([]);
   });
 
-  it("throws on invalid JSON and on an unrecognized shape", () => {
-    expect(() => importFullPage("not json")).toThrow(/Invalid JSON/i);
-    expect(() => importFullPage(JSON.stringify([1, 2, 3]))).toThrow(/Invalid format/i);
+  it("skips fields with the wrong type instead of failing the whole import", () => {
+    const bad = JSON.stringify({ page: { title: "ok", color_primary: 12345, sections: [] } });
+    const result = convertFullPage(bad);
+    const u = result.updates as Record<string, unknown>;
+    expect(u.title).toBe("ok");
+    expect(u.color_primary).toBeUndefined();
+    expect(result.warnings).toContain("color_primary");
   });
 });

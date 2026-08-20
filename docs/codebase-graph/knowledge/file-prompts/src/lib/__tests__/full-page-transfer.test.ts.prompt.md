@@ -6,7 +6,7 @@
   "path": "src/lib/__tests__/full-page-transfer.test.ts",
   "purpose": "",
   "confidence": "heuristic",
-  "reviewed_hash": "86862bf05f3f",
+  "reviewed_hash": "a1398e9c2459",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/__tests__/full-page-transfer.test.ts" language="ts" loc="191" blast_radius="low" current_hash="86862bf05f3f" review_status="verified" template="light">
+<file_context path="src/lib/__tests__/full-page-transfer.test.ts" language="ts" loc="167" blast_radius="low" current_hash="a1398e9c2459" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

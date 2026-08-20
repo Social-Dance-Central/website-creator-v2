@@ -4,28 +4,20 @@
 ```json
 {
   "path": "src/lib/full-page-transfer.ts",
-  "purpose": "Export the whole current page + blog posts as v2-native JSON, and import such a file back into another page (stripping identity fields, regenerating section ids), auto-detecting v1 vs v2 exports.",
+  "purpose": "Export the whole current page + blog posts as JSON, and import such a file back into another page (stripping identity fields, regenerating section ids and remapping CTA/anchor targets).",
   "confidence": "verified",
-  "reviewed_hash": "52b8498d2154",
+  "reviewed_hash": "cfb368edad13",
   "symbols": {
-    "convertV2FullPage": {
-      "purpose": "parse a v2 export, copy known page fields via copyKnownPageFields, finalize native sections (fresh ids) and remap CTA/button targets via remapSectionIdReferences, normalize blog posts (fresh ids, page_id left for caller)",
+    "convertFullPage": {
+      "purpose": "parse an export, copy known page fields (identity/system fields skipped), finalize sections with fresh ids, remap CTA/button targets, normalize blog posts (fresh ids, page_id left for caller); throws on invalid JSON or non-object shape",
       "confidence": "verified"
     },
     "exportFullPageToJson": {
       "purpose": "serialize a Page + BlogPost[] into the wrapped {version, kind:'full-page-v2', page, blogPosts} JSON string",
       "confidence": "verified"
     },
-    "FullPageImportOutcome": {
-      "purpose": "interface: FullPageImportResult plus blogPosts (fresh ids, page_id unchanged)",
-      "confidence": "verified"
-    },
-    "importFullPage": {
-      "purpose": "unified importer: route v2 exports to convertV2FullPage, else fall back to convertV1FullPage (blogPosts empty); throws on invalid JSON or unrecognized shape",
-      "confidence": "verified"
-    },
-    "isV2FullPageExport": {
-      "purpose": "detect the wrapped v2 shape (kind==='full-page-v2' or a nested page object); intentionally does not match a bare flat page",
+    "FullPageImportResult": {
+      "purpose": "interface: {updates: Partial<Page>, sectionCount, warnings, blogPosts (fresh ids, page_id unchanged)}",
       "confidence": "verified"
     }
   },
@@ -35,42 +27,38 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/full-page-transfer.ts" language="ts" loc="175" blast_radius="medium" current_hash="52b8498d2154" review_status="verified">
+<file_context path="src/lib/full-page-transfer.ts" language="ts" loc="204" blast_radius="medium" current_hash="cfb368edad13" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Export the whole current page + blog posts as v2-native JSON, and import such a file back into another page (stripping identity fields, regenerating section ids), auto-detecting v1 vs v2 exports.
+Export the whole current page + blog posts as JSON, and import such a file back into another page (stripping identity fields, regenerating section ids and remapping CTA/anchor targets).
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Companion to the sections-only transfer (`section-transfer.ts`) and the legacy
-v1 importer (`v1-page-import.ts`): moves a *whole* page (settings, hero, colors,
-fonts, footer, CTAs, sections) plus its blog posts between editors/databases so a
-real page can be reproduced locally.
+Companion to the sections-only transfer (`section-transfer.ts`): moves a *whole*
+page (settings, hero, colors, fonts, footer, CTAs, sections) plus its blog posts
+between editors/databases so a real page can be reproduced locally. Only the v2
+export format is supported — the legacy v1 full-page importer was removed.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] exportFullPageToJson (line 60, exported) — serialize a Page + BlogPost[] into the wrapped {version, kind:'full-page-v2', page, blogPosts} JSON string [verified]
-- [fn] isV2FullPageExport (line 77, exported) — detect the wrapped v2 shape (kind==='full-page-v2' or a nested page object); intentionally does not match a bare flat page [verified]
-- [fn] unwrapV2FullPage (line 88) — Unwrap a parsed v2 payload into its page object + raw blog posts. [docstring]
-- [fn] normalizeBlogPosts (line 107) — Validate exported blog posts and assign each a fresh `id` (keeping its slug). [docstring]
-- [fn] convertV2FullPage (line 122, exported) — parse a v2 export, copy known page fields via copyKnownPageFields, finalize native sections (fresh ids) and remap CTA/button targets via remapSectionIdReferences, normalize blog posts (fresh ids, page_id left for caller) [verified]
-- [fn] importFullPage (line 157, exported) — unified importer: route v2 exports to convertV2FullPage, else fall back to convertV1FullPage (blogPosts empty); throws on invalid JSON or unrecognized shape [verified]
+- [fn] exportFullPageToJson (line 71, exported) — serialize a Page + BlogPost[] into the wrapped {version, kind:'full-page-v2', page, blogPosts} JSON string [verified]
+- [fn] copyKnownPageFields (line 87) — Copy every v2-known page field from `raw` into an updates object, skipping identity/system fields ({@link SKIP_FIELDS}) and validating each field independently via `pageSchema.shape` so a single bad field is dropped (… [docstring]
+- [fn] remapSectionIdReferences (line 118) — Section ids are regenerated on import, so id references that live OUTSIDE the section objects must be remapped or they'd dangle: page-level "scroll to section" CTA targets and section-level button scroll targets. [docstring]
+- [fn] unwrapFullPage (line 141) — Unwrap a parsed payload into its page object + raw blog posts. [docstring]
+- [fn] normalizeBlogPosts (line 160) — Validate exported blog posts and assign each a fresh `id` (keeping its slug). [docstring]
+- [fn] convertFullPage (line 175, exported) — parse an export, copy known page fields (identity/system fields skipped), finalize sections with fresh ids, remap CTA/button targets, normalize blog posts (fresh ids, page_id left for caller); throws on invalid JSON or non-object shape [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/section-transfer.ts::finalizeSectionsWithIdMap (calls, medium)
-- -> src/lib/v1-page-import.ts::convertV1FullPage (calls, medium)
-- -> src/lib/v1-page-import.ts::copyKnownPageFields (calls, medium)
-- -> src/lib/v1-page-import.ts::isV1FullPage (calls, medium)
-- -> src/lib/v1-page-import.ts::remapSectionIdReferences (calls, medium)
 - -> src/lib/section-transfer.ts (imports, medium)
 - -> src/lib/v1-import.ts (imports, medium)
-- -> src/lib/v1-page-import.ts (imports, medium)
 - -> src/schemas/blog.ts (imports, medium)
+- -> src/schemas/page.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -93,19 +81,13 @@ real page can be reproduced locally.
 <!-- SEMANTIC:BEGIN invariants -->
 Pure functions — no side effects, no network.
 
-Import reuses the v1 machinery: `copyKnownPageFields` (drops `SKIP_FIELDS` =
-id/owner_id/slug/created_at/updated_at/page_views/sections and validates each
-field via `pageSchema.shape`, bad fields → `warnings`) and
-`remapSectionIdReferences` (rewrites page-level CTA targets + button scroll
-targets through the old→new section id map). Unlike v1, v2 sections are native:
-they go straight to `finalizeSectionsWithIdMap` (fresh UUIDs) with **no**
-`convertV1Export` and **no** `PAGE_FIELD_RENAMES`.
-
-Format detection: `isV2FullPageExport` matches only the wrapped shape
-(`kind === "full-page-v2"` or a nested `page` object). A bare/unwrapped page is
-deliberately NOT matched — it's indistinguishable from a v1 flat page, so
-`importFullPage` routes it through the v1 path, whose field renames are safe
-no-ops on v2 data.
+Import pipeline (`convertFullPage`): `unwrapFullPage` accepts both the wrapped
+`{ page, blogPosts }` shape and a bare page object; `copyKnownPageFields` drops
+`SKIP_FIELDS` (id/owner_id/slug/created_at/updated_at/page_views/sections) and
+validates each field via `pageSchema.shape` (bad fields → `warnings`); sections
+go through `finalizeSectionsWithIdMap` (fresh UUIDs); `remapSectionIdReferences`
+rewrites page-level CTA targets + button scroll targets through the old→new id
+map. These helpers were previously shared with a v1 importer, now inlined here.
 
 Blog posts are validated via `blogPostSchema` and get a fresh `id` but keep their
 `slug`; **`page_id` is intentionally left unchanged** — the caller

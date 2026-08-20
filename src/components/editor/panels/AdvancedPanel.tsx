@@ -33,8 +33,8 @@ import { MediaMigrationSection } from "./MediaMigrationSection";
 import { getPageOwnerEmail, transferPageOwnership, saveBlogPost } from "@/lib/supabase/queries";
 import {
   exportFullPageToJson,
-  importFullPage,
-  type FullPageImportOutcome,
+  convertFullPage,
+  type FullPageImportResult,
 } from "@/lib/full-page-transfer";
 import { hslToHex } from "@/lib/colors";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
@@ -120,7 +120,7 @@ interface AdvancedPanelProps {
 
 export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps) {
   const importInputRef = useRef<HTMLInputElement>(null);
-  const [pending, setPending] = useState<{ fileName: string; result: FullPageImportOutcome } | null>(
+  const [pending, setPending] = useState<{ fileName: string; result: FullPageImportResult } | null>(
     null,
   );
 
@@ -249,7 +249,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
     void file
       .text()
       .then((text) => {
-        const result = importFullPage(text);
+        const result = convertFullPage(text);
         setPending({ fileName: file.name, result });
       })
       .catch((err: unknown) => {
@@ -329,9 +329,9 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
             </div>
             <div className="space-y-2 border-t pt-3">
               <p className="text-xs text-muted-foreground">
-                Import a full-page export (v2 or legacy v1). This <strong>overwrites
-                this page&apos;s settings and replaces all its sections</strong> — its
-                URL slug is kept. Blog posts in the file are added to this page (posts
+                Import a full-page JSON export. This <strong>overwrites this
+                page&apos;s settings and replaces all its sections</strong> — its URL
+                slug is kept. Blog posts in the file are added to this page (posts
                 with the same slug are overwritten). Review and Save afterwards.
               </p>
               <Button

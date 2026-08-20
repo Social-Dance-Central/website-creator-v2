@@ -1,39 +1,45 @@
 /**
- * Full-page v2-native JSON export/import.
+ * Full-page JSON export/import.
  *
  * Lets you download the *entire current page* (settings, hero, colors, fonts,
  * footer, CTAs, sections) plus its blog posts as one JSON file, and import that
  * file back into another page — so a real page can be pulled out of one editor/
  * database and reproduced locally.
  *
- * The importer strips identity/system fields and regenerates section ids exactly
- * like the legacy v1 importer ({@link convertV1FullPage}) — it reuses that
- * module's {@link copyKnownPageFields} / {@link remapSectionIdReferences} helpers
- * — but skips the v1→v2 field renames and section splitting, since v2 sections
- * are already native.
- *
- * {@link importFullPage} auto-detects the format: v2 exports (this module) route
- * through {@link convertV2FullPage}; legacy v1 exports fall back to
- * {@link convertV1FullPage}.
+ * The importer strips identity/system fields and regenerates section ids so the
+ * import applies cleanly onto the *current* page (keeping its id, owner, slug and
+ * timestamps).
  *
  * Pure functions — no side effects, no network. Blog posts are returned with
  * fresh ids but their `page_id` is left untouched: the caller must set it to the
  * target page id (and persist them, since blog posts don't ride `save_full_page`).
  */
 
+import { pageSchema } from "@/schemas/page";
 import { blogPostSchema } from "@/schemas/blog";
-import type { BlogPost, Page } from "@/types";
+import type { BlogPost, Page, Section } from "@/types";
 import type { RawSection } from "@/lib/v1-import";
 import { finalizeSectionsWithIdMap } from "@/lib/section-transfer";
-import {
-  convertV1FullPage,
-  copyKnownPageFields,
-  isV1FullPage,
-  remapSectionIdReferences,
-  type FullPageImportResult,
-} from "@/lib/v1-page-import";
 
-/** Discriminator identifying a v2-native full-page export payload. */
+/**
+ * Fields never copied from the imported file. Identity / system fields plus
+ * `slug` (kept from the current page to avoid clobbering its URL or colliding
+ * with another page's unique slug) and `sections` (handled separately).
+ */
+const SKIP_FIELDS = new Set<string>([
+  "id",
+  "owner_id",
+  "created_at",
+  "updated_at",
+  "page_views",
+  "slug",
+  "sections",
+]);
+
+/** Page fields holding a section id for "scroll to section" CTAs. */
+const CTA_TARGET_FIELDS = ["main_cta_target", "bottom_cta_target", "floating_cta_target"] as const;
+
+/** Discriminator identifying a full-page export payload. */
 export const FULL_PAGE_EXPORT_KIND = "full-page-v2";
 
 export interface FullPageExportPayload {
@@ -44,8 +50,13 @@ export interface FullPageExportPayload {
   blogPosts: BlogPost[];
 }
 
-/** {@link FullPageImportResult} plus the blog posts carried by a v2 export. */
-export interface FullPageImportOutcome extends FullPageImportResult {
+export interface FullPageImportResult {
+  /** Page-field updates to merge onto the current page (includes `sections`). */
+  updates: Partial<Page>;
+  /** Number of sections produced. */
+  sectionCount: number;
+  /** Field names that were present but dropped (unknown to v2 or invalid type). */
+  warnings: string[];
   /**
    * Imported blog posts with fresh `id`s (slugs kept). `page_id` is unchanged —
    * the caller must set it to the target page id before persisting.
@@ -68,24 +79,66 @@ export function exportFullPageToJson(page: Page, blogPosts: BlogPost[]): string 
 }
 
 /**
- * Detect a v2 full-page export: the wrapped `{ kind: "full-page-v2", page }`
- * shape, or any object carrying a nested `page` object. A bare (unwrapped) page
- * object is intentionally NOT matched here — it's indistinguishable from a v1
- * flat page, so {@link importFullPage} routes it through the v1 path (whose
- * field renames are safe no-ops on v2 data).
+ * Copy every v2-known page field from `raw` into an updates object, skipping
+ * identity/system fields ({@link SKIP_FIELDS}) and validating each field
+ * independently via `pageSchema.shape` so a single bad field is dropped (added
+ * to `warnings`) rather than failing the whole import.
  */
-export function isV2FullPageExport(parsed: unknown): boolean {
-  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) return false;
-  const obj = parsed as Record<string, unknown>;
-  if (obj.kind === FULL_PAGE_EXPORT_KIND) return true;
-  return obj.page !== null && typeof obj.page === "object" && !Array.isArray(obj.page);
+function copyKnownPageFields(
+  raw: Record<string, unknown>,
+): { updates: Record<string, unknown>; warnings: string[] } {
+  const shape = pageSchema.shape as Record<
+    string,
+    { safeParse: (v: unknown) => { success: boolean; data?: unknown } }
+  >;
+  const updates: Record<string, unknown> = {};
+  const warnings: string[] = [];
+
+  for (const key of Object.keys(shape)) {
+    if (SKIP_FIELDS.has(key) || !(key in raw)) continue;
+    const validator = shape[key];
+    if (!validator) continue;
+    const result = validator.safeParse(raw[key]);
+    if (result.success) {
+      updates[key] = result.data;
+    } else {
+      warnings.push(key);
+    }
+  }
+
+  return { updates, warnings };
 }
 
 /**
- * Unwrap a parsed v2 payload into its page object + raw blog posts. Accepts both
+ * Section ids are regenerated on import, so id references that live OUTSIDE the
+ * section objects must be remapped or they'd dangle: page-level "scroll to
+ * section" CTA targets and section-level button scroll targets. Mutates
+ * `updates` and the `button` sections in place.
+ */
+function remapSectionIdReferences(
+  updates: Record<string, unknown>,
+  sections: Section[],
+  idMap: Map<string, string>,
+): void {
+  for (const field of CTA_TARGET_FIELDS) {
+    const v = updates[field];
+    if (typeof v === "string" && idMap.has(v)) updates[field] = idMap.get(v);
+  }
+  for (const section of sections) {
+    if (section.type !== "button") continue;
+    const content = section.content as Record<string, unknown>;
+    const target = content.buttonTarget;
+    if (content.buttonType === "scroll" && typeof target === "string" && idMap.has(target)) {
+      content.buttonTarget = idMap.get(target);
+    }
+  }
+}
+
+/**
+ * Unwrap a parsed payload into its page object + raw blog posts. Accepts both
  * the wrapped `{ page, blogPosts }` shape and a bare page object.
  */
-function unwrapV2FullPage(parsed: unknown): { page: Record<string, unknown>; blogPosts: unknown[] } {
+function unwrapFullPage(parsed: unknown): { page: Record<string, unknown>; blogPosts: unknown[] } {
   if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
     throw new Error(
       "Invalid format: expected a full-page export object. For a sections-only file, use the Sections tab → Import.",
@@ -115,11 +168,11 @@ function normalizeBlogPosts(rawPosts: unknown[]): BlogPost[] {
 }
 
 /**
- * Convert a v2-native full-page export (JSON string) into page-field updates,
- * sections (with fresh ids + remapped references) and blog posts. Throws on
- * invalid JSON or an unrecognizable shape.
+ * Convert a full-page export (JSON string) into page-field updates, sections
+ * (with fresh ids + remapped references) and blog posts. Throws on invalid JSON
+ * or an unrecognizable shape.
  */
-export function convertV2FullPage(json: string): FullPageImportOutcome {
+export function convertFullPage(json: string): FullPageImportResult {
   let parsed: unknown;
   try {
     parsed = JSON.parse(json);
@@ -127,7 +180,7 @@ export function convertV2FullPage(json: string): FullPageImportOutcome {
     throw new Error("Invalid JSON: file could not be parsed.");
   }
 
-  const { page, blogPosts: rawBlogPosts } = unwrapV2FullPage(parsed);
+  const { page, blogPosts: rawBlogPosts } = unwrapFullPage(parsed);
 
   // Copy known page fields (identity/system fields skipped, bad fields warned).
   const { updates, warnings } = copyKnownPageFields(page);
@@ -147,28 +200,4 @@ export function convertV2FullPage(json: string): FullPageImportOutcome {
     warnings,
     blogPosts: normalizeBlogPosts(rawBlogPosts),
   };
-}
-
-/**
- * Unified full-page importer: auto-detects a v2 export vs a legacy v1 export.
- * v1 files carry no blog posts, so `blogPosts` is empty for that path. Throws a
- * descriptive Error on invalid JSON or an unrecognized shape.
- */
-export function importFullPage(json: string): FullPageImportOutcome {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(json);
-  } catch {
-    throw new Error("Invalid JSON: file could not be parsed.");
-  }
-
-  if (isV2FullPageExport(parsed)) {
-    return convertV2FullPage(json);
-  }
-  if (isV1FullPage(parsed)) {
-    return { ...convertV1FullPage(json), blogPosts: [] };
-  }
-  throw new Error(
-    "Invalid format: expected a full-page export (v1 or v2). For a sections-only file, use the Sections tab → Import.",
-  );
 }
