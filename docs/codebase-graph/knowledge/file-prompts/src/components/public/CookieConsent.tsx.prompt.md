@@ -6,7 +6,7 @@
   "path": "src/components/public/CookieConsent.tsx",
   "purpose": "Render a footer-triggered cookie preferences dialog that persists analytics/marketing choices to localStorage under the key 'cookie_preferences'.",
   "confidence": "inferred",
-  "reviewed_hash": "33881ebee0ac",
+  "reviewed_hash": "e2a555920a85",
   "symbols": {
     "CookieConsent": {
       "purpose": "Public cookie consent dialog: reads/writes cookiePrefsSchema-validated JSON from localStorage key 'cookie_preferences' via getStorageItem/setStorageItem; essential cookies are always true and non-toggleable; Cancel reverts in-flight changes to the last saved state.",
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CookieConsent.tsx" language="tsx" loc="206" blast_radius="high" current_hash="33881ebee0ac" review_status="verified">
+<file_context path="src/components/public/CookieConsent.tsx" language="tsx" loc="227" blast_radius="high" current_hash="e2a555920a85" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -38,7 +38,7 @@ Render a footer-triggered cookie preferences dialog that persists analytics/mark
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] CookieConsent (line 46, exported) — Public cookie consent dialog: reads/writes cookiePrefsSchema-validated JSON from localStorage key 'cookie_preferences' via getStorageItem/setStorageItem; essential cookies are always true and non-toggleable; Cancel reverts in-flight changes to the last saved state. [verified]
+- [fn] CookieConsent (line 52, exported) — Public cookie consent dialog: reads/writes cookiePrefsSchema-validated JSON from localStorage key 'cookie_preferences' via getStorageItem/setStorageItem; essential cookies are always true and non-toggleable; Cancel reverts in-flight changes to the last saved state. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -56,6 +56,7 @@ Render a footer-triggered cookie preferences dialog that persists analytics/mark
 - -> src/lib/cookie-consent.ts::getCookiePreferences (calls, medium)
 - -> src/lib/cookie-consent.ts::saveCookiePreferences (calls, medium)
 - -> src/lib/meta-pixel.ts::applyMetaPixelConsent (calls, medium)
+- -> src/lib/public/color-contrast.ts::resolveFooterTextColors (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
@@ -63,6 +64,7 @@ Render a footer-triggered cookie preferences dialog that persists analytics/mark
 - -> src/components/ui/switch.tsx (imports, medium)
 - -> src/lib/cookie-consent.ts (imports, medium)
 - -> src/lib/meta-pixel.ts (imports, medium)
+- -> src/lib/public/color-contrast.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -97,6 +99,8 @@ Render a footer-triggered cookie preferences dialog that persists analytics/mark
 - `handleSave` always writes `essential: true` regardless of UI state.
 - The localStorage key is `"cookie_preferences"` (constant `STORAGE_KEY`); changing it would orphan existing user consent records.
 - Stored JSON is validated against `cookiePrefsSchema` on read; malformed data is silently treated as absent (no prefs set).
+- The dialog surface is `effectiveColorFooterBg`, so its title/labels/description/link colors MUST come from `resolveFooterTextColors` (src/lib/public/color-contrast.ts) — the same helper the footer + CookieBanner use — not the raw `effectiveColorText`/`effectiveColorSecondaryText` tokens, which read low-contrast on the common dark-footer theme (the greyed-out "Manage Cookies" popup). The trigger button is intentionally left on `effectiveColorSecondaryText` because it renders after the footer on the page background, not on the footer surface.
+- The primary "Save Preferences" button sits on `effectiveColorPrimary`, so its label MUST use the dedicated `effectiveColorButtonText` token (fed from `colors.buttonText`) — never `effectiveColorText`, mirroring the CookieBanner Accept-all button.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

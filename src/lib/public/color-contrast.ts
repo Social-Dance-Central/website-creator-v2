@@ -1,10 +1,10 @@
 /**
  * @file color-contrast.ts
  * @description Shared auto-contrast helpers for surfaces that sit on the footer
- * background (the footer itself and the cookie consent banner). Keeping the
- * luminance check and the footer text-color precedence in one place stops the
- * two renderers from drifting — they must resolve identical colors so the banner
- * always matches the footer it visually extends.
+ * background (the footer itself, the cookie consent banner, and the "Manage
+ * Cookies" preferences dialog). Keeping the luminance check and the footer
+ * text-color precedence in one place stops these renderers from drifting — they
+ * must resolve identical colors so each surface matches the footer it extends.
  */
 
 /**
