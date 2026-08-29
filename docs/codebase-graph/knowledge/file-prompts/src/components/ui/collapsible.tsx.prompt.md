@@ -55,11 +55,9 @@ Re-export base-ui Collapsible.Root/Trigger/Panel as thin data-slot wrappers (no 
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/LanguageEditor.tsx::LanguageEditor (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::SortableSectionCard (calls, medium)
 - <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
 - <- src/components/editor/shared/PanelSection.tsx::CollapsibleDivision (calls, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx (imports, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
 - <- src/components/editor/shared/PanelSection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

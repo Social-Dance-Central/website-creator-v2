@@ -252,6 +252,23 @@ export const heroContentSchema = z.object({
 
 export const emptyContentSchema = z.object({});
 
+/**
+ * Metadata section = a "page node". It stores its structural role entirely in the
+ * base navigation fields (`navigation_mode` / `page_slug` / `parent_section_id` /
+ * `hidden_location` / `hidden_parent_id`) and its display name in `label`, so the
+ * "kind" (main/sub-page/submenu/hidden) is derived, never stored here. This content
+ * bag only holds what has no home in the base fields: optional per-subpage SEO and an
+ * optional nav-label override. `.passthrough()` (like heroContentSchema) so a legacy
+ * content section that gets auto-adopted into a page node never fails validation on
+ * its pre-existing content, and future page-node fields round-trip without a schema bump.
+ */
+export const metadataContentSchema = z.object({
+  seo_title: z.string().optional(),
+  seo_description: z.string().optional(),
+  seo_image: z.string().optional(),
+  nav_label: z.string().optional(),
+}).passthrough();
+
 export const unknownContentSchema = z.record(z.unknown());
 
 export const sectionContentSchemaMap: Record<SectionTypeValue, z.ZodTypeAny> = {
@@ -279,4 +296,5 @@ export const sectionContentSchemaMap: Record<SectionTypeValue, z.ZodTypeAny> = {
   shortcode: shortcodeContentSchema,
   hero: heroContentSchema,
   empty: emptyContentSchema,
+  metadata: metadataContentSchema,
 } as const;

@@ -434,4 +434,83 @@ describe("editor-store", () => {
       expect(store.temporal.getState().pastStates).toHaveLength(0);
     });
   });
+
+  describe("assignSectionToPage", () => {
+    it("attaches a section to a page node (hidden/parent)", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(2));
+      const id = store.getState().page!.sections![0]!.id;
+      store.getState().assignSectionToPage(id, "node-xyz");
+      const s = store.getState().page!.sections!.find((x) => x.id === id)!;
+      expect(s.navigation_mode).toBe("hidden");
+      expect(s.hidden_location).toBe("parent");
+      expect(s.hidden_parent_id).toBe("node-xyz");
+      expect(store.getState().saveStatus).toBe("dirty");
+    });
+
+    it("assigns to Main with/without nav visibility", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(2));
+      const id = store.getState().page!.sections![0]!.id;
+      store.getState().assignSectionToPage(id, "__main__", true);
+      expect(store.getState().page!.sections![0]!.navigation_mode).toBe("menu");
+      store.getState().assignSectionToPage(id, "__main__", false);
+      const s = store.getState().page!.sections![0]!;
+      expect(s.navigation_mode).toBe("hidden");
+      expect(s.hidden_location).toBe("main");
+    });
+  });
+
+  describe("deletePageNode", () => {
+    function pageWithNode(): Page {
+      const page = createTestPage(1);
+      page.sections = [
+        {
+          id: "node-1",
+          type: "metadata" as const,
+          label: "Events",
+          show: true,
+          sort_order: 0,
+          layout: "card" as const,
+          content: {},
+          navigation_mode: "page",
+          page_slug: "events",
+        },
+        {
+          id: "child-1",
+          type: "about" as const,
+          label: "Child",
+          show: true,
+          sort_order: 1,
+          layout: "card" as const,
+          content: {},
+          navigation_mode: "hidden",
+          hidden_location: "parent",
+          hidden_parent_id: "node-1",
+        },
+      ] as Page["sections"];
+      return page;
+    }
+
+    it("reassigns children to Main by default", () => {
+      const store = createEditorStore();
+      store.getState().setPage(pageWithNode());
+      store.getState().deletePageNode("node-1", false);
+      const sections = store.getState().page!.sections!;
+      expect(sections.find((s) => s.id === "node-1")).toBeUndefined();
+      const child = sections.find((s) => s.id === "child-1")!;
+      expect(child.navigation_mode).toBe("menu");
+      expect(child.hidden_parent_id).toBeUndefined();
+      expect(child.sort_order).toBe(0);
+    });
+
+    it("deletes children when requested", () => {
+      const store = createEditorStore();
+      store.getState().setPage(pageWithNode());
+      store.getState().deletePageNode("node-1", true);
+      const sections = store.getState().page!.sections!;
+      expect(sections.find((s) => s.id === "node-1")).toBeUndefined();
+      expect(sections.find((s) => s.id === "child-1")).toBeUndefined();
+    });
+  });
 });

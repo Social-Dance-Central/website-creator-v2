@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/auth-store.ts" language="ts" loc="47" blast_radius="medium" current_hash="8ab7a93b82d6" review_status="verified">
+<file_context path="src/store/auth-store.ts" language="ts" loc="47" blast_radius="high" current_hash="8ab7a93b82d6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -59,6 +59,7 @@ Provide a Zustand global store for Supabase auth state (user, admin flag, loadin
 - <- src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
 - <- src/components/editor/EditorToolbar.tsx::EditorToolbar (calls, medium)
 - <- src/components/editor/EditorToolbar.tsx::handleLogout (calls, medium)
+- <- src/pages/DevEditorPreview.tsx::DevEditorPreview (calls, medium)
 - <- src/pages/Edit.tsx::Edit (calls, medium)
 - <- src/store/index.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -69,6 +70,7 @@ Provide a Zustand global store for Supabase auth state (user, admin flag, loadin
 - global: zustand:useAuthStore
 - shares_data_with <- src/components/editor/EditorSidebar.tsx (medium)
 - shares_data_with <- src/components/editor/EditorToolbar.tsx (medium)
+- shares_data_with <- src/pages/DevEditorPreview.tsx (medium)
 - shares_data_with <- src/pages/Edit.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>

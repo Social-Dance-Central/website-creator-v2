@@ -23,6 +23,11 @@ export const SECTION_TYPE = {
   SHORTCODE: "shortcode",
   HERO: "hero",
   EMPTY: "empty",
+  // Page node. Structural-only "section" that carries the navigation fields for a
+  // page/subpage/submenu/hidden node and renders nothing. Managed in the Pages tab,
+  // NOT the Sections tab — deliberately absent from SECTION_TYPES[] below so it never
+  // appears in the add-section content picker.
+  METADATA: "metadata",
 } as const;
 
 export type SectionTypeValue = (typeof SECTION_TYPE)[keyof typeof SECTION_TYPE];

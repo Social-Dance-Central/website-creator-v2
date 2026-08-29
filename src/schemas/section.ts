@@ -18,6 +18,7 @@ import {
   infoContentSchema,
   linksContentSchema,
   locationContentSchema,
+  metadataContentSchema,
   pricingContentSchema,
   scriptContentSchema,
   shortcodeContentSchema,
@@ -51,6 +52,7 @@ export const sectionTypeSchema = z.enum([
   "shortcode",
   "hero",
   "empty",
+  "metadata",
 ]);
 
 export const sectionLayoutSchema = z.enum([
@@ -122,6 +124,7 @@ export const sectionSchema = z.discriminatedUnion("type", [
   z.object({ ...baseSectionFields, type: z.literal("shortcode"), content: shortcodeContentSchema }),
   z.object({ ...baseSectionFields, type: z.literal("hero"), content: heroContentSchema }),
   z.object({ ...baseSectionFields, type: z.literal("empty"), content: emptyContentSchema }),
+  z.object({ ...baseSectionFields, type: z.literal("metadata"), content: metadataContentSchema }),
 ]);
 
 export const unknownSectionSchema = z.object({

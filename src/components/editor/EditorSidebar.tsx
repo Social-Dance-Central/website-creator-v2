@@ -23,6 +23,7 @@ import { CTAPanel } from "./panels/CTAPanel";
 import { SocialLinksEditor } from "./panels/SocialLinksEditor";
 import { FooterLinksEditor } from "./panels/FooterLinksEditor";
 import { SectionsPanel } from "./panels/SectionsPanel";
+import { PagesPanel } from "./panels/PagesPanel";
 import { DesignPanel } from "./panels/DesignPanel";
 import { SEOPanel } from "./panels/SEOPanel";
 import { PanelErrorBoundary } from "./PanelErrorBoundary";
@@ -43,6 +44,7 @@ interface EditorSidebarProps {
 
 const TABS = [
   { value: "content", label: "Content" },
+  { value: "pages", label: "Pages" },
   { value: "sections", label: "Sections" },
   { value: "blog", label: "Blog" },
   { value: "design", label: "Design" },
@@ -177,6 +179,15 @@ export function EditorSidebar({
                 </div>
               ) : (
                 <PlaceholderPanel name="Content" />
+              )}
+            </PanelErrorBoundary>
+          </TabsContent>
+          <TabsContent value="pages" className="m-0 p-4 sm:p-6">
+            <PanelErrorBoundary>
+              {page ? (
+                <PagesPanel storeApi={storeApi} pageId={page.id} />
+              ) : (
+                <PlaceholderPanel name="Pages" />
               )}
             </PanelErrorBoundary>
           </TabsContent>

@@ -45,7 +45,14 @@ Export the cn() class-name merge helper (clsx + tailwind-merge) used across all 
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/BackupIndicator.tsx::BackupIndicator (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::SortableSectionCard (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx::MenuItem (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx::NodeSlugInput (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx::PageRow (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx::MenuItem (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx::NavigationAssign (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx::SectionRow (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx::Segmented (calls, medium)
 - <- src/components/editor/panels/seo/SEOScore.tsx::SEOScore (calls, medium)
 - <- src/components/ui/accordion.tsx::Accordion (calls, medium)
 - <- src/components/ui/accordion.tsx::AccordionContent (calls, medium)
@@ -77,14 +84,7 @@ Export the cn() class-name merge helper (clsx + tailwind-merge) used across all 
 - <- src/components/ui/dialog.tsx::DialogContent (calls, medium)
 - <- src/components/ui/dialog.tsx::DialogDescription (calls, medium)
 - <- src/components/ui/dialog.tsx::DialogFooter (calls, medium)
-- <- src/components/ui/dialog.tsx::DialogHeader (calls, medium)
-- <- src/components/ui/dialog.tsx::DialogOverlay (calls, medium)
-- <- src/components/ui/dialog.tsx::DialogTitle (calls, medium)
-- <- src/components/ui/dropdown-menu.tsx::DropdownMenuCheckboxItem (calls, medium)
-- <- src/components/ui/dropdown-menu.tsx::DropdownMenuContent (calls, medium)
-- <- src/components/ui/dropdown-menu.tsx::DropdownMenuItem (calls, medium)
-- <- src/components/ui/dropdown-menu.tsx::DropdownMenuLabel (calls, medium)
-- …and 70 more — query the graph parts for the full list
+- …and 78 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

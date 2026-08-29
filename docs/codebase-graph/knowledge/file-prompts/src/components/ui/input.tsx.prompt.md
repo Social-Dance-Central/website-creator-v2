@@ -53,7 +53,9 @@ Wrap @base-ui/react/input as a styled full-width text field with focus-ring, dis
 - <- src/components/editor/panels/CTAPanel.tsx::TargetInput (calls, medium)
 - <- src/components/editor/panels/FooterInfoEditor.tsx::FooterInfoEditor (calls, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::SortableSectionCard (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx::NodeSlugInput (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
 - <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
 - <- src/components/editor/panels/SocialLinksEditor.tsx::SocialLinksEditor (calls, medium)
 - <- src/components/editor/section-editors/AttributesEditor.tsx::AttributesEditor (calls, medium)
@@ -83,9 +85,7 @@ Wrap @base-ui/react/input as a styled full-width text field with focus-ring, dis
 - <- src/components/editor/shared/NavigationModeSelector.tsx::PageSlugInput (calls, medium)
 - <- src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
 - <- src/components/editor/shared/VideoUpload.tsx::VideoUpload (calls, medium)
-- <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
-- <- src/pages/SignIn.tsx::SignIn (calls, medium)
-- …and 36 more — query the graph parts for the full list
+- …and 39 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

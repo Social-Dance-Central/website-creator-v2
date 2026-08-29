@@ -310,12 +310,17 @@ const SectionPage = ({
     return <NotFound />;
   }
 
-  const allSections = [mainSection, ...childSections];
+  // When the sub-page anchor is a "metadata" page node it renders nothing, so it
+  // is dropped from the visual body and the page <h1> is emitted from its label in
+  // a lightweight header below (see metadataHeader). A legacy content anchor keeps
+  // the old behaviour: it renders as the first titled card (isMainSection → <h1>).
+  const anchorIsMetadata = mainSection.type === "metadata";
+  const bodySections = anchorIsMetadata ? childSections : [mainSection, ...childSections];
   const elements: React.ReactNode[] = [];
   let i = 0;
 
-  while (i < allSections.length) {
-    const section = allSections[i];
+  while (i < bodySections.length) {
+    const section = bodySections[i];
     if (!section) {
       i++;
       continue;
@@ -324,8 +329,8 @@ const SectionPage = ({
     if (cols) {
       const group: Section[] = [section];
       let j = i + 1;
-      while (j < allSections.length && allSections[j]?.layout === section.layout && group.length < cols) {
-        const next = allSections[j];
+      while (j < bodySections.length && bodySections[j]?.layout === section.layout && group.length < cols) {
+        const next = bodySections[j];
         if (next) group.push(next);
         j++;
       }
@@ -350,10 +355,35 @@ const SectionPage = ({
       );
       i = j;
     } else {
-      elements.push(renderWrappedSection(section, i === 0));
+      elements.push(renderWrappedSection(section, !anchorIsMetadata && i === 0));
       i++;
     }
   }
+
+  // Standalone page <h1> for a metadata-anchored sub-page. Always rendered (sr-only
+  // when the node hides its title) so the page keeps a single canonical <h1> without
+  // an empty anchor card.
+  const metadataHeader = anchorIsMetadata ? (
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+      <SafeHtml
+        as="h1"
+        html={parseSimpleMarkdown(mainSection.label)}
+        className={`text-2xl sm:text-3xl md:text-4xl font-bold ${mainSection.description ? 'mb-3' : 'mb-0'} ${getAlignmentClasses(mainSection.title_alignment)} ${mainSection.show_title === false ? 'sr-only' : ''}`}
+        style={{
+          fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
+          color: toCSS(mainSection.title_color || colors.heading),
+        }}
+      />
+      {mainSection.description && (
+        <SafeHtml
+          mode="permissive"
+          html={richTextHtml(mainSection.description)}
+          className={`${richTextContentClass} text-base sm:text-lg md:text-xl opacity-80 ${getAlignmentClasses(mainSection.title_alignment)} ${mainSection.show_subtitle === false ? 'sr-only' : ''}`}
+          style={mainSection.subtitle_color ? { color: toCSS(mainSection.subtitle_color) } : undefined}
+        />
+      )}
+    </div>
+  ) : null;
 
   return (
     <PublicLanguageProvider value={currentLanguage}>
@@ -388,6 +418,7 @@ const SectionPage = ({
       />
 
       <div className="pt-8">
+        {metadataHeader}
         {elements}
       </div>
 

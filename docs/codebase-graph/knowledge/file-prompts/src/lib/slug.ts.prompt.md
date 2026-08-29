@@ -53,8 +53,10 @@ Generate URL-safe page slugs from text and guard against reserved route names th
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/PagesPanel.tsx::NodeSlugInput (calls, medium)
 - <- src/components/editor/shared/NavigationModeSelector.tsx::PageSlugInput (calls, medium)
 - <- src/pages/PagePreview.tsx::PagePreview (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
 - <- src/components/editor/shared/NavigationModeSelector.tsx (imports, medium)
 - <- src/pages/PagePreview.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

@@ -93,8 +93,10 @@ Compose base-ui Dialog primitives into a styled modal system with backdrop blur,
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/AddSectionDialog.tsx::AddSectionDialog (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx::AddPageDialog (calls, medium)
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - <- src/components/editor/AddSectionDialog.tsx (imports, medium)
+- <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
 - <- src/components/public/CookieConsent.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
