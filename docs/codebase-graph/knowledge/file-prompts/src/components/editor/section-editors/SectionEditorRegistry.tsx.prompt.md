@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/SectionEditorRegistry.tsx",
   "purpose": "Dispatch a section-type string to its lazy-loaded editor component, wrapping it in a Suspense boundary for code splitting.",
   "confidence": "verified",
-  "reviewed_hash": "ef4705e9ab64",
+  "reviewed_hash": "589cb27a6b9f",
   "symbols": {
     "EditorFallback": {
       "purpose": "Pulse skeleton shown while a lazy editor chunk loads.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/SectionEditorRegistry.tsx" language="tsx" loc="112" blast_radius="medium" current_hash="ef4705e9ab64" review_status="verified">
+<file_context path="src/components/editor/section-editors/SectionEditorRegistry.tsx" language="tsx" loc="115" blast_radius="medium" current_hash="589cb27a6b9f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -78,7 +78,7 @@ This is the single source of truth for which editor UI renders for each section 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/SectionsPanel.tsx::SortableSectionCard (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

@@ -45,10 +45,8 @@ Wrap @base-ui/react/separator into a styled Separator component with horizontal/
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/SectionsPanel.tsx::SortableSectionCard (calls, medium)
 - <- src/components/editor/panels/seo/SEOScorePanel.tsx::SEOScorePanel (calls, medium)
 - <- src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 - <- src/components/editor/panels/seo/SEOScorePanel.tsx (imports, medium)
 - <- src/components/editor/shared/RichTextEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

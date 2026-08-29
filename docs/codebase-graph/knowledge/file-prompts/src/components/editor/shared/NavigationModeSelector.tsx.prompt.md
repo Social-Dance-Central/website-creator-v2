@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/NavigationModeSelector.tsx" language="tsx" loc="315" blast_radius="medium" current_hash="6c0318755ed3" review_status="verified">
+<file_context path="src/components/editor/shared/NavigationModeSelector.tsx" language="tsx" loc="315" blast_radius="low" current_hash="6c0318755ed3" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -66,8 +66,7 @@ Handles four navigation modes: "menu" (scroll-to anchor on main page), "submenu"
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/SectionsPanel.tsx::SortableSectionCard (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
+(none detected)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

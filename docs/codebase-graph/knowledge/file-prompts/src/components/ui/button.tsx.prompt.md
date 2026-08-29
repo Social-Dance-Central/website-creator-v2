@@ -61,8 +61,9 @@ Wrap @base-ui/react/button with cva-driven variant/size system (6 variants × 8 
 - <- src/components/editor/panels/LanguageEditor.tsx::LanguageEditor (calls, medium)
 - <- src/components/editor/panels/LanguageSelectorInline.tsx::LanguageSelectorInline (calls, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx::MediaMigrationSection (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::SortableSectionCard (calls, medium)
 - <- src/components/editor/panels/SocialLinksEditor.tsx::SocialLinksEditor (calls, medium)
 - <- src/components/editor/panels/ThemesEditor.tsx::ThemesEditor (calls, medium)
 - <- src/components/editor/section-editors/AttributesEditor.tsx::AttributesEditor (calls, medium)
@@ -88,8 +89,7 @@ Wrap @base-ui/react/button with cva-driven variant/size system (6 variants × 8 
 - <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - <- src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
-- <- src/components/public/hero/HeroCTAButtons.tsx::HeroCTAButtons (calls, medium)
-- …and 67 more — query the graph parts for the full list
+- …and 69 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

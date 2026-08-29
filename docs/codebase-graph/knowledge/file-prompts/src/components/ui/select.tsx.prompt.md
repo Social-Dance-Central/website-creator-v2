@@ -99,8 +99,8 @@ Wrap @base-ui/react/select primitives into a fully styled dropdown with position
 - <- src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx::LanguageEditor (calls, medium)
 - <- src/components/editor/panels/LanguageSwitcherAppearance.tsx::LanguageSwitcherAppearance (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::SortableSectionCard (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
 - <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
 - <- src/components/editor/panels/SocialLinksEditor.tsx::SocialLinksEditor (calls, medium)
 - <- src/components/editor/panels/TypographyEditor.tsx::TypographyEditor (calls, medium)
@@ -126,10 +126,10 @@ Wrap @base-ui/react/select primitives into a fully styled dropdown with position
 - <- src/components/editor/panels/FooterLinksEditor.tsx (imports, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx (imports, medium)
 - <- src/components/editor/panels/LanguageSwitcherAppearance.tsx (imports, medium)
+- <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
-- <- src/components/editor/panels/SocialLinksEditor.tsx (imports, medium)
-- …and 13 more — query the graph parts for the full list
+- …and 14 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

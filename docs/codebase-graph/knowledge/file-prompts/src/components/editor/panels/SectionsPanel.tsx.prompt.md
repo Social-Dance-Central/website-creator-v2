@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/SectionsPanel.tsx",
   "purpose": "Render the editor's Sections tab: drag-and-drop sortable section list with per-section inline editor, visibility toggle, type/layout selectors, Import JSON, and Export JSON.",
   "confidence": "verified",
-  "reviewed_hash": "87e3e0a2178c",
+  "reviewed_hash": "c7555474489e",
   "symbols": {
     "SectionsPanel": {
       "purpose": "Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" loc="1042" blast_radius="medium" current_hash="87e3e0a2178c" review_status="verified">
+<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" loc="1177" blast_radius="medium" current_hash="c7555474489e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -36,8 +36,19 @@ Known god-file (improvement-plan C1). SortableSectionCard is the inner workhorse
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SortableSectionCard (line 138) — Inner sortable card rendering one section's controls (label, type, layout, background, content editor, navigation badge, up/down arrows). [verified]
-- [fn] SectionsPanel (line 732, exported) — Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list. [verified]
+- [fn] SectionTile (line 132) — (purpose not filled) [heuristic]
+- [fn] SectionRow (line 154) — (purpose not filled) [heuristic]
+- [fn] MenuItem (line 257) — (purpose not filled) [heuristic]
+- [fn] moveTo (line 283) — (purpose not filled) [heuristic]
+- [fn] DetailView (line 305) — (purpose not filled) [heuristic]
+- [fn] AccordionCard (line 685) — (purpose not filled) [heuristic]
+- [fn] FieldLabel (line 717) — (purpose not filled) [heuristic]
+- [fn] Segmented (line 721) — (purpose not filled) [heuristic]
+- [fn] navSummary (line 754) — (purpose not filled) [heuristic]
+- [fn] NavigationAssign (line 764) — (purpose not filled) [heuristic]
+- [fn] buildGroups (line 851) — (purpose not filled) [heuristic]
+- [fn] sectionPageSlug (line 880) — (purpose not filled) [heuristic]
+- [fn] SectionsPanel (line 894, exported) — Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -46,9 +57,10 @@ Known god-file (improvement-plan C1). SortableSectionCard is the inner workhorse
 - -> src/components/editor/AddSectionDialog.tsx::AddSectionDialog (calls, medium)
 - -> src/components/editor/panels/sectionTypeIcon.ts::getSectionTypeIcon (calls, medium)
 - -> src/components/editor/panels/sectionTypeIcon.ts::getSectionTypeLabel (calls, medium)
+- -> src/components/editor/panels/sectionVisual.ts::getCategoryTileStyle (calls, medium)
+- -> src/components/editor/panels/sectionVisual.ts::getSectionCategory (calls, medium)
 - -> src/components/editor/section-editors/SectionEditorRegistry.tsx::SectionEditorRegistry (calls, medium)
 - -> src/components/editor/shared/ColorPickerPopover.tsx::ColorPickerPopover (calls, medium)
-- -> src/components/editor/shared/NavigationModeSelector.tsx::NavigationModeSelector (calls, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
 - -> src/components/editor/shared/SectionBackgroundEditor.tsx::SectionBackgroundEditor (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialog (calls, medium)
@@ -62,28 +74,27 @@ Known god-file (improvement-plan C1). SortableSectionCard is the inner workhorse
 - -> src/components/ui/alert-dialog.tsx::AlertDialogTrigger (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/card.tsx::Card (calls, medium)
-- -> src/components/ui/collapsible.tsx::Collapsible (calls, medium)
-- -> src/components/ui/collapsible.tsx::CollapsibleContent (calls, medium)
-- -> src/components/ui/collapsible.tsx::CollapsibleTrigger (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/components/ui/label.tsx::Label (calls, medium)
+- -> src/components/ui/popover.tsx::Popover (calls, medium)
+- -> src/components/ui/popover.tsx::PopoverContent (calls, medium)
+- -> src/components/ui/popover.tsx::PopoverTrigger (calls, medium)
 - -> src/components/ui/select.tsx (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
 - -> src/components/ui/select.tsx::SelectGroup (calls, medium)
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectLabel (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
-- -> src/components/ui/select.tsx::SelectValue (calls, medium)
-- -> src/components/ui/separator.tsx::Separator (calls, medium)
 - -> src/components/ui/switch.tsx::Switch (calls, medium)
-- -> src/components/ui/toggle-group.tsx::ToggleGroup (calls, medium)
-- -> src/components/ui/toggle-group.tsx::ToggleGroupItem (calls, medium)
 - -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
 - -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
 - -> src/lib/colors.ts::hslToHex (calls, medium)
+- -> src/lib/page-nodes.ts::assignToPageNodePatch (calls, medium)
+- -> src/lib/page-nodes.ts::getSectionAssignment (calls, medium)
+- -> src/lib/page-nodes.ts::groupContentByPage (calls, medium)
+- -> src/lib/page-nodes.ts::isPageNodeSection (calls, medium)
+- -> src/lib/page-nodes.ts::pageNodeKind (calls, medium)
 - -> src/lib/public/LanguageFlag.tsx::LanguageFlag (calls, medium)
-- -> src/lib/public/languages.ts::getLanguageByCode (calls, medium)
-- …and 35 more — query the graph parts for the full list
+- …and 33 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -127,7 +138,6 @@ Known god-file (improvement-plan C1). SortableSectionCard is the inner workhorse
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- src/components/editor/panels/__tests__/SectionsPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

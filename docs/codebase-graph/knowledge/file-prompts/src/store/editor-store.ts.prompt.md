@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.ts",
   "purpose": "Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (createEditorStore) that holds page state, section CRUD actions, and undo history.",
   "confidence": "verified",
-  "reviewed_hash": "dc92bf5f67ed",
+  "reviewed_hash": "5a4baf46d15f",
   "symbols": {
     "createEditorStore": {
       "purpose": "Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.ts" language="ts" loc="289" blast_radius="high" current_hash="dc92bf5f67ed" review_status="verified">
+<file_context path="src/store/editor-store.ts" language="ts" loc="357" blast_radius="high" current_hash="5a4baf46d15f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,17 +35,21 @@ Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (creat
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] createNewSection (line 48) — Build a new Section value with a fresh UUID, default label/layout, and caller-supplied overrides. [verified]
-- [fn] createEditorStore (line 64, exported) — Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY. [verified]
+- [fn] createNewSection (line 60) — Build a new Section value with a fresh UUID, default label/layout, and caller-supplied overrides. [verified]
+- [fn] createEditorStore (line 76, exported) — Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/page-nodes.ts::assignToMainPatch (calls, medium)
+- -> src/lib/page-nodes.ts::assignToPageNodePatch (calls, medium)
+- -> src/lib/page-nodes.ts::ensurePageNodes (calls, medium)
 - -> src/lib/section-layout-matrix.ts::getDefaultLayout (calls, medium)
 - -> src/lib/section-layout-matrix.ts::isLayoutAllowed (calls, medium)
 - -> src/constants/defaults.ts (imports, medium)
 - -> src/constants/limits.ts (imports, medium)
+- -> src/lib/page-nodes.ts (imports, medium)
 - -> src/lib/section-layout-matrix.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -68,8 +72,15 @@ Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (creat
 - <- src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
 - <- src/components/editor/panels/LanguageSelectorInline.tsx::LanguageSelectorInline (calls, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx::MediaMigrationSection (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx::moveTo (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx::PageRow (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx::moveTo (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx::NavigationAssign (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx::SectionRow (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::SortableSectionCard (calls, medium)
 - <- src/components/editor/panels/SocialLinksEditor.tsx::SocialLinksEditor (calls, medium)
 - <- src/components/editor/panels/ThemesEditor.tsx::ThemesEditor (calls, medium)
 - <- src/components/editor/panels/TypographyEditor.tsx::TypographyEditor (calls, medium)
@@ -102,6 +113,7 @@ Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (creat
 - shares_data_with <- src/components/editor/panels/FooterLinksEditor.tsx (high)
 - shares_data_with <- src/components/editor/panels/LanguageSelectorInline.tsx (high)
 - shares_data_with <- src/components/editor/panels/MediaMigrationSection.tsx (high)
+- shares_data_with <- src/components/editor/panels/PagesPanel.tsx (high)
 - shares_data_with <- src/components/editor/panels/SectionsPanel.tsx (high)
 - shares_data_with <- src/components/editor/panels/SocialLinksEditor.tsx (high)
 - shares_data_with <- src/components/editor/panels/ThemesEditor.tsx (high)
@@ -133,7 +145,6 @@ Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (creat
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/__tests__/EditorLayout.test.tsx
-- src/components/editor/panels/__tests__/SectionsPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx
 - src/hooks/editor/__tests__/use-auto-backup.coverage.test.ts
 - src/hooks/editor/__tests__/use-auto-backup.test.ts

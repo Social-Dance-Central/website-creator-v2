@@ -6,7 +6,7 @@
   "path": "src/pages/DevEditorPreview.tsx",
   "purpose": "Mount EditorLayout with an in-memory sample page for DEV-only visual inspection of editor chrome without Supabase auth.",
   "confidence": "verified",
-  "reviewed_hash": "70f047477b57",
+  "reviewed_hash": "7d877ef87c8d",
   "symbols": {
     "DevEditorPreview": {
       "purpose": "default export dev harness component",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" loc="113" blast_radius="medium" current_hash="70f047477b57" review_status="verified">
+<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" loc="116" blast_radius="medium" current_hash="7d877ef87c8d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -44,6 +44,7 @@ Mount EditorLayout with an in-memory sample page for DEV-only visual inspection 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
+- -> src/store/auth-store.ts (calls, medium)
 - -> src/store/editor-store.ts (calls, medium)
 - -> src/store/editor-store.ts::createEditorStore (calls, medium)
 - -> src/components/editor/EditorLayout.tsx (imports, medium)
@@ -62,6 +63,7 @@ Mount EditorLayout with an in-memory sample page for DEV-only visual inspection 
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
+- shares_data_with -> src/store/auth-store.ts (medium)
 - shares_data_with -> src/store/editor-store.ts (high)
 <!-- AUTO:END shared_state -->
 </shared_state>

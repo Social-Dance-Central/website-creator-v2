@@ -6,7 +6,7 @@
   "path": "src/constants/section-types.ts",
   "purpose": "Define the canonical section-type registry (enum, config list, category map) that drives renderer↔editor dispatch and the Add Section dialog.",
   "confidence": "verified",
-  "reviewed_hash": "88b398994bcc",
+  "reviewed_hash": "ef13e7c877fa",
   "symbols": {
     "SECTION_CATEGORY": {
       "purpose": "Const-enum of the six section categories (content/media/venue/commerce/embed/layout).",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/section-types.ts" language="ts" loc="80" blast_radius="high" current_hash="88b398994bcc" review_status="verified">
+<file_context path="src/constants/section-types.ts" language="ts" loc="85" blast_radius="high" current_hash="ef13e7c877fa" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -67,6 +67,7 @@ Define the canonical section-type registry (enum, config list, category map) tha
 - <- src/components/editor/AddSectionDialog.tsx (imports, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 - <- src/components/editor/panels/sectionTypeIcon.ts (imports, medium)
+- <- src/components/editor/panels/sectionVisual.ts (imports, medium)
 - <- src/components/editor/section-editors/SectionEditorRegistry.tsx (imports, medium)
 - <- src/components/public/sections/SectionRenderer.tsx (imports, medium)
 - <- src/constants/defaults.ts (imports, medium)

@@ -48,7 +48,7 @@ Resolve a page's EffectiveColors by merging page color_* fields through the COLO
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
 - <- src/components/editor/panels/ContentPanel.tsx::ContentPanel (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::SortableSectionCard (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - <- src/components/public/sections/HeroBlockSection.tsx::HeroBlockSection (calls, medium)

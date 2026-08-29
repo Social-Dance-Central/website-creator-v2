@@ -4,7 +4,7 @@
  * renders PublicLanding / SectionPagePreview inside PreviewIframe.
  */
 
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { PublicLanding } from "@/components/public/PublicLanding";
 import { SectionPagePreview } from "@/components/public/SectionPagePreview";
 import { PreviewIframe } from "@/components/editor/PreviewIframe";
@@ -71,6 +71,14 @@ export function LivePreview({
   const PreviewSizeIcon = SIZE_ICON[previewSize];
   const previewSizeLabel = SIZE_LABEL[previewSize];
 
+  // Address shown in the preview's browser-chrome bar (mirrors the mock).
+  const previewPath = previewSlug
+    ? `/${previewSlug}`
+    : previewBlogSlug
+      ? `/blog/${previewBlogSlug}`
+      : "/";
+  const previewHost = page?.slug ? page.slug : "your-site";
+
   const handleBlogNavigate = useCallback((slug: string) => {
     setPreviewBlogSlug(slug);
   }, []);
@@ -98,6 +106,15 @@ export function LivePreview({
     target?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [activeSectionId]);
 
+  // Selecting a section in the editor moves the preview to it: scroll whenever the
+  // active section changes (or once the preview finishes switching pages). The delay
+  // lets a page navigation (previewSlug change) render before we look up the target.
+  useEffect(() => {
+    if (!activeSectionId) return;
+    const t = setTimeout(scrollToSection, 160);
+    return () => { clearTimeout(t); };
+  }, [activeSectionId, previewSlug, previewBlogSlug, scrollToSection]);
+
   if (!page) {
     return (
       <div className="flex-1 flex items-center justify-center bg-muted/20">
@@ -111,88 +128,94 @@ export function LivePreview({
       className={`flex-1 bg-muted flex flex-col h-full min-h-0 overflow-hidden ${isFullScreen ? "h-screen" : ""}`}
     >
       <div
-        className={`relative flex-1 min-h-0 flex ${isFullScreen ? "h-full" : "h-0 p-3 sm:p-4 pt-14"}`}
+        className={`relative flex-1 min-h-0 flex ${isFullScreen ? "h-full" : "h-0 p-3 sm:p-4"}`}
       >
-        {!isFullScreen && (
-          <>
-            {/* Floating device switcher — centered glass pill */}
-            <div className="absolute top-3 left-1/2 -translate-x-1/2 z-30 glass-surface rounded-full px-1 py-1 flex items-center shadow-sm">
+        {/* Framed artboard */}
+        <div
+          className={`flex-1 min-h-0 flex flex-col overflow-hidden ${isFullScreen ? "" : "rounded-lg shadow-2xl ring-1 ring-border bg-background"}`}
+        >
+          {/* Browser-chrome header — device switcher, traffic-light dots, address
+              bar and language / navigation controls. */}
+          {!isFullScreen && (
+            <div className="flex items-center gap-2 border-b bg-card px-3 py-1.5 shrink-0">
               <Button
                 size="icon"
                 variant="ghost"
-                className="h-8 w-8 rounded-full text-primary hover:bg-primary/10"
+                className="h-7 w-7 shrink-0 rounded-full text-primary hover:bg-primary/10"
                 title={previewSizeLabel}
                 aria-label={previewSizeLabel}
                 onClick={() => { setPreviewSize(NEXT_SIZE[previewSize]); }}
               >
                 <PreviewSizeIcon className="h-4 w-4" />
               </Button>
-            </div>
-
-            {/* Floating controls — language + section/back nav */}
-            <div className="absolute top-3 right-4 z-30 flex items-center gap-2">
-              {hasMultipleLanguages && (
-                <Select value={previewLanguage} onValueChange={(v) => { setPreviewLanguage(v ?? ""); }}>
-                  <SelectTrigger className="w-[140px] h-8 text-xs bg-background rounded-full">
-                    <Globe className="h-3 w-3 mr-1 shrink-0" />
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {enabledLanguages.map((lang: string) => (
-                      <SelectItem key={lang} value={lang}>
-                        <span className="flex items-center gap-1.5">
-                          <LanguageFlag language={getLanguageByCode(lang)} />
-                          <span>
-                            {getLanguageByCode(lang)?.nativeName ?? lang.toUpperCase()}
+              <div className="flex gap-1.5 shrink-0">
+                <span className="h-2.5 w-2.5 rounded-full bg-red-400/80" />
+                <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
+              </div>
+              <div className="min-w-0 flex-1 truncate rounded-md bg-muted px-2.5 py-1 text-center text-[11px] text-muted-foreground">
+                {previewHost}
+                {previewPath}
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                {hasMultipleLanguages && (
+                  <Select value={previewLanguage} onValueChange={(v) => { setPreviewLanguage(v ?? ""); }}>
+                    <SelectTrigger className="w-[132px] h-7 text-xs bg-background rounded-full">
+                      <Globe className="h-3 w-3 mr-1 shrink-0" />
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {enabledLanguages.map((lang: string) => (
+                        <SelectItem key={lang} value={lang}>
+                          <span className="flex items-center gap-1.5">
+                            <LanguageFlag language={getLanguageByCode(lang)} />
+                            <span>
+                              {getLanguageByCode(lang)?.nativeName ?? lang.toUpperCase()}
+                            </span>
                           </span>
-                        </span>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
 
-              {activeSection && !previewSlug && !previewBlogSlug && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={scrollToSection}
-                  className="h-8 text-xs rounded-full animate-in fade-in slide-in-from-right-2 duration-200"
-                >
-                  <Focus className="h-3 w-3 mr-1" />
-                  Scroll to: {activeSection.label || "Section"}
-                </Button>
-              )}
+                {activeSection && !previewSlug && !previewBlogSlug && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={scrollToSection}
+                    className="h-7 text-xs rounded-full animate-in fade-in slide-in-from-right-2 duration-200"
+                  >
+                    <Focus className="h-3 w-3 mr-1" />
+                    Scroll to: {activeSection.label || "Section"}
+                  </Button>
+                )}
 
-              {previewBlogSlug && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => { setPreviewBlogSlug(null); }}
-                  className="h-8 text-xs rounded-full"
-                >
-                  <ArrowLeft className="h-3 w-3 mr-1" /> Back to main
-                </Button>
-              )}
+                {previewBlogSlug && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => { setPreviewBlogSlug(null); }}
+                    className="h-7 text-xs rounded-full"
+                  >
+                    <ArrowLeft className="h-3 w-3 mr-1" /> Back to main
+                  </Button>
+                )}
 
-              {previewSlug && !previewBlogSlug && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => { setPreviewSlug(null); }}
-                  className="h-8 text-xs rounded-full"
-                >
-                  <ArrowLeft className="h-3 w-3 mr-1" /> Back to main
-                </Button>
-              )}
+                {previewSlug && !previewBlogSlug && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => { setPreviewSlug(null); }}
+                    className="h-7 text-xs rounded-full"
+                  >
+                    <ArrowLeft className="h-3 w-3 mr-1" /> Back to main
+                  </Button>
+                )}
+              </div>
             </div>
-          </>
-        )}
-
-        {/* Framed artboard */}
-        <div
-          className={`flex-1 min-h-0 flex overflow-hidden ${isFullScreen ? "" : "rounded-lg shadow-2xl ring-1 ring-border bg-background"}`}
-        >
+          )}
+          <div className="flex-1 min-h-0 flex overflow-hidden">
           <PreviewIframe size={previewSize} iframeRef={iframeRef}>
             <div
               data-page-preview
@@ -225,6 +248,7 @@ export function LivePreview({
               )}
             </div>
           </PreviewIframe>
+          </div>
         </div>
       </div>
     </div>

@@ -333,6 +333,12 @@ export function SectionRenderer({
         // Spacer card: renders no content — just an empty borderless slot.
         return null;
 
+      case SECTION_TYPE.METADATA:
+        // Page node: structural-only. Carries navigation fields but renders
+        // nothing. It is also excluded upstream (PublicLanding sortedSections /
+        // SectionPage anchor render) so no wrapper is emitted around it.
+        return null;
+
       default:
         return <UnknownSectionFallback type={section.type} />;
     }

@@ -5,6 +5,12 @@ import type { Page, Section, BlogPost, SectionType } from "@/types";
 import { MAX_HISTORY } from "@/constants/limits";
 import { DEFAULT_SECTION_LABELS, DEFAULT_SECTION_LAYOUT } from "@/constants/defaults";
 import { isLayoutAllowed, getDefaultLayout } from "@/lib/section-layout-matrix";
+import {
+  MAIN_PAGE_ID,
+  assignToMainPatch,
+  assignToPageNodePatch,
+  ensurePageNodes,
+} from "@/lib/page-nodes";
 
 type SaveStatus = "clean" | "dirty" | "saving" | "error";
 
@@ -32,6 +38,12 @@ export interface EditorActions {
   reorderSections: (sectionIds: string[]) => void;
   toggleSectionVisibility: (sectionId: string) => void;
   duplicateSection: (sectionId: string) => void;
+
+  // Pages tab: page-node structure (see @/lib/page-nodes)
+  /** Attach a content section to the Main page or a page node (writes nav fields). */
+  assignSectionToPage: (sectionId: string, target: string, inNav?: boolean) => void;
+  /** Delete a page node; its content sections are reassigned to Main or deleted. */
+  deletePageNode: (nodeId: string, deleteChildren?: boolean) => void;
 
   // Page updates
   updatePage: (updates: Partial<Page>) => void;
@@ -73,8 +85,14 @@ export function createEditorStore(initialState?: Partial<EditorState>) {
 
         setPage: (page) => {
           set((state) => {
-            state.page = page;
-            state.saveStatus = "clean";
+            // Migrate legacy pages (anchors that predate the Pages tab) into the
+            // metadata-node model on load, so the editor never shows a "legacy" page.
+            // Idempotent: unchanged when there's nothing to migrate.
+            const original = page.sections ?? [];
+            const migrated = ensurePageNodes(original);
+            state.page = migrated === original ? page : { ...page, sections: migrated };
+            // If we normalised anything, mark dirty so a Save persists the migration.
+            state.saveStatus = migrated === original ? "clean" : "dirty";
           });
         },
 
@@ -225,6 +243,56 @@ export function createEditorStore(initialState?: Partial<EditorState>) {
               section.show = !section.show;
               state.saveStatus = "dirty";
             }
+          });
+        },
+
+        assignSectionToPage: (sectionId, target, inNav = true) => {
+          set((state) => {
+            if (!state.page?.sections) return;
+            const section = state.page.sections.find((s) => s.id === sectionId);
+            if (!section) return;
+            const patch =
+              target === MAIN_PAGE_ID
+                ? assignToMainPatch(inNav)
+                : assignToPageNodePatch(target);
+            Object.assign(section, patch);
+            state.saveStatus = "dirty";
+          });
+        },
+
+        deletePageNode: (nodeId, deleteChildren = false) => {
+          set((state) => {
+            if (!state.page?.sections) return;
+            const sections = state.page.sections;
+
+            // Content attached below this node (renders on its sub-page).
+            const isAttachedChild = (s: Section) =>
+              s.navigation_mode === "hidden" &&
+              s.hidden_location === "parent" &&
+              s.hidden_parent_id === nodeId;
+
+            for (const s of sections) {
+              if (isAttachedChild(s) && !deleteChildren) {
+                // Reassign to Main (in-nav) so content is never orphaned.
+                Object.assign(s, assignToMainPatch(true));
+              }
+              // Any node nested under this one (submenu/page) drops to top level.
+              if (s.parent_section_id === nodeId) {
+                s.parent_section_id = undefined;
+              }
+            }
+
+            state.page.sections = sections.filter((s) => {
+              if (s.id === nodeId) return false;
+              if (deleteChildren && isAttachedChild(s)) return false;
+              return true;
+            });
+
+            for (let i = 0; i < state.page.sections.length; i++) {
+              const s = state.page.sections[i];
+              if (s) s.sort_order = i;
+            }
+            state.saveStatus = "dirty";
           });
         },
 

@@ -102,6 +102,9 @@ export function SectionEditorRegistry({ sectionType, ...props }: SectionEditorRe
       case SECTION_TYPE.EMPTY:
         // Spacer card has no editable content.
         return null;
+      case SECTION_TYPE.METADATA:
+        // Page node is edited in the Pages tab, never the section inspector.
+        return null;
       default:
         return <UnknownEditor type={sectionType} />;
     }
