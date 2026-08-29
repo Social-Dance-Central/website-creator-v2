@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/GallerySection.tsx",
   "purpose": "Render a basic responsive image grid with keyboard-navigable lightbox portaled into the preview iframe document.",
   "confidence": "verified",
-  "reviewed_hash": "13c5ccc08a2c",
+  "reviewed_hash": "fd0be7ee17db",
   "symbols": {
     "GallerySection": {
       "purpose": "Public section renderer; consumes content.images and cardColumns; adapts column count when inside a card-grid.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/GallerySection.tsx" language="tsx" loc="207" blast_radius="medium" current_hash="13c5ccc08a2c" review_status="verified">
+<file_context path="src/components/public/sections/GallerySection.tsx" language="tsx" loc="211" blast_radius="medium" current_hash="fd0be7ee17db" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -72,7 +72,7 @@ Render a basic responsive image grid with keyboard-navigable lightbox portaled i
 <!-- SEMANTIC:BEGIN invariants -->
 Consumes content fields: `images` (GalleryImage[] or string[]), `cardColumns` (number|undefined). Grid is always aspect-square with object-contain. `cardColumns >= 4` collapses to single column at lg breakpoint. Lightbox portaled into `usePreviewDocument().body`; keyboard (Esc/←/→) and scroll-lock bound to preview iframe `defaultView`. No paired editor recorded in CODEMAP matrix.
 
-INVARIANT — grid vs lightbox image source: the grid `<img>` uses `cdnImage`/`cdnImageSrcSet` (`src/lib/public/image-cdn.ts`) to load a small Cloudflare-resized variant (fast page load), but the lightbox `<img>` MUST keep the original `currentImage.url` so enlarging + right-click "Save image as" yield the full-resolution original. Do not route the lightbox src (or the `preloadImage` hover-preload) through `cdnImage`. The grid `onError` falls back to the original URL, so images never break when CF Image Resizing is disabled.
+INVARIANT — grid vs lightbox image source: the grid `<img>` uses `cdnImage`/`cdnImageSrcSet` (`src/lib/public/image-cdn.ts`) to load a small Cloudflare-resized variant (fast page load), but the lightbox `<img>` MUST keep the original `currentImage.url` so enlarging + right-click "Save image as" yield the full-resolution original. Do not route the lightbox src (or the `preloadImage` hover-preload) through `cdnImage`. The grid `onError` falls back to the original URL, so images never break when CF Image Resizing is disabled. The grid `<img>` also sets `draggable={false}` + `onContextMenu` preventDefault to block casual right-click/drag saving of the small AVIF thumbnail — the lightbox `<img>` must stay unguarded so users can right-click → Save the full-resolution original.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
