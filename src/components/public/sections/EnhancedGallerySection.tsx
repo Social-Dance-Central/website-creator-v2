@@ -234,6 +234,10 @@ export default function EnhancedGallerySection({
         title={image.altText}
         loading="lazy"
         className={["w-full", isCover ? "h-full object-cover" : "h-auto", roundnessClass, "transition-[transform] duration-300", imgHoverClass, "block"].join(" ")}
+        // Block casual right-click/drag saving of the small AVIF thumbnail;
+        // the full-quality JPG is downloaded from the lightbox instead.
+        draggable={false}
+        onContextMenu={(e) => { e.preventDefault(); }}
         onError={(e) => {
           const img = e.currentTarget;
           if (img.src !== image.url) { img.srcset = ""; img.src = image.url; }
@@ -281,6 +285,9 @@ export default function EnhancedGallerySection({
                 className={`h-full transition-[transform] duration-300 ${
                   isCover ? "w-full object-cover" : "w-auto object-contain"
                 } ${imgHoverClass}`}
+                // Block casual right-click/drag saving of the small AVIF thumbnail.
+                draggable={false}
+                onContextMenu={(e) => { e.preventDefault(); }}
                 onError={(e) => {
                   const img = e.currentTarget;
                   if (img.src !== image.url) { img.srcset = ""; img.src = image.url; }

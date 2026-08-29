@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/EnhancedGallerySection.tsx",
   "purpose": "Render a feature-rich image gallery supporting strip, masonry, grid, and justified layouts with lightbox, hover effects, captions, glow/border styling, and touch swipe.",
   "confidence": "verified",
-  "reviewed_hash": "08d44292f4cb",
+  "reviewed_hash": "9523b0b0d52f",
   "symbols": {
     "EnhancedGallerySection": {
       "purpose": "Public section renderer; consumes images, layout, columns, gap, hoverEffect, overlayText, borderEnabled, borderColor, glowEnabled, glowColor, roundness, showCaptions, imageFit, cardColumns.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/EnhancedGallerySection.tsx" language="tsx" loc="466" blast_radius="medium" current_hash="08d44292f4cb" review_status="verified">
+<file_context path="src/components/public/sections/EnhancedGallerySection.tsx" language="tsx" loc="473" blast_radius="medium" current_hash="9523b0b0d52f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -77,7 +77,7 @@ Render a feature-rich image gallery supporting strip, masonry, grid, and justifi
 <!-- SEMANTIC:BEGIN invariants -->
 Consumes content fields: `images` (GalleryImage[] or string[]), `layout` ("strip"|"masonry"|"grid"|"justified", default "strip"), `columns` (2-5, default 3), `gap` ("tight"|"normal"|"wide"), `hoverEffect` ("zoom"|"lift"|"overlay"|"glow"), `overlayText` (bool), `borderEnabled`/`borderColor`, `glowEnabled`/`glowColor`, `roundness` ("none"|"sm"|"md"|"lg"|"full"), `showCaptions` (bool), `imageFit` ("cover"|other), `cardColumns` (number|undefined). Lightbox portaled via `createPortal` into `usePreviewDocument().body` — keyboard (Esc/←/→) and scroll-lock bound to preview iframe `defaultView`. No paired editor recorded in CODEMAP matrix.
 
-INVARIANT — grid/strip vs lightbox image source: the display `<img>` in `renderImage` (grid/masonry/justified) and `renderStrip` uses `cdnImage`/`cdnImageSrcSet` (`src/lib/public/image-cdn.ts`) for a small Cloudflare-resized variant, but the lightbox `<img>` MUST keep the original `currentImage.url` so enlarging + right-click "Save image as" yield the full-resolution original. Do not route the lightbox src (or `preloadImage`) through `cdnImage`. Grid `width` 600 / strip `width` 360 match their render sizes; `onError` falls back to the original URL so images never break when CF Image Resizing is disabled.
+INVARIANT — grid/strip vs lightbox image source: the display `<img>` in `renderImage` (grid/masonry/justified) and `renderStrip` uses `cdnImage`/`cdnImageSrcSet` (`src/lib/public/image-cdn.ts`) for a small Cloudflare-resized variant, but the lightbox `<img>` MUST keep the original `currentImage.url` so enlarging + right-click "Save image as" yield the full-resolution original. Do not route the lightbox src (or `preloadImage`) through `cdnImage`. Grid `width` 600 / strip `width` 360 match their render sizes; `onError` falls back to the original URL so images never break when CF Image Resizing is disabled. Display `<img>` (renderImage + strip) set `draggable={false}` + `onContextMenu` preventDefault to block casual right-click/drag saving of the small AVIF thumbnail — the lightbox `<img>` must stay unguarded so users can right-click → Save the full-resolution original.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

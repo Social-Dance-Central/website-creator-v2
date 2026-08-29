@@ -187,6 +187,10 @@ export default function GallerySection({ images = [], cardColumns }: GallerySect
               title={image.altText}
               className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-110"
               loading="lazy"
+              // Block casual right-click/drag saving of the small AVIF thumbnail;
+              // the full-quality JPG is downloaded from the lightbox instead.
+              draggable={false}
+              onContextMenu={(e) => { e.preventDefault(); }}
               onError={(e) => {
                 // If a transform ever fails, fall back to the original file.
                 const img = e.currentTarget;
