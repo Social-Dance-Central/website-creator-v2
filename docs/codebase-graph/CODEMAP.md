@@ -523,9 +523,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - CountdownSection.tsx — 304 LOC — CountdownSection
 - DetailsSection.tsx — 117 LOC — DetailsSection
 - DownloadsSection.tsx — 102 LOC — DownloadsSection
-- EnhancedGallerySection.tsx — 450 LOC — EnhancedGallerySection
+- EnhancedGallerySection.tsx — 466 LOC — EnhancedGallerySection
 - FormSection.tsx — 483 LOC — FormSection
-- GallerySection.tsx — 193 LOC — GallerySection
+- GallerySection.tsx — 207 LOC — GallerySection
 - HeroBlockSection.tsx — 109 LOC — HeroBlockSection
 - HighlightsSection.tsx — 123 LOC — HighlightsSection
 - HtmlBlockSection.tsx — 57 LOC — HtmlBlockSection
@@ -737,6 +737,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - cta-link.ts — 175 LOC — ResolvedCtaLink, CtaAnchorProps, resolveCtaLink, resolveInheritedCta, buildCtaAnchorProps, useCtaAnchorProps
 - decode-entities.ts — 21 LOC — decodeEntities
 - icon-utils.ts — 258 LOC — getIconComponent
+- image-cdn.ts — 70 LOC — cdnImage, cdnImageSrcSet
 - LanguageFlag.tsx — 29 LOC — LanguageFlag
 - languages.ts — 70 LOC — Language, SUPPORTED_LANGUAGES, getLanguageByCode
 - pricing-layout.ts — 37 LOC — pricingConfiguredColumns, pricingEffectiveColumns, pricingCardMaxWidthClass
@@ -753,6 +754,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - cta-link.test.ts 🧪 — 163 LOC — (no exports)
 - decode-entities.test.ts 🧪 — 32 LOC — (no exports)
 - icon-utils.test.ts 🧪 — 70 LOC — (no exports)
+- image-cdn.test.ts 🧪 — 71 LOC — (no exports)
 - LanguageFlag.test.tsx 🧪 — 66 LOC — (no exports)
 - languages.test.ts 🧪 — 68 LOC — (no exports)
 - pricing-layout.test.ts 🧪 — 58 LOC — (no exports)

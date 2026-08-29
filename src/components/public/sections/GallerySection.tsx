@@ -4,6 +4,7 @@ import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { decodeEntities } from "@/lib/public/decode-entities";
+import { cdnImage, cdnImageSrcSet } from "@/lib/public/image-cdn";
 import type { GalleryImage } from "@/types";
 
 interface GallerySectionProps {
@@ -176,11 +177,24 @@ export default function GallerySection({ images = [], cardColumns }: GallerySect
             onMouseEnter={() => { handleThumbnailHover(image.url); }}
           >
             <img
-              src={image.url}
+              // Grid thumbnail: load a small resized (WebP/AVIF) variant of R2
+              // images so the page is fast. The lightbox below keeps the
+              // original URL, so enlarging + right-click Save = full quality.
+              src={cdnImage(image.url, { width: 600 })}
+              srcSet={cdnImageSrcSet(image.url, [300, 600, 900]) || undefined}
+              sizes="(min-width:1024px) 25vw, (min-width:640px) 33vw, 50vw"
               alt={image.altText ?? `Gallery ${String(index + 1)}`}
               title={image.altText}
               className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-110"
               loading="lazy"
+              onError={(e) => {
+                // If a transform ever fails, fall back to the original file.
+                const img = e.currentTarget;
+                if (img.src !== image.url) {
+                  img.srcset = "";
+                  img.src = image.url;
+                }
+              }}
             />
           </figure>
         ))}

@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/GallerySection.tsx",
   "purpose": "Render a basic responsive image grid with keyboard-navigable lightbox portaled into the preview iframe document.",
   "confidence": "verified",
-  "reviewed_hash": "ea7f888e921d",
+  "reviewed_hash": "13c5ccc08a2c",
   "symbols": {
     "GallerySection": {
       "purpose": "Public section renderer; consumes content.images and cardColumns; adapts column count when inside a card-grid.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/GallerySection.tsx" language="tsx" loc="193" blast_radius="medium" current_hash="ea7f888e921d" review_status="verified">
+<file_context path="src/components/public/sections/GallerySection.tsx" language="tsx" loc="207" blast_radius="medium" current_hash="13c5ccc08a2c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,8 @@ Render a basic responsive image grid with keyboard-navigable lightbox portaled i
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] normalizeImages (line 15) — Coerces unknown[] to GalleryImage[], accepting string URLs or objects with url/altText/caption/width/height. [verified]
-- [fn] GallerySection (line 34, exported) — Public section renderer; consumes content.images and cardColumns; adapts column count when inside a card-grid. [verified]
+- [fn] normalizeImages (line 16) — Coerces unknown[] to GalleryImage[], accepting string URLs or objects with url/altText/caption/width/height. [verified]
+- [fn] GallerySection (line 35, exported) — Public section renderer; consumes content.images and cardColumns; adapts column count when inside a card-grid. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -45,9 +45,12 @@ Render a basic responsive image grid with keyboard-navigable lightbox portaled i
 - -> src/components/public/PreviewDocumentContext.tsx::usePreviewDocument (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/lib/public/decode-entities.ts::decodeEntities (calls, medium)
+- -> src/lib/public/image-cdn.ts::cdnImage (calls, medium)
+- -> src/lib/public/image-cdn.ts::cdnImageSrcSet (calls, medium)
 - -> src/components/public/PreviewDocumentContext.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/lib/public/decode-entities.ts (imports, medium)
+- -> src/lib/public/image-cdn.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -68,6 +71,8 @@ Render a basic responsive image grid with keyboard-navigable lightbox portaled i
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Consumes content fields: `images` (GalleryImage[] or string[]), `cardColumns` (number|undefined). Grid is always aspect-square with object-contain. `cardColumns >= 4` collapses to single column at lg breakpoint. Lightbox portaled into `usePreviewDocument().body`; keyboard (Esc/←/→) and scroll-lock bound to preview iframe `defaultView`. No paired editor recorded in CODEMAP matrix.
+
+INVARIANT — grid vs lightbox image source: the grid `<img>` uses `cdnImage`/`cdnImageSrcSet` (`src/lib/public/image-cdn.ts`) to load a small Cloudflare-resized variant (fast page load), but the lightbox `<img>` MUST keep the original `currentImage.url` so enlarging + right-click "Save image as" yield the full-resolution original. Do not route the lightbox src (or the `preloadImage` hover-preload) through `cdnImage`. The grid `onError` falls back to the original URL, so images never break when CF Image Resizing is disabled.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
