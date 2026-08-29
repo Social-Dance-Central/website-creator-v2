@@ -4,6 +4,7 @@ import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { decodeEntities } from "@/lib/public/decode-entities";
+import { cdnImage, cdnImageSrcSet } from "@/lib/public/image-cdn";
 import type { GalleryImage } from "@/types";
 
 interface EnhancedGallerySectionProps {
@@ -224,11 +225,19 @@ export default function EnhancedGallerySection({
       onMouseEnter={() => { handleThumbnailHover(image.url); }}
     >
       <img
-        src={image.url}
+        // Display a small resized (WebP/AVIF) variant of R2 images; the
+        // lightbox keeps the original URL for full-quality view/download.
+        src={cdnImage(image.url, { width: 600 })}
+        srcSet={cdnImageSrcSet(image.url, [300, 600, 900]) || undefined}
+        sizes="(min-width:1024px) 33vw, 50vw"
         alt={image.altText ?? `Gallery ${String(index + 1)}`}
         title={image.altText}
         loading="lazy"
         className={["w-full", isCover ? "h-full object-cover" : "h-auto", roundnessClass, "transition-[transform] duration-300", imgHoverClass, "block"].join(" ")}
+        onError={(e) => {
+          const img = e.currentTarget;
+          if (img.src !== image.url) { img.srcset = ""; img.src = image.url; }
+        }}
       />
     </div>
   );
@@ -260,7 +269,10 @@ export default function EnhancedGallerySection({
               onMouseEnter={() => { handleThumbnailHover(image.url); }}
             >
               <img
-                src={image.url}
+                // Strip renders at a fixed 360×200; load a matching resized variant.
+                src={cdnImage(image.url, { width: 360 })}
+                srcSet={cdnImageSrcSet(image.url, [360, 720]) || undefined}
+                sizes="360px"
                 alt={image.altText ?? `Gallery ${String(index + 1)}`}
                 title={image.altText}
                 loading="lazy"
@@ -269,6 +281,10 @@ export default function EnhancedGallerySection({
                 className={`h-full transition-[transform] duration-300 ${
                   isCover ? "w-full object-cover" : "w-auto object-contain"
                 } ${imgHoverClass}`}
+                onError={(e) => {
+                  const img = e.currentTarget;
+                  if (img.src !== image.url) { img.srcset = ""; img.src = image.url; }
+                }}
               />
               {hoverEffect === "overlay" && (
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors duration-300 flex items-center justify-center">

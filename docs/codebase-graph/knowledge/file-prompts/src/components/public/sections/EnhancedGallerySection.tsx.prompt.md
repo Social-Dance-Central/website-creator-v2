@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/EnhancedGallerySection.tsx",
   "purpose": "Render a feature-rich image gallery supporting strip, masonry, grid, and justified layouts with lightbox, hover effects, captions, glow/border styling, and touch swipe.",
   "confidence": "verified",
-  "reviewed_hash": "483fb755b1ef",
+  "reviewed_hash": "08d44292f4cb",
   "symbols": {
     "EnhancedGallerySection": {
       "purpose": "Public section renderer; consumes images, layout, columns, gap, hoverEffect, overlayText, borderEnabled, borderColor, glowEnabled, glowColor, roundness, showCaptions, imageFit, cardColumns.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/EnhancedGallerySection.tsx" language="tsx" loc="450" blast_radius="medium" current_hash="483fb755b1ef" review_status="verified">
+<file_context path="src/components/public/sections/EnhancedGallerySection.tsx" language="tsx" loc="466" blast_radius="medium" current_hash="08d44292f4cb" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,9 +39,9 @@ Render a feature-rich image gallery supporting strip, masonry, grid, and justifi
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] normalizeImages (line 41) — Coerces unknown[] to GalleryImage[] accepting both string URLs and objects. [verified]
-- [fn] getHoverClasses (line 60) — Returns Tailwind transition class string for zoom or lift hover effect. [verified]
-- [fn] EnhancedGallerySection (line 68, exported) — Public section renderer; consumes images, layout, columns, gap, hoverEffect, overlayText, borderEnabled, borderColor, glowEnabled, glowColor, roundness, showCaptions, imageFit, cardColumns. [verified]
+- [fn] normalizeImages (line 42) — Coerces unknown[] to GalleryImage[] accepting both string URLs and objects. [verified]
+- [fn] getHoverClasses (line 61) — Returns Tailwind transition class string for zoom or lift hover effect. [verified]
+- [fn] EnhancedGallerySection (line 69, exported) — Public section renderer; consumes images, layout, columns, gap, hoverEffect, overlayText, borderEnabled, borderColor, glowEnabled, glowColor, roundness, showCaptions, imageFit, cardColumns. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -50,9 +50,12 @@ Render a feature-rich image gallery supporting strip, masonry, grid, and justifi
 - -> src/components/public/PreviewDocumentContext.tsx::usePreviewDocument (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/lib/public/decode-entities.ts::decodeEntities (calls, medium)
+- -> src/lib/public/image-cdn.ts::cdnImage (calls, medium)
+- -> src/lib/public/image-cdn.ts::cdnImageSrcSet (calls, medium)
 - -> src/components/public/PreviewDocumentContext.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/lib/public/decode-entities.ts (imports, medium)
+- -> src/lib/public/image-cdn.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -73,6 +76,8 @@ Render a feature-rich image gallery supporting strip, masonry, grid, and justifi
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Consumes content fields: `images` (GalleryImage[] or string[]), `layout` ("strip"|"masonry"|"grid"|"justified", default "strip"), `columns` (2-5, default 3), `gap` ("tight"|"normal"|"wide"), `hoverEffect` ("zoom"|"lift"|"overlay"|"glow"), `overlayText` (bool), `borderEnabled`/`borderColor`, `glowEnabled`/`glowColor`, `roundness` ("none"|"sm"|"md"|"lg"|"full"), `showCaptions` (bool), `imageFit` ("cover"|other), `cardColumns` (number|undefined). Lightbox portaled via `createPortal` into `usePreviewDocument().body` — keyboard (Esc/←/→) and scroll-lock bound to preview iframe `defaultView`. No paired editor recorded in CODEMAP matrix.
+
+INVARIANT — grid/strip vs lightbox image source: the display `<img>` in `renderImage` (grid/masonry/justified) and `renderStrip` uses `cdnImage`/`cdnImageSrcSet` (`src/lib/public/image-cdn.ts`) for a small Cloudflare-resized variant, but the lightbox `<img>` MUST keep the original `currentImage.url` so enlarging + right-click "Save image as" yield the full-resolution original. Do not route the lightbox src (or `preloadImage`) through `cdnImage`. Grid `width` 600 / strip `width` 360 match their render sizes; `onError` falls back to the original URL so images never break when CF Image Resizing is disabled.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
