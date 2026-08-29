@@ -6,6 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plus, Trash2, ChevronUp, ChevronDown, Link, Upload, Loader2 } from "lucide-react";
 import { uploadImage } from "@/lib/media-upload";
 import { logger } from "@/lib/logger";
+import { toast } from "sonner";
 
 interface GalleryImage {
   url: string;
@@ -38,17 +39,31 @@ export default function GalleryEditor({ content, onContentChange, pageId }: Gall
     const files = event.target.files;
     if (!files || files.length === 0) return;
     setIsUploading(true);
+    const path = pageId ? `pages/${pageId}` : "uploads";
+    const newImages: GalleryImage[] = [];
+    let failure: string | null = null;
     try {
-      const path = pageId ? `pages/${pageId}` : "uploads";
-      const newImages: GalleryImage[] = [];
       for (const file of Array.from(files)) {
-        const result = await uploadImage(file, path);
-        newImages.push({ url: result.url, altText: "", caption: "" });
+        try {
+          const result = await uploadImage(file, path);
+          newImages.push({ url: result.url, altText: "", caption: "" });
+        } catch (error) {
+          failure = error instanceof Error ? error.message : "Upload failed";
+          logger.error("Gallery image upload failed", { error });
+          break;
+        }
       }
-      onContentChange({ images: [...images, ...newImages] });
-    } catch (error) {
-      logger.error("Gallery image upload failed", { error });
     } finally {
+      // Keep any images that did upload, even if a later one failed (e.g. a
+      // rate limit partway through a large batch).
+      if (newImages.length > 0) {
+        onContentChange({ images: [...images, ...newImages] });
+      }
+      if (failure) {
+        toast.error(failure);
+      } else if (newImages.length > 0) {
+        toast.success(`Uploaded ${String(newImages.length)} image${newImages.length !== 1 ? "s" : ""}`);
+      }
       setIsUploading(false);
       event.target.value = "";
     }

@@ -55,19 +55,17 @@ interface UploadUrlResponse {
 }
 
 /**
- * Attempt a direct browser → Cloudflare R2 upload via a server-issued presigned
- * URL. Returns the resulting `UploadResult`, or `null` to signal the caller to
- * fall back to Supabase Storage (no auth token, R2 not configured, or any
- * non-fatal failure obtaining the presigned URL).
+ * Upload a file directly from the browser → Cloudflare R2 via a server-issued
+ * presigned URL. This is the sole upload path — there is no Supabase Storage
+ * fallback. Throws with a user-facing message on every failure (not signed in,
+ * rate limited, R2 not configured, or the PUT itself failing) so callers can
+ * surface it instead of silently doing nothing.
  */
-async function tryR2Upload(
-  file: File,
-  path: string,
-): Promise<UploadResult | null> {
+async function uploadToR2(file: File, path: string): Promise<UploadResult> {
   const supabase = getSupabaseClient();
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
-  if (!token) return null;
+  if (!token) throw new Error("You must be signed in to upload files.");
 
   const safeName = sanitizeFilename(file.name);
 
@@ -84,10 +82,21 @@ async function tryR2Upload(
     }),
   });
 
-  if (!res.ok) return null;
+  if (res.status === 429) {
+    throw new Error(
+      "Too many uploads right now — please wait a minute and try again.",
+    );
+  }
+  if (!res.ok) {
+    throw new Error(
+      `Could not start upload (HTTP ${String(res.status)}). Please try again.`,
+    );
+  }
 
   const result = (await res.json()) as UploadUrlResponse;
-  if (!result.configured || !result.uploadUrl || !result.publicUrl) return null;
+  if (!result.configured || !result.uploadUrl || !result.publicUrl) {
+    throw new Error("Media storage is not configured. Please contact support.");
+  }
 
   const put = await fetch(result.uploadUrl, {
     method: "PUT",
@@ -95,7 +104,9 @@ async function tryR2Upload(
     body: file,
   });
   if (!put.ok) {
-    throw new Error(`R2 upload failed: HTTP ${String(put.status)}`);
+    throw new Error(
+      `Upload failed (HTTP ${String(put.status)}). Please try again.`,
+    );
   }
 
   return {
@@ -143,34 +154,7 @@ export async function uploadImage(
     throw new Error(`File too large: ${String(Math.round(file.size / 1024 / 1024))}MB (max ${String(MAX_IMAGE_UPLOAD_SIZE / 1024 / 1024)}MB)`);
   }
 
-  const r2 = await tryR2Upload(file, path).catch(() => null);
-  if (r2) return r2;
-  logger.info("R2 upload unavailable, falling back to Supabase", { path });
-
-  const safeName = sanitizeFilename(file.name);
-  const fullPath = `${path}/${safeName}`;
-
-  const supabase = getSupabaseClient();
-  const { error } = await supabase.storage
-    .from("media")
-    .upload(fullPath, file, {
-      contentType: file.type,
-      upsert: true,
-    });
-
-  if (error) {
-    logger.error("Upload failed", { path: fullPath, error: error.message });
-    throw new Error(`Upload failed: ${error.message}`);
-  }
-
-  const { data: urlData } = supabase.storage
-    .from("media")
-    .getPublicUrl(fullPath);
-
-  return {
-    url: urlData.publicUrl,
-    filename: safeName,
-  };
+  return uploadToR2(file, path);
 }
 
 export async function uploadVideo(
@@ -185,39 +169,11 @@ export async function uploadVideo(
     throw new Error(`File too large: ${String(Math.round(file.size / 1024 / 1024))}MB (max ${String(MAX_VIDEO_UPLOAD_SIZE / 1024 / 1024)}MB)`);
   }
 
-  const r2 = await tryR2Upload(file, path).catch(() => null);
-  if (r2) {
-    // Optimize for cross-browser playback in the background (HEVC → H.264,
-    // faststart). Non-blocking; the URL is already usable.
-    void enqueueTranscode(r2.url);
-    return r2;
-  }
-  logger.info("R2 upload unavailable, falling back to Supabase", { path });
-
-  const safeName = sanitizeFilename(file.name);
-  const fullPath = `${path}/${safeName}`;
-
-  const supabase = getSupabaseClient();
-  const { error } = await supabase.storage
-    .from("media")
-    .upload(fullPath, file, {
-      contentType: file.type,
-      upsert: true,
-    });
-
-  if (error) {
-    logger.error("Video upload failed", { path: fullPath, error: error.message });
-    throw new Error(`Upload failed: ${error.message}`);
-  }
-
-  const { data: urlData } = supabase.storage
-    .from("media")
-    .getPublicUrl(fullPath);
-
-  return {
-    url: urlData.publicUrl,
-    filename: safeName,
-  };
+  const result = await uploadToR2(file, path);
+  // Optimize for cross-browser playback in the background (HEVC → H.264,
+  // faststart). Non-blocking; the URL is already usable.
+  void enqueueTranscode(result.url);
+  return result;
 }
 
 export async function uploadFile(
@@ -232,34 +188,7 @@ export async function uploadFile(
     throw new Error(`File too large: ${String(Math.round(file.size / 1024 / 1024))}MB (max ${String(MAX_FILE_UPLOAD_SIZE / 1024 / 1024)}MB)`);
   }
 
-  const r2 = await tryR2Upload(file, path).catch(() => null);
-  if (r2) return r2;
-  logger.info("R2 upload unavailable, falling back to Supabase", { path });
-
-  const safeName = sanitizeFilename(file.name);
-  const fullPath = `${path}/${safeName}`;
-
-  const supabase = getSupabaseClient();
-  const { error } = await supabase.storage
-    .from("media")
-    .upload(fullPath, file, {
-      contentType: file.type,
-      upsert: true,
-    });
-
-  if (error) {
-    logger.error("File upload failed", { path: fullPath, error: error.message });
-    throw new Error(`Upload failed: ${error.message}`);
-  }
-
-  const { data: urlData } = supabase.storage
-    .from("media")
-    .getPublicUrl(fullPath);
-
-  return {
-    url: urlData.publicUrl,
-    filename: safeName,
-  };
+  return uploadToR2(file, path);
 }
 
 export function isAllowedFileType(type: string): boolean {

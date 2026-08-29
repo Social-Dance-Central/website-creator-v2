@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/media-upload.ts",
-  "purpose": "Upload images, videos, and generic files to R2 (preferred) or Supabase Storage (fallback), enforcing MIME type and size limits.",
+  "purpose": "Upload images, videos, and generic files directly to Cloudflare R2 via server-issued presigned URLs, enforcing MIME type and size limits. No Supabase Storage fallback.",
   "confidence": "verified",
-  "reviewed_hash": "d7bab3a48eb1",
+  "reviewed_hash": "f8c377c67bfd",
   "symbols": {
     "enqueueTranscode": {
       "purpose": "Fire-and-forget POST to transcode a just-uploaded video to H.264+faststart for cross-browser playback.",
@@ -24,20 +24,20 @@
       "purpose": "Strip non-safe chars from a filename, collapse repeated underscores, and truncate to 255 chars.",
       "confidence": "verified"
     },
-    "tryR2Upload": {
-      "purpose": "Attempt browser-to-R2 upload via server-issued presigned URL; returns null to signal Supabase fallback.",
-      "confidence": "verified"
-    },
     "uploadFile": {
-      "purpose": "Validate MIME type and size, then upload generic file (PDF, zip, audio, Office, etc.) to R2 or Supabase Storage.",
+      "purpose": "Validate MIME type and size, then upload a generic file (PDF, zip, audio, Office, etc.) to R2.",
       "confidence": "verified"
     },
     "uploadImage": {
-      "purpose": "Validate MIME type and size, then upload image to R2 or Supabase Storage.",
+      "purpose": "Validate MIME type and size, then upload an image to R2.",
+      "confidence": "verified"
+    },
+    "uploadToR2": {
+      "purpose": "Upload a file browser-to-R2 via a server-issued presigned URL; throws a user-facing message on any failure (no Supabase fallback). Maps 429 to a friendly rate-limit message.",
       "confidence": "verified"
     },
     "uploadVideo": {
-      "purpose": "Validate MIME type and size, upload video, and enqueue H.264 transcode for R2 uploads.",
+      "purpose": "Validate MIME type and size, upload a video to R2, and enqueue an H.264 transcode.",
       "confidence": "verified"
     }
   },
@@ -47,11 +47,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/media-upload.ts" language="ts" loc="272" blast_radius="high" current_hash="d7bab3a48eb1" review_status="verified">
+<file_context path="src/lib/media-upload.ts" language="ts" loc="201" blast_radius="high" current_hash="f8c377c67bfd" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Upload images, videos, and generic files to R2 (preferred) or Supabase Storage (fallback), enforcing MIME type and size limits.
+Upload images, videos, and generic files directly to Cloudflare R2 via server-issued presigned URLs, enforcing MIME type and size limits. No Supabase Storage fallback.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -60,13 +60,13 @@ Upload images, videos, and generic files to R2 (preferred) or Supabase Storage (
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] sanitizeFilename (line 38) — Strip non-safe chars from a filename, collapse repeated underscores, and truncate to 255 chars. [verified]
-- [fn] tryR2Upload (line 63) — Attempt browser-to-R2 upload via server-issued presigned URL; returns null to signal Supabase fallback. [verified]
-- [fn] enqueueTranscode (line 113) — Fire-and-forget POST to transcode a just-uploaded video to H.264+faststart for cross-browser playback. [verified]
-- [fn] uploadImage (line 134, exported) — Validate MIME type and size, then upload image to R2 or Supabase Storage. [verified]
-- [fn] uploadVideo (line 176, exported) — Validate MIME type and size, upload video, and enqueue H.264 transcode for R2 uploads. [verified]
-- [fn] uploadFile (line 223, exported) — Validate MIME type and size, then upload generic file (PDF, zip, audio, Office, etc.) to R2 or Supabase Storage. [verified]
-- [fn] isAllowedFileType (line 265, exported) — Return true if a MIME type is in the generic allowed-file set. [verified]
-- [fn] isAllowedImageType (line 269, exported) — Return true if a MIME type is in the allowed-image set. [verified]
+- [fn] uploadToR2 (line 64) — Upload a file browser-to-R2 via a server-issued presigned URL; throws a user-facing message on any failure (no Supabase fallback). Maps 429 to a friendly rate-limit message. [verified]
+- [fn] enqueueTranscode (line 124) — Fire-and-forget POST to transcode a just-uploaded video to H.264+faststart for cross-browser playback. [verified]
+- [fn] uploadImage (line 145, exported) — Validate MIME type and size, then upload an image to R2. [verified]
+- [fn] uploadVideo (line 160, exported) — Validate MIME type and size, upload a video to R2, and enqueue an H.264 transcode. [verified]
+- [fn] uploadFile (line 179, exported) — Validate MIME type and size, then upload a generic file (PDF, zip, audio, Office, etc.) to R2. [verified]
+- [fn] isAllowedFileType (line 194, exported) — Return true if a MIME type is in the generic allowed-file set. [verified]
+- [fn] isAllowedImageType (line 198, exported) — Return true if a MIME type is in the allowed-image set. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -106,18 +106,19 @@ Upload images, videos, and generic files to R2 (preferred) or Supabase Storage (
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- R2 is always attempted first; Supabase Storage is a transparent fallback — callers see the same UploadResult shape either way.
+- R2 is the ONLY upload path. There is no Supabase Storage fallback: `uploadToR2` throws a user-facing Error on every failure (not signed in, 429 rate limit, `configured:false`, or a failed PUT) and the three public fns propagate it. Callers must surface it (toast) rather than swallow it.
 - MIME type and size are validated before any network call; unsupported types or oversized files throw immediately.
 - sanitizeFilename is applied to every filename before it reaches storage, preventing path-traversal or special-char issues.
 - enqueueTranscode is fire-and-forget (errors swallowed); the upload URL is valid and returned immediately regardless.
-- Video uploads (R2 path only) automatically enqueue an H.264+faststart transcode for Android/iOS compatibility.
+- Video uploads automatically enqueue an H.264+faststart transcode for Android/iOS compatibility.
+- A 429 from `/api/v1/upload-url` (the per-user `uploadLimiter`) is mapped to a friendly "too many uploads" message — batch gallery uploads fire one presign request per file, so the limiter ceiling must stay well above realistic batch sizes.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 92–98: R2 PUT failure throws (non-null throw path inside tryR2Upload), but tryR2Upload is always called with `.catch(() => null)` in the three public upload fns — so a PUT 4xx/5xx is silently swallowed and falls through to Supabase. This means a misconfigured presigned URL silently degrades rather than surfacing the error.
-- Lines 146/188/235: R2 errors caught as null means a partial R2 write (file written, no publicUrl) would also silently fall back to a duplicate Supabase write.
+- `uploadToR2` throws on failure; do NOT reintroduce a `.catch(() => null)` + Supabase fallback. That fallback previously masked a per-user 429 as an admin-only failure (non-admins were rejected by the Supabase `media` bucket RLS while admins passed), producing a confusing "only admins can upload" bug with no visible error.
+- Error messages from `uploadToR2` are shown directly to users (toasts) — keep them human-readable, not raw HTTP dumps.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

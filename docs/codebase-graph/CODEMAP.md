@@ -155,7 +155,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - auth.ts — 90 LOC — requireAuth, requireAdmin
 - authorize.ts — 50 LOC — authorizeOwnership
 - error-handler.ts — 15 LOC — errorHandler
-- rate-limit.ts — 37 LOC — globalLimiter, formLimiter, exportLimiter, uploadLimiter
+- rate-limit.ts — 43 LOC — globalLimiter, formLimiter, exportLimiter, uploadLimiter
 - request-id.ts — 10 LOC — requestId
 - validate.ts — 19 LOC — validate
 
@@ -354,9 +354,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - CountdownEditor.tsx — 120 LOC — CountdownEditor
 - DetailsEditor.tsx — 157 LOC — DetailsEditor
 - DownloadsEditor.tsx — 182 LOC — DownloadsEditor
-- EnhancedGalleryEditor.tsx — 326 LOC — EnhancedGalleryEditor
+- EnhancedGalleryEditor.tsx — 341 LOC — EnhancedGalleryEditor
 - FormEditor.tsx — 407 LOC — FormEditor
-- GalleryEditor.tsx — 220 LOC — GalleryEditor
+- GalleryEditor.tsx — 235 LOC — GalleryEditor
 - HeroSectionEditor.tsx — 337 LOC — HeroSectionEditor
 - HighlightsEditor.tsx — 137 LOC — HighlightsEditor
 - HtmlBlockEditor.tsx — 83 LOC — HtmlBlockEditor
@@ -409,7 +409,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - KineticDecor.tsx — 88 LOC — KineticDecorBackground, KineticDecorRow
 - NavigationModeSelector.tsx — 315 LOC — NavigationModeSelectorProps, NavigationModeSelector
 - PanelSection.tsx — 102 LOC — panelHeadingClass, PanelDivisionHeading, panelDivisionClass, CollapsibleDivision, PanelSection
-- RichTextEditor.tsx — 500 LOC — RichTextEditor
+- RichTextEditor.tsx — 501 LOC — RichTextEditor
 - SectionBackgroundEditor.tsx — 240 LOC — SectionBackgroundEditor
 - VideoUpload.tsx — 115 LOC — VideoUpload
 
@@ -420,7 +420,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - ImageUpload.test.tsx 🧪 — 160 LOC — (no exports)
 - NavigationModeSelector.test.tsx 🧪 — 202 LOC — (no exports)
 - RichTextEditor.coverage.test.tsx 🧪 — 484 LOC — (no exports)
-- RichTextEditor.test.tsx 🧪 — 951 LOC — (no exports)
+- RichTextEditor.test.tsx 🧪 — 952 LOC — (no exports)
 - SectionBackgroundEditor.test.tsx 🧪 — 169 LOC — (no exports)
 - VideoUpload.test.tsx 🧪 — 161 LOC — (no exports)
 
@@ -687,7 +687,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - full-page-transfer.ts — 204 LOC — FULL_PAGE_EXPORT_KIND, FullPageExportPayload, FullPageImportResult, exportFullPageToJson, convertFullPage
 - logger.ts — 31 LOC — logger
 - markdown.ts — 36 LOC — parseSimpleMarkdown
-- media-upload.ts — 272 LOC — UploadResult, uploadImage, uploadVideo, uploadFile, isAllowedFileType, isAllowedImageType
+- media-upload.ts — 201 LOC — UploadResult, uploadImage, uploadVideo, uploadFile, isAllowedFileType, isAllowedImageType
 - meta-pixel.ts — 115 LOC — getMetaPixelId, isMetaPixelConfigured, getMetaPixel, applyMetaPixelConsent, trackMetaPixelEvent
 - sanitize.ts — 92 LOC — ALLOWED_IFRAME_HOSTS, sanitizeStrict, sanitizePermissive, sanitizeEmbed
 - section-layout-matrix.ts — 156 LOC — CARD_GRID_COLUMNS, getCardGridColumns, isCardGridLayout, getCardSpan, supportsCardSpan, ALLOWED_LAYOUTS, isSpacerSection, ALL_LAYOUTS, isLayoutAllowed, getAllowedLayouts, +1 more
@@ -706,7 +706,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - full-page-transfer.test.ts 🧪 — 167 LOC — (no exports)
 - logger.test.ts 🧪 — 103 LOC — (no exports)
 - markdown.test.ts 🧪 — 37 LOC — (no exports)
-- media-upload.test.ts 🧪 — 428 LOC — (no exports)
+- media-upload.test.ts 🧪 — 371 LOC — (no exports)
 - meta-pixel.test.ts 🧪 — 122 LOC — (no exports)
 - rich-text.test.ts 🧪 — 49 LOC — (no exports)
 - sanitize.test.ts 🧪 — 102 LOC — (no exports)
