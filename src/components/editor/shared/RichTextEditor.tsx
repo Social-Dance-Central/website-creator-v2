@@ -9,6 +9,7 @@ import Image from "@tiptap/extension-image";
 import { Extension, mergeAttributes } from "@tiptap/core";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { MAX_IMAGE_UPLOAD_SIZE } from "@/constants/limits";
 import {
   Bold, Italic, Underline as UnderlineIcon, Strikethrough, AlignLeft, AlignCenter, AlignRight, AlignJustify,
   List, ListOrdered, IndentIncrease, IndentDecrease, Link as LinkIcon,
@@ -290,8 +291,8 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
       event.target.value = "";
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("Image must be less than 5MB");
+    if (file.size > MAX_IMAGE_UPLOAD_SIZE) {
+      toast.error(`Image must be less than ${String(MAX_IMAGE_UPLOAD_SIZE / 1024 / 1024)}MB`);
       event.target.value = "";
       return;
     }
@@ -302,8 +303,8 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
       const result = await uploadImage(file, pageId ?? "shared");
       editor.chain().focus().setImage({ src: result.url }).run();
       toast.success("Image uploaded");
-    } catch {
-      toast.error("Failed to upload image");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to upload image");
     } finally {
       setUploading(false);
       event.target.value = "";

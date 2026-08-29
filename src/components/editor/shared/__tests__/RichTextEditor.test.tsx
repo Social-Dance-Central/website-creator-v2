@@ -823,7 +823,7 @@ describe("RichTextEditor component", () => {
     });
   });
 
-  it("image upload: shows error toast when file exceeds 5MB", async () => {
+  it("image upload: shows error toast when file exceeds the max image size", async () => {
     const { toast } = await import("sonner");
     render(
       <RichTextEditor content="<p>upload</p>" onChange={vi.fn()} />,
@@ -901,7 +901,8 @@ describe("RichTextEditor component", () => {
     });
 
     await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledWith("Failed to upload image");
+      // The real error message is surfaced to the user (not a generic string).
+      expect(toast.error).toHaveBeenCalledWith("network error");
     });
   });
 

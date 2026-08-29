@@ -62,9 +62,6 @@ Expose a structured console logger that gates debug output to DEV mode and forma
 - <- src/lib/backup.ts::getLatestBackup (calls, medium)
 - <- src/lib/backup.ts::saveBackup (calls, medium)
 - <- src/lib/media-upload.ts::enqueueTranscode (calls, medium)
-- <- src/lib/media-upload.ts::uploadFile (calls, medium)
-- <- src/lib/media-upload.ts::uploadImage (calls, medium)
-- <- src/lib/media-upload.ts::uploadVideo (calls, medium)
 - <- src/lib/supabase/queries.ts::addCollaborator (calls, medium)
 - <- src/lib/supabase/queries.ts::createPage (calls, medium)
 - <- src/lib/supabase/queries.ts::deleteBlogPost (calls, medium)
@@ -88,7 +85,8 @@ Expose a structured console logger that gates debug output to DEV mode and forma
 - <- src/components/public/SectionDivider.tsx (imports, medium)
 - <- src/hooks/editor/use-page-crud.ts (imports, medium)
 - <- src/lib/backup.ts (imports, medium)
-- …and 2 more — query the graph parts for the full list
+- <- src/lib/media-upload.ts (imports, medium)
+- <- src/lib/supabase/queries.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

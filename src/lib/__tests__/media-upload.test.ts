@@ -103,20 +103,13 @@ describe("isAllowedFileType", () => {
 // Upload functions — mock supabase client and fetch
 // ---------------------------------------------------------------------------
 
-// Supabase storage stub
-const storageUpload = vi.fn();
-const storageGetPublicUrl = vi.fn();
-const storageFromStub = vi.fn(() => ({
-  upload: storageUpload,
-  getPublicUrl: storageGetPublicUrl,
-}));
-
+// Uploads go browser → R2 only (no Supabase Storage fallback). We only need
+// the auth session for the bearer token.
 const getSession = vi.fn();
 
 vi.mock("@/lib/supabase/client", () => ({
   getSupabaseClient: () => ({
     auth: { getSession },
-    storage: { from: storageFromStub },
   }),
 }));
 
@@ -160,13 +153,6 @@ function mockR2Put(ok = true, status = 200) {
   fetchMock.mockResolvedValueOnce({ ok, status });
 }
 
-function mockSupabaseUpload(error: null | { message: string } = null) {
-  storageUpload.mockResolvedValueOnce({ error });
-  storageGetPublicUrl.mockReturnValueOnce({
-    data: { publicUrl: "https://storage.example.com/media/path/file.jpg" },
-  });
-}
-
 // ---------------------------------------------------------------------------
 // uploadImage
 // ---------------------------------------------------------------------------
@@ -182,7 +168,7 @@ describe("uploadImage", () => {
     await expect(uploadImage(file, "pages/p1")).rejects.toThrow(/File too large/);
   });
 
-  it("uses R2 when a presigned URL is available", async () => {
+  it("uploads to R2 when a presigned URL is available", async () => {
     mockToken();
     mockUploadUrlResponse({
       configured: true,
@@ -196,54 +182,37 @@ describe("uploadImage", () => {
 
     expect(result.url).toBe("https://cdn.example.com/file.jpg");
     expect(result.filename).toBe("photo.jpg");
-    // Supabase storage should not be touched
-    expect(storageUpload).not.toHaveBeenCalled();
   });
 
-  it("falls back to Supabase storage when no auth token exists", async () => {
+  it("throws when no auth token exists", async () => {
     mockNoToken();
-    mockSupabaseUpload(null);
 
     const file = makeFile("photo.png", "image/png");
-    const result = await uploadImage(file, "pages/p1");
-
-    expect(storageUpload).toHaveBeenCalledWith(
-      expect.stringContaining("photo.png"),
-      file,
-      expect.objectContaining({ contentType: "image/png", upsert: true }),
-    );
-    expect(result.url).toBe("https://storage.example.com/media/path/file.jpg");
+    await expect(uploadImage(file, "pages/p1")).rejects.toThrow(/signed in/);
   });
 
-  it("falls back to Supabase when the upload-url endpoint returns a non-ok response", async () => {
+  it("throws when the upload-url endpoint returns a non-ok response", async () => {
     mockToken();
-    fetchMock.mockResolvedValueOnce({ ok: false });
-    mockSupabaseUpload(null);
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 500 });
 
     const file = makeFile("photo.gif", "image/gif");
-    const result = await uploadImage(file, "pages/p1");
-
-    expect(storageUpload).toHaveBeenCalled();
-    expect(result.filename).toBe("photo.gif");
+    await expect(uploadImage(file, "pages/p1")).rejects.toThrow(/Could not start upload/);
   });
 
-  it("falls back to Supabase when configured=false in the upload-url response", async () => {
+  it("throws a friendly message when rate limited (429)", async () => {
     mockToken();
-    mockUploadUrlResponse({ configured: false });
-    mockSupabaseUpload(null);
-
-    const file = makeFile("photo.webp", "image/webp");
-    await uploadImage(file, "pages/p1");
-
-    expect(storageUpload).toHaveBeenCalled();
-  });
-
-  it("throws when Supabase storage upload errors", async () => {
-    mockNoToken();
-    mockSupabaseUpload({ message: "quota exceeded" });
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 429 });
 
     const file = makeFile("photo.jpg", "image/jpeg");
-    await expect(uploadImage(file, "pages/p1")).rejects.toThrow(/quota exceeded/);
+    await expect(uploadImage(file, "pages/p1")).rejects.toThrow(/Too many uploads/);
+  });
+
+  it("throws when configured=false in the upload-url response", async () => {
+    mockToken();
+    mockUploadUrlResponse({ configured: false });
+
+    const file = makeFile("photo.webp", "image/webp");
+    await expect(uploadImage(file, "pages/p1")).rejects.toThrow(/not configured/);
   });
 
   it("throws when the R2 PUT request fails", async () => {
@@ -256,18 +225,17 @@ describe("uploadImage", () => {
     mockR2Put(false, 403);
 
     const file = makeFile("photo.svg", "image/svg+xml");
-    // tryR2Upload throws; uploadImage catches it and falls back to Supabase
-    // The .catch(() => null) in uploadImage swallows the throw so Supabase is tried.
-    // Confirm Supabase is called as fallback.
-    mockSupabaseUpload(null);
-    const result = await uploadImage(file, "pages/p1");
-    expect(storageUpload).toHaveBeenCalled();
-    expect(result).toBeDefined();
+    await expect(uploadImage(file, "pages/p1")).rejects.toThrow(/Upload failed \(HTTP 403\)/);
   });
 
   it("sanitizes special characters in the filename", async () => {
-    mockNoToken();
-    mockSupabaseUpload(null);
+    mockToken();
+    mockUploadUrlResponse({
+      configured: true,
+      uploadUrl: "https://r2.example.com/put",
+      publicUrl: "https://cdn.example.com/file.jpg",
+    });
+    mockR2Put(true);
 
     // "my photo (1).jpg" → spaces and parentheses each become "_", consecutive
     // underscores are collapsed to one → "my_photo_1_.jpg"
@@ -275,11 +243,9 @@ describe("uploadImage", () => {
     const result = await uploadImage(file, "pages/p1");
 
     expect(result.filename).toBe("my_photo_1_.jpg");
-    expect(storageUpload).toHaveBeenCalledWith(
-      expect.stringContaining("my_photo_1_.jpg"),
-      expect.anything(),
-      expect.anything(),
-    );
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const body = JSON.parse(init.body as string) as { filename: string };
+    expect(body.filename).toBe("my_photo_1_.jpg");
   });
 });
 
@@ -311,30 +277,26 @@ describe("uploadVideo", () => {
     const result = await uploadVideo(file, "pages/p1");
 
     expect(result.url).toBe("https://cdn.example.com/vid.mp4");
-    expect(storageUpload).not.toHaveBeenCalled();
   });
 
-  it("falls back to Supabase for video when no token", async () => {
+  it("throws for video when no token", async () => {
     mockNoToken();
-    mockSupabaseUpload(null);
 
     const file = makeFile("clip.webm", "video/webm");
-    const result = await uploadVideo(file, "pages/p1");
-
-    expect(storageUpload).toHaveBeenCalledWith(
-      expect.stringContaining("clip.webm"),
-      file,
-      expect.objectContaining({ contentType: "video/webm" }),
-    );
-    expect(result).toBeDefined();
+    await expect(uploadVideo(file, "pages/p1")).rejects.toThrow(/signed in/);
   });
 
-  it("throws when Supabase video upload errors", async () => {
-    mockNoToken();
-    mockSupabaseUpload({ message: "storage full" });
+  it("throws when the R2 PUT fails for video", async () => {
+    mockToken();
+    mockUploadUrlResponse({
+      configured: true,
+      uploadUrl: "https://r2.example.com/vid",
+      publicUrl: "https://cdn.example.com/vid.mp4",
+    });
+    mockR2Put(false, 500);
 
     const file = makeFile("clip.mp4", "video/mp4");
-    await expect(uploadVideo(file, "pages/p1")).rejects.toThrow(/storage full/);
+    await expect(uploadVideo(file, "pages/p1")).rejects.toThrow(/Upload failed \(HTTP 500\)/);
   });
 });
 
@@ -366,40 +328,22 @@ describe("uploadFile", () => {
     const result = await uploadFile(file, "pages/p1");
 
     expect(result.url).toBe("https://cdn.example.com/doc.pdf");
-    expect(storageUpload).not.toHaveBeenCalled();
   });
 
-  it("falls back to Supabase for generic files when no token", async () => {
+  it("throws for generic files when no token", async () => {
     mockNoToken();
-    mockSupabaseUpload(null);
 
     const file = makeFile("data.csv", "text/csv");
-    const result = await uploadFile(file, "pages/p1");
-
-    expect(storageUpload).toHaveBeenCalledWith(
-      expect.stringContaining("data.csv"),
-      file,
-      expect.objectContaining({ contentType: "text/csv" }),
-    );
-    expect(result).toBeDefined();
-  });
-
-  it("throws when Supabase file upload errors", async () => {
-    mockNoToken();
-    mockSupabaseUpload({ message: "unauthorized" });
-
-    const file = makeFile("doc.pdf", "application/pdf");
-    await expect(uploadFile(file, "pages/p1")).rejects.toThrow(/unauthorized/);
+    await expect(uploadFile(file, "pages/p1")).rejects.toThrow(/signed in/);
   });
 
   it("sends Authorization header with Bearer token to upload-url endpoint", async () => {
     mockToken("my-access-token");
-    // Return unconfigured so it falls back to Supabase (we only care about the fetch call)
+    // Unconfigured response → uploadToR2 throws, but the fetch call is still made first.
     mockUploadUrlResponse({ configured: false });
-    mockSupabaseUpload(null);
 
     const file = makeFile("sheet.csv", "text/csv");
-    await uploadFile(file, "pages/p1");
+    await expect(uploadFile(file, "pages/p1")).rejects.toThrow(/not configured/);
 
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/v1/upload-url",
@@ -414,10 +358,9 @@ describe("uploadFile", () => {
   it("sends the correct content-type and path in the upload-url request body", async () => {
     mockToken();
     mockUploadUrlResponse({ configured: false });
-    mockSupabaseUpload(null);
 
     const file = makeFile("archive.zip", "application/zip");
-    await uploadFile(file, "pages/p1/files");
+    await expect(uploadFile(file, "pages/p1/files")).rejects.toThrow(/not configured/);
 
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     const body = JSON.parse(init.body as string) as { path: string; contentType: string };

@@ -6,7 +6,7 @@
   "path": "server/web/middleware/rate-limit.ts",
   "purpose": "Export four express-rate-limit middleware instances (global, form, export, upload) with distinct windows and per-user or per-IP keying.",
   "confidence": "verified",
-  "reviewed_hash": "2cc32565bc2b",
+  "reviewed_hash": "1cc4f7813b26",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/rate-limit.ts" language="ts" loc="37" blast_radius="high" current_hash="2cc32565bc2b" review_status="verified">
+<file_context path="server/web/middleware/rate-limit.ts" language="ts" loc="43" blast_radius="high" current_hash="1cc4f7813b26" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

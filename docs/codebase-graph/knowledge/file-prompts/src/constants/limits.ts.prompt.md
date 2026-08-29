@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/limits.ts" language="ts" loc="14" blast_radius="medium" current_hash="0ae1aa46da03" review_status="verified">
+<file_context path="src/constants/limits.ts" language="ts" loc="14" blast_radius="high" current_hash="0ae1aa46da03" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -92,6 +92,7 @@ Declare numeric limits and timing constants (undo depth, upload sizes, debounces
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/shared/RichTextEditor.tsx (imports, medium)
 - <- src/constants/index.ts (imports, medium)
 - <- src/lib/backup.ts (imports, medium)
 - <- src/lib/media-upload.ts (imports, medium)

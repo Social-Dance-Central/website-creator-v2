@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/GalleryEditor.tsx",
   "purpose": "Render the editor panel for basic gallery sections, managing an ordered image list with alt text and captions via file upload or URL.",
   "confidence": "verified",
-  "reviewed_hash": "71be44675d5e",
+  "reviewed_hash": "892b1f9c2a03",
   "symbols": {
     "GalleryEditor": {
       "purpose": "Default-exported editor component for the gallery section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/GalleryEditor.tsx" language="tsx" loc="220" blast_radius="medium" current_hash="71be44675d5e" review_status="verified">
+<file_context path="src/components/editor/section-editors/GalleryEditor.tsx" language="tsx" loc="235" blast_radius="medium" current_hash="892b1f9c2a03" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,8 @@ Render the editor panel for basic gallery sections, managing an ordered image li
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] normalizeImages (line 23) — Coerces legacy string-URL array items into GalleryImage objects. [verified]
-- [fn] GalleryEditor (line 31, exported) — Default-exported editor component for the gallery section type. [verified]
+- [fn] normalizeImages (line 24) — Coerces legacy string-URL array items into GalleryImage objects. [verified]
+- [fn] GalleryEditor (line 32, exported) — Default-exported editor component for the gallery section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
