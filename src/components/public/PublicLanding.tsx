@@ -480,8 +480,11 @@ export function PublicLanding({
         onPreviewNavigate={onPreviewNavigate}
       />
 
-      {/* Consent UI ships only when a tracker does — no tracker, nothing to consent to. */}
-      {(page.posthog_enabled === true || page.meta_pixel_enabled === true) &&
+      {/* Consent UI ships only when a tracker does — no tracker, nothing to consent to — and
+          never in the editor preview: no real tracker runs there, and mounting the consent
+          dialog in the live-preview tree makes it re-render on every edit for no benefit. */}
+      {!isPreview &&
+        (page.posthog_enabled === true || page.meta_pixel_enabled === true) &&
         page.cookie_consent_enabled !== false && (
         <>
           <CookieConsent
@@ -490,6 +493,8 @@ export function PublicLanding({
             effectiveColorBorder={toCSS(colors.border)}
             effectiveColorText={toCSS(colors.text)}
             effectiveColorSecondaryText={toCSS(colors.secondaryText)}
+            effectiveColorButtonText={toCSS(colors.buttonText)}
+            footerTextOverride={page.color_footer_text}
             privacyPolicyUrl={page.privacy_policy_url}
             analyticsEnabled={page.posthog_enabled === true}
             marketingEnabled={page.meta_pixel_enabled === true}

@@ -6,7 +6,7 @@
   "path": "src/hooks/public/__tests__/use-public-language.test.ts",
   "purpose": "Test usePublicLanguage: initial language resolution (forcedLanguage, URL param, localStorage, default), setLanguage with URL/storage side-effects, getTranslatedValue/Section/Page helpers, and popstate handling.",
   "confidence": "verified",
-  "reviewed_hash": "b364f2de6bf2",
+  "reviewed_hash": "2233778ebe30",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/__tests__/use-public-language.test.ts" language="ts" loc="319" blast_radius="low" current_hash="b364f2de6bf2" review_status="verified" template="light">
+<file_context path="src/hooks/public/__tests__/use-public-language.test.ts" language="ts" loc="347" blast_radius="low" current_hash="2233778ebe30" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

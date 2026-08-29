@@ -112,6 +112,34 @@ describe("usePublicLanguage — enabledLanguages / hasMultipleLanguages", () => 
     );
     expect(result.current.enabledLanguages).toEqual(["en"]);
   });
+
+  it("falls back to the page's OWN default language (not 'en') when enabled_languages is unset", () => {
+    const { result } = renderHook(() =>
+      usePublicLanguage({
+        page: makePage({
+          default_language: "es",
+          enabled_languages: undefined as unknown as string[],
+        }),
+      }),
+    );
+    expect(result.current.enabledLanguages).toEqual(["es"]);
+  });
+});
+
+describe("usePublicLanguage — default language wins over browser for single-language sites", () => {
+  it("resolves currentLanguage to the Spanish default even when the browser is English", () => {
+    // jsdom reports an English navigator; a Spanish-only site (enabled_languages unset) must not
+    // let browser detection override its default — this is the deployed-site 'cookies in English' bug.
+    const { result } = renderHook(() =>
+      usePublicLanguage({
+        page: makePage({
+          default_language: "es",
+          enabled_languages: undefined as unknown as string[],
+        }),
+      }),
+    );
+    expect(result.current.currentLanguage).toBe("es");
+  });
 });
 
 describe("usePublicLanguage — setLanguage", () => {

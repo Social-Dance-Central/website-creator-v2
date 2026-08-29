@@ -6,7 +6,7 @@
   "path": "src/components/public/CookieConsent.tsx",
   "purpose": "Render a footer-triggered cookie preferences dialog that persists analytics/marketing choices to localStorage under the key 'cookie_preferences'.",
   "confidence": "inferred",
-  "reviewed_hash": "33881ebee0ac",
+  "reviewed_hash": "81230c440b25",
   "symbols": {
     "CookieConsent": {
       "purpose": "Public cookie consent dialog: reads/writes cookiePrefsSchema-validated JSON from localStorage key 'cookie_preferences' via getStorageItem/setStorageItem; essential cookies are always true and non-toggleable; Cancel reverts in-flight changes to the last saved state.",
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CookieConsent.tsx" language="tsx" loc="206" blast_radius="high" current_hash="33881ebee0ac" review_status="verified">
+<file_context path="src/components/public/CookieConsent.tsx" language="tsx" loc="230" blast_radius="high" current_hash="81230c440b25" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -38,7 +38,7 @@ Render a footer-triggered cookie preferences dialog that persists analytics/mark
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] CookieConsent (line 46, exported) — Public cookie consent dialog: reads/writes cookiePrefsSchema-validated JSON from localStorage key 'cookie_preferences' via getStorageItem/setStorageItem; essential cookies are always true and non-toggleable; Cancel reverts in-flight changes to the last saved state. [verified]
+- [fn] CookieConsent (line 52, exported) — Public cookie consent dialog: reads/writes cookiePrefsSchema-validated JSON from localStorage key 'cookie_preferences' via getStorageItem/setStorageItem; essential cookies are always true and non-toggleable; Cancel reverts in-flight changes to the last saved state. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -56,6 +56,7 @@ Render a footer-triggered cookie preferences dialog that persists analytics/mark
 - -> src/lib/cookie-consent.ts::getCookiePreferences (calls, medium)
 - -> src/lib/cookie-consent.ts::saveCookiePreferences (calls, medium)
 - -> src/lib/meta-pixel.ts::applyMetaPixelConsent (calls, medium)
+- -> src/lib/public/color-contrast.ts::resolveFooterTextColors (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
@@ -63,6 +64,7 @@ Render a footer-triggered cookie preferences dialog that persists analytics/mark
 - -> src/components/ui/switch.tsx (imports, medium)
 - -> src/lib/cookie-consent.ts (imports, medium)
 - -> src/lib/meta-pixel.ts (imports, medium)
+- -> src/lib/public/color-contrast.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -97,12 +99,14 @@ Render a footer-triggered cookie preferences dialog that persists analytics/mark
 - `handleSave` always writes `essential: true` regardless of UI state.
 - The localStorage key is `"cookie_preferences"` (constant `STORAGE_KEY`); changing it would orphan existing user consent records.
 - Stored JSON is validated against `cookiePrefsSchema` on read; malformed data is silently treated as absent (no prefs set).
+- The dialog surface is `effectiveColorFooterBg`, so its title/labels/description/link colors MUST come from `resolveFooterTextColors` (src/lib/public/color-contrast.ts) — the same helper the footer + CookieBanner use — not the raw `effectiveColorText`/`effectiveColorSecondaryText` tokens, which read low-contrast on the common dark-footer theme (the greyed-out "Manage Cookies" popup). The trigger button is intentionally left on `effectiveColorSecondaryText` because it renders after the footer on the page background, not on the footer surface.
+- The primary "Save Preferences" button sits on `effectiveColorPrimary`, so its label MUST use the dedicated `effectiveColorButtonText` token (fed from `colors.buttonText`) — never `effectiveColorText`, mirroring the CookieBanner Accept-all button.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 51–57: prefs are loaded from localStorage in `useEffect` on mount. In SSR or pre-render contexts `localStorage` is unavailable — `getStorageItem` must handle that gracefully (check its implementation before using this component server-side).
+- Prefs are re-read from localStorage in a `useEffect` keyed on `isOpen` — every time the dialog OPENS, not just on mount. This keeps it in sync with the banner's "Accept all" (which writes prefs while this dialog is mounted-but-closed); a mount-only read would show stale unchecked toggles. In SSR / pre-render contexts `localStorage` is unavailable — `getStorageItem` must handle that gracefully.
 - Lines 70–80: `handleCancel` reads localStorage again to revert state. If `setStorageItem` failed silently on a previous save, Cancel will revert to stale data rather than the user's intended state.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
@@ -112,7 +116,7 @@ Render a footer-triggered cookie preferences dialog that persists analytics/mark
 - src/components/public/__tests__/CookieConsent.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-NO TESTS COVER THIS FILE. Manual verification: open any public page footer, click "Manage Cookies", toggle analytics/marketing, Save — confirm `cookie_preferences` key appears in `localStorage` with correct shape. Cancel without saving — confirm toggles revert. Refresh page — confirm saved choices are restored.
+Covered by `__tests__/CookieConsent.test.tsx` (categories, save/PostHog consent, reload-on-open sync with the banner, theming/contrast, Save-button token). Manual verification: open any public page footer, click "Manage Cookies", toggle analytics/marketing, Save — confirm `cookie_preferences` key appears in `localStorage` with correct shape. Cancel without saving — confirm toggles revert. On the exported site, click "Accept all" in the first-visit banner, then open "Manage Cookies" — confirm the toggles reflect the accepted state.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

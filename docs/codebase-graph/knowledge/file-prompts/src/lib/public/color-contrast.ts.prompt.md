@@ -6,7 +6,7 @@
   "path": "src/lib/public/color-contrast.ts",
   "purpose": "Shared auto-contrast helpers for surfaces that sit on the footer background (the footer and the cookie consent banner): isDarkColor() judges a resolved CSS color's luminance, and resolveFooterTextColors() derives heading/body/link/icon colors from an explicit override, else auto-contrast vs the background, else theme tokens — one source of truth so footer and banner can't drift.",
   "confidence": "verified",
-  "reviewed_hash": "b1452788021d",
+  "reviewed_hash": "9f2fe8008766",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/color-contrast.ts" language="ts" loc="76" blast_radius="medium" current_hash="b1452788021d" review_status="verified">
+<file_context path="src/lib/public/color-contrast.ts" language="ts" loc="76" blast_radius="medium" current_hash="9f2fe8008766" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -41,8 +41,10 @@ Shared auto-contrast helpers for surfaces that sit on the footer background (the
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
+- <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - <- src/components/public/FooterSection.tsx::FooterSection (calls, medium)
 - <- src/components/public/CookieBanner.tsx (imports, medium)
+- <- src/components/public/CookieConsent.tsx (imports, medium)
 - <- src/components/public/FooterSection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

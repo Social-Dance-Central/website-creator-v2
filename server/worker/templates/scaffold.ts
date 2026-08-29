@@ -923,6 +923,7 @@ import { BlogIndexContent } from "@/components/public/blog/BlogIndexContent";
 import { NavigationHeader } from "@/components/public/navigation/NavigationHeader";
 import { FooterSection } from "@/components/public/FooterSection";
 import { CookieConsent } from "@/components/public/CookieConsent";
+import { PublicLanguageProvider } from "@/components/public/PublicLanguageContext";
 import { toCSS } from "@/lib/colors";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { useStyleSettings } from "@/hooks/public/use-style-settings";
@@ -981,16 +982,20 @@ export default function Blog() {
         fontHeading={styles.fontHeading}
       />
       {((pageData as any).posthog_enabled === true || (pageData as any).meta_pixel_enabled === true) && (pageData as any).cookie_consent_enabled !== false && (
-        <CookieConsent
-          effectiveColorPrimary={toCSS(colors.primary)}
-          effectiveColorFooterBg={toCSS(colors.footerBg)}
-          effectiveColorBorder={toCSS(colors.border)}
-          effectiveColorText={toCSS(colors.text)}
-          effectiveColorSecondaryText={toCSS(colors.secondaryText)}
-          privacyPolicyUrl={(pageData as any).privacy_policy_url}
-          analyticsEnabled={(pageData as any).posthog_enabled === true}
-          marketingEnabled={(pageData as any).meta_pixel_enabled === true}
-        />
+        <PublicLanguageProvider value={(pageData as any).default_language || "en"}>
+          <CookieConsent
+            effectiveColorPrimary={toCSS(colors.primary)}
+            effectiveColorFooterBg={toCSS(colors.footerBg)}
+            effectiveColorBorder={toCSS(colors.border)}
+            effectiveColorText={toCSS(colors.text)}
+            effectiveColorSecondaryText={toCSS(colors.secondaryText)}
+            effectiveColorButtonText={toCSS(colors.buttonText)}
+            footerTextOverride={(pageData as any).color_footer_text}
+            privacyPolicyUrl={(pageData as any).privacy_policy_url}
+            analyticsEnabled={(pageData as any).posthog_enabled === true}
+            marketingEnabled={(pageData as any).meta_pixel_enabled === true}
+          />
+        </PublicLanguageProvider>
       )}
     </div>
   );
@@ -1004,6 +1009,7 @@ import { BlogPostContent } from "@/components/public/blog/BlogPostContent";
 import { NavigationHeader } from "@/components/public/navigation/NavigationHeader";
 import { FooterSection } from "@/components/public/FooterSection";
 import { CookieConsent } from "@/components/public/CookieConsent";
+import { PublicLanguageProvider } from "@/components/public/PublicLanguageContext";
 import { BottomCTA } from "@/components/public/BottomCTA";
 import { FloatingCTA } from "@/components/public/FloatingCTA";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
@@ -1163,16 +1169,20 @@ export default function BlogPost() {
         fontHeading={styles.fontHeading}
       />
       {((pageData as any).posthog_enabled === true || (pageData as any).meta_pixel_enabled === true) && (pageData as any).cookie_consent_enabled !== false && (
-        <CookieConsent
-          effectiveColorPrimary={toCSS(colors.primary)}
-          effectiveColorFooterBg={toCSS(colors.footerBg)}
-          effectiveColorBorder={toCSS(colors.border)}
-          effectiveColorText={toCSS(colors.text)}
-          effectiveColorSecondaryText={toCSS(colors.secondaryText)}
-          privacyPolicyUrl={(pageData as any).privacy_policy_url}
-          analyticsEnabled={(pageData as any).posthog_enabled === true}
-          marketingEnabled={(pageData as any).meta_pixel_enabled === true}
-        />
+        <PublicLanguageProvider value={(pageData as any).default_language || "en"}>
+          <CookieConsent
+            effectiveColorPrimary={toCSS(colors.primary)}
+            effectiveColorFooterBg={toCSS(colors.footerBg)}
+            effectiveColorBorder={toCSS(colors.border)}
+            effectiveColorText={toCSS(colors.text)}
+            effectiveColorSecondaryText={toCSS(colors.secondaryText)}
+            effectiveColorButtonText={toCSS(colors.buttonText)}
+            footerTextOverride={(pageData as any).color_footer_text}
+            privacyPolicyUrl={(pageData as any).privacy_policy_url}
+            analyticsEnabled={(pageData as any).posthog_enabled === true}
+            marketingEnabled={(pageData as any).meta_pixel_enabled === true}
+          />
+        </PublicLanguageProvider>
       )}
     </div>
   );

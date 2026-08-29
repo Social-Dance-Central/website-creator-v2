@@ -71,8 +71,16 @@ const storeLanguage = (lang: string): void => {
 };
 
 export const usePublicLanguage = ({ page, forcedLanguage }: UsePublicLanguageOptions): UsePublicLanguageReturn => {
-  const enabledLanguages = useMemo(() => page?.enabled_languages || ["en"], [page?.enabled_languages]);
   const defaultLanguage = page?.default_language || "en";
+  // When a page has no explicit enabled_languages, fall back to its OWN default language — not a
+  // hardcoded "en". Otherwise a Spanish-only site (default_language "es", enabled_languages unset)
+  // would resolve enabledLanguages to ["en"], and browser-language detection would then match an
+  // English browser to "en" and render all UI chrome (cookie banner, badges…) in English despite
+  // the site being Spanish.
+  const enabledLanguages = useMemo(
+    () => (page?.enabled_languages?.length ? page.enabled_languages : [defaultLanguage]),
+    [page?.enabled_languages, defaultLanguage],
+  );
   const hasMultipleLanguages = enabledLanguages.length > 1;
 
   const getInitialLanguage = (): string => {

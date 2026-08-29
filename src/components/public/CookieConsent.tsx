@@ -19,6 +19,7 @@ import {
 import { applyMetaPixelConsent } from "@/lib/meta-pixel";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { t } from "@/lib/public/ui-strings";
+import { resolveFooterTextColors } from "@/lib/public/color-contrast";
 import {
   Dialog,
   DialogContent,
@@ -35,6 +36,11 @@ interface CookieConsentProps {
   effectiveColorBorder: string;
   effectiveColorText: string;
   effectiveColorSecondaryText: string;
+  /** Text color for the primary "Save Preferences" button — the dedicated button-text token
+   * (mirrors CTA buttons), so it stays readable on the primary background. */
+  effectiveColorButtonText: string;
+  /** Explicit owner-chosen footer text color (`page.color_footer_text`); mirrors the footer. */
+  footerTextOverride?: string;
   /** Optional link to the site's privacy / cookie policy, shown inside the dialog. */
   privacyPolicyUrl?: string;
   /** Whether the Analytics (PostHog) category applies to this site. Hidden when false. */
@@ -49,6 +55,8 @@ export function CookieConsent({
   effectiveColorBorder,
   effectiveColorText,
   effectiveColorSecondaryText,
+  effectiveColorButtonText,
+  footerTextOverride,
   privacyPolicyUrl,
   analyticsEnabled = true,
   marketingEnabled = true,
@@ -58,13 +66,16 @@ export function CookieConsent({
   const [marketing, setMarketing] = useState(false);
   const lang = usePublicLanguageCode();
 
+  // Re-read persisted consent every time the dialog OPENS (not just on mount): the banner's
+  // "Accept all" writes to localStorage while this dialog is already mounted-but-closed, so a
+  // mount-only read leaves the toggles showing stale "unchecked" when the visitor later opens
+  // "Manage Cookies". Reloading on open keeps the dialog in sync with the banner's decision.
   useEffect(() => {
+    if (!isOpen) return;
     const saved = getCookiePreferences();
-    if (saved) {
-      setAnalytics(saved.analytics);
-      setMarketing(saved.marketing);
-    }
-  }, []);
+    setAnalytics(saved?.analytics ?? false);
+    setMarketing(saved?.marketing ?? false);
+  }, [isOpen]);
 
   const handleSave = () => {
     const prefs: CookiePreferences = {
@@ -118,6 +129,19 @@ export function CookieConsent({
     },
   ].filter((cat) => cat.show);
 
+  // The dialog surface is `effectiveColorFooterBg`, so its text/accent colors must be
+  // derived the same way the footer does (auto-contrast on dark backgrounds, explicit
+  // override wins) — otherwise the grey `text`/`secondaryText` tokens read low-contrast
+  // on the common dark-footer theme (the "Manage Cookies" popup looked greyed-out).
+  const { heading, body: bodyColor, link: linkColor } = resolveFooterTextColors({
+    footerBg: effectiveColorFooterBg,
+    override: footerTextOverride,
+    text: effectiveColorText,
+    secondaryText: effectiveColorSecondaryText,
+    link: effectiveColorPrimary,
+    primary: effectiveColorPrimary,
+  });
+
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger
@@ -136,7 +160,7 @@ export function CookieConsent({
         style={{ backgroundColor: effectiveColorFooterBg, borderColor: effectiveColorBorder }}
       >
         <DialogHeader>
-          <DialogTitle style={{ color: effectiveColorText }}>
+          <DialogTitle style={{ color: heading }}>
             {t("cookiePreferences", lang)}
           </DialogTitle>
         </DialogHeader>
@@ -152,7 +176,7 @@ export function CookieConsent({
               }}
             >
               <div className="flex items-center justify-between mb-1">
-                <span className="font-medium" style={{ color: effectiveColorText }}>
+                <span className="font-medium" style={{ color: heading }}>
                   {cat.label}
                 </span>
                 <Switch
@@ -162,7 +186,7 @@ export function CookieConsent({
                   style={cat.checked ? { backgroundColor: effectiveColorPrimary } : {}}
                 />
               </div>
-              <p className="text-sm" style={{ color: effectiveColorSecondaryText }}>
+              <p className="text-sm" style={{ color: bodyColor }}>
                 {cat.description}
               </p>
             </div>
@@ -173,7 +197,7 @@ export function CookieConsent({
               target="_blank"
               rel="noopener noreferrer"
               className="inline-block text-sm underline"
-              style={{ color: effectiveColorPrimary }}
+              style={{ color: linkColor }}
             >
               {t("cookiePolicy", lang)}
             </a>
@@ -186,7 +210,7 @@ export function CookieConsent({
             onClick={handleCancel}
             style={{
               borderColor: effectiveColorBorder,
-              color: effectiveColorSecondaryText,
+              color: bodyColor,
               backgroundColor: "transparent",
             }}
           >
@@ -194,7 +218,7 @@ export function CookieConsent({
           </Button>
           <Button
             onClick={handleSave}
-            style={{ backgroundColor: effectiveColorPrimary, color: effectiveColorText }}
+            style={{ backgroundColor: effectiveColorPrimary, color: effectiveColorButtonText }}
           >
             {t("cookieSave", lang)}
           </Button>

@@ -6,7 +6,7 @@
   "path": "src/pages/Blog.tsx",
   "purpose": "Render the public blog index page by fetching the first page row for theming and all published blog posts, then composing nav, content, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "c8fb6cd47aff",
+  "reviewed_hash": "e3c4c5c35229",
   "symbols": {
     "Blog": {
       "purpose": "React page component that fetches page theming + published posts and renders the blog index with nav and cookie consent.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/Blog.tsx" language="tsx" loc="150" blast_radius="medium" current_hash="c8fb6cd47aff" review_status="verified">
+<file_context path="src/pages/Blog.tsx" language="tsx" loc="152" blast_radius="medium" current_hash="e3c4c5c35229" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

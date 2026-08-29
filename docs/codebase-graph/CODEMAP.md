@@ -233,7 +233,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/templates/
 
-- scaffold.ts — 1251 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, SERVER_JS, MAIN_TSX, +10 more
+- scaffold.ts — 1261 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, SERVER_JS, MAIN_TSX, +10 more
 
 ### server/worker/templates/__tests__/
 
@@ -432,17 +432,17 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - CardGridRow.tsx — 197 LOC — CardGridRow
 - CardSpanHandle.tsx — 96 LOC — CardSpanHandle
 - CookieBanner.tsx — 168 LOC — CookieBanner
-- CookieConsent.tsx — 206 LOC — CookieConsent
+- CookieConsent.tsx — 230 LOC — CookieConsent
 - FallbackVideo.tsx — 96 LOC — FallbackVideo
 - FloatingCTA.tsx — 122 LOC — FloatingCTA
 - FloatingLanguageSwitcher.tsx — 143 LOC — FloatingLanguageSwitcher
 - FooterSection.tsx — 249 LOC — FooterSection
 - PreviewDocumentContext.tsx — 28 LOC — PreviewDocumentProvider, usePreviewDocument
 - PreviewNavContext.tsx — 26 LOC — PreviewNavigate, PreviewNavProvider, usePreviewNav
-- PublicLanding.tsx — 515 LOC — PublicLanding
+- PublicLanding.tsx — 520 LOC — PublicLanding
 - PublicLanguageContext.tsx — 21 LOC — PublicLanguageProvider, usePublicLanguageCode
 - SectionDivider.tsx — 153 LOC — SectionDivider
-- SectionPagePreview.tsx — 460 LOC — SectionPagePreview
+- SectionPagePreview.tsx — 465 LOC — SectionPagePreview
 - SectionWrapper.tsx — 322 LOC — getBackgroundStyle, SectionWrapper
 
 ### src/components/public/__tests__/
@@ -452,7 +452,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - CardGridRow.test.tsx 🧪 — 227 LOC — (no exports)
 - CardSpanHandle.test.tsx 🧪 — 193 LOC — (no exports)
 - CookieBanner.test.tsx 🧪 — 238 LOC — (no exports)
-- CookieConsent.test.tsx 🧪 — 207 LOC — (no exports)
+- CookieConsent.test.tsx 🧪 — 253 LOC — (no exports)
 - FallbackVideo.test.tsx 🧪 — 161 LOC — (no exports)
 - FloatingLanguageSwitcher.test.tsx 🧪 — 187 LOC — (no exports)
 - FooterSection.test.tsx 🧪 — 207 LOC — (no exports)
@@ -659,7 +659,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - use-document-head.ts — 235 LOC — useDocumentHead
 - use-effective-colors.ts — 36 LOC — useEffectiveColors
 - use-hash-scroll.ts — 80 LOC — useHashScroll
-- use-public-language.ts — 240 LOC — usePublicLanguage
+- use-public-language.ts — 248 LOC — usePublicLanguage
 - use-public-styles.ts — 178 LOC — usePublicStyles
 - use-schema-org.ts — 168 LOC — useSchemaOrg
 - use-scroll-reveal.ts — 91 LOC — useScrollReveal
@@ -672,7 +672,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - use-document-head.test.ts 🧪 — 235 LOC — (no exports)
 - use-effective-colors.test.ts 🧪 — 112 LOC — (no exports)
 - use-hash-scroll.test.ts 🧪 — 110 LOC — (no exports)
-- use-public-language.test.ts 🧪 — 319 LOC — (no exports)
+- use-public-language.test.ts 🧪 — 347 LOC — (no exports)
 - use-public-styles.test.ts 🧪 — 249 LOC — (no exports)
 - use-schema-org.coverage.test.ts 🧪 — 236 LOC — (no exports)
 - use-schema-org.test.ts 🧪 — 151 LOC — (no exports)
@@ -778,14 +778,14 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/pages/
 
 - AuthCallback.tsx — 41 LOC — AuthCallback
-- Blog.tsx — 150 LOC — Blog
-- BlogPost.tsx — 246 LOC — BlogPost
+- Blog.tsx — 152 LOC — Blog
+- BlogPost.tsx — 248 LOC — BlogPost
 - DevEditorPreview.tsx — 116 LOC — DevEditorPreview
 - Edit.tsx — 165 LOC — Edit
 - Index.tsx — 140 LOC — Index
 - NotFound.tsx — 44 LOC — NotFound
 - PagePreview.tsx — 77 LOC — PagePreview
-- SectionPage.tsx — 519 LOC — SectionPage
+- SectionPage.tsx — 521 LOC — SectionPage
 - SignIn.tsx — 203 LOC — SignIn
 
 ### src/pages/__tests__/

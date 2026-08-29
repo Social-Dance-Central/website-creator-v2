@@ -15,6 +15,7 @@ const DEFAULT_PROPS = {
   effectiveColorBorder: "#334155",
   effectiveColorText: "#ffffff",
   effectiveColorSecondaryText: "#94a3b8",
+  effectiveColorButtonText: "#111111",
 };
 
 const RECENT = new Date().toISOString();
@@ -92,6 +93,31 @@ describe("CookieConsent — categories", () => {
 });
 
 // ---------------------------------------------------------------------------
+// Theming — the dialog sits on the footer background, so its text must
+// auto-contrast like the footer instead of painting the raw grey tokens, and
+// the primary Save button must use the dedicated button-text token.
+// ---------------------------------------------------------------------------
+describe("CookieConsent — theming", () => {
+  it("auto-contrasts the title/labels to light on a dark footer bg", () => {
+    // DEFAULT_PROPS.effectiveColorFooterBg is dark (#0f172a).
+    render(<CookieConsent {...DEFAULT_PROPS} />);
+    fireEvent.click(screen.getByText("Manage Cookies"));
+    // Title uses the resolved heading color (white on dark).
+    expect(screen.getByText("Cookie Preferences").style.color).toBe("rgb(255, 255, 255)");
+    // Category description uses the resolved body color (translucent white on dark).
+    const essentialDesc = screen.getByText("Required for the website to function. Cannot be disabled.");
+    expect(essentialDesc.style.color).toBe("rgba(255, 255, 255, 0.82)");
+  });
+
+  it("paints the Save button with the button-text token, not the body text color", () => {
+    render(<CookieConsent {...DEFAULT_PROPS} effectiveColorButtonText="#123456" />);
+    fireEvent.click(screen.getByText("Manage Cookies"));
+    const save = screen.getByRole("button", { name: "Save Preferences" });
+    expect(save.style.color).toBe("rgb(18, 52, 86)");
+  });
+});
+
+// ---------------------------------------------------------------------------
 // Save behavior
 // ---------------------------------------------------------------------------
 describe("CookieConsent — save preferences", () => {
@@ -143,6 +169,26 @@ describe("CookieConsent — loading saved preferences", () => {
     render(<CookieConsent {...DEFAULT_PROPS} />);
     fireEvent.click(screen.getByText("Manage Cookies"));
 
+    const switches = screen.getAllByRole("switch");
+    expect(switches[1]!.getAttribute("aria-checked")).toBe("true");
+    expect(switches[2]!.getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("re-reads prefs each time it opens, reflecting a decision made while it was closed", () => {
+    // Simulates the banner's "Accept all": the dialog is mounted-but-closed at page load with
+    // no prefs, then a decision is written to localStorage, then the visitor opens the dialog.
+    render(<CookieConsent {...DEFAULT_PROPS} />);
+    // First open: no prefs yet → toggles start unchecked.
+    fireEvent.click(screen.getByText("Manage Cookies"));
+    expect(screen.getAllByRole("switch")[1]!.getAttribute("aria-checked")).toBe("false");
+    // Close, then a consent decision lands in localStorage (e.g. banner Accept all).
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    localStorage.setItem(
+      "cookie_preferences",
+      JSON.stringify({ essential: true, analytics: true, marketing: true, savedAt: RECENT }),
+    );
+    // Reopen: the dialog must reflect the freshly saved decision, not the stale mount state.
+    fireEvent.click(screen.getByText("Manage Cookies"));
     const switches = screen.getAllByRole("switch");
     expect(switches[1]!.getAttribute("aria-checked")).toBe("true");
     expect(switches[2]!.getAttribute("aria-checked")).toBe("true");
