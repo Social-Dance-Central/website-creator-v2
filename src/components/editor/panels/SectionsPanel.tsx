@@ -382,12 +382,22 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
         </button>
         <div className="mt-2 flex items-center gap-2.5">
           <SectionTile type={section.type} size={34} />
-          <Input
-            value={displayLabel}
-            onChange={(e) => { handleMetaChange("label", e.target.value); }}
-            placeholder="Section title"
-            className="flex-1 h-9 text-[15px] font-bold"
-          />
+          {isEmpty ? (
+            // Empty sections have no "Title & subtitle" accordion, so keep the
+            // title editable here; every other type edits it inside the accordion.
+            <Input
+              value={displayLabel}
+              onChange={(e) => { handleMetaChange("label", e.target.value); }}
+              placeholder="Section title"
+              className="flex-1 h-9 text-[15px] font-bold"
+            />
+          ) : (
+            <div className="flex h-9 flex-1 items-center truncate text-[15px] font-bold">
+              {displayLabel || (
+                <span className="font-medium text-muted-foreground">Untitled section</span>
+              )}
+            </div>
+          )}
         </div>
         {/* Status / quick actions */}
         <div className="mt-2.5 flex items-center gap-2 rounded-[10px] border bg-muted/40 px-2.5 py-2">
@@ -539,6 +549,23 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
             onToggle={() => { togglePanel("title"); }}
           >
             <div className="flex flex-col gap-2.5">
+              <div>
+                <FieldLabel>Title</FieldLabel>
+                <Input
+                  value={displayLabel}
+                  onChange={(e) => { handleMetaChange("label", e.target.value); }}
+                  placeholder="Section title"
+                  className="h-9 font-semibold"
+                />
+              </div>
+              <label className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+                <Switch
+                  checked={section.show_title !== false}
+                  onCheckedChange={() => { upSection({ show_title: section.show_title === false }); }}
+                  aria-label={section.show_title === false ? "Show title" : "Hide title"}
+                />
+                {section.show_title === false ? "Title hidden" : "Title shown"}
+              </label>
               <div className="flex items-center gap-1.5">
                 <Segmented
                   options={[
@@ -569,7 +596,17 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
                 />
               </div>
               <div>
-                <FieldLabel>Subtitle</FieldLabel>
+                <div className="mb-1 flex items-center justify-between">
+                  <FieldLabel>Subtitle</FieldLabel>
+                  <label className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+                    <Switch
+                      checked={section.show_subtitle !== false}
+                      onCheckedChange={() => { upSection({ show_subtitle: section.show_subtitle === false }); }}
+                      aria-label={section.show_subtitle === false ? "Show subtitle" : "Hide subtitle"}
+                    />
+                    {section.show_subtitle === false ? "Hidden" : "Shown"}
+                  </label>
+                </div>
                 <RichTextEditor
                   content={displayDescription}
                   onChange={(html) => { handleMetaChange("description", html); }}

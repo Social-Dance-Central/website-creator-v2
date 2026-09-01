@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/SectionsPanel.tsx",
   "purpose": "Render the editor's Sections tab: drag-and-drop sortable section list with per-section inline editor, visibility toggle, type/layout selectors, Import JSON, and Export JSON.",
   "confidence": "verified",
-  "reviewed_hash": "c7555474489e",
+  "reviewed_hash": "900136e39e19",
   "symbols": {
     "SectionsPanel": {
       "purpose": "Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" loc="1177" blast_radius="medium" current_hash="c7555474489e" review_status="verified">
+<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" loc="1214" blast_radius="medium" current_hash="900136e39e19" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -41,14 +41,14 @@ Known god-file (improvement-plan C1). SortableSectionCard is the inner workhorse
 - [fn] MenuItem (line 257) — (purpose not filled) [heuristic]
 - [fn] moveTo (line 283) — (purpose not filled) [heuristic]
 - [fn] DetailView (line 305) — (purpose not filled) [heuristic]
-- [fn] AccordionCard (line 685) — (purpose not filled) [heuristic]
-- [fn] FieldLabel (line 717) — (purpose not filled) [heuristic]
-- [fn] Segmented (line 721) — (purpose not filled) [heuristic]
-- [fn] navSummary (line 754) — (purpose not filled) [heuristic]
-- [fn] NavigationAssign (line 764) — (purpose not filled) [heuristic]
-- [fn] buildGroups (line 851) — (purpose not filled) [heuristic]
-- [fn] sectionPageSlug (line 880) — (purpose not filled) [heuristic]
-- [fn] SectionsPanel (line 894, exported) — Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list. [verified]
+- [fn] AccordionCard (line 722) — (purpose not filled) [heuristic]
+- [fn] FieldLabel (line 754) — (purpose not filled) [heuristic]
+- [fn] Segmented (line 758) — (purpose not filled) [heuristic]
+- [fn] navSummary (line 791) — (purpose not filled) [heuristic]
+- [fn] NavigationAssign (line 801) — (purpose not filled) [heuristic]
+- [fn] buildGroups (line 888) — (purpose not filled) [heuristic]
+- [fn] sectionPageSlug (line 917) — (purpose not filled) [heuristic]
+- [fn] SectionsPanel (line 931, exported) — Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

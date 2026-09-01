@@ -187,6 +187,31 @@ describe("ensurePageNodes (legacy migration)", () => {
     expect((child?.content as { text?: string }).text).toBe("Legal text");
   });
 
+  it("carries title-presentation fields (incl. a hidden title) onto the metadata node", () => {
+    const anchor = mk({
+      id: "terms",
+      type: "about",
+      label: "Terms",
+      description: "<p>Fine print</p>",
+      navigation_mode: "page",
+      page_slug: "terms",
+      show_title: false,
+      show_subtitle: false,
+      title_alignment: "center",
+      title_color: "#123456",
+      subtitle_color: "#654321",
+    });
+    const node = ensurePageNodes([anchor]).find((s) => s.type === "metadata");
+    // Regression (#254): the migrated node must honour the anchor's hidden title
+    // instead of defaulting to visible.
+    expect(node?.show_title).toBe(false);
+    expect(node?.show_subtitle).toBe(false);
+    expect(node?.description).toBe("<p>Fine print</p>");
+    expect(node?.title_alignment).toBe("center");
+    expect(node?.title_color).toBe("#123456");
+    expect(node?.subtitle_color).toBe("#654321");
+  });
+
   it("re-points sections attached to the old anchor to the new node", () => {
     const anchor = mk({ id: "events", navigation_mode: "page", page_slug: "events" });
     const attached = mk({

@@ -30,6 +30,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import {
   Select,
   SelectContent,
@@ -507,6 +508,15 @@ function PageDetail({
                 </Select>
               </div>
             )}
+
+            <label className="flex items-center gap-2 border-t pt-3 text-xs font-semibold text-muted-foreground">
+              <Switch
+                checked={node.show_title === false}
+                onCheckedChange={() => { update({ show_title: node.show_title === false ? undefined : false }); }}
+                aria-label={node.show_title === false ? "Show page title" : "Hide page title"}
+              />
+              Hide page title
+            </label>
           </div>
         </AccordionCard>
 

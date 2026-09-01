@@ -211,11 +211,14 @@ export function ensurePageNodes(sections: Section[]): Section[] {
     }
     const nodeId = crypto.randomUUID();
     remap.set(s.id, nodeId);
-    // Structure node — renders nothing but the page <h1> (from its label).
+    // Structure node — renders nothing but the page <h1> (from its label). Title
+    // presentation fields are carried over from the anchor so the migrated page
+    // honours the original intent (e.g. a title the user had hidden stays hidden).
     out.push({
       id: nodeId,
       type: "metadata",
       label: s.label,
+      description: s.description,
       show: s.show,
       sort_order: 0,
       layout: "card",
@@ -224,6 +227,11 @@ export function ensurePageNodes(sections: Section[]): Section[] {
       page_slug: s.page_slug,
       parent_section_id: s.parent_section_id,
       hidden_location: s.hidden_location,
+      show_title: s.show_title,
+      show_subtitle: s.show_subtitle,
+      title_alignment: s.title_alignment,
+      title_color: s.title_color,
+      subtitle_color: s.subtitle_color,
     } as Section);
     // Old anchor becomes a content child of the new node (heading hidden).
     out.push({
