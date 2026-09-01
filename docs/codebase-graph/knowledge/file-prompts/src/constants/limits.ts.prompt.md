@@ -6,7 +6,7 @@
   "path": "src/constants/limits.ts",
   "purpose": "Declare numeric limits and timing constants (undo depth, upload sizes, debounces, poll intervals) shared across backup, upload, store, and export subsystems.",
   "confidence": "verified",
-  "reviewed_hash": "0ae1aa46da03",
+  "reviewed_hash": "10a6bbc474c8",
   "symbols": {
     "BACKUP_DEBOUNCE_MS": {
       "purpose": "Debounce delay before writing a backup (2000 ms).",
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/limits.ts" language="ts" loc="14" blast_radius="high" current_hash="0ae1aa46da03" review_status="verified">
+<file_context path="src/constants/limits.ts" language="ts" loc="14" blast_radius="high" current_hash="10a6bbc474c8" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

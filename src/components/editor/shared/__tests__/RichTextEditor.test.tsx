@@ -834,7 +834,7 @@ describe("RichTextEditor component", () => {
 
     const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
     const bigFile = new File(["x"], "big.jpg", { type: "image/jpeg" });
-    Object.defineProperty(bigFile, "size", { value: 6 * 1024 * 1024 });
+    Object.defineProperty(bigFile, "size", { value: 11 * 1024 * 1024 });
 
     Object.defineProperty(fileInput, "files", {
       value: [bigFile],
@@ -846,7 +846,7 @@ describe("RichTextEditor component", () => {
     });
 
     await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledWith("Image must be less than 5MB");
+      expect(toast.error).toHaveBeenCalledWith("Image must be less than 10MB");
     });
   });
 
