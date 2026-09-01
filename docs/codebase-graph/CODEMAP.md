@@ -327,7 +327,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageSwitcherAppearance.test.tsx 🧪 — 157 LOC — (no exports)
 - LinkEditors.a11y.test.tsx 🧪 — 69 LOC — (no exports)
 - MediaMigrationSection.test.tsx 🧪 — 330 LOC — (no exports)
-- SectionsPanel.test.tsx 🧪 — 239 LOC — (no exports)
+- SectionsPanel.test.tsx 🧪 — 250 LOC — (no exports)
 - SEOPanel.coverage.test.tsx 🧪 — 241 LOC — (no exports)
 - SEOPanel.test.tsx 🧪 — 196 LOC — (no exports)
 - SocialLinksEditor.test.tsx 🧪 — 157 LOC — (no exports)
