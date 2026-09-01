@@ -152,10 +152,9 @@ describe("SectionsPanel — detail view", () => {
     const user = userEvent.setup();
     renderPanel(makePage([makeSection({ label: "About" })]));
     await user.click(screen.getByText("About"));
-    // detail header
+    // detail header + accordions (title editing now lives in Title & subtitle)
     expect(screen.getByRole("button", { name: /All sections/i })).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Section title")).toHaveValue("About");
-    // accordions
+    expect(screen.getByRole("button", { name: /Title & subtitle/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Type & layout/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Navigation/i })).toBeInTheDocument();
     // back to list
@@ -163,15 +162,27 @@ describe("SectionsPanel — detail view", () => {
     expect(screen.getByRole("heading", { name: "Sections" })).toBeInTheDocument();
   });
 
-  it("renames the section from the title input", async () => {
+  it("renames the section from the title input in the Title & subtitle accordion", async () => {
     const user = userEvent.setup();
     const { store } = renderPanel(makePage([makeSection({ id: "a", label: "About" })]));
     await user.click(screen.getByText("About"));
+    await user.click(screen.getByRole("button", { name: /Title & subtitle/i }));
     const input = screen.getByPlaceholderText("Section title");
     await user.clear(input);
     await user.type(input, "Our story");
     await waitFor(() => {
       expect(store.getState().page?.sections?.[0]?.label).toBe("Our story");
+    });
+  });
+
+  it("toggles show_title from the Title & subtitle accordion", async () => {
+    const user = userEvent.setup();
+    const { store } = renderPanel(makePage([makeSection({ id: "a", label: "About" })]));
+    await user.click(screen.getByText("About"));
+    await user.click(screen.getByRole("button", { name: /Title & subtitle/i }));
+    await user.click(screen.getByRole("switch", { name: /Hide title/i }));
+    await waitFor(() => {
+      expect(store.getState().page?.sections?.[0]?.show_title).toBe(false);
     });
   });
 
