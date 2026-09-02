@@ -360,29 +360,16 @@ const SectionPage = ({
     }
   }
 
-  // Standalone page <h1> for a metadata-anchored sub-page. Always rendered (sr-only
-  // when the node hides its title) so the page keeps a single canonical <h1> without
-  // an empty anchor card.
+  // Canonical (SEO) page <h1> for a metadata-anchored sub-page. A metadata node is
+  // structural-only, so this heading is ALWAYS visually hidden (sr-only) — it just
+  // guarantees the page has one <h1>. The visible page title comes from the content
+  // sections below, each controlled by its own show_title (eye icon).
   const metadataHeader = anchorIsMetadata ? (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
-      <SafeHtml
-        as="h1"
-        html={parseSimpleMarkdown(mainSection.label)}
-        className={`text-2xl sm:text-3xl md:text-4xl font-bold ${mainSection.description ? 'mb-3' : 'mb-0'} ${getAlignmentClasses(mainSection.title_alignment)} ${mainSection.show_title === false ? 'sr-only' : ''}`}
-        style={{
-          fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
-          color: toCSS(mainSection.title_color || colors.heading),
-        }}
-      />
-      {mainSection.description && (
-        <SafeHtml
-          mode="permissive"
-          html={richTextHtml(mainSection.description)}
-          className={`${richTextContentClass} text-base sm:text-lg md:text-xl opacity-80 ${getAlignmentClasses(mainSection.title_alignment)} ${mainSection.show_subtitle === false ? 'sr-only' : ''}`}
-          style={mainSection.subtitle_color ? { color: toCSS(mainSection.subtitle_color) } : undefined}
-        />
-      )}
-    </div>
+    <SafeHtml
+      as="h1"
+      html={parseSimpleMarkdown(mainSection.label)}
+      className="sr-only"
+    />
   ) : null;
 
   return (

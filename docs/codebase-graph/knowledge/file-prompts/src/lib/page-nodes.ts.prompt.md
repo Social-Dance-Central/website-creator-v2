@@ -6,7 +6,7 @@
   "path": "src/lib/page-nodes.ts",
   "purpose": "Shared model for the Pages tab: derives page nodes (sub-page/submenu/hidden) and their kind from a section's existing navigation fields (never from type alone, so legacy anchors auto-adopt), and builds the field patches that create a node or attach content to a page — all without changing the Postgres shape.",
   "confidence": "heuristic",
-  "reviewed_hash": "2460cf964ec4",
+  "reviewed_hash": "d5c67674952c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/page-nodes.ts" language="ts" loc="262" blast_radius="medium" current_hash="2460cf964ec4" review_status="verified">
+<file_context path="src/lib/page-nodes.ts" language="ts" loc="257" blast_radius="medium" current_hash="d5c67674952c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -71,11 +71,14 @@ Shared model for the Pages tab: derives page nodes (sub-page/submenu/hidden) and
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- `ensurePageNodes` must copy the anchor's title-presentation fields (`show_title`,
-  `show_subtitle`, `description`, `title_alignment`, `title_color`, `subtitle_color`) onto the new
-  `metadata` node, because that node — not the demoted child — renders the page `<h1>`. Dropping
-  `show_title` regresses hidden page titles to visible (the renderer gates on
-  `show_title === false`). Covered by the "carries title-presentation fields" test.
+- The `metadata` node created by `ensurePageNodes` is structural-only: it must carry NO
+  title-presentation fields. Its `label` is used solely for the page's canonical (SEO) `<h1>`,
+  which the renderers (`SectionPage.tsx` / `SectionPagePreview.tsx`) keep permanently `sr-only`.
+  A metadata node never shows a visible title.
+- The demoted content child must KEEP the anchor's own `show_title`/`show_subtitle`/`description`
+  etc. (do NOT force `show_title: false`). The visible page title comes from the content child,
+  respecting the user's eye-icon setting — so a title the user hid stays hidden and a visible one
+  stays visible. Covered by the "keeps the anchor's title settings on the content child" test.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

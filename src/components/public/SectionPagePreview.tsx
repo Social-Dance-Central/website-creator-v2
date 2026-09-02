@@ -363,25 +363,15 @@ export function SectionPagePreview({
         onPreviewNavigate={onPreviewNavigate}
       />
 
+      {/* Canonical (SEO) page <h1> for a metadata-anchored sub-page. A metadata node
+          is structural-only, so this heading is ALWAYS visually hidden (sr-only); the
+          visible title comes from the content sections below (each with its own eye icon). */}
       {anchorIsMetadata && (
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 mb-6">
-          <SafeHtml
-            as="h1"
-            html={parseSimpleMarkdown(mainSection.label)}
-            className={`text-2xl sm:text-3xl md:text-4xl font-bold ${mainSection.description ? "mb-3" : "mb-0"} ${getAlignmentClasses(mainSection.title_alignment)} ${mainSection.show_title === false ? "sr-only" : ""}`}
-            style={{
-              fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
-              color: toCSS(mainSection.title_color || colors.heading),
-            }}
-          />
-          {mainSection.description && (
-            <RichTextContent
-              html={mainSection.description}
-              className={`text-base sm:text-lg md:text-xl opacity-80 ${getAlignmentClasses(mainSection.title_alignment)} ${mainSection.show_subtitle === false ? "sr-only" : ""}`}
-              style={mainSection.subtitle_color ? { color: toCSS(mainSection.subtitle_color) } : undefined}
-            />
-          )}
-        </div>
+        <SafeHtml
+          as="h1"
+          html={parseSimpleMarkdown(mainSection.label)}
+          className="sr-only"
+        />
       )}
 
       {elements}

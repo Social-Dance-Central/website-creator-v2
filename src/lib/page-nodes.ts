@@ -211,14 +211,13 @@ export function ensurePageNodes(sections: Section[]): Section[] {
     }
     const nodeId = crypto.randomUUID();
     remap.set(s.id, nodeId);
-    // Structure node — renders nothing but the page <h1> (from its label). Title
-    // presentation fields are carried over from the anchor so the migrated page
-    // honours the original intent (e.g. a title the user had hidden stays hidden).
+    // Structure node — purely structural. Its `label` is the page/nav name and is
+    // only used for the page's canonical (SEO) <h1>, which the renderers keep
+    // permanently `sr-only`; a metadata node never shows a visible title.
     out.push({
       id: nodeId,
       type: "metadata",
       label: s.label,
-      description: s.description,
       show: s.show,
       sort_order: 0,
       layout: "card",
@@ -227,13 +226,10 @@ export function ensurePageNodes(sections: Section[]): Section[] {
       page_slug: s.page_slug,
       parent_section_id: s.parent_section_id,
       hidden_location: s.hidden_location,
-      show_title: s.show_title,
-      show_subtitle: s.show_subtitle,
-      title_alignment: s.title_alignment,
-      title_color: s.title_color,
-      subtitle_color: s.subtitle_color,
     } as Section);
-    // Old anchor becomes a content child of the new node (heading hidden).
+    // Old anchor becomes a content child of the new node. It keeps its own title
+    // and `show_title` so the visible page title comes from the content (respecting
+    // the user's eye-icon setting) — the structural node above stays title-less.
     out.push({
       ...s,
       navigation_mode: "hidden",
@@ -241,7 +237,6 @@ export function ensurePageNodes(sections: Section[]): Section[] {
       hidden_parent_id: nodeId,
       page_slug: undefined,
       parent_section_id: undefined,
-      show_title: false,
     } as Section);
   }
 

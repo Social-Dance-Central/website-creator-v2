@@ -183,11 +183,12 @@ describe("ensurePageNodes (legacy migration)", () => {
     expect(child?.hidden_location).toBe("parent");
     expect(child?.hidden_parent_id).toBe(node?.id);
     expect(child?.page_slug).toBeUndefined();
-    expect(child?.show_title).toBe(false);
+    // The child keeps its own title settings; the metadata node is title-less and its
+    // <h1> is always sr-only, so the visible title comes from the content child.
     expect((child?.content as { text?: string }).text).toBe("Legal text");
   });
 
-  it("carries title-presentation fields (incl. a hidden title) onto the metadata node", () => {
+  it("keeps the anchor's title settings on the content child, not on the metadata node", () => {
     const anchor = mk({
       id: "terms",
       type: "about",
@@ -201,15 +202,34 @@ describe("ensurePageNodes (legacy migration)", () => {
       title_color: "#123456",
       subtitle_color: "#654321",
     });
-    const node = ensurePageNodes([anchor]).find((s) => s.type === "metadata");
-    // Regression (#254): the migrated node must honour the anchor's hidden title
-    // instead of defaulting to visible.
-    expect(node?.show_title).toBe(false);
-    expect(node?.show_subtitle).toBe(false);
-    expect(node?.description).toBe("<p>Fine print</p>");
-    expect(node?.title_alignment).toBe("center");
-    expect(node?.title_color).toBe("#123456");
-    expect(node?.subtitle_color).toBe("#654321");
+    const out = ensurePageNodes([anchor]);
+    const node = out.find((s) => s.type === "metadata");
+    const child = out.find((s) => s.id === "terms");
+    // Metadata node is structural-only: no title-presentation fields (its <h1> is
+    // always sr-only regardless).
+    expect(node?.show_title).toBeUndefined();
+    expect(node?.description).toBeUndefined();
+    // The content child retains the anchor's title intent (a hidden title stays hidden).
+    expect(child?.show_title).toBe(false);
+    expect(child?.show_subtitle).toBe(false);
+    expect(child?.description).toBe("<p>Fine print</p>");
+    expect(child?.title_alignment).toBe("center");
+    expect(child?.title_color).toBe("#123456");
+    expect(child?.subtitle_color).toBe("#654321");
+  });
+
+  it("keeps a visible anchor title visible on the content child after migration", () => {
+    const anchor = mk({
+      id: "about",
+      type: "about",
+      label: "About Us",
+      navigation_mode: "page",
+      page_slug: "about",
+      // show_title unset → visible
+    });
+    const child = ensurePageNodes([anchor]).find((s) => s.id === "about");
+    // Not force-hidden: the content section still renders its own visible title.
+    expect(child?.show_title).toBeUndefined();
   });
 
   it("re-points sections attached to the old anchor to the new node", () => {
