@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/HeroSection.tsx",
   "purpose": "Orchestrates the full hero section by resolving colors, CTAs, and visibility flags, then dispatching to the correct layout component based on page.hero_layout.",
   "confidence": "verified",
-  "reviewed_hash": "63cef7f4504a",
+  "reviewed_hash": "5a969e2e8488",
   "symbols": {
     "getHeightClass": {
       "purpose": "Maps hero_height string to a Tailwind min-h class; falls back to min-h-screen.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroSection.tsx" language="tsx" loc="405" blast_radius="medium" current_hash="63cef7f4504a" review_status="verified">
+<file_context path="src/components/public/hero/HeroSection.tsx" language="tsx" loc="402" blast_radius="medium" current_hash="5a969e2e8488" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -107,7 +107,7 @@ HeroSection is reused in two contexts: (1) as the page-level hero rendered by Pu
 - `showBackground=false` suppresses `HeroBackground` and the gradient div; the parent section container's background color shows through. This is used by the in-page "hero" section type to avoid a nested background layer.
 - `showScrollIndicator=false` sets `scrollNode = null`; no chevron is rendered for in-page heroes.
 - `sections` and `sortedSections` are both accepted aliases for the same data (line 65: `sections ?? sortedSections ?? []`). The first section's id is used to build the scroll target `section-${firstSection.id}`.
-- `show_hero_buttons` page flag gates both CTAs at once; individual CTA labels are only forwarded when this flag is true (or absent/undefined, which defaults to true).
+- `show_hero_buttons` page flag gates all CTAs at once: when false the `heroButtons` array is empty. The hero supports up to 4 CTAs (main, secondary, cta3, cta4), assembled into the `heroButtons` array and passed to HeroCTAButtons / HeroTextContent; each anchor is resolved by a `useCtaAnchorProps` hook that always runs (labels are gated by the flag, not the hooks).
 - `heroLayout` defaults to "centered" when `page.hero_layout` is absent. Unknown layout values fall through to `return null` (default switch case).
 - Pre-built nodes (backgroundNode, heroLogoNode, mediaNode, infoNode/infoNodeCentered, ctaNode/ctaNodeCentered, textContentNodeLeft/Right, shadowNode, scrollNode) are constructed before the switch so each layout receives the same resolved data without duplicating logic.
 - `minimalBackgroundNode` is a plain gradient div (not HeroBackground) — the minimal layout intentionally skips the media/image background system and uses only colors.
@@ -117,8 +117,8 @@ HeroSection is reused in two contexts: (1) as the page-level hero rendered by Pu
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Lines 65: `sections ?? sortedSections ?? []` — both prop aliases resolve here; removing either alias would silently break the callers that use the other name.
-- Lines 87–88: `useCtaAnchorProps` calls — these hooks must be called unconditionally (React rules); do not move them inside the switch.
-- Lines 207–253: pre-built `textContentNodeLeft` / `textContentNodeRight` — new hero Page fields must be threaded here or they won't reach HeroTextContent (and the editor schema change alone won't be enough).
+- The four `useCtaAnchorProps` calls (main/secondary/cta3/cta4) must be called unconditionally (React rules); do not move them inside the switch or gate them behind `show_hero_buttons`.
+- The `heroButtons` array is the single source feeding both HeroCTAButtons (ctaNode/ctaNodeCentered) and HeroTextContent (textContentNodeLeft/Right) — a new hero CTA Page field must be added to this array (and to HeroBlockSection's synthetic-page spread) or it won't reach either renderer (the editor schema change alone won't be enough).
 - Lines 255–265: `minimalBackgroundNode` — uses `getGradientStyle` with background+primary colors, not HeroBackground; if the gradient API changes this node must be updated separately.
 - Lines 278–283: `scrollNode` construction — `section-${firstSection.id}` is the DOM id contract; must match the id rendered by section wrappers.
 - Lines 285–403: switch on `heroLayout` — adding a new layout requires a new case and a new layout component; falling through to `default: return null` means a misconfigured layout silently renders nothing.

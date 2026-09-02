@@ -124,6 +124,54 @@ describe("HeroBlockSection — SEO heading level", () => {
   });
 });
 
+describe("HeroBlockSection — up to 4 CTA buttons", () => {
+  it("renders all four CTAs as anchors with their targets", async () => {
+    const { getByText } = await renderHero({
+      title: "Four Buttons",
+      hero_layout: "centered",
+      show_hero_buttons: true,
+      main_cta_label: "One",
+      main_cta_type: "url",
+      main_cta_target: "https://one.example",
+      secondary_cta_label: "Two",
+      secondary_cta_type: "url",
+      secondary_cta_target: "https://two.example",
+      cta3_label: "Three",
+      cta3_type: "url",
+      cta3_target: "https://three.example",
+      cta4_label: "Four",
+      cta4_type: "url",
+      cta4_target: "https://four.example",
+    });
+    for (const [label, href] of [
+      ["One", "https://one.example"],
+      ["Two", "https://two.example"],
+      ["Three", "https://three.example"],
+      ["Four", "https://four.example"],
+    ]) {
+      const anchor = getByText(label).closest("a");
+      expect(anchor).not.toBeNull();
+      expect(anchor?.getAttribute("href")).toBe(href);
+    }
+  });
+
+  it("hides all hero buttons when show_hero_buttons is false", async () => {
+    const { queryByText } = await renderHero({
+      title: "Hidden Buttons",
+      hero_layout: "centered",
+      show_hero_buttons: false,
+      main_cta_label: "One",
+      main_cta_type: "url",
+      main_cta_target: "https://one.example",
+      cta3_label: "Three",
+      cta3_type: "url",
+      cta3_target: "https://three.example",
+    });
+    expect(queryByText("One")).toBeNull();
+    expect(queryByText("Three")).toBeNull();
+  });
+});
+
 describe("hero section schema", () => {
   it("round-trips a hero section through parseSection", () => {
     const raw = {

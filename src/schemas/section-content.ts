@@ -248,6 +248,13 @@ export const heroContentSchema = z.object({
   secondary_cta_label: z.string().optional(),
   secondary_cta_type: z.string().optional(),
   secondary_cta_target: z.string().optional(),
+  // Optional 3rd + 4th hero buttons (up to 4 total).
+  cta3_label: z.string().optional(),
+  cta3_type: z.string().optional(),
+  cta3_target: z.string().optional(),
+  cta4_label: z.string().optional(),
+  cta4_type: z.string().optional(),
+  cta4_target: z.string().optional(),
 }).passthrough();
 
 export const emptyContentSchema = z.object({});

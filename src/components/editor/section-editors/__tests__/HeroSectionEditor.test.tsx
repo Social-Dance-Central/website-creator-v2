@@ -246,20 +246,65 @@ describe("HeroSectionEditor", () => {
   });
 
   describe("secondary CTA — add/remove", () => {
-    it("renders Add second button when no secondary CTA is set", async () => {
+    it("renders Add button when no secondary CTA is set", async () => {
       const user = userEvent.setup();
       setup({ show_hero_buttons: true });
       await openAccordion(user, "Buttons");
-      expect(screen.getByRole("button", { name: /add second button/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /add button/i })).toBeInTheDocument();
     });
 
-    it("calls onContentChange with secondary_cta_type=url when Add second button is clicked", async () => {
+    it("calls onContentChange with secondary_cta_type=url when Add button is clicked (2nd slot)", async () => {
       const user = userEvent.setup();
       const { onContentChange } = setup({ show_hero_buttons: true });
       await openAccordion(user, "Buttons");
-      await user.click(screen.getByRole("button", { name: /add second button/i }));
+      await user.click(screen.getByRole("button", { name: /add button/i }));
       expect(onContentChange).toHaveBeenCalledWith(
         expect.objectContaining({ secondary_cta_type: "url", secondary_cta_label: "" }),
+      );
+    });
+
+    it("Add button seeds cta3 when a secondary CTA already exists (3rd slot)", async () => {
+      const user = userEvent.setup();
+      const { onContentChange } = setup({
+        show_hero_buttons: true,
+        secondary_cta_label: "Learn More",
+        secondary_cta_type: "url",
+      });
+      await openAccordion(user, "Buttons");
+      await user.click(screen.getByRole("button", { name: /add button/i }));
+      expect(onContentChange).toHaveBeenCalledWith(
+        expect.objectContaining({ cta3_type: "url", cta3_label: "" }),
+      );
+    });
+
+    it("renders Third + Fourth buttons and hides Add button at 4 CTAs", async () => {
+      const user = userEvent.setup();
+      setup({
+        show_hero_buttons: true,
+        secondary_cta_label: "B2",
+        cta3_label: "B3",
+        cta4_label: "B4",
+      });
+      await openAccordion(user, "Buttons");
+      expect(screen.getByText("Third Button")).toBeInTheDocument();
+      expect(screen.getByText("Fourth Button")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /add button/i })).not.toBeInTheDocument();
+    });
+
+    it("clears cta4 fields when its remove button is clicked", async () => {
+      const user = userEvent.setup();
+      const { onContentChange } = setup({
+        show_hero_buttons: true,
+        secondary_cta_label: "B2",
+        cta3_label: "B3",
+        cta4_label: "B4",
+        cta4_type: "url",
+        cta4_target: "https://example.com",
+      });
+      await openAccordion(user, "Buttons");
+      await user.click(screen.getByRole("button", { name: /remove fourth button/i }));
+      expect(onContentChange).toHaveBeenCalledWith(
+        expect.objectContaining({ cta4_label: undefined, cta4_type: undefined, cta4_target: undefined }),
       );
     });
 
