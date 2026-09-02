@@ -33,6 +33,22 @@ interface CTAPanelProps {
   storeApi: EditorStoreApi;
 }
 
+/** The optional hero CTA slots beyond the always-present main button. The hero
+ *  supports up to 4 buttons total (main + these three). `label`/`target` are
+ *  translatable (Translation keys); `type` is page-only. */
+type ExtraCtaSlot = {
+  ordinal: string;
+  label: keyof Translation;
+  type: keyof Page;
+  target: keyof Translation;
+};
+
+const EXTRA_CTA_SLOTS: ExtraCtaSlot[] = [
+  { ordinal: "Second", label: "secondary_cta_label", type: "secondary_cta_type", target: "secondary_cta_target" },
+  { ordinal: "Third", label: "cta3_label", type: "cta3_type", target: "cta3_target" },
+  { ordinal: "Fourth", label: "cta4_label", type: "cta4_type", target: "cta4_target" },
+];
+
 function TargetInput({
   id,
   ctaType,
@@ -107,18 +123,13 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
   const visibleSections = (page.sections ?? []).filter((s: Section) => s.show);
 
   const mainCtaType = page.main_cta_type ?? "url";
-  const secondaryCtaType = page.secondary_cta_type ?? "url";
-  const hasSecondaryCta =
-    page.secondary_cta_label !== undefined ||
-    page.secondary_cta_type !== undefined ||
-    page.secondary_cta_target !== undefined;
-  const addSecondaryCta = () => { up({ secondary_cta_type: "url", secondary_cta_label: "" }); };
-  const removeSecondaryCta = () => {
-    up({
-      secondary_cta_label: undefined,
-      secondary_cta_target: undefined,
-      secondary_cta_type: undefined,
-    });
+  const isSlotPresent = (s: ExtraCtaSlot) =>
+    page[s.label] !== undefined || page[s.type] !== undefined || page[s.target] !== undefined;
+  const presentSlots = EXTRA_CTA_SLOTS.filter(isSlotPresent);
+  const nextSlot = EXTRA_CTA_SLOTS.find((s) => !isSlotPresent(s));
+  const addSlot = (s: ExtraCtaSlot) => { up({ [s.type]: "url", [s.label]: "" } as Partial<Page>); };
+  const removeSlot = (s: ExtraCtaSlot) => {
+    up({ [s.label]: undefined, [s.target]: undefined, [s.type]: undefined } as Partial<Page>);
   };
   const bottomCtaType = page.bottom_cta_type ?? page.main_cta_type ?? "url";
   const floatingCtaType = page.floating_cta_type ?? page.main_cta_type ?? "url";
@@ -181,68 +192,73 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
                 />
               </div>
 
-              {hasSecondaryCta ? (
-                <div className="space-y-3 pt-3 border-t">
-                  <div className="flex items-center justify-between">
-                    <Label className="text-sm font-medium">Second Button</Label>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={removeSecondaryCta}
-                      aria-label="Remove second button"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
+              {presentSlots.map((slot) => {
+                const slotType = (page[slot.type] as string | undefined) ?? "url";
+                return (
+                  <div key={slot.label} className="space-y-3 pt-3 border-t">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-sm font-medium">{slot.ordinal} Button</Label>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => { removeSlot(slot); }}
+                        aria-label={`Remove ${slot.ordinal.toLowerCase()} button`}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="secondary_cta_label">Button Label</Label>
-                    <Input
-                      id="secondary_cta_label"
-                      value={tv("secondary_cta_label")}
-                      onChange={(e) => { setT("secondary_cta_label", e.target.value); }}
-                      placeholder="Learn More"
-                    />
-                  </div>
+                    <div className="space-y-2">
+                      <Label htmlFor={slot.label}>Button Label</Label>
+                      <Input
+                        id={slot.label}
+                        value={tv(slot.label)}
+                        onChange={(e) => { setT(slot.label, e.target.value); }}
+                        placeholder="Learn More"
+                      />
+                    </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="secondary_cta_type">Action Type</Label>
-                    <Select
-                      value={secondaryCtaType}
-                      onValueChange={(v) => { up({ secondary_cta_type: v ?? undefined }); }}
-                    >
-                      <SelectTrigger id="secondary_cta_type">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="url">Website URL</SelectItem>
-                        <SelectItem value="whatsapp">WhatsApp</SelectItem>
-                        <SelectItem value="scroll-to-section">Scroll to Section</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+                    <div className="space-y-2">
+                      <Label htmlFor={slot.type}>Action Type</Label>
+                      <Select
+                        value={slotType}
+                        onValueChange={(v) => { up({ [slot.type]: v ?? undefined } as Partial<Page>); }}
+                      >
+                        <SelectTrigger id={slot.type}>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="url">Website URL</SelectItem>
+                          <SelectItem value="whatsapp">WhatsApp</SelectItem>
+                          <SelectItem value="scroll-to-section">Scroll to Section</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="secondary_cta_target">{secondaryCtaType === "whatsapp" ? "Phone Number" : secondaryCtaType === "scroll-to-section" ? "Select Section" : "Target URL"}</Label>
-                    <TargetInput
-                      id="secondary_cta_target"
-                      ctaType={secondaryCtaType}
-                      value={tv("secondary_cta_target")}
-                      sections={visibleSections}
-                      onChange={(v) => { setT("secondary_cta_target", v); }}
-                    />
+                    <div className="space-y-2">
+                      <Label htmlFor={slot.target}>{slotType === "whatsapp" ? "Phone Number" : slotType === "scroll-to-section" ? "Select Section" : "Target URL"}</Label>
+                      <TargetInput
+                        id={slot.target}
+                        ctaType={slotType}
+                        value={tv(slot.target)}
+                        sections={visibleSections}
+                        onChange={(v) => { setT(slot.target, v); }}
+                      />
+                    </div>
                   </div>
-                </div>
-              ) : (
+                );
+              })}
+
+              {nextSlot && (
                 <Button
                   type="button"
                   variant="outline"
                   className="w-full"
-                  onClick={addSecondaryCta}
+                  onClick={() => { addSlot(nextSlot); }}
                 >
                   <Plus className="h-4 w-4 mr-2" />
-                  Add second button
+                  Add button
                 </Button>
               )}
             </div>

@@ -130,7 +130,7 @@ describe("CTAPanel behavior", () => {
       });
     });
 
-    it("shows Add second button when no secondary CTA exists", () => {
+    it("shows Add button when no secondary CTA exists", () => {
       renderPanel(
         makePage({
           secondary_cta_label: undefined,
@@ -139,11 +139,11 @@ describe("CTAPanel behavior", () => {
         }),
       );
       expect(
-        screen.getByRole("button", { name: /Add second button/i }),
+        screen.getByRole("button", { name: /Add button/i }),
       ).toBeInTheDocument();
     });
 
-    it("calls updatePage with secondary_cta_type when Add second button is clicked", async () => {
+    it("calls updatePage with secondary_cta_type when Add button is clicked (2nd slot)", async () => {
       const user = userEvent.setup();
       const { updatePage } = renderPanel(
         makePage({
@@ -152,11 +152,62 @@ describe("CTAPanel behavior", () => {
         }),
       );
       await user.click(
-        screen.getByRole("button", { name: /Add second button/i }),
+        screen.getByRole("button", { name: /Add button/i }),
       );
       await waitFor(() => {
         expect(updatePage).toHaveBeenCalledWith(
           expect.objectContaining({ secondary_cta_type: "url" }),
+        );
+      });
+    });
+
+    it("Add button seeds cta3 when a secondary CTA already exists (3rd slot)", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderPanel(
+        makePage({ secondary_cta_label: "Learn More", secondary_cta_type: "url" }),
+      );
+      await user.click(screen.getByRole("button", { name: /Add button/i }));
+      await waitFor(() => {
+        expect(updatePage).toHaveBeenCalledWith(
+          expect.objectContaining({ cta3_type: "url", cta3_label: "" }),
+        );
+      });
+    });
+
+    it("shows Third + Fourth buttons and hides Add button at 4 CTAs", () => {
+      renderPanel(
+        makePage({
+          secondary_cta_label: "B2",
+          cta3_label: "B3",
+          cta4_label: "B4",
+        }),
+      );
+      expect(screen.getByText("Third Button")).toBeInTheDocument();
+      expect(screen.getByText("Fourth Button")).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: /Add button/i }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("clears cta4 fields when its remove button clicked", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderPanel(
+        makePage({
+          secondary_cta_label: "B2",
+          cta3_label: "B3",
+          cta4_label: "B4",
+          cta4_type: "url",
+          cta4_target: "https://example.com",
+        }),
+      );
+      await user.click(screen.getByRole("button", { name: /Remove fourth button/i }));
+      await waitFor(() => {
+        expect(updatePage).toHaveBeenCalledWith(
+          expect.objectContaining({
+            cta4_label: undefined,
+            cta4_target: undefined,
+            cta4_type: undefined,
+          }),
         );
       });
     });

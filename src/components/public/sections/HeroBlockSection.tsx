@@ -88,6 +88,12 @@ export default function HeroBlockSection({
     secondary_cta_label: str(content.secondary_cta_label),
     secondary_cta_type: str(content.secondary_cta_type),
     secondary_cta_target: str(content.secondary_cta_target),
+    cta3_label: str(content.cta3_label),
+    cta3_type: str(content.cta3_type),
+    cta3_target: str(content.cta3_target),
+    cta4_label: str(content.cta4_label),
+    cta4_type: str(content.cta4_type),
+    cta4_target: str(content.cta4_target),
   };
 
   // Color tokens (heading/text/primary…) still come from the real page.

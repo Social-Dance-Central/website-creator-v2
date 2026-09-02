@@ -99,7 +99,6 @@ Resolve CTA/nav action types and targets into real <a href> anchor props, interc
 - <- src/components/public/FloatingCTA.tsx (imports, medium)
 - <- src/components/public/hero/HeroCTAButtons.tsx (imports, medium)
 - <- src/components/public/hero/HeroSection.tsx (imports, medium)
-- <- src/components/public/hero/HeroTextContent.tsx (imports, medium)
 - <- src/components/public/PublicLanding.tsx (imports, medium)
 - <- src/components/public/SectionPagePreview.tsx (imports, medium)
 - <- src/components/public/sections/ButtonSection.tsx (imports, medium)

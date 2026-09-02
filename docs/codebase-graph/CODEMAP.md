@@ -284,7 +284,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - ColorsEditor.tsx — 74 LOC — ColorsEditor
 - ContentPanel.tsx — 411 LOC — ContentPanel
 - CTAEffectsEditor.tsx — 148 LOC — CTAEffectsEditor
-- CTAPanel.tsx — 471 LOC — CTAPanel
+- CTAPanel.tsx — 487 LOC — CTAPanel
 - DesignPanel.tsx — 142 LOC — DesignPanel
 - EffectsEditor.tsx — 123 LOC — EffectsEditor
 - FooterInfoEditor.tsx — 100 LOC — FooterInfoEditor
@@ -317,7 +317,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - ContentPanel.test.tsx 🧪 — 366 LOC — (no exports)
 - CTAEffectsEditor.test.tsx 🧪 — 130 LOC — (no exports)
 - CTAPanel.a11y.test.tsx 🧪 — 74 LOC — (no exports)
-- CTAPanel.behavior.test.tsx 🧪 — 325 LOC — (no exports)
+- CTAPanel.behavior.test.tsx 🧪 — 376 LOC — (no exports)
 - CTAPanel.coverage.test.tsx 🧪 — 351 LOC — (no exports)
 - EffectsEditor.test.tsx 🧪 — 128 LOC — (no exports)
 - FooterInfoEditor.test.tsx 🧪 — 142 LOC — (no exports)
@@ -358,7 +358,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - EnhancedGalleryEditor.tsx — 341 LOC — EnhancedGalleryEditor
 - FormEditor.tsx — 407 LOC — FormEditor
 - GalleryEditor.tsx — 235 LOC — GalleryEditor
-- HeroSectionEditor.tsx — 337 LOC — HeroSectionEditor
+- HeroSectionEditor.tsx — 349 LOC — HeroSectionEditor
 - HighlightsEditor.tsx — 137 LOC — HighlightsEditor
 - HtmlBlockEditor.tsx — 83 LOC — HtmlBlockEditor
 - iconUtils.ts — 127 LOC — AVAILABLE_ICONS, getIconComponent
@@ -386,7 +386,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - FormEditor.coverage.test.tsx 🧪 — 247 LOC — (no exports)
 - FormEditor.test.tsx 🧪 — 337 LOC — (no exports)
 - GalleryEditor.test.tsx 🧪 — 251 LOC — (no exports)
-- HeroSectionEditor.test.tsx 🧪 — 327 LOC — (no exports)
+- HeroSectionEditor.test.tsx 🧪 — 372 LOC — (no exports)
 - HighlightsEditor.test.tsx 🧪 — 159 LOC — (no exports)
 - HtmlBlockEditor.test.tsx 🧪 — 110 LOC — (no exports)
 - ImageSectionEditor.test.tsx 🧪 — 88 LOC — (no exports)
@@ -478,13 +478,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/components/public/hero/
 
 - HeroBackground.tsx — 114 LOC — HeroBackground
-- HeroCTAButtons.tsx — 58 LOC — HeroCTAButtons
+- HeroCTAButtons.tsx — 49 LOC — HeroCtaButton, HeroCTAButtons
 - HeroInfoLine.tsx — 61 LOC — HeroInfoLine
 - HeroMediaCard.tsx — 58 LOC — HeroMediaCard
 - HeroScrollIndicator.tsx — 39 LOC — HeroScrollIndicator
-- HeroSection.tsx — 405 LOC — HeroTitleTag, HeroSection
+- HeroSection.tsx — 402 LOC — HeroTitleTag, HeroSection
 - HeroShadowDivider.tsx — 33 LOC — HeroShadowDivider
-- HeroTextContent.tsx — 123 LOC — HeroTextContent
+- HeroTextContent.tsx — 106 LOC — HeroTextContent
 
 ### src/components/public/hero/__tests__/
 
@@ -526,7 +526,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - EnhancedGallerySection.tsx — 473 LOC — EnhancedGallerySection
 - FormSection.tsx — 483 LOC — FormSection
 - GallerySection.tsx — 211 LOC — GallerySection
-- HeroBlockSection.tsx — 109 LOC — HeroBlockSection
+- HeroBlockSection.tsx — 115 LOC — HeroBlockSection
 - HighlightsSection.tsx — 123 LOC — HighlightsSection
 - HtmlBlockSection.tsx — 57 LOC — HtmlBlockSection
 - ImageSection.tsx — 51 LOC — ImageSection
@@ -559,7 +559,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - FormSection.extra.test.tsx 🧪 — 197 LOC — (no exports)
 - FormSection.gaps.test.tsx 🧪 — 232 LOC — (no exports)
 - GallerySection.test.tsx 🧪 — 124 LOC — (no exports)
-- HeroBlockSection.test.tsx 🧪 — 152 LOC — (no exports)
+- HeroBlockSection.test.tsx 🧪 — 200 LOC — (no exports)
 - HighlightsSection.test.tsx 🧪 — 149 LOC — (no exports)
 - HtmlBlockSection.test.tsx 🧪 — 116 LOC — (no exports)
 - ImageSection.test.tsx 🧪 — 79 LOC — (no exports)
@@ -766,7 +766,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/lib/supabase/
 
-- adapters.ts — 271 LOC — DbSection, RpcBlogPost, RpcFullPage, RpcPageRow, RpcSectionEntry, RpcSettingsRow, RpcTranslationRow, DbSectionForSave, dbSectionToApp, appSectionToDb, +2 more
+- adapters.ts — 273 LOC — DbSection, RpcBlogPost, RpcFullPage, RpcPageRow, RpcSectionEntry, RpcSettingsRow, RpcTranslationRow, DbSectionForSave, dbSectionToApp, appSectionToDb, +2 more
 - client.ts — 19 LOC — getSupabaseClient
 - queries.ts — 472 LOC — PageRole, PageSummary, mapRowToPageSummary, listMyPages, createPage, fetchPage, savePage, fetchBlogPosts, saveBlogPost, deleteBlogPost, +9 more
 
@@ -812,10 +812,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - blog.ts — 22 LOC — blogPostSchema
 - common.ts — 101 LOC — socialLinkSchema, footerLinkSchema, galleryImageSchema, downloadFileSchema, formFieldSchema, spamProtectionSchema, highlightItemSchema, faqItemSchema, attributeItemSchema, linkItemSchema, +5 more
 - index.ts — 7 LOC — * from ./common, * from ./section-content, * from ./section, * from ./page, * from ./blog, * from ./translation
-- page.ts — 202 LOC — pageSchema, lenientPageSchema
-- section-content.ts — 301 LOC — aboutContentSchema, highlightsContentSchema, infoContentSchema, attributesContentSchema, testimonialsContentSchema, blogContentSchema, countdownContentSchema, galleryContentSchema, imageContentSchema, videoContentSchema, +17 more
+- page.ts — 210 LOC — pageSchema, lenientPageSchema
+- section-content.ts — 308 LOC — aboutContentSchema, highlightsContentSchema, infoContentSchema, attributesContentSchema, testimonialsContentSchema, blogContentSchema, countdownContentSchema, galleryContentSchema, imageContentSchema, videoContentSchema, +17 more
 - section.ts — 143 LOC — sectionTypeSchema, sectionLayoutSchema, backgroundTypeSchema, navigationModeSchema, sectionSchema, unknownSectionSchema, parseSection
-- translation.ts — 32 LOC — translationSchema
+- translation.ts — 36 LOC — translationSchema
 
 ### src/schemas/__tests__/
 

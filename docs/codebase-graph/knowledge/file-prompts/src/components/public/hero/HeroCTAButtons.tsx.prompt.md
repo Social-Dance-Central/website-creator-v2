@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/hero/HeroCTAButtons.tsx",
-  "purpose": "Render the hero primary and secondary CTA buttons as real anchor elements via CtaAnchorProps, supporting animation and style injection.",
+  "purpose": "Render an ordered list of hero CTA buttons (up to 4) as real anchor elements via CtaAnchorProps, supporting animation and style injection.",
   "confidence": "verified",
-  "reviewed_hash": "b39fd21ddcbb",
+  "reviewed_hash": "54af156cedf3",
   "symbols": {
     "HeroCTAButtons": {
       "purpose": "verified",
@@ -19,11 +19,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroCTAButtons.tsx" language="tsx" loc="58" blast_radius="medium" current_hash="b39fd21ddcbb" review_status="verified">
+<file_context path="src/components/public/hero/HeroCTAButtons.tsx" language="tsx" loc="49" blast_radius="medium" current_hash="54af156cedf3" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Render the hero primary and secondary CTA buttons as real anchor elements via CtaAnchorProps, supporting animation and style injection.
+Render an ordered list of hero CTA buttons (up to 4) as real anchor elements via CtaAnchorProps, supporting animation and style injection.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -31,7 +31,7 @@ Render the hero primary and secondary CTA buttons as real anchor elements via Ct
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] HeroCTAButtons (line 20, exported) — verified [verified]
+- [fn] HeroCTAButtons (line 22, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -50,6 +50,7 @@ Render the hero primary and secondary CTA buttons as real anchor elements via Ct
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
 - <- src/components/public/hero/HeroSection.tsx (imports, medium)
+- <- src/components/public/hero/HeroTextContent.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -61,16 +62,17 @@ Render the hero primary and secondary CTA buttons as real anchor elements via Ct
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- CTAs MUST render as real `<a href>` anchors, not `<button>` elements. This is enforced via the `render={mainAnchor ? <a {...mainAnchor} /> : undefined}` prop on the base-ui `Button` — `CtaAnchorProps` from `src/lib/public/cta-link.ts` carries `href`, `target`, `rel`, and scroll-intercept logic for the preview iframe. Published pages use native browser navigation; preview intercepts via the context.
-- When `mainAnchor` is `null` (no usable CTA target), `render` is `undefined` and the Button falls back to a plain button element — the label is still shown.
+- Takes a `buttons: HeroCtaButton[]` prop (the exported `HeroCtaButton` type = `{ label?, anchor? }`); the hero supports up to 4 CTAs. Each entry renders only when its `label` is non-empty, so empty slots are skipped without shifting the others.
+- CTAs MUST render as real `<a href>` anchors, not `<button>` elements. This is enforced via the `render={button.anchor ? <a {...button.anchor} /> : undefined}` prop on the base-ui `Button` — `CtaAnchorProps` from `src/lib/public/cta-link.ts` carries `href`, `target`, `rel`, and scroll-intercept logic for the preview iframe. Published pages use native browser navigation; preview intercepts via the context.
+- When a button's `anchor` is `null` (no usable CTA target), `render` is `undefined` and the Button falls back to a plain button element — the label is still shown.
 - `RichButtonLabel` handles label parsing (icon prefix syntax etc.) — don't replace with a plain string span.
-- Animation delay is hardcoded: main CTA at 0.4s, secondary at 0.5s.
+- Animation delay is derived by array index: `0.4 + index * 0.1` seconds (0.4s, 0.5s, 0.6s, 0.7s for buttons 1–4).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 37–38 / 48–49: `render={mainAnchor ? <a {...mainAnchor} /> : undefined}` is load-bearing — removing it or switching to `onClick+window.open` breaks the CTA/nav link convention (published anchor semantics, preview scroll-intercept). See `src/lib/public/cta-link.ts`.
+- The `render={button.anchor ? <a {...button.anchor} /> : undefined}` prop inside the `buttons.map` is load-bearing — removing it or switching to `onClick+window.open` breaks the CTA/nav link convention (published anchor semantics, preview scroll-intercept). See `src/lib/public/cta-link.ts`.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -79,7 +81,7 @@ Render the hero primary and secondary CTA buttons as real anchor elements via Ct
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-- No dedicated test file. Test manually: CTA with anchor target (verify `<a href>`), CTA with no anchor (verify plain button), secondary CTA visibility, centered vs left-aligned layout.
+- No dedicated test file (covered via HeroBlockSection/PublicLanding integration tests). Test manually: CTA with anchor target (verify `<a href>`), CTA with no anchor (verify plain button), up to 4 buttons rendered in order, empty-label slots skipped, centered vs left-aligned layout.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

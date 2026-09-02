@@ -1,11 +1,11 @@
 import type React from "react";
 import { Button } from "@/components/ui/button";
 import { HeroInfoLine } from "./HeroInfoLine";
+import type { HeroCtaButton } from "./HeroCTAButtons";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { RichTextContent } from "@/components/shared/RichTextContent";
 import { RichButtonLabel } from "@/components/shared/RichButtonLabel";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
-import type { CtaAnchorProps } from "@/lib/public/cta-link";
 import type { Page } from "@/types";
 
 interface HeroTextContentProps {
@@ -20,14 +20,8 @@ interface HeroTextContentProps {
   getAnimationSpeedClass: () => string;
   getCtaAnimationClass: () => string;
   getButtonStyle: () => React.CSSProperties;
-  /** Label for the main CTA (omit/empty to hide it). */
-  mainCtaLabel?: string | null;
-  /** Anchor props for the main CTA (null when there is no usable target). */
-  mainAnchor?: CtaAnchorProps | null;
-  /** Label for the optional secondary CTA (omit/empty to hide it). */
-  secondaryCtaLabel?: string | null;
-  /** Anchor props for the secondary CTA. */
-  secondaryAnchor?: CtaAnchorProps | null;
+  /** Ordered hero CTAs (up to 4). Entries with an empty label are skipped. */
+  buttons: HeroCtaButton[];
   aligned?: "left" | "right";
   /** Heading tag for the title. Defaults to "h1" (page hero). */
   titleAs?: "h1" | "h2" | "h3" | "p";
@@ -47,10 +41,7 @@ export function HeroTextContent({
   getAnimationSpeedClass,
   getCtaAnimationClass,
   getButtonStyle,
-  mainCtaLabel,
-  mainAnchor,
-  secondaryCtaLabel,
-  secondaryAnchor,
+  buttons,
   aligned = "left",
   titleAs = "h1",
   showTitle = true,
@@ -95,26 +86,18 @@ export function HeroTextContent({
       <div
         className={`flex flex-wrap items-center ${aligned === "right" ? "justify-end" : "justify-start"} gap-4`}
       >
-        {mainCtaLabel && (
-          <Button
-            size="lg"
-            render={mainAnchor ? <a {...mainAnchor} /> : undefined}
-            className={`text-lg px-8 py-6 shadow-elegant ${getCtaAnimationClass()} ${speedClass}`}
-            style={{ ...getButtonStyle(), animationDelay: "0.4s" }}
-          >
-            <RichButtonLabel label={mainCtaLabel} />
-          </Button>
-        )}
-
-        {secondaryCtaLabel && (
-          <Button
-            size="lg"
-            render={secondaryAnchor ? <a {...secondaryAnchor} /> : undefined}
-            className={`text-lg px-8 py-6 shadow-elegant ${getCtaAnimationClass()} ${speedClass}`}
-            style={{ ...getButtonStyle(), animationDelay: "0.5s" }}
-          >
-            <RichButtonLabel label={secondaryCtaLabel} />
-          </Button>
+        {buttons.map((button, index) =>
+          button.label ? (
+            <Button
+              key={index}
+              size="lg"
+              render={button.anchor ? <a {...button.anchor} /> : undefined}
+              className={`text-lg px-8 py-6 shadow-elegant ${getCtaAnimationClass()} ${speedClass}`}
+              style={{ ...getButtonStyle(), animationDelay: `${(0.4 + index * 0.1).toFixed(1)}s` }}
+            >
+              <RichButtonLabel label={button.label} />
+            </Button>
+          ) : null,
         )}
       </div>
     </div>

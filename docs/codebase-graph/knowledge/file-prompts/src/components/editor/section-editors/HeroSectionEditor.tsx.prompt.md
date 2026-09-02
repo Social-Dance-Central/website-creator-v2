@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/HeroSectionEditor.tsx",
   "purpose": "Render the accordion-based editor panel for hero-block sections, writing layout, display toggles, text content, color overrides, and CTA button config into section content using heroContentSchema field names.",
   "confidence": "verified",
-  "reviewed_hash": "d1991d80f48b",
+  "reviewed_hash": "4192602e7e40",
   "symbols": {
     "CtaTargetInput": {
       "purpose": "Internal input that renders either a URL input, a phone input, or a section picker depending on ctaType.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/HeroSectionEditor.tsx" language="tsx" loc="337" blast_radius="medium" current_hash="d1991d80f48b" review_status="verified">
+<file_context path="src/components/editor/section-editors/HeroSectionEditor.tsx" language="tsx" loc="349" blast_radius="medium" current_hash="4192602e7e40" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,9 +39,9 @@ Render the accordion-based editor panel for hero-block sections, writing layout,
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ToggleRow (line 40) — Internal labelled Switch row used for show/hide display toggles. [verified]
-- [fn] CtaTargetInput (line 64) — Internal input that renders either a URL input, a phone input, or a section picker depending on ctaType. [verified]
-- [fn] HeroSectionEditor (line 107, exported) — Default-exported editor component for the hero-block section type. [verified]
+- [fn] ToggleRow (line 48) — Internal labelled Switch row used for show/hide display toggles. [verified]
+- [fn] CtaTargetInput (line 72) — Internal input that renders either a URL input, a phone input, or a section picker depending on ctaType. [verified]
+- [fn] HeroSectionEditor (line 115, exported) — Default-exported editor component for the hero-block section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -88,13 +88,13 @@ Render the accordion-based editor panel for hero-block sections, writing layout,
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Writes content fields using the same names as the page-level heroContentSchema: `hero_layout` (centered|split|left|right|stacked|minimal), `hero_height` (full|large|medium|small), `show_hero_logo`, `show_hero_title`, `show_hero_tagline`, `show_hero_location`, `show_hero_dates` (booleans), `title` (string, markdown-flavored), `hero_title_color`, `hero_tagline_color`, `hero_info_color` (hex via ColorPickerPopover), `tagline` (rich-text HTML), `location_text`, `start_date`, `end_date` (ISO strings), `show_hero_buttons` (boolean), `main_cta_label`, `main_cta_type` (url|whatsapp|scroll-to-section), `main_cta_target`, `secondary_cta_label`, `secondary_cta_type`, `secondary_cta_target`. Any new hero field must be added to both heroContentSchema AND the HeroBlockSection spread. Paired public renderer: `HeroBlockSection` (src/components/public/sections/HeroBlockSection.tsx). No test file covers this editor directly (see prompt testing block).
+Writes content fields using the same names as the page-level heroContentSchema: `hero_layout` (centered|split|left|right|stacked|minimal), `hero_height` (full|large|medium|small), `show_hero_logo`, `show_hero_title`, `show_hero_tagline`, `show_hero_location`, `show_hero_dates` (booleans), `title` (string, markdown-flavored), `hero_title_color`, `hero_tagline_color`, `hero_info_color` (hex via ColorPickerPopover), `tagline` (rich-text HTML), `location_text`, `start_date`, `end_date` (ISO strings), `show_hero_buttons` (boolean), `main_cta_label`, `main_cta_type` (url|whatsapp|scroll-to-section), `main_cta_target`, and the optional extra hero buttons `secondary_cta_*`, `cta3_*`, `cta4_*` (label/type/target each; up to 4 buttons total, managed by the module-level `EXTRA_CTA_SLOTS` array with "Add button" / trash-icon add-remove). Any new hero field must be added to both heroContentSchema AND the HeroBlockSection spread. Paired public renderer: `HeroBlockSection` (src/components/public/sections/HeroBlockSection.tsx). No test file covers this editor directly (see prompt testing block).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Lines 123-126: `hasSecondaryCta` is derived by checking for any of three keys in content — removing a CTA clears all three keys (line 295); partial clears will leave hasSecondaryCta true. Line 246: start/end date written as full ISO string from a date-only input; read back with `.split("T")[0]` — timezone mismatch can shift date display by one day. Any new hero content field must be added to heroContentSchema in addition to this editor or the field will not be persisted through the schema validation layer.
+Extra hero-CTA slot presence is derived by checking for any of a slot's three keys in content — removing a slot clears all three; a partial clear leaves the slot "present". Removing a middle slot while a later one remains leaves a gap that "Add button" re-fills in order. Line 246: start/end date written as full ISO string from a date-only input; read back with `.split("T")[0]` — timezone mismatch can shift date display by one day. Any new hero content field must be added to heroContentSchema in addition to this editor or the field will not be persisted through the schema validation layer.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/public/hero/HeroTextContent.tsx",
-  "purpose": "Renders the hero text block (title, tagline, info line, primary and secondary CTA buttons) for left- or right-aligned split/right layouts.",
+  "purpose": "Renders the hero text block (title, tagline, info line, and up to 4 CTA buttons) for left- or right-aligned split/right layouts.",
   "confidence": "verified",
-  "reviewed_hash": "8889e324eaa2",
+  "reviewed_hash": "16498ebb3bc4",
   "symbols": {
     "HeroTextContent": {
-      "purpose": "Left/right-aligned hero text column: title via SafeHtml with configurable heading tag, rich-text tagline, HeroInfoLine, and up to two anchor CTA buttons.",
+      "purpose": "Left/right-aligned hero text column: title via SafeHtml with configurable heading tag, rich-text tagline, HeroInfoLine, and up to 4 anchor CTA buttons from a buttons array.",
       "confidence": "verified"
     }
   },
@@ -19,11 +19,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroTextContent.tsx" language="tsx" loc="123" blast_radius="medium" current_hash="8889e324eaa2" review_status="verified">
+<file_context path="src/components/public/hero/HeroTextContent.tsx" language="tsx" loc="106" blast_radius="medium" current_hash="16498ebb3bc4" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Renders the hero text block (title, tagline, info line, primary and secondary CTA buttons) for left- or right-aligned split/right layouts.
+Renders the hero text block (title, tagline, info line, and up to 4 CTA buttons) for left- or right-aligned split/right layouts.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -31,7 +31,7 @@ Renders the hero text block (title, tagline, info line, primary and secondary CT
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] HeroTextContent (line 40, exported) — Left/right-aligned hero text column: title via SafeHtml with configurable heading tag, rich-text tagline, HeroInfoLine, and up to two anchor CTA buttons. [verified]
+- [fn] HeroTextContent (line 34, exported) — Left/right-aligned hero text column: title via SafeHtml with configurable heading tag, rich-text tagline, HeroInfoLine, and up to 4 anchor CTA buttons from a buttons array. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -43,12 +43,12 @@ Renders the hero text block (title, tagline, info line, primary and secondary CT
 - -> src/components/shared/SafeHtml.tsx::SafeHtml (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
+- -> src/components/public/hero/HeroCTAButtons.tsx (imports, medium)
 - -> src/components/public/hero/HeroInfoLine.tsx (imports, medium)
 - -> src/components/shared/RichButtonLabel.tsx (imports, medium)
 - -> src/components/shared/RichTextContent.tsx (imports, medium)
 - -> src/components/shared/SafeHtml.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
-- -> src/lib/public/cta-link.ts (imports, medium)
 - -> src/lib/public/simple-markdown.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -72,7 +72,7 @@ Renders the hero text block (title, tagline, info line, primary and secondary CT
 <!-- SEMANTIC:BEGIN invariants -->
 - `titleAs` (default "h1") is forwarded directly to `SafeHtml as={titleAs}`, controlling which HTML heading tag the page title renders as. HeroSection passes the `titleAs` it received from its caller, so the in-page "hero" section type passes "h2" (via HeroBlockSection default) to avoid a second h1 on the page — this is the SEO invariant.
 - When `showTitle` is false the title is still rendered but with `sr-only` (screen-reader only), preserving SEO while hiding it visually. Same pattern for `showTagline`, `showLocation`, `showDates`.
-- CTA buttons render as real `<a>` anchors when `mainAnchor`/`secondaryAnchor` props are provided (via the `render` prop on Base UI Button); they fall back to a plain button when anchor is null.
+- CTA buttons come from a `buttons: HeroCtaButton[]` prop (up to 4; type imported from HeroCTAButtons). Each renders as a real `<a>` anchor when its `anchor` is provided (via the `render` prop on Base UI Button); it falls back to a plain button when anchor is null, and is skipped entirely when its `label` is empty. Animation delay is index-derived (`0.4 + index * 0.1`s).
 - `aligned` controls text alignment and CTA justify — "left" → `text-left` / `justify-start`; "right" → `text-right` / `justify-end`. Only split/right layouts use "right".
 - `page.title` is processed through `parseSimpleMarkdown` (inline markdown only, no block elements), while `page.tagline` is rendered as rich-text via `RichTextContent`.
 <!-- SEMANTIC:END invariants -->
@@ -81,7 +81,7 @@ Renders the hero text block (title, tagline, info line, primary and secondary CT
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Lines 66–72: `SafeHtml as={titleAs}` — changing the default from "h1" here or removing the prop would silently produce duplicate h1s when HeroTextContent is reused by other layouts that rely on the default.
-- Lines 98–118: CTA button pair — both buttons share the same `getButtonStyle()` and animation class; if new CTA fields are added to Page they must also be threaded in through HeroSection's textContentNodeLeft/Right pre-built nodes (lines 207–253 in HeroSection) or they won't appear.
+- The CTA `buttons.map` block — all buttons share the same `getButtonStyle()` and animation class; if new CTA fields are added to Page they must also be threaded into the `heroButtons` array in HeroSection (which feeds textContentNodeLeft/Right) or they won't appear.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

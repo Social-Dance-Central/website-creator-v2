@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/__tests__/HeroBlockSection.test.tsx",
   "purpose": "Verify HeroBlockSection renders via SectionRenderer with correct SEO heading level (h2 default, configurable), no scroll chevron, no leaked page title, suppressed background-image and shadow, and correct schema round-trip.",
   "confidence": "verified",
-  "reviewed_hash": "475f82f92825",
+  "reviewed_hash": "3790bc24f140",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/HeroBlockSection.test.tsx" language="tsx" loc="152" blast_radius="low" current_hash="475f82f92825" review_status="verified" template="light">
+<file_context path="src/components/public/sections/__tests__/HeroBlockSection.test.tsx" language="tsx" loc="200" blast_radius="low" current_hash="3790bc24f140" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

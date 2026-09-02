@@ -77,15 +77,24 @@ export function HeroSection({
     buttonGradientEnd: page.button_gradient_end,
   });
 
-  // Hero CTA buttons: an optional main + optional secondary button. The
-  // show_hero_buttons toggle hides both at once (defaults to shown).
+  // Hero CTA buttons: up to 4 (main + secondary + cta3 + cta4), each optional.
+  // The show_hero_buttons toggle hides them all at once (defaults to shown).
   const showHeroButtons = page.show_hero_buttons ?? true;
-  const mainCtaLabel = showHeroButtons ? page.main_cta_label : undefined;
-  const secondaryCtaLabel = showHeroButtons ? page.secondary_cta_label : undefined;
   // CTAs render as real anchors so they navigate on the published site; the
   // editor preview intercepts the click (scroll iframe / switch pane).
+  // Hooks run unconditionally (rules of hooks); labels are gated below.
   const mainCtaAnchor = useCtaAnchorProps(page.main_cta_type, page.main_cta_target, resolvedSections);
   const secondaryAnchor = useCtaAnchorProps(page.secondary_cta_type, page.secondary_cta_target, resolvedSections);
+  const cta3Anchor = useCtaAnchorProps(page.cta3_type, page.cta3_target, resolvedSections);
+  const cta4Anchor = useCtaAnchorProps(page.cta4_type, page.cta4_target, resolvedSections);
+  const heroButtons = showHeroButtons
+    ? [
+        { label: page.main_cta_label, anchor: mainCtaAnchor },
+        { label: page.secondary_cta_label, anchor: secondaryAnchor },
+        { label: page.cta3_label, anchor: cta3Anchor },
+        { label: page.cta4_label, anchor: cta4Anchor },
+      ]
+    : [];
 
   const heroLayout = page.hero_layout ?? "centered";
   const heroHeight = page.hero_height ?? "full";
@@ -180,26 +189,20 @@ export function HeroSection({
 
   const ctaNodeCentered = (
     <HeroCTAButtons
-      mainCtaLabel={mainCtaLabel}
-      mainAnchor={mainCtaAnchor}
+      buttons={heroButtons}
       getCtaAnimationClass={getCtaAnimationClass}
       getAnimationSpeedClass={getAnimationSpeedClass}
       getButtonStyle={getButtonStyle}
-      secondaryCtaLabel={secondaryCtaLabel}
-      secondaryAnchor={secondaryAnchor}
       centered={true}
     />
   );
 
   const ctaNode = (
     <HeroCTAButtons
-      mainCtaLabel={mainCtaLabel}
-      mainAnchor={mainCtaAnchor}
+      buttons={heroButtons}
       getCtaAnimationClass={getCtaAnimationClass}
       getAnimationSpeedClass={getAnimationSpeedClass}
       getButtonStyle={getButtonStyle}
-      secondaryCtaLabel={secondaryCtaLabel}
-      secondaryAnchor={secondaryAnchor}
       centered={false}
     />
   );
@@ -215,10 +218,7 @@ export function HeroSection({
       getAnimationSpeedClass={getAnimationSpeedClass}
       getCtaAnimationClass={getCtaAnimationClass}
       getButtonStyle={getButtonStyle}
-      mainCtaLabel={mainCtaLabel}
-      mainAnchor={mainCtaAnchor}
-      secondaryCtaLabel={secondaryCtaLabel}
-      secondaryAnchor={secondaryAnchor}
+      buttons={heroButtons}
       aligned="left"
       titleAs={titleAs}
       showTitle={showTitle}
@@ -239,10 +239,7 @@ export function HeroSection({
       getAnimationSpeedClass={getAnimationSpeedClass}
       getCtaAnimationClass={getCtaAnimationClass}
       getButtonStyle={getButtonStyle}
-      mainCtaLabel={mainCtaLabel}
-      mainAnchor={mainCtaAnchor}
-      secondaryCtaLabel={secondaryCtaLabel}
-      secondaryAnchor={secondaryAnchor}
+      buttons={heroButtons}
       aligned="right"
       titleAs={titleAs}
       showTitle={showTitle}

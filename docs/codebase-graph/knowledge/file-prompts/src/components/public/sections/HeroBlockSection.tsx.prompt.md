@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/HeroBlockSection.tsx",
   "purpose": "Render a mid-page hero band by building a synthetic Page from section content and delegating to HeroSection, preventing a second h1 and suppressing page-level media bleed.",
   "confidence": "verified",
-  "reviewed_hash": "93aee956552b",
+  "reviewed_hash": "1093c17c63ca",
   "symbols": {
     "bool": {
       "purpose": "Type-guards unknown to boolean | undefined.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/HeroBlockSection.tsx" language="tsx" loc="109" blast_radius="medium" current_hash="93aee956552b" review_status="verified">
+<file_context path="src/components/public/sections/HeroBlockSection.tsx" language="tsx" loc="115" blast_radius="medium" current_hash="1093c17c63ca" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -70,7 +70,7 @@ Render a mid-page hero band by building a synthetic Page from section content an
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Consumes content fields (all from section content record): `title`, `tagline`, `location_text`, `start_date`, `end_date`, `hero_layout`, `hero_height` (default "large"), `hero_title_color`, `hero_tagline_color`, `hero_info_color`, `show_hero_logo`, `show_hero_title`, `show_hero_tagline`, `show_hero_location`, `show_hero_dates`, `show_hero_buttons`, `main_cta_label`, `main_cta_type`, `main_cta_target`, `secondary_cta_label`, `secondary_cta_type`, `secondary_cta_target`. Hero background fields (`hero_background_type`, `hero_image`, `hero_video`, etc.) and `show_media_card` are explicitly cleared to undefined/false to prevent page-level hero media bleed. `hero_shadow_enabled` forced false — divider fades to page background token, not section background. Color tokens (heading/primary/etc.) come from real `page` via `useEffectiveColors`. New hero content fields MUST be added to both `heroContentSchema` AND the HeroBlockSection spread. This is the "hero" section type. No direct tests — covered via integration. Paired editor: not recorded in CODEMAP matrix.
+Consumes content fields (all from section content record): `title`, `tagline`, `location_text`, `start_date`, `end_date`, `hero_layout`, `hero_height` (default "large"), `hero_title_color`, `hero_tagline_color`, `hero_info_color`, `show_hero_logo`, `show_hero_title`, `show_hero_tagline`, `show_hero_location`, `show_hero_dates`, `show_hero_buttons`, `main_cta_label`, `main_cta_type`, `main_cta_target`, `secondary_cta_label`, `secondary_cta_type`, `secondary_cta_target`, `cta3_label`, `cta3_type`, `cta3_target`, `cta4_label`, `cta4_type`, `cta4_target` (the hero supports up to 4 CTA buttons). Hero background fields (`hero_background_type`, `hero_image`, `hero_video`, etc.) and `show_media_card` are explicitly cleared to undefined/false to prevent page-level hero media bleed. `hero_shadow_enabled` forced false — divider fades to page background token, not section background. Color tokens (heading/primary/etc.) come from real `page` via `useEffectiveColors`. New hero content fields MUST be added to both `heroContentSchema` AND the HeroBlockSection spread. This is the "hero" section type. No direct tests — covered via integration. Paired editor: not recorded in CODEMAP matrix.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -84,6 +84,14 @@ export const pageSchema = z.object({
   secondary_cta_label: z.string().optional(),
   secondary_cta_target: z.string().optional(),
   secondary_cta_type: z.string().optional(),
+  // Additional hero CTAs (optional 3rd + 4th buttons). Same shape as the pair
+  // above; the hero supports up to 4 buttons total.
+  cta3_label: z.string().optional(),
+  cta3_target: z.string().optional(),
+  cta3_type: z.string().optional(),
+  cta4_label: z.string().optional(),
+  cta4_target: z.string().optional(),
+  cta4_type: z.string().optional(),
   // Hero buttons visibility (defaults to shown when absent)
   show_hero_buttons: z.boolean().optional(),
 
