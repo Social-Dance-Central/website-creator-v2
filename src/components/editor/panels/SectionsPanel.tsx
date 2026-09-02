@@ -67,6 +67,8 @@ import {
   MoreHorizontal,
   ArrowLeft,
   ExternalLink,
+  Eye,
+  EyeOff,
   ChevronsDownUp,
   ChevronsUpDown,
   CornerDownRight,
@@ -550,7 +552,19 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
           >
             <div className="flex flex-col gap-2.5">
               <div>
-                <FieldLabel>Title</FieldLabel>
+                <div className="mb-1 flex items-center justify-between">
+                  <FieldLabel>Title</FieldLabel>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => { upSection({ show_title: section.show_title === false }); }}
+                    className="h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground"
+                    aria-label={section.show_title === false ? "Show title" : "Hide title"}
+                    title={section.show_title === false ? "Show title" : "Hide title"}
+                  >
+                    {section.show_title === false ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                  </Button>
+                </div>
                 <Input
                   value={displayLabel}
                   onChange={(e) => { handleMetaChange("label", e.target.value); }}
@@ -558,14 +572,6 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
                   className="h-9 font-semibold"
                 />
               </div>
-              <label className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-                <Switch
-                  checked={section.show_title !== false}
-                  onCheckedChange={() => { upSection({ show_title: section.show_title === false }); }}
-                  aria-label={section.show_title === false ? "Show title" : "Hide title"}
-                />
-                {section.show_title === false ? "Title hidden" : "Title shown"}
-              </label>
               <div className="flex items-center gap-1.5">
                 <Segmented
                   options={[
@@ -598,14 +604,16 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
               <div>
                 <div className="mb-1 flex items-center justify-between">
                   <FieldLabel>Subtitle</FieldLabel>
-                  <label className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-                    <Switch
-                      checked={section.show_subtitle !== false}
-                      onCheckedChange={() => { upSection({ show_subtitle: section.show_subtitle === false }); }}
-                      aria-label={section.show_subtitle === false ? "Show subtitle" : "Hide subtitle"}
-                    />
-                    {section.show_subtitle === false ? "Hidden" : "Shown"}
-                  </label>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => { upSection({ show_subtitle: section.show_subtitle === false }); }}
+                    className="h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground"
+                    aria-label={section.show_subtitle === false ? "Show subtitle" : "Hide subtitle"}
+                    title={section.show_subtitle === false ? "Show subtitle" : "Hide subtitle"}
+                  >
+                    {section.show_subtitle === false ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                  </Button>
                 </div>
                 <RichTextEditor
                   content={displayDescription}

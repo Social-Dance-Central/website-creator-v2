@@ -175,12 +175,12 @@ describe("SectionsPanel — detail view", () => {
     });
   });
 
-  it("toggles show_title from the Title & subtitle accordion", async () => {
+  it("toggles show_title with the eye button in the Title & subtitle accordion", async () => {
     const user = userEvent.setup();
     const { store } = renderPanel(makePage([makeSection({ id: "a", label: "About" })]));
     await user.click(screen.getByText("About"));
     await user.click(screen.getByRole("button", { name: /Title & subtitle/i }));
-    await user.click(screen.getByRole("switch", { name: /Hide title/i }));
+    await user.click(screen.getByRole("button", { name: /Hide title/i }));
     await waitFor(() => {
       expect(store.getState().page?.sections?.[0]?.show_title).toBe(false);
     });

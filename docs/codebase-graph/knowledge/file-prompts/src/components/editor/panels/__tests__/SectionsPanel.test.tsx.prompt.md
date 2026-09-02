@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/__tests__/SectionsPanel.test.tsx",
   "purpose": "Test SectionsPanel full section lifecycle: add, delete, duplicate, reorder, label-edit, visibility toggle, type-change dialog, and page filter against the real editor store.",
   "confidence": "verified",
-  "reviewed_hash": "8d9dee2b539d",
+  "reviewed_hash": "247240837947",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/SectionsPanel.test.tsx" language="tsx" loc="250" blast_radius="low" current_hash="8d9dee2b539d" review_status="verified" template="light">
+<file_context path="src/components/editor/panels/__tests__/SectionsPanel.test.tsx" language="tsx" loc="250" blast_radius="low" current_hash="247240837947" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
