@@ -112,7 +112,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - color-tokens.ts — 65 LOC — ColorTokenDescriptor, COLOR_TOKENS, COLOR_DB_KEYS
 - env.ts — 34 LOC — baseEnvSchema, workerEnvSchema, WorkerEnv
 - github-auth.ts — 248 LOC — generateGitHubAppJWT, getInstallationAccessToken, getInstallationOwner
-- page-adapter.ts — 445 LOC — DbSection, RpcPageRow, RpcSettingsRow, RpcSectionEntry, RpcTranslationRow, RpcBlogPost, RpcFullPage, dbSectionToApp, rpcResponseToAppPage
+- page-adapter.ts — 446 LOC — DbSection, RpcPageRow, RpcSettingsRow, RpcSectionEntry, RpcTranslationRow, RpcBlogPost, RpcFullPage, dbSectionToApp, rpcResponseToAppPage
 - r2-media.ts — 438 LOC — isR2MediaConfigured, r2MediaStatus, generateMediaUploadUrl, migrateUrlsToR2, mediaPublicUrlForKey, mediaKeyFromPublicUrl, getMediaObject, putMediaObject, purgeMediaCdnCache, listKeysByPrefix, +1 more
 - types.ts — 61 LOC — InMemoryFile, DiskFile, OutputFile, isDiskFile, MediaMapping, GenerateWebappInput, GenerateWebappOutput
 
@@ -294,7 +294,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageSwitcherAppearance.tsx — 166 LOC — LanguageSwitcherAppearance
 - MediaMigrationSection.tsx — 279 LOC — MediaMigrationSection
 - PagesPanel.tsx — 941 LOC — PagesPanel
-- SectionsPanel.tsx — 1291 LOC — SectionsPanel
+- SectionsPanel.tsx — 1310 LOC — SectionsPanel
 - sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
 - sectionVisual.ts — 39 LOC — getSectionCategory, TileStyle, getCategoryTileStyle
 - SEOPanel.tsx — 302 LOC — SEOPanel
@@ -430,7 +430,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - AddSectionGap.tsx — 32 LOC — AddSectionGap
 - BottomCTA.tsx — 172 LOC — BottomCTA
-- CardGridRow.tsx — 230 LOC — CardGridRow
+- CardGridRow.tsx — 235 LOC — CardGridRow
 - CardSpanHandle.tsx — 96 LOC — CardSpanHandle
 - CookieBanner.tsx — 168 LOC — CookieBanner
 - CookieConsent.tsx — 230 LOC — CookieConsent
@@ -440,11 +440,11 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - FooterSection.tsx — 249 LOC — FooterSection
 - PreviewDocumentContext.tsx — 28 LOC — PreviewDocumentProvider, usePreviewDocument
 - PreviewNavContext.tsx — 26 LOC — PreviewNavigate, PreviewNavProvider, usePreviewNav
-- PublicLanding.tsx — 530 LOC — PublicLanding
+- PublicLanding.tsx — 540 LOC — PublicLanding
 - PublicLanguageContext.tsx — 21 LOC — PublicLanguageProvider, usePublicLanguageCode
 - SectionDivider.tsx — 153 LOC — SectionDivider
-- SectionPagePreview.tsx — 463 LOC — SectionPagePreview
-- SectionWrapper.tsx — 416 LOC — getBackgroundStyle, getCardFillStyle, SectionWrapper
+- SectionPagePreview.tsx — 472 LOC — SectionPagePreview
+- SectionWrapper.tsx — 424 LOC — getBackgroundStyle, getCardFillStyle, SectionWrapper
 
 ### src/components/public/__tests__/
 
@@ -746,6 +746,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - pricing-layout.ts — 37 LOC — pricingConfiguredColumns, pricingEffectiveColumns, pricingCardMaxWidthClass
 - rich-text.ts — 39 LOC — richTextHtml, toPlainText
 - section-navigation.ts — 96 LOC — goToSection
+- section-spacing.ts — 45 LOC — SpacingToNext, SpacingVariant, bottomPadClass, topPadClass
 - simple-markdown.ts — 52 LOC — parseSimpleMarkdown, parseInlineLabel
 - theme-vars.ts — 57 LOC — buildThemeVars
 - title-heading.ts — 32 LOC — TitleHeadingLevel, getTitleSizeClasses
@@ -762,6 +763,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - languages.test.ts 🧪 — 68 LOC — (no exports)
 - pricing-layout.test.ts 🧪 — 58 LOC — (no exports)
 - section-navigation.test.ts 🧪 — 77 LOC — (no exports)
+- section-spacing.test.ts 🧪 — 37 LOC — (no exports)
 - theme-vars.test.ts 🧪 — 71 LOC — (no exports)
 - title-heading.test.ts 🧪 — 91 LOC — (no exports)
 - ui-strings.test.ts 🧪 — 33 LOC — (no exports)
@@ -769,7 +771,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/lib/supabase/
 
-- adapters.ts — 283 LOC — DbSection, RpcBlogPost, RpcFullPage, RpcPageRow, RpcSectionEntry, RpcSettingsRow, RpcTranslationRow, DbSectionForSave, dbSectionToApp, appSectionToDb, +2 more
+- adapters.ts — 284 LOC — DbSection, RpcBlogPost, RpcFullPage, RpcPageRow, RpcSectionEntry, RpcSettingsRow, RpcTranslationRow, DbSectionForSave, dbSectionToApp, appSectionToDb, +2 more
 - client.ts — 19 LOC — getSupabaseClient
 - queries.ts — 472 LOC — PageRole, PageSummary, mapRowToPageSummary, listMyPages, createPage, fetchPage, savePage, fetchBlogPosts, saveBlogPost, deleteBlogPost, +9 more
 
@@ -790,7 +792,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - Index.tsx — 140 LOC — Index
 - NotFound.tsx — 44 LOC — NotFound
 - PagePreview.tsx — 77 LOC — PagePreview
-- SectionPage.tsx — 516 LOC — SectionPage
+- SectionPage.tsx — 525 LOC — SectionPage
 - SignIn.tsx — 203 LOC — SignIn
 
 ### src/pages/__tests__/
@@ -817,7 +819,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - index.ts — 7 LOC — * from ./common, * from ./section-content, * from ./section, * from ./page, * from ./blog, * from ./translation
 - page.ts — 212 LOC — pageSchema, lenientPageSchema
 - section-content.ts — 310 LOC — aboutContentSchema, highlightsContentSchema, infoContentSchema, attributesContentSchema, testimonialsContentSchema, blogContentSchema, countdownContentSchema, galleryContentSchema, imageContentSchema, videoContentSchema, +17 more
-- section.ts — 167 LOC — sectionTypeSchema, sectionLayoutSchema, backgroundTypeSchema, cardBackgroundTypeSchema, navigationModeSchema, sectionSchema, unknownSectionSchema, parseSection
+- section.ts — 171 LOC — sectionTypeSchema, sectionLayoutSchema, backgroundTypeSchema, cardBackgroundTypeSchema, navigationModeSchema, sectionSchema, unknownSectionSchema, parseSection
 - translation.ts — 36 LOC — translationSchema
 
 ### src/schemas/__tests__/

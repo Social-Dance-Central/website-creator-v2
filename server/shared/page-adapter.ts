@@ -213,6 +213,7 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     divider_type: design["divider_type"],
     divider_color: design["divider_color"],
     divider_intensity: design["divider_intensity"],
+    spacing_to_next: design["spacing_to_next"],
   };
 
   // Remove undefined keys to keep the object clean (no dynamic delete — use filter)

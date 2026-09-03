@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionWrapper.tsx",
   "purpose": "Render each page section's background, card chrome, entrance animation, divider, and preview edit button based on layout type and per-section effect/background config.",
   "confidence": "verified",
-  "reviewed_hash": "4ae6893f25e7",
+  "reviewed_hash": "9f96afac623e",
   "symbols": {
     "getBackgroundStyle": {
       "purpose": "verified",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionWrapper.tsx" language="tsx" loc="416" blast_radius="medium" current_hash="4ae6893f25e7" review_status="verified">
+<file_context path="src/components/public/SectionWrapper.tsx" language="tsx" loc="424" blast_radius="medium" current_hash="9f96afac623e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,10 +39,10 @@ Render each page section's background, card chrome, entrance animation, divider,
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getBackgroundStyle (line 78, exported) — verified [verified]
-- [fn] getCardFillStyle (line 124, exported) — Resolve the card box's background CSS from its own card-background config, independent of the section/line background. [docstring]
-- [fn] resolveEffectShadow (line 160) — verified [verified]
-- [fn] SectionWrapper (line 176, exported) — verified [verified]
+- [fn] getBackgroundStyle (line 84, exported) — verified [verified]
+- [fn] getCardFillStyle (line 130, exported) — Resolve the card box's background CSS from its own card-background config, independent of the section/line background. [docstring]
+- [fn] resolveEffectShadow (line 166) — verified [verified]
+- [fn] SectionWrapper (line 182, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -53,12 +53,15 @@ Render each page section's background, card chrome, entrance animation, divider,
 - -> src/hooks/public/use-scroll-reveal.ts::useScrollReveal (calls, medium)
 - -> src/hooks/public/use-video-fallback.ts::useVideoFallback (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
+- -> src/lib/public/section-spacing.ts::bottomPadClass (calls, medium)
+- -> src/lib/public/section-spacing.ts::topPadClass (calls, medium)
 - -> src/lib/section-layout-matrix.ts::isCardGridLayout (calls, medium)
 - -> src/components/public/FallbackVideo.tsx (imports, medium)
 - -> src/components/public/SectionDivider.tsx (imports, medium)
 - -> src/hooks/public/use-scroll-reveal.ts (imports, medium)
 - -> src/hooks/public/use-video-fallback.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
+- -> src/lib/public/section-spacing.ts (imports, medium)
 - -> src/lib/section-layout-matrix.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

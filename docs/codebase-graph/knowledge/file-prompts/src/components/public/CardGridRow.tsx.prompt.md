@@ -6,7 +6,7 @@
   "path": "src/components/public/CardGridRow.tsx",
   "purpose": "Render a responsive row of card-layout sections, switching between CSS grid and flex layout based on whether any card uses a wide span, with optional editor resize handles.",
   "confidence": "verified",
-  "reviewed_hash": "6129ee0dfbe2",
+  "reviewed_hash": "0c1a26a45df5",
   "symbols": {
     "CardGridRow": {
       "purpose": "Public component that lays out N card sections in a responsive row and wires CardSpanHandle for editor preview resize.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CardGridRow.tsx" language="tsx" loc="230" blast_radius="medium" current_hash="6129ee0dfbe2" review_status="verified">
+<file_context path="src/components/public/CardGridRow.tsx" language="tsx" loc="235" blast_radius="medium" current_hash="0c1a26a45df5" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -40,9 +40,9 @@ Layout strategy: rows with no span-2 cards use the legacy "flex flex-col sm:flex
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getAlignmentClasses (line 29) — Map optional alignment prop to Tailwind text-alignment class. [verified]
-- [fn] getContainerMaxWidth (line 38) — Return container max-width class based on column count (4→7xl, 3→6xl, 2→5xl). [verified]
-- [fn] CardGridRow (line 68, exported) — Public component that lays out N card sections in a responsive row and wires CardSpanHandle for editor preview resize. [verified]
+- [fn] getAlignmentClasses (line 30) — Map optional alignment prop to Tailwind text-alignment class. [verified]
+- [fn] getContainerMaxWidth (line 39) — Return container max-width class based on column count (4→7xl, 3→6xl, 2→5xl). [verified]
+- [fn] CardGridRow (line 72, exported) — Public component that lays out N card sections in a responsive row and wires CardSpanHandle for editor preview resize. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -55,6 +55,8 @@ Layout strategy: rows with no span-2 cards use the legacy "flex flex-col sm:flex
 - -> src/components/shared/RichTextContent.tsx::RichTextContent (calls, medium)
 - -> src/components/shared/SafeHtml.tsx::SafeHtml (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
+- -> src/lib/public/section-spacing.ts::bottomPadClass (calls, medium)
+- -> src/lib/public/section-spacing.ts::topPadClass (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
 - -> src/lib/public/title-heading.ts::getTitleSizeClasses (calls, medium)
 - -> src/lib/section-layout-matrix.ts::getCardSpan (calls, medium)
@@ -65,6 +67,7 @@ Layout strategy: rows with no span-2 cards use the legacy "flex flex-col sm:flex
 - -> src/components/shared/RichTextContent.tsx (imports, medium)
 - -> src/components/shared/SafeHtml.tsx (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
+- -> src/lib/public/section-spacing.ts (imports, medium)
 - -> src/lib/public/simple-markdown.ts (imports, medium)
 - -> src/lib/public/title-heading.ts (imports, medium)
 - -> src/lib/section-layout-matrix.ts (imports, medium)
