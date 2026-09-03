@@ -201,7 +201,7 @@ export function CardBackgroundEditor({
           (keeps the fill + padding). */}
       <div className="flex items-center justify-between border-t pt-3">
         <div className="space-y-0.5">
-          <Label htmlFor="card-hide-border">Transparent card</Label>
+          <Label htmlFor="card-hide-border">Transparent Card Border</Label>
           <p className="text-xs text-muted-foreground">Removes the border and shadow/glow effect.</p>
         </div>
         <Switch
