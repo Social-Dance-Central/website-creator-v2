@@ -21,6 +21,7 @@ import { ImageUpload } from "./ImageUpload";
 import { VideoUpload } from "./VideoUpload";
 
 type CardBackgroundType = "default" | "transparent" | "solid" | "gradient" | "image" | "video";
+type CardBorderType = "default" | "transparent" | "solid" | "gradient";
 
 interface CardBackgroundEditorProps {
   backgroundType?: CardBackgroundType;
@@ -32,6 +33,11 @@ interface CardBackgroundEditorProps {
   backgroundImage?: string;
   backgroundVideo?: string;
   overlayOpacity?: number;
+  /** Card border style + colors (independent of the fill). */
+  borderType?: CardBorderType;
+  borderColor?: string;
+  borderGradientStart?: string;
+  borderGradientEnd?: string;
   pageId?: string;
   onChange: (updates: Record<string, unknown>) => void;
 }
@@ -46,6 +52,10 @@ export function CardBackgroundEditor({
   backgroundImage,
   backgroundVideo,
   overlayOpacity = 50,
+  borderType = "default",
+  borderColor,
+  borderGradientStart,
+  borderGradientEnd,
   pageId,
   onChange,
 }: CardBackgroundEditorProps) {
@@ -192,6 +202,65 @@ export function CardBackgroundEditor({
           </div>
         </div>
       )}
+
+      {/* Border — style + color, independent of the fill. Keeps the card's
+          shadow/blur/padding; image/video make no sense for a border. */}
+      <div className="space-y-2 border-t pt-3">
+        <Label htmlFor="card-border-type">Border</Label>
+        <Select
+          value={borderType}
+          onValueChange={(v) => { onChange({ card_border_type: v }); }}
+        >
+          <SelectTrigger id="card-border-type">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="default">Theme border</SelectItem>
+            <SelectItem value="transparent">None</SelectItem>
+            <SelectItem value="solid">Solid Color</SelectItem>
+            <SelectItem value="gradient">Gradient</SelectItem>
+          </SelectContent>
+        </Select>
+
+        {borderType === "solid" && (
+          <ColorField
+            id="card-border-color"
+            label="Border color"
+            value={borderColor}
+            defaultValue={gradientStartDefault}
+            onChange={(v) => { onChange({ card_border_color: v }); }}
+            size="md"
+            className="space-y-2"
+          />
+        )}
+
+        {borderType === "gradient" && (
+          <div className="space-y-3">
+            <ColorField
+              label="Border gradient start"
+              value={borderGradientStart}
+              defaultValue={gradientStartDefault}
+              onChange={(v) => { onChange({ card_border_gradient_start: v }); }}
+              size="md"
+              className="space-y-2"
+            />
+            <ColorField
+              label="Border gradient end"
+              value={borderGradientEnd}
+              defaultValue={gradientEndDefault}
+              onChange={(v) => { onChange({ card_border_gradient_end: v }); }}
+              size="md"
+              className="space-y-2"
+            />
+            <div
+              className="w-full h-8 rounded-md"
+              style={{
+                background: `linear-gradient(135deg, ${borderGradientStart || gradientStartDefault}, ${borderGradientEnd || gradientEndDefault})`,
+              }}
+            />
+          </div>
+        )}
+      </div>
     </Card>
   );
 }

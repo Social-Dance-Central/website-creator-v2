@@ -93,7 +93,9 @@ Convert colors between hex and the `H S% L%` HSL-triple token format used by the
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - <- src/components/public/sections/TestimonialsSection.tsx::TestimonialsSection (calls, medium)
 - <- src/components/public/SectionWrapper.tsx::getBackgroundStyle (calls, medium)
+- <- src/components/public/SectionWrapper.tsx::getCardFillLayer (calls, medium)
 - <- src/components/public/SectionWrapper.tsx::getCardFillStyle (calls, medium)
+- <- src/components/public/SectionWrapper.tsx::resolveCardBorderFill (calls, medium)
 - <- src/components/public/SectionWrapper.tsx::SectionWrapper (calls, medium)
 - <- src/hooks/public/use-public-styles.ts::usePublicStyles (calls, medium)
 - <- src/lib/public/theme-vars.ts::buildThemeVars (calls, medium)
@@ -112,9 +114,7 @@ Convert colors between hex and the `H S% L%` HSL-triple token format used by the
 - <- src/components/public/hero/HeroSection.tsx (imports, medium)
 - <- src/components/public/hero/HeroShadowDivider.tsx (imports, medium)
 - <- src/components/public/navigation/LanguageSwitcher.tsx (imports, medium)
-- <- src/components/public/navigation/MobileMenu.tsx (imports, medium)
-- <- src/components/public/navigation/NavigationHeader.tsx (imports, medium)
-- …and 10 more — query the graph parts for the full list
+- …and 12 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

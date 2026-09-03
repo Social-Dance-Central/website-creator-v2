@@ -110,6 +110,13 @@ const baseSectionFields = {
   card_background_image: z.string().optional(),
   card_background_video: z.string().optional(),
   card_overlay_opacity: z.number().optional(),
+  /** Card border style — independent of the fill. "default" = theme border,
+   *  "transparent" = no border (keeps fill/shadow/blur/padding), "solid"/"gradient"
+   *  use the card_border_* colors. Image/video make no sense for a border. */
+  card_border_type: z.enum(["default", "transparent", "solid", "gradient"]).optional(),
+  card_border_color: z.string().optional(),
+  card_border_gradient_start: z.string().optional(),
+  card_border_gradient_end: z.string().optional(),
   navigation_mode: navigationModeSchema.optional(),
   parent_section_id: z.string().optional(),
   page_slug: z.string().optional(),

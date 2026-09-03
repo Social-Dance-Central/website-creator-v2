@@ -37,6 +37,12 @@ interface SectionWrapperProps {
   cardBackgroundImage?: string;
   cardBackgroundVideo?: string;
   cardOverlayOpacity?: number;
+  /** Card border style — "default" theme border, "transparent" (none),
+   *  "solid"/"gradient" using the card border colors below. */
+  cardBorderType?: "default" | "transparent" | "solid" | "gradient";
+  cardBorderColor?: string;
+  cardBorderGradientStart?: string;
+  cardBorderGradientEnd?: string;
   primaryColor?: string;
   glowColor?: string;
   cardColor?: string;
@@ -154,6 +160,102 @@ export function getCardFillStyle(opts: {
   }
 }
 
+/**
+ * The card fill expressed as `background` layer(s) already clipped to `padding-box`,
+ * for composing with a gradient border (which lives on `border-box`). Mirrors
+ * getCardFillStyle but as a background-shorthand string so both the fill and the
+ * gradient-border ring can coexist in one `background` value with rounded corners.
+ */
+function getCardFillLayer(opts: {
+  cardStyle?: "default" | "borderless";
+  cardBackgroundType?: SectionWrapperProps["cardBackgroundType"];
+  cardBackgroundColor?: string;
+  cardGradientStart?: string;
+  cardGradientEnd?: string;
+  cardBackgroundImage?: string;
+  cardOverlayOpacity?: number;
+  cardColor?: string;
+}): string {
+  const flat = (c: string) => `linear-gradient(${c}, ${c}) padding-box`;
+  if (opts.cardStyle === "borderless") return flat("transparent");
+  switch (opts.cardBackgroundType) {
+    case "transparent":
+    case "video":
+      return flat("transparent");
+    case "solid":
+      return flat(toCSS(opts.cardBackgroundColor) || "transparent");
+    case "gradient": {
+      const start = opts.cardGradientStart ? toCSS(opts.cardGradientStart) : "var(--primary)";
+      const end = opts.cardGradientEnd ? toCSS(opts.cardGradientEnd) : "var(--gradient-end)";
+      return `linear-gradient(135deg, ${start}, ${end}) padding-box`;
+    }
+    case "image": {
+      const o = String((opts.cardOverlayOpacity ?? 50) / 100);
+      return opts.cardBackgroundImage
+        ? `linear-gradient(rgba(0,0,0,${o}), rgba(0,0,0,${o})) padding-box, url(${opts.cardBackgroundImage}) center/cover padding-box`
+        : flat("transparent");
+    }
+    case "default":
+    default:
+      return flat(
+        opts.cardColor
+          ? `${toCSS(opts.cardColor)}f0`
+          : "color-mix(in srgb, var(--card) 95%, transparent)",
+      );
+  }
+}
+
+/**
+ * Resolve the card box's border + fill together. Returns whether the 1px border
+ * box class should be applied, plus the inline style (border color and/or
+ * background). Border types:
+ *   - "default": theme border color + the plain fill
+ *   - "transparent": no border box + the plain fill
+ *   - "solid": card_border_color (or theme default) + the plain fill
+ *   - "gradient": transparent border whose ring shows a gradient via the
+ *     padding-box/border-box double-background trick (respects border-radius +
+ *     any card fill). Image/video are intentionally not offered for the border.
+ */
+function resolveCardBorderFill(opts: {
+  isBorderless: boolean;
+  cardBorderType: "default" | "transparent" | "solid" | "gradient";
+  themeBorderColor?: string;
+  cardBorderColor?: string;
+  cardBorderGradientStart?: string;
+  cardBorderGradientEnd?: string;
+  cardFillStyle: React.CSSProperties;
+  fillLayer: string;
+}): { showBorder: boolean; style: React.CSSProperties } {
+  const themeDefault = opts.themeBorderColor ?? "rgba(255,255,255,0.1)";
+  if (opts.isBorderless) return { showBorder: false, style: {} };
+  switch (opts.cardBorderType) {
+    case "transparent":
+      return { showBorder: false, style: { ...opts.cardFillStyle } };
+    case "solid":
+      return {
+        showBorder: true,
+        style: {
+          borderColor: opts.cardBorderColor ? toCSS(opts.cardBorderColor) : themeDefault,
+          ...opts.cardFillStyle,
+        },
+      };
+    case "gradient": {
+      const gs = opts.cardBorderGradientStart ? toCSS(opts.cardBorderGradientStart) : "var(--primary)";
+      const ge = opts.cardBorderGradientEnd ? toCSS(opts.cardBorderGradientEnd) : "var(--gradient-end)";
+      return {
+        showBorder: true,
+        style: {
+          borderColor: "transparent",
+          background: `${opts.fillLayer}, linear-gradient(135deg, ${gs}, ${ge}) border-box`,
+        },
+      };
+    }
+    case "default":
+    default:
+      return { showBorder: true, style: { borderColor: themeDefault, ...opts.cardFillStyle } };
+  }
+}
+
 function resolveEffectShadow(cardEffectStyle: string, boxShadow?: string): string | undefined {
   if (cardEffectStyle.startsWith("glow-")) return undefined; // handled by CSS class
   switch (cardEffectStyle) {
@@ -187,6 +289,10 @@ export function SectionWrapper({
   cardBackgroundImage,
   cardBackgroundVideo,
   cardOverlayOpacity = 50,
+  cardBorderType = "default",
+  cardBorderColor,
+  cardBorderGradientStart,
+  cardBorderGradientEnd,
   primaryColor,
   glowColor,
   cardColor,
@@ -246,6 +352,28 @@ export function SectionWrapper({
   });
   const cardHasImageBg =
     (cardBackgroundType === "image" && !!cardBackgroundImage) || cardBackgroundType === "video";
+
+  // Border + fill are resolved together so a gradient border can compose with the
+  // fill via the padding-box/border-box background trick (both card branches use it).
+  const cardBorderFill = resolveCardBorderFill({
+    isBorderless,
+    cardBorderType,
+    themeBorderColor: borderColor,
+    cardBorderColor,
+    cardBorderGradientStart,
+    cardBorderGradientEnd,
+    cardFillStyle,
+    fillLayer: getCardFillLayer({
+      cardStyle,
+      cardBackgroundType,
+      cardBackgroundColor,
+      cardGradientStart,
+      cardGradientEnd,
+      cardBackgroundImage,
+      cardOverlayOpacity,
+      cardColor,
+    }),
+  });
 
   const videoEl =
     backgroundType === "video" && backgroundVideo && !bgVideoFailed ? (
@@ -313,7 +441,7 @@ export function SectionWrapper({
           className={`h-full ${
             isBorderless
               ? "p-4 md:p-6"
-              : "backdrop-blur-sm border p-4 md:p-6 hover-lift-effect"
+              : `backdrop-blur-sm ${cardBorderFill.showBorder ? "border" : ""} p-4 md:p-6 hover-lift-effect`
           } ${entranceAnim} ${isBorderless ? "" : effectClass} relative overflow-hidden`}
           style={
             {
@@ -321,11 +449,10 @@ export function SectionWrapper({
               "--glow-color": glowColor ?? primaryColor,
               animationDelay: "0s",
               borderRadius: isBorderless ? "0" : (borderRadius ?? "16px"),
-              ...(isBorderless ? {} : { borderColor: borderColor ?? "rgba(255,255,255,0.1)" }),
               ...(isBorderless || !effectShadow ? {} : { boxShadow: effectShadow }),
-              // Card box fill only — the section/line background is drawn behind
-              // the whole row by CardGridRow, never on the card itself.
-              ...cardFillStyle,
+              // Card box border + fill only — the section/line background is drawn
+              // behind the whole row by CardGridRow, never on the card itself.
+              ...cardBorderFill.style,
             } as React.CSSProperties
           }
         >
@@ -360,7 +487,7 @@ export function SectionWrapper({
               className={`${cardMaxWidthClass} mx-auto ${
                 isBorderless
                   ? "p-4 sm:p-6 md:p-8"
-                  : "backdrop-blur-sm border p-4 sm:p-6 md:p-8 hover-lift-effect"
+                  : `backdrop-blur-sm ${cardBorderFill.showBorder ? "border" : ""} p-4 sm:p-6 md:p-8 hover-lift-effect`
               } ${entranceAnim} scroll-mt-24 ${isBorderless ? "" : effectClass} relative overflow-hidden ${groupClass}`}
               style={
                 {
@@ -368,10 +495,9 @@ export function SectionWrapper({
                   "--glow-color": glowColor ?? primaryColor,
                   animationDelay: "0s",
                   borderRadius: isBorderless ? "0" : (borderRadius ?? "16px"),
-                  ...(isBorderless ? {} : { borderColor: borderColor ?? "rgba(255,255,255,0.1)" }),
                   ...(isBorderless || !effectShadow ? {} : { boxShadow: effectShadow }),
-                  // Card box fill only; the section background sits on the <section>.
-                  ...cardFillStyle,
+                  // Card box border + fill only; the section background sits on the <section>.
+                  ...cardBorderFill.style,
                 } as React.CSSProperties
               }
             >

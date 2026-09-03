@@ -6,7 +6,7 @@
   "path": "src/components/public/CardGridRow.tsx",
   "purpose": "Render a responsive row of card-layout sections, switching between CSS grid and flex layout based on whether any card uses a wide span, with optional editor resize handles.",
   "confidence": "verified",
-  "reviewed_hash": "4b46da727368",
+  "reviewed_hash": "d7d2986fdacc",
   "symbols": {
     "CardGridRow": {
       "purpose": "Public component that lays out N card sections in a responsive row and wires CardSpanHandle for editor preview resize.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CardGridRow.tsx" language="tsx" loc="229" blast_radius="medium" current_hash="4b46da727368" review_status="verified">
+<file_context path="src/components/public/CardGridRow.tsx" language="tsx" loc="233" blast_radius="medium" current_hash="d7d2986fdacc" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionWrapper.tsx",
   "purpose": "Render each page section's background, card chrome, entrance animation, divider, and preview edit button based on layout type and per-section effect/background config.",
   "confidence": "verified",
-  "reviewed_hash": "63ebb75e576b",
+  "reviewed_hash": "cf9d65d48a08",
   "symbols": {
     "getBackgroundStyle": {
       "purpose": "verified",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionWrapper.tsx" language="tsx" loc="406" blast_radius="medium" current_hash="63ebb75e576b" review_status="verified">
+<file_context path="src/components/public/SectionWrapper.tsx" language="tsx" loc="532" blast_radius="medium" current_hash="cf9d65d48a08" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,10 +39,12 @@ Render each page section's background, card chrome, entrance animation, divider,
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getBackgroundStyle (line 75, exported) — verified [verified]
-- [fn] getCardFillStyle (line 121, exported) — Resolve the card box's background CSS from its own card-background config, independent of the section/line background. [docstring]
-- [fn] resolveEffectShadow (line 157) — verified [verified]
-- [fn] SectionWrapper (line 173, exported) — verified [verified]
+- [fn] getBackgroundStyle (line 81, exported) — verified [verified]
+- [fn] getCardFillStyle (line 127, exported) — Resolve the card box's background CSS from its own card-background config, independent of the section/line background. [docstring]
+- [fn] getCardFillLayer (line 169) — The card fill expressed as `background` layer(s) already clipped to `padding-box`, for composing with a gradient border (which lives on `border-box`). [docstring]
+- [fn] resolveCardBorderFill (line 219) — Resolve the card box's border + fill together. [docstring]
+- [fn] resolveEffectShadow (line 259) — verified [verified]
+- [fn] SectionWrapper (line 275, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 

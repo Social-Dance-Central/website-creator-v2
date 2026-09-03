@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/CardBackgroundEditor.tsx",
   "purpose": "Editor for a section's card-box background (solid/gradient/image/video/transparent/theme), writing the section `card_*` field set independently of the section/line background.",
   "confidence": "verified",
-  "reviewed_hash": "834c06190d61",
+  "reviewed_hash": "f3e326294bd5",
   "symbols": {
     "CardBackgroundEditor": {
       "purpose": "Renders a card-background type Select plus the matching color/gradient/image/video controls, emitting card_background_* updates via onChange.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/CardBackgroundEditor.tsx" language="tsx" loc="198" blast_radius="medium" current_hash="834c06190d61" review_status="verified">
+<file_context path="src/components/editor/shared/CardBackgroundEditor.tsx" language="tsx" loc="267" blast_radius="medium" current_hash="f3e326294bd5" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -37,7 +37,7 @@ background" accordion for `card` and card-grid layouts (hidden for full-width).
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] CardBackgroundEditor (line 39, exported) — Renders a card-background type Select plus the matching color/gradient/image/video controls, emitting card_background_* updates via onChange. [verified]
+- [fn] CardBackgroundEditor (line 45, exported) — Renders a card-background type Select plus the matching color/gradient/image/video controls, emitting card_background_* updates via onChange. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
