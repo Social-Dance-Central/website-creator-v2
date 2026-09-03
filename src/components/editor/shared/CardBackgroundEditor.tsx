@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
 import { ColorField } from "./ColorField";
 import { ImageUpload } from "./ImageUpload";
 import { VideoUpload } from "./VideoUpload";
@@ -32,6 +33,8 @@ interface CardBackgroundEditorProps {
   backgroundImage?: string;
   backgroundVideo?: string;
   overlayOpacity?: number;
+  /** Transparent card: hide the border + shadow/glow effect. */
+  hideBorder?: boolean;
   pageId?: string;
   onChange: (updates: Record<string, unknown>) => void;
 }
@@ -46,6 +49,7 @@ export function CardBackgroundEditor({
   backgroundImage,
   backgroundVideo,
   overlayOpacity = 50,
+  hideBorder = false,
   pageId,
   onChange,
 }: CardBackgroundEditorProps) {
@@ -192,6 +196,20 @@ export function CardBackgroundEditor({
           </div>
         </div>
       )}
+
+      {/* Transparent card toggle — removes the border and the shadow/glow effect
+          (keeps the fill + padding). */}
+      <div className="flex items-center justify-between border-t pt-3">
+        <div className="space-y-0.5">
+          <Label htmlFor="card-hide-border">Transparent Card Border</Label>
+          <p className="text-xs text-muted-foreground">Removes the border and shadow/glow effect.</p>
+        </div>
+        <Switch
+          id="card-hide-border"
+          checked={hideBorder}
+          onCheckedChange={(v) => { onChange({ card_hide_border: v }); }}
+        />
+      </div>
     </Card>
   );
 }

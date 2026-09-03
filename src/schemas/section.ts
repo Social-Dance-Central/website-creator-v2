@@ -110,6 +110,9 @@ const baseSectionFields = {
   card_background_image: z.string().optional(),
   card_background_video: z.string().optional(),
   card_overlay_opacity: z.number().optional(),
+  /** Transparent card: hide the border AND the shadow/glow effect (keeps the
+   *  fill + padding). A simple toggle — default (false) keeps the theme border. */
+  card_hide_border: z.boolean().optional(),
   navigation_mode: navigationModeSchema.optional(),
   parent_section_id: z.string().optional(),
   page_slug: z.string().optional(),

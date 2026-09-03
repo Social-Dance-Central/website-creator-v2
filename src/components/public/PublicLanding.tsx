@@ -192,6 +192,7 @@ export function PublicLanding({
         cardBackgroundImage={section.card_background_image}
         cardBackgroundVideo={section.card_background_video}
         cardOverlayOpacity={section.card_overlay_opacity ?? 50}
+        cardHideBorder={section.card_hide_border}
         primaryColor={toCSS(colors.primary)}
         cardColor={toCSS(colors.cardBg)}
         textColor={toCSS(colors.text)}
@@ -429,6 +430,8 @@ export function PublicLanding({
         effectiveColors={colors}
         styleSettings={styleSettings}
         sortedSections={sortedSections}
+        showScrollIndicator={page.show_hero_scroll_indicator ?? true}
+        scrollIcon={page.hero_scroll_icon}
         isPreview={isPreview}
       />
 

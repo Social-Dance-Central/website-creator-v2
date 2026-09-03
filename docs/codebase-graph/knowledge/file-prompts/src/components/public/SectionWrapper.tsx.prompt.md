@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionWrapper.tsx",
   "purpose": "Render each page section's background, card chrome, entrance animation, divider, and preview edit button based on layout type and per-section effect/background config.",
   "confidence": "verified",
-  "reviewed_hash": "a295961a0a9a",
+  "reviewed_hash": "9f96afac623e",
   "symbols": {
     "getBackgroundStyle": {
       "purpose": "verified",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionWrapper.tsx" language="tsx" loc="414" blast_radius="medium" current_hash="a295961a0a9a" review_status="verified">
+<file_context path="src/components/public/SectionWrapper.tsx" language="tsx" loc="424" blast_radius="medium" current_hash="9f96afac623e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,10 +39,10 @@ Render each page section's background, card chrome, entrance animation, divider,
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getBackgroundStyle (line 81, exported) — verified [verified]
-- [fn] getCardFillStyle (line 127, exported) — Resolve the card box's background CSS from its own card-background config, independent of the section/line background. [docstring]
-- [fn] resolveEffectShadow (line 163) — verified [verified]
-- [fn] SectionWrapper (line 179, exported) — verified [verified]
+- [fn] getBackgroundStyle (line 84, exported) — verified [verified]
+- [fn] getCardFillStyle (line 130, exported) — Resolve the card box's background CSS from its own card-background config, independent of the section/line background. [docstring]
+- [fn] resolveEffectShadow (line 166) — verified [verified]
+- [fn] SectionWrapper (line 182, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 

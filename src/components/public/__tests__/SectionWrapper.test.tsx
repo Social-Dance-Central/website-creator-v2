@@ -169,18 +169,48 @@ describe("SectionWrapper — card background", () => {
     expect(style).toContain("background-color");
   });
 
-  it("makes the card fill transparent but KEEPS the border chrome", () => {
+  it("transparent card fill keeps the border but removes the shadow/glow effect", () => {
     const { container } = render(
       <SectionWrapper
         {...DEFAULT_PROPS}
         layout="card-half"
         cardBackgroundType="transparent"
+        cardEffectStyle="glow-medium"
       />,
     );
     const box = cardBox(container);
     expect(box?.getAttribute("style")).toContain("transparent");
-    // Distinct from borderless: the bordered chrome is retained.
-    expect(box?.className).toContain("border");
+    expect(box?.className).toContain("border"); // border retained
+    expect(box?.className).not.toContain("card-glow"); // effect removed
+    expect(box?.getAttribute("style") ?? "").not.toContain("box-shadow");
+  });
+
+  it("cardHideBorder makes the card transparent: no border AND no effect (keeps blur + fill)", () => {
+    const { container } = render(
+      <SectionWrapper
+        {...DEFAULT_PROPS}
+        layout="card"
+        cardHideBorder
+        cardEffectStyle="glow-strong"
+      />,
+    );
+    const box = cardBox(container);
+    expect(box).not.toBeNull();
+    expect(box?.className.split(/\s+/)).not.toContain("border");
+    expect(box?.className).not.toContain("card-glow"); // glow effect removed
+    expect(box?.getAttribute("style") ?? "").not.toContain("box-shadow");
+    // Base chrome (blur) + the fill are kept.
+    expect(box?.className).toContain("backdrop-blur-sm");
+    expect(box?.getAttribute("style") ?? "").not.toContain("border-color");
+  });
+
+  it("keeps the theme border and shadow effect by default", () => {
+    const { container } = render(
+      <SectionWrapper {...DEFAULT_PROPS} layout="card" cardEffectStyle="shadow-strong" />,
+    );
+    const box = cardBox(container);
+    expect(box?.className.split(/\s+/)).toContain("border");
+    expect(box?.getAttribute("style") ?? "").toContain("box-shadow");
   });
 
   it("does NOT paint the section (line) background onto a card-grid card", () => {

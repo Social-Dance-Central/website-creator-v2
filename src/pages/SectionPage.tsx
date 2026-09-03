@@ -253,6 +253,7 @@ const SectionPage = ({
         cardBackgroundImage={sectionData.card_background_image}
         cardBackgroundVideo={sectionData.card_background_video}
         cardOverlayOpacity={sectionData.card_overlay_opacity ?? 50}
+        cardHideBorder={sectionData.card_hide_border}
         primaryColor={toCSS(colors.primary)}
         cardColor={toCSS(colors.cardBg)}
         textColor={toCSS(colors.text)}
