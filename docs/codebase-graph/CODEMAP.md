@@ -282,7 +282,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BlogPostEditor.tsx — 280 LOC — BlogPostEditor
 - BrandMediaEditor.tsx — 49 LOC — BrandMediaEditor
 - ColorsEditor.tsx — 74 LOC — ColorsEditor
-- ContentPanel.tsx — 411 LOC — ContentPanel
+- ContentPanel.tsx — 437 LOC — ContentPanel
 - CTAEffectsEditor.tsx — 148 LOC — CTAEffectsEditor
 - CTAPanel.tsx — 487 LOC — CTAPanel
 - DesignPanel.tsx — 142 LOC — DesignPanel
@@ -358,7 +358,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - EnhancedGalleryEditor.tsx — 341 LOC — EnhancedGalleryEditor
 - FormEditor.tsx — 407 LOC — FormEditor
 - GalleryEditor.tsx — 235 LOC — GalleryEditor
-- HeroSectionEditor.tsx — 349 LOC — HeroSectionEditor
+- HeroSectionEditor.tsx — 367 LOC — HeroSectionEditor
 - HighlightsEditor.tsx — 137 LOC — HighlightsEditor
 - HtmlBlockEditor.tsx — 83 LOC — HtmlBlockEditor
 - iconUtils.ts — 127 LOC — AVAILABLE_ICONS, getIconComponent
@@ -440,7 +440,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - FooterSection.tsx — 249 LOC — FooterSection
 - PreviewDocumentContext.tsx — 28 LOC — PreviewDocumentProvider, usePreviewDocument
 - PreviewNavContext.tsx — 26 LOC — PreviewNavigate, PreviewNavProvider, usePreviewNav
-- PublicLanding.tsx — 528 LOC — PublicLanding
+- PublicLanding.tsx — 530 LOC — PublicLanding
 - PublicLanguageContext.tsx — 21 LOC — PublicLanguageProvider, usePublicLanguageCode
 - SectionDivider.tsx — 153 LOC — SectionDivider
 - SectionPagePreview.tsx — 463 LOC — SectionPagePreview
@@ -478,12 +478,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/public/hero/
 
+- hero-scroll-icons.ts — 39 LOC — HeroScrollIcon, HERO_SCROLL_ICON_MAP, HERO_SCROLL_ICONS
 - HeroBackground.tsx — 114 LOC — HeroBackground
 - HeroCTAButtons.tsx — 49 LOC — HeroCtaButton, HeroCTAButtons
 - HeroInfoLine.tsx — 61 LOC — HeroInfoLine
 - HeroMediaCard.tsx — 58 LOC — HeroMediaCard
-- HeroScrollIndicator.tsx — 39 LOC — HeroScrollIndicator
-- HeroSection.tsx — 402 LOC — HeroTitleTag, HeroSection
+- HeroScrollIndicator.tsx — 48 LOC — HeroScrollIndicator
+- HeroSection.tsx — 407 LOC — HeroTitleTag, HeroSection
 - HeroShadowDivider.tsx — 33 LOC — HeroShadowDivider
 - HeroTextContent.tsx — 106 LOC — HeroTextContent
 
@@ -527,7 +528,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - EnhancedGallerySection.tsx — 473 LOC — EnhancedGallerySection
 - FormSection.tsx — 483 LOC — FormSection
 - GallerySection.tsx — 211 LOC — GallerySection
-- HeroBlockSection.tsx — 115 LOC — HeroBlockSection
+- HeroBlockSection.tsx — 119 LOC — HeroBlockSection
 - HighlightsSection.tsx — 123 LOC — HighlightsSection
 - HtmlBlockSection.tsx — 57 LOC — HtmlBlockSection
 - ImageSection.tsx — 51 LOC — ImageSection
@@ -768,7 +769,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/lib/supabase/
 
-- adapters.ts — 282 LOC — DbSection, RpcBlogPost, RpcFullPage, RpcPageRow, RpcSectionEntry, RpcSettingsRow, RpcTranslationRow, DbSectionForSave, dbSectionToApp, appSectionToDb, +2 more
+- adapters.ts — 283 LOC — DbSection, RpcBlogPost, RpcFullPage, RpcPageRow, RpcSectionEntry, RpcSettingsRow, RpcTranslationRow, DbSectionForSave, dbSectionToApp, appSectionToDb, +2 more
 - client.ts — 19 LOC — getSupabaseClient
 - queries.ts — 472 LOC — PageRole, PageSummary, mapRowToPageSummary, listMyPages, createPage, fetchPage, savePage, fetchBlogPosts, saveBlogPost, deleteBlogPost, +9 more
 
@@ -814,8 +815,8 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - blog.ts — 22 LOC — blogPostSchema
 - common.ts — 101 LOC — socialLinkSchema, footerLinkSchema, galleryImageSchema, downloadFileSchema, formFieldSchema, spamProtectionSchema, highlightItemSchema, faqItemSchema, attributeItemSchema, linkItemSchema, +5 more
 - index.ts — 7 LOC — * from ./common, * from ./section-content, * from ./section, * from ./page, * from ./blog, * from ./translation
-- page.ts — 210 LOC — pageSchema, lenientPageSchema
-- section-content.ts — 308 LOC — aboutContentSchema, highlightsContentSchema, infoContentSchema, attributesContentSchema, testimonialsContentSchema, blogContentSchema, countdownContentSchema, galleryContentSchema, imageContentSchema, videoContentSchema, +17 more
+- page.ts — 212 LOC — pageSchema, lenientPageSchema
+- section-content.ts — 310 LOC — aboutContentSchema, highlightsContentSchema, infoContentSchema, attributesContentSchema, testimonialsContentSchema, blogContentSchema, countdownContentSchema, galleryContentSchema, imageContentSchema, videoContentSchema, +17 more
 - section.ts — 167 LOC — sectionTypeSchema, sectionLayoutSchema, backgroundTypeSchema, cardBackgroundTypeSchema, navigationModeSchema, sectionSchema, unknownSectionSchema, parseSection
 - translation.ts — 36 LOC — translationSchema
 

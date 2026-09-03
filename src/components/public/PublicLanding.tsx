@@ -420,6 +420,8 @@ export function PublicLanding({
         effectiveColors={colors}
         styleSettings={styleSettings}
         sortedSections={sortedSections}
+        showScrollIndicator={page.show_hero_scroll_indicator ?? true}
+        scrollIcon={page.hero_scroll_icon}
         isPreview={isPreview}
       />
 
