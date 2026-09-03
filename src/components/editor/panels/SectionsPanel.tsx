@@ -81,6 +81,7 @@ import {
 import { cn } from "@/lib/utils";
 import { SectionEditorRegistry } from "@/components/editor/section-editors/SectionEditorRegistry";
 import { SectionBackgroundEditor } from "@/components/editor/shared/SectionBackgroundEditor";
+import { CardBackgroundEditor } from "@/components/editor/shared/CardBackgroundEditor";
 import { ColorPickerPopover } from "@/components/editor/shared/ColorPickerPopover";
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
@@ -89,7 +90,11 @@ import { AddSectionDialog } from "@/components/editor/AddSectionDialog";
 import { getSectionTypeIcon, getSectionTypeLabel } from "@/components/editor/panels/sectionTypeIcon";
 import { getSectionCategory, getCategoryTileStyle } from "@/components/editor/panels/sectionVisual";
 import { SECTION_TYPES_BY_CATEGORY } from "@/constants/section-types";
-import { getAllowedLayouts } from "@/lib/section-layout-matrix";
+import {
+  getAllowedLayouts,
+  isCardGridLayout,
+  getLineSectionIds,
+} from "@/lib/section-layout-matrix";
 import {
   isPageNodeSection,
   pageNodeKind,
@@ -302,7 +307,7 @@ interface DetailViewProps {
   onBack: () => void;
 }
 
-type PanelKey = "type" | "title" | "content" | "nav" | "bg";
+type PanelKey = "type" | "title" | "content" | "nav" | "cardBg" | "bg";
 
 function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps) {
   const {
@@ -322,6 +327,7 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
     title: false,
     content: false,
     nav: false,
+    cardBg: false,
     bg: false,
   });
   const togglePanel = (k: PanelKey) => { setPanels((p) => ({ ...p, [k]: !p[k] })); };
@@ -353,6 +359,34 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
   const isEmpty = section.type === "empty";
   const typeLabel = getSectionTypeLabel(section.type);
   const allowedLayouts = getAllowedLayouts(section.type);
+
+  // Card vs. line background wiring:
+  // - "Card background" applies to layouts that HAVE a card box (card + grid).
+  // - "Background" (line) is shared across a card-grid row, so it reads/writes the
+  //   row's FIRST card. For non-grid layouts it edits this section directly.
+  const layoutHasCard = section.layout === "card" || isCardGridLayout(section.layout);
+  const isGridLine = isCardGridLayout(section.layout);
+  const lineSectionIds = isGridLine
+    ? getLineSectionIds(page.sections ?? [], section.id)
+    : [section.id];
+  const lineFirstId = lineSectionIds[0] ?? section.id;
+  const lineFirst =
+    (page.sections ?? []).find((s) => s.id === lineFirstId) ?? section;
+  // Line background writes target the row's first card; divider fields stay on the
+  // current section (the row divider is driven by the row's last card at render).
+  const DIVIDER_KEYS = new Set(["divider_type", "divider_color", "divider_intensity"]);
+  const onLineBackgroundChange = (updates: Record<string, unknown>) => {
+    const own: Record<string, unknown> = {};
+    const line: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(updates)) {
+      if (DIVIDER_KEYS.has(k)) own[k] = v;
+      else line[k] = v;
+    }
+    if (Object.keys(own).length > 0) upSection(own);
+    if (Object.keys(line).length > 0) {
+      storeApi.getState().updateSection(lineFirstId, line);
+    }
+  };
   const displayLabel = getTranslatedSectionField(page, section.id, "label") ?? "";
   const displayDescription = getTranslatedSectionField(page, section.id, "description") ?? "";
   const defaultContent = section.content as Record<string, unknown>;
@@ -539,6 +573,25 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
                 </div>
               </div>
             )}
+            <div>
+              <FieldLabel>Spacing to next section</FieldLabel>
+              <Segmented
+                value={section.spacing_to_next ?? "default"}
+                options={[
+                  { value: "minimal", label: "Minimal" },
+                  { value: "default", label: "Default" },
+                  { value: "large", label: "Large" },
+                ]}
+                onChange={(v) => {
+                  upSection({
+                    spacing_to_next: v === "default" ? undefined : (v as "minimal" | "large"),
+                  });
+                }}
+              />
+              <p className="mt-1 text-[10.5px] leading-tight text-muted-foreground">
+                Minimal merges this with the next section; Large adds a big gap.
+              </p>
+            </div>
           </div>
         </AccordionCard>
 
@@ -669,29 +722,64 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
           </AccordionCard>
         )}
 
-        {/* Background */}
+        {/* Card background — only for layouts that have a card box (not full-width). */}
+        {!isEmpty && layoutHasCard && (
+          <AccordionCard
+            title="Card background"
+            summary={
+              section.card_background_type && section.card_background_type !== "default"
+                ? section.card_background_type
+                : "Theme card color"
+            }
+            open={panels.cardBg}
+            onToggle={() => { togglePanel("cardBg"); }}
+          >
+            <CardBackgroundEditor
+              backgroundType={section.card_background_type ?? "default"}
+              backgroundColor={section.card_background_color}
+              gradientStart={section.card_gradient_start}
+              gradientEnd={section.card_gradient_end}
+              gradientStartDefault={toHexDefault(effectiveColors.primary)}
+              gradientEndDefault={toHexDefault(effectiveColors.gradientEnd)}
+              backgroundImage={section.card_background_image}
+              backgroundVideo={section.card_background_video}
+              overlayOpacity={section.card_overlay_opacity}
+              hideBorder={section.card_hide_border}
+              pageId={pageId}
+              onChange={(updates) => { upSection(updates); }}
+            />
+          </AccordionCard>
+        )}
+
+        {/* Background — the section/line background. For a card-grid row this is the
+            shared band behind the whole row, sourced from the row's first card. */}
         {!isEmpty && (
           <AccordionCard
-            title="Background"
-            summary={section.background_type && section.background_type !== "default" ? section.background_type : "Theme default"}
+            title={isGridLine ? "Background (line)" : "Background"}
+            summary={lineFirst.background_type && lineFirst.background_type !== "default" ? lineFirst.background_type : "Theme default"}
             open={panels.bg}
             onToggle={() => { togglePanel("bg"); }}
           >
+            {isGridLine && (
+              <p className="text-xs text-muted-foreground mb-3">
+                Shared by every card in this row.
+              </p>
+            )}
             <SectionBackgroundEditor
-              backgroundType={section.background_type ?? "default"}
-              backgroundColor={section.background_color}
-              gradientStart={section.gradient_start}
-              gradientEnd={section.gradient_end}
+              backgroundType={lineFirst.background_type ?? "default"}
+              backgroundColor={lineFirst.background_color}
+              gradientStart={lineFirst.gradient_start}
+              gradientEnd={lineFirst.gradient_end}
               gradientStartDefault={toHexDefault(effectiveColors.primary)}
               gradientEndDefault={toHexDefault(effectiveColors.gradientEnd)}
-              backgroundImage={section.background_image}
-              backgroundVideo={section.background_video}
-              overlayOpacity={section.overlay_opacity}
+              backgroundImage={lineFirst.background_image}
+              backgroundVideo={lineFirst.background_video}
+              overlayOpacity={lineFirst.overlay_opacity}
               pageId={pageId}
               dividerType={section.divider_type as "none" | "wave" | "slant" | "curve" | "triangle" | "glow" | "shadow" | undefined}
               dividerColor={section.divider_color}
               dividerIntensity={section.divider_intensity}
-              onChange={(updates) => { upSection(updates); }}
+              onChange={onLineBackgroundChange}
             />
           </AccordionCard>
         )}

@@ -170,7 +170,7 @@ export function PublicLanding({
   );
 
   const renderWrappedSection = useCallback(
-    (section: Section, resolvedPage: Page) => {
+    (section: Section, resolvedPage: Page, collapseTop = false) => {
       // Spacer card: no title/subtitle/content, always borderless.
       const isEmpty = isSpacerSection(section.type);
       return (
@@ -185,6 +185,14 @@ export function PublicLanding({
         backgroundImage={section.background_image}
         backgroundVideo={section.background_video}
         overlayOpacity={section.overlay_opacity ?? 50}
+        cardBackgroundType={section.card_background_type}
+        cardBackgroundColor={section.card_background_color}
+        cardGradientStart={section.card_gradient_start}
+        cardGradientEnd={section.card_gradient_end}
+        cardBackgroundImage={section.card_background_image}
+        cardBackgroundVideo={section.card_background_video}
+        cardOverlayOpacity={section.card_overlay_opacity ?? 50}
+        cardHideBorder={section.card_hide_border}
         primaryColor={toCSS(colors.primary)}
         cardColor={toCSS(colors.cardBg)}
         textColor={toCSS(colors.text)}
@@ -202,6 +210,8 @@ export function PublicLanding({
         onEditSection={onSectionClick}
         entranceClass={getSectionAnimationClass()}
         speedClass={getAnimationSpeedClass()}
+        spacingToNext={section.spacing_to_next}
+        collapseTop={collapseTop}
       >
         {!isEmpty && (
           <>
@@ -253,12 +263,17 @@ export function PublicLanding({
       }
     };
     let i = 0;
+    // The section that controls the trailing gap of the previously-emitted block
+    // (a plain section = itself; a card row = its last card). When it chose
+    // "minimal" spacing, the next block collapses its top padding to sit flush.
+    let prevControlling: Section | null = null;
     while (i < sortedSections.length) {
       const section = sortedSections[i];
       if (!section) {
         i++;
         continue;
       }
+      const collapseTop = prevControlling?.spacing_to_next === "minimal";
       const cols = getCardGridColumns(section.layout);
       if (cols) {
         // Pack consecutive same-layout cards into one row by *span units* (a
@@ -294,13 +309,16 @@ export function PublicLanding({
             isPreview={isPreview}
             onSectionClick={onSectionClick}
             onCardSpanChange={onCardSpanChange}
+            collapseTop={collapseTop}
           />,
         );
         pushGap((group[group.length - 1] ?? section).id);
+        prevControlling = group[group.length - 1] ?? section;
         i = j;
       } else {
-        elements.push(renderWrappedSection(section, resolvedPage));
+        elements.push(renderWrappedSection(section, resolvedPage, collapseTop));
         pushGap(section.id);
+        prevControlling = section;
         i++;
       }
     }
@@ -412,6 +430,8 @@ export function PublicLanding({
         effectiveColors={colors}
         styleSettings={styleSettings}
         sortedSections={sortedSections}
+        showScrollIndicator={page.show_hero_scroll_indicator ?? true}
+        scrollIcon={page.hero_scroll_icon}
         isPreview={isPreview}
       />
 

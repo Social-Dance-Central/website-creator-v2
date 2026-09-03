@@ -3,6 +3,7 @@ import { Pencil } from "lucide-react";
 import { toCSS } from "@/lib/colors";
 import { useScrollReveal } from "@/hooks/public/use-scroll-reveal";
 import { isCardGridLayout } from "@/lib/section-layout-matrix";
+import { bottomPadClass, topPadClass, type SpacingToNext } from "@/lib/public/section-spacing";
 import type { SectionLayout } from "@/types";
 import { SectionDivider } from "./SectionDivider";
 import { FallbackVideo } from "./FallbackVideo";
@@ -28,6 +29,18 @@ interface SectionWrapperProps {
   backgroundImage?: string;
   backgroundVideo?: string;
   overlayOpacity?: number;
+  /** Card box background (independent of the section/line background above).
+   *  "default" (or unset) = theme card color; "transparent" = see-through. */
+  cardBackgroundType?: "default" | "transparent" | "solid" | "gradient" | "image" | "video";
+  cardBackgroundColor?: string;
+  cardGradientStart?: string;
+  cardGradientEnd?: string;
+  cardBackgroundImage?: string;
+  cardBackgroundVideo?: string;
+  cardOverlayOpacity?: number;
+  /** When true, the card is "transparent": no border AND no shadow/glow effect
+   *  (keeps the fill + padding). */
+  cardHideBorder?: boolean;
   primaryColor?: string;
   glowColor?: string;
   cardColor?: string;
@@ -60,6 +73,11 @@ interface SectionWrapperProps {
   entranceClass?: string;
   /** Animation speed modifier class (e.g. "animation-slow" / "animation-fast"). */
   speedClass?: string;
+  /** Vertical spacing AFTER this section — drives its bottom padding. */
+  spacingToNext?: SpacingToNext;
+  /** True when the PREVIOUS section chose "minimal" spacing → collapse this
+   *  section's top padding so the two sit flush. */
+  collapseTop?: boolean;
   children: ReactNode;
 }
 
@@ -101,6 +119,50 @@ export function getBackgroundStyle(
   }
 }
 
+/**
+ * Resolve the card box's background CSS from its own card-background config,
+ * independent of the section/line background. Mirrors the old inline logic:
+ *   - borderless / transparent / video → transparent (video is drawn behind content)
+ *   - solid / gradient / image → the corresponding background style
+ *   - default / unset → the theme card fill (`${cardColor}f0` ≈ 94%, else a
+ *     color-mix of `--card`), preserving the historical look exactly.
+ */
+export function getCardFillStyle(opts: {
+  cardStyle?: "default" | "borderless";
+  cardBackgroundType?: SectionWrapperProps["cardBackgroundType"];
+  cardBackgroundColor?: string;
+  cardGradientStart?: string;
+  cardGradientEnd?: string;
+  cardBackgroundImage?: string;
+  cardOverlayOpacity?: number;
+  cardColor?: string;
+}): React.CSSProperties {
+  if (opts.cardStyle === "borderless") return { backgroundColor: "transparent" };
+  switch (opts.cardBackgroundType) {
+    case "transparent":
+    case "video":
+      return { backgroundColor: "transparent" };
+    case "solid":
+    case "gradient":
+    case "image":
+      return getBackgroundStyle(
+        opts.cardBackgroundType,
+        opts.cardBackgroundColor,
+        opts.cardGradientStart,
+        opts.cardGradientEnd,
+        opts.cardBackgroundImage,
+        opts.cardOverlayOpacity,
+      );
+    case "default":
+    default:
+      return {
+        backgroundColor: opts.cardColor
+          ? `${toCSS(opts.cardColor)}f0`
+          : "color-mix(in srgb, var(--card) 95%, transparent)",
+      };
+  }
+}
+
 function resolveEffectShadow(cardEffectStyle: string, boxShadow?: string): string | undefined {
   if (cardEffectStyle.startsWith("glow-")) return undefined; // handled by CSS class
   switch (cardEffectStyle) {
@@ -127,6 +189,14 @@ export function SectionWrapper({
   backgroundImage,
   backgroundVideo,
   overlayOpacity = 50,
+  cardBackgroundType,
+  cardBackgroundColor,
+  cardGradientStart,
+  cardGradientEnd,
+  cardBackgroundImage,
+  cardBackgroundVideo,
+  cardOverlayOpacity = 50,
+  cardHideBorder = false,
   primaryColor,
   glowColor,
   cardColor,
@@ -147,10 +217,13 @@ export function SectionWrapper({
   onClick,
   entranceClass = "animate-fade-in-up",
   speedClass = "",
+  spacingToNext,
+  collapseTop = false,
   children,
 }: SectionWrapperProps) {
   const { ref: scrollRef, className: scrollClass } = useScrollReveal({ disabled: isPreview });
   const { failed: bgVideoFailed, onFail: onBgVideoFail } = useVideoFallback(backgroundVideo);
+  const { failed: cardVideoFailed, onFail: onCardVideoFail } = useVideoFallback(cardBackgroundVideo);
 
   // Entrance animation for the card itself — honors the page's chosen section
   // entrance type + speed (empty when the page disables section animations).
@@ -172,6 +245,26 @@ export function SectionWrapper({
     overlayOpacity,
   );
 
+  // Card box background — independent of the section/line background.
+  const cardFillStyle = getCardFillStyle({
+    cardStyle,
+    cardBackgroundType,
+    cardBackgroundColor,
+    cardGradientStart,
+    cardGradientEnd,
+    cardBackgroundImage,
+    cardOverlayOpacity,
+    cardColor,
+  });
+  const cardHasImageBg =
+    (cardBackgroundType === "image" && !!cardBackgroundImage) || cardBackgroundType === "video";
+
+  // "Transparent" card (via the cardHideBorder toggle) OR a transparent card fill:
+  // remove the border AND the shadow/glow design effect (keeps fill + padding).
+  const isCardTransparentFill = cardBackgroundType === "transparent";
+  const showCardBorder = !isBorderless && !cardHideBorder;
+  const suppressCardEffect = isBorderless || cardHideBorder || isCardTransparentFill;
+
   const videoEl =
     backgroundType === "video" && backgroundVideo && !bgVideoFailed ? (
       <>
@@ -183,6 +276,22 @@ export function SectionWrapper({
         <div
           className="absolute inset-0 bg-black z-[1]"
           style={{ opacity: overlayOpacity / 100 }}
+        />
+      </>
+    ) : null;
+
+  // Card-background video (drawn behind the card's content, inside the card box).
+  const cardVideoEl =
+    cardBackgroundType === "video" && cardBackgroundVideo && !cardVideoFailed ? (
+      <>
+        <FallbackVideo
+          src={cardBackgroundVideo}
+          onFail={onCardVideoFail}
+          className="absolute inset-0 w-full h-full object-cover z-0"
+        />
+        <div
+          className="absolute inset-0 bg-black z-[1]"
+          style={{ opacity: cardOverlayOpacity / 100 }}
         />
       </>
     ) : null;
@@ -222,29 +331,24 @@ export function SectionWrapper({
           className={`h-full ${
             isBorderless
               ? "p-4 md:p-6"
-              : "backdrop-blur-sm border p-4 md:p-6 hover-lift-effect"
-          } ${entranceAnim} ${isBorderless ? "" : effectClass} relative overflow-hidden`}
+              : `backdrop-blur-sm ${showCardBorder ? "border" : ""} p-4 md:p-6 hover-lift-effect`
+          } ${entranceAnim} ${suppressCardEffect ? "" : effectClass} relative overflow-hidden`}
           style={
             {
-              backgroundColor: isBorderless
-                ? "transparent"
-                : backgroundType === "video"
-                  ? "transparent"
-                  : cardColor
-                    ? `${toCSS(cardColor)}f0`
-                    : "color-mix(in srgb, var(--card) 95%, transparent)",
-              color: hasImageBg ? "white" : toCSS(textColor),
+              color: cardHasImageBg ? "white" : toCSS(textColor),
               "--glow-color": glowColor ?? primaryColor,
               animationDelay: "0s",
               borderRadius: isBorderless ? "0" : (borderRadius ?? "16px"),
-              ...(isBorderless ? {} : { borderColor: borderColor ?? "rgba(255,255,255,0.1)" }),
-              ...(isBorderless || !effectShadow ? {} : { boxShadow: effectShadow }),
-              ...(!isBorderless && backgroundType !== "video" ? bgStyle : {}),
+              ...(showCardBorder ? { borderColor: borderColor ?? "rgba(255,255,255,0.1)" } : {}),
+              ...(suppressCardEffect || !effectShadow ? {} : { boxShadow: effectShadow }),
+              // Card box fill only — the section/line background is drawn behind
+              // the whole row by CardGridRow, never on the card itself.
+              ...cardFillStyle,
             } as React.CSSProperties
           }
         >
           {editButton}
-          {!isBorderless && videoEl}
+          {!isBorderless && cardVideoEl}
           <div className="relative z-[2]">{children}</div>
         </div>
         {gridOverlay}
@@ -257,7 +361,7 @@ export function SectionWrapper({
       <section
         ref={scrollRef}
         id={`section-${id}`}
-        className={`py-8 sm:py-12 md:py-16 scroll-mt-16 ${scrollClass} ${
+        className={`${topPadClass(collapseTop)} ${bottomPadClass(spacingToNext)} scroll-mt-16 ${scrollClass} ${
           backgroundType === "video" ? "relative overflow-hidden" : ""
         } ${onClick ? "cursor-pointer" : ""}`}
         onClick={onClick}
@@ -274,26 +378,24 @@ export function SectionWrapper({
               className={`${cardMaxWidthClass} mx-auto ${
                 isBorderless
                   ? "p-4 sm:p-6 md:p-8"
-                  : "backdrop-blur-sm border p-4 sm:p-6 md:p-8 hover-lift-effect"
-              } ${entranceAnim} scroll-mt-24 ${isBorderless ? "" : effectClass} relative overflow-hidden ${groupClass}`}
+                  : `backdrop-blur-sm ${showCardBorder ? "border" : ""} p-4 sm:p-6 md:p-8 hover-lift-effect`
+              } ${entranceAnim} scroll-mt-24 ${suppressCardEffect ? "" : effectClass} relative overflow-hidden ${groupClass}`}
               style={
                 {
-                  backgroundColor: isBorderless
-                    ? "transparent"
-                    : cardColor
-                      ? `${toCSS(cardColor)}f0`
-                      : "color-mix(in srgb, var(--card) 95%, transparent)",
-                  color: toCSS(textColor),
+                  color: cardHasImageBg ? "white" : toCSS(textColor),
                   "--glow-color": glowColor ?? primaryColor,
                   animationDelay: "0s",
                   borderRadius: isBorderless ? "0" : (borderRadius ?? "16px"),
-                  ...(isBorderless ? {} : { borderColor: borderColor ?? "rgba(255,255,255,0.1)" }),
-                  ...(isBorderless || !effectShadow ? {} : { boxShadow: effectShadow }),
+                  ...(showCardBorder ? { borderColor: borderColor ?? "rgba(255,255,255,0.1)" } : {}),
+                  ...(suppressCardEffect || !effectShadow ? {} : { boxShadow: effectShadow }),
+                  // Card box fill only; the section background sits on the <section>.
+                  ...cardFillStyle,
                 } as React.CSSProperties
               }
             >
               {editButton}
-              {children}
+              {!isBorderless && cardVideoEl}
+              <div className="relative z-[2]">{children}</div>
             </div>
           ) : (
             <div

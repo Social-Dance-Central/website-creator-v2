@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/layouts/RightLayout.tsx",
   "purpose": "Renders the right-aligned hero layout: text on the right side, with an optional media card on the left in a two-column grid.",
   "confidence": "verified",
-  "reviewed_hash": "915ccb814135",
+  "reviewed_hash": "73cac03b6610",
   "symbols": {
     "RightLayout": {
       "purpose": "Right-aligned hero layout: text in max-w-2xl ml-auto column, or a two-column grid with media left and text right when showMediaCard && hasMedia.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/layouts/RightLayout.tsx" language="tsx" loc="47" blast_radius="medium" current_hash="915ccb814135" review_status="verified">
+<file_context path="src/components/public/hero/layouts/RightLayout.tsx" language="tsx" loc="47" blast_radius="medium" current_hash="73cac03b6610" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

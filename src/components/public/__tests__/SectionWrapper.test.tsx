@@ -146,6 +146,88 @@ describe("SectionWrapper — onClick handler", () => {
   });
 });
 
+describe("SectionWrapper — card background", () => {
+  // The card box is the blurred, bordered inner div (non-borderless card chrome).
+  const cardBox = (container: HTMLElement) => container.querySelector(".backdrop-blur-sm");
+
+  it("uses the theme card fill by default (color-mix)", () => {
+    const { container } = render(<SectionWrapper {...DEFAULT_PROPS} layout="card" />);
+    expect(cardBox(container)?.getAttribute("style")).toContain("color-mix");
+  });
+
+  it("applies a solid card background instead of the theme fill", () => {
+    const { container } = render(
+      <SectionWrapper
+        {...DEFAULT_PROPS}
+        layout="card"
+        cardBackgroundType="solid"
+        cardBackgroundColor="#00ff00"
+      />,
+    );
+    const style = cardBox(container)?.getAttribute("style") ?? "";
+    expect(style).not.toContain("color-mix");
+    expect(style).toContain("background-color");
+  });
+
+  it("transparent card fill keeps the border but removes the shadow/glow effect", () => {
+    const { container } = render(
+      <SectionWrapper
+        {...DEFAULT_PROPS}
+        layout="card-half"
+        cardBackgroundType="transparent"
+        cardEffectStyle="glow-medium"
+      />,
+    );
+    const box = cardBox(container);
+    expect(box?.getAttribute("style")).toContain("transparent");
+    expect(box?.className).toContain("border"); // border retained
+    expect(box?.className).not.toContain("card-glow"); // effect removed
+    expect(box?.getAttribute("style") ?? "").not.toContain("box-shadow");
+  });
+
+  it("cardHideBorder makes the card transparent: no border AND no effect (keeps blur + fill)", () => {
+    const { container } = render(
+      <SectionWrapper
+        {...DEFAULT_PROPS}
+        layout="card"
+        cardHideBorder
+        cardEffectStyle="glow-strong"
+      />,
+    );
+    const box = cardBox(container);
+    expect(box).not.toBeNull();
+    expect(box?.className.split(/\s+/)).not.toContain("border");
+    expect(box?.className).not.toContain("card-glow"); // glow effect removed
+    expect(box?.getAttribute("style") ?? "").not.toContain("box-shadow");
+    // Base chrome (blur) + the fill are kept.
+    expect(box?.className).toContain("backdrop-blur-sm");
+    expect(box?.getAttribute("style") ?? "").not.toContain("border-color");
+  });
+
+  it("keeps the theme border and shadow effect by default", () => {
+    const { container } = render(
+      <SectionWrapper {...DEFAULT_PROPS} layout="card" cardEffectStyle="shadow-strong" />,
+    );
+    const box = cardBox(container);
+    expect(box?.className.split(/\s+/)).toContain("border");
+    expect(box?.getAttribute("style") ?? "").toContain("box-shadow");
+  });
+
+  it("does NOT paint the section (line) background onto a card-grid card", () => {
+    // In a grid, the section background is drawn behind the row by CardGridRow,
+    // never on the card box — so the card keeps the theme fill here.
+    const { container } = render(
+      <SectionWrapper
+        {...DEFAULT_PROPS}
+        layout="card-half"
+        backgroundType="solid"
+        backgroundColor="#ff0000"
+      />,
+    );
+    expect(cardBox(container)?.getAttribute("style")).toContain("color-mix");
+  });
+});
+
 describe("SectionWrapper — divider", () => {
   it("renders a divider element when dividerType is wave", () => {
     const { container } = render(

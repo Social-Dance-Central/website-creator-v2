@@ -205,6 +205,39 @@ describe("CardGridRow — show_title = false", () => {
 });
 
 // ---------------------------------------------------------------------------
+// Tests — shared line background band
+// ---------------------------------------------------------------------------
+describe("CardGridRow — line background band", () => {
+  it("renders no band when the first card's line background is default", () => {
+    const { container } = render(
+      <CardGridRow {...DEFAULT_PROPS} sections={[makeSection("s1"), makeSection("s2")]} />,
+    );
+    // The band layer is an aria-hidden absolute-inset element; absent by default.
+    expect(container.querySelector('[aria-hidden="true"].absolute')).toBeNull();
+  });
+
+  it("renders a band from the first card's solid line background", () => {
+    const sections = [
+      makeSection("s1", { background_type: "solid", background_color: "#ff0000" }),
+      makeSection("s2"),
+    ];
+    const { container } = render(<CardGridRow {...DEFAULT_PROPS} sections={sections} />);
+    const band = container.querySelector('[aria-hidden="true"].absolute');
+    expect(band).not.toBeNull();
+    expect(band?.getAttribute("style")).toContain("background-color");
+  });
+
+  it("sources the band from the FIRST card even if a later card sets a background", () => {
+    const sections = [
+      makeSection("s1"), // default → no band
+      makeSection("s2", { background_type: "solid", background_color: "#00ff00" }),
+    ];
+    const { container } = render(<CardGridRow {...DEFAULT_PROPS} sections={sections} />);
+    expect(container.querySelector('[aria-hidden="true"].absolute')).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------
 // Tests — renderSection receives cardColumns
 // ---------------------------------------------------------------------------
 describe("CardGridRow — renderSection cardColumns arg", () => {

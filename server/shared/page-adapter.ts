@@ -22,6 +22,10 @@
 
 import { COLOR_DB_KEYS } from "./color-tokens.js";
 
+// Card-grid layouts (2/3/4 cards per row). Kept as a local literal set so this
+// worker-safe module needs no `@/`-aliased import of section-layout-matrix.
+const CARD_GRID_LAYOUTS = new Set(["card-half", "card-third", "card-quarter"]);
+
 // ---------------------------------------------------------------------------
 // DB-side types (raw rows returned by Supabase / RPCs)
 // ---------------------------------------------------------------------------
@@ -108,7 +112,8 @@ export interface RpcFullPage {
 export function dbSectionToApp(db: DbSection): Record<string, unknown> {
   const design: Record<string, unknown> = db.design;
 
-  // Resolve background fields from bg_type + bg_value
+  // Resolve section (line) background fields from bg_type + bg_value
+  let background_type: string | undefined = db.bg_type === "default" ? undefined : db.bg_type;
   let background_color: string | undefined;
   let background_image: string | undefined;
   let background_video: string | undefined;
@@ -123,6 +128,49 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     background_video = db.bg_value ?? undefined;
   }
 
+  // Line-background gradient/overlay live in the design jsonb.
+  let gradient_start = design["gradient_start"];
+  let gradient_end = design["gradient_end"];
+  let overlay_opacity = design["overlay_opacity"];
+
+  // Card background (paints the card box). Stored entirely in the design jsonb.
+  let card_background_type = design["card_background_type"];
+  let card_background_color = design["card_background_color"];
+  let card_gradient_start = design["card_gradient_start"];
+  let card_gradient_end = design["card_gradient_end"];
+  let card_background_image = design["card_background_image"];
+  let card_background_video = design["card_background_video"];
+  let card_overlay_opacity = design["card_overlay_opacity"];
+
+  // MIGRATION (idempotent, read-time): historically a card-grid section's
+  // `background_*` was painted onto the CARD box. The new model splits card vs.
+  // line background, so move any existing in-line background into the card slot
+  // and reset the line background to default — preserving the exact look with no
+  // manual editing. Only fires for card-grid layouts that have a real background
+  // and haven't been migrated yet (`card_background_type` still unset).
+  if (
+    CARD_GRID_LAYOUTS.has(db.layout) &&
+    card_background_type == null &&
+    background_type != null &&
+    background_type !== "default"
+  ) {
+    card_background_type = background_type;
+    card_background_color = background_color;
+    card_background_image = background_image;
+    card_background_video = background_video;
+    card_gradient_start = gradient_start;
+    card_gradient_end = gradient_end;
+    card_overlay_opacity = overlay_opacity;
+    // Line background becomes default (nothing behind the card, as before).
+    background_type = undefined;
+    background_color = undefined;
+    background_image = undefined;
+    background_video = undefined;
+    gradient_start = undefined;
+    gradient_end = undefined;
+    overlay_opacity = undefined;
+  }
+
   const candidate: Record<string, unknown> = {
     id: db.id,
     type: db.type,
@@ -131,7 +179,7 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     show: db.visible,
     label: db.label,
     description: db.description ?? undefined,
-    background_type: db.bg_type === "default" ? undefined : db.bg_type,
+    background_type,
     background_color,
     background_image,
     background_video,
@@ -145,9 +193,18 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     subtitle_color: design["subtitle_color"],
     show_title: design["show_title"],
     show_subtitle: design["show_subtitle"],
-    gradient_start: design["gradient_start"],
-    gradient_end: design["gradient_end"],
-    overlay_opacity: design["overlay_opacity"],
+    gradient_start,
+    gradient_end,
+    overlay_opacity,
+    // Card background (post-migration values)
+    card_background_type,
+    card_background_color,
+    card_gradient_start,
+    card_gradient_end,
+    card_background_image,
+    card_background_video,
+    card_overlay_opacity,
+    card_hide_border: design["card_hide_border"],
     navigation_mode: design["navigation_mode"],
     parent_section_id: design["parent_section_id"],
     page_slug: design["page_slug"],
@@ -156,6 +213,7 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     divider_type: design["divider_type"],
     divider_color: design["divider_color"],
     divider_intensity: design["divider_intensity"],
+    spacing_to_next: design["spacing_to_next"],
   };
 
   // Remove undefined keys to keep the object clean (no dynamic delete — use filter)

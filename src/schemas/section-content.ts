@@ -233,6 +233,8 @@ export const heroContentSchema = z.object({
   end_date: z.string().optional(),
   hero_layout: z.enum(["centered", "split", "left", "right", "stacked", "minimal"]).optional(),
   hero_height: z.enum(["full", "large", "medium", "small"]).optional(),
+  show_hero_scroll_indicator: z.boolean().optional(),
+  hero_scroll_icon: z.enum(["chevron", "chevrons", "arrow", "mouse", "circle"]).optional(),
   hero_title_color: z.string().optional(),
   hero_tagline_color: z.string().optional(),
   hero_info_color: z.string().optional(),

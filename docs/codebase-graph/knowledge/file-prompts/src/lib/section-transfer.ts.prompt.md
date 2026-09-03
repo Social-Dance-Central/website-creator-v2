@@ -6,7 +6,7 @@
   "path": "src/lib/section-transfer.ts",
   "purpose": "Serialize and parse section JSON for editor export/import, assigning fresh IDs and remapping anchor references while supporting both v1 and v2 payload formats.",
   "confidence": "verified",
-  "reviewed_hash": "976602b47602",
+  "reviewed_hash": "7d0cb924bc8d",
   "symbols": {
     "exportSectionsToJson": {
       "purpose": "fn",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/section-transfer.ts" language="ts" loc="182" blast_radius="medium" current_hash="976602b47602" review_status="verified">
+<file_context path="src/lib/section-transfer.ts" language="ts" loc="190" blast_radius="medium" current_hash="7d0cb924bc8d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -55,21 +55,23 @@ Serialize and parse section JSON for editor export/import, assigning fresh IDs a
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] exportSectionsToJson (line 18, exported) — fn [verified]
-- [fn] idToString (line 30) — Safely coerce an id-like value to a string (never produces "[object Object]"). [docstring]
-- [fn] remapReferences (line 43, exported) — fn [verified]
-- [fn] remapReferencesWithIdMap (line 52, exported) — fn [verified]
-- [fn] parseSectionsFromJson (line 93, exported) — fn [verified]
-- [fn] finalizeSections (line 139, exported) — fn [verified]
-- [fn] finalizeSectionsWithIdMap (line 148, exported) — fn [verified]
+- [fn] exportSectionsToJson (line 19, exported) — fn [verified]
+- [fn] idToString (line 31) — Safely coerce an id-like value to a string (never produces "[object Object]"). [docstring]
+- [fn] remapReferences (line 44, exported) — fn [verified]
+- [fn] remapReferencesWithIdMap (line 53, exported) — fn [verified]
+- [fn] parseSectionsFromJson (line 94, exported) — fn [verified]
+- [fn] finalizeSections (line 140, exported) — fn [verified]
+- [fn] finalizeSectionsWithIdMap (line 149, exported) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/card-background-migration.ts::migrateAppSectionCardBackground (calls, medium)
 - -> src/lib/v1-import.ts::convertV1Export (calls, medium)
 - -> src/lib/v1-import.ts::isV1Export (calls, medium)
 - -> src/schemas/section.ts::parseSection (calls, medium)
+- -> src/lib/card-background-migration.ts (imports, medium)
 - -> src/lib/v1-import.ts (imports, medium)
 - -> src/schemas/section.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
@@ -100,6 +102,7 @@ Serialize and parse section JSON for editor export/import, assigning fresh IDs a
 - ID re-assignment: every imported section gets a fresh `crypto.randomUUID()`. Reference fields `hidden_parent_id` and `parent_section_id` are rewritten through the old→new id map. Numeric ids from v1 exports are coerced to string via `idToString` before map lookup.
 - References that don't resolve to a known section id are dropped (set to `undefined`), not kept as stale ids.
 - `sort_order` is re-indexed from 0 by emission order in `finalizeSections` — input `sort_order` values are ignored.
+- Card-background migration: after validation + re-index, each section runs through `migrateAppSectionCardBackground` (`src/lib/card-background-migration.ts`) so re-imported pre-split pages keep the old look (card-grid in-line backgrounds move to the card slot). Mirrors the DB-side shim in `server/shared/page-adapter.ts`.
 - Validation: each section is run through `parseSection` (Zod schema); any failure collects an error message and throws a single combined Error after processing all sections.
 - `remapReferencesWithIdMap` and `finalizeSectionsWithIdMap` expose the old→new id map so callers (e.g. the full-page importer) can remap id references that live outside section objects (CTA targets, scroll-to-section buttons).
 - Empty input to `parseSectionsFromJson` throws "No sections found"; empty input to `finalizeSections` returns `[]` (callers decide if empty is an error).

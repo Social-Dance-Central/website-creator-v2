@@ -10,10 +10,11 @@ import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
 import { getTitleSizeClasses } from "@/lib/public/title-heading";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { RichTextContent } from "@/components/shared/RichTextContent";
-import { SectionWrapper } from "./SectionWrapper";
+import { SectionWrapper, getBackgroundStyle } from "./SectionWrapper";
 import { SectionDivider } from "./SectionDivider";
 import { CardSpanHandle } from "./CardSpanHandle";
 import { getCardSpan, isSpacerSection } from "@/lib/section-layout-matrix";
+import { bottomPadClass, topPadClass } from "@/lib/public/section-spacing";
 import { toCSS } from "@/lib/colors";
 import type { EffectiveColors, Section, SectionLayout } from "@/types";
 
@@ -63,6 +64,9 @@ interface CardGridRowProps {
   onSectionClick?: (sectionId: string) => void;
   /** Editor-only: commit a card's new span (1 or 2 slots) from the resize handle. */
   onCardSpanChange?: (sectionId: string, span: 1 | 2) => void;
+  /** True when the PREVIOUS block chose "minimal" spacing → collapse this row's
+   *  top padding so it sits flush with the section above. */
+  collapseTop?: boolean;
 }
 
 export function CardGridRow({
@@ -81,6 +85,7 @@ export function CardGridRow({
   isPreview = false,
   onSectionClick,
   onCardSpanChange,
+  collapseTop = false,
 }: CardGridRowProps) {
   const lastSection = sections[sections.length - 1];
   // Live drag feedback: while a handle is dragged we render its draft span
@@ -98,9 +103,33 @@ export function CardGridRow({
     ? `grid ${GRID_COLS_CLASS[columns] ?? "grid-cols-1 sm:grid-cols-2"}`
     : "flex flex-col sm:flex-row flex-wrap justify-center";
 
+  // Shared line background: a single band behind the whole row, sourced from the
+  // first non-spacer section's (line) background. This is the shared source of
+  // truth the editor also reads/writes, so "edits from any card apply to all".
+  const bandSection = sections.find((s) => !isSpacerSection(s.type));
+  const bandStyle =
+    bandSection && bandSection.background_type && bandSection.background_type !== "default"
+      ? getBackgroundStyle(
+          bandSection.background_type,
+          bandSection.background_color,
+          bandSection.gradient_start,
+          bandSection.gradient_end,
+          bandSection.background_image,
+          bandSection.overlay_opacity ?? 50,
+        )
+      : undefined;
+
   return (
     <div>
-      <div className="container mx-auto px-4 py-8 md:py-12">
+      <div className="relative">
+        {bandStyle && (
+          <div
+            className="absolute inset-0 z-0 pointer-events-none"
+            style={bandStyle}
+            aria-hidden="true"
+          />
+        )}
+        <div className={`container mx-auto px-4 ${topPadClass(collapseTop, "grid")} ${bottomPadClass(lastSection?.spacing_to_next, "grid")} relative z-[1]`}>
         <div className={`${containerClass} gap-3 sm:gap-4 md:gap-6 ${getContainerMaxWidth(columns)} mx-auto`}>
           {sections.map((section) => {
             const baseSpan = getCardSpan(section.card_span, columns);
@@ -137,6 +166,14 @@ export function CardGridRow({
               backgroundImage={section.background_image}
               backgroundVideo={section.background_video}
               overlayOpacity={section.overlay_opacity ?? 50}
+              cardBackgroundType={section.card_background_type}
+              cardBackgroundColor={section.card_background_color}
+              cardGradientStart={section.card_gradient_start}
+              cardGradientEnd={section.card_gradient_end}
+              cardBackgroundImage={section.card_background_image}
+              cardBackgroundVideo={section.card_background_video}
+              cardOverlayOpacity={section.card_overlay_opacity ?? 50}
+              cardHideBorder={section.card_hide_border}
               primaryColor={toCSS(colors.primary)}
               cardColor={toCSS(colors.cardBg)}
               textColor={toCSS(colors.text)}
@@ -181,6 +218,7 @@ export function CardGridRow({
             </SectionWrapper>
             );
           })}
+        </div>
         </div>
       </div>
       {lastSection?.divider_type && lastSection.divider_type !== "none" && (

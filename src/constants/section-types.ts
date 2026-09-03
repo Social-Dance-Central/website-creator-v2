@@ -47,6 +47,13 @@ export interface SectionTypeConfig {
   icon: string;
   description: string;
   category: (typeof SECTION_CATEGORY)[keyof typeof SECTION_CATEGORY];
+  /**
+   * When true, the type is hidden from the add/change-section pickers (which iterate
+   * SECTION_TYPES_BY_CATEGORY) but stays in SECTION_TYPES so existing sections of this
+   * type keep rendering, editing, and resolving their icon/label. Use for legacy types
+   * we no longer want users to create.
+   */
+  deprecated?: boolean;
 }
 
 export const SECTION_TYPES: SectionTypeConfig[] = [
@@ -57,7 +64,10 @@ export const SECTION_TYPES: SectionTypeConfig[] = [
   { value: "testimonials", label: "Testimonials", icon: "Quote", description: "Customer reviews", category: "content" },
   { value: "blog", label: "Blog", icon: "Newspaper", description: "Blog posts grid", category: "content" },
   { value: "countdown", label: "Countdown", icon: "Timer", description: "Event countdown timer", category: "content" },
-  { value: "gallery", label: "Gallery", icon: "Image", description: "Image grid", category: "media" },
+  // Legacy: hidden from the pickers (deprecated) — superseded by "enhanced_gallery".
+  // Kept in SECTION_TYPES for backward compatibility so existing gallery sections still
+  // render, edit, and resolve their icon/label.
+  { value: "gallery", label: "Gallery", icon: "Image", description: "Image grid", category: "media", deprecated: true },
   { value: "image", label: "Image", icon: "Frame", description: "Single image", category: "media" },
   { value: "video", label: "Video", icon: "Video", description: "YouTube/Vimeo/Upload", category: "media" },
   { value: "downloads", label: "Downloads", icon: "Download", description: "Downloadable files", category: "media" },
@@ -76,7 +86,9 @@ export const SECTION_TYPES: SectionTypeConfig[] = [
   { value: "empty", label: "Empty Card", icon: "SquareDashed", description: "Blank borderless spacer for alignment", category: "layout" },
 ];
 
-export const SECTION_TYPES_BY_CATEGORY: Record<string, SectionTypeConfig[]> = SECTION_TYPES.reduce<Record<string, SectionTypeConfig[]>>((acc, s) => {
+// Drives the add/change-section pickers. Deprecated types are filtered out here so they
+// can no longer be created, while remaining present in SECTION_TYPES for existing sections.
+export const SECTION_TYPES_BY_CATEGORY: Record<string, SectionTypeConfig[]> = SECTION_TYPES.filter((s) => !s.deprecated).reduce<Record<string, SectionTypeConfig[]>>((acc, s) => {
   const key = s.category;
   if (!acc[key]) acc[key] = [];
   acc[key].push(s);
