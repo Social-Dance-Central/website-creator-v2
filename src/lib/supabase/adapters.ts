@@ -85,6 +85,7 @@ export function appSectionToDb(section: Section): DbSectionForSave {
     "card_background_image",
     "card_background_video",
     "card_overlay_opacity",
+    "card_hide_border",
     "navigation_mode",
     "parent_section_id",
     "page_slug",

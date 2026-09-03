@@ -204,6 +204,7 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     card_background_image,
     card_background_video,
     card_overlay_opacity,
+    card_hide_border: design["card_hide_border"],
     navigation_mode: design["navigation_mode"],
     parent_section_id: design["parent_section_id"],
     page_slug: design["page_slug"],

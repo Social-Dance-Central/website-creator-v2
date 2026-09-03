@@ -191,6 +191,7 @@ export function SectionPagePreview({
         cardBackgroundImage={section.card_background_image}
         cardBackgroundVideo={section.card_background_video}
         cardOverlayOpacity={section.card_overlay_opacity ?? 50}
+        cardHideBorder={section.card_hide_border}
         primaryColor={toCSS(colors.primary)}
         cardColor={toCSS(colors.cardBg)}
         textColor={toCSS(colors.text)}
