@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/CardBackgroundEditor.tsx",
   "purpose": "Editor for a section's card-box background (solid/gradient/image/video/transparent/theme), writing the section `card_*` field set independently of the section/line background.",
   "confidence": "verified",
-  "reviewed_hash": "f3e326294bd5",
+  "reviewed_hash": "96fc3d7f79fb",
   "symbols": {
     "CardBackgroundEditor": {
       "purpose": "Renders a card-background type Select plus the matching color/gradient/image/video controls, emitting card_background_* updates via onChange.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/CardBackgroundEditor.tsx" language="tsx" loc="267" blast_radius="medium" current_hash="f3e326294bd5" review_status="verified">
+<file_context path="src/components/editor/shared/CardBackgroundEditor.tsx" language="tsx" loc="216" blast_radius="medium" current_hash="96fc3d7f79fb" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -37,7 +37,7 @@ background" accordion for `card` and card-grid layouts (hidden for full-width).
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] CardBackgroundEditor (line 45, exported) — Renders a card-background type Select plus the matching color/gradient/image/video controls, emitting card_background_* updates via onChange. [verified]
+- [fn] CardBackgroundEditor (line 42, exported) — Renders a card-background type Select plus the matching color/gradient/image/video controls, emitting card_background_* updates via onChange. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -53,12 +53,14 @@ background" accordion for `card` and card-grid layouts (hidden for full-width).
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
+- -> src/components/ui/switch.tsx::Switch (calls, medium)
 - -> src/components/editor/shared/ColorField.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
 - -> src/components/editor/shared/VideoUpload.tsx (imports, medium)
 - -> src/components/ui/card.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
+- -> src/components/ui/switch.tsx (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

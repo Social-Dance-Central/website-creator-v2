@@ -168,10 +168,7 @@ export function CardGridRow({
               cardBackgroundImage={section.card_background_image}
               cardBackgroundVideo={section.card_background_video}
               cardOverlayOpacity={section.card_overlay_opacity ?? 50}
-              cardBorderType={section.card_border_type}
-              cardBorderColor={section.card_border_color}
-              cardBorderGradientStart={section.card_border_gradient_start}
-              cardBorderGradientEnd={section.card_border_gradient_end}
+              cardHideBorder={section.card_hide_border}
               primaryColor={toCSS(colors.primary)}
               cardColor={toCSS(colors.cardBg)}
               textColor={toCSS(colors.text)}

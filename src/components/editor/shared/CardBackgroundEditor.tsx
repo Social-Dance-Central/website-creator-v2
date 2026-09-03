@@ -16,12 +16,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
 import { ColorField } from "./ColorField";
 import { ImageUpload } from "./ImageUpload";
 import { VideoUpload } from "./VideoUpload";
 
 type CardBackgroundType = "default" | "transparent" | "solid" | "gradient" | "image" | "video";
-type CardBorderType = "default" | "transparent" | "solid" | "gradient";
 
 interface CardBackgroundEditorProps {
   backgroundType?: CardBackgroundType;
@@ -33,11 +33,8 @@ interface CardBackgroundEditorProps {
   backgroundImage?: string;
   backgroundVideo?: string;
   overlayOpacity?: number;
-  /** Card border style + colors (independent of the fill). */
-  borderType?: CardBorderType;
-  borderColor?: string;
-  borderGradientStart?: string;
-  borderGradientEnd?: string;
+  /** Transparent card: hide the border + shadow/glow effect. */
+  hideBorder?: boolean;
   pageId?: string;
   onChange: (updates: Record<string, unknown>) => void;
 }
@@ -52,10 +49,7 @@ export function CardBackgroundEditor({
   backgroundImage,
   backgroundVideo,
   overlayOpacity = 50,
-  borderType = "default",
-  borderColor,
-  borderGradientStart,
-  borderGradientEnd,
+  hideBorder = false,
   pageId,
   onChange,
 }: CardBackgroundEditorProps) {
@@ -203,63 +197,18 @@ export function CardBackgroundEditor({
         </div>
       )}
 
-      {/* Border — style + color, independent of the fill. Keeps the card's
-          shadow/blur/padding; image/video make no sense for a border. */}
-      <div className="space-y-2 border-t pt-3">
-        <Label htmlFor="card-border-type">Border</Label>
-        <Select
-          value={borderType}
-          onValueChange={(v) => { onChange({ card_border_type: v }); }}
-        >
-          <SelectTrigger id="card-border-type">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="default">Theme border</SelectItem>
-            <SelectItem value="transparent">None</SelectItem>
-            <SelectItem value="solid">Solid Color</SelectItem>
-            <SelectItem value="gradient">Gradient</SelectItem>
-          </SelectContent>
-        </Select>
-
-        {borderType === "solid" && (
-          <ColorField
-            id="card-border-color"
-            label="Border color"
-            value={borderColor}
-            defaultValue={gradientStartDefault}
-            onChange={(v) => { onChange({ card_border_color: v }); }}
-            size="md"
-            className="space-y-2"
-          />
-        )}
-
-        {borderType === "gradient" && (
-          <div className="space-y-3">
-            <ColorField
-              label="Border gradient start"
-              value={borderGradientStart}
-              defaultValue={gradientStartDefault}
-              onChange={(v) => { onChange({ card_border_gradient_start: v }); }}
-              size="md"
-              className="space-y-2"
-            />
-            <ColorField
-              label="Border gradient end"
-              value={borderGradientEnd}
-              defaultValue={gradientEndDefault}
-              onChange={(v) => { onChange({ card_border_gradient_end: v }); }}
-              size="md"
-              className="space-y-2"
-            />
-            <div
-              className="w-full h-8 rounded-md"
-              style={{
-                background: `linear-gradient(135deg, ${borderGradientStart || gradientStartDefault}, ${borderGradientEnd || gradientEndDefault})`,
-              }}
-            />
-          </div>
-        )}
+      {/* Transparent card toggle — removes the border and the shadow/glow effect
+          (keeps the fill + padding). */}
+      <div className="flex items-center justify-between border-t pt-3">
+        <div className="space-y-0.5">
+          <Label htmlFor="card-hide-border">Transparent card</Label>
+          <p className="text-xs text-muted-foreground">Removes the border and shadow/glow effect.</p>
+        </div>
+        <Switch
+          id="card-hide-border"
+          checked={hideBorder}
+          onCheckedChange={(v) => { onChange({ card_hide_border: v }); }}
+        />
       </div>
     </Card>
   );

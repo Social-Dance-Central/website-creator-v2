@@ -725,10 +725,7 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
               backgroundImage={section.card_background_image}
               backgroundVideo={section.card_background_video}
               overlayOpacity={section.card_overlay_opacity}
-              borderType={section.card_border_type}
-              borderColor={section.card_border_color}
-              borderGradientStart={section.card_border_gradient_start}
-              borderGradientEnd={section.card_border_gradient_end}
+              hideBorder={section.card_hide_border}
               pageId={pageId}
               onChange={(updates) => { upSection(updates); }}
             />

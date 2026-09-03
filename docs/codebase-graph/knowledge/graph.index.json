@@ -10,15 +10,15 @@
         "src/components/editor/"
       ],
       "node_count": 303,
-      "edge_count": 1438
+      "edge_count": 1440
     },
     {
       "file": "graph.part-02.json",
       "scopes": [
         "src/components/public/"
       ],
-      "node_count": 236,
-      "edge_count": 635
+      "node_count": 234,
+      "edge_count": 633
     },
     {
       "file": "graph.part-03.json",
@@ -69,11 +69,11 @@
       "api_endpoint": 13,
       "class": 2,
       "file": 537,
-      "function": 774
+      "function": 772
     },
     "edges_by_relationship": {
-      "calls": 1368,
-      "imports": 1484,
+      "calls": 1367,
+      "imports": 1485,
       "shares_data_with": 98
     },
     "review_status": {
