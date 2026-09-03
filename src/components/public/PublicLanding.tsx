@@ -53,6 +53,10 @@ interface PublicLandingProps {
   page: Page | null;
   isPreview?: boolean;
   previewLanguage?: string;
+  /** Editor-only: switch the editor's active language when the preview's picker is used, so the
+   *  picker and the editor language stay in sync. Omitted on the published site (picker drives
+   *  the public language state itself). */
+  onPreviewLanguageChange?: (lang: string) => void;
   onPreviewNavigate?: (slug: string | null) => void;
   onSectionClick?: (sectionId: string) => void;
   /** Editor-only: insert a new section after `afterSectionId`. Renders the
@@ -91,6 +95,7 @@ export function PublicLanding({
   page: rawPage,
   isPreview = false,
   previewLanguage,
+  onPreviewLanguageChange,
   onPreviewNavigate,
   onSectionClick,
   onAddSectionAfter,
@@ -113,11 +118,14 @@ export function PublicLanding({
 
   // Single source of truth for where/whether the language picker renders (navbar/hero/footer/
   // floating), gated on the master toggle + >1 language + non-hidden position.
+  // In the editor preview the picker drives the EDITOR's language (onPreviewLanguageChange) so it
+  // stays in sync with the editor's language selector; on the published site it drives the public
+  // language state (setLanguage).
   const langSlots = buildLanguageSwitcherSlots({
     page: page ?? {},
     enabledLanguages,
-    currentLanguage,
-    onLanguageChange: setLanguage,
+    currentLanguage: previewLanguage ?? currentLanguage,
+    onLanguageChange: onPreviewLanguageChange ?? setLanguage,
     colors: {
       navText: toCSS(colors.navText),
       nav: toCSS(colors.nav),

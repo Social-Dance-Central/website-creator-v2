@@ -49,6 +49,9 @@ interface SectionPagePreviewProps {
    *  nav links use native anchors instead of the in-iframe click interception. */
   isPreview?: boolean;
   previewLanguage?: string;
+  /** Editor-only: switch the editor's active language when the preview's picker is used, keeping
+   *  the picker and the editor language selector in sync. */
+  onPreviewLanguageChange?: (lang: string) => void;
   onPreviewNavigate?: (path: string | null) => void;
   onBlogNavigate?: (slug: string) => void;
   onSectionClick?: (sectionId: string) => void;
@@ -88,6 +91,7 @@ export function SectionPagePreview({
   slug,
   isPreview = false,
   previewLanguage,
+  onPreviewLanguageChange,
   onPreviewNavigate,
   onBlogNavigate,
   onSectionClick,
@@ -107,12 +111,14 @@ export function SectionPagePreview({
   const colors = useEffectiveColors(page ?? {});
 
   // Show the language picker in the editor preview too (navbar + floating were previously
-  // invisible here), so a user can see exactly what publishes. See language-switcher-slots.
+  // invisible here), so a user can see exactly what publishes. In preview the picker drives the
+  // EDITOR's language (onPreviewLanguageChange) so it stays in sync with the editor's language
+  // selector. See language-switcher-slots.
   const langSlots = buildLanguageSwitcherSlots({
     page: page ?? {},
     enabledLanguages,
-    currentLanguage,
-    onLanguageChange: setLanguage,
+    currentLanguage: previewLanguage ?? currentLanguage,
+    onLanguageChange: onPreviewLanguageChange ?? setLanguage,
     colors: {
       navText: toCSS(colors.navText),
       nav: toCSS(colors.nav),

@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionPagePreview.tsx",
   "purpose": "Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "0a293f33460b",
+  "reviewed_hash": "38a5fc1613ca",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "verified",
@@ -33,7 +33,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" loc="494" blast_radius="medium" current_hash="0a293f33460b" review_status="verified">
+<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" loc="500" blast_radius="medium" current_hash="38a5fc1613ca" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -47,8 +47,8 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] getAlignmentClasses (line 37) — verified [verified]
-- [fn] renderSectionContent (line 62) — verified [verified]
-- [fn] SectionPagePreview (line 86, exported) — verified [verified]
+- [fn] renderSectionContent (line 65) — verified [verified]
+- [fn] SectionPagePreview (line 89, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
