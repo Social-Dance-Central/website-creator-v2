@@ -114,10 +114,14 @@ export const linksContentSchema = z.object({
 
 export const buttonContentSchema = z.object({
   buttonLabel: z.string().optional(),
-  buttonType: z.enum(["url", "whatsapp", "scroll"]).optional(),
+  // Accepts both legacy ("scroll") and canonical ("scroll-to-section") tokens;
+  // normalization to the canonical vocabulary happens in the adapter/renderer.
+  buttonType: z.enum(["url", "whatsapp", "scroll", "scroll-to-section"]).optional(),
   buttonTarget: z.string().optional(),
   buttonAlignment: z.enum(["left", "center", "right"]).optional(),
-  buttonStyle: z.enum(["primary", "outline", "secondary"]).optional(),
+  // Superset style + legacy "primary" (maps to "solid" on read). Never rejects
+  // old or new data.
+  buttonStyle: z.enum(["primary", "solid", "outline", "secondary", "gradient"]).optional(),
   buttonSubtitle: z.string().optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
@@ -247,16 +251,20 @@ export const heroContentSchema = z.object({
   main_cta_label: z.string().optional(),
   main_cta_type: z.string().optional(),
   main_cta_target: z.string().optional(),
+  main_cta_style: z.string().optional(),
   secondary_cta_label: z.string().optional(),
   secondary_cta_type: z.string().optional(),
   secondary_cta_target: z.string().optional(),
+  secondary_cta_style: z.string().optional(),
   // Optional 3rd + 4th hero buttons (up to 4 total).
   cta3_label: z.string().optional(),
   cta3_type: z.string().optional(),
   cta3_target: z.string().optional(),
+  cta3_style: z.string().optional(),
   cta4_label: z.string().optional(),
   cta4_type: z.string().optional(),
   cta4_target: z.string().optional(),
+  cta4_style: z.string().optional(),
 }).passthrough();
 
 export const emptyContentSchema = z.object({});

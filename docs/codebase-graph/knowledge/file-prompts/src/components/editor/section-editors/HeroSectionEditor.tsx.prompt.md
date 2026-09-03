@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/HeroSectionEditor.tsx",
   "purpose": "Render the accordion-based editor panel for hero-block sections, writing layout, display toggles, text content, color overrides, and CTA button config into section content using heroContentSchema field names.",
   "confidence": "verified",
-  "reviewed_hash": "110c19c8dceb",
+  "reviewed_hash": "1dbe47ec0e3f",
   "symbols": {
     "CtaTargetInput": {
       "purpose": "Internal input that renders either a URL input, a phone input, or a section picker depending on ctaType.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/HeroSectionEditor.tsx" language="tsx" loc="367" blast_radius="medium" current_hash="110c19c8dceb" review_status="verified">
+<file_context path="src/components/editor/section-editors/HeroSectionEditor.tsx" language="tsx" loc="293" blast_radius="medium" current_hash="1dbe47ec0e3f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,14 +39,14 @@ Render the accordion-based editor panel for hero-block sections, writing layout,
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ToggleRow (line 49) — Internal labelled Switch row used for show/hide display toggles. [verified]
-- [fn] CtaTargetInput (line 73) — Internal input that renders either a URL input, a phone input, or a section picker depending on ctaType. [verified]
-- [fn] HeroSectionEditor (line 116, exported) — Default-exported editor component for the hero-block section type. [verified]
+- [fn] ToggleRow (line 51) — Internal labelled Switch row used for show/hide display toggles. [verified]
+- [fn] HeroSectionEditor (line 75, exported) — Default-exported editor component for the hero-block section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/ButtonConfigEditor.tsx::ButtonConfigEditor (calls, medium)
 - -> src/components/editor/shared/ColorPickerPopover.tsx::ColorPickerPopover (calls, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
 - -> src/components/ui/accordion.tsx::Accordion (calls, medium)
@@ -62,6 +62,9 @@ Render the accordion-based editor panel for hero-block sections, writing layout,
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/components/ui/switch.tsx::Switch (calls, medium)
+- -> src/schemas/button.ts::heroButtonConfigFromPage (calls, medium)
+- -> src/schemas/button.ts::heroButtonToPageFields (calls, medium)
+- -> src/components/editor/shared/ButtonConfigEditor.tsx (imports, medium)
 - -> src/components/editor/shared/ColorPickerPopover.tsx (imports, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx (imports, medium)
 - -> src/components/public/hero/hero-scroll-icons.ts (imports, medium)
@@ -71,6 +74,7 @@ Render the accordion-based editor panel for hero-block sections, writing layout,
 - -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/components/ui/switch.tsx (imports, medium)
+- -> src/schemas/button.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

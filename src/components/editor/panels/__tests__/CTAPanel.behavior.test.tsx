@@ -88,7 +88,7 @@ describe("CTAPanel behavior", () => {
     it("hides main CTA fields when show_hero_buttons is false", () => {
       renderPanel(makePage({ show_hero_buttons: false }));
       expect(
-        screen.queryByPlaceholderText("Get Tickets"),
+        screen.queryByPlaceholderText("e.g., Register Now"),
       ).not.toBeInTheDocument();
     });
 
@@ -111,7 +111,7 @@ describe("CTAPanel behavior", () => {
   describe("main CTA fields", () => {
     it("renders Button Label input", () => {
       renderPanel();
-      expect(screen.getByPlaceholderText("Get Tickets")).toBeInTheDocument();
+      expect(screen.getByPlaceholderText("e.g., Register Now")).toBeInTheDocument();
     });
 
     it("calls updatePage with updated main_cta_label when label input changes", async () => {
@@ -120,13 +120,39 @@ describe("CTAPanel behavior", () => {
         makePage({ main_cta_label: "", show_hero_buttons: true }),
       );
       await user.type(
-        screen.getByPlaceholderText("Get Tickets"),
+        screen.getByPlaceholderText("e.g., Register Now"),
         "Buy Now",
       );
       await waitFor(() => {
         expect(updatePage).toHaveBeenCalledWith(
           expect.objectContaining({ main_cta_label: expect.stringContaining("B") }),
         );
+      });
+    });
+
+    it("calls updatePage with main_cta_style when a per-button style is selected", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderPanel(makePage());
+      await user.click(screen.getByText("Outline"));
+      await waitFor(() => {
+        expect(updatePage).toHaveBeenCalledWith(
+          expect.objectContaining({ main_cta_style: "outline" }),
+        );
+      });
+    });
+
+    it("clears main_cta_style (explicit undefined) when Page default is selected", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderPanel(makePage({ main_cta_style: "gradient" }));
+      await user.click(screen.getByText("Page default"));
+      // The key must be PRESENT with value undefined so the store drops the
+      // field and the button falls back to the page's global button style.
+      await waitFor(() => {
+        const call = updatePage.mock.calls.find((c) =>
+          Object.keys(c[0] as object).includes("main_cta_style"),
+        );
+        expect(call).toBeDefined();
+        expect((call![0] as Record<string, unknown>).main_cta_style).toBeUndefined();
       });
     });
 

@@ -6,7 +6,7 @@
   "path": "src/schemas/section-content.ts",
   "purpose": "Define per-section-type Zod content schemas and export the sectionContentSchemaMap registry keyed by all SectionTypeValue values.",
   "confidence": "verified",
-  "reviewed_hash": "4c58fc27c5d4",
+  "reviewed_hash": "e37392384e63",
   "symbols": {
     "aboutContentSchema": {
       "purpose": "Zod schema for 'about' section: optional text, title, alignment.",
@@ -119,7 +119,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/section-content.ts" language="ts" loc="314" blast_radius="medium" current_hash="4c58fc27c5d4" review_status="verified">
+<file_context path="src/schemas/section-content.ts" language="ts" loc="322" blast_radius="medium" current_hash="e37392384e63" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

@@ -105,17 +105,17 @@ describe("CTAPanel coverage gaps", () => {
       expect(await screen.findByRole("option", { name: "About" })).toBeInTheDocument();
     });
 
-    it("shows 'No visible sections' option when sections list is empty for scroll-to-section", async () => {
-      const user = userEvent.setup();
+    it("falls back to a plain section-id input when sections list is empty for scroll-to-section", () => {
+      // The shared ButtonConfigEditor only renders the section-picker Select when
+      // there are sections; with none it shows a plain text input (placeholder
+      // "section-id") so a section id can still be entered manually.
       renderPanel(
         makePage({
           main_cta_type: "scroll-to-section",
           sections: [],
         }),
       );
-      const comboboxes = screen.getAllByRole("combobox");
-      await user.click(comboboxes[comboboxes.length - 1]!);
-      expect(await screen.findByText("No visible sections")).toBeInTheDocument();
+      expect(screen.getByPlaceholderText("section-id")).toBeInTheDocument();
     });
   });
 

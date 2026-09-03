@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/__tests__/ButtonSection.test.tsx",
   "purpose": "Verify ButtonSection alignment/style/icon variants, subtitle rendering, and anchor-vs-button CTA paths.",
   "confidence": "verified",
-  "reviewed_hash": "eb7275bd202d",
+  "reviewed_hash": "dc109f0f6c74",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/ButtonSection.test.tsx" language="tsx" loc="130" blast_radius="low" current_hash="eb7275bd202d" review_status="verified" template="light">
+<file_context path="src/components/public/sections/__tests__/ButtonSection.test.tsx" language="tsx" loc="152" blast_radius="low" current_hash="dc109f0f6c74" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -25,6 +25,7 @@ Verify ButtonSection alignment/style/icon variants, subtitle rendering, and anch
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/public/sections/ButtonSection.tsx
+- src/types/index.ts
 <!-- AUTO:END covers -->
 </covers>
 

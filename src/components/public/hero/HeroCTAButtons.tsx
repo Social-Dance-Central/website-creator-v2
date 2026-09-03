@@ -8,6 +8,8 @@ export interface HeroCtaButton {
   label?: string | null;
   /** Anchor props for this CTA (null when there is no usable target). */
   anchor?: CtaAnchorProps | null;
+  /** Per-button visual style override; unset → global button style. */
+  style?: string | null;
 }
 
 interface HeroCTAButtonsProps {
@@ -15,7 +17,7 @@ interface HeroCTAButtonsProps {
   buttons: HeroCtaButton[];
   getCtaAnimationClass: () => string;
   getAnimationSpeedClass: () => string;
-  getButtonStyle: () => React.CSSProperties;
+  getButtonStyle: (styleOverride?: string) => React.CSSProperties;
   centered?: boolean;
 }
 
@@ -35,9 +37,10 @@ export function HeroCTAButtons({
           <Button
             key={index}
             size="lg"
+            variant={button.style === "secondary" ? "secondary" : "default"}
             render={button.anchor ? <a {...button.anchor} /> : undefined}
             className={`text-lg px-6 sm:px-8 py-6 shadow-elegant max-w-full whitespace-normal text-center ${getCtaAnimationClass()} ${getAnimationSpeedClass()}`}
-            style={{ ...getButtonStyle(), animationDelay: `${(0.4 + index * 0.1).toFixed(1)}s` }}
+            style={{ ...getButtonStyle(button.style ?? undefined), animationDelay: `${(0.4 + index * 0.1).toFixed(1)}s` }}
           >
             <RichButtonLabel label={button.label} />
           </Button>

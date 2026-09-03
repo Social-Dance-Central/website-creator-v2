@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/SectionRenderer.tsx",
   "purpose": "Dispatch every known SECTION_TYPE to its React.lazy-loaded component wrapped in Suspense for code splitting.",
   "confidence": "verified",
-  "reviewed_hash": "20939cf2fe14",
+  "reviewed_hash": "f6d5e2887efb",
   "symbols": {
     "arr": {
       "purpose": "type-narrowing helper: unknown -> unknown[]|undefined",
@@ -47,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" loc="349" blast_radius="medium" current_hash="20939cf2fe14" review_status="verified">
+<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" loc="353" blast_radius="medium" current_hash="f6d5e2887efb" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
