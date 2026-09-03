@@ -276,6 +276,10 @@ export const metadataContentSchema = z.object({
   seo_description: z.string().optional(),
   seo_image: z.string().optional(),
   nav_label: z.string().optional(),
+  /** When true, the page hides the site navigation header (campaign landings). */
+  hide_nav: z.boolean().optional(),
+  /** When true, the page hides the footer (campaign landings). */
+  hide_footer: z.boolean().optional(),
 }).passthrough();
 
 export const unknownContentSchema = z.record(z.unknown());
