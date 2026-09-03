@@ -3,6 +3,7 @@ import { Pencil } from "lucide-react";
 import { toCSS } from "@/lib/colors";
 import { useScrollReveal } from "@/hooks/public/use-scroll-reveal";
 import { isCardGridLayout } from "@/lib/section-layout-matrix";
+import { bottomPadClass, topPadClass, type SpacingToNext } from "@/lib/public/section-spacing";
 import type { SectionLayout } from "@/types";
 import { SectionDivider } from "./SectionDivider";
 import { FallbackVideo } from "./FallbackVideo";
@@ -69,6 +70,11 @@ interface SectionWrapperProps {
   entranceClass?: string;
   /** Animation speed modifier class (e.g. "animation-slow" / "animation-fast"). */
   speedClass?: string;
+  /** Vertical spacing AFTER this section — drives its bottom padding. */
+  spacingToNext?: SpacingToNext;
+  /** True when the PREVIOUS section chose "minimal" spacing → collapse this
+   *  section's top padding so the two sit flush. */
+  collapseTop?: boolean;
   children: ReactNode;
 }
 
@@ -207,6 +213,8 @@ export function SectionWrapper({
   onClick,
   entranceClass = "animate-fade-in-up",
   speedClass = "",
+  spacingToNext,
+  collapseTop = false,
   children,
 }: SectionWrapperProps) {
   const { ref: scrollRef, className: scrollClass } = useScrollReveal({ disabled: isPreview });
@@ -343,7 +351,7 @@ export function SectionWrapper({
       <section
         ref={scrollRef}
         id={`section-${id}`}
-        className={`py-8 sm:py-12 md:py-16 scroll-mt-16 ${scrollClass} ${
+        className={`${topPadClass(collapseTop)} ${bottomPadClass(spacingToNext)} scroll-mt-16 ${scrollClass} ${
           backgroundType === "video" ? "relative overflow-hidden" : ""
         } ${onClick ? "cursor-pointer" : ""}`}
         onClick={onClick}

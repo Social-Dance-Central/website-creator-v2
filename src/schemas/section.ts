@@ -118,6 +118,10 @@ const baseSectionFields = {
   divider_type: z.string().optional(),
   divider_color: z.string().optional(),
   divider_intensity: z.enum(["subtle", "normal", "strong"]).optional(),
+  // Vertical spacing AFTER this section (gap to the next one). "minimal" collapses
+  // the gap on both sides so the next section reads as one continuous block;
+  // "large" opens a deliberately big gap. Unset/"default" = theme spacing.
+  spacing_to_next: z.enum(["minimal", "default", "large"]).optional(),
 };
 
 export const sectionSchema = z.discriminatedUnion("type", [

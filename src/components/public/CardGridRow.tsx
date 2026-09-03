@@ -14,6 +14,7 @@ import { SectionWrapper, getBackgroundStyle } from "./SectionWrapper";
 import { SectionDivider } from "./SectionDivider";
 import { CardSpanHandle } from "./CardSpanHandle";
 import { getCardSpan, isSpacerSection } from "@/lib/section-layout-matrix";
+import { bottomPadClass, topPadClass } from "@/lib/public/section-spacing";
 import { toCSS } from "@/lib/colors";
 import type { EffectiveColors, Section, SectionLayout } from "@/types";
 
@@ -63,6 +64,9 @@ interface CardGridRowProps {
   onSectionClick?: (sectionId: string) => void;
   /** Editor-only: commit a card's new span (1 or 2 slots) from the resize handle. */
   onCardSpanChange?: (sectionId: string, span: 1 | 2) => void;
+  /** True when the PREVIOUS block chose "minimal" spacing → collapse this row's
+   *  top padding so it sits flush with the section above. */
+  collapseTop?: boolean;
 }
 
 export function CardGridRow({
@@ -81,6 +85,7 @@ export function CardGridRow({
   isPreview = false,
   onSectionClick,
   onCardSpanChange,
+  collapseTop = false,
 }: CardGridRowProps) {
   const lastSection = sections[sections.length - 1];
   // Live drag feedback: while a handle is dragged we render its draft span
@@ -124,7 +129,7 @@ export function CardGridRow({
             aria-hidden="true"
           />
         )}
-        <div className="container mx-auto px-4 py-8 md:py-12 relative z-[1]">
+        <div className={`container mx-auto px-4 ${topPadClass(collapseTop, "grid")} ${bottomPadClass(lastSection?.spacing_to_next, "grid")} relative z-[1]`}>
         <div className={`${containerClass} gap-3 sm:gap-4 md:gap-6 ${getContainerMaxWidth(columns)} mx-auto`}>
           {sections.map((section) => {
             const baseSpan = getCardSpan(section.card_span, columns);

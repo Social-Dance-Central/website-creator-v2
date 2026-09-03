@@ -573,6 +573,25 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
                 </div>
               </div>
             )}
+            <div>
+              <FieldLabel>Spacing to next section</FieldLabel>
+              <Segmented
+                value={section.spacing_to_next ?? "default"}
+                options={[
+                  { value: "minimal", label: "Minimal" },
+                  { value: "default", label: "Default" },
+                  { value: "large", label: "Large" },
+                ]}
+                onChange={(v) => {
+                  upSection({
+                    spacing_to_next: v === "default" ? undefined : (v as "minimal" | "large"),
+                  });
+                }}
+              />
+              <p className="mt-1 text-[10.5px] leading-tight text-muted-foreground">
+                Minimal merges this with the next section; Large adds a big gap.
+              </p>
+            </div>
           </div>
         </AccordionCard>
 
