@@ -3,7 +3,7 @@
 "part": "graph.part-01.json",
 "scopes": ["src/components/editor/"],
 "nodes": [
-  {"id": "src/components/editor/__tests__/AddSectionDialog.test.tsx","type":"file","purpose":"Verify AddSectionDialog renders category headings and emits onAdd with the picked SectionType, then closes.","shared_globals":[],"language":"tsx","confidence":"verified","loc":98},
+  {"id": "src/components/editor/__tests__/AddSectionDialog.test.tsx","type":"file","purpose":"Verify AddSectionDialog renders category headings and emits onAdd with the picked SectionType, then closes.","shared_globals":[],"language":"tsx","confidence":"verified","loc":103},
   {"id": "src/components/editor/__tests__/BackupIndicator.test.tsx","type":"file","purpose":"Verify BackupIndicator renders correct status text (no backup, just now, minutes, hours, days ago) based on lastBackupTime.","shared_globals":[],"language":"tsx","confidence":"verified","loc":62},
   {"id": "src/components/editor/__tests__/BackupRecoveryDialog.test.tsx","type":"file","purpose":"Verify BackupRecoveryDialog renders correctly, computes changed-section diffs, and fires onRestore/onDiscard callbacks.","shared_globals":[],"language":"tsx","confidence":"verified","loc":163},
   {"id": "src/components/editor/__tests__/EditorLayout.test.tsx","type":"file","purpose":"Verify EditorLayout renders toolbar/sidebar/preview, handles fullscreen toggling, and manages backup recovery dialog flow.","shared_globals":[],"language":"tsx","confidence":"verified","loc":329},
