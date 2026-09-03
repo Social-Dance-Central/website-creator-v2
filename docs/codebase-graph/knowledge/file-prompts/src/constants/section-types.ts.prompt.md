@@ -6,7 +6,7 @@
   "path": "src/constants/section-types.ts",
   "purpose": "Define the canonical section-type registry (enum, config list, category map) that drives renderer↔editor dispatch and the Add Section dialog.",
   "confidence": "verified",
-  "reviewed_hash": "ef13e7c877fa",
+  "reviewed_hash": "073b56ae14fc",
   "symbols": {
     "SECTION_CATEGORY": {
       "purpose": "Const-enum of the six section categories (content/media/venue/commerce/embed/layout).",
@@ -21,11 +21,11 @@
       "confidence": "verified"
     },
     "SECTION_TYPES_BY_CATEGORY": {
-      "purpose": "SECTION_TYPES grouped by category string for category-grouped UI rendering.",
+      "purpose": "Non-deprecated SECTION_TYPES grouped by category string; drives the add/change-section pickers (deprecated entries are filtered out here so they can no longer be created).",
       "confidence": "verified"
     },
     "SectionTypeConfig": {
-      "purpose": "Shape of each section registry entry: value, label, icon, description, category.",
+      "purpose": "Shape of each section registry entry: value, label, icon, description, category, and optional deprecated flag.",
       "confidence": "verified"
     },
     "SectionTypeValue": {
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/section-types.ts" language="ts" loc="85" blast_radius="high" current_hash="ef13e7c877fa" review_status="verified">
+<file_context path="src/constants/section-types.ts" language="ts" loc="97" blast_radius="high" current_hash="073b56ae14fc" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -88,6 +88,7 @@ Define the canonical section-type registry (enum, config list, category map) tha
 - `SectionTypeValue` is a derived union; it must not be declared manually — it auto-widens when `SECTION_TYPE` grows.
 - `SECTION_TYPES_BY_CATEGORY` is computed at module load time; its keys are the string values of `SECTION_CATEGORY`, not the enum keys.
 - The `"hero"` type is categorized as `"layout"` and must not produce a second `<h1>` (uses synthetic Page + `titleAs` prop in its renderer).
+- A type marked `deprecated: true` stays in `SECTION_TYPES` (so existing sections keep rendering, editing, and resolving their icon/label via `sectionTypeIcon.ts`) but is filtered out of `SECTION_TYPES_BY_CATEGORY`, hiding it from all pickers so it can no longer be created. `gallery` is deprecated in favor of `enhanced_gallery`; do not remove its `SECTION_TYPE`/`SECTION_TYPES` entry or renderer/editor (breaking data migration).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -105,6 +106,7 @@ Define the canonical section-type registry (enum, config list, category map) tha
 - src/components/public/sections/__tests__/HeroBlockSection.test.tsx
 - src/components/public/sections/__tests__/SectionRenderer.extra.test.tsx
 - src/components/public/sections/__tests__/SectionRenderer.test.tsx
+- src/constants/__tests__/section-types.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 `npx vitest run src/components/editor/section-editors/__tests__/SectionEditorRegistry.test.tsx src/components/public/sections/__tests__/SectionRenderer.test.tsx src/components/public/sections/__tests__/SectionRenderer.extra.test.tsx src/components/public/sections/__tests__/HeroBlockSection.test.tsx`

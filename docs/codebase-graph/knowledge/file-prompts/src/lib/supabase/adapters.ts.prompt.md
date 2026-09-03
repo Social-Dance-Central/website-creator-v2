@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/adapters.ts",
   "purpose": "Translate between DB rows/RPC responses and app-model types for sections and pages, wrapping the single-sourced shared/page-adapter.",
   "confidence": "verified",
-  "reviewed_hash": "b0e16340a0b2",
+  "reviewed_hash": "ec348d274269",
   "symbols": {
     "appPageToDbWrites": {
       "purpose": "Decompose a Page app model into page/settings/sections DB write payloads for save_full_page RPC.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/adapters.ts" language="ts" loc="281" blast_radius="medium" current_hash="b0e16340a0b2" review_status="verified">
+<file_context path="src/lib/supabase/adapters.ts" language="ts" loc="285" blast_radius="medium" current_hash="ec348d274269" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -50,8 +50,8 @@ This file is the DB ↔ app model boundary for the editor save path. The shared 
 <!-- AUTO:BEGIN owns -->
 - [fn] dbSectionToApp (line 45, exported) — Convert a DbSection row to a Section app model (delegates to shared adapter). [verified]
 - [fn] appSectionToDb (line 53, exported) — Convert a Section app model to DbSectionForSave for editor saves. [verified]
-- [fn] rpcResponseToAppPage (line 124, exported) — Convert an RpcFullPage RPC response to a Page app model, patching github_repo_name from the column. [verified]
-- [fn] appPageToDbWrites (line 153, exported) — Decompose a Page app model into page/settings/sections DB write payloads for save_full_page RPC. [verified]
+- [fn] rpcResponseToAppPage (line 126, exported) — Convert an RpcFullPage RPC response to a Page app model, patching github_repo_name from the column. [verified]
+- [fn] appPageToDbWrites (line 155, exported) — Decompose a Page app model into page/settings/sections DB write payloads for save_full_page RPC. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

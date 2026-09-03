@@ -30,8 +30,7 @@ import { pricingCardMaxWidthClass } from "@/lib/public/pricing-layout";
 import { FooterSection } from "./FooterSection";
 import { BottomCTA } from "./BottomCTA";
 import { FloatingCTA } from "./FloatingCTA";
-import { FloatingLanguageSwitcher } from "./FloatingLanguageSwitcher";
-import type { LanguageSwitcherStyle } from "./navigation/LanguageSwitcher";
+import { buildLanguageSwitcherSlots } from "./navigation/language-switcher-slots";
 import { CookieConsent } from "./CookieConsent";
 import { CookieBanner } from "./CookieBanner";
 import { NavigationHeader } from "./navigation/NavigationHeader";
@@ -112,6 +111,21 @@ export function PublicLanding({
   const previewDoc = usePreviewDocument();
   const colors = useEffectiveColors(page ?? {});
 
+  // Single source of truth for where/whether the language picker renders (navbar/hero/footer/
+  // floating), gated on the master toggle + >1 language + non-hidden position.
+  const langSlots = buildLanguageSwitcherSlots({
+    page: page ?? {},
+    enabledLanguages,
+    currentLanguage,
+    onLanguageChange: setLanguage,
+    colors: {
+      navText: toCSS(colors.navText),
+      nav: toCSS(colors.nav),
+      text: toCSS(colors.text),
+      background: toCSS(colors.background),
+    },
+  });
+
   useSchemaOrg({
     page,
     logo: colors.logo,
@@ -170,7 +184,7 @@ export function PublicLanding({
   );
 
   const renderWrappedSection = useCallback(
-    (section: Section, resolvedPage: Page) => {
+    (section: Section, resolvedPage: Page, collapseTop = false) => {
       // Spacer card: no title/subtitle/content, always borderless.
       const isEmpty = isSpacerSection(section.type);
       return (
@@ -192,6 +206,7 @@ export function PublicLanding({
         cardBackgroundImage={section.card_background_image}
         cardBackgroundVideo={section.card_background_video}
         cardOverlayOpacity={section.card_overlay_opacity ?? 50}
+        cardHideBorder={section.card_hide_border}
         primaryColor={toCSS(colors.primary)}
         cardColor={toCSS(colors.cardBg)}
         textColor={toCSS(colors.text)}
@@ -209,6 +224,8 @@ export function PublicLanding({
         onEditSection={onSectionClick}
         entranceClass={getSectionAnimationClass()}
         speedClass={getAnimationSpeedClass()}
+        spacingToNext={section.spacing_to_next}
+        collapseTop={collapseTop}
       >
         {!isEmpty && (
           <>
@@ -249,23 +266,31 @@ export function PublicLanding({
     const elements: React.ReactNode[] = [];
     // Editor-only: a "+" gap after each top-level element lets the user insert
     // a new section at that exact spot (afterSectionId = last section above it).
-    const pushGap = (afterSectionId: string) => {
-      if (isPreview && onAddSectionAfter) {
+    const pushGap = (controlling: Section) => {
+      // Suppress the inline "Add section" spacer after a section that chose
+      // "minimal" spacing, so the editor preview reflects the true flush
+      // (pb-0 + pt-0) layout instead of the fixed 48px gap.
+      if (isPreview && onAddSectionAfter && controlling.spacing_to_next !== "minimal") {
         elements.push(
           <AddSectionGap
-            key={`add-gap-${afterSectionId}`}
-            onClick={() => { onAddSectionAfter(afterSectionId); }}
+            key={`add-gap-${controlling.id}`}
+            onClick={() => { onAddSectionAfter(controlling.id); }}
           />,
         );
       }
     };
     let i = 0;
+    // The section that controls the trailing gap of the previously-emitted block
+    // (a plain section = itself; a card row = its last card). When it chose
+    // "minimal" spacing, the next block collapses its top padding to sit flush.
+    let prevControlling: Section | null = null;
     while (i < sortedSections.length) {
       const section = sortedSections[i];
       if (!section) {
         i++;
         continue;
       }
+      const collapseTop = prevControlling?.spacing_to_next === "minimal";
       const cols = getCardGridColumns(section.layout);
       if (cols) {
         // Pack consecutive same-layout cards into one row by *span units* (a
@@ -301,13 +326,16 @@ export function PublicLanding({
             isPreview={isPreview}
             onSectionClick={onSectionClick}
             onCardSpanChange={onCardSpanChange}
+            collapseTop={collapseTop}
           />,
         );
-        pushGap((group[group.length - 1] ?? section).id);
+        pushGap(group[group.length - 1] ?? section);
+        prevControlling = group[group.length - 1] ?? section;
         i = j;
       } else {
-        elements.push(renderWrappedSection(section, resolvedPage));
-        pushGap(section.id);
+        elements.push(renderWrappedSection(section, resolvedPage, collapseTop));
+        pushGap(section);
+        prevControlling = section;
         i++;
       }
     }
@@ -409,7 +437,7 @@ export function PublicLanding({
         backgroundColor={toCSS(colors.nav)}
         textColor={toCSS(colors.navText)}
         primaryColor={toCSS(colors.primary)}
-        currentLanguage={previewLanguage}
+        {...(langSlots.navbarProps ?? {})}
         isPreview={isPreview}
         onPreviewNavigate={onPreviewNavigate}
       />
@@ -419,7 +447,10 @@ export function PublicLanding({
         effectiveColors={colors}
         styleSettings={styleSettings}
         sortedSections={sortedSections}
+        showScrollIndicator={page.show_hero_scroll_indicator ?? true}
+        scrollIcon={page.hero_scroll_icon}
         isPreview={isPreview}
+        languageSwitcher={langSlots.heroNode}
       />
 
       {sectionElements}
@@ -463,19 +494,11 @@ export function PublicLanding({
         />
       )}
 
-      {page.language_switcher_position === "floating" && enabledLanguages.length > 1 && !isPreview && (
-        <FloatingLanguageSwitcher
-          currentLanguage={currentLanguage}
-          enabledLanguages={enabledLanguages}
-          onLanguageChange={setLanguage}
-          textColor={toCSS(colors.text)}
-          backgroundColor={toCSS(colors.background)}
-          displayStyle={(page.language_switcher_style ?? "dropdown") as LanguageSwitcherStyle}
-        />
-      )}
+      {langSlots.floatingNode}
 
       <FooterSection
         page={page}
+        languageSwitcher={langSlots.footerNode}
         effectiveColorFooterBg={toCSS(colors.footerBg)}
         effectiveColorBorder={toCSS(colors.border)}
         effectiveColorSecondaryText={toCSS(colors.secondaryText)}

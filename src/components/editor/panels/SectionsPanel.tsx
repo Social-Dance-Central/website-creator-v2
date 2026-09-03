@@ -128,6 +128,15 @@ const LAYOUT_LABELS: Record<string, string> = {
   "full-width": "Full width",
 };
 
+// "Spacing to next section" options for the visual picker (mirrors LAYOUT_DEFS).
+// `gap` drives the mini glyph: two stacked bars whose vertical gap grows with the
+// spacing, so Minimal reads as flush and Large as a big break.
+const SPACING_DEFS: { value: "minimal" | "default" | "large"; label: string; gap: number }[] = [
+  { value: "minimal", label: "Minimal", gap: 0 },
+  { value: "default", label: "Default", gap: 4 },
+  { value: "large", label: "Large", gap: 9 },
+];
+
 interface SectionsPanelProps {
   storeApi: EditorStoreApi;
   pageId: string;
@@ -573,6 +582,43 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
                 </div>
               </div>
             )}
+            <div>
+              <FieldLabel>Spacing to next section</FieldLabel>
+              <div className="grid grid-cols-3 gap-1.5">
+                {SPACING_DEFS.map((sp) => {
+                  const on = (section.spacing_to_next ?? "default") === sp.value;
+                  return (
+                    <button
+                      key={sp.value}
+                      onClick={() => {
+                        upSection({ spacing_to_next: sp.value === "default" ? undefined : sp.value });
+                      }}
+                      className={cn(
+                        "flex flex-col items-center gap-1 rounded-lg border px-1 pb-1.5 pt-2 transition-colors",
+                        on ? "border-primary bg-primary/[0.07]" : "border-border hover:border-primary/60",
+                      )}
+                      title={sp.label}
+                    >
+                      <span className="flex h-3.5 w-6 flex-col justify-center" style={{ gap: sp.gap }}>
+                        <span className={cn("h-[3px] rounded-[2px]", on ? "bg-primary" : "bg-muted-foreground/40")} />
+                        <span className={cn("h-[3px] rounded-[2px]", on ? "bg-primary" : "bg-muted-foreground/40")} />
+                      </span>
+                      <span
+                        className={cn(
+                          "text-[9.5px] font-semibold whitespace-nowrap",
+                          on ? "text-primary" : "text-muted-foreground",
+                        )}
+                      >
+                        {sp.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="mt-1 text-[10.5px] leading-tight text-muted-foreground">
+                Minimal merges this with the next section; Large adds a big gap.
+              </p>
+            </div>
           </div>
         </AccordionCard>
 
@@ -725,6 +771,7 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
               backgroundImage={section.card_background_image}
               backgroundVideo={section.card_background_video}
               overlayOpacity={section.card_overlay_opacity}
+              hideBorder={section.card_hide_border}
               pageId={pageId}
               onChange={(updates) => { upSection(updates); }}
             />

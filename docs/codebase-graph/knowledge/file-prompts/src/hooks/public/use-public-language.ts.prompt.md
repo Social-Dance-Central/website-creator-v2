@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-public-language.ts",
   "purpose": "Manages active language for public pages via priority chain (forcedLanguage > URL ?lang= > localStorage > browser > default) with popstate sync.",
   "confidence": "verified",
-  "reviewed_hash": "2e2ee9a6b9f9",
+  "reviewed_hash": "847f5051fca0",
   "symbols": {
     "detectBrowserLanguage": {
       "purpose": "matches navigator.languages against enabledLanguages (exact then base-lang fallback)",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-public-language.ts" language="ts" loc="248" blast_radius="medium" current_hash="2e2ee9a6b9f9" review_status="verified">
+<file_context path="src/hooks/public/use-public-language.ts" language="ts" loc="252" blast_radius="medium" current_hash="847f5051fca0" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -47,16 +47,17 @@ Manages active language for public pages via priority chain (forcedLanguage > UR
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] detectBrowserLanguage (line 28) — matches navigator.languages against enabledLanguages (exact then base-lang fallback) [verified]
-- [fn] getUrlLanguage (line 49) — reads ?lang= from window.location.search [verified]
-- [fn] getStoredLanguage (line 55) — reads sdc-language key from localStorage [verified]
-- [fn] storeLanguage (line 64) — writes sdc-language key to localStorage [verified]
-- [fn] usePublicLanguage (line 73, exported) — hook returning currentLanguage, setLanguage, enabledLanguages, hasMultipleLanguages, getTranslatedValue, getTranslatedSectionContent, getTranslatedPage; setLanguage updates URL and localStorage; popstate listener syncs language on browser back/forward [verified]
+- [fn] detectBrowserLanguage (line 33) — matches navigator.languages against enabledLanguages (exact then base-lang fallback) [verified]
+- [fn] getUrlLanguage (line 54) — reads ?lang= from window.location.search [verified]
+- [fn] getStoredLanguage (line 60) — reads sdc-language key from localStorage [verified]
+- [fn] storeLanguage (line 69) — writes sdc-language key to localStorage [verified]
+- [fn] usePublicLanguage (line 78, exported) — hook returning currentLanguage, setLanguage, enabledLanguages, hasMultipleLanguages, getTranslatedValue, getTranslatedSectionContent, getTranslatedPage; setLanguage updates URL and localStorage; popstate listener syncs language on browser back/forward [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/translatable-fields.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

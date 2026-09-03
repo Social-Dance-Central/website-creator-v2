@@ -6,9 +6,10 @@
  * logo from the real page) and reuses `HeroSection`.
  *
  * SEO: the title is rendered at a configurable, non-h1 level (`titleAs`, default
- * "h2") so a page keeps a single canonical <h1> elsewhere. The scroll-to-next
- * chevron and full-viewport default height are also suppressed/relaxed since a
- * hero mid-page shouldn't behave like the top-of-page hero.
+ * "h2") so a page keeps a single canonical <h1> elsewhere. The full-viewport
+ * default height is relaxed since a hero mid-page shouldn't behave like the
+ * top-of-page hero. The scroll-to-next chevron defaults off here but can be
+ * enabled per-section via `show_hero_scroll_indicator` in the section content.
  *
  * Background: the hero's own background layer is suppressed (showBackground
  * false) so the section's own SectionWrapper background is used as the backdrop.
@@ -81,6 +82,8 @@ export default function HeroBlockSection({
     show_hero_tagline: bool(content.show_hero_tagline),
     show_hero_location: bool(content.show_hero_location),
     show_hero_dates: bool(content.show_hero_dates),
+    show_hero_scroll_indicator: bool(content.show_hero_scroll_indicator),
+    hero_scroll_icon: content.hero_scroll_icon as Page["hero_scroll_icon"],
     show_hero_buttons: bool(content.show_hero_buttons),
     main_cta_label: str(content.main_cta_label),
     main_cta_type: str(content.main_cta_type),
@@ -110,7 +113,8 @@ export default function HeroBlockSection({
       styleSettings={styleSettings}
       sortedSections={page.sections ?? []}
       titleAs={titleAs}
-      showScrollIndicator={false}
+      showScrollIndicator={heroPage.show_hero_scroll_indicator ?? false}
+      scrollIcon={heroPage.hero_scroll_icon}
       showBackground={false}
       isPreview={isPreview}
     />

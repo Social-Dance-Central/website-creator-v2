@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/layouts/StackedLayout.tsx",
   "purpose": "Renders the stacked (centered, top-media then text) hero layout, including inline title/tagline rich-text and video/image fallback logic.",
   "confidence": "verified",
-  "reviewed_hash": "77ad1791c928",
+  "reviewed_hash": "a9b20bf55e6f",
   "symbols": {
     "StackedLayout": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/layouts/StackedLayout.tsx" language="tsx" loc="121" blast_radius="medium" current_hash="77ad1791c928" review_status="verified">
+<file_context path="src/components/public/hero/layouts/StackedLayout.tsx" language="tsx" loc="121" blast_radius="medium" current_hash="a9b20bf55e6f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

@@ -11,6 +11,7 @@ import { HeroMediaCard } from "./HeroMediaCard";
 import { HeroTextContent } from "./HeroTextContent";
 import { HeroShadowDivider } from "./HeroShadowDivider";
 import { HeroScrollIndicator } from "./HeroScrollIndicator";
+import type { HeroScrollIcon } from "./hero-scroll-icons";
 import { CenteredLayout } from "./layouts/CenteredLayout";
 import { SplitLayout } from "./layouts/SplitLayout";
 import { LeftLayout } from "./layouts/LeftLayout";
@@ -36,6 +37,8 @@ interface HeroSectionProps {
   titleAs?: HeroTitleTag;
   /** Show the scroll-to-next-section chevron. Defaults to true (page hero). */
   showScrollIndicator?: boolean;
+  /** Which scroll-indicator icon to render. Defaults to a single chevron. */
+  scrollIcon?: HeroScrollIcon;
   /** Render the hero's own background layer. Defaults to true (page hero). When
    *  false, the hero is transparent so the surrounding container's background
    *  shows through (used by the in-page "hero" section). */
@@ -60,6 +63,7 @@ export function HeroSection({
   sortedSections,
   titleAs = "h1",
   showScrollIndicator = true,
+  scrollIcon = "chevron",
   showBackground = true,
 }: HeroSectionProps) {
   const resolvedSections = sections ?? sortedSections ?? [];
@@ -276,9 +280,11 @@ export function HeroSection({
   const scrollNode = showScrollIndicator ? (
     <HeroScrollIndicator
       targetSectionId={firstSection ? `section-${firstSection.id}` : undefined}
+      icon={scrollIcon}
     />
   ) : null;
 
+  const layoutNode = ((): React.ReactNode => {
   switch (heroLayout) {
     case "centered":
       return (
@@ -296,7 +302,6 @@ export function HeroSection({
           ctaNodeCentered={ctaNodeCentered}
           shadowNode={shadowNode}
           scrollNode={scrollNode}
-          languageSwitcherNode={languageSwitcher}
           titleAs={titleAs}
           showTitle={showTitle}
           showTagline={showTagline}
@@ -398,4 +403,16 @@ export function HeroSection({
     default:
       return null;
   }
+  })();
+
+  // Language picker in the "hero" position — rendered below the hero content, layout-agnostic
+  // (previously only wired into the centered layout, so it silently vanished on other layouts).
+  return (
+    <>
+      {layoutNode}
+      {languageSwitcher ? (
+        <div className="flex justify-center py-4">{languageSwitcher}</div>
+      ) : null}
+    </>
+  );
 }

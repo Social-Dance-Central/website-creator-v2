@@ -16,6 +16,7 @@ import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import { usePublicLanguage } from "@/hooks/public/use-public-language";
+import { buildLanguageSwitcherSlots } from "./navigation/language-switcher-slots";
 import { SectionWrapper } from "./SectionWrapper";
 import { SectionRenderer } from "./sections/SectionRenderer";
 import { CardGridRow } from "./CardGridRow";
@@ -94,7 +95,7 @@ export function SectionPagePreview({
   onCardSpanChange,
 }: SectionPagePreviewProps) {
   // Resolve the page to the selected language (see PublicLanding for details).
-  const { getTranslatedPage, currentLanguage } = usePublicLanguage({
+  const { getTranslatedPage, currentLanguage, enabledLanguages, setLanguage } = usePublicLanguage({
     page: rawPage,
     forcedLanguage: previewLanguage,
   });
@@ -104,6 +105,21 @@ export function SectionPagePreview({
   );
 
   const colors = useEffectiveColors(page ?? {});
+
+  // Show the language picker in the editor preview too (navbar + floating were previously
+  // invisible here), so a user can see exactly what publishes. See language-switcher-slots.
+  const langSlots = buildLanguageSwitcherSlots({
+    page: page ?? {},
+    enabledLanguages,
+    currentLanguage,
+    onLanguageChange: setLanguage,
+    colors: {
+      navText: toCSS(colors.navText),
+      nav: toCSS(colors.nav),
+      text: toCSS(colors.text),
+      background: toCSS(colors.background),
+    },
+  });
   const styleSettings = useStyleSettings(page ?? {});
   const {
     getAnimationSpeedClass,
@@ -169,7 +185,7 @@ export function SectionPagePreview({
   }, [sections, mainSection]);
 
   const renderWrappedSection = useCallback(
-    (section: Section, resolvedPage: Page) => {
+    (section: Section, resolvedPage: Page, collapseTop = false) => {
       // Spacer card: no title/subtitle/content, always borderless.
       const isEmpty = isSpacerSection(section.type);
       return (
@@ -191,6 +207,7 @@ export function SectionPagePreview({
         cardBackgroundImage={section.card_background_image}
         cardBackgroundVideo={section.card_background_video}
         cardOverlayOpacity={section.card_overlay_opacity ?? 50}
+        cardHideBorder={section.card_hide_border}
         primaryColor={toCSS(colors.primary)}
         cardColor={toCSS(colors.cardBg)}
         textColor={toCSS(colors.text)}
@@ -208,6 +225,8 @@ export function SectionPagePreview({
         onEditSection={onSectionClick}
         entranceClass={getSectionAnimationClass()}
         speedClass={getAnimationSpeedClass()}
+        spacingToNext={section.spacing_to_next}
+        collapseTop={collapseTop}
       >
         {!isEmpty && (
           <>
@@ -274,17 +293,23 @@ export function SectionPagePreview({
     hidden_location: "parent",
     hidden_parent_id: mainSection.id,
   };
-  const pushGap = (afterSectionId: string) => {
-    if (isPreview && onAddSectionAfter) {
+  const pushGap = (controlling: Section) => {
+    // Suppress the inline "Add section" spacer after a section that chose
+    // "minimal" spacing, so the editor preview reflects the true flush
+    // (pb-0 + pt-0) layout instead of the fixed 48px gap.
+    if (isPreview && onAddSectionAfter && controlling.spacing_to_next !== "minimal") {
       elements.push(
         <AddSectionGap
-          key={`add-gap-${afterSectionId}`}
-          onClick={() => { onAddSectionAfter(afterSectionId, childOverrides); }}
+          key={`add-gap-${controlling.id}`}
+          onClick={() => { onAddSectionAfter(controlling.id, childOverrides); }}
         />,
       );
     }
   };
   let i = 0;
+  // Controlling section of the previously-emitted block (plain section = itself;
+  // card row = its last card); "minimal" spacing collapses the next block's top.
+  let prevControlling: Section | null = null;
 
   while (i < allSections.length) {
     const section = allSections[i];
@@ -292,6 +317,7 @@ export function SectionPagePreview({
       i++;
       continue;
     }
+    const collapseTop = prevControlling?.spacing_to_next === "minimal";
     const cols = getCardGridColumns(section.layout);
     if (cols) {
       // Pack consecutive same-layout cards into one row by *span units* (a wide
@@ -327,13 +353,16 @@ export function SectionPagePreview({
           isPreview={isPreview}
           onSectionClick={onSectionClick}
           onCardSpanChange={onCardSpanChange}
+          collapseTop={collapseTop}
         />,
       );
-      pushGap((group[group.length - 1] ?? section).id);
+      pushGap(group[group.length - 1] ?? section);
+      prevControlling = group[group.length - 1] ?? section;
       i = j;
     } else {
-      elements.push(renderWrappedSection(section, resolvedPage));
-      pushGap(section.id);
+      elements.push(renderWrappedSection(section, resolvedPage, collapseTop));
+      pushGap(section);
+      prevControlling = section;
       i++;
     }
   }
@@ -365,7 +394,7 @@ export function SectionPagePreview({
         backgroundColor={toCSS(colors.nav)}
         textColor={toCSS(colors.navText)}
         primaryColor={toCSS(colors.primary)}
-        currentLanguage={previewLanguage}
+        {...(langSlots.navbarProps ?? {})}
         isPreview={isPreview}
         onPreviewNavigate={onPreviewNavigate}
       />
@@ -422,8 +451,11 @@ export function SectionPagePreview({
         />
       )}
 
+      {langSlots.floatingNode}
+
       <FooterSection
         page={page}
+        languageSwitcher={langSlots.footerNode}
         effectiveColorFooterBg={toCSS(colors.footerBg)}
         effectiveColorBorder={toCSS(colors.border)}
         effectiveColorSecondaryText={toCSS(colors.secondaryText)}

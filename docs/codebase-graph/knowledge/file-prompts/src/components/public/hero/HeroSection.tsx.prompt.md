@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/HeroSection.tsx",
   "purpose": "Orchestrates the full hero section by resolving colors, CTAs, and visibility flags, then dispatching to the correct layout component based on page.hero_layout.",
   "confidence": "verified",
-  "reviewed_hash": "edf5bbbaddd2",
+  "reviewed_hash": "82962f84d49b",
   "symbols": {
     "getHeightClass": {
       "purpose": "Maps hero_height string to a Tailwind min-h class; falls back to min-h-screen.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroSection.tsx" language="tsx" loc="402" blast_radius="medium" current_hash="edf5bbbaddd2" review_status="verified">
+<file_context path="src/components/public/hero/HeroSection.tsx" language="tsx" loc="419" blast_radius="medium" current_hash="82962f84d49b" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -40,8 +40,8 @@ HeroSection is reused in two contexts: (1) as the page-level hero rendered by Pu
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getHeightClass (line 45) — Maps hero_height string to a Tailwind min-h class; falls back to min-h-screen. [verified]
-- [fn] HeroSection (line 54, exported) — Root hero component: resolves styles/CTAs, pre-builds shared sub-nodes, then switches to the correct layout (centered/split/right/stacked/left/minimal). [verified]
+- [fn] getHeightClass (line 48) — Maps hero_height string to a Tailwind min-h class; falls back to min-h-screen. [verified]
+- [fn] HeroSection (line 57, exported) — Root hero component: resolves styles/CTAs, pre-builds shared sub-nodes, then switches to the correct layout (centered/split/right/stacked/left/minimal). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -64,6 +64,7 @@ HeroSection is reused in two contexts: (1) as the page-level hero rendered by Pu
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/lib/public/cta-link.ts::useCtaAnchorProps (calls, medium)
 - -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
+- -> src/components/public/hero/hero-scroll-icons.ts (imports, medium)
 - -> src/components/public/hero/HeroBackground.tsx (imports, medium)
 - -> src/components/public/hero/HeroCTAButtons.tsx (imports, medium)
 - -> src/components/public/hero/HeroInfoLine.tsx (imports, medium)

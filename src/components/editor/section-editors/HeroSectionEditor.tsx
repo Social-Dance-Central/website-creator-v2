@@ -26,6 +26,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Plus, Trash2 } from "lucide-react";
+import { HERO_SCROLL_ICONS } from "@/components/public/hero/hero-scroll-icons";
 import { ColorPickerPopover } from "@/components/editor/shared/ColorPickerPopover";
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
 import { ButtonConfigEditor } from "@/components/editor/shared/ButtonConfigEditor";
@@ -142,6 +143,23 @@ export default function HeroSectionEditor({
             checked={boolV("show_hero_location", true)} onCheckedChange={(v) => { set({ show_hero_location: v }); }} />
           <ToggleRow id="show_hero_dates" label="Show Dates"
             checked={boolV("show_hero_dates", true)} onCheckedChange={(v) => { set({ show_hero_dates: v }); }} />
+          <ToggleRow id="show_hero_scroll_indicator" label="Show Scroll Arrow"
+            description="Animated arrow prompting visitors to scroll down"
+            checked={boolV("show_hero_scroll_indicator", false)}
+            onCheckedChange={(v) => { set({ show_hero_scroll_indicator: v }); }} />
+          {boolV("show_hero_scroll_indicator", false) && (
+            <div className="space-y-2 p-3 rounded-xl bg-muted/50">
+              <Label htmlFor="hero_scroll_icon">Scroll Arrow Icon</Label>
+              <Select value={str("hero_scroll_icon") || "chevron"} onValueChange={(v) => { set({ hero_scroll_icon: v }); }}>
+                <SelectTrigger id="hero_scroll_icon"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {HERO_SCROLL_ICONS.map(({ value, label }) => (
+                    <SelectItem key={value} value={value}>{label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
         </AccordionContent>
       </AccordionItem>
 

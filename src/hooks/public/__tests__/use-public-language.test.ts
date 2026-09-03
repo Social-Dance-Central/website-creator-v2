@@ -58,6 +58,17 @@ describe("usePublicLanguage — initial language selection", () => {
     expect(result.current.currentLanguage).toBe("en");
   });
 
+  it("falls back to an enabled language when default_language is not enabled (regression)", () => {
+    const { result } = renderHook(() =>
+      usePublicLanguage({
+        page: makePage({ default_language: "en", enabled_languages: ["es", "fr"] }),
+      }),
+    );
+    // Must never return "en" (not in enabled_languages) — otherwise the switcher can't
+    // highlight or return to the initial language.
+    expect(["es", "fr"]).toContain(result.current.currentLanguage);
+  });
+
   it("picks up language from URL ?lang= param", () => {
     window.history.replaceState({}, "", "http://localhost:3000/?lang=es");
     const { result } = renderHook(() =>
@@ -294,6 +305,29 @@ describe("usePublicLanguage — getTranslatedPage", () => {
     const translated = result.current.getTranslatedPage();
     expect(translated.title).toBe("Hola");
     expect(translated.tagline).toBe("Eslogan");
+  });
+
+  it("merges secondary/cta3/cta4 translation fields (regression: previously dropped)", () => {
+    const page = makePage({
+      enabled_languages: ["en", "es"],
+      secondary_cta_label: "Learn more",
+      cta3_label: "Tickets",
+      cta4_label: "Contact",
+      translations: {
+        es: {
+          secondary_cta_label: "Saber más",
+          cta3_label: "Entradas",
+          cta4_label: "Contacto",
+        } as unknown as Record<string, unknown>,
+      },
+    });
+    const { result } = renderHook(() =>
+      usePublicLanguage({ page, forcedLanguage: "es" }),
+    );
+    const translated = result.current.getTranslatedPage();
+    expect(translated.secondary_cta_label).toBe("Saber más");
+    expect(translated.cta3_label).toBe("Entradas");
+    expect(translated.cta4_label).toBe("Contacto");
   });
 
   it("translates section label when section translation is present", () => {

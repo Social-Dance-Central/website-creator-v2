@@ -4,10 +4,14 @@
 ```json
 {
   "path": "src/components/editor/section-editors/HeroSectionEditor.tsx",
-  "purpose": "Render the accordion-based editor panel for hero-block sections, writing layout, display toggles, text content, color overrides, and per-button CTA config (via the shared ButtonConfigEditor) into section content using heroContentSchema field names.",
+  "purpose": "Render the accordion-based editor panel for hero-block sections, writing layout, display toggles, text content, color overrides, and CTA button config into section content using heroContentSchema field names.",
   "confidence": "verified",
-  "reviewed_hash": "e18b0b496923",
+  "reviewed_hash": "1dbe47ec0e3f",
   "symbols": {
+    "CtaTargetInput": {
+      "purpose": "Internal input that renders either a URL input, a phone input, or a section picker depending on ctaType.",
+      "confidence": "verified"
+    },
     "HeroSectionEditor": {
       "purpose": "Default-exported editor component for the hero-block section type.",
       "confidence": "verified"
@@ -23,11 +27,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/HeroSectionEditor.tsx" language="tsx" loc="275" blast_radius="medium" current_hash="e18b0b496923" review_status="verified">
+<file_context path="src/components/editor/section-editors/HeroSectionEditor.tsx" language="tsx" loc="293" blast_radius="medium" current_hash="1dbe47ec0e3f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Render the accordion-based editor panel for hero-block sections, writing layout, display toggles, text content, color overrides, and per-button CTA config (via the shared ButtonConfigEditor) into section content using heroContentSchema field names.
+Render the accordion-based editor panel for hero-block sections, writing layout, display toggles, text content, color overrides, and CTA button config into section content using heroContentSchema field names.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -35,8 +39,8 @@ Render the accordion-based editor panel for hero-block sections, writing layout,
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ToggleRow (line 50) — Internal labelled Switch row used for show/hide display toggles. [verified]
-- [fn] HeroSectionEditor (line 74, exported) — Default-exported editor component for the hero-block section type. [verified]
+- [fn] ToggleRow (line 51) — Internal labelled Switch row used for show/hide display toggles. [verified]
+- [fn] HeroSectionEditor (line 75, exported) — Default-exported editor component for the hero-block section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -63,6 +67,7 @@ Render the accordion-based editor panel for hero-block sections, writing layout,
 - -> src/components/editor/shared/ButtonConfigEditor.tsx (imports, medium)
 - -> src/components/editor/shared/ColorPickerPopover.tsx (imports, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx (imports, medium)
+- -> src/components/public/hero/hero-scroll-icons.ts (imports, medium)
 - -> src/components/ui/accordion.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)

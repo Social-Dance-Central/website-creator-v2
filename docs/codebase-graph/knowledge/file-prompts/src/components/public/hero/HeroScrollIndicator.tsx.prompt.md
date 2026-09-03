@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/HeroScrollIndicator.tsx",
   "purpose": "Renders an animated bounce-chevron button that scrolls the user to the first section or one viewport-height down.",
   "confidence": "verified",
-  "reviewed_hash": "ed8e86bb5bf4",
+  "reviewed_hash": "2d8c06084721",
   "symbols": {
     "HeroScrollIndicator": {
       "purpose": "Animated chevron button that smooth-scrolls to a target section by DOM id, or one viewport height if no id supplied.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroScrollIndicator.tsx" language="tsx" loc="39" blast_radius="medium" current_hash="ed8e86bb5bf4" review_status="verified">
+<file_context path="src/components/public/hero/HeroScrollIndicator.tsx" language="tsx" loc="48" blast_radius="medium" current_hash="2d8c06084721" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,13 +31,14 @@ Renders an animated bounce-chevron button that scrolls the user to the first sec
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] HeroScrollIndicator (line 11, exported) — Animated chevron button that smooth-scrolls to a target section by DOM id, or one viewport height if no id supplied. [verified]
+- [fn] HeroScrollIndicator (line 17, exported) — Animated chevron button that smooth-scrolls to a target section by DOM id, or one viewport height if no id supplied. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/PreviewDocumentContext.tsx::usePreviewDocument (calls, medium)
+- -> src/components/public/hero/hero-scroll-icons.ts (imports, medium)
 - -> src/components/public/PreviewDocumentContext.tsx (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

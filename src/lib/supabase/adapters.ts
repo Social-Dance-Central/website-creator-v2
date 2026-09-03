@@ -85,6 +85,7 @@ export function appSectionToDb(section: Section): DbSectionForSave {
     "card_background_image",
     "card_background_video",
     "card_overlay_opacity",
+    "card_hide_border",
     "navigation_mode",
     "parent_section_id",
     "page_slug",
@@ -93,6 +94,7 @@ export function appSectionToDb(section: Section): DbSectionForSave {
     "divider_type",
     "divider_color",
     "divider_intensity",
+    "spacing_to_next",
   ] as const;
 
   for (const field of designFields) {
@@ -156,7 +158,8 @@ export function appPageToDbWrites(appPage: Page): PageDbWrites {
   const heroFields = [
     "title", "tagline", "location_text", "start_date", "end_date", "attributes",
     "logo", "favicon", "banner", "hero_image", "hero_video", "hero_image_alt", "hero_background_type",
-    "hero_height", "show_media_card", "show_hero_logo", "show_hero_title",
+    "hero_height", "show_hero_scroll_indicator", "hero_scroll_icon",
+    "show_media_card", "show_hero_logo", "show_hero_title",
     "show_hero_tagline", "show_hero_location", "show_hero_dates", "hero_blur",
     "hero_overlay_opacity", "hero_shadow_enabled", "hero_shadow_intensity",
     "hero_title_color", "hero_tagline_color", "hero_info_color",
@@ -191,11 +194,12 @@ export function appPageToDbWrites(appPage: Page): PageDbWrites {
     "business_name", "business_tagline", "business_description", "business_email",
     "business_phone", "business_address", "business_website", "show_footer_branding",
     "color_footer_text",
-    "enabled_languages", "language_switcher_position", "language_switcher_style",
+    "enabled_languages", "enable_language_picker",
+    "language_switcher_position", "language_switcher_style",
     "language_switcher_text_color", "language_switcher_bg_color",
     "github_repo_name", "footer_links", "seo_keywords", "logo_alt", "page_views",
-    "robots_index", "cookie_consent_enabled",
-    "posthog_enabled", "posthog_api_key", "posthog_api_host",
+    "robots_index", "cookie_consent_enabled", "cookie_banner_text", "privacy_policy_url",
+    "posthog_enabled", "posthog_api_key", "posthog_api_host", "posthog_consent_mode",
     "meta_pixel_enabled", "meta_pixel_id",
     "focus_keyword", "canonical_url", "robots_follow",
     "og_title", "og_description", "og_image_alt", "twitter_card_type",

@@ -30,8 +30,7 @@ import { CookieBanner } from "@/components/public/CookieBanner";
 import { PublicLanguageProvider } from "@/components/public/PublicLanguageContext";
 import { BottomCTA } from "@/components/public/BottomCTA";
 import { FloatingCTA } from "@/components/public/FloatingCTA";
-import { FloatingLanguageSwitcher } from "@/components/public/FloatingLanguageSwitcher";
-import type { LanguageSwitcherStyle } from "@/components/public/navigation/LanguageSwitcher";
+import { buildLanguageSwitcherSlots } from "@/components/public/navigation/language-switcher-slots";
 import type { Page, Section } from "@/types";
 
 function getAlignmentClasses(alignment?: "left" | "center" | "right"): string {
@@ -151,6 +150,21 @@ const SectionPage = ({
   const defaultLanguage = page?.default_language || "en";
 
   const colors = useEffectiveColors(page ?? {});
+
+  // Single source of truth for the language picker placement (see language-switcher-slots).
+  // Sub-pages have no hero, so a "hero" placement simply doesn't render here.
+  const langSlots = buildLanguageSwitcherSlots({
+    page: page ?? {},
+    enabledLanguages,
+    currentLanguage,
+    onLanguageChange: setLanguage,
+    colors: {
+      navText: toCSS(colors.navText),
+      nav: toCSS(colors.nav),
+      text: toCSS(colors.text),
+      background: toCSS(colors.background),
+    },
+  });
   const styleSettings = useStyleSettings(page ?? {});
 
   const {
@@ -234,7 +248,7 @@ const SectionPage = ({
   );
 
   const renderWrappedSection = useCallback(
-    (sectionData: Section, isMainSection = false) => (
+    (sectionData: Section, isMainSection = false, collapseTop = false) => (
       <SectionWrapper
         key={sectionData.id}
         id={sectionData.id}
@@ -253,6 +267,7 @@ const SectionPage = ({
         cardBackgroundImage={sectionData.card_background_image}
         cardBackgroundVideo={sectionData.card_background_video}
         cardOverlayOpacity={sectionData.card_overlay_opacity ?? 50}
+        cardHideBorder={sectionData.card_hide_border}
         primaryColor={toCSS(colors.primary)}
         cardColor={toCSS(colors.cardBg)}
         textColor={toCSS(colors.text)}
@@ -269,6 +284,8 @@ const SectionPage = ({
         onClick={onSectionClick ? () => { onSectionClick(sectionData.id); } : undefined}
         entranceClass={getSectionAnimationClass()}
         speedClass={getAnimationSpeedClass()}
+        spacingToNext={sectionData.spacing_to_next}
+        collapseTop={collapseTop}
       >
         <SafeHtml
           as={isMainSection ? "h1" : "h2"}
@@ -325,6 +342,9 @@ const SectionPage = ({
   const bodySections = anchorIsMetadata ? childSections : [mainSection, ...childSections];
   const elements: React.ReactNode[] = [];
   let i = 0;
+  // Controlling section of the previously-emitted block (plain section = itself;
+  // card row = its last card); "minimal" spacing collapses the next block's top.
+  let prevControlling: Section | null = null;
 
   while (i < bodySections.length) {
     const section = bodySections[i];
@@ -332,6 +352,7 @@ const SectionPage = ({
       i++;
       continue;
     }
+    const collapseTop = prevControlling?.spacing_to_next === "minimal";
     const cols = getCardGridColumns(section.layout);
     if (cols) {
       const group: Section[] = [section];
@@ -358,11 +379,14 @@ const SectionPage = ({
           renderSection={(s, cardColumns) => renderSectionContentNode(s, cardColumns)}
           isPreview={isPreview}
           onSectionClick={onSectionClick}
+          collapseTop={collapseTop}
         />,
       );
+      prevControlling = group[group.length - 1] ?? section;
       i = j;
     } else {
-      elements.push(renderWrappedSection(section, !anchorIsMetadata && i === 0));
+      elements.push(renderWrappedSection(section, !anchorIsMetadata && i === 0, collapseTop));
+      prevControlling = section;
       i++;
     }
   }
@@ -404,9 +428,7 @@ const SectionPage = ({
         backgroundColor={toCSS(colors.nav)}
         textColor={toCSS(colors.navText)}
         primaryColor={toCSS(colors.primary)}
-        currentLanguage={currentLanguage}
-        enabledLanguages={enabledLanguages}
-        onLanguageChange={setLanguage}
+        {...(langSlots.navbarProps ?? {})}
         isPreview={isPreview}
         onPreviewNavigate={onPreviewNavigate}
       />
@@ -453,19 +475,11 @@ const SectionPage = ({
         />
       )}
 
-      {page.language_switcher_position === "floating" && enabledLanguages.length > 1 && !isPreview && (
-        <FloatingLanguageSwitcher
-          currentLanguage={currentLanguage}
-          enabledLanguages={enabledLanguages}
-          onLanguageChange={setLanguage}
-          textColor={toCSS(colors.text)}
-          backgroundColor={toCSS(colors.background)}
-          displayStyle={(page.language_switcher_style ?? "dropdown") as LanguageSwitcherStyle}
-        />
-      )}
+      {langSlots.floatingNode}
 
       <FooterSection
         page={page}
+        languageSwitcher={langSlots.footerNode}
         effectiveColorFooterBg={toCSS(colors.footerBg)}
         effectiveColorBorder={toCSS(colors.border)}
         effectiveColorSecondaryText={toCSS(colors.secondaryText)}
