@@ -156,7 +156,8 @@ export function appPageToDbWrites(appPage: Page): PageDbWrites {
   const heroFields = [
     "title", "tagline", "location_text", "start_date", "end_date", "attributes",
     "logo", "favicon", "banner", "hero_image", "hero_video", "hero_image_alt", "hero_background_type",
-    "hero_height", "show_media_card", "show_hero_logo", "show_hero_title",
+    "hero_height", "show_hero_scroll_indicator", "hero_scroll_icon",
+    "show_media_card", "show_hero_logo", "show_hero_title",
     "show_hero_tagline", "show_hero_location", "show_hero_dates", "hero_blur",
     "hero_overlay_opacity", "hero_shadow_enabled", "hero_shadow_intensity",
     "hero_title_color", "hero_tagline_color", "hero_info_color",

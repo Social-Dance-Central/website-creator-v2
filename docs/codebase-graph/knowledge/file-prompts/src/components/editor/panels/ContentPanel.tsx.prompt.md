@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/ContentPanel.tsx",
   "purpose": "Renders the Content tab accordion for editing hero layout, display toggles, text content, media, and effects fields on the page record with i18n support.",
   "confidence": "verified",
-  "reviewed_hash": "80d8fa0f0303",
+  "reviewed_hash": "1a2c0b3a6816",
   "symbols": {
     "ContentPanel": {
       "purpose": "Editor accordion panel that writes hero layout/height, display toggles, translatable text fields, hero image/video, blur, overlay, and shadow to the page via EditorStoreApi and EditorLanguageContext.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" loc="411" blast_radius="medium" current_hash="80d8fa0f0303" review_status="verified">
+<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" loc="437" blast_radius="medium" current_hash="1a2c0b3a6816" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -36,8 +36,8 @@ Translatable fields (`title`, `tagline`, `location_text`, `main_cta_label`, etc.
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ToggleRow (line 39) — Local helper component rendering a labelled Switch row with optional description in a muted rounded container. [verified]
-- [fn] ContentPanel (line 63, exported) — Editor accordion panel that writes hero layout/height, display toggles, translatable text fields, hero image/video, blur, overlay, and shadow to the page via EditorStoreApi and EditorLanguageContext. [verified]
+- [fn] ToggleRow (line 40) — Local helper component rendering a labelled Switch row with optional description in a muted rounded container. [verified]
+- [fn] ContentPanel (line 64, exported) — Editor accordion panel that writes hero layout/height, display toggles, translatable text fields, hero image/video, blur, overlay, and shadow to the page via EditorStoreApi and EditorLanguageContext. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -67,6 +67,7 @@ Translatable fields (`title`, `tagline`, `location_text`, `main_cta_label`, etc.
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx (imports, medium)
 - -> src/components/editor/shared/VideoUpload.tsx (imports, medium)
+- -> src/components/public/hero/hero-scroll-icons.ts (imports, medium)
 - -> src/components/ui/accordion.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
