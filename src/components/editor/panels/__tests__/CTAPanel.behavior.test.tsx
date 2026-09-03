@@ -130,6 +130,32 @@ describe("CTAPanel behavior", () => {
       });
     });
 
+    it("calls updatePage with main_cta_style when a per-button style is selected", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderPanel(makePage());
+      await user.click(screen.getByText("Outline"));
+      await waitFor(() => {
+        expect(updatePage).toHaveBeenCalledWith(
+          expect.objectContaining({ main_cta_style: "outline" }),
+        );
+      });
+    });
+
+    it("clears main_cta_style (explicit undefined) when Page default is selected", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderPanel(makePage({ main_cta_style: "gradient" }));
+      await user.click(screen.getByText("Page default"));
+      // The key must be PRESENT with value undefined so the store drops the
+      // field and the button falls back to the page's global button style.
+      await waitFor(() => {
+        const call = updatePage.mock.calls.find((c) =>
+          Object.keys(c[0] as object).includes("main_cta_style"),
+        );
+        expect(call).toBeDefined();
+        expect((call![0] as Record<string, unknown>).main_cta_style).toBeUndefined();
+      });
+    });
+
     it("shows Add button when no secondary CTA exists", () => {
       renderPanel(
         makePage({

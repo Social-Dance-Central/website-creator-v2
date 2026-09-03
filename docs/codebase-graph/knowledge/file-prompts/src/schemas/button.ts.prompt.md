@@ -6,7 +6,7 @@
   "path": "src/schemas/button.ts",
   "purpose": "Canonical, pure (no React) button-config vocabulary shared by the hero CTAs and the standalone Button section: zod schemas (buttonStyle/actionType/buttonConfig), tolerant normalizers (legacy primary→solid, scroll→scroll-to-section), and flat-field adapters for the Button section and hero slot prefixes. Collected into exports (imported at runtime by ButtonSection).",
   "confidence": "heuristic",
-  "reviewed_hash": "d84314cc008c",
+  "reviewed_hash": "ad6736d638cf",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/button.ts" language="ts" loc="134" blast_radius="high" current_hash="d84314cc008c" review_status="verified">
+<file_context path="src/schemas/button.ts" language="ts" loc="136" blast_radius="high" current_hash="ad6736d638cf" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -30,10 +30,10 @@ Canonical, pure (no React) button-config vocabulary shared by the hero CTAs and 
 - [fn] normalizeButtonStyle (line 55, exported) — Map any stored style value to the canonical superset. [docstring]
 - [fn] normalizeActionType (line 66, exported) — Map any stored action-type value to the canonical vocabulary. [docstring]
 - [fn] buttonConfigFromButtonSection (line 73, exported) — Read a Button section's flat `button*` keys into a canonical ButtonConfig. [docstring]
-- [fn] buttonConfigToButtonSection (line 88, exported) — Inverse of {@link buttonConfigFromButtonSection}: write a (partial) config back to the flat `button*` keys. [docstring]
-- [fn] heroButtonConfigFromPage (line 102, exported) — Read a single hero CTA slot's flat fields (given its key prefix) into a config. [docstring]
-- [fn] heroButtonsFromPage (line 115, exported) — Read all four hero CTA slots (main/secondary/cta3/cta4) into ButtonConfig[]. [docstring]
-- [fn] heroButtonToPageFields (line 123, exported) — Write a (partial) config back to a hero slot's flat fields given its key prefix. [docstring]
+- [fn] buttonConfigToButtonSection (line 89, exported) — Inverse of {@link buttonConfigFromButtonSection}: write a (partial) config back to the flat `button*` keys. [docstring]
+- [fn] heroButtonConfigFromPage (line 103, exported) — Read a single hero CTA slot's flat fields (given its key prefix) into a config. [docstring]
+- [fn] heroButtonsFromPage (line 116, exported) — Read all four hero CTA slots (main/secondary/cta3/cta4) into ButtonConfig[]. [docstring]
+- [fn] heroButtonToPageFields (line 125, exported) — Write a (partial) config back to a hero slot's flat fields given its key prefix. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -68,6 +68,8 @@ Canonical, pure (no React) button-config vocabulary shared by the hero CTAs and 
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- The write adapters (`buttonConfigToButtonSection`, `heroButtonToPageFields`) use key-PRESENCE (`"x" in cfg`) semantics: absent keys are omitted (patch stays a patch), but a key explicitly set to undefined IS emitted as undefined — that's the "clear this field" signal (e.g. "Page default" style → `style: undefined` → stored `*_style`/`buttonStyle` field is dropped, button follows the global button_style). Do not "simplify" these back to `!== undefined` checks.
+- Normalizers are the only legacy-token mapping point: `"primary"` → `"solid"`, `"scroll"` → `"scroll-to-section"`; unknown values → undefined (= fall back to global style / url).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

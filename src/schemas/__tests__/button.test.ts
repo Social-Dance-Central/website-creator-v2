@@ -98,6 +98,18 @@ describe("buttonConfigToButtonSection", () => {
     const flat = buttonConfigToButtonSection(cfg);
     expect(buttonConfigFromButtonSection(flat)).toEqual(cfg);
   });
+
+  it("emits an explicit undefined for a present-but-undefined key (clear semantics)", () => {
+    // "Page default" in the editor sends { style: undefined }; the key must
+    // survive so the store clears the field instead of ignoring the patch.
+    const out = buttonConfigToButtonSection({ style: undefined });
+    expect(Object.keys(out)).toEqual(["buttonStyle"]);
+    expect(out.buttonStyle).toBeUndefined();
+  });
+
+  it("omits keys absent from the patch", () => {
+    expect(Object.keys(buttonConfigToButtonSection({ label: "Go" }))).toEqual(["buttonLabel"]);
+  });
 });
 
 describe("hero slot adapters", () => {
@@ -151,5 +163,11 @@ describe("hero slot adapters", () => {
       main_cta_target: "x",
       main_cta_style: "solid",
     });
+  });
+
+  it("heroButtonToPageFields emits an explicit undefined clear for a present-but-undefined style", () => {
+    const out = heroButtonToPageFields("cta3", { style: undefined });
+    expect(Object.keys(out)).toEqual(["cta3_style"]);
+    expect(out.cta3_style).toBeUndefined();
   });
 });

@@ -284,7 +284,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - ColorsEditor.tsx — 74 LOC — ColorsEditor
 - ContentPanel.tsx — 437 LOC — ContentPanel
 - CTAEffectsEditor.tsx — 148 LOC — CTAEffectsEditor
-- CTAPanel.tsx — 451 LOC — CTAPanel
+- CTAPanel.tsx — 453 LOC — CTAPanel
 - DesignPanel.tsx — 142 LOC — DesignPanel
 - EffectsEditor.tsx — 123 LOC — EffectsEditor
 - FooterInfoEditor.tsx — 100 LOC — FooterInfoEditor
@@ -317,7 +317,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - ContentPanel.test.tsx 🧪 — 366 LOC — (no exports)
 - CTAEffectsEditor.test.tsx 🧪 — 130 LOC — (no exports)
 - CTAPanel.a11y.test.tsx 🧪 — 74 LOC — (no exports)
-- CTAPanel.behavior.test.tsx 🧪 — 376 LOC — (no exports)
+- CTAPanel.behavior.test.tsx 🧪 — 402 LOC — (no exports)
 - CTAPanel.coverage.test.tsx 🧪 — 351 LOC — (no exports)
 - EffectsEditor.test.tsx 🧪 — 128 LOC — (no exports)
 - FooterInfoEditor.test.tsx 🧪 — 142 LOC — (no exports)
@@ -378,7 +378,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - AttributesEditor.test.tsx 🧪 — 148 LOC — (no exports)
 - BlogSectionEditor.test.tsx 🧪 — 107 LOC — (no exports)
-- ButtonEditor.test.tsx 🧪 — 177 LOC — (no exports)
+- ButtonEditor.test.tsx 🧪 — 201 LOC — (no exports)
 - CountdownEditor.test.tsx 🧪 — 161 LOC — (no exports)
 - DetailsEditor.test.tsx 🧪 — 175 LOC — (no exports)
 - DownloadsEditor.test.tsx 🧪 — 161 LOC — (no exports)
@@ -403,7 +403,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/editor/shared/
 
-- ButtonConfigEditor.tsx — 144 LOC — ButtonConfigEditor
+- ButtonConfigEditor.tsx — 152 LOC — ButtonConfigEditor
 - CardBackgroundEditor.tsx — 216 LOC — CardBackgroundEditor
 - ColorField.tsx — 143 LOC — ColorField
 - ColorPickerPopover.tsx — 114 LOC — ColorPickerPopover
@@ -827,7 +827,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/schemas/
 
 - blog.ts — 22 LOC — blogPostSchema
-- button.ts — 134 LOC — buttonStyleSchema, buttonActionTypeSchema, ButtonStyle, ButtonActionType, buttonConfigSchema, ButtonConfig, normalizeButtonStyle, normalizeActionType, buttonConfigFromButtonSection, buttonConfigToButtonSection, +4 more
+- button.ts — 136 LOC — buttonStyleSchema, buttonActionTypeSchema, ButtonStyle, ButtonActionType, buttonConfigSchema, ButtonConfig, normalizeButtonStyle, normalizeActionType, buttonConfigFromButtonSection, buttonConfigToButtonSection, +4 more
 - common.ts — 101 LOC — socialLinkSchema, footerLinkSchema, galleryImageSchema, downloadFileSchema, formFieldSchema, spamProtectionSchema, highlightItemSchema, faqItemSchema, attributeItemSchema, linkItemSchema, +5 more
 - index.ts — 7 LOC — * from ./common, * from ./section-content, * from ./section, * from ./page, * from ./blog, * from ./translation
 - page.ts — 221 LOC — pageSchema, lenientPageSchema
@@ -837,7 +837,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/schemas/__tests__/
 
-- button.test.ts 🧪 — 156 LOC — (no exports)
+- button.test.ts 🧪 — 174 LOC — (no exports)
 - section-content.test.ts 🧪 — 27 LOC — (no exports)
 
 ### src/store/

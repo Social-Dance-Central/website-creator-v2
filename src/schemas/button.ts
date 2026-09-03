@@ -82,16 +82,17 @@ export function buttonConfigFromButtonSection(content: Record<string, unknown>):
 
 /**
  * Inverse of {@link buttonConfigFromButtonSection}: write a (partial) config back
- * to the flat `button*` keys. Only defined keys are emitted so a patch stays a
- * patch (undefined fields are not blown away).
+ * to the flat `button*` keys. Only PRESENT keys are emitted so a patch stays a
+ * patch — but a key explicitly set to undefined IS emitted (as undefined), which
+ * clears the stored field (e.g. style: undefined → "follow the page style").
  */
 export function buttonConfigToButtonSection(cfg: Partial<ButtonConfig>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
-  if (cfg.label !== undefined) out.buttonLabel = cfg.label;
-  if (cfg.type !== undefined) out.buttonType = cfg.type;
-  if (cfg.target !== undefined) out.buttonTarget = cfg.target;
-  if (cfg.style !== undefined) out.buttonStyle = cfg.style;
-  if (cfg.subtitle !== undefined) out.buttonSubtitle = cfg.subtitle;
+  if ("label" in cfg) out.buttonLabel = cfg.label;
+  if ("type" in cfg) out.buttonType = cfg.type;
+  if ("target" in cfg) out.buttonTarget = cfg.target;
+  if ("style" in cfg) out.buttonStyle = cfg.style;
+  if ("subtitle" in cfg) out.buttonSubtitle = cfg.subtitle;
   return out;
 }
 
@@ -118,16 +119,17 @@ export function heroButtonsFromPage(page: Record<string, unknown>): ButtonConfig
 
 /**
  * Write a (partial) config back to a hero slot's flat fields given its key
- * prefix. Only defined keys are emitted (patch semantics).
+ * prefix. Only PRESENT keys are emitted (patch semantics); a key explicitly set
+ * to undefined is emitted as undefined, which clears the stored field.
  */
 export function heroButtonToPageFields(
   prefix: string,
   cfg: Partial<ButtonConfig>,
 ): Record<string, unknown> {
   const out: Record<string, unknown> = {};
-  if (cfg.label !== undefined) out[`${prefix}_label`] = cfg.label;
-  if (cfg.type !== undefined) out[`${prefix}_type`] = cfg.type;
-  if (cfg.target !== undefined) out[`${prefix}_target`] = cfg.target;
-  if (cfg.style !== undefined) out[`${prefix}_style`] = cfg.style;
+  if ("label" in cfg) out[`${prefix}_label`] = cfg.label;
+  if ("type" in cfg) out[`${prefix}_type`] = cfg.type;
+  if ("target" in cfg) out[`${prefix}_target`] = cfg.target;
+  if ("style" in cfg) out[`${prefix}_style`] = cfg.style;
   return out;
 }

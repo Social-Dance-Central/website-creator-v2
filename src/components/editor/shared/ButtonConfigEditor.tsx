@@ -21,7 +21,12 @@ interface ButtonConfigEditorProps {
   idPrefix?: string;
 }
 
-const STYLE_OPTIONS: { value: ButtonStyle; label: string }[] = [
+/** Sentinel radio value for "no per-button style" (button follows the page's
+ *  global button style). Maps to `style: undefined` in the emitted patch. */
+const PAGE_DEFAULT_STYLE = "page-default";
+
+const STYLE_OPTIONS: { value: ButtonStyle | typeof PAGE_DEFAULT_STYLE; label: string }[] = [
+  { value: PAGE_DEFAULT_STYLE, label: "Page default" },
   { value: "solid", label: "Solid" },
   { value: "outline", label: "Outline" },
   { value: "secondary", label: "Secondary" },
@@ -41,7 +46,7 @@ export function ButtonConfigEditor({
   idPrefix = "btn",
 }: ButtonConfigEditorProps) {
   const type = value.type ?? "url";
-  const style = value.style ?? "solid";
+  const style = value.style ?? PAGE_DEFAULT_STYLE;
   const target = value.target ?? "";
 
   return (
@@ -114,6 +119,9 @@ export function ButtonConfigEditor({
         <Label>Button Style</Label>
         <RadioGroup
           value={style}
+          // "Page default" (or any non-canonical value) normalizes to undefined,
+          // which the write adapters emit as an explicit clear → the button goes
+          // back to following the page's global button style.
           onValueChange={(v) => { onChange({ style: normalizeButtonStyle(v) }); }}
           className="flex flex-wrap gap-4"
         >

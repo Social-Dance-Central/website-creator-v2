@@ -169,7 +169,8 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
                   if (patch.label !== undefined) setT("main_cta_label", patch.label);
                   if (patch.target !== undefined) setT("main_cta_target", patch.target);
                   if (patch.type !== undefined) up({ main_cta_type: patch.type });
-                  if (patch.style !== undefined) up({ main_cta_style: patch.style });
+                  // Presence check: style: undefined means "clear → page default".
+                  if ("style" in patch) up({ main_cta_style: patch.style });
                 }}
                 sections={visibleSections}
                 showSubtitle={false}
@@ -204,7 +205,8 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
                         if (patch.label !== undefined) setT(slot.label, patch.label);
                         if (patch.target !== undefined) setT(slot.target, patch.target);
                         if (patch.type !== undefined) up({ [slot.type]: patch.type } as Partial<Page>);
-                        if (patch.style !== undefined) up({ [slot.style]: patch.style } as Partial<Page>);
+                        // Presence check: style: undefined means "clear → page default".
+                        if ("style" in patch) up({ [slot.style]: patch.style } as Partial<Page>);
                       }}
                       sections={visibleSections}
                       showSubtitle={false}

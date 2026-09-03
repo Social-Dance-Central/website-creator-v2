@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ButtonConfigEditor.tsx",
   "purpose": "Shared per-button editor controls (Label / Action Type / Target / Style / optional Subtitle) used by ButtonEditor, HeroSectionEditor, and CTAPanel. Emits partial ButtonConfig patches via onChange; alignment is intentionally NOT here (stays section-level). idPrefix keeps input ids unique when multiple render on one panel.",
   "confidence": "heuristic",
-  "reviewed_hash": "50b52378c9b0",
+  "reviewed_hash": "fd80ea3677fc",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ButtonConfigEditor.tsx" language="tsx" loc="144" blast_radius="medium" current_hash="50b52378c9b0" review_status="verified">
+<file_context path="src/components/editor/shared/ButtonConfigEditor.tsx" language="tsx" loc="152" blast_radius="medium" current_hash="fd80ea3677fc" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,7 +26,7 @@ Shared per-button editor controls (Label / Action Type / Target / Style / option
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ButtonConfigEditor (line 36, exported) — Shared per-button editor controls (Label / Action Type / Target / Style / Subtitle) used by the Button section editor, the Hero section editor, and the CTA panel. [docstring]
+- [fn] ButtonConfigEditor (line 41, exported) — Shared per-button editor controls (Label / Action Type / Target / Style / Subtitle) used by the Button section editor, the Hero section editor, and the CTA panel. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -73,6 +73,8 @@ Shared per-button editor controls (Label / Action Type / Target / Style / option
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- The Style radio has a "Page default" sentinel option (`PAGE_DEFAULT_STYLE`), selected whenever `value.style` is unset: an unset per-button style means "follow the page's global button_style", so the radio must never claim a concrete style for it.
+- Choosing "Page default" emits `{ style: undefined }` — a PRESENT key with value undefined. Consumers forwarding the style patch must use a presence check (`"style" in patch`), not `!== undefined`, or the clear is silently dropped and the button stays pinned to its last explicit style.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
