@@ -3,6 +3,7 @@ import { Pencil } from "lucide-react";
 import { toCSS } from "@/lib/colors";
 import { useScrollReveal } from "@/hooks/public/use-scroll-reveal";
 import { isCardGridLayout } from "@/lib/section-layout-matrix";
+import { bottomPadClass, topPadClass, type SpacingToNext } from "@/lib/public/section-spacing";
 import type { SectionLayout } from "@/types";
 import { SectionDivider } from "./SectionDivider";
 import { FallbackVideo } from "./FallbackVideo";
@@ -37,6 +38,9 @@ interface SectionWrapperProps {
   cardBackgroundImage?: string;
   cardBackgroundVideo?: string;
   cardOverlayOpacity?: number;
+  /** When true, the card is "transparent": no border AND no shadow/glow effect
+   *  (keeps the fill + padding). */
+  cardHideBorder?: boolean;
   primaryColor?: string;
   glowColor?: string;
   cardColor?: string;
@@ -69,6 +73,11 @@ interface SectionWrapperProps {
   entranceClass?: string;
   /** Animation speed modifier class (e.g. "animation-slow" / "animation-fast"). */
   speedClass?: string;
+  /** Vertical spacing AFTER this section — drives its bottom padding. */
+  spacingToNext?: SpacingToNext;
+  /** True when the PREVIOUS section chose "minimal" spacing → collapse this
+   *  section's top padding so the two sit flush. */
+  collapseTop?: boolean;
   children: ReactNode;
 }
 
@@ -187,6 +196,7 @@ export function SectionWrapper({
   cardBackgroundImage,
   cardBackgroundVideo,
   cardOverlayOpacity = 50,
+  cardHideBorder = false,
   primaryColor,
   glowColor,
   cardColor,
@@ -207,6 +217,8 @@ export function SectionWrapper({
   onClick,
   entranceClass = "animate-fade-in-up",
   speedClass = "",
+  spacingToNext,
+  collapseTop = false,
   children,
 }: SectionWrapperProps) {
   const { ref: scrollRef, className: scrollClass } = useScrollReveal({ disabled: isPreview });
@@ -246,6 +258,12 @@ export function SectionWrapper({
   });
   const cardHasImageBg =
     (cardBackgroundType === "image" && !!cardBackgroundImage) || cardBackgroundType === "video";
+
+  // "Transparent" card (via the cardHideBorder toggle) OR a transparent card fill:
+  // remove the border AND the shadow/glow design effect (keeps fill + padding).
+  const isCardTransparentFill = cardBackgroundType === "transparent";
+  const showCardBorder = !isBorderless && !cardHideBorder;
+  const suppressCardEffect = isBorderless || cardHideBorder || isCardTransparentFill;
 
   const videoEl =
     backgroundType === "video" && backgroundVideo && !bgVideoFailed ? (
@@ -313,16 +331,16 @@ export function SectionWrapper({
           className={`h-full ${
             isBorderless
               ? "p-4 md:p-6"
-              : "backdrop-blur-sm border p-4 md:p-6 hover-lift-effect"
-          } ${entranceAnim} ${isBorderless ? "" : effectClass} relative overflow-hidden`}
+              : `backdrop-blur-sm ${showCardBorder ? "border" : ""} p-4 md:p-6 hover-lift-effect`
+          } ${entranceAnim} ${suppressCardEffect ? "" : effectClass} relative overflow-hidden`}
           style={
             {
               color: cardHasImageBg ? "white" : toCSS(textColor),
               "--glow-color": glowColor ?? primaryColor,
               animationDelay: "0s",
               borderRadius: isBorderless ? "0" : (borderRadius ?? "16px"),
-              ...(isBorderless ? {} : { borderColor: borderColor ?? "rgba(255,255,255,0.1)" }),
-              ...(isBorderless || !effectShadow ? {} : { boxShadow: effectShadow }),
+              ...(showCardBorder ? { borderColor: borderColor ?? "rgba(255,255,255,0.1)" } : {}),
+              ...(suppressCardEffect || !effectShadow ? {} : { boxShadow: effectShadow }),
               // Card box fill only — the section/line background is drawn behind
               // the whole row by CardGridRow, never on the card itself.
               ...cardFillStyle,
@@ -343,7 +361,7 @@ export function SectionWrapper({
       <section
         ref={scrollRef}
         id={`section-${id}`}
-        className={`py-8 sm:py-12 md:py-16 scroll-mt-16 ${scrollClass} ${
+        className={`${topPadClass(collapseTop)} ${bottomPadClass(spacingToNext)} scroll-mt-16 ${scrollClass} ${
           backgroundType === "video" ? "relative overflow-hidden" : ""
         } ${onClick ? "cursor-pointer" : ""}`}
         onClick={onClick}
@@ -360,16 +378,16 @@ export function SectionWrapper({
               className={`${cardMaxWidthClass} mx-auto ${
                 isBorderless
                   ? "p-4 sm:p-6 md:p-8"
-                  : "backdrop-blur-sm border p-4 sm:p-6 md:p-8 hover-lift-effect"
-              } ${entranceAnim} scroll-mt-24 ${isBorderless ? "" : effectClass} relative overflow-hidden ${groupClass}`}
+                  : `backdrop-blur-sm ${showCardBorder ? "border" : ""} p-4 sm:p-6 md:p-8 hover-lift-effect`
+              } ${entranceAnim} scroll-mt-24 ${suppressCardEffect ? "" : effectClass} relative overflow-hidden ${groupClass}`}
               style={
                 {
                   color: cardHasImageBg ? "white" : toCSS(textColor),
                   "--glow-color": glowColor ?? primaryColor,
                   animationDelay: "0s",
                   borderRadius: isBorderless ? "0" : (borderRadius ?? "16px"),
-                  ...(isBorderless ? {} : { borderColor: borderColor ?? "rgba(255,255,255,0.1)" }),
-                  ...(isBorderless || !effectShadow ? {} : { boxShadow: effectShadow }),
+                  ...(showCardBorder ? { borderColor: borderColor ?? "rgba(255,255,255,0.1)" } : {}),
+                  ...(suppressCardEffect || !effectShadow ? {} : { boxShadow: effectShadow }),
                   // Card box fill only; the section background sits on the <section>.
                   ...cardFillStyle,
                 } as React.CSSProperties

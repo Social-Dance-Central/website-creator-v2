@@ -248,7 +248,7 @@ const SectionPage = ({
   );
 
   const renderWrappedSection = useCallback(
-    (sectionData: Section, isMainSection = false) => (
+    (sectionData: Section, isMainSection = false, collapseTop = false) => (
       <SectionWrapper
         key={sectionData.id}
         id={sectionData.id}
@@ -267,6 +267,7 @@ const SectionPage = ({
         cardBackgroundImage={sectionData.card_background_image}
         cardBackgroundVideo={sectionData.card_background_video}
         cardOverlayOpacity={sectionData.card_overlay_opacity ?? 50}
+        cardHideBorder={sectionData.card_hide_border}
         primaryColor={toCSS(colors.primary)}
         cardColor={toCSS(colors.cardBg)}
         textColor={toCSS(colors.text)}
@@ -283,6 +284,8 @@ const SectionPage = ({
         onClick={onSectionClick ? () => { onSectionClick(sectionData.id); } : undefined}
         entranceClass={getSectionAnimationClass()}
         speedClass={getAnimationSpeedClass()}
+        spacingToNext={sectionData.spacing_to_next}
+        collapseTop={collapseTop}
       >
         <SafeHtml
           as={isMainSection ? "h1" : "h2"}
@@ -339,6 +342,9 @@ const SectionPage = ({
   const bodySections = anchorIsMetadata ? childSections : [mainSection, ...childSections];
   const elements: React.ReactNode[] = [];
   let i = 0;
+  // Controlling section of the previously-emitted block (plain section = itself;
+  // card row = its last card); "minimal" spacing collapses the next block's top.
+  let prevControlling: Section | null = null;
 
   while (i < bodySections.length) {
     const section = bodySections[i];
@@ -346,6 +352,7 @@ const SectionPage = ({
       i++;
       continue;
     }
+    const collapseTop = prevControlling?.spacing_to_next === "minimal";
     const cols = getCardGridColumns(section.layout);
     if (cols) {
       const group: Section[] = [section];
@@ -372,11 +379,14 @@ const SectionPage = ({
           renderSection={(s, cardColumns) => renderSectionContentNode(s, cardColumns)}
           isPreview={isPreview}
           onSectionClick={onSectionClick}
+          collapseTop={collapseTop}
         />,
       );
+      prevControlling = group[group.length - 1] ?? section;
       i = j;
     } else {
-      elements.push(renderWrappedSection(section, !anchorIsMetadata && i === 0));
+      elements.push(renderWrappedSection(section, !anchorIsMetadata && i === 0, collapseTop));
+      prevControlling = section;
       i++;
     }
   }

@@ -110,6 +110,9 @@ const baseSectionFields = {
   card_background_image: z.string().optional(),
   card_background_video: z.string().optional(),
   card_overlay_opacity: z.number().optional(),
+  /** Transparent card: hide the border AND the shadow/glow effect (keeps the
+   *  fill + padding). A simple toggle — default (false) keeps the theme border. */
+  card_hide_border: z.boolean().optional(),
   navigation_mode: navigationModeSchema.optional(),
   parent_section_id: z.string().optional(),
   page_slug: z.string().optional(),
@@ -118,6 +121,10 @@ const baseSectionFields = {
   divider_type: z.string().optional(),
   divider_color: z.string().optional(),
   divider_intensity: z.enum(["subtle", "normal", "strong"]).optional(),
+  // Vertical spacing AFTER this section (gap to the next one). "minimal" collapses
+  // the gap on both sides so the next section reads as one continuous block;
+  // "large" opens a deliberately big gap. Unset/"default" = theme spacing.
+  spacing_to_next: z.enum(["minimal", "default", "large"]).optional(),
 };
 
 export const sectionSchema = z.discriminatedUnion("type", [

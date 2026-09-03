@@ -6,7 +6,7 @@
   "path": "server/shared/page-adapter.ts",
   "purpose": "Transform raw Supabase DB rows (RpcFullPage shape) into app Page/Section plain objects, serving as the single shared adapter for both the editor and the export worker.",
   "confidence": "verified",
-  "reviewed_hash": "d6db74f5f871",
+  "reviewed_hash": "0bbb786558e2",
   "symbols": {
     "DbSection": {
       "purpose": "Raw DB section row shape as returned by Supabase.",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-adapter.ts" language="ts" loc="447" blast_radius="high" current_hash="d6db74f5f871" review_status="verified">
+<file_context path="server/shared/page-adapter.ts" language="ts" loc="449" blast_radius="high" current_hash="0bbb786558e2" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -65,7 +65,7 @@ This file is intentionally loosely typed (returns `Record<string, unknown>`) so 
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] dbSectionToApp (line 112, exported) — Convert a DbSection row to a flat app Section plain object, resolving bg_type/bg_value into typed background fields. [verified]
-- [fn] rpcResponseToAppPage (line 245, exported) — Convert a full RpcFullPage response to a flat app Page plain object including all hero, settings, color, and CTA fields. [verified]
+- [fn] rpcResponseToAppPage (line 247, exported) — Convert a full RpcFullPage response to a flat app Page plain object including all hero, settings, color, and CTA fields. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

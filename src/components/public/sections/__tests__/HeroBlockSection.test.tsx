@@ -143,12 +143,13 @@ describe("HeroBlockSection — up to 4 CTA buttons", () => {
       cta4_type: "url",
       cta4_target: "https://four.example",
     });
-    for (const [label, href] of [
+    const cases: Array<[string, string]> = [
       ["One", "https://one.example"],
       ["Two", "https://two.example"],
       ["Three", "https://three.example"],
       ["Four", "https://four.example"],
-    ] as const) {
+    ];
+    for (const [label, href] of cases) {
       const anchor = getByText(label).closest("a");
       expect(anchor).not.toBeNull();
       expect(anchor?.getAttribute("href")).toBe(href);

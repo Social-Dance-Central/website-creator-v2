@@ -34,6 +34,8 @@ export const pageSchema = z.object({
   hero_background_type: z.string().optional(),
   hero_layout: z.enum(["centered", "split", "left", "right", "stacked", "minimal"]).optional(),
   hero_height: z.string().optional(),
+  show_hero_scroll_indicator: z.boolean().optional(),
+  hero_scroll_icon: z.enum(["chevron", "chevrons", "arrow", "mouse", "circle"]).optional(),
   show_media_card: z.boolean().optional(),
   show_hero_logo: z.boolean().optional(),
   show_hero_title: z.boolean().optional(),

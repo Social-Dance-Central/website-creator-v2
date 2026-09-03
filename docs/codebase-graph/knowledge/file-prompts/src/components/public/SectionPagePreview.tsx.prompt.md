@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionPagePreview.tsx",
   "purpose": "Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "a0c6b28cf7f5",
+  "reviewed_hash": "0a293f33460b",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "verified",
@@ -33,7 +33,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" loc="481" blast_radius="medium" current_hash="a0c6b28cf7f5" review_status="verified">
+<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" loc="494" blast_radius="medium" current_hash="0a293f33460b" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

@@ -62,11 +62,16 @@ describe("AddSectionDialog", () => {
       expect(onAdd).toHaveBeenCalledWith("about");
     });
 
-    it("calls onAdd with the correct type when a Gallery button is clicked", async () => {
+    it("calls onAdd with the correct type when an Enhanced Gallery button is clicked", async () => {
       const user = userEvent.setup();
       const { onAdd } = renderDialog();
-      await user.click(screen.getByText("Gallery"));
-      expect(onAdd).toHaveBeenCalledWith("gallery");
+      await user.click(screen.getByText("Enhanced Gallery"));
+      expect(onAdd).toHaveBeenCalledWith("enhanced_gallery");
+    });
+
+    it("does not offer the deprecated legacy Gallery type", () => {
+      renderDialog();
+      expect(screen.queryByText("Gallery")).not.toBeInTheDocument();
     });
 
     it("calls onAdd with the correct type when a Location button is clicked", async () => {

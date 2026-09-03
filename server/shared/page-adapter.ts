@@ -204,6 +204,7 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     card_background_image,
     card_background_video,
     card_overlay_opacity,
+    card_hide_border: design["card_hide_border"],
     navigation_mode: design["navigation_mode"],
     parent_section_id: design["parent_section_id"],
     page_slug: design["page_slug"],
@@ -212,6 +213,7 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     divider_type: design["divider_type"],
     divider_color: design["divider_color"],
     divider_intensity: design["divider_intensity"],
+    spacing_to_next: design["spacing_to_next"],
   };
 
   // Remove undefined keys to keep the object clean (no dynamic delete — use filter)

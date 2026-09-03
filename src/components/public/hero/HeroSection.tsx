@@ -11,6 +11,7 @@ import { HeroMediaCard } from "./HeroMediaCard";
 import { HeroTextContent } from "./HeroTextContent";
 import { HeroShadowDivider } from "./HeroShadowDivider";
 import { HeroScrollIndicator } from "./HeroScrollIndicator";
+import type { HeroScrollIcon } from "./hero-scroll-icons";
 import { CenteredLayout } from "./layouts/CenteredLayout";
 import { SplitLayout } from "./layouts/SplitLayout";
 import { LeftLayout } from "./layouts/LeftLayout";
@@ -36,6 +37,8 @@ interface HeroSectionProps {
   titleAs?: HeroTitleTag;
   /** Show the scroll-to-next-section chevron. Defaults to true (page hero). */
   showScrollIndicator?: boolean;
+  /** Which scroll-indicator icon to render. Defaults to a single chevron. */
+  scrollIcon?: HeroScrollIcon;
   /** Render the hero's own background layer. Defaults to true (page hero). When
    *  false, the hero is transparent so the surrounding container's background
    *  shows through (used by the in-page "hero" section). */
@@ -60,6 +63,7 @@ export function HeroSection({
   sortedSections,
   titleAs = "h1",
   showScrollIndicator = true,
+  scrollIcon = "chevron",
   showBackground = true,
 }: HeroSectionProps) {
   const resolvedSections = sections ?? sortedSections ?? [];
@@ -276,6 +280,7 @@ export function HeroSection({
   const scrollNode = showScrollIndicator ? (
     <HeroScrollIndicator
       targetSectionId={firstSection ? `section-${firstSection.id}` : undefined}
+      icon={scrollIcon}
     />
   ) : null;
 

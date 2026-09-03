@@ -25,6 +25,7 @@ import { ColorPickerPopover } from "@/components/editor/shared/ColorPickerPopove
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { VideoUpload } from "@/components/editor/shared/VideoUpload";
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
+import { HERO_SCROLL_ICONS } from "@/components/public/hero/hero-scroll-icons";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { hslToHex } from "@/lib/colors";
@@ -177,6 +178,31 @@ export function ContentPanel({ page, storeApi }: ContentPanelProps) {
             checked={page.show_hero_dates ?? true}
             onCheckedChange={(v) => { up({ show_hero_dates: v }); }}
           />
+          <ToggleRow
+            id="show_hero_scroll_indicator"
+            label="Show Scroll Arrow"
+            description="Animated arrow prompting visitors to scroll down"
+            checked={page.show_hero_scroll_indicator ?? true}
+            onCheckedChange={(v) => { up({ show_hero_scroll_indicator: v }); }}
+          />
+          {(page.show_hero_scroll_indicator ?? true) && (
+            <div className="space-y-2 p-3 rounded-xl bg-muted/50">
+              <Label htmlFor="hero_scroll_icon">Scroll Arrow Icon</Label>
+              <Select
+                value={page.hero_scroll_icon ?? "chevron"}
+                onValueChange={(v) => { up({ hero_scroll_icon: v as Page["hero_scroll_icon"] }); }}
+              >
+                <SelectTrigger id="hero_scroll_icon">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {HERO_SCROLL_ICONS.map(({ value, label }) => (
+                    <SelectItem key={value} value={value}>{label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
           {supportsMediaCard && (
             <ToggleRow
               id="show_media_card"
