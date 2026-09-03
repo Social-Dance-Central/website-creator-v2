@@ -16,6 +16,7 @@ import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import { usePublicLanguage } from "@/hooks/public/use-public-language";
+import { buildLanguageSwitcherSlots } from "./navigation/language-switcher-slots";
 import { SectionWrapper } from "./SectionWrapper";
 import { SectionRenderer } from "./sections/SectionRenderer";
 import { CardGridRow } from "./CardGridRow";
@@ -48,6 +49,9 @@ interface SectionPagePreviewProps {
    *  nav links use native anchors instead of the in-iframe click interception. */
   isPreview?: boolean;
   previewLanguage?: string;
+  /** Editor-only: switch the editor's active language when the preview's picker is used, keeping
+   *  the picker and the editor language selector in sync. */
+  onPreviewLanguageChange?: (lang: string) => void;
   onPreviewNavigate?: (path: string | null) => void;
   onBlogNavigate?: (slug: string) => void;
   onSectionClick?: (sectionId: string) => void;
@@ -87,6 +91,7 @@ export function SectionPagePreview({
   slug,
   isPreview = false,
   previewLanguage,
+  onPreviewLanguageChange,
   onPreviewNavigate,
   onBlogNavigate,
   onSectionClick,
@@ -94,7 +99,7 @@ export function SectionPagePreview({
   onCardSpanChange,
 }: SectionPagePreviewProps) {
   // Resolve the page to the selected language (see PublicLanding for details).
-  const { getTranslatedPage, currentLanguage } = usePublicLanguage({
+  const { getTranslatedPage, currentLanguage, enabledLanguages, setLanguage } = usePublicLanguage({
     page: rawPage,
     forcedLanguage: previewLanguage,
   });
@@ -104,6 +109,23 @@ export function SectionPagePreview({
   );
 
   const colors = useEffectiveColors(page ?? {});
+
+  // Show the language picker in the editor preview too (navbar + floating were previously
+  // invisible here), so a user can see exactly what publishes. In preview the picker drives the
+  // EDITOR's language (onPreviewLanguageChange) so it stays in sync with the editor's language
+  // selector. See language-switcher-slots.
+  const langSlots = buildLanguageSwitcherSlots({
+    page: page ?? {},
+    enabledLanguages,
+    currentLanguage: previewLanguage ?? currentLanguage,
+    onLanguageChange: onPreviewLanguageChange ?? setLanguage,
+    colors: {
+      navText: toCSS(colors.navText),
+      nav: toCSS(colors.nav),
+      text: toCSS(colors.text),
+      background: toCSS(colors.background),
+    },
+  });
   const styleSettings = useStyleSettings(page ?? {});
   const {
     getAnimationSpeedClass,
@@ -282,12 +304,15 @@ export function SectionPagePreview({
     hidden_location: "parent",
     hidden_parent_id: mainSection.id,
   };
-  const pushGap = (afterSectionId: string) => {
-    if (isPreview && onAddSectionAfter) {
+  const pushGap = (controlling: Section) => {
+    // Suppress the inline "Add section" spacer after a section that chose
+    // "minimal" spacing, so the editor preview reflects the true flush
+    // (pb-0 + pt-0) layout instead of the fixed 48px gap.
+    if (isPreview && onAddSectionAfter && controlling.spacing_to_next !== "minimal") {
       elements.push(
         <AddSectionGap
-          key={`add-gap-${afterSectionId}`}
-          onClick={() => { onAddSectionAfter(afterSectionId, childOverrides); }}
+          key={`add-gap-${controlling.id}`}
+          onClick={() => { onAddSectionAfter(controlling.id, childOverrides); }}
         />,
       );
     }
@@ -342,12 +367,12 @@ export function SectionPagePreview({
           collapseTop={collapseTop}
         />,
       );
-      pushGap((group[group.length - 1] ?? section).id);
+      pushGap(group[group.length - 1] ?? section);
       prevControlling = group[group.length - 1] ?? section;
       i = j;
     } else {
       elements.push(renderWrappedSection(section, resolvedPage, collapseTop));
-      pushGap(section.id);
+      pushGap(section);
       prevControlling = section;
       i++;
     }
@@ -381,7 +406,7 @@ export function SectionPagePreview({
           backgroundColor={toCSS(colors.nav)}
           textColor={toCSS(colors.navText)}
           primaryColor={toCSS(colors.primary)}
-          currentLanguage={previewLanguage}
+          {...(langSlots.navbarProps ?? {})}
           isPreview={isPreview}
           onPreviewNavigate={onPreviewNavigate}
         />
@@ -439,9 +464,12 @@ export function SectionPagePreview({
         />
       )}
 
+      {langSlots.floatingNode}
+
       {!hideFooter && (
       <FooterSection
         page={page}
+        languageSwitcher={langSlots.footerNode}
         effectiveColorFooterBg={toCSS(colors.footerBg)}
         effectiveColorBorder={toCSS(colors.border)}
         effectiveColorSecondaryText={toCSS(colors.secondaryText)}

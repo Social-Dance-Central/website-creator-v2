@@ -30,8 +30,7 @@ import { pricingCardMaxWidthClass } from "@/lib/public/pricing-layout";
 import { FooterSection } from "./FooterSection";
 import { BottomCTA } from "./BottomCTA";
 import { FloatingCTA } from "./FloatingCTA";
-import { FloatingLanguageSwitcher } from "./FloatingLanguageSwitcher";
-import type { LanguageSwitcherStyle } from "./navigation/LanguageSwitcher";
+import { buildLanguageSwitcherSlots } from "./navigation/language-switcher-slots";
 import { CookieConsent } from "./CookieConsent";
 import { CookieBanner } from "./CookieBanner";
 import { NavigationHeader } from "./navigation/NavigationHeader";
@@ -54,6 +53,10 @@ interface PublicLandingProps {
   page: Page | null;
   isPreview?: boolean;
   previewLanguage?: string;
+  /** Editor-only: switch the editor's active language when the preview's picker is used, so the
+   *  picker and the editor language stay in sync. Omitted on the published site (picker drives
+   *  the public language state itself). */
+  onPreviewLanguageChange?: (lang: string) => void;
   onPreviewNavigate?: (slug: string | null) => void;
   onSectionClick?: (sectionId: string) => void;
   /** Editor-only: insert a new section after `afterSectionId`. Renders the
@@ -92,6 +95,7 @@ export function PublicLanding({
   page: rawPage,
   isPreview = false,
   previewLanguage,
+  onPreviewLanguageChange,
   onPreviewNavigate,
   onSectionClick,
   onAddSectionAfter,
@@ -111,6 +115,24 @@ export function PublicLanding({
 
   const previewDoc = usePreviewDocument();
   const colors = useEffectiveColors(page ?? {});
+
+  // Single source of truth for where/whether the language picker renders (navbar/hero/footer/
+  // floating), gated on the master toggle + >1 language + non-hidden position.
+  // In the editor preview the picker drives the EDITOR's language (onPreviewLanguageChange) so it
+  // stays in sync with the editor's language selector; on the published site it drives the public
+  // language state (setLanguage).
+  const langSlots = buildLanguageSwitcherSlots({
+    page: page ?? {},
+    enabledLanguages,
+    currentLanguage: previewLanguage ?? currentLanguage,
+    onLanguageChange: onPreviewLanguageChange ?? setLanguage,
+    colors: {
+      navText: toCSS(colors.navText),
+      nav: toCSS(colors.nav),
+      text: toCSS(colors.text),
+      background: toCSS(colors.background),
+    },
+  });
 
   useSchemaOrg({
     page,
@@ -252,12 +274,15 @@ export function PublicLanding({
     const elements: React.ReactNode[] = [];
     // Editor-only: a "+" gap after each top-level element lets the user insert
     // a new section at that exact spot (afterSectionId = last section above it).
-    const pushGap = (afterSectionId: string) => {
-      if (isPreview && onAddSectionAfter) {
+    const pushGap = (controlling: Section) => {
+      // Suppress the inline "Add section" spacer after a section that chose
+      // "minimal" spacing, so the editor preview reflects the true flush
+      // (pb-0 + pt-0) layout instead of the fixed 48px gap.
+      if (isPreview && onAddSectionAfter && controlling.spacing_to_next !== "minimal") {
         elements.push(
           <AddSectionGap
-            key={`add-gap-${afterSectionId}`}
-            onClick={() => { onAddSectionAfter(afterSectionId); }}
+            key={`add-gap-${controlling.id}`}
+            onClick={() => { onAddSectionAfter(controlling.id); }}
           />,
         );
       }
@@ -312,12 +337,12 @@ export function PublicLanding({
             collapseTop={collapseTop}
           />,
         );
-        pushGap((group[group.length - 1] ?? section).id);
+        pushGap(group[group.length - 1] ?? section);
         prevControlling = group[group.length - 1] ?? section;
         i = j;
       } else {
         elements.push(renderWrappedSection(section, resolvedPage, collapseTop));
-        pushGap(section.id);
+        pushGap(section);
         prevControlling = section;
         i++;
       }
@@ -420,7 +445,7 @@ export function PublicLanding({
         backgroundColor={toCSS(colors.nav)}
         textColor={toCSS(colors.navText)}
         primaryColor={toCSS(colors.primary)}
-        currentLanguage={previewLanguage}
+        {...(langSlots.navbarProps ?? {})}
         isPreview={isPreview}
         onPreviewNavigate={onPreviewNavigate}
       />
@@ -433,6 +458,7 @@ export function PublicLanding({
         showScrollIndicator={page.show_hero_scroll_indicator ?? true}
         scrollIcon={page.hero_scroll_icon}
         isPreview={isPreview}
+        languageSwitcher={langSlots.heroNode}
       />
 
       {sectionElements}
@@ -476,19 +502,11 @@ export function PublicLanding({
         />
       )}
 
-      {page.language_switcher_position === "floating" && enabledLanguages.length > 1 && !isPreview && (
-        <FloatingLanguageSwitcher
-          currentLanguage={currentLanguage}
-          enabledLanguages={enabledLanguages}
-          onLanguageChange={setLanguage}
-          textColor={toCSS(colors.text)}
-          backgroundColor={toCSS(colors.background)}
-          displayStyle={(page.language_switcher_style ?? "dropdown") as LanguageSwitcherStyle}
-        />
-      )}
+      {langSlots.floatingNode}
 
       <FooterSection
         page={page}
+        languageSwitcher={langSlots.footerNode}
         effectiveColorFooterBg={toCSS(colors.footerBg)}
         effectiveColorBorder={toCSS(colors.border)}
         effectiveColorSecondaryText={toCSS(colors.secondaryText)}

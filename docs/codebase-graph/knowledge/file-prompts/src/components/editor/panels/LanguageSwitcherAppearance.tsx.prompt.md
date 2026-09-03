@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/LanguageSwitcherAppearance.tsx",
   "purpose": "Edit language_switcher_position and language_switcher_style page fields and render a live preview using the real LanguageSwitcher component.",
   "confidence": "verified",
-  "reviewed_hash": "e5d435832725",
+  "reviewed_hash": "c48190a417bc",
   "symbols": {
     "LanguageSwitcherAppearance": {
       "purpose": "Appearance sub-panel writing language_switcher_position (navbar/hero/floating/footer/hidden) and language_switcher_style (dropdown/flags-only/full-names/compact) to page; returns null when fewer than 2 languages enabled",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/LanguageSwitcherAppearance.tsx" language="tsx" loc="166" blast_radius="medium" current_hash="e5d435832725" review_status="verified">
+<file_context path="src/components/editor/panels/LanguageSwitcherAppearance.tsx" language="tsx" loc="190" blast_radius="medium" current_hash="c48190a417bc" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,7 +31,7 @@ Edit language_switcher_position and language_switcher_style page fields and rend
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] LanguageSwitcherAppearance (line 73, exported) — Appearance sub-panel writing language_switcher_position (navbar/hero/floating/footer/hidden) and language_switcher_style (dropdown/flags-only/full-names/compact) to page; returns null when fewer than 2 languages enabled [verified]
+- [fn] LanguageSwitcherAppearance (line 74, exported) — Appearance sub-panel writing language_switcher_position (navbar/hero/floating/footer/hidden) and language_switcher_style (dropdown/flags-only/full-names/compact) to page; returns null when fewer than 2 languages enabled [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -44,9 +44,11 @@ Edit language_switcher_position and language_switcher_style page fields and rend
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
+- -> src/components/ui/switch.tsx::Switch (calls, medium)
 - -> src/components/public/navigation/LanguageSwitcher.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
+- -> src/components/ui/switch.tsx (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
