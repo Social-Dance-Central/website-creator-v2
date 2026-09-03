@@ -6,7 +6,7 @@
   "path": "src/components/public/PublicLanding.tsx",
   "purpose": "Orchestrate the full public landing page: hero, sorted section list (with card-grid row packing), bottom/floating CTAs, footer, cookie consent, and language switcher.",
   "confidence": "verified",
-  "reviewed_hash": "8d59e00f2a0c",
+  "reviewed_hash": "2c0e0ff7d569",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "verified",
@@ -33,7 +33,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PublicLanding.tsx" language="tsx" loc="527" blast_radius="medium" current_hash="8d59e00f2a0c" review_status="verified">
+<file_context path="src/components/public/PublicLanding.tsx" language="tsx" loc="534" blast_radius="medium" current_hash="2c0e0ff7d569" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -46,9 +46,9 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getAlignmentClasses (line 44) — verified [verified]
-- [fn] renderContent (line 67) — verified [verified]
-- [fn] PublicLanding (line 91, exported) — verified [verified]
+- [fn] getAlignmentClasses (line 43) — verified [verified]
+- [fn] renderContent (line 66) — verified [verified]
+- [fn] PublicLanding (line 90, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -61,9 +61,9 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 - -> src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - -> src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - -> src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
-- -> src/components/public/FloatingLanguageSwitcher.tsx::FloatingLanguageSwitcher (calls, medium)
 - -> src/components/public/FooterSection.tsx::FooterSection (calls, medium)
 - -> src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
+- -> src/components/public/navigation/language-switcher-slots.tsx::buildLanguageSwitcherSlots (calls, medium)
 - -> src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
 - -> src/components/public/PreviewDocumentContext.tsx::usePreviewDocument (calls, medium)
 - -> src/components/public/PreviewNavContext.tsx (calls, medium)
@@ -94,7 +94,7 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 - -> src/components/public/BottomCTA.tsx (imports, medium)
 - -> src/components/public/CardGridRow.tsx (imports, medium)
 - -> src/components/public/CookieBanner.tsx (imports, medium)
-- …and 31 more — query the graph parts for the full list
+- …and 30 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

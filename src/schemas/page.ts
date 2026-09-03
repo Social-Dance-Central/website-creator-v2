@@ -187,6 +187,9 @@ export const pageSchema = z.object({
   translations: z.record(translationSchema).optional(),
   default_language: z.string().optional(),
   enabled_languages: z.array(z.string()).optional(),
+  // Master on/off for the public language picker. Defaults to disabled (opt-in per page);
+  // read sites use the `=== true` convention. Gates every switcher render slot.
+  enable_language_picker: z.boolean().optional(),
   language_switcher_position: z.string().optional(),
   language_switcher_style: z.string().optional(),
   language_switcher_text_color: z.string().optional(),

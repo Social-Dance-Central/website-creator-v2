@@ -279,6 +279,7 @@ export function HeroSection({
     />
   ) : null;
 
+  const layoutNode = ((): React.ReactNode => {
   switch (heroLayout) {
     case "centered":
       return (
@@ -296,7 +297,6 @@ export function HeroSection({
           ctaNodeCentered={ctaNodeCentered}
           shadowNode={shadowNode}
           scrollNode={scrollNode}
-          languageSwitcherNode={languageSwitcher}
           titleAs={titleAs}
           showTitle={showTitle}
           showTagline={showTagline}
@@ -398,4 +398,16 @@ export function HeroSection({
     default:
       return null;
   }
+  })();
+
+  // Language picker in the "hero" position — rendered below the hero content, layout-agnostic
+  // (previously only wired into the centered layout, so it silently vanished on other layouts).
+  return (
+    <>
+      {layoutNode}
+      {languageSwitcher ? (
+        <div className="flex justify-center py-4">{languageSwitcher}</div>
+      ) : null}
+    </>
+  );
 }

@@ -6,7 +6,7 @@
   "path": "src/components/public/navigation/NavigationHeader.tsx",
   "purpose": "Render the sticky navigation bar with logo, desktop/mobile nav tree, scroll-progress bar, and optional language switcher, handling both preview-iframe and published-site scroll contexts.",
   "confidence": "verified",
-  "reviewed_hash": "b53becf7f22c",
+  "reviewed_hash": "8df8468362fe",
   "symbols": {
     "NavigationHeader": {
       "purpose": "Sticky nav component that builds a NavItem tree from sections via useMemo, tracks scroll progress via usePreviewDocument, and delegates mobile rendering to MobileMenu.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/NavigationHeader.tsx" language="tsx" loc="397" blast_radius="high" current_hash="b53becf7f22c" review_status="verified">
+<file_context path="src/components/public/navigation/NavigationHeader.tsx" language="tsx" loc="402" blast_radius="high" current_hash="8df8468362fe" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -36,7 +36,7 @@ navItems is built via useMemo purely from sections — no external state. Scroll
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] NavigationHeader (line 37, exported) — Sticky nav component that builds a NavItem tree from sections via useMemo, tracks scroll progress via usePreviewDocument, and delegates mobile rendering to MobileMenu. [verified]
+- [fn] NavigationHeader (line 40, exported) — Sticky nav component that builds a NavItem tree from sections via useMemo, tracks scroll progress via usePreviewDocument, and delegates mobile rendering to MobileMenu. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

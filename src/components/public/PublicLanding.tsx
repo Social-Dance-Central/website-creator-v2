@@ -30,8 +30,7 @@ import { pricingCardMaxWidthClass } from "@/lib/public/pricing-layout";
 import { FooterSection } from "./FooterSection";
 import { BottomCTA } from "./BottomCTA";
 import { FloatingCTA } from "./FloatingCTA";
-import { FloatingLanguageSwitcher } from "./FloatingLanguageSwitcher";
-import type { LanguageSwitcherStyle } from "./navigation/LanguageSwitcher";
+import { buildLanguageSwitcherSlots } from "./navigation/language-switcher-slots";
 import { CookieConsent } from "./CookieConsent";
 import { CookieBanner } from "./CookieBanner";
 import { NavigationHeader } from "./navigation/NavigationHeader";
@@ -111,6 +110,21 @@ export function PublicLanding({
 
   const previewDoc = usePreviewDocument();
   const colors = useEffectiveColors(page ?? {});
+
+  // Single source of truth for where/whether the language picker renders (navbar/hero/footer/
+  // floating), gated on the master toggle + >1 language + non-hidden position.
+  const langSlots = buildLanguageSwitcherSlots({
+    page: page ?? {},
+    enabledLanguages,
+    currentLanguage,
+    onLanguageChange: setLanguage,
+    colors: {
+      navText: toCSS(colors.navText),
+      nav: toCSS(colors.nav),
+      text: toCSS(colors.text),
+      background: toCSS(colors.background),
+    },
+  });
 
   useSchemaOrg({
     page,
@@ -409,7 +423,7 @@ export function PublicLanding({
         backgroundColor={toCSS(colors.nav)}
         textColor={toCSS(colors.navText)}
         primaryColor={toCSS(colors.primary)}
-        currentLanguage={previewLanguage}
+        {...(langSlots.navbarProps ?? {})}
         isPreview={isPreview}
         onPreviewNavigate={onPreviewNavigate}
       />
@@ -420,6 +434,7 @@ export function PublicLanding({
         styleSettings={styleSettings}
         sortedSections={sortedSections}
         isPreview={isPreview}
+        languageSwitcher={langSlots.heroNode}
       />
 
       {sectionElements}
@@ -463,19 +478,11 @@ export function PublicLanding({
         />
       )}
 
-      {page.language_switcher_position === "floating" && enabledLanguages.length > 1 && !isPreview && (
-        <FloatingLanguageSwitcher
-          currentLanguage={currentLanguage}
-          enabledLanguages={enabledLanguages}
-          onLanguageChange={setLanguage}
-          textColor={toCSS(colors.text)}
-          backgroundColor={toCSS(colors.background)}
-          displayStyle={(page.language_switcher_style ?? "dropdown") as LanguageSwitcherStyle}
-        />
-      )}
+      {langSlots.floatingNode}
 
       <FooterSection
         page={page}
+        languageSwitcher={langSlots.footerNode}
         effectiveColorFooterBg={toCSS(colors.footerBg)}
         effectiveColorBorder={toCSS(colors.border)}
         effectiveColorSecondaryText={toCSS(colors.secondaryText)}

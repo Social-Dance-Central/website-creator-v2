@@ -16,6 +16,7 @@ import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import { usePublicLanguage } from "@/hooks/public/use-public-language";
+import { buildLanguageSwitcherSlots } from "./navigation/language-switcher-slots";
 import { SectionWrapper } from "./SectionWrapper";
 import { SectionRenderer } from "./sections/SectionRenderer";
 import { CardGridRow } from "./CardGridRow";
@@ -94,7 +95,7 @@ export function SectionPagePreview({
   onCardSpanChange,
 }: SectionPagePreviewProps) {
   // Resolve the page to the selected language (see PublicLanding for details).
-  const { getTranslatedPage, currentLanguage } = usePublicLanguage({
+  const { getTranslatedPage, currentLanguage, enabledLanguages, setLanguage } = usePublicLanguage({
     page: rawPage,
     forcedLanguage: previewLanguage,
   });
@@ -104,6 +105,21 @@ export function SectionPagePreview({
   );
 
   const colors = useEffectiveColors(page ?? {});
+
+  // Show the language picker in the editor preview too (navbar + floating were previously
+  // invisible here), so a user can see exactly what publishes. See language-switcher-slots.
+  const langSlots = buildLanguageSwitcherSlots({
+    page: page ?? {},
+    enabledLanguages,
+    currentLanguage,
+    onLanguageChange: setLanguage,
+    colors: {
+      navText: toCSS(colors.navText),
+      nav: toCSS(colors.nav),
+      text: toCSS(colors.text),
+      background: toCSS(colors.background),
+    },
+  });
   const styleSettings = useStyleSettings(page ?? {});
   const {
     getAnimationSpeedClass,
@@ -365,7 +381,7 @@ export function SectionPagePreview({
         backgroundColor={toCSS(colors.nav)}
         textColor={toCSS(colors.navText)}
         primaryColor={toCSS(colors.primary)}
-        currentLanguage={previewLanguage}
+        {...(langSlots.navbarProps ?? {})}
         isPreview={isPreview}
         onPreviewNavigate={onPreviewNavigate}
       />
@@ -422,8 +438,11 @@ export function SectionPagePreview({
         />
       )}
 
+      {langSlots.floatingNode}
+
       <FooterSection
         page={page}
+        languageSwitcher={langSlots.footerNode}
         effectiveColorFooterBg={toCSS(colors.footerBg)}
         effectiveColorBorder={toCSS(colors.border)}
         effectiveColorSecondaryText={toCSS(colors.secondaryText)}
