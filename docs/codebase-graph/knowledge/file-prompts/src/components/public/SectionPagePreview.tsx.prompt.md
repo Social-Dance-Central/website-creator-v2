@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionPagePreview.tsx",
   "purpose": "Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "0a293f33460b",
+  "reviewed_hash": "26a80042d6c0",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "verified",
@@ -33,7 +33,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" loc="494" blast_radius="medium" current_hash="0a293f33460b" review_status="verified">
+<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" loc="509" blast_radius="medium" current_hash="26a80042d6c0" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -47,8 +47,8 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] getAlignmentClasses (line 37) — verified [verified]
-- [fn] renderSectionContent (line 62) — verified [verified]
-- [fn] SectionPagePreview (line 86, exported) — verified [verified]
+- [fn] renderSectionContent (line 65) — verified [verified]
+- [fn] SectionPagePreview (line 89, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -122,6 +122,7 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 - `buildThemeVars` (line 343) emits the same CSS custom properties as `PublicLanding`. Both must be kept in sync with the same `buildThemeVars` call signature.
 - `PreviewNavProvider` is wrapped with `value={onPreviewNavigate ?? null}` (no `isPreview` guard), unlike `PublicLanding` which passes `isPreview ? onPreviewNavigate : null`. This means sub-page preview nav is always wired if the prop is provided.
 - `PublicLanguageProvider` is wired at the root, feeding `usePublicLanguageCode()` for UI-chrome translation (e.g. pricing "Most Popular" badge, period labels) in all descendant section components.
+- Per-page `hide_nav` / `hide_footer` (campaign landings) come from the `metadata` anchor's `content` bag (`mainSection.content`), honored only when `anchorIsMetadata`; they gate the `<NavigationHeader>` / `<FooterSection>` render. Must mirror `src/pages/SectionPage.tsx`. PublicLanding is exempt (Main is a virtual node with no metadata section).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

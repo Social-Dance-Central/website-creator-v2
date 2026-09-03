@@ -49,6 +49,9 @@ interface SectionPagePreviewProps {
    *  nav links use native anchors instead of the in-iframe click interception. */
   isPreview?: boolean;
   previewLanguage?: string;
+  /** Editor-only: switch the editor's active language when the preview's picker is used, keeping
+   *  the picker and the editor language selector in sync. */
+  onPreviewLanguageChange?: (lang: string) => void;
   onPreviewNavigate?: (path: string | null) => void;
   onBlogNavigate?: (slug: string) => void;
   onSectionClick?: (sectionId: string) => void;
@@ -88,6 +91,7 @@ export function SectionPagePreview({
   slug,
   isPreview = false,
   previewLanguage,
+  onPreviewLanguageChange,
   onPreviewNavigate,
   onBlogNavigate,
   onSectionClick,
@@ -107,12 +111,14 @@ export function SectionPagePreview({
   const colors = useEffectiveColors(page ?? {});
 
   // Show the language picker in the editor preview too (navbar + floating were previously
-  // invisible here), so a user can see exactly what publishes. See language-switcher-slots.
+  // invisible here), so a user can see exactly what publishes. In preview the picker drives the
+  // EDITOR's language (onPreviewLanguageChange) so it stays in sync with the editor's language
+  // selector. See language-switcher-slots.
   const langSlots = buildLanguageSwitcherSlots({
     page: page ?? {},
     enabledLanguages,
-    currentLanguage,
-    onLanguageChange: setLanguage,
+    currentLanguage: previewLanguage ?? currentLanguage,
+    onLanguageChange: onPreviewLanguageChange ?? setLanguage,
     colors: {
       navText: toCSS(colors.navText),
       nav: toCSS(colors.nav),
@@ -284,6 +290,11 @@ export function SectionPagePreview({
   // A "metadata" page-node anchor renders nothing; drop it from the body and emit a
   // lightweight page <h1> from its label (metadataHeader below), mirroring SectionPage.
   const anchorIsMetadata = mainSection.type === "metadata";
+  // Per-page overrides live in the metadata page-node's content bag. Campaign
+  // landings can hide the shared nav header / footer on this page only.
+  const nodeContent = mainSection.content as { hide_nav?: boolean; hide_footer?: boolean };
+  const hideNav = anchorIsMetadata && nodeContent.hide_nav === true;
+  const hideFooter = anchorIsMetadata && nodeContent.hide_footer === true;
   const allSections = anchorIsMetadata ? [...childSections] : [mainSection, ...childSections];
   const elements: React.ReactNode[] = [];
   // Editor-only: inserting in a sub-page gap must link the new section as a
@@ -387,17 +398,19 @@ export function SectionPagePreview({
         fontFamily: `'${styleSettings.fontBody}', system-ui, sans-serif`,
       } as React.CSSProperties}
     >
-      <NavigationHeader
-        logo={colors.logo}
-        logoAlt={page.logo_alt}
-        sections={allVisibleSections}
-        backgroundColor={toCSS(colors.nav)}
-        textColor={toCSS(colors.navText)}
-        primaryColor={toCSS(colors.primary)}
-        {...(langSlots.navbarProps ?? {})}
-        isPreview={isPreview}
-        onPreviewNavigate={onPreviewNavigate}
-      />
+      {!hideNav && (
+        <NavigationHeader
+          logo={colors.logo}
+          logoAlt={page.logo_alt}
+          sections={allVisibleSections}
+          backgroundColor={toCSS(colors.nav)}
+          textColor={toCSS(colors.navText)}
+          primaryColor={toCSS(colors.primary)}
+          {...(langSlots.navbarProps ?? {})}
+          isPreview={isPreview}
+          onPreviewNavigate={onPreviewNavigate}
+        />
+      )}
 
       {/* Canonical (SEO) page <h1> for a metadata-anchored sub-page. A metadata node
           is structural-only, so this heading is ALWAYS visually hidden (sr-only); the
@@ -453,6 +466,7 @@ export function SectionPagePreview({
 
       {langSlots.floatingNode}
 
+      {!hideFooter && (
       <FooterSection
         page={page}
         languageSwitcher={langSlots.footerNode}
@@ -466,6 +480,7 @@ export function SectionPagePreview({
         isPreview={isPreview}
         onPreviewNavigate={onPreviewNavigate}
       />
+      )}
 
       {/* Consent UI ships only when a tracker does — no tracker, nothing to consent to — and
           never in the editor preview: no real tracker runs there, and mounting the consent

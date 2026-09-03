@@ -6,7 +6,7 @@
   "path": "src/components/public/PublicLanding.tsx",
   "purpose": "Orchestrate the full public landing page: hero, sorted section list (with card-grid row packing), bottom/floating CTAs, footer, cookie consent, and language switcher.",
   "confidence": "verified",
-  "reviewed_hash": "aed1a1a612e4",
+  "reviewed_hash": "8592b9acbacc",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "verified",
@@ -33,7 +33,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PublicLanding.tsx" language="tsx" loc="550" blast_radius="medium" current_hash="aed1a1a612e4" review_status="verified">
+<file_context path="src/components/public/PublicLanding.tsx" language="tsx" loc="558" blast_radius="medium" current_hash="8592b9acbacc" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -47,8 +47,8 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] getAlignmentClasses (line 43) — verified [verified]
-- [fn] renderContent (line 66) — verified [verified]
-- [fn] PublicLanding (line 90, exported) — verified [verified]
+- [fn] renderContent (line 70) — verified [verified]
+- [fn] PublicLanding (line 94, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 

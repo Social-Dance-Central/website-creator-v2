@@ -6,7 +6,7 @@
   "path": "src/pages/SectionPage.tsx",
   "purpose": "Render a sub-page rooted at a single section (by page_slug), composing child sections, nav, CTAs, footer, and i18n.",
   "confidence": "verified",
-  "reviewed_hash": "057d51be7cf7",
+  "reviewed_hash": "4986589699e8",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "title alignment helper",
@@ -29,7 +29,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/SectionPage.tsx" language="tsx" loc="529" blast_radius="medium" current_hash="057d51be7cf7" review_status="verified">
+<file_context path="src/pages/SectionPage.tsx" language="tsx" loc="538" blast_radius="medium" current_hash="4986589699e8" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -116,6 +116,7 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 - Page resolution queries `sections` on `design->>page_slug` JSONB filter then hydrates via `fetchPage` RPC — not a raw pages_v2 select. This is the only correct way to resolve a sub-page URL to its owning page.
 - `buildThemeVars` must be kept in sync with PublicLanding and SectionPagePreview so CSS variable names don't diverge across the three renderers.
 - In preview mode (`isPreview=true`), a missing section shows an inline message instead of the full NotFound page — do not collapse this distinction.
+- Per-page `hide_nav` / `hide_footer` (campaign landings) are read from the `metadata` page-node anchor's `content` bag (`mainSection.content`) and only honored when the anchor is a metadata node (`anchorIsMetadata`); they gate the `<NavigationHeader>` / `<FooterSection>` render. Mirror any change in SectionPagePreview.tsx. PublicLanding.tsx is intentionally EXEMPT: the Main/home page is a virtual node with no metadata section, so these flags do not apply there.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

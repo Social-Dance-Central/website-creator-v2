@@ -6,7 +6,7 @@
   "path": "src/schemas/__tests__/section-content.test.ts",
   "purpose": "",
   "confidence": "heuristic",
-  "reviewed_hash": "8199703f06d6",
+  "reviewed_hash": "59e16ff0551d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/__tests__/section-content.test.ts" language="ts" loc="27" blast_radius="low" current_hash="8199703f06d6" review_status="verified" template="light">
+<file_context path="src/schemas/__tests__/section-content.test.ts" language="ts" loc="50" blast_radius="low" current_hash="59e16ff0551d" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

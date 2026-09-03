@@ -228,6 +228,7 @@ export function LivePreview({
                   slug={previewSlug}
                   isPreview={true}
                   previewLanguage={previewLanguage}
+                  onPreviewLanguageChange={setPreviewLanguage}
                   onPreviewNavigate={setPreviewSlug}
                   onSectionClick={onSectionClick ? handleSectionClick : undefined}
                   onAddSectionAfter={onAddSectionAfter}
@@ -239,6 +240,7 @@ export function LivePreview({
                   page={page}
                   isPreview={true}
                   previewLanguage={previewLanguage}
+                  onPreviewLanguageChange={setPreviewLanguage}
                   onPreviewNavigate={setPreviewSlug}
                   onSectionClick={onSectionClick ? handleSectionClick : undefined}
                   onAddSectionAfter={onAddSectionAfter}
