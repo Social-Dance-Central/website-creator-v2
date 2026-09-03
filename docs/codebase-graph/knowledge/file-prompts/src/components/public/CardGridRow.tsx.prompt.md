@@ -6,7 +6,7 @@
   "path": "src/components/public/CardGridRow.tsx",
   "purpose": "Render a responsive row of card-layout sections, switching between CSS grid and flex layout based on whether any card uses a wide span, with optional editor resize handles.",
   "confidence": "verified",
-  "reviewed_hash": "975520d7fb21",
+  "reviewed_hash": "4b46da727368",
   "symbols": {
     "CardGridRow": {
       "purpose": "Public component that lays out N card sections in a responsive row and wires CardSpanHandle for editor preview resize.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CardGridRow.tsx" language="tsx" loc="197" blast_radius="medium" current_hash="975520d7fb21" review_status="verified">
+<file_context path="src/components/public/CardGridRow.tsx" language="tsx" loc="229" blast_radius="medium" current_hash="4b46da727368" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -50,6 +50,7 @@ Layout strategy: rows with no span-2 cards use the legacy "flex flex-col sm:flex
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/CardSpanHandle.tsx::CardSpanHandle (calls, medium)
 - -> src/components/public/SectionDivider.tsx::SectionDivider (calls, medium)
+- -> src/components/public/SectionWrapper.tsx::getBackgroundStyle (calls, medium)
 - -> src/components/public/SectionWrapper.tsx::SectionWrapper (calls, medium)
 - -> src/components/shared/RichTextContent.tsx::RichTextContent (calls, medium)
 - -> src/components/shared/SafeHtml.tsx::SafeHtml (calls, medium)
@@ -96,6 +97,7 @@ Layout strategy: rows with no span-2 cards use the legacy "flex flex-col sm:flex
 - Draft span is local state for live feedback only; it is never persisted. onCardSpanChange is called only when the committed span differs from the stored baseSpan.
 - The divider is rendered using the last section in the row (lastSection) so that the row's bottom divider is always controlled by the last card's settings.
 - effectiveCols passed to renderSection = Math.max(1, Math.round(columns / span)) so a span-2 card in a 4-col row acts like a 2-col card for content layout purposes.
+- Shared line background band: the row draws ONE full-bleed background layer behind all cards (an `aria-hidden absolute inset-0` div under a `relative z-[1]` container), sourced from the FIRST non-spacer section's line background (`getBackgroundStyle`, imported from SectionWrapper). This is the shared source of truth the editor's "Background (line)" control also reads/writes via the row's first card, so edits from any card apply to the whole row. No band renders when the first card's `background_type` is default/absent (preserves the pre-band look). Each card's own `card_background_*` is passed through to its SectionWrapper for the card fill.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

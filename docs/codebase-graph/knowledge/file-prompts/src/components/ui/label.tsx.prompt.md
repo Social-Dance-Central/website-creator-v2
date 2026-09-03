@@ -85,7 +85,7 @@ Render a styled <label> that inherits disabled state from a parent group and fro
 - <- src/components/editor/section-editors/ScriptEditor.tsx::ScriptEditor (calls, medium)
 - <- src/components/editor/section-editors/ShortcodeEditor.tsx::ShortcodeEditor (calls, medium)
 - <- src/components/editor/section-editors/TestimonialsEditor.tsx::TestimonialsEditor (calls, medium)
-- …and 57 more — query the graph parts for the full list
+- …and 59 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

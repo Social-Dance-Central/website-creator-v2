@@ -7,7 +7,7 @@
  * exact section `type` strings (see `src/constants/section-types.ts`).
  */
 
-import type { SectionLayout } from "@/types";
+import type { Section, SectionLayout } from "@/types";
 
 /**
  * Card-grid layouts render N equal-width cards side-by-side in one row.
@@ -109,6 +109,47 @@ export const ALLOWED_LAYOUTS: Record<string, readonly SectionLayout[]> = {
 /** True for the borderless, contentless spacer card used for grid alignment. */
 export function isSpacerSection(type: string): boolean {
   return type === "empty";
+}
+
+/**
+ * Returns the ids of every card that shares one card-grid *row* (line) with the
+ * given section, in visual order. Mirrors the renderers' row-packing: it walks
+ * the consecutive same-layout run and packs cards into rows of `cols` span-units
+ * (a wide card takes 2), then returns the row containing `sectionId`. For a
+ * non-card-grid section it returns just `[sectionId]`. The editor uses this so a
+ * line's shared "Background" can be read/written via its first card.
+ */
+export function getLineSectionIds(sections: Section[], sectionId: string): string[] {
+  const target = sections.find((s) => s.id === sectionId);
+  if (!target) return [sectionId];
+  const cols = getCardGridColumns(target.layout);
+  if (!cols) return [sectionId];
+
+  const sorted = [...sections].sort((a, b) => a.sort_order - b.sort_order);
+  const targetIdx = sorted.findIndex((s) => s.id === sectionId);
+  if (targetIdx < 0) return [sectionId];
+
+  // Rewind to the start of the consecutive same-layout run.
+  let runStart = targetIdx;
+  while (runStart - 1 >= 0 && sorted[runStart - 1]?.layout === target.layout) runStart--;
+
+  // Pack the run into rows of `cols` span-units; return the row with the target.
+  let i = runStart;
+  while (i < sorted.length && sorted[i]?.layout === target.layout) {
+    const row: string[] = [];
+    let units = 0;
+    while (i < sorted.length && sorted[i]?.layout === target.layout) {
+      const s = sorted[i];
+      if (!s) break;
+      const span = getCardSpan(s.card_span, cols);
+      if (units + span > cols && row.length > 0) break;
+      row.push(s.id);
+      units += span;
+      i++;
+    }
+    if (row.includes(sectionId)) return row;
+  }
+  return [sectionId];
 }
 
 /**
