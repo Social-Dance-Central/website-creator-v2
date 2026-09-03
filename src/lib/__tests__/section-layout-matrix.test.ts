@@ -10,7 +10,13 @@ import {
   isSpacerSection,
   getDefaultLayout,
   CARD_GRID_COLUMNS,
+  getLineSectionIds,
 } from "@/lib/section-layout-matrix";
+import type { Section } from "@/types";
+
+function sec(id: string, layout: string, sort_order: number, card_span?: 1 | 2): Section {
+  return { id, type: "about", layout, sort_order, card_span } as unknown as Section;
+}
 
 describe("card-grid layout helpers", () => {
   it("maps each card-grid layout to its cards-per-row", () => {
@@ -149,6 +155,47 @@ describe("isLayoutAllowed — unknown section type", () => {
 describe("getAllowedLayouts — unknown section type", () => {
   it("returns ALL_LAYOUTS for an unknown section type", () => {
     expect(getAllowedLayouts("unknown_type")).toEqual(ALL_LAYOUTS);
+  });
+});
+
+describe("getLineSectionIds", () => {
+  it("returns just the section for a non-card-grid layout", () => {
+    const sections = [sec("a", "card", 0), sec("b", "full-width", 1)];
+    expect(getLineSectionIds(sections, "a")).toEqual(["a"]);
+    expect(getLineSectionIds(sections, "b")).toEqual(["b"]);
+  });
+
+  it("groups a full 2-up row", () => {
+    const sections = [sec("a", "card-half", 0), sec("b", "card-half", 1)];
+    expect(getLineSectionIds(sections, "a")).toEqual(["a", "b"]);
+    expect(getLineSectionIds(sections, "b")).toEqual(["a", "b"]);
+  });
+
+  it("splits a run of 4 card-half sections into two rows of 2", () => {
+    const sections = [
+      sec("a", "card-half", 0),
+      sec("b", "card-half", 1),
+      sec("c", "card-half", 2),
+      sec("d", "card-half", 3),
+    ];
+    expect(getLineSectionIds(sections, "c")).toEqual(["c", "d"]);
+    expect(getLineSectionIds(sections, "b")).toEqual(["a", "b"]);
+  });
+
+  it("honors a wide (span-2) card when packing a 3-up row", () => {
+    // span-2 'a' takes 2 of 3 slots, 'b' fills the 3rd → row [a,b]; 'c' starts a new row.
+    const sections = [
+      sec("a", "card-third", 0, 2),
+      sec("b", "card-third", 1),
+      sec("c", "card-third", 2),
+    ];
+    expect(getLineSectionIds(sections, "a")).toEqual(["a", "b"]);
+    expect(getLineSectionIds(sections, "c")).toEqual(["c"]);
+  });
+
+  it("uses sort_order, not array order, to group", () => {
+    const sections = [sec("b", "card-half", 1), sec("a", "card-half", 0)];
+    expect(getLineSectionIds(sections, "b")).toEqual(["a", "b"]);
   });
 });
 

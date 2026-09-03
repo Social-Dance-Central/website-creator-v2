@@ -6,6 +6,7 @@
 import { parseSection } from "@/schemas/section";
 import type { Section } from "@/types";
 import { isV1Export, convertV1Export, type RawSection } from "@/lib/v1-import";
+import { migrateAppSectionCardBackground } from "@/lib/card-background-migration";
 
 export interface SectionExportPayload {
   version: 1;
@@ -176,6 +177,13 @@ export function finalizeSectionsWithIdMap(
     throw new Error(`Import failed — ${String(errors.length)} invalid section(s): ${errors.join("; ")}`);
   }
 
-  // Re-index sort_order on the validated sections (by emission order).
-  return { sections: results.map((s, i) => ({ ...s, sort_order: i })), idMap };
+  // Re-index sort_order on the validated sections (by emission order) and migrate
+  // any pre-split card-grid backgrounds into the card slot so imported/re-imported
+  // pages keep the original look.
+  return {
+    sections: results.map((s, i) =>
+      migrateAppSectionCardBackground({ ...s, sort_order: i }),
+    ),
+    idMap,
+  };
 }

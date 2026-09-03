@@ -6,7 +6,7 @@
   "path": "server/shared/page-adapter.ts",
   "purpose": "Transform raw Supabase DB rows (RpcFullPage shape) into app Page/Section plain objects, serving as the single shared adapter for both the editor and the export worker.",
   "confidence": "verified",
-  "reviewed_hash": "90450bb77bfa",
+  "reviewed_hash": "ef42cbda3099",
   "symbols": {
     "DbSection": {
       "purpose": "Raw DB section row shape as returned by Supabase.",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-adapter.ts" language="ts" loc="388" blast_radius="high" current_hash="90450bb77bfa" review_status="verified">
+<file_context path="server/shared/page-adapter.ts" language="ts" loc="444" blast_radius="high" current_hash="ef42cbda3099" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -64,8 +64,8 @@ This file is intentionally loosely typed (returns `Record<string, unknown>`) so 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] dbSectionToApp (line 108, exported) — Convert a DbSection row to a flat app Section plain object, resolving bg_type/bg_value into typed background fields. [verified]
-- [fn] rpcResponseToAppPage (line 189, exported) — Convert a full RpcFullPage response to a flat app Page plain object including all hero, settings, color, and CTA fields. [verified]
+- [fn] dbSectionToApp (line 112, exported) — Convert a DbSection row to a flat app Section plain object, resolving bg_type/bg_value into typed background fields. [verified]
+- [fn] rpcResponseToAppPage (line 245, exported) — Convert a full RpcFullPage response to a flat app Page plain object including all hero, settings, color, and CTA fields. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -96,6 +96,7 @@ This file is intentionally loosely typed (returns `Record<string, unknown>`) so 
 <!-- SEMANTIC:BEGIN invariants -->
 - Single implementation rule: there must be exactly one `dbSectionToApp` and one `rpcResponseToAppPage` in the repo. The editor's `src/lib/supabase/adapters.ts` re-exports them with typed wrappers; it must not reimplement the mapping logic.
 - `dbSectionToApp` resolves `bg_type`/`bg_value` into typed `background_color`/`background_image`/`background_video` fields. `bg_type === "default"` maps `background_type` to `undefined` (omitted from output). Both `"solid"` and `"gradient"` set `background_color` from `bg_value`.
+- Card-background migration (idempotent, read-time): for card-grid layouts (`CARD_GRID_LAYOUTS`) that still have a real `background_*` and no `card_background_type`, the section (line) background is MOVED into the `card_background_*` slot and the line background is reset to default. This preserves the historical look (in-line backgrounds used to paint the card) with zero manual editing, and only fires until the page is next saved. Card background lives entirely in the `design` jsonb (`card_background_type/color`, `card_gradient_start/end`, `card_background_image/video`, `card_overlay_opacity`); the line background stays in `bg_type`/`bg_value` + `gradient_start/end`/`overlay_opacity`. Single-`card` and `full-width` layouts are never migrated.
 - `undefined` values are stripped from the output objects via `Object.fromEntries(Object.entries(...).filter(...))` — no `delete` calls. This keeps downstream Zod validators from seeing extra `undefined` keys.
 - Color token keys are spread from `COLOR_DB_KEYS` (imported from `server/shared/color-tokens.ts`) — adding a new color token requires updating that shared registry, not this file directly.
 - The module uses `.js` extension on the `color-tokens` import (`COLOR_DB_KEYS from "./color-tokens.js"`) for compatibility with the server tsc ESM build.

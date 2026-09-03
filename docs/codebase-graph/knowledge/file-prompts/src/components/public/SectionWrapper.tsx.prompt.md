@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionWrapper.tsx",
   "purpose": "Render each page section's background, card chrome, entrance animation, divider, and preview edit button based on layout type and per-section effect/background config.",
   "confidence": "verified",
-  "reviewed_hash": "807318608b42",
+  "reviewed_hash": "63ebb75e576b",
   "symbols": {
     "getBackgroundStyle": {
       "purpose": "verified",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionWrapper.tsx" language="tsx" loc="322" blast_radius="medium" current_hash="807318608b42" review_status="verified">
+<file_context path="src/components/public/SectionWrapper.tsx" language="tsx" loc="406" blast_radius="medium" current_hash="63ebb75e576b" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,9 +39,10 @@ Render each page section's background, card chrome, entrance animation, divider,
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getBackgroundStyle (line 66, exported) — verified [verified]
-- [fn] resolveEffectShadow (line 104) — verified [verified]
-- [fn] SectionWrapper (line 120, exported) — verified [verified]
+- [fn] getBackgroundStyle (line 75, exported) — verified [verified]
+- [fn] getCardFillStyle (line 121, exported) — Resolve the card box's background CSS from its own card-background config, independent of the section/line background. [docstring]
+- [fn] resolveEffectShadow (line 157) — verified [verified]
+- [fn] SectionWrapper (line 173, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -88,8 +89,9 @@ Render each page section's background, card chrome, entrance animation, divider,
 - Per-section background/effect system: `getBackgroundStyle` computes inline CSS for solid/gradient/image types and is exported for direct use in tests. The gradient branch tests the raw stop value (not `toCSS()` output) before falling back to `var(--primary)` / `var(--gradient-end)` — using `toCSS(x) || fallback` would silently emit "transparent" and never reach the fallback.
 - Card effect system: `resolveEffectShadow` handles shadow-* variants by returning explicit `box-shadow` strings; glow-* variants return `undefined` and are handled purely by CSS class (`card-glow-{intensity}`). The `--glow-color` CSS variable is set inline from `glowColor ?? primaryColor` so the CSS keyframe animation picks it up.
 - `cardEffectStyle` and the base Card `shadow-card` token are separate systems. This file owns the per-section effect; the base Card component owns its own shadow token.
-- Card-grid layouts (`isCardGridLayout` guard, lines 209–252) use `gridSpanClass ?? CARD_GRID_WIDTH_CLASS[layout]` for sizing; the parent CSS grid owns track placement. Non-grid layouts use a full `<section>` element with optional inner `card` div.
-- Video background: `useVideoFallback` latches a per-URL failed flag; when failed, the component falls back to the gradient background. For card-grid the video element is suppressed when `isBorderless`.
+- Card-grid layouts (`isCardGridLayout` guard) use `gridSpanClass ?? CARD_GRID_WIDTH_CLASS[layout]` for sizing; the parent CSS grid owns track placement. Non-grid layouts use a full `<section>` element with optional inner `card` div.
+- Card fill vs. section/line background are SEPARATE surfaces. The card box background is computed by `getCardFillStyle` from the `card*`/`cardBackground*` props (default→theme `${cardColor}f0`/`color-mix(--card)`, "transparent"→see-through, solid/gradient/image→`getBackgroundStyle`, video→transparent + `cardVideoEl`). The section (`background*`) props are the band BEHIND the card: for `card`/`full-width` they paint the `<section>`; for card-grid the band is drawn by CardGridRow and is NEVER applied to the card box here (the old `...bgStyle` spread on the grid card was removed).
+- Video background: `useVideoFallback` latches a per-URL failed flag. Section video (`backgroundVideo`) plays behind the `<section>` for non-grid; card video (`cardBackgroundVideo`, `cardBackgroundType==="video"`) plays inside the card box via `cardVideoEl`. Both suppressed when `isBorderless`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -97,7 +99,7 @@ Render each page section's background, card chrome, entrance animation, divider,
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Lines 79–101 (`getBackgroundStyle` gradient branch): the fallback logic tests raw stop values, NOT `toCSS()` output. Switching to `toCSS(x) || fallback` re-introduces the black-gradient regression (see comment in source and test in `getBackgroundStyle.test.ts`).
 - Lines 104–118 (`resolveEffectShadow`): glow variants must return `undefined` (not a string) so that the `effectShadow` conditional at line 241/289 suppresses the `boxShadow` inline style and lets the CSS class handle it.
-- Lines 228–244 (card-grid inline style): `backgroundType === "video"` forces `backgroundColor: "transparent"` on the card div so the `<FallbackVideo>` behind it is visible. Removing this makes the card opaque over video.
+- Card-grid inline style: the card box background comes ONLY from `getCardFillStyle` (card background). Do NOT re-add the section `bgStyle` spread onto the grid card — that would paint the line background on the card and re-conflate the two surfaces the card/line split fixed. The pre-split migration in `page-adapter.ts` relies on this: existing in-line backgrounds are moved to `card_background_*`, so the card must render from the card slot.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

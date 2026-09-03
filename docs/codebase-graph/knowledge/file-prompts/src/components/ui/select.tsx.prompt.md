@@ -114,6 +114,7 @@ Wrap @base-ui/react/select primitives into a fully styled dropdown with position
 - <- src/components/editor/section-editors/LinksEditor.tsx::LinksEditor (calls, medium)
 - <- src/components/editor/section-editors/PricingEditor.tsx::PricingEditor (calls, medium)
 - <- src/components/editor/section-editors/VideoEditor.tsx::VideoEditor (calls, medium)
+- <- src/components/editor/shared/CardBackgroundEditor.tsx::CardBackgroundEditor (calls, medium)
 - <- src/components/editor/shared/NavigationModeSelector.tsx::NavigationModeSelector (calls, medium)
 - <- src/components/editor/shared/SectionBackgroundEditor.tsx::SectionBackgroundEditor (calls, medium)
 - <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
@@ -128,8 +129,7 @@ Wrap @base-ui/react/select primitives into a fully styled dropdown with position
 - <- src/components/editor/panels/LanguageSwitcherAppearance.tsx (imports, medium)
 - <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
-- <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
-- …and 14 more — query the graph parts for the full list
+- …and 16 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

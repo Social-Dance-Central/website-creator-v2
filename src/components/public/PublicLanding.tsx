@@ -185,6 +185,13 @@ export function PublicLanding({
         backgroundImage={section.background_image}
         backgroundVideo={section.background_video}
         overlayOpacity={section.overlay_opacity ?? 50}
+        cardBackgroundType={section.card_background_type}
+        cardBackgroundColor={section.card_background_color}
+        cardGradientStart={section.card_gradient_start}
+        cardGradientEnd={section.card_gradient_end}
+        cardBackgroundImage={section.card_background_image}
+        cardBackgroundVideo={section.card_background_video}
+        cardOverlayOpacity={section.card_overlay_opacity ?? 50}
         primaryColor={toCSS(colors.primary)}
         cardColor={toCSS(colors.cardBg)}
         textColor={toCSS(colors.text)}

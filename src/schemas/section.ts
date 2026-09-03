@@ -63,6 +63,15 @@ export const sectionLayoutSchema = z.enum([
   "full-width",
 ]);
 export const backgroundTypeSchema = z.enum(["default", "solid", "gradient", "image", "video"]);
+// Card background adds "transparent" (see-through card box); "default" = theme card color.
+export const cardBackgroundTypeSchema = z.enum([
+  "default",
+  "transparent",
+  "solid",
+  "gradient",
+  "image",
+  "video",
+]);
 export const navigationModeSchema = z.enum(["menu", "submenu", "page", "hidden"]);
 
 const baseSectionFields = {
@@ -82,6 +91,8 @@ const baseSectionFields = {
   subtitle_color: z.string().optional(),
   show_title: z.boolean().optional(),
   show_subtitle: z.boolean().optional(),
+  // Section (line) background — for card-grid rows this is the band BEHIND the
+  // cards; for `card` it's the strip behind the card; for `full-width` the strip.
   background_type: backgroundTypeSchema.optional(),
   background_color: z.string().optional(),
   gradient_start: z.string().optional(),
@@ -89,6 +100,16 @@ const baseSectionFields = {
   background_image: z.string().optional(),
   background_video: z.string().optional(),
   overlay_opacity: z.number().optional(),
+  // Card background — paints the card box only (independent of the section/line
+  // background above). "default" = theme card color; "transparent" = see-through.
+  // Stored in the section `design` jsonb (see adapters). Ignored for full-width.
+  card_background_type: cardBackgroundTypeSchema.optional(),
+  card_background_color: z.string().optional(),
+  card_gradient_start: z.string().optional(),
+  card_gradient_end: z.string().optional(),
+  card_background_image: z.string().optional(),
+  card_background_video: z.string().optional(),
+  card_overlay_opacity: z.number().optional(),
   navigation_mode: navigationModeSchema.optional(),
   parent_section_id: z.string().optional(),
   page_slug: z.string().optional(),

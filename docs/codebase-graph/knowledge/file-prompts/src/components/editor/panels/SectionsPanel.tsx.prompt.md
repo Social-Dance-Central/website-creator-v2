@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/SectionsPanel.tsx",
   "purpose": "Render the editor's Sections tab: drag-and-drop sortable section list with per-section inline editor, visibility toggle, type/layout selectors, Import JSON, and Export JSON.",
   "confidence": "verified",
-  "reviewed_hash": "7ce35bb4e4c6",
+  "reviewed_hash": "7910c917509e",
   "symbols": {
     "SectionsPanel": {
       "purpose": "Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" loc="1222" blast_radius="medium" current_hash="7ce35bb4e4c6" review_status="verified">
+<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" loc="1290" blast_radius="medium" current_hash="7910c917509e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -36,19 +36,19 @@ Known god-file (improvement-plan C1). SortableSectionCard is the inner workhorse
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SectionTile (line 134) — (purpose not filled) [heuristic]
-- [fn] SectionRow (line 156) — (purpose not filled) [heuristic]
-- [fn] MenuItem (line 259) — (purpose not filled) [heuristic]
-- [fn] moveTo (line 285) — (purpose not filled) [heuristic]
-- [fn] DetailView (line 307) — (purpose not filled) [heuristic]
-- [fn] AccordionCard (line 730) — (purpose not filled) [heuristic]
-- [fn] FieldLabel (line 762) — (purpose not filled) [heuristic]
-- [fn] Segmented (line 766) — (purpose not filled) [heuristic]
-- [fn] navSummary (line 799) — (purpose not filled) [heuristic]
-- [fn] NavigationAssign (line 809) — (purpose not filled) [heuristic]
-- [fn] buildGroups (line 896) — (purpose not filled) [heuristic]
-- [fn] sectionPageSlug (line 925) — (purpose not filled) [heuristic]
-- [fn] SectionsPanel (line 939, exported) — Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list. [verified]
+- [fn] SectionTile (line 139) — (purpose not filled) [heuristic]
+- [fn] SectionRow (line 161) — (purpose not filled) [heuristic]
+- [fn] MenuItem (line 264) — (purpose not filled) [heuristic]
+- [fn] moveTo (line 290) — (purpose not filled) [heuristic]
+- [fn] DetailView (line 312) — (purpose not filled) [heuristic]
+- [fn] AccordionCard (line 798) — (purpose not filled) [heuristic]
+- [fn] FieldLabel (line 830) — (purpose not filled) [heuristic]
+- [fn] Segmented (line 834) — (purpose not filled) [heuristic]
+- [fn] navSummary (line 867) — (purpose not filled) [heuristic]
+- [fn] NavigationAssign (line 877) — (purpose not filled) [heuristic]
+- [fn] buildGroups (line 964) — (purpose not filled) [heuristic]
+- [fn] sectionPageSlug (line 993) — (purpose not filled) [heuristic]
+- [fn] SectionsPanel (line 1007, exported) — Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -60,6 +60,7 @@ Known god-file (improvement-plan C1). SortableSectionCard is the inner workhorse
 - -> src/components/editor/panels/sectionVisual.ts::getCategoryTileStyle (calls, medium)
 - -> src/components/editor/panels/sectionVisual.ts::getSectionCategory (calls, medium)
 - -> src/components/editor/section-editors/SectionEditorRegistry.tsx::SectionEditorRegistry (calls, medium)
+- -> src/components/editor/shared/CardBackgroundEditor.tsx::CardBackgroundEditor (calls, medium)
 - -> src/components/editor/shared/ColorPickerPopover.tsx::ColorPickerPopover (calls, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
 - -> src/components/editor/shared/SectionBackgroundEditor.tsx::SectionBackgroundEditor (calls, medium)
@@ -93,8 +94,7 @@ Known god-file (improvement-plan C1). SortableSectionCard is the inner workhorse
 - -> src/lib/page-nodes.ts::groupContentByPage (calls, medium)
 - -> src/lib/page-nodes.ts::isPageNodeSection (calls, medium)
 - -> src/lib/page-nodes.ts::pageNodeKind (calls, medium)
-- -> src/lib/public/LanguageFlag.tsx::LanguageFlag (calls, medium)
-- …and 33 more — query the graph parts for the full list
+- …and 37 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
