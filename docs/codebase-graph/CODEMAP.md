@@ -261,7 +261,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/editor/__tests__/
 
-- AddSectionDialog.test.tsx 🧪 — 98 LOC — (no exports)
+- AddSectionDialog.test.tsx 🧪 — 103 LOC — (no exports)
 - BackupIndicator.test.tsx 🧪 — 62 LOC — (no exports)
 - BackupRecoveryDialog.test.tsx 🧪 — 163 LOC — (no exports)
 - EditorLayout.test.tsx 🧪 — 329 LOC — (no exports)
@@ -626,7 +626,11 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - index.ts — 7 LOC — * from ./section-types, * from ./hero-layouts, * from ./navigation, * from ./colors, * from ./limits, * from ./defaults
 - limits.ts — 14 LOC — MAX_HISTORY, MAX_SECTIONS, MAX_BACKUPS_PER_PAGE, MAX_FILE_UPLOAD_SIZE, MAX_IMAGE_UPLOAD_SIZE, MAX_VIDEO_UPLOAD_SIZE, MAX_BLOG_POSTS, BACKUP_DEBOUNCE_MS, SAVE_DEBOUNCE_MS, BACKUP_RECOVERY_THRESHOLD_MS, +3 more
 - navigation.ts — 16 LOC — NAV_MODE, NavModeValue, NAV_MODES
-- section-types.ts — 85 LOC — SECTION_TYPE, SectionTypeValue, SECTION_CATEGORY, SectionTypeConfig, SECTION_TYPES, SECTION_TYPES_BY_CATEGORY
+- section-types.ts — 97 LOC — SECTION_TYPE, SectionTypeValue, SECTION_CATEGORY, SectionTypeConfig, SECTION_TYPES, SECTION_TYPES_BY_CATEGORY
+
+### src/constants/__tests__/
+
+- section-types.test.ts 🧪 — 37 LOC — (no exports)
 
 ### src/contexts/
 
