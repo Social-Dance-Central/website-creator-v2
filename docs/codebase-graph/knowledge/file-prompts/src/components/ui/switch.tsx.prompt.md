@@ -50,7 +50,7 @@ Wrap @base-ui/react Switch primitive with project Tailwind tokens and a sm/defau
 - <- src/components/editor/panels/ContentPanel.tsx::ToggleRow (calls, medium)
 - <- src/components/editor/panels/CTAPanel.tsx::CTAPanel (calls, medium)
 - <- src/components/editor/panels/DesignPanel.tsx::DesignPanel (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::SortableSectionCard (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx (calls, medium)
 - <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
 - <- src/components/editor/section-editors/BlogSectionEditor.tsx::BlogSectionEditor (calls, medium)
 - <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx::EnhancedGalleryEditor (calls, medium)

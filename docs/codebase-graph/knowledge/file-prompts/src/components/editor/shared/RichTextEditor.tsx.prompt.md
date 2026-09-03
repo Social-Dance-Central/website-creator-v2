@@ -71,7 +71,7 @@ Render the tiptap-based rich text editor with full toolbar (formatting, lists, l
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/BlogPostEditor.tsx::BlogPostEditor (calls, medium)
 - <- src/components/editor/panels/ContentPanel.tsx::ContentPanel (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::SortableSectionCard (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx (calls, medium)
 - <- src/components/editor/section-editors/AboutEditor.tsx::AboutEditor (calls, medium)
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx::HeroSectionEditor (calls, medium)
 - <- src/components/editor/section-editors/HighlightsEditor.tsx::HighlightsEditor (calls, medium)

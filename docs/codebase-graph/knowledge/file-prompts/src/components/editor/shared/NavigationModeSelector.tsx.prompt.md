@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/NavigationModeSelector.tsx",
   "purpose": "Render a section-level navigation-mode picker (menu/submenu/page/hidden) with conditional slug input and parent-section selectors.",
   "confidence": "verified",
-  "reviewed_hash": "6c0318755ed3",
+  "reviewed_hash": "407f9800a749",
   "symbols": {
     "NavigationModeSelector": {
       "purpose": "Editor control that lets the user set a section's navigation_mode and its associated parent/slug/hidden fields.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/NavigationModeSelector.tsx" language="tsx" loc="315" blast_radius="medium" current_hash="6c0318755ed3" review_status="verified">
+<file_context path="src/components/editor/shared/NavigationModeSelector.tsx" language="tsx" loc="326" blast_radius="medium" current_hash="407f9800a749" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -40,8 +40,8 @@ Handles four navigation modes: "menu" (scroll-to anchor on main page), "submenu"
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PageSlugInput (line 23) — Internal slug input with reserved-slug validation and lowercase-alphanumeric sanitization. [verified]
-- [fn] NavigationModeSelector (line 71, exported) — Editor control that lets the user set a section's navigation_mode and its associated parent/slug/hidden fields. [verified]
+- [fn] PageSlugInput (line 34) — Internal slug input with reserved-slug validation and lowercase-alphanumeric sanitization. [verified]
+- [fn] NavigationModeSelector (line 82, exported) — Editor control that lets the user set a section's navigation_mode and its associated parent/slug/hidden fields. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -66,7 +66,7 @@ Handles four navigation modes: "menu" (scroll-to anchor on main page), "submenu"
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/SectionsPanel.tsx::SortableSectionCard (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -83,6 +83,7 @@ Handles four navigation modes: "menu" (scroll-to anchor on main page), "submenu"
 - parentCandidates excludes the current section, any section already in submenu mode, and any section whose parent is this section (prevents trivial parent cycles — but does not detect deeper cycles).
 - hiddenParentCandidates requires a page_slug and must be either "page" mode or "hidden" + hidden_location==="page".
 - The slug input sanitizes to lowercase a-z, 0-9, and hyphens on every keystroke; the reserved-slug check runs on every value change via useEffect.
+- `allSections` is typed as the narrow `SectionNavMeta` projection (id/label/navigation_mode/parent_section_id/page_slug/hidden_location), NOT full `Section[]` — SectionsPanel passes an identity-stable metas array so its memoized cards don't re-render on unrelated edits. Reading a field outside the projection requires widening `SectionNavMeta` AND the metas builder + `metaArrayEqual` in SectionsPanel, or candidates will show stale data.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

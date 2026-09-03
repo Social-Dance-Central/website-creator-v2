@@ -53,7 +53,7 @@ Wrap @base-ui/react/input as a styled full-width text field with focus-ring, dis
 - <- src/components/editor/panels/CTAPanel.tsx::TargetInput (calls, medium)
 - <- src/components/editor/panels/FooterInfoEditor.tsx::FooterInfoEditor (calls, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::SortableSectionCard (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx (calls, medium)
 - <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
 - <- src/components/editor/panels/SocialLinksEditor.tsx::SocialLinksEditor (calls, medium)
 - <- src/components/editor/section-editors/AttributesEditor.tsx::AttributesEditor (calls, medium)

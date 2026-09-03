@@ -108,7 +108,7 @@ Wrap @base-ui/react/alert-dialog primitives with project styling, a size variant
 - <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx::LanguageEditor (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::SortableSectionCard (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx (calls, medium)
 - <- src/components/editor/BackupRecoveryDialog.tsx (imports, medium)
 - <- src/components/editor/EditorToolbar.tsx (imports, medium)
 - <- src/components/editor/PageSelector.tsx (imports, medium)

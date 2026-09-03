@@ -6,14 +6,14 @@
   "path": "src/pages/DevEditorPreview.tsx",
   "purpose": "Mount EditorLayout with an in-memory sample page for DEV-only visual inspection of editor chrome without Supabase auth.",
   "confidence": "verified",
-  "reviewed_hash": "70f047477b57",
+  "reviewed_hash": "e5d472c06de8",
   "symbols": {
-    "DevEditorPreview": {
-      "purpose": "default export dev harness component",
+    "buildSamplePage": {
+      "purpose": "Returns SAMPLE_PAGE, or — with ?sections=N — a page of N generated about-sections for large-page editor perf profiling.",
       "confidence": "verified"
     },
-    "SAMPLE_PAGE": {
-      "purpose": "in-memory fixture page",
+    "DevEditorPreview": {
+      "purpose": "default export dev harness component",
       "confidence": "verified"
     }
   },
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" loc="113" blast_radius="medium" current_hash="70f047477b57" review_status="verified">
+<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" loc="140" blast_radius="medium" current_hash="e5d472c06de8" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -37,7 +37,8 @@ Mount EditorLayout with an in-memory sample page for DEV-only visual inspection 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] DevEditorPreview (line 98, exported) — default export dev harness component [verified]
+- [fn] buildSamplePage (line 102) — Returns SAMPLE_PAGE, or — with ?sections=N — a page of N generated about-sections for large-page editor perf profiling. [verified]
+- [fn] DevEditorPreview (line 125, exported) — default export dev harness component [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -71,6 +72,7 @@ Mount EditorLayout with an in-memory sample page for DEV-only visual inspection 
 - The EditorStore is created once per mount via `useRef` guard (storeApiRef.current check) — same pattern as Edit.tsx; the store must never be re-created on re-render.
 - This route is DEV-only: gated by `import.meta.env.DEV` in App.tsx and never reachable in production. Not part of the shipped product.
 - `SAMPLE_PAGE` is cast `as unknown as Page` to satisfy the type without a full Page fixture; keep it representative of real page shape when adding fields.
+- `?sections=N` replaces the sample sections with N generated `about` cards (each with a subtitle so its card mounts the subtitle Tiptap editor) — the local perf harness for large-page editor profiling (e.g. `/dev/editor?sections=250`). It replaces rather than appends because the sample "highlights" section's legacy `layout: "grid"` crashes the Sections panel (`LAYOUT_ICONS` has no entry).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

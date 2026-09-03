@@ -8,7 +8,7 @@
  * Store state seeded directly via createEditorStore() matching the CTAPanel test pattern.
  */
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SectionsPanel } from "../SectionsPanel";
 import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
@@ -35,8 +35,16 @@ vi.mock("@/components/editor/shared/SectionBackgroundEditor", () => ({
   SectionBackgroundEditor: () => <div data-testid="bg-editor" />,
 }));
 
+// Renders once per non-empty card; the per-section render counter backs the
+// memoization guard test ("re-renders only the edited section's card").
+const { navSelectorRenders } = vi.hoisted(() => ({
+  navSelectorRenders: new Map<string, number>(),
+}));
 vi.mock("@/components/editor/shared/NavigationModeSelector", () => ({
-  NavigationModeSelector: () => <div data-testid="nav-selector" />,
+  NavigationModeSelector: ({ section }: { section: Section }) => {
+    navSelectorRenders.set(section.id, (navSelectorRenders.get(section.id) ?? 0) + 1);
+    return <div data-testid="nav-selector" />;
+  },
 }));
 
 vi.mock("@/components/editor/AddSectionDialog", () => ({
@@ -450,6 +458,26 @@ describe("SectionsPanel", () => {
       renderPanel(makePage([makeSection({ type: "about" })]));
       await user.click(screen.getByRole("button", { name: /Edit Content/i }));
       expect(await screen.findByTestId("bg-editor")).toBeInTheDocument();
+    });
+
+    // Perf guard: SortableSectionCard is memoized with identity-stable props so
+    // a store update touching ONE section re-renders only that section's card.
+    // Every non-empty card mounts a live subtitle Tiptap editor even while
+    // collapsed, so re-rendering every card on each keystroke cost
+    // ~667ms/keystroke on a 265-section page. The NavigationModeSelector mock
+    // counts renders per section id; the untouched card's count must not move.
+    it("re-renders only the edited section's card on a content update", () => {
+      const a = makeSection({ type: "about" });
+      const b = makeSection({ type: "about" });
+      const { store } = renderPanel(makePage([a, b]));
+
+      const before = new Map(navSelectorRenders);
+      act(() => {
+        store.getState().updateSectionContent(a.id, { text: "updated" });
+      });
+
+      expect(navSelectorRenders.get(a.id)).toBeGreaterThan(before.get(a.id) ?? 0);
+      expect(navSelectorRenders.get(b.id)).toBe(before.get(b.id));
     });
   });
 

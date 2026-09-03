@@ -95,11 +95,38 @@ const SAMPLE_PAGE = {
   ],
 } as unknown as Page;
 
+// `?sections=N` pads the sample page to N sections (simple `about` cards, each
+// with a subtitle so its card mounts the subtitle Tiptap editor) to reproduce
+// editor-panel performance on large real pages — e.g. the 265-section page
+// where unmemoized section cards cost ~667ms of scripting per keystroke.
+function buildSamplePage(): Page {
+  const requested = Number(new URLSearchParams(window.location.search).get("sections") ?? "0");
+  if (!Number.isFinite(requested) || requested <= 0) return SAMPLE_PAGE;
+  // Generated sections REPLACE the samples: the sample "highlights" section
+  // uses the legacy `layout: "grid"`, which the Sections panel can't render.
+  const generated = Array.from({ length: requested }, (_, i) => ({
+    id: `gen-${String(i + 1)}`,
+    type: "about",
+    label: `Generated section ${String(i + 1)}`,
+    description: `<p>Subtitle for generated section ${String(i + 1)}</p>`,
+    show: true,
+    sort_order: i,
+    layout: "card",
+    content: {
+      title: `Generated ${String(i + 1)}`,
+      text: "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+      alignment: "left",
+    },
+    navigation_mode: "menu",
+  }));
+  return { ...SAMPLE_PAGE, sections: generated } as Page;
+}
+
 export default function DevEditorPreview() {
   const storeApiRef = useRef<EditorStoreApi | null>(null);
   if (!storeApiRef.current) {
     storeApiRef.current = createEditorStore();
-    storeApiRef.current.getState().setPage(SAMPLE_PAGE);
+    storeApiRef.current.getState().setPage(buildSamplePage());
   }
   return (
     <EditorLayout

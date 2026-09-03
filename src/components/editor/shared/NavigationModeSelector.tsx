@@ -12,9 +12,20 @@ import { Navigation, ChevronRight, FileText, EyeOff, AlertCircle } from "lucide-
 import { isReservedSlug } from "@/lib/slug";
 import type { Section } from "@/types";
 
+/**
+ * The subset of fields the selector reads from *other* sections (parent /
+ * hidden-parent candidates). Kept narrow so callers can pass an
+ * identity-stable projection instead of the full sections array — the
+ * SectionsPanel cards rely on this for their React.memo prop stability.
+ */
+export type SectionNavMeta = Pick<
+  Section,
+  "id" | "label" | "navigation_mode" | "parent_section_id" | "page_slug" | "hidden_location"
+>;
+
 export interface NavigationModeSelectorProps {
   section: Section;
-  allSections: Section[];
+  allSections: SectionNavMeta[];
   onUpdate: (updates: Partial<Section>) => void;
 }
 

@@ -48,7 +48,7 @@ Render a language flag as either an inline <img> (when flagImage is set) or an e
 - <- src/components/editor/LivePreview.tsx::LivePreview (calls, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx::LanguageEditor (calls, medium)
 - <- src/components/editor/panels/LanguageSelectorInline.tsx::LanguageSelectorInline (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::SortableSectionCard (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx (calls, medium)
 - <- src/components/public/FloatingLanguageSwitcher.tsx::FloatingLanguageSwitcher (calls, medium)
 - <- src/components/public/navigation/LanguageSwitcher.tsx::LanguageSwitcher (calls, medium)
 - <- src/components/editor/EditorSidebar.tsx (imports, medium)

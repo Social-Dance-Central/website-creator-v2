@@ -293,7 +293,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageSelectorInline.tsx — 105 LOC — LanguageSelectorInline
 - LanguageSwitcherAppearance.tsx — 166 LOC — LanguageSwitcherAppearance
 - MediaMigrationSection.tsx — 279 LOC — MediaMigrationSection
-- SectionsPanel.tsx — 1042 LOC — SectionsPanel
+- SectionsPanel.tsx — 1143 LOC — SectionsPanel
 - sectionTypeIcon.ts — 70 LOC — getSectionTypeIcon, getSectionTypeLabel
 - SEOPanel.tsx — 302 LOC — SEOPanel
 - SettingsPanel.tsx — 23 LOC — SettingsPanel
@@ -326,7 +326,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LinkEditors.a11y.test.tsx 🧪 — 69 LOC — (no exports)
 - MediaMigrationSection.test.tsx 🧪 — 330 LOC — (no exports)
 - SectionsPanel.coverage.test.tsx 🧪 — 487 LOC — (no exports)
-- SectionsPanel.test.tsx 🧪 — 640 LOC — (no exports)
+- SectionsPanel.test.tsx 🧪 — 668 LOC — (no exports)
 - SEOPanel.coverage.test.tsx 🧪 — 241 LOC — (no exports)
 - SEOPanel.test.tsx 🧪 — 196 LOC — (no exports)
 - SocialLinksEditor.test.tsx 🧪 — 157 LOC — (no exports)
@@ -407,7 +407,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - DividerSelector.tsx — 299 LOC — DividerSelector
 - ImageUpload.tsx — 111 LOC — ImageUpload
 - KineticDecor.tsx — 88 LOC — KineticDecorBackground, KineticDecorRow
-- NavigationModeSelector.tsx — 315 LOC — NavigationModeSelectorProps, NavigationModeSelector
+- NavigationModeSelector.tsx — 326 LOC — SectionNavMeta, NavigationModeSelectorProps, NavigationModeSelector
 - PanelSection.tsx — 102 LOC — panelHeadingClass, PanelDivisionHeading, panelDivisionClass, CollapsibleDivision, PanelSection
 - RichTextEditor.tsx — 500 LOC — RichTextEditor
 - SectionBackgroundEditor.tsx — 240 LOC — SectionBackgroundEditor
@@ -777,7 +777,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - AuthCallback.tsx — 41 LOC — AuthCallback
 - Blog.tsx — 152 LOC — Blog
 - BlogPost.tsx — 248 LOC — BlogPost
-- DevEditorPreview.tsx — 113 LOC — DevEditorPreview
+- DevEditorPreview.tsx — 140 LOC — DevEditorPreview
 - Edit.tsx — 165 LOC — Edit
 - Index.tsx — 140 LOC — Index
 - NotFound.tsx — 44 LOC — NotFound

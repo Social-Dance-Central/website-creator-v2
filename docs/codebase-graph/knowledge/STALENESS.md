@@ -23,7 +23,6 @@
 - src/hooks/editor/use-export.ts :: ExportJobResult
 - src/hooks/editor/use-export.ts :: ExportStatus
 - src/hooks/editor/use-export.ts :: IN_PROGRESS_STATUSES
-- src/pages/DevEditorPreview.tsx :: SAMPLE_PAGE
 
 ## edge_overrides that matched no edge
 

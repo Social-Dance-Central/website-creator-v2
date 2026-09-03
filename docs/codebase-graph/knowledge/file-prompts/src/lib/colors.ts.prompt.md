@@ -77,7 +77,7 @@ Convert colors between hex and the `H S% L%` HSL-triple token format used by the
 - <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
 - <- src/components/editor/panels/ContentPanel.tsx::ContentPanel (calls, medium)
 - <- src/components/editor/panels/CTAEffectsEditor.tsx::getButtonPreviewStyle (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::SortableSectionCard (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx (calls, medium)
 - <- src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
 - <- src/components/editor/shared/ColorPickerPopover.tsx::ColorPickerPopover (calls, medium)
 - <- src/components/public/CardGridRow.tsx::CardGridRow (calls, medium)

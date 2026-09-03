@@ -4,7 +4,7 @@
  * toggle, and per-section editor via SectionEditorRegistry.
  */
 
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { memo, useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { toast } from "sonner";
 import { exportSectionsToJson, parseSectionsFromJson } from "@/lib/section-transfer";
 import {
@@ -83,7 +83,7 @@ import { SectionEditorRegistry } from "@/components/editor/section-editors/Secti
 import { SectionBackgroundEditor } from "@/components/editor/shared/SectionBackgroundEditor";
 import { ColorPickerPopover } from "@/components/editor/shared/ColorPickerPopover";
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
-import { NavigationModeSelector } from "@/components/editor/shared/NavigationModeSelector";
+import { NavigationModeSelector, type SectionNavMeta } from "@/components/editor/shared/NavigationModeSelector";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { hslToHex } from "@/lib/colors";
 import { AddSectionDialog } from "@/components/editor/AddSectionDialog";
@@ -93,7 +93,7 @@ import { getAllowedLayouts, isCardGridLayout } from "@/lib/section-layout-matrix
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { getLanguageByCode } from "@/lib/public/languages";
 import { LanguageFlag } from "@/lib/public/LanguageFlag";
-import type { Page, Section, SectionType } from "@/types";
+import type { EffectiveColors, Page, Section, SectionType, Translation } from "@/types";
 import { useUIStore } from "@/store";
 import type { EditorStoreApi } from "@/store";
 
@@ -118,29 +118,84 @@ const LAYOUT_LABELS: Record<string, string> = {
 // "main" can't collide with the built-in filter sentinels of the same name.
 const PAGE_FILTER_PREFIX = "page:";
 
+// Must be a stable reference: dnd-kit's useSensor memoizes on the options
+// object's identity, so an inline literal would rebuild the sensors array on
+// every render — that churns DndContext's InternalContext value and re-renders
+// every sortable card, defeating SortableSectionCard's React.memo.
+const POINTER_SENSOR_OPTIONS = { activationConstraint: { distance: 5 } };
+
 interface SectionsPanelProps {
   storeApi: EditorStoreApi;
   pageId: string;
 }
 
+// ── Identity-stable derived values ─────────────────────────────────────────
+// Every store update replaces `page` (and its `sections` array), so anything
+// derived from them gets a fresh identity on every keystroke even when its
+// contents are unchanged. These helpers reuse the previous reference while the
+// contents are equivalent, so derived values can be passed to the memoized
+// cards without defeating React.memo's shallow prop comparison.
+
+function useStableValue<T>(value: T, isEqual: (a: T, b: T) => boolean): T {
+  const ref = useRef(value);
+  if (ref.current !== value && isEqual(ref.current, value)) {
+    return ref.current;
+  }
+  ref.current = value;
+  return value;
+}
+
+function shallowRecordEqual<T extends object>(a: T, b: T): boolean {
+  const ra = a as Record<string, unknown>;
+  const rb = b as Record<string, unknown>;
+  const keys = Object.keys(ra);
+  if (keys.length !== Object.keys(rb).length) return false;
+  return keys.every((k) => Object.is(ra[k], rb[k]));
+}
+
+const stringArrayEqual = (a: string[], b: string[]): boolean =>
+  a.length === b.length && a.every((v, i) => v === b[i]);
+
+const metaArrayEqual = (a: SectionNavMeta[], b: SectionNavMeta[]): boolean =>
+  a.length === b.length && a.every((m, i) => shallowRecordEqual(m, b[i] as SectionNavMeta));
+
+/** One section's overrides under `page.translations[lang].sections`. */
+type SectionTranslationSlice = NonNullable<Translation["sections"]>[string];
+
 // ── Sortable section card ──────────────────────────────────────────────────
 
 interface SortableSectionCardProps {
   section: Section;
-  page: Page;
+  /** Narrow projection of ALL sections (parent badges, nav-selector candidates,
+   * cross-section pickers). Identity-stable across content-only edits. */
+  sectionMetas: SectionNavMeta[];
+  /** This section's overrides for the active non-default language; undefined on
+   * the default language. Changes identity only when THIS section's translation
+   * changes. */
+  translation: SectionTranslationSlice | undefined;
+  effectiveColors: EffectiveColors;
   storeApi: EditorStoreApi;
   pageId: string;
   visibleSectionIds: string[];
   isExpanded: boolean;
-  onExpandedChange: (open: boolean) => void;
+  onExpandedChange: (id: string, open: boolean) => void;
 }
 
-function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionIds, isExpanded, onExpandedChange }: SortableSectionCardProps) {
+// Memoized so a store update that only touches one section re-renders only that
+// section's card. Every non-empty card mounts a live subtitle Tiptap editor even
+// while collapsed, so an unmemoized list re-renders hundreds of editors on every
+// keystroke on a large page (~667ms/keystroke observed at 265 sections).
+// CONTRACT: every prop must be identity-stable across unrelated store updates.
+// `section` comes straight out of the immer store (untouched sections keep their
+// identity); the derived props are stabilized in SectionsPanel via
+// useStableValue. Do not add a prop rebuilt fresh from `page`/`sections` on each
+// parent render (and do not pass `page` itself) — that silently disables the
+// memo. Event handlers that need the full page read it at event time via
+// `storeApi.getState()`.
+const SortableSectionCard = memo(function SortableSectionCard({ section, sectionMetas, translation, effectiveColors, storeApi, pageId, visibleSectionIds, isExpanded, onExpandedChange }: SortableSectionCardProps) {
   const {
     isDefaultLanguage,
     currentLanguage,
-    getTranslatedSectionContent,
-    getTranslatedSectionField,
     updateSectionTranslation,
     updateSectionField,
   } = useEditorLanguage();
@@ -183,13 +238,15 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
       }
       // Non-default language: fold each field into the nested section translation
       // and persist only the `translations` slice (keeps default content intact).
-      let newPage = page;
+      // The page is read at event time — the card deliberately doesn't receive it.
+      let newPage = storeApi.getState().page;
+      if (!newPage) return;
       for (const [field, value] of Object.entries(updates)) {
         newPage = updateSectionTranslation(newPage, section.id, field, value);
       }
       storeApi.getState().updatePage({ translations: newPage.translations });
     },
-    [isDefaultLanguage, page, section.id, storeApi, updateSectionTranslation],
+    [isDefaultLanguage, section.id, storeApi, updateSectionTranslation],
   );
 
   const handleBackgroundChange = useCallback(
@@ -208,10 +265,12 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
         storeApi.getState().updateSection(section.id, { [field]: value });
         return;
       }
-      const newPage = updateSectionField(page, section.id, field, value);
+      const currentPage = storeApi.getState().page;
+      if (!currentPage) return;
+      const newPage = updateSectionField(currentPage, section.id, field, value);
       storeApi.getState().updatePage({ translations: newPage.translations });
     },
-    [isDefaultLanguage, page, section.id, storeApi, updateSectionField],
+    [isDefaultLanguage, section.id, storeApi, updateSectionField],
   );
 
   const upSection = (updates: Partial<Omit<Section, "type" | "id">>) => {
@@ -221,7 +280,6 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
   // Effective page colors supply the default shown in the title/subtitle pickers
   // (and the fallback used at render time) so an unset color tracks the theme.
   // Tokens may be hex or bare HSL triplets; the native color input needs hex.
-  const effectiveColors = useEffectiveColors(page);
   const toHexDefault = (c: string) => (c.startsWith("#") ? c : hslToHex(c));
 
   // Arrows operate on the visible (filtered) list: first/last disabled state and
@@ -245,19 +303,21 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
   };
 
   // For the editor view, show the active language's content: each known content
-  // field resolved through the translation (with fallback to the default value).
+  // field resolved through the `translation` slice (with fallback to the default
+  // value) — same semantics as EditorLanguageContext's read helpers, applied to
+  // this card's own slice so the card doesn't need the whole page.
   const defaultContent = section.content as Record<string, unknown>;
   const content = isDefaultLanguage
     ? defaultContent
     : Object.fromEntries(
-        Object.keys(defaultContent).map((field) => [
-          field,
-          getTranslatedSectionContent(page, section.id, field),
-        ]),
+        Object.keys(defaultContent).map((field) => {
+          const translated = translation?.content?.[field];
+          return [field, translated !== undefined ? translated : defaultContent[field]];
+        }),
       );
   // Active-language title/subtitle for the inputs (fall back to the default).
-  const displayLabel = getTranslatedSectionField(page, section.id, "label") ?? "";
-  const displayDescription = getTranslatedSectionField(page, section.id, "description") ?? "";
+  const displayLabel = isDefaultLanguage ? section.label : translation?.label ?? section.label;
+  const displayDescription = (isDefaultLanguage ? section.description : translation?.description ?? section.description) ?? "";
   // Background fields live on the section root (see schema + adapters), not in
   // `content`. handleBackgroundChange writes them via updateSection (root), so
   // they must be read from the section root too — otherwise the editor always
@@ -288,12 +348,11 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
     !!section.page_slug;
   const isChildSection = isSubmenuChild || isHiddenOnParent;
 
-  const allSections = page.sections ?? [];
   const submenuParent = isSubmenuChild
-    ? allSections.find((s) => s.id === section.parent_section_id)
+    ? sectionMetas.find((s) => s.id === section.parent_section_id)
     : undefined;
   const hiddenParent = isHiddenOnParent
-    ? allSections.find((s) => s.id === section.hidden_parent_id)
+    ? sectionMetas.find((s) => s.id === section.hidden_parent_id)
     : undefined;
 
   return (
@@ -661,14 +720,14 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
             {!isEmpty && (
               <NavigationModeSelector
                 section={section}
-                allSections={page.sections ?? []}
+                allSections={sectionMetas}
                 onUpdate={upSection}
               />
             )}
 
             {/* Edit Content — a spacer card has none. */}
             {!isEmpty && (
-            <Collapsible open={isExpanded} onOpenChange={onExpandedChange}>
+            <Collapsible open={isExpanded} onOpenChange={(open) => { onExpandedChange(section.id, open); }}>
               <CollapsibleTrigger render={
                 <Button variant="outline" size="sm" className="w-full">
                   <ChevronDown className={cn("h-4 w-4 mr-2 transition-transform", isExpanded && "rotate-180")} />
@@ -676,47 +735,56 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
                 </Button>
               } />
               <CollapsibleContent className="pt-4 space-y-4">
-                <div className={cn(
-                  "flex items-center gap-2 p-2 rounded-lg",
-                  isDefaultLanguage ? "bg-muted/30 border" : "bg-primary/10 border border-primary/20",
-                )}>
-                  <LanguageFlag language={currentLang} />
-                  <span className="text-xs font-medium">Editing in {currentLang?.nativeName}</span>
-                </div>
+                {/* base-ui's Collapsible.Panel already unmounts its children
+                    while closed (keepMounted defaults to false), so this guard
+                    changes nothing in the DOM — it only skips *building* the
+                    heavy JSX below on every render of a collapsed card. The
+                    real per-keystroke win is the React.memo on this card. */}
+                {isExpanded && (
+                  <>
+                    <div className={cn(
+                      "flex items-center gap-2 p-2 rounded-lg",
+                      isDefaultLanguage ? "bg-muted/30 border" : "bg-primary/10 border border-primary/20",
+                    )}>
+                      <LanguageFlag language={currentLang} />
+                      <span className="text-xs font-medium">Editing in {currentLang?.nativeName}</span>
+                    </div>
 
-                <div className="border rounded-lg p-3 sm:p-4 bg-muted/30">
-                  <h4 className="font-semibold mb-4 text-sm">Content</h4>
-                  <SectionEditorRegistry
-                    sectionType={section.type}
-                    sectionId={section.id}
-                    pageId={pageId}
-                    content={content}
-                    onContentChange={handleContentChange}
-                    sections={page.sections?.map((s) => ({ id: s.id, label: s.label }))}
-                  />
-                </div>
+                    <div className="border rounded-lg p-3 sm:p-4 bg-muted/30">
+                      <h4 className="font-semibold mb-4 text-sm">Content</h4>
+                      <SectionEditorRegistry
+                        sectionType={section.type}
+                        sectionId={section.id}
+                        pageId={pageId}
+                        content={content}
+                        onContentChange={handleContentChange}
+                        sections={sectionMetas}
+                      />
+                    </div>
 
-                <Separator />
+                    <Separator />
 
-                <div className="border rounded-lg p-3 sm:p-4 bg-muted/30">
-                  <h4 className="font-semibold mb-4 text-sm">Background</h4>
-                  <SectionBackgroundEditor
-                    backgroundType={bgType}
-                    backgroundColor={section.background_color}
-                    gradientStart={section.gradient_start}
-                    gradientEnd={section.gradient_end}
-                    gradientStartDefault={toHexDefault(effectiveColors.primary)}
-                    gradientEndDefault={toHexDefault(effectiveColors.gradientEnd)}
-                    backgroundImage={section.background_image}
-                    backgroundVideo={section.background_video}
-                    overlayOpacity={section.overlay_opacity}
-                    pageId={pageId}
-                    dividerType={section.divider_type as "none" | "wave" | "slant" | "curve" | "triangle" | "glow" | "shadow" | undefined}
-                    dividerColor={section.divider_color}
-                    dividerIntensity={section.divider_intensity}
-                    onChange={handleBackgroundChange}
-                  />
-                </div>
+                    <div className="border rounded-lg p-3 sm:p-4 bg-muted/30">
+                      <h4 className="font-semibold mb-4 text-sm">Background</h4>
+                      <SectionBackgroundEditor
+                        backgroundType={bgType}
+                        backgroundColor={section.background_color}
+                        gradientStart={section.gradient_start}
+                        gradientEnd={section.gradient_end}
+                        gradientStartDefault={toHexDefault(effectiveColors.primary)}
+                        gradientEndDefault={toHexDefault(effectiveColors.gradientEnd)}
+                        backgroundImage={section.background_image}
+                        backgroundVideo={section.background_video}
+                        overlayOpacity={section.overlay_opacity}
+                        pageId={pageId}
+                        dividerType={section.divider_type as "none" | "wave" | "slant" | "curve" | "triangle" | "glow" | "shadow" | undefined}
+                        dividerColor={section.divider_color}
+                        dividerIntensity={section.divider_intensity}
+                        onChange={handleBackgroundChange}
+                      />
+                    </div>
+                  </>
+                )}
               </CollapsibleContent>
             </Collapsible>
             )}
@@ -725,11 +793,12 @@ function SortableSectionCard({ section, page, storeApi, pageId, visibleSectionId
       </Card>
     </div>
   );
-}
+});
 
 // ── Main SectionsPanel ─────────────────────────────────────────────────────
 
 export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
+  const { isDefaultLanguage, currentLanguage } = useEditorLanguage();
   const [page, setPage] = useState<Page | null>(() => storeApi.getState().page);
   const [sections, setSections] = useState<Section[]>(
     () => storeApi.getState().page?.sections ?? [],
@@ -791,10 +860,42 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
 
   // Visible section ids drive both DnD sorting and the per-card up/down arrows
   // so reordering stays scoped to what the active filter actually shows.
-  const visibleSectionIds = useMemo(
-    () => filteredSections.map((s) => s.id),
-    [filteredSections],
+  // Identity-stabilized (content edits replace the sections array without
+  // changing ids) so it doesn't defeat the cards' React.memo.
+  const visibleSectionIds = useStableValue(
+    useMemo(() => filteredSections.map((s) => s.id), [filteredSections]),
+    stringArrayEqual,
   );
+
+  // Narrow, identity-stable projection of ALL sections handed to every card
+  // (parent badges, nav-selector candidates, cross-section pickers). Only
+  // changes identity when one of the projected fields actually changes.
+  const sectionMetas = useStableValue(
+    useMemo(
+      () =>
+        sections.map((s) => ({
+          id: s.id,
+          label: s.label,
+          navigation_mode: s.navigation_mode,
+          parent_section_id: s.parent_section_id,
+          page_slug: s.page_slug,
+          hidden_location: s.hidden_location,
+        })),
+      [sections],
+    ),
+    metaArrayEqual,
+  );
+
+  // All cards share the same effective colors; compute once here (instead of
+  // once per card) and stabilize so color-neutral edits don't re-render cards.
+  const effectiveColors = useStableValue(useEffectiveColors(page ?? {}), shallowRecordEqual);
+
+  // Active non-default language's per-section translation overrides. Each card
+  // receives only its own slice, whose identity only changes when that
+  // section's translation changes.
+  const langSectionTranslations = isDefaultLanguage
+    ? undefined
+    : page?.translations?.[currentLanguage]?.sections;
 
   // If the page backing the active filter disappears (deleted / mode changed),
   // fall back to "all" so the trigger never shows a stale/blank value.
@@ -873,9 +974,7 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
     return unsub;
   }, [storeApi]);
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-  );
+  const sensors = useSensors(useSensor(PointerSensor, POINTER_SENSOR_OPTIONS));
 
   const handleDragEnd = useCallback(
     (event: DragEndEvent) => {
@@ -1022,12 +1121,14 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
                 <SortableSectionCard
                   key={section.id}
                   section={section}
-                  page={page}
+                  sectionMetas={sectionMetas}
+                  translation={langSectionTranslations?.[section.id]}
+                  effectiveColors={effectiveColors}
                   storeApi={storeApi}
                   pageId={pageId}
                   visibleSectionIds={visibleSectionIds}
                   isExpanded={expandedIds.has(section.id)}
-                  onExpandedChange={(open) => { handleExpandedChange(section.id, open); }}
+                  onExpandedChange={handleExpandedChange}
                 />
               ))}
             </div>

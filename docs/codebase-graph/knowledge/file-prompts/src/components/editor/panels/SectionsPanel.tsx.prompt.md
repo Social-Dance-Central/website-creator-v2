@@ -6,14 +6,26 @@
   "path": "src/components/editor/panels/SectionsPanel.tsx",
   "purpose": "Render the editor's Sections tab: drag-and-drop sortable section list with per-section inline editor, visibility toggle, type/layout selectors, Import JSON, and Export JSON.",
   "confidence": "verified",
-  "reviewed_hash": "87e3e0a2178c",
+  "reviewed_hash": "297b83b88a0f",
   "symbols": {
-    "SectionsPanel": {
-      "purpose": "Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list.",
+    "metaArrayEqual": {
+      "purpose": "Element-wise shallow equality for SectionNavMeta arrays (sectionMetas stabilization).",
       "confidence": "verified"
     },
-    "SortableSectionCard": {
-      "purpose": "Inner sortable card rendering one section's controls (label, type, layout, background, content editor, navigation badge, up/down arrows).",
+    "SectionsPanel": {
+      "purpose": "Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, stabilizes derived card props, and renders the sorted section list.",
+      "confidence": "verified"
+    },
+    "shallowRecordEqual": {
+      "purpose": "Shallow key/value equality for flat records (effectiveColors, section metas).",
+      "confidence": "verified"
+    },
+    "stringArrayEqual": {
+      "purpose": "Element-wise equality for id arrays (visibleSectionIds stabilization).",
+      "confidence": "verified"
+    },
+    "useStableValue": {
+      "purpose": "Returns the previous reference while a freshly-derived value is content-equal — keeps derived card props identity-stable so React.memo holds.",
       "confidence": "verified"
     }
   },
@@ -23,21 +35,24 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" loc="1042" blast_radius="medium" current_hash="87e3e0a2178c" review_status="verified">
+<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" loc="1143" blast_radius="medium" current_hash="297b83b88a0f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
 Render the editor's Sections tab: drag-and-drop sortable section list with per-section inline editor, visibility toggle, type/layout selectors, Import JSON, and Export JSON.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Known god-file (improvement-plan C1). SortableSectionCard is the inner workhorse (~570 LOC); SectionsPanel is the outer shell (~310 LOC). Both live in the same file because they share tight prop contracts and no other consumer needs either in isolation.
+Known god-file (improvement-plan C1). SortableSectionCard (a React.memo-wrapped const, so it no longer appears as a scanned symbol) is the inner workhorse (~600 LOC) rendering one section's controls (label, type, layout, background, content editor, navigation badge, up/down arrows); SectionsPanel is the outer shell (~340 LOC). Both live in the same file because they share tight prop contracts and no other consumer needs either in isolation.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SortableSectionCard (line 138) — Inner sortable card rendering one section's controls (label, type, layout, background, content editor, navigation badge, up/down arrows). [verified]
-- [fn] SectionsPanel (line 732, exported) — Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list. [verified]
+- [fn] useStableValue (line 139) — Returns the previous reference while a freshly-derived value is content-equal — keeps derived card props identity-stable so React.memo holds. [verified]
+- [fn] shallowRecordEqual (line 148) — Shallow key/value equality for flat records (effectiveColors, section metas). [verified]
+- [fn] stringArrayEqual (line 156) — Element-wise equality for id arrays (visibleSectionIds stabilization). [verified]
+- [fn] metaArrayEqual (line 159) — Element-wise shallow equality for SectionNavMeta arrays (sectionMetas stabilization). [verified]
+- [fn] SectionsPanel (line 800, exported) — Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, stabilizes derived card props, and renders the sorted section list. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -112,16 +127,19 @@ Known god-file (improvement-plan C1). SortableSectionCard is the inner workhorse
 - Page-filter select values are namespaced with the `page:` prefix (PAGE_FILTER_PREFIX constant) so a user page slug of "all" or "main" can never collide with the built-in filter sentinels.
 - DnD `handleDragEnd` reorders against the FULL section list (`storeApi.getState().page.sections`), not the filtered visible list, to preserve the global order when a filter is active.
 - Up/down arrows operate on `visibleSectionIds` (filtered list), so move targets are relative to what is currently shown, not global neighbours.
+- Performance invariant (memoized cards): `SortableSectionCard` is wrapped in `React.memo` and every prop must be identity-stable across unrelated store updates — `section` comes straight from the immer store (untouched sections keep identity); `sectionMetas`, `visibleSectionIds`, and `effectiveColors` are stabilized in the parent via `useStableValue`; `onExpandedChange` is a stable `(id, open)` callback; the per-card `translation` slice only changes identity when that section's translation changes. The card must NOT receive `page` (event handlers read it at event time via `storeApi.getState()`). Adding a freshly-derived prop silently disables the memo and reinstates the O(sections) re-render per keystroke: every non-empty card mounts a live subtitle Tiptap editor even while collapsed (250 sections ≈ 250 ProseMirror instances / ~64k DOM nodes), and re-rendering them all cost ~667ms/keystroke on the production 265-section page (~1.7–1.9s in the dev build; ~0.2s after memoization, measured via `/dev/editor?sections=250`).
+- dnd-kit sensor options MUST stay a module constant (`POINTER_SENSOR_OPTIONS`): `useSensor` memoizes on the options object identity, so an inline literal rebuilds the sensors array every render, churns DndContext's InternalContext value, and re-renders every sortable card — silently defeating the card memo.
+- The `{isExpanded && …}` guard inside `<CollapsibleContent>` is a minor optimization only: base-ui's `Collapsible.Panel` already unmounts closed panels (`keepMounted` defaults to false), so the guard merely skips building the heavy JSX for collapsed cards; it is NOT what fixes keystroke cost.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 1–708 (SortableSectionCard): God-file C1. Any edit here touches section content, background, navigation, type-change confirmation, and translation routing simultaneously — high regression surface.
-- Lines 176–191 (handleContentChange): Translation branching — the `isDefaultLanguage` guard is load-bearing; removing or inverting it would silently corrupt default content when editing a secondary language.
-- Lines 825–845 (handleImportFile): Import appends (merge), not replaces; the `parseSectionsFromJson` parser is the sole validation gate — invalid JSON surfaces as a toast error only, no schema enforcement beyond what the parser does.
-- Lines 860–878 (handleDragEnd): Reorders against the full store snapshot (not React state) to avoid stale-closure bugs — do not switch to local `sections` state here.
-- Line 364 (`useUIStore.getState().setPreviewSlug`): Direct singleton call inside a JSX onClick — bypasses React data flow; changing the ui-store shape breaks this silently.
+- Lines 195–796 (SortableSectionCard): God-file C1. Any edit here touches section content, background, navigation, type-change confirmation, and translation routing simultaneously — high regression surface. Also memoized: see the prop-stability invariant; new props must be identity-stable.
+- Lines 233–252 (handleContentChange): Translation branching — the `isDefaultLanguage` guard is load-bearing; removing or inverting it would silently corrupt default content when editing a secondary language. Reads the page at event time from `storeApi.getState()` (the card has no `page` prop).
+- Lines 946–966 (handleImportFile): Import appends (merge), not replaces; the `parseSectionsFromJson` parser is the sole validation gate — invalid JSON surfaces as a toast error only, no schema enforcement beyond what the parser does.
+- Lines 979–997 (handleDragEnd): Reorders against the full store snapshot (not React state) to avoid stale-closure bugs — do not switch to local `sections` state here.
+- Line 442 (`useUIStore.getState().setPreviewSlug`): Direct singleton call inside a JSX onClick — bypasses React data flow; changing the ui-store shape breaks this silently.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -136,6 +154,7 @@ Known god-file (improvement-plan C1). SortableSectionCard is the inner workhorse
 - Heavy mocks: RichTextEditor, ColorPickerPopover, SectionEditorRegistry, SectionBackgroundEditor, NavigationModeSelector, AddSectionDialog, useEffectiveColors, sonner/toast.
 - Store seeded via `createEditorStore()` directly (no MSW).
 - DnD interactions are NOT covered by tests (dnd-kit requires pointer events not supported in jsdom); test coverage is limited to render, visibility toggle, type select, and Import/Export button presence.
+- Memoization guard: "re-renders only the edited section's card on a content update" counts NavigationModeSelector-mock renders per section id — it fails if any card prop loses identity stability (this is the test that protects the keystroke-perf fix).
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
