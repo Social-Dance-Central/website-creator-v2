@@ -6,7 +6,7 @@
   "path": "src/components/public/__tests__/SectionPagePreview.test.tsx",
   "purpose": "Test SectionPagePreview core contracts: null-page guard, slug-not-found message, main section label, child section rendering, and menu-section exclusion from sub-page body.",
   "confidence": "verified",
-  "reviewed_hash": "de9548c03271",
+  "reviewed_hash": "9375bc7e892b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/SectionPagePreview.test.tsx" language="tsx" loc="159" blast_radius="low" current_hash="de9548c03271" review_status="verified" template="light">
+<file_context path="src/components/public/__tests__/SectionPagePreview.test.tsx" language="tsx" loc="208" blast_radius="low" current_hash="9375bc7e892b" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

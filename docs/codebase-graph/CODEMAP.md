@@ -293,7 +293,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageSelectorInline.tsx — 105 LOC — LanguageSelectorInline
 - LanguageSwitcherAppearance.tsx — 166 LOC — LanguageSwitcherAppearance
 - MediaMigrationSection.tsx — 279 LOC — MediaMigrationSection
-- PagesPanel.tsx — 941 LOC — PagesPanel
+- PagesPanel.tsx — 978 LOC — PagesPanel
 - SectionsPanel.tsx — 1222 LOC — SectionsPanel
 - sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
 - sectionVisual.ts — 39 LOC — getSectionCategory, TileStyle, getCategoryTileStyle
@@ -442,7 +442,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PublicLanding.tsx — 520 LOC — PublicLanding
 - PublicLanguageContext.tsx — 21 LOC — PublicLanguageProvider, usePublicLanguageCode
 - SectionDivider.tsx — 153 LOC — SectionDivider
-- SectionPagePreview.tsx — 455 LOC — SectionPagePreview
+- SectionPagePreview.tsx — 464 LOC — SectionPagePreview
 - SectionWrapper.tsx — 322 LOC — getBackgroundStyle, SectionWrapper
 
 ### src/components/public/__tests__/
@@ -462,7 +462,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PublicLanding.test.tsx 🧪 — 150 LOC — (no exports)
 - SectionPagePreview.coverage.test.tsx 🧪 — 184 LOC — (no exports)
 - SectionPagePreview.extra.test.tsx 🧪 — 210 LOC — (no exports)
-- SectionPagePreview.test.tsx 🧪 — 159 LOC — (no exports)
+- SectionPagePreview.test.tsx 🧪 — 208 LOC — (no exports)
 - SectionWrapper.test.tsx 🧪 — 171 LOC — (no exports)
 
 ### src/components/public/blog/
@@ -787,7 +787,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - Index.tsx — 140 LOC — Index
 - NotFound.tsx — 44 LOC — NotFound
 - PagePreview.tsx — 77 LOC — PagePreview
-- SectionPage.tsx — 508 LOC — SectionPage
+- SectionPage.tsx — 517 LOC — SectionPage
 - SignIn.tsx — 203 LOC — SignIn
 
 ### src/pages/__tests__/
@@ -813,13 +813,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - common.ts — 101 LOC — socialLinkSchema, footerLinkSchema, galleryImageSchema, downloadFileSchema, formFieldSchema, spamProtectionSchema, highlightItemSchema, faqItemSchema, attributeItemSchema, linkItemSchema, +5 more
 - index.ts — 7 LOC — * from ./common, * from ./section-content, * from ./section, * from ./page, * from ./blog, * from ./translation
 - page.ts — 210 LOC — pageSchema, lenientPageSchema
-- section-content.ts — 308 LOC — aboutContentSchema, highlightsContentSchema, infoContentSchema, attributesContentSchema, testimonialsContentSchema, blogContentSchema, countdownContentSchema, galleryContentSchema, imageContentSchema, videoContentSchema, +17 more
+- section-content.ts — 312 LOC — aboutContentSchema, highlightsContentSchema, infoContentSchema, attributesContentSchema, testimonialsContentSchema, blogContentSchema, countdownContentSchema, galleryContentSchema, imageContentSchema, videoContentSchema, +17 more
 - section.ts — 143 LOC — sectionTypeSchema, sectionLayoutSchema, backgroundTypeSchema, navigationModeSchema, sectionSchema, unknownSectionSchema, parseSection
 - translation.ts — 36 LOC — translationSchema
 
 ### src/schemas/__tests__/
 
-- section-content.test.ts 🧪 — 27 LOC — (no exports)
+- section-content.test.ts 🧪 — 50 LOC — (no exports)
 
 ### src/store/
 

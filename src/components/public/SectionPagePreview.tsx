@@ -258,6 +258,11 @@ export function SectionPagePreview({
   // A "metadata" page-node anchor renders nothing; drop it from the body and emit a
   // lightweight page <h1> from its label (metadataHeader below), mirroring SectionPage.
   const anchorIsMetadata = mainSection.type === "metadata";
+  // Per-page overrides live in the metadata page-node's content bag. Campaign
+  // landings can hide the shared nav header / footer on this page only.
+  const nodeContent = mainSection.content as { hide_nav?: boolean; hide_footer?: boolean };
+  const hideNav = anchorIsMetadata && nodeContent.hide_nav === true;
+  const hideFooter = anchorIsMetadata && nodeContent.hide_footer === true;
   const allSections = anchorIsMetadata ? [...childSections] : [mainSection, ...childSections];
   const elements: React.ReactNode[] = [];
   // Editor-only: inserting in a sub-page gap must link the new section as a
@@ -351,17 +356,19 @@ export function SectionPagePreview({
         fontFamily: `'${styleSettings.fontBody}', system-ui, sans-serif`,
       } as React.CSSProperties}
     >
-      <NavigationHeader
-        logo={colors.logo}
-        logoAlt={page.logo_alt}
-        sections={allVisibleSections}
-        backgroundColor={toCSS(colors.nav)}
-        textColor={toCSS(colors.navText)}
-        primaryColor={toCSS(colors.primary)}
-        currentLanguage={previewLanguage}
-        isPreview={isPreview}
-        onPreviewNavigate={onPreviewNavigate}
-      />
+      {!hideNav && (
+        <NavigationHeader
+          logo={colors.logo}
+          logoAlt={page.logo_alt}
+          sections={allVisibleSections}
+          backgroundColor={toCSS(colors.nav)}
+          textColor={toCSS(colors.navText)}
+          primaryColor={toCSS(colors.primary)}
+          currentLanguage={previewLanguage}
+          isPreview={isPreview}
+          onPreviewNavigate={onPreviewNavigate}
+        />
+      )}
 
       {/* Canonical (SEO) page <h1> for a metadata-anchored sub-page. A metadata node
           is structural-only, so this heading is ALWAYS visually hidden (sr-only); the
@@ -415,6 +422,7 @@ export function SectionPagePreview({
         />
       )}
 
+      {!hideFooter && (
       <FooterSection
         page={page}
         effectiveColorFooterBg={toCSS(colors.footerBg)}
@@ -427,6 +435,7 @@ export function SectionPagePreview({
         isPreview={isPreview}
         onPreviewNavigate={onPreviewNavigate}
       />
+      )}
 
       {/* Consent UI ships only when a tracker does — no tracker, nothing to consent to — and
           never in the editor preview: no real tracker runs there, and mounting the consent
