@@ -1,21 +1,8 @@
 import DOMPurify from "dompurify";
 
-/**
- * Hosts allowed as <iframe> sources in permissively-sanitized HTML (HTML Block embeds).
- * Keep this in sync with the CSP `frameSrc` directive in server/web/index.ts.
- */
-export const ALLOWED_IFRAME_HOSTS = [
-  "google.com",
-  "maps.google.com",
-  "www.google.com",
-  "youtube.com",
-  "www.youtube.com",
-  "youtube-nocookie.com",
-  "www.youtube-nocookie.com",
-  "player.vimeo.com",
-  "www.tickettailor.com",
-];
-
+// Iframes from any host are allowed (owner-authored embeds — Billetweb, maps,
+// TicketTailor, etc.). We only reject iframes with an empty/relative src, which
+// are never a real third-party embed.
 function isAllowedIframeSrc(src: string): boolean {
   if (!src) return false;
   let host: string;
@@ -26,14 +13,13 @@ function isAllowedIframeSrc(src: string): boolean {
     return false;
   }
   if (host === "invalid.local") return false; // relative/empty src — not a real embed
-  return ALLOWED_IFRAME_HOSTS.some(
-    (allowed) => host === allowed || host.endsWith(`.${allowed}`),
-  );
+  return true;
 }
 
-// Register once: strip any <iframe> whose src host isn't in the allowlist.
-// This applies to every DOMPurify.sanitize call, but only iframes survive the
-// tag config in sanitizePermissive, so strict-mode output is unaffected.
+// Register once: strip any <iframe> with an empty/relative src. Real third-party
+// hosts are all allowed. This applies to every DOMPurify.sanitize call, but only
+// iframes survive the tag config in sanitizePermissive, so strict-mode output is
+// unaffected.
 let iframeHookRegistered = false;
 function ensureIframeHook(): void {
   if (iframeHookRegistered) return;
@@ -73,8 +59,9 @@ export function sanitizePermissive(dirty: string): string {
  * non-script remainder of Script/Shortcode embeds). Same policy as
  * sanitizePermissive but additionally keeps `<style>` blocks so self-contained
  * snippets that ship their own CSS render correctly. `<script>` and inline
- * event handlers are still stripped, and iframes stay host-restricted via the
- * shared hook. Do NOT use this for ordinary rich-text fields — a `<style>` there
+ * event handlers are still stripped; iframes from any host are allowed (only
+ * empty/relative-src iframes are dropped, via the shared hook). Do NOT use this
+ * for ordinary rich-text fields — a `<style>` there
  * would leak global CSS.
  */
 export function sanitizeEmbed(dirty: string): string {

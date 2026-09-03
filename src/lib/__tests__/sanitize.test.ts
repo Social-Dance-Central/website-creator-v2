@@ -46,12 +46,12 @@ describe("sanitizePermissive", () => {
     expect(result).toContain("youtube.com");
   });
 
-  it("strips iframes from non-allowlisted hosts", () => {
+  it("preserves iframes from any host", () => {
     const result = sanitizePermissive(
-      '<iframe src="https://evil.example.com/embed"></iframe>',
+      '<iframe src="https://www.billetweb.fr/shop.php?event=x"></iframe>',
     );
-    expect(result).not.toContain("<iframe");
-    expect(result).not.toContain("evil.example.com");
+    expect(result).toContain("<iframe");
+    expect(result).toContain("billetweb.fr");
   });
 
   it("strips iframes with relative or empty src", () => {
@@ -94,8 +94,9 @@ describe("sanitizeEmbed", () => {
     expect(sanitizeEmbed('<img src="x" onerror="alert(1)">')).not.toContain("onerror");
   });
 
-  it("still host-restricts iframes", () => {
+  it("allows iframes from any host (only empty/relative src is dropped)", () => {
     expect(sanitizeEmbed('<iframe src="https://www.youtube.com/embed/abc"></iframe>')).toContain("<iframe");
-    expect(sanitizeEmbed('<iframe src="https://evil.example.com/embed"></iframe>')).not.toContain("<iframe");
+    expect(sanitizeEmbed('<iframe src="https://www.billetweb.fr/shop.php?event=x"></iframe>')).toContain("<iframe");
+    expect(sanitizeEmbed("<iframe></iframe>")).not.toContain("<iframe");
   });
 });
