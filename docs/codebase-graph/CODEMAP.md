@@ -128,7 +128,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/web/
 
-- index.ts — 113 LOC — (no exports)
+- index.ts — 86 LOC — (no exports)
 
 ### server/web/__tests__/
 
@@ -694,7 +694,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - media-upload.ts — 201 LOC — UploadResult, uploadImage, uploadVideo, uploadFile, isAllowedFileType, isAllowedImageType
 - meta-pixel.ts — 115 LOC — getMetaPixelId, isMetaPixelConfigured, getMetaPixel, applyMetaPixelConsent, trackMetaPixelEvent
 - page-nodes.ts — 257 LOC — MAIN_PAGE_ID, PageNodeKind, isPageNodeSection, pageNodeKind, getParentCandidates, getHiddenParentCandidates, newPageNodeOverrides, assignToMainPatch, assignToPageNodePatch, SectionAssignment, +4 more
-- sanitize.ts — 92 LOC — ALLOWED_IFRAME_HOSTS, sanitizeStrict, sanitizePermissive, sanitizeEmbed
+- sanitize.ts — 79 LOC — sanitizeStrict, sanitizePermissive, sanitizeEmbed
 - section-layout-matrix.ts — 197 LOC — CARD_GRID_COLUMNS, getCardGridColumns, isCardGridLayout, getCardSpan, supportsCardSpan, ALLOWED_LAYOUTS, isSpacerSection, getLineSectionIds, ALL_LAYOUTS, isLayoutAllowed, +2 more
 - section-transfer.ts — 190 LOC — SectionExportPayload, exportSectionsToJson, remapReferences, remapReferencesWithIdMap, parseSectionsFromJson, finalizeSections, finalizeSectionsWithIdMap
 - site-name.ts — 18 LOC — defaultSiteTitleFromEmail
@@ -715,7 +715,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - meta-pixel.test.ts 🧪 — 122 LOC — (no exports)
 - page-nodes.test.ts 🧪 — 255 LOC — (no exports)
 - rich-text.test.ts 🧪 — 49 LOC — (no exports)
-- sanitize.test.ts 🧪 — 102 LOC — (no exports)
+- sanitize.test.ts 🧪 — 103 LOC — (no exports)
 - section-layout-matrix.test.ts 🧪 — 217 LOC — (no exports)
 - section-transfer.test.ts 🧪 — 147 LOC — (no exports)
 - simple-markdown.test.ts 🧪 — 30 LOC — (no exports)
