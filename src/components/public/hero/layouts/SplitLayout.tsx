@@ -24,7 +24,7 @@ export function SplitLayout({
   scrollNode,
 }: SplitLayoutProps) {
   return (
-    <section className={`relative ${heightClass} flex items-center pt-16 overflow-hidden`}>
+    <section className={`relative ${heightClass} flex items-center pt-16 ${scrollNode ? "pb-24" : ""} overflow-hidden`}>
       {backgroundNode}
 
       <div className="relative z-10 container mx-auto px-6">

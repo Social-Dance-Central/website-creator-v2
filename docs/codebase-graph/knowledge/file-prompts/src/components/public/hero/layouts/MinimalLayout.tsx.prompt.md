@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/layouts/MinimalLayout.tsx",
   "purpose": "Renders the minimal hero layout using a color-only gradient background (no image/video) with centered title, tagline, and CTAs.",
   "confidence": "verified",
-  "reviewed_hash": "ff7e4c3267ca",
+  "reviewed_hash": "48e9a3ae3406",
   "symbols": {
     "MinimalLayout": {
       "purpose": "Minimal hero layout: gradient-only background via minimalBackgroundNode (no HeroBackground), centered text, no info line, no media card.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/layouts/MinimalLayout.tsx" language="tsx" loc="77" blast_radius="medium" current_hash="ff7e4c3267ca" review_status="verified">
+<file_context path="src/components/public/hero/layouts/MinimalLayout.tsx" language="tsx" loc="77" blast_radius="medium" current_hash="48e9a3ae3406" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
