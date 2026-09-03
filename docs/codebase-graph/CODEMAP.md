@@ -253,7 +253,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - EditorSidebar.tsx — 260 LOC — EditorSidebar
 - EditorStatusBar.tsx — 65 LOC — EditorStatusBar
 - EditorToolbar.tsx — 283 LOC — EditorToolbar
-- LivePreview.tsx — 257 LOC — LivePreview
+- LivePreview.tsx — 259 LOC — LivePreview
 - pageRole.ts — 30 LOC — getRoleBadge
 - PageSelector.tsx — 159 LOC — PageSelector
 - PanelErrorBoundary.tsx — 28 LOC — PanelErrorBoundary
@@ -291,7 +291,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - FooterLinksEditor.tsx — 179 LOC — FooterLinksEditor
 - LanguageEditor.tsx — 218 LOC — LanguageEditor
 - LanguageSelectorInline.tsx — 105 LOC — LanguageSelectorInline
-- LanguageSwitcherAppearance.tsx — 213 LOC — LanguageSwitcherAppearance
+- LanguageSwitcherAppearance.tsx — 190 LOC — LanguageSwitcherAppearance
 - MediaMigrationSection.tsx — 279 LOC — MediaMigrationSection
 - PagesPanel.tsx — 941 LOC — PagesPanel
 - SectionsPanel.tsx — 1337 LOC — SectionsPanel
@@ -440,10 +440,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - FooterSection.tsx — 249 LOC — FooterSection
 - PreviewDocumentContext.tsx — 28 LOC — PreviewDocumentProvider, usePreviewDocument
 - PreviewNavContext.tsx — 26 LOC — PreviewNavigate, PreviewNavProvider, usePreviewNav
-- PublicLanding.tsx — 550 LOC — PublicLanding
+- PublicLanding.tsx — 558 LOC — PublicLanding
 - PublicLanguageContext.tsx — 21 LOC — PublicLanguageProvider, usePublicLanguageCode
 - SectionDivider.tsx — 153 LOC — SectionDivider
-- SectionPagePreview.tsx — 494 LOC — SectionPagePreview
+- SectionPagePreview.tsx — 500 LOC — SectionPagePreview
 - SectionWrapper.tsx — 424 LOC — getBackgroundStyle, getCardFillStyle, SectionWrapper
 
 ### src/components/public/__tests__/

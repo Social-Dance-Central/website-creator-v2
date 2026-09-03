@@ -16,7 +16,6 @@ import {
 } from "@/components/ui/select";
 import { LanguageSwitcher } from "@/components/public/navigation/LanguageSwitcher";
 import { Switch } from "@/components/ui/switch";
-import { ColorField } from "@/components/editor/shared/ColorField";
 import type { Page } from "@/types";
 
 type SwitcherPosition = "navbar" | "hero" | "floating" | "footer" | "hidden";
@@ -161,36 +160,14 @@ export function LanguageSwitcherAppearance({ page, updatePage }: LanguageSwitche
         </div>
       )}
 
-      {/* Colors — optional overrides; blank = inherit nav/page colors */}
-      {currentPosition !== "hidden" && (
-        <div className="grid grid-cols-2 gap-2">
-          <ColorField
-            label="Text color"
-            value={page.language_switcher_text_color}
-            defaultValue={page.color_text ?? "#FFFFFF"}
-            onChange={(val) => { updatePage({ language_switcher_text_color: val || undefined }); }}
-            allowUnset
-            placeholder="Auto"
-          />
-          <ColorField
-            label="Background color"
-            value={page.language_switcher_bg_color}
-            defaultValue={page.color_background ?? "#0F172A"}
-            onChange={(val) => { updatePage({ language_switcher_bg_color: val || undefined }); }}
-            allowUnset
-            placeholder="Auto"
-          />
-        </div>
-      )}
-
-      {/* Live Preview */}
+      {/* Live Preview — the switcher inherits the page's nav/page colors. */}
       {currentPosition !== "hidden" && (
         <div className="space-y-2">
           <Label className="text-xs text-muted-foreground">Preview</Label>
           <div
             className="p-4 rounded-lg border flex items-center justify-center"
             style={{
-              backgroundColor: page.language_switcher_bg_color ?? page.color_background ?? "#0F172A",
+              backgroundColor: page.color_background ?? "#0F172A",
               minHeight: "60px",
             }}
           >
@@ -198,8 +175,8 @@ export function LanguageSwitcherAppearance({ page, updatePage }: LanguageSwitche
               currentLanguage={previewLang}
               enabledLanguages={enabledLanguages}
               onLanguageChange={(lang) => { setPreviewLang(lang); }}
-              textColor={page.language_switcher_text_color ?? page.color_text ?? "#FFFFFF"}
-              backgroundColor={page.language_switcher_bg_color ?? page.color_background ?? "#0F172A"}
+              textColor={page.color_text ?? "#FFFFFF"}
+              backgroundColor={page.color_background ?? "#0F172A"}
               displayStyle={currentStyle}
             />
           </div>
