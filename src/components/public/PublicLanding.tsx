@@ -252,12 +252,15 @@ export function PublicLanding({
     const elements: React.ReactNode[] = [];
     // Editor-only: a "+" gap after each top-level element lets the user insert
     // a new section at that exact spot (afterSectionId = last section above it).
-    const pushGap = (afterSectionId: string) => {
-      if (isPreview && onAddSectionAfter) {
+    const pushGap = (controlling: Section) => {
+      // Suppress the inline "Add section" spacer after a section that chose
+      // "minimal" spacing, so the editor preview reflects the true flush
+      // (pb-0 + pt-0) layout instead of the fixed 48px gap.
+      if (isPreview && onAddSectionAfter && controlling.spacing_to_next !== "minimal") {
         elements.push(
           <AddSectionGap
-            key={`add-gap-${afterSectionId}`}
-            onClick={() => { onAddSectionAfter(afterSectionId); }}
+            key={`add-gap-${controlling.id}`}
+            onClick={() => { onAddSectionAfter(controlling.id); }}
           />,
         );
       }
@@ -312,12 +315,12 @@ export function PublicLanding({
             collapseTop={collapseTop}
           />,
         );
-        pushGap((group[group.length - 1] ?? section).id);
+        pushGap(group[group.length - 1] ?? section);
         prevControlling = group[group.length - 1] ?? section;
         i = j;
       } else {
         elements.push(renderWrappedSection(section, resolvedPage, collapseTop));
-        pushGap(section.id);
+        pushGap(section);
         prevControlling = section;
         i++;
       }
