@@ -277,12 +277,15 @@ export function SectionPagePreview({
     hidden_location: "parent",
     hidden_parent_id: mainSection.id,
   };
-  const pushGap = (afterSectionId: string) => {
-    if (isPreview && onAddSectionAfter) {
+  const pushGap = (controlling: Section) => {
+    // Suppress the inline "Add section" spacer after a section that chose
+    // "minimal" spacing, so the editor preview reflects the true flush
+    // (pb-0 + pt-0) layout instead of the fixed 48px gap.
+    if (isPreview && onAddSectionAfter && controlling.spacing_to_next !== "minimal") {
       elements.push(
         <AddSectionGap
-          key={`add-gap-${afterSectionId}`}
-          onClick={() => { onAddSectionAfter(afterSectionId, childOverrides); }}
+          key={`add-gap-${controlling.id}`}
+          onClick={() => { onAddSectionAfter(controlling.id, childOverrides); }}
         />,
       );
     }
@@ -337,12 +340,12 @@ export function SectionPagePreview({
           collapseTop={collapseTop}
         />,
       );
-      pushGap((group[group.length - 1] ?? section).id);
+      pushGap(group[group.length - 1] ?? section);
       prevControlling = group[group.length - 1] ?? section;
       i = j;
     } else {
       elements.push(renderWrappedSection(section, resolvedPage, collapseTop));
-      pushGap(section.id);
+      pushGap(section);
       prevControlling = section;
       i++;
     }

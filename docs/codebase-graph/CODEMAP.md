@@ -294,7 +294,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageSwitcherAppearance.tsx — 166 LOC — LanguageSwitcherAppearance
 - MediaMigrationSection.tsx — 279 LOC — MediaMigrationSection
 - PagesPanel.tsx — 941 LOC — PagesPanel
-- SectionsPanel.tsx — 1310 LOC — SectionsPanel
+- SectionsPanel.tsx — 1337 LOC — SectionsPanel
 - sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
 - sectionVisual.ts — 39 LOC — getSectionCategory, TileStyle, getCategoryTileStyle
 - SEOPanel.tsx — 302 LOC — SEOPanel
@@ -440,10 +440,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - FooterSection.tsx — 249 LOC — FooterSection
 - PreviewDocumentContext.tsx — 28 LOC — PreviewDocumentProvider, usePreviewDocument
 - PreviewNavContext.tsx — 26 LOC — PreviewNavigate, PreviewNavProvider, usePreviewNav
-- PublicLanding.tsx — 540 LOC — PublicLanding
+- PublicLanding.tsx — 543 LOC — PublicLanding
 - PublicLanguageContext.tsx — 21 LOC — PublicLanguageProvider, usePublicLanguageCode
 - SectionDivider.tsx — 153 LOC — SectionDivider
-- SectionPagePreview.tsx — 472 LOC — SectionPagePreview
+- SectionPagePreview.tsx — 475 LOC — SectionPagePreview
 - SectionWrapper.tsx — 424 LOC — getBackgroundStyle, getCardFillStyle, SectionWrapper
 
 ### src/components/public/__tests__/
@@ -461,7 +461,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PublicLanding.coverage.test.tsx 🧪 — 181 LOC — (no exports)
 - PublicLanding.extra.test.tsx 🧪 — 235 LOC — (no exports)
 - PublicLanding.test.tsx 🧪 — 150 LOC — (no exports)
-- SectionPagePreview.coverage.test.tsx 🧪 — 184 LOC — (no exports)
+- SectionPagePreview.coverage.test.tsx 🧪 — 219 LOC — (no exports)
 - SectionPagePreview.extra.test.tsx 🧪 — 210 LOC — (no exports)
 - SectionPagePreview.test.tsx 🧪 — 159 LOC — (no exports)
 - SectionWrapper.test.tsx 🧪 — 253 LOC — (no exports)

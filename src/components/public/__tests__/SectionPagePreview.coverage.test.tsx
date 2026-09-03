@@ -136,6 +136,41 @@ describe("SectionPagePreview — AddSectionGap in preview mode", () => {
     );
     expect(container.firstChild).not.toBeNull();
   });
+
+  it("renders the trailing Add-section gap after a section with default spacing", () => {
+    const { queryAllByRole } = wrap(
+      <SectionPagePreview
+        page={MINIMAL_PAGE}
+        slug="events"
+        isPreview={true}
+        onAddSectionAfter={vi.fn()}
+        onPreviewNavigate={vi.fn()}
+      />,
+    );
+    expect(queryAllByRole("button", { name: /add section here/i }).length).toBeGreaterThan(0);
+  });
+
+  it("suppresses the Add-section gap after a section whose spacing is minimal", () => {
+    const minimalMain = makeSection({
+      id: "events",
+      label: "Events",
+      navigation_mode: "page",
+      page_slug: "events",
+      sort_order: 0,
+      spacing_to_next: "minimal",
+    });
+    const page = { ...MINIMAL_PAGE, sections: [minimalMain] } as unknown as Page;
+    const { queryAllByRole } = wrap(
+      <SectionPagePreview
+        page={page}
+        slug="events"
+        isPreview={true}
+        onAddSectionAfter={vi.fn()}
+        onPreviewNavigate={vi.fn()}
+      />,
+    );
+    expect(queryAllByRole("button", { name: /add section here/i }).length).toBe(0);
+  });
 });
 
 // ---------------------------------------------------------------------------
