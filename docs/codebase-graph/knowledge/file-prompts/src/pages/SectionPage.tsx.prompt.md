@@ -6,7 +6,7 @@
   "path": "src/pages/SectionPage.tsx",
   "purpose": "Render a sub-page rooted at a single section (by page_slug), composing child sections, nav, CTAs, footer, and i18n.",
   "confidence": "verified",
-  "reviewed_hash": "f85fbe732468",
+  "reviewed_hash": "057d51be7cf7",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "title alignment helper",
@@ -29,7 +29,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/SectionPage.tsx" language="tsx" loc="525" blast_radius="medium" current_hash="f85fbe732468" review_status="verified">
+<file_context path="src/pages/SectionPage.tsx" language="tsx" loc="529" blast_radius="medium" current_hash="057d51be7cf7" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -44,8 +44,8 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getAlignmentClasses (line 37) — title alignment helper [verified]
-- [fn] SectionPage (line 55) — default export section sub-page renderer [verified]
+- [fn] getAlignmentClasses (line 36) — title alignment helper [verified]
+- [fn] SectionPage (line 54) — default export section sub-page renderer [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -57,8 +57,8 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 - -> src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - -> src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - -> src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
-- -> src/components/public/FloatingLanguageSwitcher.tsx::FloatingLanguageSwitcher (calls, medium)
 - -> src/components/public/FooterSection.tsx::FooterSection (calls, medium)
+- -> src/components/public/navigation/language-switcher-slots.tsx::buildLanguageSwitcherSlots (calls, medium)
 - -> src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx (calls, medium)
 - -> src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
@@ -87,11 +87,11 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 - -> src/components/public/CookieBanner.tsx (imports, medium)
 - -> src/components/public/CookieConsent.tsx (imports, medium)
 - -> src/components/public/FloatingCTA.tsx (imports, medium)
-- -> src/components/public/FloatingLanguageSwitcher.tsx (imports, medium)
 - -> src/components/public/FooterSection.tsx (imports, medium)
-- -> src/components/public/navigation/LanguageSwitcher.tsx (imports, medium)
+- -> src/components/public/navigation/language-switcher-slots.tsx (imports, medium)
 - -> src/components/public/navigation/NavigationHeader.tsx (imports, medium)
-- …and 24 more — query the graph parts for the full list
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
+- …and 23 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

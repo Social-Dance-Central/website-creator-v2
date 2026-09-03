@@ -339,6 +339,8 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     animation_style: settingsJsonb["animation_style"] as string | undefined,
     animation_speed: settingsJsonb["animation_speed"] as string | undefined,
     cta_animation_type: settingsJsonb["cta_animation_type"] as string | undefined,
+    floating_cta_animation_type: settingsJsonb["floating_cta_animation_type"] as string | undefined,
+    bottom_cta_animation_type: settingsJsonb["bottom_cta_animation_type"] as string | undefined,
     section_animation_type: settingsJsonb["section_animation_type"] as string | undefined,
     card_border_radius: settingsJsonb["card_border_radius"] as string | undefined,
     card_shadow_intensity: settingsJsonb["card_shadow_intensity"] as string | undefined,
@@ -396,6 +398,7 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     // Language
     default_language: page.default_locale,
     enabled_languages: settingsJsonb["enabled_languages"] as string[] | undefined,
+    enable_language_picker: settingsJsonb["enable_language_picker"] as boolean | undefined,
     language_switcher_position: settingsJsonb["language_switcher_position"] as string | undefined,
     language_switcher_style: settingsJsonb["language_switcher_style"] as string | undefined,
     language_switcher_text_color: settingsJsonb["language_switcher_text_color"] as string | undefined,

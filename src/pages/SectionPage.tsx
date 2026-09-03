@@ -30,8 +30,7 @@ import { CookieBanner } from "@/components/public/CookieBanner";
 import { PublicLanguageProvider } from "@/components/public/PublicLanguageContext";
 import { BottomCTA } from "@/components/public/BottomCTA";
 import { FloatingCTA } from "@/components/public/FloatingCTA";
-import { FloatingLanguageSwitcher } from "@/components/public/FloatingLanguageSwitcher";
-import type { LanguageSwitcherStyle } from "@/components/public/navigation/LanguageSwitcher";
+import { buildLanguageSwitcherSlots } from "@/components/public/navigation/language-switcher-slots";
 import type { Page, Section } from "@/types";
 
 function getAlignmentClasses(alignment?: "left" | "center" | "right"): string {
@@ -151,6 +150,21 @@ const SectionPage = ({
   const defaultLanguage = page?.default_language || "en";
 
   const colors = useEffectiveColors(page ?? {});
+
+  // Single source of truth for the language picker placement (see language-switcher-slots).
+  // Sub-pages have no hero, so a "hero" placement simply doesn't render here.
+  const langSlots = buildLanguageSwitcherSlots({
+    page: page ?? {},
+    enabledLanguages,
+    currentLanguage,
+    onLanguageChange: setLanguage,
+    colors: {
+      navText: toCSS(colors.navText),
+      nav: toCSS(colors.nav),
+      text: toCSS(colors.text),
+      background: toCSS(colors.background),
+    },
+  });
   const styleSettings = useStyleSettings(page ?? {});
 
   const {
@@ -414,9 +428,7 @@ const SectionPage = ({
         backgroundColor={toCSS(colors.nav)}
         textColor={toCSS(colors.navText)}
         primaryColor={toCSS(colors.primary)}
-        currentLanguage={currentLanguage}
-        enabledLanguages={enabledLanguages}
-        onLanguageChange={setLanguage}
+        {...(langSlots.navbarProps ?? {})}
         isPreview={isPreview}
         onPreviewNavigate={onPreviewNavigate}
       />
@@ -463,19 +475,11 @@ const SectionPage = ({
         />
       )}
 
-      {page.language_switcher_position === "floating" && enabledLanguages.length > 1 && !isPreview && (
-        <FloatingLanguageSwitcher
-          currentLanguage={currentLanguage}
-          enabledLanguages={enabledLanguages}
-          onLanguageChange={setLanguage}
-          textColor={toCSS(colors.text)}
-          backgroundColor={toCSS(colors.background)}
-          displayStyle={(page.language_switcher_style ?? "dropdown") as LanguageSwitcherStyle}
-        />
-      )}
+      {langSlots.floatingNode}
 
       <FooterSection
         page={page}
+        languageSwitcher={langSlots.footerNode}
         effectiveColorFooterBg={toCSS(colors.footerBg)}
         effectiveColorBorder={toCSS(colors.border)}
         effectiveColorSecondaryText={toCSS(colors.secondaryText)}

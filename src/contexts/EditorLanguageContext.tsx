@@ -1,28 +1,16 @@
 import React, { createContext, useContext, useState, useCallback, useMemo } from "react";
 import type { Page, Translation } from "@/types";
+import { TRANSLATABLE_PAGE_FIELD_KEYS } from "@/lib/public/translatable-fields";
 
 type TranslationKey = keyof Translation;
 type TranslatablePageField = Exclude<TranslationKey, "sections">;
 
-/** Page-level fields that carry per-language translations (mirrors translationSchema). */
-const TRANSLATABLE_PAGE_FIELDS: TranslatablePageField[] = [
-  "title",
-  "tagline",
-  "location_text",
-  "main_cta_label",
-  "main_cta_target",
-  "bottom_cta_label",
-  "bottom_cta_target",
-  "bottom_cta_heading",
-  "bottom_cta_description",
-  "floating_cta_label",
-  "floating_cta_target",
-  "business_name",
-  "business_tagline",
-  "business_description",
-  "seo_title",
-  "seo_description",
-];
+/**
+ * Page-level fields that carry per-language translations, from the shared key list so the schema,
+ * the public merge, and this "copy from default" seeding can never drift (previous bug:
+ * secondary/cta3/cta4 CTA fields were missing here, so "Copy from default" skipped them).
+ */
+const TRANSLATABLE_PAGE_FIELDS = TRANSLATABLE_PAGE_FIELD_KEYS as readonly TranslatablePageField[];
 
 interface EditorLanguageContextType {
   currentLanguage: string;
