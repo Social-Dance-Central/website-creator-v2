@@ -85,7 +85,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - <- src/components/public/FooterSection.tsx (imports, medium)
 - <- src/components/public/hero/HeroBackground.tsx (imports, medium)
 - <- src/components/public/hero/HeroMediaCard.tsx (imports, medium)
-- …and 42 more — query the graph parts for the full list
+- …and 44 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -160,6 +160,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - src/components/public/navigation/__tests__/NavigationHeader.gaps.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.test.tsx
 - src/components/public/sections/__tests__/BlogSection.test.tsx
+- src/components/public/sections/__tests__/ButtonSection.test.tsx
 - src/components/public/sections/__tests__/HeroBlockSection.test.tsx
 - src/components/public/sections/__tests__/SectionRenderer.extra.test.tsx
 - src/components/public/sections/__tests__/SectionRenderer.test.tsx

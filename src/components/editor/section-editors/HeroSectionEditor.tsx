@@ -28,6 +28,8 @@ import { Button } from "@/components/ui/button";
 import { Plus, Trash2 } from "lucide-react";
 import { ColorPickerPopover } from "@/components/editor/shared/ColorPickerPopover";
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
+import { ButtonConfigEditor } from "@/components/editor/shared/ButtonConfigEditor";
+import { heroButtonConfigFromPage, heroButtonToPageFields } from "@/schemas/button";
 
 interface HeroSectionEditorProps {
   sectionId: string;
@@ -69,49 +71,6 @@ function ToggleRow({
   );
 }
 
-function CtaTargetInput({
-  id,
-  ctaType,
-  value,
-  sections,
-  onChange,
-}: {
-  id: string;
-  ctaType: string;
-  value: string;
-  sections: { id: string; label: string }[];
-  onChange: (v: string) => void;
-}) {
-  if (ctaType === "scroll-to-section") {
-    return (
-      <Select value={value} onValueChange={(v) => { onChange(v ?? ""); }}>
-        <SelectTrigger id={id}>
-          <SelectValue placeholder="Select a section...">
-            {(v) => sections.find((s) => s.id === v)?.label ?? "Select a section..."}
-          </SelectValue>
-        </SelectTrigger>
-        <SelectContent>
-          {sections.length === 0 ? (
-            <SelectItem value="__none__" disabled>No sections</SelectItem>
-          ) : (
-            sections.map((s) => (
-              <SelectItem key={s.id} value={s.id}>{s.label}</SelectItem>
-            ))
-          )}
-        </SelectContent>
-      </Select>
-    );
-  }
-  return (
-    <Input
-      id={id}
-      value={value}
-      onChange={(e) => { onChange(e.target.value); }}
-      placeholder={ctaType === "whatsapp" ? "+1234567890" : "https://..."}
-    />
-  );
-}
-
 export default function HeroSectionEditor({
   sectionId,
   content,
@@ -126,7 +85,6 @@ export default function HeroSectionEditor({
   const set = (updates: Record<string, unknown>) => { onContentChange(updates); };
 
   const heroLayout = str("hero_layout") || "centered";
-  const mainCtaType = str("main_cta_type") || "url";
   const isSlotPresent = (s: ExtraCtaSlot) =>
     content[s.label] !== undefined || content[s.type] !== undefined || content[s.target] !== undefined;
   const presentSlots = EXTRA_CTA_SLOTS.filter(isSlotPresent);
@@ -270,64 +228,32 @@ export default function HeroSectionEditor({
 
           {showButtons && (
             <div className="space-y-3 pt-2 border-t">
-              <div className="space-y-2">
-                <Label htmlFor="main_cta_label">Button Label</Label>
-                <Input id="main_cta_label" value={str("main_cta_label")}
-                  onChange={(e) => { set({ main_cta_label: e.target.value }); }} placeholder="Get Tickets" />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="main_cta_type">Action Type</Label>
-                <Select value={mainCtaType} onValueChange={(v) => { set({ main_cta_type: v }); }}>
-                  <SelectTrigger id="main_cta_type"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="url">Website URL</SelectItem>
-                    <SelectItem value="whatsapp">WhatsApp</SelectItem>
-                    <SelectItem value="scroll-to-section">Scroll to Section</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="main_cta_target">
-                  {mainCtaType === "whatsapp" ? "Phone Number" : mainCtaType === "scroll-to-section" ? "Select Section" : "Target URL"}
-                </Label>
-                <CtaTargetInput id="main_cta_target" ctaType={mainCtaType} value={str("main_cta_target")}
-                  sections={sections} onChange={(v) => { set({ main_cta_target: v }); }} />
-              </div>
+              <ButtonConfigEditor
+                value={heroButtonConfigFromPage(content, "main_cta")}
+                onChange={(patch) => { set(heroButtonToPageFields("main_cta", patch)); }}
+                sections={sections}
+                showSubtitle={false}
+                idPrefix="hero-main_cta"
+              />
 
               {presentSlots.map((slot) => {
-                const slotType = str(slot.type) || "url";
+                const prefix = slot.label.replace(/_label$/, "");
                 return (
                   <div key={slot.label} className="space-y-3 pt-3 border-t">
                     <div className="flex items-center justify-between">
                       <Label className="text-sm font-medium">{slot.ordinal} Button</Label>
                       <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${slot.ordinal.toLowerCase()} button`}
-                        onClick={() => { set({ [slot.label]: undefined, [slot.type]: undefined, [slot.target]: undefined }); }}>
+                        onClick={() => { set({ [slot.label]: undefined, [slot.type]: undefined, [slot.target]: undefined, [`${prefix}_style`]: undefined }); }}>
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor={slot.label}>Button Label</Label>
-                      <Input id={slot.label} value={str(slot.label)}
-                        onChange={(e) => { set({ [slot.label]: e.target.value }); }} placeholder="Learn More" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor={slot.type}>Action Type</Label>
-                      <Select value={slotType} onValueChange={(v) => { set({ [slot.type]: v }); }}>
-                        <SelectTrigger id={slot.type}><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="url">Website URL</SelectItem>
-                          <SelectItem value="whatsapp">WhatsApp</SelectItem>
-                          <SelectItem value="scroll-to-section">Scroll to Section</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor={slot.target}>
-                        {slotType === "whatsapp" ? "Phone Number" : slotType === "scroll-to-section" ? "Select Section" : "Target URL"}
-                      </Label>
-                      <CtaTargetInput id={slot.target} ctaType={slotType} value={str(slot.target)}
-                        sections={sections} onChange={(v) => { set({ [slot.target]: v }); }} />
-                    </div>
+                    <ButtonConfigEditor
+                      value={heroButtonConfigFromPage(content, prefix)}
+                      onChange={(patch) => { set(heroButtonToPageFields(prefix, patch)); }}
+                      sections={sections}
+                      showSubtitle={false}
+                      idPrefix={`hero-${prefix}`}
+                    />
                   </div>
                 );
               })}

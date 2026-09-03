@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/HeroBlockSection.tsx",
   "purpose": "Render a mid-page hero band by building a synthetic Page from section content and delegating to HeroSection, preventing a second h1 and suppressing page-level media bleed.",
   "confidence": "verified",
-  "reviewed_hash": "1093c17c63ca",
+  "reviewed_hash": "05265d3b166c",
   "symbols": {
     "bool": {
       "purpose": "Type-guards unknown to boolean | undefined.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/HeroBlockSection.tsx" language="tsx" loc="115" blast_radius="medium" current_hash="1093c17c63ca" review_status="verified">
+<file_context path="src/components/public/sections/HeroBlockSection.tsx" language="tsx" loc="119" blast_radius="medium" current_hash="05265d3b166c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

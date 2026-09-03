@@ -148,7 +148,7 @@ describe("HeroBlockSection — up to 4 CTA buttons", () => {
       ["Two", "https://two.example"],
       ["Three", "https://three.example"],
       ["Four", "https://four.example"],
-    ]) {
+    ] as [string, string][]) {
       const anchor = getByText(label).closest("a");
       expect(anchor).not.toBeNull();
       expect(anchor?.getAttribute("href")).toBe(href);

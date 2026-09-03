@@ -54,11 +54,12 @@ describe("ButtonEditor", () => {
       expect(radios.length).toBeGreaterThanOrEqual(6);
     });
 
-    it("renders Button Style radio group with Primary, Outline, Secondary options", () => {
+    it("renders Button Style radio group with Solid, Outline, Secondary, Gradient options", () => {
       setup();
-      expect(screen.getAllByText("Primary").length).toBeGreaterThan(0);
+      expect(screen.getAllByText("Solid").length).toBeGreaterThan(0);
       expect(screen.getAllByText("Outline").length).toBeGreaterThan(0);
       expect(screen.getAllByText("Secondary").length).toBeGreaterThan(0);
+      expect(screen.getAllByText("Gradient").length).toBeGreaterThan(0);
     });
 
     it("renders the Subtitle textarea", () => {

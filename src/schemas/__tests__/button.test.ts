@@ -1,0 +1,155 @@
+import { describe, it, expect } from "vitest";
+import {
+  normalizeButtonStyle,
+  normalizeActionType,
+  buttonConfigFromButtonSection,
+  buttonConfigToButtonSection,
+  heroButtonsFromPage,
+  heroButtonConfigFromPage,
+  heroButtonToPageFields,
+} from "../button";
+
+describe("normalizeButtonStyle", () => {
+  it("maps legacy 'primary' to 'solid'", () => {
+    expect(normalizeButtonStyle("primary")).toBe("solid");
+  });
+
+  it("passes through the canonical superset", () => {
+    expect(normalizeButtonStyle("solid")).toBe("solid");
+    expect(normalizeButtonStyle("outline")).toBe("outline");
+    expect(normalizeButtonStyle("secondary")).toBe("secondary");
+    expect(normalizeButtonStyle("gradient")).toBe("gradient");
+  });
+
+  it("returns undefined for unrecognized / empty / non-string input", () => {
+    expect(normalizeButtonStyle("bogus")).toBeUndefined();
+    expect(normalizeButtonStyle("")).toBeUndefined();
+    expect(normalizeButtonStyle(undefined)).toBeUndefined();
+    expect(normalizeButtonStyle(null)).toBeUndefined();
+    expect(normalizeButtonStyle(42)).toBeUndefined();
+  });
+});
+
+describe("normalizeActionType", () => {
+  it("maps legacy 'scroll' to 'scroll-to-section'", () => {
+    expect(normalizeActionType("scroll")).toBe("scroll-to-section");
+  });
+
+  it("passes through the canonical vocabulary", () => {
+    expect(normalizeActionType("url")).toBe("url");
+    expect(normalizeActionType("whatsapp")).toBe("whatsapp");
+    expect(normalizeActionType("scroll-to-section")).toBe("scroll-to-section");
+  });
+
+  it("returns undefined for unrecognized / non-string input", () => {
+    expect(normalizeActionType("bogus")).toBeUndefined();
+    expect(normalizeActionType(undefined)).toBeUndefined();
+    expect(normalizeActionType(null)).toBeUndefined();
+    expect(normalizeActionType(7)).toBeUndefined();
+  });
+});
+
+describe("buttonConfigFromButtonSection", () => {
+  it("reads flat button* keys and normalizes legacy values", () => {
+    expect(
+      buttonConfigFromButtonSection({
+        buttonLabel: "Go",
+        buttonType: "scroll",
+        buttonTarget: "sec-1",
+        buttonStyle: "primary",
+        buttonSubtitle: "sub",
+      }),
+    ).toEqual({
+      label: "Go",
+      type: "scroll-to-section",
+      target: "sec-1",
+      style: "solid",
+      subtitle: "sub",
+    });
+  });
+
+  it("yields undefined fields for missing / non-string values", () => {
+    expect(buttonConfigFromButtonSection({})).toEqual({
+      label: undefined,
+      type: undefined,
+      target: undefined,
+      style: undefined,
+      subtitle: undefined,
+    });
+  });
+});
+
+describe("buttonConfigToButtonSection", () => {
+  it("writes only defined keys back to flat button* keys", () => {
+    expect(buttonConfigToButtonSection({ label: "Go", style: "gradient" })).toEqual({
+      buttonLabel: "Go",
+      buttonStyle: "gradient",
+    });
+  });
+
+  it("round-trips a canonical config", () => {
+    const cfg = {
+      label: "Buy",
+      type: "whatsapp" as const,
+      target: "+123",
+      style: "outline" as const,
+      subtitle: "now",
+    };
+    const flat = buttonConfigToButtonSection(cfg);
+    expect(buttonConfigFromButtonSection(flat)).toEqual(cfg);
+  });
+});
+
+describe("hero slot adapters", () => {
+  it("reads the four hero slots (main/secondary/cta3/cta4) with normalization", () => {
+    const page = {
+      main_cta_label: "Main",
+      main_cta_type: "url",
+      main_cta_target: "https://a.example",
+      main_cta_style: "gradient",
+      secondary_cta_label: "Second",
+      secondary_cta_type: "scroll",
+      secondary_cta_target: "sec-2",
+      secondary_cta_style: "primary",
+      cta3_label: "Three",
+      cta4_label: "Four",
+    };
+    const buttons = heroButtonsFromPage(page);
+    expect(buttons).toHaveLength(4);
+    expect(buttons[0]).toEqual({
+      label: "Main",
+      type: "url",
+      target: "https://a.example",
+      style: "gradient",
+    });
+    // legacy "scroll" → "scroll-to-section", legacy "primary" → "solid"
+    expect(buttons[1]).toEqual({
+      label: "Second",
+      type: "scroll-to-section",
+      target: "sec-2",
+      style: "solid",
+    });
+    expect(buttons[2]?.label).toBe("Three");
+    expect(buttons[3]?.label).toBe("Four");
+  });
+
+  it("heroButtonConfigFromPage reads a single slot by prefix", () => {
+    expect(
+      heroButtonConfigFromPage({ cta3_label: "X", cta3_type: "whatsapp" }, "cta3"),
+    ).toEqual({ label: "X", type: "whatsapp", target: undefined, style: undefined });
+  });
+
+  it("heroButtonToPageFields writes only defined keys under the prefix", () => {
+    expect(heroButtonToPageFields("secondary_cta", { style: "secondary" })).toEqual({
+      secondary_cta_style: "secondary",
+    });
+    expect(
+      heroButtonToPageFields("main_cta", { label: "Hi", type: "url", target: "x", style: "solid" }),
+    ).toEqual({
+      main_cta_label: "Hi",
+      main_cta_type: "url",
+      main_cta_target: "x",
+      main_cta_style: "solid",
+    });
+  });
+});

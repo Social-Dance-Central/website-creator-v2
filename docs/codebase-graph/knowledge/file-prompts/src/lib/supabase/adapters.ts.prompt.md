@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/adapters.ts",
   "purpose": "Translate between DB rows/RPC responses and app-model types for sections and pages, wrapping the single-sourced shared/page-adapter.",
   "confidence": "verified",
-  "reviewed_hash": "2ec60529b0c6",
+  "reviewed_hash": "b0e16340a0b2",
   "symbols": {
     "appPageToDbWrites": {
       "purpose": "Decompose a Page app model into page/settings/sections DB write payloads for save_full_page RPC.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/adapters.ts" language="ts" loc="281" blast_radius="medium" current_hash="2ec60529b0c6" review_status="verified">
+<file_context path="src/lib/supabase/adapters.ts" language="ts" loc="281" blast_radius="medium" current_hash="b0e16340a0b2" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

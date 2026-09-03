@@ -89,10 +89,10 @@ export function HeroSection({
   const cta4Anchor = useCtaAnchorProps(page.cta4_type, page.cta4_target, resolvedSections);
   const heroButtons = showHeroButtons
     ? [
-        { label: page.main_cta_label, anchor: mainCtaAnchor },
-        { label: page.secondary_cta_label, anchor: secondaryAnchor },
-        { label: page.cta3_label, anchor: cta3Anchor },
-        { label: page.cta4_label, anchor: cta4Anchor },
+        { label: page.main_cta_label, anchor: mainCtaAnchor, style: page.main_cta_style },
+        { label: page.secondary_cta_label, anchor: secondaryAnchor, style: page.secondary_cta_style },
+        { label: page.cta3_label, anchor: cta3Anchor, style: page.cta3_style },
+        { label: page.cta4_label, anchor: cta4Anchor, style: page.cta4_style },
       ]
     : [];
 

@@ -88,7 +88,7 @@ describe("CTAPanel behavior", () => {
     it("hides main CTA fields when show_hero_buttons is false", () => {
       renderPanel(makePage({ show_hero_buttons: false }));
       expect(
-        screen.queryByPlaceholderText("Get Tickets"),
+        screen.queryByPlaceholderText("e.g., Register Now"),
       ).not.toBeInTheDocument();
     });
 
@@ -111,7 +111,7 @@ describe("CTAPanel behavior", () => {
   describe("main CTA fields", () => {
     it("renders Button Label input", () => {
       renderPanel();
-      expect(screen.getByPlaceholderText("Get Tickets")).toBeInTheDocument();
+      expect(screen.getByPlaceholderText("e.g., Register Now")).toBeInTheDocument();
     });
 
     it("calls updatePage with updated main_cta_label when label input changes", async () => {
@@ -120,7 +120,7 @@ describe("CTAPanel behavior", () => {
         makePage({ main_cta_label: "", show_hero_buttons: true }),
       );
       await user.type(
-        screen.getByPlaceholderText("Get Tickets"),
+        screen.getByPlaceholderText("e.g., Register Now"),
         "Buy Now",
       );
       await waitFor(() => {

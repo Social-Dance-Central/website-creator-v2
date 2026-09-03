@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/HeroSection.tsx",
   "purpose": "Orchestrates the full hero section by resolving colors, CTAs, and visibility flags, then dispatching to the correct layout component based on page.hero_layout.",
   "confidence": "verified",
-  "reviewed_hash": "5a969e2e8488",
+  "reviewed_hash": "edf5bbbaddd2",
   "symbols": {
     "getHeightClass": {
       "purpose": "Maps hero_height string to a Tailwind min-h class; falls back to min-h-screen.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroSection.tsx" language="tsx" loc="402" blast_radius="medium" current_hash="5a969e2e8488" review_status="verified">
+<file_context path="src/components/public/hero/HeroSection.tsx" language="tsx" loc="402" blast_radius="medium" current_hash="edf5bbbaddd2" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
