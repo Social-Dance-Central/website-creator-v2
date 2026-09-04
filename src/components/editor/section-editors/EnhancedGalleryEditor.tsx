@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { ColorField } from "@/components/editor/shared/ColorField";
+import { Progress } from "@/components/ui/progress";
 import { Plus, Trash2, ChevronUp, ChevronDown, ChevronRight, Upload, Loader2 } from "lucide-react";
 import { uploadImage } from "@/lib/media-upload";
 import { logger } from "@/lib/logger";
@@ -36,7 +37,8 @@ export default function EnhancedGalleryEditor({ content, onContentChange, pageId
   const [settingsOpen, setSettingsOpen] = useState(true);
   const [imagesOpen, setImagesOpen] = useState(true);
   const [urlInput, setUrlInput] = useState("");
-  const [isUploading, setIsUploading] = useState(false);
+  const [upload, setUpload] = useState<{ done: number; total: number } | null>(null);
+  const isUploading = upload !== null;
 
   const images = normalizeImages(content.enhancedGalleryImages);
   const layout = typeof content.enhancedGalleryLayout === "string" ? content.enhancedGalleryLayout : "strip";
@@ -64,15 +66,19 @@ export default function EnhancedGalleryEditor({ content, onContentChange, pageId
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
     if (!files || files.length === 0) return;
-    setIsUploading(true);
+    const arr = Array.from(files);
+    setUpload({ done: 0, total: arr.length });
     const path = pageId ? `pages/${pageId}` : "uploads";
     const newImages: GalleryImage[] = [];
     let failure: string | null = null;
     try {
-      for (const file of Array.from(files)) {
+      for (let i = 0; i < arr.length; i++) {
+        const file = arr[i];
+        if (!file) continue;
         try {
           const result = await uploadImage(file, path);
           newImages.push({ url: result.url, altText: "", caption: "" });
+          setUpload({ done: i + 1, total: arr.length });
         } catch (error) {
           failure = error instanceof Error ? error.message : "Upload failed";
           logger.error("Enhanced gallery image upload failed", { error });
@@ -90,7 +96,7 @@ export default function EnhancedGalleryEditor({ content, onContentChange, pageId
       } else if (newImages.length > 0) {
         toast.success(`Uploaded ${String(newImages.length)} image${newImages.length !== 1 ? "s" : ""}`);
       }
-      setIsUploading(false);
+      setUpload(null);
       event.target.value = "";
     }
   };
@@ -316,12 +322,20 @@ export default function EnhancedGalleryEditor({ content, onContentChange, pageId
 
             <label className="cursor-pointer">
               <div className="flex items-center gap-2 px-3 py-2 border border-border rounded-md text-sm hover:bg-muted/50 transition-colors">
-                {isUploading ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                {upload ? (
+                  <div className="flex-1 space-y-1.5">
+                    <div className="flex items-center gap-2">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>Uploading {String(Math.min(upload.done + 1, upload.total))} of {String(upload.total)}…</span>
+                    </div>
+                    <Progress value={(upload.done / upload.total) * 100} />
+                  </div>
                 ) : (
-                  <Upload className="h-4 w-4" />
+                  <>
+                    <Upload className="h-4 w-4" />
+                    <span>Upload images</span>
+                  </>
                 )}
-                <span>{isUploading ? "Uploading..." : "Upload images"}</span>
               </div>
               <input
                 type="file"
