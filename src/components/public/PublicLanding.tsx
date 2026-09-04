@@ -483,6 +483,7 @@ export function PublicLanding({
           buttonStyle={normalizeButtonStyle(page.bottom_cta_style) ?? styleSettings.buttonStyle}
           gradientStart={toCSS(page.button_gradient_start ?? colors.primary)}
           gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
+          gradientDirection={styleSettings.gradientDirection}
           onCTAClick={handleBottomCTA}
         />
       )}
@@ -499,6 +500,7 @@ export function PublicLanding({
           buttonStyle={normalizeButtonStyle(page.floating_cta_style) ?? styleSettings.buttonStyle}
           gradientStart={toCSS(page.button_gradient_start ?? colors.primary)}
           gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
+          gradientDirection={styleSettings.gradientDirection}
           onCTAClick={handleFloatingCTA}
         />
       )}

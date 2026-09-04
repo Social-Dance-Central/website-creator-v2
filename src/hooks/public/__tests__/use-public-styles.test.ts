@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { usePublicStyles } from "@/hooks/public/use-public-styles";
+import { usePublicStyles, getGradientCss } from "@/hooks/public/use-public-styles";
 import type { StyleSettings } from "@/types";
 
 // usePublicStyles is a plain factory (no React state/effects), safe to call directly.
@@ -208,6 +208,12 @@ describe("getGradientStyle", () => {
   it("returns diagonal gradient as default for unknown gradientDirection", () => {
     const { getGradientStyle } = usePublicStyles(makeSettings({ gradientDirection: "unknown" }), baseColors);
     expect(getGradientStyle("#x", "#y")).toBe("linear-gradient(135deg, #x, #y)");
+  });
+
+  it("standalone getGradientCss defaults to diagonal for undefined direction", () => {
+    // BottomCTA/FloatingCTA call the pure export directly (no hook, no settings).
+    expect(getGradientCss(undefined, "#000", "#fff")).toBe("linear-gradient(135deg, #000, #fff)");
+    expect(getGradientCss("radial", "#000", "#fff")).toBe("radial-gradient(circle, #000, #fff)");
   });
 });
 

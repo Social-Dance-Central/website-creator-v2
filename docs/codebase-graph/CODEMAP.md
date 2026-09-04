@@ -68,7 +68,7 @@
 - `src/hooks/public/use-effective-colors.ts` — useEffectiveColors
 - `src/hooks/public/use-hash-scroll.ts` — useHashScroll
 - `src/hooks/public/use-public-language.ts` — usePublicLanguage
-- `src/hooks/public/use-public-styles.ts` — usePublicStyles
+- `src/hooks/public/use-public-styles.ts` — getGradientCss, usePublicStyles
 - `src/hooks/public/use-schema-org.ts` — useSchemaOrg
 - `src/hooks/public/use-scroll-reveal.ts` — useScrollReveal
 - `src/hooks/public/use-style-settings.ts` — useStyleSettings
@@ -283,7 +283,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BrandMediaEditor.tsx — 49 LOC — BrandMediaEditor
 - ColorsEditor.tsx — 74 LOC — ColorsEditor
 - ContentPanel.tsx — 437 LOC — ContentPanel
-- CTAEffectsEditor.tsx — 148 LOC — CTAEffectsEditor
+- CTAEffectsEditor.tsx — 138 LOC — CTAEffectsEditor
 - CTAPanel.tsx — 467 LOC — CTAPanel
 - DesignPanel.tsx — 142 LOC — DesignPanel
 - EffectsEditor.tsx — 123 LOC — EffectsEditor
@@ -430,27 +430,27 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/components/public/
 
 - AddSectionGap.tsx — 32 LOC — AddSectionGap
-- BottomCTA.tsx — 181 LOC — BottomCTA
+- BottomCTA.tsx — 186 LOC — BottomCTA
 - CardGridRow.tsx — 235 LOC — CardGridRow
 - CardSpanHandle.tsx — 96 LOC — CardSpanHandle
 - CookieBanner.tsx — 168 LOC — CookieBanner
 - CookieConsent.tsx — 230 LOC — CookieConsent
 - FallbackVideo.tsx — 96 LOC — FallbackVideo
-- FloatingCTA.tsx — 131 LOC — FloatingCTA
+- FloatingCTA.tsx — 136 LOC — FloatingCTA
 - FloatingLanguageSwitcher.tsx — 143 LOC — FloatingLanguageSwitcher
 - FooterSection.tsx — 249 LOC — FooterSection
 - PreviewDocumentContext.tsx — 28 LOC — PreviewDocumentProvider, usePreviewDocument
 - PreviewNavContext.tsx — 26 LOC — PreviewNavigate, PreviewNavProvider, usePreviewNav
-- PublicLanding.tsx — 559 LOC — PublicLanding
+- PublicLanding.tsx — 561 LOC — PublicLanding
 - PublicLanguageContext.tsx — 21 LOC — PublicLanguageProvider, usePublicLanguageCode
 - SectionDivider.tsx — 153 LOC — SectionDivider
-- SectionPagePreview.tsx — 510 LOC — SectionPagePreview
+- SectionPagePreview.tsx — 512 LOC — SectionPagePreview
 - SectionWrapper.tsx — 424 LOC — getBackgroundStyle, getCardFillStyle, SectionWrapper
 
 ### src/components/public/__tests__/
 
 - BottomCTA.coverage.test.tsx 🧪 — 339 LOC — (no exports)
-- BottomCTA.test.tsx 🧪 — 56 LOC — (no exports)
+- BottomCTA.test.tsx 🧪 — 73 LOC — (no exports)
 - CardGridRow.test.tsx 🧪 — 260 LOC — (no exports)
 - CardSpanHandle.test.tsx 🧪 — 193 LOC — (no exports)
 - CookieBanner.test.tsx 🧪 — 238 LOC — (no exports)
@@ -673,7 +673,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - use-effective-colors.ts — 36 LOC — useEffectiveColors
 - use-hash-scroll.ts — 80 LOC — useHashScroll
 - use-public-language.ts — 252 LOC — usePublicLanguage
-- use-public-styles.ts — 184 LOC — usePublicStyles
+- use-public-styles.ts — 193 LOC — getGradientCss, usePublicStyles
 - use-schema-org.ts — 168 LOC — useSchemaOrg
 - use-scroll-reveal.ts — 91 LOC — useScrollReveal
 - use-style-settings.ts — 23 LOC — useStyleSettings
@@ -686,7 +686,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - use-effective-colors.test.ts 🧪 — 112 LOC — (no exports)
 - use-hash-scroll.test.ts 🧪 — 110 LOC — (no exports)
 - use-public-language.test.ts 🧪 — 381 LOC — (no exports)
-- use-public-styles.test.ts 🧪 — 249 LOC — (no exports)
+- use-public-styles.test.ts 🧪 — 255 LOC — (no exports)
 - use-schema-org.coverage.test.ts 🧪 — 236 LOC — (no exports)
 - use-schema-org.test.ts 🧪 — 151 LOC — (no exports)
 - use-scroll-reveal.test.ts 🧪 — 155 LOC — (no exports)
@@ -798,13 +798,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - AuthCallback.tsx — 41 LOC — AuthCallback
 - Blog.tsx — 152 LOC — Blog
-- BlogPost.tsx — 249 LOC — BlogPost
+- BlogPost.tsx — 253 LOC — BlogPost
 - DevEditorPreview.tsx — 116 LOC — DevEditorPreview
 - Edit.tsx — 165 LOC — Edit
 - Index.tsx — 140 LOC — Index
 - NotFound.tsx — 44 LOC — NotFound
 - PagePreview.tsx — 77 LOC — PagePreview
-- SectionPage.tsx — 539 LOC — SectionPage
+- SectionPage.tsx — 543 LOC — SectionPage
 - SignIn.tsx — 203 LOC — SignIn
 
 ### src/pages/__tests__/

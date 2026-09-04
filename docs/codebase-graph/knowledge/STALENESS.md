@@ -17,6 +17,7 @@
 ## Orphaned META.symbols entries (symbol no longer in scan)
 
 - src/components/editor/panels/AnimationEditor.tsx :: CTA_ANIMATION_OPTIONS
+- src/components/editor/panels/CTAEffectsEditor.tsx :: gradientCss
 - src/components/editor/panels/SectionsPanel.tsx :: SortableSectionCard
 - src/components/editor/section-editors/HeroSectionEditor.tsx :: CtaTargetInput
 - src/hooks/editor/use-backup-recovery.ts :: BACKUP_BUFFER_MS

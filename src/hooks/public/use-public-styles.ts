@@ -14,6 +14,25 @@ interface StyleColors {
 }
 
 /**
+ * Pure CSS gradient string for the page's gradient-direction setting.
+ * Single source of truth — used by this hook, BottomCTA/FloatingCTA (which
+ * carry their own button-style logic), and the CTAEffectsEditor preview.
+ */
+export function getGradientCss(direction: string | undefined, start: string, end: string): string {
+  switch (direction) {
+    case "horizontal":
+      return `linear-gradient(90deg, ${start}, ${end})`;
+    case "vertical":
+      return `linear-gradient(180deg, ${start}, ${end})`;
+    case "radial":
+      return `radial-gradient(circle, ${start}, ${end})`;
+    case "diagonal":
+    default:
+      return `linear-gradient(135deg, ${start}, ${end})`;
+  }
+}
+
+/**
  * Provides style helper functions for public-facing pages.
  * Generates CSS class names and inline styles based on page style settings.
  */
@@ -103,17 +122,7 @@ export function usePublicStyles(settings: StyleSettings, colors: StyleColors) {
 
   /** Generates a CSS gradient string based on direction setting. */
   function getGradientStyle(start: string, end: string): string {
-    switch (settings.gradientDirection) {
-      case "horizontal":
-        return `linear-gradient(90deg, ${start}, ${end})`;
-      case "vertical":
-        return `linear-gradient(180deg, ${start}, ${end})`;
-      case "radial":
-        return `radial-gradient(circle, ${start}, ${end})`;
-      case "diagonal":
-      default:
-        return `linear-gradient(135deg, ${start}, ${end})`;
-    }
+    return getGradientCss(settings.gradientDirection, start, end);
   }
 
   /**

@@ -9,8 +9,8 @@
       "scopes": [
         "src/components/editor/"
       ],
-      "node_count": 305,
-      "edge_count": 1465
+      "node_count": 304,
+      "edge_count": 1467
     },
     {
       "file": "graph.part-02.json",
@@ -18,7 +18,7 @@
         "src/components/public/"
       ],
       "node_count": 241,
-      "edge_count": 668
+      "edge_count": 672
     },
     {
       "file": "graph.part-03.json",
@@ -35,7 +35,7 @@
         "src/contexts/",
         "src/hooks/"
       ],
-      "node_count": 73,
+      "node_count": 74,
       "edge_count": 112
     },
     {
@@ -72,8 +72,8 @@
       "function": 787
     },
     "edges_by_relationship": {
-      "calls": 1397,
-      "imports": 1525,
+      "calls": 1400,
+      "imports": 1528,
       "shares_data_with": 98
     },
     "review_status": {

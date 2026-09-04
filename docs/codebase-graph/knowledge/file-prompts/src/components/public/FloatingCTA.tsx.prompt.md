@@ -6,7 +6,7 @@
   "path": "src/components/public/FloatingCTA.tsx",
   "purpose": "Render a fixed bottom-right floating call-to-action button with configurable animation, button style (solid/outline/gradient), and anchor or click-handler CTA routing.",
   "confidence": "verified",
-  "reviewed_hash": "aefea09ffb20",
+  "reviewed_hash": "048e7231b459",
   "symbols": {
     "FloatingCTA": {
       "purpose": "verified",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/FloatingCTA.tsx" language="tsx" loc="131" blast_radius="medium" current_hash="aefea09ffb20" review_status="verified">
+<file_context path="src/components/public/FloatingCTA.tsx" language="tsx" loc="136" blast_radius="medium" current_hash="048e7231b459" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,9 +39,9 @@ Render a fixed bottom-right floating call-to-action button with configurable ani
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getAnimationClass (line 30) — verified [verified]
-- [fn] getButtonStyle (line 42) — verified [verified]
-- [fn] FloatingCTA (line 80, exported) — verified [verified]
+- [fn] getAnimationClass (line 33) — verified [verified]
+- [fn] getButtonStyle (line 45) — verified [verified]
+- [fn] FloatingCTA (line 84, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -49,9 +49,11 @@ Render a fixed bottom-right floating call-to-action button with configurable ani
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/shared/RichButtonLabel.tsx::RichButtonLabel (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
+- -> src/hooks/public/use-public-styles.ts::getGradientCss (calls, medium)
 - -> src/lib/public/cta-link.ts::useCtaAnchorProps (calls, medium)
 - -> src/components/shared/RichButtonLabel.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
+- -> src/hooks/public/use-public-styles.ts (imports, medium)
 - -> src/lib/public/cta-link.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

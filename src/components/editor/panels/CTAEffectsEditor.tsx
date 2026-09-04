@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toCSS } from "@/lib/colors";
+import { getGradientCss } from "@/hooks/public/use-public-styles";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -35,17 +36,6 @@ function getBorderRadiusValue(style: string): string {
   }
 }
 
-/** Mirrors use-public-styles.getGradientStyle so the preview matches the site. */
-function gradientCss(direction: string | undefined, start: string, end: string): string {
-  switch (direction) {
-    case "horizontal": return `linear-gradient(90deg, ${start}, ${end})`;
-    case "vertical": return `linear-gradient(180deg, ${start}, ${end})`;
-    case "radial": return `radial-gradient(circle, ${start}, ${end})`;
-    case "diagonal":
-    default: return `linear-gradient(135deg, ${start}, ${end})`;
-  }
-}
-
 /** Resolves the preview button style from the page's CTA settings. */
 function getButtonPreviewStyle(page: Page): React.CSSProperties {
   const buttonStyle = page.button_style ?? "solid";
@@ -58,7 +48,7 @@ function getButtonPreviewStyle(page: Page): React.CSSProperties {
   if (buttonStyle === "gradient") {
     const start = toCSS(page.button_gradient_start ?? page.color_primary ?? "#1B62F3");
     const end = toCSS(page.button_gradient_end ?? page.color_gradient_end ?? "#E992F0");
-    return { background: gradientCss(page.gradient_direction, start, end), color: buttonText };
+    return { background: getGradientCss(page.gradient_direction, start, end), color: buttonText };
   }
   return { backgroundColor: accent, color: buttonText };
 }

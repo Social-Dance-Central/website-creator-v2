@@ -6,7 +6,7 @@
   "path": "src/hooks/public/__tests__/use-public-styles.test.ts",
   "purpose": "Test usePublicStyles factory functions: animation speed/section/CTA class names, border-radius and shadow value lookups, gradient direction strings, and button style object shapes.",
   "confidence": "verified",
-  "reviewed_hash": "b26dee30d014",
+  "reviewed_hash": "f523a093889c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/__tests__/use-public-styles.test.ts" language="ts" loc="249" blast_radius="low" current_hash="b26dee30d014" review_status="verified" template="light">
+<file_context path="src/hooks/public/__tests__/use-public-styles.test.ts" language="ts" loc="255" blast_radius="low" current_hash="f523a093889c" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

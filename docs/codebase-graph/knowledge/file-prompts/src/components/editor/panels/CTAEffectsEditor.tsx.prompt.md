@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/CTAEffectsEditor.tsx",
   "purpose": "Renders CTA button style controls (solid/outline/gradient), gradient direction and colors, with a live preview button that mirrors the public site rendering.",
   "confidence": "verified",
-  "reviewed_hash": "69f21115a4a6",
+  "reviewed_hash": "31078be6a99c",
   "symbols": {
     "CTAEffectsEditor": {
       "purpose": "Design-tab panel component that exposes button style, gradient direction, and gradient color pickers with a live preview.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/CTAEffectsEditor.tsx" language="tsx" loc="148" blast_radius="medium" current_hash="69f21115a4a6" review_status="verified">
+<file_context path="src/components/editor/panels/CTAEffectsEditor.tsx" language="tsx" loc="138" blast_radius="medium" current_hash="31078be6a99c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -44,10 +44,9 @@ Renders CTA button style controls (solid/outline/gradient), gradient direction a
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getBorderRadiusValue (line 28) — Maps a border-radius token string (none/small/medium/large) to a CSS pixel value for the preview button. [verified]
-- [fn] gradientCss (line 39) — Produces a CSS gradient string mirroring use-public-styles.getGradientStyle for consistent preview/site parity. [verified]
-- [fn] getButtonPreviewStyle (line 50) — Resolves the inline style object for the preview button based on the page's button_style, color_accent, color_button_text, and gradient fields. [verified]
-- [fn] CTAEffectsEditor (line 66, exported) — Design-tab panel component that exposes button style, gradient direction, and gradient color pickers with a live preview. [verified]
+- [fn] getBorderRadiusValue (line 29) — Maps a border-radius token string (none/small/medium/large) to a CSS pixel value for the preview button. [verified]
+- [fn] getButtonPreviewStyle (line 40) — Resolves the inline style object for the preview button based on the page's button_style, color_accent, color_button_text, and gradient fields. [verified]
+- [fn] CTAEffectsEditor (line 56, exported) — Design-tab panel component that exposes button style, gradient direction, and gradient color pickers with a live preview. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -60,11 +59,13 @@ Renders CTA button style controls (solid/outline/gradient), gradient direction a
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
+- -> src/hooks/public/use-public-styles.ts::getGradientCss (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/store/editor-store.ts (calls, medium)
 - -> src/components/editor/shared/ColorField.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
+- -> src/hooks/public/use-public-styles.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)

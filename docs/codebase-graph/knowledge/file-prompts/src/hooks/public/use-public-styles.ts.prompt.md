@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-public-styles.ts",
   "purpose": "Returns canonical style-helper functions (animation classes, card styles, gradient/button inline styles) derived from StyleSettings and color tokens.",
   "confidence": "verified",
-  "reviewed_hash": "eebf9c6b2fa0",
+  "reviewed_hash": "dca411877d5a",
   "symbols": {
     "usePublicStyles": {
       "purpose": "pure factory (no React state/effects) returning: getAnimationSpeedClass, getSectionAnimationClass, getCtaAnimationClass, getBorderRadiusValue, getShadowValue, getGradientStyle, getButtonStyle; getButtonStyle and getGradientStyle are the canonical CTA style source — drift risk from CTAEffectsEditor (duplicates gradientCss) and BottomCTA (duplicates getButtonStyle)",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-public-styles.ts" language="ts" loc="184" blast_radius="high" current_hash="eebf9c6b2fa0" review_status="verified">
+<file_context path="src/hooks/public/use-public-styles.ts" language="ts" loc="193" blast_radius="high" current_hash="dca411877d5a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,7 +31,8 @@ Returns canonical style-helper functions (animation classes, card styles, gradie
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] usePublicStyles (line 20, exported) — pure factory (no React state/effects) returning: getAnimationSpeedClass, getSectionAnimationClass, getCtaAnimationClass, getBorderRadiusValue, getShadowValue, getGradientStyle, getButtonStyle; getButtonStyle and getGradientStyle are the canonical CTA style source — drift risk from CTAEffectsEditor (duplicates gradientCss) and BottomCTA (duplicates getButtonStyle) [verified]
+- [fn] getGradientCss (line 21, exported) — Pure CSS gradient string for the page's gradient-direction setting. [docstring]
+- [fn] usePublicStyles (line 39, exported) — pure factory (no React state/effects) returning: getAnimationSpeedClass, getSectionAnimationClass, getCtaAnimationClass, getBorderRadiusValue, getShadowValue, getGradientStyle, getButtonStyle; getButtonStyle and getGradientStyle are the canonical CTA style source — drift risk from CTAEffectsEditor (duplicates gradientCss) and BottomCTA (duplicates getButtonStyle) [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -46,11 +47,17 @@ Returns canonical style-helper functions (animation classes, card styles, gradie
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/CTAEffectsEditor.tsx::getButtonPreviewStyle (calls, medium)
+- <- src/components/public/BottomCTA.tsx::getButtonStyle (calls, medium)
+- <- src/components/public/FloatingCTA.tsx::getButtonStyle (calls, medium)
 - <- src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - <- src/components/public/sections/ButtonSection.tsx::ButtonSection (calls, medium)
 - <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
+- <- src/components/editor/panels/CTAEffectsEditor.tsx (imports, medium)
+- <- src/components/public/BottomCTA.tsx (imports, medium)
+- <- src/components/public/FloatingCTA.tsx (imports, medium)
 - <- src/components/public/hero/HeroSection.tsx (imports, medium)
 - <- src/components/public/PublicLanding.tsx (imports, medium)
 - <- src/components/public/SectionPagePreview.tsx (imports, medium)

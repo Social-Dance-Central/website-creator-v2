@@ -7,6 +7,7 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RichButtonLabel } from "@/components/shared/RichButtonLabel";
 import { useCtaAnchorProps } from "@/lib/public/cta-link";
+import { getGradientCss } from "@/hooks/public/use-public-styles";
 import type { Section } from "@/types";
 
 interface FloatingCTAProps {
@@ -24,6 +25,8 @@ interface FloatingCTAProps {
   /** Gradient start color for the button (used when buttonStyle === "gradient"). */
   gradientStart?: string;
   gradientEnd?: string;
+  /** Page gradient_direction setting (diagonal/horizontal/vertical/radial). */
+  gradientDirection?: string;
   onCTAClick?: () => void;
 }
 
@@ -45,6 +48,7 @@ function getButtonStyle(
   buttonTextColor: string,
   gradientStart?: string,
   gradientEnd?: string,
+  gradientDirection?: string,
 ): React.CSSProperties {
   // `--cta-glow` = this button's OWN colour, consumed by the pulseGlow keyframe
   // (index.css) so the attention-glow tracks the button for every style instead
@@ -64,7 +68,7 @@ function getButtonStyle(
   if (buttonStyle === "gradient") {
     const start = gradientStart ?? primaryColor;
     return {
-      background: `linear-gradient(135deg, ${start}, ${gradientEnd ?? primaryColor})`,
+      background: getGradientCss(gradientDirection, start, gradientEnd ?? primaryColor),
       // Size + clip the gradient to the border box so the shared Button's 1px
       // transparent border doesn't show the gradient's clamped start/end colours
       // as a frame (see usePublicStyles.getButtonStyle).
@@ -88,9 +92,10 @@ export function FloatingCTA({
   buttonStyle = "solid",
   gradientStart,
   gradientEnd,
+  gradientDirection,
   onCTAClick,
 }: FloatingCTAProps) {
-  const btnStyle = getButtonStyle(buttonStyle, primaryColor, buttonTextColor, gradientStart, gradientEnd);
+  const btnStyle = getButtonStyle(buttonStyle, primaryColor, buttonTextColor, gradientStart, gradientEnd, gradientDirection);
   // secondary → base Button theme variant; every other style keeps "default"
   // and gets its look from the inline btnStyle (mirrors CtaButton).
   const variant = buttonStyle === "secondary" ? ("secondary" as const) : ("default" as const);

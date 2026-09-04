@@ -37,6 +37,23 @@ describe("BottomCTA (published render)", () => {
     expect(a?.getAttribute("rel")).toBe("noopener noreferrer");
   });
 
+  it("respects the page gradient_direction for buttonStyle=gradient", () => {
+    const { container } = render(
+      <BottomCTA
+        label="Join"
+        ctaType="url"
+        ctaTarget="example.com"
+        primaryColor="#3b82f6"
+        buttonStyle="gradient"
+        gradientStart="#111111"
+        gradientEnd="#222222"
+        gradientDirection="horizontal"
+      />,
+    );
+    const a = container.querySelector("a");
+    expect(a?.style.background).toContain("90deg");
+  });
+
   it("uses the base Button secondary variant (no inline colors) for buttonStyle=secondary", () => {
     const { container } = render(
       <BottomCTA
