@@ -67,6 +67,7 @@
 - `src/hooks/public/use-document-head.ts` — useDocumentHead
 - `src/hooks/public/use-effective-colors.ts` — useEffectiveColors
 - `src/hooks/public/use-hash-scroll.ts` — useHashScroll
+- `src/hooks/public/use-progressive-list.ts` — useProgressiveList
 - `src/hooks/public/use-public-language.ts` — usePublicLanguage
 - `src/hooks/public/use-public-styles.ts` — getGradientCss, usePublicStyles
 - `src/hooks/public/use-schema-org.ts` — useSchemaOrg
@@ -536,9 +537,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - CountdownSection.tsx — 304 LOC — CountdownSection
 - DetailsSection.tsx — 117 LOC — DetailsSection
 - DownloadsSection.tsx — 102 LOC — DownloadsSection
-- EnhancedGallerySection.tsx — 473 LOC — EnhancedGallerySection
+- EnhancedGallerySection.tsx — 499 LOC — EnhancedGallerySection
 - FormSection.tsx — 486 LOC — FormSection
-- GallerySection.tsx — 211 LOC — GallerySection
+- GallerySection.tsx — 226 LOC — GallerySection
 - HeroBlockSection.tsx — 123 LOC — HeroBlockSection
 - HighlightsSection.tsx — 123 LOC — HighlightsSection
 - HtmlBlockSection.tsx — 57 LOC — HtmlBlockSection
@@ -565,6 +566,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - DownloadsSection.test.tsx 🧪 — 85 LOC — (no exports)
 - EnhancedGallerySection.branches.test.tsx 🧪 — 459 LOC — (no exports)
 - EnhancedGallerySection.extra.test.tsx 🧪 — 250 LOC — (no exports)
+- EnhancedGallerySection.progressive.test.tsx 🧪 — 79 LOC — (no exports)
 - EnhancedGallerySection.test.tsx 🧪 — 164 LOC — (no exports)
 - FormSection.a11y.test.tsx 🧪 — 73 LOC — (no exports)
 - FormSection.behavior.test.tsx 🧪 — 273 LOC — (no exports)
@@ -681,6 +683,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - use-document-head.ts — 248 LOC — useDocumentHead
 - use-effective-colors.ts — 36 LOC — useEffectiveColors
 - use-hash-scroll.ts — 80 LOC — useHashScroll
+- use-progressive-list.ts — 76 LOC — useProgressiveList
 - use-public-language.ts — 254 LOC — usePublicLanguage
 - use-public-styles.ts — 226 LOC — getGradientCss, usePublicStyles
 - use-schema-org.ts — 168 LOC — useSchemaOrg
@@ -694,6 +697,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - use-document-head.test.ts 🧪 — 235 LOC — (no exports)
 - use-effective-colors.test.ts 🧪 — 118 LOC — (no exports)
 - use-hash-scroll.test.ts 🧪 — 110 LOC — (no exports)
+- use-progressive-list.test.tsx 🧪 — 108 LOC — (no exports)
 - use-public-language.test.ts 🧪 — 381 LOC — (no exports)
 - use-public-styles.test.ts 🧪 — 334 LOC — (no exports)
 - use-schema-org.coverage.test.ts 🧪 — 236 LOC — (no exports)
@@ -812,7 +816,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - AuthCallback.tsx — 41 LOC — AuthCallback
 - Blog.tsx — 152 LOC — Blog
 - BlogPost.tsx — 253 LOC — BlogPost
-- DevEditorPreview.tsx — 116 LOC — DevEditorPreview
+- DevEditorPreview.tsx — 155 LOC — DevEditorPreview
 - Edit.tsx — 165 LOC — Edit
 - Index.tsx — 140 LOC — Index
 - NotFound.tsx — 44 LOC — NotFound
