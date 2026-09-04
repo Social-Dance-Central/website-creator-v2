@@ -113,7 +113,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - color-tokens.ts — 66 LOC — ColorTokenDescriptor, COLOR_TOKENS, COLOR_DB_KEYS
 - env.ts — 38 LOC — baseEnvSchema, workerEnvSchema, WorkerEnv
 - github-auth.ts — 248 LOC — generateGitHubAppJWT, getInstallationAccessToken, getInstallationOwner
-- page-adapter.ts — 462 LOC — DbSection, RpcPageRow, RpcSettingsRow, RpcSectionEntry, RpcTranslationRow, RpcBlogPost, RpcFullPage, dbSectionToApp, rpcResponseToAppPage
+- page-adapter.ts — 464 LOC — DbSection, RpcPageRow, RpcSettingsRow, RpcSectionEntry, RpcTranslationRow, RpcBlogPost, RpcFullPage, dbSectionToApp, rpcResponseToAppPage
 - r2-media.ts — 438 LOC — isR2MediaConfigured, r2MediaStatus, generateMediaUploadUrl, migrateUrlsToR2, mediaPublicUrlForKey, mediaKeyFromPublicUrl, getMediaObject, putMediaObject, purgeMediaCdnCache, listKeysByPrefix, +1 more
 - types.ts — 61 LOC — InMemoryFile, DiskFile, OutputFile, isDiskFile, MediaMapping, GenerateWebappInput, GenerateWebappOutput
 
@@ -236,15 +236,15 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/templates/
 
-- scaffold.ts — 1264 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, SERVER_JS, MAIN_TSX, +10 more
+- scaffold.ts — 1266 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, SERVER_JS, MAIN_TSX, +10 more
 
 ### server/worker/templates/__tests__/
 
-- scaffold.test.ts 🧪 — 518 LOC — (no exports)
+- scaffold.test.ts 🧪 — 524 LOC — (no exports)
 
 ### src/
 
-- App.tsx — 43 LOC — App
+- App.tsx — 45 LOC — App
 - main.tsx — 14 LOC — (no exports)
 
 ### src/components/editor/
@@ -256,7 +256,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - EditorSidebar.tsx — 260 LOC — EditorSidebar
 - EditorStatusBar.tsx — 65 LOC — EditorStatusBar
 - EditorToolbar.tsx — 283 LOC — EditorToolbar
-- LivePreview.tsx — 259 LOC — LivePreview
+- LivePreview.tsx — 271 LOC — LivePreview
 - pageRole.ts — 30 LOC — getRoleBadge
 - PageSelector.tsx — 159 LOC — PageSelector
 - PanelErrorBoundary.tsx — 28 LOC — PanelErrorBoundary
@@ -280,15 +280,15 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/components/editor/panels/
 
 - AdvancedPanel.tsx — 740 LOC — AdvancedPanel
-- AnimationEditor.tsx — 176 LOC — AnimationEditor
+- AnimationEditor.tsx — 108 LOC — AnimationEditor
 - BlogPanel.tsx — 195 LOC — BlogPanel
 - BlogPostEditor.tsx — 280 LOC — BlogPostEditor
 - BrandMediaEditor.tsx — 49 LOC — BrandMediaEditor
-- ButtonEffectsEditor.tsx — 128 LOC — ButtonEffectsEditor
+- ButtonEffectsEditor.tsx — 235 LOC — ButtonEffectsEditor
 - ColorsEditor.tsx — 78 LOC — ColorsEditor
 - ContentPanel.tsx — 437 LOC — ContentPanel
 - CTAPanel.tsx — 467 LOC — CTAPanel
-- DesignPanel.tsx — 142 LOC — DesignPanel
+- DesignPanel.tsx — 118 LOC — DesignPanel
 - EffectsEditor.tsx — 123 LOC — EffectsEditor
 - FooterInfoEditor.tsx — 100 LOC — FooterInfoEditor
 - FooterLinksEditor.tsx — 179 LOC — FooterLinksEditor
@@ -296,12 +296,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageSelectorInline.tsx — 105 LOC — LanguageSelectorInline
 - LanguageSwitcherAppearance.tsx — 190 LOC — LanguageSwitcherAppearance
 - MediaMigrationSection.tsx — 279 LOC — MediaMigrationSection
-- PagesPanel.tsx — 990 LOC — PagesPanel
-- SectionsPanel.tsx — 1337 LOC — SectionsPanel
+- PagesPanel.tsx — 1060 LOC — PagesPanel
+- SectionsPanel.tsx — 1343 LOC — SectionsPanel
 - sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
 - sectionVisual.ts — 39 LOC — getSectionCategory, TileStyle, getCategoryTileStyle
 - SEOPanel.tsx — 302 LOC — SEOPanel
-- SettingsPanel.tsx — 23 LOC — SettingsPanel
+- SettingsPanel.tsx — 58 LOC — SettingsPanel
 - SocialLinksEditor.tsx — 124 LOC — SocialLinksEditor
 - ThemesEditor.tsx — 347 LOC — ThemesEditor
 - TypographyEditor.tsx — 145 LOC — TypographyEditor
@@ -310,17 +310,17 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - AdvancedPanel.coverage.test.tsx 🧪 — 428 LOC — (no exports)
 - AdvancedPanel.test.tsx 🧪 — 633 LOC — (no exports)
-- AnimationEditor.test.tsx 🧪 — 157 LOC — (no exports)
+- AnimationEditor.test.tsx 🧪 — 131 LOC — (no exports)
 - BlogPanel.test.tsx 🧪 — 267 LOC — (no exports)
 - BlogPostEditor.test.tsx 🧪 — 212 LOC — (no exports)
 - BrandMediaEditor.test.tsx 🧪 — 112 LOC — (no exports)
-- ButtonEffectsEditor.test.tsx 🧪 — 132 LOC — (no exports)
+- ButtonEffectsEditor.test.tsx 🧪 — 180 LOC — (no exports)
 - ColorsEditor.coverage.test.tsx 🧪 — 212 LOC — (no exports)
 - ColorsEditor.test.tsx 🧪 — 182 LOC — (no exports)
 - ContentPanel.coverage.test.tsx 🧪 — 320 LOC — (no exports)
 - ContentPanel.test.tsx 🧪 — 366 LOC — (no exports)
-- CTAPanel.a11y.test.tsx 🧪 — 74 LOC — (no exports)
-- CTAPanel.behavior.test.tsx 🧪 — 436 LOC — (no exports)
+- CTAPanel.a11y.test.tsx 🧪 — 91 LOC — (no exports)
+- CTAPanel.behavior.test.tsx 🧪 — 437 LOC — (no exports)
 - CTAPanel.coverage.test.tsx 🧪 — 351 LOC — (no exports)
 - EffectsEditor.test.tsx 🧪 — 128 LOC — (no exports)
 - FooterInfoEditor.test.tsx 🧪 — 142 LOC — (no exports)
@@ -354,7 +354,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - AboutEditor.tsx — 24 LOC — AboutEditor
 - AttributesEditor.tsx — 205 LOC — AttributesEditor
 - BlogSectionEditor.tsx — 81 LOC — BlogSectionEditor
-- ButtonEditor.tsx — 50 LOC — ButtonEditor
+- ButtonEditor.tsx — 51 LOC — ButtonEditor
 - CountdownEditor.tsx — 120 LOC — CountdownEditor
 - DetailsEditor.tsx — 157 LOC — DetailsEditor
 - DownloadsEditor.tsx — 182 LOC — DownloadsEditor
@@ -365,13 +365,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - HighlightsEditor.tsx — 137 LOC — HighlightsEditor
 - HtmlBlockEditor.tsx — 83 LOC — HtmlBlockEditor
 - iconUtils.ts — 127 LOC — AVAILABLE_ICONS, getIconComponent
-- ImageSectionEditor.tsx — 121 LOC — ImageSectionEditor
+- ImageSectionEditor.tsx — 66 LOC — ImageSectionEditor
 - InfoEditor.tsx — 96 LOC — InfoEditor
-- LinksEditor.tsx — 72 LOC — LinksEditor
+- LinksEditor.tsx — 73 LOC — LinksEditor
 - LocationEditor.tsx — 62 LOC — LocationEditor
-- PricingEditor.tsx — 205 LOC — PricingEditor
+- PricingEditor.tsx — 206 LOC — PricingEditor
 - ScriptEditor.tsx — 71 LOC — ScriptEditor
-- SectionEditorRegistry.tsx — 115 LOC — EditorProps, SectionEditorRegistry
+- SectionEditorRegistry.tsx — 116 LOC — EditorProps, SectionEditorRegistry
 - ShortcodeEditor.tsx — 71 LOC — ShortcodeEditor
 - TestimonialsEditor.tsx — 113 LOC — TestimonialsEditor
 - TicketTailorEditor.tsx — 97 LOC — TicketTailorEditor
@@ -381,7 +381,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - AttributesEditor.test.tsx 🧪 — 148 LOC — (no exports)
 - BlogSectionEditor.test.tsx 🧪 — 107 LOC — (no exports)
-- ButtonEditor.test.tsx 🧪 — 201 LOC — (no exports)
+- ButtonEditor.test.tsx 🧪 — 210 LOC — (no exports)
 - CountdownEditor.test.tsx 🧪 — 161 LOC — (no exports)
 - DetailsEditor.test.tsx 🧪 — 175 LOC — (no exports)
 - DownloadsEditor.test.tsx 🧪 — 161 LOC — (no exports)
@@ -389,12 +389,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - FormEditor.coverage.test.tsx 🧪 — 247 LOC — (no exports)
 - FormEditor.test.tsx 🧪 — 337 LOC — (no exports)
 - GalleryEditor.test.tsx 🧪 — 284 LOC — (no exports)
-- HeroSectionEditor.test.tsx 🧪 — 375 LOC — (no exports)
+- HeroSectionEditor.test.tsx 🧪 — 377 LOC — (no exports)
 - HighlightsEditor.test.tsx 🧪 — 159 LOC — (no exports)
 - HtmlBlockEditor.test.tsx 🧪 — 110 LOC — (no exports)
-- ImageSectionEditor.test.tsx 🧪 — 88 LOC — (no exports)
+- ImageSectionEditor.test.tsx 🧪 — 90 LOC — (no exports)
 - InfoEditor.test.tsx 🧪 — 172 LOC — (no exports)
-- LinksEditor.test.tsx 🧪 — 148 LOC — (no exports)
+- LinksEditor.test.tsx 🧪 — 149 LOC — (no exports)
 - LocationEditor.test.tsx 🧪 — 102 LOC — (no exports)
 - PricingEditor.test.tsx 🧪 — 204 LOC — (no exports)
 - ScriptEditor.test.tsx 🧪 — 87 LOC — (no exports)
@@ -406,13 +406,14 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/editor/shared/
 
-- ButtonConfigEditor.tsx — 176 LOC — ButtonStyleField, ButtonConfigEditor
+- ButtonConfigEditor.tsx — 163 LOC — ButtonStyleField, ButtonConfigEditor
 - CardBackgroundEditor.tsx — 216 LOC — CardBackgroundEditor
 - ColorField.tsx — 143 LOC — ColorField
 - ColorPickerPopover.tsx — 114 LOC — ColorPickerPopover
 - DividerSelector.tsx — 299 LOC — DividerSelector
 - ImageUpload.tsx — 111 LOC — ImageUpload
 - KineticDecor.tsx — 88 LOC — KineticDecorBackground, KineticDecorRow
+- LinkTargetField.tsx — 149 LOC — LinkTargetOption, LinkTargetField
 - NavigationModeSelector.tsx — 315 LOC — NavigationModeSelectorProps, NavigationModeSelector
 - PanelSection.tsx — 102 LOC — panelHeadingClass, PanelDivisionHeading, panelDivisionClass, CollapsibleDivision, PanelSection
 - RichTextEditor.tsx — 501 LOC — RichTextEditor
@@ -446,8 +447,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PreviewNavContext.tsx — 26 LOC — PreviewNavigate, PreviewNavProvider, usePreviewNav
 - PublicLanding.tsx — 562 LOC — PublicLanding
 - PublicLanguageContext.tsx — 21 LOC — PublicLanguageProvider, usePublicLanguageCode
+- ScrollManager.tsx — 38 LOC — ScrollManager
 - SectionDivider.tsx — 153 LOC — SectionDivider
-- SectionPagePreview.tsx — 513 LOC — SectionPagePreview
+- SectionPagePreview.tsx — 547 LOC — SectionPagePreview
 - SectionWrapper.tsx — 424 LOC — getBackgroundStyle, getCardFillStyle, SectionWrapper
 
 ### src/components/public/__tests__/
@@ -465,8 +467,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PublicLanding.coverage.test.tsx 🧪 — 181 LOC — (no exports)
 - PublicLanding.extra.test.tsx 🧪 — 235 LOC — (no exports)
 - PublicLanding.test.tsx 🧪 — 150 LOC — (no exports)
+- ScrollManager.test.tsx 🧪 — 51 LOC — (no exports)
 - SectionPagePreview.coverage.test.tsx 🧪 — 219 LOC — (no exports)
-- SectionPagePreview.extra.test.tsx 🧪 — 210 LOC — (no exports)
+- SectionPagePreview.extra.test.tsx 🧪 — 258 LOC — (no exports)
 - SectionPagePreview.test.tsx 🧪 — 208 LOC — (no exports)
 - SectionWrapper.test.tsx 🧪 — 253 LOC — (no exports)
 
@@ -494,7 +497,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/public/hero/__tests__/
 
-- hero-text-colors.test.tsx 🧪 — 142 LOC — (no exports)
+- hero-text-colors.test.tsx 🧪 — 144 LOC — (no exports)
 
 ### src/components/public/hero/layouts/
 
@@ -527,7 +530,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - AboutSection.tsx — 12 LOC — AboutSection
 - AttributesSection.tsx — 106 LOC — AttributesSection
 - BlogSection.tsx — 220 LOC — BlogSection
-- ButtonSection.tsx — 92 LOC — ButtonSection
+- ButtonSection.tsx — 95 LOC — ButtonSection
 - CountdownSection.tsx — 304 LOC — CountdownSection
 - DetailsSection.tsx — 117 LOC — DetailsSection
 - DownloadsSection.tsx — 102 LOC — DownloadsSection
@@ -537,13 +540,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - HeroBlockSection.tsx — 123 LOC — HeroBlockSection
 - HighlightsSection.tsx — 123 LOC — HighlightsSection
 - HtmlBlockSection.tsx — 57 LOC — HtmlBlockSection
-- ImageSection.tsx — 51 LOC — ImageSection
+- ImageSection.tsx — 54 LOC — ImageSection
 - InfoSection.tsx — 66 LOC — InfoSection
-- LinksSection.tsx — 92 LOC — LinksSection
+- LinksSection.tsx — 97 LOC — LinksSection
 - LocationSection.tsx — 36 LOC — LocationSection
-- PricingSection.tsx — 195 LOC — PricingSection
+- PricingSection.tsx — 200 LOC — PricingSection
 - ScriptSection.tsx — 83 LOC — ScriptSection
-- SectionRenderer.tsx — 370 LOC — SectionRenderer
+- SectionRenderer.tsx — 372 LOC — SectionRenderer
 - ShortcodeSection.tsx — 83 LOC — ShortcodeSection
 - TestimonialsSection.tsx — 168 LOC — TestimonialsSection
 - TicketTailorSection.tsx — 183 LOC — TicketTailorSection
@@ -572,9 +575,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - HtmlBlockSection.test.tsx 🧪 — 116 LOC — (no exports)
 - ImageSection.test.tsx 🧪 — 79 LOC — (no exports)
 - InfoSection.test.tsx 🧪 — 107 LOC — (no exports)
-- LinksSection.test.tsx 🧪 — 165 LOC — (no exports)
+- LinksSection.test.tsx 🧪 — 171 LOC — (no exports)
 - LocationSection.test.tsx 🧪 — 74 LOC — (no exports)
-- PricingSection.test.tsx 🧪 — 310 LOC — (no exports)
+- PricingSection.test.tsx 🧪 — 342 LOC — (no exports)
 - ScriptSection.test.tsx 🧪 — 113 LOC — (no exports)
 - SectionRenderer.extra.test.tsx 🧪 — 253 LOC — (no exports)
 - SectionRenderer.test.tsx 🧪 — 188 LOC — (no exports)
@@ -586,7 +589,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/public/shared/
 
-- CtaButton.tsx — 89 LOC — CtaButtonView, CtaButton
+- CtaButton.tsx — 90 LOC — CtaButtonView, CtaButton
 
 ### src/components/shared/
 
@@ -673,14 +676,14 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/hooks/public/
 
 - use-cta-handlers.ts — 67 LOC — useCTAHandlers
-- use-document-head.ts — 235 LOC — useDocumentHead
+- use-document-head.ts — 248 LOC — useDocumentHead
 - use-effective-colors.ts — 36 LOC — useEffectiveColors
 - use-hash-scroll.ts — 80 LOC — useHashScroll
 - use-public-language.ts — 252 LOC — usePublicLanguage
-- use-public-styles.ts — 201 LOC — getGradientCss, usePublicStyles
+- use-public-styles.ts — 226 LOC — getGradientCss, usePublicStyles
 - use-schema-org.ts — 168 LOC — useSchemaOrg
 - use-scroll-reveal.ts — 91 LOC — useScrollReveal
-- use-style-settings.ts — 23 LOC — useStyleSettings
+- use-style-settings.ts — 29 LOC — useStyleSettings
 - use-video-fallback.ts — 20 LOC — useVideoFallback
 
 ### src/hooks/public/__tests__/
@@ -690,7 +693,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - use-effective-colors.test.ts 🧪 — 118 LOC — (no exports)
 - use-hash-scroll.test.ts 🧪 — 110 LOC — (no exports)
 - use-public-language.test.ts 🧪 — 381 LOC — (no exports)
-- use-public-styles.test.ts 🧪 — 287 LOC — (no exports)
+- use-public-styles.test.ts 🧪 — 334 LOC — (no exports)
 - use-schema-org.coverage.test.ts 🧪 — 236 LOC — (no exports)
 - use-schema-org.test.ts 🧪 — 151 LOC — (no exports)
 - use-scroll-reveal.test.ts 🧪 — 155 LOC — (no exports)
@@ -760,9 +763,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - languages.ts — 70 LOC — Language, SUPPORTED_LANGUAGES, getLanguageByCode
 - pricing-layout.ts — 37 LOC — pricingConfiguredColumns, pricingEffectiveColumns, pricingCardMaxWidthClass
 - rich-text.ts — 39 LOC — richTextHtml, toPlainText
-- section-navigation.ts — 96 LOC — goToSection
+- section-navigation.ts — 151 LOC — SectionRoute, sectionRoute, sectionHref, goToSection
 - section-spacing.ts — 45 LOC — SpacingToNext, SpacingVariant, bottomPadClass, topPadClass
 - simple-markdown.ts — 52 LOC — parseSimpleMarkdown, parseInlineLabel
+- subpage-head.ts — 57 LOC — SubPageHeadFields, subPageHeadFields
 - theme-vars.ts — 57 LOC — buildThemeVars
 - title-heading.ts — 32 LOC — TitleHeadingLevel, getTitleSizeClasses
 - translatable-fields.ts — 43 LOC — TRANSLATABLE_PAGE_FIELD_KEYS, TranslatablePageFieldKey
@@ -771,14 +775,14 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/lib/public/__tests__/
 
-- cta-link.test.ts 🧪 — 163 LOC — (no exports)
+- cta-link.test.ts 🧪 — 178 LOC — (no exports)
 - decode-entities.test.ts 🧪 — 32 LOC — (no exports)
 - icon-utils.test.ts 🧪 — 70 LOC — (no exports)
 - image-cdn.test.ts 🧪 — 71 LOC — (no exports)
 - LanguageFlag.test.tsx 🧪 — 66 LOC — (no exports)
 - languages.test.ts 🧪 — 68 LOC — (no exports)
 - pricing-layout.test.ts 🧪 — 58 LOC — (no exports)
-- section-navigation.test.ts 🧪 — 77 LOC — (no exports)
+- section-navigation.test.ts 🧪 — 136 LOC — (no exports)
 - section-spacing.test.ts 🧪 — 37 LOC — (no exports)
 - theme-vars.test.ts 🧪 — 71 LOC — (no exports)
 - title-heading.test.ts 🧪 — 91 LOC — (no exports)
@@ -787,7 +791,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/lib/supabase/
 
-- adapters.ts — 285 LOC — DbSection, RpcBlogPost, RpcFullPage, RpcPageRow, RpcSectionEntry, RpcSettingsRow, RpcTranslationRow, DbSectionForSave, dbSectionToApp, appSectionToDb, +2 more
+- adapters.ts — 286 LOC — DbSection, RpcBlogPost, RpcFullPage, RpcPageRow, RpcSectionEntry, RpcSettingsRow, RpcTranslationRow, DbSectionForSave, dbSectionToApp, appSectionToDb, +2 more
 - client.ts — 19 LOC — getSupabaseClient
 - queries.ts — 472 LOC — PageRole, PageSummary, mapRowToPageSummary, listMyPages, createPage, fetchPage, savePage, fetchBlogPosts, saveBlogPost, deleteBlogPost, +9 more
 
@@ -808,7 +812,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - Index.tsx — 140 LOC — Index
 - NotFound.tsx — 44 LOC — NotFound
 - PagePreview.tsx — 77 LOC — PagePreview
-- SectionPage.tsx — 552 LOC — SectionPage
+- SectionPage.tsx — 567 LOC — SectionPage
 - SignIn.tsx — 203 LOC — SignIn
 
 ### src/pages/__tests__/
@@ -831,17 +835,17 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/schemas/
 
 - blog.ts — 22 LOC — blogPostSchema
-- button.ts — 192 LOC — buttonStyleSchema, buttonActionTypeSchema, ButtonStyle, ButtonActionType, buttonConfigSchema, ButtonConfig, normalizeButtonStyle, normalizeActionType, buttonConfigFromButtonSection, buttonConfigToButtonSection, +8 more
+- button.ts — 233 LOC — buttonStyleSchema, buttonActionTypeSchema, buttonAnimateSchema, ButtonStyle, ButtonActionType, ButtonAnimate, buttonConfigSchema, ButtonConfig, normalizeButtonStyle, normalizeActionType, +12 more
 - common.ts — 112 LOC — socialLinkSchema, footerLinkSchema, galleryImageSchema, downloadFileSchema, formFieldSchema, spamProtectionSchema, highlightItemSchema, faqItemSchema, attributeItemSchema, linkItemSchema, +5 more
 - index.ts — 7 LOC — * from ./common, * from ./section-content, * from ./section, * from ./page, * from ./blog, * from ./translation
-- page.ts — 225 LOC — pageSchema, lenientPageSchema
+- page.ts — 232 LOC — pageSchema, lenientPageSchema
 - section-content.ts — 327 LOC — aboutContentSchema, highlightsContentSchema, infoContentSchema, attributesContentSchema, testimonialsContentSchema, blogContentSchema, countdownContentSchema, galleryContentSchema, imageContentSchema, videoContentSchema, +17 more
 - section.ts — 171 LOC — sectionTypeSchema, sectionLayoutSchema, backgroundTypeSchema, cardBackgroundTypeSchema, navigationModeSchema, sectionSchema, unknownSectionSchema, parseSection
 - translation.ts — 25 LOC — translationSchema
 
 ### src/schemas/__tests__/
 
-- button.test.ts 🧪 — 244 LOC — (no exports)
+- button.test.ts 🧪 — 286 LOC — (no exports)
 - section-content.test.ts 🧪 — 57 LOC — (no exports)
 
 ### src/store/
@@ -863,5 +867,5 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/types/
 
-- index.ts — 130 LOC — Section, UnknownSection, SectionType, SectionLayout, BackgroundType, NavigationMode, Page, BlogPost, Translation, SocialLink, +36 more
+- index.ts — 134 LOC — Section, UnknownSection, SectionType, SectionLayout, BackgroundType, NavigationMode, Page, BlogPost, Translation, SocialLink, +36 more
 

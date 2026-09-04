@@ -1,6 +1,6 @@
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import { CtaButton } from "@/components/public/shared/CtaButton";
-import { normalizeActionType, normalizeButtonStyle } from "@/schemas/button";
+import { normalizeActionType, normalizeButtonStyle, normalizeAnimate } from "@/schemas/button";
 import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
 
 interface ButtonSectionProps {
@@ -10,6 +10,7 @@ interface ButtonSectionProps {
   buttonAlignment?: string;
   buttonStyle?: string;
   buttonSubtitle?: string;
+  buttonAnimate?: string;
   /** Page style settings — needed to build the shared button style helpers. */
   styleSettings: StyleSettings;
   /** Resolved color tokens — supplies accent/primary/gradient/buttonText. */
@@ -39,12 +40,13 @@ export default function ButtonSection({
   buttonAlignment = "center",
   buttonStyle,
   buttonSubtitle,
+  buttonAnimate,
   styleSettings,
   effectiveColors,
   page,
   sections,
 }: ButtonSectionProps) {
-  const { getButtonStyle, getCtaAnimationClass, getAnimationSpeedClass } = usePublicStyles(
+  const { getButtonStyle, getButtonAnimationClass, getAnimationSpeedClass } = usePublicStyles(
     styleSettings,
     {
       accent: effectiveColors.accent,
@@ -78,10 +80,11 @@ export default function ButtonSection({
           type: normalizeActionType(buttonType),
           target: buttonTarget,
           style: normalizeButtonStyle(buttonStyle),
+          animate: normalizeAnimate(buttonAnimate),
         }}
         sections={sections}
         getButtonStyle={getButtonStyle}
-        getCtaAnimationClass={getCtaAnimationClass}
+        getCtaAnimationClass={getButtonAnimationClass}
         getAnimationSpeedClass={getAnimationSpeedClass}
         className="text-lg px-6 sm:px-8 py-3 shadow-elegant max-w-full whitespace-normal text-center"
         fallbackLabel="Click Here"

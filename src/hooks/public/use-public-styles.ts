@@ -1,5 +1,6 @@
 import type React from "react";
 import { toCSS } from "@/lib/colors";
+import { normalizeAnimate, shouldAnimateButton } from "@/schemas/button";
 import type { StyleSettings } from "@/types";
 
 interface StyleColors {
@@ -73,10 +74,9 @@ export function usePublicStyles(settings: StyleSettings, colors: StyleColors) {
     }
   }
 
-  /** Returns the CTA button animation class. */
-  function getCtaAnimationClass(): string {
-    if (settings.animationStyle === "none") return "";
-    switch (settings.ctaAnimationType) {
+  /** Maps a CTA animation type to its utility class ("" when none/disabled). */
+  function animationTypeClass(animationType: string): string {
+    switch (animationType) {
       case "none":
         return "";
       case "pulse":
@@ -91,6 +91,30 @@ export function usePublicStyles(settings: StyleSettings, colors: StyleColors) {
       default:
         return "animate-pulse-glow";
     }
+  }
+
+  /**
+   * Hero "Main CTA Effect Style" animation class (`cta_animation_type`). The hero
+   * CTAs have no per-button toggle — disable by choosing effect style "None".
+   */
+  function getCtaAnimationClass(): string {
+    if (settings.animationStyle === "none") return "";
+    return animationTypeClass(settings.ctaAnimationType);
+  }
+
+  /**
+   * Section-button animation class ("Button Effect Style", `buttonAnimationType`).
+   * `animateOverride` is the per-button tri-state ("on"/"off"; undefined = follow
+   * the page "Animate by default"): resolving to off yields no class, so the
+   * button stays static — and, because `pulseGlow` only runs when this class is
+   * applied, that also removes the glow.
+   */
+  function getButtonAnimationClass(animateOverride?: string): string {
+    if (settings.animationStyle === "none") return "";
+    if (!shouldAnimateButton(normalizeAnimate(animateOverride), settings.buttonAnimationDefault)) {
+      return "";
+    }
+    return animationTypeClass(settings.buttonAnimationType);
   }
 
   /** Returns the border radius value for cards. */
@@ -192,6 +216,7 @@ export function usePublicStyles(settings: StyleSettings, colors: StyleColors) {
     getAnimationSpeedClass,
     getSectionAnimationClass,
     getCtaAnimationClass,
+    getButtonAnimationClass,
     getBorderRadiusValue,
     getShadowValue,
     getGradientStyle,

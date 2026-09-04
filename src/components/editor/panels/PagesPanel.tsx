@@ -30,6 +30,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import {
   Select,
@@ -89,6 +90,7 @@ import {
   type PageNodeKind,
 } from "@/lib/page-nodes";
 import { useUIStore } from "@/store";
+import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import type { EditorStoreApi } from "@/store";
 import type { Page, Section } from "@/types";
 
@@ -354,32 +356,56 @@ function PageRow({
 
 function PageDetail({
   node,
+  page,
   allNodes,
   attachedContent,
   storeApi,
   onBack,
 }: {
   node: Section;
+  page: Page | null;
   allNodes: Section[];
   attachedContent: Section[];
   storeApi: EditorStoreApi;
   onBack: () => void;
 }) {
   const kind = pageNodeKind(node);
+  const { isDefaultLanguage, getTranslatedSectionContent, updateSectionTranslation } =
+    useEditorLanguage();
   const { label: kindLabel, icon: KindIcon } = KIND_META[kind];
   // Sub-pages and hidden pages both own a direct URL (a hidden page is only ever
   // reachable by its own link — never "on the main page").
   const hasUrl = kind === "page" || kind === "hidden";
-  const [panels, setPanels] = useState({ settings: true, sections: false });
+  const [panels, setPanels] = useState({ settings: true, seo: false, sections: false });
 
   const update = (updates: Partial<Omit<Section, "type" | "id">>) => {
     storeApi.getState().updateSection(node.id, updates);
   };
-  // Page-node overrides (hide_nav / hide_footer / SEO) live in the metadata
+  // Page-node overrides (hide_nav / hide_footer) live in the metadata
   // section's `content` bag, not the top-level fields `update` patches.
   const content = node.content as Record<string, unknown>;
   const updateContent = (patch: Record<string, unknown>) => {
     update({ content: { ...content, ...patch } });
+  };
+
+  // Per-page SEO overrides also live on the page-node section's `content`
+  // (seo_title / seo_description), but are translation-aware: the default
+  // language writes to section content, other languages write a per-section
+  // translation override — same pattern as SectionsPanel's content editor.
+  const seoTitle = page
+    ? ((getTranslatedSectionContent(page, node.id, "seo_title") as string | undefined) ?? "")
+    : "";
+  const seoDescription = page
+    ? ((getTranslatedSectionContent(page, node.id, "seo_description") as string | undefined) ?? "")
+    : "";
+  const setSeo = (field: "seo_title" | "seo_description", value: string) => {
+    if (isDefaultLanguage) {
+      storeApi.getState().updateSectionContent(node.id, { [field]: value });
+      return;
+    }
+    if (!page) return;
+    const newPage = updateSectionTranslation(page, node.id, field, value);
+    storeApi.getState().updatePage({ translations: newPage.translations });
   };
   const otherSlugs = allNodes
     .filter((n) => n.id !== node.id && n.page_slug)
@@ -558,6 +584,49 @@ function PageDetail({
             )}
           </div>
         </AccordionCard>
+
+        {hasUrl && (
+          <AccordionCard
+            title="SEO"
+            summary={seoTitle ? "Custom" : "Auto"}
+            open={panels.seo}
+            onToggle={() => { setPanels((p) => ({ ...p, seo: !p.seo })); }}
+          >
+            <div className="flex flex-col gap-3">
+              <p className="text-[11px] text-muted-foreground">
+                Give this page its own title and description for search engines and
+                social shares. Leave blank to fall back to the page name and the
+                site-wide SEO.
+              </p>
+              <div>
+                <FieldLabel>Page Title</FieldLabel>
+                <Input
+                  value={seoTitle}
+                  onChange={(e) => { setSeo("seo_title", e.target.value); }}
+                  placeholder={node.label || "This page's title"}
+                  maxLength={60}
+                  className="h-9"
+                />
+                <p className="mt-1 text-[11px] text-muted-foreground">
+                  {seoTitle.length}/60 chars • Recommended: 50–60
+                </p>
+              </div>
+              <div>
+                <FieldLabel>Meta Description</FieldLabel>
+                <Textarea
+                  value={seoDescription}
+                  onChange={(e) => { setSeo("seo_description", e.target.value); }}
+                  placeholder="Describe this page in 1–2 sentences"
+                  maxLength={160}
+                  rows={3}
+                />
+                <p className="mt-1 text-[11px] text-muted-foreground">
+                  {seoDescription.length}/160 chars • Recommended: 150–160
+                </p>
+              </div>
+            </div>
+          </AccordionCard>
+        )}
 
         <AccordionCard
           title="Sections on this page"
@@ -870,6 +939,7 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
     return (
       <PageDetail
         node={selected}
+        page={page}
         allNodes={pageNodes}
         attachedContent={grouped.byNodeId.get(selected.id) ?? []}
         storeApi={storeApi}

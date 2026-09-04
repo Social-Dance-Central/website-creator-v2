@@ -731,7 +731,13 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
                 pageId={pageId}
                 content={content}
                 onContentChange={handleContentChange}
-                sections={page.sections?.map((s) => ({ id: s.id, label: s.label }))}
+                sections={page.sections?.map((s) => ({
+                  id: s.id,
+                  label: s.label,
+                  navigation_mode: s.navigation_mode,
+                  page_slug: s.page_slug,
+                  show: s.show,
+                }))}
               />
             </div>
           </AccordionCard>

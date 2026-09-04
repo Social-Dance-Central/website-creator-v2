@@ -72,6 +72,13 @@ export const pageSchema = z.object({
   card_effect_style: z.string().optional(),
   gradient_direction: z.string().optional(),
   button_style: z.string().optional(),
+  // Section-button attention animation ("Button Effect Style"): pulse-glow /
+  // pulse / bounce / shake / heartbeat / none. Independent of the Main/Footer/
+  // Floating CTA effect styles below.
+  button_animation_type: z.string().optional(),
+  // Whether section buttons animate by default ("on"/"off", default "on"). Only
+  // section buttons expose a per-button tri-state override (in section content).
+  button_animation_default: z.string().optional(),
   // Dedicated CTA button gradient colors (used when button_style === "gradient").
   // Fall back to the primary / gradientEnd tokens when unset.
   button_gradient_start: z.string().optional(),

@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Emit all static scaffold files for the exported Vite/React site: package.json, configs, index.html, App.tsx, page templates, sitemap, and robots.txt.",
   "confidence": "verified",
-  "reviewed_hash": "7f3e6a5e88b9",
+  "reviewed_hash": "559dd26554ed",
   "symbols": {
     "BLOG_PAGE": {
       "purpose": "src/pages/Blog.tsx template string with useEffectiveColors wiring (exported constant).",
@@ -131,7 +131,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" loc="1264" blast_radius="medium" current_hash="7f3e6a5e88b9" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" loc="1266" blast_radius="medium" current_hash="559dd26554ed" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -206,7 +206,7 @@ Emit all static scaffold files for the exported Vite/React site: package.json, c
   valid https URL (else falls back to the EU host). Never interpolate these raw. The snippet
   is emitted only when `posthog_enabled && cookie_consent_enabled !== false && key` (the
   cookie-banner clause is a defensive backstop mirroring the Advanced-panel dependency).
-- Lines 719-799 (generateAppTsx): Template strings must stay in sync with src/App.tsx routing — missing/extra routes here produce incorrect published output.
+- generateAppTsx (≈ lines 815-895): The generated App must stay in sync with the WHOLE src/App.tsx app shell inside `<BrowserRouter>`, not just the route list — missing/extra routes AND missing non-route elements produce incorrect published output. Example drift: `<ScrollManager />` (scroll-to-top on client-side page change) was added to src/App.tsx but omitted here, so exported sites shipped it as dead code and never reset scroll on nav (fixed — the generated App now imports and mounts it).
 - BLOG_PAGE / BLOG_POST_PAGE (lines 824-1077): These are the most complex templates and mirror the live src/pages/Blog.tsx and src/pages/BlogPost.tsx. Schema.org JSON-LD injection in BLOG_POST_PAGE uses a dynamic script-append pattern that leaks a stale script if the component re-renders (cleaned up in useEffect return, but only by id).
 - TAILWIND_CONFIG (lines 230-309): Uses `require()` calls (tailwindcss-animate, @tailwindcss/typography) which will fail in ESM-only projects; the exported site uses CJS for config resolution so this is currently fine, but changing the export target's module system would break it.
 <!-- SEMANTIC:END danger-zones -->
@@ -236,7 +236,7 @@ If a change would introduce an import cycle, stop and restructure instead.
 <!-- SEMANTIC:BEGIN change-protocol -->
 - This file is tracked as improvement-plan C1 (god-file). Prefer extracting individual template constants into separate files under server/worker/templates/ rather than growing this file further.
 - Any change to a template string that mirrors a live src/ file must be mirrored in both directions and verified with an export smoke test (build the generated output).
-- Adding/removing routes in generateAppTsx must stay in sync with src/App.tsx.
+- Adding/removing routes OR any element in the app shell (e.g. ScrollManager, Toaster) in generateAppTsx must stay in sync with src/App.tsx.
 - Adding a new npm dependency to the project: decide whether it belongs in EDITOR_ONLY_DEPENDENCIES or not — omitting it means it ships into exported sites.
 - Changing the generatePackageJson output shape invalidates the pre-evaluated PACKAGE_JSON constant — ensure both are updated together.
 <!-- SEMANTIC:END change-protocol -->

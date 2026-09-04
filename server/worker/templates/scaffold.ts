@@ -822,6 +822,7 @@ import { Toaster } from "sonner";
 import Index from "@/pages/Index";
 import SectionPage from "@/pages/SectionPage";
 import NotFound from "@/pages/NotFound";
+import { ScrollManager } from "@/components/public/ScrollManager";
 ${hasBlog ? 'import Blog from "@/pages/Blog";\nimport BlogPost from "@/pages/BlogPost";' : ""}
 
 class ErrorBoundary extends React.Component<
@@ -882,6 +883,7 @@ function App() {
   return (
     <ErrorBoundary>
       <BrowserRouter>
+        <ScrollManager />
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/:slug" element={<SectionPage />} />

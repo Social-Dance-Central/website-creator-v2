@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest";
 import {
   normalizeButtonStyle,
   normalizeActionType,
+  normalizeAnimate,
+  shouldAnimateButton,
   buttonConfigFromButtonSection,
   buttonConfigToButtonSection,
   buttonConfigFromPricingTier,
@@ -113,6 +115,46 @@ describe("buttonConfigToButtonSection", () => {
 
   it("omits keys absent from the patch", () => {
     expect(Object.keys(buttonConfigToButtonSection({ label: "Go" }))).toEqual(["buttonLabel"]);
+  });
+});
+
+describe("normalizeAnimate", () => {
+  it("passes through on/off and maps anything else to undefined", () => {
+    expect(normalizeAnimate("on")).toBe("on");
+    expect(normalizeAnimate("off")).toBe("off");
+    expect(normalizeAnimate("page-default")).toBeUndefined();
+    expect(normalizeAnimate(undefined)).toBeUndefined();
+    expect(normalizeAnimate("yes")).toBeUndefined();
+  });
+});
+
+describe("shouldAnimateButton", () => {
+  it("on/off override the default; undefined follows it", () => {
+    expect(shouldAnimateButton("on", false)).toBe(true);
+    expect(shouldAnimateButton("off", true)).toBe(false);
+    expect(shouldAnimateButton(undefined, true)).toBe(true);
+    expect(shouldAnimateButton(undefined, false)).toBe(false);
+  });
+});
+
+describe("per-button animate round-trips (section surfaces)", () => {
+  it("button section: buttonAnimate ⇄ config.animate", () => {
+    expect(buttonConfigFromButtonSection({ buttonAnimate: "off" }).animate).toBe("off");
+    expect(buttonConfigToButtonSection({ animate: "on" })).toEqual({ buttonAnimate: "on" });
+    // explicit clear (Default) survives as a present-but-undefined key
+    const cleared = buttonConfigToButtonSection({ animate: undefined });
+    expect(Object.keys(cleared)).toEqual(["buttonAnimate"]);
+    expect(cleared.buttonAnimate).toBeUndefined();
+  });
+
+  it("pricing tier: ctaAnimate ⇄ config.animate", () => {
+    expect(buttonConfigFromPricingTier({ ctaAnimate: "on" }).animate).toBe("on");
+    expect(pricingTierFromButtonConfig({ animate: "off" })).toEqual({ ctaAnimate: "off" });
+  });
+
+  it("link item: animate ⇄ config.animate", () => {
+    expect(buttonConfigFromLinkItem({ animate: "off" }).animate).toBe("off");
+    expect(linkItemFromButtonConfig({ animate: "on" })).toEqual({ animate: "on" });
   });
 });
 

@@ -115,7 +115,7 @@ describe("LinksEditor", () => {
       const { onContentChange } = setup({
         links: [{ label: "Go", type: "url", target: "" }],
       });
-      await user.type(screen.getByPlaceholderText("https://example.com"), "X");
+      await user.type(screen.getByPlaceholderText("https://example.com or /page-slug"), "X");
       const lastCall = onContentChange.mock.calls.at(-1)?.[0] as {
         links: Array<{ target: string }>;
       };
@@ -135,13 +135,14 @@ describe("LinksEditor", () => {
       expect(screen.getAllByRole("combobox").length).toBeGreaterThan(0);
     });
 
-    it("shows the target text input for scroll-type links when no sections are provided", () => {
+    it("shows the page/section picker (empty state) for scroll-type links when no sections are provided", () => {
       setup({
         links: [{ label: "Go", type: "scroll", target: "" }],
       });
-      expect(
-        screen.getByPlaceholderText("section-id"),
-      ).toBeInTheDocument();
+      // The shared LinkTargetField renders the grouped page/section picker (empty
+      // state), not a free-text section-id input.
+      expect(screen.queryByPlaceholderText("section-id")).not.toBeInTheDocument();
+      expect(screen.getAllByText(/Select a page or section/).length).toBeGreaterThan(0);
     });
   });
 });

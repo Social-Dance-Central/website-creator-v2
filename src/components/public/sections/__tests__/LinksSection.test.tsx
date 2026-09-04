@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { cloneElement, type ReactElement } from "react";
+import { cloneElement, type ReactElement, type ComponentType } from "react";
 import { render as rtlRender } from "@testing-library/react";
-import LinksSection from "../LinksSection";
+import LinksSectionImpl from "../LinksSection";
 import type { EffectiveColors, StyleSettings } from "@/types";
 
 // LinksSection uses usePreviewNav and usePreviewDocument — both resolve from
@@ -21,6 +21,12 @@ const STYLE_SETTINGS = {
 } as unknown as StyleSettings;
 
 const STYLE_PROPS = { styleSettings: STYLE_SETTINGS, effectiveColors: EFFECTIVE_COLORS };
+
+// `styleSettings` / `effectiveColors` are required on the real component, but the
+// wrapped render() below injects them centrally (cloneElement) so call sites stay
+// clean. Alias to a permissive component type so those props needn't be repeated
+// on every literal; runtime still receives them.
+const LinksSection = LinksSectionImpl as unknown as ComponentType<Record<string, unknown>>;
 
 // Wrap testing-library render so every LinksSection gets its required style
 // props without touching each call site (no key overlap with links).

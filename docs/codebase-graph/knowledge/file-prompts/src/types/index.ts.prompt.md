@@ -6,7 +6,7 @@
   "path": "src/types/index.ts",
   "purpose": "Export all application TypeScript types as z.infer<> derivations from Zod schemas, plus two hand-authored interfaces (EffectiveColors, StyleSettings); contains zero runtime values.",
   "confidence": "verified",
-  "reviewed_hash": "475dfdef3a22",
+  "reviewed_hash": "6af560880e17",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/types/index.ts" language="ts" loc="130" blast_radius="high" current_hash="475dfdef3a22" review_status="verified">
+<file_context path="src/types/index.ts" language="ts" loc="134" blast_radius="high" current_hash="6af560880e17" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -85,7 +85,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - <- src/components/public/FooterSection.tsx (imports, medium)
 - <- src/components/public/hero/HeroBackground.tsx (imports, medium)
 - <- src/components/public/hero/HeroMediaCard.tsx (imports, medium)
-- …and 48 more — query the graph parts for the full list
+- …and 50 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
