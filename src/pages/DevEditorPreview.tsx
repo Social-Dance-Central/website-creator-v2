@@ -95,11 +95,50 @@ const SAMPLE_PAGE = {
   ],
 } as unknown as Page;
 
+/**
+ * Perf harness: append `?gallery=600` (optionally `&layout=masonry|grid|justified|strip`
+ * and `&fit=contain|cover`) to inject a large enhanced-gallery section so the
+ * progressive-loading / lazy-image behaviour can be eyeballed in the preview.
+ */
+function buildGallerySection(): Page["sections"][number] | null {
+  if (typeof window === "undefined") return null;
+  const params = new URLSearchParams(window.location.search);
+  const count = Number(params.get("gallery"));
+  if (!Number.isFinite(count) || count <= 0) return null;
+  const layout = params.get("layout") ?? "masonry";
+  const fit = params.get("fit") ?? "contain";
+  const images = Array.from({ length: Math.min(count, 5000) }, (_, i) => ({
+    url: `https://picsum.photos/seed/g${String(i)}/600/400`,
+    altText: `Image ${String(i + 1)}`,
+    width: 600,
+    height: 400,
+  }));
+  return {
+    id: "section-perf-gallery",
+    type: "enhanced_gallery",
+    label: "Perf Gallery",
+    show: true,
+    sort_order: 3,
+    layout: "full-width",
+    content: {
+      enhancedGalleryImages: images,
+      enhancedGalleryLayout: layout,
+      enhancedGalleryColumns: 4,
+      enhancedGalleryImageFit: fit,
+      enhancedGalleryGap: "normal",
+    },
+  } as unknown as Page["sections"][number];
+}
+
 export default function DevEditorPreview() {
   const storeApiRef = useRef<EditorStoreApi | null>(null);
   if (!storeApiRef.current) {
     storeApiRef.current = createEditorStore();
-    storeApiRef.current.getState().setPage(SAMPLE_PAGE);
+    const gallerySection = buildGallerySection();
+    const page = gallerySection
+      ? ({ ...SAMPLE_PAGE, sections: [...SAMPLE_PAGE.sections, gallerySection] } as unknown as Page)
+      : SAMPLE_PAGE;
+    storeApiRef.current.getState().setPage(page);
     // Dev harness has no auth; flag admin so admin-only chrome (e.g. the
     // Advanced tab) is visible for local inspection.
     useAuthStore.getState().setAdmin(true);
