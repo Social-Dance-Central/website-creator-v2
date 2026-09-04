@@ -17,40 +17,13 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const isDev = env.NODE_ENV !== "production";
 
-// Security headers
+// Security headers.
+// CSP is intentionally disabled: site owners paste arbitrary third-party embeds
+// (Billetweb, TicketTailor, Trustindex, maps, etc.) into Script/Shortcode/HTML-Block
+// sections and can already execute arbitrary JS there, so a host allow-list only
+// broke legitimate widgets. Other helmet protections (HSTS, frameguard, …) stay on.
 app.use(helmet({
-  contentSecurityPolicy: isDev ? false : {
-    directives: {
-      defaultSrc: ["'self'"],
-      // cdn.trustindex.io: Trustindex Google-Reviews widget pasted into a Script
-      // section — its loader.js runs, appends per-widget data scripts, and injects
-      // a remote <link rel=stylesheet>, so it needs both script-src and style-src.
-      scriptSrc: ["'self'", "https://cdn.tickettailor.com", "https://cdn.trustindex.io"],
-      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdn.trustindex.io"],
-      fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
-      imgSrc: ["'self'", "https:", "data:"],
-      mediaSrc: ["'self'", "https:", "data:", "blob:"],
-      connectSrc: [
-        "'self'",
-        "https://*.supabase.co",
-        // Presigned-PUT target for direct browser → Cloudflare R2 media uploads
-        // (src/lib/media-upload.ts → tryR2Upload). Without this the browser blocks
-        // the PUT and uploads silently fall back to Supabase Storage.
-        "https://*.r2.cloudflarestorage.com",
-        // Trustindex reviews widget may fetch assets/data via XHR/fetch.
-        "https://cdn.trustindex.io",
-      ],
-      // Keep in sync with ALLOWED_IFRAME_HOSTS in src/lib/sanitize.ts
-      frameSrc: [
-        "https://www.tickettailor.com",
-        "https://www.google.com",
-        "https://maps.google.com",
-        "https://www.youtube.com",
-        "https://www.youtube-nocookie.com",
-        "https://player.vimeo.com",
-      ],
-    },
-  },
+  contentSecurityPolicy: false,
   strictTransportSecurity: { maxAge: 31536000, includeSubDomains: true },
 }));
 

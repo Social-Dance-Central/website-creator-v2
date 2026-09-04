@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { LanguageSwitcher } from "@/components/public/navigation/LanguageSwitcher";
+import { Switch } from "@/components/ui/switch";
 import type { Page } from "@/types";
 
 type SwitcherPosition = "navbar" | "hero" | "floating" | "footer" | "hidden";
@@ -78,6 +79,8 @@ export function LanguageSwitcherAppearance({ page, updatePage }: LanguageSwitche
 
   const currentPosition = (page.language_switcher_position ?? "navbar") as SwitcherPosition;
   const currentStyle = (page.language_switcher_style ?? "dropdown") as SwitcherStyle;
+  // Master opt-in — default off. Gates everything below (and every public render slot).
+  const pickerEnabled = page.enable_language_picker === true;
 
   return (
     <div className="space-y-4">
@@ -86,6 +89,25 @@ export function LanguageSwitcherAppearance({ page, updatePage }: LanguageSwitche
         Language Switcher Appearance
       </h4>
 
+      {/* Master enable toggle (default off) */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="space-y-0.5">
+          <Label htmlFor="enable-language-picker" className="text-sm">
+            Show language picker
+          </Label>
+          <p className="text-xs text-muted-foreground">
+            Let visitors switch languages on the published site. Off by default.
+          </p>
+        </div>
+        <Switch
+          id="enable-language-picker"
+          checked={pickerEnabled}
+          onCheckedChange={(checked) => { updatePage({ enable_language_picker: checked }); }}
+        />
+      </div>
+
+      {!pickerEnabled ? null : (
+      <>
       {/* Position — 5-column grid including Hero */}
       <div className="space-y-2">
         <Label className="text-xs text-muted-foreground">Position</Label>
@@ -138,7 +160,7 @@ export function LanguageSwitcherAppearance({ page, updatePage }: LanguageSwitche
         </div>
       )}
 
-      {/* Live Preview */}
+      {/* Live Preview — the switcher inherits the page's nav/page colors. */}
       {currentPosition !== "hidden" && (
         <div className="space-y-2">
           <Label className="text-xs text-muted-foreground">Preview</Label>
@@ -159,6 +181,8 @@ export function LanguageSwitcherAppearance({ page, updatePage }: LanguageSwitche
             />
           </div>
         </div>
+      )}
+      </>
       )}
     </div>
   );

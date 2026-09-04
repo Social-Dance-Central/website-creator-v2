@@ -1,14 +1,13 @@
 import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { LinkTargetField, type LinkTargetOption } from "@/components/editor/shared/LinkTargetField";
+import { ButtonConfigEditor } from "@/components/editor/shared/ButtonConfigEditor";
+import { buttonConfigFromButtonSection, buttonConfigToButtonSection } from "@/schemas/button";
 
 interface ButtonEditorProps {
   sectionId: string;
   content: Record<string, unknown>;
   onContentChange: (updates: Record<string, unknown>) => void;
-  sections?: LinkTargetOption[];
+  sections?: { id: string; label: string }[];
 }
 
 export default function ButtonEditor({ content, onContentChange, sections }: ButtonEditorProps) {
@@ -18,32 +17,16 @@ export default function ButtonEditor({ content, onContentChange, sections }: But
   };
 
   const buttonAlignment = str("buttonAlignment", "center");
-  const buttonStyle = str("buttonStyle", "primary");
 
   return (
     <div className="space-y-4">
-      <div className="space-y-2">
-        <Label htmlFor="buttonLabel">Button Label</Label>
-        <Input
-          id="buttonLabel"
-          value={str("buttonLabel")}
-          onChange={(e) => { onContentChange({ buttonLabel: e.target.value }); }}
-          placeholder="e.g., Register Now"
-        />
-      </div>
+      <ButtonConfigEditor
+        value={buttonConfigFromButtonSection(content)}
+        onChange={(patch) => { onContentChange(buttonConfigToButtonSection(patch)); }}
+        sections={sections}
+      />
 
-      <div className="space-y-2">
-        <Label>Action</Label>
-        <LinkTargetField
-          type={str("buttonType", "url")}
-          target={str("buttonTarget")}
-          sections={sections ?? []}
-          scrollType="scroll"
-          idPrefix="buttonLink"
-          onChange={({ type, target }) => { onContentChange({ buttonType: type, buttonTarget: target }); }}
-        />
-      </div>
-
+      {/* Alignment stays section-level (not part of the shared per-button config). */}
       <div className="space-y-2">
         <Label>Alignment</Label>
         <RadioGroup value={buttonAlignment} onValueChange={(v) => { onContentChange({ buttonAlignment: v }); }} className="flex gap-4">
@@ -60,35 +43,6 @@ export default function ButtonEditor({ content, onContentChange, sections }: But
             <Label htmlFor="align-right" className="cursor-pointer">Right</Label>
           </div>
         </RadioGroup>
-      </div>
-
-      <div className="space-y-2">
-        <Label>Button Style</Label>
-        <RadioGroup value={buttonStyle} onValueChange={(v) => { onContentChange({ buttonStyle: v }); }} className="flex gap-4">
-          <div className="flex items-center space-x-2">
-            <RadioGroupItem value="primary" id="style-primary" />
-            <Label htmlFor="style-primary" className="cursor-pointer">Primary</Label>
-          </div>
-          <div className="flex items-center space-x-2">
-            <RadioGroupItem value="outline" id="style-outline" />
-            <Label htmlFor="style-outline" className="cursor-pointer">Outline</Label>
-          </div>
-          <div className="flex items-center space-x-2">
-            <RadioGroupItem value="secondary" id="style-secondary" />
-            <Label htmlFor="style-secondary" className="cursor-pointer">Secondary</Label>
-          </div>
-        </RadioGroup>
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="buttonSubtitle">Subtitle (optional)</Label>
-        <Textarea
-          id="buttonSubtitle"
-          value={str("buttonSubtitle")}
-          onChange={(e) => { onContentChange({ buttonSubtitle: e.target.value }); }}
-          placeholder="e.g., Ready to get started?"
-          rows={2}
-        />
       </div>
     </div>
   );

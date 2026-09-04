@@ -54,11 +54,13 @@ describe("ButtonEditor", () => {
       expect(radios.length).toBeGreaterThanOrEqual(6);
     });
 
-    it("renders Button Style radio group with Primary, Outline, Secondary options", () => {
+    it("renders Button Style radio group with Page default, Solid, Outline, Secondary, Gradient options", () => {
       setup();
-      expect(screen.getAllByText("Primary").length).toBeGreaterThan(0);
+      expect(screen.getAllByText("Page default").length).toBeGreaterThan(0);
+      expect(screen.getAllByText("Solid").length).toBeGreaterThan(0);
       expect(screen.getAllByText("Outline").length).toBeGreaterThan(0);
       expect(screen.getAllByText("Secondary").length).toBeGreaterThan(0);
+      expect(screen.getAllByText("Gradient").length).toBeGreaterThan(0);
     });
 
     it("renders the Subtitle textarea", () => {
@@ -165,6 +167,29 @@ describe("ButtonEditor", () => {
       expect(onContentChange).toHaveBeenCalledWith(
         expect.objectContaining({ buttonStyle: "outline" }),
       );
+    });
+
+    it("shows Page default selected when no buttonStyle is set", () => {
+      setup();
+      expect(screen.getByRole("radio", { name: "Page default" })).toBeChecked();
+    });
+
+    it("shows Solid selected for a legacy buttonStyle=primary value", () => {
+      setup({ buttonStyle: "primary" });
+      expect(screen.getByRole("radio", { name: "Solid" })).toBeChecked();
+    });
+
+    it("clears buttonStyle (explicit undefined) when Page default is clicked", async () => {
+      const user = userEvent.setup();
+      const { onContentChange } = setup({ buttonStyle: "outline" });
+      await user.click(screen.getByText("Page default"));
+      // The clear must arrive as a PRESENT key with value undefined so the
+      // store drops the field (button falls back to the page's global style).
+      const call = onContentChange.mock.calls.find((c) =>
+        Object.keys(c[0] as object).includes("buttonStyle"),
+      );
+      expect(call).toBeDefined();
+      expect((call![0] as Record<string, unknown>).buttonStyle).toBeUndefined();
     });
   });
 

@@ -16,7 +16,7 @@ const ImageSection = lazy(() => import("./ImageSection") as Promise<{ default: R
 const VideoSection = lazy(() => import("./VideoSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
 const DownloadsSection = lazy(() => import("./DownloadsSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
 const LinksSection = lazy(() => import("./LinksSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
-const ButtonSection = lazy(() => import("./ButtonSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
+const ButtonSection = lazy(() => import("./ButtonSection") as unknown as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
 const EnhancedGallerySection = lazy(() => import("./EnhancedGallerySection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
 const LocationSection = lazy(() => import("./LocationSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
 const DetailsSection = lazy(() => import("./DetailsSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
@@ -92,9 +92,6 @@ export function SectionRenderer({
   onBlogNavigate,
 }: SectionRendererProps) {
   const c = getContent(section);
-  // All sections on the resolved page — link-bearing sections need this so a
-  // section/page link target resolves to the right route (home vs a sub-page).
-  const allSections = page?.sections ?? [];
   const isFullWidth = section.layout === "full-width";
   // A section inside a card-grid row is narrower than a standard card. Keep the
   // legacy "half width" compact behavior (script/shortcode overflow handling) for
@@ -197,7 +194,7 @@ export function SectionRenderer({
             altText={str(c.altText)}
             linkType={str(c.linkType)}
             linkTarget={str(c.linkTarget)}
-            sections={allSections}
+            sections={page?.sections}
           />
         );
 
@@ -214,7 +211,7 @@ export function SectionRenderer({
         return <DownloadsSection files={arr(c.files)} />;
 
       case SECTION_TYPE.LINKS:
-        return <LinksSection links={arr(c.links)} sections={allSections} />;
+        return <LinksSection links={arr(c.links)} sections={page?.sections} />;
 
       case SECTION_TYPE.BUTTON:
         return (
@@ -225,7 +222,10 @@ export function SectionRenderer({
             buttonAlignment={str(c.buttonAlignment)}
             buttonStyle={str(c.buttonStyle)}
             buttonSubtitle={str(c.buttonSubtitle)}
-            sections={allSections}
+            styleSettings={styleSettings}
+            effectiveColors={effectiveColors}
+            page={page}
+            sections={page?.sections}
           />
         );
 

@@ -24,7 +24,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { LinkTargetField } from "@/components/editor/shared/LinkTargetField";
+import { ButtonConfigEditor } from "@/components/editor/shared/ButtonConfigEditor";
+import { normalizeActionType, normalizeButtonStyle } from "@/schemas/button";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import type { Page, Section, Translation } from "@/types";
 import type { EditorStoreApi } from "@/store";
@@ -42,13 +43,67 @@ type ExtraCtaSlot = {
   label: keyof Translation;
   type: keyof Page;
   target: keyof Translation;
+  /** Per-button style (page-only, not translatable). */
+  style: keyof Page;
 };
 
 const EXTRA_CTA_SLOTS: ExtraCtaSlot[] = [
-  { ordinal: "Second", label: "secondary_cta_label", type: "secondary_cta_type", target: "secondary_cta_target" },
-  { ordinal: "Third", label: "cta3_label", type: "cta3_type", target: "cta3_target" },
-  { ordinal: "Fourth", label: "cta4_label", type: "cta4_type", target: "cta4_target" },
+  { ordinal: "Second", label: "secondary_cta_label", type: "secondary_cta_type", target: "secondary_cta_target", style: "secondary_cta_style" },
+  { ordinal: "Third", label: "cta3_label", type: "cta3_type", target: "cta3_target", style: "cta3_style" },
+  { ordinal: "Fourth", label: "cta4_label", type: "cta4_type", target: "cta4_target", style: "cta4_style" },
 ];
+
+function TargetInput({
+  id,
+  ctaType,
+  value,
+  sections,
+  onChange,
+}: {
+  id: string;
+  ctaType: string;
+  value: string;
+  sections: Section[];
+  onChange: (v: string) => void;
+}) {
+  if (ctaType === "scroll-to-section") {
+    return (
+      <Select value={value} onValueChange={(v) => { onChange(v ?? ""); }}>
+        <SelectTrigger id={id}>
+          <SelectValue placeholder="Select a section...">
+            {(v) => {
+              // base-ui renders the raw value (the section UUID) by default;
+              // resolve it to the section's label instead.
+              const target = sections.find((s) => s.id === v);
+              if (!target) return "Select a section...";
+              return target.label || target.type;
+            }}
+          </SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          {sections.length === 0 ? (
+            <SelectItem value="__none__" disabled>No visible sections</SelectItem>
+          ) : (
+            sections.map((s) => (
+              <SelectItem key={s.id} value={s.id}>
+                {s.label || s.type}
+              </SelectItem>
+            ))
+          )}
+        </SelectContent>
+      </Select>
+    );
+  }
+
+  return (
+    <Input
+      id={id}
+      value={value}
+      onChange={(e) => { onChange(e.target.value); }}
+      placeholder={ctaType === "whatsapp" ? "+1234567890" : "https://..."}
+    />
+  );
+}
 
 export function CTAPanel({ page, storeApi }: CTAPanelProps) {
   const { isDefaultLanguage, getTranslatedValue, updateTranslation } = useEditorLanguage();
@@ -71,14 +126,13 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
 
   const visibleSections = (page.sections ?? []).filter((s: Section) => s.show);
 
-  const mainCtaType = page.main_cta_type ?? "url";
   const isSlotPresent = (s: ExtraCtaSlot) =>
     page[s.label] !== undefined || page[s.type] !== undefined || page[s.target] !== undefined;
   const presentSlots = EXTRA_CTA_SLOTS.filter(isSlotPresent);
   const nextSlot = EXTRA_CTA_SLOTS.find((s) => !isSlotPresent(s));
   const addSlot = (s: ExtraCtaSlot) => { up({ [s.type]: "url", [s.label]: "" } as Partial<Page>); };
   const removeSlot = (s: ExtraCtaSlot) => {
-    up({ [s.label]: undefined, [s.target]: undefined, [s.type]: undefined } as Partial<Page>);
+    up({ [s.label]: undefined, [s.target]: undefined, [s.type]: undefined, [s.style]: undefined } as Partial<Page>);
   };
   const bottomCtaType = page.bottom_cta_type ?? page.main_cta_type ?? "url";
   const floatingCtaType = page.floating_cta_type ?? page.main_cta_type ?? "url";
@@ -103,30 +157,28 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
 
           {page.show_hero_buttons !== false && (
             <div className="space-y-3 pt-2 border-t">
-              <div className="space-y-2">
-                <Label htmlFor="main_cta_label">Button Label</Label>
-                <Input
-                  id="main_cta_label"
-                  value={tv("main_cta_label")}
-                  onChange={(e) => { setT("main_cta_label", e.target.value); }}
-                  placeholder="Get Tickets"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label>Action</Label>
-                <LinkTargetField
-                  type={mainCtaType}
-                  target={tv("main_cta_target")}
-                  sections={visibleSections}
-                  scrollType="scroll-to-section"
-                  idPrefix="main-cta"
-                  onChange={({ type, target }) => { up({ main_cta_type: type }); setT("main_cta_target", target); }}
-                />
-              </div>
+              {/* Label + target are translatable (setT); type + style are page-only (up). */}
+              <ButtonConfigEditor
+                value={{
+                  label: tv("main_cta_label"),
+                  type: normalizeActionType(page.main_cta_type),
+                  target: tv("main_cta_target"),
+                  style: normalizeButtonStyle(page.main_cta_style),
+                }}
+                onChange={(patch) => {
+                  if (patch.label !== undefined) setT("main_cta_label", patch.label);
+                  if (patch.target !== undefined) setT("main_cta_target", patch.target);
+                  if (patch.type !== undefined) up({ main_cta_type: patch.type });
+                  // Presence check: style: undefined means "clear → page default".
+                  if ("style" in patch) up({ main_cta_style: patch.style });
+                }}
+                sections={visibleSections}
+                showSubtitle={false}
+                idPrefix="cta-main_cta"
+              />
 
               {presentSlots.map((slot) => {
-                const slotType = (page[slot.type] as string | undefined) ?? "url";
+                const prefix = slot.label.replace(/_label$/, "");
                 return (
                   <div key={slot.label} className="space-y-3 pt-3 border-t">
                     <div className="flex items-center justify-between">
@@ -142,27 +194,24 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
                       </Button>
                     </div>
 
-                    <div className="space-y-2">
-                      <Label htmlFor={slot.label}>Button Label</Label>
-                      <Input
-                        id={slot.label}
-                        value={tv(slot.label)}
-                        onChange={(e) => { setT(slot.label, e.target.value); }}
-                        placeholder="Learn More"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label>Action</Label>
-                      <LinkTargetField
-                        type={slotType}
-                        target={tv(slot.target)}
-                        sections={visibleSections}
-                        scrollType="scroll-to-section"
-                        idPrefix={slot.type}
-                        onChange={({ type, target }) => { up({ [slot.type]: type } as Partial<Page>); setT(slot.target, target); }}
-                      />
-                    </div>
+                    <ButtonConfigEditor
+                      value={{
+                        label: tv(slot.label),
+                        type: normalizeActionType(page[slot.type]),
+                        target: tv(slot.target),
+                        style: normalizeButtonStyle(page[slot.style]),
+                      }}
+                      onChange={(patch) => {
+                        if (patch.label !== undefined) setT(slot.label, patch.label);
+                        if (patch.target !== undefined) setT(slot.target, patch.target);
+                        if (patch.type !== undefined) up({ [slot.type]: patch.type } as Partial<Page>);
+                        // Presence check: style: undefined means "clear → page default".
+                        if ("style" in patch) up({ [slot.style]: patch.style } as Partial<Page>);
+                      }}
+                      sections={visibleSections}
+                      showSubtitle={false}
+                      idPrefix={`cta-${prefix}`}
+                    />
                   </div>
                 );
               })}
@@ -241,15 +290,30 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
               </div>
 
               <div className="space-y-2">
-                <Label>Action</Label>
-                <p className="text-xs text-muted-foreground">Leave target empty to inherit the main CTA</p>
-                <LinkTargetField
-                  type={bottomCtaType}
-                  target={tv("bottom_cta_target")}
+                <Label htmlFor="bottom_cta_type">Action Type</Label>
+                <Select
+                  value={bottomCtaType}
+                  onValueChange={(v) => { up({ bottom_cta_type: v ?? undefined }); }}
+                >
+                  <SelectTrigger id="bottom_cta_type">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="url">Open URL</SelectItem>
+                    <SelectItem value="whatsapp">WhatsApp</SelectItem>
+                    <SelectItem value="scroll-to-section">Scroll to Section</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="bottom_cta_target">Target</Label>
+                <TargetInput
+                  id="bottom_cta_target"
+                  ctaType={bottomCtaType}
+                  value={tv("bottom_cta_target")}
                   sections={visibleSections}
-                  scrollType="scroll-to-section"
-                  idPrefix="bottom-cta"
-                  onChange={({ type, target }) => { up({ bottom_cta_type: type }); setT("bottom_cta_target", target); }}
+                  onChange={(v) => { setT("bottom_cta_target", v); }}
                 />
               </div>
 
@@ -353,15 +417,30 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
               </div>
 
               <div className="space-y-2">
-                <Label>Action</Label>
-                <p className="text-xs text-muted-foreground">Leave target empty to inherit the main CTA</p>
-                <LinkTargetField
-                  type={floatingCtaType}
-                  target={tv("floating_cta_target")}
+                <Label htmlFor="floating_cta_type">Action Type</Label>
+                <Select
+                  value={floatingCtaType}
+                  onValueChange={(v) => { up({ floating_cta_type: v ?? undefined }); }}
+                >
+                  <SelectTrigger id="floating_cta_type">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="url">Open URL</SelectItem>
+                    <SelectItem value="whatsapp">WhatsApp</SelectItem>
+                    <SelectItem value="scroll-to-section">Scroll to Section</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="floating_cta_target">Target</Label>
+                <TargetInput
+                  id="floating_cta_target"
+                  ctaType={floatingCtaType}
+                  value={tv("floating_cta_target")}
                   sections={visibleSections}
-                  scrollType="scroll-to-section"
-                  idPrefix="floating-cta"
-                  onChange={({ type, target }) => { up({ floating_cta_type: type }); setT("floating_cta_target", target); }}
+                  onChange={(v) => { setT("floating_cta_target", v); }}
                 />
               </div>
             </div>

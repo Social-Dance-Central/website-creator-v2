@@ -1,28 +1,17 @@
 import { z } from "zod";
+import {
+  TRANSLATABLE_PAGE_FIELD_KEYS,
+  type TranslatablePageFieldKey,
+} from "@/lib/public/translatable-fields";
+
+// Page-level translatable fields are all optional strings, built from the shared key list so the
+// schema, the public merge, and the editor "copy from default" can never drift out of sync.
+const pageFieldShape = Object.fromEntries(
+  TRANSLATABLE_PAGE_FIELD_KEYS.map((key) => [key, z.string().optional()] as const),
+) as Record<TranslatablePageFieldKey, z.ZodOptional<z.ZodString>>;
 
 export const translationSchema = z.object({
-  title: z.string().optional(),
-  tagline: z.string().optional(),
-  location_text: z.string().optional(),
-  main_cta_label: z.string().optional(),
-  main_cta_target: z.string().optional(),
-  secondary_cta_label: z.string().optional(),
-  secondary_cta_target: z.string().optional(),
-  cta3_label: z.string().optional(),
-  cta3_target: z.string().optional(),
-  cta4_label: z.string().optional(),
-  cta4_target: z.string().optional(),
-  bottom_cta_label: z.string().optional(),
-  bottom_cta_target: z.string().optional(),
-  bottom_cta_heading: z.string().optional(),
-  bottom_cta_description: z.string().optional(),
-  floating_cta_label: z.string().optional(),
-  floating_cta_target: z.string().optional(),
-  business_name: z.string().optional(),
-  business_tagline: z.string().optional(),
-  business_description: z.string().optional(),
-  seo_title: z.string().optional(),
-  seo_description: z.string().optional(),
+  ...pageFieldShape,
   // Section content overrides keyed by section id (as string).
   // Validated at merge time against the specific section content schema.
   sections: z.record(

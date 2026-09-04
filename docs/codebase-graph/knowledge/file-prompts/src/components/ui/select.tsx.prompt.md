@@ -94,6 +94,7 @@ Wrap @base-ui/react/select primitives into a fully styled dropdown with position
 - <- src/components/editor/panels/ContentPanel.tsx::ContentPanel (calls, medium)
 - <- src/components/editor/panels/CTAEffectsEditor.tsx::CTAEffectsEditor (calls, medium)
 - <- src/components/editor/panels/CTAPanel.tsx::CTAPanel (calls, medium)
+- <- src/components/editor/panels/CTAPanel.tsx::TargetInput (calls, medium)
 - <- src/components/editor/panels/EffectsEditor.tsx::EffectsEditor (calls, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx::LanguageEditor (calls, medium)
@@ -128,8 +129,7 @@ Wrap @base-ui/react/select primitives into a fully styled dropdown with position
 - <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SocialLinksEditor.tsx (imports, medium)
 - <- src/components/editor/panels/TypographyEditor.tsx (imports, medium)
-- <- src/components/editor/section-editors/BlogSectionEditor.tsx (imports, medium)
-- …and 10 more — query the graph parts for the full list
+- …and 11 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

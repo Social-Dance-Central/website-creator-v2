@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/LinkTargetField.tsx" language="tsx" loc="149" blast_radius="high" current_hash="df83c689ec3f" review_status="verified">
+<file_context path="src/components/editor/shared/LinkTargetField.tsx" language="tsx" loc="149" blast_radius="medium" current_hash="df83c689ec3f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -48,16 +48,12 @@
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/CTAPanel.tsx::CTAPanel (calls, medium)
-- <- src/components/editor/section-editors/ButtonEditor.tsx::ButtonEditor (calls, medium)
-- <- src/components/editor/section-editors/HeroSectionEditor.tsx::HeroSectionEditor (calls, medium)
 - <- src/components/editor/section-editors/ImageSectionEditor.tsx::ImageSectionEditor (calls, medium)
 - <- src/components/editor/section-editors/LinksEditor.tsx::LinksEditor (calls, medium)
-- <- src/components/editor/panels/CTAPanel.tsx (imports, medium)
-- <- src/components/editor/section-editors/ButtonEditor.tsx (imports, medium)
-- <- src/components/editor/section-editors/HeroSectionEditor.tsx (imports, medium)
+- <- src/components/editor/shared/ButtonConfigEditor.tsx::ButtonConfigEditor (calls, medium)
 - <- src/components/editor/section-editors/ImageSectionEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/LinksEditor.tsx (imports, medium)
+- <- src/components/editor/shared/ButtonConfigEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
