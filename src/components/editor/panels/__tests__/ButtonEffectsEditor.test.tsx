@@ -1,37 +1,16 @@
 /**
- * CTAEffectsEditor tests.
+ * ButtonEffectsEditor tests.
  *
  * Pure render from page props + storeApi.getState().updatePage calls.
- * ColorField is mocked to avoid native color-input quirks.
+ * The panel sets the page-wide default button style + gradient direction;
+ * the gradient colors themselves live in Colors → Effects.
  */
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { CTAEffectsEditor } from "../CTAEffectsEditor";
+import { ButtonEffectsEditor } from "../ButtonEffectsEditor";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
-
-// ── Mocks ──────────────────────────────────────────────────────────────────
-
-vi.mock("@/components/editor/shared/ColorField", () => ({
-  ColorField: ({
-    label,
-    onChange,
-  }: {
-    label?: string;
-    value?: string;
-    defaultValue?: string;
-    onChange: (v: string) => void;
-    size?: string;
-    className?: string;
-  }) => (
-    <div data-testid={`color-field-${label ?? "color"}`}>
-      <button onClick={() => { onChange("#ff0000"); }}>
-        Set {label ?? "color"}
-      </button>
-    </div>
-  ),
-}));
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -54,13 +33,13 @@ function makeStore(updatePage = vi.fn()): EditorStoreApi {
 
 function renderEditor(page: Page = makePage(), updatePage = vi.fn()) {
   const storeApi = makeStore(updatePage);
-  render(<CTAEffectsEditor page={page} storeApi={storeApi} />);
+  render(<ButtonEffectsEditor page={page} storeApi={storeApi} />);
   return { updatePage };
 }
 
 // ── Tests ──────────────────────────────────────────────────────────────────
 
-describe("CTAEffectsEditor", () => {
+describe("ButtonEffectsEditor", () => {
   describe("initial render", () => {
     it("renders Button Style label", () => {
       renderEditor();
@@ -94,35 +73,58 @@ describe("CTAEffectsEditor", () => {
       expect(screen.getByText("Gradient Direction")).toBeInTheDocument();
     });
 
-    it("shows Gradient Start and Gradient End color fields when gradient", () => {
+    it("does NOT render gradient color fields (they live in Colors → Effects)", () => {
       renderEditor(makePage({ button_style: "gradient" }));
-      expect(screen.getByTestId("color-field-Gradient Start")).toBeInTheDocument();
-      expect(screen.getByTestId("color-field-Gradient End")).toBeInTheDocument();
+      expect(screen.queryByText("Gradient Start")).not.toBeInTheDocument();
+      expect(screen.queryByText("Gradient End")).not.toBeInTheDocument();
     });
 
-    it("calls updatePage with button_gradient_start when start color changes", async () => {
-      const user = userEvent.setup();
-      const { updatePage } = renderEditor(makePage({ button_style: "gradient" }));
-      await user.click(screen.getByRole("button", { name: /Set Gradient Start/i }));
-      await waitFor(() => {
-        expect(updatePage).toHaveBeenCalledWith(
-          expect.objectContaining({ button_gradient_start: "#ff0000" }),
-        );
-      });
+    it("paints the gradient preview with the page gradient pair and direction", () => {
+      renderEditor(
+        makePage({
+          button_style: "gradient",
+          gradient_direction: "horizontal",
+          color_gradient_start: "#111111",
+          color_gradient_end: "#222222",
+        }),
+      );
+      const preview = screen.getByText("Call to action");
+      expect(preview.style.background).toContain("90deg");
+      expect(preview.style.background).toContain("#111111");
+    });
+
+    it("prefers a legacy button_gradient_start override in the preview", () => {
+      renderEditor(
+        makePage({
+          button_style: "gradient",
+          button_gradient_start: "#abcdef",
+          color_gradient_start: "#111111",
+        }),
+      );
+      const preview = screen.getByText("Call to action");
+      expect(preview.style.background).toContain("#abcdef");
     });
   });
 
   describe("button style interaction", () => {
     it("calls updatePage with button_style when style select changes", async () => {
       const user = userEvent.setup();
-      const { updatePage } = renderEditor(makePage({ button_style: "solid" }));
-      // Open the select
+      const { updatePage } = renderEditor();
       await user.click(screen.getByRole("combobox"));
-      await user.click(await screen.findByRole("option", { name: /Outline/i }));
+      await user.click(await screen.findByRole("option", { name: /Outline/ }));
       await waitFor(() => {
-        expect(updatePage).toHaveBeenCalledWith(
-          expect.objectContaining({ button_style: "outline" }),
-        );
+        expect(updatePage).toHaveBeenCalledWith({ button_style: "outline" });
+      });
+    });
+
+    it("calls updatePage with gradient_direction when direction changes", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderEditor(makePage({ button_style: "gradient" }));
+      const comboboxes = screen.getAllByRole("combobox");
+      await user.click(comboboxes[1]!);
+      await user.click(await screen.findByRole("option", { name: /Radial/ }));
+      await waitFor(() => {
+        expect(updatePage).toHaveBeenCalledWith({ gradient_direction: "radial" });
       });
     });
   });

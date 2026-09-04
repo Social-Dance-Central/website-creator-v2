@@ -32,6 +32,7 @@ import { BottomCTA } from "./BottomCTA";
 import { FloatingCTA } from "./FloatingCTA";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
 import { resolveInheritedCta } from "@/lib/public/cta-link";
+import { normalizeButtonStyle } from "@/schemas/button";
 import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
 
 function getAlignmentClasses(alignment?: "left" | "center" | "right"): string {
@@ -135,6 +136,7 @@ export function SectionPagePreview({
   } = usePublicStyles(styleSettings, {
     accent: colors.accent,
     primary: colors.primary,
+    gradientStart: colors.gradientStart,
     gradientEnd: colors.gradientEnd,
     buttonText: colors.buttonText,
     buttonGradientStart: page?.button_gradient_start,
@@ -435,9 +437,10 @@ export function SectionPagePreview({
           primaryColor={toCSS(colors.accent)}
           buttonTextColor={colors.buttonText}
           animationType={styleSettings.animationStyle === "none" ? "none" : styleSettings.bottomCtaAnimationType}
-          buttonStyle={styleSettings.buttonStyle}
-          gradientStart={toCSS(page.button_gradient_start ?? colors.primary)}
+          buttonStyle={normalizeButtonStyle(page.bottom_cta_style) ?? styleSettings.buttonStyle}
+          gradientStart={toCSS(page.button_gradient_start ?? colors.gradientStart)}
           gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
+          gradientDirection={styleSettings.gradientDirection}
           heading={page.bottom_cta_heading || "Ready to Join?"}
           description={page.bottom_cta_description || "Don't miss out on this amazing experience. Secure your spot now!"}
           bgType={page.bottom_cta_bg_type || "default"}
@@ -458,9 +461,10 @@ export function SectionPagePreview({
           primaryColor={toCSS(colors.accent)}
           buttonTextColor={colors.buttonText}
           animationType={styleSettings.animationStyle === "none" ? "none" : styleSettings.floatingCtaAnimationType}
-          buttonStyle={styleSettings.buttonStyle}
-          gradientStart={toCSS(page.button_gradient_start ?? colors.primary)}
+          buttonStyle={normalizeButtonStyle(page.floating_cta_style) ?? styleSettings.buttonStyle}
+          gradientStart={toCSS(page.button_gradient_start ?? colors.gradientStart)}
           gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
+          gradientDirection={styleSettings.gradientDirection}
         />
       )}
 

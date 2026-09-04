@@ -6,7 +6,7 @@
   "path": "server/shared/color-tokens.ts",
   "purpose": "Declare the single-source-of-truth color-token registry mapping EffectiveColors properties to DB columns and SDC_DEFAULTS keys.",
   "confidence": "verified",
-  "reviewed_hash": "749e36d77b82",
+  "reviewed_hash": "700a00f51816",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/color-tokens.ts" language="ts" loc="65" blast_radius="high" current_hash="749e36d77b82" review_status="verified">
+<file_context path="server/shared/color-tokens.ts" language="ts" loc="66" blast_radius="high" current_hash="700a00f51816" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

@@ -24,7 +24,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { ButtonConfigEditor } from "@/components/editor/shared/ButtonConfigEditor";
+import { ButtonConfigEditor, ButtonStyleField } from "@/components/editor/shared/ButtonConfigEditor";
 import { normalizeActionType, normalizeButtonStyle } from "@/schemas/button";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import type { Page, Section, Translation } from "@/types";
@@ -317,6 +317,13 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
                 />
               </div>
 
+              {/* "Page default" → onChange(undefined) → up clears the field. */}
+              <ButtonStyleField
+                value={normalizeButtonStyle(page.bottom_cta_style)}
+                onChange={(style) => { up({ bottom_cta_style: style }); }}
+                idPrefix="cta-bottom_cta"
+              />
+
               <div className="space-y-2 pt-2 border-t">
                 <Label htmlFor="bottom_cta_bg_type">Background Style</Label>
                 <Select
@@ -443,6 +450,13 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
                   onChange={(v) => { setT("floating_cta_target", v); }}
                 />
               </div>
+
+              {/* "Page default" → onChange(undefined) → up clears the field. */}
+              <ButtonStyleField
+                value={normalizeButtonStyle(page.floating_cta_style)}
+                onChange={(style) => { up({ floating_cta_style: style }); }}
+                idPrefix="cta-floating_cta"
+              />
             </div>
           )}
         </AccordionContent>

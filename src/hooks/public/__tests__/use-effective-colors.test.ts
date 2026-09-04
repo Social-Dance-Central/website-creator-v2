@@ -45,6 +45,12 @@ describe("useEffectiveColors — secondary / link fallback chains", () => {
     expect(useEffectiveColors({} as Partial<Page>).secondary).toBe(SDC_DEFAULTS.colors.secondary);
   });
 
+  it("falls back gradientStart → color_primary → default", () => {
+    expect(useEffectiveColors({ color_gradient_start: "#0000ff" } as Partial<Page>).gradientStart).toBe("#0000ff");
+    expect(useEffectiveColors({ color_primary: "#123456" } as Partial<Page>).gradientStart).toBe("#123456");
+    expect(useEffectiveColors({} as Partial<Page>).gradientStart).toBe(SDC_DEFAULTS.colors.gradientStart);
+  });
+
   it("falls back link → color_primary → default", () => {
     expect(useEffectiveColors({ color_link: "#0000cc" } as Partial<Page>).link).toBe("#0000cc");
     expect(useEffectiveColors({ color_primary: "#445566" } as Partial<Page>).link).toBe("#445566");

@@ -6,7 +6,7 @@
   "path": "src/hooks/public/__tests__/use-effective-colors.test.ts",
   "purpose": "Test useEffectiveColors fallback chains for all color tokens (heading, cardText, surface, nav, secondary, link, glow) against SDC_DEFAULTS and verify full palette snapshots.",
   "confidence": "verified",
-  "reviewed_hash": "e4f0fb700d40",
+  "reviewed_hash": "63a95603cee8",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/__tests__/use-effective-colors.test.ts" language="ts" loc="112" blast_radius="low" current_hash="e4f0fb700d40" review_status="verified" template="light">
+<file_context path="src/hooks/public/__tests__/use-effective-colors.test.ts" language="ts" loc="118" blast_radius="low" current_hash="63a95603cee8" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

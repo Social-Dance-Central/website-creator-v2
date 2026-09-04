@@ -108,6 +108,8 @@ export const pageSchema = z.object({
   bottom_cta_label: z.string().optional(),
   bottom_cta_target: z.string().optional(),
   bottom_cta_type: z.string().optional(),
+  // Per-button visual style; unset → falls back to the global button_style.
+  bottom_cta_style: z.string().optional(),
   bottom_cta_heading: z.string().optional(),
   bottom_cta_description: z.string().optional(),
   bottom_cta_bg_type: z.string().optional(),
@@ -122,6 +124,8 @@ export const pageSchema = z.object({
   floating_cta_label: z.string().optional(),
   floating_cta_target: z.string().optional(),
   floating_cta_type: z.string().optional(),
+  // Per-button visual style; unset → falls back to the global button_style.
+  floating_cta_style: z.string().optional(),
   floating_cta_all_pages: z.boolean().optional(),
 
   // Footer / Business

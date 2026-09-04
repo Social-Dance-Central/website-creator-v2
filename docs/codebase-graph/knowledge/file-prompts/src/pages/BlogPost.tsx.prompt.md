@@ -6,7 +6,7 @@
   "path": "src/pages/BlogPost.tsx",
   "purpose": "Render a public blog-post detail page, fetching the post and page styling from Supabase and composing nav, CTAs, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "7065910e9570",
+  "reviewed_hash": "25b194c80417",
   "symbols": {
     "BlogPost": {
       "purpose": "default export page component",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/BlogPost.tsx" language="tsx" loc="248" blast_radius="medium" current_hash="7065910e9570" review_status="verified">
+<file_context path="src/pages/BlogPost.tsx" language="tsx" loc="253" blast_radius="medium" current_hash="25b194c80417" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,7 +31,7 @@ Render a public blog-post detail page, fetching the post and page styling from S
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] BlogPost (line 28) — default export page component [verified]
+- [fn] BlogPost (line 29) — default export page component [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -53,6 +53,7 @@ Render a public blog-post detail page, fetching the post and page styling from S
 - -> src/lib/public/branding-defaults.ts::hslToCSS (calls, medium)
 - -> src/lib/public/cta-link.ts::resolveInheritedCta (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
+- -> src/schemas/button.ts::normalizeButtonStyle (calls, medium)
 - -> src/components/public/blog/BlogPostContent.tsx (imports, medium)
 - -> src/components/public/BottomCTA.tsx (imports, medium)
 - -> src/components/public/CookieBanner.tsx (imports, medium)
@@ -69,6 +70,7 @@ Render a public blog-post detail page, fetching the post and page styling from S
 - -> src/lib/public/branding-defaults.ts (imports, medium)
 - -> src/lib/public/cta-link.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)
+- -> src/schemas/button.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

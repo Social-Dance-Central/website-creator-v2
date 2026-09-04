@@ -17,7 +17,7 @@ import { ColorsEditor } from "./ColorsEditor";
 import { TypographyEditor } from "./TypographyEditor";
 import { AnimationEditor } from "./AnimationEditor";
 import { EffectsEditor } from "./EffectsEditor";
-import { CTAEffectsEditor } from "./CTAEffectsEditor";
+import { ButtonEffectsEditor } from "./ButtonEffectsEditor";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import type { Page } from "@/types";
@@ -112,11 +112,11 @@ export function DesignPanel({ page, storeApi }: DesignPanelProps) {
         <AccordionTrigger className="text-sm font-medium">
           <span className="flex items-center gap-2">
             <MousePointerClick className="h-4 w-4" />
-            CTA Effects
+            Button Effects
           </span>
         </AccordionTrigger>
         <AccordionContent>
-          <CTAEffectsEditor page={page} storeApi={storeApi} />
+          <ButtonEffectsEditor page={page} storeApi={storeApi} />
         </AccordionContent>
       </AccordionItem>
     </Accordion>

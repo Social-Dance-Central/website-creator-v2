@@ -55,9 +55,9 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
 - <- src/components/editor/panels/BlogPostEditor.tsx (imports, medium)
 - <- src/components/editor/panels/BrandMediaEditor.tsx (imports, medium)
+- <- src/components/editor/panels/ButtonEffectsEditor.tsx (imports, medium)
 - <- src/components/editor/panels/ColorsEditor.tsx (imports, medium)
 - <- src/components/editor/panels/ContentPanel.tsx (imports, medium)
-- <- src/components/editor/panels/CTAEffectsEditor.tsx (imports, medium)
 - <- src/components/editor/panels/CTAPanel.tsx (imports, medium)
 - <- src/components/editor/panels/DesignPanel.tsx (imports, medium)
 - <- src/components/editor/panels/EffectsEditor.tsx (imports, medium)
@@ -120,7 +120,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - src/components/editor/panels/__tests__/BlogPanel.test.tsx
 - src/components/editor/panels/__tests__/BlogPostEditor.test.tsx
 - src/components/editor/panels/__tests__/BrandMediaEditor.test.tsx
-- src/components/editor/panels/__tests__/CTAEffectsEditor.test.tsx
+- src/components/editor/panels/__tests__/ButtonEffectsEditor.test.tsx
 - src/components/editor/panels/__tests__/CTAPanel.a11y.test.tsx
 - src/components/editor/panels/__tests__/CTAPanel.behavior.test.tsx
 - src/components/editor/panels/__tests__/CTAPanel.coverage.test.tsx

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/CTAPanel.tsx",
   "purpose": "Renders accordion editors for Main CTA, Bottom CTA, and Floating CTA buttons with type/target/label controls and background style options, supporting i18n.",
   "confidence": "verified",
-  "reviewed_hash": "55ecc3d19db9",
+  "reviewed_hash": "680b55d8bfc5",
   "symbols": {
     "CTAPanel": {
       "purpose": "Editor panel managing all three CTA variants (hero main + up to 3 extra buttons, bottom section, floating button) with translatable labels and targets via EditorLanguageContext.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/CTAPanel.tsx" language="tsx" loc="453" blast_radius="medium" current_hash="55ecc3d19db9" review_status="verified">
+<file_context path="src/components/editor/panels/CTAPanel.tsx" language="tsx" loc="467" blast_radius="medium" current_hash="680b55d8bfc5" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -44,6 +44,7 @@ Three CTA variants are managed: (1) Main CTA plus up to 3 optional additional he
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/ButtonConfigEditor.tsx::ButtonConfigEditor (calls, medium)
+- -> src/components/editor/shared/ButtonConfigEditor.tsx::ButtonStyleField (calls, medium)
 - -> src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
 - -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
 - -> src/components/ui/accordion.tsx::Accordion (calls, medium)

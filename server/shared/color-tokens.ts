@@ -43,6 +43,7 @@ export const COLOR_TOKENS = [
   { eff: "secondary", db: "color_secondary", def: "secondary", fb: ["color_accent"] },
   { eff: "accent", db: "color_accent", def: "accent" },
   { eff: "background", db: "color_background", def: "background" },
+  { eff: "gradientStart", db: "color_gradient_start", def: "gradientStart", fb: ["color_primary"] },
   { eff: "gradientEnd", db: "color_gradient_end", def: "gradientEnd" },
   { eff: "text", db: "color_text", def: "text" },
   { eff: "heading", db: "color_heading", def: "heading", fb: ["color_text"] },

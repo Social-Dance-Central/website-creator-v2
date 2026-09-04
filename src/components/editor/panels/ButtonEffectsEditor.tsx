@@ -1,14 +1,15 @@
 /**
- * @file CTAEffectsEditor.tsx
- * @description CTA button style controls — button style (solid / outline /
- * gradient), gradient direction, and dedicated gradient colors — with a live
- * button preview. Kept separate from EffectsEditor (card radius/shadow) since
- * those settings do not affect buttons.
+ * @file ButtonEffectsEditor.tsx
+ * @description Default button styling — the page-wide button style (solid /
+ * outline / gradient, what "Page default" resolves to on every button),
+ * gradient direction, and a live preview. The gradient COLORS live in
+ * Colors → Effects (color_gradient_start/color_gradient_end). Kept separate
+ * from EffectsEditor (card radius/shadow) since those settings do not affect
+ * buttons.
  */
 
 import type React from "react";
 import { Label } from "@/components/ui/label";
-import { ColorField } from "@/components/editor/shared/ColorField";
 import {
   Select,
   SelectContent,
@@ -17,10 +18,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toCSS } from "@/lib/colors";
+import { getGradientCss } from "@/hooks/public/use-public-styles";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
-interface CTAEffectsEditorProps {
+interface ButtonEffectsEditorProps {
   page: Page;
   storeApi: EditorStoreApi;
 }
@@ -35,18 +37,7 @@ function getBorderRadiusValue(style: string): string {
   }
 }
 
-/** Mirrors use-public-styles.getGradientStyle so the preview matches the site. */
-function gradientCss(direction: string | undefined, start: string, end: string): string {
-  switch (direction) {
-    case "horizontal": return `linear-gradient(90deg, ${start}, ${end})`;
-    case "vertical": return `linear-gradient(180deg, ${start}, ${end})`;
-    case "radial": return `radial-gradient(circle, ${start}, ${end})`;
-    case "diagonal":
-    default: return `linear-gradient(135deg, ${start}, ${end})`;
-  }
-}
-
-/** Resolves the preview button style from the page's CTA settings. */
+/** Resolves the preview button style from the page's button settings. */
 function getButtonPreviewStyle(page: Page): React.CSSProperties {
   const buttonStyle = page.button_style ?? "solid";
   const accent = toCSS(page.color_accent ?? "#1B62F3");
@@ -56,14 +47,14 @@ function getButtonPreviewStyle(page: Page): React.CSSProperties {
     return { backgroundColor: "transparent", border: `2px solid ${accent}`, color: accent };
   }
   if (buttonStyle === "gradient") {
-    const start = toCSS(page.button_gradient_start ?? page.color_primary ?? "#1B62F3");
+    const start = toCSS(page.button_gradient_start ?? page.color_gradient_start ?? page.color_primary ?? "#1B62F3");
     const end = toCSS(page.button_gradient_end ?? page.color_gradient_end ?? "#E992F0");
-    return { background: gradientCss(page.gradient_direction, start, end), color: buttonText };
+    return { background: getGradientCss(page.gradient_direction, start, end), color: buttonText };
   }
   return { backgroundColor: accent, color: buttonText };
 }
 
-export function CTAEffectsEditor({ page, storeApi }: CTAEffectsEditorProps) {
+export function ButtonEffectsEditor({ page, storeApi }: ButtonEffectsEditorProps) {
   const up = (field: keyof Page, val: string) => {
     storeApi.getState().updatePage({ [field]: val });
   };
@@ -87,43 +78,32 @@ export function CTAEffectsEditor({ page, storeApi }: CTAEffectsEditorProps) {
             <SelectItem value="gradient">Gradient — Color blend</SelectItem>
           </SelectContent>
         </Select>
+        <p className="text-xs text-muted-foreground">
+          The default for every button ("Page default"); each button can override its own style.
+        </p>
       </div>
 
       {isGradient && (
-        <>
-          <div className="space-y-2">
-            <Label htmlFor="gradient_direction">Gradient Direction</Label>
-            <Select
-              value={page.gradient_direction ?? "diagonal"}
-              onValueChange={(v) => { up("gradient_direction", v ?? ""); }}
-            >
-              <SelectTrigger id="gradient_direction">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="diagonal">↘ Diagonal</SelectItem>
-                <SelectItem value="horizontal">→ Horizontal</SelectItem>
-                <SelectItem value="vertical">↓ Vertical</SelectItem>
-                <SelectItem value="radial">◉ Radial</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2">
-            <ColorField
-              label="Gradient Start"
-              value={page.button_gradient_start}
-              defaultValue={page.color_primary ?? "#1b62f3"}
-              onChange={(v) => { up("button_gradient_start", v); }}
-            />
-            <ColorField
-              label="Gradient End"
-              value={page.button_gradient_end}
-              defaultValue={page.color_gradient_end ?? "#e992f0"}
-              onChange={(v) => { up("button_gradient_end", v); }}
-            />
-          </div>
-        </>
+        <div className="space-y-2">
+          <Label htmlFor="gradient_direction">Gradient Direction</Label>
+          <Select
+            value={page.gradient_direction ?? "diagonal"}
+            onValueChange={(v) => { up("gradient_direction", v ?? ""); }}
+          >
+            <SelectTrigger id="gradient_direction">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="diagonal">↘ Diagonal</SelectItem>
+              <SelectItem value="horizontal">→ Horizontal</SelectItem>
+              <SelectItem value="vertical">↓ Vertical</SelectItem>
+              <SelectItem value="radial">◉ Radial</SelectItem>
+            </SelectContent>
+          </Select>
+          <p className="text-xs text-muted-foreground">
+            Gradient colors live in Colors → Effects.
+          </p>
+        </div>
       )}
 
       {/* CTA Preview */}

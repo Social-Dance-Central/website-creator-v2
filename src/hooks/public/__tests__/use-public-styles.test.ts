@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { usePublicStyles } from "@/hooks/public/use-public-styles";
+import { usePublicStyles, getGradientCss } from "@/hooks/public/use-public-styles";
 import type { StyleSettings } from "@/types";
 
 // usePublicStyles is a plain factory (no React state/effects), safe to call directly.
@@ -209,6 +209,12 @@ describe("getGradientStyle", () => {
     const { getGradientStyle } = usePublicStyles(makeSettings({ gradientDirection: "unknown" }), baseColors);
     expect(getGradientStyle("#x", "#y")).toBe("linear-gradient(135deg, #x, #y)");
   });
+
+  it("standalone getGradientCss defaults to diagonal for undefined direction", () => {
+    // BottomCTA/FloatingCTA call the pure export directly (no hook, no settings).
+    expect(getGradientCss(undefined, "#000", "#fff")).toBe("linear-gradient(135deg, #000, #fff)");
+    expect(getGradientCss("radial", "#000", "#fff")).toBe("radial-gradient(circle, #000, #fff)");
+  });
 });
 
 describe("getButtonStyle", () => {
@@ -244,5 +250,22 @@ describe("getButtonStyle", () => {
     const style = getButtonStyle();
     expect(style.background).toContain("aaaaaa");
     expect(style.background).toContain("bbbbbb");
+  });
+
+  it("gradient start falls back buttonGradientStart → gradientStart → primary", () => {
+    const settings = makeSettings({ buttonStyle: "gradient" });
+    // gradientStart (page token) wins over primary when no button override.
+    const withToken = usePublicStyles(settings, { ...baseColors, gradientStart: "#cccccc" });
+    expect(withToken.getButtonStyle().background).toContain("cccccc");
+    // Button override still wins over the page token.
+    const withOverride = usePublicStyles(settings, {
+      ...baseColors,
+      gradientStart: "#cccccc",
+      buttonGradientStart: "#dddddd",
+    });
+    expect(withOverride.getButtonStyle().background).toContain("dddddd");
+    // Neither set → primary.
+    const bare = usePublicStyles(settings, baseColors);
+    expect(bare.getButtonStyle().background).toContain(baseColors.primary.replace("#", ""));
   });
 });

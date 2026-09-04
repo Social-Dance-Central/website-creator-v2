@@ -34,6 +34,42 @@ const STYLE_OPTIONS: { value: ButtonStyle | typeof PAGE_DEFAULT_STYLE; label: st
 ];
 
 /**
+ * Standalone Button Style radio (the 4 canonical styles + a "Page default"
+ * sentinel). Used inside {@link ButtonConfigEditor} and directly by surfaces
+ * that keep their own label/type/target controls (Bottom + Floating CTA).
+ * Selecting "Page default" calls onChange(undefined) — clear the stored field
+ * so the button follows the page's global button_style.
+ */
+export function ButtonStyleField({
+  value,
+  onChange,
+  idPrefix = "btn",
+}: {
+  value: ButtonStyle | undefined;
+  onChange: (style: ButtonStyle | undefined) => void;
+  idPrefix?: string;
+}) {
+  return (
+    <div className="space-y-2">
+      <Label>Button Style</Label>
+      <RadioGroup
+        value={value ?? PAGE_DEFAULT_STYLE}
+        // "Page default" (or any non-canonical value) normalizes to undefined.
+        onValueChange={(v) => { onChange(normalizeButtonStyle(v)); }}
+        className="flex flex-wrap gap-4"
+      >
+        {STYLE_OPTIONS.map((opt) => (
+          <div key={opt.value} className="flex items-center space-x-2">
+            <RadioGroupItem value={opt.value} id={`${idPrefix}-style-${opt.value}`} />
+            <Label htmlFor={`${idPrefix}-style-${opt.value}`} className="cursor-pointer">{opt.label}</Label>
+          </div>
+        ))}
+      </RadioGroup>
+    </div>
+  );
+}
+
+/**
  * Shared per-button editor controls (Label / Action Type / Target / Style /
  * Subtitle) used by the Button section editor, the Hero section editor, and the
  * CTA panel. Alignment is intentionally NOT here — it stays section-level.
@@ -46,7 +82,6 @@ export function ButtonConfigEditor({
   idPrefix = "btn",
 }: ButtonConfigEditorProps) {
   const type = value.type ?? "url";
-  const style = value.style ?? PAGE_DEFAULT_STYLE;
   const target = value.target ?? "";
 
   return (
@@ -115,24 +150,13 @@ export function ButtonConfigEditor({
         )}
       </div>
 
-      <div className="space-y-2">
-        <Label>Button Style</Label>
-        <RadioGroup
-          value={style}
-          // "Page default" (or any non-canonical value) normalizes to undefined,
-          // which the write adapters emit as an explicit clear → the button goes
-          // back to following the page's global button style.
-          onValueChange={(v) => { onChange({ style: normalizeButtonStyle(v) }); }}
-          className="flex flex-wrap gap-4"
-        >
-          {STYLE_OPTIONS.map((opt) => (
-            <div key={opt.value} className="flex items-center space-x-2">
-              <RadioGroupItem value={opt.value} id={`${idPrefix}-style-${opt.value}`} />
-              <Label htmlFor={`${idPrefix}-style-${opt.value}`} className="cursor-pointer">{opt.label}</Label>
-            </div>
-          ))}
-        </RadioGroup>
-      </div>
+      {/* style: undefined ("Page default") is emitted as a PRESENT key — the
+          write adapters treat it as an explicit clear → follow the page style. */}
+      <ButtonStyleField
+        value={value.style}
+        onChange={(style) => { onChange({ style }); }}
+        idPrefix={idPrefix}
+      />
 
       {showSubtitle && (
         <div className="space-y-2">
