@@ -6,7 +6,7 @@
   "path": "server/worker/services/webapp-generator.ts",
   "purpose": "Assemble all InMemoryFile and DiskFile outputs for a standalone Vite webapp export: scaffold, data files, media, components, libs, hooks, types, assets, and index.css.",
   "confidence": "verified",
-  "reviewed_hash": "5dbbf502e934",
+  "reviewed_hash": "868a8dcd80ba",
   "symbols": {
     "collectIndexCss": {
       "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
@@ -47,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" loc="373" blast_radius="medium" current_hash="5dbbf502e934" review_status="verified">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" loc="379" blast_radius="medium" current_hash="868a8dcd80ba" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -59,14 +59,14 @@ Assemble all InMemoryFile and DiskFile outputs for a standalone Vite webapp expo
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getProjectRoot (line 48) — Return process.cwd() as the project root for all file-collector calls [verified]
-- [fn] sanitizeForExport (line 56, exported) — Recursively convert null→undefined and strip undefined keys from objects/arrays for clean JSON serialization [verified]
-- [fn] extractChildPages (line 76, exported) — Collect sections with navigation_mode='page' (or hidden+hidden_location='page') and show!==false into child page descriptors (id, slug, title, label, section) [verified]
-- [fn] generatePageDataFile (line 131) — Emit src/data/pageData.ts with sanitized page data typed as Page [verified]
-- [fn] generateBlogDataFile (line 141) — Emit src/data/blogData.ts with sanitized blog posts typed as BlogPost[] plus blogData alias [verified]
-- [fn] collectIndexCss (line 154) — Read src/index.css from project root into an InMemoryFile, or return null if absent [verified]
-- [fn] isR2Available (line 165) — Return true when R2_ENDPOINT, R2_ACCESS_KEY, R2_SECRET_KEY env vars are all set [verified]
-- [fn] generateWebapp (line 179, exported) — Main entry point: run 12 ordered steps to produce GenerateWebappOutput (files[], mediaFiles[], errors[], success) [verified]
+- [fn] getProjectRoot (line 50) — Return process.cwd() as the project root for all file-collector calls [verified]
+- [fn] sanitizeForExport (line 58, exported) — Recursively convert null→undefined and strip undefined keys from objects/arrays for clean JSON serialization [verified]
+- [fn] extractChildPages (line 78, exported) — Collect sections with navigation_mode='page' (or hidden+hidden_location='page') and show!==false into child page descriptors (id, slug, title, label, section) [verified]
+- [fn] generatePageDataFile (line 133) — Emit src/data/pageData.ts with sanitized page data typed as Page [verified]
+- [fn] generateBlogDataFile (line 143) — Emit src/data/blogData.ts with sanitized blog posts typed as BlogPost[] plus blogData alias [verified]
+- [fn] collectIndexCss (line 156) — Read src/index.css from project root into an InMemoryFile, or return null if absent [verified]
+- [fn] isR2Available (line 167) — Return true when R2_ENDPOINT, R2_ACCESS_KEY, R2_SECRET_KEY env vars are all set [verified]
+- [fn] generateWebapp (line 181, exported) — Main entry point: run 12 ordered steps to produce GenerateWebappOutput (files[], mediaFiles[], errors[], success) [verified]
 <!-- AUTO:END owns -->
 </owns>
 

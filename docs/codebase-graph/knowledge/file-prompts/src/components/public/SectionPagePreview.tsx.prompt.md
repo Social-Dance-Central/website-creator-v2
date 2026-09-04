@@ -141,6 +141,7 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 - src/components/public/__tests__/SectionPagePreview.coverage.test.tsx
 - src/components/public/__tests__/SectionPagePreview.extra.test.tsx
 - src/components/public/__tests__/SectionPagePreview.test.tsx
+- src/components/public/__tests__/ssg-prerender.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - Test files: `src/components/public/__tests__/SectionPagePreview.test.tsx`, `SectionPagePreview.coverage.test.tsx`, `SectionPagePreview.extra.test.tsx`

@@ -134,6 +134,18 @@ import { generateWebapp } from "./server/worker/services/webapp-generator.ts";
 ```
 A clean `dist/` with 0 TS errors means the export is structurally complete.
 
+### Keeping the static export in parity with the editor's live render (anti-drift)
+
+Published sites are **statically prerendered** at build time (the export's `npm run build` runs `vite build` → `vite build --ssr src/entry-server.tsx` → `node prerender.mjs`, which renders each route's HTML into `#root` via react-dom/static `prerender()`; the client then hydrates). Parity with the editor rests on two single sources of truth: the export renders the **same** `PublicLanding`/`SectionPagePreview` components (collected verbatim, not re-implemented) fed by the **same** `rpcResponseToAppPage` adapter. The guards that keep future editor changes from silently diverging the export:
+
+- **Automated (CI, `npx vitest run`):**
+  - `src/components/public/__tests__/ssg-prerender.test.tsx` — renders **every** section type (from `sectionTypeSchema.options`, so new types are auto-covered) plus a full kitchen-sink page and a child page through the same `prerender()` API the export uses, under a **bare jsdom that does NOT polyfill `matchMedia`/IntersectionObserver** (matching the real export prerender env). Fails if a section can't render server-side — the net for the `window.matchMedia` and React #419 (lazy/Suspense) bugs. Includes a structural snapshot of the rendered section set (a section dropping out → reviewable diff).
+  - `server/worker/templates/__tests__/export-route-parity.test.ts` — parses the route tables of `src/App.tsx` and `generateAppTsx()`; fails if a new **public** route is added to the editor but not mirrored into the export (or explicitly listed in `EDITOR_ONLY_ROUTES`).
+  - `scaffold.test.ts` → "Exported page wrappers delegate to shared renderers" — fails if a wrapper forks section-rendering logic instead of delegating to `PublicLanding`/`SectionPagePreview`.
+  - `export-import-resolution.test.ts` — the collected-import net (above).
+  - The committed **codebase-graph** staleness gate flags when a shared renderer or `scaffold.ts` changes without its prompt being re-reviewed (advisory backstop).
+- **Manual, before merging a change that touches the render path or scaffold** (highest-fidelity — real Rolldown build + real hydration): run the full-build harness above, then serve `dist/` (`node server.js`) and load `/`, a child page, and a blog post in a real browser. Confirm the browser console shows **zero** React hydration errors (`Hydration failed`, `Text content did not match`) and the error boundary is not tripped — a hydration mismatch is the definitive signal that the static render diverged from the dynamic one.
+
 ## Troubleshooting
 
 | Symptom | Likely cause | Fix |

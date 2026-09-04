@@ -22,6 +22,8 @@ import {
   RAILPACK_JSON,
   PACKAGE_JSON,
   MAIN_TSX,
+  ENTRY_SERVER_TSX,
+  PRERENDER_MJS,
   SITE_CONFIG,
   INDEX_PAGE,
   SECTION_PAGE,
@@ -50,8 +52,19 @@ describe("generatePackageJson", () => {
     expect(pkg.name).toBe("exported-website");
     expect(pkg.private).toBe(true);
     expect(pkg.type).toBe("module");
-    expect(pkg.scripts.build).toBe("vite build");
+    // Three-stage static-prerender build: client bundle → SSR bundle → prerender.
+    expect(pkg.scripts.build).toBe(
+      "vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node prerender.mjs",
+    );
     expect(pkg.scripts.start).toBe("node server.js");
+  });
+
+  it("pins jsdom (prerender dependency) to an exact version", () => {
+    const pkg = JSON.parse(generatePackageJson()) as {
+      devDependencies: Record<string, string>;
+    };
+    // Exact (no caret) — exported repos install lockfile-less on Railway.
+    expect(pkg.devDependencies["jsdom"]).toBe("26.1.0");
   });
 
   it("always includes express in dependencies", () => {
@@ -119,6 +132,46 @@ describe("MAIN_TSX", () => {
     expect(MAIN_TSX).toContain("getElementById");
     expect(MAIN_TSX).toContain("root");
   });
+
+  it("hydrates the prerendered markup (not createRoot) and owns the client Router", () => {
+    expect(MAIN_TSX).toContain("hydrateRoot");
+    expect(MAIN_TSX).not.toContain("createRoot");
+    expect(MAIN_TSX).toContain("BrowserRouter");
+  });
+});
+
+describe("ENTRY_SERVER_TSX (prerender server entry)", () => {
+  it("renders App under a StaticRouter via react-dom/static prerender (awaits lazy/Suspense)", () => {
+    expect(ENTRY_SERVER_TSX).toContain("react-dom/static");
+    expect(ENTRY_SERVER_TSX).toContain("prerender");
+    expect(ENTRY_SERVER_TSX).toContain("StaticRouter");
+    // Must be async — prerender() resolves lazy/Suspense boundaries before returning.
+    expect(ENTRY_SERVER_TSX).toContain("export async function render");
+  });
+
+  it("enumerates home + child pages + published blog routes", () => {
+    expect(ENTRY_SERVER_TSX).toContain("export function getRoutes");
+    expect(ENTRY_SERVER_TSX).toContain("child_pages");
+    expect(ENTRY_SERVER_TSX).toContain("/blog");
+    expect(ENTRY_SERVER_TSX).toContain("published");
+  });
+});
+
+describe("PRERENDER_MJS (build-time prerender script)", () => {
+  it("installs jsdom globals before importing the SSR bundle", () => {
+    const jsdomIdx = PRERENDER_MJS.indexOf("globalThis.window");
+    const importIdx = PRERENDER_MJS.indexOf('import("./dist-ssr/entry-server.js")');
+    expect(jsdomIdx).toBeGreaterThan(-1);
+    expect(importIdx).toBeGreaterThan(-1);
+    // Globals MUST be set before the dynamic import (DOMPurify captures window at load).
+    expect(jsdomIdx).toBeLessThan(importIdx);
+  });
+
+  it("injects rendered markup into the #root div", () => {
+    expect(PRERENDER_MJS).toContain('id="root"');
+    expect(PRERENDER_MJS).toContain("getRoutes");
+    expect(PRERENDER_MJS).toContain("index.html");
+  });
 });
 
 describe("SITE_CONFIG", () => {
@@ -150,6 +203,28 @@ describe("Static page templates", () => {
 
   it("NOT_FOUND_PAGE renders 404", () => {
     expect(NOT_FOUND_PAGE).toContain("404");
+  });
+});
+
+// Anti-reimplementation guard (drift detector #3): the exported page wrappers must
+// stay THIN and delegate to the shared renderers (PublicLanding / SectionPagePreview),
+// NOT fork section-rendering logic into template strings — otherwise the exported site
+// would drift from the editor's live render as sections evolve.
+describe("Exported page wrappers delegate to shared renderers (no reimplementation)", () => {
+  it("INDEX_PAGE renders <PublicLanding> and does not inline section rendering", () => {
+    expect(INDEX_PAGE).toContain("<PublicLanding");
+    // Must not fork the renderer or import section components directly.
+    expect(INDEX_PAGE).not.toContain("SectionRenderer");
+    expect(INDEX_PAGE).not.toMatch(/switch\s*\(/);
+    expect(INDEX_PAGE).not.toContain("react.lazy");
+    expect(INDEX_PAGE.toLowerCase()).not.toContain("lazy(");
+  });
+
+  it("SECTION_PAGE renders <SectionPagePreview> and does not inline section rendering", () => {
+    expect(SECTION_PAGE).toContain("<SectionPagePreview");
+    expect(SECTION_PAGE).not.toContain("SectionRenderer");
+    expect(SECTION_PAGE).not.toMatch(/switch\s*\(/);
+    expect(SECTION_PAGE.toLowerCase()).not.toContain("lazy(");
   });
 });
 

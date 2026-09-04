@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/templates/scaffold.ts",
-  "purpose": "Emit all static scaffold files for the exported Vite/React site: package.json, configs, index.html, App.tsx, page templates, sitemap, and robots.txt.",
+  "purpose": "Emit all static scaffold files for the exported Vite/React site: package.json, configs, index.html, App.tsx, page templates, the static-prerender inputs (entry-server.tsx + prerender.mjs), sitemap, and robots.txt. The exported build prerenders each route's HTML into #root then hydrates on the client.",
   "confidence": "verified",
-  "reviewed_hash": "6873e38355c7",
+  "reviewed_hash": "9ea13c410db6",
   "symbols": {
     "BLOG_PAGE": {
       "purpose": "src/pages/Blog.tsx template string with useEffectiveColors wiring (exported constant).",
@@ -16,12 +16,16 @@
       "purpose": "src/pages/BlogPost.tsx template with JSON-LD injection and CTA/floating-CTA support (exported constant).",
       "confidence": "verified"
     },
+    "ENTRY_SERVER_TSX": {
+      "purpose": "src/entry-server.tsx template — build-time SSR entry: getRoutes() enumerates home+child+blog routes; async render() prerenders App under StaticRouter via react-dom/static prerender() (exported constant).",
+      "confidence": "verified"
+    },
     "escapeHtml": {
       "purpose": "HTML-escapes a string for safe attribute/text injection.",
       "confidence": "verified"
     },
     "generateAppTsx": {
-      "purpose": "Generates App.tsx template; includes Blog routes only when hasBlog is true.",
+      "purpose": "Generates App.tsx template; router-agnostic (Router supplied by the mounting entry), mounts ScrollManager, includes Blog routes only when hasBlog is true.",
       "confidence": "verified"
     },
     "generateCrawlerFallback": {
@@ -65,7 +69,7 @@
       "confidence": "verified"
     },
     "MAIN_TSX": {
-      "purpose": "main.tsx entry-point template string (exported constant).",
+      "purpose": "main.tsx client entry template — hydrateRoot (not createRoot) into #root and supplies the client BrowserRouter (exported constant).",
       "confidence": "verified"
     },
     "normalizeFaviconPath": {
@@ -84,6 +88,10 @@
       "purpose": "postcss.config template string (exported constant).",
       "confidence": "verified"
     },
+    "PRERENDER_MJS": {
+      "purpose": "prerender.mjs template — post-build ESM script that installs jsdom globals, imports the SSR bundle, and injects each route's HTML into dist/<route>/index.html #root (exported constant).",
+      "confidence": "verified"
+    },
     "RAILPACK_JSON": {
       "purpose": "Railpack build config for Node 24 deployment (exported constant).",
       "confidence": "verified"
@@ -93,7 +101,7 @@
       "confidence": "verified"
     },
     "SERVER_JS": {
-      "purpose": "Express static-server template with /api/submit-form and /api/health routes (exported constant).",
+      "purpose": "Express static-server template with /api/submit-form and /api/health routes; wildcard tries the nested prerendered dist/<path>/index.html before the SPA shell (exported constant).",
       "confidence": "verified"
     },
     "shouldIncludeInExport": {
@@ -131,11 +139,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" loc="1315" blast_radius="medium" current_hash="6873e38355c7" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" loc="1455" blast_radius="medium" current_hash="9ea13c410db6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Emit all static scaffold files for the exported Vite/React site: package.json, configs, index.html, App.tsx, page templates, sitemap, and robots.txt.
+Emit all static scaffold files for the exported Vite/React site: package.json, configs, index.html, App.tsx, page templates, the static-prerender inputs (entry-server.tsx + prerender.mjs), sitemap, and robots.txt. The exported build prerenders each route's HTML into #root then hydrates on the client.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 - Tracked as improvement-plan item C1 (god-file): 1149 LOC with template strings that must stay in sync with their live source counterparts in src/. Any structural change to the real App.tsx, Blog page, BlogPost page, SectionPage, NotFound, or server.js requires mirroring the change here.
@@ -149,25 +157,25 @@ Emit all static scaffold files for the exported Vite/React site: package.json, c
 - [fn] getMainPackageJson (line 76) — Reads the workspace package.json to inherit live dependency versions. [verified]
 - [fn] getExportDependencies (line 93) — Filters runtime deps by shouldIncludeInExport and appends express. [verified]
 - [fn] getExportDevDependencies (line 109) — Picks only EXPORT_DEV_DEPENDENCIES from workspace devDeps. [verified]
-- [fn] generatePackageJson (line 125, exported) — Generates the exported site's package.json string with filtered deps. [verified]
-- [fn] escapeHtml (line 445) — HTML-escapes a string for safe attribute/text injection. [verified]
-- [fn] sanitizePosthogKey (line 460) — PostHog project keys look like `phc_<token>`; allow only safe token chars so the value cannot break out of the inline JS string context. [docstring]
-- [fn] sanitizePosthogHost (line 467) — Only accept a valid https URL; strip trailing slashes. [docstring]
-- [fn] generatePosthogSnippet (line 495) — Builds the PostHog loader for the exported `<head>`. [docstring]
-- [fn] sanitizeMetaPixelId (line 522) — Meta pixel ids are numeric; strip everything else so the value cannot break out of the inline JS string context. [docstring]
-- [fn] generateMetaPixelSnippet (line 537) — Builds the Meta Pixel marker for the exported `<head>`. [docstring]
-- [fn] sanitizeGa4Id (line 552) — GA4 measurement ids look like `G-XXXXXXXXXX`; keep only the safe id charset so the value cannot break out of the inline JS string context. [docstring]
-- [fn] sanitizeGoogleAdsId (line 557) — Google Ads ids look like `AW-XXXXXXXXX`; keep only the safe id charset. [docstring]
-- [fn] sanitizeConversionLabel (line 562) — Ads conversion labels are opaque alphanumeric tokens; keep only a safe charset. [docstring]
-- [fn] generateGoogleTagsSnippet (line 577) — Builds the Google tags marker for the exported `<head>`. [docstring]
-- [fn] normalizeFaviconPath (line 596) — Ensures favicon path starts with '/' or is absolute. [verified]
-- [fn] generateSitemapXml (line 606, exported) — Builds sitemap.xml from page + blog data using canonical_url. [verified]
-- [fn] generateRobotsTxt (line 649, exported) — Generates robots.txt; includes Sitemap URL when canonical_url is set. [verified]
-- [fn] generateJsonLdSchemas (line 662) — Emits WebSite + Organization + DanceSchool/DanceEvent JSON-LD blocks. [verified]
-- [fn] toStr (line 740) — Coerces unknown to string with fallback. [verified]
-- [fn] generateCrawlerFallback (line 746) — Produces noscript HTML for crawlers with title, nav, and copyright. [verified]
-- [fn] generateIndexHtml (line 775, exported) — Generates index.html with meta tags, OG, JSON-LD, dynamic URL script, and noscript fallback. [verified]
-- [fn] generateAppTsx (line 867, exported) — Generates App.tsx template; includes Blog routes only when hasBlog is true. [verified]
+- [fn] generatePackageJson (line 131, exported) — Generates the exported site's package.json string with filtered deps. [verified]
+- [fn] escapeHtml (line 581) — HTML-escapes a string for safe attribute/text injection. [verified]
+- [fn] sanitizePosthogKey (line 596) — PostHog project keys look like `phc_<token>`; allow only safe token chars so the value cannot break out of the inline JS string context. [docstring]
+- [fn] sanitizePosthogHost (line 603) — Only accept a valid https URL; strip trailing slashes. [docstring]
+- [fn] generatePosthogSnippet (line 631) — Builds the PostHog loader for the exported `<head>`. [docstring]
+- [fn] sanitizeMetaPixelId (line 658) — Meta pixel ids are numeric; strip everything else so the value cannot break out of the inline JS string context. [docstring]
+- [fn] generateMetaPixelSnippet (line 673) — Builds the Meta Pixel marker for the exported `<head>`. [docstring]
+- [fn] sanitizeGa4Id (line 688) — GA4 measurement ids look like `G-XXXXXXXXXX`; keep only the safe id charset so the value cannot break out of the inline JS string context. [docstring]
+- [fn] sanitizeGoogleAdsId (line 693) — Google Ads ids look like `AW-XXXXXXXXX`; keep only the safe id charset. [docstring]
+- [fn] sanitizeConversionLabel (line 698) — Ads conversion labels are opaque alphanumeric tokens; keep only a safe charset. [docstring]
+- [fn] generateGoogleTagsSnippet (line 713) — Builds the Google tags marker for the exported `<head>`. [docstring]
+- [fn] normalizeFaviconPath (line 732) — Ensures favicon path starts with '/' or is absolute. [verified]
+- [fn] generateSitemapXml (line 742, exported) — Builds sitemap.xml from page + blog data using canonical_url. [verified]
+- [fn] generateRobotsTxt (line 785, exported) — Generates robots.txt; includes Sitemap URL when canonical_url is set. [verified]
+- [fn] generateJsonLdSchemas (line 798) — Emits WebSite + Organization + DanceSchool/DanceEvent JSON-LD blocks. [verified]
+- [fn] toStr (line 876) — Coerces unknown to string with fallback. [verified]
+- [fn] generateCrawlerFallback (line 882) — Produces noscript HTML for crawlers with title, nav, and copyright. [verified]
+- [fn] generateIndexHtml (line 911, exported) — Generates index.html with meta tags, OG, JSON-LD, dynamic URL script, and noscript fallback. [verified]
+- [fn] generateAppTsx (line 1004, exported) — Generates App.tsx template; router-agnostic (Router supplied by the mounting entry), mounts ScrollManager, includes Blog routes only when hasBlog is true. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -197,6 +205,9 @@ Emit all static scaffold files for the exported Vite/React site: package.json, c
 - generateAppTsx is the only function that varies output based on runtime data (hasBlog flag); all other exports are static strings or deterministic generators.
 - generatePackageJson reads the workspace package.json at call time; PACKAGE_JSON is evaluated at module-load time — both must produce the same result when called at startup.
 - escapeHtml must be applied to all user-controlled strings before embedding in HTML attributes or text nodes in generateIndexHtml.
+- STATIC PRERENDER (SSG): the exported build is 3 stages (`vite build` → `vite build --ssr src/entry-server.tsx --outDir dist-ssr` → `node prerender.mjs`). generateIndexHtml keeps `<div id="root">` EMPTY (the crawler `<noscript>` is a sibling); prerender.mjs targets that empty div with the regex `/(<div id="root">)([\s\S]*?)(<\/div>)/` and injects each route's HTML. If a section renderer path ever reads a browser global DURING render (not in an effect), it must guard the METHOD (jsdom provides `window` but not e.g. `matchMedia`) or the prerender throws and that route falls back to the CSR shell.
+- ENTRY_SERVER_TSX.render is async and uses react-dom/static `prerender()` (NOT renderToString) because SectionRenderer code-splits every section via React.lazy + Suspense; a synchronous renderer would emit Suspense fallbacks and the client would throw a hydration error (#419).
+- MAIN_TSX uses hydrateRoot (not createRoot) and owns the client BrowserRouter; generateAppTsx must therefore stay router-agnostic (no BrowserRouter inside App) so the same tree hydrates against the StaticRouter-rendered HTML.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -218,6 +229,7 @@ Emit all static scaffold files for the exported Vite/React site: package.json, c
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/worker/templates/__tests__/export-route-parity.test.ts
 - server/worker/templates/__tests__/scaffold.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

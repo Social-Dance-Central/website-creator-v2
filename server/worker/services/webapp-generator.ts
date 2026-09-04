@@ -31,6 +31,8 @@ import {
   TSCONFIG_NODE,
   SERVER_JS,
   MAIN_TSX,
+  ENTRY_SERVER_TSX,
+  PRERENDER_MJS,
   SITE_CONFIG,
   generateIndexHtml,
   generateAppTsx,
@@ -198,6 +200,10 @@ export async function generateWebapp(
       { path: "tsconfig.node.json", content: TSCONFIG_NODE, encoding: "utf8" },
       { path: "server.js", content: SERVER_JS, encoding: "utf8" },
       { path: "src/main.tsx", content: MAIN_TSX, encoding: "utf8" },
+      // Static-prerender build inputs: entry-server.tsx is SSR-built and driven by
+      // prerender.mjs during `npm run build` to fill #root with real HTML.
+      { path: "src/entry-server.tsx", content: ENTRY_SERVER_TSX, encoding: "utf8" },
+      { path: "prerender.mjs", content: PRERENDER_MJS, encoding: "utf8" },
       { path: "src/lib/site-config.ts", content: SITE_CONFIG, encoding: "utf8" },
     );
 
