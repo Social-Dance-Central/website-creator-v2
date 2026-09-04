@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/ButtonSection.tsx",
   "purpose": "Renders a standalone CTA button section with icon, alignment, style variant, and optional subtitle, using the shared cta-link anchor convention.",
   "confidence": "verified",
-  "reviewed_hash": "387eb9d1a92f",
+  "reviewed_hash": "7603575a423d",
   "symbols": {
     "ButtonSection": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/ButtonSection.tsx" language="tsx" loc="78" blast_radius="medium" current_hash="387eb9d1a92f" review_status="verified">
+<file_context path="src/components/public/sections/ButtonSection.tsx" language="tsx" loc="82" blast_radius="medium" current_hash="7603575a423d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -32,7 +32,7 @@ Renders a real `<a>` anchor when useCtaAnchorProps returns a non-null props obje
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ButtonSection (line 14, exported) — verified [verified]
+- [fn] ButtonSection (line 17, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -42,6 +42,7 @@ Renders a real `<a>` anchor when useCtaAnchorProps returns a non-null props obje
 - -> src/lib/public/cta-link.ts::useCtaAnchorProps (calls, medium)
 - -> src/components/shared/RichButtonLabel.tsx (imports, medium)
 - -> src/lib/public/cta-link.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

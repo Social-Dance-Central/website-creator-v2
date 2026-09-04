@@ -6,14 +6,10 @@
   "path": "src/components/editor/panels/CTAPanel.tsx",
   "purpose": "Renders accordion editors for Main CTA, Bottom CTA, and Floating CTA buttons with type/target/label controls and background style options, supporting i18n.",
   "confidence": "verified",
-  "reviewed_hash": "9f463799b638",
+  "reviewed_hash": "38abc3b60682",
   "symbols": {
     "CTAPanel": {
       "purpose": "Editor panel managing all three CTA variants (hero main + up to 3 extra buttons, bottom section, floating button) with translatable labels and targets via EditorLanguageContext.",
-      "confidence": "verified"
-    },
-    "TargetInput": {
-      "purpose": "Renders either a section-picker Select or a plain URL/phone Input depending on the ctaType prop.",
       "confidence": "verified"
     }
   },
@@ -23,21 +19,20 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/CTAPanel.tsx" language="tsx" loc="487" blast_radius="medium" current_hash="9f463799b638" review_status="verified">
+<file_context path="src/components/editor/panels/CTAPanel.tsx" language="tsx" loc="374" blast_radius="medium" current_hash="38abc3b60682" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
 Renders accordion editors for Main CTA, Bottom CTA, and Floating CTA buttons with type/target/label controls and background style options, supporting i18n.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Three CTA variants are managed: (1) Main CTA plus up to 3 optional additional hero buttons (4 total), (2) Bottom CTA section with heading/description/background style, (3) Floating CTA fixed button. The optional hero buttons are driven by the module-level `EXTRA_CTA_SLOTS` array (`secondary_*`, `cta3_*`, `cta4_*`); a slot exists if any of its three fields is defined. "Add button" seeds the first absent slot (`*_type: "url"`, `*_label: ""`); the trash icon clears a slot's three fields to `undefined`; the add button is hidden once all 4 buttons exist. Bottom and floating CTA types fall back to `main_cta_type` when unset. The `TargetInput` helper switches between a section-picker Select and a plain Input based on `ctaType`.
+Three CTA variants are managed: (1) Main CTA plus up to 3 optional additional hero buttons (4 total), (2) Bottom CTA section with heading/description/background style, (3) Floating CTA fixed button. The optional hero buttons are driven by the module-level `EXTRA_CTA_SLOTS` array (`secondary_*`, `cta3_*`, `cta4_*`); a slot exists if any of its three fields is defined. "Add button" seeds the first absent slot (`*_type: "url"`, `*_label: ""`); the trash icon clears a slot's three fields to `undefined`; the add button is hidden once all 4 buttons exist. Bottom and floating CTA types fall back to `main_cta_type` when unset. Every CTA target is now edited through the shared `LinkTargetField` (`components/editor/shared`) — a type Select plus either a URL/phone Input or a grouped page/section dropdown — instead of a local helper; it writes the `scroll-to-section` token for page/section targets.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] TargetInput (line 52) — Renders either a section-picker Select or a plain URL/phone Input depending on the ctaType prop. [verified]
-- [fn] CTAPanel (line 104, exported) — Editor panel managing all three CTA variants (hero main + up to 3 extra buttons, bottom section, floating button) with translatable labels and targets via EditorLanguageContext. [verified]
+- [fn] CTAPanel (line 53, exported) — Editor panel managing all three CTA variants (hero main + up to 3 extra buttons, bottom section, floating button) with translatable labels and targets via EditorLanguageContext. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -45,6 +40,7 @@ Three CTA variants are managed: (1) Main CTA plus up to 3 optional additional he
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
 - -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
+- -> src/components/editor/shared/LinkTargetField.tsx::LinkTargetField (calls, medium)
 - -> src/components/ui/accordion.tsx::Accordion (calls, medium)
 - -> src/components/ui/accordion.tsx::AccordionContent (calls, medium)
 - -> src/components/ui/accordion.tsx::AccordionItem (calls, medium)
@@ -63,6 +59,7 @@ Three CTA variants are managed: (1) Main CTA plus up to 3 optional additional he
 - -> src/store/editor-store.ts (calls, medium)
 - -> src/components/editor/shared/ColorField.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
+- -> src/components/editor/shared/LinkTargetField.tsx (imports, medium)
 - -> src/components/ui/accordion.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
@@ -99,7 +96,7 @@ Translatable page fields written (via `setT`): `main_cta_label`, `main_cta_targe
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Extra-hero-CTA slot presence is computed by checking whether any of a slot's three fields (`*_label`/`*_type`/`*_target`) is non-undefined — a slot with an empty label but defined type still shows its edit UI, and removing a middle slot (e.g. secondary) while a later one (cta3) remains leaves a gap that "Add button" re-fills in order. `bottomCtaType` and `floatingCtaType` fall back to `main_cta_type` at render time; if a user sets main CTA to "whatsapp" and bottom CTA has never been set, the bottom CTA will render as "whatsapp" without the user explicitly choosing it. Lines 57–59 in `TargetInput`: the base-ui `SelectValue` render prop receives the raw section UUID as `v` — the section lookup `sections.find((s) => s.id === v)` will silently show the UUID if the section was deleted, rather than showing an error.
+Extra-hero-CTA slot presence is computed by checking whether any of a slot's three fields (`*_label`/`*_type`/`*_target`) is non-undefined — a slot with an empty label but defined type still shows its edit UI, and removing a middle slot (e.g. secondary) while a later one (cta3) remains leaves a gap that "Add button" re-fills in order. `bottomCtaType` and `floatingCtaType` fall back to `main_cta_type` at render time; if a user sets main CTA to "whatsapp" and bottom CTA has never been set, the bottom CTA will render as "whatsapp" without the user explicitly choosing it. Target resolution now lives in the shared `LinkTargetField`; its page/section dropdown resolves a stored id to a label and falls back to the raw id if the section was deleted (no error). Changing a CTA's type via the field clears its target.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

@@ -29,13 +29,14 @@ import { Plus, Trash2 } from "lucide-react";
 import { HERO_SCROLL_ICONS } from "@/components/public/hero/hero-scroll-icons";
 import { ColorPickerPopover } from "@/components/editor/shared/ColorPickerPopover";
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
+import { LinkTargetField, type LinkTargetOption } from "@/components/editor/shared/LinkTargetField";
 
 interface HeroSectionEditorProps {
   sectionId: string;
   content: Record<string, unknown>;
   onContentChange: (updates: Record<string, unknown>) => void;
   pageId?: string;
-  sections?: { id: string; label: string }[];
+  sections?: LinkTargetOption[];
 }
 
 /** Optional hero CTA slots beyond the always-present main button (up to 4 total). */
@@ -67,49 +68,6 @@ function ToggleRow({
       </div>
       <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
     </div>
-  );
-}
-
-function CtaTargetInput({
-  id,
-  ctaType,
-  value,
-  sections,
-  onChange,
-}: {
-  id: string;
-  ctaType: string;
-  value: string;
-  sections: { id: string; label: string }[];
-  onChange: (v: string) => void;
-}) {
-  if (ctaType === "scroll-to-section") {
-    return (
-      <Select value={value} onValueChange={(v) => { onChange(v ?? ""); }}>
-        <SelectTrigger id={id}>
-          <SelectValue placeholder="Select a section...">
-            {(v) => sections.find((s) => s.id === v)?.label ?? "Select a section..."}
-          </SelectValue>
-        </SelectTrigger>
-        <SelectContent>
-          {sections.length === 0 ? (
-            <SelectItem value="__none__" disabled>No sections</SelectItem>
-          ) : (
-            sections.map((s) => (
-              <SelectItem key={s.id} value={s.id}>{s.label}</SelectItem>
-            ))
-          )}
-        </SelectContent>
-      </Select>
-    );
-  }
-  return (
-    <Input
-      id={id}
-      value={value}
-      onChange={(e) => { onChange(e.target.value); }}
-      placeholder={ctaType === "whatsapp" ? "+1234567890" : "https://..."}
-    />
   );
 }
 
@@ -294,22 +252,15 @@ export default function HeroSectionEditor({
                   onChange={(e) => { set({ main_cta_label: e.target.value }); }} placeholder="Get Tickets" />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="main_cta_type">Action Type</Label>
-                <Select value={mainCtaType} onValueChange={(v) => { set({ main_cta_type: v }); }}>
-                  <SelectTrigger id="main_cta_type"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="url">Website URL</SelectItem>
-                    <SelectItem value="whatsapp">WhatsApp</SelectItem>
-                    <SelectItem value="scroll-to-section">Scroll to Section</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="main_cta_target">
-                  {mainCtaType === "whatsapp" ? "Phone Number" : mainCtaType === "scroll-to-section" ? "Select Section" : "Target URL"}
-                </Label>
-                <CtaTargetInput id="main_cta_target" ctaType={mainCtaType} value={str("main_cta_target")}
-                  sections={sections} onChange={(v) => { set({ main_cta_target: v }); }} />
+                <Label>Action</Label>
+                <LinkTargetField
+                  type={mainCtaType}
+                  target={str("main_cta_target")}
+                  sections={sections}
+                  scrollType="scroll-to-section"
+                  idPrefix="hero-main-cta"
+                  onChange={({ type, target }) => { set({ main_cta_type: type, main_cta_target: target }); }}
+                />
               </div>
 
               {presentSlots.map((slot) => {
@@ -329,22 +280,15 @@ export default function HeroSectionEditor({
                         onChange={(e) => { set({ [slot.label]: e.target.value }); }} placeholder="Learn More" />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor={slot.type}>Action Type</Label>
-                      <Select value={slotType} onValueChange={(v) => { set({ [slot.type]: v }); }}>
-                        <SelectTrigger id={slot.type}><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="url">Website URL</SelectItem>
-                          <SelectItem value="whatsapp">WhatsApp</SelectItem>
-                          <SelectItem value="scroll-to-section">Scroll to Section</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor={slot.target}>
-                        {slotType === "whatsapp" ? "Phone Number" : slotType === "scroll-to-section" ? "Select Section" : "Target URL"}
-                      </Label>
-                      <CtaTargetInput id={slot.target} ctaType={slotType} value={str(slot.target)}
-                        sections={sections} onChange={(v) => { set({ [slot.target]: v }); }} />
+                      <Label>Action</Label>
+                      <LinkTargetField
+                        type={slotType}
+                        target={str(slot.target)}
+                        sections={sections}
+                        scrollType="scroll-to-section"
+                        idPrefix={slot.type}
+                        onChange={({ type, target }) => { set({ [slot.type]: type, [slot.target]: target }); }}
+                      />
                     </div>
                   </div>
                 );

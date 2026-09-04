@@ -31,7 +31,8 @@ export interface EditorProps {
   content: Record<string, unknown>;
   onContentChange: (updates: Record<string, unknown>) => void;
   pageId?: string;
-  sections?: { id: string; label: string }[];
+  /** All sections — `navigation_mode`/`page_slug` let the link picker group pages vs sections. */
+  sections?: { id: string; label: string; navigation_mode?: string; page_slug?: string; show?: boolean }[];
 }
 
 function EditorFallback() {

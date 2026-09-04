@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/ButtonEditor.tsx",
   "purpose": "Edits button-section fields, writing content.buttonLabel, buttonType, buttonTarget, buttonAlignment, buttonStyle, and buttonSubtitle consumed by ButtonSection renderer.",
   "confidence": "verified",
-  "reviewed_hash": "64b3c31b197d",
+  "reviewed_hash": "e8f3cf67d38e",
   "symbols": {
     "ButtonEditor": {
       "purpose": "Section editor for the standalone CTA button; supports url/whatsapp/scroll action types; scroll mode shows a section-picker Select when sections prop is provided.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/ButtonEditor.tsx" language="tsx" loc="139" blast_radius="medium" current_hash="64b3c31b197d" review_status="verified">
+<file_context path="src/components/editor/section-editors/ButtonEditor.tsx" language="tsx" loc="96" blast_radius="medium" current_hash="e8f3cf67d38e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -37,20 +37,16 @@ Edits button-section fields, writing content.buttonLabel, buttonType, buttonTarg
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/LinkTargetField.tsx::LinkTargetField (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/label.tsx::Label (calls, medium)
 - -> src/components/ui/radio-group.tsx::RadioGroup (calls, medium)
 - -> src/components/ui/radio-group.tsx::RadioGroupItem (calls, medium)
-- -> src/components/ui/select.tsx (calls, medium)
-- -> src/components/ui/select.tsx::SelectContent (calls, medium)
-- -> src/components/ui/select.tsx::SelectItem (calls, medium)
-- -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
-- -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
+- -> src/components/editor/shared/LinkTargetField.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/radio-group.tsx (imports, medium)
-- -> src/components/ui/select.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

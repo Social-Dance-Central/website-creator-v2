@@ -105,7 +105,7 @@ describe("CTAPanel coverage gaps", () => {
       expect(await screen.findByRole("option", { name: "About" })).toBeInTheDocument();
     });
 
-    it("shows 'No visible sections' option when sections list is empty for scroll-to-section", async () => {
+    it("shows 'No pages or sections' option when sections list is empty for scroll-to-section", async () => {
       const user = userEvent.setup();
       renderPanel(
         makePage({
@@ -115,7 +115,7 @@ describe("CTAPanel coverage gaps", () => {
       );
       const comboboxes = screen.getAllByRole("combobox");
       await user.click(comboboxes[comboboxes.length - 1]!);
-      expect(await screen.findByText("No visible sections")).toBeInTheDocument();
+      expect(await screen.findByText("No pages or sections")).toBeInTheDocument();
     });
   });
 

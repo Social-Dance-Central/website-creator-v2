@@ -2,14 +2,17 @@
  * @file section-navigation.ts
  * @description Shared "go to a section" navigation used by CTAs and the nav menu.
  *
- * A section target can resolve three ways:
+ * Every section renders on exactly one page; {@link sectionRoute} computes which
+ * one (home vs a sub-page slug) from the section id + the full sections array, so
+ * a target resolves the same everywhere. A section target then resolves:
  *  1. A "page" section (navigation_mode === "page") lives on its own route — we
- *     navigate to `/<page_slug>` instead of scrolling.
- *  2. An inline section on the current page — scroll to `#section-<id>`.
- *  3. An inline section that lives on the home page but is requested from a
- *     different route — navigate to `/#section-<id>` and let `use-hash-scroll`
- *     finish the scroll after load (production), or switch the preview pane back
- *     to main and retry-scroll (editor preview).
+ *     navigate to `/<page_slug>` (page top) instead of scrolling.
+ *  2. A section on the current page — scroll to `#section-<id>`.
+ *  3. A section on a *different* page (home or a sub-page) requested from
+ *     elsewhere — navigate to `/<slug>#section-<id>` (or `/#section-<id>` for
+ *     home) and let `use-hash-scroll` / `ScrollManager` finish the scroll after
+ *     load (production), or switch the preview pane to the owning page and
+ *     retry-scroll (editor preview).
  *
  * This mirrors the logic that already lived in NavigationHeader.scrollToSection
  * so every entry point (main / bottom / floating CTA and the nav menu) behaves
@@ -18,6 +21,53 @@
  */
 
 import type { Section } from "@/types";
+
+/** Which page a section renders on. */
+export interface SectionRoute {
+  /** Owning page slug, or `null` when the section lives on the home page. */
+  slug: string | null;
+  /** True for a "page"-mode section (its own route) — link to the page top, no anchor. */
+  pageTop: boolean;
+}
+
+/**
+ * Resolve which page a section renders on, given the full sections array.
+ *
+ * - `navigation_mode === "page"` → its own route (`slug`, `pageTop: true`).
+ * - hidden child (`hidden_location === "parent"`) → the sub-page owned by the
+ *   section whose id is `hidden_parent_id`.
+ * - hidden-as-page (`hidden_location === "page"`) → its own sub-page.
+ * - everything else (menu / submenu / hidden→main / inline) → the home page
+ *   (`slug: null`).
+ */
+export function sectionRoute(sectionId: string, sections: Section[]): SectionRoute {
+  const section = sections.find((s) => s.id === sectionId);
+  if (!section) return { slug: null, pageTop: false };
+
+  if (section.navigation_mode === "page" && section.page_slug) {
+    return { slug: section.page_slug, pageTop: true };
+  }
+
+  if (section.navigation_mode === "hidden") {
+    if (section.hidden_location === "parent" && section.hidden_parent_id) {
+      const owner = sections.find((s) => s.id === section.hidden_parent_id);
+      if (owner?.navigation_mode === "page" && owner.page_slug) {
+        return { slug: owner.page_slug, pageTop: false };
+      }
+    }
+    if (section.hidden_location === "page" && section.page_slug) {
+      return { slug: section.page_slug, pageTop: false };
+    }
+  }
+
+  return { slug: null, pageTop: false };
+}
+
+/** Build the published href for scrolling to a section (page-aware, deep-linkable). */
+export function sectionHref(sectionId: string, sections: Section[]): string {
+  const { slug } = sectionRoute(sectionId, sections);
+  return slug ? `/${slug}#section-${sectionId}` : `/#section-${sectionId}`;
+}
 
 interface GoToSectionOptions {
   /** All sections for the page (used to resolve page-mode targets). */
@@ -49,6 +99,9 @@ export function goToSection(sectionId: string, options: GoToSectionOptions): voi
     return;
   }
 
+  // The page this section renders on (null = home).
+  const { slug } = sectionRoute(sectionId, sections);
+
   // Editor preview: resolve the target inside the previewed document.
   if (isPreview) {
     const element = doc.getElementById(`section-${sectionId}`);
@@ -56,9 +109,9 @@ export function goToSection(sectionId: string, options: GoToSectionOptions): voi
       element.scrollIntoView({ behavior: "smooth", block: "start" });
       onDone?.();
     } else if (onPreviewNavigate) {
-      // Target isn't on the current preview pane — switch back to main, then
-      // scroll once the section mounts.
-      onPreviewNavigate(null);
+      // Target isn't on the current preview pane — switch to the pane that owns
+      // it (a sub-page slug, or main when null), then scroll once it mounts.
+      onPreviewNavigate(slug ?? null);
       onDone?.();
       let attempts = 0;
       const scrollAfterNav = () => {
@@ -74,19 +127,21 @@ export function goToSection(sectionId: string, options: GoToSectionOptions): voi
       // Defensive: a "preview" render with no preview-navigation callback and no
       // matching element isn't a real preview iframe (e.g. a published render
       // reusing a preview component). Fall back to real navigation so the link
-      // isn't a dead end — the home page's use-hash-scroll finishes the scroll.
-      window.location.href = `/#section-${sectionId}`;
+      // isn't a dead end — `use-hash-scroll` / `ScrollManager` finishes the scroll.
+      window.location.href = sectionHref(sectionId, sections);
     }
     return;
   }
 
-  // (3) Production, on a different route — defer to the home page hash scroll.
-  if (window.location.pathname !== "/") {
-    window.location.href = `/#section-${sectionId}`;
+  // (3) Production, on a different page than the target — navigate there and let
+  // the hash scroll finish after load.
+  const targetPath = slug ? `/${slug}` : "/";
+  if (window.location.pathname !== targetPath) {
+    window.location.href = sectionHref(sectionId, sections);
     return;
   }
 
-  // (2) Production, already on the home page — scroll directly.
+  // (2) Production, already on the owning page — scroll directly.
   const element = doc.getElementById(`section-${sectionId}`);
   if (element) {
     element.scrollIntoView({ behavior: "smooth", block: "start" });

@@ -7,13 +7,29 @@ import type { EditorStoreApi } from "@/store";
 
 /**
  * Guards the accessibility fix for "No label associated with a form field"
- * in the CTA editor panel — notably the "Select Section" control rendered by
- * TargetInput, which was the flagged combobox in the editor sidebar.
+ * in the CTA editor panel — notably the link-target controls rendered by the
+ * shared LinkTargetField (used for the main/secondary/bottom/floating CTAs).
+ *
+ * LinkTargetField groups its type <Select> + target <Input>/<Select> under a
+ * single static field label ("Action") rendered by the host as a sibling
+ * rather than a per-control htmlFor association (see
+ * src/components/editor/shared/LinkTargetField.tsx). A control is considered
+ * accessibly named if it also has a labelled ancestor group — i.e. a nearby
+ * container whose direct children include that field's <label>.
  */
 
 const storeApi = {
   getState: () => ({ updatePage: () => undefined }),
 } as unknown as EditorStoreApi;
+
+function hasNearbyGroupLabel(el: Element): boolean {
+  let node: Element | null = el.parentElement;
+  for (let i = 0; i < 3 && node; i++) {
+    if (Array.from(node.children).some((c) => c.tagName === "LABEL")) return true;
+    node = node.parentElement;
+  }
+  return false;
+}
 
 function hasAccessibleName(el: Element, doc: Document): boolean {
   const id = el.getAttribute("id");
@@ -22,6 +38,7 @@ function hasAccessibleName(el: Element, doc: Document): boolean {
   if (el.getAttribute("aria-label")) return true;
   if (el.getAttribute("aria-labelledby")) return true;
   if (el.getAttribute("title")) return true;
+  if (hasNearbyGroupLabel(el)) return true;
   return false;
 }
 

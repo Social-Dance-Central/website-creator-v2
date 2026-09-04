@@ -24,6 +24,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { LinkTargetField } from "@/components/editor/shared/LinkTargetField";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import type { Page, Section, Translation } from "@/types";
 import type { EditorStoreApi } from "@/store";
@@ -48,58 +49,6 @@ const EXTRA_CTA_SLOTS: ExtraCtaSlot[] = [
   { ordinal: "Third", label: "cta3_label", type: "cta3_type", target: "cta3_target" },
   { ordinal: "Fourth", label: "cta4_label", type: "cta4_type", target: "cta4_target" },
 ];
-
-function TargetInput({
-  id,
-  ctaType,
-  value,
-  sections,
-  onChange,
-}: {
-  id: string;
-  ctaType: string;
-  value: string;
-  sections: Section[];
-  onChange: (v: string) => void;
-}) {
-  if (ctaType === "scroll-to-section") {
-    return (
-      <Select value={value} onValueChange={(v) => { onChange(v ?? ""); }}>
-        <SelectTrigger id={id}>
-          <SelectValue placeholder="Select a section...">
-            {(v) => {
-              // base-ui renders the raw value (the section UUID) by default;
-              // resolve it to the section's label instead.
-              const target = sections.find((s) => s.id === v);
-              if (!target) return "Select a section...";
-              return target.label || target.type;
-            }}
-          </SelectValue>
-        </SelectTrigger>
-        <SelectContent>
-          {sections.length === 0 ? (
-            <SelectItem value="__none__" disabled>No visible sections</SelectItem>
-          ) : (
-            sections.map((s) => (
-              <SelectItem key={s.id} value={s.id}>
-                {s.label || s.type}
-              </SelectItem>
-            ))
-          )}
-        </SelectContent>
-      </Select>
-    );
-  }
-
-  return (
-    <Input
-      id={id}
-      value={value}
-      onChange={(e) => { onChange(e.target.value); }}
-      placeholder={ctaType === "whatsapp" ? "+1234567890" : "https://..."}
-    />
-  );
-}
 
 export function CTAPanel({ page, storeApi }: CTAPanelProps) {
   const { isDefaultLanguage, getTranslatedValue, updateTranslation } = useEditorLanguage();
@@ -165,30 +114,14 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="main_cta_type">Action Type</Label>
-                <Select
-                  value={mainCtaType}
-                  onValueChange={(v) => { up({ main_cta_type: v ?? undefined }); }}
-                >
-                  <SelectTrigger id="main_cta_type">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="url">Website URL</SelectItem>
-                    <SelectItem value="whatsapp">WhatsApp</SelectItem>
-                    <SelectItem value="scroll-to-section">Scroll to Section</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="main_cta_target">{mainCtaType === "whatsapp" ? "Phone Number" : mainCtaType === "scroll-to-section" ? "Select Section" : "Target URL"}</Label>
-                <TargetInput
-                  id="main_cta_target"
-                  ctaType={mainCtaType}
-                  value={tv("main_cta_target")}
+                <Label>Action</Label>
+                <LinkTargetField
+                  type={mainCtaType}
+                  target={tv("main_cta_target")}
                   sections={visibleSections}
-                  onChange={(v) => { setT("main_cta_target", v); }}
+                  scrollType="scroll-to-section"
+                  idPrefix="main-cta"
+                  onChange={({ type, target }) => { up({ main_cta_type: type }); setT("main_cta_target", target); }}
                 />
               </div>
 
@@ -220,30 +153,14 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor={slot.type}>Action Type</Label>
-                      <Select
-                        value={slotType}
-                        onValueChange={(v) => { up({ [slot.type]: v ?? undefined } as Partial<Page>); }}
-                      >
-                        <SelectTrigger id={slot.type}>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="url">Website URL</SelectItem>
-                          <SelectItem value="whatsapp">WhatsApp</SelectItem>
-                          <SelectItem value="scroll-to-section">Scroll to Section</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor={slot.target}>{slotType === "whatsapp" ? "Phone Number" : slotType === "scroll-to-section" ? "Select Section" : "Target URL"}</Label>
-                      <TargetInput
-                        id={slot.target}
-                        ctaType={slotType}
-                        value={tv(slot.target)}
+                      <Label>Action</Label>
+                      <LinkTargetField
+                        type={slotType}
+                        target={tv(slot.target)}
                         sections={visibleSections}
-                        onChange={(v) => { setT(slot.target, v); }}
+                        scrollType="scroll-to-section"
+                        idPrefix={slot.type}
+                        onChange={({ type, target }) => { up({ [slot.type]: type } as Partial<Page>); setT(slot.target, target); }}
                       />
                     </div>
                   </div>
@@ -324,30 +241,15 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="bottom_cta_type">Action Type</Label>
-                <Select
-                  value={bottomCtaType}
-                  onValueChange={(v) => { up({ bottom_cta_type: v ?? undefined }); }}
-                >
-                  <SelectTrigger id="bottom_cta_type">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="url">Open URL</SelectItem>
-                    <SelectItem value="whatsapp">WhatsApp</SelectItem>
-                    <SelectItem value="scroll-to-section">Scroll to Section</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="bottom_cta_target">Target</Label>
-                <TargetInput
-                  id="bottom_cta_target"
-                  ctaType={bottomCtaType}
-                  value={tv("bottom_cta_target")}
+                <Label>Action</Label>
+                <p className="text-xs text-muted-foreground">Leave target empty to inherit the main CTA</p>
+                <LinkTargetField
+                  type={bottomCtaType}
+                  target={tv("bottom_cta_target")}
                   sections={visibleSections}
-                  onChange={(v) => { setT("bottom_cta_target", v); }}
+                  scrollType="scroll-to-section"
+                  idPrefix="bottom-cta"
+                  onChange={({ type, target }) => { up({ bottom_cta_type: type }); setT("bottom_cta_target", target); }}
                 />
               </div>
 
@@ -451,30 +353,15 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="floating_cta_type">Action Type</Label>
-                <Select
-                  value={floatingCtaType}
-                  onValueChange={(v) => { up({ floating_cta_type: v ?? undefined }); }}
-                >
-                  <SelectTrigger id="floating_cta_type">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="url">Open URL</SelectItem>
-                    <SelectItem value="whatsapp">WhatsApp</SelectItem>
-                    <SelectItem value="scroll-to-section">Scroll to Section</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="floating_cta_target">Target</Label>
-                <TargetInput
-                  id="floating_cta_target"
-                  ctaType={floatingCtaType}
-                  value={tv("floating_cta_target")}
+                <Label>Action</Label>
+                <p className="text-xs text-muted-foreground">Leave target empty to inherit the main CTA</p>
+                <LinkTargetField
+                  type={floatingCtaType}
+                  target={tv("floating_cta_target")}
                   sections={visibleSections}
-                  onChange={(v) => { setT("floating_cta_target", v); }}
+                  scrollType="scroll-to-section"
+                  idPrefix="floating-cta"
+                  onChange={({ type, target }) => { up({ floating_cta_type: type }); setT("floating_cta_target", target); }}
                 />
               </div>
             </div>

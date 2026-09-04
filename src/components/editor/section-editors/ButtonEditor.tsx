@@ -1,14 +1,14 @@
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { LinkTargetField, type LinkTargetOption } from "@/components/editor/shared/LinkTargetField";
 
 interface ButtonEditorProps {
   sectionId: string;
   content: Record<string, unknown>;
   onContentChange: (updates: Record<string, unknown>) => void;
-  sections?: { id: string; label: string }[];
+  sections?: LinkTargetOption[];
 }
 
 export default function ButtonEditor({ content, onContentChange, sections }: ButtonEditorProps) {
@@ -17,7 +17,6 @@ export default function ButtonEditor({ content, onContentChange, sections }: But
     return typeof val === "string" ? val : fallback;
   };
 
-  const buttonType = str("buttonType", "url");
   const buttonAlignment = str("buttonAlignment", "center");
   const buttonStyle = str("buttonStyle", "primary");
 
@@ -34,57 +33,15 @@ export default function ButtonEditor({ content, onContentChange, sections }: But
       </div>
 
       <div className="space-y-2">
-        <Label>Action Type</Label>
-        <Select value={buttonType} onValueChange={(v) => { onContentChange({ buttonType: v }); }}>
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="url">Open URL</SelectItem>
-            <SelectItem value="whatsapp">WhatsApp</SelectItem>
-            <SelectItem value="scroll">Scroll to Section</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="buttonTarget">
-          {buttonType === "url" ? "Target URL" : buttonType === "whatsapp" ? "WhatsApp Number" : "Section"}
-        </Label>
-        {buttonType === "scroll" && sections && sections.length > 0 ? (
-          <Select
-            value={str("buttonTarget")}
-            onValueChange={(v) => { onContentChange({ buttonTarget: v }); }}
-          >
-            <SelectTrigger id="buttonTarget">
-              <SelectValue placeholder="Select a section">
-                {(v) => {
-                  // base-ui renders the raw value (the section UUID) by default;
-                  // resolve it to the section's label instead.
-                  const target = sections.find((s) => s.id === v);
-                  return target ? target.label : "Select a section";
-                }}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {sections.map((s) => (
-                <SelectItem key={s.id} value={s.id}>{s.label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        ) : (
-          <>
-            <Input
-              id="buttonTarget"
-              value={str("buttonTarget")}
-              onChange={(e) => { onContentChange({ buttonTarget: e.target.value }); }}
-              placeholder={buttonType === "url" ? "https://example.com" : buttonType === "whatsapp" ? "+1234567890" : "section-id"}
-            />
-            {buttonType === "whatsapp" && (
-              <p className="text-xs text-muted-foreground">Include country code</p>
-            )}
-          </>
-        )}
+        <Label>Action</Label>
+        <LinkTargetField
+          type={str("buttonType", "url")}
+          target={str("buttonTarget")}
+          sections={sections ?? []}
+          scrollType="scroll"
+          idPrefix="buttonLink"
+          onChange={({ type, target }) => { onContentChange({ buttonType: type, buttonTarget: target }); }}
+        />
       </div>
 
       <div className="space-y-2">

@@ -115,7 +115,10 @@ describe("LinksEditor", () => {
       const { onContentChange } = setup({
         links: [{ label: "Go", type: "url", target: "" }],
       });
-      await user.type(screen.getByPlaceholderText("https://example.com"), "X");
+      await user.type(
+        screen.getByPlaceholderText("https://example.com or /page-slug"),
+        "X",
+      );
       const lastCall = onContentChange.mock.calls.at(-1)?.[0] as {
         links: Array<{ target: string }>;
       };
@@ -135,12 +138,16 @@ describe("LinksEditor", () => {
       expect(screen.getAllByRole("combobox").length).toBeGreaterThan(0);
     });
 
-    it("shows the target text input for scroll-type links when no sections are provided", () => {
+    it("shows the empty page/section select state for scroll-type links when no sections are provided", async () => {
+      const user = userEvent.setup();
       setup({
         links: [{ label: "Go", type: "scroll", target: "" }],
       });
+      const comboboxes = screen.getAllByRole("combobox");
+      // The second combobox is the page/section target select.
+      await user.click(comboboxes[1]!);
       expect(
-        screen.getByPlaceholderText("Section ID to scroll to"),
+        await screen.findByText("No pages or sections"),
       ).toBeInTheDocument();
     });
   });

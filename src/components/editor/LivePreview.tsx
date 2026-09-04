@@ -4,7 +4,7 @@
  * renders PublicLanding / SectionPagePreview inside PreviewIframe.
  */
 
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useRef, useCallback, useEffect, useLayoutEffect } from "react";
 import { PublicLanding } from "@/components/public/PublicLanding";
 import { SectionPagePreview } from "@/components/public/SectionPagePreview";
 import { PreviewIframe } from "@/components/editor/PreviewIframe";
@@ -105,6 +105,14 @@ export function LivePreview({
       document.getElementById(`section-${activeSectionId}`);
     target?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [activeSectionId]);
+
+  // Switching the previewed page resets the preview scroll to the top (the hero),
+  // mirroring a real page load. Runs as a layout effect so it lands before any
+  // section-scroll a navigation may schedule (goToSection's rAF for a deep link, or
+  // the timed scroll below) — so an explicit section target still wins.
+  useLayoutEffect(() => {
+    iframeRef.current?.contentWindow?.scrollTo(0, 0);
+  }, [previewSlug, previewBlogSlug]);
 
   // Selecting a section in the editor moves the preview to it: scroll whenever the
   // active section changes (or once the preview finishes switching pages). The delay

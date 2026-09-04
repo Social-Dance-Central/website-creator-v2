@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/LinksSection.tsx",
   "purpose": "Render a 2-column grid of CTA link buttons supporting url, whatsapp, and scroll-anchor link types.",
   "confidence": "verified",
-  "reviewed_hash": "edab7f16155b",
+  "reviewed_hash": "18bb490580aa",
   "symbols": {
     "getIcon": {
       "purpose": "maps link type string to lucide icon (ExternalLink/MessageCircle/ChevronDown)",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/LinksSection.tsx" language="tsx" loc="70" blast_radius="medium" current_hash="edab7f16155b" review_status="verified">
+<file_context path="src/components/public/sections/LinksSection.tsx" language="tsx" loc="73" blast_radius="medium" current_hash="18bb490580aa" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,9 +39,9 @@ Render a 2-column grid of CTA link buttons supporting url, whatsapp, and scroll-
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toLinkItem (line 17) — runtime type-guard coercing unknown array elements to LinkItem [verified]
-- [fn] getIcon (line 28) — maps link type string to lucide icon (ExternalLink/MessageCircle/ChevronDown) [verified]
-- [fn] LinksSection (line 39, exported) — default export; renders anchor or button per item via buildCtaAnchorProps [verified]
+- [fn] toLinkItem (line 20) — runtime type-guard coercing unknown array elements to LinkItem [verified]
+- [fn] getIcon (line 31) — maps link type string to lucide icon (ExternalLink/MessageCircle/ChevronDown) [verified]
+- [fn] LinksSection (line 42, exported) — default export; renders anchor or button per item via buildCtaAnchorProps [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -55,6 +55,7 @@ Render a 2-column grid of CTA link buttons supporting url, whatsapp, and scroll-
 - -> src/components/public/PreviewNavContext.tsx (imports, medium)
 - -> src/components/shared/RichButtonLabel.tsx (imports, medium)
 - -> src/lib/public/cta-link.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

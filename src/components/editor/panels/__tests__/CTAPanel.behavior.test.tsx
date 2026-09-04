@@ -361,15 +361,16 @@ describe("CTAPanel behavior", () => {
   });
 
   describe("main CTA type selection", () => {
-    it("renders Action Type selector for main CTA", () => {
+    it("renders Action selector for main CTA", () => {
       renderPanel();
-      expect(screen.getByText("Action Type")).toBeInTheDocument();
+      expect(screen.getByText("Action")).toBeInTheDocument();
     });
 
     it("shows scroll section selector when main_cta_type is scroll", () => {
       renderPanel(makePage({ main_cta_type: "scroll", show_hero_buttons: true }));
-      // Scroll type shows a select (combobox) for section target
-      expect(screen.getByText("Action Type")).toBeInTheDocument();
+      // Scroll type shows a select (combobox) for section target, in addition
+      // to the type select.
+      expect(screen.getAllByRole("combobox").length).toBeGreaterThanOrEqual(2);
     });
   });
 });

@@ -1,4 +1,5 @@
 import { ExternalLink, MessageCircle, ArrowDown } from "lucide-react";
+import type { Section } from "@/types";
 import { RichButtonLabel } from "@/components/shared/RichButtonLabel";
 import { useCtaAnchorProps } from "@/lib/public/cta-link";
 
@@ -9,6 +10,8 @@ interface ButtonSectionProps {
   buttonAlignment?: string;
   buttonStyle?: string;
   buttonSubtitle?: string;
+  /** All sections — needed so a section/page target resolves to the right route. */
+  sections?: Section[];
 }
 
 export default function ButtonSection({
@@ -18,9 +21,10 @@ export default function ButtonSection({
   buttonAlignment = "center",
   buttonStyle = "primary",
   buttonSubtitle,
+  sections,
 }: ButtonSectionProps) {
   // Real anchor (scroll / external / internal); editor preview intercepts the click.
-  const anchor = useCtaAnchorProps(buttonType, buttonTarget);
+  const anchor = useCtaAnchorProps(buttonType, buttonTarget, sections);
 
   const safeAlignment =
     buttonAlignment === "left" ? "left" : buttonAlignment === "right" ? "right" : "center";

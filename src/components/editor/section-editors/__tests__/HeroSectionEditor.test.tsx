@@ -173,18 +173,20 @@ describe("HeroSectionEditor", () => {
   });
 
   describe("CTA type branches — url (default)", () => {
-    it("shows Target URL label for url type", async () => {
+    it("shows the Action field with the URL placeholder for url type", async () => {
       const user = userEvent.setup();
       setup({ show_hero_buttons: true, main_cta_type: "url" });
       await openAccordion(user, "Buttons");
-      expect(screen.getByText("Target URL")).toBeInTheDocument();
+      expect(screen.getAllByText("Action").length).toBeGreaterThan(0);
+      const inputs = screen.getAllByPlaceholderText("https://example.com or /page-slug");
+      expect(inputs.length).toBeGreaterThan(0);
     });
 
-    it("renders url input with https://... placeholder", async () => {
+    it("renders url input with https://example.com or /page-slug placeholder", async () => {
       const user = userEvent.setup();
       setup({ show_hero_buttons: true, main_cta_type: "url" });
       await openAccordion(user, "Buttons");
-      const inputs = screen.getAllByPlaceholderText("https://...");
+      const inputs = screen.getAllByPlaceholderText("https://example.com or /page-slug");
       expect(inputs.length).toBeGreaterThan(0);
     });
 
@@ -192,7 +194,7 @@ describe("HeroSectionEditor", () => {
       const user = userEvent.setup();
       const { onContentChange } = setup({ show_hero_buttons: true, main_cta_type: "url", main_cta_target: "" });
       await openAccordion(user, "Buttons");
-      const urlInputs = screen.getAllByPlaceholderText("https://...");
+      const urlInputs = screen.getAllByPlaceholderText("https://example.com or /page-slug");
       await user.type(urlInputs[0]!, "h");
       expect(onContentChange).toHaveBeenCalledWith(
         expect.objectContaining({ main_cta_target: expect.stringContaining("h") }),
@@ -201,11 +203,11 @@ describe("HeroSectionEditor", () => {
   });
 
   describe("CTA type branches — whatsapp", () => {
-    it("shows Phone Number label for whatsapp type", async () => {
+    it("shows the whatsapp hint for whatsapp type", async () => {
       const user = userEvent.setup();
       setup({ show_hero_buttons: true, main_cta_type: "whatsapp" });
       await openAccordion(user, "Buttons");
-      expect(screen.getByText("Phone Number")).toBeInTheDocument();
+      expect(screen.getByText("Include country code")).toBeInTheDocument();
     });
 
     it("renders +1234567890 placeholder for whatsapp type", async () => {
@@ -227,11 +229,13 @@ describe("HeroSectionEditor", () => {
   });
 
   describe("CTA type branches — scroll-to-section", () => {
-    it("shows Select Section label for scroll-to-section type", async () => {
+    it("shows the empty page/section select state for scroll-to-section type with no sections", async () => {
       const user = userEvent.setup();
       setup({ show_hero_buttons: true, main_cta_type: "scroll-to-section" }, []);
       await openAccordion(user, "Buttons");
-      expect(screen.getByText("Select Section")).toBeInTheDocument();
+      const comboboxes = screen.getAllByRole("combobox");
+      await user.click(comboboxes[comboboxes.length - 1]!);
+      expect(await screen.findByText("No pages or sections")).toBeInTheDocument();
     });
 
     it("renders a combobox for scroll-to-section with sections provided", async () => {

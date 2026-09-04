@@ -1,12 +1,12 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Trash2 } from "lucide-react";
+import { LinkTargetField, type LinkTargetOption } from "@/components/editor/shared/LinkTargetField";
 
 interface LinkItem {
   label: string;
-  type: "url" | "whatsapp" | "scroll";
+  type: string;
   target: string;
 }
 
@@ -14,7 +14,7 @@ interface LinksEditorProps {
   sectionId: string;
   content: Record<string, unknown>;
   onContentChange: (updates: Record<string, unknown>) => void;
-  sections?: { id: string; label: string }[];
+  sections?: LinkTargetOption[];
 }
 
 export default function LinksEditor({ content, onContentChange, sections }: LinksEditorProps) {
@@ -24,8 +24,8 @@ export default function LinksEditor({ content, onContentChange, sections }: Link
 
   const addLink = () => { save([...links, { label: "", type: "url", target: "" }]); };
 
-  const updateLink = (index: number, field: keyof LinkItem, value: string) => {
-    const updated = links.map((l, i) => (i === index ? { ...l, [field]: value } : l));
+  const updateLink = (index: number, patch: Partial<LinkItem>) => {
+    const updated = links.map((l, i) => (i === index ? { ...l, ...patch } : l));
     save(updated);
   };
 
@@ -49,7 +49,7 @@ export default function LinksEditor({ content, onContentChange, sections }: Link
               <div className="flex gap-2">
                 <Input
                   value={link.label}
-                  onChange={(e) => { updateLink(index, "label", e.target.value); }}
+                  onChange={(e) => { updateLink(index, { label: e.target.value }); }}
                   placeholder="Button label"
                   className="flex-1"
                 />
@@ -58,51 +58,14 @@ export default function LinksEditor({ content, onContentChange, sections }: Link
                 </Button>
               </div>
 
-              <Select value={link.type} onValueChange={(v) => { updateLink(index, "type", v ?? ""); }}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="url">Website URL</SelectItem>
-                  <SelectItem value="whatsapp">WhatsApp</SelectItem>
-                  <SelectItem value="scroll">Scroll to Section</SelectItem>
-                </SelectContent>
-              </Select>
-
-              {link.type === "scroll" && sections && sections.length > 0 ? (
-                <Select
-                  value={link.target}
-                  onValueChange={(v) => { updateLink(index, "target", v ?? ""); }}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select a section">
-                      {(v) => {
-                        // base-ui renders the raw value (the section UUID) by
-                        // default; resolve it to the section's label instead.
-                        const target = sections.find((s) => s.id === v);
-                        return target ? target.label : "Select a section";
-                      }}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {sections.map((s) => (
-                      <SelectItem key={s.id} value={s.id}>{s.label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              ) : (
-                <Input
-                  value={link.target}
-                  onChange={(e) => { updateLink(index, "target", e.target.value); }}
-                  placeholder={
-                    link.type === "url"
-                      ? "https://example.com"
-                      : link.type === "whatsapp"
-                      ? "+1234567890"
-                      : "Section ID to scroll to"
-                  }
-                />
-              )}
+              <LinkTargetField
+                type={link.type || "url"}
+                target={link.target}
+                sections={sections ?? []}
+                scrollType="scroll"
+                idPrefix={`link-${String(index)}`}
+                onChange={({ type, target }) => { updateLink(index, { type, target }); }}
+              />
             </div>
           ))}
         </div>

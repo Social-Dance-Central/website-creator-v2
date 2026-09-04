@@ -1,4 +1,5 @@
 import { ExternalLink, MessageCircle, ChevronDown } from "lucide-react";
+import type { Section } from "@/types";
 import { RichButtonLabel } from "@/components/shared/RichButtonLabel";
 import { buildCtaAnchorProps } from "@/lib/public/cta-link";
 import { usePreviewNav } from "@/components/public/PreviewNavContext";
@@ -12,6 +13,8 @@ interface LinkItem {
 
 interface LinksSectionProps {
   links?: unknown[];
+  /** All sections — needed so a section/page target resolves to the right route. */
+  sections?: Section[];
 }
 
 function toLinkItem(item: unknown): LinkItem | null {
@@ -36,7 +39,7 @@ function getIcon(type: string) {
   }
 }
 
-export default function LinksSection({ links = [] }: LinksSectionProps) {
+export default function LinksSection({ links = [], sections }: LinksSectionProps) {
   const previewNavigate = usePreviewNav();
   const previewDoc = usePreviewDocument();
   const items = links.map(toLinkItem).filter((x): x is LinkItem => x !== null);
@@ -48,7 +51,7 @@ export default function LinksSection({ links = [] }: LinksSectionProps) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
       {items.map((link, index) => {
-        const anchor = buildCtaAnchorProps(link.type, link.target, { previewNavigate, previewDoc });
+        const anchor = buildCtaAnchorProps(link.type, link.target, { previewNavigate, previewDoc, sections });
         const className =
           "w-full inline-flex items-center justify-start gap-2 md:gap-3 py-3 md:py-4 px-4 text-sm md:text-base rounded-lg border border-border bg-background hover:bg-muted hover:text-foreground transition-colors";
         const key = `${link.type}-${link.target}-${String(index)}`;

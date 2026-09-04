@@ -92,6 +92,9 @@ export function SectionRenderer({
   onBlogNavigate,
 }: SectionRendererProps) {
   const c = getContent(section);
+  // All sections on the resolved page — link-bearing sections need this so a
+  // section/page link target resolves to the right route (home vs a sub-page).
+  const allSections = page?.sections ?? [];
   const isFullWidth = section.layout === "full-width";
   // A section inside a card-grid row is narrower than a standard card. Keep the
   // legacy "half width" compact behavior (script/shortcode overflow handling) for
@@ -194,6 +197,7 @@ export function SectionRenderer({
             altText={str(c.altText)}
             linkType={str(c.linkType)}
             linkTarget={str(c.linkTarget)}
+            sections={allSections}
           />
         );
 
@@ -210,7 +214,7 @@ export function SectionRenderer({
         return <DownloadsSection files={arr(c.files)} />;
 
       case SECTION_TYPE.LINKS:
-        return <LinksSection links={arr(c.links)} />;
+        return <LinksSection links={arr(c.links)} sections={allSections} />;
 
       case SECTION_TYPE.BUTTON:
         return (
@@ -221,6 +225,7 @@ export function SectionRenderer({
             buttonAlignment={str(c.buttonAlignment)}
             buttonStyle={str(c.buttonStyle)}
             buttonSubtitle={str(c.buttonSubtitle)}
+            sections={allSections}
           />
         );
 
