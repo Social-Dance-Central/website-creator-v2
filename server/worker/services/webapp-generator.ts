@@ -77,7 +77,7 @@ export function sanitizeForExport(obj: unknown): unknown {
  */
 export function extractChildPages(
   pageData: Record<string, unknown>,
-): Array<{ id: number; slug: string; title: string; label: string; section: unknown }> {
+): Array<{ id: number; slug: string; title: string; label: string; noindex: boolean; section: unknown }> {
   console.log("[extractChildPages] Starting extraction...");
 
   const sections = pageData.sections as Array<Record<string, unknown>> | undefined;
@@ -104,11 +104,21 @@ export function extractChildPages(
         typeof contentTitle === "string" ? contentTitle :
         "Page";
       const title = rawTitle;
+      // Only honor the per-page noindex when Advanced SEO is enabled. Mirrors
+      // isAdvancedSeoEnabled() in src/lib/public/subpage-head.ts (kept inline here
+      // because the worker runtime does not import from the client `src/` tree).
+      const content = section.content as Record<string, unknown> | undefined;
+      const advancedSeo =
+        typeof content?.advanced_seo === "boolean"
+          ? content.advanced_seo
+          : Boolean(content?.seo_title || content?.seo_description || content?.noindex);
+      const noindex = advancedSeo && content?.noindex === true;
       return {
         id: Number(section.id),
         slug: String(section.page_slug),
         title,
         label: title,
+        noindex,
         section,
       };
     });

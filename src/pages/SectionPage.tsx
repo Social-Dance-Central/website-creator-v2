@@ -19,7 +19,7 @@ import { useHashScroll } from "@/hooks/public/use-hash-scroll";
 import { usePublicLanguage } from "@/hooks/public/use-public-language";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
 import { resolveInheritedCta } from "@/lib/public/cta-link";
-import { subPageHeadFields } from "@/lib/public/subpage-head";
+import { subPageHeadFields, isAdvancedSeoEnabled } from "@/lib/public/subpage-head";
 import { SectionWrapper } from "@/components/public/SectionWrapper";
 import { SectionRenderer } from "@/components/public/sections/SectionRenderer";
 import { CardGridRow } from "@/components/public/CardGridRow";
@@ -212,6 +212,16 @@ const SectionPage = ({
     page?.floating_cta_type, page?.floating_cta_target, page?.main_cta_type, page?.main_cta_target,
   );
 
+  // A sub-page can opt out of indexing on its own route via the metadata page-node's
+  // `noindex` flag (campaign/ads landings), overriding the site-wide `robots_index`.
+  // Only honored when Advanced SEO is enabled for the page.
+  const mainSectionContent =
+    mainSection?.type === "metadata"
+      ? (mainSection.content as Record<string, unknown> | undefined)
+      : undefined;
+  const subPageNoindex =
+    isAdvancedSeoEnabled(mainSectionContent) && mainSectionContent?.noindex === true;
+
   useDocumentHead({
     title: headFields.title,
     description: headFields.description,
@@ -223,7 +233,9 @@ const SectionPage = ({
     canonicalUrl: page?.canonical_url
       ? `${(page.canonical_url ?? '').replace(/\/+$/, '')}/${slug ?? ''}`
       : undefined,
-    robotsIndex: page != null ? (page as unknown as Record<string, unknown>).robots_index as boolean | undefined : undefined,
+    robotsIndex: subPageNoindex
+      ? false
+      : page != null ? (page as unknown as Record<string, unknown>).robots_index as boolean | undefined : undefined,
     robotsFollow: page != null ? (page as unknown as Record<string, unknown>).robots_follow as boolean | undefined : undefined,
     twitterCardType: page?.twitter_card_type,
     enabledLanguages,
@@ -522,7 +534,7 @@ const SectionPage = ({
       )}
 
       {/* Consent UI ships only when a tracker does — no tracker, nothing to consent to. */}
-      {(page.posthog_enabled === true || page.meta_pixel_enabled === true) &&
+      {(page.posthog_enabled === true || page.meta_pixel_enabled === true || page.google_tags_enabled === true) &&
         page.cookie_consent_enabled !== false && (
         <>
           <CookieConsent
@@ -535,7 +547,7 @@ const SectionPage = ({
             footerTextOverride={page.color_footer_text}
             privacyPolicyUrl={page.privacy_policy_url}
             analyticsEnabled={page.posthog_enabled === true}
-            marketingEnabled={page.meta_pixel_enabled === true}
+            marketingEnabled={page.meta_pixel_enabled === true || page.google_tags_enabled === true}
           />
           <CookieBanner
             effectiveColorPrimary={toCSS(colors.primary)}

@@ -17,6 +17,7 @@ import {
   applyPosthogConsent,
 } from "@/lib/cookie-consent";
 import { applyMetaPixelConsent } from "@/lib/meta-pixel";
+import { applyGoogleTagsConsent } from "@/lib/google-tags";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { t } from "@/lib/public/ui-strings";
 import { resolveFooterTextColors } from "@/lib/public/color-contrast";
@@ -89,6 +90,8 @@ export function CookieConsent({
     applyPosthogConsent();
     // Drive the Meta Pixel: marketing on → load + track; off → stay off / revoke.
     applyMetaPixelConsent();
+    // Drive Google tags (GA4 + Ads): marketing on → load gtag.js + config; off → stay off.
+    applyGoogleTagsConsent();
     setIsOpen(false);
   };
 

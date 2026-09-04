@@ -1,0 +1,74 @@
+/**
+ * Enqueue a generate-export job for a page — the CLI equivalent of
+ * `POST /api/v1/exports`, so the export/publish worker can pick it up locally.
+ *
+ * Pair it with `npm run dev:worker:local` (which sets `EXPORT_LOCAL_DIR`): the
+ * worker writes the generated site to `<EXPORT_LOCAL_DIR>/<jobId>/site/` and, when a
+ * target repo is given, the mocked GitHub push to `<EXPORT_LOCAL_DIR>/<jobId>/github/`.
+ * No R2 or GitHub credentials required — both sinks are mocked on the filesystem.
+ *
+ * Usage:
+ *   set -a && . ./.env && set +a && tsx scripts/export-local.ts <pageId> [targetRepo]
+ *   npm run export:local -- <pageId> [targetRepo]
+ */
+/* eslint-disable no-console -- CLI script: console is the intended output channel. */
+/* eslint-disable @typescript-eslint/no-unnecessary-condition -- Supabase single() responses are defensively null-checked; strict types over-narrow them. */
+import { createClient } from "@supabase/supabase-js";
+import { randomUUID } from "node:crypto";
+
+async function main(): Promise<void> {
+  const [pageId, targetRepo] = process.argv.slice(2);
+  if (!pageId) {
+    console.error("Usage: npm run export:local -- <pageId> [targetRepo]");
+    process.exit(1);
+  }
+
+  const supabaseUrl = process.env.VITE_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const databaseUrl = process.env.DATABASE_URL;
+  if (!supabaseUrl || !serviceKey || !databaseUrl) {
+    console.error(
+      "Missing env — run with .env loaded: `set -a && . ./.env && set +a && npm run export:local -- <pageId>`",
+    );
+    process.exit(1);
+  }
+
+  const supabase = createClient(supabaseUrl, serviceKey);
+
+  // export_jobs.user_id is NOT NULL — attribute the job to the page owner.
+  const { data: page, error: pageErr } = await supabase
+    .from("pages_v2")
+    .select("owner_id")
+    .eq("id", pageId)
+    .single();
+  if (pageErr || !page) {
+    console.error(`Page not found: ${pageId}: ${pageErr?.message ?? ""}`);
+    process.exit(1);
+  }
+
+  const jobId = randomUUID();
+  const { error: insertErr } = await supabase.from("export_jobs").insert({
+    id: jobId,
+    user_id: (page as { owner_id: string }).owner_id,
+    page_id: pageId,
+    target_repo: targetRepo ?? null,
+    status: "queued",
+  });
+  if (insertErr) {
+    console.error("Failed to insert export_jobs row:", insertErr.message);
+    process.exit(1);
+  }
+
+  const PgBoss = (await import("pg-boss")).default;
+  const boss = new PgBoss({ connectionString: databaseUrl });
+  await boss.start();
+  await boss.createQueue("generate-export");
+  await boss.send("generate-export", { jobId });
+  await boss.stop();
+
+  console.log(`Enqueued generate-export job ${jobId} for page ${pageId}`);
+  console.log(`Target repo: ${targetRepo ?? "(none — terminal at 'generated')"}`);
+  console.log(`Watch the worker (npm run dev:worker:local); output lands in ./local-exports/${jobId}/`);
+}
+
+void main();

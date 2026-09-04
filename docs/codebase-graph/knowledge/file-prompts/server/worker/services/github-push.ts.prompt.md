@@ -115,6 +115,7 @@ Implement the GitHub Git Data API push flow: delta-compare blobs, create tree wi
 - <- server/worker/index.ts (imports, medium)
 - <- server/worker/jobs/generate-export.ts (imports, medium)
 - <- server/worker/jobs/push-to-github.ts (imports, medium)
+- <- server/worker/services/local-fs-sink.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Emit all static scaffold files for the exported Vite/React site: package.json, configs, index.html, App.tsx, page templates, the static-prerender inputs (entry-server.tsx + prerender.mjs), sitemap, and robots.txt. The exported build prerenders each route's HTML into #root then hydrates on the client.",
   "confidence": "verified",
-  "reviewed_hash": "9177c544739a",
+  "reviewed_hash": "9ea13c410db6",
   "symbols": {
     "BLOG_PAGE": {
       "purpose": "src/pages/Blog.tsx template string with useEffectiveColors wiring (exported constant).",
@@ -139,7 +139,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" loc="1403" blast_radius="medium" current_hash="9177c544739a" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" loc="1455" blast_radius="medium" current_hash="9ea13c410db6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -164,14 +164,18 @@ Emit all static scaffold files for the exported Vite/React site: package.json, c
 - [fn] generatePosthogSnippet (line 631) — Builds the PostHog loader for the exported `<head>`. [docstring]
 - [fn] sanitizeMetaPixelId (line 658) — Meta pixel ids are numeric; strip everything else so the value cannot break out of the inline JS string context. [docstring]
 - [fn] generateMetaPixelSnippet (line 673) — Builds the Meta Pixel marker for the exported `<head>`. [docstring]
-- [fn] normalizeFaviconPath (line 684) — Ensures favicon path starts with '/' or is absolute. [verified]
-- [fn] generateSitemapXml (line 694, exported) — Builds sitemap.xml from page + blog data using canonical_url. [verified]
-- [fn] generateRobotsTxt (line 735, exported) — Generates robots.txt; includes Sitemap URL when canonical_url is set. [verified]
-- [fn] generateJsonLdSchemas (line 748) — Emits WebSite + Organization + DanceSchool/DanceEvent JSON-LD blocks. [verified]
-- [fn] toStr (line 826) — Coerces unknown to string with fallback. [verified]
-- [fn] generateCrawlerFallback (line 832) — Produces noscript HTML for crawlers with title, nav, and copyright. [verified]
-- [fn] generateIndexHtml (line 860, exported) — Generates index.html with meta tags, OG, JSON-LD, dynamic URL script, and noscript fallback. [verified]
-- [fn] generateAppTsx (line 952, exported) — Generates App.tsx template; router-agnostic (Router supplied by the mounting entry), mounts ScrollManager, includes Blog routes only when hasBlog is true. [verified]
+- [fn] sanitizeGa4Id (line 688) — GA4 measurement ids look like `G-XXXXXXXXXX`; keep only the safe id charset so the value cannot break out of the inline JS string context. [docstring]
+- [fn] sanitizeGoogleAdsId (line 693) — Google Ads ids look like `AW-XXXXXXXXX`; keep only the safe id charset. [docstring]
+- [fn] sanitizeConversionLabel (line 698) — Ads conversion labels are opaque alphanumeric tokens; keep only a safe charset. [docstring]
+- [fn] generateGoogleTagsSnippet (line 713) — Builds the Google tags marker for the exported `<head>`. [docstring]
+- [fn] normalizeFaviconPath (line 732) — Ensures favicon path starts with '/' or is absolute. [verified]
+- [fn] generateSitemapXml (line 742, exported) — Builds sitemap.xml from page + blog data using canonical_url. [verified]
+- [fn] generateRobotsTxt (line 785, exported) — Generates robots.txt; includes Sitemap URL when canonical_url is set. [verified]
+- [fn] generateJsonLdSchemas (line 798) — Emits WebSite + Organization + DanceSchool/DanceEvent JSON-LD blocks. [verified]
+- [fn] toStr (line 876) — Coerces unknown to string with fallback. [verified]
+- [fn] generateCrawlerFallback (line 882) — Produces noscript HTML for crawlers with title, nav, and copyright. [verified]
+- [fn] generateIndexHtml (line 911, exported) — Generates index.html with meta tags, OG, JSON-LD, dynamic URL script, and noscript fallback. [verified]
+- [fn] generateAppTsx (line 1004, exported) — Generates App.tsx template; router-agnostic (Router supplied by the mounting entry), mounts ScrollManager, includes Blog routes only when hasBlog is true. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

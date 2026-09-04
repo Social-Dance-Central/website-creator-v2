@@ -253,6 +253,16 @@ describe("generateSitemapXml", () => {
     expect(xml).toContain("<priority>0.8</priority>");
   });
 
+  it("excludes child pages flagged noindex", () => {
+    const pageData = {
+      canonical_url: "https://example.com",
+      child_pages: [{ slug: "about" }, { slug: "ads-landing", noindex: true }],
+    };
+    const xml = generateSitemapXml(pageData, []);
+    expect(xml).toContain("https://example.com/about");
+    expect(xml).not.toContain("ads-landing");
+  });
+
   it("adds blog index and individual post URLs", () => {
     const pageData = { canonical_url: "https://example.com" };
     const blogData = [{ slug: "post-one", published: true }, { slug: "post-two", published: true }];
@@ -544,6 +554,71 @@ describe("generateIndexHtml", () => {
       // Everything but the digits is stripped.
       expect(html).toContain("window.__metaPixelId='123456'");
       expect(html).not.toContain("alert");
+    });
+  });
+
+  describe("Google tags (GA4 + Ads) injection", () => {
+    const enabled = {
+      google_tags_enabled: true,
+      cookie_consent_enabled: true,
+      ga4_measurement_id: "G-ABC123",
+      google_ads_id: "AW-987654",
+      google_ads_conversion_label: "abcDEF",
+    };
+
+    it("injects the GA4, Ads, and conversion-label markers when enabled", () => {
+      const html = generateIndexHtml(enabled);
+      expect(html).toContain("window.__ga4Id='G-ABC123'");
+      expect(html).toContain("window.__googleAdsId='AW-987654'");
+      expect(html).toContain("window.__googleAdsConversionLabel='abcDEF'");
+    });
+
+    it("does not load gtag.js or fire config in the head (consent-first)", () => {
+      const html = generateIndexHtml(enabled);
+      expect(html).not.toContain("googletagmanager.com/gtag/js");
+      expect(html).not.toContain("gtag('config'");
+    });
+
+    it("injects with GA4 only (no Ads id)", () => {
+      const html = generateIndexHtml({ ...enabled, google_ads_id: "", google_ads_conversion_label: "" });
+      expect(html).toContain("window.__ga4Id='G-ABC123'");
+      expect(html).not.toContain("__googleAdsId");
+      expect(html).not.toContain("__googleAdsConversionLabel");
+    });
+
+    it("omits the conversion label when no Ads id is set", () => {
+      const html = generateIndexHtml({ ...enabled, google_ads_id: "" });
+      expect(html).not.toContain("__googleAdsConversionLabel");
+    });
+
+    it("omits all markers when Google tags are disabled", () => {
+      const html = generateIndexHtml({ ...enabled, google_tags_enabled: false });
+      expect(html).not.toContain("__ga4Id");
+      expect(html).not.toContain("__googleAdsId");
+    });
+
+    it("omits all markers when the cookie banner is disabled (defensive backstop)", () => {
+      const html = generateIndexHtml({ ...enabled, cookie_consent_enabled: false });
+      expect(html).not.toContain("__ga4Id");
+    });
+
+    it("omits all markers when neither a GA4 nor an Ads id is set", () => {
+      const html = generateIndexHtml({ ...enabled, ga4_measurement_id: "", google_ads_id: "" });
+      expect(html).not.toContain("__ga4Id");
+      expect(html).not.toContain("__googleAdsId");
+    });
+
+    it("sanitizes ids so they cannot break out of the JS string", () => {
+      const html = generateIndexHtml({
+        ...enabled,
+        ga4_measurement_id: "G-AB'};alert()//C",
+        google_ads_id: "AW-12'};alert()//3",
+        google_ads_conversion_label: "lab'};alert()//el",
+      });
+      expect(html).toContain("window.__ga4Id='G-ABalertC'");
+      expect(html).toContain("window.__googleAdsId='AW-12alert3'");
+      expect(html).toContain("window.__googleAdsConversionLabel='labalertel'");
+      expect(html).not.toContain("alert()");
     });
   });
 });

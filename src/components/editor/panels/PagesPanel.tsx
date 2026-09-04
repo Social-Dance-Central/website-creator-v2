@@ -81,6 +81,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { isReservedSlug } from "@/lib/slug";
+import { isAdvancedSeoEnabled } from "@/lib/public/subpage-head";
 import {
   isPageNodeSection,
   pageNodeKind,
@@ -407,6 +408,9 @@ function PageDetail({
     const newPage = updateSectionTranslation(page, node.id, field, value);
     storeApi.getState().updatePage({ translations: newPage.translations });
   };
+  // Per-page SEO is opt-in ("Advanced SEO"). When off, the overrides above are
+  // ignored at render time and the page falls back to the site-wide SEO.
+  const advancedSeoEnabled = isAdvancedSeoEnabled(content);
   const otherSlugs = allNodes
     .filter((n) => n.id !== node.id && n.page_slug)
     .map((n) => n.page_slug as string);
@@ -575,43 +579,68 @@ function PageDetail({
 
         {hasUrl && (
           <AccordionCard
-            title="SEO"
-            summary={seoTitle ? "Custom" : "Auto"}
+            title="Advanced SEO"
+            summary={advancedSeoEnabled ? "On" : "Off"}
             open={panels.seo}
             onToggle={() => { setPanels((p) => ({ ...p, seo: !p.seo })); }}
           >
             <div className="flex flex-col gap-3">
-              <p className="text-[11px] text-muted-foreground">
-                Give this page its own title and description for search engines and
-                social shares. Leave blank to fall back to the page name and the
-                site-wide SEO.
-              </p>
-              <div>
-                <FieldLabel>Page Title</FieldLabel>
-                <Input
-                  value={seoTitle}
-                  onChange={(e) => { setSeo("seo_title", e.target.value); }}
-                  placeholder={node.label || "This page's title"}
-                  maxLength={60}
-                  className="h-9"
+              <div className="flex items-center justify-between gap-3">
+                <div className="space-y-0.5 pr-2">
+                  <FieldLabel>Enable Advanced SEO</FieldLabel>
+                  <p className="text-[11px] text-muted-foreground">
+                    Off by default — this page uses your site-wide SEO. Turn on to give
+                    it its own title, description, and search-engine visibility.
+                  </p>
+                </div>
+                <Switch
+                  checked={advancedSeoEnabled}
+                  onCheckedChange={(v) => { updateContent({ advanced_seo: v }); }}
                 />
-                <p className="mt-1 text-[11px] text-muted-foreground">
-                  {seoTitle.length}/60 chars • Recommended: 50–60
-                </p>
               </div>
-              <div>
-                <FieldLabel>Meta Description</FieldLabel>
-                <Textarea
-                  value={seoDescription}
-                  onChange={(e) => { setSeo("seo_description", e.target.value); }}
-                  placeholder="Describe this page in 1–2 sentences"
-                  maxLength={160}
-                  rows={3}
-                />
-                <p className="mt-1 text-[11px] text-muted-foreground">
-                  {seoDescription.length}/160 chars • Recommended: 150–160
-                </p>
-              </div>
+
+              {advancedSeoEnabled && (
+                <div className="flex flex-col gap-3 border-t pt-3">
+                  <div>
+                    <FieldLabel>Page Title</FieldLabel>
+                    <Input
+                      value={seoTitle}
+                      onChange={(e) => { setSeo("seo_title", e.target.value); }}
+                      placeholder={node.label || "This page's title"}
+                      maxLength={60}
+                      className="h-9"
+                    />
+                    <p className="mt-1 text-[11px] text-muted-foreground">
+                      {seoTitle.length}/60 chars • Recommended: 50–60
+                    </p>
+                  </div>
+                  <div>
+                    <FieldLabel>Meta Description</FieldLabel>
+                    <Textarea
+                      value={seoDescription}
+                      onChange={(e) => { setSeo("seo_description", e.target.value); }}
+                      placeholder="Describe this page in 1–2 sentences"
+                      maxLength={160}
+                      rows={3}
+                    />
+                    <p className="mt-1 text-[11px] text-muted-foreground">
+                      {seoDescription.length}/160 chars • Recommended: 150–160
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="space-y-0.5 pr-2">
+                      <FieldLabel>Hide from search engines</FieldLabel>
+                      <p className="text-[11px] text-muted-foreground">
+                        Add a noindex tag and drop this page from the sitemap.
+                      </p>
+                    </div>
+                    <Switch
+                      checked={content.noindex === true}
+                      onCheckedChange={(v) => { updateContent({ noindex: v }); }}
+                    />
+                  </div>
+                </div>
+              )}
             </div>
           </AccordionCard>
         )}

@@ -22,6 +22,7 @@ import { goToSection, sectionHref } from "./section-navigation";
 import { usePreviewNav, type PreviewNavigate } from "@/components/public/PreviewNavContext";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { trackMetaPixelEvent } from "@/lib/meta-pixel";
+import { trackGoogleEvent, trackGoogleAdsConversion } from "@/lib/google-tags";
 
 export type ResolvedCtaLink =
   | { kind: "scroll"; href: string; sectionId: string; external: false }
@@ -153,10 +154,21 @@ export function buildCtaAnchorProps(
       };
     }
   } else {
-    // Published site: report a CTA click as a Meta "Contact" event (no-op unless the pixel is
-    // loaded ⇒ marketing consent granted). Native navigation is unaffected.
+    // Published site: report the click to the analytics/ads tags. Native navigation is unaffected;
+    // every call is a no-op unless the relevant tag is loaded (⇒ marketing consent granted).
+    // - Meta: "Contact" on every CTA click (unchanged).
+    // - Google: only clicks that lead OUT / to booking (WhatsApp, external links, an internal
+    //   booking page) count as a conversion — in-page scroll CTAs are navigation, not conversions,
+    //   so they're excluded to keep Google Ads bidding data clean.
+    const isBookingClick = link.kind !== "scroll";
     props.onClick = () => {
       trackMetaPixelEvent("Contact");
+      if (isBookingClick) {
+        trackGoogleEvent("cta_click", {
+          link_type: type === "whatsapp" ? "whatsapp" : link.kind,
+        });
+        trackGoogleAdsConversion();
+      }
     };
   }
   return props;

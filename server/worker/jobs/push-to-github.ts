@@ -1,7 +1,9 @@
+import { join } from "node:path";
 import { env } from "../config/env.js";
 import { getInstallationAccessToken, getInstallationOwner } from "../../shared/github-auth.js";
 import { pushToGitHub } from "../services/github-push.js";
 import { updateJobStatus } from "../services/job-status.js";
+import { getLocalSinkDir, writeExportFilesToLocalDir } from "../services/local-fs-sink.js";
 import type { ExportFile } from "../services/github-push.js";
 
 export async function handlePushToGitHub(
@@ -14,6 +16,23 @@ export async function handlePushToGitHub(
   await updateJobStatus(jobId, "pushing");
 
   try {
+    // Local sink: mock the GitHub push by writing the repo files to disk. Lets the
+    // full publish pipeline run end-to-end locally without GitHub credentials.
+    const localSinkDir = getLocalSinkDir();
+    if (localSinkDir) {
+      const safeRepo = targetRepo.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const repoDir = join(localSinkDir, jobId, "github", safeRepo);
+      const fileCount = writeExportFilesToLocalDir(repoDir, files);
+      const commitUrl = `file://${repoDir}`;
+      await updateJobStatus(jobId, "done", {
+        result: { commitUrl, repoUrl: commitUrl, fileCount, mock: "local-fs" },
+      });
+      console.log(
+        `[push-to-github] LOCAL sink: wrote ${fileCount.toString()} files to ${repoDir}`,
+      );
+      return commitUrl;
+    }
+
     const { GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY, GITHUB_APP_INSTALLATION_ID } = env;
 
     if (!GITHUB_APP_ID || !GITHUB_APP_PRIVATE_KEY || !GITHUB_APP_INSTALLATION_ID) {
