@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/SettingsPanel.tsx",
   "purpose": "Compose the editor's Settings tab by rendering FooterInfoEditor and LanguageEditor as a thin layout wrapper.",
   "confidence": "verified",
-  "reviewed_hash": "5b134dfde6c7",
+  "reviewed_hash": "fda5af69e0e0",
   "symbols": {
     "SettingsPanel": {
       "purpose": "Exported panel: stacks FooterInfoEditor and LanguageEditor in a space-y-6 container; owns no local state.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SettingsPanel.tsx" language="tsx" loc="23" blast_radius="medium" current_hash="5b134dfde6c7" review_status="verified">
+<file_context path="src/components/editor/panels/SettingsPanel.tsx" language="tsx" loc="58" blast_radius="medium" current_hash="fda5af69e0e0" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,7 +31,7 @@ Compose the editor's Settings tab by rendering FooterInfoEditor and LanguageEdit
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SettingsPanel (line 15, exported) — Exported panel: stacks FooterInfoEditor and LanguageEditor in a space-y-6 container; owns no local state. [verified]
+- [fn] SettingsPanel (line 25, exported) — Exported panel: stacks FooterInfoEditor and LanguageEditor in a space-y-6 container; owns no local state. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -39,8 +39,17 @@ Compose the editor's Settings tab by rendering FooterInfoEditor and LanguageEdit
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/panels/FooterInfoEditor.tsx::FooterInfoEditor (calls, medium)
 - -> src/components/editor/panels/LanguageEditor.tsx::LanguageEditor (calls, medium)
+- -> src/components/ui/accordion.tsx::Accordion (calls, medium)
+- -> src/components/ui/accordion.tsx::AccordionContent (calls, medium)
+- -> src/components/ui/accordion.tsx::AccordionItem (calls, medium)
+- -> src/components/ui/accordion.tsx::AccordionTrigger (calls, medium)
+- -> src/components/ui/label.tsx::Label (calls, medium)
+- -> src/components/ui/switch.tsx::Switch (calls, medium)
 - -> src/components/editor/panels/FooterInfoEditor.tsx (imports, medium)
 - -> src/components/editor/panels/LanguageEditor.tsx (imports, medium)
+- -> src/components/ui/accordion.tsx (imports, medium)
+- -> src/components/ui/label.tsx (imports, medium)
+- -> src/components/ui/switch.tsx (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

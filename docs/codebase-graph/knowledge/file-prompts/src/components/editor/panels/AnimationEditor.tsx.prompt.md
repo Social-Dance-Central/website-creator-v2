@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/AnimationEditor.tsx",
   "purpose": "Renders animation settings selectors (intensity, speed, section entrance, CTA animations) and writes them to page fields via EditorStoreApi.",
   "confidence": "verified",
-  "reviewed_hash": "ecc2b93bc365",
+  "reviewed_hash": "c41c0fcf0325",
   "symbols": {
     "AnimationEditor": {
       "purpose": "Editor panel component that renders animation intensity, speed, section entrance, and CTA animation selectors with a live preview.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/AnimationEditor.tsx" language="tsx" loc="176" blast_radius="medium" current_hash="ecc2b93bc365" review_status="verified">
+<file_context path="src/components/editor/panels/AnimationEditor.tsx" language="tsx" loc="108" blast_radius="medium" current_hash="c41c0fcf0325" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -36,7 +36,7 @@ Floating and bottom CTA animation selectors fall back to the main CTA animation 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] AnimationEditor (line 32, exported) — Editor panel component that renders animation intensity, speed, section entrance, and CTA animation selectors with a live preview. [verified]
+- [fn] AnimationEditor (line 24, exported) — Editor panel component that renders animation intensity, speed, section entrance, and CTA animation selectors with a live preview. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

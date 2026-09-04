@@ -190,6 +190,7 @@ export default function PricingEditor({ content, onContentChange, sections }: Pr
             onChange={(patch) => { updateTierPatch(index, pricingTierFromButtonConfig(patch)); }}
             sections={sections}
             showSubtitle={false}
+            showAnimate
             idPrefix={`tier-${String(index)}`}
           />
         </Card>

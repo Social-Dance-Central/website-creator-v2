@@ -6,7 +6,7 @@ import { usePreviewNav } from "@/components/public/PreviewNavContext";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
-import { normalizeActionType, normalizeButtonStyle } from "@/schemas/button";
+import { normalizeActionType, normalizeButtonStyle, normalizeAnimate } from "@/schemas/button";
 import { t } from "@/lib/public/ui-strings";
 import { pricingEffectiveColumns } from "@/lib/public/pricing-layout";
 import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
@@ -21,6 +21,7 @@ interface PricingTier {
   ctaType?: string;
   ctaTarget?: string;
   ctaStyle?: string;
+  ctaAnimate?: string;
   highlighted?: boolean;
 }
 
@@ -61,6 +62,7 @@ function toTier(x: unknown): PricingTier {
     ctaType: typeof o.ctaType === "string" ? o.ctaType : undefined,
     ctaTarget: typeof o.ctaTarget === "string" ? o.ctaTarget : undefined,
     ctaStyle: typeof o.ctaStyle === "string" ? o.ctaStyle : undefined,
+    ctaAnimate: typeof o.ctaAnimate === "string" ? o.ctaAnimate : undefined,
     highlighted: typeof o.highlighted === "boolean" ? o.highlighted : undefined,
   };
 }
@@ -83,7 +85,7 @@ export default function PricingSection({
   const previewNavigate = usePreviewNav();
   const previewDoc = usePreviewDocument();
   const lang = usePublicLanguageCode();
-  const { getButtonStyle } = usePublicStyles(styleSettings, {
+  const { getButtonStyle, getButtonAnimationClass, getAnimationSpeedClass } = usePublicStyles(styleSettings, {
     accent: effectiveColors.accent,
     primary: effectiveColors.primary,
     gradientStart: effectiveColors.gradientStart,
@@ -173,9 +175,12 @@ export default function PricingSection({
               type: normalizeActionType(tier.ctaType),
               target: tier.ctaTarget,
               style,
+              animate: normalizeAnimate(tier.ctaAnimate),
             }}
             anchor={anchor}
             getButtonStyle={getButtonStyle}
+            getCtaAnimationClass={getButtonAnimationClass}
+            getAnimationSpeedClass={getAnimationSpeedClass}
             size="default"
             className={`w-full ${
               // Featured tier keeps its contrast look only while it uses the

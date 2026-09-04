@@ -51,19 +51,22 @@ describe("ButtonEffectsEditor", () => {
       expect(screen.getByText("CTA Preview")).toBeInTheDocument();
     });
 
-    it("renders the preview button with 'Call to action' text", () => {
+    it("renders a preview button for each of the four effect styles", () => {
       renderEditor();
-      expect(screen.getByText("Call to action")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Button" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Main CTA" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Footer CTA" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Floating CTA" })).toBeInTheDocument();
     });
 
-    it("does NOT render gradient direction when style is solid", () => {
+    it("renders Gradient Direction for solid style (now always shown)", () => {
       renderEditor(makePage({ button_style: "solid" }));
-      expect(screen.queryByText("Gradient Direction")).not.toBeInTheDocument();
+      expect(screen.getByText("Gradient Direction")).toBeInTheDocument();
     });
 
-    it("does NOT render gradient direction when style is outline", () => {
+    it("renders Gradient Direction for outline style too", () => {
       renderEditor(makePage({ button_style: "outline" }));
-      expect(screen.queryByText("Gradient Direction")).not.toBeInTheDocument();
+      expect(screen.getByText("Gradient Direction")).toBeInTheDocument();
     });
   });
 
@@ -88,7 +91,7 @@ describe("ButtonEffectsEditor", () => {
           color_gradient_end: "#222222",
         }),
       );
-      const preview = screen.getByText("Call to action");
+      const preview = screen.getByRole("button", { name: "Button" });
       expect(preview.style.background).toContain("90deg");
       expect(preview.style.background).toContain("#111111");
     });
@@ -101,8 +104,50 @@ describe("ButtonEffectsEditor", () => {
           color_gradient_start: "#111111",
         }),
       );
-      const preview = screen.getByText("Call to action");
+      const preview = screen.getByRole("button", { name: "Button" });
       expect(preview.style.background).toContain("#abcdef");
+    });
+  });
+
+  describe("effect style selectors", () => {
+    it("renders all four independent effect-style labels", () => {
+      renderEditor();
+      expect(screen.getByText("Button Effect Style")).toBeInTheDocument();
+      expect(screen.getByText("Main CTA Effect Style")).toBeInTheDocument();
+      expect(screen.getByText("Footer CTA Effect Style")).toBeInTheDocument();
+      expect(screen.getByText("Floating CTA Effect Style")).toBeInTheDocument();
+    });
+
+    it("Button Effect Style writes button_animation_type", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderEditor(makePage({ button_animation_type: "pulse-glow" }));
+      // Order: [0] Button Style, [1] Gradient Direction, [2] Button Effect Style, [3] Main CTA, [4] Footer, [5] Floating
+      const comboboxes = screen.getAllByRole("combobox");
+      await user.click(comboboxes[2]!);
+      await user.click(await screen.findByRole("option", { name: /^Bounce$/ }));
+      await waitFor(() => {
+        expect(updatePage).toHaveBeenCalledWith({ button_animation_type: "bounce" });
+      });
+    });
+
+    it("Main CTA Effect Style writes cta_animation_type", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderEditor(makePage({ cta_animation_type: "pulse-glow" }));
+      const comboboxes = screen.getAllByRole("combobox");
+      await user.click(comboboxes[3]!);
+      await user.click(await screen.findByRole("option", { name: /^Shake$/ }));
+      await waitFor(() => {
+        expect(updatePage).toHaveBeenCalledWith({ cta_animation_type: "shake" });
+      });
+    });
+
+    it("toggles button_animation_default via the switch", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderEditor(makePage({ button_animation_default: "on" }));
+      await user.click(screen.getByRole("switch"));
+      await waitFor(() => {
+        expect(updatePage).toHaveBeenCalledWith({ button_animation_default: "off" });
+      });
     });
   });
 
@@ -110,16 +155,19 @@ describe("ButtonEffectsEditor", () => {
     it("calls updatePage with button_style when style select changes", async () => {
       const user = userEvent.setup();
       const { updatePage } = renderEditor();
-      await user.click(screen.getByRole("combobox"));
+      // Button Style is the first select.
+      await user.click(screen.getAllByRole("combobox")[0]!);
       await user.click(await screen.findByRole("option", { name: /Outline/ }));
       await waitFor(() => {
         expect(updatePage).toHaveBeenCalledWith({ button_style: "outline" });
       });
     });
 
-    it("calls updatePage with gradient_direction when direction changes", async () => {
+    it("shows Gradient Direction regardless of button style and writes it", async () => {
       const user = userEvent.setup();
-      const { updatePage } = renderEditor(makePage({ button_style: "gradient" }));
+      // Gradient Direction now always renders (not gated on gradient style).
+      const { updatePage } = renderEditor(makePage({ button_style: "solid" }));
+      // Order: [0] Button Style, [1] Gradient Direction, ...
       const comboboxes = screen.getAllByRole("combobox");
       await user.click(comboboxes[1]!);
       await user.click(await screen.findByRole("option", { name: /Radial/ }));

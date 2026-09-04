@@ -42,6 +42,32 @@ function wrapLang(ui: ReactElement, lang: string) {
 }
 
 // ---------------------------------------------------------------------------
+// Effect cohesion: the tier CTA honors the global button animation (glow)
+// ---------------------------------------------------------------------------
+describe("PricingSection — button effect cohesion", () => {
+  it("applies the CTA animation class to the tier button when configured", () => {
+    const animatedSettings = {
+      gradientDirection: "diagonal",
+      buttonStyle: "solid",
+      animationStyle: "enabled",
+      animationSpeed: "normal",
+      buttonAnimationType: "pulse-glow",
+      buttonAnimationDefault: true,
+    } as unknown as StyleSettings;
+    const { getByRole } = render(
+      <MemoryRouter>
+        <PricingSection
+          tiers={[{ name: "Pro", ctaLabel: "Go", ctaTarget: "https://x.com" }]}
+          styleSettings={animatedSettings}
+          effectiveColors={EFFECTIVE_COLORS}
+        />
+      </MemoryRouter>,
+    );
+    expect(getByRole("link", { name: /Go/i }).className).toContain("animate-pulse-glow");
+  });
+});
+
+// ---------------------------------------------------------------------------
 // Empty state
 // ---------------------------------------------------------------------------
 describe("PricingSection — empty state", () => {
