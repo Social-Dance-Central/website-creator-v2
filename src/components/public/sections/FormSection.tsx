@@ -14,6 +14,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { trackMetaPixelEvent } from "@/lib/meta-pixel";
+import { trackGoogleEvent, trackGoogleAdsConversion } from "@/lib/google-tags";
 
 interface FormField {
   id: string;
@@ -166,9 +167,11 @@ export default function FormSection({
         setErrors({ _form: "Submission failed. Please try again." });
       } else {
         setIsSubmitted(true);
-        // Report a successful submit as a Meta "Lead" event (no-op unless the pixel is loaded ⇒
-        // marketing consent granted on the published site).
+        // Report a successful submit as a conversion. Each call no-ops unless the relevant tag is
+        // loaded (⇒ marketing consent granted on the published site).
         trackMetaPixelEvent("Lead");
+        trackGoogleEvent("generate_lead");
+        trackGoogleAdsConversion();
       }
     } catch {
       setErrors({ _form: "Network error. Please try again." });

@@ -526,7 +526,7 @@ export function PublicLanding({
           never in the editor preview: no real tracker runs there, and mounting the consent
           dialog in the live-preview tree makes it re-render on every edit for no benefit. */}
       {!isPreview &&
-        (page.posthog_enabled === true || page.meta_pixel_enabled === true) &&
+        (page.posthog_enabled === true || page.meta_pixel_enabled === true || page.google_tags_enabled === true) &&
         page.cookie_consent_enabled !== false && (
         <>
           <CookieConsent
@@ -539,7 +539,7 @@ export function PublicLanding({
             footerTextOverride={page.color_footer_text}
             privacyPolicyUrl={page.privacy_policy_url}
             analyticsEnabled={page.posthog_enabled === true}
-            marketingEnabled={page.meta_pixel_enabled === true}
+            marketingEnabled={page.meta_pixel_enabled === true || page.google_tags_enabled === true}
           />
           <CookieBanner
             effectiveColorPrimary={toCSS(colors.primary)}
