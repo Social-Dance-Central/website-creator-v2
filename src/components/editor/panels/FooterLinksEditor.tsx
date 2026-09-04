@@ -11,11 +11,14 @@ import { Card } from "@/components/ui/card";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
 import { Link, FileText, Plus, Trash2 } from "lucide-react";
+import { sectionOwnsPageUrl } from "@/lib/page-nodes";
 import type { Page, FooterLink, Section } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -28,11 +31,11 @@ export function FooterLinksEditor({ page, storeApi }: FooterLinksEditorProps) {
   const uid = useId();
   const links: FooterLink[] = page.footer_links ?? [];
 
-  // Sections available as internal link targets (navigation_mode === "page" with a slug)
-  const pageSections: Section[] = (page.sections ?? []).filter(
-    (s): s is Section & { page_slug: string } =>
-      s.navigation_mode === "page" && typeof s.page_slug === "string" && s.page_slug.length > 0,
-  );
+  // Sections available as internal link targets: any section that owns its own
+  // URL — a normal page, or a hidden page pinned to its own slug.
+  const pageSections: Section[] = (page.sections ?? []).filter(sectionOwnsPageUrl);
+  const visiblePages = pageSections.filter((s) => s.navigation_mode === "page");
+  const hiddenPages = pageSections.filter((s) => s.navigation_mode === "hidden");
 
   const save = (updated: FooterLink[]) => {
     storeApi.getState().updatePage({ footer_links: updated });
@@ -149,16 +152,30 @@ export function FooterLinksEditor({ page, storeApi }: FooterLinksEditorProps) {
                       </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      {pageSections.length === 0 ? (
+                      {pageSections.length === 0 && (
                         <SelectItem value="__none__" disabled>
                           No pages available
                         </SelectItem>
-                      ) : (
-                        pageSections.map((s) => (
-                          <SelectItem key={s.id} value={s.page_slug ?? `section-${s.id}`}>
-                            {s.label}
-                          </SelectItem>
-                        ))
+                      )}
+                      {visiblePages.length > 0 && (
+                        <SelectGroup>
+                          <SelectLabel>Pages</SelectLabel>
+                          {visiblePages.map((s) => (
+                            <SelectItem key={s.id} value={s.page_slug ?? `section-${s.id}`}>
+                              {s.label}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
+                      )}
+                      {hiddenPages.length > 0 && (
+                        <SelectGroup>
+                          <SelectLabel>Hidden pages</SelectLabel>
+                          {hiddenPages.map((s) => (
+                            <SelectItem key={s.id} value={s.page_slug ?? `section-${s.id}`}>
+                              {s.label}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
                       )}
                     </SelectContent>
                   </Select>
