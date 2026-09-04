@@ -19,7 +19,7 @@ import { useHashScroll } from "@/hooks/public/use-hash-scroll";
 import { usePublicLanguage } from "@/hooks/public/use-public-language";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
 import { resolveInheritedCta } from "@/lib/public/cta-link";
-import { subPageHeadFields } from "@/lib/public/subpage-head";
+import { subPageHeadFields, isAdvancedSeoEnabled } from "@/lib/public/subpage-head";
 import { SectionWrapper } from "@/components/public/SectionWrapper";
 import { SectionRenderer } from "@/components/public/sections/SectionRenderer";
 import { CardGridRow } from "@/components/public/CardGridRow";
@@ -214,9 +214,13 @@ const SectionPage = ({
 
   // A sub-page can opt out of indexing on its own route via the metadata page-node's
   // `noindex` flag (campaign/ads landings), overriding the site-wide `robots_index`.
+  // Only honored when Advanced SEO is enabled for the page.
+  const mainSectionContent =
+    mainSection?.type === "metadata"
+      ? (mainSection.content as Record<string, unknown> | undefined)
+      : undefined;
   const subPageNoindex =
-    mainSection?.type === "metadata" &&
-    (mainSection.content as { noindex?: boolean } | undefined)?.noindex === true;
+    isAdvancedSeoEnabled(mainSectionContent) && mainSectionContent?.noindex === true;
 
   useDocumentHead({
     title: headFields.title,
