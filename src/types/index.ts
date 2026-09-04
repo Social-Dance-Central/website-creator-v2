@@ -85,6 +85,8 @@ export type EffectiveColors = {
   logo: string;
   banner: string;
   heroImage: string;
+  /** Optional mobile hero image; falls back to `heroImage` when unset. */
+  heroImageMobile?: string;
 } & {
   [K in (typeof COLOR_TOKENS)[number]["eff"]]: string;
 };

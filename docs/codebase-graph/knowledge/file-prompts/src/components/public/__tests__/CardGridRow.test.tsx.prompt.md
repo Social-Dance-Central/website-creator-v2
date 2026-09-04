@@ -6,7 +6,7 @@
   "path": "src/components/public/__tests__/CardGridRow.test.tsx",
   "purpose": "Tests CardGridRow rendering: section labels, renderSection output, subtitle display, spacer suppression, show_title sr-only flag, and cardColumns argument forwarding.",
   "confidence": "verified",
-  "reviewed_hash": "90771cc0df5a",
+  "reviewed_hash": "4b24b7c473d5",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/CardGridRow.test.tsx" language="tsx" loc="260" blast_radius="low" current_hash="90771cc0df5a" review_status="verified" template="light">
+<file_context path="src/components/public/__tests__/CardGridRow.test.tsx" language="tsx" loc="303" blast_radius="low" current_hash="4b24b7c473d5" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

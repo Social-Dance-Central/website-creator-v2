@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-effective-colors.ts",
   "purpose": "Resolve a page's EffectiveColors by merging page color_* fields through the COLOR_TOKENS fallback chain onto SDC brand defaults.",
   "confidence": "verified",
-  "reviewed_hash": "b4a01a48f130",
+  "reviewed_hash": "5721f8e36969",
   "symbols": {
     "useEffectiveColors": {
       "purpose": "Pure function (named hook) that maps a Partial<Page> to EffectiveColors using the token registry precedence: page field → fallback chain → SDC default.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-effective-colors.ts" language="ts" loc="36" blast_radius="high" current_hash="b4a01a48f130" review_status="verified">
+<file_context path="src/hooks/public/use-effective-colors.ts" language="ts" loc="38" blast_radius="high" current_hash="5721f8e36969" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

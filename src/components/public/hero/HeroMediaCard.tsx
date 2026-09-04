@@ -3,10 +3,13 @@ import { toPlainText } from "@/lib/public/rich-text";
 import type { Page } from "@/types";
 import { FallbackVideo } from "@/components/public/FallbackVideo";
 import { useVideoFallback } from "@/hooks/public/use-video-fallback";
+import { MOBILE_MAX } from "@/lib/public/responsive-image-css";
 
 interface HeroMediaCardProps {
   page: Page;
   effectiveHeroImage: string;
+  /** Optional mobile hero image — swaps in below 768px via <picture>. */
+  effectiveHeroImageMobile?: string;
   effectiveColorAccent: string;
   animationStyle: string;
   getAnimationSpeedClass: () => string;
@@ -16,6 +19,7 @@ interface HeroMediaCardProps {
 export function HeroMediaCard({
   page,
   effectiveHeroImage,
+  effectiveHeroImageMobile,
   effectiveColorAccent,
   animationStyle,
   getAnimationSpeedClass,
@@ -40,11 +44,16 @@ export function HeroMediaCard({
             className="w-full h-full object-cover"
           />
         ) : effectiveHeroImage ? (
-          <img
-            src={effectiveHeroImage}
-            alt={page.logo_alt ?? (toPlainText(page.title) || "Hero")}
-            className="w-full h-full object-cover"
-          />
+          <picture>
+            {effectiveHeroImageMobile && (
+              <source media={`(max-width: ${MOBILE_MAX})`} srcSet={effectiveHeroImageMobile} />
+            )}
+            <img
+              src={effectiveHeroImage}
+              alt={page.logo_alt ?? (toPlainText(page.title) || "Hero")}
+              className="w-full h-full object-cover"
+            />
+          </picture>
         ) : null}
       </div>
       {/* Decorative glow */}

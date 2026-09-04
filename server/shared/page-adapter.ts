@@ -182,6 +182,7 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     background_type,
     background_color,
     background_image,
+    background_image_mobile: design["background_image_mobile"],
     background_video,
     content: db.content,
     // Extract from design jsonb
@@ -300,6 +301,7 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     favicon: heroContent["favicon"] as string | undefined,
     banner: heroContent["banner"] as string | undefined,
     hero_image: heroContent["hero_image"] as string | undefined,
+    hero_image_mobile: heroContent["hero_image_mobile"] as string | undefined,
     hero_video: heroContent["hero_video"] as string | undefined,
     hero_image_alt: heroContent["hero_image_alt"] as string | undefined,
     hero_background_type: heroContent["hero_background_type"] as string | undefined,

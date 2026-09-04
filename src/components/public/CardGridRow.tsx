@@ -11,6 +11,7 @@ import { getTitleSizeClasses } from "@/lib/public/title-heading";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { RichTextContent } from "@/components/shared/RichTextContent";
 import { SectionWrapper, getBackgroundStyle } from "./SectionWrapper";
+import { responsiveBgMediaCss } from "@/lib/public/responsive-image-css";
 import { SectionDivider } from "./SectionDivider";
 import { CardSpanHandle } from "./CardSpanHandle";
 import { getCardSpan, isSpacerSection } from "@/lib/section-layout-matrix";
@@ -119,16 +120,34 @@ export function CardGridRow({
         )
       : undefined;
 
+  // Optional mobile variant for the shared band image — a scoped media query
+  // overrides the inline desktop image below 768px (matches the desktop overlay).
+  const bandId = bandSection ? `card-grid-band-${bandSection.id}` : undefined;
+  const bandMobileBgCss =
+    bandSection &&
+    bandStyle &&
+    bandSection.background_type === "image" &&
+    bandSection.background_image &&
+    bandSection.background_image_mobile
+      ? responsiveBgMediaCss(
+          `#${bandId}`,
+          bandSection.background_image_mobile,
+          `linear-gradient(rgba(0, 0, 0, ${(bandSection.overlay_opacity ?? 50) / 100}), rgba(0, 0, 0, ${(bandSection.overlay_opacity ?? 50) / 100}))`,
+        )
+      : null;
+
   return (
     <div>
       <div className="relative">
         {bandStyle && (
           <div
+            id={bandId}
             className="absolute inset-0 z-0 pointer-events-none"
             style={bandStyle}
             aria-hidden="true"
           />
         )}
+        {bandMobileBgCss && <style>{bandMobileBgCss}</style>}
         <div className={`container mx-auto px-4 ${topPadClass(collapseTop, "grid")} ${bottomPadClass(lastSection?.spacing_to_next, "grid")} relative z-[1]`}>
         <div className={`${containerClass} gap-3 sm:gap-4 md:gap-6 ${getContainerMaxWidth(columns)} mx-auto`}>
           {sections.map((section) => {

@@ -4,6 +4,7 @@ import { toCSS } from "@/lib/colors";
 import { useScrollReveal } from "@/hooks/public/use-scroll-reveal";
 import { isCardGridLayout } from "@/lib/section-layout-matrix";
 import { bottomPadClass, topPadClass, type SpacingToNext } from "@/lib/public/section-spacing";
+import { responsiveBgMediaCss } from "@/lib/public/responsive-image-css";
 import type { SectionLayout } from "@/types";
 import { SectionDivider } from "./SectionDivider";
 import { FallbackVideo } from "./FallbackVideo";
@@ -27,6 +28,9 @@ interface SectionWrapperProps {
   gradientStart?: string;
   gradientEnd?: string;
   backgroundImage?: string;
+  /** Optional mobile line-background image — swaps in below 768px via a scoped
+   *  media query (only applies to the `card`/`full-width` `<section>` path). */
+  backgroundImageMobile?: string;
   backgroundVideo?: string;
   overlayOpacity?: number;
   /** Card box background (independent of the section/line background above).
@@ -187,6 +191,7 @@ export function SectionWrapper({
   gradientStart,
   gradientEnd,
   backgroundImage,
+  backgroundImageMobile,
   backgroundVideo,
   overlayOpacity = 50,
   cardBackgroundType,
@@ -244,6 +249,18 @@ export function SectionWrapper({
     backgroundImage,
     overlayOpacity,
   );
+
+  // Optional mobile line-background: a scoped media query overrides the inline
+  // desktop image below 768px. Re-apply the same black overlay so it matches the
+  // desktop layer exactly (getBackgroundStyle stacks overlay + url).
+  const sectionMobileBgCss =
+    backgroundType === "image" && backgroundImage && backgroundImageMobile
+      ? responsiveBgMediaCss(
+          `#section-${id}`,
+          backgroundImageMobile,
+          `linear-gradient(rgba(0, 0, 0, ${overlayOpacity / 100}), rgba(0, 0, 0, ${overlayOpacity / 100}))`,
+        )
+      : null;
 
   // Card box background — independent of the section/line background.
   const cardFillStyle = getCardFillStyle({
@@ -367,6 +384,7 @@ export function SectionWrapper({
         onClick={onClick}
         style={backgroundType !== "video" ? bgStyle : {}}
       >
+        {sectionMobileBgCss && <style>{sectionMobileBgCss}</style>}
         {videoEl}
         <div
           className={`${layout === "card" ? "container mx-auto px-4" : "w-full"} ${

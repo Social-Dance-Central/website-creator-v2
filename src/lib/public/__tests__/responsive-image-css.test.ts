@@ -1,0 +1,28 @@
+import { describe, it, expect } from "vitest";
+import { MOBILE_MAX, responsiveBgMediaCss } from "../responsive-image-css";
+
+describe("responsiveBgMediaCss", () => {
+  it("scopes the override to the selector inside a max-width media query", () => {
+    const css = responsiveBgMediaCss("#hero-bg-image", "https://cdn.example/m.jpg");
+    expect(css).toContain(`@media (max-width: ${MOBILE_MAX})`);
+    expect(css).toContain("#hero-bg-image{");
+    expect(css).toContain("url(https://cdn.example/m.jpg)");
+    expect(css).toContain("!important");
+  });
+
+  it("stops below Tailwind md (767.98px, not 768px)", () => {
+    expect(MOBILE_MAX).toBe("767.98px");
+  });
+
+  it("prepends the overlay gradient ahead of the image when provided", () => {
+    const overlay = "linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5))";
+    const css = responsiveBgMediaCss("#section-abc", "https://cdn.example/m.jpg", overlay);
+    expect(css).toContain(`background-image:${overlay}, url(https://cdn.example/m.jpg)`);
+  });
+
+  it("omits the overlay layer when none is provided", () => {
+    const css = responsiveBgMediaCss("#section-abc", "https://cdn.example/m.jpg");
+    expect(css).toContain("background-image:url(https://cdn.example/m.jpg)");
+    expect(css).not.toContain("linear-gradient");
+  });
+});

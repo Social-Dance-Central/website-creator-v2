@@ -249,11 +249,25 @@ describe("ContentPanel", () => {
   });
 
   describe("hero media (collapsed — must open first)", () => {
-    it("shows the Image Upload component after opening Hero Media", async () => {
+    it("shows the desktop and mobile Hero Image uploads after opening Hero Media", async () => {
       const user = userEvent.setup();
       renderPanel(makePage({ hero_background_type: "image" }));
       await user.click(screen.getByText("Hero Media"));
-      expect(screen.getByTestId("image-upload")).toBeInTheDocument();
+      expect(screen.getAllByTestId("image-upload")).toHaveLength(2);
+      expect(screen.getByText("Hero Image")).toBeInTheDocument();
+      expect(screen.getByText("Hero Image (Mobile)")).toBeInTheDocument();
+    });
+
+    it("calls updatePage with hero_image_mobile when the mobile hero image changes", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderPanel(makePage({ hero_background_type: "image" }));
+      await user.click(screen.getByText("Hero Media"));
+      // The second image-upload input is the mobile one (rendered after the main).
+      const inputs = screen.getAllByTestId("image-upload");
+      await user.type(inputs[1], "m");
+      expect(updatePage).toHaveBeenCalledWith(
+        expect.objectContaining({ hero_image_mobile: expect.stringContaining("m") }),
+      );
     });
 
     it("shows the Video Upload component when background type is video", async () => {

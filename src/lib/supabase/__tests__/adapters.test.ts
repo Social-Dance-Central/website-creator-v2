@@ -410,6 +410,56 @@ describe("round-trip dbSectionToApp → appSectionToDb", () => {
 });
 
 // ---------------------------------------------------------------------------
+// Mobile line-background image (rides in the design jsonb — bg_value holds the
+// single desktop URL, so the mobile variant must NOT be lost on save/load).
+// ---------------------------------------------------------------------------
+
+describe("background_image_mobile (design jsonb)", () => {
+  it("dbSectionToApp reads background_image_mobile from design jsonb", () => {
+    const app = dbSectionToApp(
+      makeDbSection({
+        bg_type: "image",
+        bg_value: "https://cdn.example/desktop.jpg",
+        design: { background_image_mobile: "https://cdn.example/mobile.jpg" },
+      }),
+    );
+    expect(app.background_image).toBe("https://cdn.example/desktop.jpg");
+    expect(app.background_image_mobile).toBe("https://cdn.example/mobile.jpg");
+  });
+
+  it("appSectionToDb packs background_image_mobile into design jsonb (not bg_value)", () => {
+    const db = appSectionToDb({
+      id: "s-mob",
+      type: "about",
+      label: "About",
+      show: true,
+      sort_order: 0,
+      layout: "card",
+      content: {},
+      background_type: "image",
+      background_image: "https://cdn.example/desktop.jpg",
+      background_image_mobile: "https://cdn.example/mobile.jpg",
+    } as Section);
+    expect(db.bg_value).toBe("https://cdn.example/desktop.jpg");
+    expect(db.design["background_image_mobile"]).toBe("https://cdn.example/mobile.jpg");
+  });
+
+  it("survives a full dbSectionToApp → appSectionToDb → dbSectionToApp round-trip", () => {
+    const original = makeDbSection({
+      bg_type: "image",
+      bg_value: "https://cdn.example/desktop.jpg",
+      design: { background_image_mobile: "https://cdn.example/mobile.jpg" },
+    });
+    const readBack = dbSectionToApp({
+      ...original,
+      ...appSectionToDb(dbSectionToApp(original)),
+    } as DbSection);
+    expect(readBack.background_image).toBe("https://cdn.example/desktop.jpg");
+    expect(readBack.background_image_mobile).toBe("https://cdn.example/mobile.jpg");
+  });
+});
+
+// ---------------------------------------------------------------------------
 // rpcResponseToAppPage
 // ---------------------------------------------------------------------------
 
@@ -755,6 +805,8 @@ describe("rpcResponseToAppPage — new parity fields round-trip", () => {
       hero_layout: "centered",
       title: "Round Trip",
       hero_image_alt: "hero alt round trip",
+      hero_image: "https://cdn.example/hero-desktop.jpg",
+      hero_image_mobile: "https://cdn.example/hero-mobile.jpg",
       focus_keyword: "kw",
       canonical_url: "https://canon.example",
       robots_follow: true,
@@ -809,6 +861,8 @@ describe("rpcResponseToAppPage — new parity fields round-trip", () => {
     const readBack = rpcResponseToAppPage(rpcResponse);
 
     expect(readBack.hero_image_alt).toBe("hero alt round trip");
+    expect(readBack.hero_image).toBe("https://cdn.example/hero-desktop.jpg");
+    expect(readBack.hero_image_mobile).toBe("https://cdn.example/hero-mobile.jpg");
     expect(readBack.focus_keyword).toBe("kw");
     expect(readBack.canonical_url).toBe("https://canon.example");
     expect(readBack.robots_follow).toBe(true);

@@ -6,7 +6,7 @@
   "path": "src/types/index.ts",
   "purpose": "Export all application TypeScript types as z.infer<> derivations from Zod schemas, plus two hand-authored interfaces (EffectiveColors, StyleSettings); contains zero runtime values.",
   "confidence": "verified",
-  "reviewed_hash": "475dfdef3a22",
+  "reviewed_hash": "ca5c61c9f134",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/types/index.ts" language="ts" loc="130" blast_radius="high" current_hash="475dfdef3a22" review_status="verified">
+<file_context path="src/types/index.ts" language="ts" loc="132" blast_radius="high" current_hash="ca5c61c9f134" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -154,6 +154,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - src/components/public/__tests__/SectionPagePreview.extra.test.tsx
 - src/components/public/__tests__/SectionPagePreview.test.tsx
 - src/components/public/blog/__tests__/BlogPostCard.test.tsx
+- src/components/public/hero/__tests__/hero-mobile-image.test.tsx
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.coverage.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.extra.test.tsx
