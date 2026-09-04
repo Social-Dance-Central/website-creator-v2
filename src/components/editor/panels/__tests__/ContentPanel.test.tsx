@@ -263,8 +263,9 @@ describe("ContentPanel", () => {
       const { updatePage } = renderPanel(makePage({ hero_background_type: "image" }));
       await user.click(screen.getByText("Hero Media"));
       // The second image-upload input is the mobile one (rendered after the main).
-      const inputs = screen.getAllByTestId("image-upload");
-      await user.type(inputs[1], "m");
+      const mobileInput = screen.getAllByTestId("image-upload")[1];
+      if (!mobileInput) throw new Error("expected a mobile hero image upload input");
+      await user.type(mobileInput, "m");
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({ hero_image_mobile: expect.stringContaining("m") }),
       );

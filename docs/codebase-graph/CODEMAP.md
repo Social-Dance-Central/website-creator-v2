@@ -315,7 +315,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - ColorsEditor.coverage.test.tsx 🧪 — 212 LOC — (no exports)
 - ColorsEditor.test.tsx 🧪 — 182 LOC — (no exports)
 - ContentPanel.coverage.test.tsx 🧪 — 320 LOC — (no exports)
-- ContentPanel.test.tsx 🧪 — 380 LOC — (no exports)
+- ContentPanel.test.tsx 🧪 — 381 LOC — (no exports)
 - CTAPanel.a11y.test.tsx 🧪 — 91 LOC — (no exports)
 - CTAPanel.behavior.test.tsx 🧪 — 437 LOC — (no exports)
 - CTAPanel.coverage.test.tsx 🧪 — 351 LOC — (no exports)
