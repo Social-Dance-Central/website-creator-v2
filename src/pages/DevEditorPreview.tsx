@@ -136,7 +136,7 @@ export default function DevEditorPreview() {
     storeApiRef.current = createEditorStore();
     const gallerySection = buildGallerySection();
     const page = gallerySection
-      ? ({ ...SAMPLE_PAGE, sections: [...SAMPLE_PAGE.sections, gallerySection] } as unknown as Page)
+      ? ({ ...SAMPLE_PAGE, sections: [...(SAMPLE_PAGE.sections ?? []), gallerySection] } as unknown as Page)
       : SAMPLE_PAGE;
     storeApiRef.current.getState().setPage(page);
     // Dev harness has no auth; flag admin so admin-only chrome (e.g. the
