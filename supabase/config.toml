@@ -62,7 +62,10 @@ schema_paths = []
 enabled = true
 # Specifies an ordered list of seed files to load during db reset.
 # Supports glob patterns relative to supabase directory: "./seeds/*.sql"
-sql_paths = ["./seed.sql"]
+# Intentionally empty: local seeding is done by scripts/seed-local.sh (it must create a
+# confirmed auth user via the GoTrue Admin API before inserting the demo page, which a
+# plain seed.sql can't do cleanly). Re-seed after `supabase db reset` with `npm run setup:local`.
+sql_paths = []
 
 [db.network_restrictions]
 # Enable management of network restrictions.
