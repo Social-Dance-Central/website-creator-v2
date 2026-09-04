@@ -1,5 +1,27 @@
 # Agent guidance
 
+## Running the app locally
+
+The whole editor runs on your machine against a **local Supabase stack** (Postgres + Auth +
+Storage + Studio + Mailpit in Docker) — no remote project needed. Two commands:
+
+```bash
+npm run setup:local   # idempotent: starts Supabase, writes .env, seeds admin user + demo page
+npm run dev:local     # boots the Express+Vite web server on http://localhost:8080
+```
+
+- **Prereqs:** Docker running + Supabase CLI (`brew install supabase/tap/supabase`).
+  `setup:local` fails fast with an install hint if either is missing.
+- **Run headless:** start `npm run dev:local` in the background, then poll readiness with
+  `curl -fsS http://localhost:8080/api/v1/health`.
+- **Check state without re-bootstrapping:** `supabase status`. After `supabase db reset`,
+  re-seed with `npm run setup:local` (seeding is done by `scripts/seed-local.sh`, not a
+  `seed.sql`).
+- **Magic-link auth (no real email locally):** emails are captured by **Mailpit**. To sign in
+  headlessly, fetch the newest message from its REST API
+  (`GET http://127.0.0.1:54324/api/v1/messages`) and follow the link inside.
+- Full walkthrough + optional publish/export worker: `docs/LOCAL_DEVELOPMENT.md`.
+
 ## Query the codebase graph before reading source files
 
 A committed, auto-maintained codebase graph + knowledge layer lives in `docs/codebase-graph/` —
