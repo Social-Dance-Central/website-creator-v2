@@ -6,7 +6,7 @@
   "path": "src/pages/DevEditorPreview.tsx",
   "purpose": "Mount EditorLayout with an in-memory sample page for DEV-only visual inspection of editor chrome without Supabase auth.",
   "confidence": "verified",
-  "reviewed_hash": "7d877ef87c8d",
+  "reviewed_hash": "1a50414f3bdf",
   "symbols": {
     "DevEditorPreview": {
       "purpose": "default export dev harness component",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" loc="116" blast_radius="medium" current_hash="7d877ef87c8d" review_status="verified">
+<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" loc="155" blast_radius="medium" current_hash="1a50414f3bdf" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -37,7 +37,8 @@ Mount EditorLayout with an in-memory sample page for DEV-only visual inspection 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] DevEditorPreview (line 98, exported) — default export dev harness component [verified]
+- [fn] buildGallerySection (line 103) — Perf harness: append `?gallery=600` (optionally `&layout=masonry|grid|justified|strip` and `&fit=contain|cover`) to inject a large enhanced-gallery section so the progressive-loading / lazy-image behaviour can be eyeb… [docstring]
+- [fn] DevEditorPreview (line 133, exported) — default export dev harness component [verified]
 <!-- AUTO:END owns -->
 </owns>
 
