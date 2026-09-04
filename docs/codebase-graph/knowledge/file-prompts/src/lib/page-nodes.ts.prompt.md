@@ -6,7 +6,7 @@
   "path": "src/lib/page-nodes.ts",
   "purpose": "Shared model for the Pages tab: derives page nodes (sub-page/submenu/hidden) and their kind from a section's existing navigation fields (never from type alone, so legacy anchors auto-adopt), and builds the field patches that create a node or attach content to a page — all without changing the Postgres shape.",
   "confidence": "heuristic",
-  "reviewed_hash": "3991de3323e8",
+  "reviewed_hash": "c2652c81c9c3",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/page-nodes.ts" language="ts" loc="267" blast_radius="high" current_hash="3991de3323e8" review_status="verified">
+<file_context path="src/lib/page-nodes.ts" language="ts" loc="267" blast_radius="high" current_hash="c2652c81c9c3" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

@@ -64,7 +64,7 @@ export function getParentCandidates(section: Section, allSections: Section[]): S
  * by the link pickers and the runtime CTA resolver.
  */
 export function sectionOwnsPageUrl(
-  s: Pick<Section, "navigation_mode" | "page_slug" | "hidden_location">,
+  s: { navigation_mode?: string; page_slug?: string; hidden_location?: string },
 ): boolean {
   return (
     !!s.page_slug &&
