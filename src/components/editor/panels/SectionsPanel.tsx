@@ -736,6 +736,7 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
                   label: s.label,
                   navigation_mode: s.navigation_mode,
                   page_slug: s.page_slug,
+                  hidden_location: s.hidden_location,
                   show: s.show,
                 }))}
               />

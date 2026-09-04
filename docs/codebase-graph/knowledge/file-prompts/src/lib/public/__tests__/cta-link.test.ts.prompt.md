@@ -6,7 +6,7 @@
   "path": "src/lib/public/__tests__/cta-link.test.ts",
   "purpose": "Verify resolveCtaLink, resolveInheritedCta, and buildCtaAnchorProps resolve scroll/whatsapp/url/internal CTA types and intercept preview navigation correctly.",
   "confidence": "verified",
-  "reviewed_hash": "254ff54d609c",
+  "reviewed_hash": "3183d872ffdc",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/__tests__/cta-link.test.ts" language="ts" loc="178" blast_radius="low" current_hash="254ff54d609c" review_status="verified" template="light">
+<file_context path="src/lib/public/__tests__/cta-link.test.ts" language="ts" loc="193" blast_radius="low" current_hash="3183d872ffdc" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

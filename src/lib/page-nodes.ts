@@ -57,15 +57,25 @@ export function getParentCandidates(section: Section, allSections: Section[]): S
   });
 }
 
+/**
+ * True when a section owns its own routable URL — a page-mode page, or a hidden
+ * page pinned to its own slug. Selecting it as a link goes to `/<slug>`. This is
+ * the single source of truth for "is this an internal-page link target?", shared
+ * by the link pickers and the runtime CTA resolver.
+ */
+export function sectionOwnsPageUrl(
+  s: { navigation_mode?: string; page_slug?: string; hidden_location?: string },
+): boolean {
+  return (
+    !!s.page_slug &&
+    (s.navigation_mode === "page" ||
+      (s.navigation_mode === "hidden" && s.hidden_location === "page"))
+  );
+}
+
 /** Sections that can serve as a hidden-parent page (must own a URL slug). */
 export function getHiddenParentCandidates(section: Section, allSections: Section[]): Section[] {
-  return allSections.filter(
-    (s) =>
-      s.id !== section.id &&
-      !!s.page_slug &&
-      (s.navigation_mode === "page" ||
-        (s.navigation_mode === "hidden" && s.hidden_location === "page")),
-  );
+  return allSections.filter((s) => s.id !== section.id && sectionOwnsPageUrl(s));
 }
 
 // ── Field-patch builders ───────────────────────────────────────────────────────
