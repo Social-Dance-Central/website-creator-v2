@@ -41,6 +41,9 @@ function makePage(overrides: Partial<Page> = {}): Page {
     sections: [],
     default_language: "en",
     enabled_languages: ["en", "es"],
+    // The picker controls are gated behind the master toggle; enable it by default so the
+    // appearance-control tests exercise the visible state. Toggle-specific tests override this.
+    enable_language_picker: true,
     language_switcher_position: "navbar",
     language_switcher_style: "dropdown",
     ...overrides,
@@ -64,6 +67,30 @@ describe("LanguageSwitcherAppearance", () => {
         />,
       );
       expect(container.firstChild).toBeNull();
+    });
+  });
+
+  describe("master enable toggle (default off)", () => {
+    it("renders the toggle and hides the controls when the picker is disabled", () => {
+      renderAppearance(makePage({ enable_language_picker: undefined }));
+      expect(screen.getByText("Show language picker")).toBeInTheDocument();
+      expect(screen.queryByText("Position")).not.toBeInTheDocument();
+      expect(screen.queryByText("Display Style")).not.toBeInTheDocument();
+      expect(screen.queryByTestId("language-switcher-preview")).not.toBeInTheDocument();
+    });
+
+    it("reveals the controls once the picker is enabled", () => {
+      renderAppearance(makePage({ enable_language_picker: true }));
+      expect(screen.getByText("Position")).toBeInTheDocument();
+    });
+
+    it("calls updatePage({ enable_language_picker: true }) when toggled on", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderAppearance(makePage({ enable_language_picker: undefined }));
+      await user.click(screen.getByRole("switch"));
+      expect(updatePage).toHaveBeenCalledWith(
+        expect.objectContaining({ enable_language_picker: true }),
+      );
     });
   });
 

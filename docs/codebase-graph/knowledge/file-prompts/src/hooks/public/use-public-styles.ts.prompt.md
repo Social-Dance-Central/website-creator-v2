@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-public-styles.ts",
   "purpose": "Returns canonical style-helper functions (animation classes, card styles, gradient/button inline styles) derived from StyleSettings and color tokens.",
   "confidence": "verified",
-  "reviewed_hash": "7663b0c2b386",
+  "reviewed_hash": "eebf9c6b2fa0",
   "symbols": {
     "usePublicStyles": {
       "purpose": "pure factory (no React state/effects) returning: getAnimationSpeedClass, getSectionAnimationClass, getCtaAnimationClass, getBorderRadiusValue, getShadowValue, getGradientStyle, getButtonStyle; getButtonStyle and getGradientStyle are the canonical CTA style source — drift risk from CTAEffectsEditor (duplicates gradientCss) and BottomCTA (duplicates getButtonStyle)",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-public-styles.ts" language="ts" loc="178" blast_radius="medium" current_hash="7663b0c2b386" review_status="verified">
+<file_context path="src/hooks/public/use-public-styles.ts" language="ts" loc="184" blast_radius="high" current_hash="eebf9c6b2fa0" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -49,10 +49,12 @@ Returns canonical style-helper functions (animation classes, card styles, gradie
 - <- src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
+- <- src/components/public/sections/ButtonSection.tsx::ButtonSection (calls, medium)
 - <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
 - <- src/components/public/hero/HeroSection.tsx (imports, medium)
 - <- src/components/public/PublicLanding.tsx (imports, medium)
 - <- src/components/public/SectionPagePreview.tsx (imports, medium)
+- <- src/components/public/sections/ButtonSection.tsx (imports, medium)
 - <- src/pages/SectionPage.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

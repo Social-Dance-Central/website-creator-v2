@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionPagePreview.tsx",
   "purpose": "Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "5d7fe67e6c09",
+  "reviewed_hash": "996802f5fd83",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "verified",
@@ -33,7 +33,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" loc="476" blast_radius="medium" current_hash="5d7fe67e6c09" review_status="verified">
+<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" loc="510" blast_radius="medium" current_hash="996802f5fd83" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -46,9 +46,9 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getAlignmentClasses (line 36) — verified [verified]
-- [fn] renderSectionContent (line 61) — verified [verified]
-- [fn] SectionPagePreview (line 85, exported) — verified [verified]
+- [fn] getAlignmentClasses (line 37) — verified [verified]
+- [fn] renderSectionContent (line 65) — verified [verified]
+- [fn] SectionPagePreview (line 89, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -61,6 +61,7 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 - -> src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - -> src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
 - -> src/components/public/FooterSection.tsx::FooterSection (calls, medium)
+- -> src/components/public/navigation/language-switcher-slots.tsx::buildLanguageSwitcherSlots (calls, medium)
 - -> src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
 - -> src/components/public/PreviewNavContext.tsx (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx (calls, medium)
@@ -88,13 +89,12 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 - -> src/components/public/CookieConsent.tsx (imports, medium)
 - -> src/components/public/FloatingCTA.tsx (imports, medium)
 - -> src/components/public/FooterSection.tsx (imports, medium)
+- -> src/components/public/navigation/language-switcher-slots.tsx (imports, medium)
 - -> src/components/public/navigation/NavigationHeader.tsx (imports, medium)
 - -> src/components/public/PreviewNavContext.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/public/sections/SectionRenderer.tsx (imports, medium)
-- -> src/components/public/SectionWrapper.tsx (imports, medium)
-- -> src/components/shared/RichTextContent.tsx (imports, medium)
-- …and 15 more — query the graph parts for the full list
+- …and 17 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -122,6 +122,7 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 - `buildThemeVars` (line 343) emits the same CSS custom properties as `PublicLanding`. Both must be kept in sync with the same `buildThemeVars` call signature.
 - `PreviewNavProvider` is wrapped with `value={onPreviewNavigate ?? null}` (no `isPreview` guard), unlike `PublicLanding` which passes `isPreview ? onPreviewNavigate : null`. This means sub-page preview nav is always wired if the prop is provided.
 - `PublicLanguageProvider` is wired at the root, feeding `usePublicLanguageCode()` for UI-chrome translation (e.g. pricing "Most Popular" badge, period labels) in all descendant section components.
+- Per-page `hide_nav` / `hide_footer` (campaign landings) come from the `metadata` anchor's `content` bag (`mainSection.content`), honored only when `anchorIsMetadata`; they gate the `<NavigationHeader>` / `<FooterSection>` render. Must mirror `src/pages/SectionPage.tsx`. PublicLanding is exempt (Main is a virtual node with no metadata section).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -6,7 +6,7 @@
   "path": "server/shared/page-adapter.ts",
   "purpose": "Transform raw Supabase DB rows (RpcFullPage shape) into app Page/Section plain objects, serving as the single shared adapter for both the editor and the export worker.",
   "confidence": "verified",
-  "reviewed_hash": "6631d07176b0",
+  "reviewed_hash": "6d0782ca3d75",
   "symbols": {
     "DbSection": {
       "purpose": "Raw DB section row shape as returned by Supabase.",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/page-adapter.ts" language="ts" loc="448" blast_radius="high" current_hash="6631d07176b0" review_status="verified">
+<file_context path="server/shared/page-adapter.ts" language="ts" loc="462" blast_radius="high" current_hash="6d0782ca3d75" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

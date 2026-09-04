@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-page-crud.ts",
   "purpose": "Provides loadPage, loadPageById, and savePage operations against Supabase, wiring auth/admin branching and editor-store state updates.",
   "confidence": "verified",
-  "reviewed_hash": "cabde9d5e04d",
+  "reviewed_hash": "94c5c4afd8f7",
   "symbols": {
     "usePageCrud": {
       "purpose": "hook exposing isLoading, isSaving, error, loadPage, loadPageById, savePage; loadPage has owner→admin→random fallback logic; savePage drives markSaving/markSaved/markError on the editor store",
@@ -30,7 +30,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" loc="146" blast_radius="medium" current_hash="cabde9d5e04d" review_status="verified">
+<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" loc="160" blast_radius="medium" current_hash="94c5c4afd8f7" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -42,7 +42,7 @@ Provides loadPage, loadPageById, and savePage operations against Supabase, wirin
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] usePageCrud (line 17, exported) — hook exposing isLoading, isSaving, error, loadPage, loadPageById, savePage; loadPage has owner→admin→random fallback logic; savePage drives markSaving/markSaved/markError on the editor store [verified]
+- [fn] usePageCrud (line 18, exported) — hook exposing isLoading, isSaving, error, loadPage, loadPageById, savePage; loadPage has owner→admin→random fallback logic; savePage drives markSaving/markSaved/markError on the editor store [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,6 +58,7 @@ Provides loadPage, loadPageById, and savePage operations against Supabase, wirin
 - -> src/lib/supabase/queries.ts (imports, medium)
 - -> src/store/editor-store.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

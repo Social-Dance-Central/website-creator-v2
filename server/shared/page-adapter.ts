@@ -341,6 +341,8 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     animation_style: settingsJsonb["animation_style"] as string | undefined,
     animation_speed: settingsJsonb["animation_speed"] as string | undefined,
     cta_animation_type: settingsJsonb["cta_animation_type"] as string | undefined,
+    floating_cta_animation_type: settingsJsonb["floating_cta_animation_type"] as string | undefined,
+    bottom_cta_animation_type: settingsJsonb["bottom_cta_animation_type"] as string | undefined,
     section_animation_type: settingsJsonb["section_animation_type"] as string | undefined,
     card_border_radius: settingsJsonb["card_border_radius"] as string | undefined,
     card_shadow_intensity: settingsJsonb["card_shadow_intensity"] as string | undefined,
@@ -355,11 +357,22 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     main_cta_label: settingsJsonb["main_cta_label"] as string | undefined,
     main_cta_target: settingsJsonb["main_cta_target"] as string | undefined,
     main_cta_type: settingsJsonb["main_cta_type"] as string | undefined,
+    main_cta_style: settingsJsonb["main_cta_style"] as string | undefined,
 
     // Secondary hero CTA
     secondary_cta_label: settingsJsonb["secondary_cta_label"] as string | undefined,
     secondary_cta_target: settingsJsonb["secondary_cta_target"] as string | undefined,
     secondary_cta_type: settingsJsonb["secondary_cta_type"] as string | undefined,
+    secondary_cta_style: settingsJsonb["secondary_cta_style"] as string | undefined,
+    // Optional 3rd + 4th hero CTAs (label/target/type + per-button style).
+    cta3_label: settingsJsonb["cta3_label"] as string | undefined,
+    cta3_target: settingsJsonb["cta3_target"] as string | undefined,
+    cta3_type: settingsJsonb["cta3_type"] as string | undefined,
+    cta3_style: settingsJsonb["cta3_style"] as string | undefined,
+    cta4_label: settingsJsonb["cta4_label"] as string | undefined,
+    cta4_target: settingsJsonb["cta4_target"] as string | undefined,
+    cta4_type: settingsJsonb["cta4_type"] as string | undefined,
+    cta4_style: settingsJsonb["cta4_style"] as string | undefined,
     show_hero_buttons: settingsJsonb["show_hero_buttons"] as boolean | undefined,
 
     // Bottom CTA
@@ -398,6 +411,7 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     // Language
     default_language: page.default_locale,
     enabled_languages: settingsJsonb["enabled_languages"] as string[] | undefined,
+    enable_language_picker: settingsJsonb["enable_language_picker"] as boolean | undefined,
     language_switcher_position: settingsJsonb["language_switcher_position"] as string | undefined,
     language_switcher_style: settingsJsonb["language_switcher_style"] as string | undefined,
     language_switcher_text_color: settingsJsonb["language_switcher_text_color"] as string | undefined,

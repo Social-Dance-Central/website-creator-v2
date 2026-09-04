@@ -14,6 +14,7 @@ import {
   collectLibFiles,
   collectRootLibFiles,
   collectSharedRegistryFiles,
+  collectSchemaFiles,
   collectConstantFiles,
   collectSharedComponentFiles,
   collectHookFiles,
@@ -286,6 +287,10 @@ export async function generateWebapp(
     const sharedRegistryFiles = collectSharedRegistryFiles(projectRoot);
     files.push(...sharedRegistryFiles);
     console.log(`  - Collected ${sharedRegistryFiles.length.toString()} shared registry files`);
+
+    const schemaFiles = collectSchemaFiles(projectRoot);
+    files.push(...schemaFiles);
+    console.log(`  - Collected ${schemaFiles.length.toString()} schema files`);
 
     const constantFiles = collectConstantFiles(projectRoot);
     files.push(...constantFiles);

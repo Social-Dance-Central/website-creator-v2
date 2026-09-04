@@ -93,10 +93,10 @@ export function HeroSection({
   const cta4Anchor = useCtaAnchorProps(page.cta4_type, page.cta4_target, resolvedSections);
   const heroButtons = showHeroButtons
     ? [
-        { label: page.main_cta_label, anchor: mainCtaAnchor },
-        { label: page.secondary_cta_label, anchor: secondaryAnchor },
-        { label: page.cta3_label, anchor: cta3Anchor },
-        { label: page.cta4_label, anchor: cta4Anchor },
+        { label: page.main_cta_label, anchor: mainCtaAnchor, style: page.main_cta_style },
+        { label: page.secondary_cta_label, anchor: secondaryAnchor, style: page.secondary_cta_style },
+        { label: page.cta3_label, anchor: cta3Anchor, style: page.cta3_style },
+        { label: page.cta4_label, anchor: cta4Anchor, style: page.cta4_style },
       ]
     : [];
 
@@ -288,6 +288,7 @@ export function HeroSection({
     />
   ) : null;
 
+  const layoutNode = ((): React.ReactNode => {
   switch (heroLayout) {
     case "centered":
       return (
@@ -305,7 +306,6 @@ export function HeroSection({
           ctaNodeCentered={ctaNodeCentered}
           shadowNode={shadowNode}
           scrollNode={scrollNode}
-          languageSwitcherNode={languageSwitcher}
           titleAs={titleAs}
           showTitle={showTitle}
           showTagline={showTagline}
@@ -408,4 +408,16 @@ export function HeroSection({
     default:
       return null;
   }
+  })();
+
+  // Language picker in the "hero" position — rendered below the hero content, layout-agnostic
+  // (previously only wired into the centered layout, so it silently vanished on other layouts).
+  return (
+    <>
+      {layoutNode}
+      {languageSwitcher ? (
+        <div className="flex justify-center py-4">{languageSwitcher}</div>
+      ) : null}
+    </>
+  );
 }

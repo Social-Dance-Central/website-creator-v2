@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/PagesPanel.tsx",
   "purpose": "The editor 'Pages' tab: renders the virtual Main page plus each page node (metadata section / auto-adopted legacy anchor), and lets the user add, edit, reorder, and delete sub-pages, submenus, and hidden pages by writing their structural nav fields through the store. Content-to-page assignment lives in the Sections tab, not here.",
   "confidence": "heuristic",
-  "reviewed_hash": "b68341692da4",
+  "reviewed_hash": "54054337f6aa",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" loc="941" blast_radius="medium" current_hash="b68341692da4" review_status="verified">
+<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" loc="978" blast_radius="medium" current_hash="54054337f6aa" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,20 +26,20 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PageTile (line 106) — (purpose not filled) [heuristic]
-- [fn] MenuItem (line 117) — (purpose not filled) [heuristic]
-- [fn] AccordionCard (line 142) — (purpose not filled) [heuristic]
-- [fn] FieldLabel (line 174) — (purpose not filled) [heuristic]
-- [fn] GroupHeader (line 179) — (purpose not filled) [heuristic]
-- [fn] moveTo (line 191) — (purpose not filled) [heuristic]
-- [fn] NodeSlugInput (line 203) — (purpose not filled) [heuristic]
-- [fn] PageRow (line 243) — (purpose not filled) [heuristic]
-- [fn] PageDetail (line 354) — (purpose not filled) [heuristic]
-- [fn] AddPageDialog (line 549) — (purpose not filled) [heuristic]
-- [fn] orderTree (line 595) — (purpose not filled) [heuristic]
-- [fn] clampDepth (line 638) — (purpose not filled) [heuristic]
-- [fn] getProjection (line 642) — (purpose not filled) [heuristic]
-- [fn] PagesPanel (line 682, exported) — (purpose not filled) [heuristic]
+- [fn] PageTile (line 107) — (purpose not filled) [heuristic]
+- [fn] MenuItem (line 118) — (purpose not filled) [heuristic]
+- [fn] AccordionCard (line 143) — (purpose not filled) [heuristic]
+- [fn] FieldLabel (line 175) — (purpose not filled) [heuristic]
+- [fn] GroupHeader (line 180) — (purpose not filled) [heuristic]
+- [fn] moveTo (line 192) — (purpose not filled) [heuristic]
+- [fn] NodeSlugInput (line 204) — (purpose not filled) [heuristic]
+- [fn] PageRow (line 244) — (purpose not filled) [heuristic]
+- [fn] PageDetail (line 355) — (purpose not filled) [heuristic]
+- [fn] AddPageDialog (line 586) — (purpose not filled) [heuristic]
+- [fn] orderTree (line 632) — (purpose not filled) [heuristic]
+- [fn] clampDepth (line 675) — (purpose not filled) [heuristic]
+- [fn] getProjection (line 679) — (purpose not filled) [heuristic]
+- [fn] PagesPanel (line 719, exported) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -69,6 +69,7 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
+- -> src/components/ui/switch.tsx::Switch (calls, medium)
 - -> src/lib/page-nodes.ts::getParentCandidates (calls, medium)
 - -> src/lib/page-nodes.ts::groupContentByPage (calls, medium)
 - -> src/lib/page-nodes.ts::newPageNodeOverrides (calls, medium)
@@ -84,8 +85,7 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/popover.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
-- -> src/lib/page-nodes.ts (imports, medium)
-- …and 4 more — query the graph parts for the full list
+- …and 6 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -106,6 +106,7 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `PageDetail`'s `update()` helper patches top-level section fields via `updateSection`; per-page overrides that live in the metadata `content` bag (SEO, `hide_nav`, `hide_footer`) must go through `updateContent()`, which spreads the existing `content` so sibling keys are preserved. The "Hide navigation header" / "Hide footer" toggles render only for `hasUrl` nodes (page / hidden) — a submenu renders no standalone page, so the flags would be inert there.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

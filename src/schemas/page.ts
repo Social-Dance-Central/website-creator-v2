@@ -83,19 +83,25 @@ export const pageSchema = z.object({
   main_cta_label: z.string().optional(),
   main_cta_target: z.string().optional(),
   main_cta_type: z.string().optional(),
+  // Per-button visual style (solid/outline/secondary/gradient). Unset → falls
+  // back to the global button_style.
+  main_cta_style: z.string().optional(),
 
   // Secondary hero CTA (optional second button)
   secondary_cta_label: z.string().optional(),
   secondary_cta_target: z.string().optional(),
   secondary_cta_type: z.string().optional(),
+  secondary_cta_style: z.string().optional(),
   // Additional hero CTAs (optional 3rd + 4th buttons). Same shape as the pair
   // above; the hero supports up to 4 buttons total.
   cta3_label: z.string().optional(),
   cta3_target: z.string().optional(),
   cta3_type: z.string().optional(),
+  cta3_style: z.string().optional(),
   cta4_label: z.string().optional(),
   cta4_target: z.string().optional(),
   cta4_type: z.string().optional(),
+  cta4_style: z.string().optional(),
   // Hero buttons visibility (defaults to shown when absent)
   show_hero_buttons: z.boolean().optional(),
 
@@ -191,6 +197,9 @@ export const pageSchema = z.object({
   translations: z.record(translationSchema).optional(),
   default_language: z.string().optional(),
   enabled_languages: z.array(z.string()).optional(),
+  // Master on/off for the public language picker. Defaults to disabled (opt-in per page);
+  // read sites use the `=== true` convention. Gates every switcher render slot.
+  enable_language_picker: z.boolean().optional(),
   language_switcher_position: z.string().optional(),
   language_switcher_style: z.string().optional(),
   language_switcher_text_color: z.string().optional(),

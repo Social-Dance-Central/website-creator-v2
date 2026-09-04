@@ -6,7 +6,7 @@
   "path": "src/pages/SectionPage.tsx",
   "purpose": "Render a sub-page rooted at a single section (by page_slug), composing child sections, nav, CTAs, footer, and i18n.",
   "confidence": "verified",
-  "reviewed_hash": "3cd5176a2e19",
+  "reviewed_hash": "96a3d64ffef6",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "title alignment helper",
@@ -29,7 +29,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/SectionPage.tsx" language="tsx" loc="526" blast_radius="medium" current_hash="3cd5176a2e19" review_status="verified">
+<file_context path="src/pages/SectionPage.tsx" language="tsx" loc="539" blast_radius="medium" current_hash="96a3d64ffef6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -44,8 +44,8 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getAlignmentClasses (line 37) — title alignment helper [verified]
-- [fn] SectionPage (line 55) — default export section sub-page renderer [verified]
+- [fn] getAlignmentClasses (line 36) — title alignment helper [verified]
+- [fn] SectionPage (line 54) — default export section sub-page renderer [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -57,8 +57,8 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 - -> src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - -> src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - -> src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
-- -> src/components/public/FloatingLanguageSwitcher.tsx::FloatingLanguageSwitcher (calls, medium)
 - -> src/components/public/FooterSection.tsx::FooterSection (calls, medium)
+- -> src/components/public/navigation/language-switcher-slots.tsx::buildLanguageSwitcherSlots (calls, medium)
 - -> src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx (calls, medium)
 - -> src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
@@ -87,11 +87,11 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 - -> src/components/public/CookieBanner.tsx (imports, medium)
 - -> src/components/public/CookieConsent.tsx (imports, medium)
 - -> src/components/public/FloatingCTA.tsx (imports, medium)
-- -> src/components/public/FloatingLanguageSwitcher.tsx (imports, medium)
 - -> src/components/public/FooterSection.tsx (imports, medium)
-- -> src/components/public/navigation/LanguageSwitcher.tsx (imports, medium)
+- -> src/components/public/navigation/language-switcher-slots.tsx (imports, medium)
 - -> src/components/public/navigation/NavigationHeader.tsx (imports, medium)
-- …and 24 more — query the graph parts for the full list
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
+- …and 23 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -116,6 +116,7 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 - Page resolution queries `sections` on `design->>page_slug` JSONB filter then hydrates via `fetchPage` RPC — not a raw pages_v2 select. This is the only correct way to resolve a sub-page URL to its owning page.
 - `buildThemeVars` must be kept in sync with PublicLanding and SectionPagePreview so CSS variable names don't diverge across the three renderers.
 - In preview mode (`isPreview=true`), a missing section shows an inline message instead of the full NotFound page — do not collapse this distinction.
+- Per-page `hide_nav` / `hide_footer` (campaign landings) are read from the `metadata` page-node anchor's `content` bag (`mainSection.content`) and only honored when the anchor is a metadata node (`anchorIsMetadata`); they gate the `<NavigationHeader>` / `<FooterSection>` render. Mirror any change in SectionPagePreview.tsx. PublicLanding.tsx is intentionally EXEMPT: the Main/home page is a virtual node with no metadata section, so these flags do not apply there.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

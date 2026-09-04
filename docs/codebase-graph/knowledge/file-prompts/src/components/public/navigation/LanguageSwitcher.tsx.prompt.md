@@ -30,7 +30,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/LanguageSwitcher.tsx" language="tsx" loc="202" blast_radius="high" current_hash="ee3808459918" review_status="verified">
+<file_context path="src/components/public/navigation/LanguageSwitcher.tsx" language="tsx" loc="202" blast_radius="medium" current_hash="ee3808459918" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -62,12 +62,12 @@ Compact mode cycles through enabledLanguages by index on each click (no dropdown
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/LanguageSwitcherAppearance.tsx::LanguageSwitcherAppearance (calls, medium)
+- <- src/components/public/navigation/language-switcher-slots.tsx::buildLanguageSwitcherSlots (calls, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
 - <- src/components/editor/panels/LanguageSwitcherAppearance.tsx (imports, medium)
 - <- src/components/public/FloatingLanguageSwitcher.tsx (imports, medium)
+- <- src/components/public/navigation/language-switcher-slots.tsx (imports, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx (imports, medium)
-- <- src/components/public/PublicLanding.tsx (imports, medium)
-- <- src/pages/SectionPage.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
