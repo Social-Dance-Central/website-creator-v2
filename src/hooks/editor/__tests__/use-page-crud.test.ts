@@ -214,6 +214,31 @@ describe("usePageCrud.loadPageById", () => {
     expect(store.getState().page).toBeNull();
   });
 
+  it("resets the undo history when a new page is loaded", async () => {
+    // Simulate an admin who has edited page A: the temporal stack has snapshots.
+    const store = createEditorStore();
+    store.getState().setPage(createTestPage());
+    store.getState().updatePage({ title: "Edited A" });
+    expect(store.temporal.getState().pastStates.length).toBeGreaterThan(0);
+
+    // Switching to page B must start a fresh baseline — no stale snapshots that
+    // "go back" could pop to revert into the previous page.
+    vi.mocked(fetchPage).mockResolvedValue({
+      ...createTestPage(),
+      id: "page-b",
+    } as unknown as Page);
+
+    const { result } = renderHook(() => usePageCrud(store));
+
+    await act(async () => {
+      await result.current.loadPageById("page-b");
+    });
+
+    expect(store.temporal.getState().pastStates).toHaveLength(0);
+    expect(store.temporal.getState().futureStates).toHaveLength(0);
+    expect(store.getState().page?.id).toBe("page-b");
+  });
+
   it("sets isLoading to true during fetch and false after", async () => {
     let resolve: (p: ReturnType<typeof createTestPage>) => void;
     vi.mocked(fetchPage).mockReturnValue(

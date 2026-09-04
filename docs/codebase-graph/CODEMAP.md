@@ -657,7 +657,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - use-before-unload.ts — 29 LOC — useBeforeUnload
 - use-export.ts — 158 LOC — UseExportResult, useExport
 - use-keyboard-shortcuts.ts — 53 LOC — UseKeyboardShortcutsOptions, useKeyboardShortcuts
-- use-page-crud.ts — 146 LOC — UsePageCrudResult, usePageCrud
+- use-page-crud.ts — 160 LOC — UsePageCrudResult, usePageCrud
 
 ### src/hooks/editor/__tests__/
 
@@ -667,7 +667,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - use-before-unload.test.ts 🧪 — 119 LOC — (no exports)
 - use-export.test.ts 🧪 — 214 LOC — (no exports)
 - use-keyboard-shortcuts.test.ts 🧪 — 136 LOC — (no exports)
-- use-page-crud.test.ts 🧪 — 298 LOC — (no exports)
+- use-page-crud.test.ts 🧪 — 323 LOC — (no exports)
 
 ### src/hooks/public/
 
