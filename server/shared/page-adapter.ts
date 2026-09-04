@@ -348,6 +348,8 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     card_effect_style: settingsJsonb["card_effect_style"] as string | undefined,
     gradient_direction: settingsJsonb["gradient_direction"] as string | undefined,
     button_style: settingsJsonb["button_style"] as string | undefined,
+    button_animation_type: settingsJsonb["button_animation_type"] as string | undefined,
+    button_animation_default: settingsJsonb["button_animation_default"] as string | undefined,
     button_gradient_start: settingsJsonb["button_gradient_start"] as string | undefined,
     button_gradient_end: settingsJsonb["button_gradient_end"] as string | undefined,
 

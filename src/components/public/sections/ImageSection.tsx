@@ -1,3 +1,4 @@
+import type { Section } from "@/types";
 import { decodeEntities } from "@/lib/public/decode-entities";
 import { useCtaAnchorProps } from "@/lib/public/cta-link";
 
@@ -7,11 +8,13 @@ interface ImageSectionProps {
   altText?: string;
   linkType?: string;
   linkTarget?: string;
+  /** All sections — needed so a section/page target resolves to the right route. */
+  sections?: Section[];
 }
 
-export default function ImageSection({ image, caption, altText, linkType, linkTarget }: ImageSectionProps) {
+export default function ImageSection({ image, caption, altText, linkType, linkTarget, sections }: ImageSectionProps) {
   // Real anchor (scroll / external / internal); editor preview intercepts the click.
-  const anchor = useCtaAnchorProps(linkType, linkTarget);
+  const anchor = useCtaAnchorProps(linkType, linkTarget, sections);
 
   if (!image) {
     return (

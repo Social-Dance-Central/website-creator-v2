@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/push-to-github.ts",
   "purpose": "Handle the push-to-github pg-boss job: acquire a GitHub App installation token, resolve the owner, delegate file push to github-push service, and update export_jobs status to done or failed.",
   "confidence": "verified",
-  "reviewed_hash": "6ca1da775632",
+  "reviewed_hash": "413c6e17aaee",
   "symbols": {
     "handlePushToGitHub": {
       "purpose": "pg-boss job handler: sets status→pushing, calls pushToGitHub, sets status→done with commitUrl/sha/fileCount or status→failed then rethrows",
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/push-to-github.ts" language="ts" loc="69" blast_radius="high" current_hash="6ca1da775632" review_status="verified">
+<file_context path="server/worker/jobs/push-to-github.ts" language="ts" loc="88" blast_radius="high" current_hash="413c6e17aaee" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -38,7 +38,7 @@ Handle the push-to-github pg-boss job: acquire a GitHub App installation token, 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] handlePushToGitHub (line 7, exported) — pg-boss job handler: sets status→pushing, calls pushToGitHub, sets status→done with commitUrl/sha/fileCount or status→failed then rethrows [verified]
+- [fn] handlePushToGitHub (line 9, exported) — pg-boss job handler: sets status→pushing, calls pushToGitHub, sets status→done with commitUrl/sha/fileCount or status→failed then rethrows [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -48,10 +48,13 @@ Handle the push-to-github pg-boss job: acquire a GitHub App installation token, 
 - -> server/shared/github-auth.ts::getInstallationOwner (calls, medium)
 - -> server/worker/services/github-push.ts::pushToGitHub (calls, medium)
 - -> server/worker/services/job-status.ts::updateJobStatus (calls, medium)
+- -> server/worker/services/local-fs-sink.ts::getLocalSinkDir (calls, medium)
+- -> server/worker/services/local-fs-sink.ts::writeExportFilesToLocalDir (calls, medium)
 - -> server/shared/github-auth.ts (imports, medium)
 - -> server/worker/config/env.ts (imports, medium)
 - -> server/worker/services/github-push.ts (imports, medium)
 - -> server/worker/services/job-status.ts (imports, medium)
+- -> server/worker/services/local-fs-sink.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

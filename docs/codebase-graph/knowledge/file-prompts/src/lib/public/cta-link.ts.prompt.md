@@ -6,7 +6,7 @@
   "path": "src/lib/public/cta-link.ts",
   "purpose": "Resolve CTA/nav action types and targets into real <a href> anchor props, intercepting clicks in the editor preview.",
   "confidence": "verified",
-  "reviewed_hash": "ab58730ced16",
+  "reviewed_hash": "50bba4dba6c5",
   "symbols": {
     "buildCtaAnchorProps": {
       "purpose": "Pure function building spreadable <a> props; intercepts scroll/internal-page clicks inside the editor preview.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/cta-link.ts" language="ts" loc="187" blast_radius="high" current_hash="ab58730ced16" review_status="verified">
+<file_context path="src/lib/public/cta-link.ts" language="ts" loc="187" blast_radius="high" current_hash="50bba4dba6c5" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -71,6 +71,7 @@ Resolve CTA/nav action types and targets into real <a href> anchor props, interc
 - -> src/lib/google-tags.ts::trackGoogleEvent (calls, medium)
 - -> src/lib/meta-pixel.ts::trackMetaPixelEvent (calls, medium)
 - -> src/lib/public/section-navigation.ts::goToSection (calls, medium)
+- -> src/lib/public/section-navigation.ts::sectionHref (calls, medium)
 - -> src/lib/public/url-utils.ts::internalPathSlug (calls, medium)
 - -> src/lib/public/url-utils.ts::normalizeUrl (calls, medium)
 - -> src/components/public/PreviewDocumentContext.tsx (imports, medium)

@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionPagePreview.tsx",
   "purpose": "Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "fc298d38d98b",
+  "reviewed_hash": "fcee558bb627",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "verified",
@@ -33,7 +33,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" loc="513" blast_radius="medium" current_hash="fc298d38d98b" review_status="verified">
+<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" loc="547" blast_radius="medium" current_hash="fcee558bb627" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -46,9 +46,9 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getAlignmentClasses (line 38) — verified [verified]
-- [fn] renderSectionContent (line 66) — verified [verified]
-- [fn] SectionPagePreview (line 90, exported) — verified [verified]
+- [fn] getAlignmentClasses (line 40) — verified [verified]
+- [fn] renderSectionContent (line 68) — verified [verified]
+- [fn] SectionPagePreview (line 92, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -70,6 +70,7 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 - -> src/components/shared/RichTextContent.tsx::RichTextContent (calls, medium)
 - -> src/components/shared/SafeHtml.tsx::SafeHtml (calls, medium)
 - -> src/hooks/public/use-cta-handlers.ts::useCTAHandlers (calls, medium)
+- -> src/hooks/public/use-document-head.ts::useDocumentHead (calls, medium)
 - -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
 - -> src/hooks/public/use-public-language.ts::usePublicLanguage (calls, medium)
 - -> src/hooks/public/use-public-styles.ts::usePublicStyles (calls, medium)
@@ -79,6 +80,7 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 - -> src/lib/public/pricing-layout.ts::pricingCardMaxWidthClass (calls, medium)
 - -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
+- -> src/lib/public/subpage-head.ts::subPageHeadFields (calls, medium)
 - -> src/lib/public/title-heading.ts::getTitleSizeClasses (calls, medium)
 - -> src/lib/section-layout-matrix.ts::getCardGridColumns (calls, medium)
 - -> src/lib/section-layout-matrix.ts::getCardSpan (calls, medium)
@@ -92,9 +94,7 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 - -> src/components/public/FooterSection.tsx (imports, medium)
 - -> src/components/public/navigation/language-switcher-slots.tsx (imports, medium)
 - -> src/components/public/navigation/NavigationHeader.tsx (imports, medium)
-- -> src/components/public/PreviewNavContext.tsx (imports, medium)
-- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
-- …and 19 more — query the graph parts for the full list
+- …and 23 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -122,6 +122,7 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 - `buildThemeVars` (line 343) emits the same CSS custom properties as `PublicLanding`. Both must be kept in sync with the same `buildThemeVars` call signature.
 - `PreviewNavProvider` is wrapped with `value={onPreviewNavigate ?? null}` (no `isPreview` guard), unlike `PublicLanding` which passes `isPreview ? onPreviewNavigate : null`. This means sub-page preview nav is always wired if the prop is provided.
 - `PublicLanguageProvider` is wired at the root, feeding `usePublicLanguageCode()` for UI-chrome translation (e.g. pricing "Most Popular" badge, period labels) in all descendant section components.
+- Sets the sub-page's SEO <head> via `useDocumentHead` using `subPageHeadFields(page, mainSection)` (`page` is already language-resolved). This is the ONLY place the exported/published sub-page head is set — the exported `SectionPage` scaffold just renders this component. Guarded with `enabled: !isPreview` so it never mutates the editor's own document (preview renders via createPortal into an iframe, so `document` is the parent editor doc). The live `/:slug` route (`src/pages/SectionPage.tsx`) mirrors the same precedence via the shared helper.
 - Per-page `hide_nav` / `hide_footer` (campaign landings) come from the `metadata` anchor's `content` bag (`mainSection.content`), honored only when `anchorIsMetadata`; they gate the `<NavigationHeader>` / `<FooterSection>` render. Must mirror `src/pages/SectionPage.tsx`. PublicLanding is exempt (Main is a virtual node with no metadata section).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

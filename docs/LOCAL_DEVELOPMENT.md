@@ -117,6 +117,36 @@ GitHub push and Cloudflare R2 media steps need extra secrets (`GITHUB_APP_*`,
 `R2_*`) and are **not** required for editor/auth/page work — see
 [publish-export-pipeline.md](publish-export-pipeline.md).
 
+### End-to-end publish with a local mock of R2 + GitHub
+
+To exercise the **whole** pipeline (web → `export_jobs` → pg-boss → worker →
+generate-export → push-to-github) without any cloud credentials, set
+`EXPORT_LOCAL_DIR`. When set, the worker **mocks both sinks on the filesystem**:
+the generated site is written to `<dir>/<jobId>/site/` (instead of R2) and the
+"GitHub push" is written to `<dir>/<jobId>/github/<repo>/` (instead of the GitHub
+API). Convenience script:
+
+```bash
+npm run dev:worker:local     # loads .env, defaults EXPORT_LOCAL_DIR=./local-exports
+```
+
+Then trigger an export for a page you own. The **Publish** button saves first, so
+if local save is unavailable, POST directly (the seeded demo page works):
+
+```bash
+# From the browser console while signed in (uses your session):
+await fetch("/api/v1/exports", {
+  method: "POST",
+  headers: { "Content-Type": "application/json",
+             Authorization: `Bearer ${(await window.supabase?.auth.getSession()).data.session.access_token}` },
+  body: JSON.stringify({ pageId: "<PAGE_ID>", targetRepo: "local/mock-repo" }),
+}).then(r => r.json())
+```
+
+Inspect the result under `./local-exports/<jobId>/` (`site/index.html`,
+`site/public/sitemap.xml`, and `github/local_mock-repo/…`). `target_repo` may be any
+string in local mode — no real repo is touched. `local-exports/` is git-ignored.
+
 ## Useful commands
 
 | Command | Purpose |

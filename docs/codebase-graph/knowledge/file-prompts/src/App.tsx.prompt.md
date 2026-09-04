@@ -6,7 +6,7 @@
   "path": "src/App.tsx",
   "purpose": "Define the editor app's root React component: wraps all routes in QueryClientProvider + BrowserRouter and mounts Toaster.",
   "confidence": "verified",
-  "reviewed_hash": "0a78d37729e8",
+  "reviewed_hash": "866bc8ac8f4d",
   "symbols": {
     "App": {
       "purpose": "Root component: sets up QueryClient, BrowserRouter, Toaster, and all editor/public routes including DEV-only /dev/editor.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/App.tsx" language="tsx" loc="43" blast_radius="medium" current_hash="0a78d37729e8" review_status="verified">
+<file_context path="src/App.tsx" language="tsx" loc="45" blast_radius="medium" current_hash="866bc8ac8f4d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,12 +31,13 @@ Define the editor app's root React component: wraps all routes in QueryClientPro
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] App (line 17) — Root component: sets up QueryClient, BrowserRouter, Toaster, and all editor/public routes including DEV-only /dev/editor. [verified]
+- [fn] App (line 18) — Root component: sets up QueryClient, BrowserRouter, Toaster, and all editor/public routes including DEV-only /dev/editor. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/ScrollManager.tsx::ScrollManager (calls, medium)
 - -> src/pages/AuthCallback.tsx::AuthCallback (calls, medium)
 - -> src/pages/Blog.tsx::Blog (calls, medium)
 - -> src/pages/BlogPost.tsx::BlogPost (calls, medium)
@@ -47,6 +48,7 @@ Define the editor app's root React component: wraps all routes in QueryClientPro
 - -> src/pages/PagePreview.tsx::PagePreview (calls, medium)
 - -> src/pages/SectionPage.tsx::SectionPage (calls, medium)
 - -> src/pages/SignIn.tsx::SignIn (calls, medium)
+- -> src/components/public/ScrollManager.tsx (imports, medium)
 - -> src/pages/AuthCallback.tsx (imports, medium)
 - -> src/pages/Blog.tsx (imports, medium)
 - -> src/pages/BlogPost.tsx (imports, medium)

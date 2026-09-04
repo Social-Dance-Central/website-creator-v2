@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/generate-export.ts",
   "purpose": "Orchestrate the full export pipeline for a page: fetch page data via service-role RPC, generate a Vite webapp, upload files to R2, zip them, and optionally chain a push-to-github job.",
   "confidence": "verified",
-  "reviewed_hash": "b29bbd84217e",
+  "reviewed_hash": "8bf870bda5b2",
   "symbols": {
     "getR2PublicUrl": {
       "purpose": "Resolve the public base URL for R2 download links (R2_MEDIA_BUCKET_PUBLIC_URL → R2_PUBLIC_URL → SDC default)",
@@ -62,7 +62,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-export.ts" language="ts" loc="350" blast_radius="high" current_hash="b29bbd84217e" review_status="verified">
+<file_context path="server/worker/jobs/generate-export.ts" language="ts" loc="363" blast_radius="high" current_hash="8bf870bda5b2" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -75,13 +75,13 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getSupabaseServiceClient (line 15) — Return a Supabase service-role client from env; throws if not configured [verified]
-- [fn] isR2Available (line 24) — Return true when R2_ENDPOINT, R2_ACCESS_KEY, and R2_SECRET_KEY are all set [verified]
-- [fn] getR2PublicUrl (line 33) — Resolve the public base URL for R2 download links (R2_MEDIA_BUCKET_PUBLIC_URL → R2_PUBLIC_URL → SDC default) [verified]
-- [fn] uploadFileToR2 (line 47) — Stream a single InMemoryFile to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
-- [fn] uploadDiskFileToR2 (line 101) — Read a DiskFile from disk and PUT it to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
-- [fn] toExportFiles (line 149) — Convert InMemoryFile[] + DiskFile[] to ExportFile[] (base64-encodes media from disk) for the GitHub push job [verified]
-- [fn] handleGenerateExport (line 167, exported) — pg-boss job handler: queued → generating → generated (→ push-to-github if targetRepo set) or failed [verified]
+- [fn] getSupabaseServiceClient (line 16) — Return a Supabase service-role client from env; throws if not configured [verified]
+- [fn] isR2Available (line 25) — Return true when R2_ENDPOINT, R2_ACCESS_KEY, and R2_SECRET_KEY are all set [verified]
+- [fn] getR2PublicUrl (line 34) — Resolve the public base URL for R2 download links (R2_MEDIA_BUCKET_PUBLIC_URL → R2_PUBLIC_URL → SDC default) [verified]
+- [fn] uploadFileToR2 (line 48) — Stream a single InMemoryFile to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
+- [fn] uploadDiskFileToR2 (line 102) — Read a DiskFile from disk and PUT it to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
+- [fn] toExportFiles (line 150) — Convert InMemoryFile[] + DiskFile[] to ExportFile[] (base64-encodes media from disk) for the GitHub push job [verified]
+- [fn] handleGenerateExport (line 168, exported) — pg-boss job handler: queued → generating → generated (→ push-to-github if targetRepo set) or failed [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -90,6 +90,8 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 - -> server/shared/page-adapter.ts::rpcResponseToAppPage (calls, high)
 - -> server/worker/index.ts::job:push-to-github (calls, high)
 - -> server/worker/services/job-status.ts::updateJobStatus (calls, medium)
+- -> server/worker/services/local-fs-sink.ts::getLocalSinkDir (calls, medium)
+- -> server/worker/services/local-fs-sink.ts::writeGeneratedFilesToLocalDir (calls, medium)
 - -> server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
 - -> server/worker/services/zip-generator.ts (calls, medium) — createZipFromFiles produces site.zip at exports/{jobId}/site.zip in R2; download URL stored in manifest.downloadUrl
 - -> server/worker/services/zip-generator.ts::createZipFromFiles (calls, medium)
@@ -98,6 +100,7 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 - -> server/worker/config/env.ts (imports, medium)
 - -> server/worker/services/github-push.ts (imports, medium)
 - -> server/worker/services/job-status.ts (imports, medium)
+- -> server/worker/services/local-fs-sink.ts (imports, medium)
 - -> server/worker/services/webapp-generator.ts (imports, medium)
 - -> server/worker/services/zip-generator.ts (imports, medium)
 <!-- AUTO:END depends_on -->

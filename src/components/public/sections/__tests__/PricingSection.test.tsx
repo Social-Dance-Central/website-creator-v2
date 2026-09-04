@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { cloneElement, type ReactElement } from "react";
+import { cloneElement, type ReactElement, type ComponentType } from "react";
 import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import PricingSection from "../PricingSection";
+import PricingSectionImpl from "../PricingSection";
 import { PublicLanguageProvider } from "@/components/public/PublicLanguageContext";
 import type { EffectiveColors, StyleSettings } from "@/types";
 
@@ -23,6 +23,12 @@ const STYLE_SETTINGS = {
 
 const STYLE_PROPS = { styleSettings: STYLE_SETTINGS, effectiveColors: EFFECTIVE_COLORS };
 
+// `styleSettings` / `effectiveColors` are required on the real component, but the
+// tests inject them centrally via withStyle() (cloneElement) so individual call
+// sites stay clean. Alias to a permissive component type so those props needn't
+// be repeated on every literal; runtime still receives them.
+const PricingSection = PricingSectionImpl as unknown as ComponentType<Record<string, unknown>>;
+
 function withStyle(ui: ReactElement) {
   // cloneElement's props win only for the injected keys; tiers/columns on `ui`
   // are preserved (no key overlap).
@@ -40,6 +46,32 @@ function wrapLang(ui: ReactElement, lang: string) {
     </MemoryRouter>,
   );
 }
+
+// ---------------------------------------------------------------------------
+// Effect cohesion: the tier CTA honors the global button animation (glow)
+// ---------------------------------------------------------------------------
+describe("PricingSection — button effect cohesion", () => {
+  it("applies the CTA animation class to the tier button when configured", () => {
+    const animatedSettings = {
+      gradientDirection: "diagonal",
+      buttonStyle: "solid",
+      animationStyle: "enabled",
+      animationSpeed: "normal",
+      buttonAnimationType: "pulse-glow",
+      buttonAnimationDefault: true,
+    } as unknown as StyleSettings;
+    const { getByRole } = render(
+      <MemoryRouter>
+        <PricingSection
+          tiers={[{ name: "Pro", ctaLabel: "Go", ctaTarget: "https://x.com" }]}
+          styleSettings={animatedSettings}
+          effectiveColors={EFFECTIVE_COLORS}
+        />
+      </MemoryRouter>,
+    );
+    expect(getByRole("link", { name: /Go/i }).className).toContain("animate-pulse-glow");
+  });
+});
 
 // ---------------------------------------------------------------------------
 // Empty state

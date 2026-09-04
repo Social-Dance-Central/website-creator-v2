@@ -16,6 +16,8 @@ import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import { usePublicLanguage } from "@/hooks/public/use-public-language";
+import { useDocumentHead } from "@/hooks/public/use-document-head";
+import { subPageHeadFields } from "@/lib/public/subpage-head";
 import { buildLanguageSwitcherSlots } from "./navigation/language-switcher-slots";
 import { SectionWrapper } from "./SectionWrapper";
 import { SectionRenderer } from "./sections/SectionRenderer";
@@ -191,6 +193,38 @@ export function SectionPagePreview({
       )
       .sort((a, b) => a.sort_order - b.sort_order);
   }, [sections, mainSection]);
+
+  // Per-sub-page SEO <head>. This is what gives each exported sub-page its own
+  // title / description (the exported SPA renders this component, which is the only
+  // place a sub-page's head is set). `page` is already language-resolved, so its
+  // sections carry translation-merged content. Runs inside the preview iframe's own
+  // document in the editor, and against the page document on the published site.
+  const headFields = subPageHeadFields(page ?? ({} as Page), mainSection);
+  useDocumentHead({
+    // In the editor, this renders via createPortal into the preview iframe, so the
+    // hook's `document` is the parent editor doc — never mutate it there. Only the
+    // published site (isPreview=false) sets the real <head>.
+    enabled: !isPreview,
+    title: headFields.title,
+    description: headFields.description,
+    favicon: page?.favicon,
+    ogTitle: headFields.ogTitle,
+    ogDescription: headFields.ogDescription,
+    ogImage: page?.seo_image,
+    ogImageAlt: page?.og_image_alt,
+    canonicalUrl: page?.canonical_url
+      ? `${(page.canonical_url ?? "").replace(/\/+$/, "")}/${slug}`
+      : undefined,
+    robotsIndex: page?.robots_index,
+    robotsFollow: page?.robots_follow,
+    twitterCardType: page?.twitter_card_type,
+    enabledLanguages,
+    defaultLanguage: rawPage?.default_language || "en",
+    currentLanguage,
+    fontHeading: styleSettings.fontHeading,
+    fontBody: styleSettings.fontBody,
+    themeColor: toCSS(colors.background),
+  });
 
   const renderWrappedSection = useCallback(
     (section: Section, resolvedPage: Page, collapseTop = false) => {

@@ -14,8 +14,9 @@ interface CtaButtonViewProps {
    *  than resolved via a hook — so this component is safe inside a `.map()`. */
   anchor: CtaAnchorProps | null;
   getButtonStyle: (styleOverride?: string) => React.CSSProperties;
-  /** Optional animation-class helpers (list surfaces may not animate per item). */
-  getCtaAnimationClass?: () => string;
+  /** Optional animation-class helpers. `getCtaAnimationClass` receives the
+   *  per-button animate override (`config.animate`) so Off/Default/On resolves. */
+  getCtaAnimationClass?: (animateOverride?: string) => string;
   getAnimationSpeedClass?: () => string;
   size?: "default" | "lg";
   /** Extra classes for the look (hero vs. button section differ). */
@@ -60,7 +61,7 @@ export function CtaButtonView({
       size={size}
       variant={variant}
       render={anchor ? <a {...anchor} /> : undefined}
-      className={cn(getCtaAnimationClass?.(), getAnimationSpeedClass?.(), className)}
+      className={cn(getCtaAnimationClass?.(config.animate), getAnimationSpeedClass?.(), className)}
       style={inlineStyle}
     >
       <RichButtonLabel label={config.label || fallbackLabel} />
@@ -71,7 +72,7 @@ export function CtaButtonView({
 interface CtaButtonProps extends Omit<CtaButtonViewProps, "anchor" | "getCtaAnimationClass" | "getAnimationSpeedClass"> {
   /** All sections — only needed to detect page-mode scroll targets. */
   sections?: Section[];
-  getCtaAnimationClass: () => string;
+  getCtaAnimationClass: (animateOverride?: string) => string;
   getAnimationSpeedClass: () => string;
 }
 

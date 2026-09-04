@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/__tests__/ButtonEffectsEditor.test.tsx",
   "purpose": "",
   "confidence": "heuristic",
-  "reviewed_hash": "cbde33489718",
+  "reviewed_hash": "a0d666723bc9",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/ButtonEffectsEditor.test.tsx" language="tsx" loc="132" blast_radius="low" current_hash="cbde33489718" review_status="verified" template="light">
+<file_context path="src/components/editor/panels/__tests__/ButtonEffectsEditor.test.tsx" language="tsx" loc="180" blast_radius="low" current_hash="a0d666723bc9" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

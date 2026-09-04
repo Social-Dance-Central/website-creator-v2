@@ -618,9 +618,11 @@ export function generateSitemapXml(
 
   urls.push({ loc: domain || "/", priority: "1.0" });
 
-  const childPages = (pageData.child_pages ?? []) as Array<{ slug: string }>;
+  const childPages = (pageData.child_pages ?? []) as Array<{ slug: string; noindex?: boolean }>;
   for (const child of childPages) {
-    if (child.slug) {
+    // Skip pages opted out of indexing (campaign/ads landings) — a noindexed page
+    // must not be advertised to crawlers via the sitemap.
+    if (child.slug && child.noindex !== true) {
       const loc = domain ? `${domain}/${child.slug}` : `/${child.slug}`;
       urls.push({ loc, priority: "0.8" });
     }
@@ -742,12 +744,13 @@ function toStr(val: unknown, fallback = ""): string {
 }
 
 function generateCrawlerFallback(pageData: Record<string, unknown>): string {
-  const childPages = (pageData.child_pages ?? []) as Array<{ slug: string; label: string }>;
+  const childPages = (pageData.child_pages ?? []) as Array<{ slug: string; label: string; noindex?: boolean }>;
   const title = escapeHtml(toStr(pageData.title));
   const tagline = pageData.tagline ? escapeHtml(toStr(pageData.tagline)) : "";
   const businessName = pageData.business_name ? escapeHtml(toStr(pageData.business_name)) : "";
 
   const navLinks = childPages
+    .filter((p) => p.noindex !== true)
     .slice(0, 10)
     .map((p) => `<a href="/${escapeHtml(p.slug)}">${escapeHtml(p.label || p.slug)}</a>`)
     .join(" | ");
@@ -868,6 +871,7 @@ import { Toaster } from "sonner";
 import Index from "@/pages/Index";
 import SectionPage from "@/pages/SectionPage";
 import NotFound from "@/pages/NotFound";
+import { ScrollManager } from "@/components/public/ScrollManager";
 ${hasBlog ? 'import Blog from "@/pages/Blog";\nimport BlogPost from "@/pages/BlogPost";' : ""}
 
 class ErrorBoundary extends React.Component<
@@ -928,6 +932,7 @@ function App() {
   return (
     <ErrorBoundary>
       <BrowserRouter>
+        <ScrollManager />
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/:slug" element={<SectionPage />} />

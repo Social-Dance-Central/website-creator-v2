@@ -207,3 +207,51 @@ describe("SectionPagePreview — isPreview mode", () => {
     expect(getAllByRole("link").length).toBeGreaterThan(0);
   });
 });
+
+// ---------------------------------------------------------------------------
+// Tests — per-sub-page SEO <head> (published site)
+// ---------------------------------------------------------------------------
+describe("SectionPagePreview — per-sub-page SEO head", () => {
+  it("uses the page-node's own seo_title / seo_description for the document head", () => {
+    const seoMain = makeSection({
+      id: "gallery",
+      label: "Gallery",
+      navigation_mode: "page",
+      page_slug: "gallery",
+      sort_order: 0,
+      content: {
+        seo_title: "Our Photo Gallery — Colombo",
+        seo_description: "Browse highlights from our events in Colombo.",
+      },
+    });
+    const page = { ...MINIMAL_PAGE, sections: [seoMain] } as unknown as Page;
+    wrap(<SectionPagePreview page={page} slug="gallery" />);
+
+    expect(document.title).toBe("Our Photo Gallery — Colombo");
+    expect(
+      document.querySelector("meta[name='description']")?.getAttribute("content"),
+    ).toBe("Browse highlights from our events in Colombo.");
+  });
+
+  it("falls back to '<label> | <site title>' when no per-page SEO is set", () => {
+    wrap(<SectionPagePreview page={MINIMAL_PAGE} slug="gallery" />);
+    expect(document.title).toBe("Gallery | My Event");
+  });
+
+  it("does NOT touch the document head in preview mode (isPreview=true)", () => {
+    document.title = "Editor Shell";
+    const seoMain = makeSection({
+      id: "gallery",
+      label: "Gallery",
+      navigation_mode: "page",
+      page_slug: "gallery",
+      sort_order: 0,
+      content: { seo_title: "Should Not Apply In Preview" },
+    });
+    const page = { ...MINIMAL_PAGE, sections: [seoMain] } as unknown as Page;
+    wrap(
+      <SectionPagePreview page={page} slug="gallery" isPreview={true} onPreviewNavigate={vi.fn()} />,
+    );
+    expect(document.title).toBe("Editor Shell");
+  });
+});

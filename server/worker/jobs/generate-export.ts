@@ -6,6 +6,7 @@ import { env } from "../config/env.js";
 import { updateJobStatus } from "../services/job-status.js";
 import { generateWebapp } from "../services/webapp-generator.js";
 import { createZipFromFiles } from "../services/zip-generator.js";
+import { getLocalSinkDir, writeGeneratedFilesToLocalDir } from "../services/local-fs-sink.js";
 import { rpcResponseToAppPage, type RpcFullPage } from "../../shared/page-adapter.js";
 import type { InMemoryFile, DiskFile } from "../../shared/types.js";
 import type { ExportFile } from "../services/github-push.js";
@@ -250,10 +251,21 @@ export async function handleGenerateExport(jobId: string): Promise<void> {
       `[generate-export] Generated ${result.files.length.toString()} files, ${result.mediaFiles.length.toString()} media files`,
     );
 
-    // 7. Stream files to R2 (or log as /tmp fallback)
+    // 7. Sink the generated files.
+    //    Precedence: local filesystem mock (EXPORT_LOCAL_DIR) → R2 → in-memory no-op.
     const uploadedKeys: string[] = [];
+    const localSinkDir = getLocalSinkDir();
+    let localSiteDir: string | undefined;
 
-    if (isR2Available()) {
+    if (localSinkDir) {
+      // Local sink: mock R2 by writing the whole site to disk for inspection.
+      localSiteDir = join(localSinkDir, jobId, "site");
+      const written = writeGeneratedFilesToLocalDir(localSiteDir, result.files, result.mediaFiles);
+      uploadedKeys.push(...result.files.map((f) => f.path));
+      console.log(
+        `[generate-export] LOCAL sink: wrote ${written.toString()} files to ${localSiteDir}`,
+      );
+    } else if (isR2Available()) {
       console.log(`[generate-export] Uploading ${result.files.length.toString()} files to R2...`);
 
       const BATCH_SIZE = 10;
@@ -319,6 +331,7 @@ export async function handleGenerateExport(jobId: string): Promise<void> {
       uploadedKeys,
       errors: result.errors ?? [],
       ...(downloadUrl ? { downloadUrl } : {}),
+      ...(localSiteDir ? { localSiteDir } : {}),
     };
 
     await updateJobStatus(jobId, "generated", { result: manifest });

@@ -6,7 +6,7 @@
   "path": "server/worker/services/__tests__/webapp-generator.test.ts",
   "purpose": "Verify sanitizeForExport prunes null keys recursively and extractChildPages filters page-mode sections correctly.",
   "confidence": "verified",
-  "reviewed_hash": "56361d745192",
+  "reviewed_hash": "7c2eab61aca4",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/__tests__/webapp-generator.test.ts" language="ts" loc="79" blast_radius="low" current_hash="56361d745192" review_status="verified" template="light">
+<file_context path="server/worker/services/__tests__/webapp-generator.test.ts" language="ts" loc="102" blast_radius="low" current_hash="7c2eab61aca4" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
