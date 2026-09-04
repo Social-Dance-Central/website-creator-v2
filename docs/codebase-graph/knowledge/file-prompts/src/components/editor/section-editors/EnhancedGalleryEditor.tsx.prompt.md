@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/EnhancedGalleryEditor.tsx",
   "purpose": "Render the editor panel for enhanced-gallery sections, managing image list and all display settings (layout, columns, gap, hover effect, roundness, captions, border, glow) via upload or URL.",
   "confidence": "verified",
-  "reviewed_hash": "bb8cdec243a8",
+  "reviewed_hash": "c2c7115b8b32",
   "symbols": {
     "EnhancedGalleryEditor": {
       "purpose": "Default-exported editor component for the enhanced-gallery section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/EnhancedGalleryEditor.tsx" language="tsx" loc="341" blast_radius="medium" current_hash="bb8cdec243a8" review_status="verified">
+<file_context path="src/components/editor/section-editors/EnhancedGalleryEditor.tsx" language="tsx" loc="355" blast_radius="medium" current_hash="c2c7115b8b32" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,8 @@ Render the editor panel for enhanced-gallery sections, managing image list and a
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] normalizeImages (line 28) — Coerces legacy string-URL array items into GalleryImage objects. [verified]
-- [fn] EnhancedGalleryEditor (line 35, exported) — Default-exported editor component for the enhanced-gallery section type. [verified]
+- [fn] normalizeImages (line 29) — Coerces legacy string-URL array items into GalleryImage objects. [verified]
+- [fn] EnhancedGalleryEditor (line 36, exported) — Default-exported editor component for the enhanced-gallery section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -46,6 +46,7 @@ Render the editor panel for enhanced-gallery sections, managing image list and a
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/label.tsx::Label (calls, medium)
+- -> src/components/ui/progress.tsx::Progress (calls, medium)
 - -> src/components/ui/select.tsx (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
@@ -58,6 +59,7 @@ Render the editor panel for enhanced-gallery sections, managing image list and a
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
+- -> src/components/ui/progress.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/components/ui/switch.tsx (imports, medium)
 - -> src/lib/logger.ts (imports, medium)
