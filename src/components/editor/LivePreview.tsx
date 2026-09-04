@@ -107,21 +107,25 @@ export function LivePreview({
   }, [activeSectionId]);
 
   // Switching the previewed page resets the preview scroll to the top (the hero),
-  // mirroring a real page load. Runs as a layout effect so it lands before any
-  // section-scroll a navigation may schedule (goToSection's rAF for a deep link, or
-  // the timed scroll below) — so an explicit section target still wins.
+  // mirroring a real page load. `behavior: "instant"` overrides the global
+  // `html { scroll-behavior: smooth }` so it snaps to the top instead of animating.
+  // Runs as a layout effect so it lands before any section-scroll a navigation may
+  // schedule (goToSection's rAF for a deep link) — so an explicit section target
+  // still wins.
   useLayoutEffect(() => {
-    iframeRef.current?.contentWindow?.scrollTo(0, 0);
+    iframeRef.current?.contentWindow?.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
   }, [previewSlug, previewBlogSlug]);
 
-  // Selecting a section in the editor moves the preview to it: scroll whenever the
-  // active section changes (or once the preview finishes switching pages). The delay
-  // lets a page navigation (previewSlug change) render before we look up the target.
+  // Selecting a section in the editor moves the preview to it. Keyed on the active
+  // section ONLY (not previewSlug) so a plain page navigation — going home, clicking
+  // a nav link — lands on the new page's top and stays there, instead of chasing
+  // the still-selected section. A cross-page selection changes activeSectionId too,
+  // so it still re-fires; the delay lets the new page render before we look it up.
   useEffect(() => {
     if (!activeSectionId) return;
     const t = setTimeout(scrollToSection, 160);
     return () => { clearTimeout(t); };
-  }, [activeSectionId, previewSlug, previewBlogSlug, scrollToSection]);
+  }, [activeSectionId, scrollToSection]);
 
   if (!page) {
     return (
