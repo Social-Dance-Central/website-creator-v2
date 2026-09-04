@@ -39,3 +39,13 @@ export function responsiveBgMediaCss(
   const layers = `${overlayGradient ? `${overlayGradient}, ` : ""}url(${mobileImage})`;
   return `@media (max-width: ${MOBILE_MAX}){${selector}{background-image:${layers} !important;}}`;
 }
+
+/**
+ * The black overlay `linear-gradient(...)` layer that `getBackgroundStyle` stacks
+ * ahead of an image background, for a given 0–100 overlay-darkness value. Mirrors
+ * that helper exactly so a mobile override matches the desktop overlay.
+ */
+export function blackOverlayGradient(overlayOpacity: number): string {
+  const alpha = String(overlayOpacity / 100);
+  return `linear-gradient(rgba(0, 0, 0, ${alpha}), rgba(0, 0, 0, ${alpha}))`;
+}

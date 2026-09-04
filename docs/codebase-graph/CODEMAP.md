@@ -760,7 +760,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageFlag.tsx — 29 LOC — LanguageFlag
 - languages.ts — 70 LOC — Language, SUPPORTED_LANGUAGES, getLanguageByCode
 - pricing-layout.ts — 37 LOC — pricingConfiguredColumns, pricingEffectiveColumns, pricingCardMaxWidthClass
-- responsive-image-css.ts — 42 LOC — MOBILE_MAX, responsiveBgMediaCss
+- responsive-image-css.ts — 52 LOC — MOBILE_MAX, responsiveBgMediaCss, blackOverlayGradient
 - rich-text.ts — 39 LOC — richTextHtml, toPlainText
 - section-navigation.ts — 151 LOC — SectionRoute, sectionRoute, sectionHref, goToSection
 - section-spacing.ts — 45 LOC — SpacingToNext, SpacingVariant, bottomPadClass, topPadClass
@@ -780,7 +780,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageFlag.test.tsx 🧪 — 66 LOC — (no exports)
 - languages.test.ts 🧪 — 68 LOC — (no exports)
 - pricing-layout.test.ts 🧪 — 58 LOC — (no exports)
-- responsive-image-css.test.ts 🧪 — 29 LOC — (no exports)
+- responsive-image-css.test.ts 🧪 — 40 LOC — (no exports)
 - section-navigation.test.ts 🧪 — 136 LOC — (no exports)
 - section-spacing.test.ts 🧪 — 37 LOC — (no exports)
 - theme-vars.test.ts 🧪 — 71 LOC — (no exports)

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MOBILE_MAX, responsiveBgMediaCss } from "../responsive-image-css";
+import { MOBILE_MAX, responsiveBgMediaCss, blackOverlayGradient } from "../responsive-image-css";
 
 describe("responsiveBgMediaCss", () => {
   it("scopes the override to the selector inside a max-width media query", () => {
@@ -24,5 +24,16 @@ describe("responsiveBgMediaCss", () => {
     const css = responsiveBgMediaCss("#section-abc", "https://cdn.example/m.jpg");
     expect(css).toContain("background-image:url(https://cdn.example/m.jpg)");
     expect(css).not.toContain("linear-gradient");
+  });
+});
+
+describe("blackOverlayGradient", () => {
+  it("builds a black linear-gradient with the 0-100 opacity as a 0-1 alpha", () => {
+    expect(blackOverlayGradient(40)).toBe(
+      "linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4))",
+    );
+    expect(blackOverlayGradient(0)).toBe(
+      "linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0))",
+    );
   });
 });

@@ -6,7 +6,7 @@
   "path": "src/lib/public/responsive-image-css.ts",
   "purpose": "Build scoped <style> CSS that swaps a background-image to an optional mobile variant below 768px, with no JS (export-safe).",
   "confidence": "heuristic",
-  "reviewed_hash": "ed5ee21898d9",
+  "reviewed_hash": "c14cc6bb79b8",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/responsive-image-css.ts" language="ts" loc="42" blast_radius="high" current_hash="ed5ee21898d9" review_status="verified">
+<file_context path="src/lib/public/responsive-image-css.ts" language="ts" loc="52" blast_radius="high" current_hash="c14cc6bb79b8" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -27,6 +27,7 @@ Build scoped <style> CSS that swaps a background-image to an optional mobile var
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] responsiveBgMediaCss (line 34, exported) — Build the CSS for a scoped `<style>` tag that swaps `background-image` to `mobileImage` below {@link MOBILE_MAX} for the given selector. [docstring]
+- [fn] blackOverlayGradient (line 48, exported) — The black overlay `linear-gradient(...)` layer that `getBackgroundStyle` stacks ahead of an image background, for a given 0–100 overlay-darkness value. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 

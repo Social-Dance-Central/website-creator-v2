@@ -4,7 +4,7 @@ import { toCSS } from "@/lib/colors";
 import { useScrollReveal } from "@/hooks/public/use-scroll-reveal";
 import { isCardGridLayout } from "@/lib/section-layout-matrix";
 import { bottomPadClass, topPadClass, type SpacingToNext } from "@/lib/public/section-spacing";
-import { responsiveBgMediaCss } from "@/lib/public/responsive-image-css";
+import { responsiveBgMediaCss, blackOverlayGradient } from "@/lib/public/responsive-image-css";
 import type { SectionLayout } from "@/types";
 import { SectionDivider } from "./SectionDivider";
 import { FallbackVideo } from "./FallbackVideo";
@@ -258,7 +258,7 @@ export function SectionWrapper({
       ? responsiveBgMediaCss(
           `#section-${id}`,
           backgroundImageMobile,
-          `linear-gradient(rgba(0, 0, 0, ${overlayOpacity / 100}), rgba(0, 0, 0, ${overlayOpacity / 100}))`,
+          blackOverlayGradient(overlayOpacity),
         )
       : null;
 

@@ -6,7 +6,7 @@
   "path": "src/components/public/CardGridRow.tsx",
   "purpose": "Render a responsive row of card-layout sections, switching between CSS grid and flex layout based on whether any card uses a wide span, with optional editor resize handles.",
   "confidence": "verified",
-  "reviewed_hash": "1b8e35314326",
+  "reviewed_hash": "2a99c4105c5b",
   "symbols": {
     "CardGridRow": {
       "purpose": "Public component that lays out N card sections in a responsive row and wires CardSpanHandle for editor preview resize.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CardGridRow.tsx" language="tsx" loc="254" blast_radius="medium" current_hash="1b8e35314326" review_status="verified">
+<file_context path="src/components/public/CardGridRow.tsx" language="tsx" loc="254" blast_radius="medium" current_hash="2a99c4105c5b" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -55,6 +55,7 @@ Layout strategy: rows with no span-2 cards use the legacy "flex flex-col sm:flex
 - -> src/components/shared/RichTextContent.tsx::RichTextContent (calls, medium)
 - -> src/components/shared/SafeHtml.tsx::SafeHtml (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
+- -> src/lib/public/responsive-image-css.ts::blackOverlayGradient (calls, medium)
 - -> src/lib/public/responsive-image-css.ts::responsiveBgMediaCss (calls, medium)
 - -> src/lib/public/section-spacing.ts::bottomPadClass (calls, medium)
 - -> src/lib/public/section-spacing.ts::topPadClass (calls, medium)

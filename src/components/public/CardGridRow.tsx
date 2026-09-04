@@ -11,7 +11,7 @@ import { getTitleSizeClasses } from "@/lib/public/title-heading";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { RichTextContent } from "@/components/shared/RichTextContent";
 import { SectionWrapper, getBackgroundStyle } from "./SectionWrapper";
-import { responsiveBgMediaCss } from "@/lib/public/responsive-image-css";
+import { responsiveBgMediaCss, blackOverlayGradient } from "@/lib/public/responsive-image-css";
 import { SectionDivider } from "./SectionDivider";
 import { CardSpanHandle } from "./CardSpanHandle";
 import { getCardSpan, isSpacerSection } from "@/lib/section-layout-matrix";
@@ -130,9 +130,9 @@ export function CardGridRow({
     bandSection.background_image &&
     bandSection.background_image_mobile
       ? responsiveBgMediaCss(
-          `#${bandId}`,
+          `#card-grid-band-${bandSection.id}`,
           bandSection.background_image_mobile,
-          `linear-gradient(rgba(0, 0, 0, ${(bandSection.overlay_opacity ?? 50) / 100}), rgba(0, 0, 0, ${(bandSection.overlay_opacity ?? 50) / 100}))`,
+          blackOverlayGradient(bandSection.overlay_opacity ?? 50),
         )
       : null;
 
