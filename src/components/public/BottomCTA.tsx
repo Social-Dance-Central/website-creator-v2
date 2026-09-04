@@ -81,11 +81,18 @@ function getButtonStyle(
       // as a frame (see usePublicStyles.getButtonStyle).
       backgroundClip: "border-box",
       backgroundOrigin: "border-box",
-      color: buttonTextColor,
+      // Concrete fallback so an empty buttonTextColor still overwrites a prior
+      // inline color (e.g. the outline accent) when toggling styles — otherwise
+      // React leaves the stale color. Mirrors usePublicStyles.getButtonStyle.
+      color: buttonTextColor || "var(--primary-foreground)",
       "--cta-glow": start,
     } as React.CSSProperties;
   }
-  return { backgroundColor: primaryColor, color: buttonTextColor, "--cta-glow": primaryColor } as React.CSSProperties;
+  return {
+    backgroundColor: primaryColor,
+    color: buttonTextColor || "var(--primary-foreground)",
+    "--cta-glow": primaryColor,
+  } as React.CSSProperties;
 }
 
 function getBackgroundStyle(

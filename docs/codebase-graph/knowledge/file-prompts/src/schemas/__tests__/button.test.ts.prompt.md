@@ -6,7 +6,7 @@
   "path": "src/schemas/__tests__/button.test.ts",
   "purpose": "Unit tests for src/schemas/button.ts: normalizers (primary→solid, scroll→scroll-to-section, unknown→undefined) and the Button-section + hero-slot flat-field adapters (from/to round-trips).",
   "confidence": "heuristic",
-  "reviewed_hash": "52f8263c32b0",
+  "reviewed_hash": "188181915e52",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/__tests__/button.test.ts" language="ts" loc="174" blast_radius="low" current_hash="52f8263c32b0" review_status="verified" template="light">
+<file_context path="src/schemas/__tests__/button.test.ts" language="ts" loc="244" blast_radius="low" current_hash="188181915e52" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

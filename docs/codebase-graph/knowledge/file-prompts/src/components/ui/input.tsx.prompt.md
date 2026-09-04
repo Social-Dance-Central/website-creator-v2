@@ -72,7 +72,6 @@ Wrap @base-ui/react/input as a styled full-width text field with focus-ring, dis
 - <- src/components/editor/section-editors/HtmlBlockEditor.tsx::HtmlBlockEditor (calls, medium)
 - <- src/components/editor/section-editors/ImageSectionEditor.tsx::ImageSectionEditor (calls, medium)
 - <- src/components/editor/section-editors/InfoEditor.tsx::InfoEditor (calls, medium)
-- <- src/components/editor/section-editors/LinksEditor.tsx::LinksEditor (calls, medium)
 - <- src/components/editor/section-editors/LocationEditor.tsx::LocationEditor (calls, medium)
 - <- src/components/editor/section-editors/PricingEditor.tsx::PricingEditor (calls, medium)
 - <- src/components/editor/section-editors/TestimonialsEditor.tsx::TestimonialsEditor (calls, medium)
@@ -85,7 +84,8 @@ Wrap @base-ui/react/input as a styled full-width text field with focus-ring, dis
 - <- src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
 - <- src/components/editor/shared/VideoUpload.tsx::VideoUpload (calls, medium)
 - <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
-- …and 38 more — query the graph parts for the full list
+- <- src/pages/SignIn.tsx::SignIn (calls, medium)
+- …and 36 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

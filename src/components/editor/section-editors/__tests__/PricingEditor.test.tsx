@@ -151,7 +151,7 @@ describe("PricingEditor", () => {
     it("calls onContentChange with updated CTA label when typed", async () => {
       const user = userEvent.setup();
       const { onContentChange } = setup({ tiers: [{ ...SAMPLE_TIER, ctaLabel: "" }] });
-      const ctaInput = screen.getByPlaceholderText("Get Started");
+      const ctaInput = screen.getByPlaceholderText("e.g., Register Now");
       await user.type(ctaInput, "Buy Now");
       const lastCall = onContentChange.mock.calls.at(-1)?.[0] as {
         tiers: { ctaLabel: string }[];

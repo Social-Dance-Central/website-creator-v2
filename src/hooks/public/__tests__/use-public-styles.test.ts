@@ -252,6 +252,21 @@ describe("getButtonStyle", () => {
     expect(style.background).toContain("bbbbbb");
   });
 
+  it("always emits a concrete color for filled styles even when buttonText is empty", () => {
+    // Regression: an empty buttonText must NOT yield `color: undefined`, or a
+    // previously-set inline color (e.g. the outline accent) survives an
+    // outline→solid/gradient toggle because React never overwrites it.
+    const colorsNoText = { ...baseColors, buttonText: "" };
+    const solid = usePublicStyles(makeSettings({ buttonStyle: "solid" }), colorsNoText).getButtonStyle();
+    const gradient = usePublicStyles(makeSettings({ buttonStyle: "gradient" }), colorsNoText).getButtonStyle();
+    expect(solid.color).toBe("var(--primary-foreground)");
+    expect(gradient.color).toBe("var(--primary-foreground)");
+    // And a provided buttonText is still honored verbatim.
+    expect(
+      usePublicStyles(makeSettings({ buttonStyle: "solid" }), baseColors).getButtonStyle().color,
+    ).toBe("#ffffff");
+  });
+
   it("gradient start falls back buttonGradientStart → gradientStart → primary", () => {
     const settings = makeSettings({ buttonStyle: "gradient" });
     // gradientStart (page token) wins over primary when no button override.

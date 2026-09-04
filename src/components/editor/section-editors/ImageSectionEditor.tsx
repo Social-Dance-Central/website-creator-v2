@@ -2,6 +2,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
+import { normalizeActionType } from "@/schemas/button";
 
 interface ImageSectionEditorProps {
   sectionId: string;
@@ -19,8 +20,9 @@ export default function ImageSectionEditor({ sectionId, content, onContentChange
     return typeof val === "string" ? val : "";
   };
 
-  const rawLinkType = str("linkType");
-  const linkType = rawLinkType === "" ? NO_LINK : rawLinkType;
+  // Normalize on read so a legacy stored "scroll" resolves to the canonical
+  // "scroll-to-section" and stays selected. The editor writes the canonical token.
+  const linkType = normalizeActionType(str("linkType")) ?? NO_LINK;
 
   const handleLinkTypeChange = (value: string | null) => {
     if (value === NO_LINK || value === null) {
@@ -67,7 +69,7 @@ export default function ImageSectionEditor({ sectionId, content, onContentChange
             <SelectItem value={NO_LINK}>No link</SelectItem>
             <SelectItem value="url">Open URL</SelectItem>
             <SelectItem value="whatsapp">WhatsApp</SelectItem>
-            <SelectItem value="scroll">Scroll to Section</SelectItem>
+            <SelectItem value="scroll-to-section">Scroll to Section</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -77,7 +79,7 @@ export default function ImageSectionEditor({ sectionId, content, onContentChange
           <Label htmlFor="imageLinkTarget">
             {linkType === "url" ? "Target URL" : linkType === "whatsapp" ? "WhatsApp Number" : "Section"}
           </Label>
-          {linkType === "scroll" && sections && sections.length > 0 ? (
+          {linkType === "scroll-to-section" && sections && sections.length > 0 ? (
             <Select
               value={str("linkTarget")}
               onValueChange={(v) => { onContentChange({ linkTarget: v }); }}

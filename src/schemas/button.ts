@@ -96,6 +96,62 @@ export function buttonConfigToButtonSection(cfg: Partial<ButtonConfig>): Record<
   return out;
 }
 
+/**
+ * Read a pricing tier's flat `cta*` keys into a canonical ButtonConfig. Pricing
+ * historically stored only `ctaLabel` + `ctaTarget` (action type hardcoded to
+ * "url"); `ctaType`/`ctaStyle` are the new fields. Subtitle is not used here.
+ */
+export function buttonConfigFromPricingTier(tier: Record<string, unknown>): ButtonConfig {
+  return {
+    label: str(tier.ctaLabel),
+    type: normalizeActionType(tier.ctaType),
+    target: str(tier.ctaTarget),
+    style: normalizeButtonStyle(tier.ctaStyle),
+  };
+}
+
+/**
+ * Inverse of {@link buttonConfigFromPricingTier}: write a (partial) config back
+ * to the flat `cta*` keys. Present-key semantics (an explicit `undefined` clears
+ * the stored field, e.g. `style: undefined` → "follow the page style").
+ */
+export function pricingTierFromButtonConfig(cfg: Partial<ButtonConfig>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  if ("label" in cfg) out.ctaLabel = cfg.label;
+  if ("type" in cfg) out.ctaType = cfg.type;
+  if ("target" in cfg) out.ctaTarget = cfg.target;
+  if ("style" in cfg) out.ctaStyle = cfg.style;
+  return out;
+}
+
+/**
+ * Read a Links-section link item into a canonical ButtonConfig. A link item's
+ * keys (`label`/`type`/`target`/`style`) already match the config vocabulary; the
+ * only transform is normalizing the legacy `type` token on read. Subtitle unused.
+ */
+export function buttonConfigFromLinkItem(link: Record<string, unknown>): ButtonConfig {
+  return {
+    label: str(link.label),
+    type: normalizeActionType(link.type),
+    target: str(link.target),
+    style: normalizeButtonStyle(link.style),
+  };
+}
+
+/**
+ * Inverse of {@link buttonConfigFromLinkItem}: write a (partial) config back to a
+ * link item's flat keys. Present-key semantics (an explicit `undefined` clears
+ * the field, e.g. `style: undefined` → "follow the page style").
+ */
+export function linkItemFromButtonConfig(cfg: Partial<ButtonConfig>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  if ("label" in cfg) out.label = cfg.label;
+  if ("type" in cfg) out.type = cfg.type;
+  if ("target" in cfg) out.target = cfg.target;
+  if ("style" in cfg) out.style = cfg.style;
+  return out;
+}
+
 /** Ordered hero CTA slot key prefixes (main + up to 3 extra). */
 export const HERO_CTA_SLOT_PREFIXES = ["main_cta", "secondary_cta", "cta3", "cta4"] as const;
 
