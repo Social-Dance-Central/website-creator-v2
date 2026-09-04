@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionPagePreview.tsx",
   "purpose": "Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "6b936ab712cd",
+  "reviewed_hash": "25410dc02310",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "verified",
@@ -33,7 +33,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" loc="547" blast_radius="medium" current_hash="6b936ab712cd" review_status="verified">
+<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" loc="556" blast_radius="medium" current_hash="25410dc02310" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -80,6 +80,7 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 - -> src/lib/public/pricing-layout.ts::pricingCardMaxWidthClass (calls, medium)
 - -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
+- -> src/lib/public/subpage-head.ts::isAdvancedSeoEnabled (calls, medium)
 - -> src/lib/public/subpage-head.ts::subPageHeadFields (calls, medium)
 - -> src/lib/public/title-heading.ts::getTitleSizeClasses (calls, medium)
 - -> src/lib/section-layout-matrix.ts::getCardGridColumns (calls, medium)
@@ -93,8 +94,7 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 - -> src/components/public/FloatingCTA.tsx (imports, medium)
 - -> src/components/public/FooterSection.tsx (imports, medium)
 - -> src/components/public/navigation/language-switcher-slots.tsx (imports, medium)
-- -> src/components/public/navigation/NavigationHeader.tsx (imports, medium)
-- …and 23 more — query the graph parts for the full list
+- …and 24 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
