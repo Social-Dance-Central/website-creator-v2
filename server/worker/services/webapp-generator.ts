@@ -102,8 +102,15 @@ export function extractChildPages(
         typeof contentTitle === "string" ? contentTitle :
         "Page";
       const title = rawTitle;
-      const noindex =
-        (section.content as Record<string, unknown> | undefined)?.noindex === true;
+      // Only honor the per-page noindex when Advanced SEO is enabled. Mirrors
+      // isAdvancedSeoEnabled() in src/lib/public/subpage-head.ts (kept inline here
+      // because the worker runtime does not import from the client `src/` tree).
+      const content = section.content as Record<string, unknown> | undefined;
+      const advancedSeo =
+        typeof content?.advanced_seo === "boolean"
+          ? content.advanced_seo
+          : Boolean(content?.seo_title || content?.seo_description || content?.noindex);
+      const noindex = advancedSeo && content?.noindex === true;
       return {
         id: Number(section.id),
         slug: String(section.page_slug),

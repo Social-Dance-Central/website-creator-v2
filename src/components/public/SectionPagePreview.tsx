@@ -17,7 +17,7 @@ import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import { usePublicLanguage } from "@/hooks/public/use-public-language";
 import { useDocumentHead } from "@/hooks/public/use-document-head";
-import { subPageHeadFields } from "@/lib/public/subpage-head";
+import { subPageHeadFields, isAdvancedSeoEnabled } from "@/lib/public/subpage-head";
 import { buildLanguageSwitcherSlots } from "./navigation/language-switcher-slots";
 import { SectionWrapper } from "./SectionWrapper";
 import { SectionRenderer } from "./sections/SectionRenderer";
@@ -200,6 +200,15 @@ export function SectionPagePreview({
   // sections carry translation-merged content. Runs inside the preview iframe's own
   // document in the editor, and against the page document on the published site.
   const headFields = subPageHeadFields(page ?? ({} as Page), mainSection);
+  // Mirror the live `/:slug` route: a sub-page can opt out of indexing via its
+  // metadata page-node `noindex` flag (only when Advanced SEO is enabled). This is
+  // the only place the exported/published SPA sets a sub-page's robots meta.
+  const mainSectionContent =
+    mainSection?.type === "metadata"
+      ? (mainSection.content as Record<string, unknown> | undefined)
+      : undefined;
+  const subPageNoindex =
+    isAdvancedSeoEnabled(mainSectionContent) && mainSectionContent?.noindex === true;
   useDocumentHead({
     // In the editor, this renders via createPortal into the preview iframe, so the
     // hook's `document` is the parent editor doc — never mutate it there. Only the
@@ -215,7 +224,7 @@ export function SectionPagePreview({
     canonicalUrl: page?.canonical_url
       ? `${(page.canonical_url ?? "").replace(/\/+$/, "")}/${slug}`
       : undefined,
-    robotsIndex: page?.robots_index,
+    robotsIndex: subPageNoindex ? false : page?.robots_index,
     robotsFollow: page?.robots_follow,
     twitterCardType: page?.twitter_card_type,
     enabledLanguages,

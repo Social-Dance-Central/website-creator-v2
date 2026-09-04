@@ -4,12 +4,16 @@
 ```json
 {
   "path": "src/lib/public/subpage-head.ts",
-  "purpose": "Compute a sub-page's SEO <head> title/description with precedence: the page-node's own content.seo_title/seo_description, then the synthesized label/description, then the global page SEO.",
+  "purpose": "Compute a sub-page's SEO <head> title/description with precedence: the page-node's own content.seo_title/seo_description (only when Advanced SEO is enabled), then the synthesized label/description, then the global page SEO. Also exports isAdvancedSeoEnabled, the opt-in gate shared by both renderers and the export pipeline.",
   "confidence": "verified",
-  "reviewed_hash": "71b602e29f60",
+  "reviewed_hash": "9d83e88b6992",
   "symbols": {
+    "isAdvancedSeoEnabled": {
+      "purpose": "Whether a sub-page's per-page (Advanced) SEO is active: explicit content.advanced_seo boolean wins; when absent, any pre-existing seo_title/seo_description/noindex counts as enabled (legacy back-compat).",
+      "confidence": "verified"
+    },
     "subPageHeadFields": {
-      "purpose": "Pure fn: given a language-resolved Page + its main page-node Section, returns { title, description, ogTitle, ogDescription } for useDocumentHead.",
+      "purpose": "Pure fn: given a language-resolved Page + its main page-node Section, returns { title, description, ogTitle, ogDescription } for useDocumentHead. Ignores the page's own seo_* unless isAdvancedSeoEnabled(content).",
       "confidence": "verified"
     }
   },
@@ -19,11 +23,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/subpage-head.ts" language="ts" loc="57" blast_radius="medium" current_hash="71b602e29f60" review_status="verified">
+<file_context path="src/lib/public/subpage-head.ts" language="ts" loc="77" blast_radius="medium" current_hash="9d83e88b6992" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Compute a sub-page's SEO <head> title/description with precedence: the page-node's own content.seo_title/seo_description, then the synthesized label/description, then the global page SEO.
+Compute a sub-page's SEO <head> title/description with precedence: the page-node's own content.seo_title/seo_description (only when Advanced SEO is enabled), then the synthesized label/description, then the global page SEO. Also exports isAdvancedSeoEnabled, the opt-in gate shared by both renderers and the export pipeline.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -31,7 +35,8 @@ Compute a sub-page's SEO <head> title/description with precedence: the page-node
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] subPageHeadFields (line 26, exported) — Pure fn: given a language-resolved Page + its main page-node Section, returns { title, description, ogTitle, ogDescription } for useDocumentHead. [verified]
+- [fn] isAdvancedSeoEnabled (line 35, exported) — Whether a sub-page's per-page (Advanced) SEO is active: explicit content.advanced_seo boolean wins; when absent, any pre-existing seo_title/seo_description/noindex counts as enabled (legacy back-compat). [verified]
+- [fn] subPageHeadFields (line 43, exported) — Pure fn: given a language-resolved Page + its main page-node Section, returns { title, description, ogTitle, ogDescription } for useDocumentHead. Ignores the page's own seo_* unless isAdvancedSeoEnabled(content). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -46,8 +51,10 @@ Compute a sub-page's SEO <head> title/description with precedence: the page-node
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
 - <- src/components/public/SectionPagePreview.tsx (imports, medium)
 - <- src/pages/SectionPage.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -68,6 +75,13 @@ Compute a sub-page's SEO <head> title/description with precedence: the page-node
   `SectionPagePreview.tsx`): explicit `content.seo_*` → synthesized `${label} | ${site}`
   / section description → page-level `seo_*` / `og_*`. Keep the two callers using this
   helper so the live route and the exported site never diverge.
+- Per-page SEO is opt-in: the `content.seo_*` override is only used when
+  `isAdvancedSeoEnabled(content)` is true. That helper honors an explicit
+  `content.advanced_seo` boolean; when the flag is absent (legacy pages) it treats any
+  already-set `seo_title` / `seo_description` / `noindex` as enabled so old pages don't
+  regress. The same helper gates the per-page `noindex` in both renderers and the
+  export sitemap/nav filter (`webapp-generator.ts` re-implements it inline — the worker
+  runtime can't import from `src/`; keep the two definitions in sync).
 - Pure/no side effects; safe to call every render.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
@@ -79,7 +93,7 @@ Compute a sub-page's SEO <head> title/description with precedence: the page-node
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/lib/public/__tests__/subpage-head.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

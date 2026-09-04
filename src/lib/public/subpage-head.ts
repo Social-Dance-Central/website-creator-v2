@@ -23,15 +23,35 @@ export interface SubPageHeadFields {
   ogDescription?: string;
 }
 
+/**
+ * Whether a sub-page's per-page ("Advanced") SEO is active. When off, the page's
+ * own `seo_title` / `seo_description` / `noindex` are ignored and it falls back to
+ * the site-wide ("main") SEO.
+ *
+ * Explicit `advanced_seo` boolean wins. When the flag is absent (legacy pages from
+ * before the opt-in existed) we treat any already-set override as enabled so their
+ * behavior does not regress.
+ */
+export function isAdvancedSeoEnabled(
+  content: Record<string, unknown> | undefined,
+): boolean {
+  if (!content) return false;
+  if (typeof content.advanced_seo === "boolean") return content.advanced_seo;
+  return Boolean(content.seo_title || content.seo_description || content.noindex);
+}
+
 export function subPageHeadFields(
   page: Page,
   mainSection: Section | undefined,
 ): SubPageHeadFields {
   const content = (mainSection?.content ?? {}) as Record<string, unknown>;
+  const advancedSeo = isAdvancedSeoEnabled(content);
   const seoTitle =
-    typeof content.seo_title === "string" ? content.seo_title.trim() : "";
+    advancedSeo && typeof content.seo_title === "string"
+      ? content.seo_title.trim()
+      : "";
   const seoDescription =
-    typeof content.seo_description === "string"
+    advancedSeo && typeof content.seo_description === "string"
       ? content.seo_description.trim()
       : "";
 
