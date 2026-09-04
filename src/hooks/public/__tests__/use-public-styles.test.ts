@@ -251,4 +251,21 @@ describe("getButtonStyle", () => {
     expect(style.background).toContain("aaaaaa");
     expect(style.background).toContain("bbbbbb");
   });
+
+  it("gradient start falls back buttonGradientStart → gradientStart → primary", () => {
+    const settings = makeSettings({ buttonStyle: "gradient" });
+    // gradientStart (page token) wins over primary when no button override.
+    const withToken = usePublicStyles(settings, { ...baseColors, gradientStart: "#cccccc" });
+    expect(withToken.getButtonStyle().background).toContain("cccccc");
+    // Button override still wins over the page token.
+    const withOverride = usePublicStyles(settings, {
+      ...baseColors,
+      gradientStart: "#cccccc",
+      buttonGradientStart: "#dddddd",
+    });
+    expect(withOverride.getButtonStyle().background).toContain("dddddd");
+    // Neither set → primary.
+    const bare = usePublicStyles(settings, baseColors);
+    expect(bare.getButtonStyle().background).toContain(baseColors.primary.replace("#", ""));
+  });
 });

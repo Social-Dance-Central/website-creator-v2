@@ -192,7 +192,7 @@ const BlogPost = ({
           buttonTextColor={ctaColors.buttonText}
           animationType={styleSettings.ctaAnimationType}
           buttonStyle={normalizeButtonStyle(page.bottom_cta_style) ?? styleSettings.buttonStyle}
-          gradientStart={toCSS(page.button_gradient_start ?? ctaColors.primary)}
+          gradientStart={toCSS(page.button_gradient_start ?? ctaColors.gradientStart)}
           gradientEnd={toCSS(page.button_gradient_end ?? ctaColors.gradientEnd)}
           gradientDirection={styleSettings.gradientDirection}
           heading={page.bottom_cta_heading || "Ready to Join?"}
@@ -216,7 +216,7 @@ const BlogPost = ({
           buttonTextColor={ctaColors.buttonText}
           animationType={styleSettings.ctaAnimationType}
           buttonStyle={normalizeButtonStyle(page.floating_cta_style) ?? styleSettings.buttonStyle}
-          gradientStart={toCSS(page.button_gradient_start ?? ctaColors.primary)}
+          gradientStart={toCSS(page.button_gradient_start ?? ctaColors.gradientStart)}
           gradientEnd={toCSS(page.button_gradient_end ?? ctaColors.gradientEnd)}
           gradientDirection={styleSettings.gradientDirection}
         />

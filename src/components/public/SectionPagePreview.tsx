@@ -136,6 +136,7 @@ export function SectionPagePreview({
   } = usePublicStyles(styleSettings, {
     accent: colors.accent,
     primary: colors.primary,
+    gradientStart: colors.gradientStart,
     gradientEnd: colors.gradientEnd,
     buttonText: colors.buttonText,
     buttonGradientStart: page?.button_gradient_start,
@@ -437,7 +438,7 @@ export function SectionPagePreview({
           buttonTextColor={colors.buttonText}
           animationType={styleSettings.animationStyle === "none" ? "none" : styleSettings.bottomCtaAnimationType}
           buttonStyle={normalizeButtonStyle(page.bottom_cta_style) ?? styleSettings.buttonStyle}
-          gradientStart={toCSS(page.button_gradient_start ?? colors.primary)}
+          gradientStart={toCSS(page.button_gradient_start ?? colors.gradientStart)}
           gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
           gradientDirection={styleSettings.gradientDirection}
           heading={page.bottom_cta_heading || "Ready to Join?"}
@@ -461,7 +462,7 @@ export function SectionPagePreview({
           buttonTextColor={colors.buttonText}
           animationType={styleSettings.animationStyle === "none" ? "none" : styleSettings.floatingCtaAnimationType}
           buttonStyle={normalizeButtonStyle(page.floating_cta_style) ?? styleSettings.buttonStyle}
-          gradientStart={toCSS(page.button_gradient_start ?? colors.primary)}
+          gradientStart={toCSS(page.button_gradient_start ?? colors.gradientStart)}
           gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
           gradientDirection={styleSettings.gradientDirection}
         />

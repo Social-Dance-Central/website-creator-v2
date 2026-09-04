@@ -176,6 +176,7 @@ const SectionPage = ({
   } = usePublicStyles(styleSettings, {
     accent: colors.accent,
     primary: colors.primary,
+    gradientStart: colors.gradientStart,
     gradientEnd: colors.gradientEnd,
     buttonText: colors.buttonText,
   });
@@ -457,7 +458,7 @@ const SectionPage = ({
           buttonTextColor={colors.buttonText}
           animationType={styleSettings.ctaAnimationType}
           buttonStyle={normalizeButtonStyle(page.bottom_cta_style) ?? styleSettings.buttonStyle}
-          gradientStart={toCSS(page.button_gradient_start ?? colors.primary)}
+          gradientStart={toCSS(page.button_gradient_start ?? colors.gradientStart)}
           gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
           gradientDirection={styleSettings.gradientDirection}
           heading={page.bottom_cta_heading || "Ready to Join?"}
@@ -481,7 +482,7 @@ const SectionPage = ({
           buttonTextColor={colors.buttonText}
           animationType={styleSettings.ctaAnimationType}
           buttonStyle={normalizeButtonStyle(page.floating_cta_style) ?? styleSettings.buttonStyle}
-          gradientStart={toCSS(page.button_gradient_start ?? colors.primary)}
+          gradientStart={toCSS(page.button_gradient_start ?? colors.gradientStart)}
           gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
           gradientDirection={styleSettings.gradientDirection}
         />

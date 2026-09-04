@@ -5,18 +5,21 @@ import type { StyleSettings } from "@/types";
 interface StyleColors {
   accent: string;
   primary: string;
+  /** Page gradient start token (color_gradient_start ?? primary); the shared
+   *  gradient start when no per-button override is set. */
+  gradientStart?: string;
   gradientEnd: string;
   buttonText: string;
-  /** Dedicated CTA button gradient start; falls back to `primary` when unset. */
+  /** Legacy per-page button gradient start override; falls back to `gradientStart`. */
   buttonGradientStart?: string;
-  /** Dedicated CTA button gradient end; falls back to `gradientEnd` when unset. */
+  /** Legacy per-page button gradient end override; falls back to `gradientEnd`. */
   buttonGradientEnd?: string;
 }
 
 /**
  * Pure CSS gradient string for the page's gradient-direction setting.
  * Single source of truth — used by this hook, BottomCTA/FloatingCTA (which
- * carry their own button-style logic), and the CTAEffectsEditor preview.
+ * carry their own button-style logic), and the ButtonEffectsEditor preview.
  */
 export function getGradientCss(direction: string | undefined, start: string, end: string): string {
   switch (direction) {
@@ -153,7 +156,7 @@ export function usePublicStyles(settings: StyleSettings, colors: StyleColors) {
       } as React.CSSProperties;
     }
     if (style === "gradient") {
-      const start = toCSS(colors.buttonGradientStart ?? colors.primary);
+      const start = toCSS(colors.buttonGradientStart ?? colors.gradientStart ?? colors.primary);
       return {
         background: getGradientStyle(
           start,
