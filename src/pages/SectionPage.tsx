@@ -195,6 +195,12 @@ const SectionPage = ({
     page?.floating_cta_type, page?.floating_cta_target, page?.main_cta_type, page?.main_cta_target,
   );
 
+  // A sub-page can opt out of indexing on its own route via the metadata page-node's
+  // `noindex` flag (campaign/ads landings), overriding the site-wide `robots_index`.
+  const subPageNoindex =
+    mainSection?.type === "metadata" &&
+    (mainSection.content as { noindex?: boolean } | undefined)?.noindex === true;
+
   useDocumentHead({
     title: mainSection?.label
       ? `${toPlainText(mainSection.label)} | ${translatedPage?.seo_title || translatedPage?.title || ""}`
@@ -208,7 +214,9 @@ const SectionPage = ({
     canonicalUrl: page?.canonical_url
       ? `${(page.canonical_url ?? '').replace(/\/+$/, '')}/${slug ?? ''}`
       : undefined,
-    robotsIndex: page != null ? (page as unknown as Record<string, unknown>).robots_index as boolean | undefined : undefined,
+    robotsIndex: subPageNoindex
+      ? false
+      : page != null ? (page as unknown as Record<string, unknown>).robots_index as boolean | undefined : undefined,
     robotsFollow: page != null ? (page as unknown as Record<string, unknown>).robots_follow as boolean | undefined : undefined,
     twitterCardType: page?.twitter_card_type,
     enabledLanguages,

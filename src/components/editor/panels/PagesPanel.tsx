@@ -542,6 +542,18 @@ function PageDetail({
                     onCheckedChange={(v) => { updateContent({ hide_footer: v }); }}
                   />
                 </div>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="space-y-0.5 pr-2">
+                    <FieldLabel>Hide from search engines</FieldLabel>
+                    <p className="text-[11px] text-muted-foreground">
+                      Add a noindex tag and drop this page from the sitemap.
+                    </p>
+                  </div>
+                  <Switch
+                    checked={content.noindex === true}
+                    onCheckedChange={(v) => { updateContent({ noindex: v }); }}
+                  />
+                </div>
               </div>
             )}
           </div>

@@ -3,6 +3,8 @@
 "part": "graph.part-07.json",
 "scopes": ["scripts/"],
 "nodes": [
+  {"id": "scripts/export-local.ts","type":"file","purpose":"CLI equivalent of POST /api/v1/exports: inserts an export_jobs row (attributed to the page owner) and enqueues a generate-export pg-boss job so the local worker can generate a page. Pairs with dev:worker:local (EXPORT_LOCAL_DIR) to write the site + mocked GitHub push to disk.","shared_globals":[],"language":"ts","confidence":"heuristic","loc":75},
+  {"id": "scripts/export-local.ts::main","type":"function","purpose":"","shared_globals":[],"language":"ts","parent":"scripts/export-local.ts","line":19,"exported":false,"confidence":"heuristic"},
   {"id": "scripts/graphify.ts","type":"file","purpose":"Orchestrate generation of the committed codebase graph (structural layer) and semantic knowledge layer written to docs/codebase-graph/.","shared_globals":[],"language":"ts","confidence":"verified","loc":67},
   {"id": "scripts/graphify.ts::main","type":"function","purpose":"Entry point: parses --check and --stamp CLI flags, runs runStructural→emitStructural→scanKnowledge→buildKnowledge in sequence, prints summary counts and warnings, exits non-zero on errors or ratchet violations when --check is set.","shared_globals":[],"language":"ts","parent":"scripts/graphify.ts","line":26,"exported":false,"confidence":"verified"},
   {"id": "scripts/graphlib/__tests__/prompts.test.ts","type":"file","purpose":"Exercise .prompt.md parse/render roundtrip, META validation, SEMANTIC span grammar guards, light test-file template rendering, and blast-radius classification.","shared_globals":[],"language":"ts","confidence":"verified","loc":165},

@@ -75,7 +75,7 @@ export function sanitizeForExport(obj: unknown): unknown {
  */
 export function extractChildPages(
   pageData: Record<string, unknown>,
-): Array<{ id: number; slug: string; title: string; label: string; section: unknown }> {
+): Array<{ id: number; slug: string; title: string; label: string; noindex: boolean; section: unknown }> {
   console.log("[extractChildPages] Starting extraction...");
 
   const sections = pageData.sections as Array<Record<string, unknown>> | undefined;
@@ -102,11 +102,14 @@ export function extractChildPages(
         typeof contentTitle === "string" ? contentTitle :
         "Page";
       const title = rawTitle;
+      const noindex =
+        (section.content as Record<string, unknown> | undefined)?.noindex === true;
       return {
         id: Number(section.id),
         slug: String(section.page_slug),
         title,
         label: title,
+        noindex,
         section,
       };
     });

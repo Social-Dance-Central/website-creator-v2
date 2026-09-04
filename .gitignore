@@ -6,6 +6,8 @@ server-dist
 .env.local
 *.local
 coverage
+# Local export sink output (npm run dev:worker:local)
+local-exports/
 *.tsbuildinfo
 .DS_Store
 .omc/
