@@ -494,7 +494,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/public/hero/__tests__/
 
-- hero-text-colors.test.tsx 🧪 — 142 LOC — (no exports)
+- hero-text-colors.test.tsx 🧪 — 144 LOC — (no exports)
 
 ### src/components/public/hero/layouts/
 
@@ -572,9 +572,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - HtmlBlockSection.test.tsx 🧪 — 116 LOC — (no exports)
 - ImageSection.test.tsx 🧪 — 79 LOC — (no exports)
 - InfoSection.test.tsx 🧪 — 107 LOC — (no exports)
-- LinksSection.test.tsx 🧪 — 165 LOC — (no exports)
+- LinksSection.test.tsx 🧪 — 171 LOC — (no exports)
 - LocationSection.test.tsx 🧪 — 74 LOC — (no exports)
-- PricingSection.test.tsx 🧪 — 336 LOC — (no exports)
+- PricingSection.test.tsx 🧪 — 342 LOC — (no exports)
 - ScriptSection.test.tsx 🧪 — 113 LOC — (no exports)
 - SectionRenderer.extra.test.tsx 🧪 — 253 LOC — (no exports)
 - SectionRenderer.test.tsx 🧪 — 188 LOC — (no exports)
