@@ -355,9 +355,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - CountdownEditor.tsx — 120 LOC — CountdownEditor
 - DetailsEditor.tsx — 157 LOC — DetailsEditor
 - DownloadsEditor.tsx — 182 LOC — DownloadsEditor
-- EnhancedGalleryEditor.tsx — 341 LOC — EnhancedGalleryEditor
+- EnhancedGalleryEditor.tsx — 355 LOC — EnhancedGalleryEditor
 - FormEditor.tsx — 407 LOC — FormEditor
-- GalleryEditor.tsx — 235 LOC — GalleryEditor
+- GalleryEditor.tsx — 249 LOC — GalleryEditor
 - HeroSectionEditor.tsx — 293 LOC — HeroSectionEditor
 - HighlightsEditor.tsx — 137 LOC — HighlightsEditor
 - HtmlBlockEditor.tsx — 83 LOC — HtmlBlockEditor
@@ -385,7 +385,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - EnhancedGalleryEditor.test.tsx 🧪 — 440 LOC — (no exports)
 - FormEditor.coverage.test.tsx 🧪 — 247 LOC — (no exports)
 - FormEditor.test.tsx 🧪 — 337 LOC — (no exports)
-- GalleryEditor.test.tsx 🧪 — 251 LOC — (no exports)
+- GalleryEditor.test.tsx 🧪 — 284 LOC — (no exports)
 - HeroSectionEditor.test.tsx 🧪 — 375 LOC — (no exports)
 - HighlightsEditor.test.tsx 🧪 — 159 LOC — (no exports)
 - HtmlBlockEditor.test.tsx 🧪 — 110 LOC — (no exports)
@@ -612,6 +612,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - input.tsx — 21 LOC — Input
 - label.tsx — 19 LOC — Label
 - popover.tsx — 91 LOC — Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger
+- progress.tsx — 32 LOC — Progress
 - radio-group.tsx — 37 LOC — RadioGroup, RadioGroupItem
 - resizable.tsx — 54 LOC — ResizableHandle, ResizablePanel, ResizablePanelGroup
 - scroll-area.tsx — 60 LOC — ScrollArea, ScrollBar
@@ -654,7 +655,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - use-before-unload.ts — 29 LOC — useBeforeUnload
 - use-export.ts — 158 LOC — UseExportResult, useExport
 - use-keyboard-shortcuts.ts — 53 LOC — UseKeyboardShortcutsOptions, useKeyboardShortcuts
-- use-page-crud.ts — 146 LOC — UsePageCrudResult, usePageCrud
+- use-page-crud.ts — 160 LOC — UsePageCrudResult, usePageCrud
 
 ### src/hooks/editor/__tests__/
 
@@ -664,7 +665,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - use-before-unload.test.ts 🧪 — 119 LOC — (no exports)
 - use-export.test.ts 🧪 — 214 LOC — (no exports)
 - use-keyboard-shortcuts.test.ts 🧪 — 136 LOC — (no exports)
-- use-page-crud.test.ts 🧪 — 298 LOC — (no exports)
+- use-page-crud.test.ts 🧪 — 323 LOC — (no exports)
 
 ### src/hooks/public/
 

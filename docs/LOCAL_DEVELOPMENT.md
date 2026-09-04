@@ -4,6 +4,24 @@ Run the whole editor on your machine — no remote Supabase project required.
 The app boots against a **local Supabase stack** (Postgres + Auth + Storage in
 Docker), seeded with an admin user and a demo page so you can test end-to-end.
 
+## Quick start (one command)
+
+```bash
+npm install
+npm run setup:local     # starts Supabase, writes .env, seeds admin user + demo page
+npm run dev:local       # boots the app on http://localhost:8080
+```
+
+Then sign in via magic link captured in Mailpit (see [step 6](#6-sign-in-magic-link)).
+
+`npm run setup:local` is idempotent — safe to re-run. It runs
+`scripts/setup-local.sh`, which does steps 2–4 below (start stack → write `.env`
+→ seed) automatically, checking that Docker and the Supabase CLI are present
+first. Pass a custom seed email as `npm run setup:local -- you@example.com`.
+
+The step-by-step below explains what `setup:local` does for you, and how to run
+each piece manually.
+
 ## Prerequisites
 
 - **Docker** (running) — Supabase local runs in containers.
@@ -83,15 +101,33 @@ Mailpit.
    newest message.
 3. You land in the editor on the seeded demo page.
 
+## Optional: publish/export worker
+
+The editor, auth, and page save/load all work with just the web server above.
+The **publish/export pipeline** runs in a separate worker process (pg-boss queue
+over Postgres). To exercise it locally, open a second terminal:
+
+```bash
+npm run dev:worker
+```
+
+It needs `DATABASE_URL`, which `setup:local` already wrote into `.env` (local
+default `postgresql://postgres:postgres@127.0.0.1:54322/postgres`). The actual
+GitHub push and Cloudflare R2 media steps need extra secrets (`GITHUB_APP_*`,
+`R2_*`) and are **not** required for editor/auth/page work — see
+[publish-export-pipeline.md](publish-export-pipeline.md).
+
 ## Useful commands
 
 | Command | Purpose |
 | --- | --- |
+| `npm run setup:local` | One-command bootstrap: start stack + write `.env` + seed (idempotent) |
 | `supabase status` | Print local URLs + keys |
 | `supabase stop` | Stop the stack (data volumes persist) |
-| `supabase db reset` | Wipe + re-run all migrations (then re-seed) |
+| `supabase db reset` | Wipe + re-run all migrations — then re-seed with `npm run setup:local` |
 | `./scripts/seed-local.sh` | (Re)seed the admin user + demo page |
 | `npm run dev:local` | Run the web server with `.env` loaded |
+| `npm run dev:worker` | Run the export/publish worker (needs `DATABASE_URL`) |
 
 ## Notes
 
