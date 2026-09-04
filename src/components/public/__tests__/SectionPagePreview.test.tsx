@@ -156,3 +156,52 @@ describe("SectionPagePreview — BottomCTA suppressed by default", () => {
     expect(queryByText(/ready to join/i)).toBeNull();
   });
 });
+
+describe("SectionPagePreview — metadata page node hide_nav / hide_footer", () => {
+  function metadataPage(content: Record<string, unknown>): Page {
+    const node = makeSection({
+      id: "campaign",
+      type: "metadata",
+      label: "Campaign",
+      navigation_mode: "hidden",
+      hidden_location: "page",
+      page_slug: "campaign",
+      sort_order: 0,
+      content,
+    });
+    const child = makeSection({
+      id: "campaign-child",
+      label: "Campaign Child",
+      navigation_mode: "hidden",
+      hidden_location: "parent",
+      hidden_parent_id: "campaign",
+      sort_order: 1,
+    });
+    return { ...MINIMAL_PAGE, sections: [node, child] } as unknown as Page;
+  }
+
+  it("renders nav and footer by default (no flags set)", () => {
+    const { container } = wrap(
+      <SectionPagePreview page={metadataPage({})} slug="campaign" />,
+    );
+    expect(container.querySelector("nav")).not.toBeNull();
+    expect(container.querySelector("footer")).not.toBeNull();
+  });
+
+  it("hides the navigation header when hide_nav is true", () => {
+    const { container } = wrap(
+      <SectionPagePreview page={metadataPage({ hide_nav: true })} slug="campaign" />,
+    );
+    expect(container.querySelector("nav")).toBeNull();
+    // Footer stays unless independently hidden.
+    expect(container.querySelector("footer")).not.toBeNull();
+  });
+
+  it("hides the footer when hide_footer is true", () => {
+    const { container } = wrap(
+      <SectionPagePreview page={metadataPage({ hide_footer: true })} slug="campaign" />,
+    );
+    expect(container.querySelector("footer")).toBeNull();
+    expect(container.querySelector("nav")).not.toBeNull();
+  });
+});

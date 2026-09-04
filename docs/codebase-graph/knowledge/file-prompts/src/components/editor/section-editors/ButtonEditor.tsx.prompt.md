@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/ButtonEditor.tsx",
   "purpose": "Edits button-section fields, writing content.buttonLabel, buttonType, buttonTarget, buttonAlignment, buttonStyle, and buttonSubtitle consumed by ButtonSection renderer.",
   "confidence": "verified",
-  "reviewed_hash": "64b3c31b197d",
+  "reviewed_hash": "2b0cd2aac5dc",
   "symbols": {
     "ButtonEditor": {
       "purpose": "Section editor for the standalone CTA button; supports url/whatsapp/scroll action types; scroll mode shows a section-picker Select when sections prop is provided.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/ButtonEditor.tsx" language="tsx" loc="139" blast_radius="medium" current_hash="64b3c31b197d" review_status="verified">
+<file_context path="src/components/editor/section-editors/ButtonEditor.tsx" language="tsx" loc="50" blast_radius="medium" current_hash="2b0cd2aac5dc" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,27 +31,22 @@ Edits button-section fields, writing content.buttonLabel, buttonType, buttonTarg
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ButtonEditor (line 14, exported) — Section editor for the standalone CTA button; supports url/whatsapp/scroll action types; scroll mode shows a section-picker Select when sections prop is provided. [verified]
+- [fn] ButtonEditor (line 13, exported) — Section editor for the standalone CTA button; supports url/whatsapp/scroll action types; scroll mode shows a section-picker Select when sections prop is provided. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/ui/input.tsx::Input (calls, medium)
+- -> src/components/editor/shared/ButtonConfigEditor.tsx::ButtonConfigEditor (calls, medium)
 - -> src/components/ui/label.tsx::Label (calls, medium)
 - -> src/components/ui/radio-group.tsx::RadioGroup (calls, medium)
 - -> src/components/ui/radio-group.tsx::RadioGroupItem (calls, medium)
-- -> src/components/ui/select.tsx (calls, medium)
-- -> src/components/ui/select.tsx::SelectContent (calls, medium)
-- -> src/components/ui/select.tsx::SelectItem (calls, medium)
-- -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
-- -> src/components/ui/select.tsx::SelectValue (calls, medium)
-- -> src/components/ui/textarea.tsx::Textarea (calls, medium)
-- -> src/components/ui/input.tsx (imports, medium)
+- -> src/schemas/button.ts::buttonConfigFromButtonSection (calls, medium)
+- -> src/schemas/button.ts::buttonConfigToButtonSection (calls, medium)
+- -> src/components/editor/shared/ButtonConfigEditor.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/radio-group.tsx (imports, medium)
-- -> src/components/ui/select.tsx (imports, medium)
-- -> src/components/ui/textarea.tsx (imports, medium)
+- -> src/schemas/button.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

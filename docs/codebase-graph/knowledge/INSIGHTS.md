@@ -129,8 +129,11 @@ per-section translated values, `copyFromDefault` seeding) and rendered via `useP
   isolation for embeds, and a prod CSP whose `frameSrc` mirrors the sanitizer's iframe allowlist
   (`server/web/index.ts:38-46`).
 - **Editor store architecture.** Per-mount vanilla zustand store with immer + zundo temporal
-  (`src/store/editor-store.ts:64-286`) gives isolated undo/redo history per page, a clean `saveStatus`
-  lifecycle, and trivially injectable stores in tests (store-as-prop, `EditorLayout.tsx:61-70`).
+  (`src/store/editor-store.ts:64-286`) gives a clean `saveStatus` lifecycle and trivially injectable
+  stores in tests (store-as-prop, `EditorLayout.tsx:61-70`). Undo/redo history is isolated per
+  **mount**, not per page — page switching keeps the same store mounted, so `usePageCrud` clears the
+  temporal stack (`store.temporal.getState().clear()`) after every page load to reset the undo
+  baseline (`src/hooks/editor/use-page-crud.ts`).
 - **Export drift guards.** `export-import-resolution.test.ts` runs the real generator and fails CI if
   a collected file imports an uncollected module or a `@shared/` specifier survives
   (`docs/publish-export-pipeline.md:126`); `npm run graph:check` similarly fails CI when the committed

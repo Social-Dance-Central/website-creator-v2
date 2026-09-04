@@ -127,8 +127,14 @@ export function usePublicStyles(settings: StyleSettings, colors: StyleColors) {
    * (its border/text). The keyframe softens it with color-mix, so no
    * style/theme/glow-colour combination shows a harsh halo.
    */
-  function getButtonStyle(): React.CSSProperties {
-    if (settings.buttonStyle === "outline") {
+  function getButtonStyle(styleOverride?: string): React.CSSProperties {
+    const style = styleOverride ?? settings.buttonStyle;
+    if (style === "secondary") {
+      // The base Button variant="secondary" theme tokens provide the look; no
+      // inline color needed (nor a glow color — it stays theme-driven).
+      return {};
+    }
+    if (style === "outline") {
       const accent = toCSS(colors.accent);
       return {
         backgroundColor: "transparent",
@@ -137,7 +143,7 @@ export function usePublicStyles(settings: StyleSettings, colors: StyleColors) {
         "--cta-glow": accent,
       } as React.CSSProperties;
     }
-    if (settings.buttonStyle === "gradient") {
+    if (style === "gradient") {
       const start = toCSS(colors.buttonGradientStart ?? colors.primary);
       return {
         background: getGradientStyle(

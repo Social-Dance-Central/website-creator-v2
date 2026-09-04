@@ -250,7 +250,7 @@ describe("GalleryEditor", () => {
     it("shows a progress bar with 'Uploading X of N' while a batch is in flight", async () => {
       const { uploadImage } = await import("@/lib/media-upload");
       // Hold the first upload open so we can observe the mid-flight UI.
-      let resolveFirst: (v: { url: string }) => void = () => undefined;
+      let resolveFirst: (v: { url: string; filename: string }) => void = () => undefined;
       vi.mocked(uploadImage)
         .mockImplementationOnce(
           () => new Promise((resolve) => { resolveFirst = resolve; }),
@@ -271,7 +271,7 @@ describe("GalleryEditor", () => {
       });
       expect(screen.getByText(/Uploading 1 of 2/)).toBeInTheDocument();
 
-      resolveFirst({ url: "https://cdn.example.com/img.jpg" });
+      resolveFirst({ url: "https://cdn.example.com/img.jpg", filename: "img.jpg" });
 
       // After the batch completes the control returns to its idle state.
       await waitFor(() => {

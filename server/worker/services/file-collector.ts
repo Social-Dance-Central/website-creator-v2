@@ -271,6 +271,37 @@ export function collectRootLibFiles(projectRoot: string): InMemoryFile[] {
 }
 
 /**
+ * Export-safe schema files (src/schemas/*.ts). Most schemas are only imported
+ * for their TYPES (elided at build), but a few carry pure runtime helpers that
+ * exported renderers call. Those must be collected. `button.ts` (shared button
+ * config vocabulary + normalizers) is imported at runtime by ButtonSection.
+ * Each listed file must be export-safe (zod is an export dep; no editor-only deps).
+ */
+const ROOT_SCHEMA_FILES = ["src/schemas/button.ts"];
+
+/**
+ * Collect export-safe schema files (src/schemas/*.ts) that carry runtime helpers.
+ */
+export function collectSchemaFiles(projectRoot: string): InMemoryFile[] {
+  const files: InMemoryFile[] = [];
+
+  for (const schemaFile of ROOT_SCHEMA_FILES) {
+    const fullPath = join(projectRoot, schemaFile);
+    if (existsSync(fullPath)) {
+      try {
+        let content = readFileSync(fullPath, "utf8");
+        content = applyImportTransforms(content);
+        files.push({ path: schemaFile, content, encoding: "utf8" });
+      } catch (error) {
+        console.warn(`Failed to read schema file: ${fullPath}`, error);
+      }
+    }
+  }
+
+  return files;
+}
+
+/**
  * Frontend-safe modules from server/shared/ that collected src files import via
  * the `@shared/*` alias. They are emitted under src/shared/ and their imports are
  * rewritten `@shared/` → `@/shared/` (see IMPORT_TRANSFORMS) so the export resolves
