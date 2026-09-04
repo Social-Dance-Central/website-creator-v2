@@ -46,6 +46,7 @@ Define the shared output file types (InMemoryFile, DiskFile, OutputFile, MediaMa
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/worker/jobs/generate-export.ts (imports, medium)
 - <- server/worker/services/file-collector.ts (imports, medium)
+- <- server/worker/services/local-fs-sink.ts (imports, medium)
 - <- server/worker/services/media-embedder.ts (imports, medium)
 - <- server/worker/services/webapp-generator.ts (imports, medium)
 - <- server/worker/services/zip-generator.ts (imports, medium)

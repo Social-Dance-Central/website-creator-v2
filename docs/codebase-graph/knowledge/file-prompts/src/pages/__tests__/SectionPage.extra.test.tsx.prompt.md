@@ -6,7 +6,7 @@
   "path": "src/pages/__tests__/SectionPage.extra.test.tsx",
   "purpose": "Tests SectionPage route-mode and preview-mode branches: fetchPage null → 404, successful fetch renders section label, child section display, section description, and loading state.",
   "confidence": "verified",
-  "reviewed_hash": "8d9aac120bfb",
+  "reviewed_hash": "22ee0a14b05c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/__tests__/SectionPage.extra.test.tsx" language="tsx" loc="262" blast_radius="low" current_hash="8d9aac120bfb" review_status="verified" template="light">
+<file_context path="src/pages/__tests__/SectionPage.extra.test.tsx" language="tsx" loc="316" blast_radius="low" current_hash="22ee0a14b05c" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -24,6 +24,7 @@ Tests SectionPage route-mode and preview-mode branches: fetchPage null → 404, 
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- src/hooks/public/use-document-head.ts
 - src/pages/SectionPage.tsx
 - src/types/index.ts
 <!-- AUTO:END covers -->

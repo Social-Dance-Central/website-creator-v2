@@ -178,6 +178,16 @@ describe("generateSitemapXml", () => {
     expect(xml).toContain("<priority>0.8</priority>");
   });
 
+  it("excludes child pages flagged noindex", () => {
+    const pageData = {
+      canonical_url: "https://example.com",
+      child_pages: [{ slug: "about" }, { slug: "ads-landing", noindex: true }],
+    };
+    const xml = generateSitemapXml(pageData, []);
+    expect(xml).toContain("https://example.com/about");
+    expect(xml).not.toContain("ads-landing");
+  });
+
   it("adds blog index and individual post URLs", () => {
     const pageData = { canonical_url: "https://example.com" };
     const blogData = [{ slug: "post-one", published: true }, { slug: "post-two", published: true }];

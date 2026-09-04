@@ -86,6 +86,7 @@ Lines 96-132: hreflang links are fully removed and re-added on every effect run 
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/hooks/public/__tests__/use-document-head.test.ts
+- src/pages/__tests__/SectionPage.extra.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run: `npx vitest run src/hooks/public/__tests__/use-document-head.test.ts`

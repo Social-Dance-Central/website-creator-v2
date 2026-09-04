@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Emit all static scaffold files for the exported Vite/React site: package.json, configs, index.html, App.tsx, page templates, sitemap, and robots.txt.",
   "confidence": "verified",
-  "reviewed_hash": "35f16055d96e",
+  "reviewed_hash": "559dd26554ed",
   "symbols": {
     "BLOG_PAGE": {
       "purpose": "src/pages/Blog.tsx template string with useEffectiveColors wiring (exported constant).",
@@ -131,7 +131,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" loc="1263" blast_radius="medium" current_hash="35f16055d96e" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" loc="1266" blast_radius="medium" current_hash="559dd26554ed" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -158,12 +158,12 @@ Emit all static scaffold files for the exported Vite/React site: package.json, c
 - [fn] generateMetaPixelSnippet (line 537) — Builds the Meta Pixel marker for the exported `<head>`. [docstring]
 - [fn] normalizeFaviconPath (line 548) — Ensures favicon path starts with '/' or is absolute. [verified]
 - [fn] generateSitemapXml (line 558, exported) — Builds sitemap.xml from page + blog data using canonical_url. [verified]
-- [fn] generateRobotsTxt (line 599, exported) — Generates robots.txt; includes Sitemap URL when canonical_url is set. [verified]
-- [fn] generateJsonLdSchemas (line 612) — Emits WebSite + Organization + DanceSchool/DanceEvent JSON-LD blocks. [verified]
-- [fn] toStr (line 690) — Coerces unknown to string with fallback. [verified]
-- [fn] generateCrawlerFallback (line 696) — Produces noscript HTML for crawlers with title, nav, and copyright. [verified]
-- [fn] generateIndexHtml (line 724, exported) — Generates index.html with meta tags, OG, JSON-LD, dynamic URL script, and noscript fallback. [verified]
-- [fn] generateAppTsx (line 815, exported) — Generates App.tsx template; includes Blog routes only when hasBlog is true. [verified]
+- [fn] generateRobotsTxt (line 601, exported) — Generates robots.txt; includes Sitemap URL when canonical_url is set. [verified]
+- [fn] generateJsonLdSchemas (line 614) — Emits WebSite + Organization + DanceSchool/DanceEvent JSON-LD blocks. [verified]
+- [fn] toStr (line 692) — Coerces unknown to string with fallback. [verified]
+- [fn] generateCrawlerFallback (line 698) — Produces noscript HTML for crawlers with title, nav, and copyright. [verified]
+- [fn] generateIndexHtml (line 727, exported) — Generates index.html with meta tags, OG, JSON-LD, dynamic URL script, and noscript fallback. [verified]
+- [fn] generateAppTsx (line 818, exported) — Generates App.tsx template; includes Blog routes only when hasBlog is true. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

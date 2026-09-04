@@ -46,4 +46,11 @@ describe("metadataContentSchema hide_nav / hide_footer", () => {
     expect(result.success).toBe(true);
     expect(result.success && result.data).toMatchObject(input);
   });
+
+  it("parses the noindex flag and defaults it to undefined when omitted", () => {
+    const on = metadataContentSchema.safeParse({ noindex: true });
+    expect(on.success && on.data.noindex).toBe(true);
+    const off = metadataContentSchema.safeParse({ seo_title: "Campaign" });
+    expect(off.success && off.data.noindex).toBeUndefined();
+  });
 });

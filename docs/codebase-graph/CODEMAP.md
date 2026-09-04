@@ -84,6 +84,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### scripts/
 
+- export-local.ts — 75 LOC — (no exports)
 - graphify.ts — 67 LOC — (no exports)
 - new-section.ts — 148 LOC — (no exports)
 
@@ -110,7 +111,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### server/shared/
 
 - color-tokens.ts — 66 LOC — ColorTokenDescriptor, COLOR_TOKENS, COLOR_DB_KEYS
-- env.ts — 34 LOC — baseEnvSchema, workerEnvSchema, WorkerEnv
+- env.ts — 38 LOC — baseEnvSchema, workerEnvSchema, WorkerEnv
 - github-auth.ts — 248 LOC — generateGitHubAppJWT, getInstallationAccessToken, getInstallationOwner
 - page-adapter.ts — 464 LOC — DbSection, RpcPageRow, RpcSettingsRow, RpcSectionEntry, RpcTranslationRow, RpcBlogPost, RpcFullPage, dbSectionToApp, rpcResponseToAppPage
 - r2-media.ts — 438 LOC — isR2MediaConfigured, r2MediaStatus, generateMediaUploadUrl, migrateUrlsToR2, mediaPublicUrlForKey, mediaKeyFromPublicUrl, getMediaObject, putMediaObject, purgeMediaCdnCache, listKeysByPrefix, +1 more
@@ -202,8 +203,8 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/jobs/
 
-- generate-export.ts — 350 LOC — handleGenerateExport
-- push-to-github.ts — 69 LOC — handlePushToGitHub
+- generate-export.ts — 363 LOC — handleGenerateExport
+- push-to-github.ts — 88 LOC — handlePushToGitHub
 - transcode-video.ts — 134 LOC — handleTranscodeVideo
 
 ### server/worker/jobs/__tests__/
@@ -217,8 +218,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - file-collector.ts — 534 LOC — applyImportTransforms, collectPublicComponentFiles, collectUIComponentFiles, collectLibFiles, collectRootLibFiles, collectSchemaFiles, collectSharedRegistryFiles, collectConstantFiles, collectSharedComponentFiles, collectHookFiles, +3 more
 - github-push.ts — 621 LOC — ExportFile, GitHubPushInput, GitHubPushResult, getExistingTree, createBlobs, createTree, createCommit, updateBranchRef, pushToGitHub
 - job-status.ts — 40 LOC — JobStatus, updateJobStatus
+- local-fs-sink.ts — 84 LOC — getLocalSinkDir, isLocalSinkEnabled, writeGeneratedFilesToLocalDir, writeExportFilesToLocalDir
 - media-embedder.ts — 445 LOC — extractMediaUrls, rewriteMediaUrls, downloadMediaFiles, embedMedia
-- webapp-generator.ts — 363 LOC — sanitizeForExport, extractChildPages, generateWebapp
+- webapp-generator.ts — 366 LOC — sanitizeForExport, extractChildPages, generateWebapp
 - zip-generator.ts — 100 LOC — createZipFromFiles
 
 ### server/worker/services/__tests__/
@@ -227,17 +229,18 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - file-collector.test.ts 🧪 — 440 LOC — (no exports)
 - github-push.test.ts 🧪 — 1243 LOC — (no exports)
 - job-status.test.ts 🧪 — 73 LOC — (no exports)
+- local-fs-sink.test.ts 🧪 — 80 LOC — (no exports)
 - media-embedder.test.ts 🧪 — 489 LOC — (no exports)
-- webapp-generator.test.ts 🧪 — 79 LOC — (no exports)
+- webapp-generator.test.ts 🧪 — 102 LOC — (no exports)
 - zip-generator.test.ts 🧪 — 100 LOC — (no exports)
 
 ### server/worker/templates/
 
-- scaffold.ts — 1263 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, SERVER_JS, MAIN_TSX, +10 more
+- scaffold.ts — 1266 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, SERVER_JS, MAIN_TSX, +10 more
 
 ### server/worker/templates/__tests__/
 
-- scaffold.test.ts 🧪 — 514 LOC — (no exports)
+- scaffold.test.ts 🧪 — 524 LOC — (no exports)
 
 ### src/
 
@@ -293,7 +296,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageSelectorInline.tsx — 105 LOC — LanguageSelectorInline
 - LanguageSwitcherAppearance.tsx — 190 LOC — LanguageSwitcherAppearance
 - MediaMigrationSection.tsx — 279 LOC — MediaMigrationSection
-- PagesPanel.tsx — 1048 LOC — PagesPanel
+- PagesPanel.tsx — 1060 LOC — PagesPanel
 - SectionsPanel.tsx — 1343 LOC — SectionsPanel
 - sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
 - sectionVisual.ts — 39 LOC — getSectionCategory, TileStyle, getCategoryTileStyle
@@ -809,7 +812,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - Index.tsx — 140 LOC — Index
 - NotFound.tsx — 44 LOC — NotFound
 - PagePreview.tsx — 77 LOC — PagePreview
-- SectionPage.tsx — 559 LOC — SectionPage
+- SectionPage.tsx — 567 LOC — SectionPage
 - SignIn.tsx — 203 LOC — SignIn
 
 ### src/pages/__tests__/
@@ -825,7 +828,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - NotFound.test.tsx 🧪 — 28 LOC — (no exports)
 - PagePreview.test.tsx 🧪 — 107 LOC — (no exports)
 - SectionPage.coverage.test.tsx 🧪 — 241 LOC — (no exports)
-- SectionPage.extra.test.tsx 🧪 — 262 LOC — (no exports)
+- SectionPage.extra.test.tsx 🧪 — 316 LOC — (no exports)
 - SectionPage.test.tsx 🧪 — 210 LOC — (no exports)
 - SignIn.test.tsx 🧪 — 131 LOC — (no exports)
 
@@ -836,14 +839,14 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - common.ts — 112 LOC — socialLinkSchema, footerLinkSchema, galleryImageSchema, downloadFileSchema, formFieldSchema, spamProtectionSchema, highlightItemSchema, faqItemSchema, attributeItemSchema, linkItemSchema, +5 more
 - index.ts — 7 LOC — * from ./common, * from ./section-content, * from ./section, * from ./page, * from ./blog, * from ./translation
 - page.ts — 232 LOC — pageSchema, lenientPageSchema
-- section-content.ts — 324 LOC — aboutContentSchema, highlightsContentSchema, infoContentSchema, attributesContentSchema, testimonialsContentSchema, blogContentSchema, countdownContentSchema, galleryContentSchema, imageContentSchema, videoContentSchema, +17 more
+- section-content.ts — 327 LOC — aboutContentSchema, highlightsContentSchema, infoContentSchema, attributesContentSchema, testimonialsContentSchema, blogContentSchema, countdownContentSchema, galleryContentSchema, imageContentSchema, videoContentSchema, +17 more
 - section.ts — 171 LOC — sectionTypeSchema, sectionLayoutSchema, backgroundTypeSchema, cardBackgroundTypeSchema, navigationModeSchema, sectionSchema, unknownSectionSchema, parseSection
 - translation.ts — 25 LOC — translationSchema
 
 ### src/schemas/__tests__/
 
 - button.test.ts 🧪 — 286 LOC — (no exports)
-- section-content.test.ts 🧪 — 50 LOC — (no exports)
+- section-content.test.ts 🧪 — 57 LOC — (no exports)
 
 ### src/store/
 
