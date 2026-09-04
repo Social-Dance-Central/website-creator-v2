@@ -4,6 +4,10 @@ import {
   normalizeActionType,
   buttonConfigFromButtonSection,
   buttonConfigToButtonSection,
+  buttonConfigFromPricingTier,
+  pricingTierFromButtonConfig,
+  buttonConfigFromLinkItem,
+  linkItemFromButtonConfig,
   heroButtonsFromPage,
   heroButtonConfigFromPage,
   heroButtonToPageFields,
@@ -109,6 +113,72 @@ describe("buttonConfigToButtonSection", () => {
 
   it("omits keys absent from the patch", () => {
     expect(Object.keys(buttonConfigToButtonSection({ label: "Go" }))).toEqual(["buttonLabel"]);
+  });
+});
+
+describe("pricing tier adapters", () => {
+  it("reads a tier's flat cta* keys with normalization (legacy type)", () => {
+    expect(
+      buttonConfigFromPricingTier({
+        ctaLabel: "Buy",
+        ctaType: "scroll",
+        ctaTarget: "sec-1",
+        ctaStyle: "primary",
+      }),
+    ).toEqual({ label: "Buy", type: "scroll-to-section", target: "sec-1", style: "solid" });
+  });
+
+  it("defaults to an all-undefined config for an empty tier", () => {
+    expect(buttonConfigFromPricingTier({})).toEqual({
+      label: undefined,
+      type: undefined,
+      target: undefined,
+      style: undefined,
+    });
+  });
+
+  it("writes only present keys back to flat cta* keys", () => {
+    expect(pricingTierFromButtonConfig({ label: "Go", style: "gradient" })).toEqual({
+      ctaLabel: "Go",
+      ctaStyle: "gradient",
+    });
+  });
+
+  it("emits an explicit undefined for a present-but-undefined style (clear semantics)", () => {
+    const out = pricingTierFromButtonConfig({ style: undefined });
+    expect(Object.keys(out)).toEqual(["ctaStyle"]);
+    expect(out.ctaStyle).toBeUndefined();
+  });
+
+  it("round-trips a canonical config", () => {
+    const cfg = { label: "Buy", type: "whatsapp" as const, target: "+123", style: "outline" as const };
+    expect(buttonConfigFromPricingTier(pricingTierFromButtonConfig(cfg))).toEqual(cfg);
+  });
+});
+
+describe("link item adapters", () => {
+  it("reads a link item with normalization (legacy type)", () => {
+    expect(
+      buttonConfigFromLinkItem({ label: "Chat", type: "whatsapp", target: "+1", style: "secondary" }),
+    ).toEqual({ label: "Chat", type: "whatsapp", target: "+1", style: "secondary" });
+  });
+
+  it("writes only present keys back to the link item's keys", () => {
+    expect(linkItemFromButtonConfig({ label: "Go", style: "outline" })).toEqual({
+      label: "Go",
+      style: "outline",
+    });
+  });
+
+  it("emits an explicit undefined for a present-but-undefined style (clear semantics)", () => {
+    const out = linkItemFromButtonConfig({ style: undefined });
+    expect(Object.keys(out)).toEqual(["style"]);
+    expect(out.style).toBeUndefined();
+  });
+
+  it("round-trips a canonical config", () => {
+    const cfg = { label: "Go", type: "url" as const, target: "https://x", style: "gradient" as const };
+    expect(buttonConfigFromLinkItem(linkItemFromButtonConfig(cfg))).toEqual(cfg);
   });
 });
 

@@ -6,14 +6,10 @@
   "path": "src/components/public/sections/LinksSection.tsx",
   "purpose": "Render a 2-column grid of CTA link buttons supporting url, whatsapp, and scroll-anchor link types.",
   "confidence": "verified",
-  "reviewed_hash": "edab7f16155b",
+  "reviewed_hash": "4e14b88988ce",
   "symbols": {
-    "getIcon": {
-      "purpose": "maps link type string to lucide icon (ExternalLink/MessageCircle/ChevronDown)",
-      "confidence": "verified"
-    },
     "LinksSection": {
-      "purpose": "default export; renders anchor or button per item via buildCtaAnchorProps",
+      "purpose": "default export; renders each link via shared CtaButtonView with per-link style; anchor per item via buildCtaAnchorProps",
       "confidence": "verified"
     },
     "toLinkItem": {
@@ -27,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/LinksSection.tsx" language="tsx" loc="70" blast_radius="medium" current_hash="edab7f16155b" review_status="verified">
+<file_context path="src/components/public/sections/LinksSection.tsx" language="tsx" loc="92" blast_radius="medium" current_hash="4e14b88988ce" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,9 +35,8 @@ Render a 2-column grid of CTA link buttons supporting url, whatsapp, and scroll-
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toLinkItem (line 17) — runtime type-guard coercing unknown array elements to LinkItem [verified]
-- [fn] getIcon (line 28) — maps link type string to lucide icon (ExternalLink/MessageCircle/ChevronDown) [verified]
-- [fn] LinksSection (line 39, exported) — default export; renders anchor or button per item via buildCtaAnchorProps [verified]
+- [fn] toLinkItem (line 28) — runtime type-guard coercing unknown array elements to LinkItem [verified]
+- [fn] LinksSection (line 40, exported) — default export; renders each link via shared CtaButtonView with per-link style; anchor per item via buildCtaAnchorProps [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -49,12 +44,18 @@ Render a 2-column grid of CTA link buttons supporting url, whatsapp, and scroll-
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/public/PreviewDocumentContext.tsx::usePreviewDocument (calls, medium)
 - -> src/components/public/PreviewNavContext.tsx::usePreviewNav (calls, medium)
-- -> src/components/shared/RichButtonLabel.tsx::RichButtonLabel (calls, medium)
+- -> src/components/public/shared/CtaButton.tsx::CtaButtonView (calls, medium)
+- -> src/hooks/public/use-public-styles.ts::usePublicStyles (calls, medium)
 - -> src/lib/public/cta-link.ts::buildCtaAnchorProps (calls, medium)
+- -> src/schemas/button.ts::normalizeActionType (calls, medium)
+- -> src/schemas/button.ts::normalizeButtonStyle (calls, medium)
 - -> src/components/public/PreviewDocumentContext.tsx (imports, medium)
 - -> src/components/public/PreviewNavContext.tsx (imports, medium)
-- -> src/components/shared/RichButtonLabel.tsx (imports, medium)
+- -> src/components/public/shared/CtaButton.tsx (imports, medium)
+- -> src/hooks/public/use-public-styles.ts (imports, medium)
 - -> src/lib/public/cta-link.ts (imports, medium)
+- -> src/schemas/button.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -74,17 +75,18 @@ Render a 2-column grid of CTA link buttons supporting url, whatsapp, and scroll-
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- `toLinkItem` requires both `label` (string) and `target` (string); `type` defaults to `"url"` if absent.
-- When `buildCtaAnchorProps` returns null (e.g. empty target) a `<button>` is rendered instead of `<a>` — no dead anchors.
-- Icon selection in `getIcon` uses exact string match: `"whatsapp"`, `"scroll"`, or default ExternalLink.
+- `toLinkItem` requires both `label` (string) and `target` (string); `type` defaults to `"url"` if absent; optional per-link `style`.
+- Each link renders through the shared hook-free `CtaButtonView` (safe in the `.map()`) with `style: normalizeButtonStyle(link.style)` — unset style follows the page-global button style. Per-type icon was DROPPED to unify the button look.
+- When `buildCtaAnchorProps` returns null (e.g. empty target) `CtaButtonView` renders an inert `<button>` instead of `<a>` — no dead anchors.
+- Needs `styleSettings`/`effectiveColors`/`page`/`sections` props (from SectionRenderer) to build `getButtonStyle` via `usePublicStyles`.
 - Link rows use a 2-column responsive grid (`grid-cols-1 sm:grid-cols-2`).
-- Uses `buildCtaAnchorProps` (not the `use*` hook) because it needs preview contexts passed explicitly.
+- Uses `buildCtaAnchorProps` (not the `use*` hook) because it needs preview contexts passed explicitly per item.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 55-65: anchor-vs-button fallback — `buildCtaAnchorProps` returning null falls back to a non-navigating `<button>`; verify CTA logic before changing null conditions.
+- anchor-vs-button fallback lives inside `CtaButtonView`: `buildCtaAnchorProps` returning null renders a non-navigating `<button>`; verify CTA logic before changing null conditions.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

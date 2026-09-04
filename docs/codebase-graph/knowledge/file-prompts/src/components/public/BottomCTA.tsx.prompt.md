@@ -6,7 +6,7 @@
   "path": "src/components/public/BottomCTA.tsx",
   "purpose": "Render a full-width call-to-action section with configurable heading, description, background, and animated anchor button placed below the main page content.",
   "confidence": "verified",
-  "reviewed_hash": "dcf4c540ccf6",
+  "reviewed_hash": "9e6e8ca0594d",
   "symbols": {
     "BottomCTA": {
       "purpose": "Public CTA section component; renders as a real anchor via useCtaAnchorProps or falls back to a button with onCTAClick.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/BottomCTA.tsx" language="tsx" loc="186" blast_radius="medium" current_hash="dcf4c540ccf6" review_status="verified">
+<file_context path="src/components/public/BottomCTA.tsx" language="tsx" loc="193" blast_radius="medium" current_hash="9e6e8ca0594d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -46,8 +46,8 @@ Button is rendered as a real <a> anchor when useCtaAnchorProps returns non-null 
 <!-- AUTO:BEGIN owns -->
 - [fn] getAnimationClass (line 40) — Map animationType string to a Tailwind animation class for the CTA button. [verified]
 - [fn] getButtonStyle (line 52) — Compute inline CSSProperties for solid/outline/gradient button styles including --cta-glow custom property. [verified]
-- [fn] getBackgroundStyle (line 91) — Compute inline CSSProperties for the section background (solid/gradient/image/default). [verified]
-- [fn] BottomCTA (line 112, exported) — Public CTA section component; renders as a real anchor via useCtaAnchorProps or falls back to a button with onCTAClick. [verified]
+- [fn] getBackgroundStyle (line 98) — Compute inline CSSProperties for the section background (solid/gradient/image/default). [verified]
+- [fn] BottomCTA (line 119, exported) — Public CTA section component; renders as a real anchor via useCtaAnchorProps or falls back to a button with onCTAClick. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

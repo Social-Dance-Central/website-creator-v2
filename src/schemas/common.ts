@@ -65,6 +65,10 @@ export const linkItemSchema = z.object({
   label: z.string(),
   target: z.string(),
   type: z.string(),
+  // Optional per-link style. Superset + legacy "primary" (maps to "solid" on
+  // read); unset means "follow the page's global button style". Never rejects
+  // old data (which had no style at all).
+  style: z.enum(["primary", "solid", "outline", "secondary", "gradient"]).optional(),
   showInHero: z.boolean().optional(),
 });
 
@@ -86,7 +90,14 @@ export const pricingTierSchema = z.object({
   highlighted: z.boolean().optional(),
   features: z.array(z.string()),
   ctaLabel: z.string().optional(),
+  // Accepts both legacy ("scroll") and canonical ("scroll-to-section") tokens;
+  // normalization happens in the adapter/renderer. Historically pricing had no
+  // type (action was hardcoded to "url").
+  ctaType: z.enum(["url", "whatsapp", "scroll", "scroll-to-section"]).optional(),
   ctaTarget: z.string().optional(),
+  // Optional per-tier button style. Unset keeps today's behavior (highlighted →
+  // secondary); an explicit style overrides. Superset + legacy "primary".
+  ctaStyle: z.enum(["primary", "solid", "outline", "secondary", "gradient"]).optional(),
 });
 
 export const customDetailSchema = z.object({

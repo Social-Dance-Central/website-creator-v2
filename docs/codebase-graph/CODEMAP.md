@@ -362,9 +362,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - HighlightsEditor.tsx — 137 LOC — HighlightsEditor
 - HtmlBlockEditor.tsx — 83 LOC — HtmlBlockEditor
 - iconUtils.ts — 127 LOC — AVAILABLE_ICONS, getIconComponent
-- ImageSectionEditor.tsx — 119 LOC — ImageSectionEditor
+- ImageSectionEditor.tsx — 121 LOC — ImageSectionEditor
 - InfoEditor.tsx — 96 LOC — InfoEditor
-- LinksEditor.tsx — 113 LOC — LinksEditor
+- LinksEditor.tsx — 72 LOC — LinksEditor
 - LocationEditor.tsx — 62 LOC — LocationEditor
 - PricingEditor.tsx — 205 LOC — PricingEditor
 - ScriptEditor.tsx — 71 LOC — ScriptEditor
@@ -430,13 +430,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/components/public/
 
 - AddSectionGap.tsx — 32 LOC — AddSectionGap
-- BottomCTA.tsx — 186 LOC — BottomCTA
+- BottomCTA.tsx — 193 LOC — BottomCTA
 - CardGridRow.tsx — 235 LOC — CardGridRow
 - CardSpanHandle.tsx — 96 LOC — CardSpanHandle
 - CookieBanner.tsx — 168 LOC — CookieBanner
 - CookieConsent.tsx — 230 LOC — CookieConsent
 - FallbackVideo.tsx — 96 LOC — FallbackVideo
-- FloatingCTA.tsx — 136 LOC — FloatingCTA
+- FloatingCTA.tsx — 143 LOC — FloatingCTA
 - FloatingLanguageSwitcher.tsx — 143 LOC — FloatingLanguageSwitcher
 - FooterSection.tsx — 249 LOC — FooterSection
 - PreviewDocumentContext.tsx — 28 LOC — PreviewDocumentProvider, usePreviewDocument
@@ -536,11 +536,11 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - HtmlBlockSection.tsx — 57 LOC — HtmlBlockSection
 - ImageSection.tsx — 51 LOC — ImageSection
 - InfoSection.tsx — 66 LOC — InfoSection
-- LinksSection.tsx — 70 LOC — LinksSection
+- LinksSection.tsx — 92 LOC — LinksSection
 - LocationSection.tsx — 36 LOC — LocationSection
-- PricingSection.tsx — 147 LOC — PricingSection
+- PricingSection.tsx — 195 LOC — PricingSection
 - ScriptSection.tsx — 83 LOC — ScriptSection
-- SectionRenderer.tsx — 353 LOC — SectionRenderer
+- SectionRenderer.tsx — 370 LOC — SectionRenderer
 - ShortcodeSection.tsx — 83 LOC — ShortcodeSection
 - TestimonialsSection.tsx — 168 LOC — TestimonialsSection
 - TicketTailorSection.tsx — 183 LOC — TicketTailorSection
@@ -569,9 +569,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - HtmlBlockSection.test.tsx 🧪 — 116 LOC — (no exports)
 - ImageSection.test.tsx 🧪 — 79 LOC — (no exports)
 - InfoSection.test.tsx 🧪 — 107 LOC — (no exports)
-- LinksSection.test.tsx 🧪 — 132 LOC — (no exports)
+- LinksSection.test.tsx 🧪 — 165 LOC — (no exports)
 - LocationSection.test.tsx 🧪 — 74 LOC — (no exports)
-- PricingSection.test.tsx 🧪 — 240 LOC — (no exports)
+- PricingSection.test.tsx 🧪 — 310 LOC — (no exports)
 - ScriptSection.test.tsx 🧪 — 113 LOC — (no exports)
 - SectionRenderer.extra.test.tsx 🧪 — 253 LOC — (no exports)
 - SectionRenderer.test.tsx 🧪 — 188 LOC — (no exports)
@@ -583,7 +583,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/public/shared/
 
-- CtaButton.tsx — 71 LOC — CtaButton
+- CtaButton.tsx — 89 LOC — CtaButtonView, CtaButton
 
 ### src/components/shared/
 
@@ -674,7 +674,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - use-effective-colors.ts — 36 LOC — useEffectiveColors
 - use-hash-scroll.ts — 80 LOC — useHashScroll
 - use-public-language.ts — 252 LOC — usePublicLanguage
-- use-public-styles.ts — 196 LOC — getGradientCss, usePublicStyles
+- use-public-styles.ts — 201 LOC — getGradientCss, usePublicStyles
 - use-schema-org.ts — 168 LOC — useSchemaOrg
 - use-scroll-reveal.ts — 91 LOC — useScrollReveal
 - use-style-settings.ts — 23 LOC — useStyleSettings
@@ -687,7 +687,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - use-effective-colors.test.ts 🧪 — 118 LOC — (no exports)
 - use-hash-scroll.test.ts 🧪 — 110 LOC — (no exports)
 - use-public-language.test.ts 🧪 — 381 LOC — (no exports)
-- use-public-styles.test.ts 🧪 — 272 LOC — (no exports)
+- use-public-styles.test.ts 🧪 — 287 LOC — (no exports)
 - use-schema-org.coverage.test.ts 🧪 — 236 LOC — (no exports)
 - use-schema-org.test.ts 🧪 — 151 LOC — (no exports)
 - use-scroll-reveal.test.ts 🧪 — 155 LOC — (no exports)
@@ -828,17 +828,17 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/schemas/
 
 - blog.ts — 22 LOC — blogPostSchema
-- button.ts — 136 LOC — buttonStyleSchema, buttonActionTypeSchema, ButtonStyle, ButtonActionType, buttonConfigSchema, ButtonConfig, normalizeButtonStyle, normalizeActionType, buttonConfigFromButtonSection, buttonConfigToButtonSection, +4 more
-- common.ts — 101 LOC — socialLinkSchema, footerLinkSchema, galleryImageSchema, downloadFileSchema, formFieldSchema, spamProtectionSchema, highlightItemSchema, faqItemSchema, attributeItemSchema, linkItemSchema, +5 more
+- button.ts — 192 LOC — buttonStyleSchema, buttonActionTypeSchema, ButtonStyle, ButtonActionType, buttonConfigSchema, ButtonConfig, normalizeButtonStyle, normalizeActionType, buttonConfigFromButtonSection, buttonConfigToButtonSection, +8 more
+- common.ts — 112 LOC — socialLinkSchema, footerLinkSchema, galleryImageSchema, downloadFileSchema, formFieldSchema, spamProtectionSchema, highlightItemSchema, faqItemSchema, attributeItemSchema, linkItemSchema, +5 more
 - index.ts — 7 LOC — * from ./common, * from ./section-content, * from ./section, * from ./page, * from ./blog, * from ./translation
 - page.ts — 225 LOC — pageSchema, lenientPageSchema
-- section-content.ts — 322 LOC — aboutContentSchema, highlightsContentSchema, infoContentSchema, attributesContentSchema, testimonialsContentSchema, blogContentSchema, countdownContentSchema, galleryContentSchema, imageContentSchema, videoContentSchema, +17 more
+- section-content.ts — 324 LOC — aboutContentSchema, highlightsContentSchema, infoContentSchema, attributesContentSchema, testimonialsContentSchema, blogContentSchema, countdownContentSchema, galleryContentSchema, imageContentSchema, videoContentSchema, +17 more
 - section.ts — 171 LOC — sectionTypeSchema, sectionLayoutSchema, backgroundTypeSchema, cardBackgroundTypeSchema, navigationModeSchema, sectionSchema, unknownSectionSchema, parseSection
 - translation.ts — 25 LOC — translationSchema
 
 ### src/schemas/__tests__/
 
-- button.test.ts 🧪 — 174 LOC — (no exports)
+- button.test.ts 🧪 — 244 LOC — (no exports)
 - section-content.test.ts 🧪 — 50 LOC — (no exports)
 
 ### src/store/

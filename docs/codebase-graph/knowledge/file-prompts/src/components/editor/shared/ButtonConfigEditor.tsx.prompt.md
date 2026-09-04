@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ButtonConfigEditor.tsx" language="tsx" loc="176" blast_radius="medium" current_hash="a6d7dd69620f" review_status="verified">
+<file_context path="src/components/editor/shared/ButtonConfigEditor.tsx" language="tsx" loc="176" blast_radius="high" current_hash="a6d7dd69620f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -60,9 +60,13 @@ Shared per-button editor controls (Label / Action Type / Target / Style / option
 - <- src/components/editor/panels/CTAPanel.tsx::CTAPanel (calls, medium)
 - <- src/components/editor/section-editors/ButtonEditor.tsx::ButtonEditor (calls, medium)
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx::HeroSectionEditor (calls, medium)
+- <- src/components/editor/section-editors/LinksEditor.tsx::LinksEditor (calls, medium)
+- <- src/components/editor/section-editors/PricingEditor.tsx::PricingEditor (calls, medium)
 - <- src/components/editor/panels/CTAPanel.tsx (imports, medium)
 - <- src/components/editor/section-editors/ButtonEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/LinksEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/PricingEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

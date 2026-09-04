@@ -1,13 +1,15 @@
 import { Check } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { SafeHtml } from "@/components/shared/SafeHtml";
-import { RichButtonLabel } from "@/components/shared/RichButtonLabel";
+import { CtaButtonView } from "@/components/public/shared/CtaButton";
 import { buildCtaAnchorProps } from "@/lib/public/cta-link";
 import { usePreviewNav } from "@/components/public/PreviewNavContext";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { usePublicLanguageCode } from "@/components/public/PublicLanguageContext";
+import { usePublicStyles } from "@/hooks/public/use-public-styles";
+import { normalizeActionType, normalizeButtonStyle } from "@/schemas/button";
 import { t } from "@/lib/public/ui-strings";
 import { pricingEffectiveColumns } from "@/lib/public/pricing-layout";
+import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
 
 interface PricingTier {
   name?: string;
@@ -16,13 +18,23 @@ interface PricingTier {
   period?: string;
   features?: unknown[];
   ctaLabel?: string;
+  ctaType?: string;
   ctaTarget?: string;
+  ctaStyle?: string;
   highlighted?: boolean;
 }
 
 interface PricingSectionProps {
   tiers?: unknown[];
   columns?: number;
+  /** Page style settings — needed to build the shared button style helpers. */
+  styleSettings: StyleSettings;
+  /** Resolved color tokens — supplies accent/primary/gradient/buttonText. */
+  effectiveColors: EffectiveColors;
+  /** The resolved page — only for the dedicated CTA button gradient colors. */
+  page?: Page;
+  /** All sections — only needed to detect page-mode scroll targets. */
+  sections?: Section[];
 }
 
 function getPeriodLabel(period: string | undefined, lang: string): string {
@@ -46,7 +58,9 @@ function toTier(x: unknown): PricingTier {
       ? (o.features as unknown[]).filter((f): f is string => typeof f === "string")
       : [],
     ctaLabel: typeof o.ctaLabel === "string" ? o.ctaLabel : undefined,
+    ctaType: typeof o.ctaType === "string" ? o.ctaType : undefined,
     ctaTarget: typeof o.ctaTarget === "string" ? o.ctaTarget : undefined,
+    ctaStyle: typeof o.ctaStyle === "string" ? o.ctaStyle : undefined,
     highlighted: typeof o.highlighted === "boolean" ? o.highlighted : undefined,
   };
 }
@@ -58,10 +72,26 @@ const GRID_CLASS: Record<number, string> = {
   4: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4",
 };
 
-export default function PricingSection({ tiers = [], columns }: PricingSectionProps) {
+export default function PricingSection({
+  tiers = [],
+  columns,
+  styleSettings,
+  effectiveColors,
+  page,
+  sections,
+}: PricingSectionProps) {
   const previewNavigate = usePreviewNav();
   const previewDoc = usePreviewDocument();
   const lang = usePublicLanguageCode();
+  const { getButtonStyle } = usePublicStyles(styleSettings, {
+    accent: effectiveColors.accent,
+    primary: effectiveColors.primary,
+    gradientStart: effectiveColors.gradientStart,
+    gradientEnd: effectiveColors.gradientEnd,
+    buttonText: effectiveColors.buttonText,
+    buttonGradientStart: page?.button_gradient_start,
+    buttonGradientEnd: page?.button_gradient_end,
+  });
 
   if (!tiers.length) {
     return <p className="text-muted-foreground">No pricing tiers added yet</p>;
@@ -77,7 +107,15 @@ export default function PricingSection({ tiers = [], columns }: PricingSectionPr
   return (
     <div className={`grid gap-4 md:gap-6 ${gridClass}`}>
       {normalizedTiers.map((tier, index) => {
-        const anchor = buildCtaAnchorProps("url", tier.ctaTarget, { previewNavigate, previewDoc });
+        const anchor = buildCtaAnchorProps(
+          normalizeActionType(tier.ctaType),
+          tier.ctaTarget,
+          { previewNavigate, previewDoc, sections },
+        );
+        // Coexist rule: an explicit per-tier style wins; otherwise fall back to
+        // the legacy highlight-driven look (featured tier → secondary).
+        const style =
+          normalizeButtonStyle(tier.ctaStyle) ?? (tier.highlighted ? "secondary" : undefined);
         return (
         <div
           key={`${tier.name ?? "tier"}-${String(index)}`}
@@ -129,15 +167,25 @@ export default function PricingSection({ tiers = [], columns }: PricingSectionPr
             ))}
           </ul>
 
-          <Button
+          <CtaButtonView
+            config={{
+              label: tier.ctaLabel,
+              type: normalizeActionType(tier.ctaType),
+              target: tier.ctaTarget,
+              style,
+            }}
+            anchor={anchor}
+            getButtonStyle={getButtonStyle}
+            size="default"
             className={`w-full ${
-              tier.highlighted ? "bg-background text-foreground hover:bg-background/90" : ""
+              // Featured tier keeps its contrast look only while it uses the
+              // implicit secondary variant (no explicit style override).
+              tier.highlighted && normalizeButtonStyle(tier.ctaStyle) === undefined
+                ? "bg-background text-foreground hover:bg-background/90"
+                : ""
             }`}
-            variant={tier.highlighted ? "secondary" : "default"}
-            render={anchor ? <a {...anchor} /> : undefined}
-          >
-            <RichButtonLabel label={tier.ctaLabel ?? "Get Started"} />
-          </Button>
+            fallbackLabel="Get Started"
+          />
         </div>
         );
       })}

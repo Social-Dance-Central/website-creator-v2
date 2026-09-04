@@ -1,17 +1,42 @@
 import { describe, it, expect } from "vitest";
+import { cloneElement, type ReactElement } from "react";
 import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import PricingSection from "../PricingSection";
 import { PublicLanguageProvider } from "@/components/public/PublicLanguageContext";
+import type { EffectiveColors, StyleSettings } from "@/types";
 
-function wrap(ui: React.ReactNode) {
-  return render(<MemoryRouter>{ui}</MemoryRouter>);
+// Minimal fixtures — PricingSection now builds its style helpers via
+// usePublicStyles(styleSettings, colors), so both are required props. Injected
+// into each rendered element so the existing call sites stay unchanged.
+const EFFECTIVE_COLORS = {
+  accent: "#f59e0b",
+  primary: "#3b82f6",
+  gradientEnd: "#8b5cf6",
+  buttonText: "#ffffff",
+} as unknown as EffectiveColors;
+
+const STYLE_SETTINGS = {
+  gradientDirection: "diagonal",
+  buttonStyle: "solid",
+} as unknown as StyleSettings;
+
+const STYLE_PROPS = { styleSettings: STYLE_SETTINGS, effectiveColors: EFFECTIVE_COLORS };
+
+function withStyle(ui: ReactElement) {
+  // cloneElement's props win only for the injected keys; tiers/columns on `ui`
+  // are preserved (no key overlap).
+  return cloneElement(ui, STYLE_PROPS);
 }
 
-function wrapLang(ui: React.ReactNode, lang: string) {
+function wrap(ui: ReactElement) {
+  return render(<MemoryRouter>{withStyle(ui)}</MemoryRouter>);
+}
+
+function wrapLang(ui: ReactElement, lang: string) {
   return render(
     <MemoryRouter>
-      <PublicLanguageProvider value={lang}>{ui}</PublicLanguageProvider>
+      <PublicLanguageProvider value={lang}>{withStyle(ui)}</PublicLanguageProvider>
     </MemoryRouter>,
   );
 }
@@ -235,5 +260,50 @@ describe("PricingSection — CTA with target", () => {
     );
     const links = getAllByRole("link");
     expect(links.length).toBeGreaterThan(0);
+  });
+
+  it("resolves a whatsapp ctaType to a wa.me link (no longer hardcoded to url)", () => {
+    const { getByRole } = wrap(
+      <PricingSection
+        tiers={[{ name: "Basic", ctaLabel: "Chat", ctaType: "whatsapp", ctaTarget: "+15551234567" }]}
+      />,
+    );
+    expect(getByRole("link", { name: /Chat/i }).getAttribute("href")).toContain("wa.me");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Per-tier style (coexists with the highlighted look)
+// ---------------------------------------------------------------------------
+describe("PricingSection — per-tier button style", () => {
+  it("applies an explicit gradient style to the tier button", () => {
+    const { getByRole } = wrap(
+      <PricingSection
+        tiers={[{ name: "Pro", ctaLabel: "Go", ctaTarget: "https://x.com", ctaStyle: "gradient" }]}
+      />,
+    );
+    // gradient style resolves to a linear-gradient background via getButtonStyle.
+    expect(getByRole("link", { name: /Go/i }).getAttribute("style")).toMatch(/gradient/);
+  });
+
+  it("keeps the featured contrast look when a highlighted tier has no explicit style", () => {
+    const { getByRole } = wrap(
+      <PricingSection
+        tiers={[{ name: "Pro", ctaLabel: "Go", ctaTarget: "https://x.com", highlighted: true }]}
+      />,
+    );
+    // Unset style + highlighted → implicit secondary variant + contrast class.
+    expect(getByRole("link", { name: /Go/i }).className).toContain("bg-background");
+  });
+
+  it("an explicit style on a highlighted tier drops the implicit contrast class", () => {
+    const { getByRole } = wrap(
+      <PricingSection
+        tiers={[
+          { name: "Pro", ctaLabel: "Go", ctaTarget: "https://x.com", highlighted: true, ctaStyle: "outline" },
+        ]}
+      />,
+    );
+    expect(getByRole("link", { name: /Go/i }).className).not.toContain("bg-background");
   });
 });

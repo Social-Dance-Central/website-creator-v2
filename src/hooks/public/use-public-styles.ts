@@ -170,7 +170,10 @@ export function usePublicStyles(settings: StyleSettings, colors: StyleColors) {
         // border-box sizes the gradient to the full box, so it fills edge-to-edge.
         backgroundClip: "border-box",
         backgroundOrigin: "border-box",
-        color: colors.buttonText,
+        // Always a concrete value: an empty buttonText must still emit a defined
+        // color so React overwrites a previously-set inline color when toggling
+        // between styles (e.g. outline→gradient) instead of leaving the stale one.
+        color: colors.buttonText || "var(--primary-foreground)",
         "--cta-glow": start,
       } as React.CSSProperties;
     }
@@ -178,7 +181,9 @@ export function usePublicStyles(settings: StyleSettings, colors: StyleColors) {
     return {
       backgroundColor: accent,
       backgroundClip: "border-box",
-      color: colors.buttonText,
+      // See the gradient branch: never emit `color: undefined`, or a stale inline
+      // color (e.g. the outline accent) survives an outline→solid toggle.
+      color: colors.buttonText || "var(--primary-foreground)",
       "--cta-glow": accent,
     } as React.CSSProperties;
   }

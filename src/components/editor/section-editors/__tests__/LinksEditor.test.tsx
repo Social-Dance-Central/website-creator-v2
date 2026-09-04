@@ -103,7 +103,7 @@ describe("LinksEditor", () => {
       const { onContentChange } = setup({
         links: [{ label: "", type: "url", target: "" }],
       });
-      await user.type(screen.getByPlaceholderText("Button label"), "Z");
+      await user.type(screen.getByPlaceholderText("e.g., Register Now"), "Z");
       const lastCall = onContentChange.mock.calls.at(-1)?.[0] as {
         links: Array<{ label: string }>;
       };
@@ -140,7 +140,7 @@ describe("LinksEditor", () => {
         links: [{ label: "Go", type: "scroll", target: "" }],
       });
       expect(
-        screen.getByPlaceholderText("Section ID to scroll to"),
+        screen.getByPlaceholderText("section-id"),
       ).toBeInTheDocument();
     });
   });
