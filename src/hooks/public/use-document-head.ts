@@ -2,6 +2,14 @@ import { useEffect } from "react";
 import { SDC_DEFAULTS } from "@/lib/public/branding-defaults";
 
 interface DocumentHeadOptions {
+  /**
+   * When `false`, the hook performs no DOM mutation. Used by the shared
+   * preview/export renderer (`SectionPagePreview`): in the editor it renders via
+   * `createPortal` into an iframe, so effects run against the *parent* editor
+   * document — writing there would clobber the editor's own <head>. Disabled in
+   * preview, enabled on the published site. Defaults to enabled.
+   */
+  enabled?: boolean;
   title?: string;
   description?: string;
   favicon?: string;
@@ -24,6 +32,8 @@ interface DocumentHeadOptions {
 
 export const useDocumentHead = (options: DocumentHeadOptions) => {
   useEffect(() => {
+    if (options.enabled === false) return;
+
     if (options.title) {
       document.title = options.title;
     }
@@ -133,6 +143,7 @@ export const useDocumentHead = (options: DocumentHeadOptions) => {
     }
 
   }, [
+    options.enabled,
     options.title,
     options.description,
     options.favicon,
@@ -152,6 +163,8 @@ export const useDocumentHead = (options: DocumentHeadOptions) => {
   ]);
 
   useEffect(() => {
+    if (options.enabled === false) return;
+
     let fontsToLoad: string[] = [];
 
     if (options.fontHeading && options.fontHeading !== 'Outfit') {
@@ -183,7 +196,7 @@ export const useDocumentHead = (options: DocumentHeadOptions) => {
     return () => {
       document.querySelector('link[data-dynamic-font="typography"]')?.remove();
     };
-  }, [options.fontHeading, options.fontBody]);
+  }, [options.enabled, options.fontHeading, options.fontBody]);
 };
 
 function updateMetaTag(name: string, content: string, isProperty = false) {

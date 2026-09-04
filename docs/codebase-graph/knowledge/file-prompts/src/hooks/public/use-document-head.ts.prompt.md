@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-document-head.ts",
   "purpose": "Imperatively manages all document <head> SEO/OG/hreflang/font tags via effects, upsert-in-place to avoid duplicates.",
   "confidence": "verified",
-  "reviewed_hash": "4b07b8fa89f4",
+  "reviewed_hash": "2d13d8a30d04",
   "symbols": {
     "getOgLocale": {
       "purpose": "maps 2-char lang code to og:locale string (e.g. en→en_US)",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-document-head.ts" language="ts" loc="235" blast_radius="medium" current_hash="4b07b8fa89f4" review_status="verified">
+<file_context path="src/hooks/public/use-document-head.ts" language="ts" loc="248" blast_radius="medium" current_hash="2d13d8a30d04" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,9 +39,9 @@ Imperatively manages all document <head> SEO/OG/hreflang/font tags via effects, 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useDocumentHead (line 25, exported) — two-effect hook: (1) writes title, favicon, theme-color, description, og:*/twitter:* tags, canonical link, robots, twitter:card, hreflang alternate links, og:locale; (2) injects Google Fonts stylesheet for non-default heading/body fonts [verified]
-- [fn] updateMetaTag (line 189) — upsert helper for meta[name] and meta[property] tags [verified]
-- [fn] getOgLocale (line 210) — maps 2-char lang code to og:locale string (e.g. en→en_US) [verified]
+- [fn] useDocumentHead (line 33, exported) — two-effect hook: (1) writes title, favicon, theme-color, description, og:*/twitter:* tags, canonical link, robots, twitter:card, hreflang alternate links, og:locale; (2) injects Google Fonts stylesheet for non-default heading/body fonts [verified]
+- [fn] updateMetaTag (line 202) — upsert helper for meta[name] and meta[property] tags [verified]
+- [fn] getOgLocale (line 223) — maps 2-char lang code to og:locale string (e.g. en→en_US) [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -54,9 +54,11 @@ Imperatively manages all document <head> SEO/OG/hreflang/font tags via effects, 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - <- src/pages/Blog.tsx::Blog (calls, medium)
 - <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
 - <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
+- <- src/components/public/SectionPagePreview.tsx (imports, medium)
 - <- src/pages/Blog.tsx (imports, medium)
 - <- src/pages/BlogPost.tsx (imports, medium)
 - <- src/pages/SectionPage.tsx (imports, medium)
@@ -71,7 +73,7 @@ Imperatively manages all document <head> SEO/OG/hreflang/font tags via effects, 
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Effect 1 (lines 26-152) writes: document.title (from title), link[rel='icon'] (favicon, falls back to SDC_DEFAULTS.favicon), meta[name='theme-color'], meta[name='description'], og:title+twitter:title, og:description+twitter:description, og:image+twitter:image, og:image:alt+twitter:image:alt, og:url (canonicalUrl or window.location.href), og:type (default "website"), link[rel='canonical'] (created or removed), meta[name='robots'] (default "index, follow"), meta[name='twitter:card'] (default "summary_large_image"), link[rel='alternate'][hreflang] tags (per lang + x-default, only when enabledLanguages.length > 1), og:locale + og:locale:alternate. All tags are upserted via updateMetaTag (no duplicates). Effect 2 (lines 154-186) injects a single link[data-dynamic-font='typography'] Google Fonts stylesheet, skipping default fonts Outfit (heading) and Inter (body); cleans up on unmount.
+Effect 1 (lines 26-152) writes: document.title (from title), link[rel='icon'] (favicon, falls back to SDC_DEFAULTS.favicon), meta[name='theme-color'], meta[name='description'], og:title+twitter:title, og:description+twitter:description, og:image+twitter:image, og:image:alt+twitter:image:alt, og:url (canonicalUrl or window.location.href), og:type (default "website"), link[rel='canonical'] (created or removed), meta[name='robots'] (default "index, follow"), meta[name='twitter:card'] (default "summary_large_image"), link[rel='alternate'][hreflang] tags (per lang + x-default, only when enabledLanguages.length > 1), og:locale + og:locale:alternate. All tags are upserted via updateMetaTag (no duplicates). Effect 2 (lines 154-186) injects a single link[data-dynamic-font='typography'] Google Fonts stylesheet, skipping default fonts Outfit (heading) and Inter (body); cleans up on unmount. When `options.enabled === false` BOTH effects early-return and perform NO DOM mutation — SectionPagePreview passes `enabled: !isPreview` because in the editor it renders via createPortal into an iframe, so `document` here is the parent editor document; writing there would clobber the editor's own <head>. Default (undefined) = enabled.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

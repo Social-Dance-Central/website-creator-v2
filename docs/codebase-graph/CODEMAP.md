@@ -293,7 +293,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageSelectorInline.tsx — 105 LOC — LanguageSelectorInline
 - LanguageSwitcherAppearance.tsx — 190 LOC — LanguageSwitcherAppearance
 - MediaMigrationSection.tsx — 279 LOC — MediaMigrationSection
-- PagesPanel.tsx — 978 LOC — PagesPanel
+- PagesPanel.tsx — 1048 LOC — PagesPanel
 - SectionsPanel.tsx — 1343 LOC — SectionsPanel
 - sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
 - sectionVisual.ts — 39 LOC — getSectionCategory, TileStyle, getCategoryTileStyle
@@ -446,7 +446,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PublicLanguageContext.tsx — 21 LOC — PublicLanguageProvider, usePublicLanguageCode
 - ScrollManager.tsx — 38 LOC — ScrollManager
 - SectionDivider.tsx — 153 LOC — SectionDivider
-- SectionPagePreview.tsx — 513 LOC — SectionPagePreview
+- SectionPagePreview.tsx — 547 LOC — SectionPagePreview
 - SectionWrapper.tsx — 424 LOC — getBackgroundStyle, getCardFillStyle, SectionWrapper
 
 ### src/components/public/__tests__/
@@ -466,7 +466,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PublicLanding.test.tsx 🧪 — 150 LOC — (no exports)
 - ScrollManager.test.tsx 🧪 — 51 LOC — (no exports)
 - SectionPagePreview.coverage.test.tsx 🧪 — 219 LOC — (no exports)
-- SectionPagePreview.extra.test.tsx 🧪 — 210 LOC — (no exports)
+- SectionPagePreview.extra.test.tsx 🧪 — 258 LOC — (no exports)
 - SectionPagePreview.test.tsx 🧪 — 208 LOC — (no exports)
 - SectionWrapper.test.tsx 🧪 — 253 LOC — (no exports)
 
@@ -494,7 +494,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/public/hero/__tests__/
 
-- hero-text-colors.test.tsx 🧪 — 142 LOC — (no exports)
+- hero-text-colors.test.tsx 🧪 — 144 LOC — (no exports)
 
 ### src/components/public/hero/layouts/
 
@@ -572,9 +572,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - HtmlBlockSection.test.tsx 🧪 — 116 LOC — (no exports)
 - ImageSection.test.tsx 🧪 — 79 LOC — (no exports)
 - InfoSection.test.tsx 🧪 — 107 LOC — (no exports)
-- LinksSection.test.tsx 🧪 — 165 LOC — (no exports)
+- LinksSection.test.tsx 🧪 — 171 LOC — (no exports)
 - LocationSection.test.tsx 🧪 — 74 LOC — (no exports)
-- PricingSection.test.tsx 🧪 — 336 LOC — (no exports)
+- PricingSection.test.tsx 🧪 — 342 LOC — (no exports)
 - ScriptSection.test.tsx 🧪 — 113 LOC — (no exports)
 - SectionRenderer.extra.test.tsx 🧪 — 253 LOC — (no exports)
 - SectionRenderer.test.tsx 🧪 — 188 LOC — (no exports)
@@ -673,7 +673,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/hooks/public/
 
 - use-cta-handlers.ts — 67 LOC — useCTAHandlers
-- use-document-head.ts — 235 LOC — useDocumentHead
+- use-document-head.ts — 248 LOC — useDocumentHead
 - use-effective-colors.ts — 36 LOC — useEffectiveColors
 - use-hash-scroll.ts — 80 LOC — useHashScroll
 - use-public-language.ts — 252 LOC — usePublicLanguage
@@ -763,6 +763,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - section-navigation.ts — 151 LOC — SectionRoute, sectionRoute, sectionHref, goToSection
 - section-spacing.ts — 45 LOC — SpacingToNext, SpacingVariant, bottomPadClass, topPadClass
 - simple-markdown.ts — 52 LOC — parseSimpleMarkdown, parseInlineLabel
+- subpage-head.ts — 57 LOC — SubPageHeadFields, subPageHeadFields
 - theme-vars.ts — 57 LOC — buildThemeVars
 - title-heading.ts — 32 LOC — TitleHeadingLevel, getTitleSizeClasses
 - translatable-fields.ts — 43 LOC — TRANSLATABLE_PAGE_FIELD_KEYS, TranslatablePageFieldKey
@@ -808,7 +809,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - Index.tsx — 140 LOC — Index
 - NotFound.tsx — 44 LOC — NotFound
 - PagePreview.tsx — 77 LOC — PagePreview
-- SectionPage.tsx — 544 LOC — SectionPage
+- SectionPage.tsx — 559 LOC — SectionPage
 - SignIn.tsx — 203 LOC — SignIn
 
 ### src/pages/__tests__/

@@ -15,12 +15,12 @@ const GallerySection = lazy(() => import("./GallerySection") as Promise<{ defaul
 const ImageSection = lazy(() => import("./ImageSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
 const VideoSection = lazy(() => import("./VideoSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
 const DownloadsSection = lazy(() => import("./DownloadsSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
-const LinksSection = lazy(() => import("./LinksSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
+const LinksSection = lazy(() => import("./LinksSection") as unknown as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
 const ButtonSection = lazy(() => import("./ButtonSection") as unknown as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
 const EnhancedGallerySection = lazy(() => import("./EnhancedGallerySection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
 const LocationSection = lazy(() => import("./LocationSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
 const DetailsSection = lazy(() => import("./DetailsSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
-const PricingSection = lazy(() => import("./PricingSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
+const PricingSection = lazy(() => import("./PricingSection") as unknown as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
 const FormSection = lazy(() => import("./FormSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
 const TicketTailorSection = lazy(() => import("./TicketTailorSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
 const HtmlBlockSection = lazy(() => import("./HtmlBlockSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);

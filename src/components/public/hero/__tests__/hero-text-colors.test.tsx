@@ -27,6 +27,8 @@ const STYLE: StyleSettings = {
   cardShadowIntensity: "normal",
   gradientDirection: "to-br",
   buttonStyle: "solid",
+  buttonAnimationType: "none",
+  buttonAnimationDefault: false,
   fontHeading: "Inter",
   fontBody: "Inter",
 };
