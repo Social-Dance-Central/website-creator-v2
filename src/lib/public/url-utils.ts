@@ -73,3 +73,36 @@ export function internalPathSlug(target: string | null | undefined): string | nu
   if (!normalized.startsWith("/")) return null;
   return normalized.slice(1).split(/[?#]/)[0] ?? "";
 }
+
+/**
+ * If `target` is an absolute URL whose origin equals `siteBaseUrl`'s origin,
+ * return its path + hash as a same-site relative destination
+ * (`{ path, hash }`, e.g. `{ path: "/eventos", hash: "#section-abc" }`). Returns
+ * `null` when `target` isn't absolute, `siteBaseUrl` is missing/unparseable, or
+ * the origins differ — i.e. anything that must stay an external, new-tab link.
+ *
+ * Pure (no `window`) so it is deterministic across SSR/prerender and hydration:
+ * a same-site self-URL relativizes identically on the server and the client.
+ * `path` is always at least "/" (the site root). Query strings are preserved on
+ * the path.
+ */
+export function sameSiteRelativeTarget(
+  target: string | null | undefined,
+  siteBaseUrl: string | null | undefined,
+): { path: string; hash: string } | null {
+  if (!target || !siteBaseUrl) return null;
+  const trimmed = target.trim();
+  // Only absolute URLs can be misclassified as external; relative targets are
+  // already handled by internalPathSlug/normalizeUrl.
+  if (!/^https?:\/\//i.test(trimmed)) return null;
+  let url: URL;
+  let base: URL;
+  try {
+    url = new URL(trimmed);
+    base = new URL(siteBaseUrl.trim());
+  } catch {
+    return null;
+  }
+  if (url.origin !== base.origin) return null;
+  return { path: `${url.pathname}${url.search}` || "/", hash: url.hash };
+}

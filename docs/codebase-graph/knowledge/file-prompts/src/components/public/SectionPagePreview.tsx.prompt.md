@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionPagePreview.tsx",
   "purpose": "Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "2aab395c7b38",
+  "reviewed_hash": "14f4d047b7e0",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "verified",
@@ -33,7 +33,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" loc="556" blast_radius="medium" current_hash="2aab395c7b38" review_status="verified">
+<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" loc="559" blast_radius="medium" current_hash="14f4d047b7e0" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -46,9 +46,9 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getAlignmentClasses (line 40) — verified [verified]
-- [fn] renderSectionContent (line 68) — verified [verified]
-- [fn] SectionPagePreview (line 92, exported) — verified [verified]
+- [fn] getAlignmentClasses (line 41) — verified [verified]
+- [fn] renderSectionContent (line 69) — verified [verified]
+- [fn] SectionPagePreview (line 93, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -67,6 +67,7 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 - -> src/components/public/PublicLanguageContext.tsx (calls, medium)
 - -> src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
 - -> src/components/public/SectionWrapper.tsx::SectionWrapper (calls, medium)
+- -> src/components/public/SiteBaseUrlContext.tsx (calls, medium)
 - -> src/components/shared/RichTextContent.tsx::RichTextContent (calls, medium)
 - -> src/components/shared/SafeHtml.tsx::SafeHtml (calls, medium)
 - -> src/hooks/public/use-cta-handlers.ts::useCTAHandlers (calls, medium)
@@ -93,8 +94,7 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 - -> src/components/public/CookieConsent.tsx (imports, medium)
 - -> src/components/public/FloatingCTA.tsx (imports, medium)
 - -> src/components/public/FooterSection.tsx (imports, medium)
-- -> src/components/public/navigation/language-switcher-slots.tsx (imports, medium)
-- …and 24 more — query the graph parts for the full list
+- …and 26 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -110,6 +110,7 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 <!-- AUTO:BEGIN shared_state -->
 - shares_data_with -> src/components/public/PreviewNavContext.tsx (medium)
 - shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
+- shares_data_with -> src/components/public/SiteBaseUrlContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

@@ -30,6 +30,7 @@ import { CookieConsent } from "./CookieConsent";
 import { NavigationHeader } from "./navigation/NavigationHeader";
 import { PreviewNavProvider } from "./PreviewNavContext";
 import { PublicLanguageProvider } from "./PublicLanguageContext";
+import { SiteBaseUrlProvider } from "./SiteBaseUrlContext";
 import { BottomCTA } from "./BottomCTA";
 import { FloatingCTA } from "./FloatingCTA";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
@@ -425,6 +426,7 @@ export function SectionPagePreview({
 
   return (
     <PreviewNavProvider value={onPreviewNavigate ?? null}>
+    <SiteBaseUrlProvider value={page.canonical_url ?? null}>
     <PublicLanguageProvider value={currentLanguage}>
     <div
       className="min-h-screen"
@@ -550,6 +552,7 @@ export function SectionPagePreview({
       )}
     </div>
     </PublicLanguageProvider>
+    </SiteBaseUrlProvider>
     </PreviewNavProvider>
   );
 }

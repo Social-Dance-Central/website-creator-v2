@@ -17,12 +17,19 @@
  */
 import type React from "react";
 import type { Section } from "@/types";
-import { normalizeUrl, internalPathSlug } from "./url-utils";
+import { normalizeUrl, internalPathSlug, sameSiteRelativeTarget } from "./url-utils";
 import { goToSection, sectionHref } from "./section-navigation";
 import { usePreviewNav, type PreviewNavigate } from "@/components/public/PreviewNavContext";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
+import { useSiteBaseUrl } from "@/components/public/SiteBaseUrlContext";
 import { trackMetaPixelEvent } from "@/lib/meta-pixel";
 import { trackGoogleEvent, trackGoogleAdsConversion } from "@/lib/google-tags";
+
+/** Extract the section id from a `#section-<id>` fragment, else `null`. */
+function sectionIdFromHash(hash: string): string | null {
+  const match = /^#section-(.+)$/.exec(hash);
+  return match?.[1] ?? null;
+}
 
 export type ResolvedCtaLink =
   | { kind: "scroll"; href: string; sectionId: string; external: false }
@@ -48,12 +55,18 @@ function isExternalHref(href: string): boolean {
  * "page"-mode section target (which lives on its own route); omit it and a
  * section target resolves to an in-page `#anchor`.
  *
+ * `siteBaseUrl` is the site's own canonical origin (from `canonical_url`). When
+ * a "url" target is an absolute URL on that same origin it is relativized so it
+ * behaves like an internal link (same tab) or an in-page scroll (same page /
+ * `#section-<id>`) instead of opening in a new tab.
+ *
  * Returns `null` when there is no usable destination (empty/unsafe target).
  */
 export function resolveCtaLink(
   type: string | undefined,
   target: string | undefined | null,
   sections: Section[] = [],
+  siteBaseUrl?: string | null,
 ): ResolvedCtaLink | null {
   if (!target) return null;
 
@@ -76,7 +89,25 @@ export function resolveCtaLink(
     return { kind: "external", href: `https://wa.me/${digits}`, external: true };
   }
 
-  // "url" or unspecified: distinguish an internal path from an external URL.
+  // "url" or unspecified: an absolute URL that points at our OWN site should
+  // behave like an internal link (same tab) / in-page scroll (same page /
+  // #section), not a new-tab external link.
+  const sameSite = sameSiteRelativeTarget(target, siteBaseUrl);
+  if (sameSite) {
+    const sectionId = sectionIdFromHash(sameSite.hash);
+    if (sectionId && sections.some((s) => s.id === sectionId)) {
+      return { kind: "scroll", href: sectionHref(sectionId, sections), sectionId, external: false };
+    }
+    const sameSiteSlug = sameSite.path.replace(/^\//, "").split(/[?#]/)[0] ?? "";
+    return {
+      kind: "internal-page",
+      href: `${sameSite.path}${sameSite.hash}`,
+      slug: sameSiteSlug,
+      external: false,
+    };
+  }
+
+  // Otherwise distinguish a (relative) internal path from an external URL.
   const slug = internalPathSlug(target);
   if (slug !== null) {
     return { kind: "internal-page", href: `/${slug}`, slug, external: false };
@@ -111,6 +142,55 @@ interface CtaAnchorContext {
   previewDoc: Document;
   /** All sections — used to resolve "page"-mode section targets. */
   sections?: Section[];
+  /** Site's own canonical origin — relativizes same-site absolute URLs. */
+  siteBaseUrl?: string | null;
+}
+
+/**
+ * Published-site click-time fallback: when an "external" CTA actually resolves
+ * to the current origin at runtime (a site with no `canonical_url`, so it
+ * couldn't be relativized at render time), keep the click in the same tab —
+ * scroll for the same page, navigate otherwise — instead of opening a new tab.
+ *
+ * Returns `"scroll"` / `"navigate"` when it handled the click, else `null` (the
+ * native anchor behavior runs). No-ops for modified / non-left clicks so
+ * cmd/middle-click still open a new tab as the user intends.
+ */
+function interceptSameOriginClick(
+  e: React.MouseEvent,
+  href: string,
+  sections: Section[],
+  doc: Document,
+): "scroll" | "navigate" | null {
+  if (typeof window === "undefined" || e.defaultPrevented) return null;
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return null;
+  let url: URL;
+  try {
+    url = new URL(href, window.location.href);
+  } catch {
+    return null;
+  }
+  if (url.origin !== window.location.origin) return null;
+
+  // Same page (path + query) → in-page scroll to the hash target if any.
+  if (url.pathname === window.location.pathname && url.search === window.location.search) {
+    e.preventDefault();
+    const sectionId = sectionIdFromHash(url.hash);
+    if (sectionId) {
+      goToSection(sectionId, { sections, doc, isPreview: false });
+    } else if (url.hash) {
+      doc.getElementById(url.hash.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    if (url.hash) window.history.replaceState(null, "", url.hash);
+    return "scroll";
+  }
+
+  // Same origin, different page → same-tab navigation.
+  e.preventDefault();
+  window.location.assign(`${url.pathname}${url.search}${url.hash}`);
+  return "navigate";
 }
 
 /**
@@ -126,7 +206,7 @@ export function buildCtaAnchorProps(
   ctx: CtaAnchorContext,
 ): CtaAnchorProps | null {
   const sections = ctx.sections ?? [];
-  const link = resolveCtaLink(type, target, sections);
+  const link = resolveCtaLink(type, target, sections, ctx.siteBaseUrl);
   if (!link) return null;
 
   const props: CtaAnchorProps = { href: link.href };
@@ -160,9 +240,17 @@ export function buildCtaAnchorProps(
     // - Google: only clicks that lead OUT / to booking (WhatsApp, external links, an internal
     //   booking page) count as a conversion — in-page scroll CTAs are navigation, not conversions,
     //   so they're excluded to keep Google Ads bidding data clean.
-    const isBookingClick = link.kind !== "scroll";
-    props.onClick = () => {
+    const isExternalKind = link.kind === "external";
+    props.onClick = (e) => {
+      // Runtime same-origin fallback for sites with no `canonical_url` set: an
+      // absolute self-URL couldn't be relativized at render time, so downgrade
+      // it to same-tab navigation / in-page scroll here at click time. When
+      // intercepted it's internal navigation, not a booking conversion.
+      const intercepted = isExternalKind
+        ? interceptSameOriginClick(e, link.href, sections, ctx.previewDoc)
+        : null;
       trackMetaPixelEvent("Contact");
+      const isBookingClick = link.kind !== "scroll" && !intercepted;
       if (isBookingClick) {
         trackGoogleEvent("cta_click", {
           link_type: type === "whatsapp" ? "whatsapp" : link.kind,
@@ -182,5 +270,6 @@ export function useCtaAnchorProps(
 ): CtaAnchorProps | null {
   const previewNavigate = usePreviewNav();
   const previewDoc = usePreviewDocument();
-  return buildCtaAnchorProps(type, target, { previewNavigate, previewDoc, sections });
+  const siteBaseUrl = useSiteBaseUrl();
+  return buildCtaAnchorProps(type, target, { previewNavigate, previewDoc, sections, siteBaseUrl });
 }

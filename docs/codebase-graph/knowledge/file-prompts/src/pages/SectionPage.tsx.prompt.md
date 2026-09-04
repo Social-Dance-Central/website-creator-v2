@@ -6,7 +6,7 @@
   "path": "src/pages/SectionPage.tsx",
   "purpose": "Render a sub-page rooted at a single section (by page_slug), composing child sections, nav, CTAs, footer, and i18n.",
   "confidence": "verified",
-  "reviewed_hash": "7e426f31bfd8",
+  "reviewed_hash": "51ead0b15c82",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "title alignment helper",
@@ -29,7 +29,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/SectionPage.tsx" language="tsx" loc="571" blast_radius="medium" current_hash="7e426f31bfd8" review_status="verified">
+<file_context path="src/pages/SectionPage.tsx" language="tsx" loc="574" blast_radius="medium" current_hash="51ead0b15c82" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -44,8 +44,8 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getAlignmentClasses (line 38) — title alignment helper [verified]
-- [fn] SectionPage (line 56) — default export section sub-page renderer [verified]
+- [fn] getAlignmentClasses (line 39) — title alignment helper [verified]
+- [fn] SectionPage (line 57) — default export section sub-page renderer [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -63,6 +63,7 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 - -> src/components/public/PublicLanguageContext.tsx (calls, medium)
 - -> src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
 - -> src/components/public/SectionWrapper.tsx::SectionWrapper (calls, medium)
+- -> src/components/public/SiteBaseUrlContext.tsx (calls, medium)
 - -> src/components/shared/LoadingScreen.tsx::LoadingScreen (calls, medium)
 - -> src/components/shared/SafeHtml.tsx::SafeHtml (calls, medium)
 - -> src/hooks/public/use-cta-handlers.ts::useCTAHandlers (calls, medium)
@@ -90,8 +91,7 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 - -> src/components/public/CookieBanner.tsx (imports, medium)
 - -> src/components/public/CookieConsent.tsx (imports, medium)
 - -> src/components/public/FloatingCTA.tsx (imports, medium)
-- -> src/components/public/FooterSection.tsx (imports, medium)
-- …and 28 more — query the graph parts for the full list
+- …and 30 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -106,6 +106,7 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
+- shares_data_with -> src/components/public/SiteBaseUrlContext.tsx (medium)
 - shares_data_with -> src/lib/supabase/client.ts (high)
 <!-- AUTO:END shared_state -->
 </shared_state>

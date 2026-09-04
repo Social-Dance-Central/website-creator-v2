@@ -6,7 +6,7 @@
   "path": "src/lib/public/url-utils.ts",
   "purpose": "Normalize URLs to safe, protocol-complete strings and classify them as external, internal, or anchor for CTA link rendering.",
   "confidence": "verified",
-  "reviewed_hash": "bcaa6d170579",
+  "reviewed_hash": "2b41c33722bd",
   "symbols": {
     "internalPathSlug": {
       "purpose": "Extract slug (without leading slash) from internal paths; return null for external/anchor/mailto/tel.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/url-utils.ts" language="ts" loc="76" blast_radius="medium" current_hash="bcaa6d170579" review_status="verified">
+<file_context path="src/lib/public/url-utils.ts" language="ts" loc="109" blast_radius="medium" current_hash="2b41c33722bd" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -43,6 +43,7 @@ Used by cta-link.ts (resolveCtaLink, buildCtaAnchorProps), PublicLanding, and At
 - [fn] normalizeUrl (line 9, exported) — Add https:// if no protocol present; block javascript:/data:/vbscript: schemes by returning '#'. [verified]
 - [fn] isExternalUrl (line 59, exported) — Return true if normalizeUrl resolves to http:// or https://. [verified]
 - [fn] internalPathSlug (line 70, exported) — Extract slug (without leading slash) from internal paths; return null for external/anchor/mailto/tel. [verified]
+- [fn] sameSiteRelativeTarget (line 89, exported) — If `target` is an absolute URL whose origin equals `siteBaseUrl`'s origin, return its path + hash as a same-site relative destination (`{ path, hash }`, e.g. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -77,6 +78,7 @@ Used by cta-link.ts (resolveCtaLink, buildCtaAnchorProps), PublicLanding, and At
 - A bare slug with no dot is treated as an internal path ("/<slug>"), not external.
 - internalPathSlug strips query and hash after the slug via split(/[?#]/)[0].
 - isExternalUrl delegates fully to normalizeUrl; do not call it on already-normalised URLs expecting a different result.
+- sameSiteRelativeTarget(target, siteBaseUrl) returns {path, hash} only for an ABSOLUTE http(s) target whose origin equals siteBaseUrl's origin (compared via new URL().origin, so scheme+host+port must all match); returns null otherwise. It is pure (no window access) so CTA link resolution stays deterministic across SSR/prerender and hydration. path always includes the query string and is at least "/".
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

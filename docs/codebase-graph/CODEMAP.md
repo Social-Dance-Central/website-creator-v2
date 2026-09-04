@@ -446,12 +446,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - FooterSection.tsx — 249 LOC — FooterSection
 - PreviewDocumentContext.tsx — 28 LOC — PreviewDocumentProvider, usePreviewDocument
 - PreviewNavContext.tsx — 26 LOC — PreviewNavigate, PreviewNavProvider, usePreviewNav
-- PublicLanding.tsx — 562 LOC — PublicLanding
+- PublicLanding.tsx — 565 LOC — PublicLanding
 - PublicLanguageContext.tsx — 21 LOC — PublicLanguageProvider, usePublicLanguageCode
 - ScrollManager.tsx — 38 LOC — ScrollManager
 - SectionDivider.tsx — 153 LOC — SectionDivider
-- SectionPagePreview.tsx — 556 LOC — SectionPagePreview
+- SectionPagePreview.tsx — 559 LOC — SectionPagePreview
 - SectionWrapper.tsx — 424 LOC — getBackgroundStyle, getCardFillStyle, SectionWrapper
+- SiteBaseUrlContext.tsx — 32 LOC — SiteBaseUrlProvider, useSiteBaseUrl
 
 ### src/components/public/__tests__/
 
@@ -759,7 +760,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - branding-defaults.ts — 39 LOC — SDC_DEFAULTS, hslToCSS
 - color-contrast.ts — 76 LOC — isDarkColor, FooterTextColorInput, FooterTextColors, resolveFooterTextColors
-- cta-link.ts — 187 LOC — ResolvedCtaLink, CtaAnchorProps, resolveCtaLink, resolveInheritedCta, buildCtaAnchorProps, useCtaAnchorProps
+- cta-link.ts — 276 LOC — ResolvedCtaLink, CtaAnchorProps, resolveCtaLink, resolveInheritedCta, buildCtaAnchorProps, useCtaAnchorProps
 - decode-entities.ts — 21 LOC — decodeEntities
 - icon-utils.ts — 258 LOC — getIconComponent
 - image-cdn.ts — 70 LOC — cdnImage, cdnImageSrcSet
@@ -775,11 +776,11 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - title-heading.ts — 32 LOC — TitleHeadingLevel, getTitleSizeClasses
 - translatable-fields.ts — 43 LOC — TRANSLATABLE_PAGE_FIELD_KEYS, TranslatablePageFieldKey
 - ui-strings.ts — 388 LOC — UiStringKey, t
-- url-utils.ts — 76 LOC — normalizeUrl, isExternalUrl, internalPathSlug
+- url-utils.ts — 109 LOC — normalizeUrl, isExternalUrl, internalPathSlug, sameSiteRelativeTarget
 
 ### src/lib/public/__tests__/
 
-- cta-link.test.ts 🧪 — 178 LOC — (no exports)
+- cta-link.test.ts 🧪 — 275 LOC — (no exports)
 - decode-entities.test.ts 🧪 — 32 LOC — (no exports)
 - icon-utils.test.ts 🧪 — 70 LOC — (no exports)
 - image-cdn.test.ts 🧪 — 71 LOC — (no exports)
@@ -792,7 +793,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - theme-vars.test.ts 🧪 — 71 LOC — (no exports)
 - title-heading.test.ts 🧪 — 91 LOC — (no exports)
 - ui-strings.test.ts 🧪 — 33 LOC — (no exports)
-- url-utils.test.ts 🧪 — 47 LOC — (no exports)
+- url-utils.test.ts 🧪 — 82 LOC — (no exports)
 
 ### src/lib/supabase/
 
@@ -817,7 +818,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - Index.tsx — 140 LOC — Index
 - NotFound.tsx — 44 LOC — NotFound
 - PagePreview.tsx — 77 LOC — PagePreview
-- SectionPage.tsx — 571 LOC — SectionPage
+- SectionPage.tsx — 574 LOC — SectionPage
 - SignIn.tsx — 203 LOC — SignIn
 
 ### src/pages/__tests__/

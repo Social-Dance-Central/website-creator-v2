@@ -29,6 +29,7 @@ import { FooterSection } from "@/components/public/FooterSection";
 import { CookieConsent } from "@/components/public/CookieConsent";
 import { CookieBanner } from "@/components/public/CookieBanner";
 import { PublicLanguageProvider } from "@/components/public/PublicLanguageContext";
+import { SiteBaseUrlProvider } from "@/components/public/SiteBaseUrlContext";
 import { BottomCTA } from "@/components/public/BottomCTA";
 import { FloatingCTA } from "@/components/public/FloatingCTA";
 import { buildLanguageSwitcherSlots } from "@/components/public/navigation/language-switcher-slots";
@@ -439,6 +440,7 @@ const SectionPage = ({
 
   return (
     <PublicLanguageProvider value={currentLanguage}>
+    <SiteBaseUrlProvider value={page.canonical_url ?? null}>
     <div
       className="min-h-screen"
       style={{
@@ -563,6 +565,7 @@ const SectionPage = ({
         </>
       )}
     </div>
+    </SiteBaseUrlProvider>
     </PublicLanguageProvider>
   );
 };

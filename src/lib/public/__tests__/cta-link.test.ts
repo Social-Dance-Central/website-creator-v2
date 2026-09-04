@@ -88,6 +88,65 @@ describe("resolveCtaLink", () => {
     expect(resolveCtaLink("url", undefined)).toBeNull();
     expect(resolveCtaLink("url", "javascript:alert(1)")).toBeNull();
   });
+
+  describe("same-site absolute urls (canonical_url known)", () => {
+    it("relativizes a same-site absolute url to an internal page (same tab)", () => {
+      expect(resolveCtaLink("url", "https://mysite.com/eventos", [], "https://mysite.com")).toEqual({
+        kind: "internal-page",
+        href: "/eventos",
+        slug: "eventos",
+        external: false,
+      });
+    });
+
+    it("relativizes the site's own root url to the home page", () => {
+      expect(resolveCtaLink("url", "https://mysite.com/", [], "https://mysite.com")).toEqual({
+        kind: "internal-page",
+        href: "/",
+        slug: "",
+        external: false,
+      });
+    });
+
+    it("turns a same-site #section-<id> url into a scroll when the section exists", () => {
+      expect(resolveCtaLink("url", "https://mysite.com/#section-abc", [inlineSection], "https://mysite.com")).toEqual({
+        kind: "scroll",
+        href: "/#section-abc",
+        sectionId: "abc",
+        external: false,
+      });
+    });
+
+    it("keeps a same-site #hash that isn't a known section as an internal-page link", () => {
+      expect(resolveCtaLink("url", "https://mysite.com/eventos#top", [], "https://mysite.com")).toEqual({
+        kind: "internal-page",
+        href: "/eventos#top",
+        slug: "eventos",
+        external: false,
+      });
+    });
+
+    it("matches the site origin regardless of a trailing slash / path in canonical_url", () => {
+      expect(resolveCtaLink("url", "https://mysite.com/eventos", [], "https://mysite.com/")).toMatchObject({
+        kind: "internal-page",
+        href: "/eventos",
+      });
+    });
+
+    it("keeps a different-origin absolute url external even with a site base url", () => {
+      expect(resolveCtaLink("url", "https://other.com/x", [], "https://mysite.com")).toMatchObject({
+        kind: "external",
+        external: true,
+      });
+    });
+
+    it("without a site base url a same-looking absolute url stays external", () => {
+      expect(resolveCtaLink("url", "https://mysite.com/eventos")).toMatchObject({
+        kind: "external",
+        external: true,
+      });
+    });
+  });
 });
 
 describe("resolveInheritedCta", () => {
@@ -173,5 +232,43 @@ describe("buildCtaAnchorProps", () => {
     const props = buildCtaAnchorProps("url", "example.com", { previewNavigate, previewDoc: doc });
     expect(props?.onClick).toBeUndefined();
     expect(props?.target).toBe("_blank");
+  });
+
+  it("with a site base url, a same-site absolute url renders as a same-tab anchor (no _blank)", () => {
+    const props = buildCtaAnchorProps("url", "https://mysite.com/eventos", {
+      previewNavigate: null,
+      previewDoc: doc,
+      siteBaseUrl: "https://mysite.com",
+    });
+    expect(props?.href).toBe("/eventos");
+    expect(props?.target).toBeUndefined();
+  });
+
+  it("published site: a same-origin absolute url is intercepted at click time (no new tab)", () => {
+    // No site base url at render → still marked external, but downgraded on click.
+    const href = `${window.location.origin}${window.location.pathname}#section-none`;
+    const props = buildCtaAnchorProps("url", href, { previewNavigate: null, previewDoc: doc });
+    expect(props?.target).toBe("_blank");
+    const preventDefault = vi.fn();
+    props?.onClick?.({ preventDefault, button: 0, defaultPrevented: false } as unknown as React.MouseEvent);
+    expect(preventDefault).toHaveBeenCalled();
+  });
+
+  it("published site: a genuinely external url click is NOT intercepted", () => {
+    const props = buildCtaAnchorProps("url", "https://other-domain.example/x", {
+      previewNavigate: null,
+      previewDoc: doc,
+    });
+    const preventDefault = vi.fn();
+    props?.onClick?.({ preventDefault, button: 0, defaultPrevented: false } as unknown as React.MouseEvent);
+    expect(preventDefault).not.toHaveBeenCalled();
+  });
+
+  it("published site: a modified (cmd/middle) click still opens a new tab", () => {
+    const href = `${window.location.origin}/somewhere-else`;
+    const props = buildCtaAnchorProps("url", href, { previewNavigate: null, previewDoc: doc });
+    const preventDefault = vi.fn();
+    props?.onClick?.({ preventDefault, button: 0, metaKey: true, defaultPrevented: false } as unknown as React.MouseEvent);
+    expect(preventDefault).not.toHaveBeenCalled();
   });
 });
