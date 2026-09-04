@@ -60,6 +60,7 @@ export default function LinksEditor({ content, onContentChange, sections }: Link
                 onChange={(patch) => { updateLinkPatch(index, linkItemFromButtonConfig(patch)); }}
                 sections={sections}
                 showSubtitle={false}
+                showAnimate
                 idPrefix={`link-${String(index)}`}
               />
             </div>

@@ -3,7 +3,7 @@ import { buildCtaAnchorProps } from "@/lib/public/cta-link";
 import { usePreviewNav } from "@/components/public/PreviewNavContext";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
-import { normalizeActionType, normalizeButtonStyle } from "@/schemas/button";
+import { normalizeActionType, normalizeButtonStyle, normalizeAnimate } from "@/schemas/button";
 import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
 
 interface LinkItem {
@@ -11,6 +11,7 @@ interface LinkItem {
   type: string;
   target: string;
   style?: string;
+  animate?: string;
 }
 
 interface LinksSectionProps {
@@ -34,6 +35,7 @@ function toLinkItem(item: unknown): LinkItem | null {
     type: typeof obj.type === "string" ? obj.type : "url",
     target: obj.target,
     style: typeof obj.style === "string" ? obj.style : undefined,
+    animate: typeof obj.animate === "string" ? obj.animate : undefined,
   };
 }
 
@@ -46,7 +48,7 @@ export default function LinksSection({
 }: LinksSectionProps) {
   const previewNavigate = usePreviewNav();
   const previewDoc = usePreviewDocument();
-  const { getButtonStyle } = usePublicStyles(styleSettings, {
+  const { getButtonStyle, getButtonAnimationClass, getAnimationSpeedClass } = usePublicStyles(styleSettings, {
     accent: effectiveColors.accent,
     primary: effectiveColors.primary,
     gradientStart: effectiveColors.gradientStart,
@@ -78,9 +80,12 @@ export default function LinksSection({
               type: normalizeActionType(link.type),
               target: link.target,
               style: normalizeButtonStyle(link.style),
+              animate: normalizeAnimate(link.animate),
             }}
             anchor={anchor}
             getButtonStyle={getButtonStyle}
+            getCtaAnimationClass={getButtonAnimationClass}
+            getAnimationSpeedClass={getAnimationSpeedClass}
             size="default"
             className="w-full whitespace-normal text-center"
           />

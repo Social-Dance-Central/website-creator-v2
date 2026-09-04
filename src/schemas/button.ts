@@ -23,8 +23,17 @@ export const buttonStyleSchema = z.enum(["solid", "outline", "secondary", "gradi
 /** Button action types. Legacy `"scroll"` maps to `"scroll-to-section"`. */
 export const buttonActionTypeSchema = z.enum(["url", "whatsapp", "scroll-to-section"]);
 
+/**
+ * Per-button animation override (the tri-state "Off / Default / On"). `"on"`
+ * forces the button's attention animation on, `"off"` forces it off, and an
+ * absent value means "follow the page default" (Button Effects → Animate by
+ * default).
+ */
+export const buttonAnimateSchema = z.enum(["on", "off"]);
+
 export type ButtonStyle = z.infer<typeof buttonStyleSchema>;
 export type ButtonActionType = z.infer<typeof buttonActionTypeSchema>;
+export type ButtonAnimate = z.infer<typeof buttonAnimateSchema>;
 
 /**
  * Canonical per-button configuration. `.passthrough()` so future per-button
@@ -38,6 +47,7 @@ export const buttonConfigSchema = z
     target: z.string().optional(),
     style: buttonStyleSchema.optional(),
     subtitle: z.string().optional(),
+    animate: buttonAnimateSchema.optional(),
   })
   .passthrough();
 
@@ -69,6 +79,31 @@ export function normalizeActionType(v: unknown): ButtonActionType | undefined {
   return undefined;
 }
 
+/**
+ * Map any stored per-button animation override to the tri-state vocabulary.
+ * `"on"`/`"off"` pass through; anything else (incl. the "Default" sentinel) →
+ * undefined = follow the page's Animate-by-default setting.
+ */
+export function normalizeAnimate(v: unknown): ButtonAnimate | undefined {
+  if (v === "on" || v === "off") return v;
+  return undefined;
+}
+
+/**
+ * Resolve whether a button should run its attention animation, given its
+ * per-button override and the page-global default. Pure so every surface (shared
+ * renderer, hero, Bottom/Floating CTA) resolves it identically:
+ * `"on"` → always animate, `"off"` → never, absent → follow `defaultOn`.
+ */
+export function shouldAnimateButton(
+  animate: ButtonAnimate | undefined,
+  defaultOn: boolean,
+): boolean {
+  if (animate === "on") return true;
+  if (animate === "off") return false;
+  return defaultOn;
+}
+
 /** Read a Button section's flat `button*` keys into a canonical ButtonConfig. */
 export function buttonConfigFromButtonSection(content: Record<string, unknown>): ButtonConfig {
   return {
@@ -77,6 +112,7 @@ export function buttonConfigFromButtonSection(content: Record<string, unknown>):
     target: str(content.buttonTarget),
     style: normalizeButtonStyle(content.buttonStyle),
     subtitle: str(content.buttonSubtitle),
+    animate: normalizeAnimate(content.buttonAnimate),
   };
 }
 
@@ -93,6 +129,7 @@ export function buttonConfigToButtonSection(cfg: Partial<ButtonConfig>): Record<
   if ("target" in cfg) out.buttonTarget = cfg.target;
   if ("style" in cfg) out.buttonStyle = cfg.style;
   if ("subtitle" in cfg) out.buttonSubtitle = cfg.subtitle;
+  if ("animate" in cfg) out.buttonAnimate = cfg.animate;
   return out;
 }
 
@@ -107,6 +144,7 @@ export function buttonConfigFromPricingTier(tier: Record<string, unknown>): Butt
     type: normalizeActionType(tier.ctaType),
     target: str(tier.ctaTarget),
     style: normalizeButtonStyle(tier.ctaStyle),
+    animate: normalizeAnimate(tier.ctaAnimate),
   };
 }
 
@@ -121,6 +159,7 @@ export function pricingTierFromButtonConfig(cfg: Partial<ButtonConfig>): Record<
   if ("type" in cfg) out.ctaType = cfg.type;
   if ("target" in cfg) out.ctaTarget = cfg.target;
   if ("style" in cfg) out.ctaStyle = cfg.style;
+  if ("animate" in cfg) out.ctaAnimate = cfg.animate;
   return out;
 }
 
@@ -135,6 +174,7 @@ export function buttonConfigFromLinkItem(link: Record<string, unknown>): ButtonC
     type: normalizeActionType(link.type),
     target: str(link.target),
     style: normalizeButtonStyle(link.style),
+    animate: normalizeAnimate(link.animate),
   };
 }
 
@@ -149,6 +189,7 @@ export function linkItemFromButtonConfig(cfg: Partial<ButtonConfig>): Record<str
   if ("type" in cfg) out.type = cfg.type;
   if ("target" in cfg) out.target = cfg.target;
   if ("style" in cfg) out.style = cfg.style;
+  if ("animate" in cfg) out.animate = cfg.animate;
   return out;
 }
 

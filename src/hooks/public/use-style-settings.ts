@@ -16,6 +16,12 @@ export function useStyleSettings(page: Partial<Page>): StyleSettings {
     cardShadowIntensity: page.card_shadow_intensity ?? "medium",
     gradientDirection: page.gradient_direction ?? "diagonal",
     buttonStyle: page.button_style ?? "solid",
+    // Section-button attention animation ("Button Effect Style"). Independent of
+    // the Main CTA (cta_animation_type) and Bottom/Floating CTA settings.
+    buttonAnimationType: page.button_animation_type ?? "pulse-glow",
+    // Whether section buttons animate by default; each section button can
+    // override (tri-state). Only an explicit "off" disables.
+    buttonAnimationDefault: page.button_animation_default !== "off",
     fontHeading: page.font_heading ?? "Outfit",
     fontBody: page.font_body ?? "Inter",
   };

@@ -229,6 +229,7 @@ export function SectionRenderer({
             buttonAlignment={str(c.buttonAlignment)}
             buttonStyle={str(c.buttonStyle)}
             buttonSubtitle={str(c.buttonSubtitle)}
+            buttonAnimate={str(c.buttonAnimate)}
             styleSettings={styleSettings}
             effectiveColors={effectiveColors}
             page={page}

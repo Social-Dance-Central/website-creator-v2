@@ -6,7 +6,7 @@
   "path": "src/components/public/shared/CtaButton.tsx",
   "purpose": "Shared public CTA renderer used by the hero and the standalone Button section: resolves its own anchor via useCtaAnchorProps, maps a ButtonConfig style to a base Button variant + inline getButtonStyle result, and renders the label via RichButtonLabel. Renders no icon. Cannot be used inside a .map() (calls a hook).",
   "confidence": "heuristic",
-  "reviewed_hash": "a6acc455f158",
+  "reviewed_hash": "ae097fce72fa",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/shared/CtaButton.tsx" language="tsx" loc="89" blast_radius="medium" current_hash="a6acc455f158" review_status="verified">
+<file_context path="src/components/public/shared/CtaButton.tsx" language="tsx" loc="90" blast_radius="medium" current_hash="ae097fce72fa" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,8 +26,8 @@ Shared public CTA renderer used by the hero and the standalone Button section: r
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] CtaButtonView (line 41, exported) — Hook-free presentational CTA button. [docstring]
-- [fn] CtaButton (line 85, exported) — Shared CTA renderer used by the hero and the standalone Button section. [docstring]
+- [fn] CtaButtonView (line 42, exported) — Hook-free presentational CTA button. [docstring]
+- [fn] CtaButton (line 86, exported) — Shared CTA renderer used by the hero and the standalone Button section. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 

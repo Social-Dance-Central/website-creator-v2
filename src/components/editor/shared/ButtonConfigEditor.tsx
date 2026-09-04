@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { normalizeActionType, normalizeButtonStyle, type ButtonConfig, type ButtonStyle } from "@/schemas/button";
+import { normalizeActionType, normalizeButtonStyle, normalizeAnimate, type ButtonConfig, type ButtonStyle, type ButtonAnimate } from "@/schemas/button";
 
 interface ButtonConfigEditorProps {
   value: ButtonConfig;
@@ -17,9 +17,21 @@ interface ButtonConfigEditorProps {
   sections?: { id: string; label: string }[];
   /** Show the subtitle textarea. Defaults to true (Button section); hero hides it. */
   showSubtitle?: boolean;
+  /** Show the per-button animation tri-state (Off / Default / On). Only section
+   *  buttons expose it — the hero/Bottom/Floating CTAs disable via effect style. */
+  showAnimate?: boolean;
   /** Prefix to keep input ids unique when several editors render on one panel. */
   idPrefix?: string;
 }
+
+/** Sentinel radio value for "follow the page default" animation state. */
+const DEFAULT_ANIMATE = "page-default";
+
+const ANIMATE_OPTIONS: { value: ButtonAnimate | typeof DEFAULT_ANIMATE; label: string }[] = [
+  { value: "off", label: "Off" },
+  { value: DEFAULT_ANIMATE, label: "Default" },
+  { value: "on", label: "On" },
+];
 
 /** Sentinel radio value for "no per-button style" (button follows the page's
  *  global button style). Maps to `style: undefined` in the emitted patch. */
@@ -79,6 +91,7 @@ export function ButtonConfigEditor({
   onChange,
   sections,
   showSubtitle = true,
+  showAnimate = false,
   idPrefix = "btn",
 }: ButtonConfigEditorProps) {
   const type = value.type ?? "url";
@@ -157,6 +170,26 @@ export function ButtonConfigEditor({
         onChange={(style) => { onChange({ style }); }}
         idPrefix={idPrefix}
       />
+
+      {showAnimate && (
+        <div className="space-y-2">
+          <Label>Button Animation</Label>
+          <RadioGroup
+            // "Default" (or any non on/off value) normalizes to undefined = follow
+            // the page "Animate by default" setting.
+            value={value.animate ?? DEFAULT_ANIMATE}
+            onValueChange={(v) => { onChange({ animate: normalizeAnimate(v) }); }}
+            className="flex flex-wrap gap-4"
+          >
+            {ANIMATE_OPTIONS.map((opt) => (
+              <div key={opt.value} className="flex items-center space-x-2">
+                <RadioGroupItem value={opt.value} id={`${idPrefix}-animate-${opt.value}`} />
+                <Label htmlFor={`${idPrefix}-animate-${opt.value}`} className="cursor-pointer">{opt.label}</Label>
+              </div>
+            ))}
+          </RadioGroup>
+        </div>
+      )}
 
       {showSubtitle && (
         <div className="space-y-2">

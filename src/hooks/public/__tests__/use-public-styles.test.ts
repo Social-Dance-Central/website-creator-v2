@@ -16,6 +16,8 @@ function makeSettings(overrides: Partial<StyleSettings> = {}): StyleSettings {
     cardShadowIntensity: "medium",
     gradientDirection: "diagonal",
     buttonStyle: "solid",
+    buttonAnimationType: "pulse-glow",
+    buttonAnimationDefault: true,
     fontHeading: "inherit",
     fontBody: "inherit",
     ...overrides,
@@ -214,6 +216,51 @@ describe("getGradientStyle", () => {
     // BottomCTA/FloatingCTA call the pure export directly (no hook, no settings).
     expect(getGradientCss(undefined, "#000", "#fff")).toBe("linear-gradient(135deg, #000, #fff)");
     expect(getGradientCss("radial", "#000", "#fff")).toBe("radial-gradient(circle, #000, #fff)");
+  });
+});
+
+describe("getButtonAnimationClass (section buttons)", () => {
+  it("reads buttonAnimationType and applies it when default-on with no override", () => {
+    const { getButtonAnimationClass } = usePublicStyles(
+      makeSettings({ buttonAnimationType: "bounce", buttonAnimationDefault: true }),
+      baseColors,
+    );
+    expect(getButtonAnimationClass()).toBe("animate-bounce");
+  });
+
+  it("per-button 'off' wins even when default is on", () => {
+    const { getButtonAnimationClass } = usePublicStyles(
+      makeSettings({ buttonAnimationType: "pulse-glow", buttonAnimationDefault: true }),
+      baseColors,
+    );
+    expect(getButtonAnimationClass("off")).toBe("");
+  });
+
+  it("per-button 'on' wins even when default is off", () => {
+    const { getButtonAnimationClass } = usePublicStyles(
+      makeSettings({ buttonAnimationType: "pulse", buttonAnimationDefault: false }),
+      baseColors,
+    );
+    expect(getButtonAnimationClass("on")).toBe("animate-pulse");
+    // no override + default off → static
+    expect(getButtonAnimationClass()).toBe("");
+  });
+
+  it("is independent of the Main CTA effect (getCtaAnimationClass reads ctaAnimationType)", () => {
+    const api = usePublicStyles(
+      makeSettings({ buttonAnimationType: "shake", ctaAnimationType: "heartbeat" }),
+      baseColors,
+    );
+    expect(api.getButtonAnimationClass()).toBe("animate-shake");
+    expect(api.getCtaAnimationClass()).toBe("animate-heartbeat");
+  });
+
+  it("the master Animation Intensity 'none' disables it entirely", () => {
+    const { getButtonAnimationClass } = usePublicStyles(
+      makeSettings({ animationStyle: "none", buttonAnimationDefault: true }),
+      baseColors,
+    );
+    expect(getButtonAnimationClass("on")).toBe("");
   });
 });
 
