@@ -718,7 +718,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - markdown.ts — 36 LOC — parseSimpleMarkdown
 - media-upload.ts — 201 LOC — UploadResult, uploadImage, uploadVideo, uploadFile, isAllowedFileType, isAllowedImageType
 - meta-pixel.ts — 115 LOC — getMetaPixelId, isMetaPixelConfigured, getMetaPixel, applyMetaPixelConsent, trackMetaPixelEvent
-- page-nodes.ts — 267 LOC — MAIN_PAGE_ID, PageNodeKind, isPageNodeSection, pageNodeKind, getParentCandidates, sectionOwnsPageUrl, getHiddenParentCandidates, newPageNodeOverrides, assignToMainPatch, assignToPageNodePatch, +5 more
+- page-nodes.ts — 257 LOC — sectionOwnsPageUrl, MAIN_PAGE_ID, PageNodeKind, isPageNodeSection, pageNodeKind, getParentCandidates, getHiddenParentCandidates, newPageNodeOverrides, assignToMainPatch, assignToPageNodePatch, +5 more
 - sanitize.ts — 79 LOC — sanitizeStrict, sanitizePermissive, sanitizeEmbed
 - section-layout-matrix.ts — 197 LOC — CARD_GRID_COLUMNS, getCardGridColumns, isCardGridLayout, getCardSpan, supportsCardSpan, ALLOWED_LAYOUTS, isSpacerSection, getLineSectionIds, ALL_LAYOUTS, isLayoutAllowed, +2 more
 - section-transfer.ts — 190 LOC — SectionExportPayload, exportSectionsToJson, remapReferences, remapReferencesWithIdMap, parseSectionsFromJson, finalizeSections, finalizeSectionsWithIdMap
@@ -769,6 +769,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - image-cdn.ts — 70 LOC — cdnImage, cdnImageSrcSet
 - LanguageFlag.tsx — 29 LOC — LanguageFlag
 - languages.ts — 70 LOC — Language, SUPPORTED_LANGUAGES, getLanguageByCode
+- page-url.ts — 30 LOC — sectionOwnsPageUrl
 - pricing-layout.ts — 37 LOC — pricingConfiguredColumns, pricingEffectiveColumns, pricingCardMaxWidthClass
 - rich-text.ts — 39 LOC — richTextHtml, toPlainText
 - section-navigation.ts — 151 LOC — SectionRoute, sectionRoute, sectionHref, goToSection
