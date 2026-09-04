@@ -43,8 +43,8 @@
       "scopes": [
         "src/"
       ],
-      "node_count": 341,
-      "edge_count": 437
+      "node_count": 342,
+      "edge_count": 439
     },
     {
       "file": "graph.part-06.json",
@@ -64,20 +64,20 @@
     }
   ],
   "stats": {
-    "files": 565,
+    "files": 566,
     "nodes_by_type": {
       "api_endpoint": 13,
       "class": 2,
-      "file": 565,
+      "file": 566,
       "function": 829
     },
     "edges_by_relationship": {
-      "calls": 1454,
-      "imports": 1585,
+      "calls": 1455,
+      "imports": 1586,
       "shares_data_with": 98
     },
     "review_status": {
-      "verified": 565
+      "verified": 566
     }
   }
 }
