@@ -233,11 +233,11 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/templates/
 
-- scaffold.ts — 1261 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, SERVER_JS, MAIN_TSX, +10 more
+- scaffold.ts — 1263 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, SERVER_JS, MAIN_TSX, +10 more
 
 ### server/worker/templates/__tests__/
 
-- scaffold.test.ts 🧪 — 508 LOC — (no exports)
+- scaffold.test.ts 🧪 — 514 LOC — (no exports)
 
 ### src/
 

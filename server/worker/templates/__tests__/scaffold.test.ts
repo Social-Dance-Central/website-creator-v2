@@ -504,4 +504,10 @@ describe("generateAppTsx", () => {
     const tsx = generateAppTsx({}, false);
     expect(tsx).toContain("ErrorBoundary");
   });
+
+  it("mounts ScrollManager so client-side page changes reset scroll", () => {
+    const tsx = generateAppTsx({}, false);
+    expect(tsx).toContain("<ScrollManager />");
+    expect(tsx).toContain('from "@/components/public/ScrollManager"');
+  });
 });
