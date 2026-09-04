@@ -1,20 +1,14 @@
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { LinkTargetField, type LinkTargetOption } from "@/components/editor/shared/LinkTargetField";
 import { normalizeActionType, normalizeButtonStyle, normalizeAnimate, type ButtonConfig, type ButtonStyle, type ButtonAnimate } from "@/schemas/button";
 
 interface ButtonConfigEditorProps {
   value: ButtonConfig;
   onChange: (patch: Partial<ButtonConfig>) => void;
-  sections?: { id: string; label: string }[];
+  sections?: LinkTargetOption[];
   /** Show the subtitle textarea. Defaults to true (Button section); hero hides it. */
   showSubtitle?: boolean;
   /** Show the per-button animation tri-state (Off / Default / On). Only section
@@ -110,57 +104,17 @@ export function ButtonConfigEditor({
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor={`${idPrefix}-type`}>Action Type</Label>
-        <Select value={type} onValueChange={(v) => { onChange({ type: normalizeActionType(v) }); }}>
-          <SelectTrigger id={`${idPrefix}-type`}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="url">Open URL</SelectItem>
-            <SelectItem value="whatsapp">WhatsApp</SelectItem>
-            <SelectItem value="scroll-to-section">Scroll to Section</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor={`${idPrefix}-target`}>
-          {type === "url" ? "Target URL" : type === "whatsapp" ? "WhatsApp Number" : "Section"}
-        </Label>
-        {type === "scroll-to-section" && sections && sections.length > 0 ? (
-          <Select
-            value={target}
-            onValueChange={(v) => { onChange({ target: v ?? "" }); }}
-          >
-            <SelectTrigger id={`${idPrefix}-target`}>
-              <SelectValue placeholder="Select a section">
-                {(v) => {
-                  // base-ui renders the raw value (the section UUID) by default;
-                  // resolve it to the section's label instead.
-                  const found = sections.find((s) => s.id === v);
-                  return found ? found.label : "Select a section";
-                }}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {sections.map((s) => (
-                <SelectItem key={s.id} value={s.id}>{s.label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        ) : (
-          <>
-            <Input
-              id={`${idPrefix}-target`}
-              value={target}
-              onChange={(e) => { onChange({ target: e.target.value }); }}
-              placeholder={type === "url" ? "https://example.com" : type === "whatsapp" ? "+1234567890" : "section-id"}
-            />
-            {type === "whatsapp" && (
-              <p className="text-xs text-muted-foreground">Include country code</p>
-            )}
-          </>
-        )}
+        <Label>Action</Label>
+        <LinkTargetField
+          type={type}
+          target={target}
+          sections={sections ?? []}
+          scrollType="scroll-to-section"
+          idPrefix={idPrefix}
+          onChange={({ type: nextType, target: nextTarget }) => {
+            onChange({ type: normalizeActionType(nextType), target: nextTarget });
+          }}
+        />
       </div>
 
       {/* style: undefined ("Page default") is emitted as a PRESENT key — the

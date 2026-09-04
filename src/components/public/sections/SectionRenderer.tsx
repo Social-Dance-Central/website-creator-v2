@@ -194,6 +194,7 @@ export function SectionRenderer({
             altText={str(c.altText)}
             linkType={str(c.linkType)}
             linkTarget={str(c.linkTarget)}
+            sections={page?.sections}
           />
         );
 

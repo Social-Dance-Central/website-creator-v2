@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/__tests__/CTAPanel.behavior.test.tsx",
   "purpose": "Test CTAPanel store-update contracts for hero-button visibility, main/secondary/bottom/floating CTA fields, and action-type switching.",
   "confidence": "verified",
-  "reviewed_hash": "766871b05bdc",
+  "reviewed_hash": "3e9207e4ab2f",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/CTAPanel.behavior.test.tsx" language="tsx" loc="436" blast_radius="low" current_hash="766871b05bdc" review_status="verified" template="light">
+<file_context path="src/components/editor/panels/__tests__/CTAPanel.behavior.test.tsx" language="tsx" loc="437" blast_radius="low" current_hash="3e9207e4ab2f" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/ImageSectionEditor.tsx",
   "purpose": "Render the editor panel for image sections, writing image, caption, altText, linkType, and linkTarget content fields.",
   "confidence": "verified",
-  "reviewed_hash": "a3b055979ebf",
+  "reviewed_hash": "878b685aa70a",
   "symbols": {
     "ImageSectionEditor": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/ImageSectionEditor.tsx" language="tsx" loc="121" blast_radius="medium" current_hash="a3b055979ebf" review_status="verified">
+<file_context path="src/components/editor/section-editors/ImageSectionEditor.tsx" language="tsx" loc="66" blast_radius="medium" current_hash="878b685aa70a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,26 +31,20 @@ Render the editor panel for image sections, writing image, caption, altText, lin
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ImageSectionEditor (line 17, exported) — verified [verified]
+- [fn] ImageSectionEditor (line 13, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
+- -> src/components/editor/shared/LinkTargetField.tsx::LinkTargetField (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/label.tsx::Label (calls, medium)
-- -> src/components/ui/select.tsx (calls, medium)
-- -> src/components/ui/select.tsx::SelectContent (calls, medium)
-- -> src/components/ui/select.tsx::SelectItem (calls, medium)
-- -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
-- -> src/components/ui/select.tsx::SelectValue (calls, medium)
-- -> src/schemas/button.ts::normalizeActionType (calls, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
+- -> src/components/editor/shared/LinkTargetField.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
-- -> src/components/ui/select.tsx (imports, medium)
-- -> src/schemas/button.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ButtonConfigEditor.tsx",
   "purpose": "Shared per-button editor controls (Label / Action Type / Target / Style / optional Subtitle) used by ButtonEditor, HeroSectionEditor, and CTAPanel. Emits partial ButtonConfig patches via onChange; alignment is intentionally NOT here (stays section-level). idPrefix keeps input ids unique when multiple render on one panel.",
   "confidence": "heuristic",
-  "reviewed_hash": "188934a9e877",
+  "reviewed_hash": "35c2c87fff20",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ButtonConfigEditor.tsx" language="tsx" loc="209" blast_radius="high" current_hash="188934a9e877" review_status="verified">
+<file_context path="src/components/editor/shared/ButtonConfigEditor.tsx" language="tsx" loc="163" blast_radius="high" current_hash="35c2c87fff20" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,30 +26,26 @@ Shared per-button editor controls (Label / Action Type / Target / Style / option
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ButtonStyleField (line 55, exported) — Standalone Button Style radio (the 4 canonical styles + a "Page default" sentinel). [docstring]
-- [fn] ButtonConfigEditor (line 89, exported) — Shared per-button editor controls (Label / Action Type / Target / Style / Subtitle) used by the Button section editor, the Hero section editor, and the CTA panel. [docstring]
+- [fn] ButtonStyleField (line 49, exported) — Standalone Button Style radio (the 4 canonical styles + a "Page default" sentinel). [docstring]
+- [fn] ButtonConfigEditor (line 83, exported) — Shared per-button editor controls (Label / Action Type / Target / Style / Subtitle) used by the Button section editor, the Hero section editor, and the CTA panel. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/LinkTargetField.tsx::LinkTargetField (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/label.tsx::Label (calls, medium)
 - -> src/components/ui/radio-group.tsx::RadioGroup (calls, medium)
 - -> src/components/ui/radio-group.tsx::RadioGroupItem (calls, medium)
-- -> src/components/ui/select.tsx (calls, medium)
-- -> src/components/ui/select.tsx::SelectContent (calls, medium)
-- -> src/components/ui/select.tsx::SelectItem (calls, medium)
-- -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
-- -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/schemas/button.ts::normalizeActionType (calls, medium)
 - -> src/schemas/button.ts::normalizeAnimate (calls, medium)
 - -> src/schemas/button.ts::normalizeButtonStyle (calls, medium)
+- -> src/components/editor/shared/LinkTargetField.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/radio-group.tsx (imports, medium)
-- -> src/components/ui/select.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/schemas/button.ts (imports, medium)
 <!-- AUTO:END depends_on -->

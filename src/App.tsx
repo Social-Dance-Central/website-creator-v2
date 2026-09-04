@@ -11,6 +11,7 @@ import PagePreview from "./pages/PagePreview";
 import SectionPage from "./pages/SectionPage";
 import NotFound from "./pages/NotFound";
 import DevEditorPreview from "./pages/DevEditorPreview";
+import { ScrollManager } from "./components/public/ScrollManager";
 
 const queryClient = new QueryClient();
 
@@ -19,6 +20,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
     <BrowserRouter>
       <Toaster />
+      <ScrollManager />
       <Routes>
         <Route path="/" element={<Index />} />
         <Route path="/sign-in" element={<SignIn />} />
