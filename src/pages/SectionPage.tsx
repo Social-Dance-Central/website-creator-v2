@@ -19,6 +19,7 @@ import { useHashScroll } from "@/hooks/public/use-hash-scroll";
 import { usePublicLanguage } from "@/hooks/public/use-public-language";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
 import { resolveInheritedCta } from "@/lib/public/cta-link";
+import { subPageHeadFields } from "@/lib/public/subpage-head";
 import { SectionWrapper } from "@/components/public/SectionWrapper";
 import { SectionRenderer } from "@/components/public/sections/SectionRenderer";
 import { CardGridRow } from "@/components/public/CardGridRow";
@@ -150,6 +151,22 @@ const SectionPage = ({
   const translatedPage = page ? getTranslatedPage() : null;
   const defaultLanguage = page?.default_language || "en";
 
+  // Per-sub-page SEO: prefer the page-node's own seo_title / seo_description
+  // (translation-merged via translatedPage), then the synthesized label/description,
+  // then the global page SEO. Resolve the main section from the *translated* page so
+  // the label/description used in the head respect the current language.
+  const translatedMainSection = translatedPage?.sections?.find(
+    (s) =>
+      s.page_slug === slug &&
+      s.show &&
+      (s.navigation_mode === "page" ||
+        (s.navigation_mode === "hidden" && s.hidden_location === "page")),
+  );
+  const headFields = subPageHeadFields(
+    translatedPage ?? ({} as Page),
+    translatedMainSection,
+  );
+
   const colors = useEffectiveColors(page ?? {});
   const styleSettings = useStyleSettings(page ?? {});
 
@@ -180,13 +197,11 @@ const SectionPage = ({
   );
 
   useDocumentHead({
-    title: mainSection?.label
-      ? `${toPlainText(mainSection.label)} | ${translatedPage?.seo_title || translatedPage?.title || ""}`
-      : translatedPage?.seo_title || translatedPage?.title,
-    description: toPlainText(mainSection?.description) || translatedPage?.seo_description,
+    title: headFields.title,
+    description: headFields.description,
     favicon: page?.favicon,
-    ogTitle: toPlainText(mainSection?.label) || translatedPage?.og_title || translatedPage?.title,
-    ogDescription: toPlainText(mainSection?.description) || translatedPage?.og_description || translatedPage?.seo_description,
+    ogTitle: headFields.ogTitle,
+    ogDescription: headFields.ogDescription,
     ogImage: translatedPage?.seo_image,
     ogImageAlt: translatedPage?.og_image_alt,
     canonicalUrl: page?.canonical_url
