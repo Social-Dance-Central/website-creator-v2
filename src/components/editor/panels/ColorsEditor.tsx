@@ -61,7 +61,11 @@ export function ColorsEditor({ page, storeApi }: ColorsEditorProps) {
       <div className="space-y-3">
         <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Effects</p>
         <div className="grid grid-cols-2 gap-3">
-          <ColorField id="color_gradient_end" label="Gradient End" value={page.color_gradient_end} defaultValue="#e992f0" onChange={(v) => { up("color_gradient_end", v); }} />
+          {/* The gradient pair also drives button gradients. Editing either color
+              clears the legacy per-page button_gradient_* override so these
+              pickers take command (the old override had its own editor UI). */}
+          <ColorField id="color_gradient_start" label="Gradient Start" value={page.color_gradient_start} defaultValue={page.color_primary ?? "#6366f1"} onChange={(v) => { storeApi.getState().updatePage({ color_gradient_start: v, button_gradient_start: undefined }); }} />
+          <ColorField id="color_gradient_end" label="Gradient End" value={page.color_gradient_end} defaultValue="#e992f0" onChange={(v) => { storeApi.getState().updatePage({ color_gradient_end: v, button_gradient_end: undefined }); }} />
           <ColorField id="color_glow" label="Glow Color" value={page.color_glow} defaultValue="#6366f1" onChange={(v) => { up("color_glow", v); }} />
           <ColorField id="color_hero_overlay" label="Hero Overlay" value={page.color_hero_overlay} defaultValue="#000000" onChange={(v) => { up("color_hero_overlay", v); }} />
           <ColorField id="color_button_text" label="Button Text" value={page.color_button_text} defaultValue="#ffffff" onChange={(v) => { up("color_button_text", v); }} />

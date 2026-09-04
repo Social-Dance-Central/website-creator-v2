@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { usePublicStyles } from "@/hooks/public/use-public-styles";
+import { usePublicStyles, getGradientCss } from "@/hooks/public/use-public-styles";
 import type { StyleSettings } from "@/types";
 
 // usePublicStyles is a plain factory (no React state/effects), safe to call directly.
@@ -16,6 +16,8 @@ function makeSettings(overrides: Partial<StyleSettings> = {}): StyleSettings {
     cardShadowIntensity: "medium",
     gradientDirection: "diagonal",
     buttonStyle: "solid",
+    buttonAnimationType: "pulse-glow",
+    buttonAnimationDefault: true,
     fontHeading: "inherit",
     fontBody: "inherit",
     ...overrides,
@@ -209,6 +211,57 @@ describe("getGradientStyle", () => {
     const { getGradientStyle } = usePublicStyles(makeSettings({ gradientDirection: "unknown" }), baseColors);
     expect(getGradientStyle("#x", "#y")).toBe("linear-gradient(135deg, #x, #y)");
   });
+
+  it("standalone getGradientCss defaults to diagonal for undefined direction", () => {
+    // BottomCTA/FloatingCTA call the pure export directly (no hook, no settings).
+    expect(getGradientCss(undefined, "#000", "#fff")).toBe("linear-gradient(135deg, #000, #fff)");
+    expect(getGradientCss("radial", "#000", "#fff")).toBe("radial-gradient(circle, #000, #fff)");
+  });
+});
+
+describe("getButtonAnimationClass (section buttons)", () => {
+  it("reads buttonAnimationType and applies it when default-on with no override", () => {
+    const { getButtonAnimationClass } = usePublicStyles(
+      makeSettings({ buttonAnimationType: "bounce", buttonAnimationDefault: true }),
+      baseColors,
+    );
+    expect(getButtonAnimationClass()).toBe("animate-bounce");
+  });
+
+  it("per-button 'off' wins even when default is on", () => {
+    const { getButtonAnimationClass } = usePublicStyles(
+      makeSettings({ buttonAnimationType: "pulse-glow", buttonAnimationDefault: true }),
+      baseColors,
+    );
+    expect(getButtonAnimationClass("off")).toBe("");
+  });
+
+  it("per-button 'on' wins even when default is off", () => {
+    const { getButtonAnimationClass } = usePublicStyles(
+      makeSettings({ buttonAnimationType: "pulse", buttonAnimationDefault: false }),
+      baseColors,
+    );
+    expect(getButtonAnimationClass("on")).toBe("animate-pulse");
+    // no override + default off → static
+    expect(getButtonAnimationClass()).toBe("");
+  });
+
+  it("is independent of the Main CTA effect (getCtaAnimationClass reads ctaAnimationType)", () => {
+    const api = usePublicStyles(
+      makeSettings({ buttonAnimationType: "shake", ctaAnimationType: "heartbeat" }),
+      baseColors,
+    );
+    expect(api.getButtonAnimationClass()).toBe("animate-shake");
+    expect(api.getCtaAnimationClass()).toBe("animate-heartbeat");
+  });
+
+  it("the master Animation Intensity 'none' disables it entirely", () => {
+    const { getButtonAnimationClass } = usePublicStyles(
+      makeSettings({ animationStyle: "none", buttonAnimationDefault: true }),
+      baseColors,
+    );
+    expect(getButtonAnimationClass("on")).toBe("");
+  });
 });
 
 describe("getButtonStyle", () => {
@@ -244,5 +297,37 @@ describe("getButtonStyle", () => {
     const style = getButtonStyle();
     expect(style.background).toContain("aaaaaa");
     expect(style.background).toContain("bbbbbb");
+  });
+
+  it("always emits a concrete color for filled styles even when buttonText is empty", () => {
+    // Regression: an empty buttonText must NOT yield `color: undefined`, or a
+    // previously-set inline color (e.g. the outline accent) survives an
+    // outline→solid/gradient toggle because React never overwrites it.
+    const colorsNoText = { ...baseColors, buttonText: "" };
+    const solid = usePublicStyles(makeSettings({ buttonStyle: "solid" }), colorsNoText).getButtonStyle();
+    const gradient = usePublicStyles(makeSettings({ buttonStyle: "gradient" }), colorsNoText).getButtonStyle();
+    expect(solid.color).toBe("var(--primary-foreground)");
+    expect(gradient.color).toBe("var(--primary-foreground)");
+    // And a provided buttonText is still honored verbatim.
+    expect(
+      usePublicStyles(makeSettings({ buttonStyle: "solid" }), baseColors).getButtonStyle().color,
+    ).toBe("#ffffff");
+  });
+
+  it("gradient start falls back buttonGradientStart → gradientStart → primary", () => {
+    const settings = makeSettings({ buttonStyle: "gradient" });
+    // gradientStart (page token) wins over primary when no button override.
+    const withToken = usePublicStyles(settings, { ...baseColors, gradientStart: "#cccccc" });
+    expect(withToken.getButtonStyle().background).toContain("cccccc");
+    // Button override still wins over the page token.
+    const withOverride = usePublicStyles(settings, {
+      ...baseColors,
+      gradientStart: "#cccccc",
+      buttonGradientStart: "#dddddd",
+    });
+    expect(withOverride.getButtonStyle().background).toContain("dddddd");
+    // Neither set → primary.
+    const bare = usePublicStyles(settings, baseColors);
+    expect(bare.getButtonStyle().background).toContain(baseColors.primary.replace("#", ""));
   });
 });

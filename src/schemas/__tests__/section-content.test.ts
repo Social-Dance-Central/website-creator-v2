@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { pricingContentSchema } from "../section-content";
+import { metadataContentSchema, pricingContentSchema } from "../section-content";
 
 describe("pricingContentSchema.pricingColumns", () => {
   it("accepts the supported 2 / 3 / 4 values", () => {
@@ -22,5 +22,28 @@ describe("pricingContentSchema.pricingColumns", () => {
     const result = pricingContentSchema.safeParse({ pricingColumns: 1 });
     expect(result.success).toBe(true);
     expect(result.success && result.data.pricingColumns).toBe(3);
+  });
+});
+
+describe("metadataContentSchema hide_nav / hide_footer", () => {
+  it("parses the campaign-landing visibility flags", () => {
+    const result = metadataContentSchema.safeParse({ hide_nav: true, hide_footer: true });
+    expect(result.success).toBe(true);
+    expect(result.success && result.data.hide_nav).toBe(true);
+    expect(result.success && result.data.hide_footer).toBe(true);
+  });
+
+  it("defaults both to undefined when omitted (nav/footer stay visible)", () => {
+    const result = metadataContentSchema.safeParse({ seo_title: "Campaign" });
+    expect(result.success).toBe(true);
+    expect(result.success && result.data.hide_nav).toBeUndefined();
+    expect(result.success && result.data.hide_footer).toBeUndefined();
+  });
+
+  it("round-trips through passthrough alongside pre-existing content", () => {
+    const input = { seo_title: "X", nav_label: "Y", hide_nav: false, hide_footer: true, extra: 1 };
+    const result = metadataContentSchema.safeParse(input);
+    expect(result.success).toBe(true);
+    expect(result.success && result.data).toMatchObject(input);
   });
 });

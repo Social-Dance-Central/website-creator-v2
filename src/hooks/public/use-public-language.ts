@@ -1,9 +1,14 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import type { Page, Section, Translation } from "@/types";
+import { TRANSLATABLE_PAGE_FIELD_KEYS } from "@/lib/public/translatable-fields";
 
 const LANGUAGE_STORAGE_KEY = "sdc-language";
 
 type TranslatablePageField = keyof Omit<Translation, "sections">;
+
+// Page-level translatable fields, from the shared zod-free key list (see translatable-fields.ts).
+// Using the plain list — not the zod schema — keeps this export-bundled hook free of a zod import.
+const TRANSLATABLE_PAGE_FIELDS = TRANSLATABLE_PAGE_FIELD_KEYS as readonly TranslatablePageField[];
 
 interface UsePublicLanguageOptions {
   page: Page | Partial<Page> | null;
@@ -103,7 +108,11 @@ export const usePublicLanguage = ({ page, forcedLanguage }: UsePublicLanguageOpt
       return browserLang;
     }
 
-    return defaultLanguage;
+    // Never return a language that isn't enabled — otherwise the switcher can't highlight or
+    // return to it. `enabledLanguages` is guaranteed non-empty (falls back to [defaultLanguage]).
+    return enabledLanguages.includes(defaultLanguage)
+      ? defaultLanguage
+      : (enabledLanguages[0] ?? defaultLanguage);
   };
 
   const [currentLanguage, setCurrentLanguage] = useState<string>(getInitialLanguage);
@@ -137,7 +146,11 @@ export const usePublicLanguage = ({ page, forcedLanguage }: UsePublicLanguageOpt
       if (urlLang && enabledLanguages.includes(urlLang)) {
         setCurrentLanguage(urlLang);
       } else if (!urlLang) {
-        setCurrentLanguage(defaultLanguage);
+        setCurrentLanguage(
+          enabledLanguages.includes(defaultLanguage)
+            ? defaultLanguage
+            : (enabledLanguages[0] ?? defaultLanguage),
+        );
       }
     };
 
@@ -195,25 +208,16 @@ export const usePublicLanguage = ({ page, forcedLanguage }: UsePublicLanguageOpt
     const translation = page.translations?.[currentLanguage];
     if (!translation) return page as Page;
 
-    const translatedPage: Page = {
-      ...(page as Page),
-      title: translation.title ?? (page as Page).title,
-      tagline: translation.tagline ?? (page as Page).tagline,
-      location_text: translation.location_text ?? (page as Page).location_text,
-      main_cta_label: translation.main_cta_label ?? (page as Page).main_cta_label,
-      main_cta_target: translation.main_cta_target ?? (page as Page).main_cta_target,
-      bottom_cta_heading: translation.bottom_cta_heading ?? (page as Page).bottom_cta_heading,
-      bottom_cta_description: translation.bottom_cta_description ?? (page as Page).bottom_cta_description,
-      bottom_cta_label: translation.bottom_cta_label ?? (page as Page).bottom_cta_label,
-      bottom_cta_target: translation.bottom_cta_target ?? (page as Page).bottom_cta_target,
-      floating_cta_label: translation.floating_cta_label ?? (page as Page).floating_cta_label,
-      floating_cta_target: translation.floating_cta_target ?? (page as Page).floating_cta_target,
-      business_name: translation.business_name ?? (page as Page).business_name,
-      business_tagline: translation.business_tagline ?? (page as Page).business_tagline,
-      business_description: translation.business_description ?? (page as Page).business_description,
-      seo_title: translation.seo_title ?? (page as Page).seo_title,
-      seo_description: translation.seo_description ?? (page as Page).seo_description,
-    };
+    // Merge every schema-defined translatable page field (see TRANSLATABLE_PAGE_FIELDS) so new
+    // translatable fields are picked up automatically. `?? base` keeps the default-language value
+    // when a translation is absent.
+    const translatedPage: Page = { ...(page as Page) };
+    const basePage = page as Record<string, unknown>;
+    const translationRecord = translation as Record<string, unknown>;
+    for (const field of TRANSLATABLE_PAGE_FIELDS) {
+      (translatedPage as Record<string, unknown>)[field] =
+        translationRecord[field] ?? basePage[field];
+    }
 
     if (translation.sections && page.sections) {
       translatedPage.sections = (page.sections ?? []).map((section: Section) => {

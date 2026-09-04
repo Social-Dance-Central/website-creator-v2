@@ -1,5 +1,5 @@
 // Derives a friendly default website title from a user's email.
-// e.g. "rodrigo@cside.dev" -> "Rodrigo's Website"
+// e.g. "rodrigo@rodrigomompo.com" -> "Rodrigo's Website"
 //      "john.doe@x.com"   -> "John Doe's Website"
 // Falls back to "My Website" when no usable email is available.
 export function defaultSiteTitleFromEmail(email?: string | null): string {

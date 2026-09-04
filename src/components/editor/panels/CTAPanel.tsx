@@ -24,6 +24,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { ButtonConfigEditor, ButtonStyleField } from "@/components/editor/shared/ButtonConfigEditor";
+import { normalizeActionType, normalizeButtonStyle } from "@/schemas/button";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import type { Page, Section, Translation } from "@/types";
 import type { EditorStoreApi } from "@/store";
@@ -41,12 +43,14 @@ type ExtraCtaSlot = {
   label: keyof Translation;
   type: keyof Page;
   target: keyof Translation;
+  /** Per-button style (page-only, not translatable). */
+  style: keyof Page;
 };
 
 const EXTRA_CTA_SLOTS: ExtraCtaSlot[] = [
-  { ordinal: "Second", label: "secondary_cta_label", type: "secondary_cta_type", target: "secondary_cta_target" },
-  { ordinal: "Third", label: "cta3_label", type: "cta3_type", target: "cta3_target" },
-  { ordinal: "Fourth", label: "cta4_label", type: "cta4_type", target: "cta4_target" },
+  { ordinal: "Second", label: "secondary_cta_label", type: "secondary_cta_type", target: "secondary_cta_target", style: "secondary_cta_style" },
+  { ordinal: "Third", label: "cta3_label", type: "cta3_type", target: "cta3_target", style: "cta3_style" },
+  { ordinal: "Fourth", label: "cta4_label", type: "cta4_type", target: "cta4_target", style: "cta4_style" },
 ];
 
 function TargetInput({
@@ -122,14 +126,13 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
 
   const visibleSections = (page.sections ?? []).filter((s: Section) => s.show);
 
-  const mainCtaType = page.main_cta_type ?? "url";
   const isSlotPresent = (s: ExtraCtaSlot) =>
     page[s.label] !== undefined || page[s.type] !== undefined || page[s.target] !== undefined;
   const presentSlots = EXTRA_CTA_SLOTS.filter(isSlotPresent);
   const nextSlot = EXTRA_CTA_SLOTS.find((s) => !isSlotPresent(s));
   const addSlot = (s: ExtraCtaSlot) => { up({ [s.type]: "url", [s.label]: "" } as Partial<Page>); };
   const removeSlot = (s: ExtraCtaSlot) => {
-    up({ [s.label]: undefined, [s.target]: undefined, [s.type]: undefined } as Partial<Page>);
+    up({ [s.label]: undefined, [s.target]: undefined, [s.type]: undefined, [s.style]: undefined } as Partial<Page>);
   };
   const bottomCtaType = page.bottom_cta_type ?? page.main_cta_type ?? "url";
   const floatingCtaType = page.floating_cta_type ?? page.main_cta_type ?? "url";
@@ -154,46 +157,28 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
 
           {page.show_hero_buttons !== false && (
             <div className="space-y-3 pt-2 border-t">
-              <div className="space-y-2">
-                <Label htmlFor="main_cta_label">Button Label</Label>
-                <Input
-                  id="main_cta_label"
-                  value={tv("main_cta_label")}
-                  onChange={(e) => { setT("main_cta_label", e.target.value); }}
-                  placeholder="Get Tickets"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="main_cta_type">Action Type</Label>
-                <Select
-                  value={mainCtaType}
-                  onValueChange={(v) => { up({ main_cta_type: v ?? undefined }); }}
-                >
-                  <SelectTrigger id="main_cta_type">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="url">Website URL</SelectItem>
-                    <SelectItem value="whatsapp">WhatsApp</SelectItem>
-                    <SelectItem value="scroll-to-section">Scroll to Section</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="main_cta_target">{mainCtaType === "whatsapp" ? "Phone Number" : mainCtaType === "scroll-to-section" ? "Select Section" : "Target URL"}</Label>
-                <TargetInput
-                  id="main_cta_target"
-                  ctaType={mainCtaType}
-                  value={tv("main_cta_target")}
-                  sections={visibleSections}
-                  onChange={(v) => { setT("main_cta_target", v); }}
-                />
-              </div>
+              {/* Label + target are translatable (setT); type + style are page-only (up). */}
+              <ButtonConfigEditor
+                value={{
+                  label: tv("main_cta_label"),
+                  type: normalizeActionType(page.main_cta_type),
+                  target: tv("main_cta_target"),
+                  style: normalizeButtonStyle(page.main_cta_style),
+                }}
+                onChange={(patch) => {
+                  if (patch.label !== undefined) setT("main_cta_label", patch.label);
+                  if (patch.target !== undefined) setT("main_cta_target", patch.target);
+                  if (patch.type !== undefined) up({ main_cta_type: patch.type });
+                  // Presence check: style: undefined means "clear → page default".
+                  if ("style" in patch) up({ main_cta_style: patch.style });
+                }}
+                sections={visibleSections}
+                showSubtitle={false}
+                idPrefix="cta-main_cta"
+              />
 
               {presentSlots.map((slot) => {
-                const slotType = (page[slot.type] as string | undefined) ?? "url";
+                const prefix = slot.label.replace(/_label$/, "");
                 return (
                   <div key={slot.label} className="space-y-3 pt-3 border-t">
                     <div className="flex items-center justify-between">
@@ -209,43 +194,24 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
                       </Button>
                     </div>
 
-                    <div className="space-y-2">
-                      <Label htmlFor={slot.label}>Button Label</Label>
-                      <Input
-                        id={slot.label}
-                        value={tv(slot.label)}
-                        onChange={(e) => { setT(slot.label, e.target.value); }}
-                        placeholder="Learn More"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor={slot.type}>Action Type</Label>
-                      <Select
-                        value={slotType}
-                        onValueChange={(v) => { up({ [slot.type]: v ?? undefined } as Partial<Page>); }}
-                      >
-                        <SelectTrigger id={slot.type}>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="url">Website URL</SelectItem>
-                          <SelectItem value="whatsapp">WhatsApp</SelectItem>
-                          <SelectItem value="scroll-to-section">Scroll to Section</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor={slot.target}>{slotType === "whatsapp" ? "Phone Number" : slotType === "scroll-to-section" ? "Select Section" : "Target URL"}</Label>
-                      <TargetInput
-                        id={slot.target}
-                        ctaType={slotType}
-                        value={tv(slot.target)}
-                        sections={visibleSections}
-                        onChange={(v) => { setT(slot.target, v); }}
-                      />
-                    </div>
+                    <ButtonConfigEditor
+                      value={{
+                        label: tv(slot.label),
+                        type: normalizeActionType(page[slot.type]),
+                        target: tv(slot.target),
+                        style: normalizeButtonStyle(page[slot.style]),
+                      }}
+                      onChange={(patch) => {
+                        if (patch.label !== undefined) setT(slot.label, patch.label);
+                        if (patch.target !== undefined) setT(slot.target, patch.target);
+                        if (patch.type !== undefined) up({ [slot.type]: patch.type } as Partial<Page>);
+                        // Presence check: style: undefined means "clear → page default".
+                        if ("style" in patch) up({ [slot.style]: patch.style } as Partial<Page>);
+                      }}
+                      sections={visibleSections}
+                      showSubtitle={false}
+                      idPrefix={`cta-${prefix}`}
+                    />
                   </div>
                 );
               })}
@@ -350,6 +316,13 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
                   onChange={(v) => { setT("bottom_cta_target", v); }}
                 />
               </div>
+
+              {/* "Page default" → onChange(undefined) → up clears the field. */}
+              <ButtonStyleField
+                value={normalizeButtonStyle(page.bottom_cta_style)}
+                onChange={(style) => { up({ bottom_cta_style: style }); }}
+                idPrefix="cta-bottom_cta"
+              />
 
               <div className="space-y-2 pt-2 border-t">
                 <Label htmlFor="bottom_cta_bg_type">Background Style</Label>
@@ -477,6 +450,13 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
                   onChange={(v) => { setT("floating_cta_target", v); }}
                 />
               </div>
+
+              {/* "Page default" → onChange(undefined) → up clears the field. */}
+              <ButtonStyleField
+                value={normalizeButtonStyle(page.floating_cta_style)}
+                onChange={(style) => { up({ floating_cta_style: style }); }}
+                idPrefix="cta-floating_cta"
+              />
             </div>
           )}
         </AccordionContent>

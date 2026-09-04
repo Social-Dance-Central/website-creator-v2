@@ -16,7 +16,7 @@ const ImageSection = lazy(() => import("./ImageSection") as Promise<{ default: R
 const VideoSection = lazy(() => import("./VideoSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
 const DownloadsSection = lazy(() => import("./DownloadsSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
 const LinksSection = lazy(() => import("./LinksSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
-const ButtonSection = lazy(() => import("./ButtonSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
+const ButtonSection = lazy(() => import("./ButtonSection") as unknown as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
 const EnhancedGallerySection = lazy(() => import("./EnhancedGallerySection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
 const LocationSection = lazy(() => import("./LocationSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
 const DetailsSection = lazy(() => import("./DetailsSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
@@ -194,6 +194,7 @@ export function SectionRenderer({
             altText={str(c.altText)}
             linkType={str(c.linkType)}
             linkTarget={str(c.linkTarget)}
+            sections={page?.sections}
           />
         );
 
@@ -210,7 +211,15 @@ export function SectionRenderer({
         return <DownloadsSection files={arr(c.files)} />;
 
       case SECTION_TYPE.LINKS:
-        return <LinksSection links={arr(c.links)} />;
+        return (
+          <LinksSection
+            links={arr(c.links)}
+            styleSettings={styleSettings}
+            effectiveColors={effectiveColors}
+            page={page}
+            sections={page?.sections}
+          />
+        );
 
       case SECTION_TYPE.BUTTON:
         return (
@@ -221,6 +230,11 @@ export function SectionRenderer({
             buttonAlignment={str(c.buttonAlignment)}
             buttonStyle={str(c.buttonStyle)}
             buttonSubtitle={str(c.buttonSubtitle)}
+            buttonAnimate={str(c.buttonAnimate)}
+            styleSettings={styleSettings}
+            effectiveColors={effectiveColors}
+            page={page}
+            sections={page?.sections}
           />
         );
 
@@ -259,7 +273,16 @@ export function SectionRenderer({
         );
 
       case SECTION_TYPE.PRICING:
-        return <PricingSection tiers={arr(c.tiers)} columns={num(c.pricingColumns)} />;
+        return (
+          <PricingSection
+            tiers={arr(c.tiers)}
+            columns={num(c.pricingColumns)}
+            styleSettings={styleSettings}
+            effectiveColors={effectiveColors}
+            page={page}
+            sections={page?.sections}
+          />
+        );
 
       case SECTION_TYPE.FORM:
         return (

@@ -4,6 +4,7 @@ import { getSupabaseClient } from "@/lib/supabase/client";
 import { logger } from "@/lib/logger";
 import { useAuthStore } from "@/store";
 import type { EditorStoreApi } from "@/store/editor-store";
+import type { Page } from "@/types";
 
 export interface UsePageCrudResult {
   isLoading: boolean;
@@ -19,6 +20,19 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const isLoadingRef = useRef(false);
+
+  // Load a page into the store, then reset the undo history. Switching/loading
+  // a page starts a fresh baseline — the previous page's temporal snapshots must
+  // not survive into the newly loaded page, or "go back" would revert into it.
+  // Clearing must happen after setPage: setPage mutates the tracked `page`, which
+  // pushes the prior state onto pastStates; clear() then empties past + future.
+  const loadPageIntoStore = useCallback(
+    (page: Page) => {
+      store.getState().setPage(page);
+      store.temporal.getState().clear();
+    },
+    [store],
+  );
 
   const loadPage = useCallback(async () => {
     if (isLoadingRef.current) return;
@@ -42,7 +56,7 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
       if (!rowsError && rows[0]) {
         const page = await fetchPage(String(rows[0].id));
         if (page) {
-          store.getState().setPage(page);
+          loadPageIntoStore(page);
         } else {
           setError("Failed to load page data. Please try refreshing.");
         }
@@ -82,7 +96,7 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
 
       const page = await fetchPage(String(randomRow.id));
       if (page) {
-        store.getState().setPage(page);
+        loadPageIntoStore(page);
       } else {
         setError("Failed to load page data. Please try refreshing.");
       }
@@ -94,7 +108,7 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
       setIsLoading(false);
       isLoadingRef.current = false;
     }
-  }, [store]);
+  }, [loadPageIntoStore]);
 
   const loadPageById = useCallback(async (pageId: string) => {
     if (isLoadingRef.current) return;
@@ -104,7 +118,7 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
     try {
       const page = await fetchPage(pageId);
       if (page) {
-        store.getState().setPage(page);
+        loadPageIntoStore(page);
       } else {
         setError("Failed to load page data. Please try refreshing.");
       }
@@ -116,7 +130,7 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
       setIsLoading(false);
       isLoadingRef.current = false;
     }
-  }, [store]);
+  }, [loadPageIntoStore]);
 
   const savePage = useCallback(async (): Promise<boolean> => {
     const { page, markSaving, markSaved, markError } = store.getState();

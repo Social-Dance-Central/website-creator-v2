@@ -31,6 +31,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 import {
   Select,
   SelectContent,
@@ -380,9 +381,15 @@ function PageDetail({
   const update = (updates: Partial<Omit<Section, "type" | "id">>) => {
     storeApi.getState().updateSection(node.id, updates);
   };
+  // Page-node overrides (hide_nav / hide_footer) live in the metadata
+  // section's `content` bag, not the top-level fields `update` patches.
+  const content = node.content as Record<string, unknown>;
+  const updateContent = (patch: Record<string, unknown>) => {
+    update({ content: { ...content, ...patch } });
+  };
 
-  // Per-page SEO overrides live on the page-node section's `content`
-  // (seo_title / seo_description). They are translation-aware: the default
+  // Per-page SEO overrides also live on the page-node section's `content`
+  // (seo_title / seo_description), but are translation-aware: the default
   // language writes to section content, other languages write a per-section
   // translation override — same pattern as SectionsPanel's content editor.
   const seoTitle = page
@@ -531,6 +538,36 @@ function PageDetail({
                     ))}
                   </SelectContent>
                 </Select>
+              </div>
+            )}
+
+            {/* Campaign landings: hide the shared nav/footer on this page only. */}
+            {hasUrl && (
+              <div className="flex flex-col gap-2 border-t pt-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="space-y-0.5 pr-2">
+                    <FieldLabel>Hide navigation header</FieldLabel>
+                    <p className="text-[11px] text-muted-foreground">
+                      Remove the top navigation bar on this page.
+                    </p>
+                  </div>
+                  <Switch
+                    checked={content.hide_nav === true}
+                    onCheckedChange={(v) => { updateContent({ hide_nav: v }); }}
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="space-y-0.5 pr-2">
+                    <FieldLabel>Hide footer</FieldLabel>
+                    <p className="text-[11px] text-muted-foreground">
+                      Remove the site footer on this page.
+                    </p>
+                  </div>
+                  <Switch
+                    checked={content.hide_footer === true}
+                    onCheckedChange={(v) => { updateContent({ hide_footer: v }); }}
+                  />
+                </div>
               </div>
             )}
           </div>

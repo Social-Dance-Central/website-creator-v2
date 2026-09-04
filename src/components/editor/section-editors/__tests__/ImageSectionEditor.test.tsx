@@ -45,7 +45,6 @@ describe("ImageSectionEditor", () => {
   describe("link type — url", () => {
     it("shows the URL target field and placeholder when linkType is url", () => {
       setup({ linkType: "url" });
-      expect(screen.getByLabelText("Target URL")).toBeInTheDocument();
       expect(
         screen.getByPlaceholderText("https://example.com or /page-slug"),
       ).toBeInTheDocument();
@@ -67,7 +66,7 @@ describe("ImageSectionEditor", () => {
   describe("link type — whatsapp", () => {
     it("shows the WhatsApp field and hint when linkType is whatsapp", () => {
       setup({ linkType: "whatsapp" });
-      expect(screen.getByLabelText("WhatsApp Number")).toBeInTheDocument();
+      expect(screen.getByPlaceholderText("+1234567890")).toBeInTheDocument();
       expect(screen.getByText("Include country code")).toBeInTheDocument();
     });
   });
@@ -79,9 +78,12 @@ describe("ImageSectionEditor", () => {
       expect(screen.getAllByRole("combobox").length).toBeGreaterThanOrEqual(2);
     });
 
-    it("falls back to a text input when linkType is scroll but no sections provided", () => {
+    it("shows the empty page/section select state when linkType is scroll but no sections provided", async () => {
+      const user = userEvent.setup();
       setup({ linkType: "scroll" });
-      expect(screen.getByPlaceholderText("section-id")).toBeInTheDocument();
+      const comboboxes = screen.getAllByRole("combobox");
+      await user.click(comboboxes[comboboxes.length - 1]!);
+      expect(await screen.findByText("No pages or sections")).toBeInTheDocument();
     });
   });
 });

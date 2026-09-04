@@ -19,7 +19,7 @@ interface HeroTextContentProps {
   animationStyle: string;
   getAnimationSpeedClass: () => string;
   getCtaAnimationClass: () => string;
-  getButtonStyle: () => React.CSSProperties;
+  getButtonStyle: (styleOverride?: string) => React.CSSProperties;
   /** Ordered hero CTAs (up to 4). Entries with an empty label are skipped. */
   buttons: HeroCtaButton[];
   aligned?: "left" | "right";
@@ -91,9 +91,10 @@ export function HeroTextContent({
             <Button
               key={index}
               size="lg"
+              variant={button.style === "secondary" ? "secondary" : "default"}
               render={button.anchor ? <a {...button.anchor} /> : undefined}
               className={`text-lg px-8 py-6 shadow-elegant ${getCtaAnimationClass()} ${speedClass}`}
-              style={{ ...getButtonStyle(), animationDelay: `${(0.4 + index * 0.1).toFixed(1)}s` }}
+              style={{ ...getButtonStyle(button.style ?? undefined), animationDelay: `${(0.4 + index * 0.1).toFixed(1)}s` }}
             >
               <RichButtonLabel label={button.label} />
             </Button>

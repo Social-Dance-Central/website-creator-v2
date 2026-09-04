@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-public-styles.ts",
   "purpose": "Returns canonical style-helper functions (animation classes, card styles, gradient/button inline styles) derived from StyleSettings and color tokens.",
   "confidence": "verified",
-  "reviewed_hash": "7663b0c2b386",
+  "reviewed_hash": "6665d35d73a7",
   "symbols": {
     "usePublicStyles": {
       "purpose": "pure factory (no React state/effects) returning: getAnimationSpeedClass, getSectionAnimationClass, getCtaAnimationClass, getBorderRadiusValue, getShadowValue, getGradientStyle, getButtonStyle; getButtonStyle and getGradientStyle are the canonical CTA style source — drift risk from CTAEffectsEditor (duplicates gradientCss) and BottomCTA (duplicates getButtonStyle)",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-public-styles.ts" language="ts" loc="178" blast_radius="medium" current_hash="7663b0c2b386" review_status="verified">
+<file_context path="src/hooks/public/use-public-styles.ts" language="ts" loc="226" blast_radius="high" current_hash="6665d35d73a7" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,14 +31,18 @@ Returns canonical style-helper functions (animation classes, card styles, gradie
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] usePublicStyles (line 20, exported) — pure factory (no React state/effects) returning: getAnimationSpeedClass, getSectionAnimationClass, getCtaAnimationClass, getBorderRadiusValue, getShadowValue, getGradientStyle, getButtonStyle; getButtonStyle and getGradientStyle are the canonical CTA style source — drift risk from CTAEffectsEditor (duplicates gradientCss) and BottomCTA (duplicates getButtonStyle) [verified]
+- [fn] getGradientCss (line 25, exported) — Pure CSS gradient string for the page's gradient-direction setting. [docstring]
+- [fn] usePublicStyles (line 43, exported) — pure factory (no React state/effects) returning: getAnimationSpeedClass, getSectionAnimationClass, getCtaAnimationClass, getBorderRadiusValue, getShadowValue, getGradientStyle, getButtonStyle; getButtonStyle and getGradientStyle are the canonical CTA style source — drift risk from CTAEffectsEditor (duplicates gradientCss) and BottomCTA (duplicates getButtonStyle) [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/colors.ts::toCSS (calls, medium)
+- -> src/schemas/button.ts::normalizeAnimate (calls, medium)
+- -> src/schemas/button.ts::shouldAnimateButton (calls, medium)
 - -> src/lib/colors.ts (imports, medium)
+- -> src/schemas/button.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -46,13 +50,25 @@ Returns canonical style-helper functions (animation classes, card styles, gradie
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/ButtonEffectsEditor.tsx::getButtonPreviewStyle (calls, medium)
+- <- src/components/public/BottomCTA.tsx::getButtonStyle (calls, medium)
+- <- src/components/public/FloatingCTA.tsx::getButtonStyle (calls, medium)
 - <- src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
+- <- src/components/public/sections/ButtonSection.tsx::ButtonSection (calls, medium)
+- <- src/components/public/sections/LinksSection.tsx::LinksSection (calls, medium)
+- <- src/components/public/sections/PricingSection.tsx::PricingSection (calls, medium)
 - <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
+- <- src/components/editor/panels/ButtonEffectsEditor.tsx (imports, medium)
+- <- src/components/public/BottomCTA.tsx (imports, medium)
+- <- src/components/public/FloatingCTA.tsx (imports, medium)
 - <- src/components/public/hero/HeroSection.tsx (imports, medium)
 - <- src/components/public/PublicLanding.tsx (imports, medium)
 - <- src/components/public/SectionPagePreview.tsx (imports, medium)
+- <- src/components/public/sections/ButtonSection.tsx (imports, medium)
+- <- src/components/public/sections/LinksSection.tsx (imports, medium)
+- <- src/components/public/sections/PricingSection.tsx (imports, medium)
 - <- src/pages/SectionPage.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

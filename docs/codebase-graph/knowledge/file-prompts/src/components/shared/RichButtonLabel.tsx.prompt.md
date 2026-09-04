@@ -51,16 +51,12 @@ Render a CTA button label as a sanitized inline <span> supporting **bold** and *
 - <- src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
 - <- src/components/public/hero/HeroCTAButtons.tsx::HeroCTAButtons (calls, medium)
 - <- src/components/public/hero/HeroTextContent.tsx::HeroTextContent (calls, medium)
-- <- src/components/public/sections/ButtonSection.tsx::ButtonSection (calls, medium)
-- <- src/components/public/sections/LinksSection.tsx::LinksSection (calls, medium)
-- <- src/components/public/sections/PricingSection.tsx::PricingSection (calls, medium)
+- <- src/components/public/shared/CtaButton.tsx::CtaButtonView (calls, medium)
 - <- src/components/public/BottomCTA.tsx (imports, medium)
 - <- src/components/public/FloatingCTA.tsx (imports, medium)
 - <- src/components/public/hero/HeroCTAButtons.tsx (imports, medium)
 - <- src/components/public/hero/HeroTextContent.tsx (imports, medium)
-- <- src/components/public/sections/ButtonSection.tsx (imports, medium)
-- <- src/components/public/sections/LinksSection.tsx (imports, medium)
-- <- src/components/public/sections/PricingSection.tsx (imports, medium)
+- <- src/components/public/shared/CtaButton.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

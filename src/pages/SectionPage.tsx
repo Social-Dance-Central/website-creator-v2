@@ -31,8 +31,8 @@ import { CookieBanner } from "@/components/public/CookieBanner";
 import { PublicLanguageProvider } from "@/components/public/PublicLanguageContext";
 import { BottomCTA } from "@/components/public/BottomCTA";
 import { FloatingCTA } from "@/components/public/FloatingCTA";
-import { FloatingLanguageSwitcher } from "@/components/public/FloatingLanguageSwitcher";
-import type { LanguageSwitcherStyle } from "@/components/public/navigation/LanguageSwitcher";
+import { buildLanguageSwitcherSlots } from "@/components/public/navigation/language-switcher-slots";
+import { normalizeButtonStyle } from "@/schemas/button";
 import type { Page, Section } from "@/types";
 
 function getAlignmentClasses(alignment?: "left" | "center" | "right"): string {
@@ -168,6 +168,21 @@ const SectionPage = ({
   );
 
   const colors = useEffectiveColors(page ?? {});
+
+  // Single source of truth for the language picker placement (see language-switcher-slots).
+  // Sub-pages have no hero, so a "hero" placement simply doesn't render here.
+  const langSlots = buildLanguageSwitcherSlots({
+    page: page ?? {},
+    enabledLanguages,
+    currentLanguage,
+    onLanguageChange: setLanguage,
+    colors: {
+      navText: toCSS(colors.navText),
+      nav: toCSS(colors.nav),
+      text: toCSS(colors.text),
+      background: toCSS(colors.background),
+    },
+  });
   const styleSettings = useStyleSettings(page ?? {});
 
   const {
@@ -178,6 +193,7 @@ const SectionPage = ({
   } = usePublicStyles(styleSettings, {
     accent: colors.accent,
     primary: colors.primary,
+    gradientStart: colors.gradientStart,
     gradientEnd: colors.gradientEnd,
     buttonText: colors.buttonText,
   });
@@ -340,6 +356,11 @@ const SectionPage = ({
   // a lightweight header below (see metadataHeader). A legacy content anchor keeps
   // the old behaviour: it renders as the first titled card (isMainSection → <h1>).
   const anchorIsMetadata = mainSection.type === "metadata";
+  // Per-page overrides live in the metadata page-node's content bag. Campaign
+  // landings can hide the shared nav header / footer on this page only.
+  const nodeContent = mainSection.content as { hide_nav?: boolean; hide_footer?: boolean };
+  const hideNav = anchorIsMetadata && nodeContent.hide_nav === true;
+  const hideFooter = anchorIsMetadata && nodeContent.hide_footer === true;
   const bodySections = anchorIsMetadata ? childSections : [mainSection, ...childSections];
   const elements: React.ReactNode[] = [];
   let i = 0;
@@ -422,19 +443,19 @@ const SectionPage = ({
         fontFamily: `'${styleSettings.fontBody}', system-ui, sans-serif`,
       } as React.CSSProperties}
     >
-      <NavigationHeader
-        logo={colors.logo}
-        logoAlt={page.logo_alt}
-        sections={allVisibleSections}
-        backgroundColor={toCSS(colors.nav)}
-        textColor={toCSS(colors.navText)}
-        primaryColor={toCSS(colors.primary)}
-        currentLanguage={currentLanguage}
-        enabledLanguages={enabledLanguages}
-        onLanguageChange={setLanguage}
-        isPreview={isPreview}
-        onPreviewNavigate={onPreviewNavigate}
-      />
+      {!hideNav && (
+        <NavigationHeader
+          logo={colors.logo}
+          logoAlt={page.logo_alt}
+          sections={allVisibleSections}
+          backgroundColor={toCSS(colors.nav)}
+          textColor={toCSS(colors.navText)}
+          primaryColor={toCSS(colors.primary)}
+          {...(langSlots.navbarProps ?? {})}
+          isPreview={isPreview}
+          onPreviewNavigate={onPreviewNavigate}
+        />
+      )}
 
       <div className="pt-8">
         {metadataHeader}
@@ -451,8 +472,10 @@ const SectionPage = ({
           primaryColor={toCSS(colors.accent)}
           buttonTextColor={colors.buttonText}
           animationType={styleSettings.ctaAnimationType}
-          buttonStyle={styleSettings.buttonStyle}
-          gradientEnd={toCSS(colors.gradientEnd)}
+          buttonStyle={normalizeButtonStyle(page.bottom_cta_style) ?? styleSettings.buttonStyle}
+          gradientStart={toCSS(page.button_gradient_start ?? colors.gradientStart)}
+          gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
+          gradientDirection={styleSettings.gradientDirection}
           heading={page.bottom_cta_heading || "Ready to Join?"}
           description={page.bottom_cta_description || "Don't miss out on this amazing experience. Secure your spot now!"}
           bgType={page.bottom_cta_bg_type || "default"}
@@ -473,24 +496,19 @@ const SectionPage = ({
           primaryColor={toCSS(colors.accent)}
           buttonTextColor={colors.buttonText}
           animationType={styleSettings.ctaAnimationType}
-          buttonStyle={styleSettings.buttonStyle}
-          gradientEnd={toCSS(colors.gradientEnd)}
+          buttonStyle={normalizeButtonStyle(page.floating_cta_style) ?? styleSettings.buttonStyle}
+          gradientStart={toCSS(page.button_gradient_start ?? colors.gradientStart)}
+          gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
+          gradientDirection={styleSettings.gradientDirection}
         />
       )}
 
-      {page.language_switcher_position === "floating" && enabledLanguages.length > 1 && !isPreview && (
-        <FloatingLanguageSwitcher
-          currentLanguage={currentLanguage}
-          enabledLanguages={enabledLanguages}
-          onLanguageChange={setLanguage}
-          textColor={toCSS(colors.text)}
-          backgroundColor={toCSS(colors.background)}
-          displayStyle={(page.language_switcher_style ?? "dropdown") as LanguageSwitcherStyle}
-        />
-      )}
+      {langSlots.floatingNode}
 
+      {!hideFooter && (
       <FooterSection
         page={page}
+        languageSwitcher={langSlots.footerNode}
         effectiveColorFooterBg={toCSS(colors.footerBg)}
         effectiveColorBorder={toCSS(colors.border)}
         effectiveColorSecondaryText={toCSS(colors.secondaryText)}
@@ -501,6 +519,7 @@ const SectionPage = ({
         isPreview={isPreview}
         onPreviewNavigate={onPreviewNavigate}
       />
+      )}
 
       {/* Consent UI ships only when a tracker does — no tracker, nothing to consent to. */}
       {(page.posthog_enabled === true || page.meta_pixel_enabled === true) &&

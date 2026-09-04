@@ -105,17 +105,17 @@ describe("CTAPanel coverage gaps", () => {
       expect(await screen.findByRole("option", { name: "About" })).toBeInTheDocument();
     });
 
-    it("shows 'No visible sections' option when sections list is empty for scroll-to-section", async () => {
-      const user = userEvent.setup();
+    it("renders the page/section picker (empty state) when sections list is empty for scroll-to-section", () => {
+      // The shared LinkTargetField renders the grouped page/section picker even
+      // with no sections (an empty-state item), not a free-text section-id input.
       renderPanel(
         makePage({
           main_cta_type: "scroll-to-section",
           sections: [],
         }),
       );
-      const comboboxes = screen.getAllByRole("combobox");
-      await user.click(comboboxes[comboboxes.length - 1]!);
-      expect(await screen.findByText("No visible sections")).toBeInTheDocument();
+      expect(screen.queryByPlaceholderText("section-id")).not.toBeInTheDocument();
+      expect(screen.getAllByText(/Select a page or section/).length).toBeGreaterThan(0);
     });
   });
 

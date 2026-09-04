@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/ButtonSection.tsx",
-  "purpose": "Renders a standalone CTA button section with icon, alignment, style variant, and optional subtitle, using the shared cta-link anchor convention.",
+  "purpose": "Renders a standalone CTA button section via the shared CtaButton renderer, offering the same style vocabulary (solid/outline/secondary/gradient) as the hero CTAs, with section-level alignment and an optional subtitle.",
   "confidence": "verified",
-  "reviewed_hash": "387eb9d1a92f",
+  "reviewed_hash": "2f0b938a78ff",
   "symbols": {
     "ButtonSection": {
       "purpose": "verified",
@@ -19,29 +19,34 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/ButtonSection.tsx" language="tsx" loc="78" blast_radius="medium" current_hash="387eb9d1a92f" review_status="verified">
+<file_context path="src/components/public/sections/ButtonSection.tsx" language="tsx" loc="95" blast_radius="medium" current_hash="2f0b938a78ff" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Renders a standalone CTA button section with icon, alignment, style variant, and optional subtitle, using the shared cta-link anchor convention.
+Renders a standalone CTA button section via the shared CtaButton renderer, offering the same style vocabulary (solid/outline/secondary/gradient) as the hero CTAs, with section-level alignment and an optional subtitle.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Renders a real `<a>` anchor when useCtaAnchorProps returns a non-null props object (covers url, scroll, whatsapp, internal page types); falls back to a `<button>` for unresolvable targets. Icon selection is driven by buttonType: whatsapp→MessageCircle, scroll→ArrowDown, default→ExternalLink. Label is rendered via RichButtonLabel to support markdown-style bold/italic in button text.
+Delegates rendering to the shared `CtaButton` (src/components/public/shared/CtaButton.tsx), so the standalone button section and the hero CTAs render identically. Builds the style helpers via `usePublicStyles(styleSettings, colors)` using the accent/primary/gradientEnd/buttonText tokens from the passed `effectiveColors` plus the page's button-gradient colors. Legacy stored values normalize on read: `buttonStyle:"primary"` → "solid", `buttonType:"scroll"` → "scroll-to-section" (via normalizeButtonStyle / normalizeActionType from @/schemas/button). When buttonStyle is unset the shared style helper falls back to the page's global button_style. NO auto-icon is rendered anymore (dropped to unify with the hero CTAs). Alignment stays section-level (buttonAlignment: left/center/right; the subtitle `<p>` and wrapper flex alignment are unchanged). Anchor vs. inert `<button>` is still decided inside CtaButton via useCtaAnchorProps.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ButtonSection (line 14, exported) — verified [verified]
+- [fn] ButtonSection (line 36, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/shared/RichButtonLabel.tsx::RichButtonLabel (calls, medium)
-- -> src/lib/public/cta-link.ts::useCtaAnchorProps (calls, medium)
-- -> src/components/shared/RichButtonLabel.tsx (imports, medium)
-- -> src/lib/public/cta-link.ts (imports, medium)
+- -> src/components/public/shared/CtaButton.tsx::CtaButton (calls, medium)
+- -> src/hooks/public/use-public-styles.ts::usePublicStyles (calls, medium)
+- -> src/schemas/button.ts::normalizeActionType (calls, medium)
+- -> src/schemas/button.ts::normalizeAnimate (calls, medium)
+- -> src/schemas/button.ts::normalizeButtonStyle (calls, medium)
+- -> src/components/public/shared/CtaButton.tsx (imports, medium)
+- -> src/hooks/public/use-public-styles.ts (imports, medium)
+- -> src/schemas/button.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -60,19 +65,19 @@ Renders a real `<a>` anchor when useCtaAnchorProps returns a non-null props obje
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Consumes content fields: `buttonLabel`, `buttonType`, `buttonTarget`, `buttonAlignment`, `buttonStyle`, `buttonSubtitle` — all passed from SectionRenderer.
-- Paired editor: ButtonSectionEditor (inferred from CODEMAP renderer↔editor matrix).
-- The anchor/button decision is driven entirely by `useCtaAnchorProps(buttonType, buttonTarget)` returning null or an AnchorHTMLAttributes object — this hook also handles editor preview intercept internally.
-- No rich-text rendering of the section body — buttonLabel goes through RichButtonLabel (markdown-in-label only), not SafeHtml/RichTextContent.
-- buttonStyle must be one of "primary" | "outline" | "secondary" — any other value falls through to the primary variant class.
+- Consumes content fields `buttonLabel`, `buttonType`, `buttonTarget`, `buttonAlignment`, `buttonStyle`, `buttonSubtitle` PLUS the render context `styleSettings`, `effectiveColors`, `page`, `sections` — all passed from SectionRenderer. styleSettings + effectiveColors are required (the lazy import boundary erases the requirement; the standalone test supplies fixtures).
+- Paired editor: ButtonEditor → shared ButtonConfigEditor.
+- Rendering + anchor/button decision + variant mapping all live in the shared CtaButton; this component only builds style helpers, sanitises alignment, and renders the subtitle.
+- buttonStyle accepts the canonical superset "solid"|"outline"|"secondary"|"gradient" plus legacy "primary" (→solid). buttonType accepts "url"|"whatsapp"|"scroll-to-section" plus legacy "scroll" (→scroll-to-section). Unrecognised values normalize to undefined (→ global fallback for style; inert button for type).
 - alignment is sanitised to "left"|"center"|"right" before use; invalid values default to "center".
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 58-65 (`<a {...anchor}>`): spreading anchor props from useCtaAnchorProps means any change to that hook's return shape directly affects this component — check hook signature before modifying.
-- Lines 35-44 (getIcon): icon selection is keyed on buttonType string equality — adding a new buttonType requires updating this switch or it will silently render ExternalLink.
+- usePublicStyles is called unconditionally with the passed styleSettings/effectiveColors; if SectionRenderer stops passing them this hook will read undefined fields. Keep them wired at the SectionRenderer boundary.
+- The `getButtonStyle` fallback: an unset buttonStyle inherits the page's GLOBAL button_style (this is intentional post-unification and differs from the old always-primary look). Do not reintroduce a hardcoded primary default.
+- Behavior/label/placeholder parity with the hero lives in the shared CtaButton + ButtonConfigEditor — change those, not this file, to keep the two surfaces unified.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

@@ -37,9 +37,9 @@ describe("ButtonEditor", () => {
       expect(screen.getByDisplayValue("Register Now")).toBeInTheDocument();
     });
 
-    it("renders the Action Type select", () => {
+    it("renders the Action select", () => {
       setup();
-      expect(screen.getByText("Action Type")).toBeInTheDocument();
+      expect(screen.getByText("Action")).toBeInTheDocument();
     });
 
     it("renders Alignment radio group with Left, Center, Right options", () => {
@@ -54,11 +54,13 @@ describe("ButtonEditor", () => {
       expect(radios.length).toBeGreaterThanOrEqual(6);
     });
 
-    it("renders Button Style radio group with Primary, Outline, Secondary options", () => {
+    it("renders Button Style radio group with Page default, Solid, Outline, Secondary, Gradient options", () => {
       setup();
-      expect(screen.getAllByText("Primary").length).toBeGreaterThan(0);
+      expect(screen.getAllByText("Page default").length).toBeGreaterThan(0);
+      expect(screen.getAllByText("Solid").length).toBeGreaterThan(0);
       expect(screen.getAllByText("Outline").length).toBeGreaterThan(0);
       expect(screen.getAllByText("Secondary").length).toBeGreaterThan(0);
+      expect(screen.getAllByText("Gradient").length).toBeGreaterThan(0);
     });
 
     it("renders the Subtitle textarea", () => {
@@ -66,9 +68,11 @@ describe("ButtonEditor", () => {
       expect(screen.getByLabelText("Subtitle (optional)")).toBeInTheDocument();
     });
 
-    it("defaults to url button type — shows Target URL label", () => {
+    it("defaults to url button type — shows the URL target placeholder", () => {
       setup();
-      expect(screen.getByLabelText("Target URL")).toBeInTheDocument();
+      expect(
+        screen.getByPlaceholderText("https://example.com or /page-slug"),
+      ).toBeInTheDocument();
     });
   });
 
@@ -84,9 +88,9 @@ describe("ButtonEditor", () => {
   });
 
   describe("action type — whatsapp", () => {
-    it("shows WhatsApp Number label when buttonType is whatsapp", () => {
+    it("shows the WhatsApp placeholder when buttonType is whatsapp", () => {
       setup({ buttonType: "whatsapp" });
-      expect(screen.getByLabelText("WhatsApp Number")).toBeInTheDocument();
+      expect(screen.getByPlaceholderText("+1234567890")).toBeInTheDocument();
     });
 
     it("shows phone number placeholder when buttonType is whatsapp", () => {
@@ -103,13 +107,18 @@ describe("ButtonEditor", () => {
   describe("action type — url", () => {
     it("shows URL placeholder when buttonType is url", () => {
       setup({ buttonType: "url" });
-      expect(screen.getByPlaceholderText("https://example.com")).toBeInTheDocument();
+      expect(
+        screen.getByPlaceholderText("https://example.com or /page-slug"),
+      ).toBeInTheDocument();
     });
 
     it("calls onContentChange with updated buttonTarget when URL is typed", async () => {
       const user = userEvent.setup();
       const { onContentChange } = setup({ buttonType: "url", buttonTarget: "" });
-      await user.type(screen.getByPlaceholderText("https://example.com"), "https://test.com");
+      await user.type(
+        screen.getByPlaceholderText("https://example.com or /page-slug"),
+        "https://test.com",
+      );
       expect(onContentChange).toHaveBeenCalledWith(
         expect.objectContaining({ buttonTarget: expect.stringContaining("h") }),
       );
@@ -127,10 +136,12 @@ describe("ButtonEditor", () => {
       expect(screen.getAllByRole("combobox").length).toBeGreaterThanOrEqual(2);
     });
 
-    it("shows URL input when buttonType is scroll but no sections provided", () => {
+    it("shows the empty page/section select state when buttonType is scroll but no sections provided", async () => {
+      const user = userEvent.setup();
       setup({ buttonType: "scroll" });
-      // Falls back to a plain input with placeholder "section-id"
-      expect(screen.getByPlaceholderText("section-id")).toBeInTheDocument();
+      const comboboxes = screen.getAllByRole("combobox");
+      await user.click(comboboxes[comboboxes.length - 1]!);
+      expect(await screen.findByText("No pages or sections")).toBeInTheDocument();
     });
   });
 
@@ -156,6 +167,29 @@ describe("ButtonEditor", () => {
       expect(onContentChange).toHaveBeenCalledWith(
         expect.objectContaining({ buttonStyle: "outline" }),
       );
+    });
+
+    it("shows Page default selected when no buttonStyle is set", () => {
+      setup();
+      expect(screen.getByRole("radio", { name: "Page default" })).toBeChecked();
+    });
+
+    it("shows Solid selected for a legacy buttonStyle=primary value", () => {
+      setup({ buttonStyle: "primary" });
+      expect(screen.getByRole("radio", { name: "Solid" })).toBeChecked();
+    });
+
+    it("clears buttonStyle (explicit undefined) when Page default is clicked", async () => {
+      const user = userEvent.setup();
+      const { onContentChange } = setup({ buttonStyle: "outline" });
+      await user.click(screen.getByText("Page default"));
+      // The clear must arrive as a PRESENT key with value undefined so the
+      // store drops the field (button falls back to the page's global style).
+      const call = onContentChange.mock.calls.find((c) =>
+        Object.keys(c[0] as object).includes("buttonStyle"),
+      );
+      expect(call).toBeDefined();
+      expect((call![0] as Record<string, unknown>).buttonStyle).toBeUndefined();
     });
   });
 

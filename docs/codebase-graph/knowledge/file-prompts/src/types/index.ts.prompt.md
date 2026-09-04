@@ -6,7 +6,7 @@
   "path": "src/types/index.ts",
   "purpose": "Export all application TypeScript types as z.infer<> derivations from Zod schemas, plus two hand-authored interfaces (EffectiveColors, StyleSettings); contains zero runtime values.",
   "confidence": "verified",
-  "reviewed_hash": "475dfdef3a22",
+  "reviewed_hash": "6af560880e17",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/types/index.ts" language="ts" loc="130" blast_radius="high" current_hash="475dfdef3a22" review_status="verified">
+<file_context path="src/types/index.ts" language="ts" loc="134" blast_radius="high" current_hash="6af560880e17" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -55,9 +55,9 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
 - <- src/components/editor/panels/BlogPostEditor.tsx (imports, medium)
 - <- src/components/editor/panels/BrandMediaEditor.tsx (imports, medium)
+- <- src/components/editor/panels/ButtonEffectsEditor.tsx (imports, medium)
 - <- src/components/editor/panels/ColorsEditor.tsx (imports, medium)
 - <- src/components/editor/panels/ContentPanel.tsx (imports, medium)
-- <- src/components/editor/panels/CTAEffectsEditor.tsx (imports, medium)
 - <- src/components/editor/panels/CTAPanel.tsx (imports, medium)
 - <- src/components/editor/panels/DesignPanel.tsx (imports, medium)
 - <- src/components/editor/panels/EffectsEditor.tsx (imports, medium)
@@ -85,7 +85,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - <- src/components/public/FooterSection.tsx (imports, medium)
 - <- src/components/public/hero/HeroBackground.tsx (imports, medium)
 - <- src/components/public/hero/HeroMediaCard.tsx (imports, medium)
-- …and 43 more — query the graph parts for the full list
+- …and 50 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -120,7 +120,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - src/components/editor/panels/__tests__/BlogPanel.test.tsx
 - src/components/editor/panels/__tests__/BlogPostEditor.test.tsx
 - src/components/editor/panels/__tests__/BrandMediaEditor.test.tsx
-- src/components/editor/panels/__tests__/CTAEffectsEditor.test.tsx
+- src/components/editor/panels/__tests__/ButtonEffectsEditor.test.tsx
 - src/components/editor/panels/__tests__/CTAPanel.a11y.test.tsx
 - src/components/editor/panels/__tests__/CTAPanel.behavior.test.tsx
 - src/components/editor/panels/__tests__/CTAPanel.coverage.test.tsx
@@ -159,8 +159,12 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - src/components/public/navigation/__tests__/NavigationHeader.extra.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.gaps.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.test.tsx
+- src/components/public/navigation/__tests__/language-switcher-slots.test.tsx
 - src/components/public/sections/__tests__/BlogSection.test.tsx
+- src/components/public/sections/__tests__/ButtonSection.test.tsx
 - src/components/public/sections/__tests__/HeroBlockSection.test.tsx
+- src/components/public/sections/__tests__/LinksSection.test.tsx
+- src/components/public/sections/__tests__/PricingSection.test.tsx
 - src/components/public/sections/__tests__/SectionRenderer.extra.test.tsx
 - src/components/public/sections/__tests__/SectionRenderer.test.tsx
 - src/contexts/__tests__/EditorLanguageContext.test.tsx

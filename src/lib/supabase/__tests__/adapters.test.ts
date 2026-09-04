@@ -824,6 +824,83 @@ describe("rpcResponseToAppPage — new parity fields round-trip", () => {
   });
 });
 
+// Guards against the write/read allow-lists (adapters.ts settingsFields +
+// page-adapter.ts rpcResponseToAppPage) drifting out of sync. Every hero CTA
+// slot's label/type/target/style must survive a full write→read round-trip;
+// a missing read mapping silently drops the field and then deletes it on
+// re-save (regression: cta3/cta4 base fields were never read back).
+describe("hero CTA settings write→read round-trip", () => {
+  it("preserves all 4 hero CTA slots (label/type/target/style)", () => {
+    const appPageInput: Parameters<typeof appPageToDbWrites>[0] = {
+      id: "page-cta",
+      owner_id: "user-cta",
+      slug: "cta-round-trip",
+      status: "draft",
+      hero_layout: "centered",
+      title: "CTA Round Trip",
+      show_hero_buttons: true,
+      main_cta_label: "Main",
+      main_cta_target: "https://main.example",
+      main_cta_type: "url",
+      main_cta_style: "solid",
+      secondary_cta_label: "Second",
+      secondary_cta_target: "https://second.example",
+      secondary_cta_type: "url",
+      secondary_cta_style: "outline",
+      cta3_label: "Third",
+      cta3_target: "https://third.example",
+      cta3_type: "url",
+      cta3_style: "secondary",
+      cta4_label: "Fourth",
+      cta4_target: "https://fourth.example",
+      cta4_type: "whatsapp",
+      cta4_style: "gradient",
+      bottom_cta_style: "outline",
+      floating_cta_style: "gradient",
+      sections: [],
+    } as Parameters<typeof appPageToDbWrites>[0];
+
+    const { settings: dbSettings } = appPageToDbWrites(appPageInput);
+
+    const rpcResponse: RpcFullPage = {
+      ...makeRpcFullPage(),
+      settings: {
+        meta_title: null,
+        meta_description: null,
+        og_image_url: null,
+        favicon_url: null,
+        google_analytics_id: null,
+        custom_domain: null,
+        settings: dbSettings["settings"] as Record<string, unknown>,
+      },
+    };
+
+    const readBack = rpcResponseToAppPage(rpcResponse);
+
+    expect(readBack.show_hero_buttons).toBe(true);
+    for (const [prefix, style] of [
+      ["main_cta", "solid"],
+      ["secondary_cta", "outline"],
+      ["cta3", "secondary"],
+      ["cta4", "gradient"],
+    ] as const) {
+      expect(readBack[`${prefix}_label` as keyof typeof readBack]).toBe(
+        appPageInput[`${prefix}_label` as keyof typeof appPageInput],
+      );
+      expect(readBack[`${prefix}_target` as keyof typeof readBack]).toBe(
+        appPageInput[`${prefix}_target` as keyof typeof appPageInput],
+      );
+      expect(readBack[`${prefix}_type` as keyof typeof readBack]).toBe(
+        appPageInput[`${prefix}_type` as keyof typeof appPageInput],
+      );
+      expect(readBack[`${prefix}_style` as keyof typeof readBack]).toBe(style);
+    }
+    // Bottom + floating CTA per-button styles share the same two allow-lists.
+    expect(readBack.bottom_cta_style).toBe("outline");
+    expect(readBack.floating_cta_style).toBe("gradient");
+  });
+});
+
 describe("show_footer_branding round-trip", () => {
   function makeAppPage(
     showFooterBranding: boolean | undefined,

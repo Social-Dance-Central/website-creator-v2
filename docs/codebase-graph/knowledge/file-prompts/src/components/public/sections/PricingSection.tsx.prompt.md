@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/PricingSection.tsx",
   "purpose": "Render a responsive pricing-tier grid with highlighted card, translated period labels, and CTA buttons.",
   "confidence": "verified",
-  "reviewed_hash": "ce547ae3ec82",
+  "reviewed_hash": "3bbc706702d4",
   "symbols": {
     "getPeriodLabel": {
       "purpose": "translates period string (month/year/event) via ui-strings t() + lang code",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/PricingSection.tsx" language="tsx" loc="147" blast_radius="medium" current_hash="ce547ae3ec82" review_status="verified">
+<file_context path="src/components/public/sections/PricingSection.tsx" language="tsx" loc="200" blast_radius="medium" current_hash="3bbc706702d4" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,9 +39,9 @@ Render a responsive pricing-tier grid with highlighted card, translated period l
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getPeriodLabel (line 28) — translates period string (month/year/event) via ui-strings t() + lang code [verified]
-- [fn] toTier (line 37) — runtime coercion of unknown array element to PricingTier shape [verified]
-- [fn] PricingSection (line 61, exported) — default export; grid layout via pricingEffectiveColumns, mostPopular badge via t() [verified]
+- [fn] getPeriodLabel (line 41) — translates period string (month/year/event) via ui-strings t() + lang code [verified]
+- [fn] toTier (line 50) — runtime coercion of unknown array element to PricingTier shape [verified]
+- [fn] PricingSection (line 77, exported) — default export; grid layout via pricingEffectiveColumns, mostPopular badge via t() [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -50,21 +50,26 @@ Render a responsive pricing-tier grid with highlighted card, translated period l
 - -> src/components/public/PreviewDocumentContext.tsx::usePreviewDocument (calls, medium)
 - -> src/components/public/PreviewNavContext.tsx::usePreviewNav (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx::usePublicLanguageCode (calls, medium)
-- -> src/components/shared/RichButtonLabel.tsx::RichButtonLabel (calls, medium)
+- -> src/components/public/shared/CtaButton.tsx::CtaButtonView (calls, medium)
 - -> src/components/shared/SafeHtml.tsx::SafeHtml (calls, medium)
-- -> src/components/ui/button.tsx::Button (calls, medium)
+- -> src/hooks/public/use-public-styles.ts::usePublicStyles (calls, medium)
 - -> src/lib/public/cta-link.ts::buildCtaAnchorProps (calls, medium)
 - -> src/lib/public/pricing-layout.ts::pricingEffectiveColumns (calls, medium)
 - -> src/lib/public/ui-strings.ts::t (calls, medium)
+- -> src/schemas/button.ts::normalizeActionType (calls, medium)
+- -> src/schemas/button.ts::normalizeAnimate (calls, medium)
+- -> src/schemas/button.ts::normalizeButtonStyle (calls, medium)
 - -> src/components/public/PreviewDocumentContext.tsx (imports, medium)
 - -> src/components/public/PreviewNavContext.tsx (imports, medium)
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
-- -> src/components/shared/RichButtonLabel.tsx (imports, medium)
+- -> src/components/public/shared/CtaButton.tsx (imports, medium)
 - -> src/components/shared/SafeHtml.tsx (imports, medium)
-- -> src/components/ui/button.tsx (imports, medium)
+- -> src/hooks/public/use-public-styles.ts (imports, medium)
 - -> src/lib/public/cta-link.ts (imports, medium)
 - -> src/lib/public/pricing-layout.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)
+- -> src/schemas/button.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -89,9 +94,11 @@ Render a responsive pricing-tier grid with highlighted card, translated period l
 - Period labels (`/month`, `/year`, `/event`) come from `t("perMonth"/"perYear"/"perEvent", lang)` — also auto-translated.
 - Effective column count is computed by `pricingEffectiveColumns(tierCount, columns)` — it caps columns at tier count so no empty columns appear.
 - `GRID_CLASS` lookup falls back to the 3-column class if effectiveCols is not 1/2/3/4.
-- Highlighted tier CTA always uses `variant="secondary"` (bg-background) to contrast against the primary background.
 - Feature text is rendered via `SafeHtml mode="strict"` — only inline formatting; no block elements allowed in feature items.
-- CTA buttons are rendered as `<a>` via `render` prop when `buildCtaAnchorProps` returns non-null.
+- Per-tier CTA renders through the shared hook-free `CtaButtonView` (safe in the tier `.map()`); anchors are built per tier via `buildCtaAnchorProps`. Needs `styleSettings`/`effectiveColors`/`page`/`sections` props (from SectionRenderer) to build `getButtonStyle` via `usePublicStyles`.
+- COEXIST rule: effective style is `normalizeButtonStyle(tier.ctaStyle) ?? (tier.highlighted ? "secondary" : undefined)` — an explicit per-tier style wins; otherwise the legacy highlight look applies. The featured-tier contrast class (`bg-background`) is kept ONLY when the tier has no explicit style.
+- Action type is no longer hardcoded to `"url"`: `ctaType` supports whatsapp/scroll-to-section (normalized on read). Fields `ctaLabel/ctaType/ctaTarget/ctaStyle` round-trip via `button.ts` pricing-tier adapters.
+- Effect cohesion: passes `getButtonAnimationClass`/`getAnimationSpeedClass` to `CtaButtonView` (as the `getCtaAnimationClass` prop) so tier CTAs honor the SECTION button effect + glow (`button_animation_type` + `button_animation_default`, configured in Design → Button Effects). `CtaButtonView` forwards `config.animate` (the per-tier `ctaAnimate` tri-state Off/Default/On). Glow only runs when the animation class is applied.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -1,9 +1,32 @@
 import { describe, it, expect } from "vitest";
-import { render } from "@testing-library/react";
+import { cloneElement, type ReactElement } from "react";
+import { render as rtlRender } from "@testing-library/react";
 import LinksSection from "../LinksSection";
+import type { EffectiveColors, StyleSettings } from "@/types";
 
 // LinksSection uses usePreviewNav and usePreviewDocument — both resolve from
 // context and fall back gracefully (null / document) when no provider is present.
+// It also now builds shared button style helpers via usePublicStyles, so
+// styleSettings + effectiveColors are required props — injected below.
+const EFFECTIVE_COLORS = {
+  accent: "#f59e0b",
+  primary: "#3b82f6",
+  gradientEnd: "#8b5cf6",
+  buttonText: "#ffffff",
+} as unknown as EffectiveColors;
+
+const STYLE_SETTINGS = {
+  gradientDirection: "diagonal",
+  buttonStyle: "solid",
+} as unknown as StyleSettings;
+
+const STYLE_PROPS = { styleSettings: STYLE_SETTINGS, effectiveColors: EFFECTIVE_COLORS };
+
+// Wrap testing-library render so every LinksSection gets its required style
+// props without touching each call site (no key overlap with links).
+function render(ui: ReactElement) {
+  return rtlRender(cloneElement(ui, STYLE_PROPS));
+}
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -48,12 +71,22 @@ describe("LinksSection — URL links", () => {
     expect(link.getAttribute("href")).toBe("https://example.com");
   });
 
-  it("renders the ExternalLink icon for URL-type links", () => {
-    const { container } = render(
+  it("renders the link as a shared button (icon intentionally dropped on unification)", () => {
+    const { getByRole, container } = render(
       <LinksSection links={[makeLink("Visit Us", "url", "https://example.com")]} />,
     );
-    // Lucide icons render as SVG elements
-    expect(container.querySelector("svg")).toBeTruthy();
+    // The per-type icon was removed so links share the unified button look.
+    expect(container.querySelector("svg")).toBeNull();
+    expect(getByRole("link", { name: /Visit Us/i })).toBeTruthy();
+  });
+
+  it("applies an explicit per-link gradient style", () => {
+    const { getByRole } = render(
+      <LinksSection
+        links={[{ label: "Fancy", type: "url", target: "https://example.com", style: "gradient" }]}
+      />,
+    );
+    expect(getByRole("link", { name: /Fancy/i }).getAttribute("style")).toMatch(/gradient/);
   });
 
   it("renders multiple URL links", () => {

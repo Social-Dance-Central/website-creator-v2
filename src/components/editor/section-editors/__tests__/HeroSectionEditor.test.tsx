@@ -173,18 +173,19 @@ describe("HeroSectionEditor", () => {
   });
 
   describe("CTA type branches — url (default)", () => {
-    it("shows Target URL label for url type", async () => {
+    it("shows the url target input for url type", async () => {
       const user = userEvent.setup();
       setup({ show_hero_buttons: true, main_cta_type: "url" });
       await openAccordion(user, "Buttons");
-      expect(screen.getByText("Target URL")).toBeInTheDocument();
+      // Shared LinkTargetField uses one "Action" label + a url/page placeholder.
+      expect(screen.getAllByPlaceholderText("https://example.com or /page-slug").length).toBeGreaterThan(0);
     });
 
-    it("renders url input with https://... placeholder", async () => {
+    it("renders url input with the url/page placeholder", async () => {
       const user = userEvent.setup();
       setup({ show_hero_buttons: true, main_cta_type: "url" });
       await openAccordion(user, "Buttons");
-      const inputs = screen.getAllByPlaceholderText("https://...");
+      const inputs = screen.getAllByPlaceholderText("https://example.com or /page-slug");
       expect(inputs.length).toBeGreaterThan(0);
     });
 
@@ -192,7 +193,7 @@ describe("HeroSectionEditor", () => {
       const user = userEvent.setup();
       const { onContentChange } = setup({ show_hero_buttons: true, main_cta_type: "url", main_cta_target: "" });
       await openAccordion(user, "Buttons");
-      const urlInputs = screen.getAllByPlaceholderText("https://...");
+      const urlInputs = screen.getAllByPlaceholderText("https://example.com or /page-slug");
       await user.type(urlInputs[0]!, "h");
       expect(onContentChange).toHaveBeenCalledWith(
         expect.objectContaining({ main_cta_target: expect.stringContaining("h") }),
@@ -201,11 +202,12 @@ describe("HeroSectionEditor", () => {
   });
 
   describe("CTA type branches — whatsapp", () => {
-    it("shows Phone Number label for whatsapp type", async () => {
+    it("shows the whatsapp hint for whatsapp type", async () => {
       const user = userEvent.setup();
       setup({ show_hero_buttons: true, main_cta_type: "whatsapp" });
       await openAccordion(user, "Buttons");
-      expect(screen.getByText("Phone Number")).toBeInTheDocument();
+      // LinkTargetField shows a country-code hint instead of a per-field label.
+      expect(screen.getAllByText("Include country code").length).toBeGreaterThan(0);
     });
 
     it("renders +1234567890 placeholder for whatsapp type", async () => {
@@ -227,11 +229,12 @@ describe("HeroSectionEditor", () => {
   });
 
   describe("CTA type branches — scroll-to-section", () => {
-    it("shows Select Section label for scroll-to-section type", async () => {
+    it("shows the page/section picker for scroll-to-section type", async () => {
       const user = userEvent.setup();
       setup({ show_hero_buttons: true, main_cta_type: "scroll-to-section" }, []);
       await openAccordion(user, "Buttons");
-      expect(screen.getByText("Select Section")).toBeInTheDocument();
+      // Shared LinkTargetField renders a grouped page/section picker (empty state here).
+      expect(screen.getAllByText(/Select a page or section/).length).toBeGreaterThan(0);
     });
 
     it("renders a combobox for scroll-to-section with sections provided", async () => {
@@ -349,8 +352,10 @@ describe("HeroSectionEditor", () => {
         secondary_cta_type: "url",
       });
       await openAccordion(user, "Buttons");
-      const learnMoreInput = screen.getByPlaceholderText("Learn More");
-      await user.type(learnMoreInput, "X");
+      // Two ButtonConfigEditors render (main + secondary), each with the same
+      // label placeholder; the secondary is the 2nd.
+      const labelInputs = screen.getAllByPlaceholderText("e.g., Register Now");
+      await user.type(labelInputs[1]!, "X");
       expect(onContentChange).toHaveBeenCalledWith(
         expect.objectContaining({ secondary_cta_label: expect.stringContaining("X") }),
       );
@@ -362,7 +367,7 @@ describe("HeroSectionEditor", () => {
       const user = userEvent.setup();
       const { onContentChange } = setup({ show_hero_buttons: true, main_cta_label: "" });
       await openAccordion(user, "Buttons");
-      await user.type(screen.getByPlaceholderText("Get Tickets"), "G");
+      await user.type(screen.getByPlaceholderText("e.g., Register Now"), "G");
       expect(onContentChange).toHaveBeenCalledWith(
         expect.objectContaining({ main_cta_label: expect.stringContaining("G") }),
       );

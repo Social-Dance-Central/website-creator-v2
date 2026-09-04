@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/PagesPanel.tsx",
   "purpose": "The editor 'Pages' tab: renders the virtual Main page plus each page node (metadata section / auto-adopted legacy anchor), and lets the user add, edit, reorder, and delete sub-pages, submenus, and hidden pages by writing their structural nav fields through the store. Content-to-page assignment lives in the Sections tab, not here.",
   "confidence": "heuristic",
-  "reviewed_hash": "771e3c1908ed",
+  "reviewed_hash": "66c4e77a0c7e",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" loc="1011" blast_radius="medium" current_hash="771e3c1908ed" review_status="verified">
+<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" loc="1048" blast_radius="medium" current_hash="66c4e77a0c7e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,20 +26,20 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PageTile (line 108) — (purpose not filled) [heuristic]
-- [fn] MenuItem (line 119) — (purpose not filled) [heuristic]
-- [fn] AccordionCard (line 144) — (purpose not filled) [heuristic]
-- [fn] FieldLabel (line 176) — (purpose not filled) [heuristic]
-- [fn] GroupHeader (line 181) — (purpose not filled) [heuristic]
-- [fn] moveTo (line 193) — (purpose not filled) [heuristic]
-- [fn] NodeSlugInput (line 205) — (purpose not filled) [heuristic]
-- [fn] PageRow (line 245) — (purpose not filled) [heuristic]
-- [fn] PageDetail (line 356) — (purpose not filled) [heuristic]
-- [fn] AddPageDialog (line 618) — (purpose not filled) [heuristic]
-- [fn] orderTree (line 664) — (purpose not filled) [heuristic]
-- [fn] clampDepth (line 707) — (purpose not filled) [heuristic]
-- [fn] getProjection (line 711) — (purpose not filled) [heuristic]
-- [fn] PagesPanel (line 751, exported) — (purpose not filled) [heuristic]
+- [fn] PageTile (line 109) — (purpose not filled) [heuristic]
+- [fn] MenuItem (line 120) — (purpose not filled) [heuristic]
+- [fn] AccordionCard (line 145) — (purpose not filled) [heuristic]
+- [fn] FieldLabel (line 177) — (purpose not filled) [heuristic]
+- [fn] GroupHeader (line 182) — (purpose not filled) [heuristic]
+- [fn] moveTo (line 194) — (purpose not filled) [heuristic]
+- [fn] NodeSlugInput (line 206) — (purpose not filled) [heuristic]
+- [fn] PageRow (line 246) — (purpose not filled) [heuristic]
+- [fn] PageDetail (line 357) — (purpose not filled) [heuristic]
+- [fn] AddPageDialog (line 655) — (purpose not filled) [heuristic]
+- [fn] orderTree (line 701) — (purpose not filled) [heuristic]
+- [fn] clampDepth (line 744) — (purpose not filled) [heuristic]
+- [fn] getProjection (line 748) — (purpose not filled) [heuristic]
+- [fn] PagesPanel (line 788, exported) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -69,6 +69,7 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
+- -> src/components/ui/switch.tsx::Switch (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
 - -> src/lib/page-nodes.ts::getParentCandidates (calls, medium)
@@ -84,8 +85,7 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 - -> src/components/ui/card.tsx (imports, medium)
 - -> src/components/ui/dialog.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
-- -> src/components/ui/popover.tsx (imports, medium)
-- …and 8 more — query the graph parts for the full list
+- …and 10 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -113,6 +113,7 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
   via `useEditorLanguage()`: default language → `updateSectionContent`; other languages →
   `updateSectionTranslation` + `updatePage({ translations })` (same pattern as
   `SectionsPanel`). These fields are consumed by `subPageHeadFields` in the public renderers.
+- `PageDetail`'s `update()` helper patches top-level section fields via `updateSection`; per-page overrides that live in the metadata `content` bag (SEO, `hide_nav`, `hide_footer`) must go through `updateContent()`, which spreads the existing `content` so sibling keys are preserved. The "Hide navigation header" / "Hide footer" toggles render only for `hasUrl` nodes (page / hidden) — a submenu renders no standalone page, so the flags would be inert there.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

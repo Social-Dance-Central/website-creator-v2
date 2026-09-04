@@ -88,7 +88,7 @@ describe("CTAPanel behavior", () => {
     it("hides main CTA fields when show_hero_buttons is false", () => {
       renderPanel(makePage({ show_hero_buttons: false }));
       expect(
-        screen.queryByPlaceholderText("Get Tickets"),
+        screen.queryByPlaceholderText("e.g., Register Now"),
       ).not.toBeInTheDocument();
     });
 
@@ -111,7 +111,7 @@ describe("CTAPanel behavior", () => {
   describe("main CTA fields", () => {
     it("renders Button Label input", () => {
       renderPanel();
-      expect(screen.getByPlaceholderText("Get Tickets")).toBeInTheDocument();
+      expect(screen.getByPlaceholderText("e.g., Register Now")).toBeInTheDocument();
     });
 
     it("calls updatePage with updated main_cta_label when label input changes", async () => {
@@ -120,13 +120,73 @@ describe("CTAPanel behavior", () => {
         makePage({ main_cta_label: "", show_hero_buttons: true }),
       );
       await user.type(
-        screen.getByPlaceholderText("Get Tickets"),
+        screen.getByPlaceholderText("e.g., Register Now"),
         "Buy Now",
       );
       await waitFor(() => {
         expect(updatePage).toHaveBeenCalledWith(
           expect.objectContaining({ main_cta_label: expect.stringContaining("B") }),
         );
+      });
+    });
+
+    it("calls updatePage with main_cta_style when a per-button style is selected", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderPanel(makePage());
+      await user.click(screen.getByText("Outline"));
+      await waitFor(() => {
+        expect(updatePage).toHaveBeenCalledWith(
+          expect.objectContaining({ main_cta_style: "outline" }),
+        );
+      });
+    });
+
+    it("writes bottom_cta_style when a style is selected in the Bottom CTA section", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderPanel(makePage());
+      await user.click(screen.getByText("Bottom CTA Section"));
+      // Several style radio groups can render at once; target the bottom one
+      // via its idPrefix-scoped radio id.
+      const radio = document.getElementById("cta-bottom_cta-style-outline");
+      expect(radio).not.toBeNull();
+      await user.click(radio!);
+      await waitFor(() => {
+        expect(updatePage).toHaveBeenCalledWith(
+          expect.objectContaining({ bottom_cta_style: "outline" }),
+        );
+      });
+    });
+
+    it("clears floating_cta_style (explicit undefined) when Page default is selected", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderPanel(
+        makePage({ show_floating_cta: true, floating_cta_style: "gradient" }),
+      );
+      await user.click(screen.getByText("Floating CTA Button"));
+      const radio = document.getElementById("cta-floating_cta-style-page-default");
+      expect(radio).not.toBeNull();
+      await user.click(radio!);
+      await waitFor(() => {
+        const call = updatePage.mock.calls.find((c) =>
+          Object.keys(c[0] as object).includes("floating_cta_style"),
+        );
+        expect(call).toBeDefined();
+        expect((call![0] as Record<string, unknown>).floating_cta_style).toBeUndefined();
+      });
+    });
+
+    it("clears main_cta_style (explicit undefined) when Page default is selected", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderPanel(makePage({ main_cta_style: "gradient" }));
+      await user.click(screen.getByText("Page default"));
+      // The key must be PRESENT with value undefined so the store drops the
+      // field and the button falls back to the page's global button style.
+      await waitFor(() => {
+        const call = updatePage.mock.calls.find((c) =>
+          Object.keys(c[0] as object).includes("main_cta_style"),
+        );
+        expect(call).toBeDefined();
+        expect((call![0] as Record<string, unknown>).main_cta_style).toBeUndefined();
       });
     });
 
@@ -361,15 +421,16 @@ describe("CTAPanel behavior", () => {
   });
 
   describe("main CTA type selection", () => {
-    it("renders Action Type selector for main CTA", () => {
+    it("renders Action selector for main CTA", () => {
       renderPanel();
-      expect(screen.getByText("Action Type")).toBeInTheDocument();
+      expect(screen.getByText("Action")).toBeInTheDocument();
     });
 
     it("shows scroll section selector when main_cta_type is scroll", () => {
       renderPanel(makePage({ main_cta_type: "scroll", show_hero_buttons: true }));
-      // Scroll type shows a select (combobox) for section target
-      expect(screen.getByText("Action Type")).toBeInTheDocument();
+      // Scroll type shows a select (combobox) for section target, in addition
+      // to the type select.
+      expect(screen.getAllByRole("combobox").length).toBeGreaterThanOrEqual(2);
     });
   });
 });

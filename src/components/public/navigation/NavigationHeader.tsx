@@ -24,6 +24,9 @@ interface NavigationHeaderProps {
   onLanguageChange?: (lang: string) => void;
   languageSwitcherPosition?: string;
   languageSwitcherStyle?: LanguageSwitcherStyle;
+  /** Optional custom colors for the navbar switcher; fall back to nav text/background. */
+  languageSwitcherTextColor?: string;
+  languageSwitcherBgColor?: string;
 }
 
 export interface NavItem {
@@ -48,6 +51,8 @@ export function NavigationHeader({
   onLanguageChange,
   languageSwitcherPosition = "navbar",
   languageSwitcherStyle = "dropdown",
+  languageSwitcherTextColor,
+  languageSwitcherBgColor,
 }: NavigationHeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -296,8 +301,8 @@ export function NavigationHeader({
         currentLanguage={currentLanguage}
         enabledLanguages={enabledLanguages}
         onLanguageChange={onLanguageChange}
-        textColor={textColor}
-        backgroundColor={backgroundColor}
+        textColor={languageSwitcherTextColor ?? textColor}
+        backgroundColor={languageSwitcherBgColor ?? backgroundColor}
         displayStyle={languageSwitcherStyle}
       />
     ) : null;

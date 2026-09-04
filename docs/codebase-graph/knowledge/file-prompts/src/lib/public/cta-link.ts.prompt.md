@@ -6,7 +6,7 @@
   "path": "src/lib/public/cta-link.ts",
   "purpose": "Resolve CTA/nav action types and targets into real <a href> anchor props, intercepting clicks in the editor preview.",
   "confidence": "verified",
-  "reviewed_hash": "43173d63b4b8",
+  "reviewed_hash": "a5f7aa1d4109",
   "symbols": {
     "buildCtaAnchorProps": {
       "purpose": "Pure function building spreadable <a> props; intercepts scroll/internal-page clicks inside the editor preview.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/cta-link.ts" language="ts" loc="175" blast_radius="high" current_hash="43173d63b4b8" review_status="verified">
+<file_context path="src/lib/public/cta-link.ts" language="ts" loc="175" blast_radius="high" current_hash="a5f7aa1d4109" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -69,6 +69,7 @@ Resolve CTA/nav action types and targets into real <a href> anchor props, interc
 - -> src/components/public/PreviewNavContext.tsx::usePreviewNav (calls, medium)
 - -> src/lib/meta-pixel.ts::trackMetaPixelEvent (calls, medium)
 - -> src/lib/public/section-navigation.ts::goToSection (calls, medium)
+- -> src/lib/public/section-navigation.ts::sectionHref (calls, medium)
 - -> src/lib/public/url-utils.ts::internalPathSlug (calls, medium)
 - -> src/lib/public/url-utils.ts::normalizeUrl (calls, medium)
 - -> src/components/public/PreviewDocumentContext.tsx (imports, medium)
@@ -88,10 +89,10 @@ Resolve CTA/nav action types and targets into real <a href> anchor props, interc
 - <- src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
-- <- src/components/public/sections/ButtonSection.tsx::ButtonSection (calls, medium)
 - <- src/components/public/sections/ImageSection.tsx::ImageSection (calls, medium)
 - <- src/components/public/sections/LinksSection.tsx::LinksSection (calls, medium)
 - <- src/components/public/sections/PricingSection.tsx::PricingSection (calls, medium)
+- <- src/components/public/shared/CtaButton.tsx::CtaButton (calls, medium)
 - <- src/hooks/public/use-cta-handlers.ts::useCTAHandlers (calls, medium)
 - <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
 - <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
@@ -101,10 +102,10 @@ Resolve CTA/nav action types and targets into real <a href> anchor props, interc
 - <- src/components/public/hero/HeroSection.tsx (imports, medium)
 - <- src/components/public/PublicLanding.tsx (imports, medium)
 - <- src/components/public/SectionPagePreview.tsx (imports, medium)
-- <- src/components/public/sections/ButtonSection.tsx (imports, medium)
 - <- src/components/public/sections/ImageSection.tsx (imports, medium)
 - <- src/components/public/sections/LinksSection.tsx (imports, medium)
 - <- src/components/public/sections/PricingSection.tsx (imports, medium)
+- <- src/components/public/shared/CtaButton.tsx (imports, medium)
 - <- src/hooks/public/use-cta-handlers.ts (imports, medium)
 - <- src/pages/BlogPost.tsx (imports, medium)
 - <- src/pages/SectionPage.tsx (imports, medium)
