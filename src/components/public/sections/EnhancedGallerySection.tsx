@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { decodeEntities } from "@/lib/public/decode-entities";
 import { cdnImage, cdnImageSrcSet } from "@/lib/public/image-cdn";
+import { useProgressiveList } from "@/hooks/public/use-progressive-list";
 import type { GalleryImage } from "@/types";
 
 interface EnhancedGallerySectionProps {
@@ -91,6 +92,11 @@ export default function EnhancedGallerySection({
   const previewDoc = usePreviewDocument();
 
   const normalizedImages = useMemo(() => normalizeImages(images), [images]);
+
+  // Window the vertical layouts (grid/masonry/justified) so huge galleries
+  // don't mount every <img> at once; more reveal as the sentinel scrolls in.
+  // The strip is a horizontal scroller and is not windowed.
+  const { visibleCount, sentinelRef } = useProgressiveList(normalizedImages.length);
 
   const preloadImage = useCallback((url: string) => {
     if (!url || preloadedRef.current.has(url)) return;
@@ -214,37 +220,50 @@ export default function EnhancedGallerySection({
   const isCover = imageFit === "cover";
   const effectiveCols = Math.max(2, Math.min(columns, 5));
 
-  const renderImage = (image: GalleryImage, index: number) => (
-    <div
-      key={index}
-      className={`cursor-pointer group overflow-hidden ${roundnessClass} ${isCover ? "aspect-square" : ""} ${
-        hoverEffect === "lift" ? "hover:shadow-xl transition-shadow duration-300" : ""
-      }`}
-      style={combinedItemStyle}
-      onClick={() => { setLightboxIndex(index); }}
-      onMouseEnter={() => { handleThumbnailHover(image.url); }}
-    >
-      <img
-        // Display a small resized (WebP/AVIF) variant of R2 images; the
-        // lightbox keeps the original URL for full-quality view/download.
-        src={cdnImage(image.url, { width: 600 })}
-        srcSet={cdnImageSrcSet(image.url, [300, 600, 900]) || undefined}
-        sizes="(min-width:1024px) 33vw, 50vw"
-        alt={image.altText ?? `Gallery ${String(index + 1)}`}
-        title={image.altText}
-        loading="lazy"
-        className={["w-full", isCover ? "h-full object-cover" : "h-auto", roundnessClass, "transition-[transform] duration-300", imgHoverClass, "block"].join(" ")}
-        // Block casual right-click/drag saving of the small AVIF thumbnail;
-        // the full-quality JPG is downloaded from the lightbox instead.
-        draggable={false}
-        onContextMenu={(e) => { e.preventDefault(); }}
-        onError={(e) => {
-          const img = e.currentTarget;
-          if (img.src !== image.url) { img.srcset = ""; img.src = image.url; }
-        }}
-      />
-    </div>
-  );
+  const renderImage = (image: GalleryImage, index: number) => {
+    // In non-cover mode the image is `w-full h-auto`, so without a reserved box
+    // it collapses to ~0px before load — then every off-screen image lands in
+    // the browser's lazy viewport window and all requests fire at once. Reserve
+    // the height via aspect-ratio (from the known dims, else square) so native
+    // `loading="lazy"` can actually defer off-screen images. Cover mode already
+    // reserves space through the `aspect-square` container.
+    const ratio = image.width && image.height ? `${String(image.width)} / ${String(image.height)}` : "1 / 1";
+    return (
+      <div
+        key={index}
+        className={`cursor-pointer group overflow-hidden ${roundnessClass} ${isCover ? "aspect-square" : ""} ${
+          hoverEffect === "lift" ? "hover:shadow-xl transition-shadow duration-300" : ""
+        }`}
+        style={combinedItemStyle}
+        onClick={() => { setLightboxIndex(index); }}
+        onMouseEnter={() => { handleThumbnailHover(image.url); }}
+      >
+        <img
+          // Display a small resized (WebP/AVIF) variant of R2 images; the
+          // lightbox keeps the original URL for full-quality view/download.
+          src={cdnImage(image.url, { width: 600 })}
+          srcSet={cdnImageSrcSet(image.url, [300, 600, 900]) || undefined}
+          sizes="(min-width:1024px) 33vw, 50vw"
+          alt={image.altText ?? `Gallery ${String(index + 1)}`}
+          title={image.altText}
+          loading="lazy"
+          decoding="async"
+          width={image.width}
+          height={image.height}
+          className={["w-full", isCover ? "h-full object-cover" : "h-auto", roundnessClass, "transition-[transform] duration-300", imgHoverClass, "block"].join(" ")}
+          style={isCover ? undefined : { aspectRatio: ratio }}
+          // Block casual right-click/drag saving of the small AVIF thumbnail;
+          // the full-quality JPG is downloaded from the lightbox instead.
+          draggable={false}
+          onContextMenu={(e) => { e.preventDefault(); }}
+          onError={(e) => {
+            const img = e.currentTarget;
+            if (img.src !== image.url) { img.srcset = ""; img.src = image.url; }
+          }}
+        />
+      </div>
+    );
+  };
 
   const renderStrip = () => {
     const stripGap = gap === "tight" ? "gap-1" : gap === "wide" ? "gap-4" : "gap-2";
@@ -280,6 +299,7 @@ export default function EnhancedGallerySection({
                 alt={image.altText ?? `Gallery ${String(index + 1)}`}
                 title={image.altText}
                 loading="lazy"
+                decoding="async"
                 width={360}
                 height={200}
                 className={`h-full transition-[transform] duration-300 ${
@@ -343,7 +363,9 @@ export default function EnhancedGallerySection({
 
     const colArrays: GalleryImage[][] = Array.from({ length: effectiveCols }, () => []);
     const indexArrays: number[][] = Array.from({ length: effectiveCols }, () => []);
-    normalizedImages.forEach((image, index) => {
+    // Slice to the visible window BEFORE distributing into columns so balance
+    // stays correct; renderImage still receives the true (global) index.
+    normalizedImages.slice(0, visibleCount).forEach((image, index) => {
       const col = index % effectiveCols;
       colArrays[col]?.push(image);
       indexArrays[col]?.push(index);
@@ -379,7 +401,7 @@ export default function EnhancedGallerySection({
         : (gridColMap[effCols] ?? "grid-cols-2 sm:grid-cols-3");
     return (
       <div className={`grid ${gridClass} ${gapClass}`}>
-        {normalizedImages.map((image, index) => renderImage(image, index))}
+        {normalizedImages.slice(0, visibleCount).map((image, index) => renderImage(image, index))}
       </div>
     );
   };
@@ -388,7 +410,7 @@ export default function EnhancedGallerySection({
     const baseWidth = (250 * 3) / 2;
     return (
       <div className={`flex flex-wrap ${gapClass}`}>
-        {normalizedImages.map((image, index) => (
+        {normalizedImages.slice(0, visibleCount).map((image, index) => (
           <div key={index} style={{ flexGrow: baseWidth, flexBasis: `${String(baseWidth)}px` }}>
             {renderImage(image, index)}
           </div>
@@ -465,6 +487,10 @@ export default function EnhancedGallerySection({
       {layout === "masonry" && renderMasonry()}
       {layout === "grid" && renderGrid()}
       {layout === "justified" && renderJustified()}
+
+      {layout !== "strip" && visibleCount < normalizedImages.length && (
+        <div ref={sentinelRef} aria-hidden="true" className="h-px w-full" />
+      )}
 
       {lightboxIndex !== null && createPortal(lightboxContent, previewDoc.body)}
     </>

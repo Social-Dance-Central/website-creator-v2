@@ -32,6 +32,21 @@ describe("resolveCtaLink", () => {
     });
   });
 
+  it("links to the route when the target is a hidden page pinned to its own slug", () => {
+    const hiddenPage = {
+      id: "h1",
+      navigation_mode: "hidden",
+      hidden_location: "page",
+      page_slug: "promo",
+    } as unknown as Section;
+    expect(resolveCtaLink("scroll-to-section", "h1", [hiddenPage])).toEqual({
+      kind: "internal-page",
+      href: "/promo",
+      slug: "promo",
+      external: false,
+    });
+  });
+
   it("deep-links to the sub-page anchor when the target section lives on a sub-page", () => {
     const childSection = {
       id: "child",

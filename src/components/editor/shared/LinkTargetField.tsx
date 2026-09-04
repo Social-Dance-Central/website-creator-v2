@@ -16,6 +16,7 @@
  * ("scroll" for section editors, "scroll-to-section" for CTA/Hero) — pass it via
  * `scrollType` so stored data stays byte-compatible (no migration).
  */
+import { sectionOwnsPageUrl } from "@/lib/page-nodes";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -33,6 +34,7 @@ export interface LinkTargetOption {
   label: string;
   navigation_mode?: string;
   page_slug?: string;
+  hidden_location?: string;
   show?: boolean;
 }
 
@@ -68,8 +70,13 @@ export function LinkTargetField({
   const isScroll = type === "scroll" || type === "scroll-to-section";
   const selectedType = isScroll ? scrollType : type === "" ? (allowNone ? NO_LINK : "url") : type;
 
-  const pages = sections.filter((s) => s.navigation_mode === "page" && s.show !== false);
-  const others = sections.filter((s) => s.navigation_mode !== "page" && s.show !== false);
+  // Split into three groups: visible pages, hidden pages (own a URL but absent
+  // from nav), and everything else (in-page sections). Both page kinds resolve to
+  // a real `/<slug>` route via `resolveCtaLink`.
+  const visible = sections.filter((s) => s.show !== false);
+  const pages = visible.filter((s) => sectionOwnsPageUrl(s) && s.navigation_mode === "page");
+  const hiddenPages = visible.filter((s) => sectionOwnsPageUrl(s) && s.navigation_mode === "hidden");
+  const others = visible.filter((s) => !sectionOwnsPageUrl(s));
   const labelFor = (id: string) => sections.find((s) => s.id === id)?.label || id;
 
   const handleTypeChange = (value: string | null) => {
@@ -109,13 +116,21 @@ export function LinkTargetField({
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
-            {pages.length === 0 && others.length === 0 && (
+            {pages.length === 0 && hiddenPages.length === 0 && others.length === 0 && (
               <SelectItem value="__none__" disabled>No pages or sections</SelectItem>
             )}
             {pages.length > 0 && (
               <SelectGroup>
                 <SelectLabel>Pages</SelectLabel>
                 {pages.map((s) => (
+                  <SelectItem key={s.id} value={s.id}>{s.label || s.id}</SelectItem>
+                ))}
+              </SelectGroup>
+            )}
+            {hiddenPages.length > 0 && (
+              <SelectGroup>
+                <SelectLabel>Hidden pages</SelectLabel>
+                {hiddenPages.map((s) => (
                   <SelectItem key={s.id} value={s.id}>{s.label || s.id}</SelectItem>
                 ))}
               </SelectGroup>

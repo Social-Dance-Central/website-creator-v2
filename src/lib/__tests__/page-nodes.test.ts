@@ -6,6 +6,7 @@ import {
   pageNodeKind,
   getParentCandidates,
   getHiddenParentCandidates,
+  sectionOwnsPageUrl,
   newPageNodeOverrides,
   assignToMainPatch,
   assignToPageNodePatch,
@@ -78,6 +79,29 @@ describe("parent candidates", () => {
     const noSlug = mk({ id: "q", navigation_mode: "page" });
     const ids = getHiddenParentCandidates(self, [withSlug, noSlug]).map((s) => s.id);
     expect(ids).toEqual(["p"]);
+  });
+});
+
+describe("sectionOwnsPageUrl", () => {
+  it("is true for a page-mode section with a slug", () => {
+    expect(sectionOwnsPageUrl(mk({ id: "a", navigation_mode: "page", page_slug: "about" }))).toBe(true);
+  });
+
+  it("is true for a hidden page pinned to its own slug", () => {
+    expect(
+      sectionOwnsPageUrl(mk({ id: "b", navigation_mode: "hidden", hidden_location: "page", page_slug: "promo" })),
+    ).toBe(true);
+  });
+
+  it("is false for a hidden section that lives on a parent's sub-page", () => {
+    expect(
+      sectionOwnsPageUrl(mk({ id: "c", navigation_mode: "hidden", hidden_location: "parent", page_slug: "x" })),
+    ).toBe(false);
+  });
+
+  it("is false when there is no slug", () => {
+    expect(sectionOwnsPageUrl(mk({ id: "d", navigation_mode: "page" }))).toBe(false);
+    expect(sectionOwnsPageUrl(mk({ id: "e", navigation_mode: "menu" }))).toBe(false);
   });
 });
 

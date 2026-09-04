@@ -19,6 +19,7 @@ import type React from "react";
 import type { Section } from "@/types";
 import { normalizeUrl, internalPathSlug, sameSiteRelativeTarget } from "./url-utils";
 import { goToSection, sectionHref } from "./section-navigation";
+import { sectionOwnsPageUrl } from "@/lib/page-nodes";
 import { usePreviewNav, type PreviewNavigate } from "@/components/public/PreviewNavContext";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { useSiteBaseUrl } from "@/components/public/SiteBaseUrlContext";
@@ -72,9 +73,11 @@ export function resolveCtaLink(
 
   if (type === "scroll" || type === "scroll-to-section") {
     const section = sections.find((s) => s.id === target);
-    // A "page"-mode section lives on its own route — link to it, don't scroll.
-    if (section?.navigation_mode === "page" && section.page_slug) {
-      return { kind: "internal-page", href: `/${section.page_slug}`, slug: section.page_slug, external: false };
+    // A section that owns its own route — a page, or a hidden page pinned to its
+    // own slug — links to that route instead of scrolling.
+    if (section && sectionOwnsPageUrl(section)) {
+      const slug = section.page_slug ?? "";
+      return { kind: "internal-page", href: `/${slug}`, slug, external: false };
     }
     // Page-aware anchor so it works from any route: a section on the home page is
     // `/#section-<id>`, a section on a sub-page is `/<slug>#section-<id>`. On the

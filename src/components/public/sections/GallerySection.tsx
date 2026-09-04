@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { decodeEntities } from "@/lib/public/decode-entities";
 import { cdnImage, cdnImageSrcSet } from "@/lib/public/image-cdn";
+import { useProgressiveList } from "@/hooks/public/use-progressive-list";
 import type { GalleryImage } from "@/types";
 
 interface GallerySectionProps {
@@ -41,6 +42,10 @@ export default function GallerySection({ images = [], cardColumns }: GallerySect
   const previewDoc = usePreviewDocument();
 
   const normalizedImages = useMemo(() => normalizeImages(images), [images]);
+
+  // Window the grid so huge galleries (1000+ images) don't mount every <img>
+  // at once. More images reveal as the sentinel scrolls into view.
+  const { visibleCount, sentinelRef } = useProgressiveList(normalizedImages.length);
 
   const preloadImage = useCallback((url: string) => {
     if (!url || preloadedRef.current.has(url)) return;
@@ -169,7 +174,7 @@ export default function GallerySection({ images = [], cardColumns }: GallerySect
               : "grid-cols-2"
         }`}
       >
-        {normalizedImages.map((image, index) => (
+        {normalizedImages.slice(0, visibleCount).map((image, index) => (
           <figure
             key={`${image.url}-${String(index)}`}
             className="aspect-square rounded-md md:rounded-lg overflow-hidden cursor-pointer group"
@@ -187,6 +192,12 @@ export default function GallerySection({ images = [], cardColumns }: GallerySect
               title={image.altText}
               className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-110"
               loading="lazy"
+              // Off-thread decode keeps the main thread free with many images.
+              decoding="async"
+              // Reserve the box before pixels arrive (the aspect-square figure
+              // already sizes the cell; intrinsic dims further help CLS/lazy).
+              width={image.width}
+              height={image.height}
               // Block casual right-click/drag saving of the small AVIF thumbnail;
               // the full-quality JPG is downloaded from the lightbox instead.
               draggable={false}
@@ -203,6 +214,10 @@ export default function GallerySection({ images = [], cardColumns }: GallerySect
           </figure>
         ))}
       </div>
+
+      {visibleCount < normalizedImages.length && (
+        <div ref={sentinelRef} aria-hidden="true" className="h-px w-full" />
+      )}
 
       {lightboxIndex !== null && createPortal(lightboxContent, previewDoc.body)}
     </>

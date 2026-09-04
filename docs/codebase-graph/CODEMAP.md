@@ -67,6 +67,7 @@
 - `src/hooks/public/use-document-head.ts` — useDocumentHead
 - `src/hooks/public/use-effective-colors.ts` — useEffectiveColors
 - `src/hooks/public/use-hash-scroll.ts` — useHashScroll
+- `src/hooks/public/use-progressive-list.ts` — useProgressiveList
 - `src/hooks/public/use-public-language.ts` — usePublicLanguage
 - `src/hooks/public/use-public-styles.ts` — getGradientCss, usePublicStyles
 - `src/hooks/public/use-schema-org.ts` — useSchemaOrg
@@ -292,13 +293,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - DesignPanel.tsx — 118 LOC — DesignPanel
 - EffectsEditor.tsx — 123 LOC — EffectsEditor
 - FooterInfoEditor.tsx — 100 LOC — FooterInfoEditor
-- FooterLinksEditor.tsx — 179 LOC — FooterLinksEditor
+- FooterLinksEditor.tsx — 196 LOC — FooterLinksEditor
 - LanguageEditor.tsx — 218 LOC — LanguageEditor
 - LanguageSelectorInline.tsx — 105 LOC — LanguageSelectorInline
 - LanguageSwitcherAppearance.tsx — 190 LOC — LanguageSwitcherAppearance
 - MediaMigrationSection.tsx — 279 LOC — MediaMigrationSection
 - PagesPanel.tsx — 1077 LOC — PagesPanel
-- SectionsPanel.tsx — 1343 LOC — SectionsPanel
+- SectionsPanel.tsx — 1344 LOC — SectionsPanel
 - sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
 - sectionVisual.ts — 39 LOC — getSectionCategory, TileStyle, getCategoryTileStyle
 - SEOPanel.tsx — 302 LOC — SEOPanel
@@ -414,7 +415,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - DividerSelector.tsx — 299 LOC — DividerSelector
 - ImageUpload.tsx — 111 LOC — ImageUpload
 - KineticDecor.tsx — 88 LOC — KineticDecorBackground, KineticDecorRow
-- LinkTargetField.tsx — 149 LOC — LinkTargetOption, LinkTargetField
+- LinkTargetField.tsx — 164 LOC — LinkTargetOption, LinkTargetField
 - NavigationModeSelector.tsx — 315 LOC — NavigationModeSelectorProps, NavigationModeSelector
 - PanelSection.tsx — 102 LOC — panelHeadingClass, PanelDivisionHeading, panelDivisionClass, CollapsibleDivision, PanelSection
 - RichTextEditor.tsx — 501 LOC — RichTextEditor
@@ -537,9 +538,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - CountdownSection.tsx — 304 LOC — CountdownSection
 - DetailsSection.tsx — 117 LOC — DetailsSection
 - DownloadsSection.tsx — 102 LOC — DownloadsSection
-- EnhancedGallerySection.tsx — 473 LOC — EnhancedGallerySection
+- EnhancedGallerySection.tsx — 499 LOC — EnhancedGallerySection
 - FormSection.tsx — 486 LOC — FormSection
-- GallerySection.tsx — 211 LOC — GallerySection
+- GallerySection.tsx — 226 LOC — GallerySection
 - HeroBlockSection.tsx — 123 LOC — HeroBlockSection
 - HighlightsSection.tsx — 123 LOC — HighlightsSection
 - HtmlBlockSection.tsx — 57 LOC — HtmlBlockSection
@@ -566,6 +567,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - DownloadsSection.test.tsx 🧪 — 85 LOC — (no exports)
 - EnhancedGallerySection.branches.test.tsx 🧪 — 459 LOC — (no exports)
 - EnhancedGallerySection.extra.test.tsx 🧪 — 250 LOC — (no exports)
+- EnhancedGallerySection.progressive.test.tsx 🧪 — 79 LOC — (no exports)
 - EnhancedGallerySection.test.tsx 🧪 — 164 LOC — (no exports)
 - FormSection.a11y.test.tsx 🧪 — 73 LOC — (no exports)
 - FormSection.behavior.test.tsx 🧪 — 273 LOC — (no exports)
@@ -682,6 +684,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - use-document-head.ts — 248 LOC — useDocumentHead
 - use-effective-colors.ts — 36 LOC — useEffectiveColors
 - use-hash-scroll.ts — 80 LOC — useHashScroll
+- use-progressive-list.ts — 76 LOC — useProgressiveList
 - use-public-language.ts — 254 LOC — usePublicLanguage
 - use-public-styles.ts — 226 LOC — getGradientCss, usePublicStyles
 - use-schema-org.ts — 168 LOC — useSchemaOrg
@@ -695,6 +698,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - use-document-head.test.ts 🧪 — 235 LOC — (no exports)
 - use-effective-colors.test.ts 🧪 — 118 LOC — (no exports)
 - use-hash-scroll.test.ts 🧪 — 110 LOC — (no exports)
+- use-progressive-list.test.tsx 🧪 — 108 LOC — (no exports)
 - use-public-language.test.ts 🧪 — 381 LOC — (no exports)
 - use-public-styles.test.ts 🧪 — 334 LOC — (no exports)
 - use-schema-org.coverage.test.ts 🧪 — 236 LOC — (no exports)
@@ -715,7 +719,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - markdown.ts — 36 LOC — parseSimpleMarkdown
 - media-upload.ts — 201 LOC — UploadResult, uploadImage, uploadVideo, uploadFile, isAllowedFileType, isAllowedImageType
 - meta-pixel.ts — 115 LOC — getMetaPixelId, isMetaPixelConfigured, getMetaPixel, applyMetaPixelConsent, trackMetaPixelEvent
-- page-nodes.ts — 257 LOC — MAIN_PAGE_ID, PageNodeKind, isPageNodeSection, pageNodeKind, getParentCandidates, getHiddenParentCandidates, newPageNodeOverrides, assignToMainPatch, assignToPageNodePatch, SectionAssignment, +4 more
+- page-nodes.ts — 267 LOC — MAIN_PAGE_ID, PageNodeKind, isPageNodeSection, pageNodeKind, getParentCandidates, sectionOwnsPageUrl, getHiddenParentCandidates, newPageNodeOverrides, assignToMainPatch, assignToPageNodePatch, +5 more
 - sanitize.ts — 79 LOC — sanitizeStrict, sanitizePermissive, sanitizeEmbed
 - section-layout-matrix.ts — 197 LOC — CARD_GRID_COLUMNS, getCardGridColumns, isCardGridLayout, getCardSpan, supportsCardSpan, ALLOWED_LAYOUTS, isSpacerSection, getLineSectionIds, ALL_LAYOUTS, isLayoutAllowed, +2 more
 - section-transfer.ts — 190 LOC — SectionExportPayload, exportSectionsToJson, remapReferences, remapReferencesWithIdMap, parseSectionsFromJson, finalizeSections, finalizeSectionsWithIdMap
@@ -736,7 +740,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - markdown.test.ts 🧪 — 37 LOC — (no exports)
 - media-upload.test.ts 🧪 — 371 LOC — (no exports)
 - meta-pixel.test.ts 🧪 — 122 LOC — (no exports)
-- page-nodes.test.ts 🧪 — 255 LOC — (no exports)
+- page-nodes.test.ts 🧪 — 279 LOC — (no exports)
 - rich-text.test.ts 🧪 — 49 LOC — (no exports)
 - sanitize.test.ts 🧪 — 103 LOC — (no exports)
 - section-layout-matrix.test.ts 🧪 — 217 LOC — (no exports)
@@ -760,7 +764,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - branding-defaults.ts — 39 LOC — SDC_DEFAULTS, hslToCSS
 - color-contrast.ts — 76 LOC — isDarkColor, FooterTextColorInput, FooterTextColors, resolveFooterTextColors
-- cta-link.ts — 276 LOC — ResolvedCtaLink, CtaAnchorProps, resolveCtaLink, resolveInheritedCta, buildCtaAnchorProps, useCtaAnchorProps
+- cta-link.ts — 279 LOC — ResolvedCtaLink, CtaAnchorProps, resolveCtaLink, resolveInheritedCta, buildCtaAnchorProps, useCtaAnchorProps
 - decode-entities.ts — 21 LOC — decodeEntities
 - icon-utils.ts — 258 LOC — getIconComponent
 - image-cdn.ts — 70 LOC — cdnImage, cdnImageSrcSet
@@ -780,7 +784,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/lib/public/__tests__/
 
-- cta-link.test.ts 🧪 — 275 LOC — (no exports)
+- cta-link.test.ts 🧪 — 290 LOC — (no exports)
 - decode-entities.test.ts 🧪 — 32 LOC — (no exports)
 - icon-utils.test.ts 🧪 — 70 LOC — (no exports)
 - image-cdn.test.ts 🧪 — 71 LOC — (no exports)
@@ -813,7 +817,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - AuthCallback.tsx — 41 LOC — AuthCallback
 - Blog.tsx — 152 LOC — Blog
 - BlogPost.tsx — 253 LOC — BlogPost
-- DevEditorPreview.tsx — 116 LOC — DevEditorPreview
+- DevEditorPreview.tsx — 155 LOC — DevEditorPreview
 - Edit.tsx — 165 LOC — Edit
 - Index.tsx — 140 LOC — Index
 - NotFound.tsx — 44 LOC — NotFound

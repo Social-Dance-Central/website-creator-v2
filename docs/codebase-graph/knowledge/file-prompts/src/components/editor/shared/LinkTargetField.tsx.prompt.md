@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/LinkTargetField.tsx",
   "purpose": "",
   "confidence": "heuristic",
-  "reviewed_hash": "df83c689ec3f",
+  "reviewed_hash": "b426953efe8f",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/LinkTargetField.tsx" language="tsx" loc="149" blast_radius="medium" current_hash="df83c689ec3f" review_status="verified">
+<file_context path="src/components/editor/shared/LinkTargetField.tsx" language="tsx" loc="164" blast_radius="medium" current_hash="b426953efe8f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,7 +26,7 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] LinkTargetField (line 58, exported) — (purpose not filled) [heuristic]
+- [fn] LinkTargetField (line 60, exported) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -40,8 +40,10 @@
 - -> src/components/ui/select.tsx::SelectLabel (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
+- -> src/lib/page-nodes.ts::sectionOwnsPageUrl (calls, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
+- -> src/lib/page-nodes.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
