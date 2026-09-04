@@ -50,6 +50,7 @@ Define the Zod discriminated-union sectionSchema (24 variants), shared base fiel
 - <- src/lib/supabase/queries.ts (imports, medium)
 - <- src/schemas/index.ts (imports, medium)
 - <- src/schemas/page.ts (imports, medium)
+- <- src/test/fixtures/all-sections-page.ts (imports, medium)
 - <- src/types/index.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

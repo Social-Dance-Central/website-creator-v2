@@ -29,7 +29,13 @@ export function useScrollReveal({
   const hasRevealedRef = useRef(false);
 
   const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
+    // `window` exists but `matchMedia` may not during a static prerender under jsdom
+    // (jsdom does not implement matchMedia). Guard the METHOD, not just `window`, so
+    // the render-phase initializer never throws server-side. The rendered output
+    // (the `scroll-reveal` className) does not depend on this value, so returning
+    // `false` here can't cause a hydration mismatch — the client's IntersectionObserver
+    // ref callback still applies reduced-motion behavior after mount.
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   });
 

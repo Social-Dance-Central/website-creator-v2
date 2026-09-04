@@ -1,0 +1,30 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`SSG prerender: full kitchen-sink page + child page > renders a stable set of section wrappers (structural drift snapshot) 1`] = `
+[
+  "sec-about",
+  "sec-attributes",
+  "sec-blog",
+  "sec-button",
+  "sec-countdown",
+  "sec-details",
+  "sec-downloads",
+  "sec-empty",
+  "sec-enhanced_gallery",
+  "sec-form",
+  "sec-gallery",
+  "sec-hero",
+  "sec-highlights",
+  "sec-html_block",
+  "sec-image",
+  "sec-info",
+  "sec-links",
+  "sec-location",
+  "sec-pricing",
+  "sec-script",
+  "sec-shortcode",
+  "sec-testimonials",
+  "sec-ticket_tailor",
+  "sec-video",
+]
+`;

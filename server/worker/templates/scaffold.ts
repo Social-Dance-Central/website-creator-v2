@@ -119,6 +119,12 @@ function getExportDevDependencies(): Record<string, string> {
 
   deps["@types/express"] = "^4.17.21";
 
+  // jsdom powers the build-time prerender pass (prerender.mjs). Pinned EXACT because
+  // exported repos install lockfile-less on Railway (a caret would float to the
+  // newest published version at build time). It is a build-only dep — `npm prune
+  // --omit=dev` drops it after the build, so it never ships in the served site.
+  deps["jsdom"] = "26.1.0";
+
   return deps;
 }
 
@@ -134,7 +140,11 @@ export function generatePackageJson(): string {
       },
       scripts: {
         dev: "vite",
-        build: "vite build",
+        // Three-stage static build: client bundle → SSR bundle of the entry-server
+        // → prerender each route into dist/<route>/index.html (fills #root with real
+        // HTML so crawlers/first-paint see content; the client then hydrates).
+        build:
+          "vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node prerender.mjs",
         preview: "vite preview",
         start: "node server.js",
       },
@@ -385,10 +395,19 @@ app.get("/api/health", (req, res) => {
 const distPath = path.join(__dirname, "dist");
 app.use(express.static(distPath));
 
+// Static prerendering emits dist/<route>/index.html for every prerendered route.
+// express.static (above) serves those directly. For any unmatched path, try a
+// nested prerendered index first (cold loads of /about, /blog/:slug), else fall
+// back to the root SPA shell so client-only routes still resolve. The { root }
+// option constrains sendFile to distPath (no path traversal).
 app.get("*", (req, res) => {
-  const indexPath = path.join(distPath, "index.html");
-  res.sendFile(indexPath, (err) => {
-    if (err) res.redirect("/");
+  const rel = req.path.replace(/^\\/+/, "");
+  res.sendFile(path.join(rel, "index.html"), { root: distPath }, (err) => {
+    if (err) {
+      res.sendFile("index.html", { root: distPath }, (err2) => {
+        if (err2) res.redirect("/");
+      });
+    }
   });
 });
 
@@ -399,16 +418,133 @@ app.listen(PORT, function() {
   }
 });`;
 
+// Client entry. The site is prerendered to static HTML at build time (see
+// entry-server.tsx + prerender.mjs), so the browser HYDRATES the existing #root
+// markup rather than creating it from scratch. The Router lives here (client) and
+// in entry-server.tsx (server) — App itself is router-agnostic so the same tree
+// hydrates cleanly against the StaticRouter-rendered HTML.
 export const MAIN_TSX = `import React from "react";
-import ReactDOM from "react-dom/client";
+import { hydrateRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router";
 import App from "./App";
 import "./index.css";
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
+hydrateRoot(
+  document.getElementById("root")!,
   <React.StrictMode>
-    <App />
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
   </React.StrictMode>
 );`;
+
+// Server entry used ONLY at build time by prerender.mjs (via `vite build --ssr`).
+// Renders each route to an HTML string with the SAME <App/> tree the client
+// hydrates, wrapped in a StaticRouter. getRoutes() enumerates every concrete path
+// to prerender — it mirrors exactly what generateSitemapXml emits (home + child
+// pages + published blog), so the static HTML and the sitemap stay in lock-step.
+export const ENTRY_SERVER_TSX = `import { prerender } from "react-dom/static";
+import { StaticRouter } from "react-router";
+import App from "./App";
+import { pageData } from "@/data/pageData";
+import { blogPosts } from "@/data/blogData";
+
+export function getRoutes(): string[] {
+  const routes: string[] = ["/"];
+
+  const childPages =
+    (pageData as { child_pages?: Array<{ slug?: string }> }).child_pages ?? [];
+  for (const child of childPages) {
+    if (child?.slug) routes.push("/" + child.slug);
+  }
+
+  const published = (blogPosts ?? []).filter(
+    (p) => p && (p as { published?: boolean }).published,
+  );
+  if (published.length > 0) {
+    routes.push("/blog");
+    for (const post of published) {
+      const slug = (post as { slug?: string }).slug;
+      if (slug) routes.push("/blog/" + slug);
+    }
+  }
+
+  // De-dupe while preserving order.
+  return Array.from(new Set(routes));
+}
+
+// Async because the section renderer code-splits every section via React.lazy +
+// Suspense. react-dom/static's prerender() waits for all Suspense/lazy boundaries to
+// resolve before returning the finished HTML — the legacy synchronous renderToString
+// would emit Suspense fallbacks instead and the client would throw a hydration error.
+export async function render(url: string): Promise<string> {
+  const { prelude } = await prerender(
+    <StaticRouter location={url}>
+      <App />
+    </StaticRouter>,
+  );
+  // prelude is a web ReadableStream<Uint8Array>; read it fully into a string.
+  return await new Response(prelude).text();
+}
+`;
+
+// Build-time prerender script (plain ESM, no tsx needed). Runs AFTER the client
+// build and the SSR build. It installs a jsdom DOM as globals BEFORE importing the
+// SSR bundle — DOMPurify (used by SafeHtml during render) auto-instantiates against
+// the global \`window\` at import time — then renders each route into a copy of the
+// built dist/index.html shell and writes dist/<route>/index.html. A route that
+// throws falls back to the client-rendered shell so one bad route can't fail the
+// whole build.
+export const PRERENDER_MJS = `import { JSDOM } from "jsdom";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const distDir = join(__dirname, "dist");
+
+// Install the DOM globals BEFORE importing the SSR bundle (see file header).
+const dom = new JSDOM("<!doctype html><html><head></head><body></body></html>", {
+  url: "https://example.com/",
+});
+globalThis.window = dom.window;
+globalThis.document = dom.window.document;
+globalThis.self = dom.window;
+try {
+  Object.defineProperty(globalThis, "navigator", {
+    value: dom.window.navigator,
+    configurable: true,
+  });
+} catch {
+  // Node exposes a read-only global 'navigator' on some versions — ignore if unsettable.
+}
+
+const { render, getRoutes } = await import("./dist-ssr/entry-server.js");
+
+// Read the built client shell ONCE, up front — the "/" route overwrites it below.
+const template = readFileSync(join(distDir, "index.html"), "utf8");
+const ROOT_RE = /(<div id="root">)([\\s\\S]*?)(<\\/div>)/;
+
+const routes = getRoutes();
+let prerendered = 0;
+for (const route of routes) {
+  let html;
+  try {
+    const appHtml = await render(route);
+    // Function replacer so \\\`$\\\` in appHtml is not treated as a special pattern.
+    html = template.replace(ROOT_RE, (_m, open, _inner, close) => open + appHtml + close);
+    prerendered++;
+  } catch (err) {
+    console.error("[prerender] Failed to render " + route + " — writing CSR shell:", err);
+    html = template;
+  }
+  const outDir = route === "/" ? distDir : join(distDir, route);
+  mkdirSync(outDir, { recursive: true });
+  writeFileSync(join(outDir, "index.html"), html);
+}
+
+console.log("[prerender] Wrote " + routes.length + " route(s), " + prerendered + " prerendered.");
+`;
 
 export const SITE_CONFIG = `/**
  * Site Configuration
@@ -804,7 +940,8 @@ ${generatePosthogSnippet(pageData)}
 ${generateMetaPixelSnippet(pageData)}
   </head>
   <body>
-    <div id="root">${noscriptContent}</div>
+    <div id="root"></div>
+    ${noscriptContent}
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>`;
@@ -814,7 +951,7 @@ ${generateMetaPixelSnippet(pageData)}
 
 export function generateAppTsx(_pageData: Record<string, unknown>, hasBlog: boolean): string {
   return `import React from "react";
-import { BrowserRouter, Routes, Route } from "react-router";
+import { Routes, Route } from "react-router";
 import { Toaster } from "sonner";
 import Index from "@/pages/Index";
 import SectionPage from "@/pages/SectionPage";
@@ -876,19 +1013,22 @@ class ErrorBoundary extends React.Component<
   }
 }
 
+// App is router-agnostic: the Router is supplied by the entry that mounts it
+// (BrowserRouter in main.tsx on the client, StaticRouter in entry-server.tsx during
+// prerender). ScrollManager stays inside App so its useLocation resolves against
+// that router; it renders null + is useLayoutEffect-driven, so it is inert during
+// server renderToString.
 function App() {
   return (
     <ErrorBoundary>
-      <BrowserRouter>
-        <ScrollManager />
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/:slug" element={<SectionPage />} />
-${hasBlog ? '          <Route path="/blog" element={<Blog />} />\n          <Route path="/blog/:slug" element={<BlogPost />} />' : ""}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-        <Toaster />
-      </BrowserRouter>
+      <ScrollManager />
+      <Routes>
+        <Route path="/" element={<Index />} />
+        <Route path="/:slug" element={<SectionPage />} />
+${hasBlog ? '        <Route path="/blog" element={<Blog />} />\n        <Route path="/blog/:slug" element={<BlogPost />} />' : ""}
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+      <Toaster />
     </ErrorBoundary>
   );
 }

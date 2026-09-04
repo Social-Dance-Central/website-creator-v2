@@ -88,24 +88,15 @@ export const usePublicLanguage = ({ page, forcedLanguage }: UsePublicLanguageOpt
   );
   const hasMultipleLanguages = enabledLanguages.length > 1;
 
+  // First render must be DETERMINISTIC — identical on the server (static prerender of
+  // exported sites) and on the client's hydration pass — or React throws a hydration
+  // mismatch. So the initializer resolves only `forcedLanguage` (editor preview) or the
+  // page default; the visitor's real language (URL ?lang → stored → browser) is applied
+  // AFTER mount in the effect below. Rendering the default first is also the SEO-correct
+  // choice for the prerendered HTML that crawlers read.
   const getInitialLanguage = (): string => {
     if (forcedLanguage && enabledLanguages.includes(forcedLanguage)) {
       return forcedLanguage;
-    }
-
-    const urlLang = getUrlLanguage();
-    if (urlLang && enabledLanguages.includes(urlLang)) {
-      return urlLang;
-    }
-
-    const storedLang = getStoredLanguage();
-    if (storedLang && enabledLanguages.includes(storedLang)) {
-      return storedLang;
-    }
-
-    const browserLang = detectBrowserLanguage(enabledLanguages);
-    if (browserLang) {
-      return browserLang;
     }
 
     // Never return a language that isn't enabled — otherwise the switcher can't highlight or
@@ -122,6 +113,17 @@ export const usePublicLanguage = ({ page, forcedLanguage }: UsePublicLanguageOpt
       setCurrentLanguage(forcedLanguage);
     }
   }, [forcedLanguage, enabledLanguages]);
+
+  // Client-only: after hydration, switch to the visitor's actual language preference.
+  // Skipped when `forcedLanguage` drives the language (editor preview).
+  useEffect(() => {
+    if (forcedLanguage) return;
+    const detected =
+      getUrlLanguage() ?? getStoredLanguage() ?? detectBrowserLanguage(enabledLanguages);
+    if (detected && enabledLanguages.includes(detected)) {
+      setCurrentLanguage((prev) => (prev === detected ? prev : detected));
+    }
+  }, [enabledLanguages, forcedLanguage]);
 
   const setLanguage = useCallback((lang: string) => {
     if (!enabledLanguages.includes(lang)) return;

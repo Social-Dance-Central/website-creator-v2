@@ -218,7 +218,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - github-push.ts — 621 LOC — ExportFile, GitHubPushInput, GitHubPushResult, getExistingTree, createBlobs, createTree, createCommit, updateBranchRef, pushToGitHub
 - job-status.ts — 40 LOC — JobStatus, updateJobStatus
 - media-embedder.ts — 445 LOC — extractMediaUrls, rewriteMediaUrls, downloadMediaFiles, embedMedia
-- webapp-generator.ts — 363 LOC — sanitizeForExport, extractChildPages, generateWebapp
+- webapp-generator.ts — 369 LOC — sanitizeForExport, extractChildPages, generateWebapp
 - zip-generator.ts — 100 LOC — createZipFromFiles
 
 ### server/worker/services/__tests__/
@@ -233,11 +233,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/templates/
 
-- scaffold.ts — 1263 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, SERVER_JS, MAIN_TSX, +10 more
+- scaffold.ts — 1403 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, SERVER_JS, MAIN_TSX, +12 more
 
 ### server/worker/templates/__tests__/
 
-- scaffold.test.ts 🧪 — 514 LOC — (no exports)
+- export-route-parity.test.ts 🧪 — 74 LOC — (no exports)
+- scaffold.test.ts 🧪 — 589 LOC — (no exports)
 
 ### src/
 
@@ -469,6 +470,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - SectionPagePreview.extra.test.tsx 🧪 — 258 LOC — (no exports)
 - SectionPagePreview.test.tsx 🧪 — 208 LOC — (no exports)
 - SectionWrapper.test.tsx 🧪 — 253 LOC — (no exports)
+- ssg-prerender.test.tsx 🧪 — 99 LOC — (no exports)
 
 ### src/components/public/blog/
 
@@ -676,10 +678,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - use-document-head.ts — 248 LOC — useDocumentHead
 - use-effective-colors.ts — 36 LOC — useEffectiveColors
 - use-hash-scroll.ts — 80 LOC — useHashScroll
-- use-public-language.ts — 252 LOC — usePublicLanguage
+- use-public-language.ts — 254 LOC — usePublicLanguage
 - use-public-styles.ts — 226 LOC — getGradientCss, usePublicStyles
 - use-schema-org.ts — 168 LOC — useSchemaOrg
-- use-scroll-reveal.ts — 91 LOC — useScrollReveal
+- use-scroll-reveal.ts — 97 LOC — useScrollReveal
 - use-style-settings.ts — 29 LOC — useStyleSettings
 - use-video-fallback.ts — 20 LOC — useVideoFallback
 
@@ -861,6 +863,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/test/
 
 - setup.ts — 56 LOC — (no exports)
+
+### src/test/fixtures/
+
+- all-sections-page.ts — 87 LOC — ALL_SECTION_TYPES, CHILD_PAGE_SLUG, buildSection, buildSingleSectionPage, buildKitchenSinkPage
 
 ### src/types/
 

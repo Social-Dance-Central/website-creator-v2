@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-scroll-reveal.ts",
   "purpose": "Expose a ref-callback hook that triggers CSS entrance animations via IntersectionObserver, with reduced-motion and SSR fallbacks.",
   "confidence": "verified",
-  "reviewed_hash": "c532983558d9",
+  "reviewed_hash": "820cfe80e1f1",
   "symbols": {
     "useScrollReveal": {
       "purpose": "fn",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-scroll-reveal.ts" language="ts" loc="91" blast_radius="medium" current_hash="c532983558d9" review_status="verified">
+<file_context path="src/hooks/public/use-scroll-reveal.ts" language="ts" loc="97" blast_radius="medium" current_hash="820cfe80e1f1" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -60,6 +60,7 @@ Expose a ref-callback hook that triggers CSS entrance animations via Intersectio
 - Run-once guarantee: once `is-visible` is added the element is unobserved and `hasRevealedRef` is latched true; subsequent ref-callback calls with the same node are no-ops.
 - Threshold default is `0` (any pixel visible triggers), not the IntersectionObserver default of `0`, but rootMargin defaults to `"0px 0px -50px 0px"` to offset the bottom edge by 50px.
 - Prefers-reduced-motion: checked on mount via `window.matchMedia("(prefers-reduced-motion: reduce)")` and kept reactive via a `change` listener; when true, `is-visible` is applied immediately without an observer.
+- The `useState` initializer guards BOTH `typeof window === "undefined"` AND `typeof window.matchMedia !== "function"` — during a static prerender under jsdom `window` exists but `matchMedia` does not, and an unguarded call throws render-side and aborts the whole prerender. Returning `false` there is hydration-safe because the rendered `scroll-reveal` className does not depend on this value.
 - SSR / no-IO guard: if `typeof IntersectionObserver === "undefined"` (jsdom, old browsers), content is revealed immediately.
 - `disabled` prop suppresses both observation and the `scroll-reveal` className — used by preview mode to avoid animations.
 - Observer is disconnected on unmount (cleanup in both the ref-callback and a useEffect) — no leaks.
