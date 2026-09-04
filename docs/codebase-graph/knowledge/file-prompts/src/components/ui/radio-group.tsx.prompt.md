@@ -57,6 +57,7 @@ Compose @base-ui/react/radio and radio-group primitives into styled RadioGroup a
 - <- src/components/editor/section-editors/ShortcodeEditor.tsx::ShortcodeEditor (calls, medium)
 - <- src/components/editor/section-editors/TicketTailorEditor.tsx::TicketTailorEditor (calls, medium)
 - <- src/components/editor/shared/ButtonConfigEditor.tsx::ButtonConfigEditor (calls, medium)
+- <- src/components/editor/shared/ButtonConfigEditor.tsx::ButtonStyleField (calls, medium)
 - <- src/components/editor/shared/DividerSelector.tsx::DividerSelector (calls, medium)
 - <- src/components/editor/section-editors/ButtonEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/CountdownEditor.tsx (imports, medium)

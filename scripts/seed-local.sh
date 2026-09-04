@@ -8,7 +8,7 @@
 #
 set -euo pipefail
 
-EMAIL="${1:-rodrigo@cside.dev}"
+EMAIL="${1:-rodrigo@rodrigomompo.com}"
 
 # Pull live connection details + keys from the running stack (works on any machine).
 eval "$(supabase status -o env | sed 's/^/export /')"

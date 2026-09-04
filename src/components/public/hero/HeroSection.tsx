@@ -75,6 +75,7 @@ export function HeroSection({
   } = usePublicStyles(styleSettings, {
     accent: effectiveColors.accent,
     primary: effectiveColors.primary,
+    gradientStart: effectiveColors.gradientStart,
     gradientEnd: effectiveColors.gradientEnd,
     buttonText: effectiveColors.buttonText,
     buttonGradientStart: page.button_gradient_start,

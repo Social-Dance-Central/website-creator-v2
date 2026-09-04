@@ -1,19 +1,28 @@
-import { ExternalLink, MessageCircle, ChevronDown } from "lucide-react";
-import type { Section } from "@/types";
-import { RichButtonLabel } from "@/components/shared/RichButtonLabel";
+import { CtaButtonView } from "@/components/public/shared/CtaButton";
 import { buildCtaAnchorProps } from "@/lib/public/cta-link";
 import { usePreviewNav } from "@/components/public/PreviewNavContext";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
+import { usePublicStyles } from "@/hooks/public/use-public-styles";
+import { normalizeActionType, normalizeButtonStyle, normalizeAnimate } from "@/schemas/button";
+import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
 
 interface LinkItem {
   label: string;
   type: string;
   target: string;
+  style?: string;
+  animate?: string;
 }
 
 interface LinksSectionProps {
   links?: unknown[];
-  /** All sections — needed so a section/page target resolves to the right route. */
+  /** Page style settings — needed to build the shared button style helpers. */
+  styleSettings: StyleSettings;
+  /** Resolved color tokens — supplies accent/primary/gradient/buttonText. */
+  effectiveColors: EffectiveColors;
+  /** The resolved page — only for the dedicated CTA button gradient colors. */
+  page?: Page;
+  /** All sections — only needed to detect page-mode scroll targets. */
   sections?: Section[];
 }
 
@@ -25,23 +34,29 @@ function toLinkItem(item: unknown): LinkItem | null {
     label: obj.label,
     type: typeof obj.type === "string" ? obj.type : "url",
     target: obj.target,
+    style: typeof obj.style === "string" ? obj.style : undefined,
+    animate: typeof obj.animate === "string" ? obj.animate : undefined,
   };
 }
 
-function getIcon(type: string) {
-  switch (type) {
-    case "whatsapp":
-      return <MessageCircle className="h-4 w-4 md:h-5 md:w-5 shrink-0" />;
-    case "scroll":
-      return <ChevronDown className="h-4 w-4 md:h-5 md:w-5 shrink-0" />;
-    default:
-      return <ExternalLink className="h-4 w-4 md:h-5 md:w-5 shrink-0" />;
-  }
-}
-
-export default function LinksSection({ links = [], sections }: LinksSectionProps) {
+export default function LinksSection({
+  links = [],
+  styleSettings,
+  effectiveColors,
+  page,
+  sections,
+}: LinksSectionProps) {
   const previewNavigate = usePreviewNav();
   const previewDoc = usePreviewDocument();
+  const { getButtonStyle, getButtonAnimationClass, getAnimationSpeedClass } = usePublicStyles(styleSettings, {
+    accent: effectiveColors.accent,
+    primary: effectiveColors.primary,
+    gradientStart: effectiveColors.gradientStart,
+    gradientEnd: effectiveColors.gradientEnd,
+    buttonText: effectiveColors.buttonText,
+    buttonGradientStart: page?.button_gradient_start,
+    buttonGradientEnd: page?.button_gradient_end,
+  });
   const items = links.map(toLinkItem).filter((x): x is LinkItem => x !== null);
 
   if (!items.length) {
@@ -51,20 +66,29 @@ export default function LinksSection({ links = [], sections }: LinksSectionProps
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
       {items.map((link, index) => {
-        const anchor = buildCtaAnchorProps(link.type, link.target, { previewNavigate, previewDoc, sections });
-        const className =
-          "w-full inline-flex items-center justify-start gap-2 md:gap-3 py-3 md:py-4 px-4 text-sm md:text-base rounded-lg border border-border bg-background hover:bg-muted hover:text-foreground transition-colors";
+        const anchor = buildCtaAnchorProps(
+          normalizeActionType(link.type),
+          link.target,
+          { previewNavigate, previewDoc, sections },
+        );
         const key = `${link.type}-${link.target}-${String(index)}`;
-        return anchor ? (
-          <a key={key} {...anchor} className={className}>
-            {getIcon(link.type)}
-            <RichButtonLabel label={link.label} className="truncate" />
-          </a>
-        ) : (
-          <button key={key} type="button" className={className}>
-            {getIcon(link.type)}
-            <RichButtonLabel label={link.label} className="truncate" />
-          </button>
+        return (
+          <CtaButtonView
+            key={key}
+            config={{
+              label: link.label,
+              type: normalizeActionType(link.type),
+              target: link.target,
+              style: normalizeButtonStyle(link.style),
+              animate: normalizeAnimate(link.animate),
+            }}
+            anchor={anchor}
+            getButtonStyle={getButtonStyle}
+            getCtaAnimationClass={getButtonAnimationClass}
+            getAnimationSpeedClass={getAnimationSpeedClass}
+            size="default"
+            className="w-full whitespace-normal text-center"
+          />
         );
       })}
     </div>

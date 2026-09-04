@@ -6,7 +6,7 @@
   "path": "src/pages/SectionPage.tsx",
   "purpose": "Render a sub-page rooted at a single section (by page_slug), composing child sections, nav, CTAs, footer, and i18n.",
   "confidence": "verified",
-  "reviewed_hash": "4986589699e8",
+  "reviewed_hash": "5b5049723954",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "title alignment helper",
@@ -29,7 +29,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/SectionPage.tsx" language="tsx" loc="538" blast_radius="medium" current_hash="4986589699e8" review_status="verified">
+<file_context path="src/pages/SectionPage.tsx" language="tsx" loc="544" blast_radius="medium" current_hash="5b5049723954" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -44,8 +44,8 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getAlignmentClasses (line 36) — title alignment helper [verified]
-- [fn] SectionPage (line 54) — default export section sub-page renderer [verified]
+- [fn] getAlignmentClasses (line 37) — title alignment helper [verified]
+- [fn] SectionPage (line 55) — default export section sub-page renderer [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -82,6 +82,7 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/lib/supabase/queries.ts::fetchPage (calls, medium)
 - -> src/pages/NotFound.tsx::NotFound (calls, medium)
+- -> src/schemas/button.ts::normalizeButtonStyle (calls, medium)
 - -> src/components/public/BottomCTA.tsx (imports, medium)
 - -> src/components/public/CardGridRow.tsx (imports, medium)
 - -> src/components/public/CookieBanner.tsx (imports, medium)
@@ -90,8 +91,7 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 - -> src/components/public/FooterSection.tsx (imports, medium)
 - -> src/components/public/navigation/language-switcher-slots.tsx (imports, medium)
 - -> src/components/public/navigation/NavigationHeader.tsx (imports, medium)
-- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
-- …and 23 more — query the graph parts for the full list
+- …and 25 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

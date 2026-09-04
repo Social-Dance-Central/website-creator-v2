@@ -2,7 +2,7 @@ import { defaultSiteTitleFromEmail } from "@/lib/site-name";
 
 describe("defaultSiteTitleFromEmail", () => {
   it("derives a possessive title from a simple email", () => {
-    expect(defaultSiteTitleFromEmail("rodrigo@cside.dev")).toBe("Rodrigo's Website");
+    expect(defaultSiteTitleFromEmail("rodrigo@rodrigomompo.com")).toBe("Rodrigo's Website");
   });
 
   it("splits dotted local parts into multiple words", () => {

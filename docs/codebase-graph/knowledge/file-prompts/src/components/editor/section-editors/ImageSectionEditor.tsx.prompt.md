@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/ImageSectionEditor.tsx",
   "purpose": "Render the editor panel for image sections, writing image, caption, altText, linkType, and linkTarget content fields.",
   "confidence": "verified",
-  "reviewed_hash": "1cb0ae41afa7",
+  "reviewed_hash": "878b685aa70a",
   "symbols": {
     "ImageSectionEditor": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/ImageSectionEditor.tsx" language="tsx" loc="66" blast_radius="medium" current_hash="1cb0ae41afa7" review_status="verified">
+<file_context path="src/components/editor/section-editors/ImageSectionEditor.tsx" language="tsx" loc="66" blast_radius="medium" current_hash="878b685aa70a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

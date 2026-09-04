@@ -103,7 +103,7 @@ describe("LinksEditor", () => {
       const { onContentChange } = setup({
         links: [{ label: "", type: "url", target: "" }],
       });
-      await user.type(screen.getByPlaceholderText("Button label"), "Z");
+      await user.type(screen.getByPlaceholderText("e.g., Register Now"), "Z");
       const lastCall = onContentChange.mock.calls.at(-1)?.[0] as {
         links: Array<{ label: string }>;
       };
@@ -115,10 +115,7 @@ describe("LinksEditor", () => {
       const { onContentChange } = setup({
         links: [{ label: "Go", type: "url", target: "" }],
       });
-      await user.type(
-        screen.getByPlaceholderText("https://example.com or /page-slug"),
-        "X",
-      );
+      await user.type(screen.getByPlaceholderText("https://example.com or /page-slug"), "X");
       const lastCall = onContentChange.mock.calls.at(-1)?.[0] as {
         links: Array<{ target: string }>;
       };
@@ -138,17 +135,14 @@ describe("LinksEditor", () => {
       expect(screen.getAllByRole("combobox").length).toBeGreaterThan(0);
     });
 
-    it("shows the empty page/section select state for scroll-type links when no sections are provided", async () => {
-      const user = userEvent.setup();
+    it("shows the page/section picker (empty state) for scroll-type links when no sections are provided", () => {
       setup({
         links: [{ label: "Go", type: "scroll", target: "" }],
       });
-      const comboboxes = screen.getAllByRole("combobox");
-      // The second combobox is the page/section target select.
-      await user.click(comboboxes[1]!);
-      expect(
-        await screen.findByText("No pages or sections"),
-      ).toBeInTheDocument();
+      // The shared LinkTargetField renders the grouped page/section picker (empty
+      // state), not a free-text section-id input.
+      expect(screen.queryByPlaceholderText("section-id")).not.toBeInTheDocument();
+      expect(screen.getAllByText(/Select a page or section/).length).toBeGreaterThan(0);
     });
   });
 });

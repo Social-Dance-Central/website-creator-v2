@@ -87,8 +87,10 @@ export const imageContentSchema = z.object({
   altText: z.string().optional(),
   title: z.string().optional(),
   alignment: alignmentSchema,
-  // Optional on-click link (mirrors the Button section's link model).
-  linkType: z.enum(["url", "whatsapp", "scroll"]).optional(),
+  // Optional on-click link (mirrors the Button section's link model). Accepts
+  // both legacy ("scroll") and canonical ("scroll-to-section") tokens; cta-link
+  // resolves either. The editor now writes the canonical token.
+  linkType: z.enum(["url", "whatsapp", "scroll", "scroll-to-section"]).optional(),
   linkTarget: z.string().optional(),
 }).passthrough();
 

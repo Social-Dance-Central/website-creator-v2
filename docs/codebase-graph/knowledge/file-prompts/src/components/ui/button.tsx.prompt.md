@@ -89,7 +89,7 @@ Wrap @base-ui/react/button with cva-driven variant/size system (6 variants × 8 
 - <- src/components/public/BottomCTA.tsx::BottomCTA (calls, medium)
 - <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
-- …and 72 more — query the graph parts for the full list
+- …and 70 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -48,9 +48,9 @@ Re-export all store factories, hooks, and types from editor-store, ui-store, and
 - <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
 - <- src/components/editor/panels/AnimationEditor.tsx (imports, medium)
 - <- src/components/editor/panels/BrandMediaEditor.tsx (imports, medium)
+- <- src/components/editor/panels/ButtonEffectsEditor.tsx (imports, medium)
 - <- src/components/editor/panels/ColorsEditor.tsx (imports, medium)
 - <- src/components/editor/panels/ContentPanel.tsx (imports, medium)
-- <- src/components/editor/panels/CTAEffectsEditor.tsx (imports, medium)
 - <- src/components/editor/panels/CTAPanel.tsx (imports, medium)
 - <- src/components/editor/panels/DesignPanel.tsx (imports, medium)
 - <- src/components/editor/panels/EffectsEditor.tsx (imports, medium)
@@ -94,7 +94,7 @@ Re-export all store factories, hooks, and types from editor-store, ui-store, and
 - src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
 - src/components/editor/panels/__tests__/AnimationEditor.test.tsx
 - src/components/editor/panels/__tests__/BrandMediaEditor.test.tsx
-- src/components/editor/panels/__tests__/CTAEffectsEditor.test.tsx
+- src/components/editor/panels/__tests__/ButtonEffectsEditor.test.tsx
 - src/components/editor/panels/__tests__/CTAPanel.a11y.test.tsx
 - src/components/editor/panels/__tests__/CTAPanel.behavior.test.tsx
 - src/components/editor/panels/__tests__/CTAPanel.coverage.test.tsx

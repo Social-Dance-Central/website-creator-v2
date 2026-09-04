@@ -6,7 +6,7 @@
   "path": "src/schemas/button.ts",
   "purpose": "Canonical, pure (no React) button-config vocabulary shared by the hero CTAs and the standalone Button section: zod schemas (buttonStyle/actionType/buttonConfig), tolerant normalizers (legacy primary→solid, scroll→scroll-to-section), and flat-field adapters for the Button section and hero slot prefixes. Collected into exports (imported at runtime by ButtonSection).",
   "confidence": "heuristic",
-  "reviewed_hash": "ad6736d638cf",
+  "reviewed_hash": "84a5f6cb63fa",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/button.ts" language="ts" loc="136" blast_radius="high" current_hash="ad6736d638cf" review_status="verified">
+<file_context path="src/schemas/button.ts" language="ts" loc="233" blast_radius="high" current_hash="84a5f6cb63fa" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,14 +26,20 @@ Canonical, pure (no React) button-config vocabulary shared by the hero CTAs and 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] str (line 46) — (purpose not filled) [heuristic]
-- [fn] normalizeButtonStyle (line 55, exported) — Map any stored style value to the canonical superset. [docstring]
-- [fn] normalizeActionType (line 66, exported) — Map any stored action-type value to the canonical vocabulary. [docstring]
-- [fn] buttonConfigFromButtonSection (line 73, exported) — Read a Button section's flat `button*` keys into a canonical ButtonConfig. [docstring]
-- [fn] buttonConfigToButtonSection (line 89, exported) — Inverse of {@link buttonConfigFromButtonSection}: write a (partial) config back to the flat `button*` keys. [docstring]
-- [fn] heroButtonConfigFromPage (line 103, exported) — Read a single hero CTA slot's flat fields (given its key prefix) into a config. [docstring]
-- [fn] heroButtonsFromPage (line 116, exported) — Read all four hero CTA slots (main/secondary/cta3/cta4) into ButtonConfig[]. [docstring]
-- [fn] heroButtonToPageFields (line 125, exported) — Write a (partial) config back to a hero slot's flat fields given its key prefix. [docstring]
+- [fn] str (line 56) — (purpose not filled) [heuristic]
+- [fn] normalizeButtonStyle (line 65, exported) — Map any stored style value to the canonical superset. [docstring]
+- [fn] normalizeActionType (line 76, exported) — Map any stored action-type value to the canonical vocabulary. [docstring]
+- [fn] normalizeAnimate (line 87, exported) — Map any stored per-button animation override to the tri-state vocabulary. [docstring]
+- [fn] shouldAnimateButton (line 98, exported) — Resolve whether a button should run its attention animation, given its per-button override and the page-global default. [docstring]
+- [fn] buttonConfigFromButtonSection (line 108, exported) — Read a Button section's flat `button*` keys into a canonical ButtonConfig. [docstring]
+- [fn] buttonConfigToButtonSection (line 125, exported) — Inverse of {@link buttonConfigFromButtonSection}: write a (partial) config back to the flat `button*` keys. [docstring]
+- [fn] buttonConfigFromPricingTier (line 141, exported) — Read a pricing tier's flat `cta*` keys into a canonical ButtonConfig. [docstring]
+- [fn] pricingTierFromButtonConfig (line 156, exported) — Inverse of {@link buttonConfigFromPricingTier}: write a (partial) config back to the flat `cta*` keys. [docstring]
+- [fn] buttonConfigFromLinkItem (line 171, exported) — Read a Links-section link item into a canonical ButtonConfig. [docstring]
+- [fn] linkItemFromButtonConfig (line 186, exported) — Inverse of {@link buttonConfigFromLinkItem}: write a (partial) config back to a link item's flat keys. [docstring]
+- [fn] heroButtonConfigFromPage (line 200, exported) — Read a single hero CTA slot's flat fields (given its key prefix) into a config. [docstring]
+- [fn] heroButtonsFromPage (line 213, exported) — Read all four hero CTA slots (main/secondary/cta3/cta4) into ButtonConfig[]. [docstring]
+- [fn] heroButtonToPageFields (line 222, exported) — Write a (partial) config back to a hero slot's flat fields given its key prefix. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -49,14 +55,33 @@ Canonical, pure (no React) button-config vocabulary shared by the hero CTAs and 
 - <- src/components/editor/panels/CTAPanel.tsx::CTAPanel (calls, medium)
 - <- src/components/editor/section-editors/ButtonEditor.tsx::ButtonEditor (calls, medium)
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx::HeroSectionEditor (calls, medium)
+- <- src/components/editor/section-editors/LinksEditor.tsx::LinksEditor (calls, medium)
+- <- src/components/editor/section-editors/PricingEditor.tsx::PricingEditor (calls, medium)
 - <- src/components/editor/shared/ButtonConfigEditor.tsx::ButtonConfigEditor (calls, medium)
+- <- src/components/editor/shared/ButtonConfigEditor.tsx::ButtonStyleField (calls, medium)
+- <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
+- <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - <- src/components/public/sections/ButtonSection.tsx::ButtonSection (calls, medium)
+- <- src/components/public/sections/LinksSection.tsx::LinksSection (calls, medium)
+- <- src/components/public/sections/PricingSection.tsx::PricingSection (calls, medium)
+- <- src/hooks/public/use-public-styles.ts::usePublicStyles (calls, medium)
+- <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
+- <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
 - <- src/components/editor/panels/CTAPanel.tsx (imports, medium)
 - <- src/components/editor/section-editors/ButtonEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/LinksEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/PricingEditor.tsx (imports, medium)
 - <- src/components/editor/shared/ButtonConfigEditor.tsx (imports, medium)
+- <- src/components/public/PublicLanding.tsx (imports, medium)
+- <- src/components/public/SectionPagePreview.tsx (imports, medium)
 - <- src/components/public/sections/ButtonSection.tsx (imports, medium)
+- <- src/components/public/sections/LinksSection.tsx (imports, medium)
+- <- src/components/public/sections/PricingSection.tsx (imports, medium)
 - <- src/components/public/shared/CtaButton.tsx (imports, medium)
+- <- src/hooks/public/use-public-styles.ts (imports, medium)
+- <- src/pages/BlogPost.tsx (imports, medium)
+- <- src/pages/SectionPage.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -70,6 +95,8 @@ Canonical, pure (no React) button-config vocabulary shared by the hero CTAs and 
 <!-- SEMANTIC:BEGIN invariants -->
 - The write adapters (`buttonConfigToButtonSection`, `heroButtonToPageFields`) use key-PRESENCE (`"x" in cfg`) semantics: absent keys are omitted (patch stays a patch), but a key explicitly set to undefined IS emitted as undefined — that's the "clear this field" signal (e.g. "Page default" style → `style: undefined` → stored `*_style`/`buttonStyle` field is dropped, button follows the global button_style). Do not "simplify" these back to `!== undefined` checks.
 - Normalizers are the only legacy-token mapping point: `"primary"` → `"solid"`, `"scroll"` → `"scroll-to-section"`; unknown values → undefined (= fall back to global style / url).
+- Section adapters follow the same read/write shape as the Button-section pair: pricing tiers use `buttonConfigFromPricingTier` ⇄ `pricingTierFromButtonConfig` (flat `ctaLabel/ctaType/ctaTarget/ctaStyle/ctaAnimate`); Links-section items use `buttonConfigFromLinkItem` ⇄ `linkItemFromButtonConfig` (keys `label/type/target/style/animate`). Both write adapters use the same key-presence/explicit-undefined clear semantics.
+- Per-button ANIMATE (tri-state Off/Default/On) is a SECTION-ONLY concept: `animate` lives on `buttonConfigSchema` and the section adapters (buttonAnimate/ctaAnimate/link.animate — all section CONTENT, no JSONB allow-list), but NOT on the hero adapters (hero/Bottom/Floating disable via their effect style instead). `normalizeAnimate` keeps only `"on"/"off"`; `shouldAnimateButton(animate, defaultOn)` is the single resolver (on→true, off→false, undefined→page default).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

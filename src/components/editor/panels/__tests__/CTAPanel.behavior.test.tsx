@@ -141,6 +141,40 @@ describe("CTAPanel behavior", () => {
       });
     });
 
+    it("writes bottom_cta_style when a style is selected in the Bottom CTA section", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderPanel(makePage());
+      await user.click(screen.getByText("Bottom CTA Section"));
+      // Several style radio groups can render at once; target the bottom one
+      // via its idPrefix-scoped radio id.
+      const radio = document.getElementById("cta-bottom_cta-style-outline");
+      expect(radio).not.toBeNull();
+      await user.click(radio!);
+      await waitFor(() => {
+        expect(updatePage).toHaveBeenCalledWith(
+          expect.objectContaining({ bottom_cta_style: "outline" }),
+        );
+      });
+    });
+
+    it("clears floating_cta_style (explicit undefined) when Page default is selected", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderPanel(
+        makePage({ show_floating_cta: true, floating_cta_style: "gradient" }),
+      );
+      await user.click(screen.getByText("Floating CTA Button"));
+      const radio = document.getElementById("cta-floating_cta-style-page-default");
+      expect(radio).not.toBeNull();
+      await user.click(radio!);
+      await waitFor(() => {
+        const call = updatePage.mock.calls.find((c) =>
+          Object.keys(c[0] as object).includes("floating_cta_style"),
+        );
+        expect(call).toBeDefined();
+        expect((call![0] as Record<string, unknown>).floating_cta_style).toBeUndefined();
+      });
+    });
+
     it("clears main_cta_style (explicit undefined) when Page default is selected", async () => {
       const user = userEvent.setup();
       const { updatePage } = renderPanel(makePage({ main_cta_style: "gradient" }));

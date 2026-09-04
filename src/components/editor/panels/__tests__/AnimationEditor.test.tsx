@@ -53,30 +53,22 @@ describe("AnimationEditor", () => {
       expect(screen.getByText("Section Entrance")).toBeInTheDocument();
     });
 
-    it("renders the Main CTA Animation label", () => {
+    it("does NOT render any CTA effect controls (all moved to Button Effects)", () => {
       renderEditor();
-      expect(screen.getByText("Main CTA Animation")).toBeInTheDocument();
+      expect(screen.queryByText("Main CTA Animation")).not.toBeInTheDocument();
+      expect(screen.queryByText("Floating CTA Animation")).not.toBeInTheDocument();
+      expect(screen.queryByText("Bottom CTA Animation")).not.toBeInTheDocument();
     });
 
-    it("renders the Floating CTA Animation label", () => {
+    it("renders the Section Entrance Preview section", () => {
       renderEditor();
-      expect(screen.getByText("Floating CTA Animation")).toBeInTheDocument();
+      expect(screen.getByText("Section Entrance Preview")).toBeInTheDocument();
     });
 
-    it("renders the Bottom CTA Animation label", () => {
+    it("renders the Section preview box (Main moved to Button Effects)", () => {
       renderEditor();
-      expect(screen.getByText("Bottom CTA Animation")).toBeInTheDocument();
-    });
-
-    it("renders the Animation Preview section", () => {
-      renderEditor();
-      expect(screen.getByText("Animation Preview")).toBeInTheDocument();
-    });
-
-    it("renders preview boxes for Main and Section", () => {
-      renderEditor();
-      expect(screen.getByText("Main")).toBeInTheDocument();
       expect(screen.getByText("Section")).toBeInTheDocument();
+      expect(screen.queryByText("Main")).not.toBeInTheDocument();
     });
   });
 
@@ -128,29 +120,11 @@ describe("AnimationEditor", () => {
     });
   });
 
-  describe("Main CTA Animation select", () => {
-    it("calls updatePage with cta_animation_type when changed to Bounce", async () => {
-      const user = userEvent.setup();
-      const { updatePage } = renderEditor(makePage({ cta_animation_type: "none" }));
-      const comboboxes = screen.getAllByRole("combobox");
-      // cta_animation_type is the fourth select
-      await user.click(comboboxes[3]!);
-      await user.click(await screen.findByRole("option", { name: /^Bounce$/i }));
-      await waitFor(() => {
-        expect(updatePage).toHaveBeenCalledWith(
-          expect.objectContaining({ cta_animation_type: "bounce" }),
-        );
-      });
-    });
-  });
-
-  describe("fallback values", () => {
-    it("uses pulse-glow as default when cta_animation_type is undefined", () => {
-      // The component reads page.cta_animation_type ?? "pulse-glow"
-      // Just render and confirm no error — the select renders with a value
-      renderEditor(makePage({ cta_animation_type: undefined }));
-      // The comboboxes render without throwing
-      expect(screen.getAllByRole("combobox").length).toBeGreaterThanOrEqual(5);
+  describe("selects present", () => {
+    it("renders exactly three selects (intensity, speed, section entrance)", () => {
+      renderEditor();
+      // All CTA/button effect selectors now live in Button Effects.
+      expect(screen.getAllByRole("combobox")).toHaveLength(3);
     });
   });
 });

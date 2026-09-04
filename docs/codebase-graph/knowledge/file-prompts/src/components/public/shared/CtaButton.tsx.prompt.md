@@ -6,7 +6,7 @@
   "path": "src/components/public/shared/CtaButton.tsx",
   "purpose": "Shared public CTA renderer used by the hero and the standalone Button section: resolves its own anchor via useCtaAnchorProps, maps a ButtonConfig style to a base Button variant + inline getButtonStyle result, and renders the label via RichButtonLabel. Renders no icon. Cannot be used inside a .map() (calls a hook).",
   "confidence": "heuristic",
-  "reviewed_hash": "627ba1192ed0",
+  "reviewed_hash": "ae097fce72fa",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/shared/CtaButton.tsx" language="tsx" loc="71" blast_radius="medium" current_hash="627ba1192ed0" review_status="verified">
+<file_context path="src/components/public/shared/CtaButton.tsx" language="tsx" loc="90" blast_radius="medium" current_hash="ae097fce72fa" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,7 +26,8 @@ Shared public CTA renderer used by the hero and the standalone Button section: r
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] CtaButton (line 38, exported) — Shared CTA renderer used by the hero and the standalone Button section. [docstring]
+- [fn] CtaButtonView (line 42, exported) — Hook-free presentational CTA button. [docstring]
+- [fn] CtaButton (line 86, exported) — Shared CTA renderer used by the hero and the standalone Button section. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -49,7 +50,11 @@ Shared public CTA renderer used by the hero and the standalone Button section: r
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/sections/ButtonSection.tsx::ButtonSection (calls, medium)
+- <- src/components/public/sections/LinksSection.tsx::LinksSection (calls, medium)
+- <- src/components/public/sections/PricingSection.tsx::PricingSection (calls, medium)
 - <- src/components/public/sections/ButtonSection.tsx (imports, medium)
+- <- src/components/public/sections/LinksSection.tsx (imports, medium)
+- <- src/components/public/sections/PricingSection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -61,6 +66,15 @@ Shared public CTA renderer used by the hero and the standalone Button section: r
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- `CtaButtonView` is the hook-free presentational button: it takes a precomputed
+  `anchor` prop so it is SAFE inside a `.map()` (Pricing tiers, Links list). List
+  callers resolve anchors per item with the pure `buildCtaAnchorProps(...)` after
+  reading `usePreviewNav()`/`usePreviewDocument()` once at the top.
+- `CtaButton` is a thin wrapper that calls `useCtaAnchorProps` and delegates to
+  `CtaButtonView`; because it calls a hook it must NOT be used inside a `.map()`.
+- Style→variant: only `secondary` maps to the base Button `secondary` variant;
+  every other style (solid/outline/gradient/undefined) uses `default` + the inline
+  `getButtonStyle(config.style)` result. `undefined` style → page-global button style.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -246,5 +246,38 @@ describe("GalleryEditor", () => {
         );
       });
     });
+
+    it("shows a progress bar with 'Uploading X of N' while a batch is in flight", async () => {
+      const { uploadImage } = await import("@/lib/media-upload");
+      // Hold the first upload open so we can observe the mid-flight UI.
+      let resolveFirst: (v: { url: string; filename: string }) => void = () => undefined;
+      vi.mocked(uploadImage)
+        .mockImplementationOnce(
+          () => new Promise((resolve) => { resolveFirst = resolve; }),
+        )
+        .mockResolvedValue({ url: "https://cdn.example.com/img.jpg", filename: "img.jpg" });
+
+      setup({ images: [] });
+      const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
+      const files = [
+        new File(["a"], "a.jpg", { type: "image/jpeg" }),
+        new File(["b"], "b.jpg", { type: "image/jpeg" }),
+      ];
+      await userEvent.upload(fileInput, files);
+
+      // First file in flight: bar visible, label counts the current file.
+      await waitFor(() => {
+        expect(screen.getByRole("progressbar")).toBeInTheDocument();
+      });
+      expect(screen.getByText(/Uploading 1 of 2/)).toBeInTheDocument();
+
+      resolveFirst({ url: "https://cdn.example.com/img.jpg", filename: "img.jpg" });
+
+      // After the batch completes the control returns to its idle state.
+      await waitFor(() => {
+        expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+      });
+      expect(screen.getByText("Choose files")).toBeInTheDocument();
+    });
   });
 });

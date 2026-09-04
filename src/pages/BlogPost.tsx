@@ -17,6 +17,7 @@ import { resolveInheritedCta } from "@/lib/public/cta-link";
 import { BlogPostContent } from "@/components/public/blog/BlogPostContent";
 import { CookieConsent } from "@/components/public/CookieConsent";
 import { CookieBanner } from "@/components/public/CookieBanner";
+import { normalizeButtonStyle } from "@/schemas/button";
 
 interface BlogPostProps {
   page?: Page;
@@ -190,8 +191,10 @@ const BlogPost = ({
           primaryColor={toCSS(ctaColors.accent)}
           buttonTextColor={ctaColors.buttonText}
           animationType={styleSettings.ctaAnimationType}
-          buttonStyle={styleSettings.buttonStyle}
-          gradientEnd={toCSS(ctaColors.gradientEnd)}
+          buttonStyle={normalizeButtonStyle(page.bottom_cta_style) ?? styleSettings.buttonStyle}
+          gradientStart={toCSS(page.button_gradient_start ?? ctaColors.gradientStart)}
+          gradientEnd={toCSS(page.button_gradient_end ?? ctaColors.gradientEnd)}
+          gradientDirection={styleSettings.gradientDirection}
           heading={page.bottom_cta_heading || "Ready to Join?"}
           description={page.bottom_cta_description || "Don't miss out on this amazing experience. Secure your spot now!"}
           bgType={page.bottom_cta_bg_type || "default"}
@@ -212,8 +215,10 @@ const BlogPost = ({
           primaryColor={toCSS(ctaColors.accent)}
           buttonTextColor={ctaColors.buttonText}
           animationType={styleSettings.ctaAnimationType}
-          buttonStyle={styleSettings.buttonStyle}
-          gradientEnd={toCSS(ctaColors.gradientEnd)}
+          buttonStyle={normalizeButtonStyle(page.floating_cta_style) ?? styleSettings.buttonStyle}
+          gradientStart={toCSS(page.button_gradient_start ?? ctaColors.gradientStart)}
+          gradientEnd={toCSS(page.button_gradient_end ?? ctaColors.gradientEnd)}
+          gradientDirection={styleSettings.gradientDirection}
         />
       )}
 

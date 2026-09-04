@@ -38,6 +38,7 @@ import { HeroSection } from "./hero/HeroSection";
 import { PreviewNavProvider } from "./PreviewNavContext";
 import { PublicLanguageProvider } from "./PublicLanguageContext";
 import { usePreviewDocument } from "./PreviewDocumentContext";
+import { normalizeButtonStyle } from "@/schemas/button";
 import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
 
 function getAlignmentClasses(alignment?: "left" | "center" | "right"): string {
@@ -150,6 +151,7 @@ export function PublicLanding({
   } = usePublicStyles(styleSettings, {
     accent: colors.accent,
     primary: colors.primary,
+    gradientStart: colors.gradientStart,
     gradientEnd: colors.gradientEnd,
     buttonText: colors.buttonText,
     buttonGradientStart: page?.button_gradient_start,
@@ -479,9 +481,10 @@ export function PublicLanding({
           primaryColor={toCSS(colors.accent)}
           buttonTextColor={colors.buttonText}
           animationType={styleSettings.animationStyle === "none" ? "none" : styleSettings.bottomCtaAnimationType}
-          buttonStyle={styleSettings.buttonStyle}
-          gradientStart={toCSS(page.button_gradient_start ?? colors.primary)}
+          buttonStyle={normalizeButtonStyle(page.bottom_cta_style) ?? styleSettings.buttonStyle}
+          gradientStart={toCSS(page.button_gradient_start ?? colors.gradientStart)}
           gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
+          gradientDirection={styleSettings.gradientDirection}
           onCTAClick={handleBottomCTA}
         />
       )}
@@ -495,9 +498,10 @@ export function PublicLanding({
           primaryColor={toCSS(colors.accent)}
           buttonTextColor={colors.buttonText}
           animationType={styleSettings.animationStyle === "none" ? "none" : styleSettings.floatingCtaAnimationType}
-          buttonStyle={styleSettings.buttonStyle}
-          gradientStart={toCSS(page.button_gradient_start ?? colors.primary)}
+          buttonStyle={normalizeButtonStyle(page.floating_cta_style) ?? styleSettings.buttonStyle}
+          gradientStart={toCSS(page.button_gradient_start ?? colors.gradientStart)}
           gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
+          gradientDirection={styleSettings.gradientDirection}
           onCTAClick={handleFloatingCTA}
         />
       )}
