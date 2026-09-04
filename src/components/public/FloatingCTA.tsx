@@ -49,6 +49,10 @@ function getButtonStyle(
   // `--cta-glow` = this button's OWN colour, consumed by the pulseGlow keyframe
   // (index.css) so the attention-glow tracks the button for every style instead
   // of the global card `--glow-color`. Mirrors usePublicStyles.getButtonStyle.
+  if (buttonStyle === "secondary") {
+    // The base Button variant="secondary" theme tokens provide the look.
+    return {};
+  }
   if (buttonStyle === "outline") {
     return {
       backgroundColor: "transparent",
@@ -87,6 +91,9 @@ export function FloatingCTA({
   onCTAClick,
 }: FloatingCTAProps) {
   const btnStyle = getButtonStyle(buttonStyle, primaryColor, buttonTextColor, gradientStart, gradientEnd);
+  // secondary → base Button theme variant; every other style keeps "default"
+  // and gets its look from the inline btnStyle (mirrors CtaButton).
+  const variant = buttonStyle === "secondary" ? ("secondary" as const) : ("default" as const);
   const animClass = getAnimationClass(animationType);
   // Render the CTA as a real anchor (scroll / external / internal page); the
   // editor preview intercepts the click. Falls back to an inert button when the
@@ -98,6 +105,7 @@ export function FloatingCTA({
       {anchor ? (
         <Button
           size="lg"
+          variant={variant}
           className={`shadow-2xl gap-2 text-sm md:text-base max-w-[calc(100vw-2rem)] whitespace-normal ${animClass}`}
           style={btnStyle}
           render={<a {...anchor} />}
@@ -108,6 +116,7 @@ export function FloatingCTA({
       ) : (
         <Button
           size="lg"
+          variant={variant}
           onClick={onCTAClick}
           className={`shadow-2xl gap-2 text-sm md:text-base max-w-[calc(100vw-2rem)] whitespace-normal ${animClass}`}
           style={btnStyle}

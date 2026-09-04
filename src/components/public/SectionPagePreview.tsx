@@ -32,6 +32,7 @@ import { BottomCTA } from "./BottomCTA";
 import { FloatingCTA } from "./FloatingCTA";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
 import { resolveInheritedCta } from "@/lib/public/cta-link";
+import { normalizeButtonStyle } from "@/schemas/button";
 import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
 
 function getAlignmentClasses(alignment?: "left" | "center" | "right"): string {
@@ -435,7 +436,7 @@ export function SectionPagePreview({
           primaryColor={toCSS(colors.accent)}
           buttonTextColor={colors.buttonText}
           animationType={styleSettings.animationStyle === "none" ? "none" : styleSettings.bottomCtaAnimationType}
-          buttonStyle={styleSettings.buttonStyle}
+          buttonStyle={normalizeButtonStyle(page.bottom_cta_style) ?? styleSettings.buttonStyle}
           gradientStart={toCSS(page.button_gradient_start ?? colors.primary)}
           gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
           heading={page.bottom_cta_heading || "Ready to Join?"}
@@ -458,7 +459,7 @@ export function SectionPagePreview({
           primaryColor={toCSS(colors.accent)}
           buttonTextColor={colors.buttonText}
           animationType={styleSettings.animationStyle === "none" ? "none" : styleSettings.floatingCtaAnimationType}
-          buttonStyle={styleSettings.buttonStyle}
+          buttonStyle={normalizeButtonStyle(page.floating_cta_style) ?? styleSettings.buttonStyle}
           gradientStart={toCSS(page.button_gradient_start ?? colors.primary)}
           gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
         />

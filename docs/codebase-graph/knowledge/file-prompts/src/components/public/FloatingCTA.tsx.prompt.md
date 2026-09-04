@@ -6,7 +6,7 @@
   "path": "src/components/public/FloatingCTA.tsx",
   "purpose": "Render a fixed bottom-right floating call-to-action button with configurable animation, button style (solid/outline/gradient), and anchor or click-handler CTA routing.",
   "confidence": "verified",
-  "reviewed_hash": "d33066f1bd69",
+  "reviewed_hash": "aefea09ffb20",
   "symbols": {
     "FloatingCTA": {
       "purpose": "verified",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/FloatingCTA.tsx" language="tsx" loc="122" blast_radius="medium" current_hash="d33066f1bd69" review_status="verified">
+<file_context path="src/components/public/FloatingCTA.tsx" language="tsx" loc="131" blast_radius="medium" current_hash="aefea09ffb20" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -41,7 +41,7 @@ Render a fixed bottom-right floating call-to-action button with configurable ani
 <!-- AUTO:BEGIN owns -->
 - [fn] getAnimationClass (line 30) — verified [verified]
 - [fn] getButtonStyle (line 42) — verified [verified]
-- [fn] FloatingCTA (line 76, exported) — verified [verified]
+- [fn] FloatingCTA (line 80, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 

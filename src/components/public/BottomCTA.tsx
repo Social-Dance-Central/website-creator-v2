@@ -56,6 +56,10 @@ function getButtonStyle(
   // `--cta-glow` = this button's OWN colour, consumed by the pulseGlow keyframe
   // (index.css) so the attention-glow tracks the button for every style instead
   // of the global card `--glow-color`. Mirrors usePublicStyles.getButtonStyle.
+  if (buttonStyle === "secondary") {
+    // The base Button variant="secondary" theme tokens provide the look.
+    return {};
+  }
   if (buttonStyle === "outline") {
     return {
       backgroundColor: "transparent",
@@ -124,6 +128,9 @@ export function BottomCTA({
   const needsLightText = bgType === "solid" || bgType === "gradient" || bgType === "image";
   const bgStyle = getBackgroundStyle(bgType, bgColor, bgGradientStart, bgGradientEnd, bgImage);
   const btnStyle = getButtonStyle(buttonStyle, primaryColor, buttonTextColor, gradientStart, gradientEnd);
+  // secondary → base Button theme variant; every other style keeps "default"
+  // and gets its look from the inline btnStyle (mirrors CtaButton).
+  const variant = buttonStyle === "secondary" ? ("secondary" as const) : ("default" as const);
   const animClass = getAnimationClass(animationType);
 
   // Render the CTA as a real anchor (scroll / external / internal page); the
@@ -147,6 +154,7 @@ export function BottomCTA({
         {anchor ? (
           <Button
             size="lg"
+            variant={variant}
             className={`text-lg px-6 sm:px-10 py-6 shadow-elegant gap-2 max-w-full whitespace-normal text-center ${animClass}`}
             style={btnStyle}
             render={<a {...anchor} />}
@@ -157,6 +165,7 @@ export function BottomCTA({
         ) : (
           <Button
             size="lg"
+            variant={variant}
             onClick={onCTAClick}
             className={`text-lg px-6 sm:px-10 py-6 shadow-elegant gap-2 max-w-full whitespace-normal text-center ${animClass}`}
             style={btnStyle}

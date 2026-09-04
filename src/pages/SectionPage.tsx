@@ -31,6 +31,7 @@ import { PublicLanguageProvider } from "@/components/public/PublicLanguageContex
 import { BottomCTA } from "@/components/public/BottomCTA";
 import { FloatingCTA } from "@/components/public/FloatingCTA";
 import { buildLanguageSwitcherSlots } from "@/components/public/navigation/language-switcher-slots";
+import { normalizeButtonStyle } from "@/schemas/button";
 import type { Page, Section } from "@/types";
 
 function getAlignmentClasses(alignment?: "left" | "center" | "right"): string {
@@ -455,7 +456,7 @@ const SectionPage = ({
           primaryColor={toCSS(colors.accent)}
           buttonTextColor={colors.buttonText}
           animationType={styleSettings.ctaAnimationType}
-          buttonStyle={styleSettings.buttonStyle}
+          buttonStyle={normalizeButtonStyle(page.bottom_cta_style) ?? styleSettings.buttonStyle}
           gradientEnd={toCSS(colors.gradientEnd)}
           heading={page.bottom_cta_heading || "Ready to Join?"}
           description={page.bottom_cta_description || "Don't miss out on this amazing experience. Secure your spot now!"}
@@ -477,7 +478,7 @@ const SectionPage = ({
           primaryColor={toCSS(colors.accent)}
           buttonTextColor={colors.buttonText}
           animationType={styleSettings.ctaAnimationType}
-          buttonStyle={styleSettings.buttonStyle}
+          buttonStyle={normalizeButtonStyle(page.floating_cta_style) ?? styleSettings.buttonStyle}
           gradientEnd={toCSS(colors.gradientEnd)}
         />
       )}

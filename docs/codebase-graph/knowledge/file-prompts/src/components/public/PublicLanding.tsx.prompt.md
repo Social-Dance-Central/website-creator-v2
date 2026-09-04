@@ -6,7 +6,7 @@
   "path": "src/components/public/PublicLanding.tsx",
   "purpose": "Orchestrate the full public landing page: hero, sorted section list (with card-grid row packing), bottom/floating CTAs, footer, cookie consent, and language switcher.",
   "confidence": "verified",
-  "reviewed_hash": "8592b9acbacc",
+  "reviewed_hash": "a1fe2dbd0297",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "verified",
@@ -33,7 +33,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PublicLanding.tsx" language="tsx" loc="558" blast_radius="medium" current_hash="8592b9acbacc" review_status="verified">
+<file_context path="src/components/public/PublicLanding.tsx" language="tsx" loc="559" blast_radius="medium" current_hash="a1fe2dbd0297" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -46,9 +46,9 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getAlignmentClasses (line 43) — verified [verified]
-- [fn] renderContent (line 70) — verified [verified]
-- [fn] PublicLanding (line 94, exported) — verified [verified]
+- [fn] getAlignmentClasses (line 44) — verified [verified]
+- [fn] renderContent (line 71) — verified [verified]
+- [fn] PublicLanding (line 95, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -90,11 +90,11 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 - -> src/lib/section-layout-matrix.ts::getCardGridColumns (calls, medium)
 - -> src/lib/section-layout-matrix.ts::getCardSpan (calls, medium)
 - -> src/lib/section-layout-matrix.ts::isSpacerSection (calls, medium)
+- -> src/schemas/button.ts::normalizeButtonStyle (calls, medium)
 - -> src/components/public/AddSectionGap.tsx (imports, medium)
 - -> src/components/public/BottomCTA.tsx (imports, medium)
 - -> src/components/public/CardGridRow.tsx (imports, medium)
-- -> src/components/public/CookieBanner.tsx (imports, medium)
-- …and 30 more — query the graph parts for the full list
+- …and 32 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

@@ -378,6 +378,7 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     bottom_cta_label: settingsJsonb["bottom_cta_label"] as string | undefined,
     bottom_cta_target: settingsJsonb["bottom_cta_target"] as string | undefined,
     bottom_cta_type: settingsJsonb["bottom_cta_type"] as string | undefined,
+    bottom_cta_style: settingsJsonb["bottom_cta_style"] as string | undefined,
     bottom_cta_heading: settingsJsonb["bottom_cta_heading"] as string | undefined,
     bottom_cta_description: settingsJsonb["bottom_cta_description"] as string | undefined,
     bottom_cta_bg_type: settingsJsonb["bottom_cta_bg_type"] as string | undefined,
@@ -392,6 +393,7 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     floating_cta_label: settingsJsonb["floating_cta_label"] as string | undefined,
     floating_cta_target: settingsJsonb["floating_cta_target"] as string | undefined,
     floating_cta_type: settingsJsonb["floating_cta_type"] as string | undefined,
+    floating_cta_style: settingsJsonb["floating_cta_style"] as string | undefined,
     floating_cta_all_pages: settingsJsonb["floating_cta_all_pages"] as boolean | undefined,
 
     // Business
