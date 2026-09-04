@@ -25,6 +25,7 @@ import {
   applyPosthogConsent,
 } from "@/lib/cookie-consent";
 import { isMetaPixelConfigured, applyMetaPixelConsent } from "@/lib/meta-pixel";
+import { isGoogleTagsConfigured, applyGoogleTagsConsent } from "@/lib/google-tags";
 
 interface CookieBannerProps {
   effectiveColorPrimary: string;
@@ -67,6 +68,7 @@ export function CookieBanner({
     markBannerSeen(now);
     applyPosthogConsent();
     applyMetaPixelConsent();
+    applyGoogleTagsConsent();
     setIsVisible(false);
   }, []);
 
@@ -77,9 +79,10 @@ export function CookieBanner({
   useEffect(() => {
     // Only meaningful on the exported site (a tracker is present). Reconcile any existing
     // decision, then show the banner to undecided visitors (or once consent has expired).
-    if (!getPosthog() && !isMetaPixelConfigured()) return;
+    if (!getPosthog() && !isMetaPixelConfigured() && !isGoogleTagsConfigured()) return;
     applyPosthogConsent();
     applyMetaPixelConsent();
+    applyGoogleTagsConsent();
     if (shouldShowBanner()) {
       setIsVisible(true);
     }

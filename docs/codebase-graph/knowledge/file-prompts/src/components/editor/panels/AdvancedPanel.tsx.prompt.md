@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/AdvancedPanel.tsx",
   "purpose": "Render the admin-only Advanced settings accordion with v1 full-page import, page ownership transfer, GitHub repo link, cookie consent toggle, media migration, and color-maintenance controls.",
   "confidence": "verified",
-  "reviewed_hash": "f4744f2d176a",
+  "reviewed_hash": "9f8143168ba6",
   "symbols": {
     "AdvancedPanel": {
       "purpose": "Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" loc="740" blast_radius="medium" current_hash="f4744f2d176a" review_status="verified">
+<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" loc="821" blast_radius="medium" current_hash="9f8143168ba6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

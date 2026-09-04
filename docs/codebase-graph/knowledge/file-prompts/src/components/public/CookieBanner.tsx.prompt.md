@@ -6,7 +6,7 @@
   "path": "src/components/public/CookieBanner.tsx",
   "purpose": "First-visit cookie consent banner for the published site with two choices: Accept all (analytics + marketing) or Necessary only (declines both; Escape does the same). PostHog runs cookieless/held until acceptance; the Meta Pixel loads only on Accept all. Renders only when a tracker is present (getPosthog() or isMetaPixelConfigured()) and no still-valid decision exists, so it never shows in the editor preview. Sits on the footer background and derives its text color via resolveFooterTextColors so it auto-contrasts like the footer.",
   "confidence": "heuristic",
-  "reviewed_hash": "e0195515d9d4",
+  "reviewed_hash": "5683a12a26ea",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/CookieBanner.tsx" language="tsx" loc="168" blast_radius="medium" current_hash="e0195515d9d4" review_status="verified">
+<file_context path="src/components/public/CookieBanner.tsx" language="tsx" loc="171" blast_radius="medium" current_hash="5683a12a26ea" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,7 +26,7 @@ First-visit cookie consent banner for the published site with two choices: Accep
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] CookieBanner (line 46, exported) — (purpose not filled) [heuristic]
+- [fn] CookieBanner (line 47, exported) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -39,6 +39,8 @@ First-visit cookie consent banner for the published site with two choices: Accep
 - -> src/lib/cookie-consent.ts::markBannerSeen (calls, medium)
 - -> src/lib/cookie-consent.ts::saveCookiePreferences (calls, medium)
 - -> src/lib/cookie-consent.ts::shouldShowBanner (calls, medium)
+- -> src/lib/google-tags.ts::applyGoogleTagsConsent (calls, medium)
+- -> src/lib/google-tags.ts::isGoogleTagsConfigured (calls, medium)
 - -> src/lib/meta-pixel.ts::applyMetaPixelConsent (calls, medium)
 - -> src/lib/meta-pixel.ts::isMetaPixelConfigured (calls, medium)
 - -> src/lib/public/color-contrast.ts::resolveFooterTextColors (calls, medium)
@@ -46,6 +48,7 @@ First-visit cookie consent banner for the published site with two choices: Accep
 - -> src/components/public/PublicLanguageContext.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/lib/cookie-consent.ts (imports, medium)
+- -> src/lib/google-tags.ts (imports, medium)
 - -> src/lib/meta-pixel.ts (imports, medium)
 - -> src/lib/public/color-contrast.ts (imports, medium)
 - -> src/lib/public/ui-strings.ts (imports, medium)

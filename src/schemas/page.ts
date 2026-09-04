@@ -192,6 +192,14 @@ export const pageSchema = z.object({
   meta_pixel_enabled: z.boolean().optional(),
   meta_pixel_id: z.string().optional(),
 
+  // Google tags (GA4 + Google Ads) — admin-only, export-only, gtag.js directly (no GTM). Same
+  // consent posture as the Meta Pixel: injected into the published site only, coerced off when
+  // cookie_consent_enabled is false, and loaded only once the visitor grants marketing consent.
+  google_tags_enabled: z.boolean().optional(),
+  ga4_measurement_id: z.string().optional(), // "G-XXXXXXXXXX"
+  google_ads_id: z.string().optional(), // "AW-XXXXXXXXX"
+  google_ads_conversion_label: z.string().optional(), // label part of "AW-XXXX/<label>"
+
   // Content
   sections: z.array(sectionSchema).optional(),
   social_links: z.array(socialLinkSchema).optional(),

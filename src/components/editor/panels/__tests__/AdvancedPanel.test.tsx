@@ -306,6 +306,64 @@ describe("AdvancedPanel", () => {
     });
   });
 
+  describe("google tags", () => {
+    it("calls updatePage with google_tags_enabled=true when toggled on", async () => {
+      const user = userEvent.setup();
+      const updatePage = vi.fn();
+      renderPanel(makePage({ cookie_consent_enabled: true }), updatePage);
+      await user.click(screen.getByText("Google (Analytics + Ads)"));
+      await user.click(await screen.findByRole("switch"));
+      expect(updatePage).toHaveBeenCalledWith(
+        expect.objectContaining({ google_tags_enabled: true }),
+      );
+    });
+
+    it("disables the Google tags toggle when the cookie banner is off", async () => {
+      const user = userEvent.setup();
+      renderPanel(makePage({ cookie_consent_enabled: false }));
+      await user.click(screen.getByText("Google (Analytics + Ads)"));
+      expect(await screen.findByRole("switch")).toHaveAttribute("aria-disabled", "true");
+    });
+
+    it("calls updatePage with ga4_measurement_id when the id input is typed into", async () => {
+      const user = userEvent.setup();
+      const updatePage = vi.fn();
+      renderPanel(
+        makePage({ cookie_consent_enabled: true, google_tags_enabled: true, ga4_measurement_id: "" }),
+        updatePage,
+      );
+      await user.click(screen.getByText("Google (Analytics + Ads)"));
+      const idInput = await screen.findByPlaceholderText("G-XXXXXXXXXX");
+      await user.type(idInput, "G");
+      expect(updatePage).toHaveBeenCalledWith(
+        expect.objectContaining({ ga4_measurement_id: "G" }),
+      );
+    });
+
+    it("shows the conversion-label input only once an Ads id is set", async () => {
+      const user = userEvent.setup();
+      renderPanel(
+        makePage({ cookie_consent_enabled: true, google_tags_enabled: true, google_ads_id: "AW-1" }),
+      );
+      await user.click(screen.getByText("Google (Analytics + Ads)"));
+      expect(await screen.findByPlaceholderText("abcDEFGhiJ")).toBeInTheDocument();
+    });
+
+    it("coerces google_tags_enabled off when the cookie banner is disabled", async () => {
+      const user = userEvent.setup();
+      const updatePage = vi.fn();
+      renderPanel(
+        makePage({ cookie_consent_enabled: true, google_tags_enabled: true }),
+        updatePage,
+      );
+      await user.click(screen.getByText("Cookie Consent"));
+      await user.click(await screen.findByRole("switch"));
+      expect(updatePage).toHaveBeenCalledWith(
+        expect.objectContaining({ cookie_consent_enabled: false, google_tags_enabled: false }),
+      );
+    });
+  });
+
   describe("github section", () => {
     it("renders the Repository Name input after opening", async () => {
       renderPanel();

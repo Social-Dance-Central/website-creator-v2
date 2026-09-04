@@ -545,6 +545,54 @@ function generateMetaPixelSnippet(pageData: Record<string, unknown>): string {
     <script>window.__metaPixelId='${id}';</script>`;
 }
 
+// ── Google tags (GA4 + Google Ads) injection ──────────────────────────────────
+
+/** GA4 measurement ids look like `G-XXXXXXXXXX`; keep only the safe id charset so the value cannot
+ *  break out of the inline JS string context. */
+function sanitizeGa4Id(id: string): string {
+  return id.replace(/[^A-Za-z0-9-]/g, "");
+}
+
+/** Google Ads ids look like `AW-XXXXXXXXX`; keep only the safe id charset. */
+function sanitizeGoogleAdsId(id: string): string {
+  return id.replace(/[^A-Za-z0-9-]/g, "");
+}
+
+/** Ads conversion labels are opaque alphanumeric tokens; keep only a safe charset. */
+function sanitizeConversionLabel(label: string): string {
+  return label.replace(/[^A-Za-z0-9_-]/g, "");
+}
+
+/**
+ * Builds the Google tags marker for the exported `<head>`. Returns `""` (no injection) unless
+ * Google tags are enabled, the cookie banner is enabled, and at least one id (GA4 or Ads) is set —
+ * the `cookie_consent_enabled !== false` clause mirrors the Advanced-panel dependency (the tags
+ * never ship without the banner).
+ *
+ * Consent-first: this uses gtag.js **directly** (not GTM) but does NOT load it here. It only
+ * advertises the ids via `window.__ga4Id` / `window.__googleAdsId` /
+ * `window.__googleAdsConversionLabel`; `src/lib/google-tags.ts` (`applyGoogleTagsConsent`) loads
+ * gtag.js + fires `config` only once the visitor grants marketing consent.
+ */
+function generateGoogleTagsSnippet(pageData: Record<string, unknown>): string {
+  const enabled = pageData.google_tags_enabled === true;
+  const cookieBannerEnabled = pageData.cookie_consent_enabled !== false;
+  const ga4Id = sanitizeGa4Id(toStr(pageData.ga4_measurement_id));
+  const adsId = sanitizeGoogleAdsId(toStr(pageData.google_ads_id));
+  const label = sanitizeConversionLabel(toStr(pageData.google_ads_conversion_label));
+  if (!enabled || !cookieBannerEnabled || (!ga4Id && !adsId)) return "";
+
+  const markers = [
+    ga4Id ? `window.__ga4Id='${ga4Id}';` : "",
+    adsId ? `window.__googleAdsId='${adsId}';` : "",
+    adsId && label ? `window.__googleAdsConversionLabel='${label}';` : "",
+  ].join("");
+
+  return `
+    <!-- Google tags GA4 + Ads (gtag.js, loaded only after the visitor grants marketing consent) -->
+    <script>${markers}</script>`;
+}
+
 function normalizeFaviconPath(faviconPath: string): string {
   if (!faviconPath) return "/favicon.ico";
   if (faviconPath.startsWith("http://") || faviconPath.startsWith("https://")) return faviconPath;
@@ -805,6 +853,7 @@ export function generateIndexHtml(
     </script>
 ${generatePosthogSnippet(pageData)}
 ${generateMetaPixelSnippet(pageData)}
+${generateGoogleTagsSnippet(pageData)}
   </head>
   <body>
     <div id="root">${noscriptContent}</div>
@@ -986,7 +1035,7 @@ export default function Blog() {
         effectiveColorText={colors.text}
         fontHeading={styles.fontHeading}
       />
-      {((pageData as any).posthog_enabled === true || (pageData as any).meta_pixel_enabled === true) && (pageData as any).cookie_consent_enabled !== false && (
+      {((pageData as any).posthog_enabled === true || (pageData as any).meta_pixel_enabled === true || (pageData as any).google_tags_enabled === true) && (pageData as any).cookie_consent_enabled !== false && (
         <PublicLanguageProvider value={(pageData as any).default_language || "en"}>
           <CookieConsent
             effectiveColorPrimary={toCSS(colors.primary)}
@@ -998,7 +1047,7 @@ export default function Blog() {
             footerTextOverride={(pageData as any).color_footer_text}
             privacyPolicyUrl={(pageData as any).privacy_policy_url}
             analyticsEnabled={(pageData as any).posthog_enabled === true}
-            marketingEnabled={(pageData as any).meta_pixel_enabled === true}
+            marketingEnabled={(pageData as any).meta_pixel_enabled === true || (pageData as any).google_tags_enabled === true}
           />
         </PublicLanguageProvider>
       )}
@@ -1173,7 +1222,7 @@ export default function BlogPost() {
         effectiveColorText={colors.text}
         fontHeading={styles.fontHeading}
       />
-      {((pageData as any).posthog_enabled === true || (pageData as any).meta_pixel_enabled === true) && (pageData as any).cookie_consent_enabled !== false && (
+      {((pageData as any).posthog_enabled === true || (pageData as any).meta_pixel_enabled === true || (pageData as any).google_tags_enabled === true) && (pageData as any).cookie_consent_enabled !== false && (
         <PublicLanguageProvider value={(pageData as any).default_language || "en"}>
           <CookieConsent
             effectiveColorPrimary={toCSS(colors.primary)}
@@ -1185,7 +1234,7 @@ export default function BlogPost() {
             footerTextOverride={(pageData as any).color_footer_text}
             privacyPolicyUrl={(pageData as any).privacy_policy_url}
             analyticsEnabled={(pageData as any).posthog_enabled === true}
-            marketingEnabled={(pageData as any).meta_pixel_enabled === true}
+            marketingEnabled={(pageData as any).meta_pixel_enabled === true || (pageData as any).google_tags_enabled === true}
           />
         </PublicLanguageProvider>
       )}

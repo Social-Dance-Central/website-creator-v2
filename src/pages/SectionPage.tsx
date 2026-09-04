@@ -534,7 +534,7 @@ const SectionPage = ({
       )}
 
       {/* Consent UI ships only when a tracker does — no tracker, nothing to consent to. */}
-      {(page.posthog_enabled === true || page.meta_pixel_enabled === true) &&
+      {(page.posthog_enabled === true || page.meta_pixel_enabled === true || page.google_tags_enabled === true) &&
         page.cookie_consent_enabled !== false && (
         <>
           <CookieConsent
@@ -547,7 +547,7 @@ const SectionPage = ({
             footerTextOverride={page.color_footer_text}
             privacyPolicyUrl={page.privacy_policy_url}
             analyticsEnabled={page.posthog_enabled === true}
-            marketingEnabled={page.meta_pixel_enabled === true}
+            marketingEnabled={page.meta_pixel_enabled === true || page.google_tags_enabled === true}
           />
           <CookieBanner
             effectiveColorPrimary={toCSS(colors.primary)}
