@@ -11,7 +11,7 @@ import { useRef } from "react";
 import { createEditorStore, useAuthStore } from "@/store";
 import type { EditorStoreApi } from "@/store";
 import { EditorLayout } from "@/components/editor/EditorLayout";
-import type { Page } from "@/types";
+import type { Page, Section } from "@/types";
 
 const SAMPLE_PAGE = {
   id: "dev-sample-page",
@@ -100,7 +100,7 @@ const SAMPLE_PAGE = {
  * and `&fit=contain|cover`) to inject a large enhanced-gallery section so the
  * progressive-loading / lazy-image behaviour can be eyeballed in the preview.
  */
-function buildGallerySection(): Page["sections"][number] | null {
+function buildGallerySection(): Section | null {
   if (typeof window === "undefined") return null;
   const params = new URLSearchParams(window.location.search);
   const count = Number(params.get("gallery"));
@@ -127,7 +127,7 @@ function buildGallerySection(): Page["sections"][number] | null {
       enhancedGalleryImageFit: fit,
       enhancedGalleryGap: "normal",
     },
-  } as unknown as Page["sections"][number];
+  } as unknown as Section;
 }
 
 export default function DevEditorPreview() {
