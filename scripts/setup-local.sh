@@ -8,14 +8,14 @@
 #
 #     npm run dev:local
 #
-# Usage:  ./scripts/setup-local.sh [email]   (email defaults to rodrigo@cside.dev)
+# Usage:  ./scripts/setup-local.sh [email]   (email defaults to rodrigo@rodrigomompo.com)
 # See:    docs/LOCAL_DEVELOPMENT.md
 #
 set -euo pipefail
 
 cd "$(dirname "$0")/.."   # repo root, regardless of where we're invoked from
 
-EMAIL="${1:-rodrigo@cside.dev}"
+EMAIL="${1:-rodrigo@rodrigomompo.com}"
 
 # ── 1. Preflight ───────────────────────────────────────────────────────────
 if ! command -v supabase >/dev/null 2>&1; then

@@ -69,7 +69,7 @@ copy those into `.env` (`VITE_SUPABASE_PUBLISHABLE_KEY` and
 ## 4. Seed an admin user + demo page
 
 ```bash
-./scripts/seed-local.sh            # defaults to rodrigo@cside.dev
+./scripts/seed-local.sh            # defaults to rodrigo@rodrigomompo.com
 # ./scripts/seed-local.sh you@example.com   # or pass your own email
 ```
 
