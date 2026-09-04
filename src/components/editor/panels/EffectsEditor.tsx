@@ -1,7 +1,7 @@
 /**
  * @file EffectsEditor.tsx
- * @description Card border radius and shadow/glow style. CTA button styling
- * lives in its own CTAEffectsEditor section.
+ * @description Card border radius and shadow/glow style. Button styling
+ * lives in its own ButtonEffectsEditor section.
  */
 
 import { Label } from "@/components/ui/label";

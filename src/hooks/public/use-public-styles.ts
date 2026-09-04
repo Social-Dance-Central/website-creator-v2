@@ -1,16 +1,39 @@
 import type React from "react";
 import { toCSS } from "@/lib/colors";
+import { normalizeAnimate, shouldAnimateButton } from "@/schemas/button";
 import type { StyleSettings } from "@/types";
 
 interface StyleColors {
   accent: string;
   primary: string;
+  /** Page gradient start token (color_gradient_start ?? primary); the shared
+   *  gradient start when no per-button override is set. */
+  gradientStart?: string;
   gradientEnd: string;
   buttonText: string;
-  /** Dedicated CTA button gradient start; falls back to `primary` when unset. */
+  /** Legacy per-page button gradient start override; falls back to `gradientStart`. */
   buttonGradientStart?: string;
-  /** Dedicated CTA button gradient end; falls back to `gradientEnd` when unset. */
+  /** Legacy per-page button gradient end override; falls back to `gradientEnd`. */
   buttonGradientEnd?: string;
+}
+
+/**
+ * Pure CSS gradient string for the page's gradient-direction setting.
+ * Single source of truth — used by this hook, BottomCTA/FloatingCTA (which
+ * carry their own button-style logic), and the ButtonEffectsEditor preview.
+ */
+export function getGradientCss(direction: string | undefined, start: string, end: string): string {
+  switch (direction) {
+    case "horizontal":
+      return `linear-gradient(90deg, ${start}, ${end})`;
+    case "vertical":
+      return `linear-gradient(180deg, ${start}, ${end})`;
+    case "radial":
+      return `radial-gradient(circle, ${start}, ${end})`;
+    case "diagonal":
+    default:
+      return `linear-gradient(135deg, ${start}, ${end})`;
+  }
 }
 
 /**
@@ -51,10 +74,9 @@ export function usePublicStyles(settings: StyleSettings, colors: StyleColors) {
     }
   }
 
-  /** Returns the CTA button animation class. */
-  function getCtaAnimationClass(): string {
-    if (settings.animationStyle === "none") return "";
-    switch (settings.ctaAnimationType) {
+  /** Maps a CTA animation type to its utility class ("" when none/disabled). */
+  function animationTypeClass(animationType: string): string {
+    switch (animationType) {
       case "none":
         return "";
       case "pulse":
@@ -69,6 +91,30 @@ export function usePublicStyles(settings: StyleSettings, colors: StyleColors) {
       default:
         return "animate-pulse-glow";
     }
+  }
+
+  /**
+   * Hero "Main CTA Effect Style" animation class (`cta_animation_type`). The hero
+   * CTAs have no per-button toggle — disable by choosing effect style "None".
+   */
+  function getCtaAnimationClass(): string {
+    if (settings.animationStyle === "none") return "";
+    return animationTypeClass(settings.ctaAnimationType);
+  }
+
+  /**
+   * Section-button animation class ("Button Effect Style", `buttonAnimationType`).
+   * `animateOverride` is the per-button tri-state ("on"/"off"; undefined = follow
+   * the page "Animate by default"): resolving to off yields no class, so the
+   * button stays static — and, because `pulseGlow` only runs when this class is
+   * applied, that also removes the glow.
+   */
+  function getButtonAnimationClass(animateOverride?: string): string {
+    if (settings.animationStyle === "none") return "";
+    if (!shouldAnimateButton(normalizeAnimate(animateOverride), settings.buttonAnimationDefault)) {
+      return "";
+    }
+    return animationTypeClass(settings.buttonAnimationType);
   }
 
   /** Returns the border radius value for cards. */
@@ -103,17 +149,7 @@ export function usePublicStyles(settings: StyleSettings, colors: StyleColors) {
 
   /** Generates a CSS gradient string based on direction setting. */
   function getGradientStyle(start: string, end: string): string {
-    switch (settings.gradientDirection) {
-      case "horizontal":
-        return `linear-gradient(90deg, ${start}, ${end})`;
-      case "vertical":
-        return `linear-gradient(180deg, ${start}, ${end})`;
-      case "radial":
-        return `radial-gradient(circle, ${start}, ${end})`;
-      case "diagonal":
-      default:
-        return `linear-gradient(135deg, ${start}, ${end})`;
-    }
+    return getGradientCss(settings.gradientDirection, start, end);
   }
 
   /**
@@ -144,7 +180,7 @@ export function usePublicStyles(settings: StyleSettings, colors: StyleColors) {
       } as React.CSSProperties;
     }
     if (style === "gradient") {
-      const start = toCSS(colors.buttonGradientStart ?? colors.primary);
+      const start = toCSS(colors.buttonGradientStart ?? colors.gradientStart ?? colors.primary);
       return {
         background: getGradientStyle(
           start,
@@ -158,7 +194,10 @@ export function usePublicStyles(settings: StyleSettings, colors: StyleColors) {
         // border-box sizes the gradient to the full box, so it fills edge-to-edge.
         backgroundClip: "border-box",
         backgroundOrigin: "border-box",
-        color: colors.buttonText,
+        // Always a concrete value: an empty buttonText must still emit a defined
+        // color so React overwrites a previously-set inline color when toggling
+        // between styles (e.g. outline→gradient) instead of leaving the stale one.
+        color: colors.buttonText || "var(--primary-foreground)",
         "--cta-glow": start,
       } as React.CSSProperties;
     }
@@ -166,7 +205,9 @@ export function usePublicStyles(settings: StyleSettings, colors: StyleColors) {
     return {
       backgroundColor: accent,
       backgroundClip: "border-box",
-      color: colors.buttonText,
+      // See the gradient branch: never emit `color: undefined`, or a stale inline
+      // color (e.g. the outline accent) survives an outline→solid toggle.
+      color: colors.buttonText || "var(--primary-foreground)",
       "--cta-glow": accent,
     } as React.CSSProperties;
   }
@@ -175,6 +216,7 @@ export function usePublicStyles(settings: StyleSettings, colors: StyleColors) {
     getAnimationSpeedClass,
     getSectionAnimationClass,
     getCtaAnimationClass,
+    getButtonAnimationClass,
     getBorderRadiusValue,
     getShadowValue,
     getGradientStyle,

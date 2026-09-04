@@ -909,6 +909,8 @@ describe("hero CTA settings write→read round-trip", () => {
       cta4_target: "https://fourth.example",
       cta4_type: "whatsapp",
       cta4_style: "gradient",
+      bottom_cta_style: "outline",
+      floating_cta_style: "gradient",
       sections: [],
     } as Parameters<typeof appPageToDbWrites>[0];
 
@@ -947,6 +949,9 @@ describe("hero CTA settings write→read round-trip", () => {
       );
       expect(readBack[`${prefix}_style` as keyof typeof readBack]).toBe(style);
     }
+    // Bottom + floating CTA per-button styles share the same two allow-lists.
+    expect(readBack.bottom_cta_style).toBe("outline");
+    expect(readBack.floating_cta_style).toBe("gradient");
   });
 });
 

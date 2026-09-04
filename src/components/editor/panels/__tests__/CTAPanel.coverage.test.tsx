@@ -105,17 +105,17 @@ describe("CTAPanel coverage gaps", () => {
       expect(await screen.findByRole("option", { name: "About" })).toBeInTheDocument();
     });
 
-    it("falls back to a plain section-id input when sections list is empty for scroll-to-section", () => {
-      // The shared ButtonConfigEditor only renders the section-picker Select when
-      // there are sections; with none it shows a plain text input (placeholder
-      // "section-id") so a section id can still be entered manually.
+    it("renders the page/section picker (empty state) when sections list is empty for scroll-to-section", () => {
+      // The shared LinkTargetField renders the grouped page/section picker even
+      // with no sections (an empty-state item), not a free-text section-id input.
       renderPanel(
         makePage({
           main_cta_type: "scroll-to-section",
           sections: [],
         }),
       );
-      expect(screen.getByPlaceholderText("section-id")).toBeInTheDocument();
+      expect(screen.queryByPlaceholderText("section-id")).not.toBeInTheDocument();
+      expect(screen.getAllByText(/Select a page or section/).length).toBeGreaterThan(0);
     });
   });
 

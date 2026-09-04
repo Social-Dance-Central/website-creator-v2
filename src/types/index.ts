@@ -103,6 +103,10 @@ export interface StyleSettings {
   cardShadowIntensity: string;
   gradientDirection: string;
   buttonStyle: string;
+  /** Section-button attention animation type ("Button Effect Style"). */
+  buttonAnimationType: string;
+  /** Whether section buttons animate by default (per-button override wins). */
+  buttonAnimationDefault: boolean;
   fontHeading: string;
   fontBody: string;
 }

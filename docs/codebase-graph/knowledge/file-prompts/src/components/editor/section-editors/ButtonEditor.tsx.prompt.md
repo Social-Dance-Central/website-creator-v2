@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/ButtonEditor.tsx",
   "purpose": "Edits button-section fields, writing content.buttonLabel, buttonType, buttonTarget, buttonAlignment, buttonStyle, and buttonSubtitle consumed by ButtonSection renderer.",
   "confidence": "verified",
-  "reviewed_hash": "2b0cd2aac5dc",
+  "reviewed_hash": "e27b2d2eee36",
   "symbols": {
     "ButtonEditor": {
       "purpose": "Section editor for the standalone CTA button; supports url/whatsapp/scroll action types; scroll mode shows a section-picker Select when sections prop is provided.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/ButtonEditor.tsx" language="tsx" loc="50" blast_radius="medium" current_hash="2b0cd2aac5dc" review_status="verified">
+<file_context path="src/components/editor/section-editors/ButtonEditor.tsx" language="tsx" loc="51" blast_radius="medium" current_hash="e27b2d2eee36" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

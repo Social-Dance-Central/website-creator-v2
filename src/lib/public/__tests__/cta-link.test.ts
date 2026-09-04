@@ -32,6 +32,21 @@ describe("resolveCtaLink", () => {
     });
   });
 
+  it("deep-links to the sub-page anchor when the target section lives on a sub-page", () => {
+    const childSection = {
+      id: "child",
+      navigation_mode: "hidden",
+      hidden_location: "parent",
+      hidden_parent_id: "p1",
+    } as unknown as Section;
+    expect(resolveCtaLink("scroll-to-section", "child", [pageSection, childSection])).toEqual({
+      kind: "scroll",
+      href: "/about#section-child",
+      sectionId: "child",
+      external: false,
+    });
+  });
+
   it("builds a wa.me link from a whatsapp number, stripping non-digits", () => {
     expect(resolveCtaLink("whatsapp", "+1 (234) 567-890")).toEqual({
       kind: "external",

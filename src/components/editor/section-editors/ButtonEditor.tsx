@@ -24,6 +24,7 @@ export default function ButtonEditor({ content, onContentChange, sections }: But
         value={buttonConfigFromButtonSection(content)}
         onChange={(patch) => { onContentChange(buttonConfigToButtonSection(patch)); }}
         sections={sections}
+        showAnimate
       />
 
       {/* Alignment stays section-level (not part of the shared per-button config). */}

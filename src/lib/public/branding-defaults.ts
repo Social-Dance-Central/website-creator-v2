@@ -13,6 +13,7 @@ export const SDC_DEFAULTS = {
     secondary: "177 70% 55%",     // Shine #37DBE0
     accent: "177 70% 55%",        // Shine #37DBE0
     background: "25 33% 95%",     // Clarity #F5F1EE
+    gradientStart: "222 90% 53%", // Energy Blue (same as primary — start defaults to primary)
     gradientEnd: "295 78% 76%",   // Emotion #E992F0
     text: "0 0% 20%",             // Respect #333333
     heading: "0 0% 20%",          // Defaults to main text — titles match body until customized

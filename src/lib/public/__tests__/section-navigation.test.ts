@@ -1,10 +1,45 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { goToSection } from "@/lib/public/section-navigation";
+import { goToSection, sectionRoute, sectionHref } from "@/lib/public/section-navigation";
 import type { Section } from "@/types";
 
 const inlineSection = { id: "abc", navigation_mode: "menu", page_slug: null } as unknown as Section;
 const pageSection = { id: "p1", navigation_mode: "page", page_slug: "about" } as unknown as Section;
-const sections = [inlineSection, pageSection];
+// A hidden child section that renders on the "about" sub-page (owned by p1).
+const childSection = {
+  id: "child",
+  navigation_mode: "hidden",
+  hidden_location: "parent",
+  hidden_parent_id: "p1",
+} as unknown as Section;
+const sections = [inlineSection, pageSection, childSection];
+
+describe("sectionRoute", () => {
+  it("resolves a page-mode section to its own route (page top)", () => {
+    expect(sectionRoute("p1", sections)).toEqual({ slug: "about", pageTop: true });
+  });
+
+  it("resolves a hidden child to its owner page's sub-page", () => {
+    expect(sectionRoute("child", sections)).toEqual({ slug: "about", pageTop: false });
+  });
+
+  it("resolves an inline/home section to the home page (null slug)", () => {
+    expect(sectionRoute("abc", sections)).toEqual({ slug: null, pageTop: false });
+  });
+
+  it("treats an unknown section as home", () => {
+    expect(sectionRoute("nope", sections)).toEqual({ slug: null, pageTop: false });
+  });
+});
+
+describe("sectionHref", () => {
+  it("deep-links a sub-page section", () => {
+    expect(sectionHref("child", sections)).toBe("/about#section-child");
+  });
+
+  it("uses a root anchor for a home section", () => {
+    expect(sectionHref("abc", sections)).toBe("/#section-abc");
+  });
+});
 
 /** Replace window.location with a writable stub so we can observe `href` sets. */
 function stubLocation(pathname: string) {
@@ -72,5 +107,29 @@ describe("goToSection", () => {
     document.body.appendChild(el);
     goToSection("abc", { sections, doc: document, isPreview: true });
     expect(scrollIntoView).toHaveBeenCalled();
+  });
+
+  it("production deep-links a sub-page section from a different page", () => {
+    const loc = stubLocation("/");
+    goToSection("child", { sections, doc: document, isPreview: false });
+    expect(loc.href).toBe("/about#section-child");
+  });
+
+  it("production scrolls directly when already on the section's sub-page", () => {
+    stubLocation("/about");
+    const el = document.createElement("div");
+    el.id = "section-child";
+    const scrollIntoView = vi.fn();
+    el.scrollIntoView = scrollIntoView;
+    document.body.appendChild(el);
+    goToSection("child", { sections, doc: document, isPreview: false });
+    expect(scrollIntoView).toHaveBeenCalled();
+  });
+
+  it("preview switches to the owner sub-page pane for a sub-page section", () => {
+    stubLocation("/");
+    const onPreviewNavigate = vi.fn();
+    goToSection("child", { sections, doc: document, isPreview: true, onPreviewNavigate });
+    expect(onPreviewNavigate).toHaveBeenCalledWith("about");
   });
 });

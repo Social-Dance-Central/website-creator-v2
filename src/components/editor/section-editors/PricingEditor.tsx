@@ -6,6 +6,8 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Trash2, X } from "lucide-react";
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
+import { ButtonConfigEditor } from "@/components/editor/shared/ButtonConfigEditor";
+import { buttonConfigFromPricingTier, pricingTierFromButtonConfig } from "@/schemas/button";
 
 interface PricingTier {
   name: string;
@@ -14,7 +16,9 @@ interface PricingTier {
   period: string;
   features: string[];
   ctaLabel: string;
+  ctaType?: string;
   ctaTarget?: string;
+  ctaStyle?: string;
   highlighted?: boolean;
 }
 
@@ -22,6 +26,7 @@ interface PricingEditorProps {
   sectionId: string;
   content: Record<string, unknown>;
   onContentChange: (updates: Record<string, unknown>) => void;
+  sections?: { id: string; label: string }[];
 }
 
 const DEFAULT_TIER: PricingTier = {
@@ -34,7 +39,7 @@ const DEFAULT_TIER: PricingTier = {
   highlighted: false,
 };
 
-export default function PricingEditor({ content, onContentChange }: PricingEditorProps) {
+export default function PricingEditor({ content, onContentChange, sections }: PricingEditorProps) {
   const tiers = Array.isArray(content.tiers) ? (content.tiers as PricingTier[]) : [];
   const pricingColumns = typeof content.pricingColumns === "number" ? content.pricingColumns : 3;
 
@@ -42,6 +47,12 @@ export default function PricingEditor({ content, onContentChange }: PricingEdito
 
   const updateTier = <K extends keyof PricingTier>(index: number, field: K, value: PricingTier[K]) => {
     updateTiers(tiers.map((t, i) => (i === index ? { ...t, [field]: value } : t)));
+  };
+
+  // Merge a partial patch (from the shared button config adapter) into one tier.
+  // Key-presence semantics: an explicit `undefined` clears that field.
+  const updateTierPatch = (index: number, patch: Record<string, unknown>) => {
+    updateTiers(tiers.map((t, i) => (i === index ? { ...t, ...patch } : t)));
   };
 
   const removeTier = (index: number) => { updateTiers(tiers.filter((_, i) => i !== index)); };
@@ -174,24 +185,14 @@ export default function PricingEditor({ content, onContentChange }: PricingEdito
             </Button>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <Label className="text-xs">Button Label</Label>
-              <Input
-                value={tier.ctaLabel}
-                onChange={(e) => { updateTier(index, "ctaLabel", e.target.value); }}
-                placeholder="Get Started"
-              />
-            </div>
-            <div className="space-y-1">
-              <Label className="text-xs">Button Link</Label>
-              <Input
-                value={tier.ctaTarget ?? ""}
-                onChange={(e) => { updateTier(index, "ctaTarget", e.target.value); }}
-                placeholder="https://..."
-              />
-            </div>
-          </div>
+          <ButtonConfigEditor
+            value={buttonConfigFromPricingTier(tier)}
+            onChange={(patch) => { updateTierPatch(index, pricingTierFromButtonConfig(patch)); }}
+            sections={sections}
+            showSubtitle={false}
+            showAnimate
+            idPrefix={`tier-${String(index)}`}
+          />
         </Card>
       ))}
 

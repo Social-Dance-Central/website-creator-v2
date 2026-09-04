@@ -6,7 +6,7 @@
   "path": "src/lib/public/section-navigation.ts",
   "purpose": "Provide a single goToSection entry-point handling page-mode routing, same-page scrolling, and cross-route hash navigation for CTAs and nav menus.",
   "confidence": "verified",
-  "reviewed_hash": "d4715744c73d",
+  "reviewed_hash": "ec2d2d53a12e",
   "symbols": {
     "goToSection": {
       "purpose": "Resolve a section target and navigate or scroll appropriately across page-mode, in-page, and cross-route cases.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/section-navigation.ts" language="ts" loc="96" blast_radius="medium" current_hash="d4715744c73d" review_status="verified">
+<file_context path="src/lib/public/section-navigation.ts" language="ts" loc="151" blast_radius="medium" current_hash="ec2d2d53a12e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -32,7 +32,9 @@ Centralises navigation logic that previously diverged across NavigationHeader, C
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] goToSection (line 35, exported) — Resolve a section target and navigate or scroll appropriately across page-mode, in-page, and cross-route cases. [verified]
+- [fn] sectionRoute (line 43, exported) — Resolve which page a section renders on, given the full sections array. [docstring]
+- [fn] sectionHref (line 67, exported) — Build the published href for scrolling to a section (page-aware, deep-linkable). [docstring]
+- [fn] goToSection (line 85, exported) — Resolve a section target and navigate or scroll appropriately across page-mode, in-page, and cross-route cases. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -49,6 +51,7 @@ Centralises navigation logic that previously diverged across NavigationHeader, C
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/hooks/public/use-cta-handlers.ts::useCTAHandlers (calls, medium)
 - <- src/lib/public/cta-link.ts::buildCtaAnchorProps (calls, medium)
+- <- src/lib/public/cta-link.ts::resolveCtaLink (calls, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx (imports, medium)
 - <- src/components/public/PublicLanding.tsx (imports, medium)
 - <- src/hooks/public/use-cta-handlers.ts (imports, medium)

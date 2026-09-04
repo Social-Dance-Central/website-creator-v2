@@ -18,7 +18,7 @@
 import type React from "react";
 import type { Section } from "@/types";
 import { normalizeUrl, internalPathSlug } from "./url-utils";
-import { goToSection } from "./section-navigation";
+import { goToSection, sectionHref } from "./section-navigation";
 import { usePreviewNav, type PreviewNavigate } from "@/components/public/PreviewNavContext";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { trackMetaPixelEvent } from "@/lib/meta-pixel";
@@ -62,11 +62,11 @@ export function resolveCtaLink(
     if (section?.navigation_mode === "page" && section.page_slug) {
       return { kind: "internal-page", href: `/${section.page_slug}`, slug: section.page_slug, external: false };
     }
-    // Root-anchored so it works from any route: on the home page it's a pure
-    // fragment scroll (no reload); from a sub-page it navigates home and
-    // `use-hash-scroll` finishes the scroll on load. Inline sections live on the
-    // home page.
-    return { kind: "scroll", href: `/#section-${target}`, sectionId: target, external: false };
+    // Page-aware anchor so it works from any route: a section on the home page is
+    // `/#section-<id>`, a section on a sub-page is `/<slug>#section-<id>`. On the
+    // owning page it's a pure fragment scroll (no reload); from elsewhere it
+    // navigates to that page and `ScrollManager` finishes the scroll on load.
+    return { kind: "scroll", href: sectionHref(target, sections), sectionId: target, external: false };
   }
 
   if (type === "whatsapp") {

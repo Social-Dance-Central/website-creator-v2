@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/__tests__/HeroSectionEditor.test.tsx",
   "purpose": "Verify HeroSectionEditor toggles, CTA type branches (url/whatsapp/scroll), secondary CTA add/remove, and date ISO round-trip emit correct content updates.",
   "confidence": "verified",
-  "reviewed_hash": "c02587563301",
+  "reviewed_hash": "446867aa33fe",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/HeroSectionEditor.test.tsx" language="tsx" loc="375" blast_radius="low" current_hash="c02587563301" review_status="verified" template="light">
+<file_context path="src/components/editor/section-editors/__tests__/HeroSectionEditor.test.tsx" language="tsx" loc="377" blast_radius="low" current_hash="446867aa33fe" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

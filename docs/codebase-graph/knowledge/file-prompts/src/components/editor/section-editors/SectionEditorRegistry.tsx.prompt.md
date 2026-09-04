@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/SectionEditorRegistry.tsx",
   "purpose": "Dispatch a section-type string to its lazy-loaded editor component, wrapping it in a Suspense boundary for code splitting.",
   "confidence": "verified",
-  "reviewed_hash": "589cb27a6b9f",
+  "reviewed_hash": "0c1fc5970539",
   "symbols": {
     "EditorFallback": {
       "purpose": "Pulse skeleton shown while a lazy editor chunk loads.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/SectionEditorRegistry.tsx" language="tsx" loc="115" blast_radius="medium" current_hash="589cb27a6b9f" review_status="verified">
+<file_context path="src/components/editor/section-editors/SectionEditorRegistry.tsx" language="tsx" loc="116" blast_radius="medium" current_hash="0c1fc5970539" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -40,9 +40,9 @@ This is the single source of truth for which editor UI renders for each section 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] EditorFallback (line 37) — Pulse skeleton shown while a lazy editor chunk loads. [verified]
-- [fn] UnknownEditor (line 41) — Fallback displayed when sectionType has no registered case. [verified]
-- [fn] SectionEditorRegistry (line 53, exported) — Top-level switch that maps every SECTION_TYPE constant to the correct editor component. [verified]
+- [fn] EditorFallback (line 38) — Pulse skeleton shown while a lazy editor chunk loads. [verified]
+- [fn] UnknownEditor (line 42) — Fallback displayed when sectionType has no registered case. [verified]
+- [fn] SectionEditorRegistry (line 54, exported) — Top-level switch that maps every SECTION_TYPE constant to the correct editor component. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

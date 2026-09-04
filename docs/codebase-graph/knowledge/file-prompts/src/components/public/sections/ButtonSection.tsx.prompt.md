@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/ButtonSection.tsx",
   "purpose": "Renders a standalone CTA button section via the shared CtaButton renderer, offering the same style vocabulary (solid/outline/secondary/gradient) as the hero CTAs, with section-level alignment and an optional subtitle.",
   "confidence": "verified",
-  "reviewed_hash": "08d5d2eb8789",
+  "reviewed_hash": "2f0b938a78ff",
   "symbols": {
     "ButtonSection": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/ButtonSection.tsx" language="tsx" loc="91" blast_radius="medium" current_hash="08d5d2eb8789" review_status="verified">
+<file_context path="src/components/public/sections/ButtonSection.tsx" language="tsx" loc="95" blast_radius="medium" current_hash="2f0b938a78ff" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -32,7 +32,7 @@ Delegates rendering to the shared `CtaButton` (src/components/public/shared/CtaB
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ButtonSection (line 35, exported) — verified [verified]
+- [fn] ButtonSection (line 36, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -41,6 +41,7 @@ Delegates rendering to the shared `CtaButton` (src/components/public/shared/CtaB
 - -> src/components/public/shared/CtaButton.tsx::CtaButton (calls, medium)
 - -> src/hooks/public/use-public-styles.ts::usePublicStyles (calls, medium)
 - -> src/schemas/button.ts::normalizeActionType (calls, medium)
+- -> src/schemas/button.ts::normalizeAnimate (calls, medium)
 - -> src/schemas/button.ts::normalizeButtonStyle (calls, medium)
 - -> src/components/public/shared/CtaButton.tsx (imports, medium)
 - -> src/hooks/public/use-public-styles.ts (imports, medium)

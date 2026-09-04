@@ -31,6 +31,7 @@ import { PublicLanguageProvider } from "@/components/public/PublicLanguageContex
 import { BottomCTA } from "@/components/public/BottomCTA";
 import { FloatingCTA } from "@/components/public/FloatingCTA";
 import { buildLanguageSwitcherSlots } from "@/components/public/navigation/language-switcher-slots";
+import { normalizeButtonStyle } from "@/schemas/button";
 import type { Page, Section } from "@/types";
 
 function getAlignmentClasses(alignment?: "left" | "center" | "right"): string {
@@ -175,6 +176,7 @@ const SectionPage = ({
   } = usePublicStyles(styleSettings, {
     accent: colors.accent,
     primary: colors.primary,
+    gradientStart: colors.gradientStart,
     gradientEnd: colors.gradientEnd,
     buttonText: colors.buttonText,
   });
@@ -456,8 +458,10 @@ const SectionPage = ({
           primaryColor={toCSS(colors.accent)}
           buttonTextColor={colors.buttonText}
           animationType={styleSettings.ctaAnimationType}
-          buttonStyle={styleSettings.buttonStyle}
-          gradientEnd={toCSS(colors.gradientEnd)}
+          buttonStyle={normalizeButtonStyle(page.bottom_cta_style) ?? styleSettings.buttonStyle}
+          gradientStart={toCSS(page.button_gradient_start ?? colors.gradientStart)}
+          gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
+          gradientDirection={styleSettings.gradientDirection}
           heading={page.bottom_cta_heading || "Ready to Join?"}
           description={page.bottom_cta_description || "Don't miss out on this amazing experience. Secure your spot now!"}
           bgType={page.bottom_cta_bg_type || "default"}
@@ -478,8 +482,10 @@ const SectionPage = ({
           primaryColor={toCSS(colors.accent)}
           buttonTextColor={colors.buttonText}
           animationType={styleSettings.ctaAnimationType}
-          buttonStyle={styleSettings.buttonStyle}
-          gradientEnd={toCSS(colors.gradientEnd)}
+          buttonStyle={normalizeButtonStyle(page.floating_cta_style) ?? styleSettings.buttonStyle}
+          gradientStart={toCSS(page.button_gradient_start ?? colors.gradientStart)}
+          gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
+          gradientDirection={styleSettings.gradientDirection}
         />
       )}
 

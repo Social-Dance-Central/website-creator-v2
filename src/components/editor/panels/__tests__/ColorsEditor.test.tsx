@@ -120,6 +120,11 @@ describe("ColorsEditor", () => {
       renderEditor();
       expect(screen.getByTestId("color-field-Gradient End")).toBeInTheDocument();
     });
+
+    it("renders a ColorField for Gradient Start color", () => {
+      renderEditor();
+      expect(screen.getByTestId("color-field-Gradient Start")).toBeInTheDocument();
+    });
   });
 
   describe("store wiring", () => {
@@ -151,11 +156,26 @@ describe("ColorsEditor", () => {
       expect(updatePage).toHaveBeenCalledWith({ color_nav: "#abcdef" });
     });
 
-    it("calls updatePage with color_gradient_end when Gradient End field fires onChange", async () => {
+    it("calls updatePage with color_gradient_end AND clears the legacy button override", async () => {
       const user = userEvent.setup();
       const { updatePage } = renderEditor();
       await user.click(screen.getByTestId("color-field-Gradient End"));
-      expect(updatePage).toHaveBeenCalledWith({ color_gradient_end: "#abcdef" });
+      // The pair drives button gradients too: editing it must clear the legacy
+      // per-page button_gradient_* override (present key, undefined value).
+      const call = updatePage.mock.calls.at(-1)![0] as Record<string, unknown>;
+      expect(call.color_gradient_end).toBe("#abcdef");
+      expect(Object.keys(call)).toContain("button_gradient_end");
+      expect(call.button_gradient_end).toBeUndefined();
+    });
+
+    it("calls updatePage with color_gradient_start AND clears the legacy button override", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderEditor();
+      await user.click(screen.getByTestId("color-field-Gradient Start"));
+      const call = updatePage.mock.calls.at(-1)![0] as Record<string, unknown>;
+      expect(call.color_gradient_start).toBe("#abcdef");
+      expect(Object.keys(call)).toContain("button_gradient_start");
+      expect(call.button_gradient_start).toBeUndefined();
     });
   });
 });

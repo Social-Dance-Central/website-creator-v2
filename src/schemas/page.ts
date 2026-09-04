@@ -74,6 +74,13 @@ export const pageSchema = z.object({
   card_effect_style: z.string().optional(),
   gradient_direction: z.string().optional(),
   button_style: z.string().optional(),
+  // Section-button attention animation ("Button Effect Style"): pulse-glow /
+  // pulse / bounce / shake / heartbeat / none. Independent of the Main/Footer/
+  // Floating CTA effect styles below.
+  button_animation_type: z.string().optional(),
+  // Whether section buttons animate by default ("on"/"off", default "on"). Only
+  // section buttons expose a per-button tri-state override (in section content).
+  button_animation_default: z.string().optional(),
   // Dedicated CTA button gradient colors (used when button_style === "gradient").
   // Fall back to the primary / gradientEnd tokens when unset.
   button_gradient_start: z.string().optional(),
@@ -110,6 +117,8 @@ export const pageSchema = z.object({
   bottom_cta_label: z.string().optional(),
   bottom_cta_target: z.string().optional(),
   bottom_cta_type: z.string().optional(),
+  // Per-button visual style; unset → falls back to the global button_style.
+  bottom_cta_style: z.string().optional(),
   bottom_cta_heading: z.string().optional(),
   bottom_cta_description: z.string().optional(),
   bottom_cta_bg_type: z.string().optional(),
@@ -124,6 +133,8 @@ export const pageSchema = z.object({
   floating_cta_label: z.string().optional(),
   floating_cta_target: z.string().optional(),
   floating_cta_type: z.string().optional(),
+  // Per-button visual style; unset → falls back to the global button_style.
+  floating_cta_style: z.string().optional(),
   floating_cta_all_pages: z.boolean().optional(),
 
   // Footer / Business

@@ -6,7 +6,7 @@
   "path": "src/lib/site-name.ts",
   "purpose": "Derives a friendly possessive website title from a user's email local-part, falling back to 'My Website'.",
   "confidence": "verified",
-  "reviewed_hash": "8ab8bcbe33dc",
+  "reviewed_hash": "6c326ed01fda",
   "symbols": {
     "defaultSiteTitleFromEmail": {
       "purpose": "Splits email local-part on dots/underscores/hyphens, title-cases each word, returns 'Name's Website' or 'My Website' on empty/null/undefined input.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/site-name.ts" language="ts" loc="18" blast_radius="low" current_hash="8ab8bcbe33dc" review_status="verified">
+<file_context path="src/lib/site-name.ts" language="ts" loc="18" blast_radius="low" current_hash="6c326ed01fda" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
