@@ -40,7 +40,7 @@
 - -> src/components/ui/select.tsx::SelectLabel (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
-- -> src/lib/page-nodes.ts::sectionOwnsPageUrl (calls, medium)
+- -> src/lib/public/page-url.ts::sectionOwnsPageUrl (calls, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/lib/page-nodes.ts (imports, medium)

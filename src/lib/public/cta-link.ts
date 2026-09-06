@@ -19,7 +19,7 @@ import type React from "react";
 import type { Section } from "@/types";
 import { normalizeUrl, internalPathSlug } from "./url-utils";
 import { goToSection, sectionHref } from "./section-navigation";
-import { sectionOwnsPageUrl } from "@/lib/page-nodes";
+import { sectionOwnsPageUrl } from "./page-url";
 import { usePreviewNav, type PreviewNavigate } from "@/components/public/PreviewNavContext";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { trackMetaPixelEvent } from "@/lib/meta-pixel";
