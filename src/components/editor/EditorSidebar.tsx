@@ -10,7 +10,6 @@ import { useRef, useEffect } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
 import { useUIStore } from "@/store";
 import { useAuthStore } from "@/store";
 import { getLanguageByCode } from "@/lib/public/languages";
@@ -30,7 +29,7 @@ import { PagesPanel } from "./panels/PagesPanel";
 import { DesignPanel } from "./panels/DesignPanel";
 import { SEOPanel } from "./panels/SEOPanel";
 import { PanelErrorBoundary } from "./PanelErrorBoundary";
-import { PanelDivisionHeading } from "./shared/PanelSection";
+import { PanelDivisionHeading, EmptyState } from "./shared/PanelSection";
 import { LayoutTemplate, MousePointerClick, Share2, PanelBottom, Palette } from "lucide-react";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
@@ -57,10 +56,10 @@ const TABS = [
 
 function PlaceholderPanel({ name }: { name: string }) {
   return (
-    <div className="flex flex-col items-center justify-center py-12 text-center gap-3">
-      <p className="text-muted-foreground font-medium">{name} panel</p>
-      <p className="text-xs text-muted-foreground/60">No page loaded</p>
-    </div>
+    <EmptyState
+      title="No page loaded"
+      description={`Select or create a page to edit its ${name.toLowerCase()}.`}
+    />
   );
 }
 
@@ -154,22 +153,18 @@ export function EditorSidebar({
         </div>
 
         <ScrollArea className="flex-1 h-0" viewportRef={viewportRef}>
-          <TabsContent value="content" className="m-0 p-4 sm:p-6">
+          <TabsContent value="content" className="m-0 px-3 py-4">
             <PanelErrorBoundary>
               {page ? (
                 <div className="space-y-6">
                   <LanguageSelectorInline page={page} storeApi={storeApi} />
                   <div className="space-y-3">
                     <PanelDivisionHeading icon={LayoutTemplate} title="Main Hero Section" />
-                    <Card size="sm" className="px-3">
-                      <ContentPanel page={page} storeApi={storeApi} />
-                    </Card>
+                    <ContentPanel page={page} storeApi={storeApi} />
                   </div>
                   <div className="space-y-3">
                     <PanelDivisionHeading icon={MousePointerClick} title="Call to Action" />
-                    <Card size="sm" className="px-3">
-                      <CTAPanel page={page} storeApi={storeApi} />
-                    </Card>
+                    <CTAPanel page={page} storeApi={storeApi} />
                   </div>
                   <div className="space-y-3">
                     <PanelDivisionHeading icon={Share2} title="Social Links" />
@@ -186,7 +181,7 @@ export function EditorSidebar({
               )}
             </PanelErrorBoundary>
           </TabsContent>
-          <TabsContent value="pages" className="m-0 p-4 sm:p-6">
+          <TabsContent value="pages" className="m-0 px-3 py-4">
             <PanelErrorBoundary>
               {page ? (
                 <PagesPanel storeApi={storeApi} pageId={page.id} />
@@ -195,7 +190,7 @@ export function EditorSidebar({
               )}
             </PanelErrorBoundary>
           </TabsContent>
-          <TabsContent value="sections" className="m-0 p-4 sm:p-6">
+          <TabsContent value="sections" className="m-0 px-3 py-4">
             <PanelErrorBoundary>
               {page ? (
                 <SectionsPanel storeApi={storeApi} pageId={page.id} />
@@ -204,7 +199,7 @@ export function EditorSidebar({
               )}
             </PanelErrorBoundary>
           </TabsContent>
-          <TabsContent value="blog" className="m-0 p-4 sm:p-6">
+          <TabsContent value="blog" className="m-0 px-3 py-4">
             <PanelErrorBoundary>
               {page ? (
                 <BlogPanel pageId={page.id} />
@@ -213,21 +208,19 @@ export function EditorSidebar({
               )}
             </PanelErrorBoundary>
           </TabsContent>
-          <TabsContent value="design" className="m-0 p-4 sm:p-6">
+          <TabsContent value="design" className="m-0 px-3 py-4">
             <PanelErrorBoundary>
               {page ? (
                 <div className="space-y-3">
                   <PanelDivisionHeading icon={Palette} title="Branding" />
-                  <Card size="sm" className="px-3">
-                    <DesignPanel page={page} storeApi={storeApi} />
-                  </Card>
+                  <DesignPanel page={page} storeApi={storeApi} />
                 </div>
               ) : (
                 <PlaceholderPanel name="Branding" />
               )}
             </PanelErrorBoundary>
           </TabsContent>
-          <TabsContent value="analytics" className="m-0 p-4 sm:p-6">
+          <TabsContent value="analytics" className="m-0 px-3 py-4">
             <PanelErrorBoundary>
               {page ? (
                 <SEOPanel page={page} updatePage={updatePage} />
@@ -236,7 +229,7 @@ export function EditorSidebar({
               )}
             </PanelErrorBoundary>
           </TabsContent>
-          <TabsContent value="settings" className="m-0 p-4 sm:p-6">
+          <TabsContent value="settings" className="m-0 px-3 py-4">
             <PanelErrorBoundary>
               {page ? (
                 <SettingsPanel page={page} updatePage={updatePage} />
@@ -246,7 +239,7 @@ export function EditorSidebar({
             </PanelErrorBoundary>
           </TabsContent>
           {isAdmin && (
-            <TabsContent value="advanced" className="m-0 p-4 sm:p-6">
+            <TabsContent value="advanced" className="m-0 px-3 py-4">
               <PanelErrorBoundary>
                 {page ? (
                   <AdvancedPanel page={page} updatePage={updatePage} storeApi={storeApi} />

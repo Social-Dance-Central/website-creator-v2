@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorSidebar.tsx",
   "purpose": "Render the multi-tab editor sidebar with Personalise (hero/CTA/social/footer links + footer information), Pages, Sections, Blog, Design, Analytics, Settings, and admin-only Advanced panels.",
   "confidence": "verified",
-  "reviewed_hash": "75cc2e9a34c5",
+  "reviewed_hash": "2bd435f623c7",
   "symbols": {
     "EditorSidebar": {
       "purpose": "6-tab sidebar component: shows language indicator bar, horizontally scrollable tab list, ScrollArea per tab; handles focusSectionId by switching to Sections tab and scrolling to the matching section card via double-rAF.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorSidebar.tsx" language="tsx" loc="264" blast_radius="medium" current_hash="75cc2e9a34c5" review_status="verified">
+<file_context path="src/components/editor/EditorSidebar.tsx" language="tsx" loc="257" blast_radius="medium" current_hash="2bd435f623c7" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,8 @@ Render the multi-tab editor sidebar with Personalise (hero/CTA/social/footer lin
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PlaceholderPanel (line 58) — Empty-state fallback rendered inside any tab when page is null. [verified]
-- [fn] EditorSidebar (line 67, exported) — 6-tab sidebar component: shows language indicator bar, horizontally scrollable tab list, ScrollArea per tab; handles focusSectionId by switching to Sections tab and scrolling to the matching section card via double-rAF. [verified]
+- [fn] PlaceholderPanel (line 57) — Empty-state fallback rendered inside any tab when page is null. [verified]
+- [fn] EditorSidebar (line 66, exported) — 6-tab sidebar component: shows language indicator bar, horizontally scrollable tab list, ScrollArea per tab; handles focusSectionId by switching to Sections tab and scrolling to the matching section card via double-rAF. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -56,9 +56,9 @@ Render the multi-tab editor sidebar with Personalise (hero/CTA/social/footer lin
 - -> src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
 - -> src/components/editor/panels/SettingsPanel.tsx::SettingsPanel (calls, medium)
 - -> src/components/editor/panels/SocialLinksEditor.tsx::SocialLinksEditor (calls, medium)
+- -> src/components/editor/shared/PanelSection.tsx::EmptyState (calls, medium)
 - -> src/components/editor/shared/PanelSection.tsx::PanelDivisionHeading (calls, medium)
 - -> src/components/ui/badge.tsx::Badge (calls, medium)
-- -> src/components/ui/card.tsx::Card (calls, medium)
 - -> src/components/ui/scroll-area.tsx::ScrollArea (calls, medium)
 - -> src/components/ui/tabs.tsx::Tabs (calls, medium)
 - -> src/components/ui/tabs.tsx::TabsContent (calls, medium)
@@ -82,7 +82,7 @@ Render the multi-tab editor sidebar with Personalise (hero/CTA/social/footer lin
 - -> src/components/editor/panels/PagesPanel.tsx (imports, medium)
 - -> src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 - -> src/components/editor/panels/SEOPanel.tsx (imports, medium)
-- …and 12 more — query the graph parts for the full list
+- …and 11 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

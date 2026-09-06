@@ -198,14 +198,18 @@ describe("EditorSidebar", () => {
   describe("null page (no page loaded)", () => {
     it("renders placeholder when page is null and Personalise tab active", () => {
       renderSidebar(null);
-      expect(screen.getByText("Personalise panel")).toBeInTheDocument();
+      // EmptyState: title + a description naming the panel.
+      expect(screen.getByText("No page loaded")).toBeInTheDocument();
+      expect(
+        screen.getByText(/edit its personalise/i),
+      ).toBeInTheDocument();
     });
 
     it("renders placeholder when page is null and Sections tab clicked", async () => {
       const user = userEvent.setup();
       renderSidebar(null);
       await user.click(screen.getByRole("tab", { name: "Sections" }));
-      expect(screen.getByText("Sections panel")).toBeInTheDocument();
+      expect(screen.getByText(/edit its sections/i)).toBeInTheDocument();
     });
   });
 

@@ -255,7 +255,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BackupIndicator.tsx — 68 LOC — BackupIndicator
 - BackupRecoveryDialog.tsx — 122 LOC — BackupRecoveryDialog
 - EditorLayout.tsx — 441 LOC — EditorLayout
-- EditorSidebar.tsx — 264 LOC — EditorSidebar
+- EditorSidebar.tsx — 257 LOC — EditorSidebar
 - EditorStatusBar.tsx — 65 LOC — EditorStatusBar
 - EditorToolbar.tsx — 283 LOC — EditorToolbar
 - LivePreview.tsx — 271 LOC — LivePreview
@@ -270,7 +270,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BackupIndicator.test.tsx 🧪 — 62 LOC — (no exports)
 - BackupRecoveryDialog.test.tsx 🧪 — 163 LOC — (no exports)
 - EditorLayout.test.tsx 🧪 — 329 LOC — (no exports)
-- EditorSidebar.test.tsx 🧪 — 232 LOC — (no exports)
+- EditorSidebar.test.tsx 🧪 — 236 LOC — (no exports)
 - EditorStatusBar.test.tsx 🧪 — 89 LOC — (no exports)
 - EditorToolbar.test.tsx 🧪 — 235 LOC — (no exports)
 - LivePreview.test.tsx 🧪 — 234 LOC — (no exports)
@@ -417,7 +417,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - KineticDecor.tsx — 88 LOC — KineticDecorBackground, KineticDecorRow
 - LinkTargetField.tsx — 164 LOC — LinkTargetOption, LinkTargetField
 - NavigationModeSelector.tsx — 315 LOC — NavigationModeSelectorProps, NavigationModeSelector
-- PanelSection.tsx — 102 LOC — panelHeadingClass, PanelDivisionHeading, panelDivisionClass, CollapsibleDivision, PanelSection
+- PanelSection.tsx — 134 LOC — panelHeadingClass, PanelDivisionHeading, panelDivisionClass, CollapsibleDivision, PanelSection, EmptyState
 - RichTextEditor.tsx — 501 LOC — RichTextEditor
 - SectionBackgroundEditor.tsx — 240 LOC — SectionBackgroundEditor
 - VideoUpload.tsx — 115 LOC — VideoUpload
