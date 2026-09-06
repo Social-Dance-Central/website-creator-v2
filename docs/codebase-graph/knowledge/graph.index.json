@@ -59,26 +59,26 @@
       "scopes": [
         "scripts/"
       ],
-      "node_count": 75,
-      "edge_count": 57
+      "node_count": 97,
+      "edge_count": 72
     }
   ],
   "stats": {
-    "files": 573,
+    "files": 575,
     "nodes_by_type": {
       "api_endpoint": 15,
       "class": 2,
-      "file": 573,
-      "function": 854
+      "file": 575,
+      "function": 874
     },
     "edges_by_relationship": {
-      "calls": 1500,
-      "imports": 1603,
-      "shares_data_with": 104
+      "calls": 1511,
+      "imports": 1606,
+      "shares_data_with": 105
     },
     "review_status": {
       "stale": 4,
-      "verified": 569
+      "verified": 571
     }
   }
 }

@@ -89,7 +89,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - backfill-image-variants.ts — 77 LOC — (no exports)
 - export-local.ts — 75 LOC — (no exports)
 - graphify.ts — 67 LOC — (no exports)
+- migrate-media-prefixes.ts — 642 LOC — escapeRegExp, extractMediaUrls, KeyClass, classifyKey, basenameOf, dirOf, shortHash, deriveNewKey, disambiguateKey, PlannedMove, +5 more
 - new-section.ts — 148 LOC — (no exports)
+
+### scripts/__tests__/
+
+- migrate-media-prefixes.test.ts 🧪 — 203 LOC — (no exports)
 
 ### scripts/graphlib/
 

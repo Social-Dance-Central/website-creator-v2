@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/image-variants.ts" language="ts" loc="138" blast_radius="medium" current_hash="c853143b228e" review_status="verified">
+<file_context path="server/shared/image-variants.ts" language="ts" loc="138" blast_radius="high" current_hash="c853143b228e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -47,11 +47,14 @@ Dependency-free pure helpers for the resize-at-upload image-variant pipeline: de
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- scripts/backfill-image-variants.ts::main (calls, medium)
+- <- scripts/migrate-media-prefixes.ts::classifyKey (calls, medium)
+- <- scripts/migrate-media-prefixes.ts::main (calls, medium)
 - <- server/web/routes/media.ts (calls, medium)
 - <- server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants (calls, medium)
 - <- src/lib/public/image-cdn.ts::cdnImage (calls, medium)
 - <- src/lib/public/image-cdn.ts::cdnImageSrcSet (calls, medium)
 - <- scripts/backfill-image-variants.ts (imports, medium)
+- <- scripts/migrate-media-prefixes.ts (imports, medium)
 - <- server/web/routes/media.ts (imports, medium)
 - <- server/worker/jobs/generate-image-variants.ts (imports, medium)
 - <- src/lib/public/image-cdn.ts (imports, medium)
