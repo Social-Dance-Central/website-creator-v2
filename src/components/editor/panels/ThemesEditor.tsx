@@ -313,7 +313,7 @@ export function ThemesEditor({ page, storeApi }: ThemesEditorProps) {
                   style={{ backgroundColor: theme.preview.accent }}
                 />
                 {isActive && (
-                  <div className="absolute top-1 right-1 bg-primary rounded-full p-0.5">
+                  <div className="absolute top-1 right-1 bg-chrome-accent rounded-full p-0.5">
                     <Check className="h-3 w-3 text-primary-foreground" />
                   </div>
                 )}

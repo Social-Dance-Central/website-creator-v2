@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/LanguageEditor.tsx",
   "purpose": "Manage enabled languages and default language for the page, and embed LanguageSwitcherAppearance when more than one language is active.",
   "confidence": "verified",
-  "reviewed_hash": "2e93f64d9566",
+  "reviewed_hash": "d0fe354f16e2",
   "symbols": {
     "LanguageEditor": {
       "purpose": "Collapsible panel for adding/removing enabled_languages and changing default_language; removing a language purges its translations key and switches editor context to default",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/LanguageEditor.tsx" language="tsx" loc="218" blast_radius="medium" current_hash="2e93f64d9566" review_status="verified">
+<file_context path="src/components/editor/panels/LanguageEditor.tsx" language="tsx" loc="218" blast_radius="medium" current_hash="d0fe354f16e2" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

@@ -91,7 +91,7 @@ export function LanguageEditor({ page, updatePage }: LanguageEditorProps) {
     <div className="space-y-4">
       {/* Collapsible "Manage Languages" wrapper */}
       <Collapsible open={showLanguageSettings} onOpenChange={setShowLanguageSettings}>
-        <CollapsibleTrigger className="flex w-full items-center justify-between rounded-md px-3 py-2 text-sm font-medium hover:bg-accent transition-colors">
+        <CollapsibleTrigger className="flex w-full items-center justify-between rounded-md px-3 py-2 text-sm font-medium hover:bg-chrome-surface-3 transition-colors">
           <span className="flex items-center gap-2">
             <Globe className="h-4 w-4" />
             Manage Languages

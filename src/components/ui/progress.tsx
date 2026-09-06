@@ -21,7 +21,7 @@ function Progress({ value, className }: ProgressProps) {
       className={cn("h-1.5 w-full overflow-hidden rounded-full bg-muted", className)}
     >
       <div
-        className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out"
+        className="h-full rounded-full bg-chrome-accent transition-[width] duration-300 ease-out"
         style={{ width: `${String(pct)}%` }}
       />
     </div>
