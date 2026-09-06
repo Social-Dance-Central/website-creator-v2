@@ -63,8 +63,10 @@ function isMediaCdnUrl(url: string): boolean {
  * than the largest rung clamp to it.
  */
 function nearestVariantWidth(width: number): number {
-  const max = VARIANT_WIDTHS[VARIANT_WIDTHS.length - 1];
-  return VARIANT_WIDTHS.find((w) => w >= width) ?? max;
+  // `?? width` keeps the return type `number` under noUncheckedIndexedAccess
+  // (computed tuple indexing widens to `number | undefined`); the ladder is
+  // non-empty so the final fallback is never actually reached.
+  return VARIANT_WIDTHS.find((w) => w >= width) ?? VARIANT_WIDTHS[VARIANT_WIDTHS.length - 1] ?? width;
 }
 
 interface CdnImageOptions {

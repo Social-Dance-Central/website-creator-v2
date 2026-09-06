@@ -53,6 +53,9 @@ const EDITOR_ONLY_DEPENDENCIES = new Set([
   "immer",
   "zundo",
   "zustand",
+  // Worker-only: resizes uploaded images into WebP variants. Never used by the
+  // exported static site (a heavy native/libvips dep), so keep it out of exports.
+  "sharp",
 ]);
 
 const EXPORT_DEV_DEPENDENCIES = [

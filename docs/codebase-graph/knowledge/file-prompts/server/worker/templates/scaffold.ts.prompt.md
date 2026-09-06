@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Emit all static scaffold files for the exported Vite/React site: package.json, configs, index.html, App.tsx, page templates, the static-prerender inputs (entry-server.tsx + prerender.mjs), sitemap, and robots.txt. The exported build prerenders each route's HTML into #root then hydrates on the client.",
   "confidence": "verified",
-  "reviewed_hash": "51aa80c6e9bb",
+  "reviewed_hash": "ca837a64ecef",
   "symbols": {
     "BLOG_PAGE": {
       "purpose": "src/pages/Blog.tsx template string with useEffectiveColors wiring (exported constant).",
@@ -139,7 +139,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" loc="1458" blast_radius="medium" current_hash="51aa80c6e9bb" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" loc="1461" blast_radius="medium" current_hash="ca837a64ecef" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -153,29 +153,29 @@ Emit all static scaffold files for the exported Vite/React site: package.json, c
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] shouldIncludeInExport (line 70) — Returns false for editor-only deps that must not appear in the exported package.json. [verified]
-- [fn] getMainPackageJson (line 76) — Reads the workspace package.json to inherit live dependency versions. [verified]
-- [fn] getExportDependencies (line 93) — Filters runtime deps by shouldIncludeInExport and appends express. [verified]
-- [fn] getExportDevDependencies (line 109) — Picks only EXPORT_DEV_DEPENDENCIES from workspace devDeps. [verified]
-- [fn] generatePackageJson (line 131, exported) — Generates the exported site's package.json string with filtered deps. [verified]
-- [fn] escapeHtml (line 581) — HTML-escapes a string for safe attribute/text injection. [verified]
-- [fn] sanitizePosthogKey (line 596) — PostHog project keys look like `phc_<token>`; allow only safe token chars so the value cannot break out of the inline JS string context. [docstring]
-- [fn] sanitizePosthogHost (line 603) — Only accept a valid https URL; strip trailing slashes. [docstring]
-- [fn] generatePosthogSnippet (line 631) — Builds the PostHog loader for the exported `<head>`. [docstring]
-- [fn] sanitizeMetaPixelId (line 658) — Meta pixel ids are numeric; strip everything else so the value cannot break out of the inline JS string context. [docstring]
-- [fn] generateMetaPixelSnippet (line 673) — Builds the Meta Pixel marker for the exported `<head>`. [docstring]
-- [fn] sanitizeGa4Id (line 688) — GA4 measurement ids look like `G-XXXXXXXXXX`; keep only the safe id charset so the value cannot break out of the inline JS string context. [docstring]
-- [fn] sanitizeGoogleAdsId (line 693) — Google Ads ids look like `AW-XXXXXXXXX`; keep only the safe id charset. [docstring]
-- [fn] sanitizeConversionLabel (line 698) — Ads conversion labels are opaque alphanumeric tokens; keep only a safe charset. [docstring]
-- [fn] generateGoogleTagsSnippet (line 713) — Builds the Google tags marker for the exported `<head>`. [docstring]
-- [fn] normalizeFaviconPath (line 732) — Ensures favicon path starts with '/' or is absolute. [verified]
-- [fn] generateSitemapXml (line 742, exported) — Builds sitemap.xml from page + blog data using canonical_url. [verified]
-- [fn] generateRobotsTxt (line 785, exported) — Generates robots.txt; includes Sitemap URL when canonical_url is set. [verified]
-- [fn] generateJsonLdSchemas (line 798) — Emits WebSite + Organization + DanceSchool/DanceEvent JSON-LD blocks. [verified]
-- [fn] toStr (line 876) — Coerces unknown to string with fallback. [verified]
-- [fn] generateCrawlerFallback (line 882) — Produces noscript HTML for crawlers with title, nav, and copyright. [verified]
-- [fn] generateIndexHtml (line 911, exported) — Generates index.html with meta tags, OG, JSON-LD, dynamic URL script, and noscript fallback. [verified]
-- [fn] generateAppTsx (line 1007, exported) — Generates App.tsx template; router-agnostic (Router supplied by the mounting entry), mounts ScrollManager, includes Blog routes only when hasBlog is true. [verified]
+- [fn] shouldIncludeInExport (line 73) — Returns false for editor-only deps that must not appear in the exported package.json. [verified]
+- [fn] getMainPackageJson (line 79) — Reads the workspace package.json to inherit live dependency versions. [verified]
+- [fn] getExportDependencies (line 96) — Filters runtime deps by shouldIncludeInExport and appends express. [verified]
+- [fn] getExportDevDependencies (line 112) — Picks only EXPORT_DEV_DEPENDENCIES from workspace devDeps. [verified]
+- [fn] generatePackageJson (line 134, exported) — Generates the exported site's package.json string with filtered deps. [verified]
+- [fn] escapeHtml (line 584) — HTML-escapes a string for safe attribute/text injection. [verified]
+- [fn] sanitizePosthogKey (line 599) — PostHog project keys look like `phc_<token>`; allow only safe token chars so the value cannot break out of the inline JS string context. [docstring]
+- [fn] sanitizePosthogHost (line 606) — Only accept a valid https URL; strip trailing slashes. [docstring]
+- [fn] generatePosthogSnippet (line 634) — Builds the PostHog loader for the exported `<head>`. [docstring]
+- [fn] sanitizeMetaPixelId (line 661) — Meta pixel ids are numeric; strip everything else so the value cannot break out of the inline JS string context. [docstring]
+- [fn] generateMetaPixelSnippet (line 676) — Builds the Meta Pixel marker for the exported `<head>`. [docstring]
+- [fn] sanitizeGa4Id (line 691) — GA4 measurement ids look like `G-XXXXXXXXXX`; keep only the safe id charset so the value cannot break out of the inline JS string context. [docstring]
+- [fn] sanitizeGoogleAdsId (line 696) — Google Ads ids look like `AW-XXXXXXXXX`; keep only the safe id charset. [docstring]
+- [fn] sanitizeConversionLabel (line 701) — Ads conversion labels are opaque alphanumeric tokens; keep only a safe charset. [docstring]
+- [fn] generateGoogleTagsSnippet (line 716) — Builds the Google tags marker for the exported `<head>`. [docstring]
+- [fn] normalizeFaviconPath (line 735) — Ensures favicon path starts with '/' or is absolute. [verified]
+- [fn] generateSitemapXml (line 745, exported) — Builds sitemap.xml from page + blog data using canonical_url. [verified]
+- [fn] generateRobotsTxt (line 788, exported) — Generates robots.txt; includes Sitemap URL when canonical_url is set. [verified]
+- [fn] generateJsonLdSchemas (line 801) — Emits WebSite + Organization + DanceSchool/DanceEvent JSON-LD blocks. [verified]
+- [fn] toStr (line 879) — Coerces unknown to string with fallback. [verified]
+- [fn] generateCrawlerFallback (line 885) — Produces noscript HTML for crawlers with title, nav, and copyright. [verified]
+- [fn] generateIndexHtml (line 914, exported) — Generates index.html with meta tags, OG, JSON-LD, dynamic URL script, and noscript fallback. [verified]
+- [fn] generateAppTsx (line 1010, exported) — Generates App.tsx template; router-agnostic (Router supplied by the mounting entry), mounts ScrollManager, includes Blog routes only when hasBlog is true. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

@@ -6,7 +6,7 @@
   "path": "src/lib/public/image-cdn.ts",
   "purpose": "Build responsive src/srcSet for media-CDN images. Default path serves PRECOMPUTED WebP variants (@shared/image-variants, generated at upload); Cloudflare /cdn-cgi/image is the fallback (precomputed disabled, or onError). Only media-CDN URLs are transformed.",
   "confidence": "verified",
-  "reviewed_hash": "15d0857d0441",
+  "reviewed_hash": "830a97bc8d3c",
   "symbols": {
     "cdnFallbackUrl": {
       "purpose": "The Cloudflare /cdn-cgi/image URL for a width ALWAYS (ignoring the precomputed gate); used by handleImgVariantError to recover a missing variant.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/image-cdn.ts" language="ts" loc="156" blast_radius="high" current_hash="15d0857d0441" review_status="verified">
+<file_context path="src/lib/public/image-cdn.ts" language="ts" loc="158" blast_radius="high" current_hash="830a97bc8d3c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -56,11 +56,11 @@ Build responsive src/srcSet for media-CDN images. Default path serves PRECOMPUTE
 - [fn] isPrecomputedEnabled (line 45) — Precomputed-variant path — enabled by default. [docstring]
 - [fn] isMediaCdnUrl (line 51) — True when url is an absolute URL whose origin is the media CDN (else false for relative/blob/data/malformed). [verified]
 - [fn] nearestVariantWidth (line 65) — Snap a requested display width up to the nearest precomputed ladder rung (`VARIANT_WIDTHS`), so the derived variant key always exists. [docstring]
-- [fn] cfTransformUrl (line 80) — Build a Cloudflare `/cdn-cgi/image` resized URL for a media-CDN image, or the original URL unchanged for any other host (or when the CF path is disabled). [docstring]
-- [fn] cdnImage (line 95, exported) — Resized display URL: prefers the nearest precomputed variant (ladder-snapped); falls back to a Cloudflare transform when precomputed is disabled. Non-media/non-raster unchanged. [verified]
-- [fn] cdnImageSrcSet (line 110, exported) — srcSet of precomputed variants (widths snapped to the ladder + deduped), or Cloudflare transforms when precomputed is disabled; '' for non-media URLs or when both paths disabled. [verified]
-- [fn] cdnFallbackUrl (line 135, exported) — The Cloudflare /cdn-cgi/image URL for a width ALWAYS (ignoring the precomputed gate); used by handleImgVariantError to recover a missing variant. [verified]
-- [fn] handleImgVariantError (line 146, exported) — React onError factory: on first error swap img.src to cdnFallbackUrl(original) and clear srcset, guarded by data-fell-back so it fires once (SSR-safe). [verified]
+- [fn] cfTransformUrl (line 82) — Build a Cloudflare `/cdn-cgi/image` resized URL for a media-CDN image, or the original URL unchanged for any other host (or when the CF path is disabled). [docstring]
+- [fn] cdnImage (line 97, exported) — Resized display URL: prefers the nearest precomputed variant (ladder-snapped); falls back to a Cloudflare transform when precomputed is disabled. Non-media/non-raster unchanged. [verified]
+- [fn] cdnImageSrcSet (line 112, exported) — srcSet of precomputed variants (widths snapped to the ladder + deduped), or Cloudflare transforms when precomputed is disabled; '' for non-media URLs or when both paths disabled. [verified]
+- [fn] cdnFallbackUrl (line 137, exported) — The Cloudflare /cdn-cgi/image URL for a width ALWAYS (ignoring the precomputed gate); used by handleImgVariantError to recover a missing variant. [verified]
+- [fn] handleImgVariantError (line 148, exported) — React onError factory: on first error swap img.src to cdnFallbackUrl(original) and clear srcset, guarded by data-fell-back so it fires once (SSR-safe). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
