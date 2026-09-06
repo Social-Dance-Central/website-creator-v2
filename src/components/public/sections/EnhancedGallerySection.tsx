@@ -4,7 +4,7 @@ import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { decodeEntities } from "@/lib/public/decode-entities";
-import { cdnImage, cdnImageSrcSet } from "@/lib/public/image-cdn";
+import { cdnImage, cdnImageSrcSet, handleImgVariantError } from "@/lib/public/image-cdn";
 import { useProgressiveList } from "@/hooks/public/use-progressive-list";
 import type { GalleryImage } from "@/types";
 
@@ -256,10 +256,10 @@ export default function EnhancedGallerySection({
           // the full-quality JPG is downloaded from the lightbox instead.
           draggable={false}
           onContextMenu={(e) => { e.preventDefault(); }}
-          onError={(e) => {
-            const img = e.currentTarget;
-            if (img.src !== image.url) { img.srcset = ""; img.src = image.url; }
-          }}
+          // A missing precomputed variant (async job pending / legacy image)
+          // recovers once via the Cloudflare runtime transform — never runs
+          // when the variant loads fine, so the R2 path stays the free default.
+          onError={handleImgVariantError(image.url)}
         />
       </div>
     );
@@ -308,10 +308,7 @@ export default function EnhancedGallerySection({
                 // Block casual right-click/drag saving of the small AVIF thumbnail.
                 draggable={false}
                 onContextMenu={(e) => { e.preventDefault(); }}
-                onError={(e) => {
-                  const img = e.currentTarget;
-                  if (img.src !== image.url) { img.srcset = ""; img.src = image.url; }
-                }}
+                onError={handleImgVariantError(image.url)}
               />
               {hoverEffect === "overlay" && (
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors duration-300 flex items-center justify-center">
