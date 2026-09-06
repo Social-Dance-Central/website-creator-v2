@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/PanelList.tsx",
   "purpose": "Wraps a set of <PanelGroup>s into the editor's one-open-at-a-time disclosure list — owns single-open + filter state, persists both to localStorage per scope, renders the optional toolbar, and roves ↑/↓ focus between headers.",
   "confidence": "heuristic",
-  "reviewed_hash": "3cd6af93fa89",
+  "reviewed_hash": "1cbd1eea7a17",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/PanelList.tsx" language="tsx" loc="192" blast_radius="high" current_hash="3cd6af93fa89" review_status="verified">
+<file_context path="src/components/editor/shared/PanelList.tsx" language="tsx" loc="190" blast_radius="high" current_hash="1cbd1eea7a17" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,10 +26,10 @@ Wraps a set of <PanelGroup>s into the editor's one-open-at-a-time disclosure lis
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] readStored (line 43) — (purpose not filled) [heuristic]
-- [fn] writeStored (line 51) — (purpose not filled) [heuristic]
-- [fn] childId (line 61) — Stable id for a PanelGroup child, mirroring PanelGroup's own `id ?? title`. [docstring]
-- [fn] PanelList (line 65, exported) — (purpose not filled) [heuristic]
+- [fn] readStored (line 41) — (purpose not filled) [heuristic]
+- [fn] writeStored (line 49) — (purpose not filled) [heuristic]
+- [fn] childId (line 59) — Stable id for a PanelGroup child, mirroring PanelGroup's own `id ?? title`. [docstring]
+- [fn] PanelList (line 63, exported) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 

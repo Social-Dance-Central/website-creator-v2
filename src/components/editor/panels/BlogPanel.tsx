@@ -242,7 +242,7 @@ function BlogPostDetail({
       </div>
 
       <div className="mt-3 px-1 pb-6">
-        <PanelList scope="blog-detail" defaultOpen="Post">
+        <PanelList scope="blog-detail">
           <PanelGroup title="Post" summary={postSummary} icon={FileText}>
             <div>
               <PanelFieldLabel>Title</PanelFieldLabel>

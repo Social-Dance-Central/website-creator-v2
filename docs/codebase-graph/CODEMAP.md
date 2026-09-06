@@ -300,7 +300,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BrandMediaEditor.tsx — 49 LOC — BrandMediaEditor
 - ButtonEffectsEditor.tsx — 235 LOC — ButtonEffectsEditor
 - ColorsEditor.tsx — 79 LOC — ColorsEditor
-- ContentPanel.tsx — 398 LOC — HeroMainFields, HeroLayoutFields, HeroMediaFields, HeroEffectsFields
+- ContentPanel.tsx — 385 LOC — HeroMainFields, HeroLayoutFields, HeroMediaFields, HeroEffectsFields
 - CTAPanel.tsx — 485 LOC — CTAPanel
 - DesignPanel.tsx — 169 LOC — DesignPanel
 - EffectsEditor.tsx — 123 LOC — EffectsEditor
@@ -322,10 +322,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/editor/panels/__tests__/
 
-- AdvancedPanel.coverage.test.tsx 🧪 — 449 LOC — (no exports)
-- AdvancedPanel.test.tsx 🧪 — 732 LOC — (no exports)
+- AdvancedPanel.coverage.test.tsx 🧪 — 451 LOC — (no exports)
+- AdvancedPanel.test.tsx 🧪 — 737 LOC — (no exports)
 - AnimationEditor.test.tsx 🧪 — 131 LOC — (no exports)
-- BlogPanel.test.tsx 🧪 — 295 LOC — (no exports)
+- BlogPanel.test.tsx 🧪 — 301 LOC — (no exports)
 - BlogPostEditor.test.tsx 🧪 — 212 LOC — (no exports)
 - BrandMediaEditor.test.tsx 🧪 — 112 LOC — (no exports)
 - ButtonEffectsEditor.test.tsx 🧪 — 180 LOC — (no exports)
@@ -345,7 +345,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LinkEditors.a11y.test.tsx 🧪 — 69 LOC — (no exports)
 - MediaMigrationSection.test.tsx 🧪 — 330 LOC — (no exports)
 - SectionsPanel.test.tsx 🧪 — 264 LOC — (no exports)
-- SEOPanel.coverage.test.tsx 🧪 — 247 LOC — (no exports)
+- SEOPanel.coverage.test.tsx 🧪 — 248 LOC — (no exports)
 - SEOPanel.test.tsx 🧪 — 197 LOC — (no exports)
 - SocialLinksEditor.test.tsx 🧪 — 157 LOC — (no exports)
 - ThemesEditor.test.tsx 🧪 — 156 LOC — (no exports)
@@ -432,10 +432,11 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - ObjectRow.tsx — 254 LOC — ObjectRowRelationship, ObjectRowProps, ObjectRow, ObjectRowMenuItem
 - panel-list-context.ts — 16 LOC — PanelGroupContextValue, PanelGroupContext
 - PanelGroup.tsx — 202 LOC — PanelGroupTone, BadgeTone, PanelGroupProps, PanelGroup, PanelEyebrow, PanelFieldLabel
-- PanelList.tsx — 192 LOC — PanelListProps, PanelList
+- PanelList.tsx — 190 LOC — PanelListProps, PanelList
 - PanelSection.tsx — 45 LOC — EmptyState
 - RichTextEditor.tsx — 503 LOC — RichTextEditor
 - SectionBackgroundEditor.tsx — 248 LOC — SectionBackgroundEditor
+- ToggleChip.tsx — 38 LOC — ToggleChipProps, ToggleChip
 - VideoUpload.tsx — 115 LOC — VideoUpload
 
 ### src/components/editor/shared/__tests__/
@@ -450,6 +451,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - RichTextEditor.coverage.test.tsx 🧪 — 485 LOC — (no exports)
 - RichTextEditor.test.tsx 🧪 — 953 LOC — (no exports)
 - SectionBackgroundEditor.test.tsx 🧪 — 169 LOC — (no exports)
+- ToggleChip.test.tsx 🧪 — 31 LOC — (no exports)
 - VideoUpload.test.tsx 🧪 — 161 LOC — (no exports)
 
 ### src/components/public/

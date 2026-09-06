@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/DesignPanel.tsx",
   "purpose": "Render the Design tab accordion container housing Brand, Themes, Colors, Typography, Animations, Effects, and CTA Effects sub-editors plus the footer-branding toggle.",
   "confidence": "verified",
-  "reviewed_hash": "e09cb40384f7",
+  "reviewed_hash": "bcbf55405241",
   "symbols": {
     "DesignPanel": {
       "purpose": "Top-level accordion container for all visual design sub-editors; writes show_footer_branding to page via storeApi",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/DesignPanel.tsx" language="tsx" loc="169" blast_radius="medium" current_hash="e09cb40384f7" review_status="verified">
+<file_context path="src/components/editor/panels/DesignPanel.tsx" language="tsx" loc="169" blast_radius="medium" current_hash="bcbf55405241" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

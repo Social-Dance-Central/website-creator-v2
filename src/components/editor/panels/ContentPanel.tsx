@@ -20,8 +20,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { cn } from "@/lib/utils";
 import { PanelEyebrow } from "@/components/editor/shared/PanelGroup";
+import { ToggleChip } from "@/components/editor/shared/ToggleChip";
 import { ColorPickerPopover } from "@/components/editor/shared/ColorPickerPopover";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { VideoUpload } from "@/components/editor/shared/VideoUpload";
@@ -79,20 +79,7 @@ function DisplayChips({ page, up }: { page: Page; up: (u: Partial<Page>) => void
   return (
     <div className="flex flex-wrap gap-1.5">
       {chips.map((c) => (
-        <button
-          key={c.label}
-          type="button"
-          aria-pressed={c.checked}
-          onClick={c.toggle}
-          className={cn(
-            "inline-flex items-center rounded-chrome-sm px-2.5 py-1 text-[11.5px] font-semibold transition-colors",
-            c.checked
-              ? "bg-chrome-accent-bg text-chrome-accent-ink"
-              : "bg-chrome-surface-3 text-chrome-ink-2 hover:text-chrome-ink",
-          )}
-        >
-          {c.label}
-        </button>
+        <ToggleChip key={c.label} label={c.label} checked={c.checked} onChange={c.toggle} />
       ))}
     </div>
   );

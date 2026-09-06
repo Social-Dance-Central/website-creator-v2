@@ -127,9 +127,9 @@ function renderPanel(page: Page = makePage(), updatePage = vi.fn()) {
 }
 
 /**
- * Opens a PanelGroup by clicking its title text. PanelList is single-open, so
- * this collapses whichever group was previously open (Import is open by
- * default via `defaultOpen="Import"`).
+ * Opens a PanelGroup by clicking its title text. PanelList is single-open and
+ * every group starts collapsed, so this collapses whichever group (if any)
+ * was previously opened.
  */
 async function openGroup(title: string): Promise<void> {
   await userEvent.click(screen.getByText(title));
@@ -177,9 +177,10 @@ describe("AdvancedPanel", () => {
     });
   });
 
-  describe("import section (open by default)", () => {
+  describe("import section (import group)", () => {
     it("shows Choose full-page file button", async () => {
       renderPanel();
+      await openGroup("Import");
       expect(
         await screen.findByRole("button", { name: /Choose a full-page file/i }),
       ).toBeInTheDocument();
@@ -518,6 +519,7 @@ describe("AdvancedPanel", () => {
 
     it("shows the overwrite confirmation when a file is chosen", async () => {
       renderPanel();
+      await openGroup("Import");
       const fileInput = document.querySelector(
         'input[type="file"]',
       ) as HTMLInputElement;
@@ -532,6 +534,7 @@ describe("AdvancedPanel", () => {
       const user = userEvent.setup();
       const updatePage = vi.fn();
       renderPanel(makePage(), updatePage);
+      await openGroup("Import");
       const fileInput = document.querySelector(
         'input[type="file"]',
       ) as HTMLInputElement;
@@ -550,6 +553,7 @@ describe("AdvancedPanel", () => {
       const user = userEvent.setup();
       const updatePage = vi.fn();
       renderPanel(makePage(), updatePage);
+      await openGroup("Import");
       const fileInput = document.querySelector(
         'input[type="file"]',
       ) as HTMLInputElement;
@@ -714,6 +718,7 @@ describe("AdvancedPanel", () => {
       });
       const user = userEvent.setup();
       renderPanel();
+      await openGroup("Import");
       const fileInput = document.querySelector(
         'input[type="file"]',
       ) as HTMLInputElement;

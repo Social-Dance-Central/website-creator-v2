@@ -243,7 +243,7 @@ export function EditorSidebar({
               {page ? (
                 <div className="space-y-4">
                   <LanguageSelectorInline page={page} storeApi={storeApi} />
-                  <PanelList scope="personalise" defaultOpen="Main hero section">
+                  <PanelList scope="personalise">
                     <PanelGroup
                       title="Main hero section"
                       summary={heroDisplaySummary(page)}

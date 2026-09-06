@@ -78,7 +78,7 @@ function buttonStyleSummary(page: Page): string {
 
 export function DesignPanel({ page, storeApi }: DesignPanelProps) {
   return (
-    <PanelList scope="branding" defaultOpen="Brand" toolbar>
+    <PanelList scope="branding" toolbar>
       <PanelGroup
         title="Brand"
         icon={ImageIcon}

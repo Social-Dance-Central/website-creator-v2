@@ -105,9 +105,9 @@ function renderPanel(page: Page = makePage(), updatePage = vi.fn()) {
 }
 
 /**
- * Opens a PanelGroup by clicking its title text. PanelList is single-open, so
- * this collapses whichever group was previously open (Import is open by
- * default via `defaultOpen="Import"`).
+ * Opens a PanelGroup by clicking its title text. PanelList is single-open and
+ * every group starts collapsed, so this collapses whichever group (if any)
+ * was previously opened.
  */
 async function openGroup(title: string): Promise<void> {
   await userEvent.click(screen.getByText(title));
@@ -239,6 +239,7 @@ describe("AdvancedPanel coverage gaps", () => {
     it("shows error toast when file.text() rejects", async () => {
       const { toast } = await import("sonner");
       renderPanel();
+      await openGroup("Import");
       const fileInput = document.querySelector(
         'input[type="file"]',
       ) as HTMLInputElement;
@@ -275,6 +276,7 @@ describe("AdvancedPanel coverage gaps", () => {
 
       const user = userEvent.setup();
       renderPanel();
+      await openGroup("Import");
       const fileInput = document.querySelector(
         'input[type="file"]',
       ) as HTMLInputElement;

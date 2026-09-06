@@ -160,6 +160,8 @@ describe("BlogPanel", () => {
       const user = userEvent.setup();
       render(<BlogPanel pageId="page-1" />);
       await user.click(await screen.findByText("Hello World"));
+      // The Post group starts collapsed; open it before its fields exist in the DOM.
+      await user.click(screen.getByText("Post"));
       expect(screen.getByDisplayValue("my-post")).toBeInTheDocument();
     });
 
@@ -169,6 +171,7 @@ describe("BlogPanel", () => {
       const user = userEvent.setup();
       render(<BlogPanel pageId="page-1" />);
       await user.click(await screen.findByText("Hello World"));
+      await user.click(screen.getByText("Post"));
       expect(screen.getByDisplayValue("Short summary")).toBeInTheDocument();
     });
 
@@ -195,7 +198,8 @@ describe("BlogPanel", () => {
       const user = userEvent.setup();
       render(<BlogPanel pageId="page-1" />);
       await user.click(await screen.findByText("Hello World"));
-      // Post group is open by default → its title field is pre-filled.
+      // Post group starts collapsed; open it before its title field is pre-filled.
+      await user.click(screen.getByText("Post"));
       expect(screen.getByDisplayValue("Hello World")).toBeInTheDocument();
     });
 
@@ -215,6 +219,8 @@ describe("BlogPanel", () => {
       const user = userEvent.setup();
       render(<BlogPanel pageId="page-1" />);
       await user.click(await screen.findByRole("button", { name: /New Post/i }));
+      // Post group starts collapsed; open it before the title field exists in the DOM.
+      await user.click(screen.getByText("Post"));
       await user.type(screen.getByPlaceholderText("Post title"), "Saved Post");
       await user.click(screen.getByRole("button", { name: "Save" }));
       // Navigates back to the list showing the newly saved post.

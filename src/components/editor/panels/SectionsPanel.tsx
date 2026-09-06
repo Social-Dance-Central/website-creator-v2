@@ -455,7 +455,7 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
 
       {/* Groups */}
       <div className="mt-3 px-1 pb-6">
-        <PanelList scope="sections-detail" defaultOpen={isEmpty ? "Type & layout" : "Content"}>
+        <PanelList scope="sections-detail">
           {/* Content */}
           {!isEmpty && (
             <PanelGroup title="Content" summary={sectionContentSummary(section)}>

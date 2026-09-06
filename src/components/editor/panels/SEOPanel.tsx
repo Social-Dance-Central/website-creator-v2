@@ -104,7 +104,7 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
   const seoGaps = [!seoTitle.trim(), !seoDesc.trim(), !canonicalValid].filter(Boolean).length;
 
   return (
-    <PanelList scope="analytics" defaultOpen="SEO score & preview">
+    <PanelList scope="analytics">
       <PanelGroup
         title="SEO score & preview"
         summary={`${String(seoScore)} / 100`}

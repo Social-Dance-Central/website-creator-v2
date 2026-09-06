@@ -372,7 +372,7 @@ function PageDetail({
       </div>
 
       <div className="mt-3 px-1 pb-6">
-        <PanelList scope="pages-detail" defaultOpen="Page settings">
+        <PanelList scope="pages-detail">
           <PanelGroup title="Page settings" summary={pageSettingsSummary(node)}>
             {kind === "hidden" && (
               <p className="rounded-chrome-sm bg-chrome-surface-3 px-2.5 py-2 text-[11px] text-chrome-ink-3">

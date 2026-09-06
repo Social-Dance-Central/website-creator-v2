@@ -222,9 +222,10 @@ describe("SEOPanel coverage gaps", () => {
   });
 
   describe("SEO score & preview group", () => {
-    it("shows SEOScorePanel in the default-open SEO score group", () => {
+    it("shows SEOScorePanel in the SEO score group", async () => {
       renderPanel();
-      // "SEO score & preview" is the PanelList default-open group.
+      // Groups start collapsed; open "SEO score & preview" before asserting its body.
+      await userEvent.click(screen.getByText("SEO score & preview"));
       expect(screen.getByTestId("seo-score-panel")).toBeInTheDocument();
     });
   });

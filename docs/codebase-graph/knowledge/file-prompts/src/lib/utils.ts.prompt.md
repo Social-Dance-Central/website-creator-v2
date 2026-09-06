@@ -46,7 +46,6 @@ Export the cn() class-name merge helper (clsx + tailwind-merge) used across all 
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/BackupIndicator.tsx::BackupIndicator (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
-- <- src/components/editor/panels/ContentPanel.tsx::DisplayChips (calls, medium)
 - <- src/components/editor/panels/CTAPanel.tsx::OnOffPill (calls, medium)
 - <- src/components/editor/panels/DesignPanel.tsx::DesignPanel (calls, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
@@ -61,6 +60,7 @@ Export the cn() class-name merge helper (clsx + tailwind-merge) used across all 
 - <- src/components/editor/shared/ObjectRow.tsx::ObjectRowMenuItem (calls, medium)
 - <- src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - <- src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
+- <- src/components/editor/shared/ToggleChip.tsx::ToggleChip (calls, medium)
 - <- src/components/public/shared/CtaButton.tsx::CtaButtonView (calls, medium)
 - <- src/components/ui/accordion.tsx::Accordion (calls, medium)
 - <- src/components/ui/accordion.tsx::AccordionContent (calls, medium)

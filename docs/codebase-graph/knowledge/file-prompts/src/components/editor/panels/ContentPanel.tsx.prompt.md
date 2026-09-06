@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/ContentPanel.tsx",
   "purpose": "Renders the Content tab accordion for editing hero layout, display toggles, text content, media, and effects fields on the page record with i18n support.",
   "confidence": "verified",
-  "reviewed_hash": "ac206d6777e1",
+  "reviewed_hash": "8b45ca5d55f1",
   "symbols": {
     "ContentPanel": {
       "purpose": "Editor accordion panel that writes hero layout/height, display toggles, translatable text fields, hero image/video, blur, overlay, and shadow to the page via EditorStoreApi and EditorLanguageContext.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" loc="398" blast_radius="medium" current_hash="ac206d6777e1" review_status="verified">
+<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" loc="385" blast_radius="medium" current_hash="8b45ca5d55f1" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -38,10 +38,10 @@ Translatable fields (`title`, `tagline`, `location_text`, `main_cta_label`, etc.
 <!-- AUTO:BEGIN owns -->
 - [fn] useHeroFields (line 42) — Shared hero read/write helpers (translatable text + page-level fields + colors). [docstring]
 - [fn] DisplayChips (line 63) — The six hero display toggles (plus an optional media-card chip) as a wrapping chip set: on = accent chip, off = surface-3 chip. [docstring]
-- [fn] HeroMainFields (line 102, exported) — (purpose not filled) [heuristic]
-- [fn] HeroLayoutFields (line 237, exported) — (purpose not filled) [heuristic]
-- [fn] HeroMediaFields (line 285, exported) — (purpose not filled) [heuristic]
-- [fn] HeroEffectsFields (line 344, exported) — (purpose not filled) [heuristic]
+- [fn] HeroMainFields (line 89, exported) — (purpose not filled) [heuristic]
+- [fn] HeroLayoutFields (line 224, exported) — (purpose not filled) [heuristic]
+- [fn] HeroMediaFields (line 272, exported) — (purpose not filled) [heuristic]
+- [fn] HeroEffectsFields (line 331, exported) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -51,6 +51,7 @@ Translatable fields (`title`, `tagline`, `location_text`, `main_cta_label`, etc.
 - -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelEyebrow (calls, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
+- -> src/components/editor/shared/ToggleChip.tsx::ToggleChip (calls, medium)
 - -> src/components/editor/shared/VideoUpload.tsx::VideoUpload (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/label.tsx::Label (calls, medium)
@@ -63,12 +64,12 @@ Translatable fields (`title`, `tagline`, `location_text`, `main_cta_label`, etc.
 - -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
 - -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
 - -> src/lib/colors.ts::hslToHex (calls, medium)
-- -> src/lib/utils.ts::cn (calls, medium)
 - -> src/store/editor-store.ts (calls, medium)
 - -> src/components/editor/shared/ColorPickerPopover.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx (imports, medium)
+- -> src/components/editor/shared/ToggleChip.tsx (imports, medium)
 - -> src/components/editor/shared/VideoUpload.tsx (imports, medium)
 - -> src/components/public/hero/hero-scroll-icons.ts (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
@@ -78,7 +79,6 @@ Translatable fields (`title`, `tagline`, `location_text`, `main_cta_label`, etc.
 - -> src/contexts/EditorLanguageContext.tsx (imports, medium)
 - -> src/hooks/public/use-effective-colors.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
-- -> src/lib/utils.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

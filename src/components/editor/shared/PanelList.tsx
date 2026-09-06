@@ -30,8 +30,6 @@ import { PanelGroupContext } from "./panel-list-context";
 export interface PanelListProps {
   /** Tab/detail scope — the localStorage key namespace. */
   scope: string;
-  /** Group to open when nothing is persisted yet. */
-  defaultOpen?: string;
   /** Show the filter + collapse-all toolbar. Default: true when 5+ groups. */
   toolbar?: boolean;
   /** Optional primary action rendered at the end of the toolbar row. */
@@ -64,7 +62,6 @@ function childId(props: PanelGroupProps): string {
 
 export function PanelList({
   scope,
-  defaultOpen,
   toolbar,
   action,
   className,
@@ -75,9 +72,10 @@ export function PanelList({
 
   const [openId, setOpenId] = useState<string | null>(() => {
     const stored = readStored(openKey);
-    // "" is a sentinel for an explicit collapse-all (null) so it survives reload.
-    if (stored === "") return null;
-    return stored ?? defaultOpen ?? null;
+    // Default is fully collapsed: nothing opens until the user opens it (their
+    // choice is then persisted). "" is the explicit collapse-all sentinel.
+    if (stored === "" || stored === null) return null;
+    return stored;
   });
   const [filter, setFilter] = useState<string>(() => readStored(filterKey) ?? "");
 

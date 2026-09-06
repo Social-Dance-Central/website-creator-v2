@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/__tests__/AdvancedPanel.coverage.test.tsx",
   "purpose": "Cover AdvancedPanel gaps: ownership transfer statuses, import error paths, recolor of nested section content, and repo status states.",
   "confidence": "verified",
-  "reviewed_hash": "d187a187c16a",
+  "reviewed_hash": "34419b9283b9",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/AdvancedPanel.coverage.test.tsx" language="tsx" loc="449" blast_radius="low" current_hash="d187a187c16a" review_status="verified" template="light">
+<file_context path="src/components/editor/panels/__tests__/AdvancedPanel.coverage.test.tsx" language="tsx" loc="451" blast_radius="low" current_hash="34419b9283b9" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

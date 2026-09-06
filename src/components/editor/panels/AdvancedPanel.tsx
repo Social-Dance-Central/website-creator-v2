@@ -297,7 +297,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
 
   return (
     <>
-      <PanelList scope="advanced" defaultOpen="Import" toolbar>
+      <PanelList scope="advanced" toolbar>
 
         {/* Full page import / export */}
         <PanelGroup title="Import" summary="Full-page v1 import" icon={Upload}>
