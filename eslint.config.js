@@ -83,4 +83,56 @@ export default tseslint.config(
       "@typescript-eslint/require-await": "off",
     },
   },
+  // ── Editor Chrome Design System: keep the two token layers apart ────────────
+  // Layer A (editor chrome) uses `--chrome-*` (src/chrome.css); Layer B (the
+  // customer site theme) uses `--primary/--secondary/--accent/shadow-card`. A
+  // chrome control must never read a site token, and exported/public code must
+  // never read a chrome token (it doesn't exist outside [data-editor]). The
+  // lookahead keeps `*-foreground` variants (e.g. text-primary-foreground) legal.
+  {
+    files: ["src/components/editor/**/*.{ts,tsx}", "src/components/ui/**/*.{ts,tsx}"],
+    ignores: ["**/__tests__/**", "**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}"],
+    rules: {
+      // WARN for now: the core chrome (primitives, toolbar, sidebar, sections,
+      // canvas) is migrated, but ~20 editor files (panels/, section-editors/)
+      // still read site tokens. This surfaces that backlog; flip to "error"
+      // once they're migrated.
+      "no-restricted-syntax": [
+        "warn",
+        {
+          selector:
+            "Literal[value=/(?<![-\\w])(bg-primary|text-primary|bg-secondary|text-secondary|bg-accent|shadow-card)(?![-\\w])/]",
+          message:
+            "Editor chrome must use --chrome-* tokens, not the customer site theme (bg-primary/text-primary/bg-secondary/bg-accent/shadow-card). See src/chrome.css.",
+        },
+        {
+          selector:
+            "TemplateElement[value.raw=/(?<![-\\w])(bg-primary|text-primary|bg-secondary|text-secondary|bg-accent|shadow-card)(?![-\\w])/]",
+          message:
+            "Editor chrome must use --chrome-* tokens, not the customer site theme (bg-primary/text-primary/bg-secondary/bg-accent/shadow-card). See src/chrome.css.",
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/components/public/**/*.{ts,tsx}"],
+    ignores: ["**/__tests__/**", "**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}"],
+    rules: {
+      // ERROR: public/exported components ship to customer sites where --chrome-*
+      // is undefined, so they must never reference a chrome token.
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "Literal[value=/-chrome(-|\\b)/]",
+          message:
+            "Public/exported code must not use --chrome-* editor tokens (they don't exist outside the editor). Use the site theme tokens instead.",
+        },
+        {
+          selector: "TemplateElement[value.raw=/-chrome(-|\\b)/]",
+          message:
+            "Public/exported code must not use --chrome-* editor tokens (they don't exist outside the editor). Use the site theme tokens instead.",
+        },
+      ],
+    },
+  },
 );
