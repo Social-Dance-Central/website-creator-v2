@@ -6,7 +6,7 @@
   "path": "src/schemas/blog.ts",
   "purpose": "Define the Zod validation schema for blog post records fetched from Supabase.",
   "confidence": "verified",
-  "reviewed_hash": "30ddbe433ef9",
+  "reviewed_hash": "c3afbaa52ecc",
   "symbols": {
     "blogPostSchema": {
       "purpose": "Zod object schema for a blog post; fields cover identity (id, page_id, slug), content (title, content, excerpt, featured_image), authorship (author, tags, published, published_at), timestamps, and optional SEO overrides (seo_title, seo_description, focus_keyword).",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/blog.ts" language="ts" loc="22" blast_radius="medium" current_hash="30ddbe433ef9" review_status="verified">
+<file_context path="src/schemas/blog.ts" language="ts" loc="24" blast_radius="medium" current_hash="c3afbaa52ecc" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -60,6 +60,7 @@ Define the Zod validation schema for blog post records fetched from Supabase.
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 blogPostSchema is the source of truth for the BlogPost type inferred in src/types/index.ts; any field rename here is a DB migration (column rename in Supabase) plus a type update. The schema matches the Supabase `blog_posts` table columns exactly — do not add client-only fields here.
+`tags` is intentionally `.nullish()` (`string[] | null | undefined`): the public blog pages (Blog.tsx, BlogPost.tsx) cast raw Supabase rows to BlogPost[] WITHOUT running safeParse, so a legacy/imported row with a null or absent `tags` column reaches the components untyped. Keeping the type honestly nullable forces render sites to guard (`post.tags ?? []` in BlogPostCard/BlogPostContent/BlogPostEditor) and prevents a null-tags row from crashing an SSG route into the CSR shell. Do not tighten back to a bare `z.array(...)`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

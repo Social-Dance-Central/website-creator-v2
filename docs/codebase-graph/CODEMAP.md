@@ -237,12 +237,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/templates/
 
-- scaffold.ts — 1455 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, SERVER_JS, MAIN_TSX, +12 more
+- scaffold.ts — 1452 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, SERVER_JS, MAIN_TSX, +12 more
 
 ### server/worker/templates/__tests__/
 
 - export-route-parity.test.ts 🧪 — 74 LOC — (no exports)
-- scaffold.test.ts 🧪 — 664 LOC — (no exports)
+- scaffold.test.ts 🧪 — 698 LOC — (no exports)
 
 ### src/
 
@@ -485,7 +485,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/public/blog/__tests__/
 
-- BlogPostCard.test.tsx 🧪 — 242 LOC — (no exports)
+- BlogPostCard.test.tsx 🧪 — 255 LOC — (no exports)
 
 ### src/components/public/hero/
 
@@ -845,7 +845,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/schemas/
 
-- blog.ts — 22 LOC — blogPostSchema
+- blog.ts — 24 LOC — blogPostSchema
 - button.ts — 233 LOC — buttonStyleSchema, buttonActionTypeSchema, buttonAnimateSchema, ButtonStyle, ButtonActionType, ButtonAnimate, buttonConfigSchema, ButtonConfig, normalizeButtonStyle, normalizeActionType, +12 more
 - common.ts — 112 LOC — socialLinkSchema, footerLinkSchema, galleryImageSchema, downloadFileSchema, formFieldSchema, spamProtectionSchema, highlightItemSchema, faqItemSchema, attributeItemSchema, linkItemSchema, +5 more
 - index.ts — 7 LOC — * from ./common, * from ./section-content, * from ./section, * from ./page, * from ./blog, * from ./translation

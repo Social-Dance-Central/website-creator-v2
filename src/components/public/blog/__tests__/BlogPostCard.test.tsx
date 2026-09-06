@@ -87,6 +87,19 @@ describe("BlogPostCard — published site (not preview)", () => {
     expect(queryByText("tango")).toBeNull();
   });
 
+  it("does not crash when tags is null/absent (unvalidated Supabase row)", () => {
+    // Public blog pages cast raw rows to BlogPost[] without schema validation,
+    // so a legacy row with a null/missing tags column can reach the component.
+    const post = makePost({ tags: null as unknown as string[] });
+    expect(() =>
+      render(
+        <MemoryRouter>
+          <BlogPostCard post={post} formatDate={formatDate} />
+        </MemoryRouter>,
+      ),
+    ).not.toThrow();
+  });
+
   it("renders the formatted publish date", () => {
     const post = makePost({ published_at: "2026-06-15T00:00:00.000Z" });
     const { getByText } = render(
