@@ -67,9 +67,7 @@ Exports two class-name constants (panelHeadingClass, panelDivisionClass) so cons
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
-- <- src/components/editor/panels/FooterInfoEditor.tsx::FooterInfoEditor (calls, medium)
 - <- src/components/editor/EditorSidebar.tsx (imports, medium)
-- <- src/components/editor/panels/FooterInfoEditor.tsx (imports, medium)
 - <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

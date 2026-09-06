@@ -278,7 +278,7 @@ export function ThemesEditor({ page, storeApi }: ThemesEditorProps) {
       <div>
         <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">
           <Palette className="h-5 w-5" />
-          Theme Presets
+          Color Presets
         </h3>
         <p className="text-sm text-muted-foreground mb-4">
           Choose a preset to instantly apply a cohesive color scheme. Customize individual colors below.
