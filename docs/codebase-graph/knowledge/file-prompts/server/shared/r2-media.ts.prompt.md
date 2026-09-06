@@ -110,6 +110,8 @@ Reads env vars at module-load time into module-level consts; the lazy S3Client s
 <!-- AUTO:BEGIN depended_on_by -->
 - <- scripts/backfill-image-variants.ts::main (calls, medium)
 - <- scripts/migrate-media-prefixes.ts::main (calls, medium)
+- <- scripts/migrate-media-prefixes.ts::runDelete (calls, medium)
+- <- scripts/migrate-media-prefixes.ts::runMigrate (calls, medium)
 - <- server/web/routes/health.ts (calls, medium)
 - <- server/web/routes/media.ts (calls, medium)
 - <- server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants (calls, medium)

@@ -23,6 +23,12 @@ import {
   rewriteJsonValue,
   rewriteStringValue,
   variantDeletionKeys,
+  deletableOldKeys,
+  encodeDeleteKeysB64,
+  decodeDeleteKeysB64,
+  partitionKeysBySharing,
+  formatDeleteAfterRepublishBlock,
+  parseArgs,
 } from "../migrate-media-prefixes.ts";
 
 const BASE = "https://media.socialdancecentral.com";
@@ -347,5 +353,129 @@ describe("variantDeletionKeys", () => {
   it("returns just the original when there are no variants", () => {
     const oldKey = "uploads/logo.png";
     expect(variantDeletionKeys(oldKey, [oldKey])).toEqual([oldKey]);
+  });
+});
+
+describe("deletableOldKeys", () => {
+  it("selects exclusive (non-shared) migrated originals only", () => {
+    // `resolved` never contains missing-source keys (those are skipped before
+    // being pushed), so the only exclusion left to make here is `shared`.
+    const resolved = [
+      { oldKey: `pages/${FOREIGN}/exclusive-1.jpg`, shared: false },
+      { oldKey: `pages/${FOREIGN}/shared-1.jpg`, shared: true },
+      { oldKey: "uploads/exclusive-2.png", shared: false },
+      { oldKey: `pages/9999/shared-2.jpg`, shared: true },
+    ];
+    expect(deletableOldKeys(resolved)).toEqual([
+      `pages/${FOREIGN}/exclusive-1.jpg`,
+      "uploads/exclusive-2.png",
+    ]);
+  });
+
+  it("is empty when every migrated original is shared", () => {
+    const resolved = [
+      { oldKey: `pages/${FOREIGN}/a.jpg`, shared: true },
+      { oldKey: `pages/${FOREIGN}/b.jpg`, shared: true },
+    ];
+    expect(deletableOldKeys(resolved)).toEqual([]);
+  });
+});
+
+describe("delete-keys base64 round-trip", () => {
+  it("encodes and decodes a key list losslessly", () => {
+    const keys = [
+      `pages/${FOREIGN}/AFFICHE_academy.jpg`,
+      "uploads/logo.png",
+      `pages/9999/banner.jpg`,
+    ];
+    const b64 = encodeDeleteKeysB64(keys);
+    // Valid base64 (no raw JSON leaking through).
+    expect(b64).toMatch(/^[A-Za-z0-9+/]+=*$/);
+    expect(decodeDeleteKeysB64(b64)).toEqual(keys);
+  });
+
+  it("round-trips an empty list", () => {
+    expect(decodeDeleteKeysB64(encodeDeleteKeysB64([]))).toEqual([]);
+  });
+
+  it("rejects a payload that is not a JSON array of strings", () => {
+    const notArray = Buffer.from(JSON.stringify({ nope: 1 }), "utf8").toString("base64");
+    expect(() => decodeDeleteKeysB64(notArray)).toThrow(/array of strings/);
+    const mixed = Buffer.from(JSON.stringify(["ok", 42]), "utf8").toString("base64");
+    expect(() => decodeDeleteKeysB64(mixed)).toThrow(/array of strings/);
+  });
+
+  it("appears verbatim inside the DELETE-AFTER-REPUBLISH block", () => {
+    const keys = [`pages/${FOREIGN}/x.jpg`];
+    const block = formatDeleteAfterRepublishBlock(keys);
+    expect(block).toContain("=== DELETE-AFTER-REPUBLISH ===");
+    expect(block).toContain("=== END ===");
+    expect(block).toContain(`BASE64: ${encodeDeleteKeysB64(keys)}`);
+  });
+});
+
+describe("partitionKeysBySharing (deferred-delete safety re-check)", () => {
+  it("refuses to delete a key still referenced by any page", () => {
+    const live = `pages/${FOREIGN}/still-used.jpg`;
+    const gone = `pages/${FOREIGN}/orphan.jpg`;
+    // A fresh ALL-pages scan (nothing excluded). `live` appears in some page's
+    // blob — e.g. because the site was never actually re-published — so it must
+    // be KEPT, not deleted.
+    const pageBlobs = new Map<string, string>([
+      ["some-page", `${BASE}/${live}`],
+      ["another-page", "unrelated content"],
+    ]);
+    const { safe, kept } = partitionKeysBySharing([live, gone], pageBlobs);
+    expect(kept).toEqual([live]);
+    expect(safe).toEqual([gone]);
+  });
+
+  it("treats everything as safe when no page references any candidate", () => {
+    const keys = [`pages/${FOREIGN}/a.jpg`, `pages/${FOREIGN}/b.jpg`];
+    const pageBlobs = new Map<string, string>([["p1", "no media at all"]]);
+    const { safe, kept } = partitionKeysBySharing(keys, pageBlobs);
+    expect(safe).toEqual(keys);
+    expect(kept).toEqual([]);
+  });
+});
+
+describe("parseArgs", () => {
+  it("parses migrate mode with --page (dry-run default)", () => {
+    expect(parseArgs(["--page", TARGET])).toEqual({
+      mode: "migrate",
+      pageId: TARGET,
+      apply: false,
+      skipDelete: false,
+    });
+  });
+
+  it("parses --apply --skip-delete", () => {
+    expect(parseArgs(["--page", TARGET, "--apply", "--skip-delete"])).toEqual({
+      mode: "migrate",
+      pageId: TARGET,
+      apply: true,
+      skipDelete: true,
+    });
+  });
+
+  it("parses standalone delete mode without --page", () => {
+    const b64 = encodeDeleteKeysB64([`pages/${FOREIGN}/a.jpg`]);
+    expect(parseArgs(["--delete-keys-b64", b64, "--apply"])).toEqual({
+      mode: "delete",
+      keysB64: b64,
+      apply: true,
+    });
+  });
+
+  it("accepts --page=<id> and --delete-keys-b64=<b64> forms", () => {
+    expect(parseArgs([`--page=${TARGET}`])).toMatchObject({ mode: "migrate", pageId: TARGET });
+    expect(parseArgs(["--delete-keys-b64=abc"])).toMatchObject({
+      mode: "delete",
+      keysB64: "abc",
+    });
+  });
+
+  it("returns null when neither --page nor --delete-keys-b64 is given", () => {
+    expect(parseArgs(["--apply"])).toBeNull();
   });
 });
