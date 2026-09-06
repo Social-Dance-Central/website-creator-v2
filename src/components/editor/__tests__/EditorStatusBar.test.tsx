@@ -75,13 +75,13 @@ describe("EditorStatusBar", () => {
 
     it("applies the success token for clean status", () => {
       render(<EditorStatusBar saveStatus="clean" lastSavedAt={null} />);
-      const dot = document.querySelector(".bg-chrome-success");
+      const dot = document.querySelector(".bg-chrome-confirm");
       expect(dot).toBeInTheDocument();
     });
 
     it("applies the warning token for dirty status", () => {
       render(<EditorStatusBar saveStatus="dirty" lastSavedAt={null} />);
-      const dot = document.querySelector(".bg-chrome-warning");
+      const dot = document.querySelector(".bg-chrome-warn");
       expect(dot).toBeInTheDocument();
     });
   });

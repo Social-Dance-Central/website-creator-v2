@@ -31,8 +31,8 @@ const INDENT_PX = 18;
 
 const badgeTone: Record<BadgeTone, string> = {
   neutral: "bg-chrome-surface-3 text-chrome-ink-2",
-  success: "bg-chrome-success-bg text-chrome-success",
-  warning: "bg-chrome-warning-bg text-chrome-warning",
+  success: "bg-chrome-confirm-bg text-chrome-confirm",
+  warning: "bg-chrome-warn-bg text-chrome-warn",
   danger: "bg-chrome-danger-bg text-chrome-danger",
   accent: "bg-chrome-accent-bg text-chrome-accent-ink",
 };
@@ -129,7 +129,7 @@ export const ObjectRow = forwardRef<HTMLDivElement, ObjectRowProps>(function Obj
           ? "border-chrome-accent ring-3 ring-chrome-accent/15"
           : "border-transparent hover:bg-chrome-surface-3",
         relationship === "child" && "border-l-[3px] border-l-chrome-accent/50",
-        relationship === "hidden-url" && "border-l-[3px] border-l-chrome-warning",
+        relationship === "hidden-url" && "border-l-[3px] border-l-chrome-warn",
         className,
       )}
     >

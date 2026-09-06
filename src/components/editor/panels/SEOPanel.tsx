@@ -171,8 +171,8 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
         </div>
 
         {!canonicalValid && (
-          <div className="flex items-start gap-2 rounded-chrome-sm border border-chrome-warning bg-chrome-warning-bg p-3 text-[11px] text-chrome-warning">
-            <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-chrome-warning" />
+          <div className="flex items-start gap-2 rounded-chrome-sm border border-chrome-warn bg-chrome-warn-bg p-3 text-[11px] text-chrome-warn">
+            <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-chrome-warn" />
             <div>
               Canonical URL is recommended for sitemap and search-engine discovery.
               <span className="block text-[10.5px] mt-1 opacity-80">Example: https://yourdomain.com</span>

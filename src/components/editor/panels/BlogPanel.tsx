@@ -215,7 +215,7 @@ function BlogPostDetail({
             className={cn(
               "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold",
               form.published
-                ? "bg-chrome-success-bg text-chrome-success"
+                ? "bg-chrome-confirm-bg text-chrome-confirm"
                 : "bg-chrome-surface-3 text-chrome-ink-2",
             )}
           >

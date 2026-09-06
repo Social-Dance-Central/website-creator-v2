@@ -74,12 +74,14 @@
   --color-chrome-secondary: var(--chrome-secondary, var(--secondary));
   --color-chrome-secondary-ink: var(--chrome-secondary-ink, var(--secondary-foreground));
   --color-chrome-secondary-hover: var(--chrome-secondary-hover, var(--secondary));
-  --color-chrome-success: var(--chrome-success, var(--primary));
-  --color-chrome-success-bg: var(--chrome-success-bg, var(--muted));
-  --color-chrome-warning: var(--chrome-warning, var(--foreground));
-  --color-chrome-warning-bg: var(--chrome-warning-bg, var(--muted));
+  --color-chrome-confirm: var(--chrome-confirm, var(--primary));
+  --color-chrome-confirm-bg: var(--chrome-confirm-bg, var(--muted));
+  --color-chrome-warn: var(--chrome-warn, var(--foreground));
+  --color-chrome-warn-bg: var(--chrome-warn-bg, var(--muted));
   --color-chrome-danger: var(--chrome-danger, var(--destructive));
   --color-chrome-danger-bg: var(--chrome-danger-bg, var(--destructive));
+  --color-chrome-danger-ink: var(--chrome-danger-ink, var(--destructive));
+  --color-chrome-raise-highlight: var(--chrome-raise-highlight, transparent);
   --color-chrome-ring: var(--chrome-ring, var(--ring));
   --radius-chrome: var(--chrome-radius, var(--radius-md));
   --radius-chrome-lg: var(--chrome-radius-lg, var(--radius-lg));

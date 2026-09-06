@@ -58,8 +58,8 @@ export interface PanelGroupProps {
 
 const badgeTone: Record<BadgeTone, string> = {
   neutral: "bg-chrome-surface-3 text-chrome-ink-2",
-  success: "bg-chrome-success-bg text-chrome-success",
-  warning: "bg-chrome-warning-bg text-chrome-warning",
+  success: "bg-chrome-confirm-bg text-chrome-confirm",
+  warning: "bg-chrome-warn-bg text-chrome-warn",
   danger: "bg-chrome-danger-bg text-chrome-danger",
   accent: "bg-chrome-accent-bg text-chrome-accent-ink",
 };

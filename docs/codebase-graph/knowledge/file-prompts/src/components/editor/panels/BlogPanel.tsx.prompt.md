@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/BlogPanel.tsx",
   "purpose": "Renders the Blog tab panel listing all posts for a page with create, publish/unpublish, and delete actions, delegating to BlogPostEditor for editing.",
   "confidence": "verified",
-  "reviewed_hash": "933ec9d5fe90",
+  "reviewed_hash": "79c25480c2b9",
   "symbols": {
     "BlogPanel": {
       "purpose": "Tab panel component that fetches, lists, and manages blog posts for a given pageId, mounting BlogPostEditor inline for create/edit flows.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/BlogPanel.tsx" language="tsx" loc="540" blast_radius="medium" current_hash="933ec9d5fe90" review_status="verified">
+<file_context path="src/components/editor/panels/BlogPanel.tsx" language="tsx" loc="540" blast_radius="medium" current_hash="79c25480c2b9" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

@@ -28,8 +28,8 @@ export function EditorStatusBar({ saveStatus, lastSavedAt }: EditorStatusBarProp
     saveStatus === "error"
       ? "bg-chrome-danger"
       : saveStatus === "clean"
-        ? "bg-chrome-success"
-        : "bg-chrome-warning";
+        ? "bg-chrome-confirm"
+        : "bg-chrome-warn";
 
   const statusText =
     saveStatus === "saving"

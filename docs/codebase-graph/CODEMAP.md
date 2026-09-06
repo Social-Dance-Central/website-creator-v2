@@ -237,7 +237,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/services/__tests__/
 
-- chrome-export-safety.test.ts 🧪 — 104 LOC — (no exports)
+- chrome-export-safety.test.ts 🧪 — 109 LOC — (no exports)
 - export-import-resolution.test.ts 🧪 — 187 LOC — (no exports)
 - file-collector.test.ts 🧪 — 440 LOC — (no exports)
 - github-push.test.ts 🧪 — 1243 LOC — (no exports)
