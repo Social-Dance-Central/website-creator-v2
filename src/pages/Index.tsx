@@ -69,6 +69,8 @@ const Index = () => {
           <img
             src="/branding/sdc-symbol.png"
             alt="SDC"
+            width={238}
+            height={256}
             className="h-8 w-auto"
           />
           <span className="text-white font-heading font-semibold text-lg">
@@ -82,6 +84,8 @@ const Index = () => {
           <img
             src="/branding/sdc-symbol.png"
             alt="SDC Symbol"
+            width={238}
+            height={256}
             className="h-20 w-auto mx-auto"
           />
         </div>

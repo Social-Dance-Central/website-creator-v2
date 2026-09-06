@@ -81,9 +81,11 @@ Build responsive src/srcSet for media-CDN images. Default path serves PRECOMPUTE
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/CdnPicture.tsx::CdnPicture (calls, medium)
 - <- src/components/public/hero/HeroBackground.tsx::HeroBackground (calls, medium)
+- <- src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
 - <- src/components/public/CdnPicture.tsx (imports, medium)
 - <- src/components/public/hero/HeroBackground.tsx (imports, medium)
+- <- src/components/public/hero/HeroSection.tsx (imports, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
