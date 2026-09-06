@@ -46,7 +46,10 @@ The shared list-level row for editor objects (pages, sections, blog posts) — g
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/PagesPanel.tsx::SortablePageRow (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx::SortableSectionRow (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -11,6 +11,10 @@ import {
   assignedSectionsSummary,
   pageSettingsSummary,
   advancedSeoSummary,
+  sectionTypeSummary,
+  sectionContentSummary,
+  titleStyleSummary,
+  cardBackgroundSummary,
 } from "../panel-summaries";
 
 function makePage(overrides: Partial<Page> = {}): Page {
@@ -128,6 +132,88 @@ describe("panel-summaries", () => {
     it("maps the enable flag to On/Off", () => {
       expect(advancedSeoSummary(true)).toBe("On");
       expect(advancedSeoSummary(false)).toBe("Off");
+    });
+  });
+
+  describe("sectionTypeSummary", () => {
+    function makeSection(overrides: Partial<Section> = {}): Section {
+      return { id: "s1", type: "about", layout: "card", content: {}, ...overrides } as Section;
+    }
+
+    it("combines the type label and layout label", () => {
+      expect(
+        sectionTypeSummary(makeSection({ type: "gallery", layout: "card-half" })),
+      ).toBe("Gallery · 2 Cards");
+    });
+
+    it("falls back to just the type label for an unknown layout", () => {
+      expect(
+        sectionTypeSummary(makeSection({ type: "about", layout: "mystery" as Section["layout"] })),
+      ).toBe("About");
+    });
+  });
+
+  describe("sectionContentSummary", () => {
+    function makeSection(content: Record<string, unknown>, type = "gallery"): Section {
+      return { id: "s1", type, layout: "card", content } as Section;
+    }
+
+    it("counts the first populated collection in content", () => {
+      expect(sectionContentSummary(makeSection({ images: [1, 2, 3, 4, 5, 6] }))).toBe(
+        "6 images",
+      );
+    });
+
+    it("humanises underscored collection keys", () => {
+      expect(
+        sectionContentSummary(makeSection({ pricing_tiers: [1, 2, 3] }, "pricing")),
+      ).toBe("3 pricing tiers");
+    });
+
+    it("falls back to the type label when there is no collection", () => {
+      expect(sectionContentSummary(makeSection({ text: "hi" }, "about"))).toBe("About");
+    });
+
+    it("ignores empty arrays and falls back to the type label", () => {
+      expect(sectionContentSummary(makeSection({ images: [] }, "gallery"))).toBe("Gallery");
+    });
+  });
+
+  describe("titleStyleSummary", () => {
+    function makeSection(overrides: Partial<Section> = {}): Section {
+      return { id: "s1", type: "about", layout: "card", content: {}, ...overrides } as Section;
+    }
+
+    it("defaults to H2 · left", () => {
+      expect(titleStyleSummary(makeSection())).toBe("H2 · left");
+    });
+
+    it("uppercases the heading level and echoes the alignment", () => {
+      expect(
+        titleStyleSummary(makeSection({ title_heading_level: "h1", title_alignment: "center" })),
+      ).toBe("H1 · center");
+    });
+  });
+
+  describe("cardBackgroundSummary", () => {
+    function makeSection(overrides: Partial<Section> = {}): Section {
+      return { id: "s1", type: "about", layout: "card", content: {}, ...overrides } as Section;
+    }
+
+    it("returns Default when unset or explicitly default", () => {
+      expect(cardBackgroundSummary(makeSection())).toBe("Default");
+      expect(cardBackgroundSummary(makeSection({ card_background_type: "default" }))).toBe(
+        "Default",
+      );
+    });
+
+    it("capitalises a set background type", () => {
+      expect(cardBackgroundSummary(makeSection({ card_background_type: "gradient" }))).toBe(
+        "Gradient",
+      );
+      expect(cardBackgroundSummary(makeSection({ card_background_type: "image" }))).toBe(
+        "Image",
+      );
     });
   });
 });

@@ -48,7 +48,9 @@ Wraps a set of <PanelGroup>s into the editor's one-open-at-a-time disclosure lis
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

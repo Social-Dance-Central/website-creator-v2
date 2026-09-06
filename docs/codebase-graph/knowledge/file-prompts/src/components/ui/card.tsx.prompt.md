@@ -86,8 +86,6 @@ Provide a plain-div card component set with size variant (default/sm), shadow-ca
 - <- src/components/editor/section-editors/FormEditor.tsx::SortableField (calls, medium)
 - <- src/components/editor/section-editors/PricingEditor.tsx::PricingEditor (calls, medium)
 - <- src/components/editor/section-editors/TestimonialsEditor.tsx::TestimonialsEditor (calls, medium)
-- <- src/components/editor/shared/CardBackgroundEditor.tsx::CardBackgroundEditor (calls, medium)
-- <- src/components/editor/shared/SectionBackgroundEditor.tsx::SectionBackgroundEditor (calls, medium)
 - <- src/components/public/blog/BlogPostCard.tsx::BlogPostCard (calls, medium)
 - <- src/components/public/blog/BlogPostCard.tsx::BlogPostListCard (calls, medium)
 - <- src/components/public/sections/BlogSection.tsx::BlogCard (calls, medium)

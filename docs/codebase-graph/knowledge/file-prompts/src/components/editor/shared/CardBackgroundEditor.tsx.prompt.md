@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/CardBackgroundEditor.tsx",
   "purpose": "Editor for a section's card-box background (solid/gradient/image/video/transparent/theme), writing the section `card_*` field set independently of the section/line background.",
   "confidence": "verified",
-  "reviewed_hash": "2cf0c1f2cbbb",
+  "reviewed_hash": "5c7eafa808fd",
   "symbols": {
     "CardBackgroundEditor": {
       "purpose": "Renders a card-background type Select plus the matching color/gradient/image/video controls, emitting card_background_* updates via onChange.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/CardBackgroundEditor.tsx" language="tsx" loc="216" blast_radius="medium" current_hash="2cf0c1f2cbbb" review_status="verified">
+<file_context path="src/components/editor/shared/CardBackgroundEditor.tsx" language="tsx" loc="224" blast_radius="medium" current_hash="5c7eafa808fd" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -37,7 +37,7 @@ background" accordion for `card` and card-grid layouts (hidden for full-width).
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] CardBackgroundEditor (line 42, exported) — Renders a card-background type Select plus the matching color/gradient/image/video controls, emitting card_background_* updates via onChange. [verified]
+- [fn] CardBackgroundEditor (line 48, exported) — Renders a card-background type Select plus the matching color/gradient/image/video controls, emitting card_background_* updates via onChange. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -46,7 +46,6 @@ background" accordion for `card` and card-grid layouts (hidden for full-width).
 - -> src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
 - -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
 - -> src/components/editor/shared/VideoUpload.tsx::VideoUpload (calls, medium)
-- -> src/components/ui/card.tsx::Card (calls, medium)
 - -> src/components/ui/label.tsx::Label (calls, medium)
 - -> src/components/ui/select.tsx (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)

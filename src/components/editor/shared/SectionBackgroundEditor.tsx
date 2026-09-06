@@ -49,6 +49,12 @@ interface SectionBackgroundEditorProps {
   pageBackgroundColor?: string;
   /** Used for unique DividerSelector radio ids. Defaults to "section" if omitted. */
   sectionId?: string | number;
+  /**
+   * Render flat (no bordered card wrapper, no "Background" heading) for hosts that
+   * already provide their own titled container — e.g. the editor sidebar's
+   * <PanelGroup>. Default false preserves the standalone card + heading.
+   */
+  hideHeading?: boolean;
   onChange: (updates: Record<string, unknown>) => void;
 }
 
@@ -68,11 +74,13 @@ export function SectionBackgroundEditor({
   dividerIntensity = "normal",
   pageBackgroundColor,
   sectionId = "section",
+  hideHeading = false,
   onChange,
 }: SectionBackgroundEditorProps) {
+  const Wrapper = hideHeading ? "div" : Card;
   return (
-    <Card className="p-4 space-y-4 bg-muted/50">
-      <h4 className="font-semibold text-sm">Background</h4>
+    <Wrapper className={hideHeading ? "space-y-4" : "p-4 space-y-4 bg-muted/50"}>
+      {!hideHeading && <h4 className="font-semibold text-sm">Background</h4>}
 
       <div className="space-y-2">
         <Label htmlFor="bg-type">Background Type</Label>
@@ -234,6 +242,6 @@ export function SectionBackgroundEditor({
           sectionId={sectionId}
         />
       </div>
-    </Card>
+    </Wrapper>
   );
 }

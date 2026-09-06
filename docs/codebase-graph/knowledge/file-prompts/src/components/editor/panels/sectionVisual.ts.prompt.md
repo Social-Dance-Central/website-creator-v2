@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sectionVisual.ts" language="ts" loc="39" blast_radius="medium" current_hash="d4642f115541" review_status="verified">
+<file_context path="src/components/editor/panels/sectionVisual.ts" language="ts" loc="39" blast_radius="low" current_hash="d4642f115541" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -40,8 +40,7 @@ Maps a section type to its category and the category's tinted tile colours (back
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/SectionsPanel.tsx::SectionTile (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
+(none detected)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

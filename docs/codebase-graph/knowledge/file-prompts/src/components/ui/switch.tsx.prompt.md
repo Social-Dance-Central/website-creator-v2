@@ -53,7 +53,6 @@ Wrap @base-ui/react Switch primitive with project Tailwind tokens and a sm/defau
 - <- src/components/editor/panels/LanguageSwitcherAppearance.tsx::LanguageSwitcherAppearance (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::SectionRow (calls, medium)
 - <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
 - <- src/components/editor/panels/SettingsPanel.tsx::SettingsPanel (calls, medium)
 - <- src/components/editor/section-editors/BlogSectionEditor.tsx::BlogSectionEditor (calls, medium)

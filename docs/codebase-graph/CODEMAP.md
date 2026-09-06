@@ -305,7 +305,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageSwitcherAppearance.tsx — 190 LOC — LanguageSwitcherAppearance
 - MediaMigrationSection.tsx — 279 LOC — MediaMigrationSection
 - PagesPanel.tsx — 954 LOC — PagesPanel
-- SectionsPanel.tsx — 1349 LOC — SectionsPanel
+- SectionsPanel.tsx — 1279 LOC — SectionsPanel
 - sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
 - sectionVisual.ts — 39 LOC — getSectionCategory, TileStyle, getCategoryTileStyle
 - SEOPanel.tsx — 302 LOC — SEOPanel
@@ -338,7 +338,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageSwitcherAppearance.test.tsx 🧪 — 184 LOC — (no exports)
 - LinkEditors.a11y.test.tsx 🧪 — 69 LOC — (no exports)
 - MediaMigrationSection.test.tsx 🧪 — 330 LOC — (no exports)
-- SectionsPanel.test.tsx 🧪 — 250 LOC — (no exports)
+- SectionsPanel.test.tsx 🧪 — 264 LOC — (no exports)
 - SEOPanel.coverage.test.tsx 🧪 — 241 LOC — (no exports)
 - SEOPanel.test.tsx 🧪 — 196 LOC — (no exports)
 - SocialLinksEditor.test.tsx 🧪 — 157 LOC — (no exports)
@@ -415,7 +415,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/components/editor/shared/
 
 - ButtonConfigEditor.tsx — 163 LOC — ButtonStyleField, ButtonConfigEditor
-- CardBackgroundEditor.tsx — 216 LOC — CardBackgroundEditor
+- CardBackgroundEditor.tsx — 224 LOC — CardBackgroundEditor
 - ColorField.tsx — 143 LOC — ColorField
 - ColorPickerPopover.tsx — 114 LOC — ColorPickerPopover
 - DividerSelector.tsx — 299 LOC — DividerSelector
@@ -429,7 +429,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PanelList.tsx — 192 LOC — PanelListProps, PanelList
 - PanelSection.tsx — 134 LOC — panelHeadingClass, PanelDivisionHeading, panelDivisionClass, CollapsibleDivision, PanelSection, EmptyState
 - RichTextEditor.tsx — 503 LOC — RichTextEditor
-- SectionBackgroundEditor.tsx — 240 LOC — SectionBackgroundEditor
+- SectionBackgroundEditor.tsx — 248 LOC — SectionBackgroundEditor
 - VideoUpload.tsx — 115 LOC — VideoUpload
 
 ### src/components/editor/shared/__tests__/
@@ -734,7 +734,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - meta-pixel.ts — 115 LOC — getMetaPixelId, isMetaPixelConfigured, getMetaPixel, applyMetaPixelConsent, trackMetaPixelEvent
 - page-nodes.ts — 257 LOC — sectionOwnsPageUrl, MAIN_PAGE_ID, PageNodeKind, isPageNodeSection, pageNodeKind, getParentCandidates, getHiddenParentCandidates, newPageNodeOverrides, assignToMainPatch, assignToPageNodePatch, +5 more
 - sanitize.ts — 79 LOC — sanitizeStrict, sanitizePermissive, sanitizeEmbed
-- section-layout-matrix.ts — 197 LOC — CARD_GRID_COLUMNS, getCardGridColumns, isCardGridLayout, getCardSpan, supportsCardSpan, ALLOWED_LAYOUTS, isSpacerSection, getLineSectionIds, ALL_LAYOUTS, isLayoutAllowed, +2 more
+- section-layout-matrix.ts — 211 LOC — CARD_GRID_COLUMNS, LAYOUT_LABELS, getCardGridColumns, isCardGridLayout, getCardSpan, supportsCardSpan, ALLOWED_LAYOUTS, isSpacerSection, getLineSectionIds, ALL_LAYOUTS, +3 more
 - section-transfer.ts — 190 LOC — SectionExportPayload, exportSectionsToJson, remapReferences, remapReferencesWithIdMap, parseSectionsFromJson, finalizeSections, finalizeSectionsWithIdMap
 - site-name.ts — 18 LOC — defaultSiteTitleFromEmail
 - slug.ts — 18 LOC — RESERVED_SLUGS, isReservedSlug, generateSlug
@@ -767,11 +767,11 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/lib/editor/
 
-- panel-summaries.ts — 124 LOC — COLOUR_FIELDS, COLOUR_FIELD_COUNT, colourSummary, typographySummary, presetSummary, githubSummary, consentDependentSummary, assignedSectionsSummary, onOffSummary, pageSettingsSummary, +1 more
+- panel-summaries.ts — 168 LOC — COLOUR_FIELDS, COLOUR_FIELD_COUNT, colourSummary, typographySummary, presetSummary, githubSummary, consentDependentSummary, assignedSectionsSummary, onOffSummary, pageSettingsSummary, +5 more
 
 ### src/lib/editor/__tests__/
 
-- panel-summaries.test.ts 🧪 — 134 LOC — (no exports)
+- panel-summaries.test.ts 🧪 — 220 LOC — (no exports)
 
 ### src/lib/media/
 

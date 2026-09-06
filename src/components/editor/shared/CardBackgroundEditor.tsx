@@ -36,6 +36,12 @@ interface CardBackgroundEditorProps {
   /** Transparent card: hide the border + shadow/glow effect. */
   hideBorder?: boolean;
   pageId?: string;
+  /**
+   * Render flat (no bordered card wrapper, no "Card background" heading) for hosts
+   * that already provide their own titled container — e.g. the editor sidebar's
+   * <PanelGroup>. Default false preserves the standalone card + heading.
+   */
+  hideHeading?: boolean;
   onChange: (updates: Record<string, unknown>) => void;
 }
 
@@ -51,11 +57,13 @@ export function CardBackgroundEditor({
   overlayOpacity = 50,
   hideBorder = false,
   pageId,
+  hideHeading = false,
   onChange,
 }: CardBackgroundEditorProps) {
+  const Wrapper = hideHeading ? "div" : Card;
   return (
-    <Card className="p-4 space-y-4 bg-muted/50">
-      <h4 className="font-semibold text-sm">Card background</h4>
+    <Wrapper className={hideHeading ? "space-y-4" : "p-4 space-y-4 bg-muted/50"}>
+      {!hideHeading && <h4 className="font-semibold text-sm">Card background</h4>}
 
       <div className="space-y-2">
         <Label htmlFor="card-bg-type">Card background</Label>
@@ -210,6 +218,6 @@ export function CardBackgroundEditor({
           onCheckedChange={(v) => { onChange({ card_hide_border: v }); }}
         />
       </div>
-    </Card>
+    </Wrapper>
   );
 }

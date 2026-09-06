@@ -11,6 +11,8 @@
 import type { Page, Section } from "@/types";
 import { THEME_PRESETS } from "@/components/editor/panels/ThemesEditor";
 import { pageNodeKind, type PageNodeKind } from "@/lib/page-nodes";
+import { getSectionTypeLabel } from "@/components/editor/panels/sectionTypeIcon";
+import { LAYOUT_LABELS } from "@/lib/section-layout-matrix";
 
 /**
  * The 21 ColorField entries shown in the Colours group, grouped exactly as
@@ -120,4 +122,46 @@ export function pageSettingsSummary(node: Section): string {
 /** Per-page Advanced SEO on/off state. */
 export function advancedSeoSummary(enabled: boolean): string {
   return enabled ? "On" : "Off";
+}
+
+/**
+ * Type + layout summary for a content section, e.g. "Gallery · 2 Cards".
+ * Falls back to just the type label when the layout is unknown.
+ */
+export function sectionTypeSummary(section: Section): string {
+  const typeLabel = getSectionTypeLabel(section.type);
+  const layoutLabel = LAYOUT_LABELS[section.layout];
+  return layoutLabel ? `${typeLabel} · ${layoutLabel}` : typeLabel;
+}
+
+/**
+ * Collapsed-state summary for a section's Content group. Reports the first
+ * populated collection in the section's `content` bag (e.g. "6 images",
+ * "3 cards"), falling back to the section's type label when there's no array to
+ * count. Pure: derived only from `section.content`, never stored.
+ */
+export function sectionContentSummary(section: Section): string {
+  const content = section.content as Record<string, unknown> | null | undefined;
+  if (content && typeof content === "object") {
+    for (const [key, value] of Object.entries(content)) {
+      if (Array.isArray(value) && value.length > 0) {
+        return `${value.length.toString()} ${key.replace(/_/g, " ")}`;
+      }
+    }
+  }
+  return getSectionTypeLabel(section.type);
+}
+
+/** Heading level + alignment, e.g. "H2 · left". */
+export function titleStyleSummary(section: Section): string {
+  const level = (section.title_heading_level ?? "h2").toUpperCase();
+  const alignment = section.title_alignment ?? "left";
+  return `${level} · ${alignment}`;
+}
+
+/** Card background kind, capitalised, e.g. "Default" / "Gradient" / "Image". */
+export function cardBackgroundSummary(section: Section): string {
+  const type = section.card_background_type;
+  if (!type || type === "default") return "Default";
+  return type.charAt(0).toUpperCase() + type.slice(1);
 }

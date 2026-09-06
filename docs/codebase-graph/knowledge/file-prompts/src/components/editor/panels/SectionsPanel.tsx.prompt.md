@@ -6,14 +6,14 @@
   "path": "src/components/editor/panels/SectionsPanel.tsx",
   "purpose": "Render the editor's Sections tab: drag-and-drop sortable section list with per-section inline editor, visibility toggle, type/layout selectors, Import JSON, and Export JSON.",
   "confidence": "verified",
-  "reviewed_hash": "1cecf99b94ae",
+  "reviewed_hash": "0b51db8c40db",
   "symbols": {
     "SectionsPanel": {
       "purpose": "Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list.",
       "confidence": "verified"
     },
-    "SortableSectionCard": {
-      "purpose": "Inner sortable card rendering one section's controls (label, type, layout, background, content editor, navigation badge, up/down arrows).",
+    "SortableSectionRow": {
+      "purpose": "Wrapper hosting one row's useSortable hook and rendering the shared ObjectRow (icon, label, meta, OFF badge, kebab).",
       "confidence": "verified"
     }
   },
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" loc="1349" blast_radius="medium" current_hash="1cecf99b94ae" review_status="verified">
+<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" loc="1279" blast_radius="medium" current_hash="0b51db8c40db" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -36,19 +36,16 @@ Known god-file (improvement-plan C1). SortableSectionCard is the inner workhorse
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SectionTile (line 148) — (purpose not filled) [heuristic]
-- [fn] SectionRow (line 170) — (purpose not filled) [heuristic]
-- [fn] MenuItem (line 278) — (purpose not filled) [heuristic]
-- [fn] moveTo (line 304) — (purpose not filled) [heuristic]
-- [fn] DetailView (line 326) — (purpose not filled) [heuristic]
-- [fn] AccordionCard (line 857) — (purpose not filled) [heuristic]
-- [fn] FieldLabel (line 889) — (purpose not filled) [heuristic]
-- [fn] Segmented (line 893) — (purpose not filled) [heuristic]
-- [fn] navSummary (line 926) — (purpose not filled) [heuristic]
-- [fn] NavigationAssign (line 936) — (purpose not filled) [heuristic]
-- [fn] buildGroups (line 1023) — (purpose not filled) [heuristic]
-- [fn] sectionPageSlug (line 1052) — (purpose not filled) [heuristic]
-- [fn] SectionsPanel (line 1066, exported) — Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list. [verified]
+- [fn] SortableSectionRow (line 154) — Wrapper hosting one row's useSortable hook and rendering the shared ObjectRow (icon, label, meta, OFF badge, kebab). [verified]
+- [fn] moveTo (line 238) — (purpose not filled) [heuristic]
+- [fn] moveByOne (line 250) — (purpose not filled) [heuristic]
+- [fn] DetailView (line 273) — (purpose not filled) [heuristic]
+- [fn] Segmented (line 804) — (purpose not filled) [heuristic]
+- [fn] navSummary (line 839) — (purpose not filled) [heuristic]
+- [fn] NavigationAssign (line 849) — (purpose not filled) [heuristic]
+- [fn] buildGroups (line 938) — (purpose not filled) [heuristic]
+- [fn] sectionPageSlug (line 967) — (purpose not filled) [heuristic]
+- [fn] SectionsPanel (line 981, exported) — Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -57,11 +54,14 @@ Known god-file (improvement-plan C1). SortableSectionCard is the inner workhorse
 - -> src/components/editor/AddSectionDialog.tsx::AddSectionDialog (calls, medium)
 - -> src/components/editor/panels/sectionTypeIcon.ts::getSectionTypeIcon (calls, medium)
 - -> src/components/editor/panels/sectionTypeIcon.ts::getSectionTypeLabel (calls, medium)
-- -> src/components/editor/panels/sectionVisual.ts::getCategoryTileStyle (calls, medium)
-- -> src/components/editor/panels/sectionVisual.ts::getSectionCategory (calls, medium)
 - -> src/components/editor/section-editors/SectionEditorRegistry.tsx::SectionEditorRegistry (calls, medium)
 - -> src/components/editor/shared/CardBackgroundEditor.tsx::CardBackgroundEditor (calls, medium)
 - -> src/components/editor/shared/ColorPickerPopover.tsx::ColorPickerPopover (calls, medium)
+- -> src/components/editor/shared/ObjectRow.tsx (calls, medium)
+- -> src/components/editor/shared/ObjectRow.tsx::ObjectRowMenuItem (calls, medium)
+- -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
+- -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
+- -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
 - -> src/components/editor/shared/SectionBackgroundEditor.tsx::SectionBackgroundEditor (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialog (calls, medium)
@@ -89,12 +89,9 @@ Known god-file (improvement-plan C1). SortableSectionCard is the inner workhorse
 - -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
 - -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
 - -> src/lib/colors.ts::hslToHex (calls, medium)
-- -> src/lib/page-nodes.ts::assignToPageNodePatch (calls, medium)
-- -> src/lib/page-nodes.ts::getSectionAssignment (calls, medium)
-- -> src/lib/page-nodes.ts::groupContentByPage (calls, medium)
-- -> src/lib/page-nodes.ts::isPageNodeSection (calls, medium)
-- -> src/lib/page-nodes.ts::pageNodeKind (calls, medium)
-- …and 37 more — query the graph parts for the full list
+- -> src/lib/editor/panel-summaries.ts::cardBackgroundSummary (calls, medium)
+- -> src/lib/editor/panel-summaries.ts::sectionContentSummary (calls, medium)
+- …and 47 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -120,8 +117,9 @@ Known god-file (improvement-plan C1). SortableSectionCard is the inner workhorse
 - `section.label` is the editable heading shown in the card title Input — it is NOT `section.content.title`; callers of Import JSON must populate `label` not `content.title` for the panel header to reflect the section name.
 - Non-default language content writes ONLY to `page.translations` (via `updateSectionTranslation`); it never touches `section.content` so the default language content is always preserved.
 - Background fields (background_type, background_color, gradient_start, etc.) live on the section root, NOT in `section.content`; `handleBackgroundChange` calls `updateSection` (root write), `handleContentChange` calls `updateSectionContent` (content write) — mixing these up is a silent no-op bug.
-- Page-filter select values are namespaced with the `page:` prefix (PAGE_FILTER_PREFIX constant) so a user page slug of "all" or "main" can never collide with the built-in filter sentinels.
-- DnD `handleDragEnd` reorders against the FULL section list (`storeApi.getState().page.sections`), not the filtered visible list, to preserve the global order when a filter is active.
+- Disclosure uses the shared `PanelGroup`/`PanelList`/`ObjectRow` primitives (no local `AccordionCard`/`SectionTile` any more). List rows are `ObjectRow` hosted by a `SortableSectionRow` wrapper owning the per-row `useSortable`; the detail view is a `PanelList scope="sections-detail"` of flat groups (Content default-open, or Type & layout when the section is empty). Import/Export live in the header-actions kebab; per-row Duplicate/Hide/Delete live in the row kebab. `SectionBackgroundEditor`/`CardBackgroundEditor` accept `hideHeading` so they render flat inside a group.
+- Navigation group hosts `NavigationAssign` (the real page-assignment control calling the `assignSectionToPage` store action) — NOT `NavigationModeSelector`.
+- DnD `handleDragEnd` reorders against the FULL section list (`storeApi.getState().page.sections`), not the filtered visible list, to preserve the global order.
 - Up/down arrows operate on `visibleSectionIds` (filtered list), so move targets are relative to what is currently shown, not global neighbours.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

@@ -21,6 +21,20 @@ export const CARD_GRID_COLUMNS = {
   "card-quarter": 4,
 } as const satisfies Partial<Record<SectionLayout, number>>;
 
+/**
+ * Human-readable labels for each layout value, used by the Sections panel's list
+ * meta line and the collapsed Type & layout summary. Kept here (a leaf module) so
+ * both SectionsPanel and the pure panel-summaries builders can import it without a
+ * component ↔ lib import cycle.
+ */
+export const LAYOUT_LABELS: Record<string, string> = {
+  card: "Card",
+  "card-half": "2 Cards",
+  "card-third": "3 Cards",
+  "card-quarter": "4 Cards",
+  "full-width": "Full width",
+};
+
 /** Returns the cards-per-row for a card-grid layout, or undefined if not one. */
 export function getCardGridColumns(layout: string): number | undefined {
   return CARD_GRID_COLUMNS[layout as keyof typeof CARD_GRID_COLUMNS];
