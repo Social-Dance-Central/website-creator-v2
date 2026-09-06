@@ -73,14 +73,16 @@ function encodeWebp(body: Buffer, targetWidth: number, origWidth: number, qualit
 }
 
 /**
- * Encode `body` to an AVIF variant. `effort: 4` is the practical ceiling for a
- * full-library backfill (AVIF is ~3× the CPU of WebP); lower it if the queue
- * drains slowly.
+ * Encode `body` to an AVIF variant. `effort` is the backfill-throughput knob
+ * (AVIF is ~3× the CPU of WebP): higher = smaller files but much slower. `3`
+ * roughly halves encode time vs sharp's default 4 while barely moving perceptual
+ * quality (effort mainly trades file size, not fidelity) — chosen so a
+ * full-library backfill drains in a reasonable time.
  */
 function encodeAvif(body: Buffer, targetWidth: number, origWidth: number, quality: number): Promise<Buffer> {
   const base = sharp(body).resize({ width: targetWidth, withoutEnlargement: true });
   const pipe = targetWidth < origWidth ? base.sharpen({ sigma: SHARPEN_SIGMA }) : base;
-  return pipe.avif({ quality, effort: 4, chromaSubsampling: "4:2:0" }).toBuffer();
+  return pipe.avif({ quality, effort: 3, chromaSubsampling: "4:2:0" }).toBuffer();
 }
 
 /**
