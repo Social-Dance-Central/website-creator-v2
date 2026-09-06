@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/jobs/generate-image-variants.ts",
-  "purpose": "pg-boss job handler: download an uploaded raster image from R2 and write a resized WebP variant for EVERY ladder rung to a derivable key (rungs wider than the original reuse the full-size image — no upscaling; idempotent, skipping existing variants). Powers the precomputed srcset served by the public renderer.",
+  "purpose": "pg-boss job handler: download an uploaded raster image from R2 and write a resized WebP variant for EVERY lossy ladder rung (quality per webpQualityForWidth: q90 for 2560/3840, q85 otherwise) PLUS a near-lossless `.nl.webp` copy at the small logo widths [200,400,800], each to a derivable key (rungs wider than the original reuse the full-size image — no upscaling; idempotent, skipping existing variants). Powers the precomputed srcset served by the public renderer.",
   "confidence": "verified",
-  "reviewed_hash": "7a1cc737bc5e",
+  "reviewed_hash": "7559e296cfd8",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-image-variants.ts" language="ts" loc="105" blast_radius="medium" current_hash="7a1cc737bc5e" review_status="verified">
+<file_context path="server/worker/jobs/generate-image-variants.ts" language="ts" loc="133" blast_radius="medium" current_hash="7559e296cfd8" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-pg-boss job handler: download an uploaded raster image from R2 and write a resized WebP variant for EVERY ladder rung to a derivable key (rungs wider than the original reuse the full-size image — no upscaling; idempotent, skipping existing variants). Powers the precomputed srcset served by the public renderer.
+pg-boss job handler: download an uploaded raster image from R2 and write a resized WebP variant for EVERY lossy ladder rung (quality per webpQualityForWidth: q90 for 2560/3840, q85 otherwise) PLUS a near-lossless `.nl.webp` copy at the small logo widths [200,400,800], each to a derivable key (rungs wider than the original reuse the full-size image — no upscaling; idempotent, skipping existing variants). Powers the precomputed srcset served by the public renderer.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +26,8 @@ pg-boss job handler: download an uploaded raster image from R2 and write a resiz
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isSkippableContentType (line 33) — Content types we refuse to rasterize (vector / animated). [docstring]
-- [fn] handleGenerateImageVariants (line 43, exported) — Generate + upload WebP variants for the raster object at `key`. [docstring]
+- [fn] isSkippableContentType (line 35) — Content types we refuse to rasterize (vector / animated). [docstring]
+- [fn] handleGenerateImageVariants (line 45, exported) — Generate + upload WebP variants for the raster object at `key`. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -36,6 +36,7 @@ pg-boss job handler: download an uploaded raster image from R2 and write a resiz
 - -> server/shared/image-variants.ts::isRasterKey (calls, medium)
 - -> server/shared/image-variants.ts::isVariantKey (calls, medium)
 - -> server/shared/image-variants.ts::variantKeyForKey (calls, medium)
+- -> server/shared/image-variants.ts::webpQualityForWidth (calls, medium)
 - -> server/shared/r2-media.ts::getMediaObject (calls, medium)
 - -> server/shared/r2-media.ts::mediaObjectExists (calls, medium)
 - -> server/shared/r2-media.ts::putMediaObject (calls, medium)
@@ -62,11 +63,16 @@ pg-boss job handler: download an uploaded raster image from R2 and write a resiz
 <!-- SEMANTIC:BEGIN invariants -->
 - Writes NEW variant keys, never overwrites the original — so no CDN purge is
   needed (contrast transcode-video, which overwrites in place and purges).
-- Writes EVERY ladder rung key (so the renderer's fixed-rung requests, e.g. the
-  hero's `w2048`, never 404), but never upscales pixels: each rung encodes at
-  `min(width, origWidth)` with `withoutEnlargement`. Rungs wider than the original
-  reuse the full-size buffer; a per-target-width `Map` cache encodes each distinct
-  pixel width once (a small image encodes once, writes 7 keys).
+- Writes EVERY lossy ladder rung key (so the renderer's fixed-rung requests, e.g.
+  the hero's `w3840`, never 404) at `webpQualityForWidth(width)` (q90 for the large
+  hero-only 2560/3840 rungs, q85 otherwise), but never upscales pixels: each rung
+  encodes at `min(width, origWidth)` with `withoutEnlargement`. Rungs wider than the
+  original reuse the full-size buffer; a `Map` keyed by `{pixelWidth}@{quality}`
+  encodes each distinct (pixel-width, quality) pair once.
+- ALSO emits near-lossless `.nl.webp` variants at `NEAR_LOSSLESS_WIDTHS`
+  `[200,400,800]` (`sharp(...).webp({ nearLossless: true, quality: 80 })`) for crisp
+  logos — same idempotent-skip + origWidth cap; a modest number of extra small files
+  per image. These use the `nl:{pixelWidth}` cache namespace.
 - Idempotent: `mediaObjectExists` skips already-written variants, so pg-boss
   retries and the backfill script are cheap re-runs.
 - R2 errors (get/put) THROW so transient failures retry; but a PERMANENT failure
@@ -80,8 +86,9 @@ pg-boss job handler: download an uploaded raster image from R2 and write a resiz
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Variant keys/widths MUST match `@shared/image-variants` (`variantKeyForKey`,
-  `VARIANT_WIDTHS`) — the renderer derives the same keys; divergence yields 404s.
+- Variant keys/widths/quality MUST match `@shared/image-variants`
+  (`variantKeyForKey`, `VARIANT_WIDTHS`, `NEAR_LOSSLESS_WIDTHS`,
+  `webpQualityForWidth`) — the renderer derives the same keys; divergence yields 404s.
 - Non-raster keys and svg/gif content types are skipped; do not attempt to
   rasterize vector/animated inputs.
 <!-- SEMANTIC:END danger-zones -->

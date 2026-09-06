@@ -42,7 +42,16 @@ describe("cdnImage (precomputed variants — default path)", () => {
 
   it("clamps widths beyond the ladder max to the largest rung", () => {
     expect(cdnImage(MEDIA, { width: 5000 })).toBe(
-      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w2048.webp",
+      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w3840.webp",
+    );
+  });
+
+  it("resolves the hero widths (2560 / 3840) to their own rungs", () => {
+    expect(cdnImage(MEDIA, { width: 2560 })).toBe(
+      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w2560.webp",
+    );
+    expect(cdnImage(MEDIA, { width: 3840 })).toBe(
+      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w3840.webp",
     );
   });
 
@@ -55,6 +64,38 @@ describe("cdnImage (precomputed variants — default path)", () => {
     // A media-CDN SVG is not a raster → falls through to CF, which leaves the
     // pathname alone (still an svg) — but is NOT a variant .webp.
     expect(cdnImage(MEDIA_SVG, { width: 600 })).not.toContain("__w");
+  });
+});
+
+describe("cdnImage (nearLossless profile — logos)", () => {
+  it("rewrites to a `.nl.webp` variant, snapping to the near-lossless ladder", () => {
+    // 400 is on the near-lossless ladder → exact.
+    expect(cdnImage(MEDIA, { width: 400, profile: "nearLossless" })).toBe(
+      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w400.nl.webp",
+    );
+  });
+
+  it("snaps a non-ladder width up to the nearest near-lossless rung", () => {
+    // 300 → 400; 500 → 800; beyond 800 clamps to 800.
+    expect(cdnImage(MEDIA, { width: 300, profile: "nearLossless" })).toBe(
+      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w400.nl.webp",
+    );
+    expect(cdnImage(MEDIA, { width: 500, profile: "nearLossless" })).toBe(
+      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w800.nl.webp",
+    );
+    expect(cdnImage(MEDIA, { width: 2000, profile: "nearLossless" })).toBe(
+      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w800.nl.webp",
+    );
+  });
+
+  it("passes non-media URLs through unchanged", () => {
+    expect(cdnImage(SUPABASE, { width: 400, profile: "nearLossless" })).toBe(SUPABASE);
+  });
+
+  it("an explicit lossy profile matches the default (no `.nl`)", () => {
+    expect(cdnImage(MEDIA, { width: 600, profile: "lossy" })).toBe(
+      cdnImage(MEDIA, { width: 600 }),
+    );
   });
 });
 

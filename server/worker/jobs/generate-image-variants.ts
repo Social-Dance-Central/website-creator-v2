@@ -24,9 +24,11 @@ import {
 } from "../../shared/r2-media.js";
 import {
   VARIANT_WIDTHS,
+  NEAR_LOSSLESS_WIDTHS,
   isRasterKey,
   isVariantKey,
   variantKeyForKey,
+  webpQualityForWidth,
 } from "../../shared/image-variants.js";
 
 /** Content types we refuse to rasterize (vector / animated). */
@@ -74,10 +76,11 @@ export async function handleGenerateImageVariants(key: string): Promise<void> {
   // Write EVERY ladder rung key (so the renderer's fixed-rung requests never
   // 404), but never upscale pixels: cap each encode at the original width. Rungs
   // wider than the original therefore reuse the full-size buffer. Encode each
-  // distinct target-pixel-width once and reuse it across the larger rungs.
-  const encoded = new Map<number, Buffer>();
+  // distinct (target-pixel-width, quality) once and reuse it across larger rungs.
+  const encoded = new Map<string, Buffer>();
   let written = 0;
   let skipped = 0;
+
   for (const width of VARIANT_WIDTHS) {
     const variantKey = variantKeyForKey(key, width);
     if (await mediaObjectExists(variantKey)) {
@@ -85,13 +88,38 @@ export async function handleGenerateImageVariants(key: string): Promise<void> {
       continue;
     }
     const targetWidth = Math.min(width, origWidth);
-    let out = encoded.get(targetWidth);
+    const quality = webpQualityForWidth(width);
+    const cacheKey = `${String(targetWidth)}@${String(quality)}`;
+    let out = encoded.get(cacheKey);
     if (!out) {
       out = await sharp(body)
         .resize({ width: targetWidth, withoutEnlargement: true })
-        .webp({ quality: 78 })
+        .webp({ quality })
         .toBuffer();
-      encoded.set(targetWidth, out);
+      encoded.set(cacheKey, out);
+    }
+    await putMediaObject(variantKey, out, "image/webp");
+    written += 1;
+  }
+
+  // ALSO emit crisp near-lossless variants at the small logo widths. Line-art /
+  // text logos smear under lossy WebP; these small `.nl.webp` copies keep edges
+  // sharp at a modest storage cost. Idempotent + capped at origWidth like above.
+  for (const width of NEAR_LOSSLESS_WIDTHS) {
+    const variantKey = variantKeyForKey(key, width, "nearLossless");
+    if (await mediaObjectExists(variantKey)) {
+      skipped += 1;
+      continue;
+    }
+    const targetWidth = Math.min(width, origWidth);
+    const cacheKey = `nl:${String(targetWidth)}`;
+    let out = encoded.get(cacheKey);
+    if (!out) {
+      out = await sharp(body)
+        .resize({ width: targetWidth, withoutEnlargement: true })
+        .webp({ nearLossless: true, quality: 80 })
+        .toBuffer();
+      encoded.set(cacheKey, out);
     }
     await putMediaObject(variantKey, out, "image/webp");
     written += 1;

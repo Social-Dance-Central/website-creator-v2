@@ -6,7 +6,7 @@
   "path": "src/components/public/navigation/NavigationHeader.tsx",
   "purpose": "Render the sticky navigation bar with logo, desktop/mobile nav tree, scroll-progress bar, and optional language switcher, handling both preview-iframe and published-site scroll contexts.",
   "confidence": "verified",
-  "reviewed_hash": "c707904e78d4",
+  "reviewed_hash": "c514add4cac4",
   "symbols": {
     "NavigationHeader": {
       "purpose": "Sticky nav component that builds a NavItem tree from sections via useMemo, tracks scroll progress via usePreviewDocument, and delegates mobile rendering to MobileMenu.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/NavigationHeader.tsx" language="tsx" loc="406" blast_radius="high" current_hash="c707904e78d4" review_status="verified">
+<file_context path="src/components/public/navigation/NavigationHeader.tsx" language="tsx" loc="406" blast_radius="high" current_hash="c514add4cac4" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -93,6 +93,7 @@ navItems is built via useMemo purely from sections — no external state. Scroll
 - In preview mode, scroll nav items call goToSection (via scrollToSection) rather than following native anchors; handleNavClick calls e.preventDefault() for scroll items in preview (lines 158–168).
 - LanguageSwitcher is rendered twice in the DOM simultaneously — once in the desktop flex row and once in the mobile controls row — both conditional on languageSwitcherPosition="navbar" and enabledLanguages.length > 1.
 - NavItem.type="page" renders as Link (router) or preview button; type="scroll" renders as <a href="/#section-{id}">.
+- Both logo `<img>` (preview + published branches) request `cdnImage(logo, { width: 400, profile: "nearLossless" })` — the crisp `.nl.webp` variant so line-art/text logos keep sharp edges — with `handleImgVariantError(logo)` as the onError fallback (recovers via the Cloudflare transform if the variant is missing).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
