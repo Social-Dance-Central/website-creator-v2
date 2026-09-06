@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/GallerySection.tsx",
   "purpose": "Render a basic responsive image grid with keyboard-navigable lightbox portaled into the preview iframe document.",
   "confidence": "verified",
-  "reviewed_hash": "06a209188670",
+  "reviewed_hash": "3c5db9cb8621",
   "symbols": {
     "GallerySection": {
       "purpose": "Public section renderer; consumes content.images and cardColumns; adapts column count when inside a card-grid.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/GallerySection.tsx" language="tsx" loc="222" blast_radius="medium" current_hash="06a209188670" review_status="verified">
+<file_context path="src/components/public/sections/GallerySection.tsx" language="tsx" loc="222" blast_radius="medium" current_hash="3c5db9cb8621" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -42,18 +42,16 @@ Render a basic responsive image grid with keyboard-navigable lightbox portaled i
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/CdnPicture.tsx::CdnPicture (calls, medium)
 - -> src/components/public/PreviewDocumentContext.tsx::usePreviewDocument (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/hooks/public/use-progressive-list.ts::useProgressiveList (calls, medium)
 - -> src/lib/public/decode-entities.ts::decodeEntities (calls, medium)
-- -> src/lib/public/image-cdn.ts::cdnImage (calls, medium)
-- -> src/lib/public/image-cdn.ts::cdnImageSrcSet (calls, medium)
-- -> src/lib/public/image-cdn.ts::handleImgVariantError (calls, medium)
+- -> src/components/public/CdnPicture.tsx (imports, medium)
 - -> src/components/public/PreviewDocumentContext.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/hooks/public/use-progressive-list.ts (imports, medium)
 - -> src/lib/public/decode-entities.ts (imports, medium)
-- -> src/lib/public/image-cdn.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

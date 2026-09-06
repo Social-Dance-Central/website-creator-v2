@@ -4,6 +4,7 @@ import {
   cdnImageSrcSet,
   cdnFallbackUrl,
   cdnHeroUrl,
+  cdnPictureSources,
 } from "@/lib/public/image-cdn";
 
 const MEDIA = "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg";
@@ -30,29 +31,29 @@ describe("cdnImage (precomputed variants — default path)", () => {
   it("rewrites a media-CDN raster URL to the nearest ladder variant", () => {
     // 600 is on the ladder → exact. Suffix is appended (extension retained).
     expect(cdnImage(MEDIA, { width: 600 })).toBe(
-      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w600.webp",
+      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w600.v2.webp",
     );
   });
 
   it("snaps a non-ladder width up to the nearest ladder rung", () => {
     // 300 → 400 (nearest rung ≥ 300).
     expect(cdnImage(MEDIA, { width: 300 })).toBe(
-      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w400.webp",
+      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w400.v2.webp",
     );
   });
 
   it("clamps widths beyond the ladder max to the largest rung", () => {
     expect(cdnImage(MEDIA, { width: 5000 })).toBe(
-      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w3840.webp",
+      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w3840.v2.webp",
     );
   });
 
   it("resolves the hero widths (2560 / 3840) to their own rungs", () => {
     expect(cdnImage(MEDIA, { width: 2560 })).toBe(
-      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w2560.webp",
+      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w2560.v2.webp",
     );
     expect(cdnImage(MEDIA, { width: 3840 })).toBe(
-      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w3840.webp",
+      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w3840.v2.webp",
     );
   });
 
@@ -72,20 +73,20 @@ describe("cdnImage (nearLossless profile — logos)", () => {
   it("rewrites to a `.nl.webp` variant, snapping to the near-lossless ladder", () => {
     // 400 is on the near-lossless ladder → exact.
     expect(cdnImage(MEDIA, { width: 400, profile: "nearLossless" })).toBe(
-      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w400.nl.webp",
+      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w400.v2.nl.webp",
     );
   });
 
   it("snaps a non-ladder width up to the nearest near-lossless rung", () => {
     // 300 → 400; 500 → 800; beyond 800 clamps to 800.
     expect(cdnImage(MEDIA, { width: 300, profile: "nearLossless" })).toBe(
-      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w400.nl.webp",
+      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w400.v2.nl.webp",
     );
     expect(cdnImage(MEDIA, { width: 500, profile: "nearLossless" })).toBe(
-      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w800.nl.webp",
+      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w800.v2.nl.webp",
     );
     expect(cdnImage(MEDIA, { width: 2000, profile: "nearLossless" })).toBe(
-      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w800.nl.webp",
+      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w800.v2.nl.webp",
     );
   });
 
@@ -124,8 +125,8 @@ describe("cdnImageSrcSet (precomputed variants — default path)", () => {
   it("builds a variant srcSet, snapping widths to the ladder and deduping", () => {
     // [300,600] → [400,600] (300 snaps to 400).
     expect(cdnImageSrcSet(MEDIA, [300, 600])).toBe(
-      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w400.webp 400w, " +
-        "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w600.webp 600w",
+      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w400.v2.webp 400w, " +
+        "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w600.v2.webp 600w",
     );
   });
 
@@ -166,6 +167,61 @@ describe("cdnFallbackUrl", () => {
 
   it("returns non-media URLs unchanged", () => {
     expect(cdnFallbackUrl(SUPABASE, 900)).toBe(SUPABASE);
+  });
+});
+
+describe("cdnPictureSources (precomputed variants — default path)", () => {
+  it("returns AVIF + WebP srcSets snapped/deduped to the ladder, plus a WebP img src", () => {
+    const s = cdnPictureSources(MEDIA, {
+      widths: [300, 600, 900],
+      displayWidth: 600,
+      sizes: "50vw",
+    });
+    expect(s.avif).toBe(
+      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w400.v2.avif 400w, " +
+        "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w600.v2.avif 600w, " +
+        "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w900.v2.avif 900w",
+    );
+    expect(s.webp).toBe(
+      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w400.v2.webp 400w, " +
+        "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w600.v2.webp 600w, " +
+        "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w900.v2.webp 900w",
+    );
+    // img src is the nearest single WebP variant to the display width.
+    expect(s.imgSrc).toBe(
+      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w600.v2.webp",
+    );
+    expect(s.sizes).toBe("50vw");
+  });
+
+  it("returns only a CF-transform imgSrc (no sources) for non-media URLs", () => {
+    const s = cdnPictureSources(SUPABASE, { widths: [300, 600], displayWidth: 600 });
+    expect(s.avif).toBeUndefined();
+    expect(s.webp).toBeUndefined();
+    expect(s.imgSrc).toBe(SUPABASE);
+  });
+
+  it("returns only a CF-transform imgSrc when precomputed variants are disabled", () => {
+    precomputedOff();
+    const s = cdnPictureSources(MEDIA, { widths: [300, 600], displayWidth: 600 });
+    expect(s.avif).toBeUndefined();
+    expect(s.webp).toBeUndefined();
+    expect(s.imgSrc).toBe(
+      `${CF_PREFIX}width=600,quality=75,format=auto,fit=scale-down/pages/abc/DSC05094.jpg`,
+    );
+  });
+
+  it("nearLossless (logos) returns no sources — a plain `.nl.webp` img", () => {
+    const s = cdnPictureSources(MEDIA, {
+      widths: [400],
+      displayWidth: 400,
+      profile: "nearLossless",
+    });
+    expect(s.avif).toBeUndefined();
+    expect(s.webp).toBeUndefined();
+    expect(s.imgSrc).toBe(
+      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w400.v2.nl.webp",
+    );
   });
 });
 

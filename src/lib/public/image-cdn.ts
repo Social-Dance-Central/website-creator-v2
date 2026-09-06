@@ -151,6 +151,63 @@ export function cdnImageSrcSet(
 }
 
 /**
+ * Everything a `<picture>` needs to serve a media-CDN image as AVIF-first with a
+ * WebP fallback: precomputed variant `srcSet`s per format plus the `<img>` src.
+ * `avif`/`webp` are omitted when there is nothing to offer (non-media / non-raster
+ * / precomputed disabled / nearLossless logo), in which case `imgSrc` is the
+ * Cloudflare runtime transform and the caller renders a plain `<img>`.
+ */
+export interface PictureSources {
+  /** srcSet for `<source type="image/avif">`, or undefined when unavailable. */
+  avif?: string;
+  /** srcSet for `<source type="image/webp">`, or undefined when unavailable. */
+  webp?: string;
+  /** `<img>` src fallback: nearest single WebP variant, or the CF transform. */
+  imgSrc: string;
+  /** `sizes` to mirror onto each `<source>` and the `<img>`. */
+  sizes?: string;
+}
+
+interface CdnPictureOptions {
+  /** Candidate display widths; snapped + deduped onto the variant ladder. */
+  widths: number[];
+  /** The single width used for the `<img>` src fallback. */
+  displayWidth: number;
+  sizes?: string;
+  /** `nearLossless` (logos) has no AVIF twin → returns webp-less, plain `<img>`. */
+  profile?: VariantProfile;
+}
+
+/**
+ * Build {@link PictureSources} for a media-CDN raster image. Prefers precomputed
+ * AVIF + WebP variant `srcSet`s (widths snapped to the nearest ladder rung and
+ * deduped); for any non-media / non-raster URL, disabled precomputed path, or the
+ * `nearLossless` logo profile (WebP-only), it returns just `imgSrc` (a Cloudflare
+ * runtime transform / the original) so the caller renders a bare `<img>`.
+ */
+export function cdnPictureSources(
+  url: string,
+  { widths, displayWidth, sizes, profile = "lossy" }: CdnPictureOptions,
+): PictureSources {
+  const precomputed =
+    isPrecomputedEnabled() && isMediaCdnUrl(url) && isRasterUrl(url);
+  // nearLossless (logos) has no AVIF/WebP srcset story here — fall back to the
+  // single-variant `cdnImage` path (which resolves the `.nl.webp` variant).
+  if (!precomputed || profile === "nearLossless") {
+    return { imgSrc: cdnImage(url, { width: displayWidth, profile }), sizes };
+  }
+  const ladder = Array.from(new Set(widths.map(nearestVariantWidth))).sort(
+    (a, b) => a - b,
+  );
+  return {
+    avif: variantSrcSet(url, ladder, "avif"),
+    webp: variantSrcSet(url, ladder, "webp"),
+    imgSrc: variantUrlForUrl(url, nearestVariantWidth(displayWidth)),
+    sizes,
+  };
+}
+
+/**
  * The Cloudflare runtime-transform URL for `url` at `width`, ALWAYS (ignoring
  * the precomputed gate). Used by `handleImgVariantError` to recover when a
  * precomputed variant is missing (async job pending / backfill not run). Falls
