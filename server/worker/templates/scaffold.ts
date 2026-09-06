@@ -321,7 +321,29 @@ export default {
   plugins: [require("tailwindcss-animate"), require("@tailwindcss/typography")],
 } satisfies Config;`;
 
-export const SERVER_JS = `import express from "express";
+/**
+ * Extract the hostname from a site's canonical URL
+ * (e.g. "https://www.example.com/" -> "www.example.com"). Returns "" for missing,
+ * relative, or unparseable values so the caller treats it as "no canonical host"
+ * (redirect disabled). Mirrors generateIndexHtml's canonical precedence.
+ */
+export function canonicalHostFromUrl(url: unknown): string {
+  const raw = typeof url === "string" ? url.trim() : "";
+  if (!raw.startsWith("http")) return "";
+  try {
+    return new URL(raw).host;
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * Exported site's Express server (server.js). `canonicalHost` is baked in as the
+ * default target for the canonical-host redirect; pass "" to ship with the redirect
+ * disabled (it can still be enabled at runtime via the CANONICAL_HOST env var).
+ */
+export function generateServerJs(canonicalHost = ""): string {
+  return `import express from "express";
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -329,6 +351,30 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Canonical-host 301 redirect. When a canonical host is configured, any request that
+// arrives on a DIFFERENT host is permanently redirected to it, so search engines and
+// AI crawlers index a single URL (e.g. apex -> www) instead of treating both hosts as
+// duplicate content. The default is baked from the site's Canonical URL (editor SEO
+// panel) at export time; override at runtime with the CANONICAL_HOST env var. Empty
+// disables the redirect. Deliberately skipped: non-GET/HEAD requests (form POSTs to
+// /api are never rewritten), /api/* (the health check must return 200), and Railway's
+// own *.railway.app hosts (internal health checks + the default deploy domain).
+const CANONICAL_HOST = process.env.CANONICAL_HOST || ${JSON.stringify(canonicalHost)};
+app.use(function (req, res, next) {
+  const host = req.headers.host;
+  if (
+    CANONICAL_HOST &&
+    host &&
+    host !== CANONICAL_HOST &&
+    (req.method === "GET" || req.method === "HEAD") &&
+    host.indexOf(".railway.app") === -1 &&
+    req.path.indexOf("/api/") !== 0
+  ) {
+    return res.redirect(301, "https://" + CANONICAL_HOST + req.originalUrl);
+  }
+  next();
+});
 
 app.use(express.json({ limit: "10mb" }));
 
@@ -438,6 +484,7 @@ app.listen(PORT, function() {
     console.warn("[server] RESEND_API_KEY not set - email notifications disabled");
   }
 });`;
+}
 
 // Client entry. The site is prerendered to static HTML at build time (see
 // entry-server.tsx + prerender.mjs), so the browser HYDRATES the existing #root
@@ -812,6 +859,64 @@ export function generateRobotsTxt(pageData: Record<string, unknown>): string {
   }
 
   return `User-agent: *\nAllow: /\n`;
+}
+
+/**
+ * Generates llms.txt — the emerging convention (https://llmstxt.org) that tells LLM
+ * crawlers how to read a site. Lighthouse's "agentic browsing" audit requires a
+ * Markdown file with at least one H1; we emit a real one: an H1 site title, a
+ * blockquote summary, and Markdown link lists for the home page, indexable child
+ * pages, and published blog posts. URLs mirror generateSitemapXml exactly (same
+ * canonical domain, same noindex/published filtering) so the two never drift.
+ */
+export function generateLlmsTxt(
+  pageData: Record<string, unknown>,
+  blogData: Array<Record<string, unknown>>,
+): string {
+  // Collapse whitespace/newlines so a value can't break Markdown line structure.
+  const clean = (v: unknown): string => {
+    const s = typeof v === "string" ? v : typeof v === "number" || typeof v === "boolean" ? String(v) : "";
+    return s.replace(/\s+/g, " ").trim();
+  };
+
+  const title = clean(pageData.seo_title ?? pageData.title) || "Website";
+  const description = clean(pageData.seo_description ?? pageData.tagline);
+  const canonicalUrl = typeof pageData.canonical_url === "string" ? pageData.canonical_url : "";
+  const domain = canonicalUrl.replace(/\/+$/, "");
+  const home = domain || "/";
+
+  const lines: string[] = [`# ${title}`, ""];
+  if (description) lines.push(`> ${description}`, "");
+
+  lines.push("## Pages", `- [${title}](${home})`);
+
+  const childPages = (pageData.child_pages ?? []) as Array<{
+    slug?: string;
+    title?: string;
+    label?: string;
+    noindex?: boolean;
+  }>;
+  for (const child of childPages) {
+    if (child.slug && child.noindex !== true) {
+      const loc = domain ? `${domain}/${child.slug}` : `/${child.slug}`;
+      const label = clean(child.title ?? child.label) || child.slug;
+      lines.push(`- [${label}](${loc})`);
+    }
+  }
+
+  const publishedPosts = blogData.filter((p) => p.published !== false && p.slug);
+  if (publishedPosts.length > 0) {
+    const blogIndex = domain ? `${domain}/blog` : "/blog";
+    lines.push("", "## Blog", `- [Blog](${blogIndex})`);
+    for (const post of publishedPosts) {
+      const slug = post.slug as string;
+      const loc = domain ? `${domain}/blog/${slug}` : `/blog/${slug}`;
+      const label = clean(post.title) || slug;
+      lines.push(`- [${label}](${loc})`);
+    }
+  }
+
+  return lines.join("\n") + "\n";
 }
 
 // ── JSON-LD ───────────────────────────────────────────────────────────────────

@@ -462,6 +462,7 @@ export function SectionPagePreview({
       {/* Canonical (SEO) page <h1> for a metadata-anchored sub-page. A metadata node
           is structural-only, so this heading is ALWAYS visually hidden (sr-only); the
           visible title comes from the content sections below (each with its own eye icon). */}
+      <main>
       {anchorIsMetadata && (
         <SafeHtml
           as="h1"
@@ -471,6 +472,7 @@ export function SectionPagePreview({
       )}
 
       {elements}
+      </main>
 
       {page.show_bottom_cta !== false && page.bottom_cta_all_pages && (page.bottom_cta_label || page.main_cta_label) && (
         <BottomCTA

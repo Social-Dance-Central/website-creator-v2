@@ -66,6 +66,9 @@ describe("SSG prerender: full kitchen-sink page + child page", () => {
     // Real content resolved (not just empty shells / unresolved Suspense fallbacks).
     expect(html).toContain("Kitchen Sink");
     expect(html.length).toBeGreaterThan(500);
+    // Accessibility + AI-readability: the prerendered home page ships exactly one
+    // <main> landmark wrapping the primary content (Lighthouse landmark-one-main).
+    expect((html.match(/<main[\s>]/g) ?? []).length).toBe(1);
   });
 
   it("prerenders a metadata-anchored child page via SectionPagePreview", async () => {
@@ -76,6 +79,8 @@ describe("SSG prerender: full kitchen-sink page + child page", () => {
     );
     expect(html).not.toContain("Unknown section type");
     expect(html.length).toBeGreaterThan(0);
+    // Sub-pages also expose exactly one <main> landmark.
+    expect((html.match(/<main[\s>]/g) ?? []).length).toBe(1);
   });
 
   // Structural snapshot: the ordered set of section wrapper ids that actually render
