@@ -6,7 +6,7 @@
   "path": "src/pages/DevEditorPreview.tsx",
   "purpose": "Mount EditorLayout with an in-memory sample page for DEV-only visual inspection of editor chrome without Supabase auth.",
   "confidence": "verified",
-  "reviewed_hash": "d2f6e721a871",
+  "reviewed_hash": "8e541c79dff2",
   "symbols": {
     "DevEditorPreview": {
       "purpose": "default export dev harness component",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" loc="160" blast_radius="medium" current_hash="d2f6e721a871" review_status="verified">
+<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" loc="174" blast_radius="medium" current_hash="8e541c79dff2" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

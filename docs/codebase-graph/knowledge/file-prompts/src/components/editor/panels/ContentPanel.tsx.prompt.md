@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/ContentPanel.tsx",
   "purpose": "Renders the Content tab accordion for editing hero layout, display toggles, text content, media, and effects fields on the page record with i18n support.",
   "confidence": "verified",
-  "reviewed_hash": "8b45ca5d55f1",
+  "reviewed_hash": "8101a64c7883",
   "symbols": {
     "ContentPanel": {
       "purpose": "Editor accordion panel that writes hero layout/height, display toggles, translatable text fields, hero image/video, blur, overlay, and shadow to the page via EditorStoreApi and EditorLanguageContext.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" loc="385" blast_radius="medium" current_hash="8b45ca5d55f1" review_status="verified">
+<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" loc="415" blast_radius="medium" current_hash="8101a64c7883" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -36,12 +36,12 @@ Translatable fields (`title`, `tagline`, `location_text`, `main_cta_label`, etc.
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useHeroFields (line 42) — Shared hero read/write helpers (translatable text + page-level fields + colors). [docstring]
-- [fn] DisplayChips (line 63) — The six hero display toggles (plus an optional media-card chip) as a wrapping chip set: on = accent chip, off = surface-3 chip. [docstring]
-- [fn] HeroMainFields (line 89, exported) — (purpose not filled) [heuristic]
-- [fn] HeroLayoutFields (line 224, exported) — (purpose not filled) [heuristic]
-- [fn] HeroMediaFields (line 272, exported) — (purpose not filled) [heuristic]
-- [fn] HeroEffectsFields (line 331, exported) — (purpose not filled) [heuristic]
+- [fn] useHeroFields (line 70) — Shared hero read/write helpers (translatable text + page-level fields + colors). [docstring]
+- [fn] DisplayChips (line 91) — The six hero display toggles (plus an optional media-card chip) as a wrapping chip set: on = accent chip, off = surface-3 chip. [docstring]
+- [fn] HeroMainFields (line 117, exported) — (purpose not filled) [heuristic]
+- [fn] HeroLayoutFields (line 253, exported) — (purpose not filled) [heuristic]
+- [fn] HeroMediaFields (line 299, exported) — (purpose not filled) [heuristic]
+- [fn] HeroEffectsFields (line 360, exported) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 

@@ -300,7 +300,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BrandMediaEditor.tsx — 49 LOC — BrandMediaEditor
 - ButtonEffectsEditor.tsx — 235 LOC — ButtonEffectsEditor
 - ColorsEditor.tsx — 79 LOC — ColorsEditor
-- ContentPanel.tsx — 385 LOC — HeroMainFields, HeroLayoutFields, HeroMediaFields, HeroEffectsFields
+- ContentPanel.tsx — 415 LOC — HeroMainFields, HeroLayoutFields, HeroMediaFields, HeroEffectsFields
 - CTAPanel.tsx — 485 LOC — CTAPanel
 - DesignPanel.tsx — 169 LOC — DesignPanel
 - EffectsEditor.tsx — 123 LOC — EffectsEditor
@@ -847,7 +847,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - AuthCallback.tsx — 41 LOC — AuthCallback
 - Blog.tsx — 152 LOC — Blog
 - BlogPost.tsx — 253 LOC — BlogPost
-- DevEditorPreview.tsx — 160 LOC — DevEditorPreview
+- DevEditorPreview.tsx — 174 LOC — DevEditorPreview
 - Edit.tsx — 165 LOC — Edit
 - Index.tsx — 140 LOC — Index
 - NotFound.tsx — 44 LOC — NotFound

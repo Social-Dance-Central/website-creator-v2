@@ -38,6 +38,34 @@ interface HeroFieldsProps {
   storeApi: EditorStoreApi;
 }
 
+// Select options. Passed as `items` to each <Select> so its trigger shows the
+// LABEL of the current value (base-ui Select.Value resolves the label from
+// `items`; without it the closed trigger falls back to the raw value string),
+// and mapped into the <SelectItem> list so the two can never drift.
+const HERO_LAYOUT_OPTIONS = [
+  { value: "centered", label: "Centered (Classic)" },
+  { value: "split", label: "Split (Text Left)" },
+  { value: "left", label: "Left Aligned" },
+  { value: "right", label: "Right Aligned" },
+  { value: "stacked", label: "Stacked" },
+  { value: "minimal", label: "Minimal (No Media)" },
+] as const;
+const HERO_HEIGHT_OPTIONS = [
+  { value: "full", label: "Full Screen" },
+  { value: "large", label: "Large (85%)" },
+  { value: "medium", label: "Medium (70%)" },
+  { value: "small", label: "Compact (50%)" },
+] as const;
+const HERO_BG_TYPE_OPTIONS = [
+  { value: "image", label: "Image" },
+  { value: "video", label: "Video" },
+] as const;
+const HERO_SHADOW_OPTIONS = [
+  { value: "subtle", label: "Subtle" },
+  { value: "normal", label: "Normal" },
+  { value: "strong", label: "Strong" },
+] as const;
+
 /** Shared hero read/write helpers (translatable text + page-level fields + colors). */
 function useHeroFields(page: Page, storeApi: EditorStoreApi) {
   const { isDefaultLanguage, getTranslatedValue, updateTranslation } = useEditorLanguage();
@@ -202,6 +230,7 @@ export function HeroMainFields({ page, storeApi }: HeroFieldsProps) {
         <div className="space-y-2">
           <Label htmlFor="hero_scroll_icon">Scroll Arrow Icon</Label>
           <Select
+            items={HERO_SCROLL_ICONS}
             value={page.hero_scroll_icon ?? "chevron"}
             onValueChange={(v) => { up({ hero_scroll_icon: v as Page["hero_scroll_icon"] }); }}
           >
@@ -230,6 +259,7 @@ export function HeroLayoutFields({ page, storeApi }: HeroFieldsProps) {
       <div className="space-y-2">
         <Label htmlFor="hero_layout">Layout Style</Label>
         <Select
+          items={HERO_LAYOUT_OPTIONS}
           value={heroLayout}
           onValueChange={(v) => { up({ hero_layout: v as Page["hero_layout"] }); }}
         >
@@ -237,12 +267,9 @@ export function HeroLayoutFields({ page, storeApi }: HeroFieldsProps) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="centered">Centered (Classic)</SelectItem>
-            <SelectItem value="split">Split (Text Left)</SelectItem>
-            <SelectItem value="left">Left Aligned</SelectItem>
-            <SelectItem value="right">Right Aligned</SelectItem>
-            <SelectItem value="stacked">Stacked</SelectItem>
-            <SelectItem value="minimal">Minimal (No Media)</SelectItem>
+            {HERO_LAYOUT_OPTIONS.map((o) => (
+              <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>
@@ -250,6 +277,7 @@ export function HeroLayoutFields({ page, storeApi }: HeroFieldsProps) {
       <div className="space-y-2">
         <Label htmlFor="hero_height">Hero Height</Label>
         <Select
+          items={HERO_HEIGHT_OPTIONS}
           value={page.hero_height ?? "full"}
           onValueChange={(v) => { up({ hero_height: v ?? undefined }); }}
         >
@@ -257,10 +285,9 @@ export function HeroLayoutFields({ page, storeApi }: HeroFieldsProps) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="full">Full Screen</SelectItem>
-            <SelectItem value="large">Large (85%)</SelectItem>
-            <SelectItem value="medium">Medium (70%)</SelectItem>
-            <SelectItem value="small">Compact (50%)</SelectItem>
+            {HERO_HEIGHT_OPTIONS.map((o) => (
+              <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>
@@ -278,6 +305,7 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
       <div className="space-y-2">
         <Label htmlFor="hero_background_type">Background Type</Label>
         <Select
+          items={HERO_BG_TYPE_OPTIONS}
           value={page.hero_background_type ?? "image"}
           onValueChange={(v) => { up({ hero_background_type: v ?? undefined }); }}
         >
@@ -285,8 +313,9 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="image">Image</SelectItem>
-            <SelectItem value="video">Video</SelectItem>
+            {HERO_BG_TYPE_OPTIONS.map((o) => (
+              <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>
@@ -365,6 +394,7 @@ export function HeroEffectsFields({ page, storeApi }: HeroFieldsProps) {
         <div className="space-y-2">
           <Label htmlFor="hero_shadow_intensity">Shadow Intensity</Label>
           <Select
+            items={HERO_SHADOW_OPTIONS}
             value={page.hero_shadow_intensity ?? "normal"}
             onValueChange={(v) => { up({ hero_shadow_intensity: v ?? undefined }); }}
           >
@@ -372,9 +402,9 @@ export function HeroEffectsFields({ page, storeApi }: HeroFieldsProps) {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="subtle">Subtle</SelectItem>
-              <SelectItem value="normal">Normal</SelectItem>
-              <SelectItem value="strong">Strong</SelectItem>
+              {HERO_SHADOW_OPTIONS.map((o) => (
+                <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
