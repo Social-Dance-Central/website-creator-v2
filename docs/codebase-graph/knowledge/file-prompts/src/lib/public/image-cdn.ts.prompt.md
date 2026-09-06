@@ -6,7 +6,7 @@
   "path": "src/lib/public/image-cdn.ts",
   "purpose": "Build responsive src/srcSet for media-CDN images. Default path serves PRECOMPUTED WebP variants (@shared/image-variants, generated at upload); Cloudflare /cdn-cgi/image is the fallback (precomputed disabled, or onError). Only media-CDN URLs are transformed.",
   "confidence": "verified",
-  "reviewed_hash": "deae10f27f5f",
+  "reviewed_hash": "c94f69527e44",
   "symbols": {
     "cdnFallbackUrl": {
       "purpose": "The Cloudflare /cdn-cgi/image URL for a width ALWAYS (ignoring the precomputed gate); used by handleImgVariantError to recover a missing variant.",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/image-cdn.ts" language="ts" loc="181" blast_radius="high" current_hash="deae10f27f5f" review_status="verified">
+<file_context path="src/lib/public/image-cdn.ts" language="ts" loc="195" blast_radius="high" current_hash="c94f69527e44" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -61,7 +61,8 @@ Build responsive src/srcSet for media-CDN images. Default path serves PRECOMPUTE
 - [fn] cdnImage (line 114, exported) — Resized display URL: prefers the nearest precomputed variant (ladder-snapped); the `nearLossless` profile builds a `.nl.webp` logo variant snapped to NEAR_LOSSLESS_WIDTHS. Falls back to a Cloudflare transform when precomputed is disabled. Non-media/non-raster unchanged. [verified]
 - [fn] cdnImageSrcSet (line 135, exported) — srcSet of precomputed variants (widths snapped to the ladder + deduped), or Cloudflare transforms when precomputed is disabled; '' for non-media URLs or when both paths disabled. [verified]
 - [fn] cdnFallbackUrl (line 160, exported) — The Cloudflare /cdn-cgi/image URL for a width ALWAYS (ignoring the precomputed gate); used by handleImgVariantError to recover a missing variant. [verified]
-- [fn] handleImgVariantError (line 171, exported) — React onError factory: on first error swap img.src to cdnFallbackUrl(original) and clear srcset, guarded by data-fell-back so it fires once (SSR-safe). [verified]
+- [fn] cdnHeroUrl (line 173, exported) — URL for a HERO background image. [docstring]
+- [fn] handleImgVariantError (line 185, exported) — React onError factory: on first error swap img.src to cdnFallbackUrl(original) and clear srcset, guarded by data-fell-back so it fires once (SSR-safe). [verified]
 <!-- AUTO:END owns -->
 </owns>
 

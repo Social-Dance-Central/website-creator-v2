@@ -3,6 +3,7 @@ import {
   cdnImage,
   cdnImageSrcSet,
   cdnFallbackUrl,
+  cdnHeroUrl,
 } from "@/lib/public/image-cdn";
 
 const MEDIA = "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg";
@@ -165,5 +166,25 @@ describe("cdnFallbackUrl", () => {
 
   it("returns non-media URLs unchanged", () => {
     expect(cdnFallbackUrl(SUPABASE, 900)).toBe(SUPABASE);
+  });
+});
+
+describe("cdnHeroUrl", () => {
+  it("always uses the Cloudflare transform (never a precomputed variant), so a CSS background never blanks", () => {
+    // Precomputed variants are enabled by default, but the hero must resolve on
+    // first request — so it always builds the CF runtime transform at q88.
+    expect(cdnHeroUrl(MEDIA, 2560)).toBe(
+      `${CF_PREFIX}width=2560,quality=88,format=auto,fit=scale-down/pages/abc/DSC05094.jpg`,
+    );
+  });
+
+  it("returns the original when the Cloudflare path is disabled", () => {
+    cfOff();
+    expect(cdnHeroUrl(MEDIA, 2560)).toBe(MEDIA);
+  });
+
+  it("returns non-media / empty URLs unchanged", () => {
+    expect(cdnHeroUrl(SUPABASE, 2560)).toBe(SUPABASE);
+    expect(cdnHeroUrl("", 2560)).toBe("");
   });
 });
