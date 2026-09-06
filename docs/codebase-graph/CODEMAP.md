@@ -247,7 +247,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/
 
 - App.tsx — 45 LOC — App
-- main.tsx — 14 LOC — (no exports)
+- main.tsx — 16 LOC — (no exports)
 
 ### src/components/editor/
 

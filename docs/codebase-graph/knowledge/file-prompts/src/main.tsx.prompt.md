@@ -6,7 +6,7 @@
   "path": "src/main.tsx",
   "purpose": "Mount the React application root into the DOM under StrictMode.",
   "confidence": "verified",
-  "reviewed_hash": "30b149d95334",
+  "reviewed_hash": "efe4e78c7515",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/main.tsx" language="tsx" loc="14" blast_radius="low" current_hash="30b149d95334" review_status="verified">
+<file_context path="src/main.tsx" language="tsx" loc="16" blast_radius="low" current_hash="efe4e78c7515" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

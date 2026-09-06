@@ -1,0 +1,78 @@
+/*
+ * Editor Chrome token layer (Layer A).
+ *
+ * These tokens style the BUILDER UI only — toolbar, sidebar, panels, dialogs and every
+ * control inside them. They are scoped under `[data-editor]` (the editor shell root, set in
+ * src/components/editor/EditorLayout.tsx) and are deliberately kept OUT of src/index.css:
+ * index.css is copied verbatim into every exported customer site (see
+ * server/worker/services/webapp-generator.ts `collectIndexCss`), whereas this file is imported
+ * only by src/main.tsx and is never collected, so `--chrome-*` never ships to a published site.
+ *
+ * The two-layer rule: chrome controls read `--chrome-*`; the previewed/exported customer site
+ * reads `--primary/--secondary/--accent` (Layer B, in index.css). They never mix.
+ *
+ * The Tailwind utility registration for these tokens (`bg-chrome-*`, `text-chrome-ink-2`,
+ * `rounded-chrome`, `shadow-chrome-1`, `ring-chrome-ring`, …) lives in the `@theme inline`
+ * block in src/index.css — Tailwind v4 only scans `@theme` in the stylesheet that imports
+ * `tailwindcss`. Those aliases reference the vars defined here and emit nothing on their own,
+ * so no `--chrome-*` value reaches exports.
+ */
+
+@layer base {
+  [data-editor] {
+    --chrome-bg: #ECEEF2;
+    --chrome-surface: #FFFFFF;
+    --chrome-surface-2: #F5F6F8;
+    --chrome-surface-3: #EDEFF3;
+    --chrome-line: #DFE2E8;
+    --chrome-line-strong: #C8CCD6;
+    --chrome-ink: #1A1D24;
+    --chrome-ink-2: #565D6B;
+    --chrome-ink-3: #858C9A;
+    --chrome-accent: #1B5CF3;
+    --chrome-accent-hover: #1748CB;
+    --chrome-accent-bg: #E8EEFE;
+    --chrome-accent-ink: #1748CB;
+    --chrome-secondary: #EDEFF3;
+    --chrome-secondary-ink: #1A1D24;
+    --chrome-secondary-hover: #E2E5EC;
+    --chrome-success: #0E8A54;
+    --chrome-warning: #B87503;
+    --chrome-danger: #D1343B;
+    --chrome-danger-bg: #FDECEC;
+    --chrome-ring: color-mix(in srgb, var(--chrome-accent) 45%, transparent);
+    --chrome-radius: 8px;
+    --chrome-radius-lg: 10px;
+    --chrome-radius-sm: 6px;
+    --chrome-shadow-1: 0 1px 2px rgb(16 20 30 / 0.06);
+    --chrome-shadow-2: 0 8px 24px -8px rgb(16 20 30 / 0.16);
+  }
+
+  /* Chrome dark theme. No runtime toggle exists yet (the editor is always light today); this
+   * block stays dormant until a chrome dark-mode toggle adds `.dark` on/above `[data-editor]`. */
+  [data-editor].dark,
+  .dark [data-editor] {
+    --chrome-bg: #0F1116;
+    --chrome-surface: #171A21;
+    --chrome-surface-2: #1E222B;
+    --chrome-surface-3: #232833;
+    --chrome-line: #262B35;
+    --chrome-line-strong: #343A47;
+    --chrome-ink: #E7E9EE;
+    --chrome-ink-2: #A2A9B8;
+    --chrome-ink-3: #6E7686;
+    --chrome-accent: #5A87FF;
+    --chrome-accent-hover: #7AA0FF;
+    --chrome-accent-bg: #1B2440;
+    --chrome-accent-ink: #A9C2FF;
+    --chrome-secondary: #232833;
+    --chrome-secondary-ink: #E7E9EE;
+    --chrome-secondary-hover: #2B313E;
+    --chrome-success: #3DD68C;
+    --chrome-warning: #E3A008;
+    --chrome-danger: #FF6369;
+    --chrome-danger-bg: #2A1618;
+    --chrome-shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+    --chrome-shadow-2: 0 8px 24px -8px rgb(0 0 0 / 0.6);
+  }
+}
