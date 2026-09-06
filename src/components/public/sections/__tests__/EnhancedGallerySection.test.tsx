@@ -169,6 +169,19 @@ describe("EnhancedGallerySection — missing-variant fallback", () => {
     { url: "https://media.socialdancecentral.com/pages/abc/DSC05060.jpg", altText: "Photo" },
   ];
 
+  it("offers AVIF + WebP <source>s pointing at precomputed variants", () => {
+    const { container } = render(
+      <EnhancedGallerySection images={CDN_IMAGES} layout="grid" />,
+    );
+    const picture = container.querySelector("picture");
+    const avif = picture?.querySelector('source[type="image/avif"]');
+    const webp = picture?.querySelector('source[type="image/webp"]');
+    expect(avif?.getAttribute("srcset")).toContain(".v2.avif");
+    expect(webp?.getAttribute("srcset")).toContain(".v2.webp");
+    // The precomputed variant srcSets are the free R2 path, not Cloudflare.
+    expect(avif?.getAttribute("srcset")).not.toContain("/cdn-cgi/image/");
+  });
+
   it("recovers a 404'd variant once via the Cloudflare transform, without touching CF on success", () => {
     const { getAllByRole } = render(
       <EnhancedGallerySection images={CDN_IMAGES} layout="grid" />,

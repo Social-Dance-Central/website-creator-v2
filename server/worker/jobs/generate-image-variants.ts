@@ -29,6 +29,7 @@ import {
   isVariantKey,
   variantKeyForKey,
   webpQualityForWidth,
+  avifQualityForWidth,
 } from "../../shared/image-variants.js";
 
 /** Content types we refuse to rasterize (vector / animated). */
@@ -36,6 +37,38 @@ function isSkippableContentType(contentType: string | undefined): boolean {
   if (!contentType) return false;
   const type = contentType.split(";")[0]?.trim().toLowerCase() ?? "";
   return type === "image/svg+xml" || type === "image/gif";
+}
+
+/**
+ * Resize `body` to `targetWidth`, applying a mild unsharp mask ONLY when the
+ * resize actually shrinks the image (`targetWidth < origWidth`). This mimics
+ * Cloudflare's adaptive post-downscale sharpen — restoring the edge acuity a
+ * Lanczos resample softens — while leaving full-size rungs (target == origWidth)
+ * untouched so an already-crisp original never haloes. `sigma: 0.4` is tuned
+ * against real photos: enough to counter downscale softening, but low enough
+ * that it doesn't amplify fabric/skin texture into noise the encoder then wastes
+ * bits on (0.6 measured visibly rougher in smooth areas). Kept inline (no shared
+ * helper) so the whole chain flows from `sharp(body)` — a helper returning
+ * `sharp.Sharp` trips typescript-eslint's no-unsafe-* rules.
+ */
+const SHARPEN_SIGMA = 0.4;
+
+/** Encode `body` to a tuned WebP variant (smart subsampling + high effort). */
+function encodeWebp(body: Buffer, targetWidth: number, origWidth: number, quality: number): Promise<Buffer> {
+  const base = sharp(body).resize({ width: targetWidth, withoutEnlargement: true });
+  const pipe = targetWidth < origWidth ? base.sharpen({ sigma: SHARPEN_SIGMA }) : base;
+  return pipe.webp({ quality, smartSubsample: true, effort: 5 }).toBuffer();
+}
+
+/**
+ * Encode `body` to an AVIF variant. `effort: 4` is the practical ceiling for a
+ * full-library backfill (AVIF is ~3× the CPU of WebP); lower it if the queue
+ * drains slowly.
+ */
+function encodeAvif(body: Buffer, targetWidth: number, origWidth: number, quality: number): Promise<Buffer> {
+  const base = sharp(body).resize({ width: targetWidth, withoutEnlargement: true });
+  const pipe = targetWidth < origWidth ? base.sharpen({ sigma: SHARPEN_SIGMA }) : base;
+  return pipe.avif({ quality, effort: 4, chromaSubsampling: "4:2:0" }).toBuffer();
 }
 
 /**
@@ -75,31 +108,49 @@ export async function handleGenerateImageVariants(key: string): Promise<void> {
 
   // Write EVERY ladder rung key (so the renderer's fixed-rung requests never
   // 404), but never upscale pixels: cap each encode at the original width. Rungs
-  // wider than the original therefore reuse the full-size buffer. Encode each
-  // distinct (target-pixel-width, quality) once and reuse it across larger rungs.
+  // wider than the original therefore reuse the full-size buffer. Each rung emits
+  // BOTH a WebP (universal baseline) and an AVIF (denser, offered first via the
+  // renderer's `<picture>`) variant. Encode each distinct (format, target-pixel-
+  // width, quality) once and reuse it across larger rungs that collapse to the
+  // same target width. Format-prefixed cache keys keep the maps disjoint.
   const encoded = new Map<string, Buffer>();
   let written = 0;
   let skipped = 0;
 
   for (const width of VARIANT_WIDTHS) {
-    const variantKey = variantKeyForKey(key, width);
-    if (await mediaObjectExists(variantKey)) {
-      skipped += 1;
-      continue;
-    }
     const targetWidth = Math.min(width, origWidth);
-    const quality = webpQualityForWidth(width);
-    const cacheKey = `${String(targetWidth)}@${String(quality)}`;
-    let out = encoded.get(cacheKey);
-    if (!out) {
-      out = await sharp(body)
-        .resize({ width: targetWidth, withoutEnlargement: true })
-        .webp({ quality })
-        .toBuffer();
-      encoded.set(cacheKey, out);
+
+    // WebP rung.
+    const webpKey = variantKeyForKey(key, width);
+    if (await mediaObjectExists(webpKey)) {
+      skipped += 1;
+    } else {
+      const quality = webpQualityForWidth(width);
+      const cacheKey = `webp:${String(targetWidth)}@${String(quality)}`;
+      let out = encoded.get(cacheKey);
+      if (!out) {
+        out = await encodeWebp(body, targetWidth, origWidth, quality);
+        encoded.set(cacheKey, out);
+      }
+      await putMediaObject(webpKey, out, "image/webp");
+      written += 1;
     }
-    await putMediaObject(variantKey, out, "image/webp");
-    written += 1;
+
+    // AVIF rung (denser; offered first by the renderer's `<picture>`).
+    const avifKey = variantKeyForKey(key, width, "lossy", "avif");
+    if (await mediaObjectExists(avifKey)) {
+      skipped += 1;
+    } else {
+      const quality = avifQualityForWidth(width);
+      const cacheKey = `avif:${String(targetWidth)}@${String(quality)}`;
+      let out = encoded.get(cacheKey);
+      if (!out) {
+        out = await encodeAvif(body, targetWidth, origWidth, quality);
+        encoded.set(cacheKey, out);
+      }
+      await putMediaObject(avifKey, out, "image/avif");
+      written += 1;
+    }
   }
 
   // ALSO emit crisp near-lossless variants at the small logo widths. Line-art /

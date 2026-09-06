@@ -4,7 +4,7 @@ import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { decodeEntities } from "@/lib/public/decode-entities";
-import { cdnImage, cdnImageSrcSet, handleImgVariantError } from "@/lib/public/image-cdn";
+import { CdnPicture } from "@/components/public/CdnPicture";
 import { useProgressiveList } from "@/hooks/public/use-progressive-list";
 import type { GalleryImage } from "@/types";
 
@@ -238,11 +238,15 @@ export default function EnhancedGallerySection({
         onClick={() => { setLightboxIndex(index); }}
         onMouseEnter={() => { handleThumbnailHover(image.url); }}
       >
-        <img
-          // Display a small resized (WebP/AVIF) variant of R2 images; the
-          // lightbox keeps the original URL for full-quality view/download.
-          src={cdnImage(image.url, { width: 600 })}
-          srcSet={cdnImageSrcSet(image.url, [300, 600, 900]) || undefined}
+        <CdnPicture
+          // Display small resized AVIF/WebP variants of R2 images; the lightbox
+          // keeps the original URL for full-quality view/download. A missing
+          // precomputed variant (async job pending / legacy image) recovers once
+          // via the Cloudflare runtime transform (CdnPicture's onError) — never
+          // runs when the variant loads fine, so the R2 path stays the free default.
+          url={image.url}
+          displayWidth={600}
+          widths={[300, 600, 900]}
           sizes="(min-width:1024px) 33vw, 50vw"
           alt={image.altText ?? `Gallery ${String(index + 1)}`}
           title={image.altText}
@@ -252,14 +256,10 @@ export default function EnhancedGallerySection({
           height={image.height}
           className={["w-full", isCover ? "h-full object-cover" : "h-auto", roundnessClass, "transition-[transform] duration-300", imgHoverClass, "block"].join(" ")}
           style={isCover ? undefined : { aspectRatio: ratio }}
-          // Block casual right-click/drag saving of the small AVIF thumbnail;
+          // Block casual right-click/drag saving of the small thumbnail;
           // the full-quality JPG is downloaded from the lightbox instead.
           draggable={false}
           onContextMenu={(e) => { e.preventDefault(); }}
-          // A missing precomputed variant (async job pending / legacy image)
-          // recovers once via the Cloudflare runtime transform — never runs
-          // when the variant loads fine, so the R2 path stays the free default.
-          onError={handleImgVariantError(image.url)}
         />
       </div>
     );
@@ -291,10 +291,11 @@ export default function EnhancedGallerySection({
               onClick={() => { setLightboxIndex(index); }}
               onMouseEnter={() => { handleThumbnailHover(image.url); }}
             >
-              <img
-                // Strip renders at a fixed 360×200; load a matching resized variant.
-                src={cdnImage(image.url, { width: 360 })}
-                srcSet={cdnImageSrcSet(image.url, [360, 720]) || undefined}
+              <CdnPicture
+                // Strip renders at a fixed 360×200; load matching resized variants.
+                url={image.url}
+                displayWidth={360}
+                widths={[360, 720]}
                 sizes="360px"
                 alt={image.altText ?? `Gallery ${String(index + 1)}`}
                 title={image.altText}
@@ -305,10 +306,9 @@ export default function EnhancedGallerySection({
                 className={`h-full transition-[transform] duration-300 ${
                   isCover ? "w-full object-cover" : "w-auto object-contain"
                 } ${imgHoverClass}`}
-                // Block casual right-click/drag saving of the small AVIF thumbnail.
+                // Block casual right-click/drag saving of the small thumbnail.
                 draggable={false}
                 onContextMenu={(e) => { e.preventDefault(); }}
-                onError={handleImgVariantError(image.url)}
               />
               {hoverEffect === "overlay" && (
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors duration-300 flex items-center justify-center">

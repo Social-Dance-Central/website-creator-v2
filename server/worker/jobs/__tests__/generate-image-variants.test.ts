@@ -31,31 +31,43 @@ async function makeImage(width: number, height: number): Promise<Buffer> {
 const FULL_LADDER = [200, 400, 600, 900, 1200, 1600, 2048, 2560, 3840];
 const NL_WIDTHS = [200, 400, 800];
 
-/** The lossy `__w{n}.webp` rung widths passed to putMediaObject, ascending. */
+/** The lossy `__w{n}.v2.webp` rung widths passed to putMediaObject, ascending. */
 function writtenWidths(): number[] {
   return putMediaObjectMock.mock.calls
     .map((c) => {
       const key = c[0] as string;
-      const m = /__w(\d+)\.webp$/.exec(key);
+      const m = /__w(\d+)\.v2\.webp$/.exec(key);
       return m ? Number(m[1]) : NaN;
     })
     .filter((n) => !Number.isNaN(n))
     .sort((a, b) => a - b);
 }
 
-/** The near-lossless `__w{n}.nl.webp` rung widths passed to putMediaObject. */
+/** The lossy `__w{n}.v2.avif` rung widths passed to putMediaObject, ascending. */
+function writtenAvifWidths(): number[] {
+  return putMediaObjectMock.mock.calls
+    .map((c) => {
+      const key = c[0] as string;
+      const m = /__w(\d+)\.v2\.avif$/.exec(key);
+      return m ? Number(m[1]) : NaN;
+    })
+    .filter((n) => !Number.isNaN(n))
+    .sort((a, b) => a - b);
+}
+
+/** The near-lossless `__w{n}.v2.nl.webp` rung widths passed to putMediaObject. */
 function writtenNlWidths(): number[] {
   return putMediaObjectMock.mock.calls
     .map((c) => {
       const key = c[0] as string;
-      const m = /__w(\d+)\.nl\.webp$/.exec(key);
+      const m = /__w(\d+)\.v2\.nl\.webp$/.exec(key);
       return m ? Number(m[1]) : NaN;
     })
     .filter((n) => !Number.isNaN(n))
     .sort((a, b) => a - b);
 }
 
-/** Decoded pixel widths of every written WebP buffer. */
+/** Decoded pixel widths of every written buffer (WebP + AVIF). */
 async function writtenPixelWidths(): Promise<number[]> {
   return Promise.all(
     putMediaObjectMock.mock.calls.map(async (c) => {
@@ -78,13 +90,33 @@ describe("handleGenerateImageVariants", () => {
 
     await handleGenerateImageVariants("pages/abc/DSC05094.jpg");
 
+    // Each lossy rung emits BOTH a WebP and an AVIF key.
     expect(writtenWidths()).toEqual(FULL_LADDER);
-    // Every write targets the append-form variant key (extension kept) + webp,
-    // in either the lossy (`__w{n}.webp`) or near-lossless (`.nl.webp`) form.
+    expect(writtenAvifWidths()).toEqual(FULL_LADDER);
+    // Every write targets an append-form v2 variant key (extension kept), in the
+    // lossy WebP (`.v2.webp`), lossy AVIF (`.v2.avif`), or near-lossless
+    // (`.v2.nl.webp`) form, with the matching content type.
     for (const call of putMediaObjectMock.mock.calls) {
-      expect(call[0]).toMatch(/^pages\/abc\/DSC05094\.jpg__w\d+(?:\.nl)?\.webp$/);
-      expect(call[2]).toBe("image/webp");
+      const key = call[0] as string;
+      expect(key).toMatch(/^pages\/abc\/DSC05094\.jpg__w\d+\.v2(?:\.nl)?\.(?:webp|avif)$/);
+      expect(call[2]).toBe(key.endsWith(".avif") ? "image/avif" : "image/webp");
     }
+  });
+
+  it("produces real AVIF bytes for the lossy rungs", async () => {
+    const body = await makeImage(600, 400);
+    getMediaObjectMock.mockResolvedValue({ body, contentType: "image/jpeg" });
+
+    await handleGenerateImageVariants("pages/abc/DSC05094.jpg");
+
+    const avifCall = putMediaObjectMock.mock.calls.find((c) =>
+      (c[0] as string).endsWith(".v2.avif"),
+    );
+    expect(avifCall).toBeDefined();
+    const meta = await sharp(avifCall?.[1] as Buffer).metadata();
+    // sharp reports heif for the AVIF container; compression is av1.
+    expect(meta.format).toBe("heif");
+    expect(avifCall?.[2]).toBe("image/avif");
   });
 
   it("also writes near-lossless `.nl.webp` variants at the small logo widths", async () => {
@@ -96,7 +128,7 @@ describe("handleGenerateImageVariants", () => {
     expect(writtenNlWidths()).toEqual(NL_WIDTHS);
     for (const w of NL_WIDTHS) {
       const keys = putMediaObjectMock.mock.calls.map((c) => c[0] as string);
-      expect(keys).toContain(`uploads/logo.png__w${String(w)}.nl.webp`);
+      expect(keys).toContain(`uploads/logo.png__w${String(w)}.v2.nl.webp`);
     }
     // Near-lossless pixels are still capped at the original (no upscaling).
     for (const w of await writtenPixelWidths()) {
@@ -111,8 +143,10 @@ describe("handleGenerateImageVariants", () => {
     await handleGenerateImageVariants("pages/abc/hero.jpg");
 
     const keys = putMediaObjectMock.mock.calls.map((c) => c[0] as string);
-    expect(keys).toContain("pages/abc/hero.jpg__w2560.webp");
-    expect(keys).toContain("pages/abc/hero.jpg__w3840.webp");
+    expect(keys).toContain("pages/abc/hero.jpg__w2560.v2.webp");
+    expect(keys).toContain("pages/abc/hero.jpg__w3840.v2.webp");
+    expect(keys).toContain("pages/abc/hero.jpg__w2560.v2.avif");
+    expect(keys).toContain("pages/abc/hero.jpg__w3840.v2.avif");
     expect(writtenWidths()).toEqual(FULL_LADDER);
   });
 
@@ -135,7 +169,7 @@ describe("handleGenerateImageVariants", () => {
     await handleGenerateImageVariants("pages/abc/hero.jpg");
 
     const keys = putMediaObjectMock.mock.calls.map((c) => c[0] as string);
-    expect(keys).toContain("pages/abc/hero.jpg__w2048.webp");
+    expect(keys).toContain("pages/abc/hero.jpg__w2048.v2.webp");
     expect(writtenWidths()).toEqual(FULL_LADDER);
     // The __w1600 / __w2048 rungs reuse the 1000px buffer — no upscaling.
     for (const w of await writtenPixelWidths()) {
@@ -169,17 +203,19 @@ describe("handleGenerateImageVariants", () => {
     }
   });
 
-  it("skips variants that already exist (idempotent, full ladder)", async () => {
+  it("skips existing variants per-format independently (idempotent, full ladder)", async () => {
     const body = await makeImage(1200, 800);
     getMediaObjectMock.mockResolvedValue({ body, contentType: "image/jpeg" });
-    // 600 already present → skipped; the other lossy rungs still written.
+    // Only the WebP 600 rung already present → its WebP write is skipped, but the
+    // AVIF 600 rung (a distinct key) is still written, as are all other rungs.
     mediaObjectExistsMock.mockImplementation((key: string) =>
-      Promise.resolve(key.endsWith("__w600.webp")),
+      Promise.resolve(key.endsWith("__w600.v2.webp")),
     );
 
     await handleGenerateImageVariants("pages/abc/DSC05094.jpg");
 
     expect(writtenWidths()).toEqual([200, 400, 900, 1200, 1600, 2048, 2560, 3840]);
+    expect(writtenAvifWidths()).toEqual(FULL_LADDER);
   });
 
   it("no-ops for non-raster keys (never downloads)", async () => {
@@ -188,10 +224,17 @@ describe("handleGenerateImageVariants", () => {
     expect(putMediaObjectMock).not.toHaveBeenCalled();
   });
 
-  it("no-ops for a variant key (never re-processes a variant into a variant)", async () => {
-    await handleGenerateImageVariants("pages/abc/DSC05094.jpg__w600.webp");
-    expect(getMediaObjectMock).not.toHaveBeenCalled();
-    expect(putMediaObjectMock).not.toHaveBeenCalled();
+  it("no-ops for a variant key (v1, v2 webp, or v2 avif — never a variant-of-a-variant)", async () => {
+    for (const variant of [
+      "pages/abc/DSC05094.jpg__w600.webp", // legacy v1
+      "pages/abc/DSC05094.jpg__w600.v2.webp",
+      "pages/abc/DSC05094.jpg__w600.v2.avif",
+    ]) {
+      vi.clearAllMocks();
+      await handleGenerateImageVariants(variant);
+      expect(getMediaObjectMock).not.toHaveBeenCalled();
+      expect(putMediaObjectMock).not.toHaveBeenCalled();
+    }
   });
 
   it("skips svg/gif content types after download", async () => {
