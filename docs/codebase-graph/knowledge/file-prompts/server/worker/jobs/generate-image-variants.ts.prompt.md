@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/generate-image-variants.ts",
   "purpose": "pg-boss job handler: download an uploaded raster image from R2 and write a resized WebP variant for EVERY lossy ladder rung (quality per webpQualityForWidth: q90 for 2560/3840, q85 otherwise) PLUS a near-lossless `.nl.webp` copy at the small logo widths [200,400,800], each to a derivable key (rungs wider than the original reuse the full-size image — no upscaling; idempotent, skipping existing variants). Powers the precomputed srcset served by the public renderer.",
   "confidence": "verified",
-  "reviewed_hash": "b97ee01d3665",
+  "reviewed_hash": "6dd94bee3b10",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-image-variants.ts" language="ts" loc="184" blast_radius="medium" current_hash="b97ee01d3665" review_status="verified">
+<file_context path="server/worker/jobs/generate-image-variants.ts" language="ts" loc="209" blast_radius="medium" current_hash="6dd94bee3b10" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,10 +26,11 @@ pg-boss job handler: download an uploaded raster image from R2 and write a resiz
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isSkippableContentType (line 36) — Content types we refuse to rasterize (vector / animated). [docstring]
-- [fn] encodeWebp (line 57) — Encode `body` to a tuned WebP variant (smart subsampling + high effort). [docstring]
-- [fn] encodeAvif (line 68) — Encode `body` to an AVIF variant. [docstring]
-- [fn] handleGenerateImageVariants (line 78, exported) — Generate + upload WebP variants for the raster object at `key`. [docstring]
+- [fn] isMissingObjectError (line 36) — True for an S3/R2 "object does not exist" error (deleted / re-homed source). [docstring]
+- [fn] isSkippableContentType (line 48) — Content types we refuse to rasterize (vector / animated). [docstring]
+- [fn] encodeWebp (line 69) — Encode `body` to a tuned WebP variant (smart subsampling + high effort). [docstring]
+- [fn] encodeAvif (line 80) — Encode `body` to an AVIF variant. [docstring]
+- [fn] handleGenerateImageVariants (line 90, exported) — Generate + upload WebP variants for the raster object at `key`. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 

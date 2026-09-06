@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/seo/SEOScorePanel.tsx",
   "purpose": "Composes the full SEO analysis panel from a Page object, computing scores, keyword density, and checklist via useMemo then rendering SERPPreview, SEOScore, KeywordAnalysis, and SEOChecklist.",
   "confidence": "verified",
-  "reviewed_hash": "1c8ea287ea11",
+  "reviewed_hash": "7b06059ddf0a",
   "symbols": {
     "SEOScorePanel": {
       "purpose": "Orchestrator component; all scoring logic lives here in a single useMemo; reads page fields: seo_title, title, seo_description, tagline, focus_keyword, hero_image_alt, logo_alt, hero_image, logo, seo_image, favicon, canonical_url, robots_index, og_title, og_description.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/SEOScorePanel.tsx" language="tsx" loc="149" blast_radius="medium" current_hash="1c8ea287ea11" review_status="verified">
+<file_context path="src/components/editor/panels/seo/SEOScorePanel.tsx" language="tsx" loc="150" blast_radius="medium" current_hash="7b06059ddf0a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

@@ -266,4 +266,17 @@ describe("handleGenerateImageVariants", () => {
       handleGenerateImageVariants("uploads/pic.jpg"),
     ).rejects.toThrow("R2 down");
   });
+
+  it("skips (does NOT retry) when the source object is missing (NoSuchKey)", async () => {
+    const err = Object.assign(new Error("The specified key does not exist."), {
+      name: "NoSuchKey",
+      $metadata: { httpStatusCode: 404 },
+    });
+    getMediaObjectMock.mockRejectedValue(err);
+    // Deleted / re-homed source → permanent → resolve without throwing, write nothing.
+    await expect(
+      handleGenerateImageVariants("pages/old/gone.jpg"),
+    ).resolves.toBeUndefined();
+    expect(putMediaObjectMock).not.toHaveBeenCalled();
+  });
 });

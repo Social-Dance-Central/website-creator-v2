@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Emit all static scaffold files for the exported Vite/React site: package.json, configs, index.html, App.tsx, page templates, the static-prerender inputs (entry-server.tsx + prerender.mjs), sitemap, and robots.txt. The exported build prerenders each route's HTML into #root then hydrates on the client.",
   "confidence": "verified",
-  "reviewed_hash": "ca837a64ecef",
+  "reviewed_hash": "38b9165f7ad4",
   "symbols": {
     "BLOG_PAGE": {
       "purpose": "src/pages/Blog.tsx template string with useEffectiveColors wiring (exported constant).",
@@ -116,6 +116,10 @@
       "purpose": "tailwind.config template string with shadcn color tokens (exported constant).",
       "confidence": "verified"
     },
+    "toCssColor": {
+      "purpose": "Coerce a stored background color (hex/rgb/hsl/named or legacy bare HSL triplet) into a valid CSS color for the document background + theme-color.",
+      "confidence": "verified"
+    },
     "toStr": {
       "purpose": "Coerces unknown to string with fallback.",
       "confidence": "verified"
@@ -139,7 +143,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" loc="1461" blast_radius="medium" current_hash="ca837a64ecef" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" loc="1511" blast_radius="medium" current_hash="38b9165f7ad4" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -158,24 +162,25 @@ Emit all static scaffold files for the exported Vite/React site: package.json, c
 - [fn] getExportDependencies (line 96) — Filters runtime deps by shouldIncludeInExport and appends express. [verified]
 - [fn] getExportDevDependencies (line 112) — Picks only EXPORT_DEV_DEPENDENCIES from workspace devDeps. [verified]
 - [fn] generatePackageJson (line 134, exported) — Generates the exported site's package.json string with filtered deps. [verified]
-- [fn] escapeHtml (line 584) — HTML-escapes a string for safe attribute/text injection. [verified]
-- [fn] sanitizePosthogKey (line 599) — PostHog project keys look like `phc_<token>`; allow only safe token chars so the value cannot break out of the inline JS string context. [docstring]
-- [fn] sanitizePosthogHost (line 606) — Only accept a valid https URL; strip trailing slashes. [docstring]
-- [fn] generatePosthogSnippet (line 634) — Builds the PostHog loader for the exported `<head>`. [docstring]
-- [fn] sanitizeMetaPixelId (line 661) — Meta pixel ids are numeric; strip everything else so the value cannot break out of the inline JS string context. [docstring]
-- [fn] generateMetaPixelSnippet (line 676) — Builds the Meta Pixel marker for the exported `<head>`. [docstring]
-- [fn] sanitizeGa4Id (line 691) — GA4 measurement ids look like `G-XXXXXXXXXX`; keep only the safe id charset so the value cannot break out of the inline JS string context. [docstring]
-- [fn] sanitizeGoogleAdsId (line 696) — Google Ads ids look like `AW-XXXXXXXXX`; keep only the safe id charset. [docstring]
-- [fn] sanitizeConversionLabel (line 701) — Ads conversion labels are opaque alphanumeric tokens; keep only a safe charset. [docstring]
-- [fn] generateGoogleTagsSnippet (line 716) — Builds the Google tags marker for the exported `<head>`. [docstring]
-- [fn] normalizeFaviconPath (line 735) — Ensures favicon path starts with '/' or is absolute. [verified]
-- [fn] generateSitemapXml (line 745, exported) — Builds sitemap.xml from page + blog data using canonical_url. [verified]
-- [fn] generateRobotsTxt (line 788, exported) — Generates robots.txt; includes Sitemap URL when canonical_url is set. [verified]
-- [fn] generateJsonLdSchemas (line 801) — Emits WebSite + Organization + DanceSchool/DanceEvent JSON-LD blocks. [verified]
-- [fn] toStr (line 879) — Coerces unknown to string with fallback. [verified]
-- [fn] generateCrawlerFallback (line 885) — Produces noscript HTML for crawlers with title, nav, and copyright. [verified]
-- [fn] generateIndexHtml (line 914, exported) — Generates index.html with meta tags, OG, JSON-LD, dynamic URL script, and noscript fallback. [verified]
-- [fn] generateAppTsx (line 1010, exported) — Generates App.tsx template; router-agnostic (Router supplied by the mounting entry), mounts ScrollManager, includes Blog routes only when hasBlog is true. [verified]
+- [fn] escapeHtml (line 602) — HTML-escapes a string for safe attribute/text injection. [verified]
+- [fn] sanitizePosthogKey (line 617) — PostHog project keys look like `phc_<token>`; allow only safe token chars so the value cannot break out of the inline JS string context. [docstring]
+- [fn] sanitizePosthogHost (line 624) — Only accept a valid https URL; strip trailing slashes. [docstring]
+- [fn] generatePosthogSnippet (line 652) — Builds the PostHog loader for the exported `<head>`. [docstring]
+- [fn] sanitizeMetaPixelId (line 679) — Meta pixel ids are numeric; strip everything else so the value cannot break out of the inline JS string context. [docstring]
+- [fn] generateMetaPixelSnippet (line 694) — Builds the Meta Pixel marker for the exported `<head>`. [docstring]
+- [fn] sanitizeGa4Id (line 709) — GA4 measurement ids look like `G-XXXXXXXXXX`; keep only the safe id charset so the value cannot break out of the inline JS string context. [docstring]
+- [fn] sanitizeGoogleAdsId (line 714) — Google Ads ids look like `AW-XXXXXXXXX`; keep only the safe id charset. [docstring]
+- [fn] sanitizeConversionLabel (line 719) — Ads conversion labels are opaque alphanumeric tokens; keep only a safe charset. [docstring]
+- [fn] generateGoogleTagsSnippet (line 734) — Builds the Google tags marker for the exported `<head>`. [docstring]
+- [fn] normalizeFaviconPath (line 753) — Ensures favicon path starts with '/' or is absolute. [verified]
+- [fn] generateSitemapXml (line 763, exported) — Builds sitemap.xml from page + blog data using canonical_url. [verified]
+- [fn] generateRobotsTxt (line 806, exported) — Generates robots.txt; includes Sitemap URL when canonical_url is set. [verified]
+- [fn] generateJsonLdSchemas (line 819) — Emits WebSite + Organization + DanceSchool/DanceEvent JSON-LD blocks. [verified]
+- [fn] toStr (line 897) — Coerces unknown to string with fallback. [verified]
+- [fn] generateCrawlerFallback (line 903) — Produces noscript HTML for crawlers with title, nav, and copyright. [verified]
+- [fn] toCssColor (line 937) — Coerce a stored background color (hex/rgb/hsl/named or legacy bare HSL triplet) into a valid CSS color for the document background + theme-color. [verified]
+- [fn] generateIndexHtml (line 944, exported) — Generates index.html with meta tags, OG, JSON-LD, dynamic URL script, and noscript fallback. [verified]
+- [fn] generateAppTsx (line 1045, exported) — Generates App.tsx template; router-agnostic (Router supplied by the mounting entry), mounts ScrollManager, includes Blog routes only when hasBlog is true. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -208,6 +213,9 @@ Emit all static scaffold files for the exported Vite/React site: package.json, c
 - STATIC PRERENDER (SSG): the exported build is 3 stages (`vite build` → `vite build --ssr src/entry-server.tsx --outDir dist-ssr` → `node prerender.mjs`). generateIndexHtml keeps `<div id="root">` EMPTY (the crawler `<noscript>` is a sibling); prerender.mjs targets that empty div with the regex `/(<div id="root">)([\s\S]*?)(<\/div>)/` and injects each route's HTML. If a section renderer path ever reads a browser global DURING render (not in an effect), it must guard the METHOD (jsdom provides `window` but not e.g. `matchMedia`) or the prerender throws and that route falls back to the CSR shell.
 - ENTRY_SERVER_TSX.render is async and uses react-dom/static `prerender()` (NOT renderToString) because SectionRenderer code-splits every section via React.lazy + Suspense; a synchronous renderer would emit Suspense fallbacks and the client would throw a hydration error (#419).
 - MAIN_TSX uses hydrateRoot (not createRoot) and owns the client BrowserRouter; generateAppTsx must therefore stay router-agnostic (no BrowserRouter inside App) so the same tree hydrates against the StaticRouter-rendered HTML.
+- generateAppTsx's App calls `useNavigate()` (valid — App renders under the router) and wraps the tree in `<SiteNavigateProvider value={navigate}>` ([[SiteNavigateContext]]) so published-site CTA/nav/section links navigate client-side (no full reload). Inert during prerender (StaticRouter) since navigate is only invoked on a real click.
+- SERVER_JS cache policy: `express.static` sets `Cache-Control: public, max-age=31536000, immutable` for content-hashed `dist/assets/**` and `no-cache` for `.html`; the catch-all sendFile fallback also sends `no-cache`. HTML must always revalidate so a new deploy's index.html (referencing new asset hashes) is never served stale. Keep any added JS in this template literal free of unescaped `${...}` (it interpolates at generation time) — use string concatenation.
+- generateIndexHtml sets `html,body{background-color}` (and `theme-color`) to the page's `color_background` via `toCssColor` (handles hex/rgb/hsl and legacy bare HSL triplets). This is what the [[PageTransition]] fade dissolves from — a white document background would read as a flash between pages — and it also fixes white overscroll. Keep it in sync with the page's effective background.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

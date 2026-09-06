@@ -124,6 +124,32 @@ describe("useScrollReveal — IntersectionObserver usage", () => {
   });
 });
 
+describe("useScrollReveal — above-the-fold instant reveal", () => {
+  it("reveals in-viewport-at-mount elements instantly (no fade) and does not observe them", () => {
+    const { result } = renderHook(() => useScrollReveal());
+    const div = document.createElement("div");
+    // Simulate an element already within the viewport at mount.
+    Object.defineProperty(window, "innerHeight", { value: 800, configurable: true });
+    div.getBoundingClientRect = () =>
+      ({ top: 10, bottom: 200, left: 0, right: 0, width: 0, height: 190, x: 0, y: 10, toJSON: () => ({}) }) as DOMRect;
+    act(() => { result.current.ref(div); });
+    expect(div.classList.contains("is-visible")).toBe(true);
+    expect(div.classList.contains("reveal-instant")).toBe(true);
+    expect(mockObserve).not.toHaveBeenCalled();
+  });
+
+  it("still observes (animates) an element below the fold at mount", () => {
+    const { result } = renderHook(() => useScrollReveal());
+    const div = document.createElement("div");
+    Object.defineProperty(window, "innerHeight", { value: 800, configurable: true });
+    div.getBoundingClientRect = () =>
+      ({ top: 1200, bottom: 1400, left: 0, right: 0, width: 0, height: 200, x: 0, y: 1200, toJSON: () => ({}) }) as DOMRect;
+    act(() => { result.current.ref(div); });
+    expect(div.classList.contains("reveal-instant")).toBe(false);
+    expect(mockObserve).toHaveBeenCalledWith(div);
+  });
+});
+
 describe("useScrollReveal — reduced motion", () => {
   it("immediately adds is-visible when prefersReducedMotion is true", () => {
     Object.defineProperty(window, "matchMedia", {

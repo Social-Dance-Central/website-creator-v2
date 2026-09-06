@@ -19,9 +19,23 @@
  * referenced). Shared originals are copied but never deleted. An existing
  * distinct object at the destination is never overwritten (hash-disambiguated).
  *
+ * TWO-PHASE FLOW (recommended — the DB rewrite lands immediately, but the LIVE
+ * exported bundle keeps referencing the OLD urls until it is re-published, so an
+ * immediate delete can break a live site's images). Split the delete out:
+ *   1. `--apply --skip-delete` — copy + rewrite + enqueue + purge NEW urls, but
+ *      DO NOT delete anything. Prints a machine-readable DELETE-AFTER-REPUBLISH
+ *      block with the exclusive old keys to remove later.
+ *   2. Re-publish the site and verify it live.
+ *   3. `--delete-keys-b64 <BASE64> --apply` — a standalone mode that RE-VERIFIES
+ *      each key is no longer referenced by ANY page (defense in depth), then
+ *      deletes the old original + its variants and purges them.
+ *
  * Usage:
- *   npm run migrate:media-prefixes -- --page <pageId>            # dry run (default)
- *   npm run migrate:media-prefixes -- --page <pageId> --apply    # execute
+ *   npm run migrate:media-prefixes -- --page <pageId>                    # dry run (default)
+ *   npm run migrate:media-prefixes -- --page <pageId> --apply            # copy+rewrite+delete
+ *   npm run migrate:media-prefixes -- --page <pageId> --apply --skip-delete   # phase 1 (no delete)
+ *   npm run migrate:media-prefixes -- --delete-keys-b64 <BASE64>         # phase 3 dry run
+ *   npm run migrate:media-prefixes -- --delete-keys-b64 <BASE64> --apply # phase 3 delete
  *
  * (the npm wrapper loads .env: `set -a && . ./.env && set +a && tsx …`).
  */
@@ -58,6 +72,9 @@ export function escapeRegExp(input: string): string {
  * URLs in first-seen order, deduped.
  */
 export function extractMediaUrls(serialized: string, mediaBaseUrl: string): string[] {
+  // mediaBaseUrl is escaped via escapeRegExp and the rest is a static literal, so
+  // the constructed pattern is safe (no injection, no catastrophic backtracking).
+  // eslint-disable-next-line security/detect-non-literal-regexp -- input is regex-escaped
   const re = new RegExp(`${escapeRegExp(mediaBaseUrl)}/[A-Za-z0-9._/-]+`, "g");
   const seen = new Set<string>();
   for (const match of serialized.matchAll(re)) {
@@ -296,6 +313,76 @@ export function variantDeletionKeys(oldKey: string, candidates: string[]): strin
   );
 }
 
+/**
+ * The old keys that phase D would delete: exactly the EXCLUSIVE (non-shared)
+ * originals that were actually migrated. Shared originals are copy-only (never
+ * deleted); missing-source keys never make it into `resolved` at all, so they're
+ * excluded structurally. This is the set encoded into the DELETE-AFTER-REPUBLISH
+ * block for the deferred delete step.
+ */
+export function deletableOldKeys(
+  resolved: { oldKey: string; shared: boolean }[],
+): string[] {
+  return resolved.filter((m) => !m.shared).map((m) => m.oldKey);
+}
+
+/** Encode a key list as base64 of its JSON string-array form. */
+export function encodeDeleteKeysB64(keys: string[]): string {
+  return Buffer.from(JSON.stringify(keys), "utf8").toString("base64");
+}
+
+/**
+ * Inverse of {@link encodeDeleteKeysB64}. Throws if the decoded payload is not a
+ * JSON array of strings — the deferred delete mode must never operate on a
+ * malformed/tampered blob.
+ */
+export function decodeDeleteKeysB64(b64: string): string[] {
+  const json = Buffer.from(b64, "base64").toString("utf8");
+  const parsed: unknown = JSON.parse(json);
+  if (
+    !Array.isArray(parsed) ||
+    !parsed.every((k): k is string => typeof k === "string")
+  ) {
+    throw new Error("decoded payload is not a JSON array of strings");
+  }
+  return parsed;
+}
+
+/**
+ * Render the machine-readable block printed after a `--skip-delete` (and after a
+ * full `--apply`, for records) run: the delimited instructions plus the base64
+ * of the old keys to delete once the site has been re-published.
+ */
+export function formatDeleteAfterRepublishBlock(oldKeys: string[]): string {
+  return [
+    "=== DELETE-AFTER-REPUBLISH ===",
+    "Re-publish the site, verify it live, then run:",
+    "  tsx scripts/migrate-media-prefixes.ts --delete-keys-b64 <BASE64> --apply",
+    `BASE64: ${encodeDeleteKeysB64(oldKeys)}`,
+    "=== END ===",
+  ].join("\n");
+}
+
+/**
+ * Split candidate delete keys into `safe` (referenced by NO page in `pageBlobs`)
+ * and `kept` (still referenced somewhere → must not be deleted). The deferred
+ * delete mode builds `pageBlobs` from a fresh ALL-pages scan (nothing excluded),
+ * so a key still live anywhere — e.g. because the site wasn't actually
+ * re-published — is refused.
+ */
+export function partitionKeysBySharing(
+  keys: string[],
+  pageBlobs: Map<string, string>,
+): { safe: string[]; kept: string[] } {
+  const safe: string[] = [];
+  const kept: string[] = [];
+  for (const key of keys) {
+    if (isKeySharedByOtherPage(key, pageBlobs)) kept.push(key);
+    else safe.push(key);
+  }
+  return { safe, kept };
+}
+
 // ── JSON / string rewrite ────────────────────────────────────────────────────
 
 /**
@@ -338,47 +425,64 @@ export function rewriteStringValue(
 
 // ── Env + CLI ────────────────────────────────────────────────────────────────
 
-interface Cli {
-  pageId: string;
-  apply: boolean;
-}
+type Cli =
+  | { mode: "migrate"; pageId: string; apply: boolean; skipDelete: boolean }
+  | { mode: "delete"; keysB64: string; apply: boolean };
 
-function parseArgs(argv: string[]): Cli | null {
+export function parseArgs(argv: string[]): Cli | null {
   let pageId: string | null = null;
+  let keysB64: string | null = null;
   let apply = false;
+  let skipDelete = false;
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--apply") apply = true;
+    else if (arg === "--skip-delete") skipDelete = true;
     else if (arg === "--page") {
       pageId = argv[i + 1] ?? null;
       i += 1;
     } else if (arg?.startsWith("--page=")) {
       pageId = arg.slice("--page=".length);
+    } else if (arg === "--delete-keys-b64") {
+      keysB64 = argv[i + 1] ?? null;
+      i += 1;
+    } else if (arg?.startsWith("--delete-keys-b64=")) {
+      keysB64 = arg.slice("--delete-keys-b64=".length);
     }
   }
-  if (!pageId) return null;
-  return { pageId, apply };
+  // Delete mode is standalone: it needs no --page and ignores copy/rewrite.
+  if (keysB64) return { mode: "delete", keysB64, apply };
+  if (pageId) return { mode: "migrate", pageId, apply, skipDelete };
+  return null;
 }
+
+const USAGE = [
+  "Usage:",
+  "  migrate:media-prefixes -- --page <pageId>                        # dry run (default)",
+  "  migrate:media-prefixes -- --page <pageId> --apply                # copy+rewrite+delete",
+  "  migrate:media-prefixes -- --page <pageId> --apply --skip-delete  # phase 1: copy+rewrite, NO delete",
+  "  migrate:media-prefixes -- --delete-keys-b64 <BASE64>             # phase 3 dry run (safety re-check only)",
+  "  migrate:media-prefixes -- --delete-keys-b64 <BASE64> --apply     # phase 3: delete after re-publish",
+  "",
+  "Recommended two-phase flow: `--apply --skip-delete` → re-publish + verify → `--delete-keys-b64 … --apply`.",
+].join("\n");
 
 // ── Main ─────────────────────────────────────────────────────────────────────
 
 async function main(): Promise<void> {
   const cli = parseArgs(process.argv.slice(2));
   if (!cli) {
-    console.error(
-      "Usage: npm run migrate:media-prefixes -- --page <pageId> [--apply]",
-    );
+    console.error(USAGE);
     process.exit(1);
   }
-  const { pageId, apply } = cli;
 
+  // Both modes need Supabase (reference scan) + R2 (object I/O).
   const supabaseUrl = process.env.VITE_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const databaseUrl = process.env.DATABASE_URL;
   if (!supabaseUrl || !serviceKey) {
     console.error(
       "Missing VITE_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY — run with .env " +
-        "loaded: `npm run migrate:media-prefixes -- --page <pageId>`.",
+        "loaded: `npm run migrate:media-prefixes -- …`.",
     );
     process.exit(1);
   }
@@ -388,16 +492,107 @@ async function main(): Promise<void> {
     );
     process.exit(1);
   }
+  const supabase = makeClient(supabaseUrl, serviceKey);
+
+  if (cli.mode === "delete") {
+    let keys: string[];
+    try {
+      keys = decodeDeleteKeysB64(cli.keysB64);
+    } catch (error) {
+      console.error(
+        `Invalid --delete-keys-b64: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      process.exit(1);
+    }
+    await runDelete(supabase, keys, cli.apply);
+    return;
+  }
+
+  // Migrate mode additionally needs the pg-boss queue for variant regen.
+  const databaseUrl = process.env.DATABASE_URL;
   if (!databaseUrl) {
     console.error("Missing DATABASE_URL — cannot reach the pg-boss queue.");
     process.exit(1);
   }
+  await runMigrate(supabase, databaseUrl, cli.pageId, cli.apply, cli.skipDelete);
+}
 
-  const supabase = makeClient(supabaseUrl, serviceKey);
+/**
+ * Deferred delete mode (`--delete-keys-b64`). Re-verifies each candidate against
+ * a FRESH all-pages reference scan (nothing excluded) and only deletes keys that
+ * are no longer referenced anywhere — the guard that makes a post-republish
+ * delete safe. Dry-run by default; `--apply` performs the deletes.
+ */
+async function runDelete(
+  supabase: DbClient,
+  keys: string[],
+  apply: boolean,
+): Promise<void> {
+  console.log(`Deferred delete mode: ${String(keys.length)} candidate key(s).`);
+  console.log(`Mode: ${apply ? "APPLY (mutating)" : "DRY RUN (default)"}\n`);
+
+  console.log("Re-scanning ALL pages for live references…");
+  const allPageBlobs = await buildOtherPageBlobs(supabase, "");
+  const { safe, kept } = partitionKeysBySharing(keys, allPageBlobs);
+
+  for (const k of kept) {
+    console.log(`  KEPT (still referenced by a page — NOT deleted): ${k}`);
+  }
+
+  let deletedObjects = 0;
+  let missingCount = 0;
+  const purgeUrls = new Set<string>();
+  for (const oldKey of safe) {
+    if (!(await mediaObjectExists(oldKey))) {
+      console.log(`  MISSING (no longer in R2, skipped): ${oldKey}`);
+      missingCount += 1;
+      continue;
+    }
+    const siblings = await listKeysByPrefix(oldKey);
+    const toDelete = variantDeletionKeys(oldKey, siblings);
+    for (const k of toDelete) purgeUrls.add(mediaPublicUrlForKey(k));
+    if (apply) {
+      const n = await deleteMediaObjects(toDelete);
+      deletedObjects += n;
+      console.log(`  deleted ${String(n)} object(s) for ${oldKey}`);
+    } else {
+      deletedObjects += toDelete.length;
+      console.log(`  would delete ${String(toDelete.length)} object(s) for ${oldKey}`);
+    }
+  }
+
+  if (apply && purgeUrls.size > 0) {
+    console.log("Purging CDN cache…");
+    await purgeMediaCdnCache(Array.from(purgeUrls));
+  }
+
+  console.log("\n--- DELETE SUMMARY ---");
+  console.log(`  ${apply ? "deleted" : "would delete"} objects:   ${String(deletedObjects)}`);
+  console.log(`  kept (still referenced): ${String(kept.length)}`);
+  console.log(`  missing (already gone):  ${String(missingCount)}`);
+  if (!apply) {
+    console.log("\nDRY RUN — no changes made. Re-run with --apply to delete.");
+  }
+}
+
+/**
+ * Migrate mode (`--page`). Copies each foreign original into the page's own
+ * prefix, rewrites+persists content, enqueues variant regen, and — unless
+ * `--skip-delete` — deletes the exclusive old originals. Dry-run by default.
+ */
+async function runMigrate(
+  supabase: DbClient,
+  databaseUrl: string,
+  pageId: string,
+  apply: boolean,
+  skipDelete: boolean,
+): Promise<void> {
   const mediaBaseUrl = mediaPublicUrlForKey("").replace(/\/$/, "");
 
   console.log(`Target page: ${pageId}`);
-  console.log(`Mode: ${apply ? "APPLY (mutating)" : "DRY RUN (default)"}`);
+  console.log(
+    `Mode: ${apply ? (skipDelete ? "APPLY --skip-delete (copy+rewrite, no delete)" : "APPLY (mutating)") : "DRY RUN (default)"}`,
+  );
   console.log(`Media CDN base: ${mediaBaseUrl}\n`);
 
   // 1. Load EVERY content surface of the target page that can hold a media URL.
@@ -561,20 +756,24 @@ async function main(): Promise<void> {
     return;
   }
 
+  // The old keys that (deferred) deletion targets: exclusive migrated originals.
+  const deletable = deletableOldKeys(resolved);
+
   // ── APPLY ──────────────────────────────────────────────────────────────────
-  console.log("\n--- APPLY ---\n");
+  console.log(
+    `\n--- APPLY${skipDelete ? " (--skip-delete)" : ""} ---\n`,
+  );
 
   // Phase A: copy each source object to its destination.
   console.log("Copying objects…");
   const mapping = new Map<string, string>();
-  const purgeUrls = new Set<string>();
+  const newUrls = new Set<string>();
   for (const m of resolved) {
     console.log(`  copy ${m.oldKey} → ${m.newKey}`);
     const { body, contentType } = await getMediaObject(m.oldKey);
     await putMediaObject(m.newKey, body, contentType ?? "application/octet-stream");
     mapping.set(m.oldUrl, m.newUrl);
-    purgeUrls.add(m.oldUrl);
-    purgeUrls.add(m.newUrl);
+    newUrls.add(m.newUrl);
   }
 
   // Phase B: rewrite + persist content BEFORE any delete, so nothing ever
@@ -597,8 +796,28 @@ async function main(): Promise<void> {
   }
   await boss.stop();
 
+  if (skipDelete) {
+    // Phase E (skip-delete): purge only the NEW urls — the OLD objects stay put
+    // so the not-yet-republished live bundle keeps resolving. Delete happens
+    // later via the DELETE-AFTER-REPUBLISH block below.
+    console.log("Purging CDN cache (new urls)…");
+    await purgeMediaCdnCache(Array.from(newUrls));
+
+    console.log("\n--- SUMMARY (--skip-delete) ---");
+    console.log(`  copied:           ${String(resolved.length)}`);
+    console.log(`  rewrites applied: ${String(resolved.length)}`);
+    console.log(`  jobs enqueued:    ${String(resolved.length)}`);
+    console.log(`  deleted objects:  0 (deferred)`);
+    console.log(`  new urls purged:  ${String(newUrls.size)}`);
+    if (warnings.length > 0) console.log(`  warnings:         ${String(warnings.length)}`);
+    printDeleteAfterRepublish(deletable);
+    return;
+  }
+
   // Phase D: delete old originals + variants — ONLY for exclusive (non-shared).
   console.log("Deleting old originals (exclusive only)…");
+  const purgeUrls = new Set<string>(newUrls);
+  for (const m of resolved) purgeUrls.add(m.oldUrl);
   let deletedCount = 0;
   let keptSharedCount = 0;
   for (const m of resolved) {
@@ -627,6 +846,17 @@ async function main(): Promise<void> {
   console.log(`  kept (shared):   ${String(keptSharedCount)}`);
   console.log(`  urls purged:     ${String(purgeUrls.size)}`);
   if (warnings.length > 0) console.log(`  warnings:        ${String(warnings.length)}`);
+  // Also emit the block for records (harmless — these were just deleted).
+  printDeleteAfterRepublish(deletable);
+}
+
+/** Print the DELETE-AFTER-REPUBLISH block, or a note when nothing is deletable. */
+function printDeleteAfterRepublish(deletable: string[]): void {
+  if (deletable.length === 0) {
+    console.log("\n(No exclusive originals to delete after re-publish.)");
+    return;
+  }
+  console.log(`\n${formatDeleteAfterRepublishBlock(deletable)}`);
 }
 
 /**

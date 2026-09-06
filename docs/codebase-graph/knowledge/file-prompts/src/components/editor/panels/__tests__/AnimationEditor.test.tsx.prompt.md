@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/AnimationEditor.test.tsx" language="tsx" loc="131" blast_radius="low" current_hash="4fa8fd1ddb3e" review_status="verified" template="light">
+<file_context path="src/components/editor/panels/__tests__/AnimationEditor.test.tsx" language="tsx" loc="162" blast_radius="low" current_hash="3af6365ad354" review_status="stale" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

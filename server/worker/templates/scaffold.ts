@@ -396,18 +396,36 @@ app.get("/api/health", (req, res) => {
 });
 
 const distPath = path.join(__dirname, "dist");
-app.use(express.static(distPath));
+
+// Cache policy: Vite emits content-hashed, immutable build assets under
+// dist/assets/ — cache them for a year so client-side navigations and repeat
+// visits never re-request them (the max-age=0 default forced a revalidation
+// round-trip for every asset on each full navigation). HTML must always
+// revalidate so a new deploy is picked up immediately — a stale index.html would
+// reference deleted asset hashes.
+const ONE_YEAR = 60 * 60 * 24 * 365;
+app.use(express.static(distPath, {
+  setHeaders(res, filePath) {
+    if (filePath.endsWith(".html")) {
+      res.setHeader("Cache-Control", "no-cache");
+    } else if (filePath.includes(path.sep + "assets" + path.sep)) {
+      res.setHeader("Cache-Control", "public, max-age=" + ONE_YEAR + ", immutable");
+    }
+  },
+}));
 
 // Static prerendering emits dist/<route>/index.html for every prerendered route.
 // express.static (above) serves those directly. For any unmatched path, try a
 // nested prerendered index first (cold loads of /about, /blog/:slug), else fall
 // back to the root SPA shell so client-only routes still resolve. The { root }
-// option constrains sendFile to distPath (no path traversal).
+// option constrains sendFile to distPath (no path traversal); no-cache keeps HTML
+// always-revalidated like the static index files above.
 app.get("*", (req, res) => {
   const rel = req.path.replace(/^\\/+/, "");
-  res.sendFile(path.join(rel, "index.html"), { root: distPath }, (err) => {
+  const htmlOpts = { root: distPath, headers: { "Cache-Control": "no-cache" } };
+  res.sendFile(path.join(rel, "index.html"), htmlOpts, (err) => {
     if (err) {
-      res.sendFile("index.html", { root: distPath }, (err2) => {
+      res.sendFile("index.html", htmlOpts, (err2) => {
         if (err2) res.redirect("/");
       });
     }
@@ -911,6 +929,18 @@ function generateCrawlerFallback(pageData: Record<string, unknown>): string {
 
 // ── index.html generator ──────────────────────────────────────────────────────
 
+/**
+ * Coerce a stored background color into a valid CSS color. `color_background` is
+ * either a ready CSS value (hex `#100e25`, `rgb(...)`, `hsl(...)`, or a named
+ * color) or a legacy bare HSL triplet like `25 33% 95%` that needs wrapping.
+ */
+function toCssColor(value: string, fallback = "hsl(25 33% 95%)"): string {
+  const v = value.trim();
+  if (!v) return fallback;
+  if (/^(#|rgb|hsl|[a-z]+$)/i.test(v)) return v;
+  return `hsl(${v})`;
+}
+
 export function generateIndexHtml(
   pageData: Record<string, unknown>,
   siteConfig: { canonicalUrl?: string; favicon?: string; ogImage?: string } = {},
@@ -924,6 +954,10 @@ export function generateIndexHtml(
   const favicon = normalizeFaviconPath(rawFavicon);
   const lang = toStr(pageData.default_language, "en");
   const bgColor = toStr(pageData.color_background, "25 33% 95%");
+  // Effective CSS background for the document itself — so overscroll and the
+  // client-side page-transition fade reveal the site's own background color, never
+  // the browser-default white (which reads as a flash between pages).
+  const cssBg = toCssColor(bgColor);
 
   const jsonLdSchemas = generateJsonLdSchemas(pageData);
   const noscriptContent = generateCrawlerFallback(pageData);
@@ -939,7 +973,8 @@ export function generateIndexHtml(
     <title>${escapeHtml(title)}</title>
     <meta name="description" content="${escapeHtml(description)}" />
     <link rel="icon" type="image/png" href="${escapeHtml(favicon)}" />
-    <meta name="theme-color" content="hsl(${escapeHtml(bgColor)})" />
+    <meta name="theme-color" content="${escapeHtml(cssBg)}" />
+    <style>html,body{background-color:${escapeHtml(cssBg)};}</style>
 
     <!-- TicketTailor CDN preconnect -->
     <link rel="preconnect" href="https://cdn.tickettailor.com" crossorigin />
@@ -1007,14 +1042,21 @@ ${generateGoogleTagsSnippet(pageData)}
 
 // ── App.tsx generator ─────────────────────────────────────────────────────────
 
-export function generateAppTsx(_pageData: Record<string, unknown>, hasBlog: boolean): string {
+export function generateAppTsx(pageData: Record<string, unknown>, hasBlog: boolean): string {
+  // Page-to-page fade duration (ms) from the editor's Animation → Page Transition
+  // control: "sharp" → 400, "none" → 0 (disabled), everything else (incl. unset) →
+  // 800 ("relaxing", the default). PageTransition treats <= 0 as no fade.
+  const pageTransition = pageData.page_transition;
+  const transitionMs = String(pageTransition === "sharp" ? 400 : pageTransition === "none" ? 0 : 800);
   return `import React from "react";
-import { Routes, Route } from "react-router";
+import { Routes, Route, useNavigate } from "react-router";
 import { Toaster } from "sonner";
 import Index from "@/pages/Index";
 import SectionPage from "@/pages/SectionPage";
 import NotFound from "@/pages/NotFound";
 import { ScrollManager } from "@/components/public/ScrollManager";
+import { SiteNavigateProvider } from "@/components/public/SiteNavigateContext";
+import { PageTransition } from "@/components/public/PageTransition";
 ${hasBlog ? 'import Blog from "@/pages/Blog";\nimport BlogPost from "@/pages/BlogPost";' : ""}
 
 class ErrorBoundary extends React.Component<
@@ -1077,16 +1119,24 @@ class ErrorBoundary extends React.Component<
 // that router; it renders null + is useLayoutEffect-driven, so it is inert during
 // server renderToString.
 function App() {
+  // Publish react-router's client-side navigate to the render tree so CTA / nav /
+  // section links navigate WITHOUT a full document reload (no blank-page flash).
+  // Inert during prerender (StaticRouter) — it's only invoked on a real click.
+  const navigate = useNavigate();
   return (
     <ErrorBoundary>
-      <ScrollManager />
-      <Routes>
-        <Route path="/" element={<Index />} />
-        <Route path="/:slug" element={<SectionPage />} />
-${hasBlog ? '        <Route path="/blog" element={<Blog />} />\n        <Route path="/blog/:slug" element={<BlogPost />} />' : ""}
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-      <Toaster />
+      <SiteNavigateProvider value={navigate}>
+        <ScrollManager />
+        <PageTransition durationMs={${transitionMs}}>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/:slug" element={<SectionPage />} />
+${hasBlog ? '            <Route path="/blog" element={<Blog />} />\n            <Route path="/blog/:slug" element={<BlogPost />} />' : ""}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </PageTransition>
+        <Toaster />
+      </SiteNavigateProvider>
     </ErrorBoundary>
   );
 }

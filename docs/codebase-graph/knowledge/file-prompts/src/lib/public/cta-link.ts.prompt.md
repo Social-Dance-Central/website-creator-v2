@@ -6,7 +6,7 @@
   "path": "src/lib/public/cta-link.ts",
   "purpose": "Resolve CTA/nav action types and targets into real <a href> anchor props, intercepting clicks in the editor preview.",
   "confidence": "verified",
-  "reviewed_hash": "b0ab6f8a4096",
+  "reviewed_hash": "dc00361df8a4",
   "symbols": {
     "buildCtaAnchorProps": {
       "purpose": "Pure function building spreadable <a> props; intercepts scroll/internal-page clicks inside the editor preview.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/cta-link.ts" language="ts" loc="279" blast_radius="high" current_hash="b0ab6f8a4096" review_status="verified">
+<file_context path="src/lib/public/cta-link.ts" language="ts" loc="328" blast_radius="high" current_hash="dc00361df8a4" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -55,13 +55,13 @@ Resolve CTA/nav action types and targets into real <a href> anchor props, interc
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] sectionIdFromHash (line 30) — Extract the section id from a `#section-<id>` fragment, else `null`. [docstring]
-- [fn] isExternalHref (line 47) — Return true if href starts with http://, https://, or //. [verified]
-- [fn] resolveCtaLink (line 66, exported) — Map a CTA type+target pair to a ResolvedCtaLink; returns null for empty or unsafe targets. [verified]
-- [fn] resolveInheritedCta (line 129, exported) — Resolve secondary CTA (bottom/floating) by inheriting type+target from the primary CTA when own-target is blank. [verified]
-- [fn] interceptSameOriginClick (line 162) — Published-site click-time fallback: when an "external" CTA actually resolves to the current origin at runtime (a site with no `canonical_url`, so it couldn't be relativized at render time), keep the click in the same … [docstring]
-- [fn] buildCtaAnchorProps (line 206, exported) — Pure function building spreadable <a> props; intercepts scroll/internal-page clicks inside the editor preview. [verified]
-- [fn] useCtaAnchorProps (line 269, exported) — Hook wrapping buildCtaAnchorProps that reads preview context automatically. [verified]
+- [fn] sectionIdFromHash (line 31) — Extract the section id from a `#section-<id>` fragment, else `null`. [docstring]
+- [fn] isExternalHref (line 48) — Return true if href starts with http://, https://, or //. [verified]
+- [fn] resolveCtaLink (line 67, exported) — Map a CTA type+target pair to a ResolvedCtaLink; returns null for empty or unsafe targets. [verified]
+- [fn] resolveInheritedCta (line 130, exported) — Resolve secondary CTA (bottom/floating) by inheriting type+target from the primary CTA when own-target is blank. [verified]
+- [fn] interceptSameOriginClick (line 170) — Published-site click-time fallback: when an "external" CTA actually resolves to the current origin at runtime (a site with no `canonical_url`, so it couldn't be relativized at render time), keep the click in the same … [docstring]
+- [fn] buildCtaAnchorProps (line 221, exported) — Pure function building spreadable <a> props; intercepts scroll/internal-page clicks inside the editor preview. [verified]
+- [fn] useCtaAnchorProps (line 317, exported) — Hook wrapping buildCtaAnchorProps that reads preview context automatically. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -70,6 +70,7 @@ Resolve CTA/nav action types and targets into real <a href> anchor props, interc
 - -> src/components/public/PreviewDocumentContext.tsx::usePreviewDocument (calls, medium)
 - -> src/components/public/PreviewNavContext.tsx::usePreviewNav (calls, medium)
 - -> src/components/public/SiteBaseUrlContext.tsx::useSiteBaseUrl (calls, medium)
+- -> src/components/public/SiteNavigateContext.tsx::useSiteNavigate (calls, medium)
 - -> src/lib/google-tags.ts::trackGoogleAdsConversion (calls, medium)
 - -> src/lib/google-tags.ts::trackGoogleEvent (calls, medium)
 - -> src/lib/meta-pixel.ts::trackMetaPixelEvent (calls, medium)
@@ -82,6 +83,7 @@ Resolve CTA/nav action types and targets into real <a href> anchor props, interc
 - -> src/components/public/PreviewDocumentContext.tsx (imports, medium)
 - -> src/components/public/PreviewNavContext.tsx (imports, medium)
 - -> src/components/public/SiteBaseUrlContext.tsx (imports, medium)
+- -> src/components/public/SiteNavigateContext.tsx (imports, medium)
 - -> src/lib/google-tags.ts (imports, medium)
 - -> src/lib/meta-pixel.ts (imports, medium)
 - -> src/lib/public/page-url.ts (imports, medium)
@@ -127,6 +129,7 @@ Resolve CTA/nav action types and targets into real <a href> anchor props, interc
 - shares_data_with -> src/components/public/PreviewDocumentContext.tsx (medium)
 - shares_data_with -> src/components/public/PreviewNavContext.tsx (medium)
 - shares_data_with -> src/components/public/SiteBaseUrlContext.tsx (medium)
+- shares_data_with -> src/components/public/SiteNavigateContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
@@ -142,6 +145,7 @@ Resolve CTA/nav action types and targets into real <a href> anchor props, interc
 - Same-site absolute URLs: a "url"-type target that is an absolute URL on the site's OWN origin is relativized instead of opening in a new tab. The origin comes from `siteBaseUrl` (the site's `canonical_url`, threaded in via SiteBaseUrlContext → useCtaAnchorProps). A `#section-<id>` fragment matching a known section becomes kind:"scroll"; anything else becomes kind:"internal-page" (same tab). resolveCtaLink must stay pure (no window) so SSR/prerender and hydration agree — it relies ONLY on siteBaseUrl, never window.location.
 - Published-site runtime fallback: when canonical_url is unset, siteBaseUrl is null so the link is still resolved as external at render time; buildCtaAnchorProps' published-branch onClick (interceptSameOriginClick) checks window.location at CLICK time and downgrades a same-origin external link to same-tab nav / in-page scroll. It no-ops on modified/non-left clicks (cmd/ctrl/shift/alt/middle) so those still open a new tab. Editor-preview same-site detection needs canonical_url (the preview's browser origin isn't the site's).
 - An intercepted same-origin click is internal navigation, NOT a Google Ads booking conversion (isBookingClick excludes it), mirroring the scroll-kind exclusion.
+- Client-side (no-reload) navigation on the published site: `siteNavigate` (react-router's navigate, from [[SiteNavigateContext]] via useCtaAnchorProps) is threaded into ctx. When present, the published-branch onClick upgrades an unmodified left-click on an internal-page/scroll/same-origin link to `e.preventDefault()` + client-side navigate (scroll links route through goToSection with `navigate`), eliminating the full-reload white-flash. The native `<a href>` stays as the no-JS/cmd-click/crawler fallback; modified/middle clicks are never intercepted. `siteNavigate` is null in preview/editor/tests → native behavior, unchanged.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

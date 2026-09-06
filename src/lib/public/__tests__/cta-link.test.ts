@@ -286,4 +286,46 @@ describe("buildCtaAnchorProps", () => {
     props?.onClick?.({ preventDefault, button: 0, metaKey: true, defaultPrevented: false } as unknown as React.MouseEvent);
     expect(preventDefault).not.toHaveBeenCalled();
   });
+
+  it("published site + siteNavigate: an internal-page link navigates client-side (no reload)", () => {
+    const siteNavigate = vi.fn();
+    const props = buildCtaAnchorProps("url", "/about", { previewNavigate: null, previewDoc: doc, siteNavigate });
+    expect(props?.href).toBe("/about");
+    const preventDefault = vi.fn();
+    props?.onClick?.({ preventDefault, button: 0, defaultPrevented: false } as unknown as React.MouseEvent);
+    expect(preventDefault).toHaveBeenCalled();
+    expect(siteNavigate).toHaveBeenCalledWith("/about");
+  });
+
+  it("published site + siteNavigate: a modified click keeps native navigation (new tab)", () => {
+    const siteNavigate = vi.fn();
+    const props = buildCtaAnchorProps("url", "/about", { previewNavigate: null, previewDoc: doc, siteNavigate });
+    const preventDefault = vi.fn();
+    props?.onClick?.({ preventDefault, button: 0, metaKey: true, defaultPrevented: false } as unknown as React.MouseEvent);
+    expect(preventDefault).not.toHaveBeenCalled();
+    expect(siteNavigate).not.toHaveBeenCalled();
+  });
+
+  it("published site + siteNavigate: a scroll link is intercepted for client-side handling", () => {
+    const siteNavigate = vi.fn();
+    const props = buildCtaAnchorProps("scroll-to-section", "abc", {
+      previewNavigate: null,
+      previewDoc: doc,
+      sections: [inlineSection],
+      siteNavigate,
+    });
+    const preventDefault = vi.fn();
+    props?.onClick?.({ preventDefault, button: 0, defaultPrevented: false } as unknown as React.MouseEvent);
+    expect(preventDefault).toHaveBeenCalled();
+  });
+
+  it("published site + siteNavigate: a same-origin absolute url navigates client-side (not window.location)", () => {
+    const siteNavigate = vi.fn();
+    const href = `${window.location.origin}/somewhere-else`;
+    const props = buildCtaAnchorProps("url", href, { previewNavigate: null, previewDoc: doc, siteNavigate });
+    const preventDefault = vi.fn();
+    props?.onClick?.({ preventDefault, button: 0, defaultPrevented: false } as unknown as React.MouseEvent);
+    expect(preventDefault).toHaveBeenCalled();
+    expect(siteNavigate).toHaveBeenCalledWith("/somewhere-else");
+  });
 });

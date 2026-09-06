@@ -342,6 +342,11 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     floating_cta_animation_type: settingsJsonb["floating_cta_animation_type"] as string | undefined,
     bottom_cta_animation_type: settingsJsonb["bottom_cta_animation_type"] as string | undefined,
     section_animation_type: settingsJsonb["section_animation_type"] as string | undefined,
+    page_transition: settingsJsonb["page_transition"] as
+      | "relaxing"
+      | "sharp"
+      | "none"
+      | undefined,
     card_border_radius: settingsJsonb["card_border_radius"] as string | undefined,
     card_shadow_intensity: settingsJsonb["card_shadow_intensity"] as string | undefined,
     card_glow_enabled: settingsJsonb["card_glow_enabled"] as boolean | undefined,
