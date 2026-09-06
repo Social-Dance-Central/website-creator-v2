@@ -72,6 +72,9 @@ export function escapeRegExp(input: string): string {
  * URLs in first-seen order, deduped.
  */
 export function extractMediaUrls(serialized: string, mediaBaseUrl: string): string[] {
+  // mediaBaseUrl is escaped via escapeRegExp and the rest is a static literal, so
+  // the constructed pattern is safe (no injection, no catastrophic backtracking).
+  // eslint-disable-next-line security/detect-non-literal-regexp -- input is regex-escaped
   const re = new RegExp(`${escapeRegExp(mediaBaseUrl)}/[A-Za-z0-9._/-]+`, "g");
   const seen = new Set<string>();
   for (const match of serialized.matchAll(re)) {

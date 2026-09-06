@@ -111,7 +111,9 @@ const SectionPage = ({
     };
 
     void loadPage();
-  }, [pageProp]);
+    // `slug` drives the section lookup, so re-fetch when it changes (e.g. a
+    // client-side navigation between sub-pages keeps this component mounted).
+  }, [pageProp, slug]);
 
   const sections = useMemo(() => page?.sections ?? [], [page]);
 

@@ -6,7 +6,7 @@
   "path": "src/lib/markdown.ts",
   "purpose": "Converts a restricted subset of Markdown (bold, italic, links) to sanitized HTML, blocking dangerous URL protocols.",
   "confidence": "verified",
-  "reviewed_hash": "da9ead268a85",
+  "reviewed_hash": "a393b2840457",
   "symbols": {
     "escapeAttr": {
       "purpose": "HTML-escapes &, \", ', <, > for safe use in href attribute values.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/markdown.ts" language="ts" loc="36" blast_radius="low" current_hash="da9ead268a85" review_status="verified">
+<file_context path="src/lib/markdown.ts" language="ts" loc="37" blast_radius="low" current_hash="a393b2840457" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

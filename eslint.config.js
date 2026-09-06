@@ -29,7 +29,21 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
-      "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
+      // Dev-only Vite fast-refresh hint. This codebase intentionally colocates a
+      // hook or cva variant map with its component (React contexts export their
+      // `useX` hook; shadcn ui primitives export `xVariants`), so the rule only
+      // produces noise here — off. Correctness/runtime is unaffected.
+      "react-refresh/only-export-components": "off",
+      // eslint-plugin-security heuristics that are false-positive-only for this
+      // codebase and generate hundreds of warnings on trusted internal code:
+      //  - detect-object-injection flags every `obj[key]` access (state stores,
+      //    adapters, i18n maps) where keys are internal, never attacker-controlled.
+      //  - detect-non-literal-fs-filename flags the export/worker/scripts code
+      //    that legitimately reads/writes computed paths during a build.
+      // The remaining security rules (detect-unsafe-regex, detect-non-literal-regexp,
+      // detect-eval, …) stay ON and are handled at the call site.
+      "security/detect-object-injection": "off",
+      "security/detect-non-literal-fs-filename": "off",
       "@typescript-eslint/no-explicit-any": "error",
       "@typescript-eslint/no-unsafe-assignment": "error",
       "@typescript-eslint/no-unsafe-member-access": "error",

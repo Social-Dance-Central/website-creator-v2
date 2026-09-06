@@ -6,7 +6,7 @@
   "path": "src/contexts/EditorLanguageContext.tsx",
   "purpose": "Provide editor-side translation state and pure page-mutation helpers for reading and writing per-language content.",
   "confidence": "verified",
-  "reviewed_hash": "c87d704102b1",
+  "reviewed_hash": "2200880fa4ff",
   "symbols": {
     "EditorLanguageProvider": {
       "purpose": "Context provider holding current editor language and memoised mutation callbacks; no localStorage persistence.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/contexts/EditorLanguageContext.tsx" language="tsx" loc="276" blast_radius="high" current_hash="c87d704102b1" review_status="verified">
+<file_context path="src/contexts/EditorLanguageContext.tsx" language="tsx" loc="276" blast_radius="high" current_hash="2200880fa4ff" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

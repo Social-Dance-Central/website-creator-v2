@@ -89,7 +89,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - backfill-image-variants.ts — 77 LOC — (no exports)
 - export-local.ts — 75 LOC — (no exports)
 - graphify.ts — 67 LOC — (no exports)
-- migrate-media-prefixes.ts — 1045 LOC — escapeRegExp, extractMediaUrls, KeyClass, classifyKey, basenameOf, dirOf, shortHash, deriveNewKey, disambiguateKey, PlannedMove, +15 more
+- migrate-media-prefixes.ts — 1048 LOC — escapeRegExp, extractMediaUrls, KeyClass, classifyKey, basenameOf, dirOf, shortHash, deriveNewKey, disambiguateKey, PlannedMove, +15 more
 - new-section.ts — 148 LOC — (no exports)
 
 ### scripts/__tests__/
@@ -356,7 +356,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - KeywordAnalysis.tsx — 97 LOC — KeywordAnalysis
 - SEOChecklist.tsx — 51 LOC — SEOChecklist
 - SEOScore.tsx — 97 LOC — SEOScore
-- SEOScorePanel.tsx — 149 LOC — SEOScorePanel
+- SEOScorePanel.tsx — 150 LOC — SEOScorePanel
 - SERPPreview.tsx — 97 LOC — SERPPreview
 
 ### src/components/editor/panels/seo/__tests__/
@@ -403,7 +403,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - FormEditor.coverage.test.tsx 🧪 — 247 LOC — (no exports)
 - FormEditor.test.tsx 🧪 — 337 LOC — (no exports)
 - GalleryEditor.test.tsx 🧪 — 285 LOC — (no exports)
-- HeroSectionEditor.test.tsx 🧪 — 377 LOC — (no exports)
+- HeroSectionEditor.test.tsx 🧪 — 378 LOC — (no exports)
 - HighlightsEditor.test.tsx 🧪 — 159 LOC — (no exports)
 - HtmlBlockEditor.test.tsx 🧪 — 110 LOC — (no exports)
 - ImageSectionEditor.test.tsx 🧪 — 90 LOC — (no exports)
@@ -725,13 +725,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - backup.ts — 138 LOC — BackupEntry, saveBackup, getLatestBackup, getAllBackups, clearBackups, isBackupNewer
 - card-background-migration.ts — 55 LOC — migrateAppSectionCardBackground, migrateAppSectionsCardBackground
-- colors.ts — 80 LOC — toCSS, hslToHex, hexToHSLValues, isHexColor, sanitizeHex, normalizeToHSL, toHSLValues
+- colors.ts — 83 LOC — toCSS, hslToHex, hexToHSLValues, isHexColor, sanitizeHex, normalizeToHSL, toHSLValues
 - cookie-consent.ts — 127 LOC — STORAGE_KEY, BANNER_SEEN_KEY, CONSENT_TTL_DAYS, cookiePrefsSchema, CookiePreferences, getPosthog, getCookiePreferences, getActiveCookiePreferences, saveCookiePreferences, hasBannerBeenSeen, +3 more
 - errors.ts — 29 LOC — AppError, isAppError, getErrorMessage
 - full-page-transfer.ts — 204 LOC — FULL_PAGE_EXPORT_KIND, FullPageExportPayload, FullPageImportResult, exportFullPageToJson, convertFullPage
 - google-tags.ts — 135 LOC — getGa4Id, getGoogleAdsId, getGoogleAdsConversionLabel, isGoogleTagsConfigured, getGtag, applyGoogleTagsConsent, trackGoogleEvent, trackGoogleAdsConversion
 - logger.ts — 31 LOC — logger
-- markdown.ts — 36 LOC — parseSimpleMarkdown
+- markdown.ts — 37 LOC — parseSimpleMarkdown
 - media-upload.ts — 230 LOC — UploadResult, enqueueImageVariants, uploadImage, uploadVideo, uploadFile, isAllowedFileType, isAllowedImageType
 - meta-pixel.ts — 115 LOC — getMetaPixelId, isMetaPixelConfigured, getMetaPixel, applyMetaPixelConsent, trackMetaPixelEvent
 - page-nodes.ts — 257 LOC — sectionOwnsPageUrl, MAIN_PAGE_ID, PageNodeKind, isPageNodeSection, pageNodeKind, getParentCandidates, getHiddenParentCandidates, newPageNodeOverrides, assignToMainPatch, assignToPageNodePatch, +5 more
@@ -838,7 +838,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - Index.tsx — 140 LOC — Index
 - NotFound.tsx — 44 LOC — NotFound
 - PagePreview.tsx — 77 LOC — PagePreview
-- SectionPage.tsx — 574 LOC — SectionPage
+- SectionPage.tsx — 576 LOC — SectionPage
 - SignIn.tsx — 203 LOC — SignIn
 
 ### src/pages/__tests__/
