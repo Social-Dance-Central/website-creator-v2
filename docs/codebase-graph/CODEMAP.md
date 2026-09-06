@@ -116,7 +116,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - color-tokens.ts — 66 LOC — ColorTokenDescriptor, COLOR_TOKENS, COLOR_DB_KEYS
 - env.ts — 38 LOC — baseEnvSchema, workerEnvSchema, WorkerEnv
 - github-auth.ts — 248 LOC — generateGitHubAppJWT, getInstallationAccessToken, getInstallationOwner
-- image-variants.ts — 98 LOC — VARIANT_WIDTHS, RASTER_EXT, VARIANT_SUFFIX, isRasterKey, isVariantKey, isRasterUrl, variantKeyForKey, variantUrlForUrl, variantSrcSet
+- image-variants.ts — 138 LOC — VARIANT_WIDTHS, NEAR_LOSSLESS_WIDTHS, VariantProfile, RASTER_EXT, VARIANT_SUFFIX, isRasterKey, isVariantKey, isRasterUrl, variantKeyForKey, variantUrlForUrl, +2 more
 - page-adapter.ts — 470 LOC — DbSection, RpcPageRow, RpcSettingsRow, RpcSectionEntry, RpcTranslationRow, RpcBlogPost, RpcFullPage, dbSectionToApp, rpcResponseToAppPage
 - r2-media.ts — 461 LOC — isR2MediaConfigured, r2MediaStatus, generateMediaUploadUrl, migrateUrlsToR2, mediaPublicUrlForKey, mediaKeyFromPublicUrl, getMediaObject, mediaObjectExists, putMediaObject, purgeMediaCdnCache, +2 more
 - types.ts — 61 LOC — InMemoryFile, DiskFile, OutputFile, isDiskFile, MediaMapping, GenerateWebappInput, GenerateWebappOutput
@@ -124,7 +124,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### server/shared/__tests__/
 
 - github-auth.test.ts 🧪 — 225 LOC — (no exports)
-- image-variants.test.ts 🧪 — 142 LOC — (no exports)
+- image-variants.test.ts 🧪 — 193 LOC — (no exports)
 - r2-media-extended.test.ts 🧪 — 388 LOC — (no exports)
 - r2-media.test.ts 🧪 — 322 LOC — (no exports)
 
@@ -209,14 +209,14 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### server/worker/jobs/
 
 - generate-export.ts — 363 LOC — handleGenerateExport
-- generate-image-variants.ts — 105 LOC — handleGenerateImageVariants
+- generate-image-variants.ts — 133 LOC — handleGenerateImageVariants
 - push-to-github.ts — 88 LOC — handlePushToGitHub
 - transcode-video.ts — 134 LOC — handleTranscodeVideo
 
 ### server/worker/jobs/__tests__/
 
 - generate-export.test.ts 🧪 — 349 LOC — (no exports)
-- generate-image-variants.test.ts 🧪 — 184 LOC — (no exports)
+- generate-image-variants.test.ts 🧪 — 227 LOC — (no exports)
 - push-to-github.test.ts 🧪 — 235 LOC — (no exports)
 - transcode-video.test.ts 🧪 — 230 LOC — (no exports)
 
@@ -773,7 +773,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - cta-link.ts — 279 LOC — ResolvedCtaLink, CtaAnchorProps, resolveCtaLink, resolveInheritedCta, buildCtaAnchorProps, useCtaAnchorProps
 - decode-entities.ts — 21 LOC — decodeEntities
 - icon-utils.ts — 258 LOC — getIconComponent
-- image-cdn.ts — 158 LOC — cdnImage, cdnImageSrcSet, cdnFallbackUrl, handleImgVariantError
+- image-cdn.ts — 181 LOC — cdnImage, cdnImageSrcSet, cdnFallbackUrl, handleImgVariantError
 - LanguageFlag.tsx — 29 LOC — LanguageFlag
 - languages.ts — 70 LOC — Language, SUPPORTED_LANGUAGES, getLanguageByCode
 - page-url.ts — 30 LOC — sectionOwnsPageUrl
@@ -794,7 +794,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - cta-link.test.ts 🧪 — 290 LOC — (no exports)
 - decode-entities.test.ts 🧪 — 32 LOC — (no exports)
 - icon-utils.test.ts 🧪 — 70 LOC — (no exports)
-- image-cdn.test.ts 🧪 — 129 LOC — (no exports)
+- image-cdn.test.ts 🧪 — 170 LOC — (no exports)
 - LanguageFlag.test.tsx 🧪 — 66 LOC — (no exports)
 - languages.test.ts 🧪 — 68 LOC — (no exports)
 - pricing-layout.test.ts 🧪 — 58 LOC — (no exports)

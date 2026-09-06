@@ -333,7 +333,7 @@ export function NavigationHeader({
               className="flex-shrink-0"
             >
               {logo ? (
-                <img src={cdnImage(logo, { width: 400 })} alt={logoAlt ?? "Logo"} decoding="async" onError={handleImgVariantError(logo)} className="h-10 w-auto object-contain" />
+                <img src={cdnImage(logo, { width: 400, profile: "nearLossless" })} alt={logoAlt ?? "Logo"} decoding="async" onError={handleImgVariantError(logo)} className="h-10 w-auto object-contain" />
               ) : (
                 <span className="text-xl font-bold">Logo</span>
               )}
@@ -350,7 +350,7 @@ export function NavigationHeader({
               }}
             >
               {logo ? (
-                <img src={cdnImage(logo, { width: 400 })} alt={logoAlt ?? "Logo"} decoding="async" onError={handleImgVariantError(logo)} className="h-10 w-auto object-contain" />
+                <img src={cdnImage(logo, { width: 400, profile: "nearLossless" })} alt={logoAlt ?? "Logo"} decoding="async" onError={handleImgVariantError(logo)} className="h-10 w-auto object-contain" />
               ) : (
                 <span className="text-xl font-bold">Logo</span>
               )}

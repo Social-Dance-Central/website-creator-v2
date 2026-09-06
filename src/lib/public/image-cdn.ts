@@ -23,9 +23,11 @@
 import type { SyntheticEvent } from "react";
 import {
   VARIANT_WIDTHS,
+  NEAR_LOSSLESS_WIDTHS,
   isRasterUrl,
   variantUrlForUrl,
   variantSrcSet,
+  type VariantProfile,
 } from "@shared/image-variants";
 
 const DEFAULT_MEDIA_CDN_ORIGIN = "https://media.socialdancecentral.com";
@@ -69,9 +71,24 @@ function nearestVariantWidth(width: number): number {
   return VARIANT_WIDTHS.find((w) => w >= width) ?? VARIANT_WIDTHS[VARIANT_WIDTHS.length - 1] ?? width;
 }
 
+/**
+ * Snap a requested width up to the nearest near-lossless rung (logos only).
+ * Mirrors {@link nearestVariantWidth} but over the smaller `NEAR_LOSSLESS_WIDTHS`
+ * set the job emits `.nl.webp` variants for.
+ */
+function nearestNearLosslessWidth(width: number): number {
+  return (
+    NEAR_LOSSLESS_WIDTHS.find((w) => w >= width) ??
+    NEAR_LOSSLESS_WIDTHS[NEAR_LOSSLESS_WIDTHS.length - 1] ??
+    width
+  );
+}
+
 interface CdnImageOptions {
   width: number;
   quality?: number;
+  /** `nearLossless` serves the crisp `.nl.webp` logo variants (default lossy). */
+  profile?: VariantProfile;
 }
 
 /**
@@ -94,9 +111,15 @@ function cfTransformUrl(url: string, width: number, quality: number): string {
  * runtime transform when precomputed variants are disabled. Any non-media /
  * non-raster URL is returned unchanged.
  */
-export function cdnImage(url: string, { width, quality = 75 }: CdnImageOptions): string {
+export function cdnImage(
+  url: string,
+  { width, quality = 75, profile = "lossy" }: CdnImageOptions,
+): string {
   if (!url) return url;
   if (isPrecomputedEnabled() && isMediaCdnUrl(url) && isRasterUrl(url)) {
+    if (profile === "nearLossless") {
+      return variantUrlForUrl(url, nearestNearLosslessWidth(width), "nearLossless");
+    }
     return variantUrlForUrl(url, nearestVariantWidth(width));
   }
   return cfTransformUrl(url, width, quality);
