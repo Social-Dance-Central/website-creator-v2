@@ -19,6 +19,10 @@ import {
   buildMovePlan,
   isKeySharedByOtherPage,
   resolveFreeDestKey,
+  orderedMappingEntries,
+  rewriteJsonValue,
+  rewriteStringValue,
+  variantDeletionKeys,
 } from "../migrate-media-prefixes.ts";
 
 const BASE = "https://media.socialdancecentral.com";
@@ -198,5 +202,150 @@ describe("resolveFreeDestKey", () => {
     );
     expect(res.newKey).toBe(withCounter(hashed, 2));
     expect(res.disambiguated).toBe(true);
+  });
+});
+
+describe("orderedMappingEntries", () => {
+  it("orders entries by descending old-URL length", () => {
+    const mapping = new Map<string, string>([
+      ["short", "S"],
+      ["a-much-longer-key", "L"],
+      ["mid-length", "M"],
+    ]);
+    expect(orderedMappingEntries(mapping).map(([k]) => k)).toEqual([
+      "a-much-longer-key",
+      "mid-length",
+      "short",
+    ]);
+  });
+});
+
+describe("rewriteJsonValue", () => {
+  const OLD = `${BASE}/pages/${FOREIGN}/hero.jpg`;
+  const NEW = `${BASE}/pages/${TARGET}/hero.jpg`;
+
+  it("replaces the exact old→new URL and reports changed", () => {
+    const value = { hero: { image: OLD }, unrelated: `${BASE}/pages/z/other.jpg` };
+    const res = rewriteJsonValue(value, new Map([[OLD, NEW]]));
+    expect(res.changed).toBe(true);
+    expect(res.value).toEqual({
+      hero: { image: NEW },
+      unrelated: `${BASE}/pages/z/other.jpg`,
+    });
+  });
+
+  it("reports unchanged when no mapping matches", () => {
+    const value = { image: `${BASE}/pages/z/other.jpg` };
+    const res = rewriteJsonValue(value, new Map([[OLD, NEW]]));
+    expect(res.changed).toBe(false);
+    expect(res.value).toBe(value);
+  });
+
+  it("does NOT mangle a variant URL of the original (longest-first ordering)", () => {
+    // The original URL is a string PREFIX of its own variant URL. Rewriting the
+    // original alone must leave the variant's suffix intact — and when BOTH are
+    // mapped, the longer (variant) entry is applied first, so neither corrupts
+    // the other.
+    const variantOld = `${OLD}__w600.webp`;
+    const variantNew = `${NEW}__w600.webp`;
+    const value = { orig: OLD, variant: variantOld };
+
+    // Only the original is mapped: the variant keeps its suffix, re-homed cleanly.
+    const onlyOriginal = rewriteJsonValue(value, new Map([[OLD, NEW]]));
+    expect(onlyOriginal.value).toEqual({ orig: NEW, variant: variantNew });
+
+    // Both mapped, variant entry deliberately inserted AFTER the shorter one:
+    // ordering must still apply the longer key first → clean result.
+    const both = rewriteJsonValue(
+      value,
+      new Map([
+        [OLD, NEW],
+        [variantOld, variantNew],
+      ]),
+    );
+    expect(both.value).toEqual({ orig: NEW, variant: variantNew });
+  });
+});
+
+describe("rewriteStringValue", () => {
+  const OLD = `${BASE}/pages/${FOREIGN}/og.jpg`;
+  const NEW = `${BASE}/pages/${TARGET}/og.jpg`;
+
+  it("replaces a text column holding exactly the old URL", () => {
+    expect(rewriteStringValue(OLD, new Map([[OLD, NEW]]))).toEqual({
+      value: NEW,
+      changed: true,
+    });
+  });
+
+  it("passes through null and non-matching strings", () => {
+    expect(rewriteStringValue(null, new Map([[OLD, NEW]]))).toEqual({
+      value: null,
+      changed: false,
+    });
+    expect(rewriteStringValue("no match", new Map([[OLD, NEW]]))).toEqual({
+      value: "no match",
+      changed: false,
+    });
+  });
+
+  it("does not let a prefix mapping corrupt a longer URL", () => {
+    const variantOld = `${OLD}__w400.nl.webp`;
+    const variantNew = `${NEW}__w400.nl.webp`;
+    const res = rewriteStringValue(
+      variantOld,
+      new Map([
+        [OLD, NEW],
+        [variantOld, variantNew],
+      ]),
+    );
+    expect(res.value).toBe(variantNew);
+  });
+});
+
+describe("shared-check across all surfaces", () => {
+  // The blob per page mirrors what buildOtherPageBlobs concatenates. A foreign
+  // original referenced ONLY via another page's og_image_url, or ONLY via a
+  // translation, must still classify as shared (never deletable).
+  it("treats an og_image_url-only reference on another page as shared", () => {
+    const key = `pages/${FOREIGN}/logo.png`;
+    const blobs = new Map<string, string>([
+      // p2's blob is the JSON of [settings, og_image_url, favicon_url].
+      ["p2", JSON.stringify([{}, `${BASE}/${key}`, null])],
+    ]);
+    expect(isKeySharedByOtherPage(key, blobs)).toBe(true);
+  });
+
+  it("treats a translation-only reference on another page as shared", () => {
+    const key = `pages/${FOREIGN}/banner.jpg`;
+    const blobs = new Map<string, string>([
+      // p3's blob includes a section_translations content JSON.
+      ["p3", JSON.stringify({ heading: `<img src="${BASE}/${key}">` })],
+    ]);
+    expect(isKeySharedByOtherPage(key, blobs)).toBe(true);
+  });
+});
+
+describe("variantDeletionKeys", () => {
+  it("selects only the old original and its own variants — never a sibling prefix", () => {
+    const oldKey = `pages/${TARGET}/hero.jpg`;
+    const candidates = [
+      oldKey, // the original
+      `${oldKey}__w600.webp`, // its variant
+      `${oldKey}__w400.nl.webp`, // its near-lossless variant
+      `${oldKey}2.jpg`, // DISTINCT sibling whose name starts with oldKey
+      `${oldKey}-copy.png`, // DISTINCT sibling
+      `pages/${TARGET}/hero.jpgOTHER`, // distinct, shares the prefix but no "__w"
+    ];
+    expect(variantDeletionKeys(oldKey, candidates)).toEqual([
+      oldKey,
+      `${oldKey}__w600.webp`,
+      `${oldKey}__w400.nl.webp`,
+    ]);
+  });
+
+  it("returns just the original when there are no variants", () => {
+    const oldKey = "uploads/logo.png";
+    expect(variantDeletionKeys(oldKey, [oldKey])).toEqual([oldKey]);
   });
 });

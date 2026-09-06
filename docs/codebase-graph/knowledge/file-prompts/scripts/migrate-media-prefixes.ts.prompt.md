@@ -4,9 +4,9 @@
 ```json
 {
   "path": "scripts/migrate-media-prefixes.ts",
-  "purpose": "One-off manual CLI (dry-run by default; --apply to mutate): re-home a page's foreign-prefix media (keys under another page's pages/{id}/ or uploads/) into the target page's own pages/{targetPageId}/ folder — copy object → rewrite+persist hero_content/page_settings/section URLs → enqueue variant regen → delete old original+variants only when not shared by another page → purge CDN. Exports pure string/plan helpers for tests.",
+  "purpose": "One-off manual CLI (dry-run by default; --apply to mutate): re-home a page's foreign-prefix media (keys under another page's pages/{id}/ or uploads/) into the target page's own pages/{targetPageId}/ folder — copy object → rewrite+persist URLs across ALL media-bearing surfaces (pages_v2 hero_content/custom_css/custom_head_html, page_settings settings/og_image_url/favicon_url, sections content/design/bg_value, page_translations hero_content, section_translations content) → enqueue variant regen → delete old original+its own variants ONLY when not referenced by any other page (same full surface set scanned) → purge CDN. Longest-first URL rewrite avoids prefix/variant corruption; delete selects only oldKey + `{oldKey}__w…` variants. Exports pure string/plan helpers for tests.",
   "confidence": "verified",
-  "reviewed_hash": "82fc4d7ef18a",
+  "reviewed_hash": "f750a170ce53",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/migrate-media-prefixes.ts" language="ts" loc="642" blast_radius="low" current_hash="82fc4d7ef18a" review_status="verified">
+<file_context path="scripts/migrate-media-prefixes.ts" language="ts" loc="818" blast_radius="low" current_hash="f750a170ce53" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-One-off manual CLI (dry-run by default; --apply to mutate): re-home a page's foreign-prefix media (keys under another page's pages/{id}/ or uploads/) into the target page's own pages/{targetPageId}/ folder — copy object → rewrite+persist hero_content/page_settings/section URLs → enqueue variant regen → delete old original+variants only when not shared by another page → purge CDN. Exports pure string/plan helpers for tests.
+One-off manual CLI (dry-run by default; --apply to mutate): re-home a page's foreign-prefix media (keys under another page's pages/{id}/ or uploads/) into the target page's own pages/{targetPageId}/ folder — copy object → rewrite+persist URLs across ALL media-bearing surfaces (pages_v2 hero_content/custom_css/custom_head_html, page_settings settings/og_image_url/favicon_url, sections content/design/bg_value, page_translations hero_content, section_translations content) → enqueue variant regen → delete old original+its own variants ONLY when not referenced by any other page (same full surface set scanned) → purge CDN. Longest-first URL rewrite avoids prefix/variant corruption; delete selects only oldKey + `{oldKey}__w…` variants. Exports pure string/plan helpers for tests.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -38,14 +38,16 @@ One-off manual CLI (dry-run by default; --apply to mutate): re-home a page's for
 - [fn] withCounter (line 173, exported) — Append a numeric suffix before the extension (`a.jpg` → `a.2.jpg`) — the last-resort disambiguator when even the hashed key is already taken. [docstring]
 - [fn] isKeySharedByOtherPage (line 189, exported) — True when `oldKey` appears in the content of any page OTHER than the target — i.e. [docstring]
 - [fn] makeClient (line 208) — (purpose not filled) [heuristic]
-- [fn] resolveFreeDestKey (line 237, exported) — Resolve a destination key that is free both in `reserved` (keys already claimed by this run) and in R2 (`exists`). [docstring]
-- [fn] rewriteJsonValue (line 259) — (purpose not filled) [heuristic]
-- [fn] rewriteStringValue (line 271) — (purpose not filled) [heuristic]
-- [fn] parseArgs (line 288) — (purpose not filled) [heuristic]
-- [fn] main (line 307) — (purpose not filled) [heuristic]
-- [fn] buildOtherPageBlobs (line 530) — Fetch every page's content (paginated — Supabase caps at 1000 rows/request) and build one concatenated searchable blob per page id, EXCLUDING the target. [docstring]
-- [fn] paginate (line 571) — Async generator over every row of a table, following the 1000-row REST cap. [docstring]
-- [fn] rewriteAndPersist (line 593) — Rewrite every old→new URL across the target's hero_content, page_settings and each section's content/design/bg_value, and PATCH only the rows that changed. [docstring]
+- [fn] resolveFreeDestKey (line 264, exported) — Resolve a destination key that is free both in `reserved` (keys already claimed by this run) and in R2 (`exists`). [docstring]
+- [fn] variantDeletionKeys (line 292, exported) — From the objects listed under an old original's key prefix, select ONLY the old original itself plus its OWN generated variants (`{oldKey}__w{n}.webp` / `.nl.webp`). [docstring]
+- [fn] orderedMappingEntries (line 307, exported) — Order a URL mapping's entries by DESCENDING old-URL length so a URL that is a string prefix of another (e.g. [docstring]
+- [fn] rewriteJsonValue (line 313, exported) — (purpose not filled) [heuristic]
+- [fn] rewriteStringValue (line 327, exported) — (purpose not filled) [heuristic]
+- [fn] parseArgs (line 346) — (purpose not filled) [heuristic]
+- [fn] main (line 365) — (purpose not filled) [heuristic]
+- [fn] buildOtherPageBlobs (line 642) — Fetch EVERY media-bearing content surface of EVERY page (paginated — Supabase caps at 1000 rows/request) and build one concatenated searchable blob per page id, EXCLUDING the target. [docstring]
+- [fn] paginate (line 707) — Async generator over every row of a table, following the 1000-row REST cap. [docstring]
+- [fn] rewriteAndPersist (line 734) — Rewrite every old→new URL across ALL of the target page's media-bearing surfaces and PATCH only the rows/columns that changed: pages_v2 (hero_content jsonb, custom_css / custom_head_html text), page_settings (settings… [docstring]
 <!-- AUTO:END owns -->
 </owns>
 

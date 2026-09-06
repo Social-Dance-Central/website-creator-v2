@@ -217,6 +217,33 @@ interface SectionRow {
   bg_type: string | null;
 }
 
+interface PageTranslationRow {
+  id: string;
+  hero_content: unknown;
+}
+
+interface SectionTranslationRow {
+  id: string;
+  content: unknown;
+}
+
+/**
+ * Every content surface of the TARGET page that can hold a media URL. Loaded
+ * once for discovery and reused verbatim by {@link rewriteAndPersist} so the
+ * rewrite covers exactly what the shared-check scans.
+ */
+interface TargetSurfaces {
+  heroContent: unknown;
+  customCss: string | null;
+  customHeadHtml: string | null;
+  settings: unknown;
+  ogImageUrl: string | null;
+  faviconUrl: string | null;
+  sections: SectionRow[];
+  pageTranslations: PageTranslationRow[];
+  sectionTranslations: SectionTranslationRow[];
+}
+
 interface ResolvedMove extends PlannedMove {
   oldUrl: string;
   newUrl: string;
@@ -254,27 +281,58 @@ export async function resolveFreeDestKey(
   throw new Error(`Could not find a free destination key for ${move.oldKey}`);
 }
 
+// ── Delete-key selection ─────────────────────────────────────────────────────
+
+/**
+ * From the objects listed under an old original's key prefix, select ONLY the
+ * old original itself plus its OWN generated variants (`{oldKey}__w{n}.webp` /
+ * `.nl.webp`). A sibling object whose name merely starts with `oldKey` (e.g.
+ * `oldKey + "2.jpg"`) is a DIFFERENT object and is never selected.
+ */
+export function variantDeletionKeys(oldKey: string, candidates: string[]): string[] {
+  const variantPrefix = `${oldKey}__w`;
+  return candidates.filter(
+    (k) => k === oldKey || (k.startsWith(variantPrefix) && isVariantKey(k)),
+  );
+}
+
 // ── JSON / string rewrite ────────────────────────────────────────────────────
 
-function rewriteJsonValue(
+/**
+ * Order a URL mapping's entries by DESCENDING old-URL length so a URL that is a
+ * string prefix of another (e.g. the original vs. its `…__w600.webp` variant
+ * URL) is replaced first and can never be partially corrupted by a shorter,
+ * overlapping replacement.
+ */
+export function orderedMappingEntries(
+  mapping: Map<string, string>,
+): [string, string][] {
+  return Array.from(mapping.entries()).sort((a, b) => b[0].length - a[0].length);
+}
+
+export function rewriteJsonValue(
   value: unknown,
   mapping: Map<string, string>,
 ): { value: unknown; changed: boolean } {
   const before = JSON.stringify(value);
   if (typeof before !== "string") return { value, changed: false };
   let after = before;
-  for (const [oldUrl, newUrl] of mapping) after = after.split(oldUrl).join(newUrl);
+  for (const [oldUrl, newUrl] of orderedMappingEntries(mapping)) {
+    after = after.split(oldUrl).join(newUrl);
+  }
   if (after === before) return { value, changed: false };
   return { value: JSON.parse(after), changed: true };
 }
 
-function rewriteStringValue(
+export function rewriteStringValue(
   value: string | null,
   mapping: Map<string, string>,
 ): { value: string | null; changed: boolean } {
   if (value === null) return { value, changed: false };
   let after = value;
-  for (const [oldUrl, newUrl] of mapping) after = after.split(oldUrl).join(newUrl);
+  for (const [oldUrl, newUrl] of orderedMappingEntries(mapping)) {
+    after = after.split(oldUrl).join(newUrl);
+  }
   return { value: after, changed: after !== value };
 }
 
@@ -342,26 +400,32 @@ async function main(): Promise<void> {
   console.log(`Mode: ${apply ? "APPLY (mutating)" : "DRY RUN (default)"}`);
   console.log(`Media CDN base: ${mediaBaseUrl}\n`);
 
-  // 1. Load the target page's content surfaces.
+  // 1. Load EVERY content surface of the target page that can hold a media URL.
   const { data: pageRow, error: pageErr } = await supabase
     .from("pages_v2")
-    .select("id, hero_content")
+    .select("id, hero_content, custom_css, custom_head_html")
     .eq("id", pageId)
     .single();
   if (pageErr || !pageRow) {
     console.error(`Page not found: ${pageId}: ${pageErr?.message ?? ""}`);
     process.exit(1);
   }
-  const heroContent = (pageRow as { hero_content: unknown }).hero_content;
+  const page = pageRow as {
+    hero_content: unknown;
+    custom_css: string | null;
+    custom_head_html: string | null;
+  };
 
   const { data: settingsRow } = await supabase
     .from("page_settings")
-    .select("settings")
+    .select("settings, og_image_url, favicon_url")
     .eq("page_id", pageId)
     .maybeSingle();
-  const settings = settingsRow
-    ? (settingsRow as { settings: unknown }).settings
-    : null;
+  const settingsData = settingsRow as {
+    settings: unknown;
+    og_image_url: string | null;
+    favicon_url: string | null;
+  } | null;
 
   const { data: sectionData, error: sectionErr } = await supabase
     .from("sections")
@@ -372,12 +436,54 @@ async function main(): Promise<void> {
     process.exit(1);
   }
   const sections = (sectionData ?? []) as SectionRow[];
+  const sectionIds = sections.map((s) => s.id);
 
-  // 2. Extract + dedupe every media key referenced by the target page.
+  const { data: pageTxData, error: pageTxErr } = await supabase
+    .from("page_translations")
+    .select("id, hero_content")
+    .eq("page_id", pageId);
+  if (pageTxErr) {
+    console.error(`Failed to load page_translations: ${pageTxErr.message}`);
+    process.exit(1);
+  }
+  const pageTranslations = (pageTxData ?? []) as PageTranslationRow[];
+
+  let sectionTranslations: SectionTranslationRow[] = [];
+  if (sectionIds.length > 0) {
+    const { data: sectionTxData, error: sectionTxErr } = await supabase
+      .from("section_translations")
+      .select("id, content")
+      .in("section_id", sectionIds);
+    if (sectionTxErr) {
+      console.error(`Failed to load section_translations: ${sectionTxErr.message}`);
+      process.exit(1);
+    }
+    sectionTranslations = (sectionTxData ?? []) as SectionTranslationRow[];
+  }
+
+  const surfaces: TargetSurfaces = {
+    heroContent: page.hero_content,
+    customCss: page.custom_css,
+    customHeadHtml: page.custom_head_html,
+    settings: settingsData ? settingsData.settings : null,
+    ogImageUrl: settingsData ? settingsData.og_image_url : null,
+    faviconUrl: settingsData ? settingsData.favicon_url : null,
+    sections,
+    pageTranslations,
+    sectionTranslations,
+  };
+
+  // 2. Extract + dedupe every media key referenced by ANY target surface.
   const targetBlob = JSON.stringify([
-    heroContent,
-    settings,
-    sections.map((s) => [s.content, s.design, s.bg_value]),
+    surfaces.heroContent,
+    surfaces.customCss,
+    surfaces.customHeadHtml,
+    surfaces.settings,
+    surfaces.ogImageUrl,
+    surfaces.faviconUrl,
+    surfaces.sections.map((s) => [s.content, s.design, s.bg_value]),
+    surfaces.pageTranslations.map((t) => t.hero_content),
+    surfaces.sectionTranslations.map((t) => t.content),
   ]);
   const urls = extractMediaUrls(targetBlob, mediaBaseUrl);
   const keys = new Set<string>();
@@ -474,7 +580,7 @@ async function main(): Promise<void> {
   // Phase B: rewrite + persist content BEFORE any delete, so nothing ever
   // references a deleted object.
   console.log("Rewriting content URLs…");
-  await rewriteAndPersist(supabase, pageId, heroContent, settings, sections, mapping);
+  await rewriteAndPersist(supabase, pageId, surfaces, mapping);
 
   // Phase C: enqueue variant regeneration for every destination key.
   console.log("Enqueuing generate-image-variants jobs…");
@@ -502,7 +608,7 @@ async function main(): Promise<void> {
       continue;
     }
     const siblings = await listKeysByPrefix(m.oldKey);
-    const toDelete = siblings.filter((k) => k === m.oldKey || isVariantKey(k));
+    const toDelete = variantDeletionKeys(m.oldKey, siblings);
     const n = await deleteMediaObjects(toDelete);
     for (const k of toDelete) purgeUrls.add(mediaPublicUrlForKey(k));
     deletedCount += n;
@@ -524,8 +630,14 @@ async function main(): Promise<void> {
 }
 
 /**
- * Fetch every page's content (paginated — Supabase caps at 1000 rows/request)
- * and build one concatenated searchable blob per page id, EXCLUDING the target.
+ * Fetch EVERY media-bearing content surface of EVERY page (paginated — Supabase
+ * caps at 1000 rows/request) and build one concatenated searchable blob per page
+ * id, EXCLUDING the target. Surfaces mirror {@link rewriteAndPersist} exactly so
+ * the shared-check never under-reports a reference the rewrite would touch:
+ * pages_v2 (hero_content, custom_css, custom_head_html), page_settings
+ * (settings, og_image_url, favicon_url), sections (content, design, bg_value),
+ * page_translations (hero_content) and section_translations (content, attributed
+ * to their owning page via the sections id→page_id map).
  */
 async function buildOtherPageBlobs(
   supabase: DbClient,
@@ -539,27 +651,51 @@ async function buildOtherPageBlobs(
     parts.set(pageId, arr);
   };
 
-  for await (const row of paginate<{ id: string; hero_content: unknown }>(
-    supabase,
-    "pages_v2",
-    "id, hero_content",
-  )) {
-    push(row.id, JSON.stringify(row.hero_content));
-  }
-  for await (const row of paginate<{ page_id: string; settings: unknown }>(
-    supabase,
-    "page_settings",
-    "page_id, settings",
-  )) {
-    push(row.page_id, JSON.stringify(row.settings));
+  for await (const row of paginate<{
+    id: string;
+    hero_content: unknown;
+    custom_css: string | null;
+    custom_head_html: string | null;
+  }>(supabase, "pages_v2", "id, hero_content, custom_css, custom_head_html")) {
+    push(row.id, JSON.stringify([row.hero_content, row.custom_css, row.custom_head_html]));
   }
   for await (const row of paginate<{
+    page_id: string;
+    settings: unknown;
+    og_image_url: string | null;
+    favicon_url: string | null;
+  }>(supabase, "page_settings", "page_id, settings, og_image_url, favicon_url")) {
+    push(row.page_id, JSON.stringify([row.settings, row.og_image_url, row.favicon_url]));
+  }
+  // sections: also build the section-id → page-id map for section_translations.
+  const sectionToPage = new Map<string, string>();
+  for await (const row of paginate<{
+    id: string;
     page_id: string;
     content: unknown;
     design: unknown;
     bg_value: string | null;
-  }>(supabase, "sections", "page_id, content, design, bg_value")) {
+  }>(supabase, "sections", "id, page_id, content, design, bg_value")) {
+    sectionToPage.set(row.id, row.page_id);
     push(row.page_id, JSON.stringify([row.content, row.design, row.bg_value]));
+  }
+  for await (const row of paginate<{ page_id: string; hero_content: unknown }>(
+    supabase,
+    "page_translations",
+    "page_id, hero_content",
+  )) {
+    push(row.page_id, JSON.stringify(row.hero_content));
+  }
+  for await (const row of paginate<{ section_id: string; content: unknown }>(
+    supabase,
+    "section_translations",
+    "section_id, content",
+  )) {
+    const pageId = sectionToPage.get(row.section_id);
+    // A translation whose section we couldn't attribute (unexpected) is scoped
+    // to a synthetic id so it still counts as "some other page" (fail-safe:
+    // over-reports sharing → keeps the object, never a false delete).
+    push(pageId ?? `__orphan_section:${row.section_id}`, JSON.stringify(row.content));
   }
 
   const blobs = new Map<string, string>();
@@ -587,38 +723,52 @@ async function* paginate<T>(
 }
 
 /**
- * Rewrite every old→new URL across the target's hero_content, page_settings and
- * each section's content/design/bg_value, and PATCH only the rows that changed.
+ * Rewrite every old→new URL across ALL of the target page's media-bearing
+ * surfaces and PATCH only the rows/columns that changed:
+ * pages_v2 (hero_content jsonb, custom_css / custom_head_html text),
+ * page_settings (settings jsonb, og_image_url / favicon_url text),
+ * each section (content / design jsonb, bg_value text),
+ * each page_translations row (hero_content jsonb) and
+ * each section_translations row (content jsonb).
  */
 async function rewriteAndPersist(
   supabase: DbClient,
   pageId: string,
-  heroContent: unknown,
-  settings: unknown,
-  sections: SectionRow[],
+  surfaces: TargetSurfaces,
   mapping: Map<string, string>,
 ): Promise<void> {
-  const hero = rewriteJsonValue(heroContent, mapping);
-  if (hero.changed) {
-    const { error } = await supabase
-      .from("pages_v2")
-      .update({ hero_content: hero.value })
-      .eq("id", pageId);
+  // pages_v2: hero_content (jsonb) + custom_css / custom_head_html (text).
+  const hero = rewriteJsonValue(surfaces.heroContent, mapping);
+  const customCss = rewriteStringValue(surfaces.customCss, mapping);
+  const customHeadHtml = rewriteStringValue(surfaces.customHeadHtml, mapping);
+  if (hero.changed || customCss.changed || customHeadHtml.changed) {
+    const patch: Record<string, unknown> = {};
+    if (hero.changed) patch.hero_content = hero.value;
+    if (customCss.changed) patch.custom_css = customCss.value;
+    if (customHeadHtml.changed) patch.custom_head_html = customHeadHtml.value;
+    const { error } = await supabase.from("pages_v2").update(patch).eq("id", pageId);
     if (error) throw new Error(`Failed to update pages_v2: ${error.message}`);
-    console.log("  updated pages_v2.hero_content");
+    console.log(`  updated pages_v2 (${Object.keys(patch).join(", ")})`);
   }
 
-  const set = rewriteJsonValue(settings, mapping);
-  if (set.changed) {
+  // page_settings: settings (jsonb) + og_image_url / favicon_url (text).
+  const settings = rewriteJsonValue(surfaces.settings, mapping);
+  const ogImage = rewriteStringValue(surfaces.ogImageUrl, mapping);
+  const favicon = rewriteStringValue(surfaces.faviconUrl, mapping);
+  if (settings.changed || ogImage.changed || favicon.changed) {
+    const patch: Record<string, unknown> = {};
+    if (settings.changed) patch.settings = settings.value;
+    if (ogImage.changed) patch.og_image_url = ogImage.value;
+    if (favicon.changed) patch.favicon_url = favicon.value;
     const { error } = await supabase
       .from("page_settings")
-      .update({ settings: set.value })
+      .update(patch)
       .eq("page_id", pageId);
     if (error) throw new Error(`Failed to update page_settings: ${error.message}`);
-    console.log("  updated page_settings.settings");
+    console.log(`  updated page_settings (${Object.keys(patch).join(", ")})`);
   }
 
-  for (const section of sections) {
+  for (const section of surfaces.sections) {
     const content = rewriteJsonValue(section.content, mapping);
     const design = rewriteJsonValue(section.design, mapping);
     const bg = rewriteStringValue(section.bg_value, mapping);
@@ -632,6 +782,32 @@ async function rewriteAndPersist(
       throw new Error(`Failed to update section ${section.id}: ${error.message}`);
     }
     console.log(`  updated section ${section.id}`);
+  }
+
+  for (const tx of surfaces.pageTranslations) {
+    const heroTx = rewriteJsonValue(tx.hero_content, mapping);
+    if (!heroTx.changed) continue;
+    const { error } = await supabase
+      .from("page_translations")
+      .update({ hero_content: heroTx.value })
+      .eq("id", tx.id);
+    if (error) {
+      throw new Error(`Failed to update page_translation ${tx.id}: ${error.message}`);
+    }
+    console.log(`  updated page_translation ${tx.id}`);
+  }
+
+  for (const tx of surfaces.sectionTranslations) {
+    const contentTx = rewriteJsonValue(tx.content, mapping);
+    if (!contentTx.changed) continue;
+    const { error } = await supabase
+      .from("section_translations")
+      .update({ content: contentTx.value })
+      .eq("id", tx.id);
+    if (error) {
+      throw new Error(`Failed to update section_translation ${tx.id}: ${error.message}`);
+    }
+    console.log(`  updated section_translation ${tx.id}`);
   }
 }
 

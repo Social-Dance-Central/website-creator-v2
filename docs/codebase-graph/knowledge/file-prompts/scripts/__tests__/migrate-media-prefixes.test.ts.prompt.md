@@ -4,9 +4,9 @@
 ```json
 {
   "path": "scripts/__tests__/migrate-media-prefixes.test.ts",
-  "purpose": "Unit tests for the PURE helpers of the media-prefix migration script: media-URL extraction/dedupe from a serialized blob, own/variant/foreign key classification, newKey derivation, hash + numeric-counter collision disambiguation, move-plan batch-collision resolution, cross-page shared-reference detection, and the async R2 destination-key resolver (driven by an in-memory exists predicate — no network).",
+  "purpose": "Unit tests for the PURE helpers of the media-prefix migration script: media-URL extraction/dedupe, own/variant/foreign classification, newKey derivation, hash + numeric-counter collision disambiguation, move-plan batch-collision resolution, cross-page shared-reference detection (incl. og_image_url-only and translation-only references), the async R2 destination-key resolver (in-memory exists predicate — no network), longest-first URL rewrite (rewriteJsonValue/rewriteStringValue don't mangle a variant URL of the original), and variantDeletionKeys selecting only the original + its own variants (never a sibling prefix).",
   "confidence": "verified",
-  "reviewed_hash": "7f39ac628ebb",
+  "reviewed_hash": "184ff396d9f3",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/__tests__/migrate-media-prefixes.test.ts" language="ts" loc="203" blast_radius="low" current_hash="7f39ac628ebb" review_status="verified" template="light">
+<file_context path="scripts/__tests__/migrate-media-prefixes.test.ts" language="ts" loc="352" blast_radius="low" current_hash="184ff396d9f3" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Unit tests for the PURE helpers of the media-prefix migration script: media-URL extraction/dedupe from a serialized blob, own/variant/foreign key classification, newKey derivation, hash + numeric-counter collision disambiguation, move-plan batch-collision resolution, cross-page shared-reference detection, and the async R2 destination-key resolver (driven by an in-memory exists predicate — no network).
+Unit tests for the PURE helpers of the media-prefix migration script: media-URL extraction/dedupe, own/variant/foreign classification, newKey derivation, hash + numeric-counter collision disambiguation, move-plan batch-collision resolution, cross-page shared-reference detection (incl. og_image_url-only and translation-only references), the async R2 destination-key resolver (in-memory exists predicate — no network), longest-first URL rewrite (rewriteJsonValue/rewriteStringValue don't mangle a variant URL of the original), and variantDeletionKeys selecting only the original + its own variants (never a sibling prefix).
 <!-- AUTO:END purpose -->
 </purpose>
 

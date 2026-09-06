@@ -48,7 +48,7 @@ Dependency-free pure helpers for the resize-at-upload image-variant pipeline: de
 <!-- AUTO:BEGIN depended_on_by -->
 - <- scripts/backfill-image-variants.ts::main (calls, medium)
 - <- scripts/migrate-media-prefixes.ts::classifyKey (calls, medium)
-- <- scripts/migrate-media-prefixes.ts::main (calls, medium)
+- <- scripts/migrate-media-prefixes.ts::variantDeletionKeys (calls, medium)
 - <- server/web/routes/media.ts (calls, medium)
 - <- server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants (calls, medium)
 - <- src/lib/public/image-cdn.ts::cdnImage (calls, medium)

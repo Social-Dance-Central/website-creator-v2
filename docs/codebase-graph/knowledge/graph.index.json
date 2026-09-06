@@ -59,7 +59,7 @@
       "scopes": [
         "scripts/"
       ],
-      "node_count": 97,
+      "node_count": 99,
       "edge_count": 72
     }
   ],
@@ -69,7 +69,7 @@
       "api_endpoint": 15,
       "class": 2,
       "file": 575,
-      "function": 874
+      "function": 876
     },
     "edges_by_relationship": {
       "calls": 1511,
