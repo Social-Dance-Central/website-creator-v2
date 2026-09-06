@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorToolbar.tsx",
   "purpose": "Render the top editor header bar with branding, page selector, role badge, undo/redo, save, publish, fullscreen, AI assistant, and logout controls.",
   "confidence": "verified",
-  "reviewed_hash": "1c1d4a548658",
+  "reviewed_hash": "9aef86e06fa6",
   "symbols": {
     "EditorToolbar": {
       "purpose": "Top toolbar component; receives all editor action callbacks as props",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorToolbar.tsx" language="tsx" loc="283" blast_radius="medium" current_hash="1c1d4a548658" review_status="verified">
+<file_context path="src/components/editor/EditorToolbar.tsx" language="tsx" loc="302" blast_radius="medium" current_hash="9aef86e06fa6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -43,10 +43,10 @@ Render the top editor header bar with branding, page selector, role badge, undo/
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] formatTime (line 56) — Format a Date to HH:MM locale string (local duplicate of EditorStatusBar's copy) [verified]
-- [fn] handleLogout (line 60) — Sign out via Supabase, reset auth store, redirect to /sign-in [verified]
-- [fn] openAIAssistant (line 70) — Open external AI assistant URL in new tab [verified]
-- [fn] EditorToolbar (line 74, exported) — Top toolbar component; receives all editor action callbacks as props [verified]
+- [fn] handleLogout (line 63) — Sign out via Supabase, reset auth store, redirect to /sign-in [verified]
+- [fn] openAIAssistant (line 73) — Open external AI assistant URL in new tab [verified]
+- [fn] TipButton (line 82) — Icon button with an accessible label + a Tooltip carrying the keyboard shortcut. [docstring]
+- [fn] EditorToolbar (line 102, exported) — Top toolbar component; receives all editor action callbacks as props [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -66,6 +66,10 @@ Render the top editor header bar with branding, page selector, role badge, undo/
 - -> src/components/ui/alert-dialog.tsx::AlertDialogTrigger (calls, medium)
 - -> src/components/ui/badge.tsx::Badge (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
+- -> src/components/ui/tooltip.tsx::Tooltip (calls, medium)
+- -> src/components/ui/tooltip.tsx::TooltipContent (calls, medium)
+- -> src/components/ui/tooltip.tsx::TooltipProvider (calls, medium)
+- -> src/components/ui/tooltip.tsx::TooltipTrigger (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
@@ -75,6 +79,7 @@ Render the top editor header bar with branding, page selector, role badge, undo/
 - -> src/components/ui/alert-dialog.tsx (imports, medium)
 - -> src/components/ui/badge.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
+- -> src/components/ui/tooltip.tsx (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)
 - -> src/lib/supabase/queries.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)

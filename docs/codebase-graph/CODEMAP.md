@@ -262,8 +262,8 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BackupRecoveryDialog.tsx — 122 LOC — BackupRecoveryDialog
 - EditorLayout.tsx — 441 LOC — EditorLayout
 - EditorSidebar.tsx — 257 LOC — EditorSidebar
-- EditorStatusBar.tsx — 65 LOC — EditorStatusBar
-- EditorToolbar.tsx — 283 LOC — EditorToolbar
+- EditorStatusBar.tsx — 66 LOC — EditorStatusBar
+- EditorToolbar.tsx — 302 LOC — EditorToolbar
 - LivePreview.tsx — 271 LOC — LivePreview
 - pageRole.ts — 30 LOC — getRoleBadge
 - PageSelector.tsx — 159 LOC — PageSelector
@@ -278,7 +278,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - EditorLayout.test.tsx 🧪 — 329 LOC — (no exports)
 - EditorSidebar.test.tsx 🧪 — 236 LOC — (no exports)
 - EditorStatusBar.test.tsx 🧪 — 89 LOC — (no exports)
-- EditorToolbar.test.tsx 🧪 — 235 LOC — (no exports)
+- EditorToolbar.test.tsx 🧪 — 238 LOC — (no exports)
 - LivePreview.test.tsx 🧪 — 234 LOC — (no exports)
 - PageSelector.test.tsx 🧪 — 108 LOC — (no exports)
 - PanelErrorBoundary.test.tsx 🧪 — 92 LOC — (no exports)

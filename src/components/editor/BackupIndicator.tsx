@@ -51,7 +51,7 @@ export function BackupIndicator({ lastBackupTime, className }: BackupIndicatorPr
           render={<div className={cn("flex items-center gap-1.5 text-xs text-muted-foreground", className)} />}
         >
           {lastBackupTime ? (
-            <Cloud className="h-4 w-4 text-green-500 transition-all" />
+            <Cloud className="h-4 w-4 text-chrome-success transition-all" />
           ) : (
             <CloudOff className="h-4 w-4 text-muted-foreground" />
           )}
