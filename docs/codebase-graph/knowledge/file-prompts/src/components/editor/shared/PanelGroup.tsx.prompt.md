@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/PanelGroup.tsx",
   "purpose": "The single collapsible disclosure card for the editor sidebar — shows title + current-value summary collapsed, a flat body when open, optional icon tile / state badge / header switch.",
   "confidence": "heuristic",
-  "reviewed_hash": "65c4d5072b09",
+  "reviewed_hash": "35a8335a6162",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/PanelGroup.tsx" language="tsx" loc="202" blast_radius="high" current_hash="65c4d5072b09" review_status="verified">
+<file_context path="src/components/editor/shared/PanelGroup.tsx" language="tsx" loc="223" blast_radius="high" current_hash="35a8335a6162" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,9 +26,9 @@ The single collapsible disclosure card for the editor sidebar — shows title + 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PanelGroup (line 80, exported) — (purpose not filled) [heuristic]
-- [fn] PanelEyebrow (line 188, exported) — Uppercase eyebrow — the ONLY way to sub-divide a group body. [docstring]
-- [fn] PanelFieldLabel (line 197, exported) — Field label inside a group body — replaces the panels' local `FieldLabel`. [docstring]
+- [fn] PanelGroup (line 85, exported) — (purpose not filled) [heuristic]
+- [fn] PanelEyebrow (line 209, exported) — Uppercase eyebrow — the ONLY way to sub-divide a group body. [docstring]
+- [fn] PanelFieldLabel (line 218, exported) — Field label inside a group body — replaces the panels' local `FieldLabel`. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 

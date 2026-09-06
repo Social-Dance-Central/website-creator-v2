@@ -65,15 +65,20 @@ const badgeTone: Record<BadgeTone, string> = {
 };
 
 const rootTone = cva(
-  "group/pg overflow-hidden rounded-chrome-lg border bg-chrome-surface transition-colors has-[button:hover]:border-chrome-line-strong",
+  "group/pg relative overflow-hidden rounded-chrome-lg border bg-chrome-surface transition-colors has-[button:hover]:border-chrome-line-strong",
   {
     variants: {
       tone: {
         default: "border-chrome-line",
         danger: "border-chrome-danger-bg border-l-[3px] border-l-chrome-danger",
       },
+      // The open group is the "current" one in a single-open list: per §3.4C it
+      // carries the brand-gradient left edge (the biggest of the four marks) +
+      // line-strong border, never colour alone. The edge itself is a mark-v strip
+      // rendered below; here we just strengthen the border when open.
+      current: { true: "border-chrome-line-strong", false: "" },
     },
-    defaultVariants: { tone: "default" },
+    defaultVariants: { tone: "default", current: false },
   },
 );
 
@@ -97,13 +102,28 @@ export function PanelGroup({
   const onToggle = onToggleProp ?? (ctx ? () => { ctx.toggle(groupId); } : () => {});
   const panelId = `pg-${reactId}`;
 
+  // A danger group keeps its own left border; otherwise the open group shows the
+  // brand-gradient current marker.
+  const showMark = open && tone !== "danger";
   return (
-    <div data-slot="panel-group" data-open={open} className={rootTone({ tone })}>
+    <div
+      data-slot="panel-group"
+      data-open={open}
+      aria-current={showMark ? true : undefined}
+      className={rootTone({ tone, current: open && tone !== "danger" })}
+    >
+      {showMark && (
+        <span
+          aria-hidden
+          className="chrome-mark-v pointer-events-none absolute inset-y-0 left-0 w-[3px]"
+        />
+      )}
       <div
         className={cn(
           "flex items-center gap-2 px-2.5 py-2 transition-colors",
+          showMark && "pl-[calc(0.625rem+3px)]",
           open
-            ? "border-b border-chrome-line bg-chrome-surface-3"
+            ? "border-b border-chrome-line bg-chrome-surface-2"
             : "group-has-[button:hover]/pg:bg-chrome-surface-3",
         )}
       >
@@ -174,6 +194,7 @@ export function PanelGroup({
           aria-disabled={toggle && !toggle.checked ? true : undefined}
           className={cn(
             "flex flex-col gap-2.5 px-2.5 pt-2.5 pb-3",
+            showMark && "pl-[calc(0.625rem+3px)]",
             toggle && !toggle.checked && "pointer-events-none opacity-50",
           )}
         >

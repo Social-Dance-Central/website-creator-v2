@@ -432,7 +432,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - NavigationModeSelector.tsx — 315 LOC — NavigationModeSelectorProps, NavigationModeSelector
 - ObjectRow.tsx — 265 LOC — ObjectRowRelationship, ObjectRowProps, ObjectRow, ObjectRowMenuItem
 - panel-list-context.ts — 16 LOC — PanelGroupContextValue, PanelGroupContext
-- PanelGroup.tsx — 202 LOC — PanelGroupTone, BadgeTone, PanelGroupProps, PanelGroup, PanelEyebrow, PanelFieldLabel
+- PanelGroup.tsx — 223 LOC — PanelGroupTone, BadgeTone, PanelGroupProps, PanelGroup, PanelEyebrow, PanelFieldLabel
 - PanelList.tsx — 190 LOC — PanelListProps, PanelList
 - PanelSection.tsx — 45 LOC — EmptyState
 - RichTextEditor.tsx — 503 LOC — RichTextEditor
