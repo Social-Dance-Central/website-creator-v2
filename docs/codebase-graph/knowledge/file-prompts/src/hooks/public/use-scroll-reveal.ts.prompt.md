@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-scroll-reveal.ts",
   "purpose": "Expose a ref-callback hook that triggers CSS entrance animations via IntersectionObserver, with reduced-motion and SSR fallbacks.",
   "confidence": "verified",
-  "reviewed_hash": "820cfe80e1f1",
+  "reviewed_hash": "696cf267f8f6",
   "symbols": {
     "useScrollReveal": {
       "purpose": "fn",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-scroll-reveal.ts" language="ts" loc="97" blast_radius="medium" current_hash="820cfe80e1f1" review_status="verified">
+<file_context path="src/hooks/public/use-scroll-reveal.ts" language="ts" loc="112" blast_radius="medium" current_hash="696cf267f8f6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -64,6 +64,7 @@ Expose a ref-callback hook that triggers CSS entrance animations via Intersectio
 - SSR / no-IO guard: if `typeof IntersectionObserver === "undefined"` (jsdom, old browsers), content is revealed immediately.
 - `disabled` prop suppresses both observation and the `scroll-reveal` className — used by preview mode to avoid animations.
 - Observer is disconnected on unmount (cleanup in both the ref-callback and a useEffect) — no leaks.
+- Above-the-fold instant reveal: if the node is already in the viewport at mount (`getBoundingClientRect` intersects `innerHeight`), the ref-callback adds BOTH `is-visible` and `reveal-instant` and does NOT observe — so content already visible on a page load / SPA navigation appears with no entrance fade (the `.reveal-instant` CSS in index.css sets `animation:none;opacity:1` on the entrance classes). This kills the opacity:0 → fade-in "jump" between pages. jsdom returns all-zero rects (viewport check fails) so it falls through to the observer there, matching prior behavior.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

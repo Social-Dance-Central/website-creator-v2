@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { ChevronDown } from "lucide-react";
 import { toCSS } from "@/lib/colors";
+import { sectionHref } from "@/lib/public/section-navigation";
+import type { Section } from "@/types";
 import type { NavItem } from "./NavigationHeader";
 
 interface MobileMenuProps {
@@ -11,6 +13,8 @@ interface MobileMenuProps {
   onNavClick: (item: NavItem, e?: React.MouseEvent) => void;
   onPreviewNavigate?: (slug: string | null) => void;
   onClose: () => void;
+  /** All sections — used to build page-aware `<a href>` fallbacks for scroll items. */
+  sections?: Section[];
 }
 
 export function MobileMenu({
@@ -20,6 +24,7 @@ export function MobileMenu({
   onNavClick,
   onPreviewNavigate,
   onClose,
+  sections = [],
 }: MobileMenuProps) {
   const [openItems, setOpenItems] = useState<Set<string>>(new Set());
 
@@ -54,7 +59,7 @@ export function MobileMenu({
       const labelNode =
         item.type === "scroll" ? (
           <a
-            href={`/#section-${item.target}`}
+            href={sectionHref(item.target, sections)}
             onClick={(e) => {
               onNavClick(item, e);
               onClose();
@@ -156,7 +161,7 @@ export function MobileMenu({
     return (
       <a
         key={item.id}
-        href={`/#section-${item.target}`}
+        href={sectionHref(item.target, sections)}
         onClick={(e) => {
           onNavClick(item, e);
           onClose();

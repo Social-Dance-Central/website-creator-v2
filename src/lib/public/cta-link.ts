@@ -23,6 +23,7 @@ import { sectionOwnsPageUrl } from "./page-url";
 import { usePreviewNav, type PreviewNavigate } from "@/components/public/PreviewNavContext";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { useSiteBaseUrl } from "@/components/public/SiteBaseUrlContext";
+import { useSiteNavigate, type SiteNavigate } from "@/components/public/SiteNavigateContext";
 import { trackMetaPixelEvent } from "@/lib/meta-pixel";
 import { trackGoogleEvent, trackGoogleAdsConversion } from "@/lib/google-tags";
 
@@ -147,6 +148,13 @@ interface CtaAnchorContext {
   sections?: Section[];
   /** Site's own canonical origin — relativizes same-site absolute URLs. */
   siteBaseUrl?: string | null;
+  /**
+   * Published site only: react-router's client-side navigate. When present, an
+   * internal-page or cross-page section link navigates without a full document
+   * reload (progressive enhancement over the native `<a href>`). `null` in the
+   * editor preview / admin / tests → native anchor behavior.
+   */
+  siteNavigate?: SiteNavigate | null;
 }
 
 /**
@@ -164,6 +172,7 @@ function interceptSameOriginClick(
   href: string,
   sections: Section[],
   doc: Document,
+  siteNavigate: SiteNavigate | null,
 ): "scroll" | "navigate" | null {
   if (typeof window === "undefined" || e.defaultPrevented) return null;
   if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return null;
@@ -190,9 +199,15 @@ function interceptSameOriginClick(
     return "scroll";
   }
 
-  // Same origin, different page → same-tab navigation.
+  // Same origin, different page → same-tab navigation. Prefer client-side
+  // (no-reload) navigation when react-router's navigate is available.
   e.preventDefault();
-  window.location.assign(`${url.pathname}${url.search}${url.hash}`);
+  const dest = `${url.pathname}${url.search}${url.hash}`;
+  if (siteNavigate) {
+    siteNavigate(dest);
+  } else {
+    window.location.assign(dest);
+  }
   return "navigate";
 }
 
@@ -237,28 +252,61 @@ export function buildCtaAnchorProps(
       };
     }
   } else {
-    // Published site: report the click to the analytics/ads tags. Native navigation is unaffected;
-    // every call is a no-op unless the relevant tag is loaded (⇒ marketing consent granted).
+    // Published site: upgrade internal navigation to a client-side (no-reload) SPA
+    // transition when react-router's navigate is available, and report the click to
+    // the analytics/ads tags. The native `<a href>` stays as the no-JS / cmd-click /
+    // crawler fallback; every tag call is a no-op unless that tag is loaded
+    // (⇒ marketing consent granted).
     // - Meta: "Contact" on every CTA click (unchanged).
     // - Google: only clicks that lead OUT / to booking (WhatsApp, external links, an internal
     //   booking page) count as a conversion — in-page scroll CTAs are navigation, not conversions,
     //   so they're excluded to keep Google Ads bidding data clean.
-    const isExternalKind = link.kind === "external";
+    const siteNavigate = ctx.siteNavigate ?? null;
+    // Modified / non-left clicks (cmd/ctrl/shift/alt, middle-click) keep native
+    // behavior so the user can still open a link in a new tab / window.
+    const isModifiedClick = (e: React.MouseEvent) =>
+      e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
+
     props.onClick = (e) => {
-      // Runtime same-origin fallback for sites with no `canonical_url` set: an
-      // absolute self-URL couldn't be relativized at render time, so downgrade
-      // it to same-tab navigation / in-page scroll here at click time. When
-      // intercepted it's internal navigation, not a booking conversion.
-      const intercepted = isExternalKind
-        ? interceptSameOriginClick(e, link.href, sections, ctx.previewDoc)
-        : null;
+      if (link.kind === "external") {
+        // Runtime same-origin fallback for sites with no `canonical_url` set: an
+        // absolute self-URL couldn't be relativized at render time, so downgrade
+        // it to same-tab client-side navigation / in-page scroll here at click time.
+        const intercepted = interceptSameOriginClick(e, link.href, sections, ctx.previewDoc, siteNavigate);
+        trackMetaPixelEvent("Contact");
+        // When intercepted it's internal navigation, not a booking conversion.
+        if (!intercepted) {
+          trackGoogleEvent("cta_click", {
+            link_type: type === "whatsapp" ? "whatsapp" : "external",
+          });
+          trackGoogleAdsConversion();
+        }
+        return;
+      }
+
       trackMetaPixelEvent("Contact");
-      const isBookingClick = link.kind !== "scroll" && !intercepted;
-      if (isBookingClick) {
-        trackGoogleEvent("cta_click", {
-          link_type: type === "whatsapp" ? "whatsapp" : link.kind,
-        });
+
+      if (link.kind === "internal-page") {
+        // A click that leads to another page (e.g. a booking page) is a conversion.
+        trackGoogleEvent("cta_click", { link_type: "internal-page" });
         trackGoogleAdsConversion();
+        if (siteNavigate && !e.defaultPrevented && !isModifiedClick(e)) {
+          e.preventDefault();
+          siteNavigate(link.href);
+        }
+        return;
+      }
+
+      // link.kind === "scroll": in-page scroll is navigation, not a conversion.
+      // Route through goToSection so a same-page target scrolls and a cross-page
+      // target navigates client-side — both without a blank-page reload flash.
+      if (siteNavigate && !e.defaultPrevented && !isModifiedClick(e)) {
+        e.preventDefault();
+        goToSection(link.sectionId, {
+          sections,
+          doc: ctx.previewDoc,
+          navigate: siteNavigate,
+        });
       }
     };
   }
@@ -274,5 +322,6 @@ export function useCtaAnchorProps(
   const previewNavigate = usePreviewNav();
   const previewDoc = usePreviewDocument();
   const siteBaseUrl = useSiteBaseUrl();
-  return buildCtaAnchorProps(type, target, { previewNavigate, previewDoc, sections, siteBaseUrl });
+  const siteNavigate = useSiteNavigate();
+  return buildCtaAnchorProps(type, target, { previewNavigate, previewDoc, sections, siteBaseUrl, siteNavigate });
 }

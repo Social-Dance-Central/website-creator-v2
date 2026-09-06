@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeAll } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { NavigationHeader } from "@/components/public/navigation/NavigationHeader";
+import { SiteNavigateProvider } from "@/components/public/SiteNavigateContext";
 import type { Section } from "@/types";
 
 beforeAll(() => {
@@ -173,5 +174,31 @@ describe("NavigationHeader — page-type sections", () => {
     );
     const blogLinks = getAllByRole("link").filter((l) => l.textContent?.includes("Blog"));
     expect(blogLinks.length).toBeGreaterThan(0);
+  });
+});
+
+describe("NavigationHeader — client-side scroll navigation", () => {
+  it("without a SiteNavigate provider, a scroll link keeps native navigation", () => {
+    const { getAllByRole } = wrap(<NavigationHeader sections={SECTIONS} />);
+    const link = getAllByRole("link").find((l) => l.textContent === "About");
+    expect(link).toBeTruthy();
+    // fireEvent.click returns true when the default action was NOT prevented.
+    const notPrevented = fireEvent.click(link as HTMLElement);
+    expect(notPrevented).toBe(true);
+  });
+
+  it("with a SiteNavigate provider, a scroll link is handled client-side (default prevented)", () => {
+    const navigate = vi.fn();
+    const { getAllByRole } = render(
+      <MemoryRouter>
+        <SiteNavigateProvider value={navigate}>
+          <NavigationHeader sections={SECTIONS} />
+        </SiteNavigateProvider>
+      </MemoryRouter>,
+    );
+    const link = getAllByRole("link").find((l) => l.textContent === "About");
+    expect(link).toBeTruthy();
+    const notPrevented = fireEvent.click(link as HTMLElement);
+    expect(notPrevented).toBe(false);
   });
 });

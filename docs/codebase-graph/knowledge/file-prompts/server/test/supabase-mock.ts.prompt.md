@@ -6,7 +6,7 @@
   "path": "server/test/supabase-mock.ts",
   "purpose": "Provide fully-typed chainable Supabase client and query-builder stubs for server unit tests.",
   "confidence": "verified",
-  "reviewed_hash": "7e91268cd173",
+  "reviewed_hash": "e75a8e5a7667",
   "symbols": {
     "makeQueryBuilder": {
       "purpose": "fn",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/test/supabase-mock.ts" language="ts" loc="96" blast_radius="low" current_hash="7e91268cd173" review_status="verified">
+<file_context path="server/test/supabase-mock.ts" language="ts" loc="96" blast_radius="low" current_hash="e75a8e5a7667" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
