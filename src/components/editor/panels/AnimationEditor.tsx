@@ -84,6 +84,24 @@ export function AnimationEditor({ page, storeApi }: AnimationEditorProps) {
         <p className="text-xs text-muted-foreground">How sections appear when scrolling into view</p>
       </div>
 
+      <div className="space-y-2">
+        <Label htmlFor="page_transition">Page Transition</Label>
+        <Select
+          value={page.page_transition ?? "relaxing"}
+          onValueChange={(v) => { up("page_transition", v ?? ""); }}
+        >
+          <SelectTrigger id="page_transition">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="relaxing">Relaxing — 800ms</SelectItem>
+            <SelectItem value="sharp">Sharp — 400ms</SelectItem>
+            <SelectItem value="none">None — No transition</SelectItem>
+          </SelectContent>
+        </Select>
+        <p className="text-xs text-muted-foreground">Fade between pages on the published site (not shown in preview)</p>
+      </div>
+
       {/* Section entrance preview (all button/CTA effect styles live in Button Effects). */}
       <div className="p-4 border rounded-lg bg-muted/30">
         <p className="text-sm font-medium mb-3">Section Entrance Preview</p>

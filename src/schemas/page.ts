@@ -66,6 +66,10 @@ export const pageSchema = z.object({
   floating_cta_animation_type: z.string().optional(),
   bottom_cta_animation_type: z.string().optional(),
   section_animation_type: z.string().optional(),
+  // Page-to-page fade on published sites (client-side SPA nav). "relaxing" (800ms,
+  // default) | "sharp" (400ms) | "none" (disabled). Consumed only by the exported
+  // site's PageTransition; unset = relaxing.
+  page_transition: z.enum(["relaxing", "sharp", "none"]).optional(),
   card_border_radius: z.string().optional(),
   card_shadow_intensity: z.string().optional(),
   card_glow_enabled: z.boolean().optional(),

@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/__tests__/scaffold.test.ts" language="ts" loc="698" blast_radius="low" current_hash="ae54e7cd48f1" review_status="verified" template="light">
+<file_context path="server/worker/templates/__tests__/scaffold.test.ts" language="ts" loc="718" blast_radius="low" current_hash="6aa6823a0983" review_status="stale" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

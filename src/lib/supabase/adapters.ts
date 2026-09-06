@@ -179,6 +179,7 @@ export function appPageToDbWrites(appPage: Page): PageDbWrites {
     "font_heading", "font_body",
     "animation_style", "animation_speed", "cta_animation_type",
     "floating_cta_animation_type", "bottom_cta_animation_type", "section_animation_type",
+    "page_transition",
     "card_border_radius", "card_shadow_intensity", "card_glow_enabled", "card_effect_style",
     "gradient_direction", "button_style", "button_animation_type", "button_animation_default",
     "button_gradient_start", "button_gradient_end",

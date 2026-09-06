@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Emit all static scaffold files for the exported Vite/React site: package.json, configs, index.html, App.tsx, page templates, the static-prerender inputs (entry-server.tsx + prerender.mjs), sitemap, and robots.txt. The exported build prerenders each route's HTML into #root then hydrates on the client.",
   "confidence": "verified",
-  "reviewed_hash": "c27494e55f7e",
+  "reviewed_hash": "38b9165f7ad4",
   "symbols": {
     "BLOG_PAGE": {
       "purpose": "src/pages/Blog.tsx template string with useEffectiveColors wiring (exported constant).",
@@ -143,7 +143,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" loc="1506" blast_radius="medium" current_hash="c27494e55f7e" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" loc="1511" blast_radius="medium" current_hash="38b9165f7ad4" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

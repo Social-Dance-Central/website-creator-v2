@@ -6,10 +6,10 @@
   "path": "src/components/public/PageTransition.tsx",
   "purpose": "Fade the published site's routed content in on client-side (SPA) page changes, skipping the initial load and honoring reduced motion.",
   "confidence": "verified",
-  "reviewed_hash": "1c78a6bb9218",
+  "reviewed_hash": "8a477e13b2ff",
   "symbols": {
     "PageTransition": {
-      "purpose": "Wrapper that fades its children opacity 0→1 (~800ms, Web Animations API) on each pathname change; no-op on initial render, hash-only changes, and prefers-reduced-motion.",
+      "purpose": "Wrapper that fades its children opacity 0→1 over a configurable `durationMs` (default 800ms, Web Animations API) on each pathname change; no-op on initial render, hash-only changes, prefers-reduced-motion, and durationMs<=0 (the 'none' option).",
       "confidence": "verified"
     }
   },
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PageTransition.tsx" language="tsx" loc="55" blast_radius="low" current_hash="1c78a6bb9218" review_status="verified">
+<file_context path="src/components/public/PageTransition.tsx" language="tsx" loc="70" blast_radius="low" current_hash="8a477e13b2ff" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,7 +31,7 @@ Fade the published site's routed content in on client-side (SPA) page changes, s
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PageTransition (line 28, exported) — Wrapper that fades its children opacity 0→1 (~800ms, Web Animations API) on each pathname change; no-op on initial render, hash-only changes, and prefers-reduced-motion. [verified]
+- [fn] PageTransition (line 35, exported) — Wrapper that fades its children opacity 0→1 over a configurable `durationMs` (default 800ms, Web Animations API) on each pathname change; no-op on initial render, hash-only changes, prefers-reduced-motion, and durationMs<=0 (the 'none' option). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,6 +58,7 @@ Fade the published site's routed content in on client-side (SPA) page changes, s
 <!-- SEMANTIC:BEGIN invariants -->
 - Fades ONLY on pathname change, not hash-only changes (in-page scroll), and NOT on the initial/prerendered render (an `isFirst` ref guards it) — animating the first paint would re-introduce the load flash this change set out to remove. Mirrors the ScrollManager/[[SiteNavigateContext]] no-reload work.
 - Uses the Web Animations API (`el.animate`) with keyframes ending at the natural opacity (1) so no `fill` mode and no lingering inline style. Guards `typeof el.animate === "function"` (jsdom lacks it) and `prefers-reduced-motion: reduce` (no fade).
+- Fade duration is the `durationMs` prop (default 800ms). The exported App injects it from the editor's Animation → Page Transition control: `relaxing`→800, `sharp`→400, `none`→0. `durationMs <= 0` skips the fade entirely (instant page swap). Value maps to ms in `generateAppTsx` (scaffold.ts); the page field is `page_transition` (schemas/page.ts, round-tripped via adapters.ts settingsFields + page-adapter.ts).
 - Runs in a `useLayoutEffect` and renders a plain `<div>` wrapper, so it's inert during prerender/SSR (no hydration mismatch). Only mounted by the exported App (scaffold.ts generateAppTsx) around `<Routes>`; the editor preview does not use it.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
