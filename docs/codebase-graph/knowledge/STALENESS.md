@@ -9,7 +9,7 @@
 ## Stale
 
 - server/shared/__tests__/image-variants.test.ts (reviewed 2d92af1bb019 ≠ current ec87e875bf2f)
-- server/worker/jobs/__tests__/generate-image-variants.test.ts (reviewed 4d96f47810fc ≠ current 91ee4d5c1c09)
+- server/worker/jobs/__tests__/generate-image-variants.test.ts (reviewed 4d96f47810fc ≠ current 1a3801f2420f)
 - server/worker/templates/__tests__/scaffold.test.ts (reviewed ae54e7cd48f1 ≠ current 6aa6823a0983)
 - src/components/editor/panels/__tests__/AnimationEditor.test.tsx (reviewed 4fa8fd1ddb3e ≠ current 3af6365ad354)
 - src/components/public/__tests__/PageTransition.test.tsx (reviewed 304f9bce81b9 ≠ current b45395ae7332)

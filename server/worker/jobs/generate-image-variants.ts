@@ -31,6 +31,18 @@ import {
   webpQualityForWidth,
 } from "../../shared/image-variants.js";
 
+/** True for an S3/R2 "object does not exist" error (deleted / re-homed source). */
+function isMissingObjectError(err: unknown): boolean {
+  if (typeof err !== "object" || err === null) return false;
+  const e = err as { name?: string; Code?: string; $metadata?: { httpStatusCode?: number } };
+  return (
+    e.name === "NoSuchKey" ||
+    e.name === "NotFound" ||
+    e.Code === "NoSuchKey" ||
+    e.$metadata?.httpStatusCode === 404
+  );
+}
+
 /** Content types we refuse to rasterize (vector / animated). */
 function isSkippableContentType(contentType: string | undefined): boolean {
   if (!contentType) return false;
@@ -49,7 +61,20 @@ export async function handleGenerateImageVariants(key: string): Promise<void> {
   }
 
   console.log(`[generate-image-variants] Downloading ${key}`);
-  const { body, contentType } = await getMediaObject(key);
+  let object: Awaited<ReturnType<typeof getMediaObject>>;
+  try {
+    object = await getMediaObject(key);
+  } catch (err) {
+    if (isMissingObjectError(err)) {
+      // Source object no longer exists (deleted, or a stale job for a key the
+      // media-prefix migration re-homed). Permanent — skip without throwing so
+      // pg-boss doesn't retry it 3× to no avail.
+      console.warn(`[generate-image-variants] Skipping ${key}: source object not found`);
+      return;
+    }
+    throw err; // transient R2 error → let pg-boss retry
+  }
+  const { body, contentType } = object;
   if (isSkippableContentType(contentType)) {
     console.log(`[generate-image-variants] Skipping ${key} (contentType=${contentType ?? "?"})`);
     return;

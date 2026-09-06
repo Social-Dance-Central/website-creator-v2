@@ -214,14 +214,14 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### server/worker/jobs/
 
 - generate-export.ts — 363 LOC — handleGenerateExport
-- generate-image-variants.ts — 133 LOC — handleGenerateImageVariants
+- generate-image-variants.ts — 158 LOC — handleGenerateImageVariants
 - push-to-github.ts — 88 LOC — handlePushToGitHub
 - transcode-video.ts — 134 LOC — handleTranscodeVideo
 
 ### server/worker/jobs/__tests__/
 
 - generate-export.test.ts 🧪 — 349 LOC — (no exports)
-- generate-image-variants.test.ts 🧪 — 227 LOC — (no exports)
+- generate-image-variants.test.ts 🧪 — 240 LOC — (no exports)
 - push-to-github.test.ts 🧪 — 235 LOC — (no exports)
 - transcode-video.test.ts 🧪 — 230 LOC — (no exports)
 
