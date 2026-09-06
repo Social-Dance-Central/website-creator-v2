@@ -6,6 +6,7 @@ import GalleryEditor from "../GalleryEditor";
 // uploadImage is an async network call — mock it so tests stay offline.
 vi.mock("@/lib/media-upload", () => ({
   uploadImage: vi.fn().mockResolvedValue({ url: "https://cdn.example.com/img.jpg" }),
+  enqueueImageVariants: vi.fn().mockResolvedValue(undefined),
 }));
 
 function setup(content: Record<string, unknown> = {}) {

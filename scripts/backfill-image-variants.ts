@@ -1,0 +1,76 @@
+/**
+ * One-off backfill: enqueue `generate-image-variants` jobs for every existing
+ * raster image already stored in R2, so pages uploaded before the
+ * resize-at-upload pipeline landed get precomputed WebP variants too.
+ *
+ * Run MANUALLY (never in CI). Lists R2 keys under `pages/` (and `uploads/` by
+ * default), drops non-raster keys and keys that are themselves variants
+ * (`…__w{n}.webp`), and enqueues one job per key in a single pg-boss connection.
+ * The job itself is idempotent (skips variants that already exist), so re-runs
+ * are cheap.
+ *
+ * Usage:
+ *   npm run backfill:variants                 # scan pages/ and uploads/
+ *   npm run backfill:variants -- pages/abc     # scope to a single prefix
+ */
+/* eslint-disable no-console -- CLI script: console is the intended output channel. */
+import {
+  isR2MediaConfigured,
+  listKeysByPrefix,
+} from "../server/shared/r2-media.js";
+import { isRasterKey, isVariantKey } from "../server/shared/image-variants.js";
+
+async function main(): Promise<void> {
+  const prefixArg = process.argv[2];
+  const prefixes = prefixArg ? [prefixArg] : ["pages/", "uploads/"];
+
+  if (!isR2MediaConfigured()) {
+    console.error(
+      "R2 not configured — set R2_ENDPOINT, R2_ACCESS_KEY, R2_SECRET_KEY " +
+        "(run with .env loaded: `set -a && . ./.env && set +a && npm run backfill:variants`).",
+    );
+    process.exit(1);
+  }
+
+  const databaseUrl = process.env.DATABASE_URL;
+  if (!databaseUrl) {
+    console.error("Missing DATABASE_URL — cannot reach the pg-boss queue.");
+    process.exit(1);
+  }
+
+  const seen = new Set<string>();
+  for (const prefix of prefixes) {
+    console.log(`Listing keys under ${prefix}…`);
+    const keys = await listKeysByPrefix(prefix);
+    for (const key of keys) {
+      if (isVariantKey(key)) continue;
+      if (!isRasterKey(key)) continue;
+      seen.add(key);
+    }
+  }
+
+  const keys = Array.from(seen);
+  console.log(`Found ${String(keys.length)} raster originals to enqueue.`);
+  if (keys.length === 0) {
+    console.log("Nothing to do.");
+    return;
+  }
+
+  const PgBoss = (await import("pg-boss")).default;
+  const boss = new PgBoss({ connectionString: databaseUrl });
+  await boss.start();
+  await boss.createQueue("generate-image-variants");
+  for (const key of keys) {
+    await boss.send(
+      "generate-image-variants",
+      { key },
+      { retryLimit: 3, retryDelay: 60 },
+    );
+  }
+  await boss.stop();
+
+  console.log(`Enqueued ${String(keys.length)} generate-image-variants jobs.`);
+  console.log("Watch the worker (npm run dev:worker:local) to see them processed.");
+}
+
+void main();

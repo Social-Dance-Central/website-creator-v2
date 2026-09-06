@@ -70,6 +70,16 @@ vi.mock("../jobs/transcode-video.js", () => ({
   handleTranscodeVideo: handleTranscodeVideoMock,
 }));
 
+// generate-image-variants transitively loads `sharp` (a heavy native addon) and
+// r2-media — mock it like the other job modules so the bootstrap test stays
+// isolated from real handler dependencies.
+const { handleGenerateImageVariantsMock } = vi.hoisted(() => ({
+  handleGenerateImageVariantsMock: vi.fn().mockResolvedValue(undefined),
+}));
+vi.mock("../jobs/generate-image-variants.js", () => ({
+  handleGenerateImageVariants: handleGenerateImageVariantsMock,
+}));
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 /** Minimal env that satisfies workerEnvSchema */

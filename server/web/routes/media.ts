@@ -11,6 +11,7 @@ import {
   migrateUrlsToR2,
   mediaKeyFromPublicUrl,
 } from "../../shared/r2-media.js";
+import { isRasterKey } from "../../shared/image-variants.js";
 
 const router = Router();
 
@@ -177,6 +178,78 @@ router.post(
     } catch (error) {
       console.error("[media] Failed to enqueue transcode-video job:", error);
       res.status(500).json({ error: "Failed to enqueue transcode" });
+    }
+  },
+);
+
+const generateVariantsSchema = z.object({
+  // Public CDN URLs returned by the upload flow; the worker resolves each to an
+  // R2 key. Non-R2 / non-raster URLs are dropped. Batched so a big gallery drop
+  // enqueues in a single pg-boss connection.
+  urls: z.array(z.string().url()).min(1).max(200),
+});
+
+/**
+ * Enqueue background jobs to generate resized WebP variants for just-uploaded
+ * images. Fire-and-forget from the client (batched once per drop): a
+ * missing/failed enqueue only means the public renderer falls back to
+ * Cloudflare runtime transforms, never a failed upload. Non-R2 (Supabase
+ * fallback) and non-raster (svg/gif) URLs are silently dropped.
+ */
+router.post(
+  "/generate-image-variants",
+  requireAuth,
+  uploadLimiter,
+  validate(generateVariantsSchema),
+  async (req, res) => {
+    const { urls } = req.body as z.infer<typeof generateVariantsSchema>;
+
+    if (!isR2MediaConfigured()) {
+      res.json({ enqueued: 0 });
+      return;
+    }
+
+    // Resolve each URL → R2 key, keeping only raster objects that live in R2.
+    // Strip any ?query/#hash so a URL with a cache-buster resolves the SAME key
+    // the renderer would target (mediaKeyFromPublicUrl otherwise keeps it).
+    const keys = Array.from(
+      new Set(
+        urls
+          .map((url) => mediaKeyFromPublicUrl(url)?.split(/[?#]/)[0] ?? null)
+          .filter((key): key is string => key !== null && isRasterKey(key)),
+      ),
+    );
+
+    if (keys.length === 0) {
+      res.json({ enqueued: 0 });
+      return;
+    }
+
+    try {
+      const PgBoss = (await import("pg-boss")).default;
+      const databaseUrl = process.env.DATABASE_URL;
+      if (!databaseUrl) {
+        res.json({ enqueued: 0, reason: "queue-unavailable" });
+        return;
+      }
+      const boss = new PgBoss({ connectionString: databaseUrl });
+      await boss.start();
+      await boss.createQueue("generate-image-variants");
+      // One job per key, in a single connection. Explicit retry policy
+      // (send-side) mirrors the transcode route.
+      for (const key of keys) {
+        await boss.send(
+          "generate-image-variants",
+          { key },
+          { retryLimit: 3, retryDelay: 60 },
+        );
+      }
+      await boss.stop();
+
+      res.json({ enqueued: keys.length });
+    } catch (error) {
+      console.error("[media] Failed to enqueue generate-image-variants jobs:", error);
+      res.status(500).json({ error: "Failed to enqueue image variants" });
     }
   },
 );

@@ -1,0 +1,183 @@
+// @vitest-environment node
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import sharp from "sharp";
+
+// r2-media: mock at the path relative to THIS test file
+// (../../../shared/r2-media.js → server/shared/r2-media.js)
+const { getMediaObjectMock, putMediaObjectMock, mediaObjectExistsMock } =
+  vi.hoisted(() => ({
+    getMediaObjectMock: vi.fn(),
+    putMediaObjectMock: vi.fn(),
+    mediaObjectExistsMock: vi.fn(),
+  }));
+
+vi.mock("../../../shared/r2-media.js", () => ({
+  getMediaObject: getMediaObjectMock,
+  putMediaObject: putMediaObjectMock,
+  mediaObjectExists: mediaObjectExistsMock,
+}));
+
+import { handleGenerateImageVariants } from "../generate-image-variants.js";
+
+/** A real raster image of the given size (sharp reads its metadata for real). */
+async function makeImage(width: number, height: number): Promise<Buffer> {
+  return sharp({
+    create: { width, height, channels: 3, background: "#888888" },
+  })
+    .jpeg()
+    .toBuffer();
+}
+
+const FULL_LADDER = [200, 400, 600, 900, 1200, 1600, 2048];
+
+/** The `__w{n}.webp` rung widths passed to putMediaObject, ascending. */
+function writtenWidths(): number[] {
+  return putMediaObjectMock.mock.calls
+    .map((c) => {
+      const key = c[0] as string;
+      const m = /__w(\d+)\.webp$/.exec(key);
+      return m ? Number(m[1]) : NaN;
+    })
+    .filter((n) => !Number.isNaN(n))
+    .sort((a, b) => a - b);
+}
+
+/** Decoded pixel widths of every written WebP buffer. */
+async function writtenPixelWidths(): Promise<number[]> {
+  return Promise.all(
+    putMediaObjectMock.mock.calls.map(async (c) => {
+      const meta = await sharp(c[1] as Buffer).metadata();
+      return meta.width ?? 0;
+    }),
+  );
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mediaObjectExistsMock.mockResolvedValue(false);
+  putMediaObjectMock.mockResolvedValue(undefined);
+});
+
+describe("handleGenerateImageVariants", () => {
+  it("writes a key for EVERY ladder rung (never 404), extension retained", async () => {
+    const body = await makeImage(1200, 800);
+    getMediaObjectMock.mockResolvedValue({ body, contentType: "image/jpeg" });
+
+    await handleGenerateImageVariants("pages/abc/DSC05094.jpg");
+
+    expect(writtenWidths()).toEqual(FULL_LADDER);
+    // Every write targets the append-form variant key (extension kept) + webp.
+    for (const call of putMediaObjectMock.mock.calls) {
+      expect(call[0]).toMatch(/^pages\/abc\/DSC05094\.jpg__w\d+\.webp$/);
+      expect(call[2]).toBe("image/webp");
+    }
+  });
+
+  it("never upscales pixels: all 7 rung keys written but decoded widths ≤ origWidth", async () => {
+    const body = await makeImage(1200, 800);
+    getMediaObjectMock.mockResolvedValue({ body, contentType: "image/jpeg" });
+
+    await handleGenerateImageVariants("pages/abc/DSC05094.jpg");
+
+    expect(writtenWidths()).toEqual(FULL_LADDER);
+    for (const w of await writtenPixelWidths()) {
+      expect(w).toBeLessThanOrEqual(1200);
+    }
+  });
+
+  it("a sub-2048 original still writes a __w2048.webp key (the hero guarantee)", async () => {
+    const body = await makeImage(1000, 700);
+    getMediaObjectMock.mockResolvedValue({ body, contentType: "image/jpeg" });
+
+    await handleGenerateImageVariants("pages/abc/hero.jpg");
+
+    const keys = putMediaObjectMock.mock.calls.map((c) => c[0] as string);
+    expect(keys).toContain("pages/abc/hero.jpg__w2048.webp");
+    expect(writtenWidths()).toEqual(FULL_LADDER);
+    // The __w1600 / __w2048 rungs reuse the 1000px buffer — no upscaling.
+    for (const w of await writtenPixelWidths()) {
+      expect(w).toBeLessThanOrEqual(1000);
+    }
+  });
+
+  it("produces real WebP bytes (sharp re-encode)", async () => {
+    const body = await makeImage(600, 400);
+    getMediaObjectMock.mockResolvedValue({ body, contentType: "image/jpeg" });
+
+    await handleGenerateImageVariants("uploads/pic.png");
+
+    const firstOut = putMediaObjectMock.mock.calls[0]?.[1] as Buffer;
+    expect(Buffer.isBuffer(firstOut)).toBe(true);
+    const meta = await sharp(firstOut).metadata();
+    expect(meta.format).toBe("webp");
+  });
+
+  it("a tiny image writes all rung KEYS but pixel widths stay ≤ the original", async () => {
+    const body = await makeImage(120, 90);
+    getMediaObjectMock.mockResolvedValue({ body, contentType: "image/jpeg" });
+
+    await handleGenerateImageVariants("uploads/tiny.jpg");
+
+    // All 7 rung keys exist so the renderer never 404s…
+    expect(writtenWidths()).toEqual(FULL_LADDER);
+    // …but no rung is upscaled beyond the 120px original.
+    for (const w of await writtenPixelWidths()) {
+      expect(w).toBeLessThanOrEqual(120);
+    }
+  });
+
+  it("skips variants that already exist (idempotent, full ladder)", async () => {
+    const body = await makeImage(1200, 800);
+    getMediaObjectMock.mockResolvedValue({ body, contentType: "image/jpeg" });
+    // 600 already present → skipped; the other six rungs written.
+    mediaObjectExistsMock.mockImplementation((key: string) =>
+      Promise.resolve(key.endsWith("__w600.webp")),
+    );
+
+    await handleGenerateImageVariants("pages/abc/DSC05094.jpg");
+
+    expect(writtenWidths()).toEqual([200, 400, 900, 1200, 1600, 2048]);
+  });
+
+  it("no-ops for non-raster keys (never downloads)", async () => {
+    await handleGenerateImageVariants("pages/abc/logo.svg");
+    expect(getMediaObjectMock).not.toHaveBeenCalled();
+    expect(putMediaObjectMock).not.toHaveBeenCalled();
+  });
+
+  it("no-ops for a variant key (never re-processes a variant into a variant)", async () => {
+    await handleGenerateImageVariants("pages/abc/DSC05094.jpg__w600.webp");
+    expect(getMediaObjectMock).not.toHaveBeenCalled();
+    expect(putMediaObjectMock).not.toHaveBeenCalled();
+  });
+
+  it("skips svg/gif content types after download", async () => {
+    getMediaObjectMock.mockResolvedValue({
+      body: Buffer.from("<svg/>"),
+      contentType: "image/svg+xml",
+    });
+    // A .png key that R2 reports as svg content — still skipped.
+    await handleGenerateImageVariants("uploads/weird.png");
+    expect(putMediaObjectMock).not.toHaveBeenCalled();
+  });
+
+  it("treats an unreadable/corrupt image as permanent (returns, does NOT throw)", async () => {
+    getMediaObjectMock.mockResolvedValue({
+      body: Buffer.from("this is not a valid image"),
+      contentType: "image/jpeg",
+    });
+
+    // Must resolve (no throw → pg-boss won't retry a hopeless job) and write nothing.
+    await expect(
+      handleGenerateImageVariants("uploads/corrupt.jpg"),
+    ).resolves.toBeUndefined();
+    expect(putMediaObjectMock).not.toHaveBeenCalled();
+  });
+
+  it("propagates R2 errors so transient failures still retry", async () => {
+    getMediaObjectMock.mockRejectedValue(new Error("R2 down"));
+    await expect(
+      handleGenerateImageVariants("uploads/pic.jpg"),
+    ).rejects.toThrow("R2 down");
+  });
+});

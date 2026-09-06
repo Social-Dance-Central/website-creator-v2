@@ -49,6 +49,7 @@ Provide an Express middleware factory that validates req.body against a Zod sche
 - <- server/web/routes/github.ts::POST /api/v1/check-repo (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/cleanup-page-media (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/delete-media (calls, high)
+- <- server/web/routes/media.ts::POST /api/v1/generate-image-variants (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/migrate-media-to-r2 (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/transcode-video (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/upload-url (calls, high)

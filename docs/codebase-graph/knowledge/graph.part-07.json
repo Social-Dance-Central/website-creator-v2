@@ -3,6 +3,8 @@
 "part": "graph.part-07.json",
 "scopes": ["scripts/"],
 "nodes": [
+  {"id": "scripts/backfill-image-variants.ts","type":"file","purpose":"One-off manual CLI (never in CI): list existing R2 raster keys under pages/ + uploads/ (skipping variant keys) and enqueue a generate-image-variants job per key, so pre-pipeline images get precomputed WebP variants. Idempotent via the job's skip-existing.","shared_globals":[],"language":"ts","confidence":"verified","loc":77},
+  {"id": "scripts/backfill-image-variants.ts::main","type":"function","purpose":"","shared_globals":[],"language":"ts","parent":"scripts/backfill-image-variants.ts","line":23,"exported":false,"confidence":"heuristic"},
   {"id": "scripts/export-local.ts","type":"file","purpose":"CLI equivalent of POST /api/v1/exports: inserts an export_jobs row (attributed to the page owner) and enqueues a generate-export pg-boss job so the local worker can generate a page. Pairs with dev:worker:local (EXPORT_LOCAL_DIR) to write the site + mocked GitHub push to disk.","shared_globals":[],"language":"ts","confidence":"heuristic","loc":75},
   {"id": "scripts/export-local.ts::main","type":"function","purpose":"","shared_globals":[],"language":"ts","parent":"scripts/export-local.ts","line":19,"exported":false,"confidence":"heuristic"},
   {"id": "scripts/graphify.ts","type":"file","purpose":"Orchestrate generation of the committed codebase graph (structural layer) and semantic knowledge layer written to docs/codebase-graph/.","shared_globals":[],"language":"ts","confidence":"verified","loc":67},
@@ -78,6 +80,13 @@
   {"id": "scripts/new-section.ts","type":"file","purpose":"Scaffold a new section type by generating three stub files (editor, renderer, test) and printing the 5-step manual wiring checklist.","shared_globals":[],"language":"ts","confidence":"verified","loc":148}
 ],
 "edges": [
+  {"source": "scripts/backfill-image-variants.ts","target":"server/shared/image-variants.ts","relationship":"imports","criticality":"medium"},
+  {"source": "scripts/backfill-image-variants.ts","target":"server/shared/r2-media.ts","relationship":"imports","criticality":"medium"},
+  {"source": "scripts/backfill-image-variants.ts","target":"server/shared/r2-media.ts","relationship":"shares_data_with","criticality":"high"},
+  {"source": "scripts/backfill-image-variants.ts::main","target":"server/shared/image-variants.ts::isRasterKey","relationship":"calls","criticality":"medium"},
+  {"source": "scripts/backfill-image-variants.ts::main","target":"server/shared/image-variants.ts::isVariantKey","relationship":"calls","criticality":"medium"},
+  {"source": "scripts/backfill-image-variants.ts::main","target":"server/shared/r2-media.ts::isR2MediaConfigured","relationship":"calls","criticality":"medium"},
+  {"source": "scripts/backfill-image-variants.ts::main","target":"server/shared/r2-media.ts::listKeysByPrefix","relationship":"calls","criticality":"medium"},
   {"source": "scripts/graphify.ts","target":"scripts/graphlib/knowledge-emit.ts","relationship":"imports","criticality":"medium"},
   {"source": "scripts/graphify.ts","target":"scripts/graphlib/scan.ts","relationship":"imports","criticality":"medium"},
   {"source": "scripts/graphify.ts","target":"scripts/graphlib/structural.ts","relationship":"imports","criticality":"medium"},
