@@ -83,12 +83,12 @@ describe("chrome export-safety invariants", () => {
     // utility would be undefined. (Radius/shadow tokens are aliased too.)
     const defined = new Set(
       [...chromeCss.matchAll(/^\s*--chrome-([a-z0-9-]+)\s*:/gm)].map(
-        (m) => m[1],
+        (m) => m[1]!,
       ),
     );
     // `--chrome-ring` is derived; ensure the color/radius/shadow families align.
     const aliased = new Set(
-      [...indexCss.matchAll(/--color-chrome-([a-z0-9-]+):/g)].map((m) => m[1]),
+      [...indexCss.matchAll(/--color-chrome-([a-z0-9-]+):/g)].map((m) => m[1]!),
     );
     const missing = [...defined].filter(
       (name) =>
