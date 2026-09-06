@@ -261,7 +261,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BackupIndicator.tsx — 68 LOC — BackupIndicator
 - BackupRecoveryDialog.tsx — 122 LOC — BackupRecoveryDialog
 - EditorLayout.tsx — 442 LOC — EditorLayout
-- EditorSidebar.tsx — 374 LOC — EditorSidebar
+- EditorSidebar.tsx — 370 LOC — EditorSidebar
 - EditorStatusBar.tsx — 66 LOC — EditorStatusBar
 - EditorToolbar.tsx — 302 LOC — EditorToolbar
 - LivePreview.tsx — 271 LOC — LivePreview
@@ -427,7 +427,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - panel-list-context.ts — 16 LOC — PanelGroupContextValue, PanelGroupContext
 - PanelGroup.tsx — 202 LOC — PanelGroupTone, BadgeTone, PanelGroupProps, PanelGroup, PanelEyebrow, PanelFieldLabel
 - PanelList.tsx — 192 LOC — PanelListProps, PanelList
-- PanelSection.tsx — 134 LOC — panelHeadingClass, PanelDivisionHeading, panelDivisionClass, CollapsibleDivision, PanelSection, EmptyState
+- PanelSection.tsx — 45 LOC — EmptyState
 - RichTextEditor.tsx — 503 LOC — RichTextEditor
 - SectionBackgroundEditor.tsx — 248 LOC — SectionBackgroundEditor
 - VideoUpload.tsx — 115 LOC — VideoUpload

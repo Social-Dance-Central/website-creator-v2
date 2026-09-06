@@ -34,7 +34,7 @@ import { PagesPanel } from "./panels/PagesPanel";
 import { DesignPanel } from "./panels/DesignPanel";
 import { SEOPanel } from "./panels/SEOPanel";
 import { PanelErrorBoundary } from "./PanelErrorBoundary";
-import { PanelDivisionHeading, EmptyState } from "./shared/PanelSection";
+import { EmptyState } from "./shared/PanelSection";
 import { PanelList } from "./shared/PanelList";
 import { PanelGroup } from "./shared/PanelGroup";
 import {
@@ -45,7 +45,6 @@ import {
   MousePointerClick,
   Share2,
   PanelBottom,
-  Palette,
 } from "lucide-react";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
@@ -328,10 +327,7 @@ export function EditorSidebar({
           <TabsContent value="design" className="m-0 px-3 py-4">
             <PanelErrorBoundary>
               {page ? (
-                <div className="space-y-3">
-                  <PanelDivisionHeading icon={Palette} title="Branding" />
-                  <DesignPanel page={page} storeApi={storeApi} />
-                </div>
+                <DesignPanel page={page} storeApi={storeApi} />
               ) : (
                 <PlaceholderPanel name="Branding" />
               )}

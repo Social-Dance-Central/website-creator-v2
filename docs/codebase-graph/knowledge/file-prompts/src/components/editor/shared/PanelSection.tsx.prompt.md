@@ -4,28 +4,12 @@
 ```json
 {
   "path": "src/components/editor/shared/PanelSection.tsx",
-  "purpose": "Provide shared heading and section-wrapper primitives (PanelSection, PanelDivisionHeading, CollapsibleDivision) used across editor sidebar panels.",
+  "purpose": "Editor-sidebar empty-state block. The former heading/division helpers (PanelSection, PanelDivisionHeading, CollapsibleDivision, panelHeadingClass, panelDivisionClass) were retired by the Editor Panel System refactor — only the chrome-only EmptyState remains.",
   "confidence": "verified",
-  "reviewed_hash": "4cc6a9b4ed54",
+  "reviewed_hash": "5a1587e5d281",
   "symbols": {
-    "CollapsibleDivision": {
-      "purpose": "Collapsible icon+title header with chevron indicator; collapsed by default.",
-      "confidence": "verified"
-    },
-    "panelDivisionClass": {
-      "purpose": "Shared Tailwind className string for top-level panel division headings.",
-      "confidence": "verified"
-    },
-    "PanelDivisionHeading": {
-      "purpose": "Non-collapsible top-level heading with a leading lucide icon, used across editor tabs.",
-      "confidence": "verified"
-    },
-    "panelHeadingClass": {
-      "purpose": "Shared Tailwind className string for uppercase Unbounded panel sub-headings.",
-      "confidence": "verified"
-    },
-    "PanelSection": {
-      "purpose": "Non-collapsible labeled section wrapper with optional right-aligned action slot.",
+    "EmptyState": {
+      "purpose": "Chrome-only empty-state block: a glyph in a chrome-surface circle, title, optional description + action. Replaces bare panel placeholders.",
       "confidence": "verified"
     }
   },
@@ -35,39 +19,32 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/PanelSection.tsx" language="tsx" loc="134" blast_radius="medium" current_hash="4cc6a9b4ed54" review_status="verified">
+<file_context path="src/components/editor/shared/PanelSection.tsx" language="tsx" loc="45" blast_radius="medium" current_hash="5a1587e5d281" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Provide shared heading and section-wrapper primitives (PanelSection, PanelDivisionHeading, CollapsibleDivision) used across editor sidebar panels.
+Editor-sidebar empty-state block. The former heading/division helpers (PanelSection, PanelDivisionHeading, CollapsibleDivision, panelHeadingClass, panelDivisionClass) were retired by the Editor Panel System refactor — only the chrome-only EmptyState remains.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Exports two class-name constants (panelHeadingClass, panelDivisionClass) so consumers stay visually consistent without duplicating Tailwind strings. PanelSection is the plain labeled wrapper; CollapsibleDivision wraps the same heading style in a Radix Collapsible for sections that need expand/collapse. PanelDivisionHeading is the non-interactive top-of-tab divider. No state of its own.
+Only `EmptyState` remains after the Editor Panel System refactor; the old heading/division helpers were deleted because every panel now uses `PanelGroup`/`PanelList`. No state of its own.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PanelDivisionHeading (line 26, exported) — Non-collapsible top-level heading with a leading lucide icon, used across editor tabs. [verified]
-- [fn] CollapsibleDivision (line 58, exported) — Collapsible icon+title header with chevron indicator; collapsed by default. [verified]
-- [fn] PanelSection (line 91, exported) — Non-collapsible labeled section wrapper with optional right-aligned action slot. [verified]
-- [fn] EmptyState (line 110, exported) — Empty-state block for a panel with nothing to show yet — a glyph in a small chrome-surface circle, a title, an optional one-line explanation of what will appear once the state is filled, and an optional action. [docstring]
+- [fn] EmptyState (line 21, exported) — Chrome-only empty-state block: a glyph in a chrome-surface circle, title, optional description + action. Replaces bare panel placeholders. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/ui/collapsible.tsx::Collapsible (calls, medium)
-- -> src/components/ui/collapsible.tsx::CollapsibleContent (calls, medium)
-- -> src/components/ui/collapsible.tsx::CollapsibleTrigger (calls, medium)
-- -> src/components/ui/collapsible.tsx (imports, medium)
+(none detected)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
 - <- src/components/editor/EditorSidebar.tsx::PlaceholderPanel (calls, medium)
 - <- src/components/editor/EditorSidebar.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -81,15 +58,13 @@ Exports two class-name constants (panelHeadingClass, panelDivisionClass) so cons
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- panelHeadingClass and panelDivisionClass are the single source of truth for panel heading typography; all consumers must import rather than re-declare these strings.
-- CollapsibleDivision is collapsed by default (defaultOpen=false); callers may override per section.
-- PanelSection renders a <section> element with an <h3> — must remain a semantic heading for sidebar accessibility; do not demote to a <div>.
+- Chrome-only: EmptyState reads `--chrome-*` tokens (it lives under [data-editor]); no site-theme classes.
+- Disclosure/heading is NOT this file's concern any more — use `PanelGroup`/`PanelList`/`PanelEyebrow` from the shared/ folder. Do not re-add heading/division helpers here.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Renaming panelHeadingClass or panelDivisionClass will silently break all importers (EditorSidebar, FooterInfoEditor, SEOPanel) since they spread or reference these strings directly — search all usages before renaming.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -98,7 +73,7 @@ Exports two class-name constants (panelHeadingClass, panelDivisionClass) so cons
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-No dedicated test file. Verify visually in the editor sidebar: PanelSection renders a titled group; CollapsibleDivision toggles open/closed on click; PanelDivisionHeading shows the icon and title at the correct size. If adding tests: `npx vitest run src/components/editor/shared/` covers the shared directory.
+No dedicated test file. EmptyState is exercised indirectly via EditorSidebar's PlaceholderPanel. If adding tests: `npx vitest run src/components/editor/shared/` covers the shared directory.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
