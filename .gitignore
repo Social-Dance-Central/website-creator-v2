@@ -6,6 +6,8 @@ server-dist
 .env.local
 *.local
 coverage
+# Vitest sharded blob reports (CI shard→merge; also written on local shard runs)
+.vitest-reports/
 # Local export sink output (npm run dev:worker:local)
 local-exports/
 *.tsbuildinfo

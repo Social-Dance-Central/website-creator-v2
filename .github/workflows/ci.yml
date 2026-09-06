@@ -5,38 +5,123 @@ on:
     branches: [main, prod]
   pull_request:
 
-jobs:
-  ci:
-    runs-on: ubuntu-latest
+# A new push to the same ref cancels the in-flight run, cutting queue time.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
+jobs:
+  lint:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
+      - run: npm ci
       - name: Lint
         run: npm run lint
 
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - name: Type check
         run: npm run typecheck
 
+  graph:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - name: Codebase graph freshness
         run: npm run graph:check
 
-      - name: Test with coverage
-        run: npm run test:coverage
-
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - name: Build
         run: npm run build
-
       - name: Size limit
         run: npm run size
 
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - name: Audit
         run: npm audit --audit-level=high
+
+  # Tests are sharded across the matrix; each shard records a coverage blob.
+  # The per-shard coverage threshold is disabled (a shard only exercises a
+  # subset of files) — the 85% line floor is enforced once in `coverage` below.
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Test (shard ${{ matrix.shard }}/4)
+        run: >
+          npm run test --
+          --shard=${{ matrix.shard }}/4
+          --coverage
+          --reporter=blob
+          --outputFile=.vitest-reports/blob-${{ matrix.shard }}.json
+          --coverage.thresholds.lines=0
+      - name: Upload coverage blob
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-blob-${{ matrix.shard }}
+          path: .vitest-reports/blob-${{ matrix.shard }}.json
+          retention-days: 1
+          if-no-files-found: error
+
+  # Merge the sharded blobs and enforce the coverage threshold (vitest.config.ts
+  # thresholds.lines: 85) once, over the full suite.
+  coverage:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Download coverage blobs
+        uses: actions/download-artifact@v4
+        with:
+          path: .vitest-reports
+          pattern: coverage-blob-*
+          merge-multiple: true
+      - name: Merge reports and enforce coverage
+        run: npm run test -- --merge-reports --coverage
