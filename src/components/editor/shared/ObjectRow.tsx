@@ -225,18 +225,22 @@ export function ObjectRowMenuItem({
   children,
   onClick,
   destructive,
+  disabled,
 }: {
   icon: LucideIcon;
   children: ReactNode;
   onClick: () => void;
   destructive?: boolean;
+  disabled?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      disabled={disabled}
       className={cn(
         "flex w-full items-center gap-2 rounded-chrome-sm px-2.5 py-1.5 text-left text-[12.5px] transition-colors",
+        "disabled:pointer-events-none disabled:opacity-50",
         destructive
           ? "text-chrome-danger hover:bg-chrome-danger-bg"
           : "text-chrome-ink hover:bg-chrome-surface-3",

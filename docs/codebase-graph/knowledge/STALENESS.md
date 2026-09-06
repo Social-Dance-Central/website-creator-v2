@@ -4,13 +4,15 @@
 > and **unreviewed** when no agent has verified it yet. Re-verify a file's `.prompt.md` semantics, then stamp it:
 > `npm run graph:build -- --stamp <path…>`. CI fails when counts exceed `ratchet.json`.
 
-**578** verified · **3** stale (allowed 15) · **0** unreviewed (allowed 0) · 581 files total
+**579** verified · **5** stale (allowed 15) · **0** unreviewed (allowed 0) · 584 files total
 
 ## Stale
 
 - server/shared/__tests__/image-variants.test.ts (reviewed 2d92af1bb019 ≠ current ec87e875bf2f)
 - server/worker/jobs/__tests__/generate-image-variants.test.ts (reviewed 4d96f47810fc ≠ current 91ee4d5c1c09)
-- src/lib/public/__tests__/image-cdn.test.ts (reviewed 477ccb0e29ea ≠ current 3c8e4213e241)
+- server/worker/services/__tests__/chrome-export-safety.test.ts (reviewed 8098b356334b ≠ current f7f4c7d48a46)
+- src/components/public/sections/__tests__/EnhancedGallerySection.test.tsx (reviewed 06936e3db040 ≠ current 41ede5d013f3)
+- src/lib/public/__tests__/image-cdn.test.ts (reviewed 477ccb0e29ea ≠ current e5861b78ee8f)
 
 ## Unreviewed
 
@@ -22,6 +24,7 @@
 - src/components/editor/panels/AnimationEditor.tsx :: CTA_ANIMATION_OPTIONS
 - src/components/editor/panels/ContentPanel.tsx :: ContentPanel
 - src/components/editor/panels/ContentPanel.tsx :: ToggleRow
+- src/components/editor/panels/SectionsPanel.tsx :: SortableSectionCard
 - src/components/editor/section-editors/HeroSectionEditor.tsx :: CtaTargetInput
 - src/hooks/editor/use-backup-recovery.ts :: BACKUP_BUFFER_MS
 - src/hooks/editor/use-export.ts :: CreateExportResponse

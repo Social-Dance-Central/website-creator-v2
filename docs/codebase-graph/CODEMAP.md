@@ -89,7 +89,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - backfill-image-variants.ts — 77 LOC — (no exports)
 - export-local.ts — 75 LOC — (no exports)
 - graphify.ts — 67 LOC — (no exports)
+- migrate-media-prefixes.ts — 1045 LOC — escapeRegExp, extractMediaUrls, KeyClass, classifyKey, basenameOf, dirOf, shortHash, deriveNewKey, disambiguateKey, PlannedMove, +15 more
 - new-section.ts — 148 LOC — (no exports)
+
+### scripts/__tests__/
+
+- migrate-media-prefixes.test.ts 🧪 — 482 LOC — (no exports)
 
 ### scripts/graphlib/
 
@@ -191,7 +196,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/
 
-- index.ts — 167 LOC — (no exports)
+- index.ts — 179 LOC — (no exports)
 
 ### server/worker/__tests__/
 
@@ -232,6 +237,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/services/__tests__/
 
+- chrome-export-safety.test.ts 🧪 — 104 LOC — (no exports)
 - export-import-resolution.test.ts 🧪 — 187 LOC — (no exports)
 - file-collector.test.ts 🧪 — 440 LOC — (no exports)
 - github-push.test.ts 🧪 — 1243 LOC — (no exports)
@@ -296,7 +302,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - ColorsEditor.tsx — 79 LOC — ColorsEditor
 - ContentPanel.tsx — 398 LOC — HeroMainFields, HeroLayoutFields, HeroMediaFields, HeroEffectsFields
 - CTAPanel.tsx — 485 LOC — CTAPanel
-- DesignPanel.tsx — 159 LOC — DesignPanel
+- DesignPanel.tsx — 169 LOC — DesignPanel
 - EffectsEditor.tsx — 123 LOC — EffectsEditor
 - FooterInfoEditor.tsx — 103 LOC — FooterInfoEditor
 - FooterLinksEditor.tsx — 200 LOC — FooterLinksEditor
@@ -423,7 +429,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - KineticDecor.tsx — 88 LOC — KineticDecorBackground, KineticDecorRow
 - LinkTargetField.tsx — 164 LOC — LinkTargetOption, LinkTargetField
 - NavigationModeSelector.tsx — 315 LOC — NavigationModeSelectorProps, NavigationModeSelector
-- ObjectRow.tsx — 250 LOC — ObjectRowRelationship, ObjectRowProps, ObjectRow, ObjectRowMenuItem
+- ObjectRow.tsx — 254 LOC — ObjectRowRelationship, ObjectRowProps, ObjectRow, ObjectRowMenuItem
 - panel-list-context.ts — 16 LOC — PanelGroupContextValue, PanelGroupContext
 - PanelGroup.tsx — 202 LOC — PanelGroupTone, BadgeTone, PanelGroupProps, PanelGroup, PanelEyebrow, PanelFieldLabel
 - PanelList.tsx — 192 LOC — PanelListProps, PanelList
@@ -503,7 +509,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/components/public/hero/
 
 - hero-scroll-icons.ts — 39 LOC — HeroScrollIcon, HERO_SCROLL_ICON_MAP, HERO_SCROLL_ICONS
-- HeroBackground.tsx — 122 LOC — HeroBackground
+- HeroBackground.tsx — 123 LOC — HeroBackground
 - HeroCTAButtons.tsx — 52 LOC — HeroCtaButton, HeroCTAButtons
 - HeroInfoLine.tsx — 61 LOC — HeroInfoLine
 - HeroMediaCard.tsx — 58 LOC — HeroMediaCard
@@ -551,9 +557,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - CountdownSection.tsx — 304 LOC — CountdownSection
 - DetailsSection.tsx — 117 LOC — DetailsSection
 - DownloadsSection.tsx — 102 LOC — DownloadsSection
-- EnhancedGallerySection.tsx — 499 LOC — EnhancedGallerySection
+- EnhancedGallerySection.tsx — 496 LOC — EnhancedGallerySection
 - FormSection.tsx — 486 LOC — FormSection
-- GallerySection.tsx — 226 LOC — GallerySection
+- GallerySection.tsx — 222 LOC — GallerySection
 - HeroBlockSection.tsx — 123 LOC — HeroBlockSection
 - HighlightsSection.tsx — 123 LOC — HighlightsSection
 - HtmlBlockSection.tsx — 57 LOC — HtmlBlockSection
@@ -581,7 +587,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - EnhancedGallerySection.branches.test.tsx 🧪 — 459 LOC — (no exports)
 - EnhancedGallerySection.extra.test.tsx 🧪 — 250 LOC — (no exports)
 - EnhancedGallerySection.progressive.test.tsx 🧪 — 79 LOC — (no exports)
-- EnhancedGallerySection.test.tsx 🧪 — 164 LOC — (no exports)
+- EnhancedGallerySection.test.tsx 🧪 — 202 LOC — (no exports)
 - FormSection.a11y.test.tsx 🧪 — 73 LOC — (no exports)
 - FormSection.behavior.test.tsx 🧪 — 273 LOC — (no exports)
 - FormSection.coverage.test.tsx 🧪 — 122 LOC — (no exports)
@@ -788,7 +794,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - cta-link.ts — 279 LOC — ResolvedCtaLink, CtaAnchorProps, resolveCtaLink, resolveInheritedCta, buildCtaAnchorProps, useCtaAnchorProps
 - decode-entities.ts — 21 LOC — decodeEntities
 - icon-utils.ts — 258 LOC — getIconComponent
-- image-cdn.ts — 181 LOC — cdnImage, cdnImageSrcSet, cdnFallbackUrl, handleImgVariantError
+- image-cdn.ts — 195 LOC — cdnImage, cdnImageSrcSet, cdnFallbackUrl, cdnHeroUrl, handleImgVariantError
 - LanguageFlag.tsx — 29 LOC — LanguageFlag
 - languages.ts — 70 LOC — Language, SUPPORTED_LANGUAGES, getLanguageByCode
 - page-url.ts — 30 LOC — sectionOwnsPageUrl
@@ -809,7 +815,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - cta-link.test.ts 🧪 — 290 LOC — (no exports)
 - decode-entities.test.ts 🧪 — 32 LOC — (no exports)
 - icon-utils.test.ts 🧪 — 70 LOC — (no exports)
-- image-cdn.test.ts 🧪 — 170 LOC — (no exports)
+- image-cdn.test.ts 🧪 — 191 LOC — (no exports)
 - LanguageFlag.test.tsx 🧪 — 66 LOC — (no exports)
 - languages.test.ts 🧪 — 68 LOC — (no exports)
 - pricing-layout.test.ts 🧪 — 58 LOC — (no exports)

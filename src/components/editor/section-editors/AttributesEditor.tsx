@@ -139,7 +139,7 @@ export default function AttributesEditor({ content, onContentChange }: Attribute
               <Badge key={index} variant="secondary" className="gap-2 pr-1">
                 <Popover open={editingIndex === index} onOpenChange={(open) => { setEditingIndex(open ? index : null); }}>
                   <PopoverTrigger
-                    render={<button type="button" className="hover:text-primary transition-colors" />}
+                    render={<button type="button" className="hover:text-chrome-accent transition-colors" />}
                   >
                     <IconComponent className="h-3 w-3" />
                   </PopoverTrigger>
@@ -166,7 +166,7 @@ export default function AttributesEditor({ content, onContentChange }: Attribute
                     render={
                       <button
                         type="button"
-                        className={`transition-colors ${attr.url ? "text-primary" : "text-muted-foreground hover:text-primary"}`}
+                        className={`transition-colors ${attr.url ? "text-chrome-accent" : "text-muted-foreground hover:text-chrome-accent"}`}
                         title={attr.url ?? "Add link"}
                       />
                     }

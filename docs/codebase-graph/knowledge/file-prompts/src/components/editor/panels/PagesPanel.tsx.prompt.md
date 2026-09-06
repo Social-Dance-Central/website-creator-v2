@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/PagesPanel.tsx",
   "purpose": "The editor 'Pages' tab: renders the virtual Main page plus each page node (metadata section / auto-adopted legacy anchor), and lets the user add, edit, reorder, and delete sub-pages, submenus, and hidden pages by writing their structural nav fields through the store. Content-to-page assignment lives in the Sections tab, not here.",
   "confidence": "heuristic",
-  "reviewed_hash": "936658c4ae97",
+  "reviewed_hash": "6e95a99d965b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" loc="954" blast_radius="medium" current_hash="936658c4ae97" review_status="verified">
+<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" loc="954" blast_radius="medium" current_hash="6e95a99d965b" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -102,14 +102,8 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Disclosure uses the shared `PanelGroup`/`PanelList`/`ObjectRow` primitives (no local
-  `AccordionCard`/`PageRow` any more). The list rows are `ObjectRow` hosted by a
-  `SortablePageRow` wrapper that owns the per-row `useSortable`; the detail view is a
-  `PanelList scope="pages-detail"` of three groups (Page settings default-open · Advanced
-  SEO · Sections on this page). The Advanced SEO enable flag (`content.advanced_seo`) is the
-  group's header `toggle`; its body renders disabled-not-hidden when off.
 - `PageDetail` edits a page-node section's structural nav fields via `update()` →
-  `updateSection`. Its Advanced-SEO `PanelGroup` (shown only when `hasUrl`) edits per-page SEO
+  `updateSection`. Its "SEO" AccordionCard (shown only when `hasUrl`) edits per-page SEO
   stored on the node's `content.seo_title` / `content.seo_description`, translation-aware
   via `useEditorLanguage()`: default language → `updateSectionContent`; other languages →
   `updateSectionTranslation` + `updatePage({ translations })` (same pattern as

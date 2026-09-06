@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/AttributesEditor.tsx",
   "purpose": "Edits the 'attributes' section's badge list and alignment, writing content.attributes (AttributeItem[]) and content.alignment consumed by AttributesSection renderer.",
   "confidence": "verified",
-  "reviewed_hash": "1c2979146c34",
+  "reviewed_hash": "1c0e5c081200",
   "symbols": {
     "AttributesEditor": {
       "purpose": "Full CRUD UI for icon-labelled attribute badges with optional URLs; handles alignment toggle; normalises bare URLs to https://.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/AttributesEditor.tsx" language="tsx" loc="205" blast_radius="medium" current_hash="1c2979146c34" review_status="verified">
+<file_context path="src/components/editor/section-editors/AttributesEditor.tsx" language="tsx" loc="205" blast_radius="medium" current_hash="1c0e5c081200" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

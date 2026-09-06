@@ -126,7 +126,7 @@ export function DividerSelector({
               className={[
                 "cursor-pointer w-full p-2 rounded-md border-2 transition-all flex flex-col items-center gap-1",
                 safeValue === option.value
-                  ? "border-primary bg-primary/10"
+                  ? "border-primary bg-chrome-accent/10"
                   : "border-border hover:border-primary/50",
               ].join(" ")}
             >
@@ -277,7 +277,7 @@ export function DividerSelector({
                     className={[
                       "cursor-pointer w-full py-1.5 px-3 rounded-md border-2 transition-all text-center",
                       safeIntensity === option.value
-                        ? "border-primary bg-primary/10"
+                        ? "border-primary bg-chrome-accent/10"
                         : "border-border hover:border-primary/50",
                     ].join(" ")}
                   >

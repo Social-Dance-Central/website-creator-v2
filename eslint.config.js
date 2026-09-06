@@ -93,12 +93,12 @@ export default tseslint.config(
     files: ["src/components/editor/**/*.{ts,tsx}", "src/components/ui/**/*.{ts,tsx}"],
     ignores: ["**/__tests__/**", "**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}"],
     rules: {
-      // WARN for now: the core chrome (primitives, toolbar, sidebar, sections,
-      // canvas) is migrated, but ~20 editor files (panels/, section-editors/)
-      // still read site tokens. This surfaces that backlog; flip to "error"
-      // once they're migrated.
+      // ERROR: the entire editor chrome is migrated to --chrome-* tokens, so a
+      // site token here is a real layer violation (blocked at CI). If a control
+      // must render the customer's own theme colour, keep the site token and add
+      // `// eslint-disable-next-line no-restricted-syntax -- <why>` on that line.
       "no-restricted-syntax": [
-        "warn",
+        "error",
         {
           selector:
             "Literal[value=/(?<![-\\w])(bg-primary|text-primary|bg-secondary|text-secondary|bg-accent|shadow-card)(?![-\\w])/]",

@@ -179,7 +179,7 @@ export function EditorSidebar({
       {currentLang && (
         <div
           className={`shrink-0 px-4 py-2 border-b flex items-center justify-between ${
-            isDefaultLanguage ? "bg-muted/50" : "bg-primary/10"
+            isDefaultLanguage ? "bg-muted/50" : "bg-chrome-accent/10"
           }`}
         >
           <span className="text-sm flex items-center gap-2">

@@ -53,13 +53,13 @@ export function LanguageSelectorInline({ page, storeApi }: LanguageSelectorInlin
                 onClick={() => { setLanguage(langCode); }}
                 className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-all ${
                   isSelected
-                    ? "border-primary bg-primary/10 ring-1 ring-primary/30"
+                    ? "border-primary bg-chrome-accent/10 ring-1 ring-primary/30"
                     : "border-border hover:border-primary/50 hover:bg-muted/50"
                 }`}
               >
                 <LanguageFlag language={lang} className="text-lg" />
                 <div className="text-left">
-                  <p className={`text-sm font-medium ${isSelected ? "text-primary" : ""}`}>
+                  <p className={`text-sm font-medium ${isSelected ? "text-chrome-accent" : ""}`}>
                     {lang.nativeName}
                   </p>
                   {isDefault && (

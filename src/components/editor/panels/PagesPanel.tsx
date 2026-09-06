@@ -573,9 +573,9 @@ function AddPageDialog({
               <button
                 key={kind}
                 onClick={() => { onAdd(kind); onOpenChange(false); }}
-                className="w-full flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-accent hover:text-accent-foreground text-left transition-colors"
+                className="w-full flex items-start gap-3 p-3 rounded-lg border bg-chrome-surface hover:bg-chrome-accent-bg text-left transition-colors"
               >
-                <Icon className="h-5 w-5 mt-0.5 shrink-0 text-primary" />
+                <Icon className="h-5 w-5 mt-0.5 shrink-0 text-chrome-accent" />
                 <span className="flex flex-col">
                   <span className="text-sm font-medium">{label}</span>
                   <span className="text-xs text-muted-foreground">{description}</span>

@@ -59,7 +59,7 @@ export const KeywordAnalysis = ({
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Target className="w-4 h-4 text-primary" />
+          <Target className="w-4 h-4 text-chrome-accent" />
           <span className="text-sm font-medium">&ldquo;{keyword}&rdquo;</span>
         </div>
         <div className={`flex items-center gap-1 text-xs ${densityStatus.color}`}>

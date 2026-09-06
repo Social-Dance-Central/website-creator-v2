@@ -6,14 +6,14 @@
   "path": "src/components/editor/panels/SectionsPanel.tsx",
   "purpose": "Render the editor's Sections tab: drag-and-drop sortable section list with per-section inline editor, visibility toggle, type/layout selectors, Import JSON, and Export JSON.",
   "confidence": "verified",
-  "reviewed_hash": "0b51db8c40db",
+  "reviewed_hash": "1ef121e1ac29",
   "symbols": {
     "SectionsPanel": {
       "purpose": "Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list.",
       "confidence": "verified"
     },
-    "SortableSectionRow": {
-      "purpose": "Wrapper hosting one row's useSortable hook and rendering the shared ObjectRow (icon, label, meta, OFF badge, kebab).",
+    "SortableSectionCard": {
+      "purpose": "Inner sortable card rendering one section's controls (label, type, layout, background, content editor, navigation badge, up/down arrows).",
       "confidence": "verified"
     }
   },
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" loc="1279" blast_radius="medium" current_hash="0b51db8c40db" review_status="verified">
+<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" loc="1279" blast_radius="medium" current_hash="1ef121e1ac29" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -36,7 +36,7 @@ Known god-file (improvement-plan C1). SortableSectionCard is the inner workhorse
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SortableSectionRow (line 154) — Wrapper hosting one row's useSortable hook and rendering the shared ObjectRow (icon, label, meta, OFF badge, kebab). [verified]
+- [fn] SortableSectionRow (line 154) — (purpose not filled) [heuristic]
 - [fn] moveTo (line 238) — (purpose not filled) [heuristic]
 - [fn] moveByOne (line 250) — (purpose not filled) [heuristic]
 - [fn] DetailView (line 273) — (purpose not filled) [heuristic]
@@ -117,9 +117,8 @@ Known god-file (improvement-plan C1). SortableSectionCard is the inner workhorse
 - `section.label` is the editable heading shown in the card title Input — it is NOT `section.content.title`; callers of Import JSON must populate `label` not `content.title` for the panel header to reflect the section name.
 - Non-default language content writes ONLY to `page.translations` (via `updateSectionTranslation`); it never touches `section.content` so the default language content is always preserved.
 - Background fields (background_type, background_color, gradient_start, etc.) live on the section root, NOT in `section.content`; `handleBackgroundChange` calls `updateSection` (root write), `handleContentChange` calls `updateSectionContent` (content write) — mixing these up is a silent no-op bug.
-- Disclosure uses the shared `PanelGroup`/`PanelList`/`ObjectRow` primitives (no local `AccordionCard`/`SectionTile` any more). List rows are `ObjectRow` hosted by a `SortableSectionRow` wrapper owning the per-row `useSortable`; the detail view is a `PanelList scope="sections-detail"` of flat groups (Content default-open, or Type & layout when the section is empty). Import/Export live in the header-actions kebab; per-row Duplicate/Hide/Delete live in the row kebab. `SectionBackgroundEditor`/`CardBackgroundEditor` accept `hideHeading` so they render flat inside a group.
-- Navigation group hosts `NavigationAssign` (the real page-assignment control calling the `assignSectionToPage` store action) — NOT `NavigationModeSelector`.
-- DnD `handleDragEnd` reorders against the FULL section list (`storeApi.getState().page.sections`), not the filtered visible list, to preserve the global order.
+- Page-filter select values are namespaced with the `page:` prefix (PAGE_FILTER_PREFIX constant) so a user page slug of "all" or "main" can never collide with the built-in filter sentinels.
+- DnD `handleDragEnd` reorders against the FULL section list (`storeApi.getState().page.sections`), not the filtered visible list, to preserve the global order when a filter is active.
 - Up/down arrows operate on `visibleSectionIds` (filtered list), so move targets are relative to what is currently shown, not global neighbours.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

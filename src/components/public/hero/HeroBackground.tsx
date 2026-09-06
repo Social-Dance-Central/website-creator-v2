@@ -3,7 +3,7 @@ import { toCSS } from "@/lib/colors";
 import type { Page } from "@/types";
 import { FallbackVideo } from "@/components/public/FallbackVideo";
 import { useVideoFallback } from "@/hooks/public/use-video-fallback";
-import { cdnImage } from "@/lib/public/image-cdn";
+import { cdnHeroUrl } from "@/lib/public/image-cdn";
 
 interface HeroBackgroundProps {
   page: Page;
@@ -23,12 +23,13 @@ export function HeroBackground({
   getGradientStyle,
 }: HeroBackgroundProps) {
   const bgType = page.hero_background_type ?? "image";
-  // Load a resized variant instead of the full-res original for the background
-  // (and its preload). No <img> onError is possible for a CSS background-image;
-  // when precomputed variants are off, cdnImage returns the Cloudflare transform
-  // (or the original), both of which always resolve.
+  // Serve a resized hero via Cloudflare's runtime transform (NOT a precomputed
+  // variant). A CSS background-image has no <img> onError, so a maybe-missing
+  // precomputed key would blank the hero until it's generated / the CDN 404
+  // cache expires; the CF transform always resolves on first request (and
+  // fit=scale-down never upscales). See cdnHeroUrl.
   const heroImageUrl = effectiveHeroImage
-    ? cdnImage(effectiveHeroImage, { width: 3840 })
+    ? cdnHeroUrl(effectiveHeroImage, 2560)
     : effectiveHeroImage;
   // When a hero video can't decode/autoplay (e.g. HEVC on Android, or a stalled
   // non-faststart file on iOS), fall back to the gradient background. The latch

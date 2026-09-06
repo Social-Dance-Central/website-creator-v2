@@ -1173,7 +1173,7 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
             <ObjectRowMenuItem icon={Upload} onClick={() => { importInputRef.current?.click(); }}>
               Import JSON
             </ObjectRowMenuItem>
-            <ObjectRowMenuItem icon={Download} onClick={handleExport}>
+            <ObjectRowMenuItem icon={Download} onClick={handleExport} disabled={contentCount === 0}>
               Export JSON
             </ObjectRowMenuItem>
           </PopoverContent>

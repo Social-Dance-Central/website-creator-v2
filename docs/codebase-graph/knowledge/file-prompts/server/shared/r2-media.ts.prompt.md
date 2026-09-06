@@ -109,11 +109,15 @@ Reads env vars at module-load time into module-level consts; the lazy S3Client s
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- scripts/backfill-image-variants.ts::main (calls, medium)
+- <- scripts/migrate-media-prefixes.ts::main (calls, medium)
+- <- scripts/migrate-media-prefixes.ts::runDelete (calls, medium)
+- <- scripts/migrate-media-prefixes.ts::runMigrate (calls, medium)
 - <- server/web/routes/health.ts (calls, medium)
 - <- server/web/routes/media.ts (calls, medium)
 - <- server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants (calls, medium)
 - <- server/worker/jobs/transcode-video.ts::handleTranscodeVideo (calls, medium)
 - <- scripts/backfill-image-variants.ts (imports, medium)
+- <- scripts/migrate-media-prefixes.ts (imports, medium)
 - <- server/web/routes/health.ts (imports, medium)
 - <- server/web/routes/media.ts (imports, medium)
 - <- server/worker/jobs/generate-image-variants.ts (imports, medium)
@@ -125,6 +129,7 @@ Reads env vars at module-load time into module-level consts; the lazy S3Client s
 <!-- AUTO:BEGIN shared_state -->
 - global: r2:bucket
 - shares_data_with <- scripts/backfill-image-variants.ts (high)
+- shares_data_with <- scripts/migrate-media-prefixes.ts (high)
 - shares_data_with <- server/web/routes/health.ts (high)
 - shares_data_with <- server/web/routes/media.ts (high)
 - shares_data_with <- server/worker/jobs/generate-image-variants.ts (high)

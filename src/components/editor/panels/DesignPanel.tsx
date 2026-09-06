@@ -132,6 +132,16 @@ export function DesignPanel({ page, storeApi }: DesignPanelProps) {
             );
           })}
         </div>
+        <button
+          type="button"
+          onClick={() => {
+            const light = THEME_PRESETS.find((t) => t.id === "light");
+            if (light) storeApi.getState().updatePage(light.colors);
+          }}
+          className="self-start text-[11px] font-medium text-chrome-ink-3 underline-offset-2 hover:text-chrome-accent hover:underline"
+        >
+          Reset to default colours
+        </button>
       </PanelGroup>
 
       <PanelGroup title="Colours" icon={Palette} summary={colourSummary(page)}>
