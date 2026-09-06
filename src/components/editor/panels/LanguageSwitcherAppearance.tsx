@@ -121,8 +121,8 @@ export function LanguageSwitcherAppearance({ page, updatePage }: LanguageSwitche
               className={[
                 "flex flex-col items-center gap-1 p-2 rounded-lg border text-center transition-all text-xs font-medium",
                 currentPosition === opt.value
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "bg-card hover:bg-accent border-border",
+                  ? "bg-chrome-accent text-primary-foreground border-primary"
+                  : "bg-card hover:bg-chrome-surface-3 border-border",
               ].join(" ")}
             >
               {opt.icon}

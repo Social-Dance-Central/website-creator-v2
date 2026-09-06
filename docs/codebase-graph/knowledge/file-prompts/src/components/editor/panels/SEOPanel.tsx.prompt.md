@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/SEOPanel.tsx",
   "purpose": "Render the editor's SEO tab with four collapsible cards: SEO score preview, search-engine optimization fields (translation-aware title/description), crawling toggles, and social-sharing metadata.",
   "confidence": "verified",
-  "reviewed_hash": "494444123c17",
+  "reviewed_hash": "8e42c1b0b5d2",
   "symbols": {
     "isValidCanonicalUrl": {
       "purpose": "Validate that a canonical URL string is a well-formed http/https URL; used to show an amber warning when unset or malformed.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" loc="302" blast_radius="medium" current_hash="494444123c17" review_status="verified">
+<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" loc="302" blast_radius="medium" current_hash="8e42c1b0b5d2" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/KineticDecor.tsx",
   "purpose": "Provide purely decorative Kinetic Flow brand-geometry SVG marks in two layouts: a full-bleed floating background and a compact inline row.",
   "confidence": "verified",
-  "reviewed_hash": "3cc0e564c54e",
+  "reviewed_hash": "544127c98fe9",
   "symbols": {
     "CirclePlusMark": {
       "purpose": "Internal SVG: circle with plus, emotion-pink.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/KineticDecor.tsx" language="tsx" loc="88" blast_radius="medium" current_hash="3cc0e564c54e" review_status="verified">
+<file_context path="src/components/editor/shared/KineticDecor.tsx" language="tsx" loc="88" blast_radius="medium" current_hash="544127c98fe9" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

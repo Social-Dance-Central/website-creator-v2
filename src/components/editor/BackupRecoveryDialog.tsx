@@ -82,7 +82,7 @@ export function BackupRecoveryDialog({
       >
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2">
-            <RotateCcw className="h-5 w-5 text-primary" />
+            <RotateCcw className="h-5 w-5 text-chrome-accent" />
             Unsaved Work Found
           </AlertDialogTitle>
           <AlertDialogDescription render={<div className="space-y-3" />}>

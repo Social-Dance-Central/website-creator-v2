@@ -90,7 +90,7 @@ export function AnimationEditor({ page, storeApi }: AnimationEditorProps) {
         <div className="flex gap-3">
           <div
             className={[
-              "w-16 h-16 rounded-lg bg-secondary flex items-center justify-center text-secondary-foreground text-xs",
+              "w-16 h-16 rounded-lg bg-chrome-secondary flex items-center justify-center text-secondary-foreground text-xs",
               page.section_animation_type === "fade-up" ? "animate-fade-in-up" : "",
               page.section_animation_type === "fade-in" ? "animate-fade-in" : "",
               page.section_animation_type === "slide-left" ? "animate-slide-in-left" : "",

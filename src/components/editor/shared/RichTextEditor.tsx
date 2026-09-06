@@ -194,7 +194,7 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
     extensions: [
       StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
-      Link.configure({ openOnClick: false, HTMLAttributes: { class: "text-primary underline" } }),
+      Link.configure({ openOnClick: false, HTMLAttributes: { class: "text-chrome-accent underline" } }),
       Underline,
       TextStyle,
       Color,

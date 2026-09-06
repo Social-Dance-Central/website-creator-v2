@@ -6,7 +6,7 @@
   "path": "src/components/ui/radio-group.tsx",
   "purpose": "Compose @base-ui/react/radio and radio-group primitives into styled RadioGroup and RadioGroupItem with checked/invalid/disabled states.",
   "confidence": "verified",
-  "reviewed_hash": "e008134cd819",
+  "reviewed_hash": "e016e7ddc294",
   "symbols": {
     "RadioGroup": {
       "purpose": "Grid container (gap-2, w-full) around RadioGroupPrimitive; data-slot='radio-group'.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/radio-group.tsx" language="tsx" loc="37" blast_radius="high" current_hash="e008134cd819" review_status="verified">
+<file_context path="src/components/ui/radio-group.tsx" language="tsx" loc="37" blast_radius="high" current_hash="e016e7ddc294" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
