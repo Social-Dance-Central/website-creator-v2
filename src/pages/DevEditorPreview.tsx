@@ -8,7 +8,7 @@
  */
 
 import { useRef } from "react";
-import { createEditorStore, useAuthStore } from "@/store";
+import { createEditorStore, useAuthStore, useUIStore } from "@/store";
 import type { EditorStoreApi } from "@/store";
 import { EditorLayout } from "@/components/editor/EditorLayout";
 import type { Page, Section } from "@/types";
@@ -142,6 +142,11 @@ export default function DevEditorPreview() {
     // Dev harness has no auth; flag admin so admin-only chrome (e.g. the
     // Advanced tab) is visible for local inspection.
     useAuthStore.getState().setAdmin(true);
+    // Optional `?tab=` deep-link so each sidebar tab can be opened directly
+    // (used by the visual-review screenshot pass). Any of the sidebar tab keys:
+    // content | pages | sections | blog | design | analytics | settings | advanced.
+    const tab = new URLSearchParams(window.location.search).get("tab");
+    if (tab) useUIStore.getState().setActiveTab(tab);
   }
   return (
     <EditorLayout
