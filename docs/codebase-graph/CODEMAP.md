@@ -458,7 +458,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/components/public/__tests__/
 
 - BottomCTA.coverage.test.tsx 🧪 — 339 LOC — (no exports)
-- BottomCTA.test.tsx 🧪 — 73 LOC — (no exports)
+- BottomCTA.test.tsx 🧪 — 75 LOC — (no exports)
 - CardGridRow.test.tsx 🧪 — 260 LOC — (no exports)
 - CardSpanHandle.test.tsx 🧪 — 193 LOC — (no exports)
 - CookieBanner.test.tsx 🧪 — 238 LOC — (no exports)
@@ -561,7 +561,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - AboutSection.test.tsx 🧪 — 45 LOC — (no exports)
 - AttributesSection.test.tsx 🧪 — 130 LOC — (no exports)
 - BlogSection.test.tsx 🧪 — 269 LOC — (no exports)
-- ButtonSection.test.tsx 🧪 — 152 LOC — (no exports)
+- ButtonSection.test.tsx 🧪 — 155 LOC — (no exports)
 - CountdownSection.test.tsx 🧪 — 127 LOC — (no exports)
 - DetailsSection.test.tsx 🧪 — 147 LOC — (no exports)
 - DownloadsSection.test.tsx 🧪 — 85 LOC — (no exports)
@@ -613,8 +613,8 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - accordion.tsx — 73 LOC — Accordion, AccordionContent, AccordionItem, AccordionTrigger
 - alert-dialog.tsx — 186 LOC — AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogMedia, AlertDialogOverlay, AlertDialogPortal, +2 more
 - alert.tsx — 77 LOC — Alert, AlertAction, AlertDescription, AlertTitle
-- badge.tsx — 53 LOC — Badge, badgeVariants
-- button.tsx — 59 LOC — Button, buttonVariants
+- badge.tsx — 54 LOC — Badge, badgeVariants
+- button.tsx — 62 LOC — Button, buttonVariants
 - card.tsx — 104 LOC — Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle
 - checkbox.tsx — 28 LOC — Checkbox
 - collapsible.tsx — 22 LOC — Collapsible, CollapsibleContent, CollapsibleTrigger

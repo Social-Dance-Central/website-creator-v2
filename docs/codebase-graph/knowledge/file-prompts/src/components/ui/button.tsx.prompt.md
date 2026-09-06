@@ -6,7 +6,7 @@
   "path": "src/components/ui/button.tsx",
   "purpose": "Wrap @base-ui/react/button with cva-driven variant/size system (6 variants × 8 sizes) and expose buttonVariants for external composition.",
   "confidence": "verified",
-  "reviewed_hash": "f3aef38b4236",
+  "reviewed_hash": "2d1772b46cc5",
   "symbols": {
     "Button": {
       "purpose": "Accessible button built on ButtonPrimitive; applies cva classes for variant (default|outline|secondary|ghost|destructive|link) and size (default|xs|sm|lg|icon|icon-xs|icon-sm|icon-lg); data-slot='button'.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/button.tsx" language="tsx" loc="59" blast_radius="high" current_hash="f3aef38b4236" review_status="verified">
+<file_context path="src/components/ui/button.tsx" language="tsx" loc="62" blast_radius="high" current_hash="2d1772b46cc5" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,7 +35,7 @@ Wrap @base-ui/react/button with cva-driven variant/size system (6 variants × 8 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Button (line 43) — Accessible button built on ButtonPrimitive; applies cva classes for variant (default|outline|secondary|ghost|destructive|link) and size (default|xs|sm|lg|icon|icon-xs|icon-sm|icon-lg); data-slot='button'. [verified]
+- [fn] Button (line 46) — Accessible button built on ButtonPrimitive; applies cva classes for variant (default|outline|secondary|ghost|destructive|link) and size (default|xs|sm|lg|icon|icon-xs|icon-sm|icon-lg); data-slot='button'. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
