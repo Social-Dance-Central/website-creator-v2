@@ -257,11 +257,11 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/editor/
 
-- AddSectionDialog.tsx — 62 LOC — AddSectionDialog
+- AddSectionDialog.tsx — 126 LOC — AddSectionDialog
 - BackupIndicator.tsx — 68 LOC — BackupIndicator
 - BackupRecoveryDialog.tsx — 122 LOC — BackupRecoveryDialog
 - EditorLayout.tsx — 441 LOC — EditorLayout
-- EditorSidebar.tsx — 257 LOC — EditorSidebar
+- EditorSidebar.tsx — 270 LOC — EditorSidebar
 - EditorStatusBar.tsx — 66 LOC — EditorStatusBar
 - EditorToolbar.tsx — 302 LOC — EditorToolbar
 - LivePreview.tsx — 271 LOC — LivePreview
@@ -305,7 +305,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageSwitcherAppearance.tsx — 190 LOC — LanguageSwitcherAppearance
 - MediaMigrationSection.tsx — 279 LOC — MediaMigrationSection
 - PagesPanel.tsx — 1077 LOC — PagesPanel
-- SectionsPanel.tsx — 1344 LOC — SectionsPanel
+- SectionsPanel.tsx — 1349 LOC — SectionsPanel
 - sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
 - sectionVisual.ts — 39 LOC — getSectionCategory, TileStyle, getCategoryTileStyle
 - SEOPanel.tsx — 302 LOC — SEOPanel

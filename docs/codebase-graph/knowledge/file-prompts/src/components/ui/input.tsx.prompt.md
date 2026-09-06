@@ -45,6 +45,7 @@ Wrap @base-ui/react/input as a styled full-width text field with focus-ring, dis
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/AddSectionDialog.tsx::AddSectionDialog (calls, medium)
 - <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
 - <- src/components/editor/panels/BlogPostEditor.tsx::BlogPostEditor (calls, medium)
 - <- src/components/editor/panels/BrandMediaEditor.tsx::BrandMediaEditor (calls, medium)
@@ -84,8 +85,7 @@ Wrap @base-ui/react/input as a styled full-width text field with focus-ring, dis
 - <- src/components/editor/shared/NavigationModeSelector.tsx::PageSlugInput (calls, medium)
 - <- src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
 - <- src/components/editor/shared/VideoUpload.tsx::VideoUpload (calls, medium)
-- <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
-- …and 38 more — query the graph parts for the full list
+- …and 40 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

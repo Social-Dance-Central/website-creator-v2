@@ -27,14 +27,14 @@ function renderDialog(
 
 describe("AddSectionDialog", () => {
   describe("dialog content", () => {
-    it("renders the 'Add Section' title when open", () => {
+    it("renders the 'Add a section' title when open", () => {
       renderDialog();
-      expect(screen.getByText("Add Section")).toBeInTheDocument();
+      expect(screen.getByText("Add a section")).toBeInTheDocument();
     });
 
     it("does not render dialog content when closed", () => {
       renderDialog(false);
-      expect(screen.queryByText("Add Section")).not.toBeInTheDocument();
+      expect(screen.queryByText("Add a section")).not.toBeInTheDocument();
     });
 
     it("renders all category headings", () => {
