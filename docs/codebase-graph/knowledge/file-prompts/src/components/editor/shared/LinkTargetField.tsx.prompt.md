@@ -33,7 +33,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/components/ui/select.tsx (calls, medium)
+- -> src/components/ui/select.tsx::Select (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
 - -> src/components/ui/select.tsx::SelectGroup (calls, medium)
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)

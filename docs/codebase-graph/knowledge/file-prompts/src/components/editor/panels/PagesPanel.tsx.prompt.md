@@ -61,7 +61,7 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 - -> src/components/ui/dialog.tsx::DialogHeader (calls, medium)
 - -> src/components/ui/dialog.tsx::DialogTitle (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/components/ui/select.tsx (calls, medium)
+- -> src/components/ui/select.tsx::Select (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)

@@ -37,7 +37,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/ui/label.tsx::Label (calls, medium)
-- -> src/components/ui/select.tsx (calls, medium)
+- -> src/components/ui/select.tsx::Select (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)

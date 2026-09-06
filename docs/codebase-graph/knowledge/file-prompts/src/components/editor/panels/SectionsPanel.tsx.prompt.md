@@ -79,7 +79,7 @@ Known god-file (improvement-plan C1). SortableSectionCard is the inner workhorse
 - -> src/components/ui/popover.tsx::Popover (calls, medium)
 - -> src/components/ui/popover.tsx::PopoverContent (calls, medium)
 - -> src/components/ui/popover.tsx::PopoverTrigger (calls, medium)
-- -> src/components/ui/select.tsx (calls, medium)
+- -> src/components/ui/select.tsx::Select (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
 - -> src/components/ui/select.tsx::SelectGroup (calls, medium)
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)

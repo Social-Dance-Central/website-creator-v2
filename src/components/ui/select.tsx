@@ -6,7 +6,49 @@ import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "@/lib/utils"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
 
-const Select = SelectPrimitive.Root
+/** Walk a subtree collecting every <SelectItem>'s value + label (its children). */
+function collectSelectItems(
+  node: React.ReactNode,
+  acc: { value: unknown; label: React.ReactNode }[],
+): void {
+  React.Children.forEach(node, (child) => {
+    if (!React.isValidElement(child)) return
+    const props = child.props as { value?: unknown; children?: React.ReactNode }
+    if (child.type === SelectItem) {
+      acc.push({ value: props.value, label: props.children })
+    } else if (props.children != null) {
+      collectSelectItems(props.children, acc)
+    }
+  })
+}
+
+/**
+ * base-ui's `Select.Value` resolves the trigger's label from the Root `items`
+ * prop; with a bare `<SelectValue />` and no `items` it falls back to the raw
+ * value string (so a select of {value:"chevron", label:"Chevron"} shows
+ * "chevron"). We auto-derive `items` from the `<SelectItem>` children so every
+ * Select shows its label with no per-call-site wiring. An explicit `items` prop
+ * (e.g. objects, or a curated list) still takes precedence. Generic so base-ui's
+ * value/onValueChange inference is preserved at each call site.
+ */
+function Select<Value, Multiple extends boolean | undefined = false>({
+  items,
+  children,
+  ...props
+}: SelectPrimitive.Root.Props<Value, Multiple>) {
+  type Items = SelectPrimitive.Root.Props<Value, Multiple>["items"]
+  const derivedItems = React.useMemo<Items>(() => {
+    if (items != null) return items
+    const acc: { value: unknown; label: React.ReactNode }[] = []
+    collectSelectItems(children, acc)
+    return (acc.length > 0 ? acc : undefined) as Items
+  }, [items, children])
+  return (
+    <SelectPrimitive.Root<Value, Multiple> items={derivedItems} {...props}>
+      {children}
+    </SelectPrimitive.Root>
+  )
+}
 
 function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
   return (

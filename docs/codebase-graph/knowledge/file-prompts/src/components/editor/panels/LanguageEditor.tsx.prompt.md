@@ -48,7 +48,7 @@ Manage enabled languages and default language for the page, and embed LanguageSw
 - -> src/components/ui/alert-dialog.tsx::AlertDialogTrigger (calls, medium)
 - -> src/components/ui/badge.tsx::Badge (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
-- -> src/components/ui/select.tsx (calls, medium)
+- -> src/components/ui/select.tsx::Select (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)

@@ -41,7 +41,7 @@ Render the editor's live preview panel with viewport switching, language selecto
 - -> src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - -> src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
-- -> src/components/ui/select.tsx (calls, medium)
+- -> src/components/ui/select.tsx::Select (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)

@@ -648,7 +648,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - radio-group.tsx — 37 LOC — RadioGroup, RadioGroupItem
 - resizable.tsx — 54 LOC — ResizableHandle, ResizablePanel, ResizablePanelGroup
 - scroll-area.tsx — 60 LOC — ScrollArea, ScrollBar
-- select.tsx — 202 LOC — Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue
+- select.tsx — 244 LOC — Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue
 - separator.tsx — 24 LOC — Separator
 - sheet.tsx — 139 LOC — Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger
 - switch.tsx — 31 LOC — Switch

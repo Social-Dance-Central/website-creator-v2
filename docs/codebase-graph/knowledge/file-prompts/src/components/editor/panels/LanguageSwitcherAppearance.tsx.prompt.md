@@ -39,7 +39,7 @@ Edit language_switcher_position and language_switcher_style page fields and rend
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
 - -> src/components/public/navigation/LanguageSwitcher.tsx::LanguageSwitcher (calls, medium)
-- -> src/components/ui/select.tsx (calls, medium)
+- -> src/components/ui/select.tsx::Select (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
