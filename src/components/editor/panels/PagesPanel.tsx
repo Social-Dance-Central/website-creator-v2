@@ -2,13 +2,14 @@
  * @file PagesPanel.tsx
  * @description The "Pages" tab — a master → detail editor mirroring the Sections
  * tab. The LIST view shows the virtual Main page plus each page node as a compact,
- * drag-to-reorder row (page tile + label + meta + kebab). Selecting a row opens the
- * DETAIL view (name, page settings, assigned sections, delete). Each page node is a
- * `metadata` section (or an auto-adopted legacy anchor); structure round-trips
- * through the existing navigation fields — no DB shape change (see @/lib/page-nodes).
+ * drag-to-reorder <ObjectRow> (page tile + label + meta + kebab). Selecting a row
+ * opens the DETAIL view (name, page settings, assigned sections, delete) built from
+ * the shared <PanelList>/<PanelGroup> primitives. Each page node is a `metadata`
+ * section (or an auto-adopted legacy anchor); structure round-trips through the
+ * existing navigation fields — no DB shape change (see @/lib/page-nodes).
  */
 
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, type CSSProperties } from "react";
 import {
   DndContext,
   closestCenter,
@@ -46,11 +47,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -64,10 +60,8 @@ import {
 import {
   Plus,
   Trash2,
-  GripVertical,
   FileText,
   ChevronRight,
-  ChevronDown,
   EyeOff,
   Home,
   ExternalLink,
@@ -76,8 +70,6 @@ import {
   ArrowRight,
   ArrowUpToLine,
   ArrowDownToLine,
-  MoreHorizontal,
-  CornerDownRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { isReservedSlug } from "@/lib/slug";
@@ -90,6 +82,17 @@ import {
   groupContentByPage,
   type PageNodeKind,
 } from "@/lib/page-nodes";
+import {
+  PanelGroup,
+  PanelFieldLabel,
+} from "@/components/editor/shared/PanelGroup";
+import { PanelList } from "@/components/editor/shared/PanelList";
+import { ObjectRow, ObjectRowMenuItem } from "@/components/editor/shared/ObjectRow";
+import {
+  pageSettingsSummary,
+  advancedSeoSummary,
+  assignedSectionsSummary,
+} from "@/lib/editor/panel-summaries";
 import { useUIStore } from "@/store";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import type { EditorStoreApi } from "@/store";
@@ -105,91 +108,6 @@ const KIND_META: Record<PageNodeKind, { label: string; icon: typeof FileText }> 
   submenu: { label: "Submenu", icon: ChevronRight },
   hidden: { label: "Hidden page", icon: EyeOff },
 };
-
-// Small tinted tile holding a page-kind icon — mirrors the Sections tab's tile.
-function PageTile({ icon: Icon, size = 26 }: { icon: typeof FileText; size?: number }) {
-  return (
-    <div
-      className="flex items-center justify-center rounded-[7px] shrink-0 bg-primary/10 text-primary"
-      style={{ width: size, height: size }}
-    >
-      <Icon style={{ width: size * 0.55, height: size * 0.55 }} />
-    </div>
-  );
-}
-
-function MenuItem({
-  icon: Icon,
-  children,
-  onClick,
-  destructive,
-}: {
-  icon: typeof Trash2;
-  children: React.ReactNode;
-  onClick: () => void;
-  destructive?: boolean;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className={cn(
-        "flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-[12.5px] text-left transition-colors",
-        destructive ? "text-destructive hover:bg-destructive/10" : "hover:bg-accent",
-      )}
-    >
-      <Icon className="h-3.5 w-3.5 shrink-0" />
-      {children}
-    </button>
-  );
-}
-
-function AccordionCard({
-  title,
-  summary,
-  open,
-  onToggle,
-  children,
-}: {
-  title: string;
-  summary?: string;
-  open: boolean;
-  onToggle: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="overflow-hidden rounded-[10px] border">
-      <button
-        onClick={onToggle}
-        className="flex w-full items-center gap-2 bg-card px-3 py-2.5 text-left transition-colors hover:bg-accent/50"
-      >
-        <span className="flex-1 text-[12.5px] font-bold">{title}</span>
-        {summary && <span className="truncate text-[11px] text-muted-foreground">{summary}</span>}
-        {open ? (
-          <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-        ) : (
-          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-        )}
-      </button>
-      {open && <div className="border-t px-3 pb-3.5 pt-3">{children}</div>}
-    </div>
-  );
-}
-
-function FieldLabel({ children }: { children: React.ReactNode }) {
-  return <div className="mb-1.5 text-[11px] font-semibold text-muted-foreground">{children}</div>;
-}
-
-// Uppercase divider header that separates the row groups (mirrors the Sections tab).
-function GroupHeader({ label }: { label: string }) {
-  return (
-    <div className="mt-3 mb-1 flex items-center gap-1.5 px-1.5">
-      <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-        {label}
-      </span>
-      <span className="ml-1 h-px flex-1 bg-border" />
-    </div>
-  );
-}
 
 // Move a page node to the top/bottom of the full section array (= nav order).
 function moveTo(storeApi: EditorStoreApi, id: string, where: "top" | "bottom") {
@@ -222,18 +140,18 @@ function NodeSlugInput({
 
   return (
     <div>
-      <FieldLabel>Page URL</FieldLabel>
+      <PanelFieldLabel>Page URL</PanelFieldLabel>
       <div className="flex items-center gap-1">
-        <span className="text-xs text-muted-foreground">/</span>
+        <span className="text-xs text-chrome-ink-3">/</span>
         <Input
           value={value}
           onChange={(e) => { onChange(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-")); }}
           placeholder="page-url"
-          className={cn("h-9", error && "border-destructive focus-visible:ring-destructive")}
+          className={cn("h-9", error && "border-chrome-danger focus-visible:ring-chrome-danger")}
         />
       </div>
       {error && (
-        <div className="mt-1 flex items-center gap-1 text-xs text-destructive">
+        <div className="mt-1 flex items-center gap-1 text-xs text-chrome-danger">
           <AlertCircle className="h-3 w-3" />
           <span>{error}</span>
         </div>
@@ -243,8 +161,9 @@ function NodeSlugInput({
 }
 
 // ── List row ────────────────────────────────────────────────────────────────
+// Hosts the per-row `useSortable` hook and renders the shared <ObjectRow>.
 
-function PageRow({
+function SortablePageRow({
   node,
   attachedCount,
   depth,
@@ -260,16 +179,14 @@ function PageRow({
   storeApi: EditorStoreApi;
   onSelect: (id: string) => void;
 }) {
-  const [menuOpen, setMenuOpen] = useState(false);
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: node.id,
   });
   const effectiveDepth = dragDepth ?? depth;
-  const style = {
+  const style: CSSProperties = {
     transform: CSS.Transform.toString(transform),
     transition,
     opacity: isDragging ? 0.5 : 1,
-    marginLeft: effectiveDepth > 0 ? effectiveDepth * INDENT_WIDTH : undefined,
   };
 
   const kind = pageNodeKind(node);
@@ -277,79 +194,46 @@ function PageRow({
   const hasUrl = kind === "page" || (kind === "hidden" && node.hidden_location === "page");
   const meta = `${kindLabel}${hasUrl && node.page_slug ? ` · /${node.page_slug}` : ""} · ${attachedCount.toString()} section${attachedCount !== 1 ? "s" : ""}`;
 
-  const act = (fn: () => void) => {
-    setMenuOpen(false);
-    fn();
-  };
-
   return (
-    <div
+    <ObjectRow
       ref={setNodeRef}
+      icon={KindIcon}
+      title={node.label || kindLabel}
+      meta={meta}
+      depth={effectiveDepth}
       style={style}
-      onClick={() => { onSelect(node.id); }}
-      className={cn(
-        "group flex items-center gap-2 rounded-lg border border-transparent px-1.5 py-1.5 cursor-pointer transition-colors hover:bg-accent/60",
-        isDragging && "bg-muted",
-      )}
-    >
-      <span
-        {...attributes}
-        {...listeners}
-        onClick={(e) => { e.stopPropagation(); }}
-        className="shrink-0 cursor-grab active:cursor-grabbing touch-none text-muted-foreground/60 hover:text-muted-foreground"
-        title="Drag to reorder"
-      >
-        <GripVertical className="h-4 w-4" />
-      </span>
-      {effectiveDepth > 0 && <CornerDownRight className="h-3.5 w-3.5 shrink-0 text-primary/60" />}
-      <PageTile icon={KindIcon} />
-      <div className="flex-1 min-w-0">
-        <div className="text-[13px] font-semibold truncate">{node.label || kindLabel}</div>
-        <div className="text-[10.5px] text-muted-foreground truncate">{meta}</div>
-      </div>
-      {hasUrl && node.page_slug && (
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            useUIStore.getState().setPreviewSlug(node.page_slug ?? null);
-          }}
-          className="shrink-0 flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-primary"
-          aria-label="Open this page in the preview"
-          title="Open this page in the preview"
-        >
-          <ExternalLink className="h-3.5 w-3.5" />
-        </button>
-      )}
-      <Popover open={menuOpen} onOpenChange={setMenuOpen}>
-        <PopoverTrigger
-          render={
-            <button
-              onClick={(e) => { e.stopPropagation(); }}
-              className="shrink-0 flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
-              aria-label="Page actions"
-            >
-              <MoreHorizontal className="h-4 w-4" />
-            </button>
-          }
-        />
-        <PopoverContent align="end" className="w-44 p-1" onClick={(e) => { e.stopPropagation(); }}>
-          <MenuItem icon={ArrowUpToLine} onClick={() => { act(() => { moveTo(storeApi, node.id, "top"); }); }}>
+      dragHandleProps={{ ...attributes, ...listeners }}
+      onSelect={() => { onSelect(node.id); }}
+      onPreview={
+        hasUrl && node.page_slug
+          ? () => { useUIStore.getState().setPreviewSlug(node.page_slug ?? null); }
+          : undefined
+      }
+      menu={
+        <>
+          <ObjectRowMenuItem
+            icon={ArrowUpToLine}
+            onClick={() => { moveTo(storeApi, node.id, "top"); }}
+          >
             Move to top
-          </MenuItem>
-          <MenuItem icon={ArrowDownToLine} onClick={() => { act(() => { moveTo(storeApi, node.id, "bottom"); }); }}>
+          </ObjectRowMenuItem>
+          <ObjectRowMenuItem
+            icon={ArrowDownToLine}
+            onClick={() => { moveTo(storeApi, node.id, "bottom"); }}
+          >
             Move to bottom
-          </MenuItem>
-          <div className="my-1 h-px bg-border" />
-          <MenuItem
+          </ObjectRowMenuItem>
+          <div className="my-1 h-px bg-chrome-line" />
+          <ObjectRowMenuItem
             icon={Trash2}
             destructive
-            onClick={() => { act(() => { storeApi.getState().deletePageNode(node.id, false); }); }}
+            onClick={() => { storeApi.getState().deletePageNode(node.id, false); }}
           >
             Delete
-          </MenuItem>
-        </PopoverContent>
-      </Popover>
-    </div>
+          </ObjectRowMenuItem>
+        </>
+      }
+    />
   );
 }
 
@@ -377,7 +261,6 @@ function PageDetail({
   // Sub-pages and hidden pages both own a direct URL (a hidden page is only ever
   // reachable by its own link — never "on the main page").
   const hasUrl = kind === "page" || kind === "hidden";
-  const [panels, setPanels] = useState({ settings: true, seo: false, sections: false });
 
   const update = (updates: Partial<Omit<Section, "type" | "id">>) => {
     storeApi.getState().updateSection(node.id, updates);
@@ -421,30 +304,32 @@ function PageDetail({
       <div className="px-1 pt-1">
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold text-muted-foreground hover:bg-accent hover:text-foreground"
+          className="inline-flex items-center gap-1.5 rounded-chrome-sm px-2 py-1 text-[11.5px] font-bold text-chrome-ink-2 hover:bg-chrome-surface-3 hover:text-chrome-ink"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           All pages
         </button>
         <div className="mt-2 flex items-center gap-2.5">
-          <PageTile icon={KindIcon} size={34} />
+          <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[7px] bg-chrome-accent-bg text-chrome-accent">
+            <KindIcon className="size-[18px]" />
+          </span>
           <Input
             value={node.label}
             onChange={(e) => { update({ label: e.target.value }); }}
             placeholder="Page name"
-            className="flex-1 h-9 text-[15px] font-bold"
+            className="h-8 flex-1 text-[14px] font-bold"
           />
         </div>
         {/* Status / quick actions */}
-        <div className="mt-2.5 flex items-center gap-2 rounded-[10px] border bg-muted/40 px-2.5 py-2">
-          <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
+        <div className="mt-2.5 flex items-center gap-2 rounded-chrome-lg border border-chrome-line bg-chrome-surface-2 px-2.5 py-2">
+          <span className="inline-flex items-center rounded-full bg-chrome-accent-bg px-2 py-0.5 text-[11px] font-semibold text-chrome-accent-ink">
             {kindLabel}
           </span>
           <div className="flex-1" />
           {hasUrl && node.page_slug && (
             <button
               onClick={() => { useUIStore.getState().setPreviewSlug(node.page_slug ?? null); }}
-              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-semibold text-muted-foreground hover:bg-muted"
+              className="inline-flex items-center gap-1 rounded-chrome-sm px-2 py-1 text-[11.5px] font-semibold text-chrome-ink-2 hover:bg-chrome-surface-3"
             >
               <ExternalLink className="h-3 w-3" />
               Preview
@@ -453,7 +338,7 @@ function PageDetail({
           <AlertDialog>
             <AlertDialogTrigger
               render={
-                <button className="rounded-md px-2 py-1 text-[11.5px] font-semibold text-destructive hover:bg-destructive/10">
+                <button className="rounded-chrome-sm px-2 py-1 text-[11.5px] font-semibold text-chrome-danger hover:bg-chrome-danger-bg">
                   Delete
                 </button>
               }
@@ -486,16 +371,11 @@ function PageDetail({
         </div>
       </div>
 
-      <div className="mt-3 flex flex-col gap-2 px-1 pb-6">
-        <AccordionCard
-          title="Page settings"
-          summary={hasUrl && node.page_slug ? `/${node.page_slug}` : kindLabel}
-          open={panels.settings}
-          onToggle={() => { setPanels((p) => ({ ...p, settings: !p.settings })); }}
-        >
-          <div className="flex flex-col gap-3">
+      <div className="mt-3 px-1 pb-6">
+        <PanelList scope="pages-detail" defaultOpen="Page settings">
+          <PanelGroup title="Page settings" summary={pageSettingsSummary(node)}>
             {kind === "hidden" && (
-              <p className="rounded-md bg-muted/50 px-2.5 py-2 text-[11px] text-muted-foreground">
+              <p className="rounded-chrome-sm bg-chrome-surface-3 px-2.5 py-2 text-[11px] text-chrome-ink-3">
                 A hidden page isn’t shown in the navigation — it’s only reachable by its
                 own direct URL below.
               </p>
@@ -518,7 +398,7 @@ function PageDetail({
 
             {(kind === "submenu" || kind === "page") && (
               <div>
-                <FieldLabel>{kind === "page" ? "Nest under (optional)" : "Parent"}</FieldLabel>
+                <PanelFieldLabel>{kind === "page" ? "Nest under (optional)" : "Parent"}</PanelFieldLabel>
                 <Select
                   value={node.parent_section_id ?? "__none__"}
                   onValueChange={(value) => {
@@ -535,7 +415,7 @@ function PageDetail({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="__none__">
-                      <span className="text-muted-foreground">Top level (none)</span>
+                      <span className="text-chrome-ink-3">Top level (none)</span>
                     </SelectItem>
                     {parentCandidates.map((s) => (
                       <SelectItem key={s.id} value={s.id}>{s.label}</SelectItem>
@@ -547,11 +427,12 @@ function PageDetail({
 
             {/* Campaign landings: hide the shared nav/footer on this page only. */}
             {hasUrl && (
-              <div className="flex flex-col gap-2 border-t pt-3">
+              <>
+                <div className="h-px bg-chrome-line" />
                 <div className="flex items-center justify-between gap-3">
                   <div className="space-y-0.5 pr-2">
-                    <FieldLabel>Hide navigation header</FieldLabel>
-                    <p className="text-[11px] text-muted-foreground">
+                    <PanelFieldLabel>Hide navigation header</PanelFieldLabel>
+                    <p className="text-[11px] text-chrome-ink-3">
                       Remove the top navigation bar on this page.
                     </p>
                   </div>
@@ -562,8 +443,8 @@ function PageDetail({
                 </div>
                 <div className="flex items-center justify-between gap-3">
                   <div className="space-y-0.5 pr-2">
-                    <FieldLabel>Hide footer</FieldLabel>
-                    <p className="text-[11px] text-muted-foreground">
+                    <PanelFieldLabel>Hide footer</PanelFieldLabel>
+                    <p className="text-[11px] text-chrome-ink-3">
                       Remove the site footer on this page.
                     </p>
                   </div>
@@ -572,108 +453,92 @@ function PageDetail({
                     onCheckedChange={(v) => { updateContent({ hide_footer: v }); }}
                   />
                 </div>
-              </div>
+              </>
             )}
-          </div>
-        </AccordionCard>
+          </PanelGroup>
 
-        {hasUrl && (
-          <AccordionCard
-            title="Advanced SEO"
-            summary={advancedSeoEnabled ? "On" : "Off"}
-            open={panels.seo}
-            onToggle={() => { setPanels((p) => ({ ...p, seo: !p.seo })); }}
-          >
-            <div className="flex flex-col gap-3">
+          {hasUrl && (
+            <PanelGroup
+              title="Advanced SEO"
+              summary={advancedSeoSummary(advancedSeoEnabled)}
+              toggle={{
+                checked: advancedSeoEnabled,
+                onChange: (v) => { updateContent({ advanced_seo: v }); },
+                label: "Enable Advanced SEO",
+              }}
+            >
+              <div>
+                <PanelFieldLabel>Page Title</PanelFieldLabel>
+                <Input
+                  value={seoTitle}
+                  onChange={(e) => { setSeo("seo_title", e.target.value); }}
+                  placeholder={node.label || "This page's title"}
+                  maxLength={60}
+                  className="h-9"
+                />
+                <p className="mt-1 text-[11px] text-chrome-ink-3">
+                  {seoTitle.length}/60 chars • Recommended: 50–60
+                </p>
+              </div>
+              <div>
+                <PanelFieldLabel>Meta Description</PanelFieldLabel>
+                <Textarea
+                  value={seoDescription}
+                  onChange={(e) => { setSeo("seo_description", e.target.value); }}
+                  placeholder="Describe this page in 1–2 sentences"
+                  maxLength={160}
+                  rows={3}
+                />
+                <p className="mt-1 text-[11px] text-chrome-ink-3">
+                  {seoDescription.length}/160 chars • Recommended: 150–160
+                </p>
+              </div>
               <div className="flex items-center justify-between gap-3">
                 <div className="space-y-0.5 pr-2">
-                  <FieldLabel>Enable Advanced SEO</FieldLabel>
-                  <p className="text-[11px] text-muted-foreground">
-                    Off by default — this page uses your site-wide SEO. Turn on to give
-                    it its own title, description, and search-engine visibility.
+                  <PanelFieldLabel>Hide from search engines</PanelFieldLabel>
+                  <p className="text-[11px] text-chrome-ink-3">
+                    Add a noindex tag and drop this page from the sitemap.
                   </p>
                 </div>
                 <Switch
-                  checked={advancedSeoEnabled}
-                  onCheckedChange={(v) => { updateContent({ advanced_seo: v }); }}
+                  checked={content.noindex === true}
+                  onCheckedChange={(v) => { updateContent({ noindex: v }); }}
                 />
               </div>
-
-              {advancedSeoEnabled && (
-                <div className="flex flex-col gap-3 border-t pt-3">
-                  <div>
-                    <FieldLabel>Page Title</FieldLabel>
-                    <Input
-                      value={seoTitle}
-                      onChange={(e) => { setSeo("seo_title", e.target.value); }}
-                      placeholder={node.label || "This page's title"}
-                      maxLength={60}
-                      className="h-9"
-                    />
-                    <p className="mt-1 text-[11px] text-muted-foreground">
-                      {seoTitle.length}/60 chars • Recommended: 50–60
-                    </p>
-                  </div>
-                  <div>
-                    <FieldLabel>Meta Description</FieldLabel>
-                    <Textarea
-                      value={seoDescription}
-                      onChange={(e) => { setSeo("seo_description", e.target.value); }}
-                      placeholder="Describe this page in 1–2 sentences"
-                      maxLength={160}
-                      rows={3}
-                    />
-                    <p className="mt-1 text-[11px] text-muted-foreground">
-                      {seoDescription.length}/160 chars • Recommended: 150–160
-                    </p>
-                  </div>
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="space-y-0.5 pr-2">
-                      <FieldLabel>Hide from search engines</FieldLabel>
-                      <p className="text-[11px] text-muted-foreground">
-                        Add a noindex tag and drop this page from the sitemap.
-                      </p>
-                    </div>
-                    <Switch
-                      checked={content.noindex === true}
-                      onCheckedChange={(v) => { updateContent({ noindex: v }); }}
-                    />
-                  </div>
-                </div>
-              )}
-            </div>
-          </AccordionCard>
-        )}
-
-        <AccordionCard
-          title="Sections on this page"
-          summary={`${attachedContent.length.toString()} assigned`}
-          open={panels.sections}
-          onToggle={() => { setPanels((p) => ({ ...p, sections: !p.sections })); }}
-        >
-          {attachedContent.length === 0 ? (
-            <p className="text-[11.5px] text-muted-foreground">
-              No sections assigned yet. Add or assign sections to this page from the Sections tab.
-            </p>
-          ) : (
-            <div className="flex flex-col gap-1">
-              {attachedContent.map((s) => (
-                <div key={s.id} className="rounded-md border px-2.5 py-1.5 text-[12px] font-medium">
-                  {s.label || s.type}
-                </div>
-              ))}
-            </div>
+            </PanelGroup>
           )}
-          <Button
-            variant="outline"
-            size="sm"
-            className="mt-2.5 w-full"
-            onClick={() => { useUIStore.getState().setActiveTab("sections"); }}
+
+          <PanelGroup
+            title="Sections on this page"
+            summary={assignedSectionsSummary(attachedContent.length)}
           >
-            Go to the Sections tab
-            <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
-          </Button>
-        </AccordionCard>
+            {attachedContent.length === 0 ? (
+              <p className="text-[11.5px] text-chrome-ink-3">
+                No sections assigned yet. Add or assign sections to this page from the Sections tab.
+              </p>
+            ) : (
+              <div className="flex flex-col gap-1">
+                {attachedContent.map((s) => (
+                  <div
+                    key={s.id}
+                    className="rounded-chrome-sm border border-chrome-line px-2.5 py-1.5 text-[12px] font-medium text-chrome-ink"
+                  >
+                    {s.label || s.type}
+                  </div>
+                ))}
+              </div>
+            )}
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full"
+              onClick={() => { useUIStore.getState().setActiveTab("sections"); }}
+            >
+              Go to the Sections tab
+              <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+            </Button>
+          </PanelGroup>
+        </PanelList>
       </div>
     </div>
   );
@@ -970,8 +835,8 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
     <div className="flex flex-col">
       {/* Header */}
       <div className="flex items-center gap-2">
-        <h2 className="text-[15px] font-bold">Pages</h2>
-        <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
+        <h2 className="text-[15px] font-bold text-chrome-ink">Pages</h2>
+        <span className="rounded-full bg-chrome-surface-3 px-2 py-0.5 text-[11px] font-semibold text-chrome-ink-2">
           {pageNodes.length + 1}
         </span>
         <div className="flex-1" />
@@ -980,16 +845,18 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
           Add page
         </Button>
       </div>
-      <p className="mt-1 text-[11px] text-muted-foreground">
+      <p className="mt-1 text-[11px] text-chrome-ink-3">
         Pages, submenus &amp; the navigation order. Assign sections to a page in the Sections tab.
       </p>
 
       {/* Main (home) page — virtual root, always present, never deletable. */}
-      <div className="mt-3 flex items-center gap-2.5 rounded-[10px] border bg-card px-2.5 py-2">
-        <PageTile icon={Home} />
+      <div className="mt-3 flex items-center gap-2.5 rounded-chrome-lg border border-chrome-line bg-chrome-surface px-2.5 py-2">
+        <span className="flex size-[26px] shrink-0 items-center justify-center rounded-[7px] bg-chrome-accent-bg text-chrome-accent">
+          <Home className="size-3.5" />
+        </span>
         <div className="flex-1 min-w-0">
-          <p className="text-[13px] font-semibold">Main page</p>
-          <p className="text-[10.5px] text-muted-foreground">
+          <p className="text-[13px] font-semibold text-chrome-ink">Main page</p>
+          <p className="text-[10.5px] text-chrome-ink-3">
             {grouped.main.length === 0
               ? "No sections yet"
               : `${grouped.main.length.toString()} section${grouped.main.length !== 1 ? "s" : ""}`}
@@ -997,21 +864,21 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
         </div>
         <button
           onClick={() => { useUIStore.getState().setPreviewSlug(null); }}
-          className="shrink-0 flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-primary"
+          className="shrink-0 flex h-6 w-6 items-center justify-center rounded-chrome-sm text-chrome-ink-3 hover:bg-chrome-surface-3 hover:text-chrome-accent"
           aria-label="Open the main page in the preview"
           title="Open the main page in the preview"
         >
           <ExternalLink className="h-3.5 w-3.5" />
         </button>
-        <span className="rounded-full bg-muted px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-muted-foreground">
+        <span className="rounded-full bg-chrome-surface-3 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-chrome-ink-2">
           Home
         </span>
       </div>
 
       {pageNodes.length === 0 ? (
-        <Card className="mt-2 rounded-[10px] p-6 text-center">
-          <p className="text-sm text-muted-foreground mb-1">No extra pages</p>
-          <p className="text-xs text-muted-foreground/70">
+        <Card className="mt-2 rounded-chrome-lg p-6 text-center">
+          <p className="text-sm text-chrome-ink-3 mb-1">No extra pages</p>
+          <p className="text-xs text-chrome-ink-3/70">
             Everything lives on the Main page. Add sub-pages, submenus, or hidden pages here.
           </p>
         </Card>
@@ -1028,11 +895,16 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
           >
             {visibleTree.length > 0 && (
               <>
-                <GroupHeader label="Pages & submenus" />
+                <div className="mt-3 mb-1 flex items-center gap-1.5 px-1.5">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-chrome-ink-3">
+                    Pages &amp; submenus
+                  </span>
+                  <span className="ml-1 h-px flex-1 bg-chrome-line" />
+                </div>
                 <SortableContext items={visibleIds} strategy={verticalListSortingStrategy}>
                   <div className="flex flex-col gap-0.5">
                     {visibleTree.map(({ node, depth }) => (
-                      <PageRow
+                      <SortablePageRow
                         key={node.id}
                         node={node}
                         depth={depth}
@@ -1048,11 +920,16 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
             )}
             {hiddenNodes.length > 0 && (
               <>
-                <GroupHeader label="Hidden pages" />
+                <div className="mt-3 mb-1 flex items-center gap-1.5 px-1.5">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-chrome-ink-3">
+                    Hidden pages
+                  </span>
+                  <span className="ml-1 h-px flex-1 bg-chrome-line" />
+                </div>
                 <SortableContext items={hiddenIds} strategy={verticalListSortingStrategy}>
                   <div className="flex flex-col gap-0.5">
                     {hiddenNodes.map((node) => (
-                      <PageRow
+                      <SortablePageRow
                         key={node.id}
                         node={node}
                         depth={0}
@@ -1066,7 +943,7 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
               </>
             )}
           </DndContext>
-          <p className="mt-3 border-t pt-2.5 text-[11px] text-muted-foreground/70">Drag rows to reorder — drag right to nest under the row above, left to un-nest</p>
+          <p className="mt-3 border-t border-chrome-line pt-2.5 text-[11px] text-chrome-ink-3/70">Drag rows to reorder — drag right to nest under the row above, left to un-nest</p>
         </>
       )}
 

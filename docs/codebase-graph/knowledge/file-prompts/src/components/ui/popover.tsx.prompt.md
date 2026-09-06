@@ -70,14 +70,12 @@ Wrap @base-ui/react/popover primitives into styled Popover, PopoverTrigger, Popo
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/PagesPanel.tsx::PageRow (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::SectionRow (calls, medium)
 - <- src/components/editor/section-editors/AttributesEditor.tsx::AttributesEditor (calls, medium)
 - <- src/components/editor/section-editors/HighlightsEditor.tsx::HighlightsEditor (calls, medium)
 - <- src/components/editor/shared/ColorPickerPopover.tsx::ColorPickerPopover (calls, medium)
 - <- src/components/editor/shared/ObjectRow.tsx (calls, medium)
 - <- src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
-- <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 - <- src/components/editor/section-editors/AttributesEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/HighlightsEditor.tsx (imports, medium)

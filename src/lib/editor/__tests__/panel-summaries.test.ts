@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import type { Page } from "@/types";
+import type { Page, Section } from "@/types";
 import { THEME_PRESETS } from "@/components/editor/panels/ThemesEditor";
 import {
   COLOUR_FIELD_COUNT,
@@ -9,10 +9,16 @@ import {
   typographySummary,
   githubSummary,
   assignedSectionsSummary,
+  pageSettingsSummary,
+  advancedSeoSummary,
 } from "../panel-summaries";
 
 function makePage(overrides: Partial<Page> = {}): Page {
   return { id: "p1", ...overrides } as Page;
+}
+
+function makeNode(overrides: Partial<Section> = {}): Section {
+  return { id: "s1", type: "metadata", ...overrides } as Section;
 }
 
 describe("panel-summaries", () => {
@@ -92,6 +98,36 @@ describe("panel-summaries", () => {
     it("returns 'None' at zero and a count otherwise", () => {
       expect(assignedSectionsSummary(0)).toBe("None");
       expect(assignedSectionsSummary(4)).toBe("4 assigned");
+    });
+  });
+
+  describe("pageSettingsSummary", () => {
+    it("returns the URL when a page owns a slug", () => {
+      expect(
+        pageSettingsSummary(makeNode({ navigation_mode: "page", page_slug: "workshops" })),
+      ).toBe("/workshops");
+      expect(
+        pageSettingsSummary(makeNode({ navigation_mode: "hidden", page_slug: "secret" })),
+      ).toBe("/secret");
+    });
+
+    it("falls back to the kind label without a slug", () => {
+      expect(pageSettingsSummary(makeNode({ navigation_mode: "page" }))).toBe("Sub-page");
+      expect(pageSettingsSummary(makeNode({ navigation_mode: "submenu" }))).toBe("Submenu");
+      expect(pageSettingsSummary(makeNode({ navigation_mode: "hidden" }))).toBe("Hidden page");
+    });
+
+    it("ignores a slug on a submenu (no own URL)", () => {
+      expect(
+        pageSettingsSummary(makeNode({ navigation_mode: "submenu", page_slug: "ignored" })),
+      ).toBe("Submenu");
+    });
+  });
+
+  describe("advancedSeoSummary", () => {
+    it("maps the enable flag to On/Off", () => {
+      expect(advancedSeoSummary(true)).toBe("On");
+      expect(advancedSeoSummary(false)).toBe("Off");
     });
   });
 });

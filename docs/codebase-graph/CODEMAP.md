@@ -304,7 +304,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageSelectorInline.tsx — 105 LOC — LanguageSelectorInline
 - LanguageSwitcherAppearance.tsx — 190 LOC — LanguageSwitcherAppearance
 - MediaMigrationSection.tsx — 279 LOC — MediaMigrationSection
-- PagesPanel.tsx — 1077 LOC — PagesPanel
+- PagesPanel.tsx — 954 LOC — PagesPanel
 - SectionsPanel.tsx — 1349 LOC — SectionsPanel
 - sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
 - sectionVisual.ts — 39 LOC — getSectionCategory, TileStyle, getCategoryTileStyle
@@ -767,11 +767,11 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/lib/editor/
 
-- panel-summaries.ts — 103 LOC — COLOUR_FIELDS, COLOUR_FIELD_COUNT, colourSummary, typographySummary, presetSummary, githubSummary, consentDependentSummary, assignedSectionsSummary, onOffSummary
+- panel-summaries.ts — 124 LOC — COLOUR_FIELDS, COLOUR_FIELD_COUNT, colourSummary, typographySummary, presetSummary, githubSummary, consentDependentSummary, assignedSectionsSummary, onOffSummary, pageSettingsSummary, +1 more
 
 ### src/lib/editor/__tests__/
 
-- panel-summaries.test.ts 🧪 — 98 LOC — (no exports)
+- panel-summaries.test.ts 🧪 — 134 LOC — (no exports)
 
 ### src/lib/media/
 

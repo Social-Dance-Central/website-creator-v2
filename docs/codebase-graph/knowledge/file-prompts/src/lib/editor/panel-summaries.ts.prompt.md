@@ -6,7 +6,7 @@
   "path": "src/lib/editor/panel-summaries.ts",
   "purpose": "Pure, unit-tested builders for the collapsed-state `summary` strings shown by every <PanelGroup> — derived from `page` on render (never stored) and reusing the real domain constants so a summary can't disagree with the control it describes.",
   "confidence": "heuristic",
-  "reviewed_hash": "090846ce1979",
+  "reviewed_hash": "52609b1e39a0",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/panel-summaries.ts" language="ts" loc="103" blast_radius="low" current_hash="090846ce1979" review_status="verified">
+<file_context path="src/lib/editor/panel-summaries.ts" language="ts" loc="124" blast_radius="medium" current_hash="52609b1e39a0" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,19 +26,23 @@ Pure, unit-tested builders for the collapsed-state `summary` strings shown by ev
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] colourSummary (line 51, exported) — "21 fields" — or "21 fields · 3 overridden" when the page sets explicit colours. [docstring]
-- [fn] typographySummary (line 65, exported) — The active font pairing, e.g. [docstring]
-- [fn] presetSummary (line 70, exported) — Named preset (matched on primary + background) or "Custom", with the preset count. [docstring]
-- [fn] githubSummary (line 80, exported) — GitHub repo name or "Not set" — the ✓/✗ found/not-found state goes in a `badge`. [docstring]
-- [fn] consentDependentSummary (line 88, exported) — Summary for the analytics/marketing groups (PostHog, Meta Pixel, Google tags) that depend on the cookie banner. [docstring]
-- [fn] assignedSectionsSummary (line 94, exported) — "4 assigned" / "1 assigned" / "None". [docstring]
-- [fn] onOffSummary (line 100, exported) — A plain on/off summary, falling back to "Off". [docstring]
+- [fn] colourSummary (line 52, exported) — "21 fields" — or "21 fields · 3 overridden" when the page sets explicit colours. [docstring]
+- [fn] typographySummary (line 66, exported) — The active font pairing, e.g. [docstring]
+- [fn] presetSummary (line 71, exported) — Named preset (matched on primary + background) or "Custom", with the preset count. [docstring]
+- [fn] githubSummary (line 81, exported) — GitHub repo name or "Not set" — the ✓/✗ found/not-found state goes in a `badge`. [docstring]
+- [fn] consentDependentSummary (line 89, exported) — Summary for the analytics/marketing groups (PostHog, Meta Pixel, Google tags) that depend on the cookie banner. [docstring]
+- [fn] assignedSectionsSummary (line 95, exported) — "4 assigned" / "1 assigned" / "None". [docstring]
+- [fn] onOffSummary (line 101, exported) — A plain on/off summary, falling back to "Off". [docstring]
+- [fn] pageSettingsSummary (line 113, exported) — A page node's URL (e.g. [docstring]
+- [fn] advancedSeoSummary (line 121, exported) — Per-page Advanced SEO on/off state. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/page-nodes.ts::pageNodeKind (calls, medium)
 - -> src/components/editor/panels/ThemesEditor.tsx (imports, medium)
+- -> src/lib/page-nodes.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -46,7 +50,8 @@ Pure, unit-tested builders for the collapsed-state `summary` strings shown by ev
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-(none detected)
+- <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

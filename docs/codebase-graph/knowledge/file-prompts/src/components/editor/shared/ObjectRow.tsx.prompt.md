@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ObjectRow.tsx" language="tsx" loc="239" blast_radius="low" current_hash="9673a7243746" review_status="verified">
+<file_context path="src/components/editor/shared/ObjectRow.tsx" language="tsx" loc="239" blast_radius="medium" current_hash="9673a7243746" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -45,7 +45,8 @@ The shared list-level row for editor objects (pages, sections, blog posts) — g
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-(none detected)
+- <- src/components/editor/panels/PagesPanel.tsx::SortablePageRow (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

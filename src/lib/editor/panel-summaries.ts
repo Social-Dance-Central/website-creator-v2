@@ -8,8 +8,9 @@
  * re-deriving them, so a summary can never disagree with the control it describes.
  */
 
-import type { Page } from "@/types";
+import type { Page, Section } from "@/types";
 import { THEME_PRESETS } from "@/components/editor/panels/ThemesEditor";
+import { pageNodeKind, type PageNodeKind } from "@/lib/page-nodes";
 
 /**
  * The 21 ColorField entries shown in the Colours group, grouped exactly as
@@ -98,5 +99,25 @@ export function assignedSectionsSummary(count: number): string {
 
 /** A plain on/off summary, falling back to "Off". */
 export function onOffSummary(enabled: boolean | undefined): string {
+  return enabled ? "On" : "Off";
+}
+
+/** Fallback labels for a page node with no URL slug — matches PagesPanel's KIND_META. */
+const PAGE_KIND_LABEL: Record<PageNodeKind, string> = {
+  page: "Sub-page",
+  submenu: "Submenu",
+  hidden: "Hidden page",
+};
+
+/** A page node's URL (e.g. "/workshops") when it owns one, else its kind label. */
+export function pageSettingsSummary(node: Section): string {
+  const kind = pageNodeKind(node);
+  const hasUrl = kind === "page" || kind === "hidden";
+  if (hasUrl && node.page_slug) return `/${node.page_slug}`;
+  return PAGE_KIND_LABEL[kind];
+}
+
+/** Per-page Advanced SEO on/off state. */
+export function advancedSeoSummary(enabled: boolean): string {
   return enabled ? "On" : "Off";
 }

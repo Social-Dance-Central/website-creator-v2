@@ -6,7 +6,7 @@
   "path": "src/lib/editor/__tests__/panel-summaries.test.ts",
   "purpose": "Unit tests for panel-summaries builders: colourSummary field-count + overridden count, typography pairing, presetSummary preset-vs-custom detection, consentDependentSummary banner dependency, github and assigned-sections summaries.",
   "confidence": "heuristic",
-  "reviewed_hash": "c845287aceb9",
+  "reviewed_hash": "73fb36edae4f",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/__tests__/panel-summaries.test.ts" language="ts" loc="98" blast_radius="low" current_hash="c845287aceb9" review_status="verified" template="light">
+<file_context path="src/lib/editor/__tests__/panel-summaries.test.ts" language="ts" loc="134" blast_radius="low" current_hash="73fb36edae4f" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

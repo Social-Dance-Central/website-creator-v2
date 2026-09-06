@@ -52,17 +52,19 @@ Shared model for the Pages tab: derives page nodes (sub-page/submenu/hidden) and
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
-- <- src/components/editor/panels/PagesPanel.tsx::PageRow (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx::SortablePageRow (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::buildGroups (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::NavigationAssign (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::navSummary (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
+- <- src/lib/editor/panel-summaries.ts::pageSettingsSummary (calls, medium)
 - <- src/store/editor-store.ts::createEditorStore (calls, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx (imports, medium)
 - <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 - <- src/components/editor/shared/LinkTargetField.tsx (imports, medium)
+- <- src/lib/editor/panel-summaries.ts (imports, medium)
 - <- src/store/editor-store.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

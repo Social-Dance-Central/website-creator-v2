@@ -45,9 +45,7 @@ Export the cn() class-name merge helper (clsx + tailwind-merge) used across all 
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/BackupIndicator.tsx::BackupIndicator (calls, medium)
-- <- src/components/editor/panels/PagesPanel.tsx::MenuItem (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::NodeSlugInput (calls, medium)
-- <- src/components/editor/panels/PagesPanel.tsx::PageRow (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::MenuItem (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::NavigationAssign (calls, medium)
@@ -84,7 +82,9 @@ Export the cn() class-name merge helper (clsx + tailwind-merge) used across all 
 - <- src/components/ui/card.tsx::CardDescription (calls, medium)
 - <- src/components/ui/card.tsx::CardFooter (calls, medium)
 - <- src/components/ui/card.tsx::CardHeader (calls, medium)
-- …and 89 more — query the graph parts for the full list
+- <- src/components/ui/card.tsx::CardTitle (calls, medium)
+- <- src/components/ui/checkbox.tsx::Checkbox (calls, medium)
+- …and 87 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

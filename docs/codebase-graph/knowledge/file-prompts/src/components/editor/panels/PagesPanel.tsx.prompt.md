@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/PagesPanel.tsx",
   "purpose": "The editor 'Pages' tab: renders the virtual Main page plus each page node (metadata section / auto-adopted legacy anchor), and lets the user add, edit, reorder, and delete sub-pages, submenus, and hidden pages by writing their structural nav fields through the store. Content-to-page assignment lives in the Sections tab, not here.",
   "confidence": "heuristic",
-  "reviewed_hash": "bd2df9144830",
+  "reviewed_hash": "936658c4ae97",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" loc="1077" blast_radius="medium" current_hash="bd2df9144830" review_status="verified">
+<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" loc="954" blast_radius="medium" current_hash="936658c4ae97" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,25 +26,25 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PageTile (line 110) — (purpose not filled) [heuristic]
-- [fn] MenuItem (line 121) — (purpose not filled) [heuristic]
-- [fn] AccordionCard (line 146) — (purpose not filled) [heuristic]
-- [fn] FieldLabel (line 178) — (purpose not filled) [heuristic]
-- [fn] GroupHeader (line 183) — (purpose not filled) [heuristic]
-- [fn] moveTo (line 195) — (purpose not filled) [heuristic]
-- [fn] NodeSlugInput (line 207) — (purpose not filled) [heuristic]
-- [fn] PageRow (line 247) — (purpose not filled) [heuristic]
-- [fn] PageDetail (line 358) — (purpose not filled) [heuristic]
-- [fn] AddPageDialog (line 684) — (purpose not filled) [heuristic]
-- [fn] orderTree (line 730) — (purpose not filled) [heuristic]
-- [fn] clampDepth (line 773) — (purpose not filled) [heuristic]
-- [fn] getProjection (line 777) — (purpose not filled) [heuristic]
-- [fn] PagesPanel (line 817, exported) — (purpose not filled) [heuristic]
+- [fn] moveTo (line 113) — (purpose not filled) [heuristic]
+- [fn] NodeSlugInput (line 125) — (purpose not filled) [heuristic]
+- [fn] SortablePageRow (line 166) — (purpose not filled) [heuristic]
+- [fn] PageDetail (line 242) — (purpose not filled) [heuristic]
+- [fn] AddPageDialog (line 549) — (purpose not filled) [heuristic]
+- [fn] orderTree (line 595) — (purpose not filled) [heuristic]
+- [fn] clampDepth (line 638) — (purpose not filled) [heuristic]
+- [fn] getProjection (line 642) — (purpose not filled) [heuristic]
+- [fn] PagesPanel (line 682, exported) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/ObjectRow.tsx (calls, medium)
+- -> src/components/editor/shared/ObjectRow.tsx::ObjectRowMenuItem (calls, medium)
+- -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
+- -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
+- -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialog (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialogAction (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialogCancel (calls, medium)
@@ -61,9 +61,6 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 - -> src/components/ui/dialog.tsx::DialogHeader (calls, medium)
 - -> src/components/ui/dialog.tsx::DialogTitle (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/components/ui/popover.tsx::Popover (calls, medium)
-- -> src/components/ui/popover.tsx::PopoverContent (calls, medium)
-- -> src/components/ui/popover.tsx::PopoverTrigger (calls, medium)
 - -> src/components/ui/select.tsx (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
@@ -72,6 +69,9 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 - -> src/components/ui/switch.tsx::Switch (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
+- -> src/lib/editor/panel-summaries.ts::advancedSeoSummary (calls, medium)
+- -> src/lib/editor/panel-summaries.ts::assignedSectionsSummary (calls, medium)
+- -> src/lib/editor/panel-summaries.ts::pageSettingsSummary (calls, medium)
 - -> src/lib/page-nodes.ts::getParentCandidates (calls, medium)
 - -> src/lib/page-nodes.ts::groupContentByPage (calls, medium)
 - -> src/lib/page-nodes.ts::newPageNodeOverrides (calls, medium)
@@ -80,12 +80,7 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 - -> src/lib/slug.ts::isReservedSlug (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/store/editor-store.ts (calls, medium)
-- -> src/store/ui-store.ts (calls, medium)
-- -> src/components/ui/alert-dialog.tsx (imports, medium)
-- -> src/components/ui/button.tsx (imports, medium)
-- -> src/components/ui/card.tsx (imports, medium)
-- -> src/components/ui/dialog.tsx (imports, medium)
-- …and 12 more — query the graph parts for the full list
+- …and 20 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -107,8 +102,14 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Disclosure uses the shared `PanelGroup`/`PanelList`/`ObjectRow` primitives (no local
+  `AccordionCard`/`PageRow` any more). The list rows are `ObjectRow` hosted by a
+  `SortablePageRow` wrapper that owns the per-row `useSortable`; the detail view is a
+  `PanelList scope="pages-detail"` of three groups (Page settings default-open · Advanced
+  SEO · Sections on this page). The Advanced SEO enable flag (`content.advanced_seo`) is the
+  group's header `toggle`; its body renders disabled-not-hidden when off.
 - `PageDetail` edits a page-node section's structural nav fields via `update()` →
-  `updateSection`. Its "SEO" AccordionCard (shown only when `hasUrl`) edits per-page SEO
+  `updateSection`. Its Advanced-SEO `PanelGroup` (shown only when `hasUrl`) edits per-page SEO
   stored on the node's `content.seo_title` / `content.seo_description`, translation-aware
   via `useEditorLanguage()`: default language → `updateSectionContent`; other languages →
   `updateSectionTranslation` + `updatePage({ translations })` (same pattern as
