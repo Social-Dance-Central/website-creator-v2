@@ -78,13 +78,20 @@ interface GoToSectionOptions {
   isPreview?: boolean;
   /** Preview-only: switch the preview pane to a sub-page (or main when null). */
   onPreviewNavigate?: (slug: string | null) => void;
+  /**
+   * Published site only: react-router's client-side navigate. When provided, a
+   * cross-page (or page-mode) target navigates without a full document reload —
+   * `use-hash-scroll` finishes the scroll after the SPA route mounts. Falls back
+   * to `window.location` when absent.
+   */
+  navigate?: (to: string) => void;
   /** Called after a successful in-page scroll (e.g. to close the mobile menu). */
   onDone?: () => void;
 }
 
 export function goToSection(sectionId: string, options: GoToSectionOptions): void {
   if (!sectionId) return;
-  const { sections, doc, isPreview, onPreviewNavigate, onDone } = options;
+  const { sections, doc, isPreview, onPreviewNavigate, navigate, onDone } = options;
 
   const section = sections.find((s) => s.id === sectionId);
 
@@ -92,6 +99,9 @@ export function goToSection(sectionId: string, options: GoToSectionOptions): voi
   if (section?.navigation_mode === "page" && section.page_slug) {
     if (isPreview) {
       onPreviewNavigate?.(section.page_slug);
+      onDone?.();
+    } else if (navigate) {
+      navigate(`/${section.page_slug}`);
       onDone?.();
     } else {
       window.location.href = `/${section.page_slug}`;
@@ -134,17 +144,27 @@ export function goToSection(sectionId: string, options: GoToSectionOptions): voi
   }
 
   // (3) Production, on a different page than the target — navigate there and let
-  // the hash scroll finish after load.
+  // the hash scroll finish after load. Prefer client-side navigation (no reload)
+  // when react-router's navigate was threaded in.
   const targetPath = slug ? `/${slug}` : "/";
   if (window.location.pathname !== targetPath) {
-    window.location.href = sectionHref(sectionId, sections);
+    if (navigate) {
+      navigate(sectionHref(sectionId, sections));
+      onDone?.();
+    } else {
+      window.location.href = sectionHref(sectionId, sections);
+    }
     return;
   }
 
-  // (2) Production, already on the owning page — scroll directly.
+  // (2) Production, already on the owning page — scroll directly (no reload). Keep
+  // the URL fragment in sync so the section stays deep-linkable / back-navigable.
   const element = doc.getElementById(`section-${sectionId}`);
   if (element) {
     element.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", `#section-${sectionId}`);
+    }
     onDone?.();
   }
 }

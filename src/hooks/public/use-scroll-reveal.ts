@@ -70,6 +70,21 @@ export function useScrollReveal({
         return;
       }
 
+      // Above-the-fold at mount: reveal INSTANTLY with no entrance animation, so
+      // content already in view on a page load / SPA navigation doesn't flash from
+      // opacity:0 → fade-in (a visible "jump" between pages). Below-the-fold
+      // sections keep the scroll-reveal animation via the observer below. Guarded
+      // for jsdom (getBoundingClientRect returns all-zeros there → not "in view",
+      // so it falls through to the observer, matching the prior behavior).
+      const rect = node.getBoundingClientRect();
+      const viewportH = window.innerHeight || document.documentElement.clientHeight || 0;
+      const inViewportNow = viewportH > 0 && rect.top < viewportH && rect.bottom > 0;
+      if (inViewportNow) {
+        node.classList.add("is-visible", "reveal-instant");
+        hasRevealedRef.current = true;
+        return;
+      }
+
       const observer = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
