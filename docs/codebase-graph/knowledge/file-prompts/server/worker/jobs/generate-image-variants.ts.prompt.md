@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/generate-image-variants.ts",
   "purpose": "pg-boss job handler: download an uploaded raster image from R2 and write a resized WebP variant for EVERY lossy ladder rung (quality per webpQualityForWidth: q90 for 2560/3840, q85 otherwise) PLUS a near-lossless `.nl.webp` copy at the small logo widths [200,400,800], each to a derivable key (rungs wider than the original reuse the full-size image — no upscaling; idempotent, skipping existing variants). Powers the precomputed srcset served by the public renderer.",
   "confidence": "verified",
-  "reviewed_hash": "7559e296cfd8",
+  "reviewed_hash": "24a4de5d31f5",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-image-variants.ts" language="ts" loc="133" blast_radius="medium" current_hash="7559e296cfd8" review_status="verified">
+<file_context path="server/worker/jobs/generate-image-variants.ts" language="ts" loc="158" blast_radius="medium" current_hash="24a4de5d31f5" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,8 +26,9 @@ pg-boss job handler: download an uploaded raster image from R2 and write a resiz
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isSkippableContentType (line 35) — Content types we refuse to rasterize (vector / animated). [docstring]
-- [fn] handleGenerateImageVariants (line 45, exported) — Generate + upload WebP variants for the raster object at `key`. [docstring]
+- [fn] isMissingObjectError (line 35) — True for an S3/R2 "object does not exist" error (deleted / re-homed source). [docstring]
+- [fn] isSkippableContentType (line 47) — Content types we refuse to rasterize (vector / animated). [docstring]
+- [fn] handleGenerateImageVariants (line 57, exported) — Generate + upload WebP variants for the raster object at `key`. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 

@@ -9,7 +9,7 @@
 ## Stale
 
 - server/shared/__tests__/image-variants.test.ts (reviewed 2d92af1bb019 ≠ current ec87e875bf2f)
-- server/worker/jobs/__tests__/generate-image-variants.test.ts (reviewed 4d96f47810fc ≠ current 91ee4d5c1c09)
+- server/worker/jobs/__tests__/generate-image-variants.test.ts (reviewed 4d96f47810fc ≠ current 1a3801f2420f)
 - src/components/public/sections/__tests__/EnhancedGallerySection.test.tsx (reviewed 06936e3db040 ≠ current 41ede5d013f3)
 - src/lib/public/__tests__/image-cdn.test.ts (reviewed 477ccb0e29ea ≠ current e5861b78ee8f)
 
