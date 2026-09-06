@@ -1042,7 +1042,12 @@ ${generateGoogleTagsSnippet(pageData)}
 
 // ── App.tsx generator ─────────────────────────────────────────────────────────
 
-export function generateAppTsx(_pageData: Record<string, unknown>, hasBlog: boolean): string {
+export function generateAppTsx(pageData: Record<string, unknown>, hasBlog: boolean): string {
+  // Page-to-page fade duration (ms) from the editor's Animation → Page Transition
+  // control: "sharp" → 400, "none" → 0 (disabled), everything else (incl. unset) →
+  // 800 ("relaxing", the default). PageTransition treats <= 0 as no fade.
+  const pageTransition = pageData.page_transition;
+  const transitionMs = String(pageTransition === "sharp" ? 400 : pageTransition === "none" ? 0 : 800);
   return `import React from "react";
 import { Routes, Route, useNavigate } from "react-router";
 import { Toaster } from "sonner";
@@ -1122,7 +1127,7 @@ function App() {
     <ErrorBoundary>
       <SiteNavigateProvider value={navigate}>
         <ScrollManager />
-        <PageTransition>
+        <PageTransition durationMs={${transitionMs}}>
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/:slug" element={<SectionPage />} />

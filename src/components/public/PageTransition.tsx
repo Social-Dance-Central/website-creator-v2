@@ -6,10 +6,17 @@
  * The published exported site navigates between pages WITHOUT a reload
  * ([[SiteNavigateContext]]); without this the new page's content swaps in
  * abruptly. On each pathname change — not hash-only in-page scrolls — this fades
- * the routed content from 0 → 1 over ~800ms via the Web Animations API — long
- * enough to read as a smooth transition rather than a flash.
+ * the routed content from 0 → 1 over `durationMs` via the Web Animations API —
+ * long enough to read as a smooth transition rather than a flash.
  *
- * Two deliberate guards:
+ * `durationMs` is configurable from the editor's Animation → Page Transition
+ * control (default 800ms "relaxing"; 400ms "sharp"; the exported App passes 0 for
+ * "none"). The exported `App` injects the resolved value; when omitted it defaults
+ * to 800ms so existing callers are unchanged.
+ *
+ * Three deliberate guards:
+ *  - `durationMs <= 0` disables the fade entirely (the "none" option): the page
+ *    swaps in instantly, exactly as it did before this transition existed.
  *  - The INITIAL load is skipped: the prerendered content is already painted, and
  *    animating it from opacity 0 would re-introduce the very flash this change set
  *    out to remove.
@@ -23,9 +30,15 @@
 import { useLayoutEffect, useRef } from "react";
 import { useLocation } from "react-router";
 
-const FADE_MS = 800;
+const DEFAULT_FADE_MS = 800;
 
-export function PageTransition({ children }: { children: React.ReactNode }) {
+export function PageTransition({
+  children,
+  durationMs = DEFAULT_FADE_MS,
+}: {
+  children: React.ReactNode;
+  durationMs?: number;
+}) {
   const { pathname } = useLocation();
   const ref = useRef<HTMLDivElement>(null);
   const isFirst = useRef(true);
@@ -36,6 +49,8 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
       isFirst.current = false;
       return;
     }
+    // "none" option: no fade — swap the page in instantly.
+    if (durationMs <= 0) return;
     const el = ref.current;
     if (!el || typeof el.animate !== "function") return;
     if (
@@ -47,8 +62,8 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
     }
     // Keyframes end at the element's natural opacity (1), so no fill mode is
     // needed and no inline style lingers after the animation completes.
-    el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FADE_MS, easing: "ease-out" });
-  }, [pathname]);
+    el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: durationMs, easing: "ease-out" });
+  }, [pathname, durationMs]);
 
   return <div ref={ref}>{children}</div>;
 }

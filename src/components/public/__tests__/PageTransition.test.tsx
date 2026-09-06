@@ -3,10 +3,10 @@ import { render, fireEvent } from "@testing-library/react";
 import { MemoryRouter, Routes, Route, useNavigate } from "react-router";
 import { PageTransition } from "@/components/public/PageTransition";
 
-function Harness() {
+function Harness({ durationMs }: { durationMs?: number }) {
   const navigate = useNavigate();
   return (
-    <PageTransition>
+    <PageTransition durationMs={durationMs}>
       <button onClick={() => { void navigate("/other"); }}>go</button>
       <Routes>
         <Route path="/" element={<span>home</span>} />
@@ -44,12 +44,27 @@ describe("PageTransition", () => {
     expect(animateSpy).not.toHaveBeenCalled();
   });
 
-  it("fades in on a client-side navigation (opacity 0 -> 1)", () => {
+  it("fades in on a client-side navigation (opacity 0 -> 1) over the default 800ms", () => {
     const { getByText } = render(<MemoryRouter initialEntries={["/"]}><Harness /></MemoryRouter>);
     fireEvent.click(getByText("go"));
     expect(animateSpy).toHaveBeenCalledTimes(1);
-    const [keyframes] = animateSpy.mock.calls[0] as [unknown, unknown];
+    const [keyframes, options] = animateSpy.mock.calls[0] as [unknown, { duration: number }];
     expect(keyframes).toEqual([{ opacity: 0 }, { opacity: 1 }]);
+    expect(options.duration).toBe(800);
+  });
+
+  it("uses the provided durationMs (sharp = 400ms)", () => {
+    const { getByText } = render(<MemoryRouter initialEntries={["/"]}><Harness durationMs={400} /></MemoryRouter>);
+    fireEvent.click(getByText("go"));
+    expect(animateSpy).toHaveBeenCalledTimes(1);
+    const [, options] = animateSpy.mock.calls[0] as [unknown, { duration: number }];
+    expect(options.duration).toBe(400);
+  });
+
+  it("does not fade when durationMs is 0 (none)", () => {
+    const { getByText } = render(<MemoryRouter initialEntries={["/"]}><Harness durationMs={0} /></MemoryRouter>);
+    fireEvent.click(getByText("go"));
+    expect(animateSpy).not.toHaveBeenCalled();
   });
 
   it("respects prefers-reduced-motion (no fade)", () => {

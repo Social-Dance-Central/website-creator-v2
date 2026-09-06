@@ -694,4 +694,24 @@ describe("generateAppTsx", () => {
     expect(tsx).toContain("<ScrollManager />");
     expect(tsx).toContain('from "@/components/public/ScrollManager"');
   });
+
+  it("defaults the page transition to 800ms (relaxing) when unset", () => {
+    const tsx = generateAppTsx({}, false);
+    expect(tsx).toContain("<PageTransition durationMs={800}>");
+  });
+
+  it("uses 800ms for the relaxing page transition", () => {
+    const tsx = generateAppTsx({ page_transition: "relaxing" }, false);
+    expect(tsx).toContain("<PageTransition durationMs={800}>");
+  });
+
+  it("uses 400ms for the sharp page transition", () => {
+    const tsx = generateAppTsx({ page_transition: "sharp" }, false);
+    expect(tsx).toContain("<PageTransition durationMs={400}>");
+  });
+
+  it("disables the page transition (0ms) when set to none", () => {
+    const tsx = generateAppTsx({ page_transition: "none" }, false);
+    expect(tsx).toContain("<PageTransition durationMs={0}>");
+  });
 });

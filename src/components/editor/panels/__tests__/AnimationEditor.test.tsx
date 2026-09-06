@@ -53,6 +53,11 @@ describe("AnimationEditor", () => {
       expect(screen.getByText("Section Entrance")).toBeInTheDocument();
     });
 
+    it("renders the Page Transition label", () => {
+      renderEditor();
+      expect(screen.getByText("Page Transition")).toBeInTheDocument();
+    });
+
     it("does NOT render any CTA effect controls (all moved to Button Effects)", () => {
       renderEditor();
       expect(screen.queryByText("Main CTA Animation")).not.toBeInTheDocument();
@@ -120,11 +125,37 @@ describe("AnimationEditor", () => {
     });
   });
 
+  describe("Page Transition select", () => {
+    it("calls updatePage with page_transition when changed to Sharp", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderEditor(makePage({ page_transition: "relaxing" }));
+      const comboboxes = screen.getAllByRole("combobox");
+      // page_transition is the fourth select
+      await user.click(comboboxes[3]!);
+      await user.click(await screen.findByRole("option", { name: /Sharp/i }));
+      await waitFor(() => {
+        expect(updatePage).toHaveBeenCalledWith(
+          expect.objectContaining({ page_transition: "sharp" }),
+        );
+      });
+    });
+
+    it("offers Relaxing, Sharp and None options", async () => {
+      const user = userEvent.setup();
+      renderEditor();
+      const comboboxes = screen.getAllByRole("combobox");
+      await user.click(comboboxes[3]!);
+      expect(await screen.findByRole("option", { name: /Relaxing/i })).toBeInTheDocument();
+      expect(await screen.findByRole("option", { name: /Sharp/i })).toBeInTheDocument();
+      expect(await screen.findByRole("option", { name: /None/i })).toBeInTheDocument();
+    });
+  });
+
   describe("selects present", () => {
-    it("renders exactly three selects (intensity, speed, section entrance)", () => {
+    it("renders exactly four selects (intensity, speed, section entrance, page transition)", () => {
       renderEditor();
       // All CTA/button effect selectors now live in Button Effects.
-      expect(screen.getAllByRole("combobox")).toHaveLength(3);
+      expect(screen.getAllByRole("combobox")).toHaveLength(4);
     });
   });
 });
