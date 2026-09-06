@@ -37,6 +37,7 @@ import { NavigationHeader } from "./navigation/NavigationHeader";
 import { HeroSection } from "./hero/HeroSection";
 import { PreviewNavProvider } from "./PreviewNavContext";
 import { PublicLanguageProvider } from "./PublicLanguageContext";
+import { SiteBaseUrlProvider } from "./SiteBaseUrlContext";
 import { usePreviewDocument } from "./PreviewDocumentContext";
 import { normalizeButtonStyle } from "@/schemas/button";
 import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
@@ -423,6 +424,7 @@ export function PublicLanding({
 
   return (
     <PreviewNavProvider value={isPreview ? (onPreviewNavigate ?? null) : null}>
+    <SiteBaseUrlProvider value={page.canonical_url ?? null}>
     <PublicLanguageProvider value={currentLanguage}>
     <div
       className="min-h-screen"
@@ -556,6 +558,7 @@ export function PublicLanding({
       )}
     </div>
     </PublicLanguageProvider>
+    </SiteBaseUrlProvider>
     </PreviewNavProvider>
   );
 }

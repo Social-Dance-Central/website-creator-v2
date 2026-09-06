@@ -51,6 +51,7 @@ Centralises navigation logic that previously diverged across NavigationHeader, C
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/hooks/public/use-cta-handlers.ts::useCTAHandlers (calls, medium)
 - <- src/lib/public/cta-link.ts::buildCtaAnchorProps (calls, medium)
+- <- src/lib/public/cta-link.ts::interceptSameOriginClick (calls, medium)
 - <- src/lib/public/cta-link.ts::resolveCtaLink (calls, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx (imports, medium)
 - <- src/components/public/PublicLanding.tsx (imports, medium)

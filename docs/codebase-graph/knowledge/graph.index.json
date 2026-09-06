@@ -17,8 +17,8 @@
       "scopes": [
         "src/components/public/"
       ],
-      "node_count": 246,
-      "edge_count": 711
+      "node_count": 248,
+      "edge_count": 717
     },
     {
       "file": "graph.part-03.json",
@@ -43,8 +43,8 @@
       "scopes": [
         "src/"
       ],
-      "node_count": 342,
-      "edge_count": 439
+      "node_count": 345,
+      "edge_count": 447
     },
     {
       "file": "graph.part-06.json",
@@ -64,20 +64,20 @@
     }
   ],
   "stats": {
-    "files": 566,
+    "files": 567,
     "nodes_by_type": {
       "api_endpoint": 13,
       "class": 2,
-      "file": 566,
-      "function": 829
+      "file": 567,
+      "function": 833
     },
     "edges_by_relationship": {
-      "calls": 1455,
-      "imports": 1586,
-      "shares_data_with": 98
+      "calls": 1461,
+      "imports": 1590,
+      "shares_data_with": 102
     },
     "review_status": {
-      "verified": 566
+      "verified": 567
     }
   }
 }
