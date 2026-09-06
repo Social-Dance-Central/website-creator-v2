@@ -1,18 +1,32 @@
 /**
- * Cloudflare Image Resizing URL helpers for gallery *display* thumbnails.
+ * Image URL helpers for responsive `src`/`srcSet` on media-CDN images.
  *
- * Gallery grids used to load full-resolution originals (~2.5 MB, ~7000px) into
- * small squares. These helpers rewrite the display `src`/`srcSet` to a resized,
- * auto-format (WebP/AVIF) variant served by Cloudflare Image Resizing, while
- * callers keep the original URL for the lightbox — so viewing large and
- * right-click "Save image as" still yield the full-quality original.
+ * Preferred path (default): serve *precomputed* resized WebP variants generated
+ * at upload time by the `generate-image-variants` worker job. Their keys are
+ * derivable from the original (`{name}__w{width}.webp`, see
+ * `@shared/image-variants`), so the renderer builds `src`/`srcSet` pointing
+ * straight at them — no runtime image service in the hot path.
+ *
+ * Fallback path: Cloudflare Image Resizing (`/cdn-cgi/image/...`). Used when
+ * precomputed variants are disabled (`VITE_ENABLE_PRECOMPUTED_VARIANTS="false"`)
+ * and as the `onError` fallback for the rare/transient case where a variant is
+ * missing (async job not finished yet, backfill pending). `cdnFallbackUrl` +
+ * `handleImgVariantError` implement that fallback.
  *
  * Only URLs whose origin is the media CDN are transformed. Every other URL
  * (Supabase render URLs, external hosts, `blob:`/`data:` editor previews,
- * relative `/media/…` export paths) is returned unchanged. The transform is
- * enabled by default (Cloudflare Transformations is live on the media zone);
- * set `VITE_ENABLE_CF_IMAGE_RESIZE="false"` to disable it as a kill switch.
+ * relative `/media/…` export paths) is returned unchanged. Kill switches:
+ * `VITE_ENABLE_PRECOMPUTED_VARIANTS="false"` (precomputed path),
+ * `VITE_ENABLE_CF_IMAGE_RESIZE="false"` (Cloudflare fallback path).
  */
+
+import type { SyntheticEvent } from "react";
+import {
+  VARIANT_WIDTHS,
+  isRasterUrl,
+  variantUrlForUrl,
+  variantSrcSet,
+} from "@shared/image-variants";
 
 const DEFAULT_MEDIA_CDN_ORIGIN = "https://media.socialdancecentral.com";
 
@@ -21,12 +35,19 @@ function mediaCdnOrigin(): string {
   return override?.trim() ? override.trim() : DEFAULT_MEDIA_CDN_ORIGIN;
 }
 
-function isEnabled(): boolean {
+/** Cloudflare Image Resizing fallback path — enabled by default. */
+function isCfEnabled(): boolean {
   // Enabled by default; set VITE_ENABLE_CF_IMAGE_RESIZE="false" to kill-switch it.
   return import.meta.env.VITE_ENABLE_CF_IMAGE_RESIZE !== "false";
 }
 
-/** True when `url` is an absolute URL on the media CDN we can run /cdn-cgi/image on. */
+/** Precomputed-variant path — enabled by default. */
+function isPrecomputedEnabled(): boolean {
+  // Enabled by default; set VITE_ENABLE_PRECOMPUTED_VARIANTS="false" to disable.
+  return import.meta.env.VITE_ENABLE_PRECOMPUTED_VARIANTS !== "false";
+}
+
+/** True when `url` is an absolute URL on the media CDN we can transform. */
 function isMediaCdnUrl(url: string): boolean {
   try {
     return new URL(url).origin === mediaCdnOrigin();
@@ -36,17 +57,28 @@ function isMediaCdnUrl(url: string): boolean {
   }
 }
 
+/**
+ * Snap a requested display width up to the nearest precomputed ladder rung
+ * (`VARIANT_WIDTHS`), so the derived variant key always exists. Requests larger
+ * than the largest rung clamp to it.
+ */
+function nearestVariantWidth(width: number): number {
+  const max = VARIANT_WIDTHS[VARIANT_WIDTHS.length - 1];
+  return VARIANT_WIDTHS.find((w) => w >= width) ?? max;
+}
+
 interface CdnImageOptions {
   width: number;
   quality?: number;
 }
 
 /**
- * Returns a Cloudflare-resized URL for a media-CDN image, or the original URL
- * unchanged for any other host (or when resizing is disabled).
+ * Build a Cloudflare `/cdn-cgi/image` resized URL for a media-CDN image, or the
+ * original URL unchanged for any other host (or when the CF path is disabled).
+ * This is the fallback transform; `cdnImage` prefers precomputed variants.
  */
-export function cdnImage(url: string, { width, quality = 75 }: CdnImageOptions): string {
-  if (!isEnabled() || !url || !isMediaCdnUrl(url)) return url;
+function cfTransformUrl(url: string, width: number, quality: number): string {
+  if (!isCfEnabled() || !url || !isMediaCdnUrl(url)) return url;
   const opts = `width=${String(width)},quality=${String(quality)},format=auto,fit=scale-down`;
   // Same-zone path form: URL.pathname/search are already percent-encoded, so
   // this avoids double-encoding issues from passing a full URL as the source.
@@ -55,15 +87,69 @@ export function cdnImage(url: string, { width, quality = 75 }: CdnImageOptions):
 }
 
 /**
- * Builds a `srcSet` string of resized variants at the given widths. Returns ""
- * (no srcSet) when resizing is disabled or the URL is not a media-CDN URL, so
- * callers can pass `cdnImageSrcSet(...) || undefined`.
+ * Returns a resized display URL for a media-CDN image. Prefers a precomputed
+ * WebP variant (snapped to the nearest ladder width); falls back to a Cloudflare
+ * runtime transform when precomputed variants are disabled. Any non-media /
+ * non-raster URL is returned unchanged.
+ */
+export function cdnImage(url: string, { width, quality = 75 }: CdnImageOptions): string {
+  if (!url) return url;
+  if (isPrecomputedEnabled() && isMediaCdnUrl(url) && isRasterUrl(url)) {
+    return variantUrlForUrl(url, nearestVariantWidth(width));
+  }
+  return cfTransformUrl(url, width, quality);
+}
+
+/**
+ * Builds a `srcSet` string of resized variants at the given widths. Prefers
+ * precomputed variants (widths snapped to the nearest ladder rung, deduped);
+ * falls back to Cloudflare runtime transforms. Returns "" (no srcSet) for
+ * non-media URLs or when both paths are disabled, so callers can pass
+ * `cdnImageSrcSet(...) || undefined`.
  */
 export function cdnImageSrcSet(
   url: string,
   widths: number[],
   { quality = 75 }: { quality?: number } = {},
 ): string {
-  if (!isEnabled() || !url || !isMediaCdnUrl(url)) return "";
-  return widths.map((w) => `${cdnImage(url, { width: w, quality })} ${String(w)}w`).join(", ");
+  if (!url || !isMediaCdnUrl(url)) return "";
+  if (isPrecomputedEnabled() && isRasterUrl(url)) {
+    const ladderWidths = Array.from(
+      new Set(widths.map(nearestVariantWidth)),
+    ).sort((a, b) => a - b);
+    return variantSrcSet(url, ladderWidths);
+  }
+  if (!isCfEnabled()) return "";
+  return widths
+    .map((w) => `${cfTransformUrl(url, w, quality)} ${String(w)}w`)
+    .join(", ");
+}
+
+/**
+ * The Cloudflare runtime-transform URL for `url` at `width`, ALWAYS (ignoring
+ * the precomputed gate). Used by `handleImgVariantError` to recover when a
+ * precomputed variant is missing (async job pending / backfill not run). Falls
+ * back to the original URL when the CF path is disabled or the URL isn't a
+ * media-CDN image.
+ */
+export function cdnFallbackUrl(url: string, width: number): string {
+  return cfTransformUrl(url, width, 75);
+}
+
+/**
+ * React `onError` handler factory for `<img>` elements pointing at precomputed
+ * variants. On the first error it swaps in the Cloudflare runtime transform of
+ * the original URL and clears `srcset`, guarded by a `data-fell-back` flag so it
+ * fires exactly once (no reload loop). SSR/hydration-safe: touches no browser
+ * globals except the event target's own element, only inside the handler.
+ */
+export function handleImgVariantError(originalUrl: string) {
+  return (event: SyntheticEvent<HTMLImageElement>): void => {
+    const img = event.currentTarget;
+    if (img.dataset.fellBack) return;
+    img.dataset.fellBack = "true";
+    const widthGuess = img.naturalWidth || img.width || 900;
+    img.srcset = "";
+    img.src = cdnFallbackUrl(originalUrl, widthGuess);
+  };
 }

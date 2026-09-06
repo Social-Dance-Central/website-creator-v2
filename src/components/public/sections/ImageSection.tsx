@@ -1,6 +1,7 @@
 import type { Section } from "@/types";
 import { decodeEntities } from "@/lib/public/decode-entities";
 import { useCtaAnchorProps } from "@/lib/public/cta-link";
+import { cdnImage, cdnImageSrcSet, handleImgVariantError } from "@/lib/public/image-cdn";
 
 interface ImageSectionProps {
   image?: string;
@@ -27,10 +28,14 @@ export default function ImageSection({ image, caption, altText, linkType, linkTa
   const imageBox = (
     <div className="relative overflow-hidden rounded-lg group">
       <img
-        src={image}
+        src={cdnImage(image, { width: 1200 })}
+        srcSet={cdnImageSrcSet(image, [400, 800, 1200, 1600]) || undefined}
+        sizes="(min-width: 768px) 768px, 100vw"
         alt={altText ? decodeEntities(altText) : "Decorative image"}
         title={altText ? decodeEntities(altText) : undefined}
         loading="lazy"
+        decoding="async"
+        onError={handleImgVariantError(image)}
         className="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-[1.02]"
       />
     </div>

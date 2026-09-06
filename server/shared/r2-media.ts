@@ -15,6 +15,7 @@ import {
   S3Client,
   PutObjectCommand,
   GetObjectCommand,
+  HeadObjectCommand,
   DeleteObjectsCommand,
   ListObjectsV2Command,
 } from "@aws-sdk/client-s3";
@@ -308,6 +309,28 @@ export async function getMediaObject(
     body: Buffer.from(bytes),
     contentType: response.ContentType,
   };
+}
+
+/**
+ * True when an object exists at `key`. Uses a cheap HEAD request; a 404
+ * (NotFound / NoSuchKey) resolves to `false`. Used by the image-variant job to
+ * skip variants that already exist, so re-runs (pg-boss retries, backfill) are
+ * idempotent and don't re-encode work already done.
+ */
+export async function mediaObjectExists(key: string): Promise<boolean> {
+  const s3 = getClient();
+  try {
+    await s3.send(new HeadObjectCommand({ Bucket: R2_MEDIA_BUCKET, Key: key }));
+    return true;
+  } catch (error) {
+    const status = (error as { $metadata?: { httpStatusCode?: number } }).$metadata
+      ?.httpStatusCode;
+    const name = (error as { name?: string }).name;
+    if (status === 404 || name === "NotFound" || name === "NoSuchKey") {
+      return false;
+    }
+    throw error;
+  }
 }
 
 /**

@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { Plus, Trash2, ChevronUp, ChevronDown, Link, Upload, Loader2 } from "lucide-react";
-import { uploadImage } from "@/lib/media-upload";
+import { uploadImage, enqueueImageVariants } from "@/lib/media-upload";
 import { logger } from "@/lib/logger";
 import { toast } from "sonner";
 
@@ -64,6 +64,9 @@ export default function GalleryEditor({ content, onContentChange, pageId }: Gall
       // rate limit partway through a large batch).
       if (newImages.length > 0) {
         onContentChange({ images: [...images, ...newImages] });
+        // Fire-and-forget: precompute resized variants for the new uploads.
+        // Does not block or alter the upload progress bar.
+        void enqueueImageVariants(newImages.map((img) => img.url));
       }
       if (failure) {
         toast.error(failure);

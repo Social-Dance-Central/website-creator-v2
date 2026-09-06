@@ -142,6 +142,35 @@ async function enqueueTranscode(url: string): Promise<void> {
   }
 }
 
+/**
+ * Ask the server to generate resized WebP variants for just-uploaded images so
+ * the public renderer can serve a precomputed `srcset` instead of Cloudflare
+ * runtime transforms. Fire-and-forget and batched (one call per drop): any
+ * failure is swallowed — at worst the renderer falls back to Cloudflare. Only
+ * meaningful for R2-hosted raster uploads; the server drops other URLs.
+ */
+export async function enqueueImageVariants(urls: string[]): Promise<void> {
+  if (urls.length === 0) return;
+  try {
+    const supabase = getSupabaseClient();
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) return;
+    await fetch("/api/v1/generate-image-variants", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ urls }),
+    });
+  } catch (error) {
+    logger.warn("Image variant enqueue failed (non-fatal)", {
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
 export async function uploadImage(
   file: File,
   path: string,

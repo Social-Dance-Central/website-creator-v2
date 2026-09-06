@@ -1,0 +1,102 @@
+/**
+ * @file server/worker/jobs/generate-image-variants.ts
+ * @description Resize an uploaded raster image into a ladder of WebP variants.
+ *
+ * When an image is uploaded (gallery, ImageSection, logo, hero, rich text), the
+ * client fire-and-forgets a `generate-image-variants` job per new object. This
+ * handler downloads the original from R2, and for each ladder width ≤ the
+ * original width writes a resized WebP variant to a *derivable* key
+ * (`{name}__w{width}.webp`, see {@link variantKeyForKey}). The public renderer
+ * then builds `srcset` from those precomputed variants instead of Cloudflare's
+ * runtime `/cdn-cgi/image` transforms (Cloudflare remains only as an onError
+ * fallback).
+ *
+ * New keys are written (never overwriting the original), so no CDN purge is
+ * needed. Variant writes are idempotent: an already-present variant is skipped,
+ * so re-runs (retries, backfill) are cheap. Errors throw so pg-boss retries.
+ */
+
+import sharp from "sharp";
+import {
+  getMediaObject,
+  putMediaObject,
+  mediaObjectExists,
+} from "../../shared/r2-media.js";
+import {
+  VARIANT_WIDTHS,
+  isRasterKey,
+  isVariantKey,
+  variantKeyForKey,
+} from "../../shared/image-variants.js";
+
+/** Content types we refuse to rasterize (vector / animated). */
+function isSkippableContentType(contentType: string | undefined): boolean {
+  if (!contentType) return false;
+  const type = contentType.split(";")[0]?.trim().toLowerCase() ?? "";
+  return type === "image/svg+xml" || type === "image/gif";
+}
+
+/**
+ * Generate + upload WebP variants for the raster object at `key`. Idempotent and
+ * safe to re-run. No-op for non-raster keys / SVG / GIF.
+ */
+export async function handleGenerateImageVariants(key: string): Promise<void> {
+  if (!isRasterKey(key) || isVariantKey(key)) {
+    console.log(`[generate-image-variants] Skipping non-raster/variant key: ${key}`);
+    return;
+  }
+
+  console.log(`[generate-image-variants] Downloading ${key}`);
+  const { body, contentType } = await getMediaObject(key);
+  if (isSkippableContentType(contentType)) {
+    console.log(`[generate-image-variants] Skipping ${key} (contentType=${contentType ?? "?"})`);
+    return;
+  }
+
+  // A corrupt/unreadable image (sharp can't parse it) or a non-positive width is
+  // a PERMANENT failure — log and return so pg-boss does NOT retry it 3× to no
+  // avail. R2 errors above (get/put) still throw, so transient R2 hiccups retry.
+  let origWidth: number;
+  try {
+    const metadata = await sharp(body).metadata();
+    origWidth = metadata.width ?? 0;
+  } catch (error) {
+    console.warn(`[generate-image-variants] Skipping ${key}: cannot read image metadata`, error);
+    return;
+  }
+  if (origWidth <= 0) {
+    console.warn(`[generate-image-variants] Skipping ${key}: invalid image width ${String(origWidth)}`);
+    return;
+  }
+
+  // Write EVERY ladder rung key (so the renderer's fixed-rung requests never
+  // 404), but never upscale pixels: cap each encode at the original width. Rungs
+  // wider than the original therefore reuse the full-size buffer. Encode each
+  // distinct target-pixel-width once and reuse it across the larger rungs.
+  const encoded = new Map<number, Buffer>();
+  let written = 0;
+  let skipped = 0;
+  for (const width of VARIANT_WIDTHS) {
+    const variantKey = variantKeyForKey(key, width);
+    if (await mediaObjectExists(variantKey)) {
+      skipped += 1;
+      continue;
+    }
+    const targetWidth = Math.min(width, origWidth);
+    let out = encoded.get(targetWidth);
+    if (!out) {
+      out = await sharp(body)
+        .resize({ width: targetWidth, withoutEnlargement: true })
+        .webp({ quality: 78 })
+        .toBuffer();
+      encoded.set(targetWidth, out);
+    }
+    await putMediaObject(variantKey, out, "image/webp");
+    written += 1;
+  }
+
+  console.log(
+    `[generate-image-variants] ${key}: origWidth=${String(origWidth)} ` +
+      `wrote=${String(written)} skipped=${String(skipped)}`,
+  );
+}

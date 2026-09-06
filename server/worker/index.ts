@@ -53,6 +53,7 @@ if (!envResult.success) {
     const { handleGenerateExport } = await import("./jobs/generate-export.js");
     const { handlePushToGitHub } = await import("./jobs/push-to-github.js");
     const { handleTranscodeVideo } = await import("./jobs/transcode-video.js");
+    const { handleGenerateImageVariants } = await import("./jobs/generate-image-variants.js");
 
     const boss = new PgBoss({
       connectionString: env.DATABASE_URL,
@@ -74,6 +75,7 @@ if (!envResult.success) {
     await boss.createQueue("generate-export");
     await boss.createQueue("push-to-github");
     await boss.createQueue("transcode-video");
+    await boss.createQueue("generate-image-variants");
 
     // Register job handlers
     await boss.work(
@@ -125,7 +127,26 @@ if (!envResult.success) {
       },
     );
 
-    console.log("[worker] Listening for jobs: generate-export, push-to-github, transcode-video");
+    await boss.work(
+      "generate-image-variants",
+      async (jobs) => {
+        for (const job of jobs) {
+          const data = job.data as { key: string };
+          console.log(`[worker] Processing generate-image-variants job: ${data.key}`);
+          try {
+            await handleGenerateImageVariants(data.key);
+          } catch (err) {
+            console.error(`[worker] generate-image-variants job for ${data.key} failed:`, err);
+            // Rethrow so pg-boss marks the job failed and applies the retry
+            // policy — a swallowed transient error (R2 hiccup, sharp failure)
+            // would otherwise leave the image without its precomputed variants.
+            throw err;
+          }
+        }
+      },
+    );
+
+    console.log("[worker] Listening for jobs: generate-export, push-to-github, transcode-video, generate-image-variants");
 
     // Graceful shutdown — wait for in-flight jobs
     const shutdown = async (signal: string) => {

@@ -49,6 +49,7 @@ const mockUploadImage = vi.fn();
 vi.mock("@/lib/media-upload", () => ({
   uploadImage: (...args: unknown[]) => mockUploadImage(...args),
   uploadVideo: vi.fn(),
+  enqueueImageVariants: vi.fn().mockResolvedValue(undefined),
 }));
 
 // ── jsdom polyfills (verbatim from RichTextEditor.test.tsx) ───────────────────

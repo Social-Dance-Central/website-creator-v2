@@ -88,6 +88,14 @@ vi.mock("../jobs/push-to-github.js", () => ({
 vi.mock("../jobs/transcode-video.js", () => ({
   handleTranscodeVideo: handleTranscodeVideoMock,
 }));
+// generate-image-variants pulls in `sharp` (native addon) — mock it like the
+// other job modules so importing index.js stays isolated.
+const { handleGenerateImageVariantsMock } = vi.hoisted(() => ({
+  handleGenerateImageVariantsMock: vi.fn().mockResolvedValue(undefined),
+}));
+vi.mock("../jobs/generate-image-variants.js", () => ({
+  handleGenerateImageVariants: handleGenerateImageVariantsMock,
+}));
 
 // ── Env helpers ───────────────────────────────────────────────────────────────
 

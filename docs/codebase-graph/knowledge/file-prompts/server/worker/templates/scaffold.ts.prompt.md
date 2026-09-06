@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Emit all static scaffold files for the exported Vite/React site: package.json, configs, index.html, App.tsx, page templates, the static-prerender inputs (entry-server.tsx + prerender.mjs), sitemap, and robots.txt. The exported build prerenders each route's HTML into #root then hydrates on the client.",
   "confidence": "verified",
-  "reviewed_hash": "9ea13c410db6",
+  "reviewed_hash": "21785fa20223",
   "symbols": {
     "BLOG_PAGE": {
       "purpose": "src/pages/Blog.tsx template string with useEffectiveColors wiring (exported constant).",
@@ -139,7 +139,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" loc="1455" blast_radius="medium" current_hash="9ea13c410db6" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" loc="1461" blast_radius="medium" current_hash="21785fa20223" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -175,7 +175,7 @@ Emit all static scaffold files for the exported Vite/React site: package.json, c
 - [fn] toStr (line 876) — Coerces unknown to string with fallback. [verified]
 - [fn] generateCrawlerFallback (line 882) — Produces noscript HTML for crawlers with title, nav, and copyright. [verified]
 - [fn] generateIndexHtml (line 911, exported) — Generates index.html with meta tags, OG, JSON-LD, dynamic URL script, and noscript fallback. [verified]
-- [fn] generateAppTsx (line 1004, exported) — Generates App.tsx template; router-agnostic (Router supplied by the mounting entry), mounts ScrollManager, includes Blog routes only when hasBlog is true. [verified]
+- [fn] generateAppTsx (line 1010, exported) — Generates App.tsx template; router-agnostic (Router supplied by the mounting entry), mounts ScrollManager, includes Blog routes only when hasBlog is true. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
