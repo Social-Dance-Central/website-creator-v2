@@ -76,7 +76,12 @@ jobs:
   # Tests are sharded across the matrix; each shard records a coverage blob.
   # The per-shard coverage threshold is disabled (a shard only exercises a
   # subset of files) — the 85% line floor is enforced once in `coverage` below.
+  #
+  # Heavy: runs only on push (i.e. main/prod, after merge), NOT on PRs — the
+  # suite is typically run locally during development, so PR CI stays fast with
+  # just lint/typecheck/graph/build/audit.
   test:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -106,8 +111,11 @@ jobs:
           if-no-files-found: error
 
   # Merge the sharded blobs and enforce the coverage threshold (vitest.config.ts
-  # thresholds.lines: 85) once, over the full suite.
+  # thresholds.lines: 85) once, over the full suite. Gated on push like `test`
+  # above (a job that only `needs` a skipped job would otherwise be skipped, but
+  # keep it explicit).
   coverage:
+    if: github.event_name == 'push'
     needs: test
     runs-on: ubuntu-latest
     steps:
