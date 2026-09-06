@@ -924,7 +924,9 @@ export function generateIndexHtml(
 
   const jsonLdSchemas = generateJsonLdSchemas(pageData);
   const noscriptContent = generateCrawlerFallback(pageData);
-  const canonicalBase = siteConfig.canonicalUrl?.replace(/\/+$/, "").replace(/'/g, "\\'") ?? "";
+  const canonicalBase = (siteConfig.canonicalUrl ?? toStr(pageData.canonical_url))
+    .replace(/\/+$/, "")
+    .replace(/'/g, "\\'");
 
   return `<!DOCTYPE html>
 <html lang="${escapeHtml(lang)}">
@@ -970,11 +972,6 @@ export function generateIndexHtml(
     <script>
       (function() {
         var base = '${canonicalBase}';
-        try {
-          if (!base && typeof import !== 'undefined' && import.meta && import.meta.env && import.meta.env.VITE_SITE_BASE_URL) {
-            base = import.meta.env.VITE_SITE_BASE_URL.replace(/\\/+$/, '');
-          }
-        } catch(e) {}
         if (!base && typeof window !== 'undefined' && window.location && window.location.origin) {
           base = window.location.origin;
         }

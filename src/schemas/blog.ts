@@ -10,7 +10,9 @@ export const blogPostSchema = z.object({
   featured_image_alt: z.string().nullable().optional(),
   excerpt: z.string(),
   author: z.string(),
-  tags: z.array(z.string()),
+  // Nullable/optional: legacy or imported blog_posts rows may have a null or
+  // absent `tags` column. Render sites guard with `post.tags ?? []`.
+  tags: z.array(z.string()).nullish(),
   published: z.boolean(),
   published_at: z.string().nullable(),
   created_at: z.string(),

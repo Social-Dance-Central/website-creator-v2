@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/panels/SettingsPanel.tsx",
-  "purpose": "Compose the editor's Settings tab by rendering FooterInfoEditor and LanguageEditor as a thin layout wrapper.",
+  "purpose": "Compose the editor's Settings tab by rendering the footer-branding toggle and LanguageEditor as a thin layout wrapper (Footer Information moved to the Personalise tab).",
   "confidence": "verified",
-  "reviewed_hash": "fda5af69e0e0",
+  "reviewed_hash": "a6f0eb7ce4ff",
   "symbols": {
     "SettingsPanel": {
-      "purpose": "Exported panel: stacks FooterInfoEditor and LanguageEditor in a space-y-6 container; owns no local state.",
+      "purpose": "Exported panel: stacks the footer-branding (show_footer_branding) accordion and LanguageEditor in a space-y-6 container; owns no local state.",
       "confidence": "verified"
     }
   },
@@ -19,11 +19,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SettingsPanel.tsx" language="tsx" loc="58" blast_radius="medium" current_hash="fda5af69e0e0" review_status="verified">
+<file_context path="src/components/editor/panels/SettingsPanel.tsx" language="tsx" loc="55" blast_radius="medium" current_hash="a6f0eb7ce4ff" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Compose the editor's Settings tab by rendering FooterInfoEditor and LanguageEditor as a thin layout wrapper.
+Compose the editor's Settings tab by rendering the footer-branding toggle and LanguageEditor as a thin layout wrapper (Footer Information moved to the Personalise tab).
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -31,13 +31,12 @@ Compose the editor's Settings tab by rendering FooterInfoEditor and LanguageEdit
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SettingsPanel (line 25, exported) — Exported panel: stacks FooterInfoEditor and LanguageEditor in a space-y-6 container; owns no local state. [verified]
+- [fn] SettingsPanel (line 24, exported) — Exported panel: stacks the footer-branding (show_footer_branding) accordion and LanguageEditor in a space-y-6 container; owns no local state. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/editor/panels/FooterInfoEditor.tsx::FooterInfoEditor (calls, medium)
 - -> src/components/editor/panels/LanguageEditor.tsx::LanguageEditor (calls, medium)
 - -> src/components/ui/accordion.tsx::Accordion (calls, medium)
 - -> src/components/ui/accordion.tsx::AccordionContent (calls, medium)
@@ -45,7 +44,6 @@ Compose the editor's Settings tab by rendering FooterInfoEditor and LanguageEdit
 - -> src/components/ui/accordion.tsx::AccordionTrigger (calls, medium)
 - -> src/components/ui/label.tsx::Label (calls, medium)
 - -> src/components/ui/switch.tsx::Switch (calls, medium)
-- -> src/components/editor/panels/FooterInfoEditor.tsx (imports, medium)
 - -> src/components/editor/panels/LanguageEditor.tsx (imports, medium)
 - -> src/components/ui/accordion.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
@@ -70,14 +68,14 @@ Compose the editor's Settings tab by rendering FooterInfoEditor and LanguageEdit
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Pure layout wrapper: owns no local state and no direct page-field writes. All state and mutations are delegated entirely to FooterInfoEditor and LanguageEditor.
-- Both child editors receive the same `(page, updatePage)` prop pair — any change to this prop contract requires updating both children simultaneously.
+- Thin layout wrapper: owns no local state; the only direct page-field write is the `show_footer_branding` Switch. Footer Information now lives in the Personalise tab (EditorSidebar); do not re-add FooterInfoEditor here.
+- LanguageEditor receives the `(page, updatePage)` prop pair — any change to this prop contract requires updating it and the branding Switch's updatePage call together.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- No significant danger zones — this is a thin composition layer. Risk is in the children (FooterInfoEditor, LanguageEditor), not here.
+- No significant danger zones — this is a thin composition layer. Risk is in the child (LanguageEditor) and the shared footer_branding flag, not here.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

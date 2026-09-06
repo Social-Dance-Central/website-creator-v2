@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/BlogPostEditor.tsx",
   "purpose": "Renders the create/edit form for a single blog post with rich-text content, SEO fields, and image upload, saving via Supabase on submit.",
   "confidence": "verified",
-  "reviewed_hash": "ef64cb8cfdc2",
+  "reviewed_hash": "c4f261abe030",
   "symbols": {
     "BlogPostEditor": {
       "purpose": "Form component for creating or editing a blog post; calls saveBlogPost and notifies parent via onSaved callback.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/BlogPostEditor.tsx" language="tsx" loc="280" blast_radius="medium" current_hash="ef64cb8cfdc2" review_status="verified">
+<file_context path="src/components/editor/panels/BlogPostEditor.tsx" language="tsx" loc="280" blast_radius="medium" current_hash="c4f261abe030" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

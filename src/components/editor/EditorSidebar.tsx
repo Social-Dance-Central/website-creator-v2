@@ -1,7 +1,9 @@
 /**
  * @file EditorSidebar.tsx
- * @description Editor sidebar with 6 tabs. Blog, Settings, Advanced panels implemented
- * in Phase 8. Content, Sections, Design tabs remain as placeholders for their agent.
+ * @description Editor sidebar tabs. The "Personalise" tab groups the page-level
+ * branding controls (Hero, Call to Action, Social Links, Footer Links, Footer
+ * Information); other tabs cover Pages, Sections, Blog, Design, Analytics,
+ * Settings, and an admin-only Advanced panel.
  */
 
 import { useRef, useEffect } from "react";
@@ -22,13 +24,14 @@ import { ContentPanel } from "./panels/ContentPanel";
 import { CTAPanel } from "./panels/CTAPanel";
 import { SocialLinksEditor } from "./panels/SocialLinksEditor";
 import { FooterLinksEditor } from "./panels/FooterLinksEditor";
+import { FooterInfoEditor } from "./panels/FooterInfoEditor";
 import { SectionsPanel } from "./panels/SectionsPanel";
 import { PagesPanel } from "./panels/PagesPanel";
 import { DesignPanel } from "./panels/DesignPanel";
 import { SEOPanel } from "./panels/SEOPanel";
 import { PanelErrorBoundary } from "./PanelErrorBoundary";
 import { PanelDivisionHeading } from "./shared/PanelSection";
-import { LayoutTemplate, MousePointerClick, Share2, Link2, Palette } from "lucide-react";
+import { LayoutTemplate, MousePointerClick, Share2, PanelBottom, Palette } from "lucide-react";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -43,11 +46,11 @@ interface EditorSidebarProps {
 }
 
 const TABS = [
-  { value: "content", label: "Content" },
+  { value: "content", label: "Personalise" },
   { value: "pages", label: "Pages" },
   { value: "sections", label: "Sections" },
   { value: "blog", label: "Blog" },
-  { value: "design", label: "Design" },
+  { value: "design", label: "Branding" },
   { value: "analytics", label: "Analytics" },
   { value: "settings", label: "Settings" },
 ] as const;
@@ -157,7 +160,7 @@ export function EditorSidebar({
                 <div className="space-y-6">
                   <LanguageSelectorInline page={page} storeApi={storeApi} />
                   <div className="space-y-3">
-                    <PanelDivisionHeading icon={LayoutTemplate} title="Hero Section" />
+                    <PanelDivisionHeading icon={LayoutTemplate} title="Main Hero Section" />
                     <Card size="sm" className="px-3">
                       <ContentPanel page={page} storeApi={storeApi} />
                     </Card>
@@ -172,13 +175,14 @@ export function EditorSidebar({
                     <PanelDivisionHeading icon={Share2} title="Social Links" />
                     <SocialLinksEditor page={page} storeApi={storeApi} />
                   </div>
-                  <div className="space-y-3">
-                    <PanelDivisionHeading icon={Link2} title="Footer Links" />
+                  <div className="space-y-4">
+                    <PanelDivisionHeading icon={PanelBottom} title="Footer" />
                     <FooterLinksEditor page={page} storeApi={storeApi} />
+                    <FooterInfoEditor page={page} updatePage={updatePage} />
                   </div>
                 </div>
               ) : (
-                <PlaceholderPanel name="Content" />
+                <PlaceholderPanel name="Personalise" />
               )}
             </PanelErrorBoundary>
           </TabsContent>
@@ -213,13 +217,13 @@ export function EditorSidebar({
             <PanelErrorBoundary>
               {page ? (
                 <div className="space-y-3">
-                  <PanelDivisionHeading icon={Palette} title="Design" />
+                  <PanelDivisionHeading icon={Palette} title="Branding" />
                   <Card size="sm" className="px-3">
                     <DesignPanel page={page} storeApi={storeApi} />
                   </Card>
                 </div>
               ) : (
-                <PlaceholderPanel name="Design" />
+                <PlaceholderPanel name="Branding" />
               )}
             </PanelErrorBoundary>
           </TabsContent>

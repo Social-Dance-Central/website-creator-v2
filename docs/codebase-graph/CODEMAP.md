@@ -243,17 +243,17 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/templates/
 
-- scaffold.ts — 1461 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, SERVER_JS, MAIN_TSX, +12 more
+- scaffold.ts — 1458 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, SERVER_JS, MAIN_TSX, +12 more
 
 ### server/worker/templates/__tests__/
 
 - export-route-parity.test.ts 🧪 — 74 LOC — (no exports)
-- scaffold.test.ts 🧪 — 664 LOC — (no exports)
+- scaffold.test.ts 🧪 — 698 LOC — (no exports)
 
 ### src/
 
 - App.tsx — 45 LOC — App
-- main.tsx — 14 LOC — (no exports)
+- main.tsx — 16 LOC — (no exports)
 
 ### src/components/editor/
 
@@ -261,7 +261,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BackupIndicator.tsx — 68 LOC — BackupIndicator
 - BackupRecoveryDialog.tsx — 122 LOC — BackupRecoveryDialog
 - EditorLayout.tsx — 441 LOC — EditorLayout
-- EditorSidebar.tsx — 260 LOC — EditorSidebar
+- EditorSidebar.tsx — 264 LOC — EditorSidebar
 - EditorStatusBar.tsx — 65 LOC — EditorStatusBar
 - EditorToolbar.tsx — 283 LOC — EditorToolbar
 - LivePreview.tsx — 271 LOC — LivePreview
@@ -276,7 +276,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BackupIndicator.test.tsx 🧪 — 62 LOC — (no exports)
 - BackupRecoveryDialog.test.tsx 🧪 — 163 LOC — (no exports)
 - EditorLayout.test.tsx 🧪 — 329 LOC — (no exports)
-- EditorSidebar.test.tsx 🧪 — 223 LOC — (no exports)
+- EditorSidebar.test.tsx 🧪 — 232 LOC — (no exports)
 - EditorStatusBar.test.tsx 🧪 — 89 LOC — (no exports)
 - EditorToolbar.test.tsx 🧪 — 235 LOC — (no exports)
 - LivePreview.test.tsx 🧪 — 234 LOC — (no exports)
@@ -298,7 +298,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - CTAPanel.tsx — 467 LOC — CTAPanel
 - DesignPanel.tsx — 118 LOC — DesignPanel
 - EffectsEditor.tsx — 123 LOC — EffectsEditor
-- FooterInfoEditor.tsx — 100 LOC — FooterInfoEditor
+- FooterInfoEditor.tsx — 98 LOC — FooterInfoEditor
 - FooterLinksEditor.tsx — 196 LOC — FooterLinksEditor
 - LanguageEditor.tsx — 218 LOC — LanguageEditor
 - LanguageSelectorInline.tsx — 105 LOC — LanguageSelectorInline
@@ -309,7 +309,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
 - sectionVisual.ts — 39 LOC — getSectionCategory, TileStyle, getCategoryTileStyle
 - SEOPanel.tsx — 302 LOC — SEOPanel
-- SettingsPanel.tsx — 58 LOC — SettingsPanel
+- SettingsPanel.tsx — 55 LOC — SettingsPanel
 - SocialLinksEditor.tsx — 124 LOC — SocialLinksEditor
 - ThemesEditor.tsx — 347 LOC — ThemesEditor
 - TypographyEditor.tsx — 145 LOC — TypographyEditor
@@ -491,7 +491,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/public/blog/__tests__/
 
-- BlogPostCard.test.tsx 🧪 — 242 LOC — (no exports)
+- BlogPostCard.test.tsx 🧪 — 255 LOC — (no exports)
 
 ### src/components/public/hero/
 
@@ -851,7 +851,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/schemas/
 
-- blog.ts — 22 LOC — blogPostSchema
+- blog.ts — 24 LOC — blogPostSchema
 - button.ts — 233 LOC — buttonStyleSchema, buttonActionTypeSchema, buttonAnimateSchema, ButtonStyle, ButtonActionType, ButtonAnimate, buttonConfigSchema, ButtonConfig, normalizeButtonStyle, normalizeActionType, +12 more
 - common.ts — 112 LOC — socialLinkSchema, footerLinkSchema, galleryImageSchema, downloadFileSchema, formFieldSchema, spamProtectionSchema, highlightItemSchema, faqItemSchema, attributeItemSchema, linkItemSchema, +5 more
 - index.ts — 7 LOC — * from ./common, * from ./section-content, * from ./section, * from ./page, * from ./blog, * from ./translation

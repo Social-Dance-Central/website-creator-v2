@@ -38,9 +38,9 @@ function renderEditor(page: Page = makePage(), updatePage = vi.fn()) {
 
 describe("ThemesEditor", () => {
   describe("headings", () => {
-    it("renders Theme Presets heading", () => {
+    it("renders Color Presets heading", () => {
       renderEditor();
-      expect(screen.getByText("Theme Presets")).toBeInTheDocument();
+      expect(screen.getByText("Color Presets")).toBeInTheDocument();
     });
 
     it("renders the description text", () => {

@@ -184,6 +184,40 @@ describe("SITE_CONFIG", () => {
   });
 });
 
+describe("generateIndexHtml — dynamic URL resolution script", () => {
+  it("never emits import.meta (parse-fatal in a classic <script>)", () => {
+    const html = generateIndexHtml({ title: "T", canonical_url: "https://example.com" }, {});
+    expect(html).not.toContain("import.meta");
+  });
+
+  it("inlines the generate-time base from pageData.canonical_url when siteConfig is absent", () => {
+    // The real export path (generate-export.ts) calls this without a siteConfig.
+    const html = generateIndexHtml({ title: "T", canonical_url: "https://example.com/" }, {});
+    // Trailing slash stripped, injected into the classic script.
+    expect(html).toContain("var base = 'https://example.com';");
+  });
+
+  it("prefers siteConfig.canonicalUrl over pageData.canonical_url", () => {
+    const html = generateIndexHtml(
+      { title: "T", canonical_url: "https://from-page.com" },
+      { canonicalUrl: "https://from-config.com" },
+    );
+    expect(html).toContain("var base = 'https://from-config.com';");
+  });
+
+  it("emits an empty base (window.location.origin fallback) when no canonical is available", () => {
+    const html = generateIndexHtml({ title: "T" }, {});
+    expect(html).toContain("var base = '';");
+    expect(html).toContain("window.location.origin");
+  });
+
+  it("keeps the per-route pathname logic and data-dynamic-url stamping", () => {
+    const html = generateIndexHtml({ title: "T", canonical_url: "https://example.com" }, {});
+    expect(html).toContain("window.location.pathname");
+    expect(html).toContain('[data-dynamic-url="true"]');
+  });
+});
+
 describe("Static page templates", () => {
   it("INDEX_PAGE imports PublicLanding", () => {
     expect(INDEX_PAGE).toContain("PublicLanding");

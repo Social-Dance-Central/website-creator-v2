@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Emit all static scaffold files for the exported Vite/React site: package.json, configs, index.html, App.tsx, page templates, the static-prerender inputs (entry-server.tsx + prerender.mjs), sitemap, and robots.txt. The exported build prerenders each route's HTML into #root then hydrates on the client.",
   "confidence": "verified",
-  "reviewed_hash": "21785fa20223",
+  "reviewed_hash": "51aa80c6e9bb",
   "symbols": {
     "BLOG_PAGE": {
       "purpose": "src/pages/Blog.tsx template string with useEffectiveColors wiring (exported constant).",
@@ -139,7 +139,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" loc="1461" blast_radius="medium" current_hash="21785fa20223" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" loc="1458" blast_radius="medium" current_hash="51aa80c6e9bb" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -175,7 +175,7 @@ Emit all static scaffold files for the exported Vite/React site: package.json, c
 - [fn] toStr (line 876) — Coerces unknown to string with fallback. [verified]
 - [fn] generateCrawlerFallback (line 882) — Produces noscript HTML for crawlers with title, nav, and copyright. [verified]
 - [fn] generateIndexHtml (line 911, exported) — Generates index.html with meta tags, OG, JSON-LD, dynamic URL script, and noscript fallback. [verified]
-- [fn] generateAppTsx (line 1010, exported) — Generates App.tsx template; router-agnostic (Router supplied by the mounting entry), mounts ScrollManager, includes Blog routes only when hasBlog is true. [verified]
+- [fn] generateAppTsx (line 1007, exported) — Generates App.tsx template; router-agnostic (Router supplied by the mounting entry), mounts ScrollManager, includes Blog routes only when hasBlog is true. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -214,7 +214,7 @@ Emit all static scaffold files for the exported Vite/React site: package.json, c
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Lines 14-56 (EDITOR_ONLY_DEPENDENCIES / EXPORT_DEV_DEPENDENCIES): Adding a new runtime dep to the main package.json without adding it to EDITOR_ONLY_DEPENDENCIES will silently leak it into the exported bundle.
-- Lines 630-715 (generateIndexHtml): The inline `<script>` block embeds canonicalBase via string interpolation with a single-quote escape — any canonical URL containing a single quote would break the JS. The escapeHtml helper is NOT applied here; only `replace(/\\/+$/, "").replace(/'/g, "\\'")` is used (line 646).
+- generateIndexHtml dynamic-URL `<script>`: this is a CLASSIC (non-module) inline script, so it MUST NOT reference `import.meta` (or any module-only syntax) — that is a parse-time SyntaxError that discards the entire IIFE, leaving `<link rel=canonical>`/`og:url` empty on every published + prerendered page. The base is resolved at generate time: `canonicalBase = (siteConfig.canonicalUrl ?? toStr(pageData.canonical_url))` (the export job `generate-export.ts` does NOT pass siteConfig, so the `pageData.canonical_url` fallback is what actually populates it), with a runtime `window.location.origin` fallback when base is empty. It embeds canonicalBase via string interpolation with a single-quote escape — a canonical URL containing a single quote would break the JS. escapeHtml is NOT applied here; only `replace(/\/+$/, "").replace(/'/g, "\\'")` is used.
 - generatePosthogSnippet: injects PostHog into the exported `<head>`. The API key and host
   are embedded inside an inline JS single-quote string, so they MUST be sanitized —
   `sanitizePosthogKey` strips to `[A-Za-z0-9_]` and `sanitizePosthogHost` accepts only a
