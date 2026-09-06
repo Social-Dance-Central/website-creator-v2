@@ -545,9 +545,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - CountdownSection.tsx — 304 LOC — CountdownSection
 - DetailsSection.tsx — 117 LOC — DetailsSection
 - DownloadsSection.tsx — 102 LOC — DownloadsSection
-- EnhancedGallerySection.tsx — 499 LOC — EnhancedGallerySection
+- EnhancedGallerySection.tsx — 496 LOC — EnhancedGallerySection
 - FormSection.tsx — 486 LOC — FormSection
-- GallerySection.tsx — 226 LOC — GallerySection
+- GallerySection.tsx — 222 LOC — GallerySection
 - HeroBlockSection.tsx — 123 LOC — HeroBlockSection
 - HighlightsSection.tsx — 123 LOC — HighlightsSection
 - HtmlBlockSection.tsx — 57 LOC — HtmlBlockSection
@@ -575,7 +575,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - EnhancedGallerySection.branches.test.tsx 🧪 — 459 LOC — (no exports)
 - EnhancedGallerySection.extra.test.tsx 🧪 — 250 LOC — (no exports)
 - EnhancedGallerySection.progressive.test.tsx 🧪 — 79 LOC — (no exports)
-- EnhancedGallerySection.test.tsx 🧪 — 164 LOC — (no exports)
+- EnhancedGallerySection.test.tsx 🧪 — 202 LOC — (no exports)
 - FormSection.a11y.test.tsx 🧪 — 73 LOC — (no exports)
 - FormSection.behavior.test.tsx 🧪 — 273 LOC — (no exports)
 - FormSection.coverage.test.tsx 🧪 — 122 LOC — (no exports)

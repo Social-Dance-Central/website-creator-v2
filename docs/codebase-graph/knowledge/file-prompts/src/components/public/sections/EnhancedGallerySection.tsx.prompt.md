@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/EnhancedGallerySection.tsx",
   "purpose": "Render a feature-rich image gallery supporting strip, masonry, grid, and justified layouts with lightbox, hover effects, captions, glow/border styling, and touch swipe.",
   "confidence": "verified",
-  "reviewed_hash": "ef8e7b5c4913",
+  "reviewed_hash": "522ccae6133c",
   "symbols": {
     "EnhancedGallerySection": {
       "purpose": "Public section renderer; consumes images, layout, columns, gap, hoverEffect, overlayText, borderEnabled, borderColor, glowEnabled, glowColor, roundness, showCaptions, imageFit, cardColumns.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/EnhancedGallerySection.tsx" language="tsx" loc="499" blast_radius="medium" current_hash="ef8e7b5c4913" review_status="verified">
+<file_context path="src/components/public/sections/EnhancedGallerySection.tsx" language="tsx" loc="496" blast_radius="medium" current_hash="522ccae6133c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -53,6 +53,7 @@ Render a feature-rich image gallery supporting strip, masonry, grid, and justifi
 - -> src/lib/public/decode-entities.ts::decodeEntities (calls, medium)
 - -> src/lib/public/image-cdn.ts::cdnImage (calls, medium)
 - -> src/lib/public/image-cdn.ts::cdnImageSrcSet (calls, medium)
+- -> src/lib/public/image-cdn.ts::handleImgVariantError (calls, medium)
 - -> src/components/public/PreviewDocumentContext.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/hooks/public/use-progressive-list.ts (imports, medium)
@@ -79,7 +80,7 @@ Render a feature-rich image gallery supporting strip, masonry, grid, and justifi
 <!-- SEMANTIC:BEGIN invariants -->
 Consumes content fields: `images` (GalleryImage[] or string[]), `layout` ("strip"|"masonry"|"grid"|"justified", default "strip"), `columns` (2-5, default 3), `gap` ("tight"|"normal"|"wide"), `hoverEffect` ("zoom"|"lift"|"overlay"|"glow"), `overlayText` (bool), `borderEnabled`/`borderColor`, `glowEnabled`/`glowColor`, `roundness` ("none"|"sm"|"md"|"lg"|"full"), `showCaptions` (bool), `imageFit` ("cover"|other), `cardColumns` (number|undefined). Lightbox portaled via `createPortal` into `usePreviewDocument().body` — keyboard (Esc/←/→) and scroll-lock bound to preview iframe `defaultView`. No paired editor recorded in CODEMAP matrix.
 
-INVARIANT — grid/strip vs lightbox image source: the display `<img>` in `renderImage` (grid/masonry/justified) and `renderStrip` uses `cdnImage`/`cdnImageSrcSet` (`src/lib/public/image-cdn.ts`) for a small Cloudflare-resized variant, but the lightbox `<img>` MUST keep the original `currentImage.url` so enlarging + right-click "Save image as" yield the full-resolution original. Do not route the lightbox src (or `preloadImage`) through `cdnImage`. Grid `width` 600 / strip `width` 360 match their render sizes; `onError` falls back to the original URL so images never break when CF Image Resizing is disabled. Display `<img>` (renderImage + strip) set `draggable={false}` + `onContextMenu` preventDefault to block casual right-click/drag saving of the small AVIF thumbnail — the lightbox `<img>` must stay unguarded so users can right-click → Save the full-resolution original.
+INVARIANT — grid/strip vs lightbox image source: the display `<img>` in `renderImage` (grid/masonry/justified) and `renderStrip` uses `cdnImage`/`cdnImageSrcSet` (`src/lib/public/image-cdn.ts`) for a small Cloudflare-resized variant, but the lightbox `<img>` MUST keep the original `currentImage.url` so enlarging + right-click "Save image as" yield the full-resolution original. Do not route the lightbox src (or `preloadImage`) through `cdnImage`. Grid `width` 600 / strip `width` 360 match their render sizes; `onError` uses the shared `handleImgVariantError(image.url)` (from `image-cdn.ts`), which — only when a precomputed variant 404s — swaps once to the Cloudflare runtime transform of the original (guarded by `data-fell-back`, no reload loop), so a missing/not-yet-generated variant never leaves a thumbnail blank. The happy path (variant present) never fires `onError`, so Cloudflare (billed) is a fallback only, never the default. Do NOT reintroduce a homegrown `onError` that swaps to the full-resolution `image.url`. Display `<img>` (renderImage + strip) set `draggable={false}` + `onContextMenu` preventDefault to block casual right-click/drag saving of the small AVIF thumbnail — the lightbox `<img>` must stay unguarded so users can right-click → Save the full-resolution original.
 
 INVARIANT — layout-space reservation: in non-cover mode `renderImage` is `w-full h-auto`, so it MUST carry an inline `aspectRatio` (from the image's known `width`/`height`, else `1 / 1`) — without it images collapse to ~0px before load, all land in the lazy viewport window, and every request fires at once. Cover mode already reserves space via the `aspect-square` container. All display `<img>` set `decoding="async"`.
 
