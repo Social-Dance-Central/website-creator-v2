@@ -200,21 +200,21 @@ function SectionRow({ section, storeApi, isChild, onSelect }: SectionRowProps) {
       onClick={() => { onSelect(section.id); }}
       className={cn(
         "group flex items-center gap-2 rounded-lg border px-1.5 py-1.5 cursor-pointer transition-colors",
-        "border-transparent hover:bg-accent/60",
+        "border-transparent hover:bg-chrome-surface-3",
         !section.show && "opacity-60",
-        isDragging && "bg-muted",
+        isDragging && "bg-chrome-surface-3",
       )}
     >
       <span
         {...attributes}
         {...listeners}
         onClick={(e) => { e.stopPropagation(); }}
-        className="shrink-0 cursor-grab active:cursor-grabbing touch-none text-muted-foreground/60 hover:text-muted-foreground"
-        title="Drag to reorder"
+        className="shrink-0 cursor-grab touch-none text-chrome-ink-3 opacity-0 transition-opacity group-hover:opacity-100 hover:text-chrome-ink-2 active:cursor-grabbing"
+        aria-label="Drag to reorder"
       >
         <GripVertical className="h-4 w-4" />
       </span>
-      {isChild && <CornerDownRight className="h-3.5 w-3.5 shrink-0 text-primary/60" />}
+      {isChild && <CornerDownRight className="h-3.5 w-3.5 shrink-0 text-chrome-accent/70" />}
       <SectionTile type={section.type} />
       <div className="flex-1 min-w-0">
         <div className={cn("text-[13px] font-semibold truncate", !section.show && "text-muted-foreground")}>
@@ -225,6 +225,11 @@ function SectionRow({ section, storeApi, isChild, onSelect }: SectionRowProps) {
       {isHiddenOnPage && (
         <span className="shrink-0 rounded-full border border-amber-300 bg-amber-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-700">
           Hidden URL
+        </span>
+      )}
+      {!section.show && (
+        <span className="shrink-0 rounded-md bg-chrome-surface-3 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-chrome-ink-2">
+          Off
         </span>
       )}
       <Switch
