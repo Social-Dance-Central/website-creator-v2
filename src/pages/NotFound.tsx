@@ -17,6 +17,8 @@ const NotFound = () => {
         <img
           src="/branding/sdc-symbol.png"
           alt="SDC"
+          width={238}
+          height={256}
           className="h-16 w-16 mx-auto mb-8 animate-sdc-pulse"
         />
 

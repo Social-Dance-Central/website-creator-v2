@@ -269,7 +269,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - EditorLayout.tsx — 442 LOC — EditorLayout
 - EditorSidebar.tsx — 270 LOC — EditorSidebar
 - EditorStatusBar.tsx — 66 LOC — EditorStatusBar
-- EditorToolbar.tsx — 302 LOC — EditorToolbar
+- EditorToolbar.tsx — 304 LOC — EditorToolbar
 - LivePreview.tsx — 271 LOC — LivePreview
 - pageRole.ts — 30 LOC — getRoleBadge
 - PageSelector.tsx — 159 LOC — PageSelector
@@ -457,7 +457,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - FallbackVideo.tsx — 96 LOC — FallbackVideo
 - FloatingCTA.tsx — 143 LOC — FloatingCTA
 - FloatingLanguageSwitcher.tsx — 143 LOC — FloatingLanguageSwitcher
-- FooterSection.tsx — 249 LOC — FooterSection
+- FooterSection.tsx — 251 LOC — FooterSection
 - PageTransition.tsx — 70 LOC — PageTransition
 - PreviewDocumentContext.tsx — 28 LOC — PreviewDocumentProvider, usePreviewDocument
 - PreviewNavContext.tsx — 26 LOC — PreviewNavigate, PreviewNavProvider, usePreviewNav
@@ -512,12 +512,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - HeroInfoLine.tsx — 61 LOC — HeroInfoLine
 - HeroMediaCard.tsx — 58 LOC — HeroMediaCard
 - HeroScrollIndicator.tsx — 48 LOC — HeroScrollIndicator
-- HeroSection.tsx — 420 LOC — HeroTitleTag, HeroSection
+- HeroSection.tsx — 423 LOC — HeroTitleTag, HeroSection
 - HeroShadowDivider.tsx — 33 LOC — HeroShadowDivider
 - HeroTextContent.tsx — 107 LOC — HeroTextContent
 
 ### src/components/public/hero/__tests__/
 
+- hero-logo.test.tsx 🧪 — 68 LOC — (no exports)
 - hero-text-colors.test.tsx 🧪 — 144 LOC — (no exports)
 
 ### src/components/public/hero/layouts/
@@ -837,8 +838,8 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BlogPost.tsx — 253 LOC — BlogPost
 - DevEditorPreview.tsx — 155 LOC — DevEditorPreview
 - Edit.tsx — 165 LOC — Edit
-- Index.tsx — 140 LOC — Index
-- NotFound.tsx — 44 LOC — NotFound
+- Index.tsx — 144 LOC — Index
+- NotFound.tsx — 46 LOC — NotFound
 - PagePreview.tsx — 77 LOC — PagePreview
 - SectionPage.tsx — 576 LOC — SectionPage
 - SignIn.tsx — 203 LOC — SignIn

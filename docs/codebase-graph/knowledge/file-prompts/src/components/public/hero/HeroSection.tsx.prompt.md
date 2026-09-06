@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/HeroSection.tsx",
   "purpose": "Orchestrates the full hero section by resolving colors, CTAs, and visibility flags, then dispatching to the correct layout component based on page.hero_layout.",
   "confidence": "verified",
-  "reviewed_hash": "cd75d3b96374",
+  "reviewed_hash": "7f917388bea5",
   "symbols": {
     "getHeightClass": {
       "purpose": "Maps hero_height string to a Tailwind min-h class; falls back to min-h-screen.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroSection.tsx" language="tsx" loc="420" blast_radius="medium" current_hash="cd75d3b96374" review_status="verified">
+<file_context path="src/components/public/hero/HeroSection.tsx" language="tsx" loc="423" blast_radius="medium" current_hash="7f917388bea5" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -40,8 +40,8 @@ HeroSection is reused in two contexts: (1) as the page-level hero rendered by Pu
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getHeightClass (line 48) — Maps hero_height string to a Tailwind min-h class; falls back to min-h-screen. [verified]
-- [fn] HeroSection (line 57, exported) — Root hero component: resolves styles/CTAs, pre-builds shared sub-nodes, then switches to the correct layout (centered/split/right/stacked/left/minimal). [verified]
+- [fn] getHeightClass (line 49) — Maps hero_height string to a Tailwind min-h class; falls back to min-h-screen. [verified]
+- [fn] HeroSection (line 58, exported) — Root hero component: resolves styles/CTAs, pre-builds shared sub-nodes, then switches to the correct layout (centered/split/right/stacked/left/minimal). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -63,6 +63,8 @@ HeroSection is reused in two contexts: (1) as the page-level hero rendered by Pu
 - -> src/hooks/public/use-public-styles.ts::usePublicStyles (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/lib/public/cta-link.ts::useCtaAnchorProps (calls, medium)
+- -> src/lib/public/image-cdn.ts::cdnImage (calls, medium)
+- -> src/lib/public/image-cdn.ts::handleImgVariantError (calls, medium)
 - -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
 - -> src/components/public/hero/hero-scroll-icons.ts (imports, medium)
 - -> src/components/public/hero/HeroBackground.tsx (imports, medium)
@@ -81,6 +83,7 @@ HeroSection is reused in two contexts: (1) as the page-level hero rendered by Pu
 - -> src/hooks/public/use-public-styles.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
 - -> src/lib/public/cta-link.ts (imports, medium)
+- -> src/lib/public/image-cdn.ts (imports, medium)
 - -> src/lib/public/rich-text.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -128,6 +131,7 @@ HeroSection is reused in two contexts: (1) as the page-level hero rendered by Pu
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/hero/__tests__/hero-logo.test.tsx
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

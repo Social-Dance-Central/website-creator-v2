@@ -236,6 +236,8 @@ export function FooterSection({
               <img
                 src="/branding/sdc-symbol.png"
                 alt="Social Dance Central"
+                width={238}
+                height={256}
                 className="h-5 w-5 opacity-60"
               />
               <span>Powered by Social Dance Central</span>
