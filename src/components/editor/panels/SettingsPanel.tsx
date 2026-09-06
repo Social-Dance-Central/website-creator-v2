@@ -1,7 +1,7 @@
 /**
  * @file SettingsPanel.tsx
- * @description Settings tab — footer information, footer branding, language
- * management and switcher appearance.
+ * @description Settings tab — footer branding, language management and switcher
+ * appearance. (Footer information now lives in the Personalise tab.)
  */
 
 import {
@@ -13,7 +13,6 @@ import {
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { BadgeCheck } from "lucide-react";
-import { FooterInfoEditor } from "./FooterInfoEditor";
 import { LanguageEditor } from "./LanguageEditor";
 import type { Page } from "@/types";
 
@@ -25,8 +24,6 @@ interface SettingsPanelProps {
 export function SettingsPanel({ page, updatePage }: SettingsPanelProps) {
   return (
     <div className="space-y-6">
-      <FooterInfoEditor page={page} updatePage={updatePage} />
-
       <Accordion multiple className="space-y-2">
         <AccordionItem value="branding" className="border rounded-lg px-3">
           <AccordionTrigger className="text-sm font-medium py-3 hover:no-underline">

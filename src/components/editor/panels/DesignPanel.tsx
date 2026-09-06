@@ -45,7 +45,7 @@ export function DesignPanel({ page, storeApi }: DesignPanelProps) {
         <AccordionTrigger className="text-sm font-medium">
           <span className="flex items-center gap-2">
             <Paintbrush className="h-4 w-4" />
-            Themes
+            Color Presets
           </span>
         </AccordionTrigger>
         <AccordionContent>

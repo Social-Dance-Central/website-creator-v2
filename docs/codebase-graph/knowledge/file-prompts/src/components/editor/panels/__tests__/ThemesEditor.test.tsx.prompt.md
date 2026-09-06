@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/__tests__/ThemesEditor.test.tsx",
   "purpose": "Verify ThemesEditor preset cards apply theme colors via updatePage, plus reset button and active ring indicator.",
   "confidence": "verified",
-  "reviewed_hash": "2a2cba73c1b2",
+  "reviewed_hash": "da50006209a0",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/ThemesEditor.test.tsx" language="tsx" loc="156" blast_radius="low" current_hash="2a2cba73c1b2" review_status="verified" template="light">
+<file_context path="src/components/editor/panels/__tests__/ThemesEditor.test.tsx" language="tsx" loc="156" blast_radius="low" current_hash="da50006209a0" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

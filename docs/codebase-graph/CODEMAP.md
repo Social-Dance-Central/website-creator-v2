@@ -255,7 +255,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BackupIndicator.tsx — 68 LOC — BackupIndicator
 - BackupRecoveryDialog.tsx — 122 LOC — BackupRecoveryDialog
 - EditorLayout.tsx — 441 LOC — EditorLayout
-- EditorSidebar.tsx — 260 LOC — EditorSidebar
+- EditorSidebar.tsx — 264 LOC — EditorSidebar
 - EditorStatusBar.tsx — 65 LOC — EditorStatusBar
 - EditorToolbar.tsx — 283 LOC — EditorToolbar
 - LivePreview.tsx — 271 LOC — LivePreview
@@ -270,7 +270,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BackupIndicator.test.tsx 🧪 — 62 LOC — (no exports)
 - BackupRecoveryDialog.test.tsx 🧪 — 163 LOC — (no exports)
 - EditorLayout.test.tsx 🧪 — 329 LOC — (no exports)
-- EditorSidebar.test.tsx 🧪 — 223 LOC — (no exports)
+- EditorSidebar.test.tsx 🧪 — 232 LOC — (no exports)
 - EditorStatusBar.test.tsx 🧪 — 89 LOC — (no exports)
 - EditorToolbar.test.tsx 🧪 — 235 LOC — (no exports)
 - LivePreview.test.tsx 🧪 — 234 LOC — (no exports)
@@ -292,7 +292,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - CTAPanel.tsx — 467 LOC — CTAPanel
 - DesignPanel.tsx — 118 LOC — DesignPanel
 - EffectsEditor.tsx — 123 LOC — EffectsEditor
-- FooterInfoEditor.tsx — 100 LOC — FooterInfoEditor
+- FooterInfoEditor.tsx — 98 LOC — FooterInfoEditor
 - FooterLinksEditor.tsx — 196 LOC — FooterLinksEditor
 - LanguageEditor.tsx — 218 LOC — LanguageEditor
 - LanguageSelectorInline.tsx — 105 LOC — LanguageSelectorInline
@@ -303,7 +303,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
 - sectionVisual.ts — 39 LOC — getSectionCategory, TileStyle, getCategoryTileStyle
 - SEOPanel.tsx — 302 LOC — SEOPanel
-- SettingsPanel.tsx — 58 LOC — SettingsPanel
+- SettingsPanel.tsx — 55 LOC — SettingsPanel
 - SocialLinksEditor.tsx — 124 LOC — SocialLinksEditor
 - ThemesEditor.tsx — 347 LOC — ThemesEditor
 - TypographyEditor.tsx — 145 LOC — TypographyEditor

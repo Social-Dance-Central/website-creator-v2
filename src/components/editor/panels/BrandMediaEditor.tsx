@@ -1,7 +1,7 @@
 /**
  * @file BrandMediaEditor.tsx
  * @description "Brand" editor for the Design tab — logo upload and logo alt
- * text. Hero background media now lives in the Content tab's "Hero Media"
+ * text. Hero background media now lives in the Personalise tab's "Hero Media"
  * section. Fields bind to the same page properties used elsewhere in the editor.
  */
 

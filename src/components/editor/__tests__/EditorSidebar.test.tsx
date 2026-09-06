@@ -44,6 +44,10 @@ vi.mock("../panels/FooterLinksEditor", () => ({
   FooterLinksEditor: () => <div data-testid="footer-links-editor" />,
 }));
 
+vi.mock("../panels/FooterInfoEditor", () => ({
+  FooterInfoEditor: () => <div data-testid="footer-info-editor" />,
+}));
+
 vi.mock("../panels/SectionsPanel", () => ({
   SectionsPanel: () => <div data-testid="sections-panel" />,
 }));
@@ -99,9 +103,14 @@ describe("EditorSidebar", () => {
   });
 
   describe("tab list", () => {
-    it("renders Content tab", () => {
+    it("renders Personalise tab", () => {
       renderSidebar();
-      expect(screen.getByRole("tab", { name: "Content" })).toBeInTheDocument();
+      expect(screen.getByRole("tab", { name: "Personalise" })).toBeInTheDocument();
+    });
+
+    it("renders Footer Information inside the Personalise tab", () => {
+      renderSidebar();
+      expect(screen.getByTestId("footer-info-editor")).toBeInTheDocument();
     });
 
     it("renders Sections tab", () => {
@@ -114,9 +123,9 @@ describe("EditorSidebar", () => {
       expect(screen.getByRole("tab", { name: "Blog" })).toBeInTheDocument();
     });
 
-    it("renders Design tab", () => {
+    it("renders Branding tab", () => {
       renderSidebar();
-      expect(screen.getByRole("tab", { name: "Design" })).toBeInTheDocument();
+      expect(screen.getByRole("tab", { name: "Branding" })).toBeInTheDocument();
     });
 
     it("renders Settings tab", () => {
@@ -156,10 +165,10 @@ describe("EditorSidebar", () => {
       expect(screen.getByTestId("blog-panel")).toBeInTheDocument();
     });
 
-    it("shows DesignPanel stub when Design tab is clicked", async () => {
+    it("shows DesignPanel stub when Branding tab is clicked", async () => {
       const user = userEvent.setup();
       renderSidebar();
-      await user.click(screen.getByRole("tab", { name: "Design" }));
+      await user.click(screen.getByRole("tab", { name: "Branding" }));
       expect(screen.getByTestId("design-panel")).toBeInTheDocument();
     });
 
@@ -187,9 +196,9 @@ describe("EditorSidebar", () => {
   });
 
   describe("null page (no page loaded)", () => {
-    it("renders placeholder when page is null and Content tab active", () => {
+    it("renders placeholder when page is null and Personalise tab active", () => {
       renderSidebar(null);
-      expect(screen.getByText("Content panel")).toBeInTheDocument();
+      expect(screen.getByText("Personalise panel")).toBeInTheDocument();
     });
 
     it("renders placeholder when page is null and Sections tab clicked", async () => {
@@ -208,13 +217,13 @@ describe("EditorSidebar", () => {
     });
   });
 
-  describe("content tab sub-panels", () => {
-    it("renders SocialLinksEditor stub in Content tab", () => {
+  describe("personalise tab sub-panels", () => {
+    it("renders SocialLinksEditor stub in Personalise tab", () => {
       renderSidebar();
       expect(screen.getByTestId("social-links-editor")).toBeInTheDocument();
     });
 
-    it("renders FooterLinksEditor stub in Content tab", () => {
+    it("renders FooterLinksEditor stub in Personalise tab", () => {
       renderSidebar();
       expect(screen.getByTestId("footer-links-editor")).toBeInTheDocument();
     });

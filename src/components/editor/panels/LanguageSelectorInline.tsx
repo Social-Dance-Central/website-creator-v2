@@ -1,6 +1,6 @@
 /**
  * @file LanguageSelectorInline.tsx
- * @description Inline editing-language selector for the Content tab. Sources the
+ * @description Inline editing-language selector for the Personalise tab. Sources the
  * active language from EditorLanguageContext (single source of truth) and offers
  * a "Copy from default" shortcut to seed a new translation. Ported from v1.
  */
