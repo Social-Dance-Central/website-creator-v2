@@ -89,7 +89,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - backfill-image-variants.ts — 77 LOC — (no exports)
 - export-local.ts — 75 LOC — (no exports)
 - graphify.ts — 67 LOC — (no exports)
+- migrate-media-prefixes.ts — 1045 LOC — escapeRegExp, extractMediaUrls, KeyClass, classifyKey, basenameOf, dirOf, shortHash, deriveNewKey, disambiguateKey, PlannedMove, +15 more
 - new-section.ts — 148 LOC — (no exports)
+
+### scripts/__tests__/
+
+- migrate-media-prefixes.test.ts 🧪 — 482 LOC — (no exports)
 
 ### scripts/graphlib/
 
@@ -191,7 +196,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/
 
-- index.ts — 167 LOC — (no exports)
+- index.ts — 179 LOC — (no exports)
 
 ### server/worker/__tests__/
 
@@ -548,9 +553,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - CountdownSection.tsx — 304 LOC — CountdownSection
 - DetailsSection.tsx — 117 LOC — DetailsSection
 - DownloadsSection.tsx — 102 LOC — DownloadsSection
-- EnhancedGallerySection.tsx — 499 LOC — EnhancedGallerySection
+- EnhancedGallerySection.tsx — 496 LOC — EnhancedGallerySection
 - FormSection.tsx — 486 LOC — FormSection
-- GallerySection.tsx — 226 LOC — GallerySection
+- GallerySection.tsx — 222 LOC — GallerySection
 - HeroBlockSection.tsx — 123 LOC — HeroBlockSection
 - HighlightsSection.tsx — 123 LOC — HighlightsSection
 - HtmlBlockSection.tsx — 57 LOC — HtmlBlockSection
@@ -578,7 +583,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - EnhancedGallerySection.branches.test.tsx 🧪 — 459 LOC — (no exports)
 - EnhancedGallerySection.extra.test.tsx 🧪 — 250 LOC — (no exports)
 - EnhancedGallerySection.progressive.test.tsx 🧪 — 79 LOC — (no exports)
-- EnhancedGallerySection.test.tsx 🧪 — 164 LOC — (no exports)
+- EnhancedGallerySection.test.tsx 🧪 — 202 LOC — (no exports)
 - FormSection.a11y.test.tsx 🧪 — 73 LOC — (no exports)
 - FormSection.behavior.test.tsx 🧪 — 273 LOC — (no exports)
 - FormSection.coverage.test.tsx 🧪 — 122 LOC — (no exports)

@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/EnhancedGallerySection.test.tsx" language="tsx" loc="164" blast_radius="low" current_hash="06936e3db040" review_status="verified" template="light">
+<file_context path="src/components/public/sections/__tests__/EnhancedGallerySection.test.tsx" language="tsx" loc="202" blast_radius="low" current_hash="41ede5d013f3" review_status="stale" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

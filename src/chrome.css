@@ -10,6 +10,7 @@
  *
  * The two-layer rule: chrome controls read `--chrome-*`; the previewed/exported customer site
  * reads `--primary/--secondary/--accent` (Layer B, in index.css). They never mix.
+ * Full rules + how to extend safely: docs/editor-chrome-design-system.md
  *
  * The Tailwind utility registration for these tokens (`bg-chrome-*`, `text-chrome-ink-2`,
  * `rounded-chrome`, `shadow-chrome-1`, `ring-chrome-ring`, …) lives in the `@theme inline`

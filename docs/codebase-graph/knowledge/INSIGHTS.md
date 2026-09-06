@@ -81,6 +81,19 @@ every section component is `React.lazy`-loaded, with `UnknownSectionFallback` fo
 types; `SectionWrapper` applies backgrounds/dividers and `CardGridRow` groups consecutive card-grid
 sections.
 
+**Two token layers (editor chrome vs customer site theme).** The builder's own UI and the customer's
+site are styled from **separate** CSS-variable layers so neither disturbs the other. Layer A — the
+editor chrome — uses `--chrome-*` tokens defined in `src/chrome.css`, scoped to `[data-editor]`
+(the editor shell root) and imported only by `src/main.tsx`, so they are **never** collected into an
+export. Layer B — the customer theme — is `--primary/--secondary/--accent/--shadow-card` in
+`index.css` (+ runtime `buildThemeVars`), which ships verbatim to published sites. `editor/**` and
+`ui/**` must use `*-chrome-*`; `public/**` must use site tokens — a `no-restricted-syntax` lint rule
+(`eslint.config.js`) enforces both directions at CI. Shared `ui/*` primitives resolve correctly in
+both worlds because the chrome `@theme` aliases in `index.css` fall back to the site token
+(`var(--chrome-accent, var(--primary))`). `chrome-export-safety.test.ts` locks the invariant that no
+`--chrome-*` value ever reaches an export. **Full rules + how to extend safely:
+`docs/editor-chrome-design-system.md`.**
+
 **Server web vs worker split.** Web (`server/web/index.ts`): helmet CSP (frameSrc allowlist kept in
 sync with `ALLOWED_IFRAME_HOSTS` in `src/lib/sanitize.ts` — `index.ts:38-46`; connectSrc allows
 direct browser→R2 PUTs), CORS, `requestId`, per-scope rate limiters, zod `validate` middleware,

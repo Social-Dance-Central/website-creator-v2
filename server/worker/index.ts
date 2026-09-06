@@ -127,24 +127,36 @@ if (!envResult.success) {
       },
     );
 
-    await boss.work(
-      "generate-image-variants",
-      async (jobs) => {
-        for (const job of jobs) {
-          const data = job.data as { key: string };
-          console.log(`[worker] Processing generate-image-variants job: ${data.key}`);
-          try {
-            await handleGenerateImageVariants(data.key);
-          } catch (err) {
-            console.error(`[worker] generate-image-variants job for ${data.key} failed:`, err);
-            // Rethrow so pg-boss marks the job failed and applies the retry
-            // policy — a swallowed transient error (R2 hiccup, sharp failure)
-            // would otherwise leave the image without its precomputed variants.
-            throw err;
-          }
-        }
-      },
+    // Concurrency for the variant encoder: register N independent workers on the
+    // same queue (pg-boss fetches with SKIP LOCKED, so they process distinct jobs
+    // and each keeps proper per-job retry semantics). Tunable via
+    // VARIANT_WORKER_CONCURRENCY (default 1); clamped to [1, 16] since each worker
+    // holds a full-resolution image in memory while encoding ~12 WebP variants.
+    const variantConcurrency = Math.min(
+      16,
+      Math.max(1, Number(process.env.VARIANT_WORKER_CONCURRENCY ?? "1") || 1),
     );
+    for (let i = 0; i < variantConcurrency; i++) {
+      await boss.work(
+        "generate-image-variants",
+        async (jobs) => {
+          for (const job of jobs) {
+            const data = job.data as { key: string };
+            console.log(`[worker] Processing generate-image-variants job: ${data.key}`);
+            try {
+              await handleGenerateImageVariants(data.key);
+            } catch (err) {
+              console.error(`[worker] generate-image-variants job for ${data.key} failed:`, err);
+              // Rethrow so pg-boss marks the job failed and applies the retry
+              // policy — a swallowed transient error (R2 hiccup, sharp failure)
+              // would otherwise leave the image without its precomputed variants.
+              throw err;
+            }
+          }
+        },
+      );
+    }
+    console.log(`[worker] generate-image-variants concurrency: ${String(variantConcurrency)}`);
 
     console.log("[worker] Listening for jobs: generate-export, push-to-github, transcode-video, generate-image-variants");
 

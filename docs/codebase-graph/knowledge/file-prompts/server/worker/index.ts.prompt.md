@@ -6,7 +6,7 @@
   "path": "server/worker/index.ts",
   "purpose": "Bootstrap the pg-boss background worker: start a liveness HTTP server, validate env, and lazily register three job queues or enter stub mode if env is invalid.",
   "confidence": "verified",
-  "reviewed_hash": "a809f0314a12",
+  "reviewed_hash": "843e6aabdb8f",
   "symbols": {
     "job:generate-export": {
       "purpose": "pg-boss worker for 'generate-export' queue: calls handleGenerateExport(jobId) per job, swallows errors so pg-boss does not retry.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/index.ts" language="ts" loc="167" blast_radius="high" current_hash="a809f0314a12" review_status="verified">
+<file_context path="server/worker/index.ts" language="ts" loc="179" blast_radius="high" current_hash="843e6aabdb8f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -82,7 +82,7 @@ Bootstrap the pg-boss background worker: start a liveness HTTP server, validate 
 - job:generate-export (line 81) — pg-boss worker for 'generate-export' queue: calls handleGenerateExport(jobId) per job, swallows errors so pg-boss does not retry.
 - job:push-to-github (line 96) — pg-boss worker for 'push-to-github' queue: calls handlePushToGitHub(jobId, targetRepo, files) per job, swallows errors.
 - job:transcode-video (line 111) — pg-boss worker for 'transcode-video' queue: calls handleTranscodeVideo(key) per job and rethrows errors so pg-boss retries (retryLimit=3, retryDelay=30s).
-- job:generate-image-variants (line 130) — (purpose not filled)
+- job:generate-image-variants (line 140) — (purpose not filled)
 <!-- AUTO:END endpoints -->
 </endpoints>
 
