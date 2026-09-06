@@ -92,12 +92,12 @@ describe("EditorToolbar", () => {
 
     it("renders the Undo button", () => {
       renderToolbar();
-      expect(screen.getByTitle("Undo (Ctrl+Z)")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Undo" })).toBeInTheDocument();
     });
 
     it("renders the Redo button", () => {
       renderToolbar();
-      expect(screen.getByTitle("Redo (Ctrl+Shift+Z)")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Redo" })).toBeInTheDocument();
     });
 
     it("renders the BackupIndicator stub", () => {
@@ -106,43 +106,46 @@ describe("EditorToolbar", () => {
     });
   });
 
-  describe("save status messages", () => {
-    it("shows 'Unsaved changes' when saveStatus is dirty", () => {
+  describe("save status is not duplicated in the toolbar", () => {
+    // The save-state readout now lives solely in the status bar (a single
+    // aria-live region) plus the Save button's own spinner — the toolbar no
+    // longer renders a "Unsaved changes" / "Saved …" / "Save failed" subtitle.
+    it("does not render a save-status subtitle when dirty", () => {
       renderToolbar({ saveStatus: "dirty" });
-      expect(screen.getByText("Unsaved changes")).toBeInTheDocument();
+      expect(screen.queryByText("Unsaved changes")).not.toBeInTheDocument();
     });
 
-    it("shows 'Save failed' when saveStatus is error", () => {
+    it("does not render a save-status subtitle when error", () => {
       renderToolbar({ saveStatus: "error" });
-      expect(screen.getByText("Save failed")).toBeInTheDocument();
+      expect(screen.queryByText("Save failed")).not.toBeInTheDocument();
     });
 
-    it("shows saved time when saveStatus is clean and lastSavedAt is set", () => {
+    it("does not render a saved-time subtitle when clean", () => {
       const date = new Date(2024, 0, 1, 14, 30);
       renderToolbar({ saveStatus: "clean", lastSavedAt: date });
-      expect(screen.getByText(/Saved/)).toBeInTheDocument();
+      expect(screen.queryByText(/Saved \d/)).not.toBeInTheDocument();
     });
   });
 
   describe("button states", () => {
     it("disables Undo when canUndo is false", () => {
       renderToolbar({ canUndo: false });
-      expect(screen.getByTitle("Undo (Ctrl+Z)")).toBeDisabled();
+      expect(screen.getByRole("button", { name: "Undo" })).toBeDisabled();
     });
 
     it("enables Undo when canUndo is true", () => {
       renderToolbar({ canUndo: true });
-      expect(screen.getByTitle("Undo (Ctrl+Z)")).not.toBeDisabled();
+      expect(screen.getByRole("button", { name: "Undo" })).not.toBeDisabled();
     });
 
     it("disables Redo when canRedo is false", () => {
       renderToolbar({ canRedo: false });
-      expect(screen.getByTitle("Redo (Ctrl+Shift+Z)")).toBeDisabled();
+      expect(screen.getByRole("button", { name: "Redo" })).toBeDisabled();
     });
 
     it("enables Redo when canRedo is true", () => {
       renderToolbar({ canRedo: true });
-      expect(screen.getByTitle("Redo (Ctrl+Shift+Z)")).not.toBeDisabled();
+      expect(screen.getByRole("button", { name: "Redo" })).not.toBeDisabled();
     });
 
     it("disables Publish when isPublishing is true", () => {
@@ -183,14 +186,14 @@ describe("EditorToolbar", () => {
     it("calls onUndo when Undo button is clicked (when enabled)", async () => {
       const user = userEvent.setup();
       const { onUndo } = renderToolbar({ canUndo: true });
-      await user.click(screen.getByTitle("Undo (Ctrl+Z)"));
+      await user.click(screen.getByRole("button", { name: "Undo" }));
       expect(onUndo).toHaveBeenCalledOnce();
     });
 
     it("calls onRedo when Redo button is clicked (when enabled)", async () => {
       const user = userEvent.setup();
       const { onRedo } = renderToolbar({ canRedo: true });
-      await user.click(screen.getByTitle("Redo (Ctrl+Shift+Z)"));
+      await user.click(screen.getByRole("button", { name: "Redo" }));
       expect(onRedo).toHaveBeenCalledOnce();
     });
   });
@@ -199,14 +202,14 @@ describe("EditorToolbar", () => {
     it("shows Log out confirmation dialog when logout button is clicked", async () => {
       const user = userEvent.setup();
       renderToolbar();
-      await user.click(screen.getByTitle("Log out"));
+      await user.click(screen.getByRole("button", { name: /^Log out$/i }));
       expect(screen.getByText("Log out?")).toBeInTheDocument();
     });
 
     it("dismisses the dialog when Cancel is clicked", async () => {
       const user = userEvent.setup();
       renderToolbar();
-      await user.click(screen.getByTitle("Log out"));
+      await user.click(screen.getByRole("button", { name: /^Log out$/i }));
       await screen.findByText("Log out?");
       await user.click(screen.getByRole("button", { name: /^Cancel$/i }));
       expect(screen.queryByText("Log out?")).not.toBeInTheDocument();
@@ -218,7 +221,7 @@ describe("EditorToolbar", () => {
       const user = userEvent.setup();
       renderToolbar();
       const before = useUIStore.getState().isFullScreenPreview;
-      await user.click(screen.getByTitle("Full-screen preview (Esc to exit)"));
+      await user.click(screen.getByRole("button", { name: /full-screen preview/i }));
       expect(useUIStore.getState().isFullScreenPreview).toBe(!before);
     });
   });

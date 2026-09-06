@@ -4,8 +4,15 @@
  * undo/redo, backup indicator, save, publish, fullscreen, AI assistant, logout.
  */
 
+import type { ComponentProps, ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -53,10 +60,6 @@ interface EditorToolbarProps {
   onPublish: () => void;
 }
 
-function formatTime(date: Date): string {
-  return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-}
-
 async function handleLogout() {
   try {
     await getSupabaseClient().auth.signOut();
@@ -71,6 +74,31 @@ function openAIAssistant() {
   window.open("https://aihelper.socialdancecentral.com/", "_blank", "noopener,noreferrer");
 }
 
+/**
+ * Icon button with an accessible label + a Tooltip carrying the keyboard shortcut.
+ * Replaces the previous `title=` attributes (which screen readers don't reliably
+ * announce and which can't show a shortcut alongside the name).
+ */
+function TipButton({
+  label,
+  shortcut,
+  children,
+  ...props
+}: { label: string; shortcut?: string; children: ReactNode } & ComponentProps<
+  typeof Button
+>) {
+  return (
+    <Tooltip>
+      <TooltipTrigger render={<Button aria-label={label} {...props} />}>
+        {children}
+      </TooltipTrigger>
+      <TooltipContent side="bottom">
+        {shortcut ? `${label} · ${shortcut}` : label}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
 export function EditorToolbar({
   pageTitle,
   currentPageId,
@@ -78,7 +106,6 @@ export function EditorToolbar({
   onSelectPage,
   onCreatePage,
   saveStatus,
-  lastSavedAt,
   lastBackupTime,
   isPublishing,
   canUndo,
@@ -100,7 +127,7 @@ export function EditorToolbar({
   const roleBadge = getRoleBadge(currentRole);
 
   return (
-    <header className="border-b bg-card px-3 sm:px-6 py-3 flex items-center justify-between gap-2 shrink-0">
+    <header className="border-b bg-card px-3 sm:px-6 h-12 flex items-center justify-between gap-2 shrink-0">
       {/* Left: branding + title + status */}
       <div className="flex items-center gap-3 min-w-0">
         <div className="flex items-center gap-2 shrink-0">
@@ -114,53 +141,40 @@ export function EditorToolbar({
           </span>
         </div>
         <div className="h-6 w-px bg-border shrink-0" />
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 min-w-0">
-            <PageSelector
-              pages={pages}
-              currentPageId={currentPageId}
-              currentTitle={pageTitle}
-              onSelectPage={onSelectPage}
-              onCreatePage={onCreatePage}
-              hasUnsavedChanges={saveStatus === "dirty"}
-              canCreatePage={isAdmin}
-            />
-            <Badge variant={roleBadge.variant} className="shrink-0 uppercase">
-              {roleBadge.label}
-            </Badge>
-          </div>
-          {saveStatus === "dirty" && (
-            <p className="text-xs text-muted-foreground leading-tight">
-              Unsaved changes
-            </p>
-          )}
-          {saveStatus === "clean" && lastSavedAt && (
-            <p className="text-xs text-muted-foreground leading-tight">
-              Saved {formatTime(lastSavedAt)}
-            </p>
-          )}
-          {saveStatus === "error" && (
-            <p className="text-xs text-destructive leading-tight">
-              Save failed
-            </p>
-          )}
+        {/* Single-line: the save-state readout lives only in the status bar now
+            (plus the Save button's own spinner) — no longer duplicated here. */}
+        <div className="flex items-center gap-2 min-w-0">
+          <PageSelector
+            pages={pages}
+            currentPageId={currentPageId}
+            currentTitle={pageTitle}
+            onSelectPage={onSelectPage}
+            onCreatePage={onCreatePage}
+            hasUnsavedChanges={saveStatus === "dirty"}
+            canCreatePage={isAdmin}
+          />
+          <Badge variant={roleBadge.variant} className="shrink-0 uppercase">
+            {roleBadge.label}
+          </Badge>
         </div>
       </div>
 
       {/* Right: actions */}
+      <TooltipProvider>
       <div className="flex items-center gap-1 sm:gap-2 shrink-0">
         {/* Undo */}
         <div className="flex items-center gap-1">
-          <Button
+          <TipButton
+            label="Undo"
+            shortcut="⌘Z"
             variant="ghost"
             size="sm"
             onClick={onUndo}
             disabled={!canUndo}
-            title="Undo (Ctrl+Z)"
             className="h-8 sm:h-9 px-2"
           >
             <Undo2 className="h-4 w-4" />
-          </Button>
+          </TipButton>
           {historyCount > 0 && (
             <Badge
               variant="secondary"
@@ -172,16 +186,17 @@ export function EditorToolbar({
         </div>
 
         {/* Redo */}
-        <Button
+        <TipButton
+          label="Redo"
+          shortcut="⌘⇧Z"
           variant="ghost"
           size="sm"
           onClick={onRedo}
           disabled={!canRedo}
-          title="Redo (Ctrl+Shift+Z)"
           className="h-8 sm:h-9 px-2"
         >
           <Redo2 className="h-4 w-4" />
-        </Button>
+        </TipButton>
 
         <div className="hidden sm:block h-6 w-px bg-border shrink-0" />
 
@@ -196,6 +211,7 @@ export function EditorToolbar({
           size="sm"
           onClick={onSave}
           disabled={isSaving}
+          aria-label="Save"
           className="h-8 sm:h-9 px-2 sm:px-3"
         >
           {isSaving ? (
@@ -207,15 +223,16 @@ export function EditorToolbar({
         </Button>
 
         {/* Fullscreen preview */}
-        <Button
+        <TipButton
+          label="Full-screen preview"
+          shortcut="Esc"
           variant="outline"
           size="sm"
           onClick={toggleFullScreenPreview}
           className="h-8 sm:h-9 px-2 sm:px-3"
-          title="Full-screen preview (Esc to exit)"
         >
           <Maximize2 className="h-4 w-4" />
-        </Button>
+        </TipButton>
 
         {/* Publish */}
         <Button
@@ -223,6 +240,7 @@ export function EditorToolbar({
           size="sm"
           onClick={onPublish}
           disabled={isSaving || isPublishing}
+          aria-label="Publish changes"
           className="h-8 sm:h-9 px-2 sm:px-3"
         >
           {isPublishing ? (
@@ -236,16 +254,16 @@ export function EditorToolbar({
         <div className="hidden sm:block h-6 w-px bg-border shrink-0" />
 
         {/* AI Assistant */}
-        <Button
+        <TipButton
+          label="AI Assistant"
           variant="ghost"
           size="sm"
           onClick={openAIAssistant}
-          title="AI Assistant"
           className="h-8 sm:h-9 px-2"
         >
           <Sparkles className="h-4 w-4" />
           <span className="ml-1 hidden lg:inline">AI</span>
-        </Button>
+        </TipButton>
 
         {/* Logout */}
         <AlertDialog>
@@ -254,7 +272,7 @@ export function EditorToolbar({
               <Button
                 variant="ghost"
                 size="sm"
-                title="Log out"
+                aria-label="Log out"
                 className="h-8 sm:h-9 px-2 text-muted-foreground hover:text-destructive"
               />
             }
@@ -277,6 +295,7 @@ export function EditorToolbar({
           </AlertDialogContent>
         </AlertDialog>
       </div>
+      </TooltipProvider>
     </header>
   );
 }

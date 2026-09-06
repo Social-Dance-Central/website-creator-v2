@@ -67,21 +67,21 @@ describe("EditorStatusBar", () => {
       expect(dot).toBeInTheDocument();
     });
 
-    it("applies destructive class for error status", () => {
+    it("applies the danger token for error status", () => {
       render(<EditorStatusBar saveStatus="error" lastSavedAt={null} />);
-      const dot = document.querySelector(".bg-destructive");
+      const dot = document.querySelector(".bg-chrome-danger");
       expect(dot).toBeInTheDocument();
     });
 
-    it("applies green class for clean status", () => {
+    it("applies the success token for clean status", () => {
       render(<EditorStatusBar saveStatus="clean" lastSavedAt={null} />);
-      const dot = document.querySelector(".bg-green-500");
+      const dot = document.querySelector(".bg-chrome-success");
       expect(dot).toBeInTheDocument();
     });
 
-    it("applies amber class for dirty status", () => {
+    it("applies the warning token for dirty status", () => {
       render(<EditorStatusBar saveStatus="dirty" lastSavedAt={null} />);
-      const dot = document.querySelector(".bg-amber-500");
+      const dot = document.querySelector(".bg-chrome-warning");
       expect(dot).toBeInTheDocument();
     });
   });

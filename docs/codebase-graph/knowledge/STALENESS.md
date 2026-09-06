@@ -16,6 +16,7 @@
 
 ## Orphaned META.symbols entries (symbol no longer in scan)
 
+- src/components/editor/EditorToolbar.tsx :: formatTime
 - src/components/editor/panels/AnimationEditor.tsx :: CTA_ANIMATION_OPTIONS
 - src/components/editor/panels/SectionsPanel.tsx :: SortableSectionCard
 - src/components/editor/section-editors/HeroSectionEditor.tsx :: CtaTargetInput
