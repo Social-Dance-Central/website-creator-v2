@@ -25,7 +25,11 @@ jobs:
       - name: Lint
         run: npm run lint
 
-  typecheck:
+  # The PR gate: typecheck, graph, build+size and audit run sequentially in a
+  # single container to avoid paying the checkout + `npm ci` startup cost four
+  # times over. Each stays its own named step, so it's still clear which failed;
+  # a failing step stops the rest, but these are quick and rarely the long pole.
+  checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -36,42 +40,12 @@ jobs:
       - run: npm ci
       - name: Type check
         run: npm run typecheck
-
-  graph:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
       - name: Codebase graph freshness
         run: npm run graph:check
-
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
       - name: Build
         run: npm run build
       - name: Size limit
         run: npm run size
-
-  audit:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
       - name: Audit
         run: npm audit --audit-level=high
 
