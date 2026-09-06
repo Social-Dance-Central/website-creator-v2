@@ -11,7 +11,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Heavy: runs only on push (main/prod, after merge), NOT on PRs — see `test`.
   lint:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -79,7 +81,7 @@ jobs:
   #
   # Heavy: runs only on push (i.e. main/prod, after merge), NOT on PRs — the
   # suite is typically run locally during development, so PR CI stays fast with
-  # just lint/typecheck/graph/build/audit.
+  # just typecheck/graph/build/audit.
   test:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
