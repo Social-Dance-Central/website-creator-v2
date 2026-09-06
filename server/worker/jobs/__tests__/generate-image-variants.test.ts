@@ -28,14 +28,27 @@ async function makeImage(width: number, height: number): Promise<Buffer> {
     .toBuffer();
 }
 
-const FULL_LADDER = [200, 400, 600, 900, 1200, 1600, 2048];
+const FULL_LADDER = [200, 400, 600, 900, 1200, 1600, 2048, 2560, 3840];
+const NL_WIDTHS = [200, 400, 800];
 
-/** The `__w{n}.webp` rung widths passed to putMediaObject, ascending. */
+/** The lossy `__w{n}.webp` rung widths passed to putMediaObject, ascending. */
 function writtenWidths(): number[] {
   return putMediaObjectMock.mock.calls
     .map((c) => {
       const key = c[0] as string;
       const m = /__w(\d+)\.webp$/.exec(key);
+      return m ? Number(m[1]) : NaN;
+    })
+    .filter((n) => !Number.isNaN(n))
+    .sort((a, b) => a - b);
+}
+
+/** The near-lossless `__w{n}.nl.webp` rung widths passed to putMediaObject. */
+function writtenNlWidths(): number[] {
+  return putMediaObjectMock.mock.calls
+    .map((c) => {
+      const key = c[0] as string;
+      const m = /__w(\d+)\.nl\.webp$/.exec(key);
       return m ? Number(m[1]) : NaN;
     })
     .filter((n) => !Number.isNaN(n))
@@ -66,14 +79,44 @@ describe("handleGenerateImageVariants", () => {
     await handleGenerateImageVariants("pages/abc/DSC05094.jpg");
 
     expect(writtenWidths()).toEqual(FULL_LADDER);
-    // Every write targets the append-form variant key (extension kept) + webp.
+    // Every write targets the append-form variant key (extension kept) + webp,
+    // in either the lossy (`__w{n}.webp`) or near-lossless (`.nl.webp`) form.
     for (const call of putMediaObjectMock.mock.calls) {
-      expect(call[0]).toMatch(/^pages\/abc\/DSC05094\.jpg__w\d+\.webp$/);
+      expect(call[0]).toMatch(/^pages\/abc\/DSC05094\.jpg__w\d+(?:\.nl)?\.webp$/);
       expect(call[2]).toBe("image/webp");
     }
   });
 
-  it("never upscales pixels: all 7 rung keys written but decoded widths ≤ origWidth", async () => {
+  it("also writes near-lossless `.nl.webp` variants at the small logo widths", async () => {
+    const body = await makeImage(1200, 800);
+    getMediaObjectMock.mockResolvedValue({ body, contentType: "image/jpeg" });
+
+    await handleGenerateImageVariants("uploads/logo.png");
+
+    expect(writtenNlWidths()).toEqual(NL_WIDTHS);
+    for (const w of NL_WIDTHS) {
+      const keys = putMediaObjectMock.mock.calls.map((c) => c[0] as string);
+      expect(keys).toContain(`uploads/logo.png__w${String(w)}.nl.webp`);
+    }
+    // Near-lossless pixels are still capped at the original (no upscaling).
+    for (const w of await writtenPixelWidths()) {
+      expect(w).toBeLessThanOrEqual(1200);
+    }
+  });
+
+  it("writes the 2560 and 3840 hero rungs (never 404 for a large hero)", async () => {
+    const body = await makeImage(4000, 2600);
+    getMediaObjectMock.mockResolvedValue({ body, contentType: "image/jpeg" });
+
+    await handleGenerateImageVariants("pages/abc/hero.jpg");
+
+    const keys = putMediaObjectMock.mock.calls.map((c) => c[0] as string);
+    expect(keys).toContain("pages/abc/hero.jpg__w2560.webp");
+    expect(keys).toContain("pages/abc/hero.jpg__w3840.webp");
+    expect(writtenWidths()).toEqual(FULL_LADDER);
+  });
+
+  it("never upscales pixels: all rung keys written but decoded widths ≤ origWidth", async () => {
     const body = await makeImage(1200, 800);
     getMediaObjectMock.mockResolvedValue({ body, contentType: "image/jpeg" });
 
@@ -118,7 +161,7 @@ describe("handleGenerateImageVariants", () => {
 
     await handleGenerateImageVariants("uploads/tiny.jpg");
 
-    // All 7 rung keys exist so the renderer never 404s…
+    // All rung keys exist so the renderer never 404s…
     expect(writtenWidths()).toEqual(FULL_LADDER);
     // …but no rung is upscaled beyond the 120px original.
     for (const w of await writtenPixelWidths()) {
@@ -129,14 +172,14 @@ describe("handleGenerateImageVariants", () => {
   it("skips variants that already exist (idempotent, full ladder)", async () => {
     const body = await makeImage(1200, 800);
     getMediaObjectMock.mockResolvedValue({ body, contentType: "image/jpeg" });
-    // 600 already present → skipped; the other six rungs written.
+    // 600 already present → skipped; the other lossy rungs still written.
     mediaObjectExistsMock.mockImplementation((key: string) =>
       Promise.resolve(key.endsWith("__w600.webp")),
     );
 
     await handleGenerateImageVariants("pages/abc/DSC05094.jpg");
 
-    expect(writtenWidths()).toEqual([200, 400, 900, 1200, 1600, 2048]);
+    expect(writtenWidths()).toEqual([200, 400, 900, 1200, 1600, 2048, 2560, 3840]);
   });
 
   it("no-ops for non-raster keys (never downloads)", async () => {

@@ -6,14 +6,14 @@
   "path": "src/lib/public/image-cdn.ts",
   "purpose": "Build responsive src/srcSet for media-CDN images. Default path serves PRECOMPUTED WebP variants (@shared/image-variants, generated at upload); Cloudflare /cdn-cgi/image is the fallback (precomputed disabled, or onError). Only media-CDN URLs are transformed.",
   "confidence": "verified",
-  "reviewed_hash": "830a97bc8d3c",
+  "reviewed_hash": "deae10f27f5f",
   "symbols": {
     "cdnFallbackUrl": {
       "purpose": "The Cloudflare /cdn-cgi/image URL for a width ALWAYS (ignoring the precomputed gate); used by handleImgVariantError to recover a missing variant.",
       "confidence": "verified"
     },
     "cdnImage": {
-      "purpose": "Resized display URL: prefers the nearest precomputed variant (ladder-snapped); falls back to a Cloudflare transform when precomputed is disabled. Non-media/non-raster unchanged.",
+      "purpose": "Resized display URL: prefers the nearest precomputed variant (ladder-snapped); the `nearLossless` profile builds a `.nl.webp` logo variant snapped to NEAR_LOSSLESS_WIDTHS. Falls back to a Cloudflare transform when precomputed is disabled. Non-media/non-raster unchanged.",
       "confidence": "verified"
     },
     "cdnImageSrcSet": {
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/image-cdn.ts" language="ts" loc="158" blast_radius="high" current_hash="830a97bc8d3c" review_status="verified">
+<file_context path="src/lib/public/image-cdn.ts" language="ts" loc="181" blast_radius="high" current_hash="deae10f27f5f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -51,16 +51,17 @@ Build responsive src/srcSet for media-CDN images. Default path serves PRECOMPUTE
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] mediaCdnOrigin (line 33) — Resolves the media CDN origin from VITE_MEDIA_CDN_ORIGIN, defaulting to https://media.socialdancecentral.com. [verified]
-- [fn] isCfEnabled (line 39) — Cloudflare Image Resizing fallback path — enabled by default. [docstring]
-- [fn] isPrecomputedEnabled (line 45) — Precomputed-variant path — enabled by default. [docstring]
-- [fn] isMediaCdnUrl (line 51) — True when url is an absolute URL whose origin is the media CDN (else false for relative/blob/data/malformed). [verified]
-- [fn] nearestVariantWidth (line 65) — Snap a requested display width up to the nearest precomputed ladder rung (`VARIANT_WIDTHS`), so the derived variant key always exists. [docstring]
-- [fn] cfTransformUrl (line 82) — Build a Cloudflare `/cdn-cgi/image` resized URL for a media-CDN image, or the original URL unchanged for any other host (or when the CF path is disabled). [docstring]
-- [fn] cdnImage (line 97, exported) — Resized display URL: prefers the nearest precomputed variant (ladder-snapped); falls back to a Cloudflare transform when precomputed is disabled. Non-media/non-raster unchanged. [verified]
-- [fn] cdnImageSrcSet (line 112, exported) — srcSet of precomputed variants (widths snapped to the ladder + deduped), or Cloudflare transforms when precomputed is disabled; '' for non-media URLs or when both paths disabled. [verified]
-- [fn] cdnFallbackUrl (line 137, exported) — The Cloudflare /cdn-cgi/image URL for a width ALWAYS (ignoring the precomputed gate); used by handleImgVariantError to recover a missing variant. [verified]
-- [fn] handleImgVariantError (line 148, exported) — React onError factory: on first error swap img.src to cdnFallbackUrl(original) and clear srcset, guarded by data-fell-back so it fires once (SSR-safe). [verified]
+- [fn] mediaCdnOrigin (line 35) — Resolves the media CDN origin from VITE_MEDIA_CDN_ORIGIN, defaulting to https://media.socialdancecentral.com. [verified]
+- [fn] isCfEnabled (line 41) — Cloudflare Image Resizing fallback path — enabled by default. [docstring]
+- [fn] isPrecomputedEnabled (line 47) — Precomputed-variant path — enabled by default. [docstring]
+- [fn] isMediaCdnUrl (line 53) — True when url is an absolute URL whose origin is the media CDN (else false for relative/blob/data/malformed). [verified]
+- [fn] nearestVariantWidth (line 67) — Snap a requested display width up to the nearest precomputed ladder rung (`VARIANT_WIDTHS`), so the derived variant key always exists. [docstring]
+- [fn] nearestNearLosslessWidth (line 79) — Snap a requested width up to the nearest near-lossless rung (logos only). [docstring]
+- [fn] cfTransformUrl (line 99) — Build a Cloudflare `/cdn-cgi/image` resized URL for a media-CDN image, or the original URL unchanged for any other host (or when the CF path is disabled). [docstring]
+- [fn] cdnImage (line 114, exported) — Resized display URL: prefers the nearest precomputed variant (ladder-snapped); the `nearLossless` profile builds a `.nl.webp` logo variant snapped to NEAR_LOSSLESS_WIDTHS. Falls back to a Cloudflare transform when precomputed is disabled. Non-media/non-raster unchanged. [verified]
+- [fn] cdnImageSrcSet (line 135, exported) — srcSet of precomputed variants (widths snapped to the ladder + deduped), or Cloudflare transforms when precomputed is disabled; '' for non-media URLs or when both paths disabled. [verified]
+- [fn] cdnFallbackUrl (line 160, exported) — The Cloudflare /cdn-cgi/image URL for a width ALWAYS (ignoring the precomputed gate); used by handleImgVariantError to recover a missing variant. [verified]
+- [fn] handleImgVariantError (line 171, exported) — React onError factory: on first error swap img.src to cdnFallbackUrl(original) and clear srcset, guarded by data-fell-back so it fires once (SSR-safe). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -97,7 +98,7 @@ Build responsive src/srcSet for media-CDN images. Default path serves PRECOMPUTE
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Pure builders, no window/document at module scope (SSR/hydration-safe) — the only DOM touch is inside `handleImgVariantError`'s returned event handler. Only transforms URLs whose origin === the media CDN; everything else (Supabase, external, blob:/data:, relative /media/ export paths) passes through unchanged. TWO independent gates: `VITE_ENABLE_PRECOMPUTED_VARIANTS === "false"` disables the precomputed-variant path (falls back to Cloudflare); `VITE_ENABLE_CF_IMAGE_RESIZE === "false"` disables the Cloudflare path (falls back to the original URL). Default path = precomputed WebP variants from `@shared/image-variants`; requested display widths are snapped UP to the nearest `VARIANT_WIDTHS` rung so the derived key always exists (the job only produces ladder widths). `cdnFallbackUrl` ignores the precomputed gate by design. Cloudflare path uses the same-zone form (`{origin}/cdn-cgi/image/<opts>{pathname}{search}`) to avoid double-encoding. Imports `@shared/image-variants`, which file-collector rewrites to `@/shared/...` + collects for exports — keep that module dependency-free. Intended for display images — never wrap a lightbox/download URL, which must stay the full-resolution original.
+Pure builders, no window/document at module scope (SSR/hydration-safe) — the only DOM touch is inside `handleImgVariantError`'s returned event handler. Only transforms URLs whose origin === the media CDN; everything else (Supabase, external, blob:/data:, relative /media/ export paths) passes through unchanged. TWO independent gates: `VITE_ENABLE_PRECOMPUTED_VARIANTS === "false"` disables the precomputed-variant path (falls back to Cloudflare); `VITE_ENABLE_CF_IMAGE_RESIZE === "false"` disables the Cloudflare path (falls back to the original URL). Default path = precomputed WebP variants from `@shared/image-variants`; requested display widths are snapped UP to the nearest `VARIANT_WIDTHS` rung so the derived key always exists (the job only produces ladder widths). `cdnImage`'s `profile: "nearLossless"` (logos) instead snaps to `NEAR_LOSSLESS_WIDTHS` (200/400/800) and builds the `.nl.webp` key; the lossy default (photos/hero) is unchanged. `cdnImageSrcSet` stays lossy-only (photos). The onError fallback (`cdnFallbackUrl`/`handleImgVariantError`) is Cloudflare and profile-agnostic, so it recovers both profiles. `cdnFallbackUrl` ignores the precomputed gate by design. Cloudflare path uses the same-zone form (`{origin}/cdn-cgi/image/<opts>{pathname}{search}`) to avoid double-encoding. Imports `@shared/image-variants`, which file-collector rewrites to `@/shared/...` + collects for exports — keep that module dependency-free. Intended for display images — never wrap a lightbox/download URL, which must stay the full-resolution original.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

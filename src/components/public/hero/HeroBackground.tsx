@@ -28,7 +28,7 @@ export function HeroBackground({
   // when precomputed variants are off, cdnImage returns the Cloudflare transform
   // (or the original), both of which always resolve.
   const heroImageUrl = effectiveHeroImage
-    ? cdnImage(effectiveHeroImage, { width: 2048 })
+    ? cdnImage(effectiveHeroImage, { width: 3840 })
     : effectiveHeroImage;
   // When a hero video can't decode/autoplay (e.g. HEVC on Android, or a stalled
   // non-faststart file on iOS), fall back to the gradient background. The latch

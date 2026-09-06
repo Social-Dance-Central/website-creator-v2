@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   VARIANT_WIDTHS,
+  NEAR_LOSSLESS_WIDTHS,
   RASTER_EXT,
   isRasterKey,
   isRasterUrl,
@@ -8,6 +9,7 @@ import {
   variantKeyForKey,
   variantUrlForUrl,
   variantSrcSet,
+  webpQualityForWidth,
 } from "../image-variants.js";
 
 const BASE = "https://media.socialdancecentral.com";
@@ -16,6 +18,24 @@ describe("VARIANT_WIDTHS", () => {
   it("is a sorted ascending ladder", () => {
     const sorted = [...VARIANT_WIDTHS].sort((a, b) => a - b);
     expect([...VARIANT_WIDTHS]).toEqual(sorted);
+  });
+
+  it("includes the 2560 and 3840 retina/hero rungs", () => {
+    expect([...VARIANT_WIDTHS]).toContain(2560);
+    expect([...VARIANT_WIDTHS]).toContain(3840);
+  });
+});
+
+describe("webpQualityForWidth", () => {
+  it("gives the large hero-only rungs (>=2560) quality 90", () => {
+    expect(webpQualityForWidth(2560)).toBe(90);
+    expect(webpQualityForWidth(3840)).toBe(90);
+  });
+
+  it("gives every smaller rung quality 85", () => {
+    for (const w of [200, 400, 600, 900, 1200, 1600, 2048]) {
+      expect(webpQualityForWidth(w)).toBe(85);
+    }
   });
 });
 
@@ -55,6 +75,12 @@ describe("isVariantKey", () => {
     expect(isVariantKey("pages/abc/X.JPG__W600.WEBP")).toBe(true);
   });
 
+  it("also recognizes near-lossless variant keys (`.nl.webp`)", () => {
+    expect(isVariantKey("uploads/logo.png__w400.nl.webp")).toBe(true);
+    expect(isVariantKey(`${BASE}/pages/abc/logo.png__w200.nl.webp`)).toBe(true);
+    expect(isVariantKey("pages/abc/LOGO.PNG__W800.NL.WEBP")).toBe(true);
+  });
+
   it("rejects originals (incl. plain .webp) and non-variants", () => {
     expect(isVariantKey("pages/abc/DSC05094.jpg")).toBe(false);
     expect(isVariantKey("pages/abc/photo.webp")).toBe(false);
@@ -92,6 +118,16 @@ describe("variantKeyForKey", () => {
       "pages/abc/IMG.JPG__w200.webp",
     );
   });
+
+  it("appends `.nl.webp` for the nearLossless profile", () => {
+    expect(variantKeyForKey("uploads/logo.png", 400, "nearLossless")).toBe(
+      "uploads/logo.png__w400.nl.webp",
+    );
+    // Explicit lossy matches the default.
+    expect(variantKeyForKey("uploads/logo.png", 400, "lossy")).toBe(
+      "uploads/logo.png__w400.webp",
+    );
+  });
 });
 
 describe("variantUrlForUrl", () => {
@@ -125,6 +161,21 @@ describe("variantUrlForUrl", () => {
   it("returns non-parseable strings unchanged", () => {
     expect(variantUrlForUrl("/media/x.jpg", 600)).toBe("/media/x.jpg");
     expect(variantUrlForUrl("not a url", 600)).toBe("not a url");
+  });
+
+  it("appends `.nl.webp` for the nearLossless profile", () => {
+    expect(variantUrlForUrl(`${BASE}/uploads/logo.png`, 400, "nearLossless")).toBe(
+      `${BASE}/uploads/logo.png__w400.nl.webp`,
+    );
+    expect(variantUrlForUrl(`${BASE}/uploads/logo.png?v=2`, 200, "nearLossless")).toBe(
+      `${BASE}/uploads/logo.png__w200.nl.webp?v=2`,
+    );
+  });
+});
+
+describe("NEAR_LOSSLESS_WIDTHS", () => {
+  it("is the small logo-only set [200, 400, 800]", () => {
+    expect([...NEAR_LOSSLESS_WIDTHS]).toEqual([200, 400, 800]);
   });
 });
 

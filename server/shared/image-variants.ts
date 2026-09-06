@@ -22,13 +22,28 @@
  * full-size (origWidth) image. The renderer snaps requested display widths onto
  * this ladder.
  */
-export const VARIANT_WIDTHS = [200, 400, 600, 900, 1200, 1600, 2048] as const;
+export const VARIANT_WIDTHS = [200, 400, 600, 900, 1200, 1600, 2048, 2560, 3840] as const;
+
+/**
+ * The small widths for which the job ALSO emits a near-lossless variant
+ * (`…__w{n}.nl.webp`). Logos are line-art/text where lossy WebP smears edges;
+ * they're small, so a near-lossless copy at these widths bounds storage cost.
+ * Intentionally NOT a subset of {@link VARIANT_WIDTHS} — this is a separate,
+ * logo-only set (the renderer requests width 400 nl for logos).
+ */
+export const NEAR_LOSSLESS_WIDTHS = [200, 400, 800] as const;
+
+/**
+ * Encode profile for a variant. `lossy` (default) is the photo/hero path;
+ * `nearLossless` is the crisp logo path (see {@link variantKeyForKey}).
+ */
+export type VariantProfile = "lossy" | "nearLossless";
 
 /** Raster extensions we process. SVG/GIF are intentionally excluded. */
 export const RASTER_EXT = /\.(jpe?g|png|webp)$/i;
 
-/** Matches a generated variant key/URL (`…__w{n}.webp`). */
-export const VARIANT_SUFFIX = /__w\d+\.webp$/i;
+/** Matches a generated variant key/URL (`…__w{n}.webp` or `…__w{n}.nl.webp`). */
+export const VARIANT_SUFFIX = /__w\d+(?:\.nl)?\.webp$/i;
 
 /** True when `key` (an R2 object key) points at a raster image we can resize. */
 export function isRasterKey(key: string): boolean {
@@ -54,25 +69,41 @@ export function isRasterUrl(url: string): boolean {
   }
 }
 
+/** The variant filename suffix for a width + profile (`__w{w}.webp` / `.nl.webp`). */
+function variantSuffix(width: number, profile: VariantProfile): string {
+  const ext = profile === "nearLossless" ? ".nl.webp" : ".webp";
+  return `__w${String(width)}${ext}`;
+}
+
 /**
  * Derive the R2 key of the `{width}` WebP variant for an original object key.
  * The suffix is APPENDED to the full key (extension retained) so two originals
  * that differ only by extension never collide:
  *   `pages/abc/DSC05094.jpg` → `pages/abc/DSC05094.jpg__w600.webp`
  *   `pages/abc/DSC05094.png` → `pages/abc/DSC05094.png__w600.webp`
+ * The `nearLossless` profile appends `.nl.webp` instead (crisp logos):
+ *   `uploads/logo.png` → `uploads/logo.png__w400.nl.webp`
  */
-export function variantKeyForKey(originalKey: string, width: number): string {
-  return `${originalKey}__w${String(width)}.webp`;
+export function variantKeyForKey(
+  originalKey: string,
+  width: number,
+  profile: VariantProfile = "lossy",
+): string {
+  return `${originalKey}${variantSuffix(width, profile)}`;
 }
 
 /**
  * Pure URL transform: append the `{width}` variant suffix to a public media
  * URL's pathname (extension retained, mirroring {@link variantKeyForKey}),
  * preserving origin and query string. Non-parseable strings and non-raster URLs
- * are returned unchanged.
+ * are returned unchanged. The `nearLossless` profile appends `.nl.webp`.
  *   `.../DSC05094.jpg?v=2` → `.../DSC05094.jpg__w600.webp?v=2`
  */
-export function variantUrlForUrl(originalUrl: string, width: number): string {
+export function variantUrlForUrl(
+  originalUrl: string,
+  width: number,
+  profile: VariantProfile = "lossy",
+): string {
   let parsed: URL;
   try {
     parsed = new URL(originalUrl);
@@ -80,8 +111,17 @@ export function variantUrlForUrl(originalUrl: string, width: number): string {
     return originalUrl;
   }
   if (!RASTER_EXT.test(parsed.pathname)) return originalUrl;
-  parsed.pathname = `${parsed.pathname}__w${String(width)}.webp`;
+  parsed.pathname = `${parsed.pathname}${variantSuffix(width, profile)}`;
   return parsed.toString();
+}
+
+/**
+ * The WebP quality the job encodes a lossy rung at: the large hero-only rungs
+ * (2560 / 3840) get 90 for near-original fidelity on 4K/retina; every other rung
+ * gets 85. Pure so both the job and tests agree on the ladder→quality mapping.
+ */
+export function webpQualityForWidth(width: number): number {
+  return width >= 2560 ? 90 : 85;
 }
 
 /**
