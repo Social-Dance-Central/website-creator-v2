@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/PanelList.tsx",
   "purpose": "Wraps a set of <PanelGroup>s into the editor's one-open-at-a-time disclosure list — owns single-open + filter state, persists both to localStorage per scope, renders the optional toolbar, and roves ↑/↓ focus between headers.",
   "confidence": "heuristic",
-  "reviewed_hash": "1a9478b022cf",
+  "reviewed_hash": "3cd6af93fa89",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/PanelList.tsx" language="tsx" loc="192" blast_radius="high" current_hash="1a9478b022cf" review_status="verified">
+<file_context path="src/components/editor/shared/PanelList.tsx" language="tsx" loc="192" blast_radius="high" current_hash="3cd6af93fa89" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

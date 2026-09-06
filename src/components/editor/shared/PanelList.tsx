@@ -119,8 +119,8 @@ export function PanelList({
     : groups;
 
   // A lone filter match auto-opens without disturbing the persisted open id.
-  const effectiveOpenId =
-    query && visible.length === 1 ? visible[0].id : openId;
+  const loneMatch = query && visible.length === 1 ? visible[0] : undefined;
+  const effectiveOpenId = loneMatch ? loneMatch.id : openId;
 
   const ctxValue = useMemo(
     () => ({
@@ -146,7 +146,7 @@ export function PanelList({
     e.preventDefault();
     const delta = e.key === "ArrowDown" ? 1 : -1;
     const next = headers[(idx + delta + headers.length) % headers.length];
-    next.focus();
+    next?.focus();
   };
 
   const anyOpen = effectiveOpenId !== null;

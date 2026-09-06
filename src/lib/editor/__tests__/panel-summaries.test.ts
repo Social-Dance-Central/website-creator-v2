@@ -61,7 +61,7 @@ describe("panel-summaries", () => {
 
   describe("presetSummary", () => {
     it("identifies a preset from its primary + background", () => {
-      const preset = THEME_PRESETS[0];
+      const preset = THEME_PRESETS[0]!;
       const page = makePage({
         color_primary: preset.colors.color_primary,
         color_background: preset.colors.color_background,
