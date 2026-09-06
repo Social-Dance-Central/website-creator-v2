@@ -135,18 +135,31 @@ export function EditorSidebar({
                 <TabsTrigger
                   key={tab.value}
                   value={tab.value}
-                  className="px-3 py-3 text-xs sm:text-sm font-medium data-active:text-primary after:bg-primary"
+                  className="px-3 py-3 text-xs sm:text-sm font-medium data-active:text-chrome-accent after:bg-chrome-accent"
                 >
                   {tab.label}
                 </TabsTrigger>
               ))}
               {isAdmin && (
-                <TabsTrigger
-                  value="advanced"
-                  className="px-3 py-3 text-xs sm:text-sm font-medium data-active:text-primary after:bg-primary"
-                >
-                  Advanced
-                </TabsTrigger>
+                <>
+                  {/* Divider marks Advanced as a separate, admin-only surface. */}
+                  <span
+                    aria-hidden
+                    className="mx-1 my-2 w-px shrink-0 self-center bg-chrome-line"
+                  />
+                  <TabsTrigger
+                    value="advanced"
+                    className="flex items-center gap-1.5 px-3 py-3 text-xs sm:text-sm font-medium data-active:text-chrome-accent after:bg-chrome-accent"
+                  >
+                    Advanced
+                    <span
+                      aria-hidden
+                      className="rounded bg-chrome-surface-3 px-1 py-0.5 text-[9px] font-bold tracking-wide text-chrome-ink-3 uppercase"
+                    >
+                      Admin
+                    </span>
+                  </TabsTrigger>
+                </>
               )}
             </TabsList>
           </div>
