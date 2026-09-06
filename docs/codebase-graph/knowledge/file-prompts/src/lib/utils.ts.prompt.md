@@ -54,6 +54,10 @@ Export the cn() class-name merge helper (clsx + tailwind-merge) used across all 
 - <- src/components/editor/panels/SectionsPanel.tsx::SectionRow (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::Segmented (calls, medium)
 - <- src/components/editor/panels/seo/SEOScore.tsx::SEOScore (calls, medium)
+- <- src/components/editor/shared/ObjectRow.tsx (calls, medium)
+- <- src/components/editor/shared/ObjectRow.tsx::ObjectRowMenuItem (calls, medium)
+- <- src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
+- <- src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
 - <- src/components/public/shared/CtaButton.tsx::CtaButtonView (calls, medium)
 - <- src/components/ui/accordion.tsx::Accordion (calls, medium)
 - <- src/components/ui/accordion.tsx::AccordionContent (calls, medium)
@@ -80,11 +84,7 @@ Export the cn() class-name merge helper (clsx + tailwind-merge) used across all 
 - <- src/components/ui/card.tsx::CardDescription (calls, medium)
 - <- src/components/ui/card.tsx::CardFooter (calls, medium)
 - <- src/components/ui/card.tsx::CardHeader (calls, medium)
-- <- src/components/ui/card.tsx::CardTitle (calls, medium)
-- <- src/components/ui/checkbox.tsx::Checkbox (calls, medium)
-- <- src/components/ui/dialog.tsx::DialogContent (calls, medium)
-- <- src/components/ui/dialog.tsx::DialogDescription (calls, medium)
-- …and 82 more — query the graph parts for the full list
+- …and 89 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

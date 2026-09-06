@@ -26,6 +26,7 @@
     --chrome-surface-3: #EDEFF3;
     --chrome-line: #DFE2E8;
     --chrome-line-strong: #C8CCD6;
+    --chrome-line-soft: #EEF0F4;
     --chrome-ink: #1A1D24;
     --chrome-ink-2: #565D6B;
     --chrome-ink-3: #858C9A;
@@ -37,12 +38,15 @@
     --chrome-secondary-ink: #1A1D24;
     --chrome-secondary-hover: #E2E5EC;
     --chrome-success: #0E8A54;
+    --chrome-success-bg: #E4F4EC;
     --chrome-warning: #B87503;
+    --chrome-warning-bg: #FEF3E2;
     --chrome-danger: #D1343B;
     --chrome-danger-bg: #FDECEC;
     --chrome-ring: color-mix(in srgb, var(--chrome-accent) 45%, transparent);
     --chrome-radius: 8px;
     --chrome-radius-lg: 10px;
+    --chrome-radius-xl: 12px;
     --chrome-radius-sm: 6px;
     --chrome-shadow-1: 0 1px 2px rgb(16 20 30 / 0.06);
     --chrome-shadow-2: 0 8px 24px -8px rgb(16 20 30 / 0.16);
@@ -58,6 +62,7 @@
     --chrome-surface-3: #232833;
     --chrome-line: #262B35;
     --chrome-line-strong: #343A47;
+    --chrome-line-soft: #1E222B;
     --chrome-ink: #E7E9EE;
     --chrome-ink-2: #A2A9B8;
     --chrome-ink-3: #6E7686;
@@ -69,7 +74,9 @@
     --chrome-secondary-ink: #E7E9EE;
     --chrome-secondary-hover: #2B313E;
     --chrome-success: #3DD68C;
+    --chrome-success-bg: #12271E;
     --chrome-warning: #E3A008;
+    --chrome-warning-bg: #2A2113;
     --chrome-danger: #FF6369;
     --chrome-danger-bg: #2A1618;
     --chrome-shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);

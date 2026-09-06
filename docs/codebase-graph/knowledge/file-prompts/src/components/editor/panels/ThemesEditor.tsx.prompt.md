@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/ThemesEditor.tsx",
   "purpose": "Render a grid of 8 colour-theme presets and apply all 19 color_* page fields at once when a preset is selected.",
   "confidence": "verified",
-  "reviewed_hash": "7a05fc7687b4",
+  "reviewed_hash": "d3c603cca3d0",
   "symbols": {
     "ThemesEditor": {
       "purpose": "Editor component that bulk-writes all 19 color_* fields via storeApi.updatePage(theme.colors); active preset detected by color_primary + color_background heuristic.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/ThemesEditor.tsx" language="tsx" loc="347" blast_radius="medium" current_hash="7a05fc7687b4" review_status="verified">
+<file_context path="src/components/editor/panels/ThemesEditor.tsx" language="tsx" loc="347" blast_radius="medium" current_hash="d3c603cca3d0" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -52,6 +52,7 @@ Render a grid of 8 colour-theme presets and apply all 19 color_* page fields at 
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/DesignPanel.tsx::DesignPanel (calls, medium)
 - <- src/components/editor/panels/DesignPanel.tsx (imports, medium)
+- <- src/lib/editor/panel-summaries.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -81,6 +82,7 @@ Render a grid of 8 colour-theme presets and apply all 19 color_* page fields at 
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/panels/__tests__/ThemesEditor.test.tsx
+- src/lib/editor/__tests__/panel-summaries.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No test file covers this component directly.

@@ -63,6 +63,7 @@
   --color-chrome-surface-3: var(--chrome-surface-3, var(--muted));
   --color-chrome-line: var(--chrome-line, var(--border));
   --color-chrome-line-strong: var(--chrome-line-strong, var(--border));
+  --color-chrome-line-soft: var(--chrome-line-soft, var(--border));
   --color-chrome-ink: var(--chrome-ink, var(--foreground));
   --color-chrome-ink-2: var(--chrome-ink-2, var(--muted-foreground));
   --color-chrome-ink-3: var(--chrome-ink-3, var(--muted-foreground));
@@ -74,12 +75,15 @@
   --color-chrome-secondary-ink: var(--chrome-secondary-ink, var(--secondary-foreground));
   --color-chrome-secondary-hover: var(--chrome-secondary-hover, var(--secondary));
   --color-chrome-success: var(--chrome-success, var(--primary));
+  --color-chrome-success-bg: var(--chrome-success-bg, var(--muted));
   --color-chrome-warning: var(--chrome-warning, var(--foreground));
+  --color-chrome-warning-bg: var(--chrome-warning-bg, var(--muted));
   --color-chrome-danger: var(--chrome-danger, var(--destructive));
   --color-chrome-danger-bg: var(--chrome-danger-bg, var(--destructive));
   --color-chrome-ring: var(--chrome-ring, var(--ring));
   --radius-chrome: var(--chrome-radius, var(--radius-md));
   --radius-chrome-lg: var(--chrome-radius-lg, var(--radius-lg));
+  --radius-chrome-xl: var(--chrome-radius-xl, var(--radius-lg));
   --radius-chrome-sm: var(--chrome-radius-sm, var(--radius-sm));
   --shadow-chrome-1: var(--chrome-shadow-1, var(--shadow-card));
   --shadow-chrome-2: var(--chrome-shadow-2, var(--shadow-card));

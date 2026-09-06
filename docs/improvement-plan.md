@@ -190,6 +190,17 @@ Ranked by lines saved / files touched:
 | [ ] R8 | `AlignmentPicker` (RadioGroup w/ icons) | ButtonEditor, HeroSectionEditor, DetailsEditor | 50 LOC |
 | [ ] R9 | `EmptyStateMessage`, `StarRating` (TestimonialsEditor:83-96) | small, do opportunistically | ~40 LOC |
 
+### Editor Panel System (unifies the four sidebar disclosure mechanisms — supersedes R7 + the DC5 PanelSection question)
+
+Replaces `Accordion` / `Collapsible+Card` / the duplicated local `AccordionCard` / `PanelDivisionHeading` with one `PanelGroup` used at both the tab and object-detail level. Chrome-token-only. See the handoff brief. Token layer + lint already shipped (#298–#307); the ~20-file site-token→chrome migration + lint `warn`→`error` flip is tracked separately and intentionally out of this scope.
+
+- [x] **EP1:** `PanelGroup` + `PanelList` + `ObjectRow` + `panel-summaries.ts` shared primitives, with unit tests; 4 additive chrome tokens (`success-bg`, `warning-bg`, `line-soft`, `radius-xl`). *(nothing consumes them yet)*
+- [ ] **EP2:** Pages — reference implementation (swap local `AccordionCard` for `PanelGroup`, extract `ObjectRow`).
+- [ ] **EP3:** Sections — `ObjectRow` list + 5-group detail; drop nested `bg-muted/30`/`<h4>`; Title-style popover.
+- [ ] **EP4:** Remaining tabs — Personalise, Branding, Analytics, Settings, Advanced, Blog.
+- [ ] **EP5:** Cleanup (`CollapsibleDivision`/`panelHeadingClass`) + dark-mode + a11y pass.
+- [ ] **EP6:** (deferred) site-token→chrome migration of ~20 editor files + flip editor lint `warn`→`error`.
+
 ---
 
 ## 7. Generic code cleanup

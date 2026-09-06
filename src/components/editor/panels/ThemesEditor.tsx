@@ -31,7 +31,7 @@ interface ThemeColors {
   color_glow: string;
 }
 
-interface ThemePreset {
+export interface ThemePreset {
   id: string;
   name: string;
   description: string;
@@ -44,7 +44,7 @@ interface ThemePreset {
   };
 }
 
-const THEME_PRESETS: ThemePreset[] = [
+export const THEME_PRESETS: ThemePreset[] = [
   {
     id: "light",
     name: "Light Mode",

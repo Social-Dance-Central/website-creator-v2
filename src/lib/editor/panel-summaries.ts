@@ -1,0 +1,102 @@
+/**
+ * @file panel-summaries.ts
+ * @description Pure builders for the collapsed-state `summary` strings shown by every
+ * <PanelGroup>. Summaries are DERIVED on render from `page` (never stored), so they can
+ * never go stale, and they live in one unit-tested place. Grows as panels adopt it.
+ *
+ * Reuses the real domain constants (THEME_PRESETS, section-type helpers, …) rather than
+ * re-deriving them, so a summary can never disagree with the control it describes.
+ */
+
+import type { Page } from "@/types";
+import { THEME_PRESETS } from "@/components/editor/panels/ThemesEditor";
+
+/**
+ * The 21 ColorField entries shown in the Colours group, grouped exactly as
+ * ColorsEditor renders them: Brand 3 · Background 3 · Text 4 · Nav & Footer 5 · Effects 6.
+ * Keep in sync with src/components/editor/panels/ColorsEditor.tsx.
+ */
+export const COLOUR_FIELDS = [
+  // Brand
+  "color_primary",
+  "color_secondary",
+  "color_accent",
+  // Background
+  "color_background",
+  "color_surface",
+  "color_card",
+  // Text
+  "color_text",
+  "color_text_secondary",
+  "color_heading",
+  "color_card_text",
+  // Nav & Footer
+  "color_nav",
+  "color_nav_text",
+  "color_footer",
+  "color_footer_text",
+  "color_border",
+  // Effects
+  "color_gradient_start",
+  "color_gradient_end",
+  "color_glow",
+  "color_hero_overlay",
+  "color_button_text",
+  "color_link",
+] as const satisfies readonly (keyof Page)[];
+
+export const COLOUR_FIELD_COUNT = COLOUR_FIELDS.length; // 21
+
+/** "21 fields" — or "21 fields · 3 overridden" when the page sets explicit colours. */
+export function colourSummary(page: Page): string {
+  const overridden = COLOUR_FIELDS.filter((f) => {
+    // Safe: keys come from the frozen COLOUR_FIELDS literal, not user input.
+    // eslint-disable-next-line security/detect-object-injection
+    const v = page[f];
+    return v != null && v !== "";
+  }).length;
+  const count = COLOUR_FIELD_COUNT.toString();
+  return overridden === 0
+    ? `${count} fields`
+    : `${count} fields · ${overridden.toString()} overridden`;
+}
+
+/** The active font pairing, e.g. "Outfit + Inter". */
+export function typographySummary(page: Page): string {
+  return `${page.font_heading ?? "Outfit"} + ${page.font_body ?? "Inter"}`;
+}
+
+/** Named preset (matched on primary + background) or "Custom", with the preset count. */
+export function presetSummary(page: Page): string {
+  const active = THEME_PRESETS.find(
+    (t) =>
+      page.color_primary === t.colors.color_primary &&
+      page.color_background === t.colors.color_background,
+  );
+  return `${active?.name ?? "Custom"} · ${THEME_PRESETS.length.toString()} presets`;
+}
+
+/** GitHub repo name or "Not set" — the ✓/✗ found/not-found state goes in a `badge`. */
+export function githubSummary(page: Page): string {
+  return page.github_repo_name ? page.github_repo_name : "Not set";
+}
+
+/**
+ * Summary for the analytics/marketing groups (PostHog, Meta Pixel, Google tags) that
+ * depend on the cookie banner. Renders the dependency when the banner is off.
+ */
+export function consentDependentSummary(page: Page, enabled: boolean): string {
+  if (page.cookie_consent_enabled === false) return "Needs cookie banner";
+  return enabled ? "On" : "Off";
+}
+
+/** "4 assigned" / "1 assigned" / "None". */
+export function assignedSectionsSummary(count: number): string {
+  if (count <= 0) return "None";
+  return `${count.toString()} assigned`;
+}
+
+/** A plain on/off summary, falling back to "Off". */
+export function onOffSummary(enabled: boolean | undefined): string {
+  return enabled ? "On" : "Off";
+}

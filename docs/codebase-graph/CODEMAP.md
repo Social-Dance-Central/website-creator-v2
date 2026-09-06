@@ -311,7 +311,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - SEOPanel.tsx — 302 LOC — SEOPanel
 - SettingsPanel.tsx — 55 LOC — SettingsPanel
 - SocialLinksEditor.tsx — 124 LOC — SocialLinksEditor
-- ThemesEditor.tsx — 347 LOC — ThemesEditor
+- ThemesEditor.tsx — 347 LOC — ThemePreset, THEME_PRESETS, ThemesEditor
 - TypographyEditor.tsx — 145 LOC — TypographyEditor
 
 ### src/components/editor/panels/__tests__/
@@ -423,6 +423,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - KineticDecor.tsx — 88 LOC — KineticDecorBackground, KineticDecorRow
 - LinkTargetField.tsx — 164 LOC — LinkTargetOption, LinkTargetField
 - NavigationModeSelector.tsx — 315 LOC — NavigationModeSelectorProps, NavigationModeSelector
+- ObjectRow.tsx — 239 LOC — ObjectRowRelationship, ObjectRowProps, ObjectRow, ObjectRowMenuItem
+- panel-list-context.ts — 16 LOC — PanelGroupContextValue, PanelGroupContext
+- PanelGroup.tsx — 199 LOC — PanelGroupTone, BadgeTone, PanelGroupProps, PanelGroup, PanelEyebrow, PanelFieldLabel
+- PanelList.tsx — 192 LOC — PanelListProps, PanelList
 - PanelSection.tsx — 134 LOC — panelHeadingClass, PanelDivisionHeading, panelDivisionClass, CollapsibleDivision, PanelSection, EmptyState
 - RichTextEditor.tsx — 503 LOC — RichTextEditor
 - SectionBackgroundEditor.tsx — 240 LOC — SectionBackgroundEditor
@@ -434,6 +438,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - DividerSelector.test.tsx 🧪 — 192 LOC — (no exports)
 - ImageUpload.test.tsx 🧪 — 161 LOC — (no exports)
 - NavigationModeSelector.test.tsx 🧪 — 202 LOC — (no exports)
+- ObjectRow.test.tsx 🧪 — 51 LOC — (no exports)
+- PanelGroup.test.tsx 🧪 — 96 LOC — (no exports)
+- PanelList.test.tsx 🧪 — 68 LOC — (no exports)
 - RichTextEditor.coverage.test.tsx 🧪 — 485 LOC — (no exports)
 - RichTextEditor.test.tsx 🧪 — 953 LOC — (no exports)
 - SectionBackgroundEditor.test.tsx 🧪 — 169 LOC — (no exports)
@@ -757,6 +764,14 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - storage.test.ts 🧪 — 91 LOC — (no exports)
 - v1-import.coverage.test.ts 🧪 — 349 LOC — (no exports)
 - v1-import.test.ts 🧪 — 142 LOC — (no exports)
+
+### src/lib/editor/
+
+- panel-summaries.ts — 103 LOC — COLOUR_FIELDS, COLOUR_FIELD_COUNT, colourSummary, typographySummary, presetSummary, githubSummary, consentDependentSummary, assignedSectionsSummary, onOffSummary
+
+### src/lib/editor/__tests__/
+
+- panel-summaries.test.ts 🧪 — 98 LOC — (no exports)
 
 ### src/lib/media/
 
