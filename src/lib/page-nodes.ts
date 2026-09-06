@@ -14,6 +14,12 @@
  */
 
 import type { Section } from "@/types";
+import { sectionOwnsPageUrl } from "@/lib/public/page-url";
+
+// Re-exported so editor consumers can keep importing it from the Pages model.
+// The canonical definition lives in the export-safe `src/lib/public` zone because
+// the published-site CTA resolver depends on it too.
+export { sectionOwnsPageUrl };
 
 /** Sentinel id for the virtual Main (home) page node — never a stored section. */
 export const MAIN_PAGE_ID = "__main__";
@@ -55,22 +61,6 @@ export function getParentCandidates(section: Section, allSections: Section[]): S
     if (s.parent_section_id === section.id) return false;
     return true;
   });
-}
-
-/**
- * True when a section owns its own routable URL — a page-mode page, or a hidden
- * page pinned to its own slug. Selecting it as a link goes to `/<slug>`. This is
- * the single source of truth for "is this an internal-page link target?", shared
- * by the link pickers and the runtime CTA resolver.
- */
-export function sectionOwnsPageUrl(
-  s: { navigation_mode?: string; page_slug?: string; hidden_location?: string },
-): boolean {
-  return (
-    !!s.page_slug &&
-    (s.navigation_mode === "page" ||
-      (s.navigation_mode === "hidden" && s.hidden_location === "page"))
-  );
 }
 
 /** Sections that can serve as a hidden-parent page (must own a URL slug). */

@@ -1738,7 +1738,7 @@
   {"source": "src/components/editor/shared/LinkTargetField.tsx::LinkTargetField","target":"src/components/ui/select.tsx::SelectLabel","relationship":"calls","criticality":"medium"},
   {"source": "src/components/editor/shared/LinkTargetField.tsx::LinkTargetField","target":"src/components/ui/select.tsx::SelectTrigger","relationship":"calls","criticality":"medium"},
   {"source": "src/components/editor/shared/LinkTargetField.tsx::LinkTargetField","target":"src/components/ui/select.tsx::SelectValue","relationship":"calls","criticality":"medium"},
-  {"source": "src/components/editor/shared/LinkTargetField.tsx::LinkTargetField","target":"src/lib/page-nodes.ts::sectionOwnsPageUrl","relationship":"calls","criticality":"medium"},
+  {"source": "src/components/editor/shared/LinkTargetField.tsx::LinkTargetField","target":"src/lib/public/page-url.ts::sectionOwnsPageUrl","relationship":"calls","criticality":"medium"},
   {"source": "src/components/editor/shared/NavigationModeSelector.tsx","target":"src/components/ui/input.tsx","relationship":"imports","criticality":"medium"},
   {"source": "src/components/editor/shared/NavigationModeSelector.tsx","target":"src/components/ui/label.tsx","relationship":"imports","criticality":"medium"},
   {"source": "src/components/editor/shared/NavigationModeSelector.tsx","target":"src/components/ui/select.tsx","relationship":"imports","criticality":"medium"},
