@@ -7,6 +7,7 @@ import { MobileMenu } from "./MobileMenu";
 import { LanguageSwitcher, type LanguageSwitcherStyle } from "./LanguageSwitcher";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { goToSection } from "@/lib/public/section-navigation";
+import { cdnImage, handleImgVariantError } from "@/lib/public/image-cdn";
 import { isSpacerSection } from "@/lib/section-layout-matrix";
 import type { Section } from "@/types";
 
@@ -310,9 +311,12 @@ export function NavigationHeader({
   return (
     <nav
       ref={navRef}
-      className="sticky top-0 z-50 border-b backdrop-blur-md"
+      className="sticky top-0 z-50 border-b"
       style={{
-        backgroundColor: `${toCSS(backgroundColor)}80`,
+        // Near-opaque background instead of a live `backdrop-filter` blur: the blur
+        // forced the browser to re-composite everything behind the sticky header on
+        // every scroll frame (measured worst frame ~424ms → ~245ms once removed).
+        backgroundColor: `${toCSS(backgroundColor)}E6`,
         color: toCSS(textColor),
         borderBottomColor: `${toCSS(textColor)}22`,
       }}
@@ -329,7 +333,7 @@ export function NavigationHeader({
               className="flex-shrink-0"
             >
               {logo ? (
-                <img src={logo} alt={logoAlt ?? "Logo"} className="h-10 w-auto object-contain" />
+                <img src={cdnImage(logo, { width: 400 })} alt={logoAlt ?? "Logo"} decoding="async" onError={handleImgVariantError(logo)} className="h-10 w-auto object-contain" />
               ) : (
                 <span className="text-xl font-bold">Logo</span>
               )}
@@ -346,7 +350,7 @@ export function NavigationHeader({
               }}
             >
               {logo ? (
-                <img src={logo} alt={logoAlt ?? "Logo"} className="h-10 w-auto object-contain" />
+                <img src={cdnImage(logo, { width: 400 })} alt={logoAlt ?? "Logo"} decoding="async" onError={handleImgVariantError(logo)} className="h-10 w-auto object-contain" />
               ) : (
                 <span className="text-xl font-bold">Logo</span>
               )}

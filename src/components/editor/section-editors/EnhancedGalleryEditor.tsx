@@ -7,7 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { ColorField } from "@/components/editor/shared/ColorField";
 import { Progress } from "@/components/ui/progress";
 import { Plus, Trash2, ChevronUp, ChevronDown, ChevronRight, Upload, Loader2 } from "lucide-react";
-import { uploadImage } from "@/lib/media-upload";
+import { uploadImage, enqueueImageVariants } from "@/lib/media-upload";
 import { logger } from "@/lib/logger";
 import { toast } from "sonner";
 
@@ -90,6 +90,9 @@ export default function EnhancedGalleryEditor({ content, onContentChange, pageId
       // rate limit partway through a large batch).
       if (newImages.length > 0) {
         onContentChange({ enhancedGalleryImages: [...images, ...newImages] });
+        // Fire-and-forget: precompute resized variants for the new uploads.
+        // Does not block or alter the upload progress bar.
+        void enqueueImageVariants(newImages.map((img) => img.url));
       }
       if (failure) {
         toast.error(failure);

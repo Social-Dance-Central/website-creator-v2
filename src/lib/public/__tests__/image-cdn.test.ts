@@ -1,15 +1,23 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { cdnImage, cdnImageSrcSet } from "@/lib/public/image-cdn";
+import {
+  cdnImage,
+  cdnImageSrcSet,
+  cdnFallbackUrl,
+} from "@/lib/public/image-cdn";
 
 const MEDIA = "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg";
+const MEDIA_SVG = "https://media.socialdancecentral.com/pages/abc/logo.svg";
 const SUPABASE =
   "https://ulcafjgfykbajfbwivso.supabase.co/storage/v1/object/public/event-images/x/y.jpg";
+const CF_PREFIX = "https://media.socialdancecentral.com/cdn-cgi/image/";
 
-function enable() {
-  vi.stubEnv("VITE_ENABLE_CF_IMAGE_RESIZE", "true");
+/** Force the precomputed-variant path off (fall back to Cloudflare). */
+function precomputedOff() {
+  vi.stubEnv("VITE_ENABLE_PRECOMPUTED_VARIANTS", "false");
 }
 
-function disable() {
+/** Kill the Cloudflare fallback path. */
+function cfOff() {
   vi.stubEnv("VITE_ENABLE_CF_IMAGE_RESIZE", "false");
 }
 
@@ -17,54 +25,104 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-describe("cdnImage", () => {
-  it("rewrites a media-CDN URL to a /cdn-cgi/image transform when enabled", () => {
-    enable();
-    const out = cdnImage(MEDIA, { width: 600 });
-    expect(out).toBe(
-      "https://media.socialdancecentral.com/cdn-cgi/image/width=600,quality=75,format=auto,fit=scale-down/pages/abc/DSC05094.jpg",
+describe("cdnImage (precomputed variants — default path)", () => {
+  it("rewrites a media-CDN raster URL to the nearest ladder variant", () => {
+    // 600 is on the ladder → exact. Suffix is appended (extension retained).
+    expect(cdnImage(MEDIA, { width: 600 })).toBe(
+      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w600.webp",
     );
   });
 
-  it("respects a custom quality", () => {
-    enable();
-    expect(cdnImage(MEDIA, { width: 300, quality: 60 })).toContain("width=300,quality=60,");
+  it("snaps a non-ladder width up to the nearest ladder rung", () => {
+    // 300 → 400 (nearest rung ≥ 300).
+    expect(cdnImage(MEDIA, { width: 300 })).toBe(
+      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w400.webp",
+    );
   });
 
-  it("passes Supabase / external / blob / data / relative URLs through unchanged", () => {
-    enable();
+  it("clamps widths beyond the ladder max to the largest rung", () => {
+    expect(cdnImage(MEDIA, { width: 5000 })).toBe(
+      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w2048.webp",
+    );
+  });
+
+  it("passes Supabase / external / blob / data / relative / svg URLs through unchanged", () => {
     expect(cdnImage(SUPABASE, { width: 600 })).toBe(SUPABASE);
     expect(cdnImage("https://example.com/a.jpg", { width: 600 })).toBe("https://example.com/a.jpg");
     expect(cdnImage("blob:https://app/x", { width: 600 })).toBe("blob:https://app/x");
     expect(cdnImage("data:image/png;base64,AAAA", { width: 600 })).toBe("data:image/png;base64,AAAA");
     expect(cdnImage("/media/DSC05094.jpg", { width: 600 })).toBe("/media/DSC05094.jpg");
+    // A media-CDN SVG is not a raster → falls through to CF, which leaves the
+    // pathname alone (still an svg) — but is NOT a variant .webp.
+    expect(cdnImage(MEDIA_SVG, { width: 600 })).not.toContain("__w");
+  });
+});
+
+describe("cdnImage (Cloudflare fallback path — precomputed disabled)", () => {
+  it("rewrites a media-CDN URL to a /cdn-cgi/image transform", () => {
+    precomputedOff();
+    expect(cdnImage(MEDIA, { width: 600 })).toBe(
+      `${CF_PREFIX}width=600,quality=75,format=auto,fit=scale-down/pages/abc/DSC05094.jpg`,
+    );
   });
 
-  it("is enabled by default (transforms without any env stub)", () => {
-    // flag not stubbed → enabled by default
-    expect(cdnImage(MEDIA, { width: 600 })).toContain("/cdn-cgi/image/");
+  it("respects a custom quality", () => {
+    precomputedOff();
+    expect(cdnImage(MEDIA, { width: 300, quality: 60 })).toContain("width=300,quality=60,");
   });
 
-  it("is a no-op when explicitly disabled (returns the original)", () => {
-    disable();
+  it("returns the original when both paths are disabled", () => {
+    precomputedOff();
+    cfOff();
     expect(cdnImage(MEDIA, { width: 600 })).toBe(MEDIA);
   });
 });
 
-describe("cdnImageSrcSet", () => {
-  it("builds a multi-width srcSet for a media-CDN URL when enabled", () => {
-    enable();
-    const out = cdnImageSrcSet(MEDIA, [300, 600]);
-    expect(out).toBe(
-      "https://media.socialdancecentral.com/cdn-cgi/image/width=300,quality=75,format=auto,fit=scale-down/pages/abc/DSC05094.jpg 300w, " +
-        "https://media.socialdancecentral.com/cdn-cgi/image/width=600,quality=75,format=auto,fit=scale-down/pages/abc/DSC05094.jpg 600w",
+describe("cdnImageSrcSet (precomputed variants — default path)", () => {
+  it("builds a variant srcSet, snapping widths to the ladder and deduping", () => {
+    // [300,600] → [400,600] (300 snaps to 400).
+    expect(cdnImageSrcSet(MEDIA, [300, 600])).toBe(
+      "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w400.webp 400w, " +
+        "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg__w600.webp 600w",
     );
   });
 
-  it("returns '' for non-media URLs and when disabled", () => {
-    enable();
+  it("returns '' for non-media URLs", () => {
     expect(cdnImageSrcSet(SUPABASE, [300, 600])).toBe("");
-    disable();
+  });
+});
+
+describe("cdnImageSrcSet (Cloudflare fallback path — precomputed disabled)", () => {
+  it("builds a /cdn-cgi/image srcSet at the requested widths", () => {
+    precomputedOff();
+    expect(cdnImageSrcSet(MEDIA, [300, 600])).toBe(
+      `${CF_PREFIX}width=300,quality=75,format=auto,fit=scale-down/pages/abc/DSC05094.jpg 300w, ` +
+        `${CF_PREFIX}width=600,quality=75,format=auto,fit=scale-down/pages/abc/DSC05094.jpg 600w`,
+    );
+  });
+
+  it("returns '' when both paths are disabled", () => {
+    precomputedOff();
+    cfOff();
     expect(cdnImageSrcSet(MEDIA, [300, 600])).toBe("");
+  });
+});
+
+describe("cdnFallbackUrl", () => {
+  it("always builds the Cloudflare transform, ignoring the precomputed gate", () => {
+    // Even though precomputed variants are enabled by default, the fallback URL
+    // is the Cloudflare runtime transform (used by onError recovery).
+    expect(cdnFallbackUrl(MEDIA, 900)).toBe(
+      `${CF_PREFIX}width=900,quality=75,format=auto,fit=scale-down/pages/abc/DSC05094.jpg`,
+    );
+  });
+
+  it("returns the original when the Cloudflare path is disabled", () => {
+    cfOff();
+    expect(cdnFallbackUrl(MEDIA, 900)).toBe(MEDIA);
+  });
+
+  it("returns non-media URLs unchanged", () => {
+    expect(cdnFallbackUrl(SUPABASE, 900)).toBe(SUPABASE);
   });
 });

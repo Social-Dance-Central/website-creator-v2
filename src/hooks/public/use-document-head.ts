@@ -177,8 +177,22 @@ export const useDocumentHead = (options: DocumentHeadOptions) => {
     fontsToLoad = Array.from(new Set(fontsToLoad));
 
     document.querySelector('link[data-dynamic-font="typography"]')?.remove();
+    document.querySelectorAll('link[data-dynamic-font="preconnect"]').forEach(el => { el.remove(); });
 
     if (fontsToLoad.length === 0) return;
+
+    // Warm the Google Fonts connections before requesting the stylesheet so the CSS +
+    // font files start downloading a beat earlier (mirrors the static-shell preconnect).
+    const preconnects: HTMLLinkElement[] = [];
+    for (const origin of ['https://fonts.googleapis.com', 'https://fonts.gstatic.com']) {
+      const pc = document.createElement('link');
+      pc.rel = 'preconnect';
+      pc.href = origin;
+      if (origin.includes('gstatic')) pc.crossOrigin = 'anonymous';
+      pc.setAttribute('data-dynamic-font', 'preconnect');
+      document.head.appendChild(pc);
+      preconnects.push(pc);
+    }
 
     const fontFamilies = fontsToLoad
       .map(font => {
@@ -195,6 +209,7 @@ export const useDocumentHead = (options: DocumentHeadOptions) => {
 
     return () => {
       document.querySelector('link[data-dynamic-font="typography"]')?.remove();
+      preconnects.forEach(pc => { pc.remove(); });
     };
   }, [options.enabled, options.fontHeading, options.fontBody]);
 };

@@ -49,6 +49,7 @@ Provide a lazily-initialized, module-level singleton Supabase client used by eve
 - <- src/components/editor/panels/MediaMigrationSection.tsx::MediaMigrationSection (calls, medium)
 - <- src/hooks/editor/use-export.ts::getAuthHeader (calls, medium)
 - <- src/hooks/editor/use-page-crud.ts::usePageCrud (calls, medium)
+- <- src/lib/media-upload.ts::enqueueImageVariants (calls, medium)
 - <- src/lib/media-upload.ts::enqueueTranscode (calls, medium)
 - <- src/lib/media-upload.ts::uploadToR2 (calls, medium)
 - <- src/lib/supabase/queries.ts::addCollaborator (calls, medium)
@@ -83,8 +84,7 @@ Provide a lazily-initialized, module-level singleton Supabase client used by eve
 - <- src/pages/BlogPost.tsx (imports, medium)
 - <- src/pages/Edit.tsx (imports, medium)
 - <- src/pages/PagePreview.tsx (imports, medium)
-- <- src/pages/SectionPage.tsx (imports, medium)
-- …and 1 more — query the graph parts for the full list
+- …and 2 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

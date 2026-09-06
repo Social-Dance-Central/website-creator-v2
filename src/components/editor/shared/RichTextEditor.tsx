@@ -299,9 +299,11 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
 
     setUploading(true);
     try {
-      const { uploadImage } = await import("@/lib/media-upload");
+      const { uploadImage, enqueueImageVariants } = await import("@/lib/media-upload");
       const result = await uploadImage(file, pageId ?? "shared");
       editor.chain().focus().setImage({ src: result.url }).run();
+      // Fire-and-forget: precompute resized variants for the new upload.
+      void enqueueImageVariants([result.url]);
       toast.success("Image uploaded");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed to upload image");

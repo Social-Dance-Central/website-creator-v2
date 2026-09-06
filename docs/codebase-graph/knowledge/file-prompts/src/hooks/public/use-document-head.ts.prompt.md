@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-document-head.ts",
   "purpose": "Imperatively manages all document <head> SEO/OG/hreflang/font tags via effects, upsert-in-place to avoid duplicates.",
   "confidence": "verified",
-  "reviewed_hash": "2d13d8a30d04",
+  "reviewed_hash": "df0dee16abd2",
   "symbols": {
     "getOgLocale": {
       "purpose": "maps 2-char lang code to og:locale string (e.g. en→en_US)",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-document-head.ts" language="ts" loc="248" blast_radius="medium" current_hash="2d13d8a30d04" review_status="verified">
+<file_context path="src/hooks/public/use-document-head.ts" language="ts" loc="263" blast_radius="medium" current_hash="df0dee16abd2" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -40,8 +40,8 @@ Imperatively manages all document <head> SEO/OG/hreflang/font tags via effects, 
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] useDocumentHead (line 33, exported) — two-effect hook: (1) writes title, favicon, theme-color, description, og:*/twitter:* tags, canonical link, robots, twitter:card, hreflang alternate links, og:locale; (2) injects Google Fonts stylesheet for non-default heading/body fonts [verified]
-- [fn] updateMetaTag (line 202) — upsert helper for meta[name] and meta[property] tags [verified]
-- [fn] getOgLocale (line 223) — maps 2-char lang code to og:locale string (e.g. en→en_US) [verified]
+- [fn] updateMetaTag (line 217) — upsert helper for meta[name] and meta[property] tags [verified]
+- [fn] getOgLocale (line 238) — maps 2-char lang code to og:locale string (e.g. en→en_US) [verified]
 <!-- AUTO:END owns -->
 </owns>
 

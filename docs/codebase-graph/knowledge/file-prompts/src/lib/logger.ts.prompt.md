@@ -61,6 +61,7 @@ Expose a structured console logger that gates debug output to DEV mode and forma
 - <- src/lib/backup.ts::getAllBackups (calls, medium)
 - <- src/lib/backup.ts::getLatestBackup (calls, medium)
 - <- src/lib/backup.ts::saveBackup (calls, medium)
+- <- src/lib/media-upload.ts::enqueueImageVariants (calls, medium)
 - <- src/lib/media-upload.ts::enqueueTranscode (calls, medium)
 - <- src/lib/supabase/queries.ts::addCollaborator (calls, medium)
 - <- src/lib/supabase/queries.ts::createPage (calls, medium)

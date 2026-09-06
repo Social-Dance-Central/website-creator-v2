@@ -53,6 +53,9 @@ const EDITOR_ONLY_DEPENDENCIES = new Set([
   "immer",
   "zundo",
   "zustand",
+  // Worker-only: resizes uploaded images into WebP variants. Never used by the
+  // exported static site (a heavy native/libvips dep), so keep it out of exports.
+  "sharp",
 ]);
 
 const EXPORT_DEV_DEPENDENCIES = [
@@ -942,6 +945,12 @@ export function generateIndexHtml(
     <link rel="preconnect" href="https://cdn.tickettailor.com" crossorigin />
     <link rel="dns-prefetch" href="https://cdn.tickettailor.com" />
     <link rel="preload" href="https://cdn.tickettailor.com/js/widgets/min/widget.js" as="script" crossorigin />
+
+    <!-- Google Fonts preconnect: custom fonts are injected client-side after hydration
+         (use-document-head.ts); warming these origins in the shell avoids a late
+         connection + font swap/reflow. Harmless when the page uses only default fonts. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
     <!-- Canonical and OG URLs - dynamically resolved -->
     <link rel="canonical" href="" data-dynamic-url="true" />

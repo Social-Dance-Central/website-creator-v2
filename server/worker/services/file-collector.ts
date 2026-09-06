@@ -308,9 +308,10 @@ export function collectSchemaFiles(projectRoot: string): InMemoryFile[] {
  * rewritten `@shared/` → `@/shared/` (see IMPORT_TRANSFORMS) so the export resolves
  * them through the `@` alias. ONLY dependency-free, browser-safe modules belong
  * here — never server-only shared modules (env, r2-media, page-adapter, github-auth,
- * types with server deps). color-tokens.ts is pure data (no imports).
+ * types with server deps). color-tokens.ts is pure data (no imports);
+ * image-variants.ts is pure URL/string helpers (no imports) used by image-cdn.ts.
  */
-const SHARED_REGISTRY_FILES = ["color-tokens.ts"];
+const SHARED_REGISTRY_FILES = ["color-tokens.ts", "image-variants.ts"];
 
 /**
  * Collect frontend-safe server/shared modules, emitting them under src/shared/.

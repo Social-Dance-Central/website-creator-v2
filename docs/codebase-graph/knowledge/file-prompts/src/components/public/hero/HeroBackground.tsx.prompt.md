@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/HeroBackground.tsx",
   "purpose": "Render the hero section's layered background (image with blur+overlay, video with overlay, or gradient fallback) and preload the hero image for faster first paint.",
   "confidence": "verified",
-  "reviewed_hash": "a4939e3f37d4",
+  "reviewed_hash": "a38b3e9cc1b0",
   "symbols": {
     "HeroBackground": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroBackground.tsx" language="tsx" loc="114" blast_radius="medium" current_hash="a4939e3f37d4" review_status="verified">
+<file_context path="src/components/public/hero/HeroBackground.tsx" language="tsx" loc="122" blast_radius="medium" current_hash="a38b3e9cc1b0" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,7 +31,7 @@ Render the hero section's layered background (image with blur+overlay, video wit
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] HeroBackground (line 16, exported) — verified [verified]
+- [fn] HeroBackground (line 17, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -40,9 +40,11 @@ Render the hero section's layered background (image with blur+overlay, video wit
 - -> src/components/public/FallbackVideo.tsx::FallbackVideo (calls, medium)
 - -> src/hooks/public/use-video-fallback.ts::useVideoFallback (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
+- -> src/lib/public/image-cdn.ts::cdnImage (calls, medium)
 - -> src/components/public/FallbackVideo.tsx (imports, medium)
 - -> src/hooks/public/use-video-fallback.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
+- -> src/lib/public/image-cdn.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
