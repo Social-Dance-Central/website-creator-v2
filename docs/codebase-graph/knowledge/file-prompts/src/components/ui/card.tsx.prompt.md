@@ -75,7 +75,6 @@ Provide a plain-div card component set with size variant (default/sm), shadow-ca
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
 - <- src/components/editor/panels/FooterInfoEditor.tsx::FooterInfoEditor (calls, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
@@ -92,7 +91,6 @@ Provide a plain-div card component set with size variant (default/sm), shadow-ca
 - <- src/components/public/blog/BlogPostCard.tsx::BlogPostCard (calls, medium)
 - <- src/components/public/blog/BlogPostCard.tsx::BlogPostListCard (calls, medium)
 - <- src/components/public/sections/BlogSection.tsx::BlogCard (calls, medium)
-- <- src/components/editor/EditorSidebar.tsx (imports, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
 - <- src/components/editor/panels/FooterInfoEditor.tsx (imports, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx (imports, medium)
