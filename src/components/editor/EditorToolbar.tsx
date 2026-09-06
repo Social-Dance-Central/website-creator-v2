@@ -29,12 +29,14 @@ import {
   Loader2,
   LogOut,
   Maximize2,
+  Moon,
   Redo2,
   Save,
   Sparkles,
+  Sun,
   Undo2,
 } from "lucide-react";
-import { useUIStore, useAuthStore } from "@/store";
+import { useUIStore, useAuthStore, useChromeThemeStore } from "@/store";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { BackupIndicator } from "./BackupIndicator";
 import { PageSelector } from "./PageSelector";
@@ -118,6 +120,9 @@ export function EditorToolbar({
 }: EditorToolbarProps) {
   const { toggleFullScreenPreview } = useUIStore();
   const { isAdmin } = useAuthStore();
+  const chromeTheme = useChromeThemeStore((s) => s.chromeTheme);
+  const toggleChromeTheme = useChromeThemeStore((s) => s.toggleChromeTheme);
+  const isDarkChrome = chromeTheme === "dark";
   const isSaving = saveStatus === "saving";
 
   // Reflect the selected page's role; fall back to global admin/owner status
@@ -127,7 +132,10 @@ export function EditorToolbar({
   const roleBadge = getRoleBadge(currentRole);
 
   return (
-    <header className="border-b bg-card px-3 sm:px-6 h-12 flex items-center justify-between gap-2 shrink-0">
+    <header className="relative border-t border-t-chrome-raise-highlight border-b bg-card px-3 sm:px-6 h-12 flex items-center justify-between gap-2 shrink-0">
+      {/* Brand mark — 2px gradient hairline at the toolbar's top edge (§3.4B, 1/4).
+          A position marker only; in dark it doubles as the raised-edge cue (§3.4E). */}
+      <span aria-hidden className="chrome-mark absolute inset-x-0 top-0 h-0.5" />
       {/* Left: branding + title + status */}
       <div className="flex items-center gap-3 min-w-0">
         <div className="flex items-center gap-2 shrink-0">
@@ -263,6 +271,17 @@ export function EditorToolbar({
         >
           <Sparkles className="h-4 w-4" />
           <span className="ml-1 hidden lg:inline">AI</span>
+        </TipButton>
+
+        {/* Chrome light/dark toggle (§3.4D) */}
+        <TipButton
+          label={isDarkChrome ? "Switch to light mode" : "Switch to dark mode"}
+          variant="ghost"
+          size="sm"
+          onClick={toggleChromeTheme}
+          className="h-8 sm:h-9 px-2"
+        >
+          {isDarkChrome ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </TipButton>
 
         {/* Logout */}

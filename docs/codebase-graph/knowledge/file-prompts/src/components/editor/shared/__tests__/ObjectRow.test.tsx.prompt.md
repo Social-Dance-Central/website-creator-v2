@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/__tests__/ObjectRow.test.tsx",
   "purpose": "Unit tests for <ObjectRow>: ⌘↑/⌘↓ keyboard reorder, OFF badge without fade for hidden objects, selection as border+ring (no fill), and onSelect on click.",
   "confidence": "heuristic",
-  "reviewed_hash": "4de319691499",
+  "reviewed_hash": "83265cf94bc7",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/__tests__/ObjectRow.test.tsx" language="tsx" loc="51" blast_radius="low" current_hash="4de319691499" review_status="verified" template="light">
+<file_context path="src/components/editor/shared/__tests__/ObjectRow.test.tsx" language="tsx" loc="54" blast_radius="low" current_hash="83265cf94bc7" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

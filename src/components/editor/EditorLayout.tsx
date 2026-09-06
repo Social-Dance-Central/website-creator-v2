@@ -13,7 +13,8 @@ import {
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
-import { useUIStore } from "@/store";
+import { cn } from "@/lib/utils";
+import { useUIStore, useChromeThemeStore } from "@/store";
 import { usePageCrud } from "@/hooks/editor/use-page-crud";
 import { getLatestBackup, isBackupNewer, clearBackups } from "@/lib/backup";
 import { useExport } from "@/hooks/editor/use-export";
@@ -72,6 +73,11 @@ interface EditorLayoutProps {
 export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: EditorLayoutProps) {
   const { isFullScreenPreview, toggleFullScreenPreview, setActiveSectionId, activeSectionId } =
     useUIStore();
+  // Chrome light/dark theme (§3.4D). Read synchronously from the persisted store so
+  // the first paint already carries `.dark` when saved — no flash. Scoped to the
+  // `[data-editor]` root only; the preview iframe is a separate document and never
+  // inverts. Never applied to <html>/<body>.
+  const chromeTheme = useChromeThemeStore((s) => s.chromeTheme);
   const { savePage } = usePageCrud(storeApi);
 
   const [mobileEditorOpen, setMobileEditorOpen] = useState(false);
@@ -268,6 +274,8 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
     if (exportStatus === "done") {
       const downloadUrl = exportResult?.downloadUrl;
       toast.success("Published successfully", {
+        // 3px brand mark-v left edge (§3.4B, placement 4/4). Only this toast.
+        className: "chrome-publish-toast",
         description: "Your changes have been published.",
         // Surface the downloadable backup ZIP when the worker produced one
         // (only when R2 is configured — see generate-export.ts).
@@ -316,7 +324,13 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
       key={page?.id ?? "new"}
       defaultLanguage={page?.default_language ?? "en"}
     >
-      <div data-editor className="h-screen flex flex-col bg-background overflow-hidden">
+      <div
+        data-editor
+        className={cn(
+          "h-screen flex flex-col bg-background overflow-hidden",
+          chromeTheme === "dark" && "dark",
+        )}
+      >
       <EditorToolbar
         pageTitle={page?.title ?? ""}
         currentPageId={page?.id}

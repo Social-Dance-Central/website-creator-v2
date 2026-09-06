@@ -114,4 +114,22 @@
   [data-editor] .chrome-mark-v {
     background-image: var(--chrome-mark-v);
   }
+
+  /* Publish-success toast mark (§3.4B, placement 4/4). Sonner renders toasts in a
+   * body-level portal OUTSIDE [data-editor], so this rule is deliberately unscoped
+   * and carries the gradient literal as a fallback for when --chrome-mark-v isn't in
+   * scope. 3px brand mark-v left edge — a position marker, never a fill. */
+  .chrome-publish-toast {
+    position: relative;
+  }
+  .chrome-publish-toast::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 3px;
+    border-radius: 3px 0 0 3px;
+    background-image: var(--chrome-mark-v, linear-gradient(180deg, #EA92F2, #3CDDD5, #1B5CF3));
+  }
 }

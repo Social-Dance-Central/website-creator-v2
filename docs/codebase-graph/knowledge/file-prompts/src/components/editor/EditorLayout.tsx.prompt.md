@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorLayout.tsx",
   "purpose": "Orchestrate the full editor shell: toolbar, resizable sidebar/preview panels, mobile sheet, backup recovery dialog, keyboard shortcuts, publish flow, and undo/redo.",
   "confidence": "verified",
-  "reviewed_hash": "54d235bb970d",
+  "reviewed_hash": "b6132a4a3dd5",
   "symbols": {
     "EditorLayout": {
       "purpose": "Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" loc="442" blast_radius="high" current_hash="54d235bb970d" review_status="verified">
+<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" loc="456" blast_radius="high" current_hash="b6132a4a3dd5" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,8 @@ Orchestrate the full editor shell: toolbar, resizable sidebar/preview panels, mo
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getInitialSidebarSize (line 42) — Reads persisted sidebar width from localStorage (key 'editorSidebarWidth'), clamped to [15,50], defaults to 25. [verified]
-- [fn] EditorLayout (line 72, exported) — Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout. [verified]
+- [fn] getInitialSidebarSize (line 43) — Reads persisted sidebar width from localStorage (key 'editorSidebarWidth'), clamped to [15,50], defaults to 25. [verified]
+- [fn] EditorLayout (line 73, exported) — Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -64,6 +64,8 @@ Orchestrate the full editor shell: toolbar, resizable sidebar/preview panels, mo
 - -> src/lib/backup.ts::clearBackups (calls, medium)
 - -> src/lib/backup.ts::getLatestBackup (calls, medium)
 - -> src/lib/backup.ts::isBackupNewer (calls, medium)
+- -> src/lib/utils.ts::cn (calls, medium)
+- -> src/store/chrome-theme.ts (calls, medium)
 - -> src/store/editor-store.ts (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
 - -> src/components/editor/AddSectionDialog.tsx (imports, medium)
@@ -80,9 +82,7 @@ Orchestrate the full editor shell: toolbar, resizable sidebar/preview panels, mo
 - -> src/hooks/editor/use-before-unload.ts (imports, medium)
 - -> src/hooks/editor/use-export.ts (imports, medium)
 - -> src/hooks/editor/use-keyboard-shortcuts.ts (imports, medium)
-- -> src/hooks/editor/use-page-crud.ts (imports, medium)
-- -> src/lib/backup.ts (imports, medium)
-- …and 3 more — query the graph parts for the full list
+- …and 6 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -99,6 +99,7 @@ Orchestrate the full editor shell: toolbar, resizable sidebar/preview panels, mo
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - shares_data_with -> src/contexts/EditorLanguageContext.tsx (medium)
+- shares_data_with -> src/store/chrome-theme.ts (medium)
 - shares_data_with -> src/store/editor-store.ts (high)
 - shares_data_with -> src/store/ui-store.ts (medium)
 - shares_data_with <- src/hooks/editor/use-auto-backup.ts (high) — Writes localStorage keys sdc_backup_<pageId>_<index> / sdc_backup_index_<pageId>; EditorLayout reads them directly via getLatestBackup/isBackupNewer to offer the recovery dialog and clears them via clearBackups after restore/discard.

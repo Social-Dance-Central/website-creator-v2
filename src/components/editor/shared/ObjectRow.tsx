@@ -3,9 +3,10 @@
  * @description The shared list-level row for editor objects (pages, sections, blog
  * posts) — extracted from PagesPanel's local `PageRow` so all three object tabs share
  * one row. Grip · optional nesting arrow · 26px type tile · title + meta · optional
- * preview button · kebab menu. Selection is a border + ring (never a fill); hidden /
- * disabled objects keep full contrast and get an `OFF` badge rather than opacity.
- * Relationship state is a 3px left border from chrome tokens.
+ * preview button · kebab menu. Selection is never colour alone (§3.4C): a surface
+ * tint + stronger line + a 3px brand mark-v left edge + aria-current (never a fill);
+ * hidden / disabled objects keep full contrast and get an `OFF` badge rather than
+ * opacity. Relationship state is a 3px left border from chrome tokens.
  *
  * Presentational only: dnd-kit wiring (setNodeRef / transform style / drag listeners)
  * is passed in by the panel via `ref`, `style` and `dragHandleProps`.
@@ -120,19 +121,29 @@ export const ObjectRow = forwardRef<HTMLDivElement, ObjectRowProps>(function Obj
       onKeyDown={onKeyDown}
       tabIndex={0}
       role="button"
-      aria-pressed={selected || undefined}
+      aria-current={selected || undefined}
       data-slot="object-row"
       data-selected={selected || undefined}
       className={cn(
-        "group flex min-h-[48px] cursor-pointer items-center gap-2 rounded-chrome border px-1.5 py-1.5 transition-colors outline-none focus-visible:ring-3 focus-visible:ring-chrome-ring",
+        "group relative flex min-h-[48px] cursor-pointer items-center gap-2 rounded-chrome border py-1.5 pr-1.5 pl-1.5 transition-colors outline-none focus-visible:ring-3 focus-visible:ring-chrome-ring",
+        // Selection is never colour alone (§3.4C): a surface tint + a stronger line +
+        // a 3px brand mark-v left edge (the absolute strip below). Left padding is
+        // bumped 3px so content doesn't shift under the strip. Focus stays on the
+        // accent ring so the two cues remain legible when stacked.
         selected
-          ? "border-chrome-accent ring-3 ring-chrome-accent/15"
+          ? "border-chrome-line-strong bg-chrome-surface-2 pl-[calc(0.375rem+3px)]"
           : "border-transparent hover:bg-chrome-surface-3",
         relationship === "child" && "border-l-[3px] border-l-chrome-accent/50",
         relationship === "hidden-url" && "border-l-[3px] border-l-chrome-warn",
         className,
       )}
     >
+      {selected && (
+        <span
+          aria-hidden
+          className="chrome-mark-v pointer-events-none absolute inset-y-0 left-0 w-[3px] rounded-l-chrome"
+        />
+      )}
       {!hideGrip && (
         <span
           {...dragHandleProps}

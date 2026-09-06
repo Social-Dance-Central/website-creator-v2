@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorToolbar.tsx",
   "purpose": "Render the top editor header bar with branding, page selector, role badge, undo/redo, save, publish, fullscreen, AI assistant, and logout controls.",
   "confidence": "verified",
-  "reviewed_hash": "9aef86e06fa6",
+  "reviewed_hash": "9638cc31d455",
   "symbols": {
     "EditorToolbar": {
       "purpose": "Top toolbar component; receives all editor action callbacks as props",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorToolbar.tsx" language="tsx" loc="302" blast_radius="medium" current_hash="9aef86e06fa6" review_status="verified">
+<file_context path="src/components/editor/EditorToolbar.tsx" language="tsx" loc="321" blast_radius="medium" current_hash="9638cc31d455" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -43,10 +43,10 @@ Render the top editor header bar with branding, page selector, role badge, undo/
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] handleLogout (line 63) — Sign out via Supabase, reset auth store, redirect to /sign-in [verified]
-- [fn] openAIAssistant (line 73) — Open external AI assistant URL in new tab [verified]
-- [fn] TipButton (line 82) — Icon button with an accessible label + a Tooltip carrying the keyboard shortcut. [docstring]
-- [fn] EditorToolbar (line 102, exported) — Top toolbar component; receives all editor action callbacks as props [verified]
+- [fn] handleLogout (line 65) — Sign out via Supabase, reset auth store, redirect to /sign-in [verified]
+- [fn] openAIAssistant (line 75) — Open external AI assistant URL in new tab [verified]
+- [fn] TipButton (line 84) — Icon button with an accessible label + a Tooltip carrying the keyboard shortcut. [docstring]
+- [fn] EditorToolbar (line 104, exported) — Top toolbar component; receives all editor action callbacks as props [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -72,6 +72,7 @@ Render the top editor header bar with branding, page selector, role badge, undo/
 - -> src/components/ui/tooltip.tsx::TooltipTrigger (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
+- -> src/store/chrome-theme.ts (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
 - -> src/components/editor/BackupIndicator.tsx (imports, medium)
 - -> src/components/editor/pageRole.ts (imports, medium)
@@ -98,6 +99,7 @@ Render the top editor header bar with branding, page selector, role badge, undo/
 <!-- AUTO:BEGIN shared_state -->
 - shares_data_with -> src/lib/supabase/client.ts (high)
 - shares_data_with -> src/store/auth-store.ts (medium)
+- shares_data_with -> src/store/chrome-theme.ts (medium)
 - shares_data_with -> src/store/ui-store.ts (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>

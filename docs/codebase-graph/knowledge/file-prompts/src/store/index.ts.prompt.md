@@ -6,7 +6,7 @@
   "path": "src/store/index.ts",
   "purpose": "Re-export all store factories, hooks, and types from editor-store, ui-store, and auth-store as a single public barrel.",
   "confidence": "verified",
-  "reviewed_hash": "89ced7a06d28",
+  "reviewed_hash": "f54ad8afe758",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/index.ts" language="ts" loc="7" blast_radius="high" current_hash="89ced7a06d28" review_status="verified">
+<file_context path="src/store/index.ts" language="ts" loc="9" blast_radius="high" current_hash="f54ad8afe758" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -33,6 +33,7 @@ Re-export all store factories, hooks, and types from editor-store, ui-store, and
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/store/auth-store.ts (imports, medium)
+- -> src/store/chrome-theme.ts (imports, medium)
 - -> src/store/editor-store.ts (imports, medium)
 - -> src/store/ui-store.ts (imports, medium)
 <!-- AUTO:END depends_on -->

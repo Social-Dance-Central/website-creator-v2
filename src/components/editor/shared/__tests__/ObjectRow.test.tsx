@@ -30,13 +30,16 @@ describe("ObjectRow", () => {
     expect(row?.className).not.toContain("opacity-50");
   });
 
-  it("selection uses a border + ring, never a fill", () => {
+  it("selection uses the four-cue treatment (surface + line + mark + aria-current), never a fill", () => {
     const { container } = render(
       <ObjectRow icon={FileText} title="Selected" meta="Section" selected />,
     );
     const row = container.querySelector("[data-slot=object-row]");
-    expect(row?.className).toContain("border-chrome-accent");
-    expect(row?.className).toContain("ring-chrome-accent/15");
+    expect(row?.getAttribute("aria-current")).toBe("true");
+    expect(row?.className).toContain("bg-chrome-surface-2");
+    expect(row?.className).toContain("border-chrome-line-strong");
+    // 3px brand mark-v left edge is a dedicated absolute strip, not a fill.
+    expect(row?.querySelector(".chrome-mark-v")).not.toBeNull();
     expect(row?.className).not.toContain("bg-chrome-accent ");
   });
 

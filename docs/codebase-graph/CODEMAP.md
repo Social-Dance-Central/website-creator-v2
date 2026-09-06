@@ -52,8 +52,9 @@
 ## Stores
 
 - `src/store/auth-store.ts` — AuthState, AuthActions, AuthStore, useAuthStore
+- `src/store/chrome-theme.ts` — ChromeTheme, ChromeThemeState, ChromeThemeActions, ChromeThemeStore, useChromeThemeStore
 - `src/store/editor-store.ts` — EditorState, EditorActions, EditorStore, createEditorStore, EditorStoreApi
-- `src/store/index.ts` — createEditorStore, EditorActions, EditorState, EditorStore, EditorStoreApi, useUIStore, UIActions, UIState, UIStore, useAuthStore, AuthActions, AuthState, AuthStore
+- `src/store/index.ts` — createEditorStore, EditorActions, EditorState, EditorStore, EditorStoreApi, useUIStore, UIActions, UIState, UIStore, useAuthStore, AuthActions, AuthState, AuthStore, useChromeThemeStore, ChromeTheme, ChromeThemeActions, ChromeThemeState, ChromeThemeStore
 - `src/store/ui-store.ts` — UIState, UIActions, UIStore, useUIStore
 
 ## Hooks
@@ -266,10 +267,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - AddSectionDialog.tsx — 126 LOC — AddSectionDialog
 - BackupIndicator.tsx — 68 LOC — BackupIndicator
 - BackupRecoveryDialog.tsx — 122 LOC — BackupRecoveryDialog
-- EditorLayout.tsx — 442 LOC — EditorLayout
+- EditorLayout.tsx — 456 LOC — EditorLayout
 - EditorSidebar.tsx — 370 LOC — EditorSidebar
 - EditorStatusBar.tsx — 66 LOC — EditorStatusBar
-- EditorToolbar.tsx — 302 LOC — EditorToolbar
+- EditorToolbar.tsx — 321 LOC — EditorToolbar
 - LivePreview.tsx — 271 LOC — LivePreview
 - pageRole.ts — 30 LOC — getRoleBadge
 - PageSelector.tsx — 159 LOC — PageSelector
@@ -429,7 +430,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - KineticDecor.tsx — 88 LOC — KineticDecorBackground, KineticDecorRow
 - LinkTargetField.tsx — 164 LOC — LinkTargetOption, LinkTargetField
 - NavigationModeSelector.tsx — 315 LOC — NavigationModeSelectorProps, NavigationModeSelector
-- ObjectRow.tsx — 254 LOC — ObjectRowRelationship, ObjectRowProps, ObjectRow, ObjectRowMenuItem
+- ObjectRow.tsx — 265 LOC — ObjectRowRelationship, ObjectRowProps, ObjectRow, ObjectRowMenuItem
 - panel-list-context.ts — 16 LOC — PanelGroupContextValue, PanelGroupContext
 - PanelGroup.tsx — 202 LOC — PanelGroupTone, BadgeTone, PanelGroupProps, PanelGroup, PanelEyebrow, PanelFieldLabel
 - PanelList.tsx — 190 LOC — PanelListProps, PanelList
@@ -445,7 +446,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - DividerSelector.test.tsx 🧪 — 192 LOC — (no exports)
 - ImageUpload.test.tsx 🧪 — 161 LOC — (no exports)
 - NavigationModeSelector.test.tsx 🧪 — 202 LOC — (no exports)
-- ObjectRow.test.tsx 🧪 — 51 LOC — (no exports)
+- ObjectRow.test.tsx 🧪 — 54 LOC — (no exports)
 - PanelGroup.test.tsx 🧪 — 96 LOC — (no exports)
 - PanelList.test.tsx 🧪 — 68 LOC — (no exports)
 - RichTextEditor.coverage.test.tsx 🧪 — 485 LOC — (no exports)
@@ -847,7 +848,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - AuthCallback.tsx — 41 LOC — AuthCallback
 - Blog.tsx — 152 LOC — Blog
 - BlogPost.tsx — 253 LOC — BlogPost
-- DevEditorPreview.tsx — 174 LOC — DevEditorPreview
+- DevEditorPreview.tsx — 179 LOC — DevEditorPreview
 - Edit.tsx — 165 LOC — Edit
 - Index.tsx — 140 LOC — Index
 - NotFound.tsx — 44 LOC — NotFound
@@ -891,8 +892,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/store/
 
 - auth-store.ts — 47 LOC — AuthState, AuthActions, AuthStore, useAuthStore
+- chrome-theme.ts — 61 LOC — ChromeTheme, ChromeThemeState, ChromeThemeActions, ChromeThemeStore, useChromeThemeStore
 - editor-store.ts — 357 LOC — EditorState, EditorActions, EditorStore, createEditorStore, EditorStoreApi
-- index.ts — 7 LOC — createEditorStore, EditorActions, EditorState, EditorStore, EditorStoreApi, useUIStore, UIActions, UIState, UIStore, useAuthStore, +3 more
+- index.ts — 9 LOC — createEditorStore, EditorActions, EditorState, EditorStore, EditorStoreApi, useUIStore, UIActions, UIState, UIStore, useAuthStore, +8 more
 - ui-store.ts — 74 LOC — UIState, UIActions, UIStore, useUIStore
 
 ### src/store/__tests__/

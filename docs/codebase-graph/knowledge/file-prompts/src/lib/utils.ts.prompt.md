@@ -45,6 +45,7 @@ Export the cn() class-name merge helper (clsx + tailwind-merge) used across all 
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/BackupIndicator.tsx::BackupIndicator (calls, medium)
+- <- src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
 - <- src/components/editor/panels/CTAPanel.tsx::OnOffPill (calls, medium)
 - <- src/components/editor/panels/DesignPanel.tsx::DesignPanel (calls, medium)
@@ -83,8 +84,7 @@ Export the cn() class-name merge helper (clsx + tailwind-merge) used across all 
 - <- src/components/ui/button.tsx::Button (calls, medium)
 - <- src/components/ui/card.tsx::Card (calls, medium)
 - <- src/components/ui/card.tsx::CardAction (calls, medium)
-- <- src/components/ui/card.tsx::CardContent (calls, medium)
-- …and 99 more — query the graph parts for the full list
+- …and 101 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

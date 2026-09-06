@@ -207,7 +207,7 @@ export function EditorSidebar({
                 <TabsTrigger
                   key={tab.value}
                   value={tab.value}
-                  className="px-3 py-3 text-xs sm:text-sm font-medium data-active:text-chrome-accent after:bg-chrome-accent"
+                  className="px-3 py-3 text-xs sm:text-sm font-medium data-active:text-chrome-accent after:bg-[image:var(--chrome-mark)]"
                 >
                   {tab.label}
                 </TabsTrigger>
@@ -221,7 +221,7 @@ export function EditorSidebar({
                   />
                   <TabsTrigger
                     value="advanced"
-                    className="flex items-center gap-1.5 px-3 py-3 text-xs sm:text-sm font-medium data-active:text-chrome-accent after:bg-chrome-accent"
+                    className="flex items-center gap-1.5 px-3 py-3 text-xs sm:text-sm font-medium data-active:text-chrome-accent after:bg-[image:var(--chrome-mark)]"
                   >
                     Advanced
                     <span

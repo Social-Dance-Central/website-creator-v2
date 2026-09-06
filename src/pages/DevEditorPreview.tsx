@@ -8,7 +8,7 @@
  */
 
 import { useRef } from "react";
-import { createEditorStore, useAuthStore, useUIStore } from "@/store";
+import { createEditorStore, useAuthStore, useUIStore, useChromeThemeStore } from "@/store";
 import type { EditorStoreApi } from "@/store";
 import { EditorLayout } from "@/components/editor/EditorLayout";
 import type { Page, Section } from "@/types";
@@ -148,6 +148,11 @@ export default function DevEditorPreview() {
     const params = new URLSearchParams(window.location.search);
     const tab = params.get("tab");
     if (tab) useUIStore.getState().setActiveTab(tab);
+    // Optional `?chrome-theme=dark|light` to preview the chrome dark toggle.
+    const chromeTheme = params.get("chrome-theme");
+    if (chromeTheme === "dark" || chromeTheme === "light") {
+      useChromeThemeStore.getState().setChromeTheme(chromeTheme);
+    }
     // Optional `?open=<scope>:<groupId>` pre-opens a PanelList group (for the
     // visual-review screenshot pass), e.g. ?open=personalise:Main hero section.
     const open = params.get("open");
