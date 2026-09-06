@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/generate-image-variants.ts",
   "purpose": "pg-boss job handler: download an uploaded raster image from R2 and write a resized WebP variant for EVERY ladder rung to a derivable key (rungs wider than the original reuse the full-size image — no upscaling; idempotent, skipping existing variants). Powers the precomputed srcset served by the public renderer.",
   "confidence": "verified",
-  "reviewed_hash": "4b5d88e1f9df",
+  "reviewed_hash": "7a1cc737bc5e",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-image-variants.ts" language="ts" loc="103" blast_radius="medium" current_hash="4b5d88e1f9df" review_status="verified">
+<file_context path="server/worker/jobs/generate-image-variants.ts" language="ts" loc="105" blast_radius="medium" current_hash="7a1cc737bc5e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

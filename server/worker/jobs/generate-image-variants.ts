@@ -59,7 +59,9 @@ export async function handleGenerateImageVariants(key: string): Promise<void> {
   let origWidth: number;
   try {
     const metadata = await sharp(body).metadata();
-    origWidth = metadata.width ?? 0;
+    // sharp types `width` as a required number; the `<= 0` guard below still
+    // covers a degenerate 0/negative from an unexpected decode.
+    origWidth = metadata.width;
   } catch (error) {
     console.warn(`[generate-image-variants] Skipping ${key}: cannot read image metadata`, error);
     return;
