@@ -65,7 +65,9 @@ describe("BottomCTA (published render)", () => {
       />,
     );
     const a = container.querySelector("a");
-    expect(a?.className).toContain("bg-secondary");
+    // secondary variant → chrome token, which falls back to the site --secondary
+    // outside [data-editor] (i.e. on this exported page) — see index.css.
+    expect(a?.className).toContain("bg-chrome-secondary");
     // The look comes from the theme variant, not inline colors.
     expect(a?.style.backgroundColor).toBe("");
   });

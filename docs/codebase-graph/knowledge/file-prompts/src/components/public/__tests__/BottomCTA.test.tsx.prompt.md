@@ -6,7 +6,7 @@
   "path": "src/components/public/__tests__/BottomCTA.test.tsx",
   "purpose": "Tests BottomCTA renders scroll-to-section CTAs as root-anchored hash links and external-URL CTAs as new-tab anchors on the published (non-preview) site.",
   "confidence": "verified",
-  "reviewed_hash": "14993c050e08",
+  "reviewed_hash": "358a67585bb1",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/BottomCTA.test.tsx" language="tsx" loc="73" blast_radius="low" current_hash="14993c050e08" review_status="verified" template="light">
+<file_context path="src/components/public/__tests__/BottomCTA.test.tsx" language="tsx" loc="75" blast_radius="low" current_hash="358a67585bb1" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

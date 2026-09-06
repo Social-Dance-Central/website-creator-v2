@@ -102,15 +102,17 @@ describe("ButtonSection — style variants (through base Button)", () => {
   it("uses the base Button secondary variant when buttonStyle is secondary", () => {
     const { container } = renderButton({ buttonTarget: "https://example.com", buttonStyle: "secondary" });
     const a = container.querySelector("a");
-    expect(a?.className).toContain("bg-secondary");
+    // The secondary variant reads the chrome token, which falls back to the site
+    // --secondary outside [data-editor] (i.e. on exported/public pages) — see index.css.
+    expect(a?.className).toContain("bg-chrome-secondary");
   });
 
   it("uses the default variant for solid/outline/gradient styles", () => {
     const { container } = renderButton({ buttonTarget: "https://example.com", buttonStyle: "gradient" });
     const a = container.querySelector("a");
-    // The default base variant carries bg-primary; the gradient look is applied
-    // via inline style, not a variant class.
-    expect(a?.className).toContain("bg-primary");
+    // The default base variant carries bg-chrome-accent (→ site --primary via fallback
+    // on public pages); the gradient look is applied via inline style, not a variant class.
+    expect(a?.className).toContain("bg-chrome-accent");
   });
 });
 
@@ -125,8 +127,9 @@ describe("ButtonSection — legacy value normalization", () => {
     expect(a).not.toBeNull();
     // scroll (legacy) → scroll-to-section → root-anchored in-page scroll link.
     expect(a?.getAttribute("href")).toContain("#section-");
-    // primary (legacy) → solid → default base variant (bg-primary class present).
-    expect(a?.className).toContain("bg-primary");
+    // primary (legacy) → solid → default base variant (bg-chrome-accent, which
+    // falls back to the site --primary on public pages — see index.css).
+    expect(a?.className).toContain("bg-chrome-accent");
   });
 });
 
