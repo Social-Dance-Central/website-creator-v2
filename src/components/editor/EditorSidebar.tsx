@@ -19,7 +19,12 @@ import { LanguageSelectorInline } from "./panels/LanguageSelectorInline";
 import { BlogPanel } from "./panels/BlogPanel";
 import { SettingsPanel } from "./panels/SettingsPanel";
 import { AdvancedPanel } from "./panels/AdvancedPanel";
-import { ContentPanel } from "./panels/ContentPanel";
+import {
+  HeroMainFields,
+  HeroLayoutFields,
+  HeroMediaFields,
+  HeroEffectsFields,
+} from "./panels/ContentPanel";
 import { CTAPanel } from "./panels/CTAPanel";
 import { SocialLinksEditor } from "./panels/SocialLinksEditor";
 import { FooterLinksEditor } from "./panels/FooterLinksEditor";
@@ -30,9 +35,77 @@ import { DesignPanel } from "./panels/DesignPanel";
 import { SEOPanel } from "./panels/SEOPanel";
 import { PanelErrorBoundary } from "./PanelErrorBoundary";
 import { PanelDivisionHeading, EmptyState } from "./shared/PanelSection";
-import { LayoutTemplate, MousePointerClick, Share2, PanelBottom, Palette } from "lucide-react";
+import { PanelList } from "./shared/PanelList";
+import { PanelGroup } from "./shared/PanelGroup";
+import {
+  LayoutTemplate,
+  Rows3,
+  Image as ImageIcon,
+  Sparkles,
+  MousePointerClick,
+  Share2,
+  PanelBottom,
+  Palette,
+} from "lucide-react";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
+
+// ── Personalise-tab group summaries (computed inline; presentation-only) ───────
+
+const HERO_LAYOUT_LABELS: Record<string, string> = {
+  centered: "Centered",
+  split: "Split",
+  left: "Left",
+  right: "Right",
+  stacked: "Stacked",
+  minimal: "Minimal",
+};
+const HERO_HEIGHT_LABELS: Record<string, string> = {
+  full: "Full",
+  large: "Large",
+  medium: "Medium",
+  small: "Compact",
+};
+
+function heroDisplaySummary(page: Page): string {
+  const parts: string[] = [];
+  if (page.show_hero_logo ?? false) parts.push("Logo");
+  if (page.show_hero_title ?? true) parts.push("Title");
+  if (page.show_hero_tagline ?? true) parts.push("Tagline");
+  if (page.show_hero_location ?? true) parts.push("Location");
+  if (page.show_hero_dates ?? true) parts.push("Dates");
+  if (page.show_hero_scroll_indicator ?? true) parts.push("Scroll arrow");
+  return parts.length > 0 ? parts.join(" · ") : "Nothing shown";
+}
+
+function heroLayoutSummary(page: Page): string {
+  const layout = HERO_LAYOUT_LABELS[page.hero_layout ?? "centered"] ?? "Centered";
+  const height = HERO_HEIGHT_LABELS[page.hero_height ?? "full"] ?? "Full";
+  return `${layout} · ${height}`;
+}
+
+function heroMediaSummary(page: Page): string {
+  const type = page.hero_background_type ?? "image";
+  if (type === "video") return page.hero_video ? "Video" : "None";
+  return page.hero_image ? "Image" : "None";
+}
+
+function heroEffectsSummary(page: Page): string {
+  return (page.hero_shadow_enabled ?? true) ? "Bottom shadow" : "None";
+}
+
+function ctaSummary(page: Page): string {
+  let count = 0;
+  if (page.show_hero_buttons !== false) count += 1;
+  if (page.show_bottom_cta !== false) count += 1;
+  if (page.show_floating_cta === true) count += 1;
+  return count === 0 ? "None" : `${count.toString()} button${count === 1 ? "" : "s"}`;
+}
+
+function socialSummary(page: Page): string {
+  const n = page.social_links?.length ?? 0;
+  return n === 0 ? "None" : `${n.toString()} link${n === 1 ? "" : "s"}`;
+}
 
 interface EditorSidebarProps {
   page: Page | null;
@@ -169,25 +242,56 @@ export function EditorSidebar({
           <TabsContent value="content" className="m-0 px-3 py-4">
             <PanelErrorBoundary>
               {page ? (
-                <div className="space-y-6">
+                <div className="space-y-4">
                   <LanguageSelectorInline page={page} storeApi={storeApi} />
-                  <div className="space-y-3">
-                    <PanelDivisionHeading icon={LayoutTemplate} title="Main Hero Section" />
-                    <ContentPanel page={page} storeApi={storeApi} />
-                  </div>
-                  <div className="space-y-3">
-                    <PanelDivisionHeading icon={MousePointerClick} title="Call to Action" />
-                    <CTAPanel page={page} storeApi={storeApi} />
-                  </div>
-                  <div className="space-y-3">
-                    <PanelDivisionHeading icon={Share2} title="Social Links" />
-                    <SocialLinksEditor page={page} storeApi={storeApi} />
-                  </div>
-                  <div className="space-y-4">
-                    <PanelDivisionHeading icon={PanelBottom} title="Footer" />
-                    <FooterLinksEditor page={page} storeApi={storeApi} />
-                    <FooterInfoEditor page={page} updatePage={updatePage} />
-                  </div>
+                  <PanelList scope="personalise" defaultOpen="Main hero section">
+                    <PanelGroup
+                      title="Main hero section"
+                      summary={heroDisplaySummary(page)}
+                      icon={LayoutTemplate}
+                    >
+                      <HeroMainFields page={page} storeApi={storeApi} />
+                    </PanelGroup>
+                    <PanelGroup
+                      title="Layout & height"
+                      summary={heroLayoutSummary(page)}
+                      icon={Rows3}
+                    >
+                      <HeroLayoutFields page={page} storeApi={storeApi} />
+                    </PanelGroup>
+                    <PanelGroup
+                      title="Hero media"
+                      summary={heroMediaSummary(page)}
+                      icon={ImageIcon}
+                    >
+                      <HeroMediaFields page={page} storeApi={storeApi} />
+                    </PanelGroup>
+                    <PanelGroup
+                      title="Hero effects"
+                      summary={heroEffectsSummary(page)}
+                      icon={Sparkles}
+                    >
+                      <HeroEffectsFields page={page} storeApi={storeApi} />
+                    </PanelGroup>
+                    <PanelGroup
+                      title="Call to action"
+                      summary={ctaSummary(page)}
+                      icon={MousePointerClick}
+                    >
+                      <CTAPanel page={page} storeApi={storeApi} />
+                    </PanelGroup>
+                    <PanelGroup
+                      title="Social links"
+                      summary={socialSummary(page)}
+                      icon={Share2}
+                    >
+                      <SocialLinksEditor page={page} storeApi={storeApi} hideHeading />
+                    </PanelGroup>
+                    <PanelGroup title="Footer" summary="Links + info" icon={PanelBottom}>
+                      <FooterLinksEditor page={page} storeApi={storeApi} hideHeading />
+                      <FooterInfoEditor page={page} updatePage={updatePage} hideHeading />
+                    </PanelGroup>
+                  </PanelList>
                 </div>
               ) : (
                 <PlaceholderPanel name="Personalise" />

@@ -47,18 +47,23 @@ const BODY_FONTS = [
 interface TypographyEditorProps {
   page: Page;
   storeApi: EditorStoreApi;
+  /** Hide the internal "Typography Settings" heading (used when embedded in a
+   * PanelGroup, which supplies its own title). Default false keeps standalone use. */
+  hideHeading?: boolean;
 }
 
-export function TypographyEditor({ page, storeApi }: TypographyEditorProps) {
+export function TypographyEditor({ page, storeApi, hideHeading = false }: TypographyEditorProps) {
   const headingFont = page.font_heading ?? "Outfit";
   const bodyFont = page.font_body ?? "Inter";
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <Type className="h-5 w-5 text-muted-foreground" />
-        <h3 className="text-base font-semibold">Typography Settings</h3>
-      </div>
+      {!hideHeading && (
+        <div className="flex items-center gap-2">
+          <Type className="h-5 w-5 text-muted-foreground" />
+          <h3 className="text-base font-semibold">Typography Settings</h3>
+        </div>
+      )}
 
       <div className="space-y-2">
         <Label htmlFor="font_heading" className="flex items-center gap-1.5">

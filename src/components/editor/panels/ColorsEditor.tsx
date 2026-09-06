@@ -4,6 +4,7 @@
  */
 
 import { ColorField } from "@/components/editor/shared/ColorField";
+import { PanelEyebrow } from "@/components/editor/shared/PanelGroup";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -20,7 +21,7 @@ export function ColorsEditor({ page, storeApi }: ColorsEditorProps) {
   return (
     <div className="space-y-4">
       <div className="space-y-3">
-        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Brand</p>
+        <PanelEyebrow>Brand</PanelEyebrow>
         <div className="grid grid-cols-2 gap-3">
           <ColorField id="color_primary" label="Primary" value={page.color_primary} defaultValue="#6366f1" onChange={(v) => { up("color_primary", v); }} />
           <ColorField id="color_secondary" label="Secondary" value={page.color_secondary} defaultValue="#8b5cf6" onChange={(v) => { up("color_secondary", v); }} />
@@ -29,7 +30,7 @@ export function ColorsEditor({ page, storeApi }: ColorsEditorProps) {
       </div>
 
       <div className="space-y-3">
-        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Background</p>
+        <PanelEyebrow>Background</PanelEyebrow>
         <div className="grid grid-cols-2 gap-3">
           <ColorField id="color_background" label="Background" value={page.color_background} defaultValue="#ffffff" onChange={(v) => { up("color_background", v); }} />
           <ColorField id="color_surface" label="Surface" value={page.color_surface} defaultValue="#f9fafb" onChange={(v) => { up("color_surface", v); }} />
@@ -38,7 +39,7 @@ export function ColorsEditor({ page, storeApi }: ColorsEditorProps) {
       </div>
 
       <div className="space-y-3">
-        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Text</p>
+        <PanelEyebrow>Text</PanelEyebrow>
         <div className="grid grid-cols-2 gap-3">
           <ColorField id="color_text" label="Main Text" value={page.color_text} defaultValue="#111827" onChange={(v) => { up("color_text", v); }} />
           <ColorField id="color_text_secondary" label="Secondary Text" value={page.color_text_secondary} defaultValue="#6b7280" onChange={(v) => { up("color_text_secondary", v); }} />
@@ -48,7 +49,7 @@ export function ColorsEditor({ page, storeApi }: ColorsEditorProps) {
       </div>
 
       <div className="space-y-3">
-        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Nav & Footer</p>
+        <PanelEyebrow>Nav & Footer</PanelEyebrow>
         <div className="grid grid-cols-2 gap-3">
           <ColorField id="color_nav" label="Nav Background" value={page.color_nav} defaultValue="#ffffff" onChange={(v) => { up("color_nav", v); }} />
           <ColorField id="color_nav_text" label="Nav Text" value={page.color_nav_text} defaultValue="#111827" onChange={(v) => { up("color_nav_text", v); }} />
@@ -59,7 +60,7 @@ export function ColorsEditor({ page, storeApi }: ColorsEditorProps) {
       </div>
 
       <div className="space-y-3">
-        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Effects</p>
+        <PanelEyebrow>Effects</PanelEyebrow>
         <div className="grid grid-cols-2 gap-3">
           {/* The gradient pair also drives button gradients. Editing either color
               clears the legacy per-page button_gradient_* override so these

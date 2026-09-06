@@ -18,7 +18,7 @@
  * - non-default language: setT writes to translations
  */
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CTAPanel } from "../CTAPanel";
 import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
@@ -99,8 +99,8 @@ describe("CTAPanel coverage gaps", () => {
           ] as Page["sections"],
         }),
       );
-      const comboboxes = screen.getAllByRole("combobox");
-      // The target combobox is the last one (after type selects)
+      // Scope to the Main CTA block; its last combobox is the section target.
+      const comboboxes = within(screen.getByTestId("cta-main")).getAllByRole("combobox");
       await user.click(comboboxes[comboboxes.length - 1]!);
       expect(await screen.findByRole("option", { name: "About" })).toBeInTheDocument();
     });
@@ -146,8 +146,9 @@ describe("CTAPanel coverage gaps", () => {
           ] as Page["sections"],
         }),
       );
-      // Open the last combobox (the target select for secondary CTA)
-      const comboboxes = screen.getAllByRole("combobox");
+      // The Second Button lives inside the Main CTA block; its last combobox is
+      // the secondary CTA's section target.
+      const comboboxes = within(screen.getByTestId("cta-main")).getAllByRole("combobox");
       await user.click(comboboxes[comboboxes.length - 1]!);
       expect(await screen.findByRole("option", { name: "Gallery" })).toBeInTheDocument();
     });
@@ -343,8 +344,11 @@ describe("CTAPanel coverage gaps", () => {
         makePage({ show_floating_cta: true, floating_cta_label: "" }),
       );
       await user.click(screen.getByText("Floating CTA Button"));
-      // placeholder uses main_cta_label ?? "Get Started"
-      expect(await screen.findByPlaceholderText("Get Started")).toBeInTheDocument();
+      // Bottom CTA shares the "Get Started" placeholder in the flat layout, so
+      // target the floating label input by its id.
+      await waitFor(() => {
+        expect(document.getElementById("floating_cta_label")).toBeInTheDocument();
+      });
     });
   });
 });

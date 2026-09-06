@@ -1,17 +1,15 @@
 /**
  * @file LanguageEditor.tsx
- * @description Manage enabled languages, default language, and language switcher appearance.
+ * @description Manage enabled languages and the default language. Renders a FLAT
+ * body (the "Add language" control + language rows) for the Settings tab's
+ * Languages group. The language-switcher appearance now lives in its own
+ * PanelGroup (see SettingsPanel).
  */
 
 import { useState } from "react";
-import { Plus, Check, X, Globe, ChevronDown } from "lucide-react";
+import { Plus, Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
 import { toast } from "sonner";
 import {
   Select,
@@ -34,7 +32,6 @@ import {
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { SUPPORTED_LANGUAGES, getLanguageByCode } from "@/lib/public/languages";
 import { LanguageFlag } from "@/lib/public/LanguageFlag";
-import { LanguageSwitcherAppearance } from "./LanguageSwitcherAppearance";
 import type { Page } from "@/types";
 
 interface LanguageEditorProps {
@@ -46,7 +43,6 @@ export function LanguageEditor({ page, updatePage }: LanguageEditorProps) {
   const { currentLanguage, setLanguage } = useEditorLanguage();
   const [isAddingLanguage, setIsAddingLanguage] = useState(false);
   const [selectedNew, setSelectedNew] = useState("");
-  const [showLanguageSettings, setShowLanguageSettings] = useState(false);
 
   const defaultLanguage = page.default_language ?? "en";
   const enabledLanguages = page.enabled_languages ?? ["en"];
@@ -88,78 +84,70 @@ export function LanguageEditor({ page, updatePage }: LanguageEditorProps) {
   };
 
   return (
-    <div className="space-y-4">
-      {/* Collapsible "Manage Languages" wrapper */}
-      <Collapsible open={showLanguageSettings} onOpenChange={setShowLanguageSettings}>
-        <CollapsibleTrigger className="flex w-full items-center justify-between rounded-md px-3 py-2 text-sm font-medium hover:bg-accent transition-colors">
-          <span className="flex items-center gap-2">
-            <Globe className="h-4 w-4" />
-            Manage Languages
-          </span>
-          <ChevronDown
-            className={`h-4 w-4 transition-transform ${showLanguageSettings ? "rotate-180" : ""}`}
-          />
-        </CollapsibleTrigger>
+    <>
+      {/* Add language */}
+      {isAddingLanguage ? (
+        <div className="flex gap-2">
+          <Select value={selectedNew} onValueChange={(v) => { setSelectedNew(v ?? ""); }}>
+            <SelectTrigger className="h-9 flex-1">
+              <SelectValue placeholder="Select language" />
+            </SelectTrigger>
+            <SelectContent>
+              {availableToAdd.map((lang) => (
+                <SelectItem key={lang.code} value={lang.code}>
+                  <span className="flex items-center gap-2">
+                    <LanguageFlag language={lang} />
+                    <span>{lang.name}</span>
+                    <span className="text-chrome-ink-3 text-xs">({lang.nativeName})</span>
+                  </span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Button size="icon" className="h-9 w-9" onClick={handleAdd} disabled={!selectedNew}>
+            <Check className="h-4 w-4" />
+          </Button>
+          <Button
+            size="icon"
+            variant="ghost"
+            className="h-9 w-9"
+            onClick={() => { setIsAddingLanguage(false); }}
+          >
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+      ) : (
+        <Button
+          variant="outline"
+          className="w-full gap-2"
+          onClick={() => { setIsAddingLanguage(true); }}
+          disabled={availableToAdd.length === 0}
+        >
+          <Plus className="h-4 w-4" />
+          Add Language
+        </Button>
+      )}
 
-        <CollapsibleContent className="space-y-4 pt-4">
-          {/* Add language */}
-          {isAddingLanguage ? (
-            <div className="flex gap-2">
-              <Select value={selectedNew} onValueChange={(v) => { setSelectedNew(v ?? ""); }}>
-                <SelectTrigger className="flex-1">
-                  <SelectValue placeholder="Select language" />
-                </SelectTrigger>
-                <SelectContent>
-                  {availableToAdd.map((lang) => (
-                    <SelectItem key={lang.code} value={lang.code}>
-                      <span className="flex items-center gap-2">
-                        <LanguageFlag language={lang} />
-                        <span>{lang.name}</span>
-                        <span className="text-muted-foreground text-xs">({lang.nativeName})</span>
-                      </span>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Button size="icon" onClick={handleAdd} disabled={!selectedNew}>
-                <Check className="h-4 w-4" />
-              </Button>
-              <Button size="icon" variant="ghost" onClick={() => { setIsAddingLanguage(false); }}>
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
-          ) : (
-            <Button
-              variant="outline"
-              className="w-full gap-2"
-              onClick={() => { setIsAddingLanguage(true); }}
-              disabled={availableToAdd.length === 0}
-            >
-              <Plus className="h-4 w-4" />
-              Add Language
-            </Button>
-          )}
-
-          {/* Language list */}
-          <div className="space-y-2">
-            {enabledLanguages.map((langCode) => {
+      {/* Language list */}
+      <div className="flex flex-col gap-1.5">
+        {enabledLanguages.map((langCode) => {
           const lang = getLanguageByCode(langCode);
           const isDefault = langCode === defaultLanguage;
           return (
             <div
               key={langCode}
-              className="flex items-center justify-between p-3 bg-card rounded-lg border"
+              className="flex items-center justify-between gap-2 rounded-chrome-sm border border-chrome-line bg-chrome-surface-2 px-3 py-2"
             >
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5">
                 <LanguageFlag language={lang} className="text-xl" />
                 <div>
-                  <p className="font-medium text-sm">{lang?.name}</p>
+                  <p className="text-[12.5px] font-semibold text-chrome-ink">{lang?.name}</p>
                   {isDefault && (
-                    <p className="text-xs text-muted-foreground">Default language</p>
+                    <p className="text-[11px] text-chrome-ink-3">Default language</p>
                   )}
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 {isDefault ? (
                   <Badge variant="secondary">Default</Badge>
                 ) : (
@@ -167,14 +155,19 @@ export function LanguageEditor({ page, updatePage }: LanguageEditorProps) {
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="text-xs h-7"
+                      className="h-7 text-[11px]"
                       onClick={() => { handleSetDefault(langCode); }}
                     >
                       Set default
                     </Button>
                     <AlertDialog>
                       <AlertDialogTrigger render={
-                        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Remove ${lang?.name ?? langCode}`}
+                          className="h-7 w-7 text-chrome-danger hover:text-chrome-danger"
+                        >
                           <X className="h-4 w-4" />
                         </Button>
                       } />
@@ -201,17 +194,8 @@ export function LanguageEditor({ page, updatePage }: LanguageEditorProps) {
               </div>
             </div>
           );
-            })}
-          </div>
-        </CollapsibleContent>
-      </Collapsible>
-
-      {/* Language switcher appearance (shown when >1 language) */}
-      {enabledLanguages.length > 1 && (
-        <div className="border-t pt-4">
-          <LanguageSwitcherAppearance page={page} updatePage={updatePage} />
-        </div>
-      )}
-    </div>
+        })}
+      </div>
+    </>
   );
 }

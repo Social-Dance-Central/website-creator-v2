@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ObjectRow.tsx",
   "purpose": "The shared list-level row for editor objects (pages, sections, blog posts) — grip · optional nesting arrow · type tile · title + meta · preview button · kebab menu; presentational, with dnd-kit wiring passed in by the panel.",
   "confidence": "heuristic",
-  "reviewed_hash": "9673a7243746",
+  "reviewed_hash": "60c8fc51f914",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ObjectRow.tsx" language="tsx" loc="239" blast_radius="medium" current_hash="9673a7243746" review_status="verified">
+<file_context path="src/components/editor/shared/ObjectRow.tsx" language="tsx" loc="250" blast_radius="medium" current_hash="60c8fc51f914" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,7 +26,7 @@ The shared list-level row for editor objects (pages, sections, blog posts) — g
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ObjectRowMenuItem (line 212, exported) — A single kebab-menu action row for use inside <ObjectRow>'s `menu`. [docstring]
+- [fn] ObjectRowMenuItem (line 223, exported) — A single kebab-menu action row for use inside <ObjectRow>'s `menu`. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -45,9 +45,11 @@ The shared list-level row for editor objects (pages, sections, blog posts) — g
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::SortablePageRow (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::SortableSectionRow (calls, medium)
+- <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
 - <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -62,6 +64,7 @@ The shared list-level row for editor objects (pages, sections, blog posts) — g
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Selection is a border + ring, NEVER a background fill.
+- `thumbnail` (image URL) replaces the 26px icon tile when present (used by Blog for the featured image); otherwise the `icon` tile renders.
 - Hidden/disabled objects keep FULL contrast and get an `OFF` badge — no opacity fade.
 - Relationship state is a 3px left border from chrome tokens (`child` → accent/50, `hidden-url` → warning).
 - Presentational only: dnd-kit setNodeRef/transform style and drag listeners are passed in via `ref`, `style`, `dragHandleProps`.

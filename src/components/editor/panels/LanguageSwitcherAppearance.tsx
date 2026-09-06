@@ -1,12 +1,13 @@
 /**
  * @file LanguageSwitcherAppearance.tsx
- * @description Controls for language switcher position and display style.
- * Restored: "Hero" position option, 5-column grid, and live preview panel.
+ * @description Appearance options for the language switcher — position, display
+ * style, and a live preview. The master enable toggle now lives on the enclosing
+ * PanelGroup header (Settings tab), so this renders a FLAT body of options only,
+ * disabled (not hidden) by the group when the switcher is off.
  */
 
 import { useState } from "react";
 import { Globe, Navigation, Maximize, Anchor, EyeOff } from "lucide-react";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -15,7 +16,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { LanguageSwitcher } from "@/components/public/navigation/LanguageSwitcher";
-import { Switch } from "@/components/ui/switch";
+import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
+import { cn } from "@/lib/utils";
 import type { Page } from "@/types";
 
 type SwitcherPosition = "navbar" | "hero" | "floating" | "footer" | "hidden";
@@ -75,83 +77,67 @@ export function LanguageSwitcherAppearance({ page, updatePage }: LanguageSwitche
   const [previewLang, setPreviewLang] = useState(page.default_language ?? "en");
 
   const enabledLanguages = page.enabled_languages ?? ["en"];
-  if (enabledLanguages.length <= 1) return null;
-
   const currentPosition = (page.language_switcher_position ?? "navbar") as SwitcherPosition;
   const currentStyle = (page.language_switcher_style ?? "dropdown") as SwitcherStyle;
-  // Master opt-in — default off. Gates everything below (and every public render slot).
-  const pickerEnabled = page.enable_language_picker === true;
+
+  // The switcher is only meaningful with 2+ languages.
+  if (enabledLanguages.length <= 1) {
+    return (
+      <p className="text-[11px] text-chrome-ink-3">
+        Add a second language to use the switcher.
+      </p>
+    );
+  }
 
   return (
-    <div className="space-y-4">
-      <h4 className="font-medium text-sm flex items-center gap-2">
-        <Globe className="h-4 w-4 text-muted-foreground" />
-        Language Switcher Appearance
-      </h4>
-
-      {/* Master enable toggle (default off) */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="space-y-0.5">
-          <Label htmlFor="enable-language-picker" className="text-sm">
-            Show language picker
-          </Label>
-          <p className="text-xs text-muted-foreground">
-            Let visitors switch languages on the published site. Off by default.
-          </p>
-        </div>
-        <Switch
-          id="enable-language-picker"
-          checked={pickerEnabled}
-          onCheckedChange={(checked) => { updatePage({ enable_language_picker: checked }); }}
-        />
-      </div>
-
-      {!pickerEnabled ? null : (
-      <>
+    <>
       {/* Position — 5-column grid including Hero */}
-      <div className="space-y-2">
-        <Label className="text-xs text-muted-foreground">Position</Label>
+      <div>
+        <PanelFieldLabel>Position</PanelFieldLabel>
         <div className="grid grid-cols-5 gap-1">
-          {POSITION_OPTIONS.map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              title={opt.description}
-              onClick={() => { updatePage({ language_switcher_position: opt.value }); }}
-              className={[
-                "flex flex-col items-center gap-1 p-2 rounded-lg border text-center transition-all text-xs font-medium",
-                currentPosition === opt.value
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "bg-card hover:bg-accent border-border",
-              ].join(" ")}
-            >
-              {opt.icon}
-              <span className="text-[10px]">{opt.label}</span>
-            </button>
-          ))}
+          {POSITION_OPTIONS.map((opt) => {
+            const on = currentPosition === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                title={opt.description}
+                onClick={() => { updatePage({ language_switcher_position: opt.value }); }}
+                className={cn(
+                  "flex flex-col items-center gap-1 rounded-chrome-sm border px-1 py-2 text-center text-[10px] font-semibold transition-colors",
+                  on
+                    ? "border-chrome-accent bg-chrome-accent-bg text-chrome-accent"
+                    : "border-chrome-line text-chrome-ink-2 hover:border-chrome-accent/60",
+                )}
+              >
+                {opt.icon}
+                <span>{opt.label}</span>
+              </button>
+            );
+          })}
         </div>
-        <p className="text-xs text-muted-foreground">
+        <p className="mt-1 text-[11px] text-chrome-ink-3">
           {POSITION_OPTIONS.find((o) => o.value === currentPosition)?.description}
         </p>
       </div>
 
       {/* Style — hidden when position is hidden */}
       {currentPosition !== "hidden" && (
-        <div className="space-y-2">
-          <Label className="text-xs text-muted-foreground">Display Style</Label>
+        <div>
+          <PanelFieldLabel>Display Style</PanelFieldLabel>
           <Select
             value={currentStyle}
             onValueChange={(v) => { updatePage({ language_switcher_style: v ?? undefined }); }}
           >
-            <SelectTrigger>
+            <SelectTrigger className="h-9">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               {STYLE_OPTIONS.map((opt) => (
                 <SelectItem key={opt.value} value={opt.value}>
                   <div>
-                    <p className="text-sm">{opt.label}</p>
-                    <p className="text-xs text-muted-foreground">{opt.description}</p>
+                    <p className="text-[12.5px] font-medium text-chrome-ink">{opt.label}</p>
+                    <p className="text-[11px] text-chrome-ink-3">{opt.description}</p>
                   </div>
                 </SelectItem>
               ))}
@@ -162,10 +148,10 @@ export function LanguageSwitcherAppearance({ page, updatePage }: LanguageSwitche
 
       {/* Live Preview — the switcher inherits the page's nav/page colors. */}
       {currentPosition !== "hidden" && (
-        <div className="space-y-2">
-          <Label className="text-xs text-muted-foreground">Preview</Label>
+        <div>
+          <PanelFieldLabel>Preview</PanelFieldLabel>
           <div
-            className="p-4 rounded-lg border flex items-center justify-center"
+            className="flex items-center justify-center rounded-chrome-sm border border-chrome-line p-4"
             style={{
               backgroundColor: page.color_background ?? "#0F172A",
               minHeight: "60px",
@@ -182,8 +168,6 @@ export function LanguageSwitcherAppearance({ page, updatePage }: LanguageSwitche
           </div>
         </div>
       )}
-      </>
-      )}
-    </div>
+    </>
   );
 }

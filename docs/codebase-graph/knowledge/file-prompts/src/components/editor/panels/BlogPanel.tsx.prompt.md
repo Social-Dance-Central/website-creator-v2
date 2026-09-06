@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/BlogPanel.tsx",
   "purpose": "Renders the Blog tab panel listing all posts for a page with create, publish/unpublish, and delete actions, delegating to BlogPostEditor for editing.",
   "confidence": "verified",
-  "reviewed_hash": "d970f90a4386",
+  "reviewed_hash": "5093c9a9e788",
   "symbols": {
     "BlogPanel": {
       "purpose": "Tab panel component that fetches, lists, and manages blog posts for a given pageId, mounting BlogPostEditor inline for create/edit flows.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/BlogPanel.tsx" language="tsx" loc="195" blast_radius="medium" current_hash="d970f90a4386" review_status="verified">
+<file_context path="src/components/editor/panels/BlogPanel.tsx" language="tsx" loc="540" blast_radius="medium" current_hash="5093c9a9e788" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -32,13 +32,24 @@ State machine for the panel view: `editingPost === null` shows the list, `"new"`
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] BlogPanel (line 33, exported) — Tab panel component that fetches, lists, and manages blog posts for a given pageId, mounting BlogPostEditor inline for create/edit flows. [verified]
+- [fn] generateSlug (line 60) — (purpose not filled) [heuristic]
+- [fn] emptyForm (line 67) — (purpose not filled) [heuristic]
+- [fn] postToForm (line 86) — (purpose not filled) [heuristic]
+- [fn] postRowMeta (line 105) — (purpose not filled) [heuristic]
+- [fn] BlogPostDetail (line 124) — (purpose not filled) [heuristic]
+- [fn] BlogPanel (line 373, exported) — Tab panel component that fetches, lists, and manages blog posts for a given pageId, mounting BlogPostEditor inline for create/edit flows. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/editor/panels/BlogPostEditor.tsx::BlogPostEditor (calls, medium)
+- -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
+- -> src/components/editor/shared/ObjectRow.tsx (calls, medium)
+- -> src/components/editor/shared/ObjectRow.tsx::ObjectRowMenuItem (calls, medium)
+- -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
+- -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
+- -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
+- -> src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialog (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialogAction (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialogCancel (calls, medium)
@@ -47,21 +58,28 @@ State machine for the panel view: `editingPost === null` shows the list, `"new"`
 - -> src/components/ui/alert-dialog.tsx::AlertDialogFooter (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialogHeader (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialogTitle (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogTrigger (calls, medium)
-- -> src/components/ui/badge.tsx::Badge (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
-- -> src/components/ui/card.tsx::Card (calls, medium)
+- -> src/components/ui/input.tsx::Input (calls, medium)
+- -> src/components/ui/switch.tsx::Switch (calls, medium)
+- -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/lib/logger.ts (calls, medium)
 - -> src/lib/supabase/queries.ts::deleteBlogPost (calls, medium)
 - -> src/lib/supabase/queries.ts::fetchBlogPosts (calls, medium)
 - -> src/lib/supabase/queries.ts::saveBlogPost (calls, medium)
-- -> src/components/editor/panels/BlogPostEditor.tsx (imports, medium)
+- -> src/lib/utils.ts::cn (calls, medium)
+- -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
+- -> src/components/editor/shared/ObjectRow.tsx (imports, medium)
+- -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
+- -> src/components/editor/shared/PanelList.tsx (imports, medium)
+- -> src/components/editor/shared/RichTextEditor.tsx (imports, medium)
 - -> src/components/ui/alert-dialog.tsx (imports, medium)
-- -> src/components/ui/badge.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
-- -> src/components/ui/card.tsx (imports, medium)
+- -> src/components/ui/input.tsx (imports, medium)
+- -> src/components/ui/switch.tsx (imports, medium)
+- -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/lib/logger.ts (imports, medium)
 - -> src/lib/supabase/queries.ts (imports, medium)
+- -> src/lib/utils.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

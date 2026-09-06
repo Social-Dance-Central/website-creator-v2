@@ -43,9 +43,11 @@ export interface PanelGroupProps {
   /**
    * Optional header switch for groups that are wholly switchable (Language
    * Switcher, Cookie Consent, PostHog…). Clicking it must NOT toggle the group
-   * open; when off the body renders disabled (not hidden).
+   * open; when off the body renders disabled (not hidden). `disabled` makes the
+   * switch itself non-interactive (e.g. an analytics group gated behind a
+   * cookie banner that is turned off).
    */
-  toggle?: { checked: boolean; onChange: (v: boolean) => void; label: string };
+  toggle?: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean };
   tone?: PanelGroupTone;
   /** Controlled open state. When omitted, resolved from the surrounding <PanelList>. */
   open?: boolean;
@@ -146,6 +148,7 @@ export function PanelGroup({
           <Switch
             checked={toggle.checked}
             onCheckedChange={toggle.onChange}
+            disabled={toggle.disabled}
             aria-label={toggle.label}
             className="shrink-0"
           />

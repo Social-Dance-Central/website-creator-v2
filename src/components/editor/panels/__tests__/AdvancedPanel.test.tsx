@@ -1,5 +1,33 @@
 /**
- * AdvancedPanel tests.
+ * AdvancedPanel tests (re-housed for the PanelList/PanelGroup "Editor Panel System"
+ * refactor — AdvancedPanel used to render a shadcn Accordion; it now renders a
+ * single-open `<PanelList scope="advanced" defaultOpen="Import">` of `<PanelGroup>`s.
+ *
+ * Structural notes that drove the re-housing:
+ * - A PanelGroup's header (title + summary + optional icon/badge/switch) is ALWAYS
+ *   rendered; only its BODY is removed from the DOM while collapsed. So a group's
+ *   header switch (Cookie Consent / PostHog / Meta Pixel / Google tags) can be
+ *   found and clicked WITHOUT opening the group — only body fields (API keys,
+ *   IDs, the GitHub repo input, …) require opening first.
+ * - The list is single-open (opening one group collapses whichever was open), and
+ *   PanelList persists the open group to localStorage under
+ *   `editor:panel:advanced:open` — cleared in `beforeEach` so no test leaks into
+ *   the next.
+ * - Groups are opened the same way the old accordion items were: click the exact
+ *   title text (a dedicated `<span>`, unique per group — verified not to collide
+ *   with any button/label text in this panel).
+ * - Old titles like "Import / Export Full Page", "Analytics (PostHog)",
+ *   "Marketing (Meta Pixel)", "Google (Analytics + Ads)" and "Color Maintenance"
+ *   are gone; the new titles are "Import", "Ownership", "GitHub",
+ *   "Cookie Consent", "PostHog", "Meta Pixel", "Google tags", "Media" and
+ *   "Colour maintenance".
+ * - There are now multiple `role="switch"` elements on screen at once (one per
+ *   toggleable group header), so each is targeted by its `aria-label`
+ *   ("Enable cookie banner", "Enable PostHog", "Enable Meta Pixel",
+ *   "Enable Google tags") instead of a bare `getByRole("switch")`.
+ * - The disabled analytics switches still reflect `disabled` via `aria-disabled`
+ *   (base-ui's non-native Switch root), not the native `disabled` attribute —
+ *   unchanged from before.
  *
  * AdvancedPanel makes external calls:
  * - getPageOwnerEmail (supabase RPC) — mocked
@@ -98,38 +126,54 @@ function renderPanel(page: Page = makePage(), updatePage = vi.fn()) {
   return { updatePage };
 }
 
+/**
+ * Opens a PanelGroup by clicking its title text. PanelList is single-open, so
+ * this collapses whichever group was previously open (Import is open by
+ * default via `defaultOpen="Import"`).
+ */
+async function openGroup(title: string): Promise<void> {
+  await userEvent.click(screen.getByText(title));
+}
+
 // ── Tests ──────────────────────────────────────────────────────────────────
 
 describe("AdvancedPanel", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockFetch.mockResolvedValue({ ok: false });
+    // PanelList persists its open group to localStorage under `editor:panel:*`; clear
+    // it so a group left open by one test can't leak into the next.
+    try {
+      localStorage.clear();
+    } catch {
+      /* localStorage unavailable in this env */
+    }
   });
 
-  describe("accordion sections", () => {
-    it("renders Import / Export Full Page accordion item", () => {
+  describe("panel groups", () => {
+    it("renders the Import group", () => {
       renderPanel();
-      expect(screen.getByText("Import / Export Full Page")).toBeInTheDocument();
+      expect(screen.getByText("Import")).toBeInTheDocument();
     });
 
-    it("renders Ownership accordion item", () => {
+    it("renders the Ownership group", () => {
       renderPanel();
       expect(screen.getByText("Ownership")).toBeInTheDocument();
     });
 
-    it("renders GitHub accordion item", () => {
+    it("renders the GitHub group", () => {
       renderPanel();
       expect(screen.getByText("GitHub")).toBeInTheDocument();
     });
 
-    it("renders Cookie Consent accordion item", () => {
+    it("renders the Cookie Consent group", () => {
       renderPanel();
       expect(screen.getByText("Cookie Consent")).toBeInTheDocument();
     });
 
-    it("renders Color Maintenance accordion item", () => {
+    it("renders the Colour maintenance group", () => {
       renderPanel();
-      expect(screen.getByText("Color Maintenance")).toBeInTheDocument();
+      expect(screen.getByText("Colour maintenance")).toBeInTheDocument();
     });
   });
 
@@ -145,13 +189,13 @@ describe("AdvancedPanel", () => {
   describe("ownership section", () => {
     it("resolves and shows the current owner email", async () => {
       renderPanel();
-      await userEvent.click(screen.getByText("Ownership"));
+      await openGroup("Ownership");
       expect(await screen.findByText("owner@example.com")).toBeInTheDocument();
     });
 
     it("renders the transfer-to email input", async () => {
       renderPanel();
-      await userEvent.click(screen.getByText("Ownership"));
+      await openGroup("Ownership");
       expect(
         await screen.findByPlaceholderText("new-owner@example.com"),
       ).toBeInTheDocument();
@@ -159,7 +203,7 @@ describe("AdvancedPanel", () => {
 
     it("disables Transfer ownership button when email is empty", async () => {
       renderPanel();
-      await userEvent.click(screen.getByText("Ownership"));
+      await openGroup("Ownership");
       const transferBtn = await screen.findByRole("button", {
         name: /Transfer ownership/i,
       });
@@ -169,7 +213,7 @@ describe("AdvancedPanel", () => {
     it("enables Transfer ownership button when email is typed", async () => {
       const user = userEvent.setup();
       renderPanel();
-      await user.click(screen.getByText("Ownership"));
+      await openGroup("Ownership");
       const emailInput = await screen.findByPlaceholderText("new-owner@example.com");
       await user.type(emailInput, "newowner@example.com");
       const transferBtn = screen.getByRole("button", { name: /Transfer ownership/i });
@@ -179,7 +223,7 @@ describe("AdvancedPanel", () => {
     it("shows transfer confirmation dialog when Transfer is clicked", async () => {
       const user = userEvent.setup();
       renderPanel();
-      await user.click(screen.getByText("Ownership"));
+      await openGroup("Ownership");
       const emailInput = await screen.findByPlaceholderText("new-owner@example.com");
       await user.type(emailInput, "newowner@example.com");
       await user.click(screen.getByRole("button", { name: /Transfer ownership/i }));
@@ -188,19 +232,20 @@ describe("AdvancedPanel", () => {
   });
 
   describe("cookie consent", () => {
-    it("renders the Enable Cookie Banner label after opening", async () => {
+    it("renders an Enable cookie banner switch", () => {
       renderPanel();
-      await userEvent.click(screen.getByText("Cookie Consent"));
-      expect(await screen.findByText("Enable Cookie Banner")).toBeInTheDocument();
+      // The header switch is always rendered (it lives in the group's header, not
+      // its collapsible body), so no group needs opening to find it.
+      expect(
+        screen.getByRole("switch", { name: "Enable cookie banner" }),
+      ).toBeInTheDocument();
     });
 
     it("calls updatePage with cookie_consent_enabled=false when toggled off", async () => {
       const user = userEvent.setup();
       const updatePage = vi.fn();
       renderPanel(makePage({ cookie_consent_enabled: true }), updatePage);
-      await user.click(screen.getByText("Cookie Consent"));
-      const cookieSwitch = await screen.findByRole("switch");
-      await user.click(cookieSwitch);
+      await user.click(screen.getByRole("switch", { name: "Enable cookie banner" }));
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({ cookie_consent_enabled: false }),
       );
@@ -213,8 +258,7 @@ describe("AdvancedPanel", () => {
         makePage({ cookie_consent_enabled: true, posthog_enabled: true }),
         updatePage,
       );
-      await user.click(screen.getByText("Cookie Consent"));
-      await user.click(await screen.findByRole("switch"));
+      await user.click(screen.getByRole("switch", { name: "Enable cookie banner" }));
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({ cookie_consent_enabled: false, posthog_enabled: false }),
       );
@@ -226,19 +270,19 @@ describe("AdvancedPanel", () => {
       const user = userEvent.setup();
       const updatePage = vi.fn();
       renderPanel(makePage({ cookie_consent_enabled: true }), updatePage);
-      await user.click(screen.getByText("Analytics (PostHog)"));
-      await user.click(await screen.findByRole("switch"));
+      await user.click(screen.getByRole("switch", { name: "Enable PostHog" }));
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({ posthog_enabled: true }),
       );
     });
 
-    it("disables the PostHog toggle when the cookie banner is off", async () => {
-      const user = userEvent.setup();
+    it("disables the PostHog toggle when the cookie banner is off", () => {
       renderPanel(makePage({ cookie_consent_enabled: false }));
-      await user.click(screen.getByText("Analytics (PostHog)"));
       // base-ui Switch reflects disabled state via aria-disabled, not the native attribute.
-      expect(await screen.findByRole("switch")).toHaveAttribute("aria-disabled", "true");
+      expect(screen.getByRole("switch", { name: "Enable PostHog" })).toHaveAttribute(
+        "aria-disabled",
+        "true",
+      );
     });
 
     it("calls updatePage with posthog_api_key when the key input is typed into", async () => {
@@ -248,7 +292,7 @@ describe("AdvancedPanel", () => {
         makePage({ cookie_consent_enabled: true, posthog_enabled: true, posthog_api_key: "" }),
         updatePage,
       );
-      await user.click(screen.getByText("Analytics (PostHog)"));
+      await openGroup("PostHog");
       const keyInput = await screen.findByPlaceholderText("phc_...");
       await user.type(keyInput, "p");
       expect(updatePage).toHaveBeenCalledWith(
@@ -262,18 +306,18 @@ describe("AdvancedPanel", () => {
       const user = userEvent.setup();
       const updatePage = vi.fn();
       renderPanel(makePage({ cookie_consent_enabled: true }), updatePage);
-      await user.click(screen.getByText("Marketing (Meta Pixel)"));
-      await user.click(await screen.findByRole("switch"));
+      await user.click(screen.getByRole("switch", { name: "Enable Meta Pixel" }));
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({ meta_pixel_enabled: true }),
       );
     });
 
-    it("disables the Meta Pixel toggle when the cookie banner is off", async () => {
-      const user = userEvent.setup();
+    it("disables the Meta Pixel toggle when the cookie banner is off", () => {
       renderPanel(makePage({ cookie_consent_enabled: false }));
-      await user.click(screen.getByText("Marketing (Meta Pixel)"));
-      expect(await screen.findByRole("switch")).toHaveAttribute("aria-disabled", "true");
+      expect(screen.getByRole("switch", { name: "Enable Meta Pixel" })).toHaveAttribute(
+        "aria-disabled",
+        "true",
+      );
     });
 
     it("calls updatePage with meta_pixel_id when the id input is typed into", async () => {
@@ -283,7 +327,7 @@ describe("AdvancedPanel", () => {
         makePage({ cookie_consent_enabled: true, meta_pixel_enabled: true, meta_pixel_id: "" }),
         updatePage,
       );
-      await user.click(screen.getByText("Marketing (Meta Pixel)"));
+      await openGroup("Meta Pixel");
       const idInput = await screen.findByPlaceholderText("1234567890");
       await user.type(idInput, "9");
       expect(updatePage).toHaveBeenCalledWith(
@@ -298,8 +342,7 @@ describe("AdvancedPanel", () => {
         makePage({ cookie_consent_enabled: true, meta_pixel_enabled: true }),
         updatePage,
       );
-      await user.click(screen.getByText("Cookie Consent"));
-      await user.click(await screen.findByRole("switch"));
+      await user.click(screen.getByRole("switch", { name: "Enable cookie banner" }));
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({ cookie_consent_enabled: false, meta_pixel_enabled: false }),
       );
@@ -311,18 +354,18 @@ describe("AdvancedPanel", () => {
       const user = userEvent.setup();
       const updatePage = vi.fn();
       renderPanel(makePage({ cookie_consent_enabled: true }), updatePage);
-      await user.click(screen.getByText("Google (Analytics + Ads)"));
-      await user.click(await screen.findByRole("switch"));
+      await user.click(screen.getByRole("switch", { name: "Enable Google tags" }));
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({ google_tags_enabled: true }),
       );
     });
 
-    it("disables the Google tags toggle when the cookie banner is off", async () => {
-      const user = userEvent.setup();
+    it("disables the Google tags toggle when the cookie banner is off", () => {
       renderPanel(makePage({ cookie_consent_enabled: false }));
-      await user.click(screen.getByText("Google (Analytics + Ads)"));
-      expect(await screen.findByRole("switch")).toHaveAttribute("aria-disabled", "true");
+      expect(screen.getByRole("switch", { name: "Enable Google tags" })).toHaveAttribute(
+        "aria-disabled",
+        "true",
+      );
     });
 
     it("calls updatePage with ga4_measurement_id when the id input is typed into", async () => {
@@ -332,7 +375,7 @@ describe("AdvancedPanel", () => {
         makePage({ cookie_consent_enabled: true, google_tags_enabled: true, ga4_measurement_id: "" }),
         updatePage,
       );
-      await user.click(screen.getByText("Google (Analytics + Ads)"));
+      await openGroup("Google tags");
       const idInput = await screen.findByPlaceholderText("G-XXXXXXXXXX");
       await user.type(idInput, "G");
       expect(updatePage).toHaveBeenCalledWith(
@@ -341,11 +384,10 @@ describe("AdvancedPanel", () => {
     });
 
     it("shows the conversion-label input only once an Ads id is set", async () => {
-      const user = userEvent.setup();
       renderPanel(
         makePage({ cookie_consent_enabled: true, google_tags_enabled: true, google_ads_id: "AW-1" }),
       );
-      await user.click(screen.getByText("Google (Analytics + Ads)"));
+      await openGroup("Google tags");
       expect(await screen.findByPlaceholderText("abcDEFGhiJ")).toBeInTheDocument();
     });
 
@@ -356,8 +398,7 @@ describe("AdvancedPanel", () => {
         makePage({ cookie_consent_enabled: true, google_tags_enabled: true }),
         updatePage,
       );
-      await user.click(screen.getByText("Cookie Consent"));
-      await user.click(await screen.findByRole("switch"));
+      await user.click(screen.getByRole("switch", { name: "Enable cookie banner" }));
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({ cookie_consent_enabled: false, google_tags_enabled: false }),
       );
@@ -367,7 +408,7 @@ describe("AdvancedPanel", () => {
   describe("github section", () => {
     it("renders the Repository Name input after opening", async () => {
       renderPanel();
-      await userEvent.click(screen.getByText("GitHub"));
+      await openGroup("GitHub");
       expect(
         await screen.findByPlaceholderText("my-dance-website"),
       ).toBeInTheDocument();
@@ -377,7 +418,7 @@ describe("AdvancedPanel", () => {
       const user = userEvent.setup();
       const updatePage = vi.fn();
       renderPanel(makePage({ github_repo_name: "" }), updatePage);
-      await user.click(screen.getByText("GitHub"));
+      await openGroup("GitHub");
       const repoInput = await screen.findByPlaceholderText("my-dance-website");
       await user.type(repoInput, "r");
       await waitFor(() => {
@@ -391,7 +432,7 @@ describe("AdvancedPanel", () => {
   describe("color maintenance", () => {
     it("shows Apply Theme Color to All Text button after opening", async () => {
       renderPanel();
-      await userEvent.click(screen.getByText("Color Maintenance"));
+      await openGroup("Colour maintenance");
       expect(
         await screen.findByRole("button", { name: /Apply Theme Color to All Text/i }),
       ).toBeInTheDocument();
@@ -400,7 +441,7 @@ describe("AdvancedPanel", () => {
     it("shows confirmation dialog when Apply Theme Color is clicked", async () => {
       const user = userEvent.setup();
       renderPanel();
-      await user.click(screen.getByText("Color Maintenance"));
+      await openGroup("Colour maintenance");
       await user.click(
         await screen.findByRole("button", { name: /Apply Theme Color to All Text/i }),
       );
@@ -412,7 +453,7 @@ describe("AdvancedPanel", () => {
     it("shows the current theme text color in the confirmation dialog", async () => {
       const user = userEvent.setup();
       renderPanel();
-      await user.click(screen.getByText("Color Maintenance"));
+      await openGroup("Colour maintenance");
       await user.click(
         await screen.findByRole("button", { name: /Apply Theme Color to All Text/i }),
       );
@@ -428,7 +469,7 @@ describe("AdvancedPanel", () => {
       } as unknown as EditorStoreApi;
       const page = makePage({ sections: [] });
       render(<AdvancedPanel page={page} updatePage={vi.fn()} storeApi={storeApi} />);
-      await user.click(screen.getByText("Color Maintenance"));
+      await openGroup("Colour maintenance");
       await user.click(
         await screen.findByRole("button", { name: /Apply Theme Color to All Text/i }),
       );
@@ -442,14 +483,14 @@ describe("AdvancedPanel", () => {
   });
 
   describe("media accordion", () => {
-    it("renders the Media accordion item", () => {
+    it("renders the Media group", () => {
       renderPanel();
       expect(screen.getByText("Media")).toBeInTheDocument();
     });
 
     it("shows the MediaMigrationSection stub when Media is opened", async () => {
       renderPanel();
-      await userEvent.click(screen.getByText("Media"));
+      await openGroup("Media");
       expect(await screen.findByTestId("media-migration")).toBeInTheDocument();
     });
   });
@@ -529,7 +570,7 @@ describe("AdvancedPanel", () => {
       const { transferPageOwnership } = await import("@/lib/supabase/queries");
       const user = userEvent.setup();
       renderPanel();
-      await user.click(screen.getByText("Ownership"));
+      await openGroup("Ownership");
       const emailInput = await screen.findByPlaceholderText("new-owner@example.com");
       await user.type(emailInput, "transfer@example.com");
       await user.click(
@@ -555,7 +596,7 @@ describe("AdvancedPanel", () => {
       });
       const user = userEvent.setup();
       renderPanel();
-      await user.click(screen.getByText("Ownership"));
+      await openGroup("Ownership");
       const emailInput = await screen.findByPlaceholderText("new-owner@example.com");
       await user.type(emailInput, "nobody@example.com");
       await user.click(screen.getByRole("button", { name: /Transfer ownership/i }));
@@ -573,7 +614,7 @@ describe("AdvancedPanel", () => {
       });
       const user = userEvent.setup();
       renderPanel();
-      await user.click(screen.getByText("Ownership"));
+      await openGroup("Ownership");
       const emailInput = await screen.findByPlaceholderText("new-owner@example.com");
       await user.type(emailInput, "owner@example.com");
       await user.click(screen.getByRole("button", { name: /Transfer ownership/i }));
@@ -591,7 +632,7 @@ describe("AdvancedPanel", () => {
       });
       const user = userEvent.setup();
       renderPanel();
-      await user.click(screen.getByText("Ownership"));
+      await openGroup("Ownership");
       const emailInput = await screen.findByPlaceholderText("new-owner@example.com");
       await user.type(emailInput, "conflict@example.com");
       await user.click(screen.getByRole("button", { name: /Transfer ownership/i }));
@@ -609,9 +650,9 @@ describe("AdvancedPanel", () => {
         json: async () => ({ exists: true }),
       });
       renderPanel(makePage({ github_repo_name: "my-repo" }));
-      await userEvent.click(screen.getByText("GitHub"));
-      // The component debounces 500ms then sets repoStatus="exists" → renders a Check icon
-      // We wait for the fetch to resolve and the status to update
+      await openGroup("GitHub");
+      // The component debounces 500ms then sets repoStatus="exists" → renders a
+      // "REPO FOUND" badge. We wait for the fetch to resolve and the status to update.
       await waitFor(
         () => {
           expect(mockFetch).toHaveBeenCalledWith(
@@ -629,7 +670,7 @@ describe("AdvancedPanel", () => {
         json: async () => ({ exists: false }),
       });
       renderPanel(makePage({ github_repo_name: "missing-repo" }));
-      await userEvent.click(screen.getByText("GitHub"));
+      await openGroup("GitHub");
       await waitFor(
         () => {
           expect(mockFetch).toHaveBeenCalledWith(

@@ -133,7 +133,10 @@ describe("CTAPanel behavior", () => {
     it("calls updatePage with main_cta_style when a per-button style is selected", async () => {
       const user = userEvent.setup();
       const { updatePage } = renderPanel(makePage());
-      await user.click(screen.getByText("Outline"));
+      // Main + Bottom both render style radios in the flat layout; target Main by id.
+      const radio = document.getElementById("cta-main_cta-style-outline");
+      expect(radio).not.toBeNull();
+      await user.click(radio!);
       await waitFor(() => {
         expect(updatePage).toHaveBeenCalledWith(
           expect.objectContaining({ main_cta_style: "outline" }),
@@ -178,7 +181,10 @@ describe("CTAPanel behavior", () => {
     it("clears main_cta_style (explicit undefined) when Page default is selected", async () => {
       const user = userEvent.setup();
       const { updatePage } = renderPanel(makePage({ main_cta_style: "gradient" }));
-      await user.click(screen.getByText("Page default"));
+      // Main + Bottom both render a "Page default" radio; target Main by id.
+      const radio = document.getElementById("cta-main_cta-style-page-default");
+      expect(radio).not.toBeNull();
+      await user.click(radio!);
       // The key must be PRESENT with value undefined so the store drops the
       // field and the button falls back to the page's global button style.
       await waitFor(() => {
@@ -362,17 +368,19 @@ describe("CTAPanel behavior", () => {
       const user = userEvent.setup();
       renderPanel(makePage({ show_floating_cta: false }));
       await user.click(screen.getByText("Floating CTA Button"));
-      // floating_cta_label input should not appear
-      expect(screen.queryByPlaceholderText(/Get Started/)).not.toBeInTheDocument();
+      // floating_cta_label input should not appear (Bottom CTA may share the
+      // "Get Started" placeholder in the flat layout, so target by id).
+      expect(document.getElementById("floating_cta_label")).toBeNull();
     });
   });
 
   describe("action type — whatsapp placeholder", () => {
     it("shows phone number placeholder when main_cta_type is whatsapp", () => {
       renderPanel(makePage({ main_cta_type: "whatsapp" }));
+      // Bottom CTA inherits the main type in the flat layout, so >=1 phone input.
       expect(
-        screen.getByPlaceholderText("+1234567890"),
-      ).toBeInTheDocument();
+        screen.getAllByPlaceholderText("+1234567890").length,
+      ).toBeGreaterThanOrEqual(1);
     });
   });
 

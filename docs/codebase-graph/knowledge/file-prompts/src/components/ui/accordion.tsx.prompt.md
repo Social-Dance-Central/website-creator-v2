@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/accordion.tsx" language="tsx" loc="73" blast_radius="high" current_hash="38fec90a34d8" review_status="verified">
+<file_context path="src/components/ui/accordion.tsx" language="tsx" loc="73" blast_radius="medium" current_hash="38fec90a34d8" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -60,18 +60,8 @@ Wrap @base-ui/react/accordion primitives with project design tokens, exposing Ac
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
-- <- src/components/editor/panels/ContentPanel.tsx::ContentPanel (calls, medium)
-- <- src/components/editor/panels/CTAPanel.tsx::CTAPanel (calls, medium)
-- <- src/components/editor/panels/DesignPanel.tsx::DesignPanel (calls, medium)
-- <- src/components/editor/panels/SettingsPanel.tsx::SettingsPanel (calls, medium)
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx::HeroSectionEditor (calls, medium)
 - <- src/components/public/sections/InfoSection.tsx::InfoSection (calls, medium)
-- <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
-- <- src/components/editor/panels/ContentPanel.tsx (imports, medium)
-- <- src/components/editor/panels/CTAPanel.tsx (imports, medium)
-- <- src/components/editor/panels/DesignPanel.tsx (imports, medium)
-- <- src/components/editor/panels/SettingsPanel.tsx (imports, medium)
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx (imports, medium)
 - <- src/components/public/sections/InfoSection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

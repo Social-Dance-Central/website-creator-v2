@@ -8,9 +8,12 @@ import type { Page, Translation } from "@/types";
 interface FooterInfoEditorProps {
   page: Page;
   updatePage: (updates: Partial<Page>) => void;
+  /** Hide the internal "Footer Information" heading + Card box (used when embedded
+   * in a PanelGroup, which supplies its own title). Default false keeps standalone use. */
+  hideHeading?: boolean;
 }
 
-export function FooterInfoEditor({ page, updatePage }: FooterInfoEditorProps) {
+export function FooterInfoEditor({ page, updatePage, hideHeading = false }: FooterInfoEditorProps) {
   const { isDefaultLanguage, getTranslatedValue, updateTranslation } = useEditorLanguage();
 
   const tv = (field: keyof Translation) =>
@@ -24,10 +27,12 @@ export function FooterInfoEditor({ page, updatePage }: FooterInfoEditorProps) {
     }
   };
 
+  const Wrapper = hideHeading ? "div" : Card;
+
   return (
     <div className="space-y-4">
-      <Label className="text-sm font-medium">Footer Information</Label>
-      <Card className="p-4 space-y-4">
+      {!hideHeading && <Label className="text-sm font-medium">Footer Information</Label>}
+      <Wrapper className={hideHeading ? "space-y-4" : "p-4 space-y-4"}>
         <div className="space-y-2">
           <Label htmlFor="business_name">Business Name</Label>
           <Input
@@ -91,7 +96,7 @@ export function FooterInfoEditor({ page, updatePage }: FooterInfoEditorProps) {
             placeholder="https://example.com"
           />
         </div>
-      </Card>
+      </Wrapper>
     </div>
   );
 }

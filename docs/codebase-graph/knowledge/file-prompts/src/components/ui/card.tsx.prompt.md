@@ -75,13 +75,10 @@ Provide a plain-div card component set with size variant (default/sm), shadow-ca
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
-- <- src/components/editor/panels/FooterInfoEditor.tsx::FooterInfoEditor (calls, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx::MediaMigrationSection (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
-- <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
 - <- src/components/editor/panels/ThemesEditor.tsx::ThemesEditor (calls, medium)
 - <- src/components/editor/section-editors/FormEditor.tsx::SortableField (calls, medium)
 - <- src/components/editor/section-editors/PricingEditor.tsx::PricingEditor (calls, medium)
@@ -89,13 +86,11 @@ Provide a plain-div card component set with size variant (default/sm), shadow-ca
 - <- src/components/public/blog/BlogPostCard.tsx::BlogPostCard (calls, medium)
 - <- src/components/public/blog/BlogPostCard.tsx::BlogPostListCard (calls, medium)
 - <- src/components/public/sections/BlogSection.tsx::BlogCard (calls, medium)
-- <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
 - <- src/components/editor/panels/FooterInfoEditor.tsx (imports, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx (imports, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx (imports, medium)
 - <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
-- <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
 - <- src/components/editor/panels/ThemesEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/FormEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/PricingEditor.tsx (imports, medium)

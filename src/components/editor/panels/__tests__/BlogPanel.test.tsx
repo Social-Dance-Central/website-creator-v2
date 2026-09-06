@@ -1,8 +1,15 @@
 /**
- * BlogPanel tests.
+ * BlogPanel tests (redesigned ObjectRow-list → detail UI).
  *
- * Mocks: fetchBlogPosts, deleteBlogPost, saveBlogPost, BlogPostEditor,
- * ImageUpload (used inside BlogPostEditor), RichTextEditor, sonner/toast.
+ * The list now renders each post as a shared <ObjectRow> (title · "tags · date" meta ·
+ * LIVE/DRAFT badge · kebab menu); selecting a row opens an in-panel detail with a
+ * <PanelList> of flat groups (Post · Featured image · Meta · SEO). Publish/Unpublish and
+ * Delete moved into the row's kebab menu. The heavy leaf editors (RichTextEditor,
+ * ImageUpload) are mocked so the panel's list/detail structure + store wiring can be
+ * asserted in jsdom.
+ *
+ * Mocks: fetchBlogPosts, deleteBlogPost, saveBlogPost, RichTextEditor, ImageUpload,
+ * sonner/toast.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
@@ -25,45 +32,17 @@ vi.mock("@/lib/supabase/queries", () => ({
   transferPageOwnership: vi.fn(),
 }));
 
-// Mock BlogPostEditor to avoid pulling in RichTextEditor / ImageUpload
-vi.mock("../BlogPostEditor", () => ({
-  BlogPostEditor: ({
-    onBack,
-    onSaved,
-  }: {
-    pageId: string;
-    initialPost?: BlogPost;
-    onBack: () => void;
-    onSaved: (post: BlogPost) => void;
-  }) => (
-    <div data-testid="blog-post-editor">
-      <button onClick={onBack}>Back</button>
-      <button
-        onClick={() => {
-          onSaved({
-            id: "saved-1",
-            page_id: "page-1",
-            title: "Saved Post",
-            slug: "saved-post",
-            content: "",
-            excerpt: "",
-            author: "",
-            featured_image: null,
-            featured_image_alt: null,
-            tags: [],
-            published: false,
-            published_at: null,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-            seo_title: null,
-            seo_description: null,
-            focus_keyword: null,
-          });
-        }}
-      >
-        Save Post
-      </button>
-    </div>
+// The detail view now renders these leaf editors directly (they used to live behind
+// the separate BlogPostEditor). Mock them to keep jsdom light.
+vi.mock("@/components/editor/shared/RichTextEditor", () => ({
+  RichTextEditor: ({ onChange }: { onChange: (v: string) => void }) => (
+    <textarea data-testid="rich-text-editor" onChange={(e) => { onChange(e.target.value); }} />
+  ),
+}));
+
+vi.mock("@/components/editor/shared/ImageUpload", () => ({
+  ImageUpload: ({ label }: { label?: string }) => (
+    <div data-testid={`image-upload-${label ?? "image"}`} />
   ),
 }));
 
@@ -96,12 +75,24 @@ function makePost(overrides: Partial<BlogPost> = {}): BlogPost {
   };
 }
 
+/** Open the kebab menu on the (single) post row. */
+async function openRowMenu(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole("button", { name: "Actions" }));
+}
+
 // ── Tests ──────────────────────────────────────────────────────────────────
 
 describe("BlogPanel", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockFetchBlogPosts.mockResolvedValue([]);
+    // PanelList persists its open group to localStorage under `editor:panel:*`; clear
+    // it so a group left open by one test can't affect the next.
+    try {
+      localStorage.clear();
+    } catch {
+      /* localStorage unavailable in this env */
+    }
   });
 
   describe("loading state", () => {
@@ -135,7 +126,7 @@ describe("BlogPanel", () => {
   });
 
   describe("posts list", () => {
-    it("renders a card for each fetched post", async () => {
+    it("renders a row for each fetched post", async () => {
       mockFetchBlogPosts.mockResolvedValue([
         makePost({ id: "p1", title: "Post One" }),
         makePost({ id: "p2", title: "Post Two" }),
@@ -145,85 +136,118 @@ describe("BlogPanel", () => {
       expect(screen.getByText("Post Two")).toBeInTheDocument();
     });
 
-    it("shows Draft badge for unpublished posts", async () => {
+    // Old UI showed a "Draft" text badge; new UI shows a "DRAFT" ObjectRow badge that
+    // reflects the same `published` field.
+    it("shows a DRAFT badge for unpublished posts", async () => {
       mockFetchBlogPosts.mockResolvedValue([makePost({ published: false })]);
       render(<BlogPanel pageId="page-1" />);
-      expect(await screen.findByText("Draft")).toBeInTheDocument();
+      expect(await screen.findByText("DRAFT")).toBeInTheDocument();
     });
 
-    it("shows Published badge for published posts", async () => {
+    // Old UI showed a "Published" text badge; new UI shows a "LIVE" ObjectRow badge.
+    it("shows a LIVE badge for published posts", async () => {
       mockFetchBlogPosts.mockResolvedValue([
         makePost({ published: true, published_at: "2026-01-01T00:00:00Z" }),
       ]);
       render(<BlogPanel pageId="page-1" />);
-      expect(await screen.findByText("Published")).toBeInTheDocument();
+      expect(await screen.findByText("LIVE")).toBeInTheDocument();
     });
 
-    it("shows the slug with /blog/ prefix", async () => {
+    // The slug is no longer surfaced in the list row; it now lives in the detail's Post
+    // group. Re-housed: open the post and assert the slug input value.
+    it("exposes the slug in the detail Post group", async () => {
       mockFetchBlogPosts.mockResolvedValue([makePost({ slug: "my-post" })]);
+      const user = userEvent.setup();
       render(<BlogPanel pageId="page-1" />);
-      expect(await screen.findByText("/blog/my-post")).toBeInTheDocument();
+      await user.click(await screen.findByText("Hello World"));
+      expect(screen.getByDisplayValue("my-post")).toBeInTheDocument();
     });
 
-    it("shows the excerpt when present", async () => {
+    // The excerpt is no longer shown in the list row; re-housed to the detail Post group.
+    it("exposes the excerpt in the detail Post group", async () => {
       mockFetchBlogPosts.mockResolvedValue([makePost({ excerpt: "Short summary" })]);
+      const user = userEvent.setup();
       render(<BlogPanel pageId="page-1" />);
-      expect(await screen.findByText("Short summary")).toBeInTheDocument();
+      await user.click(await screen.findByText("Hello World"));
+      expect(screen.getByDisplayValue("Short summary")).toBeInTheDocument();
+    });
+
+    it("shows the post's tags and date in the row meta", async () => {
+      mockFetchBlogPosts.mockResolvedValue([
+        makePost({ tags: ["news", "updates"], published_at: null, updated_at: "2026-03-04T00:00:00Z" }),
+      ]);
+      render(<BlogPanel pageId="page-1" />);
+      // "news, updates · Mar 4, 2026" — assert the tag portion is present.
+      expect(await screen.findByText(/news, updates ·/)).toBeInTheDocument();
     });
   });
 
-  describe("opening post editor", () => {
-    it("shows BlogPostEditor when New Post is clicked", async () => {
+  describe("opening the detail view", () => {
+    it("opens the detail view when New Post is clicked", async () => {
       const user = userEvent.setup();
       render(<BlogPanel pageId="page-1" />);
       await user.click(await screen.findByRole("button", { name: /New Post/i }));
-      expect(screen.getByTestId("blog-post-editor")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /All posts/i })).toBeInTheDocument();
     });
 
-    it("shows BlogPostEditor when Edit is clicked", async () => {
+    it("opens the detail view when a post row is clicked", async () => {
       mockFetchBlogPosts.mockResolvedValue([makePost()]);
       const user = userEvent.setup();
       render(<BlogPanel pageId="page-1" />);
-      await user.click(await screen.findByRole("button", { name: /Edit/i }));
-      expect(screen.getByTestId("blog-post-editor")).toBeInTheDocument();
+      await user.click(await screen.findByText("Hello World"));
+      // Post group is open by default → its title field is pre-filled.
+      expect(screen.getByDisplayValue("Hello World")).toBeInTheDocument();
     });
 
-    it("returns to post list when Back is clicked in editor", async () => {
+    it("returns to the post list when the back link is clicked", async () => {
       const user = userEvent.setup();
       render(<BlogPanel pageId="page-1" />);
       await user.click(await screen.findByRole("button", { name: /New Post/i }));
-      await user.click(screen.getByRole("button", { name: /Back/i }));
+      await user.click(screen.getByRole("button", { name: /All posts/i }));
       expect(await screen.findByText("Blog Posts")).toBeInTheDocument();
     });
   });
 
   describe("save post callback", () => {
-    it("adds a new post to the list when onSaved is called with an unknown id", async () => {
+    it("adds a new post to the list when a new post is saved", async () => {
       mockFetchBlogPosts.mockResolvedValue([]);
+      mockSaveBlogPost.mockResolvedValue(true);
       const user = userEvent.setup();
       render(<BlogPanel pageId="page-1" />);
       await user.click(await screen.findByRole("button", { name: /New Post/i }));
-      await user.click(screen.getByRole("button", { name: /Save Post/i }));
-      // Should navigate back to list showing the saved post
+      await user.type(screen.getByPlaceholderText("Post title"), "Saved Post");
+      await user.click(screen.getByRole("button", { name: "Save" }));
+      // Navigates back to the list showing the newly saved post.
       expect(await screen.findByText("Saved Post")).toBeInTheDocument();
+      await waitFor(() => {
+        expect(mockSaveBlogPost).toHaveBeenCalledWith(
+          expect.objectContaining({ title: "Saved Post" }),
+        );
+      });
     });
   });
 
   describe("delete post", () => {
-    it("shows a delete confirmation dialog when Delete is clicked", async () => {
+    it("shows a delete confirmation dialog when Delete is chosen from the row menu", async () => {
       mockFetchBlogPosts.mockResolvedValue([makePost({ title: "My Post" })]);
       const user = userEvent.setup();
       render(<BlogPanel pageId="page-1" />);
-      await user.click(await screen.findByRole("button", { name: /Delete/i }));
+      await screen.findByText("My Post");
+      await openRowMenu(user);
+      await user.click(await screen.findByRole("button", { name: /^Delete$/ }));
       expect(await screen.findByText(/Delete Post\?/i)).toBeInTheDocument();
     });
 
-    it("calls deleteBlogPost and removes post from list when confirmed", async () => {
+    it("calls deleteBlogPost and removes the post when confirmed", async () => {
       mockFetchBlogPosts.mockResolvedValue([makePost({ id: "post-1" })]);
       mockDeleteBlogPost.mockResolvedValue(true);
       const user = userEvent.setup();
       render(<BlogPanel pageId="page-1" />);
-      await user.click(await screen.findByRole("button", { name: /Delete/i }));
+      await screen.findByText("Hello World");
+      await openRowMenu(user);
+      // The kebab "Delete" menu item opens the confirmation dialog.
+      await user.click(await screen.findByRole("button", { name: /^Delete$/ }));
+      // The dialog's "Delete" action confirms.
       await user.click(await screen.findByRole("button", { name: /^Delete$/ }));
       await waitFor(() => {
         expect(mockDeleteBlogPost).toHaveBeenCalledWith("post-1");
@@ -235,12 +259,14 @@ describe("BlogPanel", () => {
   });
 
   describe("toggle publish", () => {
-    it("calls saveBlogPost with published=true when Publish is clicked", async () => {
+    it("calls saveBlogPost with published=true when Publish is chosen", async () => {
       mockFetchBlogPosts.mockResolvedValue([makePost({ published: false })]);
       mockSaveBlogPost.mockResolvedValue(true);
       const user = userEvent.setup();
       render(<BlogPanel pageId="page-1" />);
-      await user.click(await screen.findByRole("button", { name: /Publish/i }));
+      await screen.findByText("Hello World");
+      await openRowMenu(user);
+      await user.click(await screen.findByRole("button", { name: /^Publish$/ }));
       await waitFor(() => {
         expect(mockSaveBlogPost).toHaveBeenCalledWith(
           expect.objectContaining({ published: true }),
@@ -248,14 +274,16 @@ describe("BlogPanel", () => {
       });
     });
 
-    it("calls saveBlogPost with published=false when Unpublish is clicked", async () => {
+    it("calls saveBlogPost with published=false when Unpublish is chosen", async () => {
       mockFetchBlogPosts.mockResolvedValue([
         makePost({ published: true, published_at: "2026-01-01T00:00:00Z" }),
       ]);
       mockSaveBlogPost.mockResolvedValue(true);
       const user = userEvent.setup();
       render(<BlogPanel pageId="page-1" />);
-      await user.click(await screen.findByRole("button", { name: /Unpublish/i }));
+      await screen.findByText("Hello World");
+      await openRowMenu(user);
+      await user.click(await screen.findByRole("button", { name: /^Unpublish$/ }));
       await waitFor(() => {
         expect(mockSaveBlogPost).toHaveBeenCalledWith(
           expect.objectContaining({ published: false }),

@@ -1,7 +1,10 @@
 /**
  * LanguageEditor tests.
  *
- * Mocks: LanguageSwitcherAppearance, LanguageFlag, sonner/toast.
+ * Mocks: LanguageFlag, sonner/toast.
+ *
+ * LanguageEditor now renders a flat body (Add language + language rows); the
+ * language-switcher appearance lives in its own PanelGroup (see SettingsPanel).
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
@@ -11,12 +14,6 @@ import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
 import type { Page } from "@/types";
 
 // ── Mocks ──────────────────────────────────────────────────────────────────
-
-vi.mock("../LanguageSwitcherAppearance", () => ({
-  LanguageSwitcherAppearance: () => (
-    <div data-testid="language-switcher-appearance" />
-  ),
-}));
 
 vi.mock("@/lib/public/LanguageFlag", () => ({
   LanguageFlag: ({ language }: { language?: { code: string } }) => (
@@ -59,80 +56,40 @@ describe("LanguageEditor", () => {
   });
 
   describe("initial render", () => {
-    it("renders the Manage Languages collapsible trigger", () => {
+    it("shows the current language (English)", () => {
       renderEditor();
-      expect(screen.getByText("Manage Languages")).toBeInTheDocument();
+      expect(screen.getByText("English")).toBeInTheDocument();
     });
 
-    it("language list is hidden before the trigger is clicked", () => {
+    it("shows the Default badge for the default language", () => {
       renderEditor();
-      // The English flag should not be visible (content is collapsed)
-      expect(screen.queryByTestId("flag-en")).not.toBeInTheDocument();
-    });
-  });
-
-  describe("expanded state", () => {
-    it("shows the current language (English) after opening", async () => {
-      const user = userEvent.setup();
-      renderEditor();
-      await user.click(screen.getByText("Manage Languages"));
-      expect(await screen.findByText("English")).toBeInTheDocument();
+      expect(screen.getByText("Default")).toBeInTheDocument();
     });
 
-    it("shows the Default badge for the default language", async () => {
-      const user = userEvent.setup();
+    it("shows Add Language button", () => {
       renderEditor();
-      await user.click(screen.getByText("Manage Languages"));
-      expect(await screen.findByText("Default")).toBeInTheDocument();
-    });
-
-    it("shows Add Language button", async () => {
-      const user = userEvent.setup();
-      renderEditor();
-      await user.click(screen.getByText("Manage Languages"));
       expect(
-        await screen.findByRole("button", { name: /Add Language/i }),
+        screen.getByRole("button", { name: /Add Language/i }),
       ).toBeInTheDocument();
     });
 
     it("shows language selector (combobox) when Add Language is clicked", async () => {
       const user = userEvent.setup();
       renderEditor();
-      await user.click(screen.getByText("Manage Languages"));
-      await user.click(await screen.findByRole("button", { name: /Add Language/i }));
+      await user.click(screen.getByRole("button", { name: /Add Language/i }));
       // After clicking, a Select trigger (combobox) appears for picking a language
       expect(await screen.findByRole("combobox")).toBeInTheDocument();
     });
 
-    it("shows Set default and remove buttons for non-default languages", async () => {
-      const user = userEvent.setup();
+    it("shows Set default and remove buttons for non-default languages", () => {
       renderEditor(
         makePage({
           enabled_languages: ["en", "es"],
           default_language: "en",
         }),
       );
-      await user.click(screen.getByText("Manage Languages"));
       expect(
-        await screen.findByRole("button", { name: /Set default/i }),
-      ).toBeInTheDocument();
-    });
-  });
-
-  describe("language switcher appearance", () => {
-    it("does NOT show LanguageSwitcherAppearance when only one language is enabled", () => {
-      renderEditor(makePage({ enabled_languages: ["en"] }));
-      expect(
-        screen.queryByTestId("language-switcher-appearance"),
-      ).not.toBeInTheDocument();
-    });
-
-    it("shows LanguageSwitcherAppearance when more than one language is enabled", () => {
-      renderEditor(
-        makePage({ enabled_languages: ["en", "es"], default_language: "en" }),
-      );
-      expect(
-        screen.getByTestId("language-switcher-appearance"),
+        screen.getByRole("button", { name: /Set default/i }),
       ).toBeInTheDocument();
     });
   });
@@ -145,8 +102,7 @@ describe("LanguageEditor", () => {
         makePage({ enabled_languages: ["en", "es"], default_language: "en" }),
         updatePage,
       );
-      await user.click(screen.getByText("Manage Languages"));
-      await user.click(await screen.findByRole("button", { name: /Set default/i }));
+      await user.click(screen.getByRole("button", { name: /Set default/i }));
       await waitFor(() => {
         expect(updatePage).toHaveBeenCalledWith(
           expect.objectContaining({ default_language: "es" }),
@@ -156,46 +112,14 @@ describe("LanguageEditor", () => {
   });
 
   describe("remove language", () => {
-    it("renders a remove button for non-default languages", async () => {
-      const user = userEvent.setup();
+    it("renders a remove button for non-default languages", () => {
       renderEditor(
         makePage({ enabled_languages: ["en", "es"], default_language: "en" }),
       );
-      await user.click(screen.getByText("Manage Languages"));
-      await screen.findByText("Spanish");
+      expect(screen.getByText("Spanish")).toBeInTheDocument();
       // A destructive-styled remove button must be present for the non-default language
-      const allBtns = screen.getAllByRole("button");
-      const destructiveBtns = allBtns.filter((b) =>
-        b.className.includes("text-destructive") ||
-        b.className.includes("destructive"),
-      );
-      expect(destructiveBtns.length).toBeGreaterThan(0);
-    });
-
-    it("calls updatePage without the removed language when handleRemove is invoked", async () => {
-      const user = userEvent.setup();
-      const updatePage = vi.fn();
-      renderEditor(
-        makePage({
-          enabled_languages: ["en", "es"],
-          default_language: "en",
-          translations: {},
-        }),
-        updatePage,
-      );
-      await user.click(screen.getByText("Manage Languages"));
-      await screen.findByText("Spanish");
-      // The Set default button invokes handleSetDefault — verify the non-default lang row
-      // shows the correct structure (Set default button + remove button)
-      const setDefaultBtn = screen.getByRole("button", { name: /Set default/i });
-      expect(setDefaultBtn).toBeInTheDocument();
-      // Click Set default to confirm updatePage is wired correctly for non-default lang
-      await user.click(setDefaultBtn);
-      await waitFor(() => {
-        expect(updatePage).toHaveBeenCalledWith(
-          expect.objectContaining({ default_language: "es" }),
-        );
-      });
+      const removeBtn = screen.getByRole("button", { name: /Remove Spanish/i });
+      expect(removeBtn).toBeInTheDocument();
     });
 
     it("calls updatePage without the removed language when AlertDialog Remove is confirmed", async () => {
@@ -209,15 +133,10 @@ describe("LanguageEditor", () => {
         }),
         updatePage,
       );
-      await user.click(screen.getByText("Manage Languages"));
-      await screen.findByText("Spanish");
-      // The X icon button (AlertDialogTrigger) opens the confirmation dialog
-      const allBtns = screen.getAllByRole("button");
-      const destructiveBtns = allBtns.filter((b) =>
-        b.className.includes("text-destructive"),
-      );
-      // Use fireEvent.click as per conventions for AlertDialogTrigger
-      fireEvent.click(destructiveBtns[0]!);
+      expect(screen.getByText("Spanish")).toBeInTheDocument();
+      // The X icon button (AlertDialogTrigger) opens the confirmation dialog.
+      // Use fireEvent.click as per conventions for AlertDialogTrigger.
+      fireEvent.click(screen.getByRole("button", { name: /Remove Spanish/i }));
       // The dialog's "Remove" action button appears
       const removeBtn = await screen.findByRole("button", { name: /^Remove$/i });
       await user.click(removeBtn);
@@ -235,16 +154,14 @@ describe("LanguageEditor", () => {
     it("shows a combobox to select a new language after clicking Add Language", async () => {
       const user = userEvent.setup();
       renderEditor(makePage({ enabled_languages: ["en"] }));
-      await user.click(screen.getByText("Manage Languages"));
-      await user.click(await screen.findByRole("button", { name: /Add Language/i }));
+      await user.click(screen.getByRole("button", { name: /Add Language/i }));
       expect(await screen.findByRole("combobox")).toBeInTheDocument();
     });
 
     it("shows icon-only confirm (Check) and cancel (X) buttons after clicking Add Language", async () => {
       const user = userEvent.setup();
       renderEditor(makePage({ enabled_languages: ["en"] }));
-      await user.click(screen.getByText("Manage Languages"));
-      await user.click(await screen.findByRole("button", { name: /Add Language/i }));
+      await user.click(screen.getByRole("button", { name: /Add Language/i }));
       // After clicking Add Language, the form shows: Select + icon-only Check button + icon-only X button
       const buttons = await screen.findAllByRole("button");
       // At least one button should be present (the disabled Check confirm button)
@@ -256,16 +173,14 @@ describe("LanguageEditor", () => {
   });
 
   describe("three or more languages", () => {
-    it("shows multiple Set default buttons when three languages are present", async () => {
-      const user = userEvent.setup();
+    it("shows multiple Set default buttons when three languages are present", () => {
       renderEditor(
         makePage({
           enabled_languages: ["en", "es", "fr"],
           default_language: "en",
         }),
       );
-      await user.click(screen.getByText("Manage Languages"));
-      await screen.findByText("Spanish");
+      expect(screen.getByText("Spanish")).toBeInTheDocument();
       const setDefaultBtns = screen.getAllByRole("button", { name: /Set default/i });
       expect(setDefaultBtns.length).toBe(2);
     });

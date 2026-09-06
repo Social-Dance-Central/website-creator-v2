@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/__tests__/BlogPanel.test.tsx",
   "purpose": "Verify BlogPanel lists posts with badges, opens BlogPostEditor for new/edit, and handles delete confirmation and publish toggling.",
   "confidence": "verified",
-  "reviewed_hash": "60047d740b9b",
+  "reviewed_hash": "c4f7462abd4d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/BlogPanel.test.tsx" language="tsx" loc="267" blast_radius="low" current_hash="60047d740b9b" review_status="verified" template="light">
+<file_context path="src/components/editor/panels/__tests__/BlogPanel.test.tsx" language="tsx" loc="295" blast_radius="low" current_hash="c4f7462abd4d" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

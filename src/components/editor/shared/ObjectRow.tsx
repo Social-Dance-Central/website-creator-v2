@@ -42,6 +42,8 @@ export type ObjectRowRelationship = "child" | "hidden-url";
 
 export interface ObjectRowProps {
   icon: LucideIcon;
+  /** Optional thumbnail image URL — replaces the icon tile when present. */
+  thumbnail?: string;
   title: string;
   meta?: string;
   /** Indent depth (nested rows). Renders a CornerDownRight + 18px/level margin. */
@@ -72,6 +74,7 @@ export interface ObjectRowProps {
 export const ObjectRow = forwardRef<HTMLDivElement, ObjectRowProps>(function ObjectRow(
   {
     icon: Icon,
+    thumbnail,
     title,
     meta,
     depth = 0,
@@ -143,9 +146,17 @@ export const ObjectRow = forwardRef<HTMLDivElement, ObjectRowProps>(function Obj
       {depth > 0 && (
         <CornerDownRight className="size-3.5 shrink-0 text-chrome-accent/60" />
       )}
-      <span className="flex size-[26px] shrink-0 items-center justify-center rounded-[7px] bg-chrome-accent-bg text-chrome-accent">
-        <Icon className="size-3.5" />
-      </span>
+      {thumbnail ? (
+        <img
+          src={thumbnail}
+          alt=""
+          className="size-[26px] shrink-0 rounded-[7px] object-cover"
+        />
+      ) : (
+        <span className="flex size-[26px] shrink-0 items-center justify-center rounded-[7px] bg-chrome-accent-bg text-chrome-accent">
+          <Icon className="size-3.5" />
+        </span>
+      )}
       <div className="min-w-0 flex-1">
         <div className="truncate text-[13px] font-semibold text-chrome-ink">{title}</div>
         {meta && (

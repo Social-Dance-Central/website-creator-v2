@@ -70,7 +70,6 @@ Exports two class-name constants (panelHeadingClass, panelDivisionClass) so cons
 - <- src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
 - <- src/components/editor/EditorSidebar.tsx::PlaceholderPanel (calls, medium)
 - <- src/components/editor/EditorSidebar.tsx (imports, medium)
-- <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

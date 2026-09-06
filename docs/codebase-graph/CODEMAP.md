@@ -261,7 +261,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BackupIndicator.tsx — 68 LOC — BackupIndicator
 - BackupRecoveryDialog.tsx — 122 LOC — BackupRecoveryDialog
 - EditorLayout.tsx — 442 LOC — EditorLayout
-- EditorSidebar.tsx — 270 LOC — EditorSidebar
+- EditorSidebar.tsx — 374 LOC — EditorSidebar
 - EditorStatusBar.tsx — 66 LOC — EditorStatusBar
 - EditorToolbar.tsx — 302 LOC — EditorToolbar
 - LivePreview.tsx — 271 LOC — LivePreview
@@ -276,7 +276,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BackupIndicator.test.tsx 🧪 — 62 LOC — (no exports)
 - BackupRecoveryDialog.test.tsx 🧪 — 163 LOC — (no exports)
 - EditorLayout.test.tsx 🧪 — 329 LOC — (no exports)
-- EditorSidebar.test.tsx 🧪 — 236 LOC — (no exports)
+- EditorSidebar.test.tsx 🧪 — 241 LOC — (no exports)
 - EditorStatusBar.test.tsx 🧪 — 89 LOC — (no exports)
 - EditorToolbar.test.tsx 🧪 — 238 LOC — (no exports)
 - LivePreview.test.tsx 🧪 — 234 LOC — (no exports)
@@ -287,60 +287,60 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/editor/panels/
 
-- AdvancedPanel.tsx — 821 LOC — AdvancedPanel
+- AdvancedPanel.tsx — 733 LOC — AdvancedPanel
 - AnimationEditor.tsx — 108 LOC — AnimationEditor
-- BlogPanel.tsx — 195 LOC — BlogPanel
+- BlogPanel.tsx — 540 LOC — BlogPanel
 - BlogPostEditor.tsx — 280 LOC — BlogPostEditor
 - BrandMediaEditor.tsx — 49 LOC — BrandMediaEditor
 - ButtonEffectsEditor.tsx — 235 LOC — ButtonEffectsEditor
-- ColorsEditor.tsx — 78 LOC — ColorsEditor
-- ContentPanel.tsx — 437 LOC — ContentPanel
-- CTAPanel.tsx — 467 LOC — CTAPanel
-- DesignPanel.tsx — 118 LOC — DesignPanel
+- ColorsEditor.tsx — 79 LOC — ColorsEditor
+- ContentPanel.tsx — 398 LOC — HeroMainFields, HeroLayoutFields, HeroMediaFields, HeroEffectsFields
+- CTAPanel.tsx — 485 LOC — CTAPanel
+- DesignPanel.tsx — 159 LOC — DesignPanel
 - EffectsEditor.tsx — 123 LOC — EffectsEditor
-- FooterInfoEditor.tsx — 98 LOC — FooterInfoEditor
-- FooterLinksEditor.tsx — 196 LOC — FooterLinksEditor
-- LanguageEditor.tsx — 218 LOC — LanguageEditor
+- FooterInfoEditor.tsx — 103 LOC — FooterInfoEditor
+- FooterLinksEditor.tsx — 200 LOC — FooterLinksEditor
+- LanguageEditor.tsx — 202 LOC — LanguageEditor
 - LanguageSelectorInline.tsx — 105 LOC — LanguageSelectorInline
-- LanguageSwitcherAppearance.tsx — 190 LOC — LanguageSwitcherAppearance
+- LanguageSwitcherAppearance.tsx — 174 LOC — LanguageSwitcherAppearance
 - MediaMigrationSection.tsx — 279 LOC — MediaMigrationSection
 - PagesPanel.tsx — 954 LOC — PagesPanel
 - SectionsPanel.tsx — 1279 LOC — SectionsPanel
 - sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
 - sectionVisual.ts — 39 LOC — getSectionCategory, TileStyle, getCategoryTileStyle
-- SEOPanel.tsx — 302 LOC — SEOPanel
-- SettingsPanel.tsx — 55 LOC — SettingsPanel
-- SocialLinksEditor.tsx — 124 LOC — SocialLinksEditor
+- SEOPanel.tsx — 307 LOC — SEOPanel
+- SettingsPanel.tsx — 87 LOC — SettingsPanel
+- SocialLinksEditor.tsx — 128 LOC — SocialLinksEditor
 - ThemesEditor.tsx — 347 LOC — ThemePreset, THEME_PRESETS, ThemesEditor
-- TypographyEditor.tsx — 145 LOC — TypographyEditor
+- TypographyEditor.tsx — 150 LOC — TypographyEditor
 
 ### src/components/editor/panels/__tests__/
 
-- AdvancedPanel.coverage.test.tsx 🧪 — 428 LOC — (no exports)
-- AdvancedPanel.test.tsx 🧪 — 691 LOC — (no exports)
+- AdvancedPanel.coverage.test.tsx 🧪 — 449 LOC — (no exports)
+- AdvancedPanel.test.tsx 🧪 — 732 LOC — (no exports)
 - AnimationEditor.test.tsx 🧪 — 131 LOC — (no exports)
-- BlogPanel.test.tsx 🧪 — 267 LOC — (no exports)
+- BlogPanel.test.tsx 🧪 — 295 LOC — (no exports)
 - BlogPostEditor.test.tsx 🧪 — 212 LOC — (no exports)
 - BrandMediaEditor.test.tsx 🧪 — 112 LOC — (no exports)
 - ButtonEffectsEditor.test.tsx 🧪 — 180 LOC — (no exports)
 - ColorsEditor.coverage.test.tsx 🧪 — 212 LOC — (no exports)
 - ColorsEditor.test.tsx 🧪 — 182 LOC — (no exports)
-- ContentPanel.coverage.test.tsx 🧪 — 320 LOC — (no exports)
-- ContentPanel.test.tsx 🧪 — 366 LOC — (no exports)
+- ContentPanel.coverage.test.tsx 🧪 — 306 LOC — (no exports)
+- ContentPanel.test.tsx 🧪 — 323 LOC — (no exports)
 - CTAPanel.a11y.test.tsx 🧪 — 91 LOC — (no exports)
-- CTAPanel.behavior.test.tsx 🧪 — 437 LOC — (no exports)
-- CTAPanel.coverage.test.tsx 🧪 — 351 LOC — (no exports)
+- CTAPanel.behavior.test.tsx 🧪 — 445 LOC — (no exports)
+- CTAPanel.coverage.test.tsx 🧪 — 355 LOC — (no exports)
 - EffectsEditor.test.tsx 🧪 — 128 LOC — (no exports)
 - FooterInfoEditor.test.tsx 🧪 — 142 LOC — (no exports)
 - FooterLinksEditor.test.tsx 🧪 — 189 LOC — (no exports)
-- LanguageEditor.test.tsx 🧪 — 274 LOC — (no exports)
+- LanguageEditor.test.tsx 🧪 — 189 LOC — (no exports)
 - LanguageSelectorInline.test.tsx 🧪 — 149 LOC — (no exports)
-- LanguageSwitcherAppearance.test.tsx 🧪 — 184 LOC — (no exports)
+- LanguageSwitcherAppearance.test.tsx 🧪 — 153 LOC — (no exports)
 - LinkEditors.a11y.test.tsx 🧪 — 69 LOC — (no exports)
 - MediaMigrationSection.test.tsx 🧪 — 330 LOC — (no exports)
 - SectionsPanel.test.tsx 🧪 — 264 LOC — (no exports)
-- SEOPanel.coverage.test.tsx 🧪 — 241 LOC — (no exports)
-- SEOPanel.test.tsx 🧪 — 196 LOC — (no exports)
+- SEOPanel.coverage.test.tsx 🧪 — 247 LOC — (no exports)
+- SEOPanel.test.tsx 🧪 — 197 LOC — (no exports)
 - SocialLinksEditor.test.tsx 🧪 — 157 LOC — (no exports)
 - ThemesEditor.test.tsx 🧪 — 156 LOC — (no exports)
 - TypographyEditor.test.tsx 🧪 — 131 LOC — (no exports)
@@ -423,9 +423,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - KineticDecor.tsx — 88 LOC — KineticDecorBackground, KineticDecorRow
 - LinkTargetField.tsx — 164 LOC — LinkTargetOption, LinkTargetField
 - NavigationModeSelector.tsx — 315 LOC — NavigationModeSelectorProps, NavigationModeSelector
-- ObjectRow.tsx — 239 LOC — ObjectRowRelationship, ObjectRowProps, ObjectRow, ObjectRowMenuItem
+- ObjectRow.tsx — 250 LOC — ObjectRowRelationship, ObjectRowProps, ObjectRow, ObjectRowMenuItem
 - panel-list-context.ts — 16 LOC — PanelGroupContextValue, PanelGroupContext
-- PanelGroup.tsx — 199 LOC — PanelGroupTone, BadgeTone, PanelGroupProps, PanelGroup, PanelEyebrow, PanelFieldLabel
+- PanelGroup.tsx — 202 LOC — PanelGroupTone, BadgeTone, PanelGroupProps, PanelGroup, PanelEyebrow, PanelFieldLabel
 - PanelList.tsx — 192 LOC — PanelListProps, PanelList
 - PanelSection.tsx — 134 LOC — panelHeadingClass, PanelDivisionHeading, panelDivisionClass, CollapsibleDivision, PanelSection, EmptyState
 - RichTextEditor.tsx — 503 LOC — RichTextEditor

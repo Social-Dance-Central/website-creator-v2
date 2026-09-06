@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/CTAPanel.tsx",
   "purpose": "Renders accordion editors for Main CTA, Bottom CTA, and Floating CTA buttons with type/target/label controls and background style options, supporting i18n.",
   "confidence": "verified",
-  "reviewed_hash": "680b55d8bfc5",
+  "reviewed_hash": "b0182e37f3f6",
   "symbols": {
     "CTAPanel": {
       "purpose": "Editor panel managing all three CTA variants (hero main + up to 3 extra buttons, bottom section, floating button) with translatable labels and targets via EditorLanguageContext.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/CTAPanel.tsx" language="tsx" loc="467" blast_radius="medium" current_hash="680b55d8bfc5" review_status="verified">
+<file_context path="src/components/editor/panels/CTAPanel.tsx" language="tsx" loc="485" blast_radius="medium" current_hash="b0182e37f3f6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -36,8 +36,10 @@ Three CTA variants are managed: (1) Main CTA plus up to 3 optional additional he
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] TargetInput (line 56) — Renders either a section-picker Select or a plain URL/phone Input depending on the ctaType prop. [verified]
-- [fn] CTAPanel (line 108, exported) — Editor panel managing all three CTA variants (hero main + up to 3 extra buttons, bottom section, floating button) with translatable labels and targets via EditorLanguageContext. [verified]
+- [fn] OnOffPill (line 55) — Small on/off pill shown beside each CTA sub-section eyebrow. [docstring]
+- [fn] SubHeader (line 68) — (purpose not filled) [heuristic]
+- [fn] TargetInput (line 77) — Renders either a section-picker Select or a plain URL/phone Input depending on the ctaType prop. [verified]
+- [fn] CTAPanel (line 129, exported) — Editor panel managing all three CTA variants (hero main + up to 3 extra buttons, bottom section, floating button) with translatable labels and targets via EditorLanguageContext. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -47,10 +49,7 @@ Three CTA variants are managed: (1) Main CTA plus up to 3 optional additional he
 - -> src/components/editor/shared/ButtonConfigEditor.tsx::ButtonStyleField (calls, medium)
 - -> src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
 - -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
-- -> src/components/ui/accordion.tsx::Accordion (calls, medium)
-- -> src/components/ui/accordion.tsx::AccordionContent (calls, medium)
-- -> src/components/ui/accordion.tsx::AccordionItem (calls, medium)
-- -> src/components/ui/accordion.tsx::AccordionTrigger (calls, medium)
+- -> src/components/editor/shared/PanelGroup.tsx::PanelEyebrow (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/label.tsx::Label (calls, medium)
@@ -62,13 +61,14 @@ Three CTA variants are managed: (1) Main CTA plus up to 3 optional additional he
 - -> src/components/ui/switch.tsx::Switch (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
+- -> src/lib/utils.ts::cn (calls, medium)
 - -> src/schemas/button.ts::normalizeActionType (calls, medium)
 - -> src/schemas/button.ts::normalizeButtonStyle (calls, medium)
 - -> src/store/editor-store.ts (calls, medium)
 - -> src/components/editor/shared/ButtonConfigEditor.tsx (imports, medium)
 - -> src/components/editor/shared/ColorField.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
-- -> src/components/ui/accordion.tsx (imports, medium)
+- -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
@@ -76,6 +76,7 @@ Three CTA variants are managed: (1) Main CTA plus up to 3 optional additional he
 - -> src/components/ui/switch.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/contexts/EditorLanguageContext.tsx (imports, medium)
+- -> src/lib/utils.ts (imports, medium)
 - -> src/schemas/button.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)

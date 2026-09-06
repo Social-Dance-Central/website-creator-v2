@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/PanelGroup.tsx",
   "purpose": "The single collapsible disclosure card for the editor sidebar — shows title + current-value summary collapsed, a flat body when open, optional icon tile / state badge / header switch.",
   "confidence": "heuristic",
-  "reviewed_hash": "c8c6945e3fca",
+  "reviewed_hash": "523ffeb82414",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/PanelGroup.tsx" language="tsx" loc="199" blast_radius="medium" current_hash="c8c6945e3fca" review_status="verified">
+<file_context path="src/components/editor/shared/PanelGroup.tsx" language="tsx" loc="202" blast_radius="high" current_hash="523ffeb82414" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,9 +26,9 @@ The single collapsible disclosure card for the editor sidebar — shows title + 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PanelGroup (line 78, exported) — (purpose not filled) [heuristic]
-- [fn] PanelEyebrow (line 185, exported) — Uppercase eyebrow — the ONLY way to sub-divide a group body. [docstring]
-- [fn] PanelFieldLabel (line 194, exported) — Field label inside a group body — replaces the panels' local `FieldLabel`. [docstring]
+- [fn] PanelGroup (line 80, exported) — (purpose not filled) [heuristic]
+- [fn] PanelEyebrow (line 188, exported) — Uppercase eyebrow — the ONLY way to sub-divide a group body. [docstring]
+- [fn] PanelFieldLabel (line 197, exported) — Field label inside a group body — replaces the panels' local `FieldLabel`. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -46,11 +46,31 @@ The single collapsible disclosure card for the editor sidebar — shows title + 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
+- <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
+- <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
+- <- src/components/editor/panels/ColorsEditor.tsx::ColorsEditor (calls, medium)
+- <- src/components/editor/panels/ContentPanel.tsx::HeroMainFields (calls, medium)
+- <- src/components/editor/panels/CTAPanel.tsx::SubHeader (calls, medium)
+- <- src/components/editor/panels/DesignPanel.tsx::DesignPanel (calls, medium)
+- <- src/components/editor/panels/LanguageSwitcherAppearance.tsx::LanguageSwitcherAppearance (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::NodeSlugInput (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
+- <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
+- <- src/components/editor/panels/SettingsPanel.tsx::SettingsPanel (calls, medium)
+- <- src/components/editor/EditorSidebar.tsx (imports, medium)
+- <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
+- <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
+- <- src/components/editor/panels/ColorsEditor.tsx (imports, medium)
+- <- src/components/editor/panels/ContentPanel.tsx (imports, medium)
+- <- src/components/editor/panels/CTAPanel.tsx (imports, medium)
+- <- src/components/editor/panels/DesignPanel.tsx (imports, medium)
+- <- src/components/editor/panels/LanguageSwitcherAppearance.tsx (imports, medium)
 - <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
+- <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
+- <- src/components/editor/panels/SettingsPanel.tsx (imports, medium)
 - <- src/components/editor/shared/ObjectRow.tsx (imports, medium)
 - <- src/components/editor/shared/PanelList.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -67,7 +87,7 @@ The single collapsible disclosure card for the editor sidebar — shows title + 
 - `summary` is required and must never be empty — callers fall back to "Default"/"Off"/"None".
 - A PanelGroup never contains another PanelGroup (one disclosure level only).
 - The group body is FLAT: no bordered box and no heading inside it. Sub-divide only via `<PanelEyebrow>`.
-- The header `toggle` switch must NOT toggle the group open; when off, the body renders disabled (aria-disabled), not hidden.
+- The header `toggle` switch must NOT toggle the group open; when off, the body renders disabled (aria-disabled), not hidden. `toggle.disabled` makes the switch itself non-interactive (e.g. an analytics group gated behind a cookie banner that is off — base-ui Switch reflects this as `aria-disabled`, not the native `disabled` attribute).
 - The chevron SWAPS glyph (ChevronRight↔ChevronDown); it never rotates.
 - Chrome-only: reads `--chrome-*` tokens exclusively — no site-theme (`primary`/`accent`/`shadow-card`) classes.
 - `open`/`onToggle` are optional; when omitted they resolve from the surrounding `<PanelList>` via PanelGroupContext, keyed by `id ?? title`.

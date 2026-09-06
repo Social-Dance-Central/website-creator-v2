@@ -1,22 +1,20 @@
 /**
  * ContentPanel.coverage.test.tsx
  *
- * Gap-fill tests targeting uncovered branches in ContentPanel:
- * - hero_height select change
- * - hero_background_type select change (image→video)
- * - background blur range input change
- * - overlay opacity range input change
- * - hero_shadow_intensity select change when shadow is enabled
- * - show_hero_dates toggle
- * - show_media_card toggle (split layout)
- * - start_date / end_date date inputs
- * - hero_image_alt input
- * - setT for tagline (RichTextEditor onChange)
+ * Gap-fill tests targeting uncovered branches across the four hero body
+ * components (post-refactor: HeroMainFields / HeroLayoutFields / HeroMediaFields
+ * / HeroEffectsFields). Store-state assertions preserved from the pre-refactor
+ * suite; element-finding re-housed to the flat body layout.
  */
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { ContentPanel } from "../ContentPanel";
+import {
+  HeroMainFields,
+  HeroLayoutFields,
+  HeroMediaFields,
+  HeroEffectsFields,
+} from "../ContentPanel";
 import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
@@ -96,6 +94,8 @@ vi.mock("@/hooks/public/use-effective-colors", () => ({
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
+type BodyComponent = (props: { page: Page; storeApi: EditorStoreApi }) => React.ReactNode;
+
 function makePage(overrides: Partial<Page> = {}): Page {
   return {
     id: "page-cp-cov",
@@ -106,7 +106,7 @@ function makePage(overrides: Partial<Page> = {}): Page {
   } as unknown as Page;
 }
 
-function renderPanel(page: Page) {
+function renderBody(Body: BodyComponent, page: Page) {
   const updatePage = vi.fn();
   const storeApi = {
     getState: () => ({ updatePage }),
@@ -114,7 +114,7 @@ function renderPanel(page: Page) {
 
   render(
     <EditorLanguageProvider>
-      <ContentPanel page={page} storeApi={storeApi} />
+      <Body page={page} storeApi={storeApi} />
     </EditorLanguageProvider>,
   );
   return { updatePage };
@@ -123,10 +123,10 @@ function renderPanel(page: Page) {
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
 describe("ContentPanel coverage gaps", () => {
-  describe("hero height select", () => {
+  describe("hero height select (HeroLayoutFields)", () => {
     it("calls updatePage with hero_height when a different height is selected", async () => {
       const user = userEvent.setup();
-      const { updatePage } = renderPanel(makePage({ hero_height: "full" }));
+      const { updatePage } = renderBody(HeroLayoutFields, makePage({ hero_height: "full" }));
       const selects = screen.getAllByRole("combobox");
       // Second combobox is the hero_height select
       await user.click(selects[1]!);
@@ -138,14 +138,11 @@ describe("ContentPanel coverage gaps", () => {
     });
   });
 
-  describe("hero background type select", () => {
+  describe("hero background type select (HeroMediaFields)", () => {
     it("calls updatePage with hero_background_type=video when Video is selected", async () => {
       const user = userEvent.setup();
-      const { updatePage } = renderPanel(makePage({ hero_background_type: "image" }));
-      await user.click(screen.getByText("Hero Media"));
-      const mediaSelects = screen.getAllByRole("combobox");
-      // The background type select is the last combobox in the collapsed-then-opened section
-      const bgTypeSelect = mediaSelects[mediaSelects.length - 1]!;
+      const { updatePage } = renderBody(HeroMediaFields, makePage({ hero_background_type: "image" }));
+      const bgTypeSelect = screen.getByRole("combobox");
       await user.click(bgTypeSelect);
       const videoOption = await screen.findByRole("option", { name: /Video/i });
       await user.click(videoOption);
@@ -155,11 +152,9 @@ describe("ContentPanel coverage gaps", () => {
     });
   });
 
-  describe("background blur range input", () => {
-    it("calls updatePage with hero_blur when the blur slider is changed", async () => {
-      const user = userEvent.setup();
-      const { updatePage } = renderPanel(makePage({ hero_blur: 0 }));
-      await user.click(screen.getByText("Hero Media"));
+  describe("background blur range input (HeroMediaFields)", () => {
+    it("calls updatePage with hero_blur when the blur slider is changed", () => {
+      const { updatePage } = renderBody(HeroMediaFields, makePage({ hero_blur: 0 }));
       const blurSlider = screen.getByRole("slider");
       fireEvent.change(blurSlider, { target: { value: "10" } });
       expect(updatePage).toHaveBeenCalledWith(
@@ -168,13 +163,10 @@ describe("ContentPanel coverage gaps", () => {
     });
   });
 
-  describe("overlay opacity range input", () => {
-    it("calls updatePage with hero_overlay_opacity when the opacity slider is changed", async () => {
-      const user = userEvent.setup();
-      const { updatePage } = renderPanel(makePage({ hero_overlay_opacity: 50 }));
-      await user.click(screen.getByText("Hero Effects"));
+  describe("overlay opacity range input (HeroEffectsFields)", () => {
+    it("calls updatePage with hero_overlay_opacity when the opacity slider is changed", () => {
+      const { updatePage } = renderBody(HeroEffectsFields, makePage({ hero_overlay_opacity: 50 }));
       const sliders = document.querySelectorAll('input[type="range"]');
-      // First slider in hero-effects is overlay opacity
       const opacitySlider = sliders[0] as HTMLInputElement;
       fireEvent.change(opacitySlider, { target: { value: "75" } });
       expect(updatePage).toHaveBeenCalledWith(
@@ -183,14 +175,13 @@ describe("ContentPanel coverage gaps", () => {
     });
   });
 
-  describe("hero shadow intensity select", () => {
+  describe("hero shadow intensity select (HeroEffectsFields)", () => {
     it("calls updatePage with hero_shadow_intensity when a different intensity is chosen", async () => {
       const user = userEvent.setup();
-      const { updatePage } = renderPanel(
+      const { updatePage } = renderBody(
+        HeroEffectsFields,
         makePage({ hero_shadow_enabled: true, hero_shadow_intensity: "normal" }),
       );
-      await user.click(screen.getByText("Hero Effects"));
-      // Shadow intensity select appears after Bottom Shadow toggle (enabled)
       const selects = screen.getAllByRole("combobox");
       const intensitySelect = selects[selects.length - 1]!;
       await user.click(intensitySelect);
@@ -202,37 +193,34 @@ describe("ContentPanel coverage gaps", () => {
     });
   });
 
-  describe("show_hero_dates toggle", () => {
-    it("calls updatePage with show_hero_dates=false when the Dates switch is toggled", async () => {
+  describe("show_hero_dates chip (HeroMainFields)", () => {
+    it("calls updatePage with show_hero_dates=false when the Dates chip is toggled", async () => {
       const user = userEvent.setup();
-      const { updatePage } = renderPanel(makePage({ show_hero_dates: true }));
-      const datesSwitch = screen.getByRole("switch", { name: /Show Dates/i });
-      await user.click(datesSwitch);
+      const { updatePage } = renderBody(HeroMainFields, makePage({ show_hero_dates: true }));
+      await user.click(screen.getByRole("button", { name: "Dates" }));
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({ show_hero_dates: false }),
       );
     });
   });
 
-  describe("show_media_card toggle", () => {
-    it("calls updatePage with show_media_card when the Media Card switch is toggled", async () => {
+  describe("show_media_card chip (HeroMainFields)", () => {
+    it("calls updatePage with show_media_card when the Media card chip is toggled", async () => {
       const user = userEvent.setup();
-      const { updatePage } = renderPanel(
+      const { updatePage } = renderBody(
+        HeroMainFields,
         makePage({ hero_layout: "split", show_media_card: false }),
       );
-      const mediaCardSwitch = screen.getByRole("switch", {
-        name: /Show Media Card/i,
-      });
-      await user.click(mediaCardSwitch);
+      await user.click(screen.getByRole("button", { name: "Media card" }));
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({ show_media_card: true }),
       );
     });
   });
 
-  describe("start_date / end_date inputs", () => {
-    it("calls updatePage with a valid ISO string when start_date is set", async () => {
-      const { updatePage } = renderPanel(makePage());
+  describe("start_date / end_date inputs (HeroMainFields)", () => {
+    it("calls updatePage with a valid ISO string when start_date is set", () => {
+      const { updatePage } = renderBody(HeroMainFields, makePage());
       const startInput = screen.getByLabelText("Start Date");
       fireEvent.change(startInput, { target: { value: "2025-01-15" } });
       expect(updatePage).toHaveBeenCalledWith(
@@ -242,8 +230,9 @@ describe("ContentPanel coverage gaps", () => {
       );
     });
 
-    it("calls updatePage with undefined when start_date is cleared", async () => {
-      const { updatePage } = renderPanel(
+    it("calls updatePage with undefined when start_date is cleared", () => {
+      const { updatePage } = renderBody(
+        HeroMainFields,
         makePage({ start_date: "2025-01-15T00:00:00.000Z" }),
       );
       const startInput = screen.getByLabelText("Start Date");
@@ -253,8 +242,8 @@ describe("ContentPanel coverage gaps", () => {
       );
     });
 
-    it("calls updatePage with a valid ISO string when end_date is set", async () => {
-      const { updatePage } = renderPanel(makePage());
+    it("calls updatePage with a valid ISO string when end_date is set", () => {
+      const { updatePage } = renderBody(HeroMainFields, makePage());
       const endInput = screen.getByLabelText("End Date");
       fireEvent.change(endInput, { target: { value: "2025-01-20" } });
       expect(updatePage).toHaveBeenCalledWith(
@@ -264,8 +253,9 @@ describe("ContentPanel coverage gaps", () => {
       );
     });
 
-    it("calls updatePage with undefined when end_date is cleared", async () => {
-      const { updatePage } = renderPanel(
+    it("calls updatePage with undefined when end_date is cleared", () => {
+      const { updatePage } = renderBody(
+        HeroMainFields,
         makePage({ end_date: "2025-01-20T00:00:00.000Z" }),
       );
       const endInput = screen.getByLabelText("End Date");
@@ -276,9 +266,9 @@ describe("ContentPanel coverage gaps", () => {
     });
   });
 
-  describe("tagline RichTextEditor onChange", () => {
-    it("calls updatePage with tagline when RichTextEditor fires onChange", async () => {
-      const { updatePage } = renderPanel(makePage({ tagline: "" }));
+  describe("tagline RichTextEditor onChange (HeroMainFields)", () => {
+    it("calls updatePage with tagline when RichTextEditor fires onChange", () => {
+      const { updatePage } = renderBody(HeroMainFields, makePage({ tagline: "" }));
       const rte = screen.getByTestId("rich-text-editor");
       fireEvent.change(rte, { target: { value: "<p>New tagline</p>" } });
       expect(updatePage).toHaveBeenCalledWith(
@@ -287,15 +277,13 @@ describe("ContentPanel coverage gaps", () => {
     });
   });
 
-  describe("hero_layout left/right/stacked/minimal options", () => {
+  describe("hero_layout left/minimal options (HeroLayoutFields)", () => {
     it("calls updatePage with hero_layout=left when Left Aligned is selected", async () => {
       const user = userEvent.setup();
-      const { updatePage } = renderPanel(makePage({ hero_layout: "centered" }));
+      const { updatePage } = renderBody(HeroLayoutFields, makePage({ hero_layout: "centered" }));
       const selects = screen.getAllByRole("combobox");
       await user.click(selects[0]!);
-      const leftOption = await screen.findByRole("option", {
-        name: /Left Aligned/i,
-      });
+      const leftOption = await screen.findByRole("option", { name: /Left Aligned/i });
       await user.click(leftOption);
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({ hero_layout: "left" }),
@@ -304,12 +292,10 @@ describe("ContentPanel coverage gaps", () => {
 
     it("calls updatePage with hero_layout=minimal when Minimal is selected", async () => {
       const user = userEvent.setup();
-      const { updatePage } = renderPanel(makePage({ hero_layout: "centered" }));
+      const { updatePage } = renderBody(HeroLayoutFields, makePage({ hero_layout: "centered" }));
       const selects = screen.getAllByRole("combobox");
       await user.click(selects[0]!);
-      const minimalOption = await screen.findByRole("option", {
-        name: /Minimal/i,
-      });
+      const minimalOption = await screen.findByRole("option", { name: /Minimal/i });
       await user.click(minimalOption);
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({ hero_layout: "minimal" }),

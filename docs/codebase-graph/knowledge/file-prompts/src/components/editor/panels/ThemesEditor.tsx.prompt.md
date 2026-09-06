@@ -50,7 +50,6 @@ Render a grid of 8 colour-theme presets and apply all 19 color_* page fields at 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/DesignPanel.tsx::DesignPanel (calls, medium)
 - <- src/components/editor/panels/DesignPanel.tsx (imports, medium)
 - <- src/lib/editor/panel-summaries.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

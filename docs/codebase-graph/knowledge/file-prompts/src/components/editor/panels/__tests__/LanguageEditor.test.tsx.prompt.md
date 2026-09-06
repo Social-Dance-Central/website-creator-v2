@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/__tests__/LanguageEditor.test.tsx",
   "purpose": "Test LanguageEditor manage-languages flow: expanding the collapsible, adding/removing/setting-default languages, and conditional appearance sub-panel.",
   "confidence": "verified",
-  "reviewed_hash": "bfab4b025385",
+  "reviewed_hash": "4d1e972d84f9",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/LanguageEditor.test.tsx" language="tsx" loc="274" blast_radius="low" current_hash="bfab4b025385" review_status="verified" template="light">
+<file_context path="src/components/editor/panels/__tests__/LanguageEditor.test.tsx" language="tsx" loc="189" blast_radius="low" current_hash="4d1e972d84f9" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/TypographyEditor.tsx",
   "purpose": "Render font selectors and pairing shortcuts that write page.font_heading and page.font_body via storeApi.updatePage.",
   "confidence": "verified",
-  "reviewed_hash": "b0bb38665d75",
+  "reviewed_hash": "a3770349767a",
   "symbols": {
     "TypographyEditor": {
       "purpose": "Editor component that writes exactly font_heading and font_body; defaults to Outfit/Inter via nullish coalescing; coerces empty Select value to undefined.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/TypographyEditor.tsx" language="tsx" loc="145" blast_radius="medium" current_hash="b0bb38665d75" review_status="verified">
+<file_context path="src/components/editor/panels/TypographyEditor.tsx" language="tsx" loc="150" blast_radius="medium" current_hash="a3770349767a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,7 +31,7 @@ Render font selectors and pairing shortcuts that write page.font_heading and pag
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] TypographyEditor (line 52, exported) — Editor component that writes exactly font_heading and font_body; defaults to Outfit/Inter via nullish coalescing; coerces empty Select value to undefined. [verified]
+- [fn] TypographyEditor (line 55, exported) — Editor component that writes exactly font_heading and font_body; defaults to Outfit/Inter via nullish coalescing; coerces empty Select value to undefined. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

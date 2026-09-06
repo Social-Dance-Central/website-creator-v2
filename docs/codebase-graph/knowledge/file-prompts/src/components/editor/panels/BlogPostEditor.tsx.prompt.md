@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/BlogPostEditor.tsx" language="tsx" loc="280" blast_radius="medium" current_hash="c4f261abe030" review_status="verified">
+<file_context path="src/components/editor/panels/BlogPostEditor.tsx" language="tsx" loc="280" blast_radius="low" current_hash="c4f261abe030" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -78,8 +78,7 @@ Standalone form — no EditorStore dependency. All data flows through local `for
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
-- <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
+(none detected)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

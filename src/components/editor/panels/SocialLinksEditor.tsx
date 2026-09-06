@@ -22,12 +22,16 @@ import {
   Trash2,
   Share2,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { Page, SocialLink } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
 interface SocialLinksEditorProps {
   page: Page;
   storeApi: EditorStoreApi;
+  /** Hide the internal "Social Media Links" heading (used when embedded in a
+   * PanelGroup, which supplies its own title). Default false keeps standalone use. */
+  hideHeading?: boolean;
 }
 
 function platformIcon(platform: string) {
@@ -40,7 +44,7 @@ function platformIcon(platform: string) {
   }
 }
 
-export function SocialLinksEditor({ page, storeApi }: SocialLinksEditorProps) {
+export function SocialLinksEditor({ page, storeApi, hideHeading = false }: SocialLinksEditorProps) {
   const links: SocialLink[] = page.social_links ?? [];
 
   const save = (updated: SocialLink[]) => {
@@ -62,8 +66,8 @@ export function SocialLinksEditor({ page, storeApi }: SocialLinksEditorProps) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <Label className="text-sm font-medium">Social Media Links</Label>
+      <div className={cn("flex items-center", hideHeading ? "justify-end" : "justify-between")}>
+        {!hideHeading && <Label className="text-sm font-medium">Social Media Links</Label>}
         <Button onClick={addLink} size="sm" variant="outline">
           <Plus className="h-4 w-4 mr-1" />
           Add Link

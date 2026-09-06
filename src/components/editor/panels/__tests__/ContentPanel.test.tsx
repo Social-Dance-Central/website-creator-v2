@@ -1,20 +1,24 @@
 /**
  * ContentPanel tests.
  *
- * ContentPanel uses:
- * - EditorLanguageContext (for translatable fields)
- * - RichTextEditor (tiptap) — mocked
- * - ColorPickerPopover — mocked
- * - ImageUpload / VideoUpload — mocked
- * - useEffectiveColors — mocked
+ * ContentPanel is now split into four flat body components rendered by the
+ * Personalise tab's PanelList (EditorSidebar supplies the group titles):
+ *   HeroMainFields · HeroLayoutFields · HeroMediaFields · HeroEffectsFields
  *
- * The accordion opens "hero-layout", "hero-display", "hero-text" by default.
- * "hero-media" and "hero-effects" are collapsed; we click them open to test.
+ * These tests render the individual bodies directly. Store-state assertions
+ * (updatePage called with X) are preserved from the pre-refactor suite; only
+ * the element-finding was re-housed to the new flat layout (display toggles are
+ * now accent chips = buttons instead of switch rows).
  */
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { ContentPanel } from "../ContentPanel";
+import {
+  HeroMainFields,
+  HeroLayoutFields,
+  HeroMediaFields,
+  HeroEffectsFields,
+} from "../ContentPanel";
 import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
@@ -100,6 +104,8 @@ vi.mock("@/hooks/public/use-effective-colors", () => ({
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
+type BodyComponent = (props: { page: Page; storeApi: EditorStoreApi }) => React.ReactNode;
+
 function makePage(overrides: Partial<Page> = {}): Page {
   return {
     id: "page-1",
@@ -110,7 +116,7 @@ function makePage(overrides: Partial<Page> = {}): Page {
   } as unknown as Page;
 }
 
-function renderPanel(page: Page) {
+function renderBody(Body: BodyComponent, page: Page) {
   const updatePage = vi.fn();
   const storeApi = {
     getState: () => ({ updatePage }),
@@ -118,7 +124,7 @@ function renderPanel(page: Page) {
 
   render(
     <EditorLanguageProvider>
-      <ContentPanel page={page} storeApi={storeApi} />
+      <Body page={page} storeApi={storeApi} />
     </EditorLanguageProvider>,
   );
 
@@ -127,43 +133,16 @@ function renderPanel(page: Page) {
 
 // ── Tests ──────────────────────────────────────────────────────────────────
 
-describe("ContentPanel", () => {
-  describe("accordion sections", () => {
-    it("renders Layout & Height accordion item", () => {
-      renderPanel(makePage());
-      expect(screen.getByText("Layout & Height")).toBeInTheDocument();
-    });
-
-    it("renders Display Toggles accordion item", () => {
-      renderPanel(makePage());
-      expect(screen.getByText("Display Toggles")).toBeInTheDocument();
-    });
-
-    it("renders Text Content accordion item", () => {
-      renderPanel(makePage());
-      expect(screen.getByText("Text Content")).toBeInTheDocument();
-    });
-
-    it("renders Hero Media accordion item", () => {
-      renderPanel(makePage());
-      expect(screen.getByText("Hero Media")).toBeInTheDocument();
-    });
-
-    it("renders Hero Effects accordion item", () => {
-      renderPanel(makePage());
-      expect(screen.getByText("Hero Effects")).toBeInTheDocument();
-    });
-  });
-
-  describe("text content fields (open by default)", () => {
+describe("ContentPanel bodies", () => {
+  describe("text content fields (HeroMainFields)", () => {
     it("renders the Title input with the page title", () => {
-      renderPanel(makePage({ title: "Summer Festival" }));
+      renderBody(HeroMainFields, makePage({ title: "Summer Festival" }));
       expect(screen.getByDisplayValue("Summer Festival")).toBeInTheDocument();
     });
 
     it("calls updatePage when title input is typed into", async () => {
       const user = userEvent.setup();
-      const { updatePage } = renderPanel(makePage({ title: "" }));
+      const { updatePage } = renderBody(HeroMainFields, makePage({ title: "" }));
       const titleInput = screen.getByPlaceholderText("My Amazing Dance Event");
       await user.type(titleInput, "Summer");
       expect(updatePage).toHaveBeenCalledWith(
@@ -172,13 +151,13 @@ describe("ContentPanel", () => {
     });
 
     it("renders the Location input", () => {
-      renderPanel(makePage({ location_text: "Barcelona, Spain" }));
+      renderBody(HeroMainFields, makePage({ location_text: "Barcelona, Spain" }));
       expect(screen.getByDisplayValue("Barcelona, Spain")).toBeInTheDocument();
     });
 
     it("calls updatePage when location input is typed into", async () => {
       const user = userEvent.setup();
-      const { updatePage } = renderPanel(makePage({ location_text: "" }));
+      const { updatePage } = renderBody(HeroMainFields, makePage({ location_text: "" }));
       const locInput = screen.getByPlaceholderText("Barcelona, Spain");
       await user.type(locInput, "London");
       expect(updatePage).toHaveBeenCalledWith(
@@ -187,57 +166,82 @@ describe("ContentPanel", () => {
     });
 
     it("renders the Hero Image Alt Text input", () => {
-      renderPanel(makePage({ hero_image_alt: "Festival crowd" }));
+      renderBody(HeroMainFields, makePage({ hero_image_alt: "Festival crowd" }));
       expect(screen.getByDisplayValue("Festival crowd")).toBeInTheDocument();
     });
   });
 
-  describe("display toggles (open by default)", () => {
-    it("renders Show Title toggle", () => {
-      renderPanel(makePage());
-      expect(screen.getByText("Show Title")).toBeInTheDocument();
+  describe("display chips (HeroMainFields)", () => {
+    it("renders Title chip", () => {
+      renderBody(HeroMainFields, makePage());
+      expect(screen.getByRole("button", { name: "Title" })).toBeInTheDocument();
     });
 
-    it("renders Show Tagline toggle", () => {
-      renderPanel(makePage());
-      expect(screen.getByText("Show Tagline")).toBeInTheDocument();
+    it("renders Tagline chip", () => {
+      renderBody(HeroMainFields, makePage());
+      expect(screen.getByRole("button", { name: "Tagline" })).toBeInTheDocument();
     });
 
-    it("renders Show Location toggle", () => {
-      renderPanel(makePage());
-      expect(screen.getByText("Show Location")).toBeInTheDocument();
+    it("renders Location chip", () => {
+      renderBody(HeroMainFields, makePage());
+      expect(screen.getByRole("button", { name: "Location" })).toBeInTheDocument();
     });
 
-    it("renders Show Dates toggle", () => {
-      renderPanel(makePage());
-      expect(screen.getByText("Show Dates")).toBeInTheDocument();
+    it("renders Dates chip", () => {
+      renderBody(HeroMainFields, makePage());
+      expect(screen.getByRole("button", { name: "Dates" })).toBeInTheDocument();
     });
 
-    it("calls updatePage with show_hero_title=false when toggled off", async () => {
+    it("calls updatePage with show_hero_title=false when Title chip is toggled off", async () => {
       const user = userEvent.setup();
-      const { updatePage } = renderPanel(makePage({ show_hero_title: true }));
-      const showTitleSwitch = screen.getByRole("switch", { name: /Show Title/i });
-      await user.click(showTitleSwitch);
+      const { updatePage } = renderBody(HeroMainFields, makePage({ show_hero_title: true }));
+      await user.click(screen.getByRole("button", { name: "Title" }));
       const lastCall = updatePage.mock.calls.at(-1)?.[0] as { show_hero_title: boolean };
       expect(lastCall.show_hero_title).toBe(false);
     });
 
-    it("shows Show Media Card toggle only for split/right/stacked layouts", () => {
-      renderPanel(makePage({ hero_layout: "split" }));
-      expect(screen.getByText("Show Media Card")).toBeInTheDocument();
+    it("shows Media card chip only for split/right/stacked layouts", () => {
+      renderBody(HeroMainFields, makePage({ hero_layout: "split" }));
+      expect(screen.getByRole("button", { name: "Media card" })).toBeInTheDocument();
     });
 
-    it("hides Show Media Card toggle for centered layout", () => {
-      renderPanel(makePage({ hero_layout: "centered" }));
-      expect(screen.queryByText("Show Media Card")).not.toBeInTheDocument();
+    it("hides Media card chip for centered layout", () => {
+      renderBody(HeroMainFields, makePage({ hero_layout: "centered" }));
+      expect(screen.queryByRole("button", { name: "Media card" })).not.toBeInTheDocument();
+    });
+
+    it("calls updatePage with show_hero_logo=true when Logo chip is clicked", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderBody(HeroMainFields, makePage({ show_hero_logo: false }));
+      await user.click(screen.getByRole("button", { name: "Logo" }));
+      expect(updatePage).toHaveBeenCalledWith(
+        expect.objectContaining({ show_hero_logo: true }),
+      );
+    });
+
+    it("calls updatePage with show_hero_tagline=false when Tagline chip is toggled", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderBody(HeroMainFields, makePage({ show_hero_tagline: true }));
+      await user.click(screen.getByRole("button", { name: "Tagline" }));
+      expect(updatePage).toHaveBeenCalledWith(
+        expect.objectContaining({ show_hero_tagline: false }),
+      );
+    });
+
+    it("calls updatePage with show_hero_location=false when Location chip is toggled", async () => {
+      const user = userEvent.setup();
+      const { updatePage } = renderBody(HeroMainFields, makePage({ show_hero_location: true }));
+      await user.click(screen.getByRole("button", { name: "Location" }));
+      expect(updatePage).toHaveBeenCalledWith(
+        expect.objectContaining({ show_hero_location: false }),
+      );
     });
   });
 
-  describe("layout controls (open by default)", () => {
+  describe("layout controls (HeroLayoutFields)", () => {
     it("calls updatePage when hero_layout changes", async () => {
       const user = userEvent.setup();
-      const { updatePage } = renderPanel(makePage({ hero_layout: "centered" }));
-      // Layout & Height is open by default; first combobox is the layout select
+      const { updatePage } = renderBody(HeroLayoutFields, makePage({ hero_layout: "centered" }));
       const selects = screen.getAllByRole("combobox");
       await user.click(selects[0]!);
       const splitOption = await screen.findByRole("option", { name: /Split \(Text Left\)/i });
@@ -248,48 +252,42 @@ describe("ContentPanel", () => {
     });
   });
 
-  describe("hero media (collapsed — must open first)", () => {
-    it("shows the Image Upload component after opening Hero Media", async () => {
-      const user = userEvent.setup();
-      renderPanel(makePage({ hero_background_type: "image" }));
-      await user.click(screen.getByText("Hero Media"));
+  describe("hero media (HeroMediaFields)", () => {
+    it("shows the Image Upload component", () => {
+      renderBody(HeroMediaFields, makePage({ hero_background_type: "image" }));
       expect(screen.getByTestId("image-upload")).toBeInTheDocument();
     });
 
-    it("shows the Video Upload component when background type is video", async () => {
-      const user = userEvent.setup();
-      renderPanel(makePage({ hero_background_type: "video" }));
-      await user.click(screen.getByText("Hero Media"));
+    it("shows the Video Upload component when background type is video", () => {
+      renderBody(HeroMediaFields, makePage({ hero_background_type: "video" }));
       expect(screen.getByTestId("video-upload")).toBeInTheDocument();
+    });
+
+    it("renders background blur range input", () => {
+      renderBody(HeroMediaFields, makePage());
+      expect(screen.getByText("Background Blur")).toBeInTheDocument();
     });
   });
 
-  describe("hero effects (collapsed — must open first)", () => {
-    it("renders Bottom Shadow toggle after opening Hero Effects", async () => {
-      const user = userEvent.setup();
-      renderPanel(makePage());
-      await user.click(screen.getByText("Hero Effects"));
+  describe("hero effects (HeroEffectsFields)", () => {
+    it("renders Bottom Shadow toggle", () => {
+      renderBody(HeroEffectsFields, makePage());
       expect(screen.getByText("Bottom Shadow")).toBeInTheDocument();
     });
 
-    it("shows Shadow Intensity selector when shadow is enabled", async () => {
-      const user = userEvent.setup();
-      renderPanel(makePage({ hero_shadow_enabled: true }));
-      await user.click(screen.getByText("Hero Effects"));
+    it("shows Shadow Intensity selector when shadow is enabled", () => {
+      renderBody(HeroEffectsFields, makePage({ hero_shadow_enabled: true }));
       expect(screen.getByText("Shadow Intensity")).toBeInTheDocument();
     });
 
-    it("hides Shadow Intensity selector when shadow is disabled", async () => {
-      const user = userEvent.setup();
-      renderPanel(makePage({ hero_shadow_enabled: false }));
-      await user.click(screen.getByText("Hero Effects"));
+    it("hides Shadow Intensity selector when shadow is disabled", () => {
+      renderBody(HeroEffectsFields, makePage({ hero_shadow_enabled: false }));
       expect(screen.queryByText("Shadow Intensity")).not.toBeInTheDocument();
     });
 
     it("calls updatePage with hero_shadow_enabled=false when Bottom Shadow is toggled off", async () => {
       const user = userEvent.setup();
-      const { updatePage } = renderPanel(makePage({ hero_shadow_enabled: true }));
-      await user.click(screen.getByText("Hero Effects"));
+      const { updatePage } = renderBody(HeroEffectsFields, makePage({ hero_shadow_enabled: true }));
       const shadowSwitch = screen.getByRole("switch", { name: /Bottom Shadow/i });
       await user.click(shadowSwitch);
       expect(updatePage).toHaveBeenCalledWith(
@@ -298,52 +296,20 @@ describe("ContentPanel", () => {
     });
   });
 
-  describe("display toggle interactions", () => {
-    it("calls updatePage with show_hero_logo=true when Show Logo switch is clicked", async () => {
-      const user = userEvent.setup();
-      const { updatePage } = renderPanel(makePage({ show_hero_logo: false }));
-      const logoSwitch = screen.getByRole("switch", { name: /Show Logo in Hero/i });
-      await user.click(logoSwitch);
-      expect(updatePage).toHaveBeenCalledWith(
-        expect.objectContaining({ show_hero_logo: true }),
-      );
-    });
-
-    it("calls updatePage with show_hero_tagline=false when tagline switch is toggled", async () => {
-      const user = userEvent.setup();
-      const { updatePage } = renderPanel(makePage({ show_hero_tagline: true }));
-      const taglineSwitch = screen.getByRole("switch", { name: /Show Tagline/i });
-      await user.click(taglineSwitch);
-      expect(updatePage).toHaveBeenCalledWith(
-        expect.objectContaining({ show_hero_tagline: false }),
-      );
-    });
-
-    it("calls updatePage with show_hero_location=false when location switch is toggled", async () => {
-      const user = userEvent.setup();
-      const { updatePage } = renderPanel(makePage({ show_hero_location: true }));
-      const locSwitch = screen.getByRole("switch", { name: /Show Location/i });
-      await user.click(locSwitch);
-      expect(updatePage).toHaveBeenCalledWith(
-        expect.objectContaining({ show_hero_location: false }),
-      );
-    });
-  });
-
-  describe("text content — date inputs", () => {
+  describe("text content — date inputs (HeroMainFields)", () => {
     it("renders Start Date input", () => {
-      renderPanel(makePage());
+      renderBody(HeroMainFields, makePage());
       expect(screen.getByLabelText("Start Date")).toBeInTheDocument();
     });
 
     it("renders End Date input", () => {
-      renderPanel(makePage());
+      renderBody(HeroMainFields, makePage());
       expect(screen.getByLabelText("End Date")).toBeInTheDocument();
     });
 
     it("calls updatePage when hero_image_alt is changed", async () => {
       const user = userEvent.setup();
-      const { updatePage } = renderPanel(makePage({ hero_image_alt: "" }));
+      const { updatePage } = renderBody(HeroMainFields, makePage({ hero_image_alt: "" }));
       await user.type(
         screen.getByPlaceholderText("Describe the hero image for SEO and accessibility"),
         "Festival crowd",
@@ -351,15 +317,6 @@ describe("ContentPanel", () => {
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({ hero_image_alt: expect.stringContaining("F") }),
       );
-    });
-  });
-
-  describe("hero media — blur slider", () => {
-    it("renders background blur range input after opening Hero Media", async () => {
-      const user = userEvent.setup();
-      renderPanel(makePage());
-      await user.click(screen.getByText("Hero Media"));
-      expect(screen.getByText("Background Blur")).toBeInTheDocument();
     });
   });
 });

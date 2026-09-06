@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/SEOPanel.tsx",
   "purpose": "Render the editor's SEO tab with four collapsible cards: SEO score preview, search-engine optimization fields (translation-aware title/description), crawling toggles, and social-sharing metadata.",
   "confidence": "verified",
-  "reviewed_hash": "494444123c17",
+  "reviewed_hash": "eb21add4e9bc",
   "symbols": {
     "isValidCanonicalUrl": {
       "purpose": "Validate that a canonical URL string is a well-formed http/https URL; used to show an amber warning when unset or malformed.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" loc="302" blast_radius="medium" current_hash="494444123c17" review_status="verified">
+<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" loc="307" blast_radius="medium" current_hash="eb21add4e9bc" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,8 @@ Render the editor's SEO tab with four collapsible cards: SEO score preview, sear
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isValidCanonicalUrl (line 37) — Validate that a canonical URL string is a well-formed http/https URL; used to show an amber warning when unset or malformed. [verified]
-- [fn] SEOPanel (line 47, exported) — Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page. [verified]
+- [fn] isValidCanonicalUrl (line 34) — Validate that a canonical URL string is a well-formed http/https URL; used to show an amber warning when unset or malformed. [verified]
+- [fn] SEOPanel (line 44, exported) — Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -44,10 +44,8 @@ Render the editor's SEO tab with four collapsible cards: SEO score preview, sear
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/panels/seo/SEOScorePanel.tsx::SEOScorePanel (calls, medium)
 - -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
-- -> src/components/ui/card.tsx::Card (calls, medium)
-- -> src/components/ui/collapsible.tsx::Collapsible (calls, medium)
-- -> src/components/ui/collapsible.tsx::CollapsibleContent (calls, medium)
-- -> src/components/ui/collapsible.tsx::CollapsibleTrigger (calls, medium)
+- -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
+- -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/label.tsx::Label (calls, medium)
 - -> src/components/ui/select.tsx (calls, medium)
@@ -60,9 +58,8 @@ Render the editor's SEO tab with four collapsible cards: SEO score preview, sear
 - -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
 - -> src/components/editor/panels/seo/SEOScorePanel.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
-- -> src/components/editor/shared/PanelSection.tsx (imports, medium)
-- -> src/components/ui/card.tsx (imports, medium)
-- -> src/components/ui/collapsible.tsx (imports, medium)
+- -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
+- -> src/components/editor/shared/PanelList.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)

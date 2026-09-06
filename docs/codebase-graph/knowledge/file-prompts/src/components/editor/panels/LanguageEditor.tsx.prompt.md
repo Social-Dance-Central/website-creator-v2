@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/LanguageEditor.tsx",
   "purpose": "Manage enabled languages and default language for the page, and embed LanguageSwitcherAppearance when more than one language is active.",
   "confidence": "verified",
-  "reviewed_hash": "2e93f64d9566",
+  "reviewed_hash": "7becd91359fd",
   "symbols": {
     "LanguageEditor": {
       "purpose": "Collapsible panel for adding/removing enabled_languages and changing default_language; removing a language purges its translations key and switches editor context to default",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/LanguageEditor.tsx" language="tsx" loc="218" blast_radius="medium" current_hash="2e93f64d9566" review_status="verified">
+<file_context path="src/components/editor/panels/LanguageEditor.tsx" language="tsx" loc="202" blast_radius="medium" current_hash="7becd91359fd" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,13 +31,12 @@ Manage enabled languages and default language for the page, and embed LanguageSw
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] LanguageEditor (line 45, exported) — Collapsible panel for adding/removing enabled_languages and changing default_language; removing a language purges its translations key and switches editor context to default [verified]
+- [fn] LanguageEditor (line 42, exported) — Collapsible panel for adding/removing enabled_languages and changing default_language; removing a language purges its translations key and switches editor context to default [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/editor/panels/LanguageSwitcherAppearance.tsx::LanguageSwitcherAppearance (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialog (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialogAction (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialogCancel (calls, medium)
@@ -49,9 +48,6 @@ Manage enabled languages and default language for the page, and embed LanguageSw
 - -> src/components/ui/alert-dialog.tsx::AlertDialogTrigger (calls, medium)
 - -> src/components/ui/badge.tsx::Badge (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
-- -> src/components/ui/collapsible.tsx::Collapsible (calls, medium)
-- -> src/components/ui/collapsible.tsx::CollapsibleContent (calls, medium)
-- -> src/components/ui/collapsible.tsx::CollapsibleTrigger (calls, medium)
 - -> src/components/ui/select.tsx (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
@@ -60,11 +56,9 @@ Manage enabled languages and default language for the page, and embed LanguageSw
 - -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
 - -> src/lib/public/LanguageFlag.tsx::LanguageFlag (calls, medium)
 - -> src/lib/public/languages.ts::getLanguageByCode (calls, medium)
-- -> src/components/editor/panels/LanguageSwitcherAppearance.tsx (imports, medium)
 - -> src/components/ui/alert-dialog.tsx (imports, medium)
 - -> src/components/ui/badge.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
-- -> src/components/ui/collapsible.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/contexts/EditorLanguageContext.tsx (imports, medium)
 - -> src/lib/public/LanguageFlag.tsx (imports, medium)

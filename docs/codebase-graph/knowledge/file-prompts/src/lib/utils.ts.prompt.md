@@ -45,11 +45,18 @@ Export the cn() class-name merge helper (clsx + tailwind-merge) used across all 
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/BackupIndicator.tsx::BackupIndicator (calls, medium)
+- <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
+- <- src/components/editor/panels/ContentPanel.tsx::DisplayChips (calls, medium)
+- <- src/components/editor/panels/CTAPanel.tsx::OnOffPill (calls, medium)
+- <- src/components/editor/panels/DesignPanel.tsx::DesignPanel (calls, medium)
+- <- src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
+- <- src/components/editor/panels/LanguageSwitcherAppearance.tsx::LanguageSwitcherAppearance (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::NodeSlugInput (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::NavigationAssign (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::Segmented (calls, medium)
 - <- src/components/editor/panels/seo/SEOScore.tsx::SEOScore (calls, medium)
+- <- src/components/editor/panels/SocialLinksEditor.tsx::SocialLinksEditor (calls, medium)
 - <- src/components/editor/shared/ObjectRow.tsx (calls, medium)
 - <- src/components/editor/shared/ObjectRow.tsx::ObjectRowMenuItem (calls, medium)
 - <- src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
@@ -77,14 +84,7 @@ Export the cn() class-name merge helper (clsx + tailwind-merge) used across all 
 - <- src/components/ui/card.tsx::Card (calls, medium)
 - <- src/components/ui/card.tsx::CardAction (calls, medium)
 - <- src/components/ui/card.tsx::CardContent (calls, medium)
-- <- src/components/ui/card.tsx::CardDescription (calls, medium)
-- <- src/components/ui/card.tsx::CardFooter (calls, medium)
-- <- src/components/ui/card.tsx::CardHeader (calls, medium)
-- <- src/components/ui/card.tsx::CardTitle (calls, medium)
-- <- src/components/ui/checkbox.tsx::Checkbox (calls, medium)
-- <- src/components/ui/dialog.tsx::DialogContent (calls, medium)
-- <- src/components/ui/dialog.tsx::DialogDescription (calls, medium)
-- …and 85 more — query the graph parts for the full list
+- …and 99 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

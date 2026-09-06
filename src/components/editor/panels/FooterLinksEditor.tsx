@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Link, FileText, Plus, Trash2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { sectionOwnsPageUrl } from "@/lib/page-nodes";
 import type { Page, FooterLink, Section } from "@/types";
 import type { EditorStoreApi } from "@/store";
@@ -25,9 +26,12 @@ import type { EditorStoreApi } from "@/store";
 interface FooterLinksEditorProps {
   page: Page;
   storeApi: EditorStoreApi;
+  /** Hide the internal "Footer Links" heading (used when embedded in a
+   * PanelGroup, which supplies its own title). Default false keeps standalone use. */
+  hideHeading?: boolean;
 }
 
-export function FooterLinksEditor({ page, storeApi }: FooterLinksEditorProps) {
+export function FooterLinksEditor({ page, storeApi, hideHeading = false }: FooterLinksEditorProps) {
   const uid = useId();
   const links: FooterLink[] = page.footer_links ?? [];
 
@@ -61,8 +65,8 @@ export function FooterLinksEditor({ page, storeApi }: FooterLinksEditorProps) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <Label className="text-sm font-medium">Footer Links</Label>
+      <div className={cn("flex items-center", hideHeading ? "justify-end" : "justify-between")}>
+        {!hideHeading && <Label className="text-sm font-medium">Footer Links</Label>}
         <Button variant="outline" size="sm" onClick={addLink}>
           <Plus className="h-4 w-4 mr-1" />
           Add Link

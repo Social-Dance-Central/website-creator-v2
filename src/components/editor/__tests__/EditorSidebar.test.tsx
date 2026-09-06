@@ -29,7 +29,10 @@ vi.mock("../panels/AdvancedPanel", () => ({
 }));
 
 vi.mock("../panels/ContentPanel", () => ({
-  ContentPanel: () => <div data-testid="content-panel" />,
+  HeroMainFields: () => <div data-testid="hero-main-fields" />,
+  HeroLayoutFields: () => <div data-testid="hero-layout-fields" />,
+  HeroMediaFields: () => <div data-testid="hero-media-fields" />,
+  HeroEffectsFields: () => <div data-testid="hero-effects-fields" />,
 }));
 
 vi.mock("../panels/CTAPanel", () => ({
@@ -108,9 +111,11 @@ describe("EditorSidebar", () => {
       expect(screen.getByRole("tab", { name: "Personalise" })).toBeInTheDocument();
     });
 
-    it("renders Footer Information inside the Personalise tab", () => {
+    it("renders the Footer group inside the Personalise tab", () => {
       renderSidebar();
-      expect(screen.getByTestId("footer-info-editor")).toBeInTheDocument();
+      // Personalise is a PanelList of collapsible groups; assert the group header
+      // (the Footer body only mounts when its group is expanded).
+      expect(screen.getByText("Footer")).toBeInTheDocument();
     });
 
     it("renders Sections tab", () => {
@@ -146,9 +151,9 @@ describe("EditorSidebar", () => {
   });
 
   describe("tab switching", () => {
-    it("shows ContentPanel stub on the Content tab (default)", () => {
+    it("shows the Main hero section group on the Content tab (default)", () => {
       renderSidebar();
-      expect(screen.getByTestId("content-panel")).toBeInTheDocument();
+      expect(screen.getByText("Main hero section")).toBeInTheDocument();
     });
 
     it("shows SectionsPanel stub when Sections tab is clicked", async () => {
@@ -222,14 +227,14 @@ describe("EditorSidebar", () => {
   });
 
   describe("personalise tab sub-panels", () => {
-    it("renders SocialLinksEditor stub in Personalise tab", () => {
+    it("renders the Social links group in Personalise tab", () => {
       renderSidebar();
-      expect(screen.getByTestId("social-links-editor")).toBeInTheDocument();
+      expect(screen.getByText("Social links")).toBeInTheDocument();
     });
 
-    it("renders FooterLinksEditor stub in Personalise tab", () => {
+    it("renders the Call to action group in Personalise tab", () => {
       renderSidebar();
-      expect(screen.getByTestId("footer-links-editor")).toBeInTheDocument();
+      expect(screen.getByText("Call to action")).toBeInTheDocument();
     });
   });
 });

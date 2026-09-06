@@ -20,6 +20,8 @@
 
 - src/components/editor/EditorToolbar.tsx :: formatTime
 - src/components/editor/panels/AnimationEditor.tsx :: CTA_ANIMATION_OPTIONS
+- src/components/editor/panels/ContentPanel.tsx :: ContentPanel
+- src/components/editor/panels/ContentPanel.tsx :: ToggleRow
 - src/components/editor/section-editors/HeroSectionEditor.tsx :: CtaTargetInput
 - src/hooks/editor/use-backup-recovery.ts :: BACKUP_BUFFER_MS
 - src/hooks/editor/use-export.ts :: CreateExportResponse
