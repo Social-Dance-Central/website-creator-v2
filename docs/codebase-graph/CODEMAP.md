@@ -232,7 +232,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - job-status.ts — 40 LOC — JobStatus, updateJobStatus
 - local-fs-sink.ts — 84 LOC — getLocalSinkDir, isLocalSinkEnabled, writeGeneratedFilesToLocalDir, writeExportFilesToLocalDir
 - media-embedder.ts — 445 LOC — extractMediaUrls, rewriteMediaUrls, downloadMediaFiles, embedMedia
-- webapp-generator.ts — 379 LOC — sanitizeForExport, extractChildPages, generateWebapp
+- webapp-generator.ts — 392 LOC — sanitizeForExport, extractChildPages, generateWebapp
 - zip-generator.ts — 100 LOC — createZipFromFiles
 
 ### server/worker/services/__tests__/
@@ -249,12 +249,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/templates/
 
-- scaffold.ts — 1511 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, SERVER_JS, MAIN_TSX, +12 more
+- scaffold.ts — 1616 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, canonicalHostFromUrl, generateServerJs, +14 more
 
 ### server/worker/templates/__tests__/
 
 - export-route-parity.test.ts 🧪 — 74 LOC — (no exports)
-- scaffold.test.ts 🧪 — 718 LOC — (no exports)
+- scaffold.test.ts 🧪 — 860 LOC — (no exports)
 
 ### src/
 
@@ -461,11 +461,11 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PageTransition.tsx — 70 LOC — PageTransition
 - PreviewDocumentContext.tsx — 28 LOC — PreviewDocumentProvider, usePreviewDocument
 - PreviewNavContext.tsx — 26 LOC — PreviewNavigate, PreviewNavProvider, usePreviewNav
-- PublicLanding.tsx — 565 LOC — PublicLanding
+- PublicLanding.tsx — 567 LOC — PublicLanding
 - PublicLanguageContext.tsx — 21 LOC — PublicLanguageProvider, usePublicLanguageCode
 - ScrollManager.tsx — 38 LOC — ScrollManager
 - SectionDivider.tsx — 153 LOC — SectionDivider
-- SectionPagePreview.tsx — 559 LOC — SectionPagePreview
+- SectionPagePreview.tsx — 561 LOC — SectionPagePreview
 - SectionWrapper.tsx — 424 LOC — getBackgroundStyle, getCardFillStyle, SectionWrapper
 - SiteBaseUrlContext.tsx — 32 LOC — SiteBaseUrlProvider, useSiteBaseUrl
 - SiteNavigateContext.tsx — 32 LOC — SiteNavigate, SiteNavigateProvider, useSiteNavigate
@@ -492,7 +492,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - SectionPagePreview.extra.test.tsx 🧪 — 258 LOC — (no exports)
 - SectionPagePreview.test.tsx 🧪 — 208 LOC — (no exports)
 - SectionWrapper.test.tsx 🧪 — 253 LOC — (no exports)
-- ssg-prerender.test.tsx 🧪 — 99 LOC — (no exports)
+- ssg-prerender.test.tsx 🧪 — 104 LOC — (no exports)
 
 ### src/components/public/blog/
 
