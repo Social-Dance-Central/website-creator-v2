@@ -497,7 +497,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/components/public/hero/
 
 - hero-scroll-icons.ts — 39 LOC — HeroScrollIcon, HERO_SCROLL_ICON_MAP, HERO_SCROLL_ICONS
-- HeroBackground.tsx — 122 LOC — HeroBackground
+- HeroBackground.tsx — 123 LOC — HeroBackground
 - HeroCTAButtons.tsx — 52 LOC — HeroCtaButton, HeroCTAButtons
 - HeroInfoLine.tsx — 61 LOC — HeroInfoLine
 - HeroMediaCard.tsx — 58 LOC — HeroMediaCard
@@ -774,7 +774,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - cta-link.ts — 279 LOC — ResolvedCtaLink, CtaAnchorProps, resolveCtaLink, resolveInheritedCta, buildCtaAnchorProps, useCtaAnchorProps
 - decode-entities.ts — 21 LOC — decodeEntities
 - icon-utils.ts — 258 LOC — getIconComponent
-- image-cdn.ts — 181 LOC — cdnImage, cdnImageSrcSet, cdnFallbackUrl, handleImgVariantError
+- image-cdn.ts — 195 LOC — cdnImage, cdnImageSrcSet, cdnFallbackUrl, cdnHeroUrl, handleImgVariantError
 - LanguageFlag.tsx — 29 LOC — LanguageFlag
 - languages.ts — 70 LOC — Language, SUPPORTED_LANGUAGES, getLanguageByCode
 - page-url.ts — 30 LOC — sectionOwnsPageUrl
@@ -795,7 +795,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - cta-link.test.ts 🧪 — 290 LOC — (no exports)
 - decode-entities.test.ts 🧪 — 32 LOC — (no exports)
 - icon-utils.test.ts 🧪 — 70 LOC — (no exports)
-- image-cdn.test.ts 🧪 — 170 LOC — (no exports)
+- image-cdn.test.ts 🧪 — 191 LOC — (no exports)
 - LanguageFlag.test.tsx 🧪 — 66 LOC — (no exports)
 - languages.test.ts 🧪 — 68 LOC — (no exports)
 - pricing-layout.test.ts 🧪 — 58 LOC — (no exports)
