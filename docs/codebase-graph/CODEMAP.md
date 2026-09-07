@@ -236,7 +236,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - job-status.ts — 40 LOC — JobStatus, updateJobStatus
 - local-fs-sink.ts — 84 LOC — getLocalSinkDir, isLocalSinkEnabled, writeGeneratedFilesToLocalDir, writeExportFilesToLocalDir
 - media-embedder.ts — 445 LOC — extractMediaUrls, rewriteMediaUrls, downloadMediaFiles, embedMedia
-- webapp-generator.ts — 396 LOC — sanitizeForExport, extractChildPages, generateWebapp
+- webapp-generator.ts — 409 LOC — sanitizeForExport, extractChildPages, generateWebapp
 - zip-generator.ts — 100 LOC — createZipFromFiles
 
 ### server/worker/services/__tests__/
@@ -253,12 +253,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/templates/
 
-- scaffold.ts — 1780 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, canonicalHostFromUrl, generateServerJs, +14 more
+- scaffold.ts — 1797 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, canonicalHostFromUrl, generateServerJs, +14 more
 
 ### server/worker/templates/__tests__/
 
 - export-route-parity.test.ts 🧪 — 74 LOC — (no exports)
-- scaffold.test.ts 🧪 — 1082 LOC — (no exports)
+- scaffold.test.ts 🧪 — 1105 LOC — (no exports)
 
 ### src/
 

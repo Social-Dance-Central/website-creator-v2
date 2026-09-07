@@ -207,7 +207,6 @@ export async function generateWebapp(
       { path: "vite.config.ts", content: VITE_CONFIG, encoding: "utf8" },
       { path: "tsconfig.json", content: TSCONFIG, encoding: "utf8" },
       { path: "tsconfig.node.json", content: TSCONFIG_NODE, encoding: "utf8" },
-      { path: "server.js", content: generateServerJs(canonicalHost), encoding: "utf8" },
       { path: "src/main.tsx", content: MAIN_TSX, encoding: "utf8" },
       // Static-prerender build inputs: entry-server.tsx is SSR-built and driven by
       // prerender.mjs during `npm run build` to fill #root with real HTML.
@@ -242,6 +241,20 @@ export async function generateWebapp(
     console.log(
       `  - Found ${childPages.length.toString()} child pages: ${childPages.map((p) => p.slug).join(", ") || "(none)"}`,
     );
+
+    // server.js is generated here (not in Step 1) because its canonical-host redirect
+    // must NOT touch noindexed pages — e.g. an ads landing that has to keep serving on
+    // its campaign domain (a cross-domain 301 can get the ad rejected). Those paths are
+    // derived from the child pages just extracted and baked in as the redirect's default
+    // exclude list (still overridable at runtime via the CANONICAL_HOST_EXCLUDE env var).
+    const canonicalHostExclude = childPages
+      .filter((p) => p.noindex)
+      .map((p) => `/${p.slug}`);
+    files.push({
+      path: "server.js",
+      content: generateServerJs(canonicalHost, canonicalHostExclude),
+      encoding: "utf8",
+    });
 
     // ── Step 3: Data files ────────────────────────────────────────────────────
     console.log("[webapp-generator] Step 3: Generating data files...");

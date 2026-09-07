@@ -6,7 +6,7 @@
   "path": "server/worker/services/webapp-generator.ts",
   "purpose": "Assemble all InMemoryFile and DiskFile outputs for a standalone Vite webapp export: scaffold, data files, media, components, libs, hooks, types, assets, and index.css.",
   "confidence": "verified",
-  "reviewed_hash": "c5ec4606ac64",
+  "reviewed_hash": "15bb79f21bc8",
   "symbols": {
     "collectIndexCss": {
       "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
@@ -47,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" loc="396" blast_radius="medium" current_hash="c5ec4606ac64" review_status="verified">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" loc="409" blast_radius="medium" current_hash="15bb79f21bc8" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -119,6 +119,7 @@ Assemble all InMemoryFile and DiskFile outputs for a standalone Vite webapp expo
 - When R2 is available, media URLs in pageData/blogData are NOT rewritten — they remain pointing to the R2/CDN origin; media download (embedMedia) is skipped entirely.
 - child_pages is injected into pageData before generating pageData.ts and index.html; sections with show===false are excluded from child pages.
 - `input.siteConfig` is threaded into generateIndexHtml AND (step 4b) into generateSitemapXml + generateRobotsTxt, so the canonical tag, sitemap `<loc>`s, and robots `Sitemap:` all resolve the SAME base (`normalizeSiteBaseUrl(siteConfig.canonicalUrl ?? pageData.canonical_url)`). Never drop the siteConfig arg on the sitemap/robots calls or they can diverge from the canonical tag.
+- `server.js` is generated AFTER `extractChildPages` (not in the Step-1 scaffold batch) because its canonical-host redirect exclude list is derived from noindexed child pages: `generateServerJs(canonicalHost, childPages.filter(p => p.noindex).map(p => "/"+p.slug))`. This keeps a noindexed ads/campaign landing serving on its own domain (e.g. `.com`) instead of 301-ing to the canonical host. Keep the `server.js` push below child-page extraction; don't move it back into Step 1.
 - BLOCKED_FILES = ["src/hooks/index.tsx", "src/hooks/index.ts"] — these barrel files are explicitly filtered out after collection to prevent editor-only hook re-exports reaching the export.
 - sanitizeForExport strips null values (converts to undefined then removes); JSON.stringify omits undefined keys, so nulls become absent in the emitted data files.
 - generateWebapp catches all errors in a top-level try/catch and returns {success:false, files:[], mediaFiles:[], errors:[...]} rather than throwing.
