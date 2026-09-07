@@ -1000,6 +1000,29 @@ describe("generateServerJs", () => {
     expect(js).not.toContain('res.redirect("/")');
     expect(js).not.toMatch(/sendFile\("index\.html"[^)]*\)\s*,\s*\(err2\)/);
   });
+
+  it("bakes the path excludes as the default, overridable by CANONICAL_HOST_EXCLUDE env", () => {
+    const js = generateServerJs("clinicaando.es", ["/landing-suelo-pelvico-avanzada"]);
+    // baked default is the JSON-stringified exclude list
+    expect(js).toContain(': ["/landing-suelo-pelvico-avanzada"])');
+    // the env var overrides the baked list (comma-separated)
+    expect(js).toContain('process.env.CANONICAL_HOST_EXCLUDE.split(",")');
+    // and the middleware skips the redirect for an excluded path
+    expect(js).toContain("!CANONICAL_HOST_EXCLUDE.has(normPath)");
+  });
+
+  it("bakes an empty exclude list by default (no path exceptions)", () => {
+    const js = generateServerJs("www.example.com");
+    expect(js).toContain("process.env.CANONICAL_HOST_EXCLUDE");
+    // default baked list is empty → nothing is excluded from the canonical redirect
+    expect(js).toContain(": [])");
+  });
+
+  it("escapes baked exclude paths so they cannot break out of the JS array literal", () => {
+    const js = generateServerJs("clinicaando.es", ['/evil"]);attack']);
+    // JSON.stringify keeps the array a single safe literal
+    expect(js).toContain('["/evil\\"]);attack"]');
+  });
 });
 
 // ── generateLlmsTxt ───────────────────────────────────────────────────────────

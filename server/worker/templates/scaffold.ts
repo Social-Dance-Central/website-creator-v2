@@ -341,8 +341,11 @@ export function canonicalHostFromUrl(url: unknown): string {
  * Exported site's Express server (server.js). `canonicalHost` is baked in as the
  * default target for the canonical-host redirect; pass "" to ship with the redirect
  * disabled (it can still be enabled at runtime via the CANONICAL_HOST env var).
+ * `excludePaths` are paths that must NOT be redirected to the canonical host (e.g. an
+ * ads landing that has to keep serving on its campaign domain); baked as the default,
+ * overridable at runtime via the CANONICAL_HOST_EXCLUDE env var (comma-separated).
  */
-export function generateServerJs(canonicalHost = ""): string {
+export function generateServerJs(canonicalHost = "", excludePaths: string[] = []): string {
   return `import express from "express";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -354,22 +357,36 @@ const PORT = process.env.PORT || 3000;
 
 // Canonical-host 301 redirect. When a canonical host is configured, any request that
 // arrives on a DIFFERENT host is permanently redirected to it, so search engines and
-// AI crawlers index a single URL (e.g. apex -> www) instead of treating both hosts as
-// duplicate content. The default is baked from the site's Canonical URL (editor SEO
-// panel) at export time; override at runtime with the CANONICAL_HOST env var. Empty
-// disables the redirect. Deliberately skipped: non-GET/HEAD requests (form POSTs to
-// /api are never rewritten), /api/* (the health check must return 200), and Railway's
-// own *.railway.app hosts (internal health checks + the default deploy domain).
+// AI crawlers index a single URL (e.g. apex -> www, or .com -> .es) instead of treating
+// both hosts as duplicate content. The default is baked from the site's Canonical URL
+// (editor SEO panel) at export time; override at runtime with the CANONICAL_HOST env var.
+// Empty disables the redirect. CANONICAL_HOST_EXCLUDE lists paths that must NOT be
+// redirected — e.g. an ads landing that has to keep serving on its campaign domain so a
+// cross-domain hop doesn't get the ad rejected. It is baked from the site's noindexed
+// pages and overridable via the CANONICAL_HOST_EXCLUDE env var (comma-separated); paths
+// are matched case-insensitively with any trailing slash ignored. Deliberately skipped:
+// non-GET/HEAD requests (form POSTs to /api are never rewritten), /api/* (the health
+// check must return 200), and Railway's own *.railway.app hosts (internal health checks +
+// the default deploy domain).
 const CANONICAL_HOST = process.env.CANONICAL_HOST || ${JSON.stringify(canonicalHost)};
+const CANONICAL_HOST_EXCLUDE = new Set(
+  (process.env.CANONICAL_HOST_EXCLUDE
+    ? process.env.CANONICAL_HOST_EXCLUDE.split(",")
+    : ${JSON.stringify(excludePaths)})
+    .map(function (p) { return p.trim().toLowerCase().replace(/\\/+$/, ""); })
+    .filter(Boolean)
+);
 app.use(function (req, res, next) {
   const host = req.headers.host;
+  const normPath = req.path.toLowerCase().replace(/\\/+$/, "");
   if (
     CANONICAL_HOST &&
     host &&
     host !== CANONICAL_HOST &&
     (req.method === "GET" || req.method === "HEAD") &&
     host.indexOf(".railway.app") === -1 &&
-    req.path.indexOf("/api/") !== 0
+    req.path.indexOf("/api/") !== 0 &&
+    !CANONICAL_HOST_EXCLUDE.has(normPath)
   ) {
     return res.redirect(301, "https://" + CANONICAL_HOST + req.originalUrl);
   }
