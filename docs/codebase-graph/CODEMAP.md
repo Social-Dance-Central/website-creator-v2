@@ -433,9 +433,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - CardBackgroundEditor.tsx — 225 LOC — CardBackgroundEditor
 - ChromeItemList.tsx — 203 LOC — ChromeItemRenderResult, ChromeItemListProps, ChromeItem, ChromeItemList
 - ChromeSegmented.tsx — 90 LOC — SegmentedOption, ChromeSegmentedProps, ChromeSegmented
-- ChromeSlider.tsx — 84 LOC — ChromeSliderProps, ChromeSlider
+- ChromeSlider.tsx — 86 LOC — ChromeSliderProps, ChromeSlider
 - ChromeSwitchRow.tsx — 34 LOC — ChromeSwitchRowProps, ChromeSwitchRow
-- ChromeUpload.tsx — 139 LOC — ChromeUploadProps, ChromeUpload
+- ChromeUpload.tsx — 147 LOC — ChromeUploadProps, ChromeUpload
 - ColorField.tsx — 153 LOC — ColorField
 - ColorPickerPopover.tsx — 114 LOC — ColorPickerPopover
 - DatePair.tsx — 132 LOC — DateBoxProps, DateBox, DatePairProps, DatePair

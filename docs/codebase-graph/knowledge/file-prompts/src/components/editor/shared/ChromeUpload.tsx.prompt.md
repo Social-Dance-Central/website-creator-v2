@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ChromeUpload.tsx",
   "purpose": "The one image control (control-set 3.4): 44px box with 28px preview + drop target, sr-only native file input, Upload/URL segmented on the label row; URL mode swaps to a 34px text control. Accept/limit render once.",
   "confidence": "heuristic",
-  "reviewed_hash": "3316b04e949c",
+  "reviewed_hash": "655beb652190",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ChromeUpload.tsx" language="tsx" loc="139" blast_radius="medium" current_hash="3316b04e949c" review_status="verified">
+<file_context path="src/components/editor/shared/ChromeUpload.tsx" language="tsx" loc="147" blast_radius="medium" current_hash="655beb652190" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

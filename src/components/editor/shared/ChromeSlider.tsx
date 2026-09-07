@@ -48,7 +48,9 @@ export function ChromeSlider({
 
   return (
     <FieldRow label={label} help={help} htmlFor={id}>
-      <div className="flex h-[var(--chrome-control-h)] items-center gap-[10px] rounded-[var(--chrome-control-r)] border border-chrome-line px-[var(--chrome-control-px)]">
+      {/* Boxless (user preference): the track sits directly under the label, the
+          value stays right-aligned. Row height kept for vertical rhythm. */}
+      <div className="flex h-[var(--chrome-control-h)] items-center gap-[10px]">
         <Slider.Root
           id={id}
           value={value}

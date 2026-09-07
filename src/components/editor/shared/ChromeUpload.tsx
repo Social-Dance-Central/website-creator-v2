@@ -102,11 +102,19 @@ export function ChromeUpload({
                 : "border-chrome-line hover:border-chrome-line-strong",
             )}
           >
-            <span className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-[5px] bg-chrome-open">
+            <span
+              className={cn(
+                "flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-[5px]",
+                // Empty: the brand mark (Emotion → Shine → Energy Blue) so the tile
+                // reads blue-teal like the Hero-media group icon; once set, the
+                // thumbnail fills it.
+                value ? "bg-chrome-open" : "chrome-mark",
+              )}
+            >
               {value ? (
                 <img src={value} alt="" className="size-full object-cover" />
               ) : (
-                <ImageIcon className="size-3.5 text-chrome-ink-3" aria-hidden />
+                <ImageIcon className="size-3.5 text-white" aria-hidden />
               )}
             </span>
             <span className="min-w-0 flex-1 truncate text-[13px] text-chrome-ink-2">
