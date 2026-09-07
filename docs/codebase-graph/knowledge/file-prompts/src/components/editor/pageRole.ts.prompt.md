@@ -45,9 +45,7 @@ Map PageRole values to human-readable labels and Badge variants so EditorToolbar
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/EditorToolbar.tsx::EditorToolbar (calls, medium)
 - <- src/components/editor/PageSelector.tsx::PageSelector (calls, medium)
-- <- src/components/editor/EditorToolbar.tsx (imports, medium)
 - <- src/components/editor/PageSelector.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

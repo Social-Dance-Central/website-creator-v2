@@ -40,7 +40,7 @@ import { useUIStore, useAuthStore, useChromeThemeStore } from "@/store";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { BackupIndicator } from "./BackupIndicator";
 import { PageSelector } from "./PageSelector";
-import { getRoleBadge } from "./pageRole";
+import { RoleBadge } from "@/components/editor/shared/RoleBadge";
 import type { PageSummary } from "@/lib/supabase/queries";
 
 interface EditorToolbarProps {
@@ -129,7 +129,6 @@ export function EditorToolbar({
   // when no current page is resolved (e.g. during the initial load).
   const currentRole =
     pages.find((p) => p.id === currentPageId)?.userRole ?? (isAdmin ? "admin" : "owner");
-  const roleBadge = getRoleBadge(currentRole);
 
   return (
     <header className="relative border-t border-t-chrome-raise-highlight border-b bg-card px-3 sm:px-6 h-12 flex items-center justify-between gap-2 shrink-0">
@@ -163,9 +162,7 @@ export function EditorToolbar({
             hasUnsavedChanges={saveStatus === "dirty"}
             canCreatePage={isAdmin}
           />
-          <Badge variant={roleBadge.variant} className="shrink-0 uppercase">
-            {roleBadge.label}
-          </Badge>
+          <RoleBadge role={currentRole} isSelf />
         </div>
       </div>
 

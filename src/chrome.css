@@ -83,6 +83,14 @@
     --chrome-icon-btn: 26px;
     /* Open-card / control-hover fill (turn 13a) — a quiet accent-tinted wash. */
     --chrome-open: color-mix(in srgb, var(--chrome-accent) 7%, transparent);
+    /* Role ramp (§1, turn 17a): authority along the brand arc orchid→violet→blue→
+     * slate. Owner at the brand end, Viewer falls off into neutral. Tinted fill +
+     * dot (never a border) so a RoleBadge never reads as a state badge. Consumed
+     * directly via var() in RoleBadge's cva, not as bg-chrome-* utilities. */
+    --chrome-role-owner-bg: #FBEEFD;  --chrome-role-owner-ink: #8A2E96;  --chrome-role-owner-dot: #C845D6;
+    --chrome-role-admin-bg: #F1ECFE;  --chrome-role-admin-ink: #5B2BC4;  --chrome-role-admin-dot: #8B5CF6;
+    --chrome-role-editor-bg: #E7EDFE; --chrome-role-editor-ink: #1748CB; --chrome-role-editor-dot: #1B5CF3;
+    --chrome-role-viewer-bg: #F0EEF5; --chrome-role-viewer-ink: #4A4360; --chrome-role-viewer-dot: #8A8496;
   }
 
   /* DARK — explicit opt-in only (the toggle adds `.dark` on/above `[data-editor]`).
@@ -122,6 +130,11 @@
      * the control must stay quieter than its container in both themes. */
     --chrome-control-border: #3B3154;
     --chrome-open: color-mix(in srgb, var(--chrome-accent) 16%, transparent);
+    /* Role ramp — dark (§1, turn 17a). All four ink-on-fill pairs clear 7.0–8.0:1. */
+    --chrome-role-owner-bg: #3A1F42;  --chrome-role-owner-ink: #F0A8F7;  --chrome-role-owner-dot: #EA92F2;
+    --chrome-role-admin-bg: #2C2154;  --chrome-role-admin-ink: #C0A9FF;  --chrome-role-admin-dot: #A78BFA;
+    --chrome-role-editor-bg: #1B2A55; --chrome-role-editor-ink: #9DBBFF; --chrome-role-editor-dot: #7EA6FF;
+    --chrome-role-viewer-bg: #2A2340; --chrome-role-viewer-ink: #B7AECB; --chrome-role-viewer-dot: #8A80A6;
   }
 }
 

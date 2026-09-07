@@ -110,6 +110,10 @@ describe("chrome export-safety invariants", () => {
         name !== "field-gap" &&
         name !== "label-gap" &&
         name !== "icon-btn" &&
+        // Role-ramp tokens (§1, turn 17a) are consumed directly via
+        // `var(--chrome-role-*)` in RoleBadge's cva (bg/ink/dot triples), not as
+        // `bg/text-chrome-*` utilities, so they need no --color- alias.
+        !name.startsWith("role-") &&
         !aliased.has(name),
     );
     expect(missing).toEqual([]);

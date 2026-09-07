@@ -242,7 +242,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/services/__tests__/
 
-- chrome-export-safety.test.ts 🧪 — 118 LOC — (no exports)
+- chrome-export-safety.test.ts 🧪 — 122 LOC — (no exports)
 - export-import-resolution.test.ts 🧪 — 187 LOC — (no exports)
 - file-collector.test.ts 🧪 — 452 LOC — (no exports)
 - github-push.test.ts 🧪 — 1243 LOC — (no exports)
@@ -274,7 +274,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - EditorLayout.tsx — 456 LOC — EditorLayout
 - EditorSidebar.tsx — 376 LOC — EditorSidebar
 - EditorStatusBar.tsx — 66 LOC — EditorStatusBar
-- EditorToolbar.tsx — 323 LOC — EditorToolbar
+- EditorToolbar.tsx — 320 LOC — EditorToolbar
 - LivePreview.tsx — 271 LOC — LivePreview
 - pageRole.ts — 30 LOC — getRoleBadge
 - PageSelector.tsx — 159 LOC — PageSelector
@@ -447,6 +447,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PanelList.tsx — 190 LOC — PanelListProps, PanelList
 - PanelSection.tsx — 45 LOC — EmptyState
 - RichTextEditor.tsx — 558 LOC — RichTextEditor
+- RoleBadge.tsx — 93 LOC — Role, RoleBadgeProps, RoleBadge
 - SectionBackgroundEditor.tsx — 261 LOC — SectionBackgroundEditor
 - ToggleChip.tsx — 38 LOC — ToggleChipProps, ToggleChip
 - VideoUpload.tsx — 113 LOC — VideoUpload
@@ -466,6 +467,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - RichTextEditor.a11y.test.tsx 🧪 — 131 LOC — (no exports)
 - RichTextEditor.coverage.test.tsx 🧪 — 485 LOC — (no exports)
 - RichTextEditor.test.tsx 🧪 — 953 LOC — (no exports)
+- RoleBadge.test.tsx 🧪 — 47 LOC — (no exports)
 - SectionBackgroundEditor.test.tsx 🧪 — 189 LOC — (no exports)
 - ToggleChip.test.tsx 🧪 — 31 LOC — (no exports)
 - VideoUpload.test.tsx 🧪 — 161 LOC — (no exports)

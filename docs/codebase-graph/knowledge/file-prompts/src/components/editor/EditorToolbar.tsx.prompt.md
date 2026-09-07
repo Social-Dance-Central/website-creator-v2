@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorToolbar.tsx",
   "purpose": "Render the top editor header bar with branding, page selector, role badge, undo/redo, save, publish, fullscreen, AI assistant, and logout controls.",
   "confidence": "verified",
-  "reviewed_hash": "774a280566be",
+  "reviewed_hash": "23c96a323b5d",
   "symbols": {
     "EditorToolbar": {
       "purpose": "Top toolbar component; receives all editor action callbacks as props",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorToolbar.tsx" language="tsx" loc="323" blast_radius="medium" current_hash="774a280566be" review_status="verified">
+<file_context path="src/components/editor/EditorToolbar.tsx" language="tsx" loc="320" blast_radius="medium" current_hash="23c96a323b5d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -53,8 +53,8 @@ Render the top editor header bar with branding, page selector, role badge, undo/
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/BackupIndicator.tsx::BackupIndicator (calls, medium)
-- -> src/components/editor/pageRole.ts::getRoleBadge (calls, medium)
 - -> src/components/editor/PageSelector.tsx::PageSelector (calls, medium)
+- -> src/components/editor/shared/RoleBadge.tsx::RoleBadge (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialog (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialogAction (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialogCancel (calls, medium)
@@ -75,8 +75,8 @@ Render the top editor header bar with branding, page selector, role badge, undo/
 - -> src/store/chrome-theme.ts (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
 - -> src/components/editor/BackupIndicator.tsx (imports, medium)
-- -> src/components/editor/pageRole.ts (imports, medium)
 - -> src/components/editor/PageSelector.tsx (imports, medium)
+- -> src/components/editor/shared/RoleBadge.tsx (imports, medium)
 - -> src/components/ui/alert-dialog.tsx (imports, medium)
 - -> src/components/ui/badge.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
