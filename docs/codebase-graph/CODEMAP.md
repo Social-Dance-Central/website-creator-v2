@@ -271,9 +271,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - AddSectionDialog.tsx — 126 LOC — AddSectionDialog
 - BackupIndicator.tsx — 68 LOC — BackupIndicator
 - BackupRecoveryDialog.tsx — 122 LOC — BackupRecoveryDialog
-- EditorLayout.tsx — 456 LOC — EditorLayout
+- EditorLayout.tsx — 475 LOC — EditorLayout
 - EditorSidebar.tsx — 376 LOC — EditorSidebar
-- EditorStatusBar.tsx — 66 LOC — EditorStatusBar
+- EditorStatusBar.tsx — 128 LOC — EditorStatusBar
 - EditorToolbar.tsx — 320 LOC — EditorToolbar
 - LivePreview.tsx — 271 LOC — LivePreview
 - pageRole.ts — 30 LOC — getRoleBadge
@@ -288,7 +288,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BackupRecoveryDialog.test.tsx 🧪 — 163 LOC — (no exports)
 - EditorLayout.test.tsx 🧪 — 329 LOC — (no exports)
 - EditorSidebar.test.tsx 🧪 — 241 LOC — (no exports)
-- EditorStatusBar.test.tsx 🧪 — 89 LOC — (no exports)
+- EditorStatusBar.test.tsx 🧪 — 102 LOC — (no exports)
 - EditorToolbar.test.tsx 🧪 — 238 LOC — (no exports)
 - LivePreview.test.tsx 🧪 — 234 LOC — (no exports)
 - PageSelector.test.tsx 🧪 — 108 LOC — (no exports)
@@ -800,10 +800,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/lib/editor/
 
+- history.ts — 82 LOC — trackSaveMarker, unsavedCount, historyCount, changesSince, rollbackTo
 - panel-summaries.ts — 168 LOC — COLOUR_FIELDS, COLOUR_FIELD_COUNT, colourSummary, typographySummary, presetSummary, githubSummary, consentDependentSummary, assignedSectionsSummary, onOffSummary, pageSettingsSummary, +5 more
 
 ### src/lib/editor/__tests__/
 
+- history.test.ts 🧪 — 86 LOC — (no exports)
 - panel-summaries.test.ts 🧪 — 220 LOC — (no exports)
 
 ### src/lib/media/

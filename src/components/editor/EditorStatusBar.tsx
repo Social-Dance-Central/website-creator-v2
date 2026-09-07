@@ -1,20 +1,28 @@
 /**
  * @file EditorStatusBar.tsx
- * @description Slim status bar at the bottom of the editor shell. Shows only
- * real, truthful state — save status + last-saved time on the left, and the
- * genuine keyboard shortcuts (wired in use-keyboard-shortcuts) on the right.
- * No fabricated build/connection chrome.
+ * @description Slim status bar at the bottom of the editor shell. The left
+ * cluster is the save/rollback status strip (§2.2, turn 17b): it ALWAYS states a
+ * number — "3 unsaved changes" / "Saving 3 changes…" / "Couldn't save 3 changes"
+ * / "All changes saved · History · N" — so a user always knows how much is in
+ * flight before acting. The right cluster is the genuine keyboard shortcuts.
+ * Chrome-only tokens; the strip is a single `aria-live` region (polite, escalating
+ * to assertive on failure). No fabricated build/connection chrome.
  */
 
-import { Keyboard } from "lucide-react";
+import { Keyboard, AlertTriangle } from "lucide-react";
 
 interface EditorStatusBarProps {
   saveStatus: "clean" | "dirty" | "saving" | "error";
-  lastSavedAt: Date | null;
+  /** Unsaved changes since the last save (from history.unsavedCount). */
+  unsavedCount: number;
+  /** Total history depth (from history.historyCount) — the "History · N" count. */
+  historyCount: number;
+  onUndo: () => void;
+  onSaveNow: () => void;
 }
 
-function formatTime(date: Date): string {
-  return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+function plural(n: number, one: string, many: string): string {
+  return `${String(n)} ${n === 1 ? one : many}`;
 }
 
 const SHORTCUTS = [
@@ -23,37 +31,91 @@ const SHORTCUTS = [
   { keys: "⌘⇧Z", label: "Redo" },
 ];
 
-export function EditorStatusBar({ saveStatus, lastSavedAt }: EditorStatusBarProps) {
-  const dotClass =
-    saveStatus === "error"
-      ? "bg-chrome-danger"
-      : saveStatus === "clean"
-        ? "bg-chrome-confirm"
-        : "bg-chrome-warn";
+// A right-aligned accent text button (11.5px/600) per §2.2.
+function StripAction({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="rounded-chrome-sm text-[11.5px] font-semibold text-chrome-accent outline-none hover:text-chrome-accent-hover focus-visible:ring-3 focus-visible:ring-chrome-ring"
+    >
+      {children}
+    </button>
+  );
+}
 
-  const statusText =
-    saveStatus === "saving"
-      ? "Saving…"
-      : saveStatus === "error"
-        ? "Save failed"
-        : saveStatus === "dirty"
-          ? "Unsaved changes"
-          : lastSavedAt
-            ? `Saved ${formatTime(lastSavedAt)}`
-            : "All changes saved";
+export function EditorStatusBar({
+  saveStatus,
+  unsavedCount,
+  historyCount,
+  onUndo,
+  onSaveNow,
+}: EditorStatusBarProps) {
+  const failed = saveStatus === "error";
+  // The count each state reports. Saving/dirty/error state a number; the clean
+  // state's number is the total history depth ("History · N").
+  const n = unsavedCount;
 
   return (
-    <footer className="hidden lg:flex h-7 shrink-0 items-center justify-between border-t bg-card px-4 text-[11px] text-muted-foreground">
-      {/* Single source of truth for save state — announced to assistive tech. */}
-      <div className="flex items-center gap-2" role="status" aria-live="polite">
-        <span className={`h-2 w-2 rounded-full ${dotClass}`} />
-        <span>{statusText}</span>
+    <footer className="hidden lg:flex h-9 shrink-0 items-center justify-between border-t border-t-chrome-line bg-chrome-surface px-4 text-[11px] text-chrome-ink-3">
+      {/* Status strip — the single source of truth for save/rollback state,
+          announced to assistive tech (assertive only when a save failed). */}
+      <div
+        role="status"
+        aria-live={failed ? "assertive" : "polite"}
+        className={`flex h-[26px] items-center gap-2 rounded-[7px] border px-[10px] text-[12.5px] ${
+          failed
+            ? "border-chrome-danger text-chrome-danger"
+            : "border-chrome-line text-chrome-ink-2"
+        }`}
+      >
+        {failed ? (
+          <AlertTriangle aria-hidden className="size-3.5 shrink-0 text-chrome-danger" />
+        ) : (
+          <span
+            aria-hidden
+            className={`size-[7px] shrink-0 rounded-full ${
+              saveStatus === "clean"
+                ? "bg-chrome-confirm"
+                : saveStatus === "dirty"
+                  ? "bg-chrome-warn"
+                  : "bg-[#8A8496]"
+            }`}
+          />
+        )}
+
+        {saveStatus === "saving" ? (
+          <span>{`Saving ${plural(n, "change", "changes")}…`}</span>
+        ) : failed ? (
+          <>
+            <span>{`Couldn't save ${plural(n, "change", "changes")} — check your connection`}</span>
+            <StripAction onClick={onSaveNow}>Retry</StripAction>
+          </>
+        ) : saveStatus === "dirty" ? (
+          <>
+            <span>{plural(n, "unsaved change", "unsaved changes")}</span>
+            <span aria-hidden className="text-chrome-line-strong">·</span>
+            <StripAction onClick={onUndo}>Undo</StripAction>
+            <StripAction onClick={onSaveNow}>Save now</StripAction>
+          </>
+        ) : (
+          <>
+            <span>All changes saved</span>
+            {historyCount > 0 && (
+              <>
+                <span aria-hidden className="text-chrome-line-strong">·</span>
+                <span className="text-chrome-ink-3">{`History · ${String(historyCount)}`}</span>
+              </>
+            )}
+          </>
+        )}
       </div>
+
       <div className="flex items-center gap-3">
         <Keyboard className="h-3.5 w-3.5" />
         {SHORTCUTS.map((s) => (
           <span key={s.label} className="flex items-center gap-1">
-            <kbd className="rounded bg-muted px-1 font-mono text-[10px] text-foreground">
+            <kbd className="rounded bg-chrome-surface-3 px-1 font-mono text-[10px] text-chrome-ink-2">
               {s.keys}
             </kbd>
             <span>{s.label}</span>

@@ -64,6 +64,7 @@ Re-export all store factories, hooks, and types from editor-store, ui-store, and
 - <- src/components/editor/panels/ThemesEditor.tsx (imports, medium)
 - <- src/components/editor/panels/TypographyEditor.tsx (imports, medium)
 - <- src/hooks/editor/use-page-crud.ts (imports, medium)
+- <- src/lib/editor/history.ts (imports, medium)
 - <- src/pages/DevEditorPreview.tsx (imports, medium)
 - <- src/pages/Edit.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

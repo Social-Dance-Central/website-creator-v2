@@ -16,6 +16,7 @@ import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useUIStore, useChromeThemeStore } from "@/store";
 import { usePageCrud } from "@/hooks/editor/use-page-crud";
+import { trackSaveMarker, unsavedCount } from "@/lib/editor/history";
 import { getLatestBackup, isBackupNewer, clearBackups } from "@/lib/backup";
 import { useExport } from "@/hooks/editor/use-export";
 import { toast } from "sonner";
@@ -144,6 +145,18 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
       setHistoryCount(state.pastStates.length);
     });
     return unsub;
+  }, [storeApi]);
+
+  // Unsaved-change count for the status strip (§2.2) — derived from the same
+  // zundo temporal store, tracked against a save marker (history.ts).
+  const [unsavedChanges, setUnsavedChanges] = useState(() => unsavedCount(storeApi));
+  useEffect(() => {
+    const untrack = trackSaveMarker(storeApi);
+    const recompute = () => { setUnsavedChanges(unsavedCount(storeApi)); };
+    recompute();
+    const unsubStore = storeApi.subscribe(recompute);
+    const unsubTemporal = storeApi.temporal.subscribe(recompute);
+    return () => { untrack(); unsubStore(); unsubTemporal(); };
   }, [storeApi]);
 
   const handleUndo = useCallback(() => {
@@ -414,7 +427,13 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
       </div>
 
       {/* Bottom status bar (desktop) */}
-      <EditorStatusBar saveStatus={saveStatus} lastSavedAt={lastSavedAt} />
+      <EditorStatusBar
+        saveStatus={saveStatus}
+        unsavedCount={unsavedChanges}
+        historyCount={historyCount}
+        onUndo={handleUndo}
+        onSaveNow={() => { void savePage(); }}
+      />
 
       {/* Section-type picker for the preview "+" gaps */}
       <AddSectionDialog

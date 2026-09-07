@@ -153,6 +153,7 @@ Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (creat
 - src/hooks/editor/__tests__/use-before-unload.test.ts
 - src/hooks/editor/__tests__/use-keyboard-shortcuts.test.ts
 - src/hooks/editor/__tests__/use-page-crud.test.ts
+- src/lib/editor/__tests__/history.test.ts
 - src/store/__tests__/editor-store.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

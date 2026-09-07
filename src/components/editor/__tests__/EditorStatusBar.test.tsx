@@ -1,88 +1,101 @@
 /**
- * EditorStatusBar tests — mostly pure render, no mocks needed.
+ * EditorStatusBar tests — the four-state status strip (§2.2). Pure render + a
+ * couple of action clicks; no mocks needed.
  */
-import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, it, expect, vi } from "vitest";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { EditorStatusBar } from "../EditorStatusBar";
 
-// ── Tests ──────────────────────────────────────────────────────────────────
+const base = {
+  unsavedCount: 0,
+  historyCount: 0,
+  onUndo: () => {},
+  onSaveNow: () => {},
+};
 
 describe("EditorStatusBar", () => {
-  describe("status text", () => {
-    it("shows 'Saving…' when saveStatus is saving", () => {
-      render(<EditorStatusBar saveStatus="saving" lastSavedAt={null} />);
-      expect(screen.getByText("Saving…")).toBeInTheDocument();
+  describe("status text always states a number", () => {
+    it("saving: 'Saving 3 changes…'", () => {
+      render(<EditorStatusBar {...base} saveStatus="saving" unsavedCount={3} />);
+      expect(screen.getByText("Saving 3 changes…")).toBeInTheDocument();
     });
 
-    it("shows 'Save failed' when saveStatus is error", () => {
-      render(<EditorStatusBar saveStatus="error" lastSavedAt={null} />);
-      expect(screen.getByText("Save failed")).toBeInTheDocument();
+    it("failed: 'Couldn't save 3 changes …' with a Retry action", () => {
+      render(<EditorStatusBar {...base} saveStatus="error" unsavedCount={3} />);
+      expect(screen.getByText(/Couldn't save 3 changes/)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
     });
 
-    it("shows 'Unsaved changes' when saveStatus is dirty", () => {
-      render(<EditorStatusBar saveStatus="dirty" lastSavedAt={null} />);
-      expect(screen.getByText("Unsaved changes")).toBeInTheDocument();
+    it("dirty: '3 unsaved changes' with Undo + Save now", () => {
+      render(<EditorStatusBar {...base} saveStatus="dirty" unsavedCount={3} />);
+      expect(screen.getByText("3 unsaved changes")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Undo" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Save now" })).toBeInTheDocument();
     });
 
-    it("shows 'All changes saved' when saveStatus is clean with no lastSavedAt", () => {
-      render(<EditorStatusBar saveStatus="clean" lastSavedAt={null} />);
+    it("pluralises the singular ('1 unsaved change')", () => {
+      render(<EditorStatusBar {...base} saveStatus="dirty" unsavedCount={1} />);
+      expect(screen.getByText("1 unsaved change")).toBeInTheDocument();
+    });
+
+    it("clean: 'All changes saved' + 'History · N'", () => {
+      render(<EditorStatusBar {...base} saveStatus="clean" historyCount={47} />);
       expect(screen.getByText("All changes saved")).toBeInTheDocument();
+      expect(screen.getByText("History · 47")).toBeInTheDocument();
+    });
+  });
+
+  describe("actions", () => {
+    it("Undo and Save now call their handlers", () => {
+      const onUndo = vi.fn();
+      const onSaveNow = vi.fn();
+      render(
+        <EditorStatusBar {...base} saveStatus="dirty" unsavedCount={2} onUndo={onUndo} onSaveNow={onSaveNow} />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+      fireEvent.click(screen.getByRole("button", { name: "Save now" }));
+      expect(onUndo).toHaveBeenCalledOnce();
+      expect(onSaveNow).toHaveBeenCalledOnce();
     });
 
-    it("shows 'Saved HH:MM' when saveStatus is clean with a lastSavedAt date", () => {
-      const date = new Date(2024, 0, 1, 14, 30);
-      render(<EditorStatusBar saveStatus="clean" lastSavedAt={date} />);
-      expect(screen.getByText(/^Saved /)).toBeInTheDocument();
+    it("Retry calls onSaveNow", () => {
+      const onSaveNow = vi.fn();
+      render(<EditorStatusBar {...base} saveStatus="error" unsavedCount={1} onSaveNow={onSaveNow} />);
+      fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+      expect(onSaveNow).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("a11y + dot", () => {
+    it("is a polite live region when not failed", () => {
+      render(<EditorStatusBar {...base} saveStatus="dirty" unsavedCount={1} />);
+      expect(screen.getByRole("status")).toHaveAttribute("aria-live", "polite");
+    });
+
+    it("escalates to assertive on failure", () => {
+      render(<EditorStatusBar {...base} saveStatus="error" unsavedCount={1} />);
+      expect(screen.getByRole("status")).toHaveAttribute("aria-live", "assertive");
+    });
+
+    it("uses chrome confirm/warn tokens for the dot", () => {
+      const { rerender } = render(<EditorStatusBar {...base} saveStatus="clean" />);
+      expect(document.querySelector(".bg-chrome-confirm")).toBeInTheDocument();
+      rerender(<EditorStatusBar {...base} saveStatus="dirty" unsavedCount={1} />);
+      expect(document.querySelector(".bg-chrome-warn")).toBeInTheDocument();
+    });
+
+    it("does NOT use the old hardcoded bg-green-500 / bg-amber-500", () => {
+      const { container } = render(<EditorStatusBar {...base} saveStatus="clean" />);
+      expect(container.querySelector(".bg-green-500, .bg-amber-500")).toBeNull();
     });
   });
 
   describe("keyboard shortcuts", () => {
-    it("shows the Save shortcut label", () => {
-      render(<EditorStatusBar saveStatus="clean" lastSavedAt={null} />);
+    it("renders the shortcut labels + badges", () => {
+      render(<EditorStatusBar {...base} saveStatus="clean" />);
       expect(screen.getByText("Save")).toBeInTheDocument();
-    });
-
-    it("shows the Undo shortcut label", () => {
-      render(<EditorStatusBar saveStatus="clean" lastSavedAt={null} />);
-      expect(screen.getByText("Undo")).toBeInTheDocument();
-    });
-
-    it("shows the Redo shortcut label", () => {
-      render(<EditorStatusBar saveStatus="clean" lastSavedAt={null} />);
       expect(screen.getByText("Redo")).toBeInTheDocument();
-    });
-
-    it("renders keyboard shortcut badges", () => {
-      render(<EditorStatusBar saveStatus="clean" lastSavedAt={null} />);
-      const kbds = document.querySelectorAll("kbd");
-      expect(kbds.length).toBeGreaterThanOrEqual(3);
-    });
-  });
-
-  describe("status indicator dot", () => {
-    it("renders a status dot element", () => {
-      render(<EditorStatusBar saveStatus="clean" lastSavedAt={null} />);
-      // The dot is a span with rounded-full class
-      const dot = document.querySelector(".rounded-full");
-      expect(dot).toBeInTheDocument();
-    });
-
-    it("applies the danger token for error status", () => {
-      render(<EditorStatusBar saveStatus="error" lastSavedAt={null} />);
-      const dot = document.querySelector(".bg-chrome-danger");
-      expect(dot).toBeInTheDocument();
-    });
-
-    it("applies the success token for clean status", () => {
-      render(<EditorStatusBar saveStatus="clean" lastSavedAt={null} />);
-      const dot = document.querySelector(".bg-chrome-confirm");
-      expect(dot).toBeInTheDocument();
-    });
-
-    it("applies the warning token for dirty status", () => {
-      render(<EditorStatusBar saveStatus="dirty" lastSavedAt={null} />);
-      const dot = document.querySelector(".bg-chrome-warn");
-      expect(dot).toBeInTheDocument();
+      expect(document.querySelectorAll("kbd").length).toBeGreaterThanOrEqual(3);
     });
   });
 });
