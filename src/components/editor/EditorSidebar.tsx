@@ -199,12 +199,12 @@ export function EditorSidebar({
         onValueChange={setActiveTab}
         className="flex-1 flex flex-col min-h-0"
       >
-        {/* Tab list — horizontally scrollable for narrow sidebars. Its horizontal
-            scrollbar thumb is painted with the brand gradient (see
-            `.chrome-scroll-mark` in chrome.css) — a moving colour bar under the
-            tabs. The active tab is marked by accent + semibold text. */}
-        <div className="shrink-0 border-b border-chrome-line">
-          <div className="w-full overflow-x-auto overflow-y-hidden pretty-scrollbar chrome-scroll-mark">
+        {/* Tab list — horizontally scrollable for narrow sidebars. A full-width
+            brand-gradient line runs under the whole strip (rendered below the
+            scroll row so the scrollbar can't fragment it). Active tab = accent +
+            semibold text. */}
+        <div className="shrink-0">
+          <div className="w-full overflow-x-auto overflow-y-hidden pretty-scrollbar">
             <TabsList variant="line" className="w-max min-w-full justify-start p-0">
               {TABS.map((tab) => (
                 <TabsTrigger
@@ -238,6 +238,9 @@ export function EditorSidebar({
               )}
             </TabsList>
           </div>
+          {/* Full-width brand-gradient line under the whole tab strip. */}
+          {/* eslint-disable-next-line no-restricted-syntax -- chrome-only gradient bar, scoped to [data-editor] */}
+          <div aria-hidden className="chrome-mark h-1 w-full" />
         </div>
 
         <ScrollArea className="flex-1 h-0" viewportRef={viewportRef}>
