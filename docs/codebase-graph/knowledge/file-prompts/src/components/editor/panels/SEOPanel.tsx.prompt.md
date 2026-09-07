@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/SEOPanel.tsx",
   "purpose": "Render the editor's SEO tab with four collapsible cards: SEO score preview, search-engine optimization fields (translation-aware title/description), crawling toggles, and social-sharing metadata.",
   "confidence": "verified",
-  "reviewed_hash": "15c91a65818f",
+  "reviewed_hash": "84bd02e88bfc",
   "symbols": {
     "isValidCanonicalUrl": {
       "purpose": "Validate that a canonical URL string is a well-formed http/https URL; used to show an amber warning when unset or malformed.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" loc="312" blast_radius="medium" current_hash="15c91a65818f" review_status="verified">
+<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" loc="303" blast_radius="medium" current_hash="84bd02e88bfc" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,7 @@ Render the editor's SEO tab with four collapsible cards: SEO score preview, sear
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isValidCanonicalUrl (line 38) — Validate that a canonical URL string is a well-formed http/https URL; used to show an amber warning when unset or malformed. [verified]
-- [fn] SEOPanel (line 48, exported) — Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page. [verified]
+- [fn] SEOPanel (line 39, exported) — Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -59,6 +58,7 @@ Render the editor's SEO tab with four collapsible cards: SEO score preview, sear
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
 - -> src/lib/public/normalize-site-base-url.ts::normalizeSiteBaseUrl (calls, medium)
+- -> src/lib/public/url-utils.ts::isValidCanonicalUrl (calls, medium)
 - -> src/components/editor/panels/seo/SEOScorePanel.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
 - -> src/components/editor/shared/PanelSection.tsx (imports, medium)
@@ -71,6 +71,7 @@ Render the editor's SEO tab with four collapsible cards: SEO score preview, sear
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/contexts/EditorLanguageContext.tsx (imports, medium)
 - -> src/lib/public/normalize-site-base-url.ts (imports, medium)
+- -> src/lib/public/url-utils.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

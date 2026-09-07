@@ -37,7 +37,40 @@ export function isAdvancedSeoEnabled(
 ): boolean {
   if (!content) return false;
   if (typeof content.advanced_seo === "boolean") return content.advanced_seo;
-  return Boolean(content.seo_title || content.seo_description || content.noindex);
+  return Boolean(
+    content.seo_title ||
+      content.seo_description ||
+      content.noindex ||
+      content.canonical_url,
+  );
+}
+
+/**
+ * Resolve a sub-page's canonical URL.
+ *
+ * Precedence:
+ *   1. The page's own per-page override — `content.canonical_url` on its page-node
+ *      (metadata) section — but only when Advanced SEO is enabled. Emitted **verbatim**
+ *      (trimmed), so it may point at any absolute URL, including another domain.
+ *   2. The derived site canonical: the site-wide base (`page.canonical_url`) with the
+ *      page's `slug` appended.
+ * Returns `undefined` when neither is available (no canonical link is emitted).
+ */
+export function resolveSubPageCanonical(
+  page: Page | undefined,
+  mainSectionContent: Record<string, unknown> | undefined,
+  slug: string | undefined,
+): string | undefined {
+  if (
+    isAdvancedSeoEnabled(mainSectionContent) &&
+    typeof mainSectionContent?.canonical_url === "string" &&
+    mainSectionContent.canonical_url.trim()
+  ) {
+    return mainSectionContent.canonical_url.trim();
+  }
+  const base = page?.canonical_url;
+  if (!base) return undefined;
+  return `${base.replace(/\/+$/, "")}/${slug ?? ""}`;
 }
 
 export function subPageHeadFields(

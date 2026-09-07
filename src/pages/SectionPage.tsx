@@ -19,7 +19,7 @@ import { useHashScroll } from "@/hooks/public/use-hash-scroll";
 import { usePublicLanguage } from "@/hooks/public/use-public-language";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
 import { resolveInheritedCta } from "@/lib/public/cta-link";
-import { subPageHeadFields, isAdvancedSeoEnabled } from "@/lib/public/subpage-head";
+import { subPageHeadFields, isAdvancedSeoEnabled, resolveSubPageCanonical } from "@/lib/public/subpage-head";
 import { SectionWrapper } from "@/components/public/SectionWrapper";
 import { SectionRenderer } from "@/components/public/sections/SectionRenderer";
 import { CardGridRow } from "@/components/public/CardGridRow";
@@ -233,9 +233,7 @@ const SectionPage = ({
     ogDescription: headFields.ogDescription,
     ogImage: translatedPage?.seo_image,
     ogImageAlt: translatedPage?.og_image_alt,
-    canonicalUrl: page?.canonical_url
-      ? `${(page.canonical_url ?? '').replace(/\/+$/, '')}/${slug ?? ''}`
-      : undefined,
+    canonicalUrl: resolveSubPageCanonical(page ?? undefined, mainSectionContent, slug),
     robotsIndex: subPageNoindex
       ? false
       : page != null ? (page as unknown as Record<string, unknown>).robots_index as boolean | undefined : undefined,

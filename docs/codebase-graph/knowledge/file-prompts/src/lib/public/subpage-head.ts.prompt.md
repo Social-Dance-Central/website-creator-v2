@@ -4,12 +4,16 @@
 ```json
 {
   "path": "src/lib/public/subpage-head.ts",
-  "purpose": "Compute a sub-page's SEO <head> title/description with precedence: the page-node's own content.seo_title/seo_description (only when Advanced SEO is enabled), then the synthesized label/description, then the global page SEO. Also exports isAdvancedSeoEnabled, the opt-in gate shared by both renderers and the export pipeline.",
+  "purpose": "Compute a sub-page's SEO <head> title/description AND canonical URL with precedence: the page-node's own content overrides (only when Advanced SEO is enabled), then the synthesized label/description, then the global page SEO / derived site canonical. Also exports isAdvancedSeoEnabled, the opt-in gate shared by both renderers and the export pipeline.",
   "confidence": "verified",
-  "reviewed_hash": "9d83e88b6992",
+  "reviewed_hash": "476dea02fd10",
   "symbols": {
     "isAdvancedSeoEnabled": {
-      "purpose": "Whether a sub-page's per-page (Advanced) SEO is active: explicit content.advanced_seo boolean wins; when absent, any pre-existing seo_title/seo_description/noindex counts as enabled (legacy back-compat).",
+      "purpose": "Whether a sub-page's per-page (Advanced) SEO is active: explicit content.advanced_seo boolean wins; when absent, any pre-existing seo_title/seo_description/noindex/canonical_url counts as enabled (legacy back-compat).",
+      "confidence": "verified"
+    },
+    "resolveSubPageCanonical": {
+      "purpose": "Resolve a sub-page's canonical URL: the per-page content.canonical_url override emitted verbatim (trimmed) when Advanced SEO is on, else the derived site base (page.canonical_url) + slug; undefined when neither is set.",
       "confidence": "verified"
     },
     "subPageHeadFields": {
@@ -23,11 +27,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/subpage-head.ts" language="ts" loc="77" blast_radius="medium" current_hash="9d83e88b6992" review_status="verified">
+<file_context path="src/lib/public/subpage-head.ts" language="ts" loc="110" blast_radius="medium" current_hash="476dea02fd10" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Compute a sub-page's SEO <head> title/description with precedence: the page-node's own content.seo_title/seo_description (only when Advanced SEO is enabled), then the synthesized label/description, then the global page SEO. Also exports isAdvancedSeoEnabled, the opt-in gate shared by both renderers and the export pipeline.
+Compute a sub-page's SEO <head> title/description AND canonical URL with precedence: the page-node's own content overrides (only when Advanced SEO is enabled), then the synthesized label/description, then the global page SEO / derived site canonical. Also exports isAdvancedSeoEnabled, the opt-in gate shared by both renderers and the export pipeline.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -35,8 +39,9 @@ Compute a sub-page's SEO <head> title/description with precedence: the page-node
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isAdvancedSeoEnabled (line 35, exported) — Whether a sub-page's per-page (Advanced) SEO is active: explicit content.advanced_seo boolean wins; when absent, any pre-existing seo_title/seo_description/noindex counts as enabled (legacy back-compat). [verified]
-- [fn] subPageHeadFields (line 43, exported) — Pure fn: given a language-resolved Page + its main page-node Section, returns { title, description, ogTitle, ogDescription } for useDocumentHead. Ignores the page's own seo_* unless isAdvancedSeoEnabled(content). [verified]
+- [fn] isAdvancedSeoEnabled (line 35, exported) — Whether a sub-page's per-page (Advanced) SEO is active: explicit content.advanced_seo boolean wins; when absent, any pre-existing seo_title/seo_description/noindex/canonical_url counts as enabled (legacy back-compat). [verified]
+- [fn] resolveSubPageCanonical (line 59, exported) — Resolve a sub-page's canonical URL: the per-page content.canonical_url override emitted verbatim (trimmed) when Advanced SEO is on, else the derived site base (page.canonical_url) + slug; undefined when neither is set. [verified]
+- [fn] subPageHeadFields (line 76, exported) — Pure fn: given a language-resolved Page + its main page-node Section, returns { title, description, ogTitle, ogDescription } for useDocumentHead. Ignores the page's own seo_* unless isAdvancedSeoEnabled(content). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -84,6 +89,14 @@ Compute a sub-page's SEO <head> title/description with precedence: the page-node
   regress. The same helper gates the per-page `noindex` in both renderers and the
   export sitemap/nav filter (`webapp-generator.ts` re-implements it inline — the worker
   runtime can't import from `src/`; keep the two definitions in sync).
+- `resolveSubPageCanonical` emits the per-page `content.canonical_url` **verbatim**
+  (trimmed) when Advanced SEO is on — it is NOT normalized, appended-to, or reconciled
+  with the site origin, so it may legitimately point at another domain. Only when no
+  override applies does it derive `page.canonical_url` (site base) + `/slug`. This value
+  feeds `useDocumentHead` (canonical link + og:url) in both renderers. Do NOT route it
+  into `SiteBaseUrlProvider` or `canonicalHostFromUrl` (apex↔www redirect) — those must
+  stay the site-wide origin. The static export shell + sitemap do NOT honor the override
+  (they keep the derived canonical); the SPA/hydration head governs JS-rendering crawlers.
 - Pure/no side effects; safe to call every render.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

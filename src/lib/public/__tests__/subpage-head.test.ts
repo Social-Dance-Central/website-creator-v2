@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   isAdvancedSeoEnabled,
   subPageHeadFields,
+  resolveSubPageCanonical,
 } from "@/lib/public/subpage-head";
 import type { Page, Section } from "@/types";
 
@@ -38,6 +39,61 @@ describe("isAdvancedSeoEnabled", () => {
     expect(isAdvancedSeoEnabled({ seo_title: "Legacy" })).toBe(true);
     expect(isAdvancedSeoEnabled({ seo_description: "Legacy" })).toBe(true);
     expect(isAdvancedSeoEnabled({ noindex: true })).toBe(true);
+    expect(isAdvancedSeoEnabled({ canonical_url: "https://x.com" })).toBe(true);
+  });
+});
+
+describe("resolveSubPageCanonical", () => {
+  const basePage = { canonical_url: "https://acme.com" } as unknown as Page;
+
+  it("emits the per-page override verbatim (trimmed) when Advanced SEO is on", () => {
+    expect(
+      resolveSubPageCanonical(
+        basePage,
+        { advanced_seo: true, canonical_url: "  https://acme.es/otra-pagina  " },
+        "eventos",
+      ),
+    ).toBe("https://acme.es/otra-pagina");
+  });
+
+  it("auto-enables when only a canonical override is set (legacy, no flag)", () => {
+    expect(
+      resolveSubPageCanonical(basePage, { canonical_url: "https://acme.es/x" }, "eventos"),
+    ).toBe("https://acme.es/x");
+  });
+
+  it("ignores the override when Advanced SEO is explicitly off → derives base + slug", () => {
+    expect(
+      resolveSubPageCanonical(
+        basePage,
+        { advanced_seo: false, canonical_url: "https://acme.es/x" },
+        "eventos",
+      ),
+    ).toBe("https://acme.com/eventos");
+  });
+
+  it("ignores a blank / whitespace-only override → derives base + slug", () => {
+    expect(
+      resolveSubPageCanonical(basePage, { advanced_seo: true, canonical_url: "   " }, "eventos"),
+    ).toBe("https://acme.com/eventos");
+  });
+
+  it("derives base + slug when no override is present, trimming trailing slashes", () => {
+    expect(
+      resolveSubPageCanonical(
+        { canonical_url: "https://acme.com/" } as unknown as Page,
+        {},
+        "eventos",
+      ),
+    ).toBe("https://acme.com/eventos");
+    // Home page (empty slug) → base + "/".
+    expect(resolveSubPageCanonical(basePage, {}, "")).toBe("https://acme.com/");
+    expect(resolveSubPageCanonical(basePage, {}, undefined)).toBe("https://acme.com/");
+  });
+
+  it("returns undefined when there is no override and no site base", () => {
+    expect(resolveSubPageCanonical(undefined, undefined, "eventos")).toBeUndefined();
+    expect(resolveSubPageCanonical({} as unknown as Page, {}, "eventos")).toBeUndefined();
   });
 });
 

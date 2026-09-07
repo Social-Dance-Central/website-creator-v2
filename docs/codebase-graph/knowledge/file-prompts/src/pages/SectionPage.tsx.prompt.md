@@ -6,7 +6,7 @@
   "path": "src/pages/SectionPage.tsx",
   "purpose": "Render a sub-page rooted at a single section (by page_slug), composing child sections, nav, CTAs, footer, and i18n.",
   "confidence": "verified",
-  "reviewed_hash": "5218e0c6f43a",
+  "reviewed_hash": "703fda2c31cc",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "title alignment helper",
@@ -29,7 +29,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/SectionPage.tsx" language="tsx" loc="576" blast_radius="medium" current_hash="5218e0c6f43a" review_status="verified">
+<file_context path="src/pages/SectionPage.tsx" language="tsx" loc="574" blast_radius="medium" current_hash="703fda2c31cc" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -80,6 +80,7 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 - -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
 - -> src/lib/public/subpage-head.ts::isAdvancedSeoEnabled (calls, medium)
+- -> src/lib/public/subpage-head.ts::resolveSubPageCanonical (calls, medium)
 - -> src/lib/public/subpage-head.ts::subPageHeadFields (calls, medium)
 - -> src/lib/section-layout-matrix.ts::getCardGridColumns (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
@@ -90,8 +91,7 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 - -> src/components/public/CardGridRow.tsx (imports, medium)
 - -> src/components/public/CookieBanner.tsx (imports, medium)
 - -> src/components/public/CookieConsent.tsx (imports, medium)
-- -> src/components/public/FloatingCTA.tsx (imports, medium)
-- …and 30 more — query the graph parts for the full list
+- …and 31 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
