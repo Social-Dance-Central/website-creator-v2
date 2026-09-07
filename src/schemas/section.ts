@@ -98,6 +98,9 @@ const baseSectionFields = {
   gradient_start: z.string().optional(),
   gradient_end: z.string().optional(),
   background_image: z.string().optional(),
+  /** Optional mobile line-background image — renders instead of background_image
+   *  below 768px. Stored in the section `design` jsonb (bg_value holds only one URL). */
+  background_image_mobile: z.string().optional(),
   background_video: z.string().optional(),
   overlay_opacity: z.number().optional(),
   // Card background — paints the card box only (independent of the section/line

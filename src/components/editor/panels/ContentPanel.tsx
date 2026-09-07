@@ -353,12 +353,23 @@ export function ContentPanel({ page, storeApi }: ContentPanelProps) {
               pageId={page.id}
             />
           ) : (
-            <ImageUpload
-              label="Hero Image"
-              value={page.hero_image ?? ""}
-              onChange={(url) => { up({ hero_image: url }); }}
-              pageId={page.id}
-            />
+            <>
+              <ImageUpload
+                label="Hero Image"
+                value={page.hero_image ?? ""}
+                onChange={(url) => { up({ hero_image: url }); }}
+                pageId={page.id}
+              />
+              <ImageUpload
+                label="Hero Image (Mobile)"
+                value={page.hero_image_mobile ?? ""}
+                onChange={(url) => { up({ hero_image_mobile: url }); }}
+                pageId={page.id}
+              />
+              <p className="text-xs text-muted-foreground">
+                Optional. Shown below 768px; falls back to the main image.
+              </p>
+            </>
           )}
 
           {/* Background blur — numeric 0–20px slider */}

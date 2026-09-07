@@ -812,6 +812,7 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
               gradientStartDefault={toHexDefault(effectiveColors.primary)}
               gradientEndDefault={toHexDefault(effectiveColors.gradientEnd)}
               backgroundImage={lineFirst.background_image}
+              backgroundImageMobile={lineFirst.background_image_mobile}
               backgroundVideo={lineFirst.background_video}
               overlayOpacity={lineFirst.overlay_opacity}
               pageId={pageId}

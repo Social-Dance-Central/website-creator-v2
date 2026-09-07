@@ -161,6 +161,49 @@ describe("CardGridRow — subtitle rendering", () => {
 });
 
 // ---------------------------------------------------------------------------
+// Tests — shared band mobile background image
+// ---------------------------------------------------------------------------
+describe("CardGridRow — band mobile background", () => {
+  it("emits a scoped media query for the shared band below 768px", () => {
+    const { container } = render(
+      <CardGridRow
+        {...DEFAULT_PROPS}
+        sections={[
+          makeSection("s1", {
+            background_type: "image",
+            background_image: "https://cdn.example/desktop.jpg",
+            background_image_mobile: "https://cdn.example/mobile.jpg",
+            overlay_opacity: 40,
+          }),
+        ]}
+      />,
+    );
+    const band = container.querySelector("#card-grid-band-s1");
+    expect(band).not.toBeNull();
+    expect(band?.getAttribute("style")).toContain("https://cdn.example/desktop.jpg");
+    const style = container.querySelector("style");
+    expect(style?.textContent).toContain("@media (max-width: 767.98px)");
+    expect(style?.textContent).toContain("#card-grid-band-s1{");
+    expect(style?.textContent).toContain("url(https://cdn.example/mobile.jpg)");
+  });
+
+  it("emits no band <style> when no mobile image is set", () => {
+    const { container } = render(
+      <CardGridRow
+        {...DEFAULT_PROPS}
+        sections={[
+          makeSection("s1", {
+            background_type: "image",
+            background_image: "https://cdn.example/desktop.jpg",
+          }),
+        ]}
+      />,
+    );
+    expect(container.querySelector("style")).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------
 // Tests — spacer / empty section
 // ---------------------------------------------------------------------------
 describe("CardGridRow — spacer section", () => {

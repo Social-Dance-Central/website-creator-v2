@@ -3,11 +3,14 @@ import { toCSS } from "@/lib/colors";
 import type { Page } from "@/types";
 import { FallbackVideo } from "@/components/public/FallbackVideo";
 import { useVideoFallback } from "@/hooks/public/use-video-fallback";
+import { MOBILE_MAX, responsiveBgMediaCss } from "@/lib/public/responsive-image-css";
 import { cdnHeroUrl } from "@/lib/public/image-cdn";
 
 interface HeroBackgroundProps {
   page: Page;
   effectiveHeroImage: string;
+  /** Optional mobile hero image — swaps in below 768px via a scoped media query. */
+  effectiveHeroImageMobile?: string;
   effectiveColorHeroOverlay: string;
   effectiveColorPrimary: string;
   effectiveColorGradientEnd: string;
@@ -17,6 +20,7 @@ interface HeroBackgroundProps {
 export function HeroBackground({
   page,
   effectiveHeroImage,
+  effectiveHeroImageMobile,
   effectiveColorHeroOverlay,
   effectiveColorPrimary,
   effectiveColorGradientEnd,
@@ -31,42 +35,68 @@ export function HeroBackground({
   const heroImageUrl = effectiveHeroImage
     ? cdnHeroUrl(effectiveHeroImage, 2560)
     : effectiveHeroImage;
+  // Optional mobile variant, given the same Cloudflare transform as the desktop
+  // image so it's equally optimized (fit=scale-down never upscales).
+  const heroImageMobileUrl = effectiveHeroImageMobile
+    ? cdnHeroUrl(effectiveHeroImageMobile, 2560)
+    : undefined;
   // When a hero video can't decode/autoplay (e.g. HEVC on Android, or a stalled
   // non-faststart file on iOS), fall back to the gradient background. The latch
   // is per-URL, so replacing the video retries without a reload.
   const { failed: videoFailed, onFail: onVideoFail } = useVideoFallback(page.hero_video);
 
-  // Preload hero image for faster first paint
+  const hasMobileImage = bgType === "image" && !!heroImageUrl && !!heroImageMobileUrl;
+
+  // Preload hero image for faster first paint. When a mobile variant exists,
+  // scope each preload to its viewport range so only the image that will render
+  // is fetched.
   useEffect(() => {
     if (bgType !== "image" || !heroImageUrl) return;
-    const link = document.createElement("link");
-    link.rel = "preload";
-    link.as = "image";
-    link.href = heroImageUrl;
-    document.head.appendChild(link);
-    return () => {
-      link.remove();
+    const links: HTMLLinkElement[] = [];
+    const addPreload = (href: string, media?: string) => {
+      const link = document.createElement("link");
+      link.rel = "preload";
+      link.as = "image";
+      link.href = href;
+      if (media) link.media = media;
+      document.head.appendChild(link);
+      links.push(link);
     };
-  }, [heroImageUrl, bgType]);
+    addPreload(heroImageUrl, hasMobileImage ? "(min-width: 768px)" : undefined);
+    if (hasMobileImage && heroImageMobileUrl) {
+      addPreload(heroImageMobileUrl, `(max-width: ${MOBILE_MAX})`);
+    }
+    return () => {
+      for (const link of links) link.remove();
+    };
+  }, [heroImageUrl, heroImageMobileUrl, hasMobileImage, bgType]);
 
   const overlayOpacity = (page.hero_overlay_opacity ?? 50) / 100;
 
   return (
     <>
-      {/* Image background */}
+      {/* Image background. When a mobile variant is set, a scoped media query
+          (below) overrides the inline desktop image below 768px — no JS, no
+          flash. `#hero-bg-image` is unique: only the page hero renders this. */}
       {bgType === "image" && effectiveHeroImage && (
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundColor: "#1a0a2e",
-            backgroundImage: `url(${heroImageUrl})`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
-            transform: "scale(1.1)",
-            filter: `blur(${String(page.hero_blur ?? 0)}px)`,
-          }}
-        />
+        <>
+          <div
+            id="hero-bg-image"
+            className="absolute inset-0"
+            style={{
+              backgroundColor: "#1a0a2e",
+              backgroundImage: `url(${heroImageUrl})`,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+              backgroundRepeat: "no-repeat",
+              transform: "scale(1.1)",
+              filter: `blur(${String(page.hero_blur ?? 0)}px)`,
+            }}
+          />
+          {hasMobileImage && heroImageMobileUrl && (
+            <style>{responsiveBgMediaCss("#hero-bg-image", heroImageMobileUrl)}</style>
+          )}
+        </>
       )}
 
       {/* Image overlay */}

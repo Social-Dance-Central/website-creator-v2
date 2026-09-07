@@ -288,6 +288,7 @@ const SectionPage = ({
         gradientStart={sectionData.gradient_start}
         gradientEnd={sectionData.gradient_end}
         backgroundImage={sectionData.background_image}
+        backgroundImageMobile={sectionData.background_image_mobile}
         backgroundVideo={sectionData.background_video}
         overlayOpacity={sectionData.overlay_opacity ?? 50}
         cardBackgroundType={sectionData.card_background_type}

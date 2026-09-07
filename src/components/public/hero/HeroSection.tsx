@@ -116,6 +116,8 @@ export function HeroSection({
   const animSpeedClass = getAnimationSpeedClass();
 
   const effectiveHeroImage = effectiveColors.heroImage;
+  // Optional mobile hero image — swaps in below 768px, falls back to the desktop image.
+  const effectiveHeroImageMobile = effectiveColors.heroImageMobile;
 
   // Per-hero text color overrides (fall back to the global heading / default white).
   const headingColor = page.hero_title_color
@@ -136,6 +138,7 @@ export function HeroSection({
     <HeroBackground
       page={page}
       effectiveHeroImage={effectiveHeroImage}
+      effectiveHeroImageMobile={effectiveHeroImageMobile}
       effectiveColorHeroOverlay={toCSS(effectiveColors.heroOverlay)}
       effectiveColorPrimary={effectiveColors.primary}
       effectiveColorGradientEnd={effectiveColors.gradientEnd}
@@ -160,6 +163,7 @@ export function HeroSection({
     <HeroMediaCard
       page={page}
       effectiveHeroImage={effectiveHeroImage}
+      effectiveHeroImageMobile={effectiveHeroImageMobile}
       effectiveColorAccent={effectiveColors.accent}
       animationStyle={styleSettings.animationStyle}
       getAnimationSpeedClass={getAnimationSpeedClass}
@@ -352,6 +356,7 @@ export function HeroSection({
           headingColor={headingColor}
           taglineColor={taglineColor}
           effectiveHeroImage={effectiveHeroImage}
+          effectiveHeroImageMobile={effectiveHeroImageMobile}
           backgroundNode={backgroundNode}
           heroLogoNode={heroLogoNode}
           infoNodeCentered={infoNodeCentered}

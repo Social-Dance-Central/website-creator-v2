@@ -12,10 +12,10 @@ import { SectionBackgroundEditor } from "../SectionBackgroundEditor";
 // ── Mocks ──────────────────────────────────────────────────────────────────
 
 vi.mock("@/components/editor/shared/ImageUpload", () => ({
-  ImageUpload: ({ onChange }: { onChange: (url: string) => void }) => (
+  ImageUpload: ({ onChange, label }: { onChange: (url: string) => void; label?: string }) => (
     <div data-testid="image-upload">
       <button onClick={() => { onChange("https://cdn.example.com/bg.jpg"); }}>
-        Mock Image Upload
+        {`Mock Image Upload: ${label ?? ""}`}
       </button>
     </div>
   ),
@@ -89,9 +89,15 @@ describe("SectionBackgroundEditor", () => {
   });
 
   describe("background type — image", () => {
-    it("renders ImageUpload component", () => {
+    it("renders a desktop and a mobile ImageUpload", () => {
       setup({ backgroundType: "image" });
-      expect(screen.getByTestId("image-upload")).toBeInTheDocument();
+      expect(screen.getAllByTestId("image-upload")).toHaveLength(2);
+      expect(
+        screen.getByRole("button", { name: "Mock Image Upload: Background Image" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Mock Image Upload: Background Image (Mobile)" }),
+      ).toBeInTheDocument();
     });
 
     it("renders Overlay Darkness label and range input", () => {
@@ -115,13 +121,27 @@ describe("SectionBackgroundEditor", () => {
       );
     });
 
-    it("calls onChange with background_image url when ImageUpload mock fires", async () => {
+    it("calls onChange with background_image url when the desktop ImageUpload fires", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
       setup({ backgroundType: "image", onChange });
-      await user.click(screen.getByRole("button", { name: "Mock Image Upload" }));
+      await user.click(
+        screen.getByRole("button", { name: "Mock Image Upload: Background Image" }),
+      );
       expect(onChange).toHaveBeenCalledWith(
         expect.objectContaining({ background_image: "https://cdn.example.com/bg.jpg" }),
+      );
+    });
+
+    it("calls onChange with background_image_mobile url when the mobile ImageUpload fires", async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+      setup({ backgroundType: "image", onChange });
+      await user.click(
+        screen.getByRole("button", { name: "Mock Image Upload: Background Image (Mobile)" }),
+      );
+      expect(onChange).toHaveBeenCalledWith(
+        expect.objectContaining({ background_image_mobile: "https://cdn.example.com/bg.jpg" }),
       );
     });
   });
