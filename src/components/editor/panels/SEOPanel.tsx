@@ -23,6 +23,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
+import { FaviconDimensionHint } from "./FaviconDimensionHint";
 import { panelDivisionClass } from "../shared/PanelSection";
 import { Globe, Search, Share2, Bot, TrendingUp, ChevronDown, AlertTriangle } from "lucide-react";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
@@ -275,7 +276,7 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
               onChange={(url) => { updatePage({ favicon: url }); }}
               pageId={page.id}
             />
-            <p className="text-xs text-muted-foreground -mt-3">Recommended: 32×32px or 64×64px square</p>
+            <FaviconDimensionHint url={page.favicon ?? ""} />
 
             <ImageUpload
               label="Social / OG Image"
