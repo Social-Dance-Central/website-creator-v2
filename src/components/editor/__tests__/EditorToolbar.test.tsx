@@ -230,7 +230,7 @@ describe("EditorToolbar", () => {
     it("shows admin role when isAdmin is true and no page match", () => {
       useAuthStore.setState({ isAdmin: true });
       renderToolbar({ currentPageId: undefined, pages: [] });
-      // Badge text comes from getRoleBadge — admin shows "admin" or "Admin"
+      // Role text comes from RoleBadge — admin shows "Admin"
       expect(screen.getByText(/admin/i)).toBeInTheDocument();
     });
   });

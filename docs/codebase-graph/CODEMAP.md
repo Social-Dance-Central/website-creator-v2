@@ -276,7 +276,6 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - EditorStatusBar.tsx — 128 LOC — EditorStatusBar
 - EditorToolbar.tsx — 307 LOC — EditorToolbar
 - LivePreview.tsx — 271 LOC — LivePreview
-- pageRole.ts — 30 LOC — getRoleBadge
 - PageSelector.tsx — 153 LOC — PageSelector
 - PanelErrorBoundary.tsx — 28 LOC — PanelErrorBoundary
 - PreviewIframe.tsx — 172 LOC — PreviewSize, PreviewIframe

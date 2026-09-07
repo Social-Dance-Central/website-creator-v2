@@ -131,7 +131,6 @@ Implement all Supabase data-access functions for pages, blog posts, collaborator
 - <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
 - <- src/components/editor/EditorLayout.tsx (imports, medium)
 - <- src/components/editor/EditorToolbar.tsx (imports, medium)
-- <- src/components/editor/pageRole.ts (imports, medium)
 - <- src/components/editor/PageSelector.tsx (imports, medium)
 - <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)

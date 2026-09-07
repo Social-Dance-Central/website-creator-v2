@@ -58,7 +58,6 @@ Provide a polymorphic Badge component backed by @base-ui/react/use-render and cv
 - <- src/components/public/blog/BlogPostContent.tsx::BlogPostContent (calls, medium)
 - <- src/components/editor/EditorSidebar.tsx (imports, medium)
 - <- src/components/editor/EditorToolbar.tsx (imports, medium)
-- <- src/components/editor/pageRole.ts (imports, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx (imports, medium)
 - <- src/components/editor/panels/LanguageSelectorInline.tsx (imports, medium)
 - <- src/components/editor/section-editors/AttributesEditor.tsx (imports, medium)
