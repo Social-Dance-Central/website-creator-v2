@@ -44,9 +44,12 @@
     --chrome-accent-hover: #1748CB;
     --chrome-accent-bg: #E7EDFE;
     --chrome-accent-ink: #1748CB;
-    --chrome-secondary: #F5F1EE;
+    /* Secondary buttons (Save, collapse-all…) — Clarity ½, never full Clarity and
+     * never grey (rule 01: one step of separation, since Energy Blue is a neighbour). */
+    --chrome-secondary: #FAF8F6;
     --chrome-secondary-ink: #333333;
-    --chrome-secondary-hover: #EDE7DF;
+    --chrome-secondary-hover: #F1ECE4;
+    --chrome-secondary-line: #EFEAE5;
     --chrome-confirm: #0B6B44;
     --chrome-confirm-bg: #DEF3E7;
     --chrome-warn: #B87503;
@@ -121,6 +124,7 @@
     --chrome-secondary: #292929;
     --chrome-secondary-ink: #F5F1EE;
     --chrome-secondary-hover: #333333;
+    --chrome-secondary-line: #3D3D3D;
     --chrome-confirm: #34D399;
     --chrome-confirm-bg: color-mix(in srgb, #34D399 16%, transparent);
     --chrome-warn: #E3A008;

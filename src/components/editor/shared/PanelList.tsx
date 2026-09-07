@@ -172,7 +172,7 @@ export function PanelList({
             onClick={() => { setOpen(anyOpen ? null : (groups[0]?.id ?? null)); }}
             aria-label={anyOpen ? "Collapse all" : "Expand first"}
             title={anyOpen ? "Collapse all" : "Expand first"}
-            className="flex size-9 shrink-0 items-center justify-center rounded-chrome-sm border border-chrome-line text-chrome-ink-2 outline-none hover:bg-chrome-surface-3 focus-visible:ring-3 focus-visible:ring-chrome-ring"
+            className="flex size-9 shrink-0 items-center justify-center rounded-chrome-sm border border-chrome-secondary-line bg-chrome-secondary text-chrome-ink-2 outline-none hover:bg-chrome-secondary-hover focus-visible:ring-3 focus-visible:ring-chrome-ring"
           >
             {anyOpen ? (
               <ChevronsDownUp className="size-4" />

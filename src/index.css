@@ -74,6 +74,7 @@
   --color-chrome-secondary: var(--chrome-secondary, var(--secondary));
   --color-chrome-secondary-ink: var(--chrome-secondary-ink, var(--secondary-foreground));
   --color-chrome-secondary-hover: var(--chrome-secondary-hover, var(--secondary));
+  --color-chrome-secondary-line: var(--chrome-secondary-line, var(--border));
   --color-chrome-confirm: var(--chrome-confirm, var(--primary));
   --color-chrome-confirm-bg: var(--chrome-confirm-bg, var(--muted));
   --color-chrome-warn: var(--chrome-warn, var(--foreground));

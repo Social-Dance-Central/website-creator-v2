@@ -211,14 +211,14 @@ export function EditorToolbar({
 
         <div className="hidden md:block h-6 w-px bg-border shrink-0" />
 
-        {/* Save */}
+        {/* Save — secondary: Clarity ½ on a warm line, never grey (rule 01). */}
         <Button
-          variant="outline"
+          variant="secondary"
           size="sm"
           onClick={onSave}
           disabled={isSaving}
           aria-label="Save"
-          className="h-8 sm:h-9 px-2 sm:px-3"
+          className="h-8 sm:h-9 px-2 sm:px-3 border border-chrome-secondary-line"
         >
           {isSaving ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -232,10 +232,10 @@ export function EditorToolbar({
         <TipButton
           label="Full-screen preview"
           shortcut="Esc"
-          variant="outline"
+          variant="secondary"
           size="sm"
           onClick={toggleFullScreenPreview}
-          className="h-8 sm:h-9 px-2 sm:px-3"
+          className="h-8 sm:h-9 px-2 sm:px-3 border border-chrome-secondary-line"
         >
           <Maximize2 className="h-4 w-4" />
         </TipButton>

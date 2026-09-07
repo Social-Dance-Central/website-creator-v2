@@ -125,7 +125,7 @@ export function HeroMainFields({ page, storeApi }: HeroFieldsProps) {
 
   return (
     <>
-      <FieldRow label="Title" htmlFor="title" help="**bold**, *italic*, [link](url)">
+      <FieldRow label="Title" htmlFor="title" help="Markdown supported">
         <div className="flex items-center gap-2">
           <Input
             id="title"
@@ -190,7 +190,7 @@ export function HeroMainFields({ page, storeApi }: HeroFieldsProps) {
       </FieldRow>
 
       <FieldRow
-        label="Hero Image Alt Text"
+        label="Hero image alt text"
         htmlFor="hero_image_alt"
         help="Used by search engines and screen readers"
       >

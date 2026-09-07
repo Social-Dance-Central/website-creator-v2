@@ -272,7 +272,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BackupIndicator.tsx — 68 LOC — BackupIndicator
 - BackupRecoveryDialog.tsx — 122 LOC — BackupRecoveryDialog
 - EditorLayout.tsx — 481 LOC — EditorLayout
-- EditorSidebar.tsx — 365 LOC — EditorSidebar
+- EditorSidebar.tsx — 362 LOC — EditorSidebar
 - EditorStatusBar.tsx — 128 LOC — EditorStatusBar
 - EditorToolbar.tsx — 307 LOC — EditorToolbar
 - LivePreview.tsx — 271 LOC — LivePreview
@@ -447,7 +447,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - NavigationModeSelector.tsx — 315 LOC — NavigationModeSelectorProps, NavigationModeSelector
 - ObjectRow.tsx — 265 LOC — ObjectRowRelationship, ObjectRowProps, ObjectRow, ObjectRowMenuItem
 - panel-list-context.ts — 16 LOC — PanelGroupContextValue, PanelGroupContext
-- PanelGroup.tsx — 223 LOC — PanelGroupTone, BadgeTone, PanelGroupProps, PanelGroup, PanelEyebrow, PanelFieldLabel
+- PanelGroup.tsx — 225 LOC — PanelGroupTone, BadgeTone, PanelGroupProps, PanelGroup, PanelEyebrow, PanelFieldLabel
 - PanelList.tsx — 194 LOC — PanelListProps, PanelList
 - PanelSection.tsx — 45 LOC — EmptyState
 - RichTextEditor.tsx — 558 LOC — RichTextEditor
