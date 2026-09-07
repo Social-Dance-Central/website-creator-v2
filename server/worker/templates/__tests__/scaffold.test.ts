@@ -485,6 +485,16 @@ describe("generateIndexHtml", () => {
     );
   });
 
+  it("derives the icon type for data-URI and query-stringed favicon paths", () => {
+    expect(generateIndexHtml({ favicon: "data:image/x-icon;base64,AAAA" })).toContain(
+      'type="image/x-icon"',
+    );
+    // A cache-busted URL must not confuse the extension check.
+    expect(generateIndexHtml({ favicon: "/media/fav.svg?v=2" })).toContain(
+      'type="image/svg+xml"',
+    );
+  });
+
   it("embeds the lang attribute from default_language", () => {
     const html = generateIndexHtml({ default_language: "fr" });
     expect(html).toContain('<html lang="fr">');

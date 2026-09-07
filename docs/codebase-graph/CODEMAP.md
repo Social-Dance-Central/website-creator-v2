@@ -258,7 +258,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### server/worker/templates/__tests__/
 
 - export-route-parity.test.ts 🧪 — 74 LOC — (no exports)
-- scaffold.test.ts 🧪 — 959 LOC — (no exports)
+- scaffold.test.ts 🧪 — 969 LOC — (no exports)
 
 ### src/
 
