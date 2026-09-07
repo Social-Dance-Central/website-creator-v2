@@ -141,6 +141,14 @@ describe("MAIN_TSX", () => {
     expect(MAIN_TSX).not.toContain("createRoot");
     expect(MAIN_TSX).toContain("BrowserRouter");
   });
+
+  it("recovers from a stale-chunk preload error via a guarded reload", () => {
+    expect(MAIN_TSX).toContain('addEventListener("vite:preloadError"');
+    expect(MAIN_TSX).toContain("recoverFromStaleChunk");
+    expect(MAIN_TSX).toContain("location.reload");
+    // Guarded so a persistently-unfetchable chunk can't loop.
+    expect(MAIN_TSX).toContain("PRELOAD_RELOAD_KEY");
+  });
 });
 
 describe("ENTRY_SERVER_TSX (prerender server entry)", () => {
@@ -439,6 +447,44 @@ describe("generateIndexHtml", () => {
     expect(html).toContain('href="https://cdn.example.com/fav.png"');
   });
 
+  it("never points the icon at the never-emitted /favicon.ico when favicon is unset", () => {
+    const html = generateIndexHtml({});
+    expect(html).not.toContain('href="/favicon.ico"');
+  });
+
+  it("falls back to the site logo as favicon when no favicon is set", () => {
+    const html = generateIndexHtml({ logo: "https://cdn.example.com/logo.png" });
+    expect(html).toContain('rel="icon"');
+    expect(html).toContain('href="https://cdn.example.com/logo.png"');
+  });
+
+  it("falls back to the bundled SDC favicon when neither favicon nor logo is set", () => {
+    const html = generateIndexHtml({});
+    expect(html).toContain('href="/branding/sdc-favicon.png"');
+  });
+
+  it("prefers an explicit favicon over the logo", () => {
+    const html = generateIndexHtml({
+      favicon: "https://cdn.example.com/fav.png",
+      logo: "https://cdn.example.com/logo.png",
+    });
+    expect(html).toContain('href="https://cdn.example.com/fav.png"');
+    expect(html).not.toContain('href="https://cdn.example.com/logo.png"');
+  });
+
+  it("emits an icon type matching the favicon extension", () => {
+    expect(generateIndexHtml({ favicon: "/brand/icon.svg" })).toContain(
+      '<link rel="icon" type="image/svg+xml" href="/brand/icon.svg" />',
+    );
+    expect(generateIndexHtml({ favicon: "/brand/icon.ico" })).toContain(
+      '<link rel="icon" type="image/x-icon" href="/brand/icon.ico" />',
+    );
+    // Default (png) for the bundled fallback.
+    expect(generateIndexHtml({})).toContain(
+      '<link rel="icon" type="image/png" href="/branding/sdc-favicon.png" />',
+    );
+  });
+
   it("embeds the lang attribute from default_language", () => {
     const html = generateIndexHtml({ default_language: "fr" });
     expect(html).toContain('<html lang="fr">');
@@ -717,6 +763,22 @@ describe("generateAppTsx", () => {
   it("includes ErrorBoundary wrapping the app", () => {
     const tsx = generateAppTsx({}, false);
     expect(tsx).toContain("ErrorBoundary");
+  });
+
+  it("never renders the raw error message or stack (no SEO/internals leak)", () => {
+    const tsx = generateAppTsx({}, false);
+    expect(tsx).not.toContain("error?.stack");
+    expect(tsx).not.toContain("error.stack");
+    expect(tsx).not.toContain("state.error?.message");
+  });
+
+  it("detects chunk-load errors and recovers via a guarded reload instead of an error screen", () => {
+    const tsx = generateAppTsx({}, false);
+    expect(tsx).toContain("isChunkLoadError");
+    expect(tsx).toContain("dynamically imported module");
+    expect(tsx).toContain("recoverFromStaleChunk");
+    // Chunk error → render nothing (reload in flight), not the error card.
+    expect(tsx).toContain("if (this.state.isChunkError) return null;");
   });
 
   it("mounts ScrollManager so client-side page changes reset scroll", () => {

@@ -231,7 +231,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/services/
 
-- file-collector.ts — 536 LOC — applyImportTransforms, collectPublicComponentFiles, collectUIComponentFiles, collectLibFiles, collectRootLibFiles, collectSchemaFiles, collectSharedRegistryFiles, collectConstantFiles, collectSharedComponentFiles, collectHookFiles, +3 more
+- file-collector.ts — 541 LOC — applyImportTransforms, collectPublicComponentFiles, collectUIComponentFiles, collectLibFiles, collectRootLibFiles, collectSchemaFiles, collectSharedRegistryFiles, collectConstantFiles, collectSharedComponentFiles, collectHookFiles, +3 more
 - github-push.ts — 621 LOC — ExportFile, GitHubPushInput, GitHubPushResult, getExistingTree, createBlobs, createTree, createCommit, updateBranchRef, pushToGitHub
 - job-status.ts — 40 LOC — JobStatus, updateJobStatus
 - local-fs-sink.ts — 84 LOC — getLocalSinkDir, isLocalSinkEnabled, writeGeneratedFilesToLocalDir, writeExportFilesToLocalDir
@@ -243,7 +243,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - chrome-export-safety.test.ts 🧪 — 104 LOC — (no exports)
 - export-import-resolution.test.ts 🧪 — 187 LOC — (no exports)
-- file-collector.test.ts 🧪 — 440 LOC — (no exports)
+- file-collector.test.ts 🧪 — 452 LOC — (no exports)
 - github-push.test.ts 🧪 — 1243 LOC — (no exports)
 - job-status.test.ts 🧪 — 73 LOC — (no exports)
 - local-fs-sink.test.ts 🧪 — 80 LOC — (no exports)
@@ -253,12 +253,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/templates/
 
-- scaffold.ts — 1616 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, canonicalHostFromUrl, generateServerJs, +14 more
+- scaffold.ts — 1703 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, canonicalHostFromUrl, generateServerJs, +14 more
 
 ### server/worker/templates/__tests__/
 
 - export-route-parity.test.ts 🧪 — 74 LOC — (no exports)
-- scaffold.test.ts 🧪 — 897 LOC — (no exports)
+- scaffold.test.ts 🧪 — 959 LOC — (no exports)
 
 ### src/
 

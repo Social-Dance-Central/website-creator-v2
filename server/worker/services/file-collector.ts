@@ -16,6 +16,11 @@ const STATIC_BRANDING_ASSETS = [
   { source: "public/branding/sdc-symbol.png", output: "public/branding/sdc-symbol.png" },
   { source: "public/branding/sdc-logo.png", output: "public/branding/sdc-logo.png" },
   { source: "public/branding/sdc-favicon.png", output: "public/branding/sdc-favicon.png" },
+  // Ship a root /favicon.ico too, so crawlers' implicit /favicon.ico probe returns 200
+  // instead of the SPA 404 fallback (the <link rel="icon"> in the <head> is resolved
+  // separately, but some crawlers still hit /favicon.ico directly). PNG bytes under an
+  // .ico name are accepted by all modern browsers/crawlers.
+  { source: "public/branding/sdc-favicon.png", output: "public/favicon.ico" },
 ];
 
 // ── Import transforms ─────────────────────────────────────────────────────────
