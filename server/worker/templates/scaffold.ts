@@ -499,6 +499,29 @@ import { BrowserRouter } from "react-router";
 import App from "./App";
 import "./index.css";
 
+// Stale-chunk recovery. After a republish, old content-hashed section chunks are
+// deleted, so a client running a cached entry bundle can 404 on a dynamic import()
+// (Vite fires a "vite:preloadError" event). Reload ONCE to pull the fresh HTML +
+// chunk set instead of surfacing an error page. The timestamp guard prevents a
+// reload loop when the chunk is genuinely, persistently unfetchable (e.g. offline),
+// while still allowing recovery from a later, unrelated stale deploy.
+const PRELOAD_RELOAD_KEY = "sdc:preload-reload-ts";
+function recoverFromStaleChunk(): boolean {
+  try {
+    const last = Number(sessionStorage.getItem(PRELOAD_RELOAD_KEY) || "0");
+    if (Date.now() - last < 10000) return false;
+    sessionStorage.setItem(PRELOAD_RELOAD_KEY, String(Date.now()));
+  } catch {
+    // sessionStorage can throw (private mode / disabled) — reload unguarded once.
+  }
+  window.location.reload();
+  return true;
+}
+window.addEventListener("vite:preloadError", (event) => {
+  event.preventDefault();
+  recoverFromStaleChunk();
+});
+
 hydrateRoot(
   document.getElementById("root")!,
   <React.StrictMode>
@@ -813,11 +836,30 @@ function generateGoogleTagsSnippet(pageData: Record<string, unknown>): string {
 }
 
 function normalizeFaviconPath(faviconPath: string): string {
-  if (!faviconPath) return "/favicon.ico";
+  // The bundled SDC favicon (collectStaticAssets ships public/branding/sdc-favicon.png)
+  // is the last-resort default — NEVER "/favicon.ico", which the export doesn't emit
+  // (a 404 there is why Google shows a broken/default globe for unbranded sites).
+  if (!faviconPath) return "/branding/sdc-favicon.png";
   if (faviconPath.startsWith("http://") || faviconPath.startsWith("https://")) return faviconPath;
   if (faviconPath.startsWith("data:")) return faviconPath;
   if (!faviconPath.startsWith("/")) return "/" + faviconPath;
   return faviconPath;
+}
+
+// The <link rel="icon"> type must match the actual asset — a hardcoded image/png on
+// an .svg/.ico href makes some crawlers reject the icon. Derive it from the extension.
+function faviconMimeType(faviconPath: string): string {
+  if (faviconPath.startsWith("data:")) {
+    const m = /^data:([^;,]+)/.exec(faviconPath);
+    return m ? m[1] : "image/png";
+  }
+  const path = faviconPath.split("?")[0].split("#")[0].toLowerCase();
+  if (path.endsWith(".svg")) return "image/svg+xml";
+  if (path.endsWith(".ico")) return "image/x-icon";
+  if (path.endsWith(".jpg") || path.endsWith(".jpeg")) return "image/jpeg";
+  if (path.endsWith(".webp")) return "image/webp";
+  if (path.endsWith(".gif")) return "image/gif";
+  return "image/png";
 }
 
 // ── Sitemap & robots.txt ──────────────────────────────────────────────────────
@@ -1070,8 +1112,13 @@ export function generateIndexHtml(
   const ogTitle = toStr(pageData.og_title, title);
   const ogDescription = toStr(pageData.og_description, description);
   const ogImage = siteConfig.ogImage ?? toStr(pageData.seo_image);
-  const rawFavicon = siteConfig.favicon ?? toStr(pageData.favicon, "/favicon.ico");
+  // Favicon fallback chain so the exported <head> always points at a real, shipped
+  // asset: an explicit favicon → the site's own logo → the bundled SDC favicon.
+  // (Empty falls through normalizeFaviconPath's /branding/sdc-favicon.png default.)
+  const rawFavicon =
+    siteConfig.favicon || toStr(pageData.favicon) || toStr(pageData.logo);
   const favicon = normalizeFaviconPath(rawFavicon);
+  const faviconType = faviconMimeType(favicon);
   const lang = toStr(pageData.default_language, "en");
   const bgColor = toStr(pageData.color_background, "25 33% 95%");
   // Effective CSS background for the document itself — so overscroll and the
@@ -1092,7 +1139,7 @@ export function generateIndexHtml(
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${escapeHtml(title)}</title>
     <meta name="description" content="${escapeHtml(description)}" />
-    <link rel="icon" type="image/png" href="${escapeHtml(favicon)}" />
+    <link rel="icon" type="${escapeHtml(faviconType)}" href="${escapeHtml(favicon)}" />
     <meta name="theme-color" content="${escapeHtml(cssBg)}" />
     <style>html,body{background-color:${escapeHtml(cssBg)};}</style>
 
@@ -1179,52 +1226,92 @@ import { SiteNavigateProvider } from "@/components/public/SiteNavigateContext";
 import { PageTransition } from "@/components/public/PageTransition";
 ${hasBlog ? 'import Blog from "@/pages/Blog";\nimport BlogPost from "@/pages/BlogPost";' : ""}
 
+// A failed dynamic import() of a section chunk (e.g. a stale/deleted hash after a
+// republish) surfaces as one of these signatures. It's recoverable — unlike a real
+// app bug — so we reload rather than paint an error screen crawlers would index.
+function isChunkLoadError(error: unknown): boolean {
+  const err = error as { name?: string; message?: string } | null;
+  const msg = err?.message || "";
+  return (
+    err?.name === "ChunkLoadError" ||
+    /dynamically imported module/i.test(msg) ||
+    /Loading chunk [\\d]+ failed/i.test(msg) ||
+    /Importing a module script failed/i.test(msg)
+  );
+}
+
+// Stale-chunk recovery (mirrors main.tsx): reload ONCE, guarded by a timestamp so a
+// genuinely-unfetchable chunk doesn't loop, while a later unrelated stale deploy can
+// still recover.
+const PRELOAD_RELOAD_KEY = "sdc:preload-reload-ts";
+function recoverFromStaleChunk(): boolean {
+  try {
+    const last = Number(sessionStorage.getItem(PRELOAD_RELOAD_KEY) || "0");
+    if (Date.now() - last < 10000) return false;
+    sessionStorage.setItem(PRELOAD_RELOAD_KEY, String(Date.now()));
+  } catch {
+    // sessionStorage unavailable (private mode) — fall through to an unguarded reload.
+  }
+  if (typeof window !== "undefined") window.location.reload();
+  return true;
+}
+
 class ErrorBoundary extends React.Component<
   { children: React.ReactNode },
-  { hasError: boolean; error: Error | null }
+  { hasError: boolean; isChunkError: boolean }
 > {
   constructor(props: { children: React.ReactNode }) {
     super(props);
-    this.state = { hasError: false, error: null };
+    this.state = { hasError: false, isChunkError: false };
   }
 
   static getDerivedStateFromError(error: Error) {
-    return { hasError: true, error };
+    return { hasError: true, isChunkError: isChunkLoadError(error) };
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     console.error("[ErrorBoundary] Caught error:", error);
     console.error("[ErrorBoundary] Component stack:", errorInfo.componentStack);
+    // Recoverable stale-chunk failure → reload to pick up the fresh chunk set.
+    if (isChunkLoadError(error)) recoverFromStaleChunk();
   }
 
   render() {
     if (this.state.hasError) {
+      // Chunk-load error: a guarded reload is in flight — render nothing rather than
+      // flash (and let Google index) an error screen over the good prerendered page.
+      if (this.state.isChunkError) return null;
+      // Genuine app error: a minimal user-facing fallback. NEVER render the raw error
+      // message/stack — it leaks internals and gets indexed by crawlers.
       return (
         <div style={{
           minHeight: "100vh",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: "#1a1a1a",
-          color: "#fff",
-          padding: "20px"
+          padding: "20px",
+          textAlign: "center"
         }}>
-          <div style={{ maxWidth: "800px", textAlign: "center" }}>
-            <h1 style={{ fontSize: "24px", marginBottom: "16px" }}>Something went wrong</h1>
-            <pre style={{
-              textAlign: "left",
-              backgroundColor: "#333",
-              padding: "16px",
-              borderRadius: "8px",
-              overflow: "auto",
-              fontSize: "12px",
-              whiteSpace: "pre-wrap",
-              wordBreak: "break-word"
-            }}>
-              {this.state.error?.message}
-              {"\\n\\n"}
-              {this.state.error?.stack}
-            </pre>
+          <div style={{ maxWidth: "480px" }}>
+            <h1 style={{ fontSize: "22px", marginBottom: "12px" }}>Something went wrong</h1>
+            <p style={{ opacity: 0.8, marginBottom: "20px" }}>
+              Please refresh the page to try again.
+            </p>
+            <button
+              type="button"
+              onClick={() => { if (typeof window !== "undefined") window.location.reload(); }}
+              style={{
+                padding: "10px 18px",
+                borderRadius: "8px",
+                border: "1px solid currentColor",
+                background: "transparent",
+                color: "inherit",
+                cursor: "pointer",
+                fontSize: "15px"
+              }}
+            >
+              Refresh
+            </button>
           </div>
         </div>
       );

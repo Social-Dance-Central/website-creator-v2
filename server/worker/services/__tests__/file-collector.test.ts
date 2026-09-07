@@ -313,6 +313,18 @@ describe("collectStaticAssets", () => {
     expect(symbol?.content).toBe(bytes.toString("base64"));
   });
 
+  it("ships a root /favicon.ico (copy of the SDC favicon) so the crawler probe returns 200", () => {
+    const bytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0a, 0x0b, 0x0c]);
+    writeBytes("public/branding/sdc-favicon.png", bytes);
+
+    const files = collectStaticAssets(root);
+    const ico = files.find((f) => f.path === "public/favicon.ico");
+
+    expect(ico).toBeDefined();
+    expect(ico?.encoding).toBe("base64");
+    expect(ico?.content).toBe(bytes.toString("base64"));
+  });
+
   it("skips missing assets without throwing", () => {
     expect(() => collectStaticAssets(root)).not.toThrow();
     expect(collectStaticAssets(root)).toEqual([]);
