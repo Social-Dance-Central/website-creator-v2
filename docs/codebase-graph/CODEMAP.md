@@ -308,6 +308,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - CTAPanel.tsx — 467 LOC — CTAPanel
 - DesignPanel.tsx — 118 LOC — DesignPanel
 - EffectsEditor.tsx — 123 LOC — EffectsEditor
+- FaviconDimensionHint.tsx — 114 LOC — FaviconAssessment, assessFavicon, FaviconDimensionHint
 - FooterInfoEditor.tsx — 98 LOC — FooterInfoEditor
 - FooterLinksEditor.tsx — 196 LOC — FooterLinksEditor
 - LanguageEditor.tsx — 218 LOC — LanguageEditor
@@ -318,7 +319,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - SectionsPanel.tsx — 1349 LOC — SectionsPanel
 - sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
 - sectionVisual.ts — 39 LOC — getSectionCategory, TileStyle, getCategoryTileStyle
-- SEOPanel.tsx — 303 LOC — SEOPanel
+- SEOPanel.tsx — 304 LOC — SEOPanel
 - SettingsPanel.tsx — 55 LOC — SettingsPanel
 - SocialLinksEditor.tsx — 124 LOC — SocialLinksEditor
 - ThemesEditor.tsx — 347 LOC — ThemesEditor
@@ -341,6 +342,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - CTAPanel.behavior.test.tsx 🧪 — 437 LOC — (no exports)
 - CTAPanel.coverage.test.tsx 🧪 — 351 LOC — (no exports)
 - EffectsEditor.test.tsx 🧪 — 128 LOC — (no exports)
+- FaviconDimensionHint.test.tsx 🧪 — 79 LOC — (no exports)
 - FooterInfoEditor.test.tsx 🧪 — 142 LOC — (no exports)
 - FooterLinksEditor.test.tsx 🧪 — 189 LOC — (no exports)
 - LanguageEditor.test.tsx 🧪 — 274 LOC — (no exports)
