@@ -6,7 +6,7 @@
   "path": "src/components/public/PublicLanding.tsx",
   "purpose": "Orchestrate the full public landing page: hero, sorted section list (with card-grid row packing), bottom/floating CTAs, footer, cookie consent, and language switcher.",
   "confidence": "verified",
-  "reviewed_hash": "3d4c2166619a",
+  "reviewed_hash": "fc982ba15ce0",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "verified",
@@ -33,7 +33,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PublicLanding.tsx" language="tsx" loc="563" blast_radius="medium" current_hash="3d4c2166619a" review_status="verified">
+<file_context path="src/components/public/PublicLanding.tsx" language="tsx" loc="568" blast_radius="medium" current_hash="fc982ba15ce0" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -46,9 +46,9 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getAlignmentClasses (line 44) — verified [verified]
-- [fn] renderContent (line 71) — verified [verified]
-- [fn] PublicLanding (line 95, exported) — verified [verified]
+- [fn] getAlignmentClasses (line 45) — verified [verified]
+- [fn] renderContent (line 72) — verified [verified]
+- [fn] PublicLanding (line 96, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -70,6 +70,7 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 - -> src/components/public/PublicLanguageContext.tsx (calls, medium)
 - -> src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
 - -> src/components/public/SectionWrapper.tsx::SectionWrapper (calls, medium)
+- -> src/components/public/SiteBaseUrlContext.tsx (calls, medium)
 - -> src/components/shared/RichTextContent.tsx::RichTextContent (calls, medium)
 - -> src/components/shared/SafeHtml.tsx::SafeHtml (calls, medium)
 - -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
@@ -93,8 +94,7 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 - -> src/schemas/button.ts::normalizeButtonStyle (calls, medium)
 - -> src/components/public/AddSectionGap.tsx (imports, medium)
 - -> src/components/public/BottomCTA.tsx (imports, medium)
-- -> src/components/public/CardGridRow.tsx (imports, medium)
-- …and 32 more — query the graph parts for the full list
+- …and 34 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -113,6 +113,7 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 - shares_data_with -> src/components/public/PreviewDocumentContext.tsx (medium)
 - shares_data_with -> src/components/public/PreviewNavContext.tsx (medium)
 - shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
+- shares_data_with -> src/components/public/SiteBaseUrlContext.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
@@ -140,6 +141,7 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 - src/components/public/__tests__/PublicLanding.coverage.test.tsx
 - src/components/public/__tests__/PublicLanding.extra.test.tsx
 - src/components/public/__tests__/PublicLanding.test.tsx
+- src/components/public/__tests__/ssg-prerender.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - Test files: `src/components/public/__tests__/PublicLanding.test.tsx`, `PublicLanding.coverage.test.tsx`, `PublicLanding.extra.test.tsx`

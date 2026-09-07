@@ -6,18 +6,14 @@
   "path": "src/hooks/public/use-document-head.ts",
   "purpose": "Imperatively manages all document <head> SEO/OG/hreflang/font tags via effects, upsert-in-place to avoid duplicates.",
   "confidence": "verified",
-  "reviewed_hash": "4b07b8fa89f4",
+  "reviewed_hash": "f445a8d55673",
   "symbols": {
-    "getOgLocale": {
-      "purpose": "maps 2-char lang code to og:locale string (e.g. en→en_US)",
-      "confidence": "verified"
-    },
     "updateMetaTag": {
       "purpose": "upsert helper for meta[name] and meta[property] tags",
       "confidence": "verified"
     },
     "useDocumentHead": {
-      "purpose": "two-effect hook: (1) writes title, favicon, theme-color, description, og:*/twitter:* tags, canonical link, robots, twitter:card, hreflang alternate links, og:locale; (2) injects Google Fonts stylesheet for non-default heading/body fonts",
+      "purpose": "two-effect hook: (1) writes title, favicon, theme-color, description, og:*/twitter:* tags, canonical link, robots, twitter:card, hreflang alternate links, og:locale (og:locale via the shared getOgLocale from @/lib/public/schema-org); (2) injects Google Fonts stylesheet for non-default heading/body fonts",
       "confidence": "verified"
     }
   },
@@ -27,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-document-head.ts" language="ts" loc="235" blast_radius="medium" current_hash="4b07b8fa89f4" review_status="verified">
+<file_context path="src/hooks/public/use-document-head.ts" language="ts" loc="238" blast_radius="medium" current_hash="f445a8d55673" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,24 +35,27 @@ Imperatively manages all document <head> SEO/OG/hreflang/font tags via effects, 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useDocumentHead (line 25, exported) — two-effect hook: (1) writes title, favicon, theme-color, description, og:*/twitter:* tags, canonical link, robots, twitter:card, hreflang alternate links, og:locale; (2) injects Google Fonts stylesheet for non-default heading/body fonts [verified]
-- [fn] updateMetaTag (line 189) — upsert helper for meta[name] and meta[property] tags [verified]
-- [fn] getOgLocale (line 210) — maps 2-char lang code to og:locale string (e.g. en→en_US) [verified]
+- [fn] useDocumentHead (line 34, exported) — two-effect hook: (1) writes title, favicon, theme-color, description, og:*/twitter:* tags, canonical link, robots, twitter:card, hreflang alternate links, og:locale (og:locale via the shared getOgLocale from @/lib/public/schema-org); (2) injects Google Fonts stylesheet for non-default heading/body fonts [verified]
+- [fn] updateMetaTag (line 218) — upsert helper for meta[name] and meta[property] tags [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/schema-org.ts::getOgLocale (calls, medium)
 - -> src/lib/public/branding-defaults.ts (imports, medium)
+- -> src/lib/public/schema-org.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - <- src/pages/Blog.tsx::Blog (calls, medium)
 - <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
 - <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
+- <- src/components/public/SectionPagePreview.tsx (imports, medium)
 - <- src/pages/Blog.tsx (imports, medium)
 - <- src/pages/BlogPost.tsx (imports, medium)
 - <- src/pages/SectionPage.tsx (imports, medium)
@@ -71,7 +70,7 @@ Imperatively manages all document <head> SEO/OG/hreflang/font tags via effects, 
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Effect 1 (lines 26-152) writes: document.title (from title), link[rel='icon'] (favicon, falls back to SDC_DEFAULTS.favicon), meta[name='theme-color'], meta[name='description'], og:title+twitter:title, og:description+twitter:description, og:image+twitter:image, og:image:alt+twitter:image:alt, og:url (canonicalUrl or window.location.href), og:type (default "website"), link[rel='canonical'] (created or removed), meta[name='robots'] (default "index, follow"), meta[name='twitter:card'] (default "summary_large_image"), link[rel='alternate'][hreflang] tags (per lang + x-default, only when enabledLanguages.length > 1), og:locale + og:locale:alternate. All tags are upserted via updateMetaTag (no duplicates). Effect 2 (lines 154-186) injects a single link[data-dynamic-font='typography'] Google Fonts stylesheet, skipping default fonts Outfit (heading) and Inter (body); cleans up on unmount.
+Effect 1 (lines 26-152) writes: document.title (from title), link[rel='icon'] (favicon, falls back to SDC_DEFAULTS.favicon), meta[name='theme-color'], meta[name='description'], og:title+twitter:title, og:description+twitter:description, og:image+twitter:image, og:image:alt+twitter:image:alt, og:url (canonicalUrl or window.location.href), og:type (default "website"), link[rel='canonical'] (created or removed), meta[name='robots'] (default "index, follow"), meta[name='twitter:card'] (default "summary_large_image"), link[rel='alternate'][hreflang] tags (per lang + x-default, only when enabledLanguages.length > 1), og:locale + og:locale:alternate. All tags are upserted via updateMetaTag (no duplicates). Effect 2 (lines 154-186) injects a single link[data-dynamic-font='typography'] Google Fonts stylesheet, skipping default fonts Outfit (heading) and Inter (body); cleans up on unmount. When `options.enabled === false` BOTH effects early-return and perform NO DOM mutation — SectionPagePreview passes `enabled: !isPreview` because in the editor it renders via createPortal into an iframe, so `document` here is the parent editor document; writing there would clobber the editor's own <head>. Default (undefined) = enabled.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -84,6 +83,7 @@ Lines 96-132: hreflang links are fully removed and re-added on every effect run 
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/hooks/public/__tests__/use-document-head.test.ts
+- src/pages/__tests__/SectionPage.extra.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run: `npx vitest run src/hooks/public/__tests__/use-document-head.test.ts`

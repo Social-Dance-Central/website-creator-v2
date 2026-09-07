@@ -1,6 +1,7 @@
 import type React from "react";
 import { toCSS } from "@/lib/colors";
 import { toPlainText } from "@/lib/public/rich-text";
+import { cdnImage, handleImgVariantError } from "@/lib/public/image-cdn";
 import { useCtaAnchorProps } from "@/lib/public/cta-link";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
@@ -149,8 +150,10 @@ export function HeroSection({
     showHeroLogo && page.logo ? (
       <div className={`mb-8 ${animClass} ${animSpeedClass}`}>
         <img
-          src={page.logo}
+          src={cdnImage(page.logo, { width: 800, profile: "nearLossless" })}
           alt={page.logo_alt ?? (toPlainText(page.title) || "Logo")}
+          decoding="async"
+          onError={handleImgVariantError(page.logo)}
           className="h-24 md:h-32 w-auto mx-auto object-contain"
         />
       </div>

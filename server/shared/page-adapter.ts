@@ -344,6 +344,11 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     floating_cta_animation_type: settingsJsonb["floating_cta_animation_type"] as string | undefined,
     bottom_cta_animation_type: settingsJsonb["bottom_cta_animation_type"] as string | undefined,
     section_animation_type: settingsJsonb["section_animation_type"] as string | undefined,
+    page_transition: settingsJsonb["page_transition"] as
+      | "relaxing"
+      | "sharp"
+      | "none"
+      | undefined,
     card_border_radius: settingsJsonb["card_border_radius"] as string | undefined,
     card_shadow_intensity: settingsJsonb["card_shadow_intensity"] as string | undefined,
     card_glow_enabled: settingsJsonb["card_glow_enabled"] as boolean | undefined,
@@ -453,6 +458,12 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     // Marketing (Meta Pixel)
     meta_pixel_enabled: settingsJsonb["meta_pixel_enabled"] as boolean | undefined,
     meta_pixel_id: settingsJsonb["meta_pixel_id"] as string | undefined,
+
+    // Google tags (GA4 + Google Ads)
+    google_tags_enabled: settingsJsonb["google_tags_enabled"] as boolean | undefined,
+    ga4_measurement_id: settingsJsonb["ga4_measurement_id"] as string | undefined,
+    google_ads_id: settingsJsonb["google_ads_id"] as string | undefined,
+    google_ads_conversion_label: settingsJsonb["google_ads_conversion_label"] as string | undefined,
 
     // Sections
     sections: sections.map((entry) => dbSectionToApp(entry.section)),

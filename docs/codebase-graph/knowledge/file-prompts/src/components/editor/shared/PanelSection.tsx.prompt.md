@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/PanelSection.tsx",
   "purpose": "Provide shared heading and section-wrapper primitives (PanelSection, PanelDivisionHeading, CollapsibleDivision) used across editor sidebar panels.",
   "confidence": "verified",
-  "reviewed_hash": "b51d6bc2fc3c",
+  "reviewed_hash": "4cc6a9b4ed54",
   "symbols": {
     "CollapsibleDivision": {
       "purpose": "Collapsible icon+title header with chevron indicator; collapsed by default.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/PanelSection.tsx" language="tsx" loc="102" blast_radius="medium" current_hash="b51d6bc2fc3c" review_status="verified">
+<file_context path="src/components/editor/shared/PanelSection.tsx" language="tsx" loc="134" blast_radius="medium" current_hash="4cc6a9b4ed54" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -51,6 +51,7 @@ Exports two class-name constants (panelHeadingClass, panelDivisionClass) so cons
 - [fn] PanelDivisionHeading (line 26, exported) — Non-collapsible top-level heading with a leading lucide icon, used across editor tabs. [verified]
 - [fn] CollapsibleDivision (line 58, exported) — Collapsible icon+title header with chevron indicator; collapsed by default. [verified]
 - [fn] PanelSection (line 91, exported) — Non-collapsible labeled section wrapper with optional right-aligned action slot. [verified]
+- [fn] EmptyState (line 110, exported) — Empty-state block for a panel with nothing to show yet — a glyph in a small chrome-surface circle, a title, an optional one-line explanation of what will appear once the state is filled, and an optional action. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -67,9 +68,8 @@ Exports two class-name constants (panelHeadingClass, panelDivisionClass) so cons
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
-- <- src/components/editor/panels/FooterInfoEditor.tsx::FooterInfoEditor (calls, medium)
+- <- src/components/editor/EditorSidebar.tsx::PlaceholderPanel (calls, medium)
 - <- src/components/editor/EditorSidebar.tsx (imports, medium)
-- <- src/components/editor/panels/FooterInfoEditor.tsx (imports, medium)
 - <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

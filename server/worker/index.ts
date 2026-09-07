@@ -8,6 +8,13 @@ import type { ExportFile } from "./services/github-push.js";
 
 console.log("[worker] Starting worker service...");
 
+/**
+ * Per-replica cap on pg-boss's raw Postgres pool. See the note at the `new
+ * PgBoss` call below for the pooler-budget rationale. Keep (this × numReplicas)
+ * + the web pool under the Supabase session pooler's client cap.
+ */
+const WORKER_DB_POOL_MAX = 4;
+
 // Liveness HTTP server so platform healthchecks (Railway /api/v1/health) pass —
 // the worker has no other HTTP surface. Started before env validation so it
 // stays healthy even in stub mode (the deploy shouldn't be recycled just
@@ -53,9 +60,19 @@ if (!envResult.success) {
     const { handleGenerateExport } = await import("./jobs/generate-export.js");
     const { handlePushToGitHub } = await import("./jobs/push-to-github.js");
     const { handleTranscodeVideo } = await import("./jobs/transcode-video.js");
+    const { handleGenerateImageVariants } = await import("./jobs/generate-image-variants.js");
 
     const boss = new PgBoss({
       connectionString: env.DATABASE_URL,
+      // Cap the raw Postgres pool. pg-boss is the ONLY thing opening PG sockets
+      // (supabase-js is HTTP) and DATABASE_URL is the Supabase SESSION-mode
+      // pooler, capped at a small client count (observed pool_size: 15 — see
+      // docs/publish-export-pipeline.md). pg-boss's default max is 10, so 2
+      // replicas alone (railway.worker.toml) would demand 20 > 15 and exhaust
+      // the pooler ("max clients reached in session mode"). Budget: this max ×
+      // numReplicas + the web pool (server/web/services/job-queue.ts) must stay
+      // under the pooler cap. 4 × 2 replicas = 8, + web 3 = 11, leaving headroom.
+      max: WORKER_DB_POOL_MAX,
       retryLimit: 3,
       retryDelay: 30,
       expireInSeconds: 600,
@@ -74,6 +91,7 @@ if (!envResult.success) {
     await boss.createQueue("generate-export");
     await boss.createQueue("push-to-github");
     await boss.createQueue("transcode-video");
+    await boss.createQueue("generate-image-variants");
 
     // Register job handlers
     await boss.work(
@@ -83,7 +101,13 @@ if (!envResult.success) {
           const data = job.data as { jobId: string };
           console.log(`[worker] Processing generate-export job: ${data.jobId}`);
           try {
-            await handleGenerateExport(data.jobId);
+            // Reuse THIS worker's already-open pg-boss pool to enqueue the
+            // push-to-github hand-off, instead of the job opening a second pool
+            // (of up to 10 connections) mid-run. The "push-to-github" queue is
+            // already created above.
+            await handleGenerateExport(data.jobId, (payload) =>
+              boss.send("push-to-github", payload),
+            );
           } catch (err) {
             console.error(`[worker] generate-export job ${data.jobId} failed:`, err);
           }
@@ -125,7 +149,38 @@ if (!envResult.success) {
       },
     );
 
-    console.log("[worker] Listening for jobs: generate-export, push-to-github, transcode-video");
+    // Concurrency for the variant encoder: register N independent workers on the
+    // same queue (pg-boss fetches with SKIP LOCKED, so they process distinct jobs
+    // and each keeps proper per-job retry semantics). Tunable via
+    // VARIANT_WORKER_CONCURRENCY (default 1); clamped to [1, 16] since each worker
+    // holds a full-resolution image in memory while encoding ~12 WebP variants.
+    const variantConcurrency = Math.min(
+      16,
+      Math.max(1, Number(process.env.VARIANT_WORKER_CONCURRENCY ?? "1") || 1),
+    );
+    for (let i = 0; i < variantConcurrency; i++) {
+      await boss.work(
+        "generate-image-variants",
+        async (jobs) => {
+          for (const job of jobs) {
+            const data = job.data as { key: string };
+            console.log(`[worker] Processing generate-image-variants job: ${data.key}`);
+            try {
+              await handleGenerateImageVariants(data.key);
+            } catch (err) {
+              console.error(`[worker] generate-image-variants job for ${data.key} failed:`, err);
+              // Rethrow so pg-boss marks the job failed and applies the retry
+              // policy — a swallowed transient error (R2 hiccup, sharp failure)
+              // would otherwise leave the image without its precomputed variants.
+              throw err;
+            }
+          }
+        },
+      );
+    }
+    console.log(`[worker] generate-image-variants concurrency: ${String(variantConcurrency)}`);
+
+    console.log("[worker] Listening for jobs: generate-export, push-to-github, transcode-video, generate-image-variants");
 
     // Graceful shutdown — wait for in-flight jobs
     const shutdown = async (signal: string) => {

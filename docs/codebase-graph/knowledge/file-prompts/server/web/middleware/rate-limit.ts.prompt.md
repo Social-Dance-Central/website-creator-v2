@@ -42,6 +42,7 @@ Four pre-configured `express-rate-limit` instances with different windows and li
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/web/routes/exports.ts::POST /api/v1/exports (calls, high)
 - <- server/web/routes/forms.ts::POST /api/v1/submit-form (calls, high)
+- <- server/web/routes/media.ts::POST /api/v1/generate-image-variants (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/migrate-media-to-r2 (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/transcode-video (calls, high)
 - <- server/web/routes/media.ts::POST /api/v1/upload-url (calls, high)

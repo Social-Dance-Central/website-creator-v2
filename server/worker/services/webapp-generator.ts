@@ -29,13 +29,17 @@ import {
   VITE_CONFIG,
   TSCONFIG,
   TSCONFIG_NODE,
-  SERVER_JS,
+  generateServerJs,
+  canonicalHostFromUrl,
   MAIN_TSX,
+  ENTRY_SERVER_TSX,
+  PRERENDER_MJS,
   SITE_CONFIG,
   generateIndexHtml,
   generateAppTsx,
   generateSitemapXml,
   generateRobotsTxt,
+  generateLlmsTxt,
   INDEX_PAGE,
   SECTION_PAGE,
   NOT_FOUND_PAGE,
@@ -75,7 +79,7 @@ export function sanitizeForExport(obj: unknown): unknown {
  */
 export function extractChildPages(
   pageData: Record<string, unknown>,
-): Array<{ id: number; slug: string; title: string; label: string; section: unknown }> {
+): Array<{ id: number; slug: string; title: string; label: string; noindex: boolean; section: unknown }> {
   console.log("[extractChildPages] Starting extraction...");
 
   const sections = pageData.sections as Array<Record<string, unknown>> | undefined;
@@ -102,11 +106,21 @@ export function extractChildPages(
         typeof contentTitle === "string" ? contentTitle :
         "Page";
       const title = rawTitle;
+      // Only honor the per-page noindex when Advanced SEO is enabled. Mirrors
+      // isAdvancedSeoEnabled() in src/lib/public/subpage-head.ts (kept inline here
+      // because the worker runtime does not import from the client `src/` tree).
+      const content = section.content as Record<string, unknown> | undefined;
+      const advancedSeo =
+        typeof content?.advanced_seo === "boolean"
+          ? content.advanced_seo
+          : Boolean(content?.seo_title || content?.seo_description || content?.noindex);
+      const noindex = advancedSeo && content?.noindex === true;
       return {
         id: Number(section.id),
         slug: String(section.page_slug),
         title,
         label: title,
+        noindex,
         section,
       };
     });
@@ -180,14 +194,25 @@ export async function generateWebapp(
     // ── Step 1: Scaffold files ────────────────────────────────────────────────
     console.log("[webapp-generator] Step 1: Adding scaffold files...");
 
+    // Bake the canonical host into server.js so it 301-redirects apex↔www onto the
+    // single URL the editor's Canonical URL points at (same precedence as index.html:
+    // siteConfig.canonicalUrl first, then the page's canonical_url). "" = no redirect.
+    const canonicalHost = canonicalHostFromUrl(
+      input.siteConfig?.canonicalUrl ?? input.pageData.canonical_url,
+    );
+
     files.push(
       { path: "package.json", content: PACKAGE_JSON, encoding: "utf8" },
       { path: "railpack.json", content: RAILPACK_JSON, encoding: "utf8" },
       { path: "vite.config.ts", content: VITE_CONFIG, encoding: "utf8" },
       { path: "tsconfig.json", content: TSCONFIG, encoding: "utf8" },
       { path: "tsconfig.node.json", content: TSCONFIG_NODE, encoding: "utf8" },
-      { path: "server.js", content: SERVER_JS, encoding: "utf8" },
+      { path: "server.js", content: generateServerJs(canonicalHost), encoding: "utf8" },
       { path: "src/main.tsx", content: MAIN_TSX, encoding: "utf8" },
+      // Static-prerender build inputs: entry-server.tsx is SSR-built and driven by
+      // prerender.mjs during `npm run build` to fill #root with real HTML.
+      { path: "src/entry-server.tsx", content: ENTRY_SERVER_TSX, encoding: "utf8" },
+      { path: "prerender.mjs", content: PRERENDER_MJS, encoding: "utf8" },
       { path: "src/lib/site-config.ts", content: SITE_CONFIG, encoding: "utf8" },
     );
 
@@ -233,15 +258,23 @@ export async function generateWebapp(
     // ── Step 4b: Sitemap + robots.txt ─────────────────────────────────────────
     console.log("[webapp-generator] Step 4b: Generating sitemap.xml and robots.txt...");
 
-    const sitemapXml = generateSitemapXml(pageDataWithChildren, rewrittenBlogData);
+    const sitemapXml = generateSitemapXml(
+      pageDataWithChildren,
+      rewrittenBlogData,
+      input.siteConfig ?? {},
+    );
     if (sitemapXml) {
       files.push({ path: "public/sitemap.xml", content: sitemapXml, encoding: "utf8" });
       console.log("  - Generated sitemap.xml");
     }
 
-    const robotsTxt = generateRobotsTxt(pageDataWithChildren);
+    const robotsTxt = generateRobotsTxt(pageDataWithChildren, input.siteConfig ?? {});
     files.push({ path: "public/robots.txt", content: robotsTxt, encoding: "utf8" });
     console.log("  - Generated robots.txt");
+
+    const llmsTxt = generateLlmsTxt(pageDataWithChildren, rewrittenBlogData);
+    files.push({ path: "public/llms.txt", content: llmsTxt, encoding: "utf8" });
+    console.log("  - Generated llms.txt");
 
     // ── Step 5: App.tsx + pages ───────────────────────────────────────────────
     console.log("[webapp-generator] Step 5: Generating App and pages...");

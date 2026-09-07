@@ -28,7 +28,8 @@ export function parseSimpleMarkdown(text: string): string {
     .replace(/>/g, "&gt;")
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     .replace(/\*(.+?)\*/g, "<em>$1</em>")
-    .replace(/\[(.+?)\]\(((?:[^)(]+|\([^)]*\))*)\)/g, (_match, linkText: string, url: string) => {
+    // eslint-disable-next-line security/detect-unsafe-regex -- linear: the alternation is disjoint (non-paren vs a fully bracketed (...) group), so there is no ambiguous/catastrophic backtracking despite the nested star
+    .replace(/\[(.+?)\]\(((?:[^)(]|\([^)]*\))*)\)/g, (_match, linkText: string, url: string) => {
       if (!isAllowedUrl(url)) return linkText;
       return `<a href="${escapeAttr(url)}" target="_blank" rel="noopener noreferrer">${linkText}</a>`;
     });

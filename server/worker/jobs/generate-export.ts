@@ -6,9 +6,25 @@ import { env } from "../config/env.js";
 import { updateJobStatus } from "../services/job-status.js";
 import { generateWebapp } from "../services/webapp-generator.js";
 import { createZipFromFiles } from "../services/zip-generator.js";
+import { getLocalSinkDir, writeGeneratedFilesToLocalDir } from "../services/local-fs-sink.js";
 import { rpcResponseToAppPage, type RpcFullPage } from "../../shared/page-adapter.js";
 import type { InMemoryFile, DiskFile } from "../../shared/types.js";
 import type { ExportFile } from "../services/github-push.js";
+
+/** Payload handed to the push-to-github queue when a target repo is set. */
+export interface PushToGitHubPayload {
+  jobId: string;
+  targetRepo: string;
+  files: ExportFile[];
+}
+
+/**
+ * Enqueue callback injected by the worker so this job reuses the worker's
+ * already-open pg-boss pool rather than opening its own (which would stack a
+ * second pool of Postgres connections on top of the worker's, against a small
+ * session pooler — see server/worker/index.ts).
+ */
+export type EnqueuePushToGitHub = (payload: PushToGitHubPayload) => Promise<unknown>;
 
 // ── Supabase service client ───────────────────────────────────────────────────
 
@@ -164,7 +180,10 @@ function toExportFiles(files: InMemoryFile[], mediaFiles: DiskFile[]): ExportFil
 
 // ── Main handler ──────────────────────────────────────────────────────────────
 
-export async function handleGenerateExport(jobId: string): Promise<void> {
+export async function handleGenerateExport(
+  jobId: string,
+  enqueuePushToGitHub?: EnqueuePushToGitHub,
+): Promise<void> {
   console.log(`[generate-export] Starting job: ${jobId}`);
 
   // 1. Update status → generating
@@ -250,10 +269,21 @@ export async function handleGenerateExport(jobId: string): Promise<void> {
       `[generate-export] Generated ${result.files.length.toString()} files, ${result.mediaFiles.length.toString()} media files`,
     );
 
-    // 7. Stream files to R2 (or log as /tmp fallback)
+    // 7. Sink the generated files.
+    //    Precedence: local filesystem mock (EXPORT_LOCAL_DIR) → R2 → in-memory no-op.
     const uploadedKeys: string[] = [];
+    const localSinkDir = getLocalSinkDir();
+    let localSiteDir: string | undefined;
 
-    if (isR2Available()) {
+    if (localSinkDir) {
+      // Local sink: mock R2 by writing the whole site to disk for inspection.
+      localSiteDir = join(localSinkDir, jobId, "site");
+      const written = writeGeneratedFilesToLocalDir(localSiteDir, result.files, result.mediaFiles);
+      uploadedKeys.push(...result.files.map((f) => f.path));
+      console.log(
+        `[generate-export] LOCAL sink: wrote ${written.toString()} files to ${localSiteDir}`,
+      );
+    } else if (isR2Available()) {
       console.log(`[generate-export] Uploading ${result.files.length.toString()} files to R2...`);
 
       const BATCH_SIZE = 10;
@@ -319,6 +349,7 @@ export async function handleGenerateExport(jobId: string): Promise<void> {
       uploadedKeys,
       errors: result.errors ?? [],
       ...(downloadUrl ? { downloadUrl } : {}),
+      ...(localSiteDir ? { localSiteDir } : {}),
     };
 
     await updateJobStatus(jobId, "generated", { result: manifest });
@@ -328,16 +359,19 @@ export async function handleGenerateExport(jobId: string): Promise<void> {
     //    Otherwise `generated` is the terminal success state.
     if (targetRepo) {
       const files = toExportFiles(result.files, result.mediaFiles);
-      const PgBoss = (await import("pg-boss")).default;
-      const boss = new PgBoss({ connectionString: env.DATABASE_URL });
-      await boss.start();
-      // pg-boss v10 no longer auto-creates queues on send() (idempotent).
-      await boss.createQueue("push-to-github");
-      await boss.send("push-to-github", { jobId, targetRepo, files });
-      await boss.stop();
-      console.log(
-        `[generate-export] Job ${jobId} enqueued push-to-github → ${targetRepo} (${files.length.toString()} files)`,
-      );
+      if (enqueuePushToGitHub) {
+        // Reuse the worker's shared pg-boss pool (no per-job connection).
+        await enqueuePushToGitHub({ jobId, targetRepo, files });
+        console.log(
+          `[generate-export] Job ${jobId} enqueued push-to-github → ${targetRepo} (${files.length.toString()} files)`,
+        );
+      } else {
+        // No enqueue function injected (shouldn't happen in the worker runtime).
+        // Fail loudly rather than silently dropping the repo hand-off.
+        console.error(
+          `[generate-export] Job ${jobId} has target repo ${targetRepo} but no enqueue function was provided — push-to-github NOT enqueued`,
+        );
+      }
     } else {
       console.log(`[generate-export] Job ${jobId} has no target repo — done at "generated"`);
     }

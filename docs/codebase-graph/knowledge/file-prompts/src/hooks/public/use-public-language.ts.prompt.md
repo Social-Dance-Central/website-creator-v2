@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-public-language.ts",
   "purpose": "Manages active language for public pages via priority chain (forcedLanguage > URL ?lang= > localStorage > browser > default) with popstate sync.",
   "confidence": "verified",
-  "reviewed_hash": "847f5051fca0",
+  "reviewed_hash": "14642f79cc70",
   "symbols": {
     "detectBrowserLanguage": {
       "purpose": "matches navigator.languages against enabledLanguages (exact then base-lang fallback)",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-public-language.ts" language="ts" loc="252" blast_radius="medium" current_hash="847f5051fca0" review_status="verified">
+<file_context path="src/hooks/public/use-public-language.ts" language="ts" loc="254" blast_radius="medium" current_hash="14642f79cc70" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -82,7 +82,7 @@ Manages active language for public pages via priority chain (forcedLanguage > UR
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Language priority (getInitialLanguage, lines 78-99): forcedLanguage > URL ?lang= > localStorage (key "sdc-language") > browser navigator.languages > defaultLanguage. setLanguage (lines 109-124): removes ?lang= param when switching to defaultLanguage, sets it for non-default; always persists to localStorage. popstate listener (lines 126-138) re-reads URL on browser back/forward. getTranslatedPage (lines 183-228) merges translation fields shallowly onto the page object; section content is spread-merged so untranslated fields survive. getTranslatedValue and getTranslatedSectionContent both fall back to the base page field when translation key is absent.
+Language priority: forcedLanguage > URL ?lang= > localStorage (key "sdc-language") > browser navigator.languages > defaultLanguage. IMPORTANT (SSG): getInitialLanguage is DETERMINISTIC — it returns only forcedLanguage-or-defaultLanguage so the server prerender and the client's first hydration render match; the URL/stored/browser detection runs in a post-mount useEffect (skipped when forcedLanguage is set), which re-localizes after hydration without a mismatch. setLanguage (lines 109-124): removes ?lang= param when switching to defaultLanguage, sets it for non-default; always persists to localStorage. popstate listener (lines 126-138) re-reads URL on browser back/forward. getTranslatedPage (lines 183-228) merges translation fields shallowly onto the page object; section content is spread-merged so untranslated fields survive. getTranslatedValue and getTranslatedSectionContent both fall back to the base page field when translation key is absent.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

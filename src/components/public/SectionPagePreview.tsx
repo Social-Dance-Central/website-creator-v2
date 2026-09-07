@@ -16,6 +16,8 @@ import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import { usePublicLanguage } from "@/hooks/public/use-public-language";
+import { useDocumentHead } from "@/hooks/public/use-document-head";
+import { subPageHeadFields, isAdvancedSeoEnabled, resolveSubPageCanonical } from "@/lib/public/subpage-head";
 import { buildLanguageSwitcherSlots } from "./navigation/language-switcher-slots";
 import { SectionWrapper } from "./SectionWrapper";
 import { SectionRenderer } from "./sections/SectionRenderer";
@@ -28,6 +30,7 @@ import { CookieConsent } from "./CookieConsent";
 import { NavigationHeader } from "./navigation/NavigationHeader";
 import { PreviewNavProvider } from "./PreviewNavContext";
 import { PublicLanguageProvider } from "./PublicLanguageContext";
+import { SiteBaseUrlProvider } from "./SiteBaseUrlContext";
 import { BottomCTA } from "./BottomCTA";
 import { FloatingCTA } from "./FloatingCTA";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
@@ -191,6 +194,45 @@ export function SectionPagePreview({
       )
       .sort((a, b) => a.sort_order - b.sort_order);
   }, [sections, mainSection]);
+
+  // Per-sub-page SEO <head>. This is what gives each exported sub-page its own
+  // title / description (the exported SPA renders this component, which is the only
+  // place a sub-page's head is set). `page` is already language-resolved, so its
+  // sections carry translation-merged content. Runs inside the preview iframe's own
+  // document in the editor, and against the page document on the published site.
+  const headFields = subPageHeadFields(page ?? ({} as Page), mainSection);
+  // Mirror the live `/:slug` route: a sub-page can opt out of indexing via its
+  // metadata page-node `noindex` flag (only when Advanced SEO is enabled). This is
+  // the only place the exported/published SPA sets a sub-page's robots meta.
+  const mainSectionContent =
+    mainSection?.type === "metadata"
+      ? (mainSection.content as Record<string, unknown> | undefined)
+      : undefined;
+  const subPageNoindex =
+    isAdvancedSeoEnabled(mainSectionContent) && mainSectionContent?.noindex === true;
+  useDocumentHead({
+    // In the editor, this renders via createPortal into the preview iframe, so the
+    // hook's `document` is the parent editor doc — never mutate it there. Only the
+    // published site (isPreview=false) sets the real <head>.
+    enabled: !isPreview,
+    title: headFields.title,
+    description: headFields.description,
+    favicon: page?.favicon,
+    ogTitle: headFields.ogTitle,
+    ogDescription: headFields.ogDescription,
+    ogImage: page?.seo_image,
+    ogImageAlt: page?.og_image_alt,
+    canonicalUrl: resolveSubPageCanonical(page ?? undefined, mainSectionContent, slug),
+    robotsIndex: subPageNoindex ? false : page?.robots_index,
+    robotsFollow: page?.robots_follow,
+    twitterCardType: page?.twitter_card_type,
+    enabledLanguages,
+    defaultLanguage: rawPage?.default_language || "en",
+    currentLanguage,
+    fontHeading: styleSettings.fontHeading,
+    fontBody: styleSettings.fontBody,
+    themeColor: toCSS(colors.background),
+  });
 
   const renderWrappedSection = useCallback(
     (section: Section, resolvedPage: Page, collapseTop = false) => {
@@ -383,6 +425,7 @@ export function SectionPagePreview({
 
   return (
     <PreviewNavProvider value={onPreviewNavigate ?? null}>
+    <SiteBaseUrlProvider value={page.canonical_url ?? null}>
     <PublicLanguageProvider value={currentLanguage}>
     <div
       className="min-h-screen"
@@ -418,6 +461,7 @@ export function SectionPagePreview({
       {/* Canonical (SEO) page <h1> for a metadata-anchored sub-page. A metadata node
           is structural-only, so this heading is ALWAYS visually hidden (sr-only); the
           visible title comes from the content sections below (each with its own eye icon). */}
+      <main>
       {anchorIsMetadata && (
         <SafeHtml
           as="h1"
@@ -427,6 +471,7 @@ export function SectionPagePreview({
       )}
 
       {elements}
+      </main>
 
       {page.show_bottom_cta !== false && page.bottom_cta_all_pages && (page.bottom_cta_label || page.main_cta_label) && (
         <BottomCTA
@@ -491,7 +536,7 @@ export function SectionPagePreview({
           never in the editor preview: no real tracker runs there, and mounting the consent
           dialog in the live-preview tree makes it re-render on every edit for no benefit. */}
       {!isPreview &&
-        (page.posthog_enabled === true || page.meta_pixel_enabled === true) &&
+        (page.posthog_enabled === true || page.meta_pixel_enabled === true || page.google_tags_enabled === true) &&
         page.cookie_consent_enabled !== false && (
         <CookieConsent
           effectiveColorPrimary={toCSS(colors.primary)}
@@ -503,11 +548,12 @@ export function SectionPagePreview({
           footerTextOverride={page.color_footer_text}
           privacyPolicyUrl={page.privacy_policy_url}
           analyticsEnabled={page.posthog_enabled === true}
-          marketingEnabled={page.meta_pixel_enabled === true}
+          marketingEnabled={page.meta_pixel_enabled === true || page.google_tags_enabled === true}
         />
       )}
     </div>
     </PublicLanguageProvider>
+    </SiteBaseUrlProvider>
     </PreviewNavProvider>
   );
 }

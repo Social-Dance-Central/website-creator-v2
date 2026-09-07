@@ -6,7 +6,7 @@
   "path": "src/components/ui/card.tsx",
   "purpose": "Provide a plain-div card component set with size variant (default/sm), shadow-card token, and slot-driven sub-components (header, title, description, action, content, footer).",
   "confidence": "verified",
-  "reviewed_hash": "9fb8dd04de82",
+  "reviewed_hash": "e134b90d8ed1",
   "symbols": {
     "Card": {
       "purpose": "Root flex-col container; data-slot='card', data-size prop drives spacing via group-data-[size=sm] selectors; applies shadow-card token and rounded-xl border.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/card.tsx" language="tsx" loc="104" blast_radius="high" current_hash="9fb8dd04de82" review_status="verified">
+<file_context path="src/components/ui/card.tsx" language="tsx" loc="104" blast_radius="high" current_hash="e134b90d8ed1" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -75,7 +75,6 @@ Provide a plain-div card component set with size variant (default/sm), shadow-ca
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
 - <- src/components/editor/panels/FooterInfoEditor.tsx::FooterInfoEditor (calls, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
@@ -92,7 +91,6 @@ Provide a plain-div card component set with size variant (default/sm), shadow-ca
 - <- src/components/public/blog/BlogPostCard.tsx::BlogPostCard (calls, medium)
 - <- src/components/public/blog/BlogPostCard.tsx::BlogPostListCard (calls, medium)
 - <- src/components/public/sections/BlogSection.tsx::BlogCard (calls, medium)
-- <- src/components/editor/EditorSidebar.tsx (imports, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
 - <- src/components/editor/panels/FooterInfoEditor.tsx (imports, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx (imports, medium)

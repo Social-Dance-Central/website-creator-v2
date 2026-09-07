@@ -6,7 +6,7 @@
   "path": "src/components/public/blog/__tests__/BlogPostCard.test.tsx",
   "purpose": "Test BlogPostCard and BlogPostListCard rendering: link vs button wrapper per mode, tag truncation at 3, preview navigation callbacks, and empty-slug inert wrapper.",
   "confidence": "verified",
-  "reviewed_hash": "8512b73e40fc",
+  "reviewed_hash": "6cd8bac1651a",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/blog/__tests__/BlogPostCard.test.tsx" language="tsx" loc="242" blast_radius="low" current_hash="8512b73e40fc" review_status="verified" template="light">
+<file_context path="src/components/public/blog/__tests__/BlogPostCard.test.tsx" language="tsx" loc="255" blast_radius="low" current_hash="6cd8bac1651a" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

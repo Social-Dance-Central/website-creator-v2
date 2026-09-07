@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/SectionRenderer.tsx",
   "purpose": "Dispatch every known SECTION_TYPE to its React.lazy-loaded component wrapped in Suspense for code splitting.",
   "confidence": "verified",
-  "reviewed_hash": "370eb8407202",
+  "reviewed_hash": "032c03365ca6",
   "symbols": {
     "arr": {
       "purpose": "type-narrowing helper: unknown -> unknown[]|undefined",
@@ -39,6 +39,10 @@
     "UnknownSectionFallback": {
       "purpose": "renders italic error text for unrecognized section types",
       "confidence": "verified"
+    },
+    "warmSectionChunks": {
+      "purpose": "Prefetch every lazy section chunk once at idle (published only) so a later SPA navigation avoids the Suspense-skeleton height jump.",
+      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -47,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" loc="372" blast_radius="medium" current_hash="370eb8407202" review_status="verified">
+<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" loc="431" blast_radius="medium" current_hash="032c03365ca6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -59,14 +63,15 @@ Dispatch every known SECTION_TYPE to its React.lazy-loaded component wrapped in 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] UnknownSectionFallback (line 45) — renders italic error text for unrecognized section types [verified]
-- [fn] SectionFallback (line 53) — Suspense skeleton (animate-pulse) shown while lazy chunk loads [verified]
-- [fn] getContent (line 59) — safely extracts section.content as Record<string,unknown> [verified]
-- [fn] str (line 63) — type-narrowing helper: unknown -> string|undefined [verified]
-- [fn] num (line 67) — type-narrowing helper: unknown -> number|undefined [verified]
-- [fn] bool (line 71) — type-narrowing helper: unknown -> boolean|undefined [verified]
-- [fn] arr (line 75) — type-narrowing helper: unknown -> unknown[]|undefined [verified]
-- [fn] SectionRenderer (line 83, exported) — exported named component; the sole section dispatch hub — all SECTION_TYPE cases must have a case here [verified]
+- [fn] warmSectionChunks (line 66) — Prefetch every lazy section chunk once at idle (published only) so a later SPA navigation avoids the Suspense-skeleton height jump. [verified]
+- [fn] UnknownSectionFallback (line 97) — renders italic error text for unrecognized section types [verified]
+- [fn] SectionFallback (line 105) — Suspense skeleton (animate-pulse) shown while lazy chunk loads [verified]
+- [fn] getContent (line 111) — safely extracts section.content as Record<string,unknown> [verified]
+- [fn] str (line 115) — type-narrowing helper: unknown -> string|undefined [verified]
+- [fn] num (line 119) — type-narrowing helper: unknown -> number|undefined [verified]
+- [fn] bool (line 123) — type-narrowing helper: unknown -> boolean|undefined [verified]
+- [fn] arr (line 127) — type-narrowing helper: unknown -> unknown[]|undefined [verified]
+- [fn] SectionRenderer (line 135, exported) — exported named component; the sole section dispatch hub — all SECTION_TYPE cases must have a case here [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -130,6 +135,8 @@ Dispatch every known SECTION_TYPE to its React.lazy-loaded component wrapped in 
 - Helper functions `str/num/bool/arr` are pure type-narrowing utilities; they never throw.
 - Pricing "Most Popular" and period labels auto-translate inside PricingSection via `t()` + `PublicLanguageContext` — no translation logic lives here.
 - ScriptSection and ShortcodeSection execute live scripts; shadow DOM isolates styles only.
+- The lazy imports are declared in a single `loadSection` map (the source of truth); the `lazy(...)` components AND `warmSectionChunks()` both derive from it — keep them in sync (adding a section = one entry in the map + its `const X = lazy(loadSection.X)`).
+- `warmSectionChunks()` prefetches every section chunk once at idle (requestIdleCallback, published only via `!isPreview`) so a later client-side (SPA) navigation renders its sections without the Suspense skeleton → full-height jump. Best-effort: import failures are swallowed; Vite dedupes already-loaded chunks.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

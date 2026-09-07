@@ -531,6 +531,20 @@ describe("rpcResponseToAppPage", () => {
     expect(page.meta_pixel_id).toBe("123456789");
   });
 
+  it("reads Google tags (GA4 + Ads) fields from the settings jsonb", () => {
+    const base = makeRpcFullPage();
+    const inner = (base.settings as { settings: Record<string, unknown> }).settings;
+    inner["google_tags_enabled"] = true;
+    inner["ga4_measurement_id"] = "G-ABC123";
+    inner["google_ads_id"] = "AW-987654";
+    inner["google_ads_conversion_label"] = "abcDEF";
+    const page = rpcResponseToAppPage(base);
+    expect(page.google_tags_enabled).toBe(true);
+    expect(page.ga4_measurement_id).toBe("G-ABC123");
+    expect(page.google_ads_id).toBe("AW-987654");
+    expect(page.google_ads_conversion_label).toBe("abcDEF");
+  });
+
   it("handles empty sections array", () => {
     const rpc = makeRpcFullPage([]);
     const page = rpcResponseToAppPage(rpc);
@@ -632,6 +646,22 @@ describe("appPageToDbWrites", () => {
     const inner = settings["settings"] as Record<string, unknown>;
     expect(inner["meta_pixel_enabled"]).toBe(true);
     expect(inner["meta_pixel_id"]).toBe("123456789");
+  });
+
+  it("packs Google tags (GA4 + Ads) fields into settings.settings jsonb", () => {
+    const appPage = {
+      ...makeAppPage(),
+      google_tags_enabled: true,
+      ga4_measurement_id: "G-ABC123",
+      google_ads_id: "AW-987654",
+      google_ads_conversion_label: "abcDEF",
+    };
+    const { settings } = appPageToDbWrites(appPage);
+    const inner = settings["settings"] as Record<string, unknown>;
+    expect(inner["google_tags_enabled"]).toBe(true);
+    expect(inner["ga4_measurement_id"]).toBe("G-ABC123");
+    expect(inner["google_ads_id"]).toBe("AW-987654");
+    expect(inner["google_ads_conversion_label"]).toBe("abcDEF");
   });
 
   it("maps sections through appSectionToDb", () => {

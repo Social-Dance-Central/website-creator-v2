@@ -6,7 +6,7 @@
   "path": "src/components/ui/checkbox.tsx",
   "purpose": "Wrap base-ui Checkbox.Root with project styling (checked/focus/invalid/disabled states) and a CheckIcon indicator; exposes Checkbox as the single export.",
   "confidence": "verified",
-  "reviewed_hash": "ffab01da29fc",
+  "reviewed_hash": "57ff948d17d2",
   "symbols": {
     "Checkbox": {
       "purpose": "styled wrapper around CheckboxPrimitive.Root + Indicator; used only in FormSection",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/checkbox.tsx" language="tsx" loc="28" blast_radius="medium" current_hash="ffab01da29fc" review_status="verified">
+<file_context path="src/components/ui/checkbox.tsx" language="tsx" loc="28" blast_radius="medium" current_hash="57ff948d17d2" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/GallerySection.tsx",
   "purpose": "Render a basic responsive image grid with keyboard-navigable lightbox portaled into the preview iframe document.",
   "confidence": "verified",
-  "reviewed_hash": "fd0be7ee17db",
+  "reviewed_hash": "3c5db9cb8621",
   "symbols": {
     "GallerySection": {
       "purpose": "Public section renderer; consumes content.images and cardColumns; adapts column count when inside a card-grid.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/GallerySection.tsx" language="tsx" loc="211" blast_radius="medium" current_hash="fd0be7ee17db" review_status="verified">
+<file_context path="src/components/public/sections/GallerySection.tsx" language="tsx" loc="222" blast_radius="medium" current_hash="3c5db9cb8621" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,22 +35,23 @@ Render a basic responsive image grid with keyboard-navigable lightbox portaled i
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] normalizeImages (line 16) — Coerces unknown[] to GalleryImage[], accepting string URLs or objects with url/altText/caption/width/height. [verified]
-- [fn] GallerySection (line 35, exported) — Public section renderer; consumes content.images and cardColumns; adapts column count when inside a card-grid. [verified]
+- [fn] normalizeImages (line 17) — Coerces unknown[] to GalleryImage[], accepting string URLs or objects with url/altText/caption/width/height. [verified]
+- [fn] GallerySection (line 36, exported) — Public section renderer; consumes content.images and cardColumns; adapts column count when inside a card-grid. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/CdnPicture.tsx::CdnPicture (calls, medium)
 - -> src/components/public/PreviewDocumentContext.tsx::usePreviewDocument (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
+- -> src/hooks/public/use-progressive-list.ts::useProgressiveList (calls, medium)
 - -> src/lib/public/decode-entities.ts::decodeEntities (calls, medium)
-- -> src/lib/public/image-cdn.ts::cdnImage (calls, medium)
-- -> src/lib/public/image-cdn.ts::cdnImageSrcSet (calls, medium)
+- -> src/components/public/CdnPicture.tsx (imports, medium)
 - -> src/components/public/PreviewDocumentContext.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
+- -> src/hooks/public/use-progressive-list.ts (imports, medium)
 - -> src/lib/public/decode-entities.ts (imports, medium)
-- -> src/lib/public/image-cdn.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -72,7 +73,9 @@ Render a basic responsive image grid with keyboard-navigable lightbox portaled i
 <!-- SEMANTIC:BEGIN invariants -->
 Consumes content fields: `images` (GalleryImage[] or string[]), `cardColumns` (number|undefined). Grid is always aspect-square with object-contain. `cardColumns >= 4` collapses to single column at lg breakpoint. Lightbox portaled into `usePreviewDocument().body`; keyboard (Esc/←/→) and scroll-lock bound to preview iframe `defaultView`. No paired editor recorded in CODEMAP matrix.
 
-INVARIANT — grid vs lightbox image source: the grid `<img>` uses `cdnImage`/`cdnImageSrcSet` (`src/lib/public/image-cdn.ts`) to load a small Cloudflare-resized variant (fast page load), but the lightbox `<img>` MUST keep the original `currentImage.url` so enlarging + right-click "Save image as" yield the full-resolution original. Do not route the lightbox src (or the `preloadImage` hover-preload) through `cdnImage`. The grid `onError` falls back to the original URL, so images never break when CF Image Resizing is disabled. The grid `<img>` also sets `draggable={false}` + `onContextMenu` preventDefault to block casual right-click/drag saving of the small AVIF thumbnail — the lightbox `<img>` must stay unguarded so users can right-click → Save the full-resolution original.
+INVARIANT — grid vs lightbox image source: the grid `<img>` uses `cdnImage`/`cdnImageSrcSet` (`src/lib/public/image-cdn.ts`) to load a small Cloudflare-resized variant (fast page load), but the lightbox `<img>` MUST keep the original `currentImage.url` so enlarging + right-click "Save image as" yield the full-resolution original. Do not route the lightbox src (or the `preloadImage` hover-preload) through `cdnImage`. The grid `onError` uses the shared `handleImgVariantError(image.url)` (from `image-cdn.ts`), which — only when a precomputed variant 404s — swaps once to the Cloudflare runtime transform of the original (guarded by `data-fell-back`, no reload loop), so a missing/not-yet-generated variant never leaves a thumbnail blank. The happy path (variant present) never fires `onError`, so Cloudflare (billed) is a fallback only, never the default. Do NOT reintroduce a homegrown `onError` that swaps to the full-resolution `image.url`. The grid `<img>` also sets `draggable={false}` + `onContextMenu` preventDefault to block casual right-click/drag saving of the small AVIF thumbnail — the lightbox `<img>` must stay unguarded so users can right-click → Save the full-resolution original.
+
+INVARIANT — progressive windowing: the grid renders `normalizedImages.slice(0, visibleCount)` from `useProgressiveList` (a sentinel `<div>` reveals more on scroll) so 1000+ images don't all mount at once. The lightbox and all click/hover handlers index into the FULL `normalizedImages` array, NOT the sliced view — keep passing the true `index`. Thumbnails set `decoding="async"` and intrinsic `width`/`height` (when known) alongside `loading="lazy"`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -83,6 +86,7 @@ INVARIANT — grid vs lightbox image source: the grid `<img>` uses `cdnImage`/`c
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/sections/__tests__/EnhancedGallerySection.progressive.test.tsx
 - src/components/public/sections/__tests__/GallerySection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

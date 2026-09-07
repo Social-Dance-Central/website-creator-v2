@@ -6,7 +6,7 @@
   "path": "src/pages/SectionPage.tsx",
   "purpose": "Render a sub-page rooted at a single section (by page_slug), composing child sections, nav, CTAs, footer, and i18n.",
   "confidence": "verified",
-  "reviewed_hash": "a4258cef990b",
+  "reviewed_hash": "207f29d93181",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "title alignment helper",
@@ -29,7 +29,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/SectionPage.tsx" language="tsx" loc="545" blast_radius="medium" current_hash="a4258cef990b" review_status="verified">
+<file_context path="src/pages/SectionPage.tsx" language="tsx" loc="575" blast_radius="medium" current_hash="207f29d93181" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -44,8 +44,8 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getAlignmentClasses (line 37) — title alignment helper [verified]
-- [fn] SectionPage (line 55) — default export section sub-page renderer [verified]
+- [fn] getAlignmentClasses (line 39) — title alignment helper [verified]
+- [fn] SectionPage (line 57) — default export section sub-page renderer [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -63,6 +63,7 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 - -> src/components/public/PublicLanguageContext.tsx (calls, medium)
 - -> src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
 - -> src/components/public/SectionWrapper.tsx::SectionWrapper (calls, medium)
+- -> src/components/public/SiteBaseUrlContext.tsx (calls, medium)
 - -> src/components/shared/LoadingScreen.tsx::LoadingScreen (calls, medium)
 - -> src/components/shared/SafeHtml.tsx::SafeHtml (calls, medium)
 - -> src/hooks/public/use-cta-handlers.ts::useCTAHandlers (calls, medium)
@@ -78,6 +79,9 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 - -> src/lib/public/rich-text.ts::richTextHtml (calls, medium)
 - -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
+- -> src/lib/public/subpage-head.ts::isAdvancedSeoEnabled (calls, medium)
+- -> src/lib/public/subpage-head.ts::resolveSubPageCanonical (calls, medium)
+- -> src/lib/public/subpage-head.ts::subPageHeadFields (calls, medium)
 - -> src/lib/section-layout-matrix.ts::getCardGridColumns (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/lib/supabase/queries.ts::fetchPage (calls, medium)
@@ -87,11 +91,7 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 - -> src/components/public/CardGridRow.tsx (imports, medium)
 - -> src/components/public/CookieBanner.tsx (imports, medium)
 - -> src/components/public/CookieConsent.tsx (imports, medium)
-- -> src/components/public/FloatingCTA.tsx (imports, medium)
-- -> src/components/public/FooterSection.tsx (imports, medium)
-- -> src/components/public/navigation/language-switcher-slots.tsx (imports, medium)
-- -> src/components/public/navigation/NavigationHeader.tsx (imports, medium)
-- …and 25 more — query the graph parts for the full list
+- …and 31 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -106,6 +106,7 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
+- shares_data_with -> src/components/public/SiteBaseUrlContext.tsx (medium)
 - shares_data_with -> src/lib/supabase/client.ts (high)
 <!-- AUTO:END shared_state -->
 </shared_state>

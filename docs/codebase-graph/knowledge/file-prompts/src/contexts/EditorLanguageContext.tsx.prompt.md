@@ -6,7 +6,7 @@
   "path": "src/contexts/EditorLanguageContext.tsx",
   "purpose": "Provide editor-side translation state and pure page-mutation helpers for reading and writing per-language content.",
   "confidence": "verified",
-  "reviewed_hash": "c87d704102b1",
+  "reviewed_hash": "2200880fa4ff",
   "symbols": {
     "EditorLanguageProvider": {
       "purpose": "Context provider holding current editor language and memoised mutation callbacks; no localStorage persistence.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/contexts/EditorLanguageContext.tsx" language="tsx" loc="276" blast_radius="high" current_hash="c87d704102b1" review_status="verified">
+<file_context path="src/contexts/EditorLanguageContext.tsx" language="tsx" loc="276" blast_radius="high" current_hash="2200880fa4ff" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -58,6 +58,7 @@ Provide editor-side translation state and pure page-mutation helpers for reading
 - <- src/components/editor/panels/FooterInfoEditor.tsx::FooterInfoEditor (calls, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx::LanguageEditor (calls, medium)
 - <- src/components/editor/panels/LanguageSelectorInline.tsx::LanguageSelectorInline (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
 - <- src/components/editor/panels/seo/SEOScorePanel.tsx::SEOScorePanel (calls, medium)
 - <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
@@ -69,6 +70,7 @@ Provide editor-side translation state and pure page-mutation helpers for reading
 - <- src/components/editor/panels/FooterInfoEditor.tsx (imports, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx (imports, medium)
 - <- src/components/editor/panels/LanguageSelectorInline.tsx (imports, medium)
+- <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 - <- src/components/editor/panels/seo/SEOScorePanel.tsx (imports, medium)
 - <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
@@ -86,6 +88,7 @@ Provide editor-side translation state and pure page-mutation helpers for reading
 - shares_data_with <- src/components/editor/panels/FooterInfoEditor.tsx (medium)
 - shares_data_with <- src/components/editor/panels/LanguageEditor.tsx (medium)
 - shares_data_with <- src/components/editor/panels/LanguageSelectorInline.tsx (medium)
+- shares_data_with <- src/components/editor/panels/PagesPanel.tsx (medium)
 - shares_data_with <- src/components/editor/panels/SEOPanel.tsx (medium)
 - shares_data_with <- src/components/editor/panels/SectionsPanel.tsx (medium)
 - shares_data_with <- src/components/editor/panels/seo/SEOScorePanel.tsx (medium)

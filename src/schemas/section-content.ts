@@ -282,6 +282,11 @@ export const emptyContentSchema = z.object({});
  * its pre-existing content, and future page-node fields round-trip without a schema bump.
  */
 export const metadataContentSchema = z.object({
+  /** Master opt-in for per-page ("Advanced") SEO. When falsy the sub-page ignores
+   *  its own seo_title / seo_description / noindex and falls back to the site-wide
+   *  ("main") SEO. Legacy pages (flag absent) are treated as enabled when any
+   *  override is already set — see isAdvancedSeoEnabled in lib/public/subpage-head. */
+  advanced_seo: z.boolean().optional(),
   seo_title: z.string().optional(),
   seo_description: z.string().optional(),
   seo_image: z.string().optional(),
@@ -290,6 +295,15 @@ export const metadataContentSchema = z.object({
   hide_nav: z.boolean().optional(),
   /** When true, the page hides the footer (campaign landings). */
   hide_footer: z.boolean().optional(),
+  /** When true, this sub-page emits <meta name="robots" content="noindex"> (only on
+   *  its own route) and is dropped from sitemap.xml (campaign/ads landings). */
+  noindex: z.boolean().optional(),
+  /** Per-page canonical override. When set (and Advanced SEO is on), this exact
+   *  absolute URL is emitted verbatim as the page's <link rel="canonical"> / og:url,
+   *  bypassing the site-wide `canonical_url` base + slug derivation. Used to keep one
+   *  page canonical to a specific URL (e.g. a cross-domain duplicate). Blank falls back
+   *  to the derived canonical — see resolveSubPageCanonical in lib/public/subpage-head. */
+  canonical_url: z.string().optional(),
 }).passthrough();
 
 export const unknownContentSchema = z.record(z.unknown());

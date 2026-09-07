@@ -194,7 +194,7 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
     extensions: [
       StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
-      Link.configure({ openOnClick: false, HTMLAttributes: { class: "text-primary underline" } }),
+      Link.configure({ openOnClick: false, HTMLAttributes: { class: "text-chrome-accent underline" } }),
       Underline,
       TextStyle,
       Color,
@@ -299,9 +299,11 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
 
     setUploading(true);
     try {
-      const { uploadImage } = await import("@/lib/media-upload");
+      const { uploadImage, enqueueImageVariants } = await import("@/lib/media-upload");
       const result = await uploadImage(file, pageId ?? "shared");
       editor.chain().focus().setImage({ src: result.url }).run();
+      // Fire-and-forget: precompute resized variants for the new upload.
+      void enqueueImageVariants([result.url]);
       toast.success("Image uploaded");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed to upload image");

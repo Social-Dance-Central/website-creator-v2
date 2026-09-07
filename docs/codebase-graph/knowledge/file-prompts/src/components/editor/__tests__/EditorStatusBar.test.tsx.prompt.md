@@ -6,7 +6,7 @@
   "path": "src/components/editor/__tests__/EditorStatusBar.test.tsx",
   "purpose": "Verify EditorStatusBar renders all save-status text variants, dot colors, and keyboard shortcut labels.",
   "confidence": "verified",
-  "reviewed_hash": "c7115ce58d34",
+  "reviewed_hash": "14b0a4fdc6d2",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/__tests__/EditorStatusBar.test.tsx" language="tsx" loc="89" blast_radius="low" current_hash="c7115ce58d34" review_status="verified" template="light">
+<file_context path="src/components/editor/__tests__/EditorStatusBar.test.tsx" language="tsx" loc="89" blast_radius="low" current_hash="14b0a4fdc6d2" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

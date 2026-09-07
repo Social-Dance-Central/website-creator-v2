@@ -1,0 +1,138 @@
+import { describe, it, expect } from "vitest";
+import { buildRouteHead } from "@/lib/public/route-head";
+import type { BlogPost, Page, Section } from "@/types";
+
+function basePage(overrides: Partial<Page> = {}): Page {
+  return {
+    id: "page-1",
+    owner_id: "owner-1",
+    title: "Home Title",
+    seo_description: "Home description",
+    canonical_url: "https://example.com",
+    ...overrides,
+  } as Page;
+}
+
+function post(overrides: Partial<BlogPost> = {}): BlogPost {
+  return {
+    id: "b1",
+    page_id: "page-1",
+    slug: "hello-world",
+    title: "Hello World",
+    content: "body",
+    featured_image: null,
+    excerpt: "An excerpt",
+    author: "Jane",
+    published: true,
+    published_at: "2026-01-01",
+    created_at: "2026-01-01",
+    updated_at: "2026-01-02",
+    ...overrides,
+  } as BlogPost;
+}
+
+describe("buildRouteHead — home (/)", () => {
+  it("uses the page title + description and canonical base/", () => {
+    const model = buildRouteHead("/", basePage(), []);
+    expect(model.title).toBe("Home Title");
+    expect(model.description).toBe("Home description");
+    expect(model.canonicalUrl).toBe("https://example.com/");
+    expect(model.robotsIndex).toBe(true);
+    expect(model.lang).toBe("en");
+    expect(model.schemas.some((s) => s["@type"] === "WebSite")).toBe(true);
+  });
+
+  it("falls back to 'Website' and leaves canonical undefined without a base", () => {
+    const model = buildRouteHead("/", basePage({ title: "", canonical_url: "" }), []);
+    expect(model.title).toBe("Website");
+    expect(model.canonicalUrl).toBeUndefined();
+  });
+
+  it("repairs a malformed canonical_url via the shared normalizer", () => {
+    const model = buildRouteHead("/", basePage({ canonical_url: "https:/example.com" }), []);
+    expect(model.canonicalUrl).toBe("https://example.com/");
+  });
+});
+
+describe("buildRouteHead — section (/<slug>)", () => {
+  const sections = [
+    {
+      id: "s1",
+      type: "about",
+      show: true,
+      page_slug: "classes",
+      navigation_mode: "page",
+      label: "Classes",
+      description: "Our classes",
+    },
+  ] as unknown as Section[];
+
+  it("derives the sub-page title/description and canonical base/slug", () => {
+    const model = buildRouteHead("/classes", basePage({ sections }), []);
+    expect(model.title).toBe("Classes | Home Title");
+    expect(model.description).toBe("Our classes");
+    expect(model.canonicalUrl).toBe("https://example.com/classes");
+    expect(model.robotsIndex).toBe(true);
+  });
+
+  it("honors a per-page noindex when Advanced SEO is enabled on the metadata section", () => {
+    const metaSections = [
+      {
+        id: "m1",
+        type: "metadata",
+        show: true,
+        page_slug: "ads",
+        navigation_mode: "page",
+        label: "Ads Landing",
+        content: { advanced_seo: true, seo_title: "Ads", noindex: true },
+      },
+    ] as unknown as Section[];
+    const model = buildRouteHead("/ads", basePage({ sections: metaSections }), []);
+    expect(model.title).toBe("Ads");
+    expect(model.robotsIndex).toBe(false);
+  });
+});
+
+describe("buildRouteHead — blog index (/blog)", () => {
+  it("builds a Blog title/description and canonical base/blog", () => {
+    const model = buildRouteHead("/blog", basePage(), [post()]);
+    expect(model.title).toBe("Blog - Home Title");
+    expect(model.description).toBe("Home description");
+    expect(model.canonicalUrl).toBe("https://example.com/blog");
+  });
+});
+
+describe("buildRouteHead — blog post (/blog/<slug>)", () => {
+  it("builds the post title/canonical and a BlogPosting schema", () => {
+    const model = buildRouteHead("/blog/hello-world", basePage(), [post()]);
+    expect(model.title).toBe("Hello World | Home Title");
+    expect(model.description).toBe("An excerpt");
+    expect(model.canonicalUrl).toBe("https://example.com/blog/hello-world");
+    expect(model.blogPostSchema).toMatchObject({
+      "@type": "BlogPosting",
+      headline: "Hello World",
+      url: "https://example.com/blog/hello-world",
+    });
+  });
+
+  it("leaves fields undefined when the slug matches no published post", () => {
+    const model = buildRouteHead("/blog/missing", basePage(), [post()]);
+    expect(model.title).toBeUndefined();
+    expect(model.canonicalUrl).toBeUndefined();
+    expect(model.blogPostSchema).toBeUndefined();
+  });
+});
+
+describe("buildRouteHead — languages", () => {
+  it("derives enabledLanguages/defaultLanguage and prerenders the default language", () => {
+    const model = buildRouteHead(
+      "/",
+      basePage({ default_language: "es", enabled_languages: ["es", "en"] }),
+      [],
+    );
+    expect(model.defaultLanguage).toBe("es");
+    expect(model.currentLanguage).toBe("es");
+    expect(model.lang).toBe("es");
+    expect(model.enabledLanguages).toEqual(["es", "en"]);
+  });
+});

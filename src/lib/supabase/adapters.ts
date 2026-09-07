@@ -181,6 +181,7 @@ export function appPageToDbWrites(appPage: Page): PageDbWrites {
     "font_heading", "font_body",
     "animation_style", "animation_speed", "cta_animation_type",
     "floating_cta_animation_type", "bottom_cta_animation_type", "section_animation_type",
+    "page_transition",
     "card_border_radius", "card_shadow_intensity", "card_glow_enabled", "card_effect_style",
     "gradient_direction", "button_style", "button_animation_type", "button_animation_default",
     "button_gradient_start", "button_gradient_end",
@@ -204,6 +205,7 @@ export function appPageToDbWrites(appPage: Page): PageDbWrites {
     "robots_index", "cookie_consent_enabled", "cookie_banner_text", "privacy_policy_url",
     "posthog_enabled", "posthog_api_key", "posthog_api_host", "posthog_consent_mode",
     "meta_pixel_enabled", "meta_pixel_id",
+    "google_tags_enabled", "ga4_measurement_id", "google_ads_id", "google_ads_conversion_label",
     "focus_keyword", "canonical_url", "robots_follow",
     "og_title", "og_description", "og_image_alt", "twitter_card_type",
   ] as const;

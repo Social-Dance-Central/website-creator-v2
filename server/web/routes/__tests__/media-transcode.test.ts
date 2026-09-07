@@ -40,24 +40,16 @@ vi.mock("../../../shared/r2-media.js", () => ({
   mediaKeyFromPublicUrl: vi.fn(),
 }));
 
-// pg-boss mock — must be a class because the route does `new PgBoss()`
-const { pgBossSendMock, pgBossStartMock, pgBossStopMock, pgBossCreateQueueMock } =
-  vi.hoisted(() => ({
-    pgBossSendMock: vi.fn().mockResolvedValue(undefined),
-    pgBossStartMock: vi.fn().mockResolvedValue(undefined),
-    pgBossStopMock: vi.fn().mockResolvedValue(undefined),
-    pgBossCreateQueueMock: vi.fn().mockResolvedValue(undefined),
-  }));
+// The route enqueues via the shared web job-queue service; mock it so we can
+// assert the enqueue call. isQueueConfigured mirrors the real DATABASE_URL gate.
+const { enqueueMock } = vi.hoisted(() => ({
+  enqueueMock: vi.fn().mockResolvedValue(undefined),
+}));
 
-vi.mock("pg-boss", () => {
-  class PgBossMock {
-    start = pgBossStartMock;
-    stop = pgBossStopMock;
-    createQueue = pgBossCreateQueueMock;
-    send = pgBossSendMock;
-  }
-  return { default: PgBossMock };
-});
+vi.mock("../../services/job-queue.js", () => ({
+  enqueue: enqueueMock,
+  isQueueConfigured: () => !!process.env.DATABASE_URL,
+}));
 
 import express from "express";
 import request from "supertest";
@@ -133,7 +125,7 @@ describe("POST /transcode-video: DATABASE_URL missing", () => {
 });
 
 describe("POST /transcode-video: successful enqueue", () => {
-  it("200s with enqueued:true when pg-boss sends successfully", async () => {
+  it("200s with enqueued:true when the job enqueues successfully", async () => {
     vi.mocked(isR2MediaConfigured).mockReturnValue(true);
     vi.mocked(mediaKeyFromPublicUrl).mockReturnValue("pages/pg-1/vid.mp4");
     process.env.DATABASE_URL = "postgres://localhost/test";
@@ -145,23 +137,20 @@ describe("POST /transcode-video: successful enqueue", () => {
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ enqueued: true });
 
-    expect(pgBossStartMock).toHaveBeenCalledOnce();
-    expect(pgBossCreateQueueMock).toHaveBeenCalledWith("transcode-video");
-    expect(pgBossSendMock).toHaveBeenCalledWith(
+    expect(enqueueMock).toHaveBeenCalledWith(
       "transcode-video",
       { key: "pages/pg-1/vid.mp4" },
       expect.objectContaining({ retryLimit: 3, retryDelay: 60 }),
     );
-    expect(pgBossStopMock).toHaveBeenCalledOnce();
   });
 });
 
-describe("POST /transcode-video: pg-boss throws", () => {
-  it("500s when pg-boss start throws", async () => {
+describe("POST /transcode-video: enqueue throws", () => {
+  it("500s when the enqueue fails", async () => {
     vi.mocked(isR2MediaConfigured).mockReturnValue(true);
     vi.mocked(mediaKeyFromPublicUrl).mockReturnValue("pages/pg-1/vid.mp4");
     process.env.DATABASE_URL = "postgres://localhost/test";
-    pgBossStartMock.mockRejectedValueOnce(new Error("DB connection refused"));
+    enqueueMock.mockRejectedValueOnce(new Error("DB connection refused"));
 
     const res = await request(makeApp())
       .post("/api/v1/transcode-video")

@@ -265,7 +265,7 @@ export function EditorLanguageProvider({
   );
 }
 
-// eslint-disable-next-line react-refresh/only-export-components
+ 
 export function useEditorLanguage(): EditorLanguageContextType {
   const context = useContext(EditorLanguageContext);
   if (!context) {

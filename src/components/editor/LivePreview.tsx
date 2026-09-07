@@ -137,7 +137,7 @@ export function LivePreview({
 
   return (
     <div
-      className={`flex-1 bg-muted flex flex-col h-full min-h-0 overflow-hidden ${isFullScreen ? "h-screen" : ""}`}
+      className={`flex-1 bg-chrome-bg flex flex-col h-full min-h-0 overflow-hidden ${isFullScreen ? "h-screen" : ""}`}
     >
       <div
         className={`relative flex-1 min-h-0 flex ${isFullScreen ? "h-full" : "h-0 p-3 sm:p-4"}`}
@@ -153,7 +153,7 @@ export function LivePreview({
               <Button
                 size="icon"
                 variant="ghost"
-                className="h-7 w-7 shrink-0 rounded-full text-primary hover:bg-primary/10"
+                className="h-7 w-7 shrink-0 rounded-full text-chrome-ink-2 hover:bg-chrome-surface-3 hover:text-chrome-ink"
                 title={previewSizeLabel}
                 aria-label={previewSizeLabel}
                 onClick={() => { setPreviewSize(NEXT_SIZE[previewSize]); }}

@@ -59,7 +59,7 @@ function postToForm(post: BlogPost): FormData {
     author: post.author,
     featured_image: post.featured_image ?? "",
     featured_image_alt: post.featured_image_alt ?? "",
-    tags: post.tags.join(", "),
+    tags: (post.tags ?? []).join(", "),
     published: post.published,
     seo_title: post.seo_title ?? "",
     seo_description: post.seo_description ?? "",

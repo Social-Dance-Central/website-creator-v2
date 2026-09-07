@@ -31,13 +31,11 @@ vi.mock("../../middleware/rate-limit.js", () => ({
   globalLimiter: (_req: any, _res: any, next: any) => next(),
 }));
 
-vi.mock("pg-boss", () => ({
-  default: class {
-    start = vi.fn();
-    createQueue = vi.fn();
-    send = sendSpy;
-    stop = vi.fn();
-  },
+// The route enqueues via the shared web job-queue service; mock it so `sendSpy`
+// captures the enqueue call. isQueueConfigured mirrors the real DATABASE_URL gate.
+vi.mock("../../services/job-queue.js", () => ({
+  enqueue: sendSpy,
+  isQueueConfigured: () => !!process.env.DATABASE_URL,
 }));
 
 import express from "express";

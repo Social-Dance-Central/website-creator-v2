@@ -46,6 +46,9 @@ export function hexToHSLValues(hex: string): string {
 }
 
 export function isHexColor(color: string): boolean {
+  // Bounded, unambiguous pattern (3 or 6 fixed hex chars) — no nested quantifier,
+  // so it is linear-time; the detect-unsafe-regex heuristic is a false positive.
+  // eslint-disable-next-line security/detect-unsafe-regex -- fixed-length alternation, not ReDoS-prone
   return /^#?[0-9A-Fa-f]{3}([0-9A-Fa-f]{3})?$/.test(color);
 }
 

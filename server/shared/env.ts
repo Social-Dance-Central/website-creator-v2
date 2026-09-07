@@ -28,6 +28,10 @@ export const workerEnvSchema = baseEnvSchema.extend({
   R2_ACCESS_KEY: z.string().optional(),
   R2_SECRET_KEY: z.string().optional(),
   R2_EXPORTS_BUCKET: z.string().default("sdc-exports"),
+  // Local-only: when set, the generated site and the "GitHub push" are written to
+  // this directory instead of Cloudflare R2 / the GitHub API (a filesystem mock of
+  // both sinks, for end-to-end local testing). See docs/LOCAL_DEVELOPMENT.md.
+  EXPORT_LOCAL_DIR: z.string().optional(),
 });
 
 export type WorkerEnv = z.infer<typeof workerEnvSchema>;

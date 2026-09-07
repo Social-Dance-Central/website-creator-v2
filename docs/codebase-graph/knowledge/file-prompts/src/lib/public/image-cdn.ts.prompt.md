@@ -4,20 +4,24 @@
 ```json
 {
   "path": "src/lib/public/image-cdn.ts",
-  "purpose": "Build Cloudflare Image Resizing (/cdn-cgi/image) URLs for gallery display thumbnails, transforming only media-CDN URLs and gated behind VITE_ENABLE_CF_IMAGE_RESIZE.",
+  "purpose": "Build responsive src/srcSet for media-CDN images. Default path serves PRECOMPUTED WebP variants (@shared/image-variants, generated at upload); Cloudflare /cdn-cgi/image is the fallback (precomputed disabled, or onError). Only media-CDN URLs are transformed.",
   "confidence": "verified",
-  "reviewed_hash": "c2c380dc5cd0",
+  "reviewed_hash": "edd7792cebc9",
   "symbols": {
+    "cdnFallbackUrl": {
+      "purpose": "The Cloudflare /cdn-cgi/image URL for a width ALWAYS (ignoring the precomputed gate); used by handleImgVariantError to recover a missing variant.",
+      "confidence": "verified"
+    },
     "cdnImage": {
-      "purpose": "Returns a Cloudflare-resized URL for a media-CDN image, or the original URL unchanged for any other host (or when resizing is disabled).",
+      "purpose": "Resized display URL: prefers the nearest precomputed variant (ladder-snapped); the `nearLossless` profile builds a `.nl.webp` logo variant snapped to NEAR_LOSSLESS_WIDTHS. Falls back to a Cloudflare transform when precomputed is disabled. Non-media/non-raster unchanged.",
       "confidence": "verified"
     },
     "cdnImageSrcSet": {
-      "purpose": "Builds a comma-separated srcSet of resized variants at the given widths; returns '' for non-media URLs or when disabled.",
+      "purpose": "srcSet of precomputed variants (widths snapped to the ladder + deduped), or Cloudflare transforms when precomputed is disabled; '' for non-media URLs or when both paths disabled.",
       "confidence": "verified"
     },
-    "isEnabled": {
-      "purpose": "Enabled by default; false only when VITE_ENABLE_CF_IMAGE_RESIZE === 'false' (kill switch).",
+    "handleImgVariantError": {
+      "purpose": "React onError factory: on first error swap img.src to cdnFallbackUrl(original) and clear srcset, guarded by data-fell-back so it fires once (SSR-safe).",
       "confidence": "verified"
     },
     "isMediaCdnUrl": {
@@ -35,11 +39,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/image-cdn.ts" language="ts" loc="70" blast_radius="medium" current_hash="c2c380dc5cd0" review_status="verified">
+<file_context path="src/lib/public/image-cdn.ts" language="ts" loc="252" blast_radius="medium" current_hash="edd7792cebc9" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Build Cloudflare Image Resizing (/cdn-cgi/image) URLs for gallery display thumbnails, transforming only media-CDN URLs and gated behind VITE_ENABLE_CF_IMAGE_RESIZE.
+Build responsive src/srcSet for media-CDN images. Default path serves PRECOMPUTED WebP variants (@shared/image-variants, generated at upload); Cloudflare /cdn-cgi/image is the fallback (precomputed disabled, or onError). Only media-CDN URLs are transformed.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -47,27 +51,42 @@ Build Cloudflare Image Resizing (/cdn-cgi/image) URLs for gallery display thumbn
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] mediaCdnOrigin (line 19) — Resolves the media CDN origin from VITE_MEDIA_CDN_ORIGIN, defaulting to https://media.socialdancecentral.com. [verified]
-- [fn] isEnabled (line 24) — Enabled by default; false only when VITE_ENABLE_CF_IMAGE_RESIZE === 'false' (kill switch). [verified]
-- [fn] isMediaCdnUrl (line 30) — True when url is an absolute URL whose origin is the media CDN (else false for relative/blob/data/malformed). [verified]
-- [fn] cdnImage (line 48, exported) — Returns a Cloudflare-resized URL for a media-CDN image, or the original URL unchanged for any other host (or when resizing is disabled). [verified]
-- [fn] cdnImageSrcSet (line 62, exported) — Builds a comma-separated srcSet of resized variants at the given widths; returns '' for non-media URLs or when disabled. [verified]
+- [fn] mediaCdnOrigin (line 35) — Resolves the media CDN origin from VITE_MEDIA_CDN_ORIGIN, defaulting to https://media.socialdancecentral.com. [verified]
+- [fn] isCfEnabled (line 41) — Cloudflare Image Resizing fallback path — enabled by default. [docstring]
+- [fn] isPrecomputedEnabled (line 47) — Precomputed-variant path — enabled by default. [docstring]
+- [fn] isMediaCdnUrl (line 53) — True when url is an absolute URL whose origin is the media CDN (else false for relative/blob/data/malformed). [verified]
+- [fn] nearestVariantWidth (line 67) — Snap a requested display width up to the nearest precomputed ladder rung (`VARIANT_WIDTHS`), so the derived variant key always exists. [docstring]
+- [fn] nearestNearLosslessWidth (line 79) — Snap a requested width up to the nearest near-lossless rung (logos only). [docstring]
+- [fn] cfTransformUrl (line 99) — Build a Cloudflare `/cdn-cgi/image` resized URL for a media-CDN image, or the original URL unchanged for any other host (or when the CF path is disabled). [docstring]
+- [fn] cdnImage (line 114, exported) — Resized display URL: prefers the nearest precomputed variant (ladder-snapped); the `nearLossless` profile builds a `.nl.webp` logo variant snapped to NEAR_LOSSLESS_WIDTHS. Falls back to a Cloudflare transform when precomputed is disabled. Non-media/non-raster unchanged. [verified]
+- [fn] cdnImageSrcSet (line 135, exported) — srcSet of precomputed variants (widths snapped to the ladder + deduped), or Cloudflare transforms when precomputed is disabled; '' for non-media URLs or when both paths disabled. [verified]
+- [fn] cdnPictureSources (line 188, exported) — Build {@link PictureSources} for a media-CDN raster image. [docstring]
+- [fn] cdnFallbackUrl (line 217, exported) — The Cloudflare /cdn-cgi/image URL for a width ALWAYS (ignoring the precomputed gate); used by handleImgVariantError to recover a missing variant. [verified]
+- [fn] cdnHeroUrl (line 230, exported) — URL for a HERO background image. [docstring]
+- [fn] handleImgVariantError (line 242, exported) — React onError factory: on first error swap img.src to cdnFallbackUrl(original) and clear srcset, guarded by data-fell-back so it fires once (SSR-safe). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> server/shared/image-variants.ts::isRasterUrl (calls, medium)
+- -> server/shared/image-variants.ts::variantSrcSet (calls, medium)
+- -> server/shared/image-variants.ts::variantUrlForUrl (calls, medium)
+- -> server/shared/image-variants.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/sections/EnhancedGallerySection.tsx::EnhancedGallerySection (calls, medium)
-- <- src/components/public/sections/GallerySection.tsx::GallerySection (calls, medium)
-- <- src/components/public/sections/EnhancedGallerySection.tsx (imports, medium)
-- <- src/components/public/sections/GallerySection.tsx (imports, medium)
+- <- src/components/public/CdnPicture.tsx::CdnPicture (calls, medium)
+- <- src/components/public/hero/HeroBackground.tsx::HeroBackground (calls, medium)
+- <- src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
+- <- src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
+- <- src/components/public/CdnPicture.tsx (imports, medium)
+- <- src/components/public/hero/HeroBackground.tsx (imports, medium)
+- <- src/components/public/hero/HeroSection.tsx (imports, medium)
+- <- src/components/public/navigation/NavigationHeader.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -79,7 +98,7 @@ Build Cloudflare Image Resizing (/cdn-cgi/image) URLs for gallery display thumbn
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Pure URL builder, no side effects, no deps. Only transforms URLs whose origin === the media CDN; everything else (Supabase, external, blob:/data:, relative /media/ export paths) passes through unchanged so it is safe to call on any gallery image URL. Enabled by default; `VITE_ENABLE_CF_IMAGE_RESIZE === "false"` is a kill switch — when set, callers get the original URL / empty srcSet (no-op). Cloudflare Transformations is live on the media zone. Uses the same-zone path form (`{origin}/cdn-cgi/image/<opts>{pathname}{search}`) to avoid double-encoding. Intended ONLY for display thumbnails — never wrap a lightbox/download URL, which must stay the full-resolution original.
+Pure builders, no window/document at module scope (SSR/hydration-safe) — the only DOM touch is inside `handleImgVariantError`'s returned event handler. Only transforms URLs whose origin === the media CDN; everything else (Supabase, external, blob:/data:, relative /media/ export paths) passes through unchanged. TWO independent gates: `VITE_ENABLE_PRECOMPUTED_VARIANTS === "false"` disables the precomputed-variant path (falls back to Cloudflare); `VITE_ENABLE_CF_IMAGE_RESIZE === "false"` disables the Cloudflare path (falls back to the original URL). Default path = precomputed WebP variants from `@shared/image-variants`; requested display widths are snapped UP to the nearest `VARIANT_WIDTHS` rung so the derived key always exists (the job only produces ladder widths). `cdnImage`'s `profile: "nearLossless"` (logos) instead snaps to `NEAR_LOSSLESS_WIDTHS` (200/400/800) and builds the `.nl.webp` key; the lossy default (photos/hero) is unchanged. `cdnImageSrcSet` stays lossy-only (photos). `cdnPictureSources` returns `{ avif?, webp?, imgSrc, sizes }` for a `<picture>` — precomputed AVIF + WebP variant srcSets (widths snapped/deduped onto the ladder) plus a nearest-WebP-variant `imgSrc`; for non-media/non-raster/precomputed-disabled or the `nearLossless` (logo) profile it omits both srcSets and returns just `imgSrc` (a `cdnImage` CF transform) so the caller renders a bare `<img>`. The `<CdnPicture>` component (src/components/public/CdnPicture.tsx) consumes it and keeps the single `onError={handleImgVariantError}` on the `<img>` (browsers fall through failing `<source>`s to it). The onError fallback (`cdnFallbackUrl`/`handleImgVariantError`) is Cloudflare and profile-agnostic, so it recovers both profiles. `cdnFallbackUrl` ignores the precomputed gate by design. Cloudflare path uses the same-zone form (`{origin}/cdn-cgi/image/<opts>{pathname}{search}`) to avoid double-encoding. Imports `@shared/image-variants`, which file-collector rewrites to `@/shared/...` + collects for exports — keep that module dependency-free. Intended for display images — never wrap a lightbox/download URL, which must stay the full-resolution original.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

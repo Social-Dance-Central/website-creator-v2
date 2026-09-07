@@ -26,10 +26,10 @@ const SHORTCUTS = [
 export function EditorStatusBar({ saveStatus, lastSavedAt }: EditorStatusBarProps) {
   const dotClass =
     saveStatus === "error"
-      ? "bg-destructive"
+      ? "bg-chrome-danger"
       : saveStatus === "clean"
-        ? "bg-green-500"
-        : "bg-amber-500";
+        ? "bg-chrome-success"
+        : "bg-chrome-warning";
 
   const statusText =
     saveStatus === "saving"
@@ -44,7 +44,8 @@ export function EditorStatusBar({ saveStatus, lastSavedAt }: EditorStatusBarProp
 
   return (
     <footer className="hidden lg:flex h-7 shrink-0 items-center justify-between border-t bg-card px-4 text-[11px] text-muted-foreground">
-      <div className="flex items-center gap-2">
+      {/* Single source of truth for save state — announced to assistive tech. */}
+      <div className="flex items-center gap-2" role="status" aria-live="polite">
         <span className={`h-2 w-2 rounded-full ${dotClass}`} />
         <span>{statusText}</span>
       </div>

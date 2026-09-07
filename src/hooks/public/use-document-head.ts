@@ -1,7 +1,16 @@
 import { useEffect } from "react";
 import { SDC_DEFAULTS } from "@/lib/public/branding-defaults";
+import { getOgLocale } from "@/lib/public/schema-org";
 
 interface DocumentHeadOptions {
+  /**
+   * When `false`, the hook performs no DOM mutation. Used by the shared
+   * preview/export renderer (`SectionPagePreview`): in the editor it renders via
+   * `createPortal` into an iframe, so effects run against the *parent* editor
+   * document — writing there would clobber the editor's own <head>. Disabled in
+   * preview, enabled on the published site. Defaults to enabled.
+   */
+  enabled?: boolean;
   title?: string;
   description?: string;
   favicon?: string;
@@ -24,6 +33,8 @@ interface DocumentHeadOptions {
 
 export const useDocumentHead = (options: DocumentHeadOptions) => {
   useEffect(() => {
+    if (options.enabled === false) return;
+
     if (options.title) {
       document.title = options.title;
     }
@@ -133,6 +144,7 @@ export const useDocumentHead = (options: DocumentHeadOptions) => {
     }
 
   }, [
+    options.enabled,
     options.title,
     options.description,
     options.favicon,
@@ -152,6 +164,8 @@ export const useDocumentHead = (options: DocumentHeadOptions) => {
   ]);
 
   useEffect(() => {
+    if (options.enabled === false) return;
+
     let fontsToLoad: string[] = [];
 
     if (options.fontHeading && options.fontHeading !== 'Outfit') {
@@ -164,8 +178,22 @@ export const useDocumentHead = (options: DocumentHeadOptions) => {
     fontsToLoad = Array.from(new Set(fontsToLoad));
 
     document.querySelector('link[data-dynamic-font="typography"]')?.remove();
+    document.querySelectorAll('link[data-dynamic-font="preconnect"]').forEach(el => { el.remove(); });
 
     if (fontsToLoad.length === 0) return;
+
+    // Warm the Google Fonts connections before requesting the stylesheet so the CSS +
+    // font files start downloading a beat earlier (mirrors the static-shell preconnect).
+    const preconnects: HTMLLinkElement[] = [];
+    for (const origin of ['https://fonts.googleapis.com', 'https://fonts.gstatic.com']) {
+      const pc = document.createElement('link');
+      pc.rel = 'preconnect';
+      pc.href = origin;
+      if (origin.includes('gstatic')) pc.crossOrigin = 'anonymous';
+      pc.setAttribute('data-dynamic-font', 'preconnect');
+      document.head.appendChild(pc);
+      preconnects.push(pc);
+    }
 
     const fontFamilies = fontsToLoad
       .map(font => {
@@ -182,8 +210,9 @@ export const useDocumentHead = (options: DocumentHeadOptions) => {
 
     return () => {
       document.querySelector('link[data-dynamic-font="typography"]')?.remove();
+      preconnects.forEach(pc => { pc.remove(); });
     };
-  }, [options.fontHeading, options.fontBody]);
+  }, [options.enabled, options.fontHeading, options.fontBody]);
 };
 
 function updateMetaTag(name: string, content: string, isProperty = false) {
@@ -205,30 +234,4 @@ function updateMetaTag(name: string, content: string, isProperty = false) {
     newMeta.content = content;
     document.head.appendChild(newMeta);
   }
-}
-
-function getOgLocale(langCode: string): string {
-  const localeMap: Record<string, string> = {
-    en: "en_US",
-    es: "es_ES",
-    pt: "pt_BR",
-    fr: "fr_FR",
-    de: "de_DE",
-    it: "it_IT",
-    nl: "nl_NL",
-    pl: "pl_PL",
-    ru: "ru_RU",
-    ja: "ja_JP",
-    ko: "ko_KR",
-    zh: "zh_CN",
-    ar: "ar_SA",
-    he: "he_IL",
-    tr: "tr_TR",
-    sv: "sv_SE",
-    no: "nb_NO",
-    da: "da_DK",
-    fi: "fi_FI",
-    el: "el_GR",
-  };
-  return localeMap[langCode] || `${langCode}_${langCode.toUpperCase()}`;
 }

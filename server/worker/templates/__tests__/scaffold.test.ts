@@ -22,12 +22,17 @@ import {
   RAILPACK_JSON,
   PACKAGE_JSON,
   MAIN_TSX,
+  ENTRY_SERVER_TSX,
+  PRERENDER_MJS,
   SITE_CONFIG,
   INDEX_PAGE,
   SECTION_PAGE,
   BLOG_PAGE,
   BLOG_POST_PAGE,
   NOT_FOUND_PAGE,
+  generateServerJs,
+  canonicalHostFromUrl,
+  generateLlmsTxt,
 } from "../scaffold.js";
 
 // ── generatePackageJson ───────────────────────────────────────────────────────
@@ -50,8 +55,19 @@ describe("generatePackageJson", () => {
     expect(pkg.name).toBe("exported-website");
     expect(pkg.private).toBe(true);
     expect(pkg.type).toBe("module");
-    expect(pkg.scripts.build).toBe("vite build");
+    // Three-stage static-prerender build: client bundle → SSR bundle → prerender.
+    expect(pkg.scripts.build).toBe(
+      "vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node prerender.mjs",
+    );
     expect(pkg.scripts.start).toBe("node server.js");
+  });
+
+  it("pins jsdom (prerender dependency) to an exact version", () => {
+    const pkg = JSON.parse(generatePackageJson()) as {
+      devDependencies: Record<string, string>;
+    };
+    // Exact (no caret) — exported repos install lockfile-less on Railway.
+    expect(pkg.devDependencies["jsdom"]).toBe("26.1.0");
   });
 
   it("always includes express in dependencies", () => {
@@ -119,6 +135,82 @@ describe("MAIN_TSX", () => {
     expect(MAIN_TSX).toContain("getElementById");
     expect(MAIN_TSX).toContain("root");
   });
+
+  it("hydrates the prerendered markup (not createRoot) and owns the client Router", () => {
+    expect(MAIN_TSX).toContain("hydrateRoot");
+    expect(MAIN_TSX).not.toContain("createRoot");
+    expect(MAIN_TSX).toContain("BrowserRouter");
+  });
+
+  it("recovers from a stale-chunk preload error via a guarded reload", () => {
+    expect(MAIN_TSX).toContain('addEventListener("vite:preloadError"');
+    expect(MAIN_TSX).toContain("recoverFromStaleChunk");
+    expect(MAIN_TSX).toContain("location.reload");
+    // Guarded so a persistently-unfetchable chunk can't loop.
+    expect(MAIN_TSX).toContain("PRELOAD_RELOAD_KEY");
+  });
+});
+
+describe("ENTRY_SERVER_TSX (prerender server entry)", () => {
+  it("renders App under a StaticRouter via react-dom/static prerender (awaits lazy/Suspense)", () => {
+    expect(ENTRY_SERVER_TSX).toContain("react-dom/static");
+    expect(ENTRY_SERVER_TSX).toContain("prerender");
+    expect(ENTRY_SERVER_TSX).toContain("StaticRouter");
+    // Must be async — prerender() resolves lazy/Suspense boundaries before returning.
+    expect(ENTRY_SERVER_TSX).toContain("export async function render");
+  });
+
+  it("enumerates home + child pages + published blog routes", () => {
+    expect(ENTRY_SERVER_TSX).toContain("export function getRoutes");
+    expect(ENTRY_SERVER_TSX).toContain("child_pages");
+    expect(ENTRY_SERVER_TSX).toContain("/blog");
+    expect(ENTRY_SERVER_TSX).toContain("published");
+  });
+
+  it("imports the shared per-route head builders and returns { html, head, lang }", () => {
+    expect(ENTRY_SERVER_TSX).toContain('from "@/lib/public/route-head"');
+    expect(ENTRY_SERVER_TSX).toContain('from "@/lib/public/head-serialize"');
+    expect(ENTRY_SERVER_TSX).toContain("buildRouteHead(url, pageData");
+    expect(ENTRY_SERVER_TSX).toContain("serializeHead(model)");
+    expect(ENTRY_SERVER_TSX).toContain("return { html, head, lang: model.lang };");
+  });
+});
+
+describe("PRERENDER_MJS (build-time prerender script)", () => {
+  it("installs jsdom globals before importing the SSR bundle", () => {
+    const jsdomIdx = PRERENDER_MJS.indexOf("globalThis.window");
+    const importIdx = PRERENDER_MJS.indexOf('import("./dist-ssr/entry-server.js")');
+    expect(jsdomIdx).toBeGreaterThan(-1);
+    expect(importIdx).toBeGreaterThan(-1);
+    // Globals MUST be set before the dynamic import (DOMPurify captures window at load).
+    expect(jsdomIdx).toBeLessThan(importIdx);
+  });
+
+  it("injects rendered markup into the #root div", () => {
+    expect(PRERENDER_MJS).toContain('id="root"');
+    expect(PRERENDER_MJS).toContain("getRoutes");
+    expect(PRERENDER_MJS).toContain("index.html");
+  });
+
+  it("splices the per-route <head> into the ROUTE_HEAD marker region", () => {
+    expect(PRERENDER_MJS).toContain("ROUTE_HEAD:START");
+    expect(PRERENDER_MJS).toContain("ROUTE_HEAD:END");
+    // Destructures the new render() return and splices head via a function replacer.
+    expect(PRERENDER_MJS).toContain("const { html: appHtml, head, lang } = await render(route);");
+    expect(PRERENDER_MJS).toContain("HEAD_RE");
+  });
+
+  it("rewrites <html lang> per route from the render() lang", () => {
+    expect(PRERENDER_MJS).toContain("HTML_LANG_RE");
+    expect(PRERENDER_MJS).toContain('<html lang="');
+  });
+
+  it("prerenders a dist/404.html hard-404 body from the * NotFound route", () => {
+    // server.js serves this file with a 404 status for unknown paths (no soft-404).
+    expect(PRERENDER_MJS).toContain('"404.html"');
+    // Rendered from a multi-segment sentinel so it falls through to <Route path="*">.
+    expect(PRERENDER_MJS).toContain('render("/__404__/__")');
+  });
 });
 
 describe("SITE_CONFIG", () => {
@@ -128,6 +220,83 @@ describe("SITE_CONFIG", () => {
 
   it("exports getAbsoluteUrl function", () => {
     expect(SITE_CONFIG).toContain("getAbsoluteUrl");
+  });
+});
+
+describe("generateIndexHtml — dynamic URL resolution script", () => {
+  it("never emits import.meta (parse-fatal in a classic <script>)", () => {
+    const html = generateIndexHtml({ title: "T", canonical_url: "https://example.com" }, {});
+    expect(html).not.toContain("import.meta");
+  });
+
+  it("inlines the generate-time base from pageData.canonical_url when siteConfig is absent", () => {
+    // The real export path (generate-export.ts) calls this without a siteConfig.
+    const html = generateIndexHtml({ title: "T", canonical_url: "https://example.com/" }, {});
+    // Trailing slash stripped, injected into the classic script.
+    expect(html).toContain("var base = 'https://example.com';");
+  });
+
+  it("prefers siteConfig.canonicalUrl over pageData.canonical_url", () => {
+    const html = generateIndexHtml(
+      { title: "T", canonical_url: "https://from-page.com" },
+      { canonicalUrl: "https://from-config.com" },
+    );
+    expect(html).toContain("var base = 'https://from-config.com';");
+  });
+
+  it("emits an empty base (window.location.origin fallback) when no canonical is available", () => {
+    const html = generateIndexHtml({ title: "T" }, {});
+    expect(html).toContain("var base = '';");
+    expect(html).toContain("window.location.origin");
+  });
+
+  it("keeps the per-route pathname logic and data-dynamic-url stamping", () => {
+    const html = generateIndexHtml({ title: "T", canonical_url: "https://example.com" }, {});
+    expect(html).toContain("window.location.pathname");
+    expect(html).toContain('[data-dynamic-url="true"]');
+  });
+
+  it("normalizes a malformed canonical base for the dynamic-url script", () => {
+    const html = generateIndexHtml({ title: "T", canonical_url: "https:/example.com" }, {});
+    expect(html).toContain("var base = 'https://example.com';");
+  });
+});
+
+describe("generateIndexHtml — ROUTE_HEAD marker region", () => {
+  it("wraps the per-route SEO tags (title/description/canonical/OG/JSON-LD) in markers", () => {
+    const html = generateIndexHtml({ title: "T", seo_description: "D" });
+    const start = html.indexOf("<!--ROUTE_HEAD:START-->");
+    const end = html.indexOf("<!--ROUTE_HEAD:END-->");
+    expect(start).toBeGreaterThan(-1);
+    expect(end).toBeGreaterThan(start);
+    const region = html.slice(start, end);
+    expect(region).toContain("<title>T</title>");
+    expect(region).toContain('content="D"');
+    expect(region).toContain('rel="canonical"');
+    expect(region).toContain("og:title");
+    expect(region).toContain("application/ld+json");
+  });
+
+  it("keeps charset/viewport, favicon, theme-color, preconnects OUTSIDE the markers", () => {
+    const html = generateIndexHtml({ title: "T", favicon: "/fav.png" });
+    const beforeStart = html.slice(0, html.indexOf("<!--ROUTE_HEAD:START-->"));
+    expect(beforeStart).toContain('<meta charset="UTF-8" />');
+    expect(beforeStart).toContain('name="viewport"');
+    expect(beforeStart).toContain('rel="icon"');
+    expect(beforeStart).toContain('name="theme-color"');
+    expect(beforeStart).toContain('rel="preconnect"');
+  });
+
+  it("keeps the dynamic-url script and analytics snippets OUTSIDE (after) the markers", () => {
+    const html = generateIndexHtml({
+      title: "T",
+      posthog_enabled: true,
+      cookie_consent_enabled: true,
+      posthog_api_key: "phc_abc123",
+    });
+    const afterEnd = html.slice(html.indexOf("<!--ROUTE_HEAD:END-->"));
+    expect(afterEnd).toContain("Dynamic URL Resolution Script");
+    expect(afterEnd).toContain("posthog.init('phc_abc123'");
   });
 });
 
@@ -150,6 +319,48 @@ describe("Static page templates", () => {
 
   it("NOT_FOUND_PAGE renders 404", () => {
     expect(NOT_FOUND_PAGE).toContain("404");
+  });
+});
+
+// Anti-reimplementation guard (drift detector #3): the exported page wrappers must
+// stay THIN and delegate to the shared renderers (PublicLanding / SectionPagePreview),
+// NOT fork section-rendering logic into template strings — otherwise the exported site
+// would drift from the editor's live render as sections evolve.
+describe("Exported page wrappers delegate to shared renderers (no reimplementation)", () => {
+  it("INDEX_PAGE renders <PublicLanding> and does not inline section rendering", () => {
+    expect(INDEX_PAGE).toContain("<PublicLanding");
+    // Must not fork the renderer or import section components directly.
+    expect(INDEX_PAGE).not.toContain("SectionRenderer");
+    expect(INDEX_PAGE).not.toMatch(/switch\s*\(/);
+    expect(INDEX_PAGE).not.toContain("react.lazy");
+    expect(INDEX_PAGE.toLowerCase()).not.toContain("lazy(");
+  });
+
+  it("SECTION_PAGE renders <SectionPagePreview> and does not inline section rendering", () => {
+    expect(SECTION_PAGE).toContain("<SectionPagePreview");
+    expect(SECTION_PAGE).not.toContain("SectionRenderer");
+    expect(SECTION_PAGE).not.toMatch(/switch\s*\(/);
+    expect(SECTION_PAGE.toLowerCase()).not.toContain("lazy(");
+  });
+});
+
+// The exported wrappers must gate unknown slugs on the real <NotFound/> page (matching
+// server.js's 404 response) rather than a soft-404 placeholder or a redirect to home.
+describe("Exported wrappers render the real 404 page for unknown paths (no soft-404)", () => {
+  it("SECTION_PAGE gates unknown slugs against child_pages and renders <NotFound/>", () => {
+    expect(SECTION_PAGE).toContain('import NotFound from "./NotFound"');
+    expect(SECTION_PAGE).toContain("child_pages");
+    expect(SECTION_PAGE).toContain("<NotFound");
+    // No longer bounces unknown slugs back to the homepage.
+    expect(SECTION_PAGE).not.toContain("Navigate");
+  });
+
+  it("BLOG_POST_PAGE renders <NotFound/> for an unknown post slug", () => {
+    expect(BLOG_POST_PAGE).toContain('import NotFound from "./NotFound"');
+    expect(BLOG_POST_PAGE).toContain("if (!post)");
+    expect(BLOG_POST_PAGE).toContain("<NotFound");
+    // The old inline soft-404 placeholder is gone.
+    expect(BLOG_POST_PAGE).not.toContain("Post not found");
   });
 });
 
@@ -176,6 +387,16 @@ describe("generateSitemapXml", () => {
     expect(xml).toContain("https://example.com/about");
     expect(xml).toContain("https://example.com/contact");
     expect(xml).toContain("<priority>0.8</priority>");
+  });
+
+  it("excludes child pages flagged noindex", () => {
+    const pageData = {
+      canonical_url: "https://example.com",
+      child_pages: [{ slug: "about" }, { slug: "ads-landing", noindex: true }],
+    };
+    const xml = generateSitemapXml(pageData, []);
+    expect(xml).toContain("https://example.com/about");
+    expect(xml).not.toContain("ads-landing");
   });
 
   it("adds blog index and individual post URLs", () => {
@@ -207,6 +428,49 @@ describe("generateSitemapXml", () => {
     const xml = generateSitemapXml(pageData, []);
     expect(xml).not.toContain("/blog");
   });
+
+  it("emits only absolute, well-formed <loc>s (never relative or https:/single-slash)", () => {
+    const pageData = {
+      canonical_url: "https://example.com",
+      child_pages: [{ slug: "about" }],
+    };
+    const xml = generateSitemapXml(pageData, [{ slug: "post", published: true }]) ?? "";
+    const locs = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1] ?? "");
+    expect(locs.length).toBeGreaterThan(0);
+    for (const loc of locs) {
+      expect(loc).toMatch(/^https:\/\/[^/]/); // absolute, real double-slash
+      expect(loc.startsWith("https:/example")).toBe(false);
+    }
+  });
+
+  it("repairs a malformed https:/host base into a well-formed absolute base", () => {
+    const xml = generateSitemapXml({ canonical_url: "https:/example.com" }, []) ?? "";
+    expect(xml).toContain("<loc>https://example.com</loc>");
+    expect(xml).not.toContain("https:/example.com/"); // no single-slash artifact
+  });
+
+  it("guards an empty/missing base — emits NO relative <loc>s (empty urlset)", () => {
+    const xml = generateSitemapXml({}, [{ slug: "post", published: true }]) ?? "";
+    expect(xml).toContain("<urlset");
+    expect(xml).not.toContain("<loc>");
+    expect(xml).not.toContain("<loc>/</loc>");
+  });
+
+  it("honors siteConfig.canonicalUrl when pageData.canonical_url is unset", () => {
+    const xml = generateSitemapXml({}, [], { canonicalUrl: "https://from-config.com" }) ?? "";
+    expect(xml).toContain("<loc>https://from-config.com</loc>");
+  });
+
+  it("prefers siteConfig.canonicalUrl over pageData.canonical_url", () => {
+    const xml =
+      generateSitemapXml(
+        { canonical_url: "https://from-page.com" },
+        [],
+        { canonicalUrl: "https://from-config.com" },
+      ) ?? "";
+    expect(xml).toContain("<loc>https://from-config.com</loc>");
+    expect(xml).not.toContain("from-page.com");
+  });
 });
 
 // ── generateRobotsTxt ─────────────────────────────────────────────────────────
@@ -231,6 +495,12 @@ describe("generateRobotsTxt", () => {
   it("always includes Allow: / for all user agents", () => {
     expect(generateRobotsTxt({})).toContain("User-agent: *\nAllow: /");
     expect(generateRobotsTxt({ canonical_url: "https://example.com" })).toContain("Allow: /");
+  });
+
+  it("honors siteConfig.canonicalUrl and normalizes a malformed base", () => {
+    expect(
+      generateRobotsTxt({}, { canonicalUrl: "https:/example.com" }),
+    ).toContain("Sitemap: https://example.com/sitemap.xml");
   });
 });
 
@@ -288,6 +558,54 @@ describe("generateIndexHtml", () => {
   it("passes through absolute favicon URLs unchanged", () => {
     const html = generateIndexHtml({ favicon: "https://cdn.example.com/fav.png" });
     expect(html).toContain('href="https://cdn.example.com/fav.png"');
+  });
+
+  it("never points the icon at the never-emitted /favicon.ico when favicon is unset", () => {
+    const html = generateIndexHtml({});
+    expect(html).not.toContain('href="/favicon.ico"');
+  });
+
+  it("falls back to the site logo as favicon when no favicon is set", () => {
+    const html = generateIndexHtml({ logo: "https://cdn.example.com/logo.png" });
+    expect(html).toContain('rel="icon"');
+    expect(html).toContain('href="https://cdn.example.com/logo.png"');
+  });
+
+  it("falls back to the bundled SDC favicon when neither favicon nor logo is set", () => {
+    const html = generateIndexHtml({});
+    expect(html).toContain('href="/branding/sdc-favicon.png"');
+  });
+
+  it("prefers an explicit favicon over the logo", () => {
+    const html = generateIndexHtml({
+      favicon: "https://cdn.example.com/fav.png",
+      logo: "https://cdn.example.com/logo.png",
+    });
+    expect(html).toContain('href="https://cdn.example.com/fav.png"');
+    expect(html).not.toContain('href="https://cdn.example.com/logo.png"');
+  });
+
+  it("emits an icon type matching the favicon extension", () => {
+    expect(generateIndexHtml({ favicon: "/brand/icon.svg" })).toContain(
+      '<link rel="icon" type="image/svg+xml" href="/brand/icon.svg" />',
+    );
+    expect(generateIndexHtml({ favicon: "/brand/icon.ico" })).toContain(
+      '<link rel="icon" type="image/x-icon" href="/brand/icon.ico" />',
+    );
+    // Default (png) for the bundled fallback.
+    expect(generateIndexHtml({})).toContain(
+      '<link rel="icon" type="image/png" href="/branding/sdc-favicon.png" />',
+    );
+  });
+
+  it("derives the icon type for data-URI and query-stringed favicon paths", () => {
+    expect(generateIndexHtml({ favicon: "data:image/x-icon;base64,AAAA" })).toContain(
+      'type="image/x-icon"',
+    );
+    // A cache-busted URL must not confuse the extension check.
+    expect(generateIndexHtml({ favicon: "/media/fav.svg?v=2" })).toContain(
+      'type="image/svg+xml"',
+    );
   });
 
   it("embeds the lang attribute from default_language", () => {
@@ -471,6 +789,71 @@ describe("generateIndexHtml", () => {
       expect(html).not.toContain("alert");
     });
   });
+
+  describe("Google tags (GA4 + Ads) injection", () => {
+    const enabled = {
+      google_tags_enabled: true,
+      cookie_consent_enabled: true,
+      ga4_measurement_id: "G-ABC123",
+      google_ads_id: "AW-987654",
+      google_ads_conversion_label: "abcDEF",
+    };
+
+    it("injects the GA4, Ads, and conversion-label markers when enabled", () => {
+      const html = generateIndexHtml(enabled);
+      expect(html).toContain("window.__ga4Id='G-ABC123'");
+      expect(html).toContain("window.__googleAdsId='AW-987654'");
+      expect(html).toContain("window.__googleAdsConversionLabel='abcDEF'");
+    });
+
+    it("does not load gtag.js or fire config in the head (consent-first)", () => {
+      const html = generateIndexHtml(enabled);
+      expect(html).not.toContain("googletagmanager.com/gtag/js");
+      expect(html).not.toContain("gtag('config'");
+    });
+
+    it("injects with GA4 only (no Ads id)", () => {
+      const html = generateIndexHtml({ ...enabled, google_ads_id: "", google_ads_conversion_label: "" });
+      expect(html).toContain("window.__ga4Id='G-ABC123'");
+      expect(html).not.toContain("__googleAdsId");
+      expect(html).not.toContain("__googleAdsConversionLabel");
+    });
+
+    it("omits the conversion label when no Ads id is set", () => {
+      const html = generateIndexHtml({ ...enabled, google_ads_id: "" });
+      expect(html).not.toContain("__googleAdsConversionLabel");
+    });
+
+    it("omits all markers when Google tags are disabled", () => {
+      const html = generateIndexHtml({ ...enabled, google_tags_enabled: false });
+      expect(html).not.toContain("__ga4Id");
+      expect(html).not.toContain("__googleAdsId");
+    });
+
+    it("omits all markers when the cookie banner is disabled (defensive backstop)", () => {
+      const html = generateIndexHtml({ ...enabled, cookie_consent_enabled: false });
+      expect(html).not.toContain("__ga4Id");
+    });
+
+    it("omits all markers when neither a GA4 nor an Ads id is set", () => {
+      const html = generateIndexHtml({ ...enabled, ga4_measurement_id: "", google_ads_id: "" });
+      expect(html).not.toContain("__ga4Id");
+      expect(html).not.toContain("__googleAdsId");
+    });
+
+    it("sanitizes ids so they cannot break out of the JS string", () => {
+      const html = generateIndexHtml({
+        ...enabled,
+        ga4_measurement_id: "G-AB'};alert()//C",
+        google_ads_id: "AW-12'};alert()//3",
+        google_ads_conversion_label: "lab'};alert()//el",
+      });
+      expect(html).toContain("window.__ga4Id='G-ABalertC'");
+      expect(html).toContain("window.__googleAdsId='AW-12alert3'");
+      expect(html).toContain("window.__googleAdsConversionLabel='labalertel'");
+      expect(html).not.toContain("alert()");
+    });
+  });
 });
 
 // ── generateAppTsx ────────────────────────────────────────────────────────────
@@ -503,5 +886,196 @@ describe("generateAppTsx", () => {
   it("includes ErrorBoundary wrapping the app", () => {
     const tsx = generateAppTsx({}, false);
     expect(tsx).toContain("ErrorBoundary");
+  });
+
+  it("never renders the raw error message or stack (no SEO/internals leak)", () => {
+    const tsx = generateAppTsx({}, false);
+    expect(tsx).not.toContain("error?.stack");
+    expect(tsx).not.toContain("error.stack");
+    expect(tsx).not.toContain("state.error?.message");
+  });
+
+  it("detects chunk-load errors and recovers via a guarded reload instead of an error screen", () => {
+    const tsx = generateAppTsx({}, false);
+    expect(tsx).toContain("isChunkLoadError");
+    expect(tsx).toContain("dynamically imported module");
+    expect(tsx).toContain("recoverFromStaleChunk");
+    // Chunk error → render nothing (reload in flight), not the error card.
+    expect(tsx).toContain("if (this.state.isChunkError) return null;");
+  });
+
+  it("mounts ScrollManager so client-side page changes reset scroll", () => {
+    const tsx = generateAppTsx({}, false);
+    expect(tsx).toContain("<ScrollManager />");
+    expect(tsx).toContain('from "@/components/public/ScrollManager"');
+  });
+
+  it("defaults the page transition to 800ms (relaxing) when unset", () => {
+    const tsx = generateAppTsx({}, false);
+    expect(tsx).toContain("<PageTransition durationMs={800}>");
+  });
+
+  it("uses 800ms for the relaxing page transition", () => {
+    const tsx = generateAppTsx({ page_transition: "relaxing" }, false);
+    expect(tsx).toContain("<PageTransition durationMs={800}>");
+  });
+
+  it("uses 400ms for the sharp page transition", () => {
+    const tsx = generateAppTsx({ page_transition: "sharp" }, false);
+    expect(tsx).toContain("<PageTransition durationMs={400}>");
+  });
+
+  it("disables the page transition (0ms) when set to none", () => {
+    const tsx = generateAppTsx({ page_transition: "none" }, false);
+    expect(tsx).toContain("<PageTransition durationMs={0}>");
+  });
+});
+
+// ── canonicalHostFromUrl ──────────────────────────────────────────────────────
+
+describe("canonicalHostFromUrl", () => {
+  it("extracts the host from an absolute canonical URL", () => {
+    expect(canonicalHostFromUrl("https://www.example.com/")).toBe("www.example.com");
+    expect(canonicalHostFromUrl("https://example.com/path?x=1")).toBe("example.com");
+    expect(canonicalHostFromUrl("http://sub.example.com:8080/")).toBe("sub.example.com:8080");
+  });
+
+  it("returns '' for missing, relative, or unparseable values", () => {
+    expect(canonicalHostFromUrl(undefined)).toBe("");
+    expect(canonicalHostFromUrl(null)).toBe("");
+    expect(canonicalHostFromUrl("")).toBe("");
+    expect(canonicalHostFromUrl("/relative/path")).toBe("");
+    expect(canonicalHostFromUrl("not a url")).toBe("");
+    expect(canonicalHostFromUrl(42)).toBe("");
+  });
+});
+
+// ── generateServerJs (exported site's Express server) ─────────────────────────
+
+describe("generateServerJs", () => {
+  it("keeps the core server contract (health route, form API, SPA fallback, start)", () => {
+    const js = generateServerJs("www.example.com");
+    expect(js).toContain('app.get("/api/health"');
+    expect(js).toContain('app.post("/api/submit-form"');
+    expect(js).toContain("app.listen(PORT");
+    // catch-all + immutable asset cache policy must survive
+    expect(js).toContain('app.get("*"');
+    expect(js).toContain("immutable");
+  });
+
+  it("bakes the canonical host as the default, overridable by CANONICAL_HOST env", () => {
+    const js = generateServerJs("www.example.com");
+    expect(js).toContain('const CANONICAL_HOST = process.env.CANONICAL_HOST || "www.example.com";');
+    expect(js).toContain("res.redirect(301,");
+  });
+
+  it("ships a no-op default when no canonical host is provided", () => {
+    const js = generateServerJs();
+    // still emits the middleware, but the baked default is empty → disabled unless env set
+    expect(js).toContain('const CANONICAL_HOST = process.env.CANONICAL_HOST || "";');
+    expect(js).toContain("res.redirect(301,");
+  });
+
+  it("only redirects safe navigations and never breaks health checks / APIs / Railway hosts", () => {
+    const js = generateServerJs("www.example.com");
+    expect(js).toContain('req.method === "GET" || req.method === "HEAD"');
+    expect(js).toContain('req.path.indexOf("/api/") !== 0');
+    expect(js).toContain('host.indexOf(".railway.app") === -1');
+    // guarded by host mismatch so the canonical host itself is never redirected
+    expect(js).toContain("host !== CANONICAL_HOST");
+  });
+
+  it("escapes the baked host so it cannot break out of the JS string literal", () => {
+    const js = generateServerJs('evil".attack');
+    // JSON.stringify keeps it a single safe string literal
+    expect(js).toContain('process.env.CANONICAL_HOST || "evil\\".attack";');
+  });
+
+  it("serves a real 404 (dist/404.html + status 404) for unknown paths, not the homepage shell", () => {
+    const js = generateServerJs("www.example.com");
+    // Unknown path → hard 404 with the prerendered 404 body.
+    expect(js).toContain("res.status(404).sendFile(\"404.html\"");
+    expect(js).toContain("res.status(404).send(\"Not found\")");
+    // The old soft-404 fallbacks (homepage shell + redirect-to-home) must be gone.
+    expect(js).not.toContain('res.redirect("/")');
+    expect(js).not.toMatch(/sendFile\("index\.html"[^)]*\)\s*,\s*\(err2\)/);
+  });
+});
+
+// ── generateLlmsTxt ───────────────────────────────────────────────────────────
+
+describe("generateLlmsTxt", () => {
+  it("starts with an H1 (Lighthouse llms.txt requires ≥1 H1) using the SEO/site title", () => {
+    const txt = generateLlmsTxt({ seo_title: "Acme Dance", title: "ignored" }, []);
+    expect(txt.startsWith("# Acme Dance\n")).toBe(true);
+  });
+
+  it("falls back to title, then a default, when seo_title is absent", () => {
+    expect(generateLlmsTxt({ title: "My Site" }, []).startsWith("# My Site")).toBe(true);
+    expect(generateLlmsTxt({}, []).startsWith("# Website")).toBe(true);
+  });
+
+  it("includes a blockquote summary from seo_description/tagline", () => {
+    expect(generateLlmsTxt({ title: "T", seo_description: "Best classes" }, [])).toContain("> Best classes");
+    expect(generateLlmsTxt({ title: "T", tagline: "Dance more" }, [])).toContain("> Dance more");
+  });
+
+  it("lists the home page + indexable child pages with absolute canonical URLs", () => {
+    const txt = generateLlmsTxt(
+      {
+        title: "T",
+        canonical_url: "https://www.example.com/",
+        child_pages: [
+          { slug: "festival", title: "Festival" },
+          { slug: "studio", label: "Studio" },
+        ],
+      },
+      [],
+    );
+    expect(txt).toContain("## Pages");
+    expect(txt).toContain("- [T](https://www.example.com)");
+    expect(txt).toContain("- [Festival](https://www.example.com/festival)");
+    expect(txt).toContain("- [Studio](https://www.example.com/studio)");
+  });
+
+  it("omits noindex child pages (mirrors sitemap filtering)", () => {
+    const txt = generateLlmsTxt(
+      {
+        title: "T",
+        canonical_url: "https://www.example.com",
+        child_pages: [
+          { slug: "public", title: "Public" },
+          { slug: "secret", title: "Secret", noindex: true },
+        ],
+      },
+      [],
+    );
+    expect(txt).toContain("/public");
+    expect(txt).not.toContain("/secret");
+  });
+
+  it("lists published blog posts under a Blog heading, skipping unpublished/slugless", () => {
+    const txt = generateLlmsTxt({ title: "T", canonical_url: "https://www.example.com" }, [
+      { slug: "hello", title: "Hello World", published: true },
+      { slug: "draft", title: "Draft", published: false },
+      { title: "No slug" },
+    ]);
+    expect(txt).toContain("## Blog");
+    expect(txt).toContain("- [Blog](https://www.example.com/blog)");
+    expect(txt).toContain("- [Hello World](https://www.example.com/blog/hello)");
+    expect(txt).not.toContain("Draft");
+    expect(txt).not.toContain("No slug");
+  });
+
+  it("uses relative URLs and omits the Blog section when data is missing", () => {
+    const txt = generateLlmsTxt({ title: "Only Home" }, []);
+    expect(txt).toContain("- [Only Home](/)");
+    expect(txt).not.toContain("## Blog");
+  });
+
+  it("collapses newlines in labels/summary so they can't break Markdown structure", () => {
+    const txt = generateLlmsTxt({ title: "A\nB", seo_description: "line1\nline2" }, []);
+    expect(txt).toContain("# A B");
+    expect(txt).toContain("> line1 line2");
   });
 });

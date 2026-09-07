@@ -29,7 +29,13 @@ export function useScrollReveal({
   const hasRevealedRef = useRef(false);
 
   const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
+    // `window` exists but `matchMedia` may not during a static prerender under jsdom
+    // (jsdom does not implement matchMedia). Guard the METHOD, not just `window`, so
+    // the render-phase initializer never throws server-side. The rendered output
+    // (the `scroll-reveal` className) does not depend on this value, so returning
+    // `false` here can't cause a hydration mismatch — the client's IntersectionObserver
+    // ref callback still applies reduced-motion behavior after mount.
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   });
 
@@ -60,6 +66,21 @@ export function useScrollReveal({
 
       if (prefersReducedMotion || typeof IntersectionObserver === "undefined") {
         node.classList.add("is-visible");
+        hasRevealedRef.current = true;
+        return;
+      }
+
+      // Above-the-fold at mount: reveal INSTANTLY with no entrance animation, so
+      // content already in view on a page load / SPA navigation doesn't flash from
+      // opacity:0 → fade-in (a visible "jump" between pages). Below-the-fold
+      // sections keep the scroll-reveal animation via the observer below. Guarded
+      // for jsdom (getBoundingClientRect returns all-zeros there → not "in view",
+      // so it falls through to the observer, matching the prior behavior).
+      const rect = node.getBoundingClientRect();
+      const viewportH = window.innerHeight || document.documentElement.clientHeight || 0;
+      const inViewportNow = viewportH > 0 && rect.top < viewportH && rect.bottom > 0;
+      if (inViewportNow) {
+        node.classList.add("is-visible", "reveal-instant");
         hasRevealedRef.current = true;
         return;
       }

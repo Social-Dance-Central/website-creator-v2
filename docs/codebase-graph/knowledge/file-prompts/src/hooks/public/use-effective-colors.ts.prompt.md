@@ -91,6 +91,7 @@ Resolve a page's EffectiveColors by merging page color_* fields through the COLO
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/public/hero/__tests__/hero-logo.test.tsx
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx
 - src/hooks/public/__tests__/use-effective-colors.test.ts
 - src/lib/public/__tests__/theme-vars.test.ts

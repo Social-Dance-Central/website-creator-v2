@@ -60,6 +60,7 @@ vi.mock("@/hooks/public/use-document-head", () => ({
 }));
 
 import SectionPage from "@/pages/SectionPage";
+import { useDocumentHead } from "@/hooks/public/use-document-head";
 
 function makeSection(overrides: Partial<Section> & { id: string }): Section {
   return {
@@ -257,5 +258,58 @@ describe("SectionPage — loading state (route mode)", () => {
     await waitFor(() => {
       expect(container.firstChild).not.toBeNull();
     });
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Tests — per-subpage noindex override
+// ---------------------------------------------------------------------------
+describe("SectionPage — per-subpage noindex", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  function renderMetadataPage(content: Record<string, unknown>, pageExtra: Partial<Page> = {}) {
+    const section = makeSection({
+      id: "landing",
+      type: "metadata",
+      label: "Landing",
+      navigation_mode: "hidden",
+      hidden_location: "page",
+      page_slug: "landing",
+      sort_order: 0,
+      content,
+    } as unknown as Partial<Section> & { id: string });
+    const page = {
+      id: "page-1",
+      owner_id: "owner-1",
+      title: "My Event",
+      sections: [section],
+      ...pageExtra,
+    } as unknown as Page;
+    render(
+      <MemoryRouter initialEntries={["/landing"]}>
+        <Routes>
+          <Route
+            path="/:slug"
+            element={<SectionPage page={page} isPreview previewSlug="landing" />}
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+  }
+
+  it("forces robotsIndex false when the page node opts out of indexing", () => {
+    renderMetadataPage({ noindex: true }, { robots_index: true } as Partial<Page>);
+    expect(vi.mocked(useDocumentHead)).toHaveBeenCalledWith(
+      expect.objectContaining({ robotsIndex: false }),
+    );
+  });
+
+  it("inherits the site-wide robots_index when the page node has no noindex flag", () => {
+    renderMetadataPage({}, { robots_index: true } as Partial<Page>);
+    expect(vi.mocked(useDocumentHead)).toHaveBeenCalledWith(
+      expect.objectContaining({ robotsIndex: true }),
+    );
   });
 });

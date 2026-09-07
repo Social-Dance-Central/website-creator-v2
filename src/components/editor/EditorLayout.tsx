@@ -268,7 +268,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
     if (exportStatus === "done") {
       const downloadUrl = exportResult?.downloadUrl;
       toast.success("Published successfully", {
-        description: "Your changes have been published.",
+        description: "May take up to 2 min to go live.",
         // Surface the downloadable backup ZIP when the worker produced one
         // (only when R2 is configured — see generate-export.ts).
         ...(downloadUrl
@@ -420,13 +420,14 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
 
       {/* Fullscreen preview overlay */}
       {isFullScreenPreview && (
-        <div className="fixed inset-0 z-50 bg-background animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 bg-chrome-bg animate-in fade-in duration-200">
           <div className="fixed top-4 right-4 z-[9999]">
             <Button
               variant="outline"
               size="icon"
               onClick={toggleFullScreenPreview}
-              className="shadow-lg hover:shadow-xl bg-white/90 backdrop-blur"
+              aria-label="Exit full-screen preview"
+              className="bg-chrome-surface shadow-chrome-2 hover:shadow-chrome-2"
             >
               <X className="h-5 w-5" />
             </Button>

@@ -200,21 +200,21 @@ function SectionRow({ section, storeApi, isChild, onSelect }: SectionRowProps) {
       onClick={() => { onSelect(section.id); }}
       className={cn(
         "group flex items-center gap-2 rounded-lg border px-1.5 py-1.5 cursor-pointer transition-colors",
-        "border-transparent hover:bg-accent/60",
+        "border-transparent hover:bg-chrome-surface-3",
         !section.show && "opacity-60",
-        isDragging && "bg-muted",
+        isDragging && "bg-chrome-surface-3",
       )}
     >
       <span
         {...attributes}
         {...listeners}
         onClick={(e) => { e.stopPropagation(); }}
-        className="shrink-0 cursor-grab active:cursor-grabbing touch-none text-muted-foreground/60 hover:text-muted-foreground"
-        title="Drag to reorder"
+        className="shrink-0 cursor-grab touch-none text-chrome-ink-3 opacity-0 transition-opacity group-hover:opacity-100 hover:text-chrome-ink-2 active:cursor-grabbing"
+        aria-label="Drag to reorder"
       >
         <GripVertical className="h-4 w-4" />
       </span>
-      {isChild && <CornerDownRight className="h-3.5 w-3.5 shrink-0 text-primary/60" />}
+      {isChild && <CornerDownRight className="h-3.5 w-3.5 shrink-0 text-chrome-accent/70" />}
       <SectionTile type={section.type} />
       <div className="flex-1 min-w-0">
         <div className={cn("text-[13px] font-semibold truncate", !section.show && "text-muted-foreground")}>
@@ -225,6 +225,11 @@ function SectionRow({ section, storeApi, isChild, onSelect }: SectionRowProps) {
       {isHiddenOnPage && (
         <span className="shrink-0 rounded-full border border-amber-300 bg-amber-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-700">
           Hidden URL
+        </span>
+      )}
+      {!section.show && (
+        <span className="shrink-0 rounded-md bg-chrome-surface-3 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-chrome-ink-2">
+          Off
         </span>
       )}
       <Switch
@@ -286,7 +291,7 @@ function MenuItem({
       onClick={onClick}
       className={cn(
         "flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-[12.5px] text-left transition-colors",
-        destructive ? "text-destructive hover:bg-destructive/10" : "hover:bg-accent",
+        destructive ? "text-destructive hover:bg-destructive/10" : "hover:bg-chrome-surface-3",
       )}
     >
       <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -420,7 +425,7 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
       <div className="px-1 pt-1">
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold text-muted-foreground hover:bg-accent hover:text-foreground"
+          className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold text-muted-foreground hover:bg-chrome-surface-3 hover:text-foreground"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           All sections
@@ -460,7 +465,7 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
               useUIStore.getState().setPreviewSlug(sectionPageSlug(section, page.sections ?? []));
               useUIStore.getState().setActiveSectionId(section.id);
             }}
-            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-semibold text-muted-foreground hover:bg-muted hover:text-primary"
+            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-semibold text-muted-foreground hover:bg-muted hover:text-chrome-accent"
             title="Show this section in the preview"
           >
             <ExternalLink className="h-3 w-3" />
@@ -554,7 +559,7 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
                         onClick={() => { upSection({ layout: lo.value }); }}
                         className={cn(
                           "flex flex-col items-center gap-1 rounded-lg border px-1 pb-1.5 pt-2 transition-colors",
-                          on ? "border-primary bg-primary/[0.07]" : "border-border hover:border-primary/60",
+                          on ? "border-primary bg-chrome-accent/[0.07]" : "border-border hover:border-primary/60",
                           !enabled && "opacity-35 cursor-not-allowed hover:border-border",
                         )}
                         title={lo.label}
@@ -563,7 +568,7 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
                           {lo.bars.map((w, i) => (
                             <span
                               key={i}
-                              className={cn("h-3.5 rounded-[2px]", on ? "bg-primary" : "bg-muted-foreground/40")}
+                              className={cn("h-3.5 rounded-[2px]", on ? "bg-chrome-accent" : "bg-muted-foreground/40")}
                               style={{ width: w }}
                             />
                           ))}
@@ -571,7 +576,7 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
                         <span
                           className={cn(
                             "text-[9.5px] font-semibold whitespace-nowrap",
-                            on ? "text-primary" : "text-muted-foreground",
+                            on ? "text-chrome-accent" : "text-muted-foreground",
                           )}
                         >
                           {lo.label}
@@ -595,18 +600,18 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
                       }}
                       className={cn(
                         "flex flex-col items-center gap-1 rounded-lg border px-1 pb-1.5 pt-2 transition-colors",
-                        on ? "border-primary bg-primary/[0.07]" : "border-border hover:border-primary/60",
+                        on ? "border-primary bg-chrome-accent/[0.07]" : "border-border hover:border-primary/60",
                       )}
                       title={sp.label}
                     >
                       <span className="flex h-3.5 w-6 flex-col justify-center" style={{ gap: sp.gap }}>
-                        <span className={cn("h-[3px] rounded-[2px]", on ? "bg-primary" : "bg-muted-foreground/40")} />
-                        <span className={cn("h-[3px] rounded-[2px]", on ? "bg-primary" : "bg-muted-foreground/40")} />
+                        <span className={cn("h-[3px] rounded-[2px]", on ? "bg-chrome-accent" : "bg-muted-foreground/40")} />
+                        <span className={cn("h-[3px] rounded-[2px]", on ? "bg-chrome-accent" : "bg-muted-foreground/40")} />
                       </span>
                       <span
                         className={cn(
                           "text-[9.5px] font-semibold whitespace-nowrap",
-                          on ? "text-primary" : "text-muted-foreground",
+                          on ? "text-chrome-accent" : "text-muted-foreground",
                         )}
                       >
                         {sp.label}
@@ -719,7 +724,7 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
               <div
                 className={cn(
                   "flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[11.5px] font-semibold",
-                  isDefaultLanguage ? "bg-muted/40" : "border-primary/20 bg-primary/[0.07] text-primary",
+                  isDefaultLanguage ? "bg-muted/40" : "border-primary/20 bg-chrome-accent/[0.07] text-chrome-accent",
                 )}
               >
                 <LanguageFlag language={currentLang} />
@@ -736,6 +741,7 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
                   label: s.label,
                   navigation_mode: s.navigation_mode,
                   page_slug: s.page_slug,
+                  hidden_location: s.hidden_location,
                   show: s.show,
                 }))}
               />
@@ -866,7 +872,7 @@ function AccordionCard({
     <div className="overflow-hidden rounded-[10px] border">
       <button
         onClick={onToggle}
-        className="flex w-full items-center gap-2 bg-card px-3 py-2.5 text-left transition-colors hover:bg-accent/50"
+        className="flex w-full items-center gap-2 bg-card px-3 py-2.5 text-left transition-colors hover:bg-chrome-surface-3"
       >
         <span className="flex-1 text-[12.5px] font-bold">{title}</span>
         {summary && <span className="truncate text-[11px] text-muted-foreground">{summary}</span>}
@@ -906,7 +912,7 @@ function Segmented({
             className={cn(
               "flex items-center justify-center px-2.5 py-1.5 text-[11px] font-bold transition-colors",
               i > 0 && "border-l",
-              on ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-accent",
+              on ? "bg-chrome-accent text-primary-foreground" : "bg-card text-muted-foreground hover:bg-chrome-surface-3",
             )}
           >
             {Icon ? <Icon className="h-3.5 w-3.5" /> : o.label}
@@ -982,7 +988,7 @@ function NavigationAssign({
           onClick={o.apply}
           className={cn(
             "flex items-start gap-2 rounded-lg border px-2.5 py-2 text-left transition-colors",
-            o.active ? "border-primary bg-primary/[0.06]" : "border-border hover:border-primary/50",
+            o.active ? "border-primary bg-chrome-accent/[0.06]" : "border-border hover:border-primary/50",
           )}
         >
           <span
@@ -991,7 +997,7 @@ function NavigationAssign({
               o.active ? "border-primary" : "border-muted-foreground/40",
             )}
           >
-            {o.active && <span className="h-1.5 w-1.5 rounded-full bg-primary" />}
+            {o.active && <span className="h-1.5 w-1.5 rounded-full bg-chrome-accent" />}
           </span>
           <span className="min-w-0">
             <span className="block text-[12px] font-semibold">{o.label}</span>
@@ -1226,7 +1232,7 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
         {groups.length > 1 && (
           <button
             onClick={toggleAllGroups}
-            className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+            className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-chrome-surface-3 hover:text-foreground"
             title={allExpanded ? "Collapse all" : "Expand all"}
             aria-label={allExpanded ? "Collapse all groups" : "Expand all groups"}
           >
@@ -1265,7 +1271,7 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
                 <div key={g.key} className="mt-1.5">
                   <button
                     onClick={() => { toggleGroup(g.key); }}
-                    className="flex w-full items-center gap-1.5 rounded-md px-1.5 py-1 hover:bg-accent/50"
+                    className="flex w-full items-center gap-1.5 rounded-md px-1.5 py-1 hover:bg-chrome-surface-3"
                   >
                     {groupOpen(g.key) ? (
                       <ChevronDown className="h-3 w-3 text-muted-foreground/70" />
@@ -1315,14 +1321,14 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
       <div className="mt-3 flex items-center gap-3 border-t pt-2.5">
         <button
           onClick={() => { importInputRef.current?.click(); }}
-          className="text-[11.5px] text-muted-foreground underline underline-offset-2 hover:text-primary"
+          className="text-[11.5px] text-muted-foreground underline underline-offset-2 hover:text-chrome-accent"
         >
           Import JSON
         </button>
         <button
           onClick={handleExport}
           disabled={contentCount === 0}
-          className="text-[11.5px] text-muted-foreground underline underline-offset-2 hover:text-primary disabled:opacity-40"
+          className="text-[11.5px] text-muted-foreground underline underline-offset-2 hover:text-chrome-accent disabled:opacity-40"
         >
           Export JSON
         </button>

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/ThemesEditor.tsx",
   "purpose": "Render a grid of 8 colour-theme presets and apply all 19 color_* page fields at once when a preset is selected.",
   "confidence": "verified",
-  "reviewed_hash": "de84a4f2ab4f",
+  "reviewed_hash": "00b4688b2ba7",
   "symbols": {
     "ThemesEditor": {
       "purpose": "Editor component that bulk-writes all 19 color_* fields via storeApi.updatePage(theme.colors); active preset detected by color_primary + color_background heuristic.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/ThemesEditor.tsx" language="tsx" loc="347" blast_radius="medium" current_hash="de84a4f2ab4f" review_status="verified">
+<file_context path="src/components/editor/panels/ThemesEditor.tsx" language="tsx" loc="347" blast_radius="medium" current_hash="00b4688b2ba7" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

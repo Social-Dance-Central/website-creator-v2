@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/FooterInfoEditor.tsx",
   "purpose": "Edit footer business information fields (name, description, address, email, phone, website) with translation-aware writes for the active editor language.",
   "confidence": "verified",
-  "reviewed_hash": "cb193c777408",
+  "reviewed_hash": "c9dbe57ddc98",
   "symbols": {
     "FooterInfoEditor": {
       "purpose": "Form editor for footer business fields; translatable fields (business_name, business_description) route through EditorLanguageContext; non-translatable fields (address, email, phone, website) always write to top-level Page",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/FooterInfoEditor.tsx" language="tsx" loc="100" blast_radius="medium" current_hash="cb193c777408" review_status="verified">
+<file_context path="src/components/editor/panels/FooterInfoEditor.tsx" language="tsx" loc="98" blast_radius="medium" current_hash="c9dbe57ddc98" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,19 +31,17 @@ Edit footer business information fields (name, description, address, email, phon
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] FooterInfoEditor (line 15, exported) — Form editor for footer business fields; translatable fields (business_name, business_description) route through EditorLanguageContext; non-translatable fields (address, email, phone, website) always write to top-level Page [verified]
+- [fn] FooterInfoEditor (line 13, exported) — Form editor for footer business fields; translatable fields (business_name, business_description) route through EditorLanguageContext; non-translatable fields (address, email, phone, website) always write to top-level Page [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/editor/shared/PanelSection.tsx::PanelDivisionHeading (calls, medium)
 - -> src/components/ui/card.tsx::Card (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/label.tsx::Label (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
-- -> src/components/editor/shared/PanelSection.tsx (imports, medium)
 - -> src/components/ui/card.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
@@ -56,8 +54,8 @@ Edit footer business information fields (name, description, address, email, phon
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/SettingsPanel.tsx::SettingsPanel (calls, medium)
-- <- src/components/editor/panels/SettingsPanel.tsx (imports, medium)
+- <- src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
+- <- src/components/editor/EditorSidebar.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

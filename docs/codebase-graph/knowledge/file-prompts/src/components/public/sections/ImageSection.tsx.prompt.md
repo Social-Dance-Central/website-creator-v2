@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/ImageSection.tsx",
   "purpose": "Render a section image with optional CTA link, hover scale effect, alt text, and caption.",
   "confidence": "verified",
-  "reviewed_hash": "4d0ea97a6f7b",
+  "reviewed_hash": "58fe033cfce7",
   "symbols": {
     "ImageSection": {
       "purpose": "default export; renders <figure> with optional <a> wrapper from useCtaAnchorProps",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/ImageSection.tsx" language="tsx" loc="54" blast_radius="medium" current_hash="4d0ea97a6f7b" review_status="verified">
+<file_context path="src/components/public/sections/ImageSection.tsx" language="tsx" loc="59" blast_radius="medium" current_hash="58fe033cfce7" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,14 +31,16 @@ Render a section image with optional CTA link, hover scale effect, alt text, and
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ImageSection (line 15, exported) — default export; renders <figure> with optional <a> wrapper from useCtaAnchorProps [verified]
+- [fn] ImageSection (line 16, exported) — default export; renders <figure> with optional <a> wrapper from useCtaAnchorProps [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/CdnPicture.tsx::CdnPicture (calls, medium)
 - -> src/lib/public/cta-link.ts::useCtaAnchorProps (calls, medium)
 - -> src/lib/public/decode-entities.ts::decodeEntities (calls, medium)
+- -> src/components/public/CdnPicture.tsx (imports, medium)
 - -> src/lib/public/cta-link.ts (imports, medium)
 - -> src/lib/public/decode-entities.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)

@@ -42,7 +42,7 @@ function ResizableHandle({
       {...props}
     >
       {withHandle && (
-        <div className="z-10 flex h-8 w-3 items-center justify-center rounded-sm border bg-border group-hover:bg-primary/50 transition-colors">
+        <div className="z-10 flex h-8 w-3 items-center justify-center rounded-sm border bg-border group-hover:bg-chrome-accent/50 transition-colors">
           <GripVertical className="h-2.5 w-2.5" />
         </div>
       )}

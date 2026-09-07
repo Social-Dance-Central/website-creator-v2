@@ -6,7 +6,9 @@ import { toCSS } from "@/lib/colors";
 import { MobileMenu } from "./MobileMenu";
 import { LanguageSwitcher, type LanguageSwitcherStyle } from "./LanguageSwitcher";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
-import { goToSection } from "@/lib/public/section-navigation";
+import { useSiteNavigate } from "@/components/public/SiteNavigateContext";
+import { goToSection, sectionHref } from "@/lib/public/section-navigation";
+import { cdnImage, handleImgVariantError } from "@/lib/public/image-cdn";
 import { isSpacerSection } from "@/lib/section-layout-matrix";
 import type { Section } from "@/types";
 
@@ -60,6 +62,9 @@ export function NavigationHeader({
   // In the editor preview the page renders inside an <iframe>; scroll targets
   // must be resolved in that document, not the parent `document`.
   const previewDoc = usePreviewDocument();
+  // Published site only: react-router's client-side navigate (null in preview /
+  // editor / tests → the native `<a href>` performs the navigation).
+  const siteNavigate = useSiteNavigate();
 
   const showLanguageSwitcherInNavbar = languageSwitcherPosition === "navbar";
 
@@ -161,14 +166,32 @@ export function NavigationHeader({
   };
 
   const handleNavClick = (item: NavItem, e?: React.MouseEvent) => {
-    if (item.type === "scroll" && isPreview) {
-      // Editor preview: scroll inside the iframe instead of following the
-      // anchor (which would navigate the parent window).
-      if (e) e.preventDefault();
-      scrollToSection(item.target);
-      return;
+    if (item.type === "scroll") {
+      if (isPreview) {
+        // Editor preview: scroll inside the iframe instead of following the
+        // anchor (which would navigate the parent window).
+        if (e) e.preventDefault();
+        scrollToSection(item.target);
+        return;
+      }
+      // Published site: prefer a client-side (no-reload) scroll / cross-page
+      // navigation. Skip for modified / middle clicks so the native anchor can
+      // still open a new tab as the user intends.
+      const modified =
+        !!e && (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
+      if (siteNavigate && !modified) {
+        if (e) e.preventDefault();
+        goToSection(item.target, {
+          sections,
+          doc: previewDoc,
+          navigate: siteNavigate,
+          onDone: () => { setMobileMenuOpen(false); },
+        });
+        return;
+      }
     }
-    // Published site: the native `/#section-<id>` anchor performs the scroll.
+    // Fallback (no navigate context / page items / modified click): the native
+    // `<a href>` anchor performs the navigation.
     setMobileMenuOpen(false);
   };
 
@@ -216,7 +239,7 @@ export function NavigationHeader({
           )
         ) : (
           <a
-            href={`/#section-${item.target}`}
+            href={sectionHref(item.target, sections)}
             onClick={(e) => { handleNavClick(item, e); }}
             className={triggerClassName}
             style={triggerStyle}
@@ -281,7 +304,7 @@ export function NavigationHeader({
     return (
       <a
         key={item.id}
-        href={`/#section-${item.target}`}
+        href={sectionHref(item.target, sections)}
         onClick={(e) => { handleNavClick(item, e); }}
         className={`hover:opacity-80 transition-opacity font-medium ${depth > 0 ? "block w-full text-left px-4 py-2 hover:bg-white/10" : "px-2 py-1"}`}
         style={{ color: toCSS(textColor), opacity: depth > 0 ? 0.9 : 1 }}
@@ -310,9 +333,12 @@ export function NavigationHeader({
   return (
     <nav
       ref={navRef}
-      className="sticky top-0 z-50 border-b backdrop-blur-md"
+      className="sticky top-0 z-50 border-b"
       style={{
-        backgroundColor: `${toCSS(backgroundColor)}80`,
+        // Near-opaque background instead of a live `backdrop-filter` blur: the blur
+        // forced the browser to re-composite everything behind the sticky header on
+        // every scroll frame (measured worst frame ~424ms → ~245ms once removed).
+        backgroundColor: `${toCSS(backgroundColor)}E6`,
         color: toCSS(textColor),
         borderBottomColor: `${toCSS(textColor)}22`,
       }}
@@ -329,7 +355,7 @@ export function NavigationHeader({
               className="flex-shrink-0"
             >
               {logo ? (
-                <img src={logo} alt={logoAlt ?? "Logo"} className="h-10 w-auto object-contain" />
+                <img src={cdnImage(logo, { width: 400, profile: "nearLossless" })} alt={logoAlt ?? "Logo"} decoding="async" onError={handleImgVariantError(logo)} className="h-10 w-auto object-contain" />
               ) : (
                 <span className="text-xl font-bold">Logo</span>
               )}
@@ -346,7 +372,7 @@ export function NavigationHeader({
               }}
             >
               {logo ? (
-                <img src={logo} alt={logoAlt ?? "Logo"} className="h-10 w-auto object-contain" />
+                <img src={cdnImage(logo, { width: 400, profile: "nearLossless" })} alt={logoAlt ?? "Logo"} decoding="async" onError={handleImgVariantError(logo)} className="h-10 w-auto object-contain" />
               ) : (
                 <span className="text-xl font-bold">Logo</span>
               )}
@@ -385,6 +411,7 @@ export function NavigationHeader({
             onNavClick={handleNavClick}
             onPreviewNavigate={onPreviewNavigate}
             onClose={() => { setMobileMenuOpen(false); }}
+            sections={sections}
           />
         )}
       </div>

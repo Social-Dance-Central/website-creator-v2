@@ -19,6 +19,7 @@ import { useHashScroll } from "@/hooks/public/use-hash-scroll";
 import { usePublicLanguage } from "@/hooks/public/use-public-language";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
 import { resolveInheritedCta } from "@/lib/public/cta-link";
+import { subPageHeadFields, isAdvancedSeoEnabled, resolveSubPageCanonical } from "@/lib/public/subpage-head";
 import { SectionWrapper } from "@/components/public/SectionWrapper";
 import { SectionRenderer } from "@/components/public/sections/SectionRenderer";
 import { CardGridRow } from "@/components/public/CardGridRow";
@@ -28,6 +29,7 @@ import { FooterSection } from "@/components/public/FooterSection";
 import { CookieConsent } from "@/components/public/CookieConsent";
 import { CookieBanner } from "@/components/public/CookieBanner";
 import { PublicLanguageProvider } from "@/components/public/PublicLanguageContext";
+import { SiteBaseUrlProvider } from "@/components/public/SiteBaseUrlContext";
 import { BottomCTA } from "@/components/public/BottomCTA";
 import { FloatingCTA } from "@/components/public/FloatingCTA";
 import { buildLanguageSwitcherSlots } from "@/components/public/navigation/language-switcher-slots";
@@ -109,7 +111,9 @@ const SectionPage = ({
     };
 
     void loadPage();
-  }, [pageProp]);
+    // `slug` drives the section lookup, so re-fetch when it changes (e.g. a
+    // client-side navigation between sub-pages keeps this component mounted).
+  }, [pageProp, slug]);
 
   const sections = useMemo(() => page?.sections ?? [], [page]);
 
@@ -149,6 +153,22 @@ const SectionPage = ({
 
   const translatedPage = page ? getTranslatedPage() : null;
   const defaultLanguage = page?.default_language || "en";
+
+  // Per-sub-page SEO: prefer the page-node's own seo_title / seo_description
+  // (translation-merged via translatedPage), then the synthesized label/description,
+  // then the global page SEO. Resolve the main section from the *translated* page so
+  // the label/description used in the head respect the current language.
+  const translatedMainSection = translatedPage?.sections?.find(
+    (s) =>
+      s.page_slug === slug &&
+      s.show &&
+      (s.navigation_mode === "page" ||
+        (s.navigation_mode === "hidden" && s.hidden_location === "page")),
+  );
+  const headFields = subPageHeadFields(
+    translatedPage ?? ({} as Page),
+    translatedMainSection,
+  );
 
   const colors = useEffectiveColors(page ?? {});
 
@@ -195,20 +215,28 @@ const SectionPage = ({
     page?.floating_cta_type, page?.floating_cta_target, page?.main_cta_type, page?.main_cta_target,
   );
 
+  // A sub-page can opt out of indexing on its own route via the metadata page-node's
+  // `noindex` flag (campaign/ads landings), overriding the site-wide `robots_index`.
+  // Only honored when Advanced SEO is enabled for the page.
+  const mainSectionContent =
+    mainSection?.type === "metadata"
+      ? (mainSection.content as Record<string, unknown> | undefined)
+      : undefined;
+  const subPageNoindex =
+    isAdvancedSeoEnabled(mainSectionContent) && mainSectionContent?.noindex === true;
+
   useDocumentHead({
-    title: mainSection?.label
-      ? `${toPlainText(mainSection.label)} | ${translatedPage?.seo_title || translatedPage?.title || ""}`
-      : translatedPage?.seo_title || translatedPage?.title,
-    description: toPlainText(mainSection?.description) || translatedPage?.seo_description,
+    title: headFields.title,
+    description: headFields.description,
     favicon: page?.favicon,
-    ogTitle: toPlainText(mainSection?.label) || translatedPage?.og_title || translatedPage?.title,
-    ogDescription: toPlainText(mainSection?.description) || translatedPage?.og_description || translatedPage?.seo_description,
+    ogTitle: headFields.ogTitle,
+    ogDescription: headFields.ogDescription,
     ogImage: translatedPage?.seo_image,
     ogImageAlt: translatedPage?.og_image_alt,
-    canonicalUrl: page?.canonical_url
-      ? `${(page.canonical_url ?? '').replace(/\/+$/, '')}/${slug ?? ''}`
-      : undefined,
-    robotsIndex: page != null ? (page as unknown as Record<string, unknown>).robots_index as boolean | undefined : undefined,
+    canonicalUrl: resolveSubPageCanonical(page ?? undefined, mainSectionContent, slug),
+    robotsIndex: subPageNoindex
+      ? false
+      : page != null ? (page as unknown as Record<string, unknown>).robots_index as boolean | undefined : undefined,
     robotsFollow: page != null ? (page as unknown as Record<string, unknown>).robots_follow as boolean | undefined : undefined,
     twitterCardType: page?.twitter_card_type,
     enabledLanguages,
@@ -413,6 +441,7 @@ const SectionPage = ({
 
   return (
     <PublicLanguageProvider value={currentLanguage}>
+    <SiteBaseUrlProvider value={page.canonical_url ?? null}>
     <div
       className="min-h-screen"
       style={{
@@ -443,10 +472,10 @@ const SectionPage = ({
         />
       )}
 
-      <div className="pt-8">
+      <main className="pt-8">
         {metadataHeader}
         {elements}
-      </div>
+      </main>
 
       {page.show_bottom_cta !== false && page.bottom_cta_all_pages && (page.bottom_cta_label || page.main_cta_label) && (
         <BottomCTA
@@ -508,7 +537,7 @@ const SectionPage = ({
       )}
 
       {/* Consent UI ships only when a tracker does — no tracker, nothing to consent to. */}
-      {(page.posthog_enabled === true || page.meta_pixel_enabled === true) &&
+      {(page.posthog_enabled === true || page.meta_pixel_enabled === true || page.google_tags_enabled === true) &&
         page.cookie_consent_enabled !== false && (
         <>
           <CookieConsent
@@ -521,7 +550,7 @@ const SectionPage = ({
             footerTextOverride={page.color_footer_text}
             privacyPolicyUrl={page.privacy_policy_url}
             analyticsEnabled={page.posthog_enabled === true}
-            marketingEnabled={page.meta_pixel_enabled === true}
+            marketingEnabled={page.meta_pixel_enabled === true || page.google_tags_enabled === true}
           />
           <CookieBanner
             effectiveColorPrimary={toCSS(colors.primary)}
@@ -537,6 +566,7 @@ const SectionPage = ({
         </>
       )}
     </div>
+    </SiteBaseUrlProvider>
     </PublicLanguageProvider>
   );
 };

@@ -28,7 +28,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { GitBranch, Cookie, ImageIcon, Upload, Download, Loader2, Check, X, Palette, UserCog, BarChart3, Megaphone } from "lucide-react";
+import { GitBranch, Cookie, ImageIcon, Upload, Download, Loader2, Check, X, Palette, UserCog, BarChart3, Megaphone, LineChart } from "lucide-react";
 import { MediaMigrationSection } from "./MediaMigrationSection";
 import { getPageOwnerEmail, transferPageOwnership, saveBlogPost } from "@/lib/supabase/queries";
 import {
@@ -487,6 +487,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
                           cookie_consent_enabled: false,
                           posthog_enabled: false,
                           meta_pixel_enabled: false,
+                          google_tags_enabled: false,
                         },
                   );
                 }}
@@ -654,6 +655,86 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
                   placeholder="1234567890"
                 />
               </div>
+            )}
+          </AccordionContent>
+        </AccordionItem>
+
+        {/* Google (Analytics + Ads) */}
+        <AccordionItem value="google-tags" className="border rounded-lg px-3">
+          <AccordionTrigger className="text-sm font-medium py-3 hover:no-underline">
+            <span className="flex items-center gap-2">
+              <LineChart className="h-4 w-4 text-muted-foreground" />
+              Google (Analytics + Ads)
+            </span>
+          </AccordionTrigger>
+          <AccordionContent className="pb-4 space-y-4">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <Label className="text-sm">Enable Google tags</Label>
+                <p className="text-xs text-muted-foreground">
+                  {page.cookie_consent_enabled === false
+                    ? "Enable the cookie banner first to use Google tags."
+                    : "Inject GA4 + Google Ads (gtag.js, no Tag Manager) into the published site. Loads only after visitors accept marketing cookies."}
+                </p>
+              </div>
+              <Switch
+                checked={page.google_tags_enabled === true}
+                disabled={page.cookie_consent_enabled === false}
+                onCheckedChange={(checked) => {
+                  updatePage({ google_tags_enabled: checked });
+                }}
+              />
+            </div>
+
+            {page.google_tags_enabled === true && page.cookie_consent_enabled !== false && (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="ga4_measurement_id" className="text-sm">
+                    GA4 Measurement ID
+                  </Label>
+                  <Input
+                    id="ga4_measurement_id"
+                    value={page.ga4_measurement_id ?? ""}
+                    onChange={(e) => {
+                      updatePage({ ga4_measurement_id: e.target.value });
+                    }}
+                    placeholder="G-XXXXXXXXXX"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="google_ads_id" className="text-sm">
+                    Google Ads ID (optional)
+                  </Label>
+                  <Input
+                    id="google_ads_id"
+                    value={page.google_ads_id ?? ""}
+                    onChange={(e) => {
+                      updatePage({ google_ads_id: e.target.value });
+                    }}
+                    placeholder="AW-XXXXXXXXX"
+                  />
+                </div>
+                {(page.google_ads_id ?? "").trim() !== "" && (
+                  <div className="space-y-2">
+                    <Label htmlFor="google_ads_conversion_label" className="text-sm">
+                      Ads Conversion Label
+                    </Label>
+                    <Input
+                      id="google_ads_conversion_label"
+                      value={page.google_ads_conversion_label ?? ""}
+                      onChange={(e) => {
+                        updatePage({ google_ads_conversion_label: e.target.value });
+                      }}
+                      placeholder="abcDEFGhiJ"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      The label from your conversion action (the part after the slash in
+                      &ldquo;AW-XXXX/label&rdquo;). One conversion fires on booking / WhatsApp
+                      clicks and form submits.
+                    </p>
+                  </div>
+                )}
+              </>
             )}
           </AccordionContent>
         </AccordionItem>

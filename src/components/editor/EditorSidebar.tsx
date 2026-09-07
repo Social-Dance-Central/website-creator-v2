@@ -1,14 +1,15 @@
 /**
  * @file EditorSidebar.tsx
- * @description Editor sidebar with 6 tabs. Blog, Settings, Advanced panels implemented
- * in Phase 8. Content, Sections, Design tabs remain as placeholders for their agent.
+ * @description Editor sidebar tabs. The "Personalise" tab groups the page-level
+ * branding controls (Hero, Call to Action, Social Links, Footer Links, Footer
+ * Information); other tabs cover Pages, Sections, Blog, Design, Analytics,
+ * Settings, and an admin-only Advanced panel.
  */
 
 import { useRef, useEffect } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
 import { useUIStore } from "@/store";
 import { useAuthStore } from "@/store";
 import { getLanguageByCode } from "@/lib/public/languages";
@@ -22,13 +23,14 @@ import { ContentPanel } from "./panels/ContentPanel";
 import { CTAPanel } from "./panels/CTAPanel";
 import { SocialLinksEditor } from "./panels/SocialLinksEditor";
 import { FooterLinksEditor } from "./panels/FooterLinksEditor";
+import { FooterInfoEditor } from "./panels/FooterInfoEditor";
 import { SectionsPanel } from "./panels/SectionsPanel";
 import { PagesPanel } from "./panels/PagesPanel";
 import { DesignPanel } from "./panels/DesignPanel";
 import { SEOPanel } from "./panels/SEOPanel";
 import { PanelErrorBoundary } from "./PanelErrorBoundary";
-import { PanelDivisionHeading } from "./shared/PanelSection";
-import { LayoutTemplate, MousePointerClick, Share2, Link2, Palette } from "lucide-react";
+import { PanelDivisionHeading, EmptyState } from "./shared/PanelSection";
+import { LayoutTemplate, MousePointerClick, Share2, PanelBottom, Palette } from "lucide-react";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -43,21 +45,21 @@ interface EditorSidebarProps {
 }
 
 const TABS = [
-  { value: "content", label: "Content" },
+  { value: "content", label: "Personalise" },
   { value: "pages", label: "Pages" },
   { value: "sections", label: "Sections" },
   { value: "blog", label: "Blog" },
-  { value: "design", label: "Design" },
+  { value: "design", label: "Branding" },
   { value: "analytics", label: "Analytics" },
   { value: "settings", label: "Settings" },
 ] as const;
 
 function PlaceholderPanel({ name }: { name: string }) {
   return (
-    <div className="flex flex-col items-center justify-center py-12 text-center gap-3">
-      <p className="text-muted-foreground font-medium">{name} panel</p>
-      <p className="text-xs text-muted-foreground/60">No page loaded</p>
-    </div>
+    <EmptyState
+      title="No page loaded"
+      description={`Select or create a page to edit its ${name.toLowerCase()}.`}
+    />
   );
 }
 
@@ -105,7 +107,7 @@ export function EditorSidebar({
       {currentLang && (
         <div
           className={`shrink-0 px-4 py-2 border-b flex items-center justify-between ${
-            isDefaultLanguage ? "bg-muted/50" : "bg-primary/10"
+            isDefaultLanguage ? "bg-muted/50" : "bg-chrome-accent/10"
           }`}
         >
           <span className="text-sm flex items-center gap-2">
@@ -133,56 +135,66 @@ export function EditorSidebar({
                 <TabsTrigger
                   key={tab.value}
                   value={tab.value}
-                  className="px-3 py-3 text-xs sm:text-sm font-medium data-active:text-primary after:bg-primary"
+                  className="px-3 py-3 text-xs sm:text-sm font-medium data-active:text-chrome-accent after:bg-chrome-accent"
                 >
                   {tab.label}
                 </TabsTrigger>
               ))}
               {isAdmin && (
-                <TabsTrigger
-                  value="advanced"
-                  className="px-3 py-3 text-xs sm:text-sm font-medium data-active:text-primary after:bg-primary"
-                >
-                  Advanced
-                </TabsTrigger>
+                <>
+                  {/* Divider marks Advanced as a separate, admin-only surface. */}
+                  <span
+                    aria-hidden
+                    className="mx-1 my-2 w-px shrink-0 self-center bg-chrome-line"
+                  />
+                  <TabsTrigger
+                    value="advanced"
+                    className="flex items-center gap-1.5 px-3 py-3 text-xs sm:text-sm font-medium data-active:text-chrome-accent after:bg-chrome-accent"
+                  >
+                    Advanced
+                    <span
+                      aria-hidden
+                      className="rounded bg-chrome-surface-3 px-1 py-0.5 text-[9px] font-bold tracking-wide text-chrome-ink-3 uppercase"
+                    >
+                      Admin
+                    </span>
+                  </TabsTrigger>
+                </>
               )}
             </TabsList>
           </div>
         </div>
 
         <ScrollArea className="flex-1 h-0" viewportRef={viewportRef}>
-          <TabsContent value="content" className="m-0 p-4 sm:p-6">
+          <TabsContent value="content" className="m-0 px-3 py-4">
             <PanelErrorBoundary>
               {page ? (
                 <div className="space-y-6">
                   <LanguageSelectorInline page={page} storeApi={storeApi} />
                   <div className="space-y-3">
-                    <PanelDivisionHeading icon={LayoutTemplate} title="Hero Section" />
-                    <Card size="sm" className="px-3">
-                      <ContentPanel page={page} storeApi={storeApi} />
-                    </Card>
+                    <PanelDivisionHeading icon={LayoutTemplate} title="Main Hero Section" />
+                    <ContentPanel page={page} storeApi={storeApi} />
                   </div>
                   <div className="space-y-3">
                     <PanelDivisionHeading icon={MousePointerClick} title="Call to Action" />
-                    <Card size="sm" className="px-3">
-                      <CTAPanel page={page} storeApi={storeApi} />
-                    </Card>
+                    <CTAPanel page={page} storeApi={storeApi} />
                   </div>
                   <div className="space-y-3">
                     <PanelDivisionHeading icon={Share2} title="Social Links" />
                     <SocialLinksEditor page={page} storeApi={storeApi} />
                   </div>
-                  <div className="space-y-3">
-                    <PanelDivisionHeading icon={Link2} title="Footer Links" />
+                  <div className="space-y-4">
+                    <PanelDivisionHeading icon={PanelBottom} title="Footer" />
                     <FooterLinksEditor page={page} storeApi={storeApi} />
+                    <FooterInfoEditor page={page} updatePage={updatePage} />
                   </div>
                 </div>
               ) : (
-                <PlaceholderPanel name="Content" />
+                <PlaceholderPanel name="Personalise" />
               )}
             </PanelErrorBoundary>
           </TabsContent>
-          <TabsContent value="pages" className="m-0 p-4 sm:p-6">
+          <TabsContent value="pages" className="m-0 px-3 py-4">
             <PanelErrorBoundary>
               {page ? (
                 <PagesPanel storeApi={storeApi} pageId={page.id} />
@@ -191,7 +203,7 @@ export function EditorSidebar({
               )}
             </PanelErrorBoundary>
           </TabsContent>
-          <TabsContent value="sections" className="m-0 p-4 sm:p-6">
+          <TabsContent value="sections" className="m-0 px-3 py-4">
             <PanelErrorBoundary>
               {page ? (
                 <SectionsPanel storeApi={storeApi} pageId={page.id} />
@@ -200,7 +212,7 @@ export function EditorSidebar({
               )}
             </PanelErrorBoundary>
           </TabsContent>
-          <TabsContent value="blog" className="m-0 p-4 sm:p-6">
+          <TabsContent value="blog" className="m-0 px-3 py-4">
             <PanelErrorBoundary>
               {page ? (
                 <BlogPanel pageId={page.id} />
@@ -209,21 +221,19 @@ export function EditorSidebar({
               )}
             </PanelErrorBoundary>
           </TabsContent>
-          <TabsContent value="design" className="m-0 p-4 sm:p-6">
+          <TabsContent value="design" className="m-0 px-3 py-4">
             <PanelErrorBoundary>
               {page ? (
                 <div className="space-y-3">
-                  <PanelDivisionHeading icon={Palette} title="Design" />
-                  <Card size="sm" className="px-3">
-                    <DesignPanel page={page} storeApi={storeApi} />
-                  </Card>
+                  <PanelDivisionHeading icon={Palette} title="Branding" />
+                  <DesignPanel page={page} storeApi={storeApi} />
                 </div>
               ) : (
-                <PlaceholderPanel name="Design" />
+                <PlaceholderPanel name="Branding" />
               )}
             </PanelErrorBoundary>
           </TabsContent>
-          <TabsContent value="analytics" className="m-0 p-4 sm:p-6">
+          <TabsContent value="analytics" className="m-0 px-3 py-4">
             <PanelErrorBoundary>
               {page ? (
                 <SEOPanel page={page} updatePage={updatePage} />
@@ -232,7 +242,7 @@ export function EditorSidebar({
               )}
             </PanelErrorBoundary>
           </TabsContent>
-          <TabsContent value="settings" className="m-0 p-4 sm:p-6">
+          <TabsContent value="settings" className="m-0 px-3 py-4">
             <PanelErrorBoundary>
               {page ? (
                 <SettingsPanel page={page} updatePage={updatePage} />
@@ -242,7 +252,7 @@ export function EditorSidebar({
             </PanelErrorBoundary>
           </TabsContent>
           {isAdmin && (
-            <TabsContent value="advanced" className="m-0 p-4 sm:p-6">
+            <TabsContent value="advanced" className="m-0 px-3 py-4">
               <PanelErrorBoundary>
                 {page ? (
                   <AdvancedPanel page={page} updatePage={updatePage} storeApi={storeApi} />

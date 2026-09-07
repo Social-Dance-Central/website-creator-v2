@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/HeroBackground.tsx",
   "purpose": "Render the hero section's layered background (image with blur+overlay, video with overlay, or gradient fallback) and preload the hero image for faster first paint.",
   "confidence": "verified",
-  "reviewed_hash": "03e061eb2d1c",
+  "reviewed_hash": "6e8b4e6023a2",
   "symbols": {
     "HeroBackground": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroBackground.tsx" language="tsx" loc="139" blast_radius="medium" current_hash="03e061eb2d1c" review_status="verified">
+<file_context path="src/components/public/hero/HeroBackground.tsx" language="tsx" loc="153" blast_radius="medium" current_hash="6e8b4e6023a2" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,7 +31,7 @@ Render the hero section's layered background (image with blur+overlay, video wit
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] HeroBackground (line 19, exported) — verified [verified]
+- [fn] HeroBackground (line 20, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -40,10 +40,12 @@ Render the hero section's layered background (image with blur+overlay, video wit
 - -> src/components/public/FallbackVideo.tsx::FallbackVideo (calls, medium)
 - -> src/hooks/public/use-video-fallback.ts::useVideoFallback (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
+- -> src/lib/public/image-cdn.ts::cdnHeroUrl (calls, medium)
 - -> src/lib/public/responsive-image-css.ts::responsiveBgMediaCss (calls, medium)
 - -> src/components/public/FallbackVideo.tsx (imports, medium)
 - -> src/hooks/public/use-video-fallback.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
+- -> src/lib/public/image-cdn.ts (imports, medium)
 - -> src/lib/public/responsive-image-css.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -70,6 +72,7 @@ Render the hero section's layered background (image with blur+overlay, video wit
 - The `pulseGlow` / hero glow animation for the hero is NOT in this file — it lives in the parent HeroSection. This file is purely background layers.
 - Blur is applied via CSS `filter: blur(Xpx)` on the image/video container div (not the overlay), paired with `scale(1.1)` to prevent edge artifacts from the blur.
 - Hero image is preloaded via a dynamically-appended `<link rel="preload" as="image">` in a `useEffect` that cleans up on unmount or image change.
+- The background-image AND its preload both request `cdnImage(effectiveHeroImage, { width: 3840 })` — the top ladder rung, encoded lossy at WebP q90. Because the variant job caps every rung at the original width (`withoutEnlargement`), a high-res original serves at ≈ its own resolution (never upscaled) while a smaller original stays its size; no `<img>` onError is possible for a CSS background, so the CF/original fallback inside `cdnImage` is what guarantees the URL always resolves.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

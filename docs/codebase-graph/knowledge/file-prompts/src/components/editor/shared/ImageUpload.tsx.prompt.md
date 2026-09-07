@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ImageUpload.tsx",
   "purpose": "Render a two-tab (file upload / URL paste) image picker that calls uploadImage via src/lib/media-upload and notifies the parent via onChange.",
   "confidence": "verified",
-  "reviewed_hash": "a57464d00714",
+  "reviewed_hash": "e6d3cef49cdb",
   "symbols": {
     "ImageUpload": {
       "purpose": "Editor image field: shows a preview + remove button when value is set; otherwise shows Upload/URL tabs; calls uploadImage(file, 'pages/<pageId>') on file select or commits trimmed URL on Enter/button click.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ImageUpload.tsx" language="tsx" loc="111" blast_radius="high" current_hash="a57464d00714" review_status="verified">
+<file_context path="src/components/editor/shared/ImageUpload.tsx" language="tsx" loc="113" blast_radius="high" current_hash="e6d3cef49cdb" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -45,6 +45,7 @@ Render a two-tab (file upload / URL paste) image picker that calls uploadImage v
 - -> src/components/ui/tabs.tsx::TabsList (calls, medium)
 - -> src/components/ui/tabs.tsx::TabsTrigger (calls, medium)
 - -> src/lib/logger.ts (calls, medium)
+- -> src/lib/media-upload.ts::enqueueImageVariants (calls, medium)
 - -> src/lib/media-upload.ts::uploadImage (calls, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)

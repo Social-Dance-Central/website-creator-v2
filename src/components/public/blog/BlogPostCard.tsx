@@ -84,9 +84,9 @@ export function BlogPostCard({
             {post.excerpt}
           </p>
         )}
-        {post.tags.length > 0 && (
+        {(post.tags ?? []).length > 0 && (
           <div className="flex flex-wrap gap-1 pt-2">
-            {post.tags.slice(0, 3).map((tag) => (
+            {(post.tags ?? []).slice(0, 3).map((tag) => (
               <Badge
                 key={tag}
                 variant="secondary"

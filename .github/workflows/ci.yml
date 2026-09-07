@@ -5,38 +5,107 @@ on:
     branches: [main, prod]
   pull_request:
 
-jobs:
-  ci:
-    runs-on: ubuntu-latest
+# A new push to the same ref cancels the in-flight run, cutting queue time.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
+jobs:
+  # Heavy: runs only on push (main/prod, after merge), NOT on PRs — see `test`.
+  lint:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
+      - run: npm ci
       - name: Lint
         run: npm run lint
 
+  # The PR gate: typecheck, graph, build+size and audit run sequentially in a
+  # single container to avoid paying the checkout + `npm ci` startup cost four
+  # times over. Each stays its own named step, so it's still clear which failed;
+  # a failing step stops the rest, but these are quick and rarely the long pole.
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - name: Type check
         run: npm run typecheck
-
       - name: Codebase graph freshness
         run: npm run graph:check
-
-      - name: Test with coverage
-        run: npm run test:coverage
-
       - name: Build
         run: npm run build
-
       - name: Size limit
         run: npm run size
-
       - name: Audit
         run: npm audit --audit-level=high
+
+  # Tests are sharded across the matrix; each shard records a coverage blob.
+  # The per-shard coverage threshold is disabled (a shard only exercises a
+  # subset of files) — the 85% line floor is enforced once in `coverage` below.
+  #
+  # Heavy: runs only on push (i.e. main/prod, after merge), NOT on PRs — the
+  # suite is typically run locally during development, so PR CI stays fast with
+  # just typecheck/graph/build/audit.
+  test:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Test (shard ${{ matrix.shard }}/4)
+        run: >
+          npm run test --
+          --shard=${{ matrix.shard }}/4
+          --coverage
+          --reporter=blob
+          --outputFile=.vitest-reports/blob-${{ matrix.shard }}.json
+          --coverage.thresholds.lines=0
+      - name: Upload coverage blob
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-blob-${{ matrix.shard }}
+          path: .vitest-reports/blob-${{ matrix.shard }}.json
+          retention-days: 1
+          if-no-files-found: error
+
+  # Merge the sharded blobs and enforce the coverage threshold (vitest.config.ts
+  # thresholds.lines: 85) once, over the full suite. Gated on push like `test`
+  # above (a job that only `needs` a skipped job would otherwise be skipped, but
+  # keep it explicit).
+  coverage:
+    if: github.event_name == 'push'
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Download coverage blobs
+        uses: actions/download-artifact@v4
+        with:
+          path: .vitest-reports
+          pattern: coverage-blob-*
+          merge-multiple: true
+      - name: Merge reports and enforce coverage
+        run: npm run test -- --merge-reports --coverage

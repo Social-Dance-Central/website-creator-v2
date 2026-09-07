@@ -16,6 +16,11 @@ const STATIC_BRANDING_ASSETS = [
   { source: "public/branding/sdc-symbol.png", output: "public/branding/sdc-symbol.png" },
   { source: "public/branding/sdc-logo.png", output: "public/branding/sdc-logo.png" },
   { source: "public/branding/sdc-favicon.png", output: "public/branding/sdc-favicon.png" },
+  // Ship a root /favicon.ico too, so crawlers' implicit /favicon.ico probe returns 200
+  // instead of the SPA 404 fallback (the <link rel="icon"> in the <head> is resolved
+  // separately, but some crawlers still hit /favicon.ico directly). PNG bytes under an
+  // .ico name are accepted by all modern browsers/crawlers.
+  { source: "public/branding/sdc-favicon.png", output: "public/favicon.ico" },
 ];
 
 // ── Import transforms ─────────────────────────────────────────────────────────
@@ -244,6 +249,7 @@ const ROOT_LIB_FILES = [
   "src/lib/storage.ts",
   "src/lib/cookie-consent.ts",
   "src/lib/meta-pixel.ts",
+  "src/lib/google-tags.ts",
   "src/lib/sanitize.ts",
   "src/lib/section-layout-matrix.ts",
 ];
@@ -307,9 +313,10 @@ export function collectSchemaFiles(projectRoot: string): InMemoryFile[] {
  * rewritten `@shared/` → `@/shared/` (see IMPORT_TRANSFORMS) so the export resolves
  * them through the `@` alias. ONLY dependency-free, browser-safe modules belong
  * here — never server-only shared modules (env, r2-media, page-adapter, github-auth,
- * types with server deps). color-tokens.ts is pure data (no imports).
+ * types with server deps). color-tokens.ts is pure data (no imports);
+ * image-variants.ts is pure URL/string helpers (no imports) used by image-cdn.ts.
  */
-const SHARED_REGISTRY_FILES = ["color-tokens.ts"];
+const SHARED_REGISTRY_FILES = ["color-tokens.ts", "image-variants.ts"];
 
 /**
  * Collect frontend-safe server/shared modules, emitting them under src/shared/.

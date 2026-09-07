@@ -14,6 +14,12 @@
  */
 
 import type { Section } from "@/types";
+import { sectionOwnsPageUrl } from "@/lib/public/page-url";
+
+// Re-exported so editor consumers can keep importing it from the Pages model.
+// The canonical definition lives in the export-safe `src/lib/public` zone because
+// the published-site CTA resolver depends on it too.
+export { sectionOwnsPageUrl };
 
 /** Sentinel id for the virtual Main (home) page node — never a stored section. */
 export const MAIN_PAGE_ID = "__main__";
@@ -59,13 +65,7 @@ export function getParentCandidates(section: Section, allSections: Section[]): S
 
 /** Sections that can serve as a hidden-parent page (must own a URL slug). */
 export function getHiddenParentCandidates(section: Section, allSections: Section[]): Section[] {
-  return allSections.filter(
-    (s) =>
-      s.id !== section.id &&
-      !!s.page_slug &&
-      (s.navigation_mode === "page" ||
-        (s.navigation_mode === "hidden" && s.hidden_location === "page")),
-  );
+  return allSections.filter((s) => s.id !== section.id && sectionOwnsPageUrl(s));
 }
 
 // ── Field-patch builders ───────────────────────────────────────────────────────

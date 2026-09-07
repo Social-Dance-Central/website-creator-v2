@@ -1,0 +1,230 @@
+/**
+ * @file server/worker/jobs/generate-image-variants.ts
+ * @description Resize an uploaded raster image into a ladder of WebP variants.
+ *
+ * When an image is uploaded (gallery, ImageSection, logo, hero, rich text), the
+ * client fire-and-forgets a `generate-image-variants` job per new object. This
+ * handler downloads the original from R2, and for each ladder width ≤ the
+ * original width writes a resized WebP variant to a *derivable* key
+ * (`{name}__w{width}.webp`, see {@link variantKeyForKey}). The public renderer
+ * then builds `srcset` from those precomputed variants instead of Cloudflare's
+ * runtime `/cdn-cgi/image` transforms (Cloudflare remains only as an onError
+ * fallback).
+ *
+ * New keys are written (never overwriting the original), so no CDN purge is
+ * needed. Variant writes are idempotent: an already-present variant is skipped,
+ * so re-runs (retries, backfill) are cheap. Errors throw so pg-boss retries.
+ */
+
+import sharp from "sharp";
+import {
+  getMediaObject,
+  putMediaObject,
+  mediaObjectExists,
+} from "../../shared/r2-media.js";
+import {
+  VARIANT_WIDTHS,
+  NEAR_LOSSLESS_WIDTHS,
+  isRasterKey,
+  isVariantKey,
+  variantKeyForKey,
+  webpQualityForWidth,
+  avifQualityForWidth,
+} from "../../shared/image-variants.js";
+
+// sharp/libvips memory hygiene for a batch worker (module load = worker start).
+// Without these, RSS balloons during a backfill and never returns to baseline
+// while idle (observed: worker pinned at ~1.3GB for hours after a burst):
+//   - cache(false): the libvips operation cache (default 50 ops / 100MB / 500
+//     files) only helps repeated ops on the SAME input; we process thousands of
+//     DISTINCT images, so it caches nothing reusable and just pins memory.
+//   - concurrency(1): libvips defaults to CPU-core count (48 on this host) THREADS
+//     PER OP; combined with VARIANT_WORKER_CONCURRENCY + the per-image Promise.all
+//     that explodes thread count (→ 8GB spikes) and leaves a malloc arena per
+//     thread. 1 thread/op keeps it bounded — parallelism comes from job concurrency
+//     + UV_THREADPOOL_SIZE. Pair with MALLOC_ARENA_MAX=2 (env) so glibc returns
+//     freed memory to the OS.
+sharp.cache(false);
+sharp.concurrency(1);
+
+/** True for an S3/R2 "object does not exist" error (deleted / re-homed source). */
+function isMissingObjectError(err: unknown): boolean {
+  if (typeof err !== "object" || err === null) return false;
+  const e = err as { name?: string; Code?: string; $metadata?: { httpStatusCode?: number } };
+  return (
+    e.name === "NoSuchKey" ||
+    e.name === "NotFound" ||
+    e.Code === "NoSuchKey" ||
+    e.$metadata?.httpStatusCode === 404
+  );
+}
+
+/** Content types we refuse to rasterize (vector / animated). */
+function isSkippableContentType(contentType: string | undefined): boolean {
+  if (!contentType) return false;
+  const type = contentType.split(";")[0]?.trim().toLowerCase() ?? "";
+  return type === "image/svg+xml" || type === "image/gif";
+}
+
+/**
+ * Downscale-sharpen radius. Applied ONLY when the resize actually shrinks the
+ * image (`targetWidth < origWidth`), mimicking Cloudflare's adaptive
+ * post-downscale sharpen — restoring the edge acuity a Lanczos resample softens
+ * — while leaving full-size rungs (target == origWidth) untouched so an
+ * already-crisp original never haloes. `0.4` is tuned against real photos: enough
+ * to counter downscale softening, but low enough that it doesn't amplify
+ * fabric/skin texture into noise the encoder wastes bits on (0.6 measured
+ * visibly rougher in smooth areas).
+ */
+const SHARPEN_SIGMA = 0.4;
+
+/**
+ * AVIF encode effort — the backfill-throughput knob (AVIF is ~3× the CPU of
+ * WebP): higher = smaller files but much slower. `3` roughly halves encode time
+ * vs sharp's default 4 while barely moving perceptual quality (effort mainly
+ * trades file size, not fidelity).
+ */
+const AVIF_EFFORT = 3;
+
+/** Output kinds a rung can be encoded to. */
+type EncodeKind = "webp" | "avif" | "nl";
+
+/**
+ * Generate + upload WebP variants for the raster object at `key`. Idempotent and
+ * safe to re-run. No-op for non-raster keys / SVG / GIF.
+ */
+export async function handleGenerateImageVariants(key: string): Promise<void> {
+  if (!isRasterKey(key) || isVariantKey(key)) {
+    console.log(`[generate-image-variants] Skipping non-raster/variant key: ${key}`);
+    return;
+  }
+
+  console.log(`[generate-image-variants] Downloading ${key}`);
+  let object: Awaited<ReturnType<typeof getMediaObject>>;
+  try {
+    object = await getMediaObject(key);
+  } catch (err) {
+    if (isMissingObjectError(err)) {
+      // Source object no longer exists (deleted, or a stale job for a key the
+      // media-prefix migration re-homed). Permanent — skip without throwing so
+      // pg-boss doesn't retry it 3× to no avail.
+      console.warn(`[generate-image-variants] Skipping ${key}: source object not found`);
+      return;
+    }
+    throw err; // transient R2 error → let pg-boss retry
+  }
+  const { body, contentType } = object;
+  if (isSkippableContentType(contentType)) {
+    console.log(`[generate-image-variants] Skipping ${key} (contentType=${contentType ?? "?"})`);
+    return;
+  }
+
+  // A corrupt/unreadable image (sharp can't parse it) or a non-positive width is
+  // a PERMANENT failure — log and return so pg-boss does NOT retry it 3× to no
+  // avail. R2 errors above (get/put) still throw, so transient R2 hiccups retry.
+  let origWidth: number;
+  try {
+    const metadata = await sharp(body).metadata();
+    // sharp types `width` as a required number; the `<= 0` guard below still
+    // covers a degenerate 0/negative from an unexpected decode.
+    origWidth = metadata.width;
+  } catch (error) {
+    console.warn(`[generate-image-variants] Skipping ${key}: cannot read image metadata`, error);
+    return;
+  }
+  if (origWidth <= 0) {
+    console.warn(`[generate-image-variants] Skipping ${key}: invalid image width ${String(origWidth)}`);
+    return;
+  }
+
+  // Decode the source ONCE and encode every variant off `base.clone()` in
+  // PARALLEL. Re-decoding a multi-megapixel original per rung (21 encodes) was
+  // the dominant per-image cost; sharing the decode via clone() + running the
+  // encodes concurrently cuts single-image time ~1.7× with byte-identical output
+  // (a raw-buffer decode would be faster still but drops colour management and
+  // shifts the result — measurably, dssim ≈ 1e-3 — so it is deliberately avoided).
+  const base = sharp(body);
+
+  /** Encode one rung from a fresh clone of the shared decode. */
+  const encode = (targetWidth: number, kind: EncodeKind, quality: number): Promise<Buffer> => {
+    const resized = base.clone().resize({ width: targetWidth, withoutEnlargement: true });
+    const pipe = targetWidth < origWidth ? resized.sharpen({ sigma: SHARPEN_SIGMA }) : resized;
+    if (kind === "avif") {
+      return pipe.avif({ quality, effort: AVIF_EFFORT, chromaSubsampling: "4:2:0" }).toBuffer();
+    }
+    if (kind === "nl") {
+      return pipe.webp({ nearLossless: true, quality: 80 }).toBuffer();
+    }
+    return pipe.webp({ quality, smartSubsample: true, effort: 5 }).toBuffer();
+  };
+
+  // Plan every write: EVERY lossy ladder rung as BOTH WebP (universal baseline)
+  // and AVIF (denser, offered first via the renderer's `<picture>`), PLUS a
+  // near-lossless WebP at the small logo widths. Never upscale — cap each encode
+  // at origWidth; rungs wider than the original collapse to the same targetWidth
+  // and share an `encodeKey`, so each distinct (kind, targetWidth, quality) is
+  // encoded ONCE and its buffer written to every rung key that maps to it.
+  interface PlannedWrite {
+    variantKey: string;
+    contentType: string;
+    encodeKey: string;
+    targetWidth: number;
+    kind: EncodeKind;
+    quality: number;
+  }
+  const plan: PlannedWrite[] = [];
+  for (const width of VARIANT_WIDTHS) {
+    const targetWidth = Math.min(width, origWidth);
+    const webpQ = webpQualityForWidth(width);
+    const avifQ = avifQualityForWidth(width);
+    plan.push({
+      variantKey: variantKeyForKey(key, width),
+      contentType: "image/webp",
+      encodeKey: `webp:${String(targetWidth)}@${String(webpQ)}`,
+      targetWidth, kind: "webp", quality: webpQ,
+    });
+    plan.push({
+      variantKey: variantKeyForKey(key, width, "lossy", "avif"),
+      contentType: "image/avif",
+      encodeKey: `avif:${String(targetWidth)}@${String(avifQ)}`,
+      targetWidth, kind: "avif", quality: avifQ,
+    });
+  }
+  for (const width of NEAR_LOSSLESS_WIDTHS) {
+    const targetWidth = Math.min(width, origWidth);
+    plan.push({
+      variantKey: variantKeyForKey(key, width, "nearLossless"),
+      contentType: "image/webp",
+      encodeKey: `nl:${String(targetWidth)}`,
+      targetWidth, kind: "nl", quality: 80,
+    });
+  }
+
+  // Idempotent: skip rungs already present (checks run in parallel).
+  const present = await Promise.all(plan.map((w) => mediaObjectExists(w.variantKey)));
+  const todo = plan.filter((_, i) => !present[i]);
+  const skipped = plan.length - todo.length;
+
+  // Encode each distinct rung once (deduped by encodeKey), all in parallel.
+  const encodeParams = new Map<string, PlannedWrite>();
+  for (const w of todo) encodeParams.set(w.encodeKey, w);
+  const encoded = new Map(
+    await Promise.all(
+      [...encodeParams].map(async ([k, w]) => [k, await encode(w.targetWidth, w.kind, w.quality)] as const),
+    ),
+  );
+
+  // Upload every planned write (each reuses its shared encoded buffer), parallel.
+  await Promise.all(
+    todo.map(async (w) => {
+      const buf = encoded.get(w.encodeKey);
+      if (!buf) throw new Error(`[generate-image-variants] missing encode ${w.encodeKey}`);
+      await putMediaObject(w.variantKey, buf, w.contentType);
+    }),
+  );
+
+  console.log(
+    `[generate-image-variants] ${key}: origWidth=${String(origWidth)} ` +
+      `wrote=${String(todo.length)} skipped=${String(skipped)}`,
+  );
+}

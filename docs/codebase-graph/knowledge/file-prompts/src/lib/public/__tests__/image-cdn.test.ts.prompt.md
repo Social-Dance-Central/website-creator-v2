@@ -6,7 +6,7 @@
   "path": "src/lib/public/__tests__/image-cdn.test.ts",
   "purpose": "Unit-tests cdnImage/cdnImageSrcSet: media-CDN URLs become /cdn-cgi/image transforms, other hosts pass through, and everything is a no-op when VITE_ENABLE_CF_IMAGE_RESIZE is off.",
   "confidence": "verified",
-  "reviewed_hash": "eaee2d2c1821",
+  "reviewed_hash": "332d4fcf4515",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/__tests__/image-cdn.test.ts" language="ts" loc="71" blast_radius="low" current_hash="eaee2d2c1821" review_status="verified" template="light">
+<file_context path="src/lib/public/__tests__/image-cdn.test.ts" language="ts" loc="247" blast_radius="low" current_hash="332d4fcf4515" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

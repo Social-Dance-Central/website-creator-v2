@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2, X, Link as LinkIcon } from "lucide-react";
-import { uploadImage } from "@/lib/media-upload";
+import { uploadImage, enqueueImageVariants } from "@/lib/media-upload";
 import { logger } from "@/lib/logger";
 
 interface ImageUploadProps {
@@ -27,6 +27,8 @@ export function ImageUpload({ value, onChange, label = "Image", pageId }: ImageU
       const path = pageId ? `pages/${pageId}` : "uploads";
       const result = await uploadImage(file, path);
       onChange(result.url);
+      // Fire-and-forget: precompute resized variants for the new upload.
+      void enqueueImageVariants([result.url]);
     } catch (error) {
       logger.error("Image upload failed", { error });
     } finally {

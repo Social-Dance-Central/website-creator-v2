@@ -74,5 +74,28 @@ describe("extractChildPages", () => {
 
     // missing label + missing content.title → "Page"
     expect(result[2]!.title).toBe("Page");
+
+    // noindex defaults to false when the flag is absent
+    result.forEach((p) => { expect(p.noindex).toBe(false); });
+  });
+
+  it("propagates the per-subpage noindex flag from content", () => {
+    const pageData = {
+      sections: [
+        { id: 1, navigation_mode: "page", page_slug: "about", label: "About" },
+        {
+          id: 2,
+          navigation_mode: "hidden",
+          hidden_location: "page",
+          page_slug: "ads-landing",
+          label: "Landing",
+          content: { noindex: true },
+        },
+      ],
+    };
+
+    const result = extractChildPages(pageData);
+    expect(result.find((p) => p.slug === "about")!.noindex).toBe(false);
+    expect(result.find((p) => p.slug === "ads-landing")!.noindex).toBe(true);
   });
 });

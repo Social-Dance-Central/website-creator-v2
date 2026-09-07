@@ -1,17 +1,22 @@
 /**
  * @file AddSectionDialog.tsx
- * @description Section-type picker dialog — lists all section types grouped by
- * category. Shared by the sidebar "Add Section" button (SectionsPanel) and the
- * inter-section "+" gaps in the live preview (EditorLayout).
+ * @description Section-type picker dialog — every section type grouped by its
+ * real category, each tile carrying the type's own lucide icon, with a
+ * type-to-filter field pinned at the top. Shared by the sidebar "Add Section"
+ * button (SectionsPanel) and the inter-section "+" gaps in the live preview.
  */
 
+import { useMemo, useState } from "react";
+import { Search } from "lucide-react";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { SECTION_TYPES_BY_CATEGORY } from "@/constants/section-types";
+import { getSectionTypeIcon } from "@/components/editor/panels/sectionTypeIcon";
 import type { SectionType } from "@/types";
 
 export function AddSectionDialog({
@@ -23,34 +28,93 @@ export function AddSectionDialog({
   onOpenChange: (v: boolean) => void;
   onAdd: (type: SectionType) => void;
 }) {
-  const categories = Object.entries(SECTION_TYPES_BY_CATEGORY);
+  const [query, setQuery] = useState("");
+  const q = query.trim().toLowerCase();
+
+  // Filter within each category, then drop empty categories.
+  const groups = useMemo(
+    () =>
+      Object.entries(SECTION_TYPES_BY_CATEGORY)
+        .map(
+          ([category, types]) =>
+            [
+              category,
+              types.filter(
+                (st) =>
+                  !q ||
+                  st.label.toLowerCase().includes(q) ||
+                  st.description.toLowerCase().includes(q),
+              ),
+            ] as const,
+        )
+        .filter(([, types]) => types.length > 0),
+    [q],
+  );
+
+  const close = (v: boolean) => {
+    onOpenChange(v);
+    if (!v) setQuery("");
+  };
+
+  const add = (type: SectionType) => {
+    onAdd(type);
+    close(false);
+  };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Add Section</DialogTitle>
+    <Dialog open={open} onOpenChange={close}>
+      <DialogContent className="flex max-h-[80vh] flex-col overflow-hidden p-0 sm:max-w-[720px]">
+        <DialogHeader className="px-4 pt-4">
+          <DialogTitle>Add a section</DialogTitle>
         </DialogHeader>
-        <div className="space-y-4 mt-2">
-          {categories.map(([category, types]) => (
+
+        <div className="px-4 pt-2">
+          <div className="relative">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-chrome-ink-3" />
+            <Input
+              autoFocus
+              value={query}
+              onChange={(e) => { setQuery(e.target.value); }}
+              placeholder="Search section types…"
+              aria-label="Search section types"
+              className="pl-8"
+            />
+          </div>
+        </div>
+
+        <div className="flex-1 space-y-4 overflow-y-auto px-4 pt-3 pb-4">
+          {groups.length === 0 && (
+            <p className="py-8 text-center text-sm text-chrome-ink-2">
+              No section types match “{query}”.
+            </p>
+          )}
+          {groups.map(([category, types]) => (
             <div key={category}>
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+              <p className="mb-2 text-[10.5px] font-bold tracking-wide text-chrome-ink-3 uppercase">
                 {category}
               </p>
-              <div className="grid grid-cols-2 gap-2">
-                {types.map((st) => (
-                  <button
-                    key={st.value}
-                    onClick={() => {
-                      onAdd(st.value as SectionType);
-                      onOpenChange(false);
-                    }}
-                    className="flex flex-col items-start gap-1 p-3 rounded-lg border bg-card hover:bg-accent hover:text-accent-foreground text-left transition-colors"
-                  >
-                    <span className="text-sm font-medium">{st.label}</span>
-                    <span className="text-xs text-muted-foreground">{st.description}</span>
-                  </button>
-                ))}
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {types.map((st) => {
+                  const Icon = getSectionTypeIcon(st.value);
+                  return (
+                    <button
+                      key={st.value}
+                      onClick={() => { add(st.value as SectionType); }}
+                      className="flex flex-col gap-1 rounded-[10px] border border-chrome-line bg-chrome-surface p-2.5 text-left transition-colors hover:border-chrome-line-strong focus-visible:border-chrome-accent focus-visible:ring-3 focus-visible:ring-chrome-ring focus-visible:outline-none"
+                    >
+                      <Icon
+                        className="h-[18px] w-[18px] text-chrome-ink-2"
+                        strokeWidth={1.75}
+                      />
+                      <span className="text-[11.5px] font-semibold text-chrome-ink">
+                        {st.label}
+                      </span>
+                      <span className="text-[10.5px] leading-tight text-chrome-ink-3">
+                        {st.description}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           ))}

@@ -6,7 +6,7 @@
   "path": "src/components/ui/select.tsx",
   "purpose": "Wrap @base-ui/react/select primitives into a fully styled dropdown with positioner, scroll arrows, and item-check indicator; marked 'use client'.",
   "confidence": "verified",
-  "reviewed_hash": "57384ec3fa8b",
+  "reviewed_hash": "2c903b421799",
   "symbols": {
     "Select": {
       "purpose": "Root re-export of SelectPrimitive.Root (no wrapper).",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/select.tsx" language="tsx" loc="202" blast_radius="high" current_hash="57384ec3fa8b" review_status="verified">
+<file_context path="src/components/ui/select.tsx" language="tsx" loc="202" blast_radius="high" current_hash="2c903b421799" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

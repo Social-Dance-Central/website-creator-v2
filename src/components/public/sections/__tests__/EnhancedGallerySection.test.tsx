@@ -161,3 +161,54 @@ describe("EnhancedGallerySection — string image urls", () => {
     expect(getAllByRole("img")).toHaveLength(2);
   });
 });
+
+describe("EnhancedGallerySection — missing-variant fallback", () => {
+  // media-CDN URLs so the onError recovery (handleImgVariantError) can build
+  // the Cloudflare runtime transform of the original.
+  const CDN_IMAGES = [
+    { url: "https://media.socialdancecentral.com/pages/abc/DSC05060.jpg", altText: "Photo" },
+  ];
+
+  it("offers AVIF + WebP <source>s pointing at precomputed variants", () => {
+    const { container } = render(
+      <EnhancedGallerySection images={CDN_IMAGES} layout="grid" />,
+    );
+    const picture = container.querySelector("picture");
+    const avif = picture?.querySelector('source[type="image/avif"]');
+    const webp = picture?.querySelector('source[type="image/webp"]');
+    expect(avif?.getAttribute("srcset")).toContain(".v2.avif");
+    expect(webp?.getAttribute("srcset")).toContain(".v2.webp");
+    // The precomputed variant srcSets are the free R2 path, not Cloudflare.
+    expect(avif?.getAttribute("srcset")).not.toContain("/cdn-cgi/image/");
+  });
+
+  it("recovers a 404'd variant once via the Cloudflare transform, without touching CF on success", () => {
+    const { getAllByRole } = render(
+      <EnhancedGallerySection images={CDN_IMAGES} layout="grid" />,
+    );
+    const img = getAllByRole("img")[0] as HTMLImageElement;
+
+    // Happy path: src points at the precomputed R2 variant (free), not Cloudflare.
+    expect(img.getAttribute("src")).toContain("__w");
+    expect(img.getAttribute("src")).not.toContain("/cdn-cgi/image/");
+
+    // Simulate the variant 404'ing.
+    fireEvent.error(img);
+
+    // Recovery swaps once to the Cloudflare runtime transform and clears srcset.
+    expect(img.dataset.fellBack).toBe("true");
+    expect(img.getAttribute("src")).toContain("/cdn-cgi/image/");
+    expect(img.getAttribute("srcset") ?? "").toBe("");
+  });
+
+  it("does not loop: a second error after fallback is a no-op", () => {
+    const { getAllByRole } = render(
+      <EnhancedGallerySection images={CDN_IMAGES} layout="grid" />,
+    );
+    const img = getAllByRole("img")[0] as HTMLImageElement;
+    fireEvent.error(img);
+    const afterFirst = img.getAttribute("src");
+    fireEvent.error(img);
+    expect(img.getAttribute("src")).toBe(afterFirst);
+  });
+});

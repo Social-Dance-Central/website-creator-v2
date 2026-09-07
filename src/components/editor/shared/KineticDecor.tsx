@@ -59,7 +59,7 @@ export function KineticDecorBackground({ floating = true }: { floating?: boolean
         className="absolute -top-[20%] -right-[10%] h-[60%] w-[60%] rounded-full opacity-20 blur-[120px]"
         style={{ background: "var(--gradient-hero)" }}
       />
-      <div className="absolute -bottom-[10%] -left-[5%] h-[40%] w-[40%] rounded-full bg-secondary opacity-15 blur-[100px]" />
+      <div className="absolute -bottom-[10%] -left-[5%] h-[40%] w-[40%] rounded-full bg-chrome-secondary opacity-15 blur-[100px]" />
 
       {/* Geometric marks */}
       <div className={`absolute top-20 left-20 opacity-10 ${float}`} style={{ animationDelay: "0s" }}>
@@ -79,8 +79,8 @@ export function KineticDecorBackground({ floating = true }: { floating?: boolean
 export function KineticDecorRow({ className = "" }: { className?: string }) {
   return (
     <div className={`flex items-center justify-center gap-4 ${className}`} aria-hidden="true">
-      <div className="h-3 w-3 rotate-45 bg-secondary opacity-20" />
-      <div className="h-3 w-3 rounded-full bg-accent opacity-20" />
+      <div className="h-3 w-3 rotate-45 bg-chrome-secondary opacity-20" />
+      <div className="h-3 w-3 rounded-full bg-chrome-surface-3 opacity-20" />
       <div className="h-3 w-3 border-2 border-primary opacity-20" />
     </div>
   );

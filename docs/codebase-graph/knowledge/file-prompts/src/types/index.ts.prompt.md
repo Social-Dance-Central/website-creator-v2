@@ -85,7 +85,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - <- src/components/public/FooterSection.tsx (imports, medium)
 - <- src/components/public/hero/HeroBackground.tsx (imports, medium)
 - <- src/components/public/hero/HeroMediaCard.tsx (imports, medium)
-- …and 49 more — query the graph parts for the full list
+- …and 54 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -154,6 +154,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - src/components/public/__tests__/SectionPagePreview.extra.test.tsx
 - src/components/public/__tests__/SectionPagePreview.test.tsx
 - src/components/public/blog/__tests__/BlogPostCard.test.tsx
+- src/components/public/hero/__tests__/hero-logo.test.tsx
 - src/components/public/hero/__tests__/hero-mobile-image.test.tsx
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.coverage.test.tsx
@@ -185,7 +186,11 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - src/lib/__tests__/section-layout-matrix.test.ts
 - src/lib/media/__tests__/external-media-urls.test.ts
 - src/lib/public/__tests__/cta-link.test.ts
+- src/lib/public/__tests__/head-serialize.test.ts
+- src/lib/public/__tests__/route-head.test.ts
+- src/lib/public/__tests__/schema-org.test.ts
 - src/lib/public/__tests__/section-navigation.test.ts
+- src/lib/public/__tests__/subpage-head.test.ts
 - src/lib/public/__tests__/theme-vars.test.ts
 - src/lib/supabase/__tests__/adapters.test.ts
 - src/pages/__tests__/BlogPost.test.tsx

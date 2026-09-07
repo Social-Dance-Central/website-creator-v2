@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/SEOPanel.tsx",
   "purpose": "Render the editor's SEO tab with four collapsible cards: SEO score preview, search-engine optimization fields (translation-aware title/description), crawling toggles, and social-sharing metadata.",
   "confidence": "verified",
-  "reviewed_hash": "494444123c17",
+  "reviewed_hash": "84bd02e88bfc",
   "symbols": {
     "isValidCanonicalUrl": {
       "purpose": "Validate that a canonical URL string is a well-formed http/https URL; used to show an amber warning when unset or malformed.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" loc="302" blast_radius="medium" current_hash="494444123c17" review_status="verified">
+<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" loc="303" blast_radius="medium" current_hash="84bd02e88bfc" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,7 @@ Render the editor's SEO tab with four collapsible cards: SEO score preview, sear
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isValidCanonicalUrl (line 37) — Validate that a canonical URL string is a well-formed http/https URL; used to show an amber warning when unset or malformed. [verified]
-- [fn] SEOPanel (line 47, exported) — Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page. [verified]
+- [fn] SEOPanel (line 39, exported) — Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,6 +57,8 @@ Render the editor's SEO tab with four collapsible cards: SEO score preview, sear
 - -> src/components/ui/switch.tsx::Switch (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
+- -> src/lib/public/normalize-site-base-url.ts::normalizeSiteBaseUrl (calls, medium)
+- -> src/lib/public/url-utils.ts::isValidCanonicalUrl (calls, medium)
 - -> src/components/editor/panels/seo/SEOScorePanel.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
 - -> src/components/editor/shared/PanelSection.tsx (imports, medium)
@@ -69,6 +70,8 @@ Render the editor's SEO tab with four collapsible cards: SEO score preview, sear
 - -> src/components/ui/switch.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/contexts/EditorLanguageContext.tsx (imports, medium)
+- -> src/lib/public/normalize-site-base-url.ts (imports, medium)
+- -> src/lib/public/url-utils.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -92,6 +95,7 @@ Render the editor's SEO tab with four collapsible cards: SEO score preview, sear
 - `seo_title` and `seo_description` are translation-aware: reads use `getTranslatedValue(page, field)`, writes branch on `isDefaultLanguage` — default language writes the base page field, other languages write to `page.translations` only.
 - All other SEO fields (`focus_keyword`, `seo_keywords`, `canonical_url`, `robots_index`, `robots_follow`, `og_title`, `og_description`, `twitter_card_type`, `logo_alt`, `favicon`, `seo_image`, `og_image_alt`) are NOT translation-aware and write directly to the page regardless of active language.
 - `isValidCanonicalUrl` returns false for empty/blank strings (guard: `!url || !url.trim()`), so the amber warning shows whenever the field is unset.
+- The Canonical URL input normalizes ON BLUR via `normalizeSiteBaseUrl` (`@/lib/public/normalize-site-base-url`): repairs `https:/host`, prepends `https://` for a bare host, strips trailing slashes. Unusable input (normalizer returns "") is left untouched so the user can fix it. This is the source-side complement to the generator-side normalize in scaffold.ts.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

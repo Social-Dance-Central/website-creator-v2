@@ -11,6 +11,8 @@ import {
   migrateUrlsToR2,
   mediaKeyFromPublicUrl,
 } from "../../shared/r2-media.js";
+import { isRasterKey } from "../../shared/image-variants.js";
+import { enqueue, isQueueConfigured } from "../services/job-queue.js";
 
 const router = Router();
 
@@ -157,26 +159,87 @@ router.post(
     }
 
     try {
-      const PgBoss = (await import("pg-boss")).default;
-      const databaseUrl = process.env.DATABASE_URL;
-      if (!databaseUrl) {
+      if (!isQueueConfigured()) {
         res.json({ enqueued: false, reason: "queue-unavailable" });
         return;
       }
-      const boss = new PgBoss({ connectionString: databaseUrl });
-      await boss.start();
-      await boss.createQueue("transcode-video");
+      // Enqueue via the shared web pg-boss instance (single process-wide pool).
       // Explicit retry policy (send-side, since the worker's constructor
       // defaults don't apply to jobs enqueued from this instance): a transient
       // failure (R2 hiccup, ffmpeg error) gets retried instead of silently
       // leaving the unplayable original in place.
-      await boss.send("transcode-video", { key }, { retryLimit: 3, retryDelay: 60 });
-      await boss.stop();
+      await enqueue("transcode-video", { key }, { retryLimit: 3, retryDelay: 60 });
 
       res.json({ enqueued: true });
     } catch (error) {
       console.error("[media] Failed to enqueue transcode-video job:", error);
       res.status(500).json({ error: "Failed to enqueue transcode" });
+    }
+  },
+);
+
+const generateVariantsSchema = z.object({
+  // Public CDN URLs returned by the upload flow; the worker resolves each to an
+  // R2 key. Non-R2 / non-raster URLs are dropped. Batched so a big gallery drop
+  // enqueues in a single pg-boss connection.
+  urls: z.array(z.string().url()).min(1).max(200),
+});
+
+/**
+ * Enqueue background jobs to generate resized WebP variants for just-uploaded
+ * images. Fire-and-forget from the client (batched once per drop): a
+ * missing/failed enqueue only means the public renderer falls back to
+ * Cloudflare runtime transforms, never a failed upload. Non-R2 (Supabase
+ * fallback) and non-raster (svg/gif) URLs are silently dropped.
+ */
+router.post(
+  "/generate-image-variants",
+  requireAuth,
+  uploadLimiter,
+  validate(generateVariantsSchema),
+  async (req, res) => {
+    const { urls } = req.body as z.infer<typeof generateVariantsSchema>;
+
+    if (!isR2MediaConfigured()) {
+      res.json({ enqueued: 0 });
+      return;
+    }
+
+    // Resolve each URL → R2 key, keeping only raster objects that live in R2.
+    // Strip any ?query/#hash so a URL with a cache-buster resolves the SAME key
+    // the renderer would target (mediaKeyFromPublicUrl otherwise keeps it).
+    const keys = Array.from(
+      new Set(
+        urls
+          .map((url) => mediaKeyFromPublicUrl(url)?.split(/[?#]/)[0] ?? null)
+          .filter((key): key is string => key !== null && isRasterKey(key)),
+      ),
+    );
+
+    if (keys.length === 0) {
+      res.json({ enqueued: 0 });
+      return;
+    }
+
+    try {
+      if (!isQueueConfigured()) {
+        res.json({ enqueued: 0, reason: "queue-unavailable" });
+        return;
+      }
+      // One job per key on the shared web pg-boss instance (single process-wide
+      // pool). Explicit retry policy (send-side) mirrors the transcode route.
+      for (const key of keys) {
+        await enqueue(
+          "generate-image-variants",
+          { key },
+          { retryLimit: 3, retryDelay: 60 },
+        );
+      }
+
+      res.json({ enqueued: keys.length });
+    } catch (error) {
+      console.error("[media] Failed to enqueue generate-image-variants jobs:", error);
+      res.status(500).json({ error: "Failed to enqueue image variants" });
     }
   },
 );

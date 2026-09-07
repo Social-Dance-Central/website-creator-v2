@@ -30,6 +30,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import {
   Select,
@@ -80,6 +81,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { isReservedSlug } from "@/lib/slug";
+import { isAdvancedSeoEnabled } from "@/lib/public/subpage-head";
+import { isValidCanonicalUrl } from "@/lib/public/url-utils";
 import {
   isPageNodeSection,
   pageNodeKind,
@@ -89,6 +92,7 @@ import {
   type PageNodeKind,
 } from "@/lib/page-nodes";
 import { useUIStore } from "@/store";
+import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import type { EditorStoreApi } from "@/store";
 import type { Page, Section } from "@/types";
 
@@ -107,7 +111,7 @@ const KIND_META: Record<PageNodeKind, { label: string; icon: typeof FileText }> 
 function PageTile({ icon: Icon, size = 26 }: { icon: typeof FileText; size?: number }) {
   return (
     <div
-      className="flex items-center justify-center rounded-[7px] shrink-0 bg-primary/10 text-primary"
+      className="flex items-center justify-center rounded-[7px] shrink-0 bg-chrome-accent/10 text-chrome-accent"
       style={{ width: size, height: size }}
     >
       <Icon style={{ width: size * 0.55, height: size * 0.55 }} />
@@ -131,7 +135,7 @@ function MenuItem({
       onClick={onClick}
       className={cn(
         "flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-[12.5px] text-left transition-colors",
-        destructive ? "text-destructive hover:bg-destructive/10" : "hover:bg-accent",
+        destructive ? "text-destructive hover:bg-destructive/10" : "hover:bg-chrome-surface-3",
       )}
     >
       <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -157,7 +161,7 @@ function AccordionCard({
     <div className="overflow-hidden rounded-[10px] border">
       <button
         onClick={onToggle}
-        className="flex w-full items-center gap-2 bg-card px-3 py-2.5 text-left transition-colors hover:bg-accent/50"
+        className="flex w-full items-center gap-2 bg-card px-3 py-2.5 text-left transition-colors hover:bg-chrome-surface-3"
       >
         <span className="flex-1 text-[12.5px] font-bold">{title}</span>
         {summary && <span className="truncate text-[11px] text-muted-foreground">{summary}</span>}
@@ -285,7 +289,7 @@ function PageRow({
       style={style}
       onClick={() => { onSelect(node.id); }}
       className={cn(
-        "group flex items-center gap-2 rounded-lg border border-transparent px-1.5 py-1.5 cursor-pointer transition-colors hover:bg-accent/60",
+        "group flex items-center gap-2 rounded-lg border border-transparent px-1.5 py-1.5 cursor-pointer transition-colors hover:bg-chrome-surface-3",
         isDragging && "bg-muted",
       )}
     >
@@ -298,7 +302,7 @@ function PageRow({
       >
         <GripVertical className="h-4 w-4" />
       </span>
-      {effectiveDepth > 0 && <CornerDownRight className="h-3.5 w-3.5 shrink-0 text-primary/60" />}
+      {effectiveDepth > 0 && <CornerDownRight className="h-3.5 w-3.5 shrink-0 text-chrome-accent/60" />}
       <PageTile icon={KindIcon} />
       <div className="flex-1 min-w-0">
         <div className="text-[13px] font-semibold truncate">{node.label || kindLabel}</div>
@@ -310,7 +314,7 @@ function PageRow({
             e.stopPropagation();
             useUIStore.getState().setPreviewSlug(node.page_slug ?? null);
           }}
-          className="shrink-0 flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-primary"
+          className="shrink-0 flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-chrome-accent"
           aria-label="Open this page in the preview"
           title="Open this page in the preview"
         >
@@ -354,33 +358,60 @@ function PageRow({
 
 function PageDetail({
   node,
+  page,
   allNodes,
   attachedContent,
   storeApi,
   onBack,
 }: {
   node: Section;
+  page: Page | null;
   allNodes: Section[];
   attachedContent: Section[];
   storeApi: EditorStoreApi;
   onBack: () => void;
 }) {
   const kind = pageNodeKind(node);
+  const { isDefaultLanguage, getTranslatedSectionContent, updateSectionTranslation } =
+    useEditorLanguage();
   const { label: kindLabel, icon: KindIcon } = KIND_META[kind];
   // Sub-pages and hidden pages both own a direct URL (a hidden page is only ever
   // reachable by its own link — never "on the main page").
   const hasUrl = kind === "page" || kind === "hidden";
-  const [panels, setPanels] = useState({ settings: true, sections: false });
+  const [panels, setPanels] = useState({ settings: true, seo: false, sections: false });
 
   const update = (updates: Partial<Omit<Section, "type" | "id">>) => {
     storeApi.getState().updateSection(node.id, updates);
   };
-  // Page-node overrides (hide_nav / hide_footer / SEO) live in the metadata
+  // Page-node overrides (hide_nav / hide_footer) live in the metadata
   // section's `content` bag, not the top-level fields `update` patches.
   const content = node.content as Record<string, unknown>;
   const updateContent = (patch: Record<string, unknown>) => {
     update({ content: { ...content, ...patch } });
   };
+
+  // Per-page SEO overrides also live on the page-node section's `content`
+  // (seo_title / seo_description), but are translation-aware: the default
+  // language writes to section content, other languages write a per-section
+  // translation override — same pattern as SectionsPanel's content editor.
+  const seoTitle = page
+    ? ((getTranslatedSectionContent(page, node.id, "seo_title") as string | undefined) ?? "")
+    : "";
+  const seoDescription = page
+    ? ((getTranslatedSectionContent(page, node.id, "seo_description") as string | undefined) ?? "")
+    : "";
+  const setSeo = (field: "seo_title" | "seo_description", value: string) => {
+    if (isDefaultLanguage) {
+      storeApi.getState().updateSectionContent(node.id, { [field]: value });
+      return;
+    }
+    if (!page) return;
+    const newPage = updateSectionTranslation(page, node.id, field, value);
+    storeApi.getState().updatePage({ translations: newPage.translations });
+  };
+  // Per-page SEO is opt-in ("Advanced SEO"). When off, the overrides above are
+  // ignored at render time and the page falls back to the site-wide SEO.
+  const advancedSeoEnabled = isAdvancedSeoEnabled(content);
   const otherSlugs = allNodes
     .filter((n) => n.id !== node.id && n.page_slug)
     .map((n) => n.page_slug as string);
@@ -391,7 +422,7 @@ function PageDetail({
       <div className="px-1 pt-1">
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold text-muted-foreground hover:bg-accent hover:text-foreground"
+          className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold text-muted-foreground hover:bg-chrome-surface-3 hover:text-foreground"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           All pages
@@ -407,7 +438,7 @@ function PageDetail({
         </div>
         {/* Status / quick actions */}
         <div className="mt-2.5 flex items-center gap-2 rounded-[10px] border bg-muted/40 px-2.5 py-2">
-          <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
+          <span className="inline-flex items-center rounded-full bg-chrome-accent/10 px-2 py-0.5 text-[11px] font-semibold text-chrome-accent">
             {kindLabel}
           </span>
           <div className="flex-1" />
@@ -547,6 +578,96 @@ function PageDetail({
           </div>
         </AccordionCard>
 
+        {hasUrl && (
+          <AccordionCard
+            title="Advanced SEO"
+            summary={advancedSeoEnabled ? "On" : "Off"}
+            open={panels.seo}
+            onToggle={() => { setPanels((p) => ({ ...p, seo: !p.seo })); }}
+          >
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="space-y-0.5 pr-2">
+                  <FieldLabel>Enable Advanced SEO</FieldLabel>
+                  <p className="text-[11px] text-muted-foreground">
+                    Off by default — this page uses your site-wide SEO. Turn on to give
+                    it its own title, description, and search-engine visibility.
+                  </p>
+                </div>
+                <Switch
+                  checked={advancedSeoEnabled}
+                  onCheckedChange={(v) => { updateContent({ advanced_seo: v }); }}
+                />
+              </div>
+
+              {advancedSeoEnabled && (
+                <div className="flex flex-col gap-3 border-t pt-3">
+                  <div>
+                    <FieldLabel>Page Title</FieldLabel>
+                    <Input
+                      value={seoTitle}
+                      onChange={(e) => { setSeo("seo_title", e.target.value); }}
+                      placeholder={node.label || "This page's title"}
+                      maxLength={60}
+                      className="h-9"
+                    />
+                    <p className="mt-1 text-[11px] text-muted-foreground">
+                      {seoTitle.length}/60 chars • Recommended: 50–60
+                    </p>
+                  </div>
+                  <div>
+                    <FieldLabel>Meta Description</FieldLabel>
+                    <Textarea
+                      value={seoDescription}
+                      onChange={(e) => { setSeo("seo_description", e.target.value); }}
+                      placeholder="Describe this page in 1–2 sentences"
+                      maxLength={160}
+                      rows={3}
+                    />
+                    <p className="mt-1 text-[11px] text-muted-foreground">
+                      {seoDescription.length}/160 chars • Recommended: 150–160
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="space-y-0.5 pr-2">
+                      <FieldLabel>Hide from search engines</FieldLabel>
+                      <p className="text-[11px] text-muted-foreground">
+                        Add a noindex tag and drop this page from the sitemap.
+                      </p>
+                    </div>
+                    <Switch
+                      checked={content.noindex === true}
+                      onCheckedChange={(v) => { updateContent({ noindex: v }); }}
+                    />
+                  </div>
+                  <div>
+                    <FieldLabel>Canonical URL</FieldLabel>
+                    <Input
+                      value={(content.canonical_url as string | undefined) ?? ""}
+                      onChange={(e) => { updateContent({ canonical_url: e.target.value }); }}
+                      placeholder="https://example.com/this-page"
+                      className="h-9"
+                    />
+                    <p className="mt-1 text-[11px] text-muted-foreground">
+                      Overrides the site-wide canonical for this page only. Enter the full
+                      absolute URL (it may point to another domain). Leave blank to use your
+                      site's default.
+                    </p>
+                    {typeof content.canonical_url === "string" &&
+                      content.canonical_url.trim() !== "" &&
+                      !isValidCanonicalUrl(content.canonical_url) && (
+                        <p className="mt-1 flex items-center gap-1 text-[11px] text-destructive">
+                          <AlertCircle className="h-3 w-3 shrink-0" />
+                          Enter a full URL starting with http:// or https://
+                        </p>
+                      )}
+                  </div>
+                </div>
+              )}
+            </div>
+          </AccordionCard>
+        )}
+
         <AccordionCard
           title="Sections on this page"
           summary={`${attachedContent.length.toString()} assigned`}
@@ -610,9 +731,9 @@ function AddPageDialog({
               <button
                 key={kind}
                 onClick={() => { onAdd(kind); onOpenChange(false); }}
-                className="w-full flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-accent hover:text-accent-foreground text-left transition-colors"
+                className="w-full flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-chrome-surface-3 hover:text-accent-foreground text-left transition-colors"
               >
-                <Icon className="h-5 w-5 mt-0.5 shrink-0 text-primary" />
+                <Icon className="h-5 w-5 mt-0.5 shrink-0 text-chrome-accent" />
                 <span className="flex flex-col">
                   <span className="text-sm font-medium">{label}</span>
                   <span className="text-xs text-muted-foreground">{description}</span>
@@ -858,6 +979,7 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
     return (
       <PageDetail
         node={selected}
+        page={page}
         allNodes={pageNodes}
         attachedContent={grouped.byNodeId.get(selected.id) ?? []}
         storeApi={storeApi}
@@ -898,7 +1020,7 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
         </div>
         <button
           onClick={() => { useUIStore.getState().setPreviewSlug(null); }}
-          className="shrink-0 flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-primary"
+          className="shrink-0 flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-chrome-accent"
           aria-label="Open the main page in the preview"
           title="Open the main page in the preview"
         >

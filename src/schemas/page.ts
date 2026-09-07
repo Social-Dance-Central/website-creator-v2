@@ -68,6 +68,10 @@ export const pageSchema = z.object({
   floating_cta_animation_type: z.string().optional(),
   bottom_cta_animation_type: z.string().optional(),
   section_animation_type: z.string().optional(),
+  // Page-to-page fade on published sites (client-side SPA nav). "relaxing" (800ms,
+  // default) | "sharp" (400ms) | "none" (disabled). Consumed only by the exported
+  // site's PageTransition; unset = relaxing.
+  page_transition: z.enum(["relaxing", "sharp", "none"]).optional(),
   card_border_radius: z.string().optional(),
   card_shadow_intensity: z.string().optional(),
   card_glow_enabled: z.boolean().optional(),
@@ -193,6 +197,14 @@ export const pageSchema = z.object({
   // once the visitor grants marketing consent.
   meta_pixel_enabled: z.boolean().optional(),
   meta_pixel_id: z.string().optional(),
+
+  // Google tags (GA4 + Google Ads) — admin-only, export-only, gtag.js directly (no GTM). Same
+  // consent posture as the Meta Pixel: injected into the published site only, coerced off when
+  // cookie_consent_enabled is false, and loaded only once the visitor grants marketing consent.
+  google_tags_enabled: z.boolean().optional(),
+  ga4_measurement_id: z.string().optional(), // "G-XXXXXXXXXX"
+  google_ads_id: z.string().optional(), // "AW-XXXXXXXXX"
+  google_ads_conversion_label: z.string().optional(), // label part of "AW-XXXX/<label>"
 
   // Content
   sections: z.array(sectionSchema).optional(),

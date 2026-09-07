@@ -27,21 +27,13 @@ import { panelDivisionClass } from "../shared/PanelSection";
 import { Globe, Search, Share2, Bot, TrendingUp, ChevronDown, AlertTriangle } from "lucide-react";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { SEOScorePanel } from "./seo/SEOScorePanel";
+import { isValidCanonicalUrl } from "@/lib/public/url-utils";
+import { normalizeSiteBaseUrl } from "@/lib/public/normalize-site-base-url";
 import type { Page, Translation } from "@/types";
 
 interface SEOPanelProps {
   page: Page;
   updatePage: (updates: Partial<Page>) => void;
-}
-
-function isValidCanonicalUrl(url?: string): boolean {
-  if (!url || !url.trim()) return false;
-  try {
-    const parsed = new URL(url);
-    return parsed.protocol === "http:" || parsed.protocol === "https:";
-  } catch {
-    return false;
-  }
 }
 
 export function SEOPanel({ page, updatePage }: SEOPanelProps) {
@@ -74,7 +66,7 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
         <Card className="p-3 sm:p-4">
           <CollapsibleTrigger className="group flex items-center justify-between w-full">
             <div className="flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-primary" />
+              <TrendingUp className="h-4 w-4 text-chrome-accent" />
               <span className="text-sm font-medium">SEO Score &amp; Preview</span>
             </div>
             <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" />
@@ -163,6 +155,15 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
                 id="canonical-url"
                 value={page.canonical_url ?? ""}
                 onChange={(e) => { updatePage({ canonical_url: e.target.value }); }}
+                onBlur={(e) => {
+                  // Normalize on save so sitemap/canonical never ship a malformed
+                  // `https:/host` or a bare host. Leave unusable input untouched so
+                  // the user can fix it (the invalid-URL hint stays visible).
+                  const normalized = normalizeSiteBaseUrl(e.target.value);
+                  if (normalized && normalized !== e.target.value) {
+                    updatePage({ canonical_url: normalized });
+                  }
+                }}
                 placeholder="https://yourdomain.com"
               />
               <p className="text-xs text-muted-foreground">Your site&apos;s full URL — used for sitemap and the canonical tag.</p>

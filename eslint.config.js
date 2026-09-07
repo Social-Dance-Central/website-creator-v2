@@ -29,7 +29,21 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
-      "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
+      // Dev-only Vite fast-refresh hint. This codebase intentionally colocates a
+      // hook or cva variant map with its component (React contexts export their
+      // `useX` hook; shadcn ui primitives export `xVariants`), so the rule only
+      // produces noise here — off. Correctness/runtime is unaffected.
+      "react-refresh/only-export-components": "off",
+      // eslint-plugin-security heuristics that are false-positive-only for this
+      // codebase and generate hundreds of warnings on trusted internal code:
+      //  - detect-object-injection flags every `obj[key]` access (state stores,
+      //    adapters, i18n maps) where keys are internal, never attacker-controlled.
+      //  - detect-non-literal-fs-filename flags the export/worker/scripts code
+      //    that legitimately reads/writes computed paths during a build.
+      // The remaining security rules (detect-unsafe-regex, detect-non-literal-regexp,
+      // detect-eval, …) stay ON and are handled at the call site.
+      "security/detect-object-injection": "off",
+      "security/detect-non-literal-fs-filename": "off",
       "@typescript-eslint/no-explicit-any": "error",
       "@typescript-eslint/no-unsafe-assignment": "error",
       "@typescript-eslint/no-unsafe-member-access": "error",
@@ -81,6 +95,58 @@ export default tseslint.config(
       // Same test-idiom relaxations as the src test block above.
       "@typescript-eslint/no-unnecessary-condition": "off",
       "@typescript-eslint/require-await": "off",
+    },
+  },
+  // ── Editor Chrome Design System: keep the two token layers apart ────────────
+  // Layer A (editor chrome) uses `--chrome-*` (src/chrome.css); Layer B (the
+  // customer site theme) uses `--primary/--secondary/--accent/shadow-card`. A
+  // chrome control must never read a site token, and exported/public code must
+  // never read a chrome token (it doesn't exist outside [data-editor]). The
+  // lookahead keeps `*-foreground` variants (e.g. text-primary-foreground) legal.
+  {
+    files: ["src/components/editor/**/*.{ts,tsx}", "src/components/ui/**/*.{ts,tsx}"],
+    ignores: ["**/__tests__/**", "**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}"],
+    rules: {
+      // ERROR: the entire editor chrome is migrated to --chrome-* tokens, so a
+      // site token here is a real layer violation (blocked at CI). If a control
+      // must render the customer's own theme colour, keep the site token and add
+      // `// eslint-disable-next-line no-restricted-syntax -- <why>` on that line.
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "Literal[value=/(?<![-\\w])(bg-primary|text-primary|bg-secondary|text-secondary|bg-accent|shadow-card)(?![-\\w])/]",
+          message:
+            "Editor chrome must use --chrome-* tokens, not the customer site theme (bg-primary/text-primary/bg-secondary/bg-accent/shadow-card). See src/chrome.css.",
+        },
+        {
+          selector:
+            "TemplateElement[value.raw=/(?<![-\\w])(bg-primary|text-primary|bg-secondary|text-secondary|bg-accent|shadow-card)(?![-\\w])/]",
+          message:
+            "Editor chrome must use --chrome-* tokens, not the customer site theme (bg-primary/text-primary/bg-secondary/bg-accent/shadow-card). See src/chrome.css.",
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/components/public/**/*.{ts,tsx}"],
+    ignores: ["**/__tests__/**", "**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}"],
+    rules: {
+      // ERROR: public/exported components ship to customer sites where --chrome-*
+      // is undefined, so they must never reference a chrome token.
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "Literal[value=/-chrome(-|\\b)/]",
+          message:
+            "Public/exported code must not use --chrome-* editor tokens (they don't exist outside the editor). Use the site theme tokens instead.",
+        },
+        {
+          selector: "TemplateElement[value.raw=/-chrome(-|\\b)/]",
+          message:
+            "Public/exported code must not use --chrome-* editor tokens (they don't exist outside the editor). Use the site theme tokens instead.",
+        },
+      ],
     },
   },
 );

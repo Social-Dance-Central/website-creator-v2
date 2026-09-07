@@ -70,6 +70,16 @@ vi.mock("../jobs/transcode-video.js", () => ({
   handleTranscodeVideo: handleTranscodeVideoMock,
 }));
 
+// generate-image-variants transitively loads `sharp` (a heavy native addon) and
+// r2-media — mock it like the other job modules so the bootstrap test stays
+// isolated from real handler dependencies.
+const { handleGenerateImageVariantsMock } = vi.hoisted(() => ({
+  handleGenerateImageVariantsMock: vi.fn().mockResolvedValue(undefined),
+}));
+vi.mock("../jobs/generate-image-variants.js", () => ({
+  handleGenerateImageVariants: handleGenerateImageVariantsMock,
+}));
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 /** Minimal env that satisfies workerEnvSchema */
@@ -208,8 +218,12 @@ describe("worker/index: full mode (valid env)", () => {
     await import("../index.js");
     await new Promise((r) => setTimeout(r, 10));
 
-    // handleGenerateExport was called with the job's jobId
-    expect(handleGenerateExportMock).toHaveBeenCalledWith("test-job-id");
+    // handleGenerateExport was called with the job's jobId and an injected
+    // enqueue callback (which reuses the worker's shared pg-boss pool).
+    expect(handleGenerateExportMock).toHaveBeenCalledWith(
+      "test-job-id",
+      expect.any(Function),
+    );
     // The error is swallowed (no unhandled rejection)
   });
 

@@ -6,7 +6,7 @@
   "path": "src/components/ui/badge.tsx",
   "purpose": "Provide a polymorphic Badge component backed by @base-ui/react/use-render and cva, with six variants (default, secondary, destructive, outline, ghost, link).",
   "confidence": "verified",
-  "reviewed_hash": "968b0403af74",
+  "reviewed_hash": "584a5ec11795",
   "symbols": {
     "Badge": {
       "purpose": "Inline status label rendered via useRender (default tag span); accepts variant, render (polymorphic slot), and all span props; exposes badgeVariants for external composition.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/badge.tsx" language="tsx" loc="53" blast_radius="high" current_hash="968b0403af74" review_status="verified">
+<file_context path="src/components/ui/badge.tsx" language="tsx" loc="54" blast_radius="high" current_hash="584a5ec11795" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,7 +35,7 @@ Provide a polymorphic Badge component backed by @base-ui/react/use-render and cv
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Badge (line 30) — Inline status label rendered via useRender (default tag span); accepts variant, render (polymorphic slot), and all span props; exposes badgeVariants for external composition. [verified]
+- [fn] Badge (line 31) — Inline status label rendered via useRender (default tag span); accepts variant, render (polymorphic slot), and all span props; exposes badgeVariants for external composition. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
