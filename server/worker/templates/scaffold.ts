@@ -460,19 +460,21 @@ app.use(express.static(distPath, {
   },
 }));
 
-// Static prerendering emits dist/<route>/index.html for every prerendered route.
-// express.static (above) serves those directly. For any unmatched path, try a
-// nested prerendered index first (cold loads of /about, /blog/:slug), else fall
-// back to the root SPA shell so client-only routes still resolve. The { root }
-// option constrains sendFile to distPath (no path traversal); no-cache keeps HTML
+// Static prerendering emits dist/<route>/index.html for EXACTLY the valid routes
+// (home + child pages + published blog — see getRoutes()). express.static (above)
+// serves those directly. For any unmatched path, try the nested prerendered index
+// (cold loads of /about, /blog/:slug); if none exists the path is genuinely unknown,
+// so serve the prerendered dist/404.html with a real 404 status — NOT the homepage
+// shell — so crawlers see a hard not-found instead of a soft-404. The { root } option
+// constrains sendFile to distPath (no path traversal); no-cache keeps HTML
 // always-revalidated like the static index files above.
 app.get("*", (req, res) => {
   const rel = req.path.replace(/^\\/+/, "");
   const htmlOpts = { root: distPath, headers: { "Cache-Control": "no-cache" } };
   res.sendFile(path.join(rel, "index.html"), htmlOpts, (err) => {
     if (err) {
-      res.sendFile("index.html", htmlOpts, (err2) => {
-        if (err2) res.redirect("/");
+      res.status(404).sendFile("404.html", htmlOpts, (err2) => {
+        if (err2) res.status(404).send("Not found");
       });
     }
   });
@@ -609,6 +611,19 @@ for (const route of routes) {
   const outDir = route === "/" ? distDir : join(distDir, route);
   mkdirSync(outDir, { recursive: true });
   writeFileSync(join(outDir, "index.html"), html);
+}
+
+// Prerender dist/404.html — the hard 404 body served by server.js for unknown paths.
+// A multi-segment sentinel path is guaranteed to fall through to the <Route path="*">
+// NotFound route, so we always render the real 404 page (not a /:slug placeholder).
+// NotFound reads no route params, so this markup matches whatever the client hydrates.
+try {
+  const notFoundHtml = await render("/__404__/__");
+  const html404 = template.replace(ROOT_RE, (_m, open, _inner, close) => open + notFoundHtml + close);
+  writeFileSync(join(distDir, "404.html"), html404);
+} catch (err) {
+  console.error("[prerender] Failed to render 404.html — writing CSR shell:", err);
+  writeFileSync(join(distDir, "404.html"), template);
 }
 
 console.log("[prerender] Wrote " + routes.length + " route(s), " + prerendered + " prerendered.");
@@ -1258,15 +1273,21 @@ export default function Index() {
   return <PublicLanding page={pageData} />;
 }`;
 
-export const SECTION_PAGE = `import { useParams, Navigate } from "react-router";
+export const SECTION_PAGE = `import { useParams } from "react-router";
 import { pageData } from "@/data/pageData";
 import { SectionPagePreview } from "@/components/public/SectionPagePreview";
+import NotFound from "./NotFound";
 
 export default function SectionPage() {
   const { slug } = useParams<{ slug: string }>();
 
-  if (!slug) {
-    return <Navigate to="/" replace />;
+  // Gate against the bundled valid-slug set (mirrors getRoutes/sitemap). Unknown
+  // slugs render the real 404 page so the client matches server.js's 404 response
+  // (no soft-404, no hydration mismatch) instead of a "section not found" placeholder.
+  const validSlugs = ((pageData as { child_pages?: Array<{ slug?: string }> }).child_pages ?? [])
+    .map((c) => c.slug);
+  if (!slug || !validSlugs.includes(slug)) {
+    return <NotFound />;
   }
 
   return <SectionPagePreview page={pageData} slug={slug} />;
@@ -1373,6 +1394,7 @@ import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { useDocumentHead } from "@/hooks/public/use-document-head";
 import { getSiteBaseUrl } from "@/lib/site-config";
 import { toCSS } from "@/lib/colors";
+import NotFound from "./NotFound";
 
 export default function BlogPost() {
   const { slug } = useParams<{ slug: string }>();
@@ -1432,32 +1454,10 @@ export default function BlogPost() {
     };
   }, [post]);
 
+  // Unknown post slug: render the real 404 page so the client matches server.js's
+  // 404 response (an unprerendered /blog/:slug is served 404.html) — no soft-404.
   if (!post) {
-    return (
-      <div style={{ backgroundColor: colors.background, minHeight: "100vh" }}>
-        <NavigationHeader
-          logo={colors.logo}
-          logoAlt={(pageData as any).logo_alt}
-          sections={pageData.sections || []}
-          backgroundColor={colors.background}
-          textColor={colors.text}
-          primaryColor={colors.primary}
-        />
-        <div className="min-h-screen flex items-center justify-center pt-16">
-          <h1 className="text-2xl" style={{ color: colors.text }}>Post not found</h1>
-        </div>
-        <FooterSection
-          page={pageData}
-          effectiveColorFooterBg={colors.footerBg}
-          effectiveColorBorder={colors.border}
-          effectiveColorSecondaryText={colors.secondaryText}
-          effectiveColorLink={colors.link}
-          effectiveColorPrimary={colors.primary}
-          effectiveColorText={colors.text}
-          fontHeading={styles.fontHeading}
-        />
-      </div>
-    );
+    return <NotFound />;
   }
 
   return (
