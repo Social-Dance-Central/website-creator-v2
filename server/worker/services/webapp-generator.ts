@@ -258,13 +258,17 @@ export async function generateWebapp(
     // ── Step 4b: Sitemap + robots.txt ─────────────────────────────────────────
     console.log("[webapp-generator] Step 4b: Generating sitemap.xml and robots.txt...");
 
-    const sitemapXml = generateSitemapXml(pageDataWithChildren, rewrittenBlogData);
+    const sitemapXml = generateSitemapXml(
+      pageDataWithChildren,
+      rewrittenBlogData,
+      input.siteConfig ?? {},
+    );
     if (sitemapXml) {
       files.push({ path: "public/sitemap.xml", content: sitemapXml, encoding: "utf8" });
       console.log("  - Generated sitemap.xml");
     }
 
-    const robotsTxt = generateRobotsTxt(pageDataWithChildren);
+    const robotsTxt = generateRobotsTxt(pageDataWithChildren, input.siteConfig ?? {});
     files.push({ path: "public/robots.txt", content: robotsTxt, encoding: "utf8" });
     console.log("  - Generated robots.txt");
 

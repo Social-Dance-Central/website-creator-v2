@@ -6,18 +6,14 @@
   "path": "src/hooks/public/use-document-head.ts",
   "purpose": "Imperatively manages all document <head> SEO/OG/hreflang/font tags via effects, upsert-in-place to avoid duplicates.",
   "confidence": "verified",
-  "reviewed_hash": "df0dee16abd2",
+  "reviewed_hash": "f445a8d55673",
   "symbols": {
-    "getOgLocale": {
-      "purpose": "maps 2-char lang code to og:locale string (e.g. en→en_US)",
-      "confidence": "verified"
-    },
     "updateMetaTag": {
       "purpose": "upsert helper for meta[name] and meta[property] tags",
       "confidence": "verified"
     },
     "useDocumentHead": {
-      "purpose": "two-effect hook: (1) writes title, favicon, theme-color, description, og:*/twitter:* tags, canonical link, robots, twitter:card, hreflang alternate links, og:locale; (2) injects Google Fonts stylesheet for non-default heading/body fonts",
+      "purpose": "two-effect hook: (1) writes title, favicon, theme-color, description, og:*/twitter:* tags, canonical link, robots, twitter:card, hreflang alternate links, og:locale (og:locale via the shared getOgLocale from @/lib/public/schema-org); (2) injects Google Fonts stylesheet for non-default heading/body fonts",
       "confidence": "verified"
     }
   },
@@ -27,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-document-head.ts" language="ts" loc="263" blast_radius="medium" current_hash="df0dee16abd2" review_status="verified">
+<file_context path="src/hooks/public/use-document-head.ts" language="ts" loc="238" blast_radius="medium" current_hash="f445a8d55673" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,15 +35,16 @@ Imperatively manages all document <head> SEO/OG/hreflang/font tags via effects, 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useDocumentHead (line 33, exported) — two-effect hook: (1) writes title, favicon, theme-color, description, og:*/twitter:* tags, canonical link, robots, twitter:card, hreflang alternate links, og:locale; (2) injects Google Fonts stylesheet for non-default heading/body fonts [verified]
-- [fn] updateMetaTag (line 217) — upsert helper for meta[name] and meta[property] tags [verified]
-- [fn] getOgLocale (line 238) — maps 2-char lang code to og:locale string (e.g. en→en_US) [verified]
+- [fn] useDocumentHead (line 34, exported) — two-effect hook: (1) writes title, favicon, theme-color, description, og:*/twitter:* tags, canonical link, robots, twitter:card, hreflang alternate links, og:locale (og:locale via the shared getOgLocale from @/lib/public/schema-org); (2) injects Google Fonts stylesheet for non-default heading/body fonts [verified]
+- [fn] updateMetaTag (line 218) — upsert helper for meta[name] and meta[property] tags [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/schema-org.ts::getOgLocale (calls, medium)
 - -> src/lib/public/branding-defaults.ts (imports, medium)
+- -> src/lib/public/schema-org.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/branding-defaults.ts" language="ts" loc="39" blast_radius="medium" current_hash="45813e9d1183" review_status="verified">
+<file_context path="src/lib/public/branding-defaults.ts" language="ts" loc="39" blast_radius="high" current_hash="45813e9d1183" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -52,6 +52,7 @@ Define the SDC brand-kit fallback colors and asset paths used when a page owner 
 - <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
 - <- src/hooks/public/use-document-head.ts (imports, medium)
 - <- src/hooks/public/use-effective-colors.ts (imports, medium)
+- <- src/lib/public/route-head.ts (imports, medium)
 - <- src/pages/Blog.tsx (imports, medium)
 - <- src/pages/BlogPost.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

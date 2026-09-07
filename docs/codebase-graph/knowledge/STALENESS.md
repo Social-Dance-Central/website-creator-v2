@@ -4,7 +4,7 @@
 > and **unreviewed** when no agent has verified it yet. Re-verify a file's `.prompt.md` semantics, then stamp it:
 > `npm run graph:build -- --stamp <path…>`. CI fails when counts exceed `ratchet.json`.
 
-**579** verified · **3** stale (allowed 15) · **0** unreviewed (allowed 0) · 582 files total
+**587** verified · **3** stale (allowed 15) · **0** unreviewed (allowed 0) · 590 files total
 
 ## Stale
 
