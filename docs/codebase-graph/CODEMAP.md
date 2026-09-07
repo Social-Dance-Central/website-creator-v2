@@ -242,7 +242,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/services/__tests__/
 
-- chrome-export-safety.test.ts 🧪 — 109 LOC — (no exports)
+- chrome-export-safety.test.ts 🧪 — 118 LOC — (no exports)
 - export-import-resolution.test.ts 🧪 — 187 LOC — (no exports)
 - file-collector.test.ts 🧪 — 452 LOC — (no exports)
 - github-push.test.ts 🧪 — 1243 LOC — (no exports)
@@ -432,6 +432,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - ColorField.tsx — 143 LOC — ColorField
 - ColorPickerPopover.tsx — 114 LOC — ColorPickerPopover
 - DividerSelector.tsx — 299 LOC — DividerSelector
+- FieldRow.tsx — 86 LOC — FieldRowProps, FieldRow
 - ImageUpload.tsx — 113 LOC — ImageUpload
 - KineticDecor.tsx — 88 LOC — KineticDecorBackground, KineticDecorRow
 - LinkTargetField.tsx — 164 LOC — LinkTargetOption, LinkTargetField

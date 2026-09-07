@@ -57,6 +57,7 @@ Export the cn() class-name merge helper (clsx + tailwind-merge) used across all 
 - <- src/components/editor/panels/SectionsPanel.tsx::Segmented (calls, medium)
 - <- src/components/editor/panels/seo/SEOScore.tsx::SEOScore (calls, medium)
 - <- src/components/editor/panels/SocialLinksEditor.tsx::SocialLinksEditor (calls, medium)
+- <- src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - <- src/components/editor/shared/ObjectRow.tsx (calls, medium)
 - <- src/components/editor/shared/ObjectRow.tsx::ObjectRowMenuItem (calls, medium)
 - <- src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
@@ -83,8 +84,7 @@ Export the cn() class-name merge helper (clsx + tailwind-merge) used across all 
 - <- src/components/ui/badge.tsx::Badge (calls, medium)
 - <- src/components/ui/button.tsx::Button (calls, medium)
 - <- src/components/ui/card.tsx::Card (calls, medium)
-- <- src/components/ui/card.tsx::CardAction (calls, medium)
-- …and 101 more — query the graph parts for the full list
+- …and 103 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

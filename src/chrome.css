@@ -67,6 +67,22 @@
     --chrome-shadow-2: 0 8px 24px -8px rgb(22 18 31 / 0.22);
     /* Light mode uses no top highlight; dark uses it instead of a shadow-1 (see §3.4E). */
     --chrome-raise-highlight: transparent;
+    /* Field model (§9, turns 15a/16): every single-line control is a 34px, no-fill,
+     * 1px, 7px box. Sizes are theme-agnostic (set once here); dark only re-tints the
+     * control border + the open/hover fill below. */
+    --chrome-control-h: 34px;
+    --chrome-control-h-lg: 44px;
+    --chrome-control-r: 7px;
+    --chrome-control-px: 10px;
+    --chrome-control-border: var(--chrome-line);
+    --chrome-control-bg: transparent;
+    --chrome-label-size: 11.5px;
+    --chrome-help-size: 10.5px;
+    --chrome-field-gap: 12px;
+    --chrome-label-gap: 5px;
+    --chrome-icon-btn: 26px;
+    /* Open-card / control-hover fill (turn 13a) — a quiet accent-tinted wash. */
+    --chrome-open: color-mix(in srgb, var(--chrome-accent) 7%, transparent);
   }
 
   /* DARK — explicit opt-in only (the toggle adds `.dark` on/above `[data-editor]`).
@@ -102,7 +118,35 @@
     --chrome-shadow-1: none;
     --chrome-shadow-2: 0 10px 26px -8px rgb(0 0 0 / 0.75);
     --chrome-raise-highlight: rgb(255 255 255 / 0.09);
+    /* Dark: the control border is LIGHTER than the card (light mode's is darker);
+     * the control must stay quieter than its container in both themes. */
+    --chrome-control-border: #3B3154;
+    --chrome-open: color-mix(in srgb, var(--chrome-accent) 16%, transparent);
   }
+}
+
+/* Field model (§9): the editor's controls are quiet 34px no-fill boxes. Scoped to
+ * [data-editor] + each primitive's `data-slot` hook so the SHARED ui/* components
+ * stay byte-identical on exported customer sites (no [data-editor] there). UNLAYERED
+ * on purpose — these must beat Tailwind's utilities layer (h-9/bg-muted/rounded-md). */
+[data-editor] [data-slot="input"],
+[data-editor] [data-slot="select-trigger"] {
+  height: var(--chrome-control-h);
+  min-height: var(--chrome-control-h);
+  border-radius: var(--chrome-control-r);
+  border-color: var(--chrome-control-border);
+  background-color: var(--chrome-control-bg);
+  padding-inline: var(--chrome-control-px);
+}
+[data-editor] [data-slot="textarea"] {
+  border-radius: var(--chrome-control-r);
+  border-color: var(--chrome-control-border);
+  background-color: var(--chrome-control-bg);
+}
+/* No nested fill/box inside a PanelGroup body — the card is the only container. */
+[data-editor] [data-slot="panel-group-body"] [data-slot="input"]:hover,
+[data-editor] [data-slot="panel-group-body"] [data-slot="select-trigger"]:hover {
+  border-color: var(--chrome-line-strong);
 }
 
 /* Brand-gradient position marks. Utility classes (not @theme colours — the value

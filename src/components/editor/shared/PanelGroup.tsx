@@ -193,7 +193,7 @@ export function PanelGroup({
           data-slot="panel-group-body"
           aria-disabled={toggle && !toggle.checked ? true : undefined}
           className={cn(
-            "flex flex-col gap-2.5 px-2.5 pt-2.5 pb-3",
+            "flex flex-col gap-[var(--chrome-field-gap)] px-2.5 pt-2.5 pb-3",
             showMark && "pl-[calc(0.625rem+3px)]",
             toggle && !toggle.checked && "pointer-events-none opacity-50",
           )}

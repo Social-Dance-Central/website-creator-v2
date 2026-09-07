@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/PanelGroup.tsx",
   "purpose": "The single collapsible disclosure card for the editor sidebar — shows title + current-value summary collapsed, a flat body when open, optional icon tile / state badge / header switch.",
   "confidence": "heuristic",
-  "reviewed_hash": "35a8335a6162",
+  "reviewed_hash": "a46b1ab5fbb2",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/PanelGroup.tsx" language="tsx" loc="223" blast_radius="high" current_hash="35a8335a6162" review_status="verified">
+<file_context path="src/components/editor/shared/PanelGroup.tsx" language="tsx" loc="223" blast_radius="high" current_hash="a46b1ab5fbb2" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

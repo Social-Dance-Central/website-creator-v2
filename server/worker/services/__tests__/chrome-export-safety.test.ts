@@ -101,6 +101,15 @@ describe("chrome export-safety invariants", () => {
         // via `@theme` colour aliases, so they intentionally have no --color- alias.
         name !== "mark" &&
         name !== "mark-v" &&
+        // Field-model (§9) sizing/spacing tokens are consumed directly via
+        // `var(--chrome-*)` in chrome.css scoped rules + FieldRow arbitrary values,
+        // not as `bg/text-chrome-*` utilities, so they need no --color- alias.
+        !name.startsWith("control") &&
+        name !== "label-size" &&
+        name !== "help-size" &&
+        name !== "field-gap" &&
+        name !== "label-gap" &&
+        name !== "icon-btn" &&
         !aliased.has(name),
     );
     expect(missing).toEqual([]);
