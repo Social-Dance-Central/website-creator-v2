@@ -175,6 +175,13 @@ describe("PRERENDER_MJS (build-time prerender script)", () => {
     expect(PRERENDER_MJS).toContain("getRoutes");
     expect(PRERENDER_MJS).toContain("index.html");
   });
+
+  it("prerenders a dist/404.html hard-404 body from the * NotFound route", () => {
+    // server.js serves this file with a 404 status for unknown paths (no soft-404).
+    expect(PRERENDER_MJS).toContain('"404.html"');
+    // Rendered from a multi-segment sentinel so it falls through to <Route path="*">.
+    expect(PRERENDER_MJS).toContain('render("/__404__/__")');
+  });
 });
 
 describe("SITE_CONFIG", () => {
@@ -262,6 +269,26 @@ describe("Exported page wrappers delegate to shared renderers (no reimplementati
     expect(SECTION_PAGE).not.toContain("SectionRenderer");
     expect(SECTION_PAGE).not.toMatch(/switch\s*\(/);
     expect(SECTION_PAGE.toLowerCase()).not.toContain("lazy(");
+  });
+});
+
+// The exported wrappers must gate unknown slugs on the real <NotFound/> page (matching
+// server.js's 404 response) rather than a soft-404 placeholder or a redirect to home.
+describe("Exported wrappers render the real 404 page for unknown paths (no soft-404)", () => {
+  it("SECTION_PAGE gates unknown slugs against child_pages and renders <NotFound/>", () => {
+    expect(SECTION_PAGE).toContain('import NotFound from "./NotFound"');
+    expect(SECTION_PAGE).toContain("child_pages");
+    expect(SECTION_PAGE).toContain("<NotFound");
+    // No longer bounces unknown slugs back to the homepage.
+    expect(SECTION_PAGE).not.toContain("Navigate");
+  });
+
+  it("BLOG_POST_PAGE renders <NotFound/> for an unknown post slug", () => {
+    expect(BLOG_POST_PAGE).toContain('import NotFound from "./NotFound"');
+    expect(BLOG_POST_PAGE).toContain("if (!post)");
+    expect(BLOG_POST_PAGE).toContain("<NotFound");
+    // The old inline soft-404 placeholder is gone.
+    expect(BLOG_POST_PAGE).not.toContain("Post not found");
   });
 });
 
@@ -777,6 +804,16 @@ describe("generateServerJs", () => {
     const js = generateServerJs('evil".attack');
     // JSON.stringify keeps it a single safe string literal
     expect(js).toContain('process.env.CANONICAL_HOST || "evil\\".attack";');
+  });
+
+  it("serves a real 404 (dist/404.html + status 404) for unknown paths, not the homepage shell", () => {
+    const js = generateServerJs("www.example.com");
+    // Unknown path → hard 404 with the prerendered 404 body.
+    expect(js).toContain("res.status(404).sendFile(\"404.html\"");
+    expect(js).toContain("res.status(404).send(\"Not found\")");
+    // The old soft-404 fallbacks (homepage shell + redirect-to-home) must be gone.
+    expect(js).not.toContain('res.redirect("/")');
+    expect(js).not.toMatch(/sendFile\("index\.html"[^)]*\)\s*,\s*\(err2\)/);
   });
 });
 

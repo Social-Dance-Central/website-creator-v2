@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Emit all static scaffold files for the exported Vite/React site: package.json, configs, index.html, App.tsx, page templates, the static-prerender inputs (entry-server.tsx + prerender.mjs), sitemap, and robots.txt. The exported build prerenders each route's HTML into #root then hydrates on the client.",
   "confidence": "verified",
-  "reviewed_hash": "940b761bf0ee",
+  "reviewed_hash": "e6375186a86f",
   "symbols": {
     "BLOG_PAGE": {
       "purpose": "src/pages/Blog.tsx template string with useEffectiveColors wiring (exported constant).",
@@ -151,7 +151,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" loc="1616" blast_radius="medium" current_hash="940b761bf0ee" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" loc="1616" blast_radius="medium" current_hash="e6375186a86f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -172,26 +172,26 @@ Emit all static scaffold files for the exported Vite/React site: package.json, c
 - [fn] generatePackageJson (line 134, exported) — Generates the exported site's package.json string with filtered deps. [verified]
 - [fn] canonicalHostFromUrl (line 330, exported) — Parses a site's canonical URL into its hostname (or '' for missing/relative/invalid); used to bake generateServerJs's redirect target. [verified]
 - [fn] generateServerJs (line 345, exported) — Builds the exported site's Express server.js (was the SERVER_JS constant). Takes a canonicalHost baked in as the default target for a canonical-host 301 redirect (apex↔www consolidation); still has /api/submit-form + /api/health routes and the wildcard nested-prerender/SPA fallback. [verified]
-- [fn] escapeHtml (line 649) — HTML-escapes a string for safe attribute/text injection. [verified]
-- [fn] sanitizePosthogKey (line 664) — PostHog project keys look like `phc_<token>`; allow only safe token chars so the value cannot break out of the inline JS string context. [docstring]
-- [fn] sanitizePosthogHost (line 671) — Only accept a valid https URL; strip trailing slashes. [docstring]
-- [fn] generatePosthogSnippet (line 699) — Builds the PostHog loader for the exported `<head>`. [docstring]
-- [fn] sanitizeMetaPixelId (line 726) — Meta pixel ids are numeric; strip everything else so the value cannot break out of the inline JS string context. [docstring]
-- [fn] generateMetaPixelSnippet (line 741) — Builds the Meta Pixel marker for the exported `<head>`. [docstring]
-- [fn] sanitizeGa4Id (line 756) — GA4 measurement ids look like `G-XXXXXXXXXX`; keep only the safe id charset so the value cannot break out of the inline JS string context. [docstring]
-- [fn] sanitizeGoogleAdsId (line 761) — Google Ads ids look like `AW-XXXXXXXXX`; keep only the safe id charset. [docstring]
-- [fn] sanitizeConversionLabel (line 766) — Ads conversion labels are opaque alphanumeric tokens; keep only a safe charset. [docstring]
-- [fn] generateGoogleTagsSnippet (line 781) — Builds the Google tags marker for the exported `<head>`. [docstring]
-- [fn] normalizeFaviconPath (line 800) — Ensures favicon path starts with '/' or is absolute. [verified]
-- [fn] generateSitemapXml (line 810, exported) — Builds sitemap.xml from page + blog data using canonical_url. [verified]
-- [fn] generateRobotsTxt (line 853, exported) — Generates robots.txt; includes Sitemap URL when canonical_url is set. [verified]
-- [fn] generateLlmsTxt (line 872, exported) — Builds llms.txt (llmstxt.org) — Markdown with an H1 title, blockquote summary, and link lists for home + indexable child pages + published blog posts; URLs/filtering mirror generateSitemapXml. Satisfies Lighthouse's agentic-browsing llms.txt audit. [verified]
-- [fn] generateJsonLdSchemas (line 924) — Emits WebSite + Organization + DanceSchool/DanceEvent JSON-LD blocks. [verified]
-- [fn] toStr (line 1002) — Coerces unknown to string with fallback. [verified]
-- [fn] generateCrawlerFallback (line 1008) — Produces noscript HTML for crawlers with title, nav, and copyright. [verified]
-- [fn] toCssColor (line 1042) — Coerce a stored background color (hex/rgb/hsl/named or legacy bare HSL triplet) into a valid CSS color for the document background + theme-color. [verified]
-- [fn] generateIndexHtml (line 1049, exported) — Generates index.html with meta tags, OG, JSON-LD, dynamic URL script, and noscript fallback. [verified]
-- [fn] generateAppTsx (line 1150, exported) — Generates App.tsx template; router-agnostic (Router supplied by the mounting entry), mounts ScrollManager, includes Blog routes only when hasBlog is true. [verified]
+- [fn] escapeHtml (line 664) — HTML-escapes a string for safe attribute/text injection. [verified]
+- [fn] sanitizePosthogKey (line 679) — PostHog project keys look like `phc_<token>`; allow only safe token chars so the value cannot break out of the inline JS string context. [docstring]
+- [fn] sanitizePosthogHost (line 686) — Only accept a valid https URL; strip trailing slashes. [docstring]
+- [fn] generatePosthogSnippet (line 714) — Builds the PostHog loader for the exported `<head>`. [docstring]
+- [fn] sanitizeMetaPixelId (line 741) — Meta pixel ids are numeric; strip everything else so the value cannot break out of the inline JS string context. [docstring]
+- [fn] generateMetaPixelSnippet (line 756) — Builds the Meta Pixel marker for the exported `<head>`. [docstring]
+- [fn] sanitizeGa4Id (line 771) — GA4 measurement ids look like `G-XXXXXXXXXX`; keep only the safe id charset so the value cannot break out of the inline JS string context. [docstring]
+- [fn] sanitizeGoogleAdsId (line 776) — Google Ads ids look like `AW-XXXXXXXXX`; keep only the safe id charset. [docstring]
+- [fn] sanitizeConversionLabel (line 781) — Ads conversion labels are opaque alphanumeric tokens; keep only a safe charset. [docstring]
+- [fn] generateGoogleTagsSnippet (line 796) — Builds the Google tags marker for the exported `<head>`. [docstring]
+- [fn] normalizeFaviconPath (line 815) — Ensures favicon path starts with '/' or is absolute. [verified]
+- [fn] generateSitemapXml (line 825, exported) — Builds sitemap.xml from page + blog data using canonical_url. [verified]
+- [fn] generateRobotsTxt (line 868, exported) — Generates robots.txt; includes Sitemap URL when canonical_url is set. [verified]
+- [fn] generateLlmsTxt (line 887, exported) — Builds llms.txt (llmstxt.org) — Markdown with an H1 title, blockquote summary, and link lists for home + indexable child pages + published blog posts; URLs/filtering mirror generateSitemapXml. Satisfies Lighthouse's agentic-browsing llms.txt audit. [verified]
+- [fn] generateJsonLdSchemas (line 939) — Emits WebSite + Organization + DanceSchool/DanceEvent JSON-LD blocks. [verified]
+- [fn] toStr (line 1017) — Coerces unknown to string with fallback. [verified]
+- [fn] generateCrawlerFallback (line 1023) — Produces noscript HTML for crawlers with title, nav, and copyright. [verified]
+- [fn] toCssColor (line 1057) — Coerce a stored background color (hex/rgb/hsl/named or legacy bare HSL triplet) into a valid CSS color for the document background + theme-color. [verified]
+- [fn] generateIndexHtml (line 1064, exported) — Generates index.html with meta tags, OG, JSON-LD, dynamic URL script, and noscript fallback. [verified]
+- [fn] generateAppTsx (line 1165, exported) — Generates App.tsx template; router-agnostic (Router supplied by the mounting entry), mounts ScrollManager, includes Blog routes only when hasBlog is true. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -228,6 +228,7 @@ Emit all static scaffold files for the exported Vite/React site: package.json, c
 - SERVER_JS cache policy: `express.static` sets `Cache-Control: public, max-age=31536000, immutable` for content-hashed `dist/assets/**` and `no-cache` for `.html`; the catch-all sendFile fallback also sends `no-cache`. HTML must always revalidate so a new deploy's index.html (referencing new asset hashes) is never served stale. Keep any added JS in this template literal free of unescaped `${...}` (it interpolates at generation time) — use string concatenation. The ONE intentional interpolation is `generateServerJs`'s baked canonical host, embedded via `JSON.stringify(canonicalHost)` so it stays a safe single string literal.
 - generateServerJs canonical-host redirect: `const CANONICAL_HOST = process.env.CANONICAL_HOST || <baked host>` — the baked default comes from `canonicalHostFromUrl(siteConfig.canonicalUrl ?? pageData.canonical_url)` at generation time (same precedence as generateIndexHtml), env var overrides at runtime, empty = disabled. The middleware 301s only when host≠CANONICAL_HOST AND it is a GET/HEAD AND path is not `/api/*` AND host does not contain `.railway.app`. Those three exclusions are load-bearing: `/api/*` keeps the health check + form POST at 200, GET/HEAD-only avoids rewriting form POSTs, and `.railway.app` spares Railway's internal health checks + default deploy domain. Never redirect the canonical host onto itself (loop).
 - generateIndexHtml sets `html,body{background-color}` (and `theme-color`) to the page's `color_background` via `toCssColor` (handles hex/rgb/hsl and legacy bare HSL triplets). This is what the [[PageTransition]] fade dissolves from — a white document background would read as a flash between pages — and it also fixes white overscroll. Keep it in sync with the page's effective background.
+- HARD 404 (no soft-404s): unknown paths on a published site must return HTTP 404, not the homepage shell. Three cooperating layers keep this consistent: (1) `generateServerJs`'s `app.get("*")` catch-all serves the nested prerendered `dist/<path>/index.html` for known routes (200) and otherwise `res.status(404).sendFile("404.html")` (last-resort `res.status(404).send("Not found")`) — it must NOT fall back to the root `index.html` or `res.redirect("/")`. (2) `PRERENDER_MJS` writes `dist/404.html` by rendering a multi-segment sentinel path (`render("/__404__/__")`) that falls through to the `<Route path="*">` NotFound route (falls back to the CSR template on error). (3) SECTION_PAGE gates `slug` against `pageData.child_pages` and BLOG_POST_PAGE gates against `blogPosts` — an unknown slug renders `<NotFound/>` (imported from `./NotFound`), matching the server's 404 body so hydration of `404.html` at an unknown URL does not mismatch. This relies on `getRoutes()` prerendering EXACTLY the valid routes (no valid client-only route lacks a prerendered file), so the catch-all's file-miss branch only ever fires for genuine 404s. Note: `express.static` still 301-redirects a directory URL like `/about` → `/about/` before the catch-all runs (pre-existing canonicalization, unrelated to the 404 path).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -242,7 +243,7 @@ Emit all static scaffold files for the exported Vite/React site: package.json, c
   is emitted only when `posthog_enabled && cookie_consent_enabled !== false && key` (the
   cookie-banner clause is a defensive backstop mirroring the Advanced-panel dependency).
 - generateAppTsx (≈ lines 815-895): The generated App must stay in sync with the WHOLE src/App.tsx app shell inside `<BrowserRouter>`, not just the route list — missing/extra routes AND missing non-route elements produce incorrect published output. Example drift: `<ScrollManager />` (scroll-to-top on client-side page change) was added to src/App.tsx but omitted here, so exported sites shipped it as dead code and never reset scroll on nav (fixed — the generated App now imports and mounts it).
-- BLOG_PAGE / BLOG_POST_PAGE (lines 824-1077): These are the most complex templates and mirror the live src/pages/Blog.tsx and src/pages/BlogPost.tsx. Schema.org JSON-LD injection in BLOG_POST_PAGE uses a dynamic script-append pattern that leaks a stale script if the component re-renders (cleaned up in useEffect return, but only by id).
+- BLOG_PAGE / BLOG_POST_PAGE (lines 824-1077): These are the most complex templates and mirror the live src/pages/Blog.tsx and src/pages/BlogPost.tsx. Schema.org JSON-LD injection in BLOG_POST_PAGE uses a dynamic script-append pattern that leaks a stale script if the component re-renders (cleaned up in useEffect return, but only by id). Unknown post slugs render `<NotFound/>` (not an inline "Post not found" placeholder) so the client matches the server's 404 for an unprerendered `/blog/:slug` — do not reintroduce a 200-status placeholder.
 - TAILWIND_CONFIG (lines 230-309): Uses `require()` calls (tailwindcss-animate, @tailwindcss/typography) which will fail in ESM-only projects; the exported site uses CJS for config resolution so this is currently fine, but changing the export target's module system would break it.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
