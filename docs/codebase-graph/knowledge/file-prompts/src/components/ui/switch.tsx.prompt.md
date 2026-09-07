@@ -62,6 +62,7 @@ Wrap @base-ui/react Switch primitive with project Tailwind tokens and a sm/defau
 - <- src/components/editor/section-editors/InfoEditor.tsx::InfoEditor (calls, medium)
 - <- src/components/editor/section-editors/PricingEditor.tsx::PricingEditor (calls, medium)
 - <- src/components/editor/shared/CardBackgroundEditor.tsx::CardBackgroundEditor (calls, medium)
+- <- src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - <- src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
@@ -80,6 +81,7 @@ Wrap @base-ui/react Switch primitive with project Tailwind tokens and a sm/defau
 - <- src/components/editor/section-editors/InfoEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/PricingEditor.tsx (imports, medium)
 - <- src/components/editor/shared/CardBackgroundEditor.tsx (imports, medium)
+- <- src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - <- src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - <- src/components/public/CookieConsent.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

@@ -432,11 +432,15 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - ButtonConfigEditor.tsx — 163 LOC — ButtonStyleField, ButtonConfigEditor
 - CardBackgroundEditor.tsx — 225 LOC — CardBackgroundEditor
+- ChromeSegmented.tsx — 90 LOC — SegmentedOption, ChromeSegmentedProps, ChromeSegmented
+- ChromeSlider.tsx — 83 LOC — ChromeSliderProps, ChromeSlider
+- ChromeSwitchRow.tsx — 34 LOC — ChromeSwitchRowProps, ChromeSwitchRow
+- ChromeUpload.tsx — 139 LOC — ChromeUploadProps, ChromeUpload
 - ColorField.tsx — 153 LOC — ColorField
 - ColorPickerPopover.tsx — 114 LOC — ColorPickerPopover
 - DatePair.tsx — 132 LOC — DateBoxProps, DateBox, DatePairProps, DatePair
 - DividerSelector.tsx — 299 LOC — DividerSelector
-- FieldRow.tsx — 95 LOC — FieldRowProps, FieldRow
+- FieldRow.tsx — 113 LOC — FieldRowProps, FieldRow
 - ImageUpload.tsx — 111 LOC — ImageUpload
 - KineticDecor.tsx — 88 LOC — KineticDecorBackground, KineticDecorRow
 - LinkTargetField.tsx — 164 LOC — LinkTargetOption, LinkTargetField
@@ -454,6 +458,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/editor/shared/__tests__/
 
+- ChromeSegmented.test.tsx 🧪 — 38 LOC — (no exports)
+- ChromeSlider.test.tsx 🧪 — 35 LOC — (no exports)
+- ChromeSwitchRow.test.tsx 🧪 — 30 LOC — (no exports)
+- ChromeUpload.test.tsx 🧪 — 51 LOC — (no exports)
 - ColorField.a11y.test.tsx 🧪 — 72 LOC — (no exports)
 - ColorField.test.tsx 🧪 — 278 LOC — (no exports)
 - DatePair.a11y.test.tsx 🧪 — 69 LOC — (no exports)

@@ -26,6 +26,9 @@ export interface FieldRowProps {
   labelSrOnly?: boolean;
   /** Control id. When omitted, one is generated and applied to a single child. */
   htmlFor?: string;
+  /** Right-aligned control that rides the label row (e.g. an Upload|URL segmented
+   * picker) — it changes what the control below is without changing its height. */
+  action?: ReactNode;
   className?: string;
   children: ReactNode;
 }
@@ -36,6 +39,7 @@ export function FieldRow({
   error,
   labelSrOnly,
   htmlFor,
+  action,
   className,
   children,
 }: FieldRowProps) {
@@ -63,15 +67,29 @@ export function FieldRow({
 
   return (
     <div className={cn("flex flex-col gap-[var(--chrome-label-gap)]", className)}>
-      <label
-        htmlFor={controlId}
-        className={cn(
-          "text-[length:var(--chrome-label-size)] font-semibold text-chrome-ink-2",
-          labelSrOnly && "sr-only",
-        )}
-      >
-        {label}
-      </label>
+      {action && !labelSrOnly ? (
+        // Label + right-aligned action share the 26px label row (§3.5); the action
+        // (segmented picker) is 26px so the row height is stable.
+        <div className="flex min-h-[26px] items-center justify-between gap-2">
+          <label
+            htmlFor={controlId}
+            className="text-[length:var(--chrome-label-size)] font-semibold text-chrome-ink-2"
+          >
+            {label}
+          </label>
+          {action}
+        </div>
+      ) : (
+        <label
+          htmlFor={controlId}
+          className={cn(
+            "text-[length:var(--chrome-label-size)] font-semibold text-chrome-ink-2",
+            labelSrOnly && "sr-only",
+          )}
+        >
+          {label}
+        </label>
+      )}
       {control}
       {error ? (
         <p

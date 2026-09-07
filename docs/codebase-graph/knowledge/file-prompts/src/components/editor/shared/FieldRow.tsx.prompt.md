@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/FieldRow.tsx",
   "purpose": "The one labelled-control wrapper for the editor sidebar (§9 field model): label + control + help/error, stacked, with aria-describedby wiring and a generated id. Every panel field goes through it.",
   "confidence": "heuristic",
-  "reviewed_hash": "b3c290315fa7",
+  "reviewed_hash": "fccfd3665ab1",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/FieldRow.tsx" language="tsx" loc="95" blast_radius="high" current_hash="b3c290315fa7" review_status="verified">
+<file_context path="src/components/editor/shared/FieldRow.tsx" language="tsx" loc="113" blast_radius="high" current_hash="fccfd3665ab1" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,7 +26,7 @@ The one labelled-control wrapper for the editor sidebar (§9 field model): label
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] FieldRow (line 33, exported) — (purpose not filled) [heuristic]
+- [fn] FieldRow (line 36, exported) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -78,9 +78,9 @@ The one labelled-control wrapper for the editor sidebar (§9 field model): label
 - <- src/components/editor/section-editors/TicketTailorEditor.tsx::TicketTailorEditor (calls, medium)
 - <- src/components/editor/section-editors/VideoEditor.tsx::VideoEditor (calls, medium)
 - <- src/components/editor/shared/CardBackgroundEditor.tsx::CardBackgroundEditor (calls, medium)
-- <- src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
-- <- src/components/editor/shared/SectionBackgroundEditor.tsx::SectionBackgroundEditor (calls, medium)
-- …and 37 more — query the graph parts for the full list
+- <- src/components/editor/shared/ChromeSlider.tsx::ChromeSlider (calls, medium)
+- <- src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
+- …and 43 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
