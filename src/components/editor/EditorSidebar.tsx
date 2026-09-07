@@ -199,18 +199,17 @@ export function EditorSidebar({
         onValueChange={setActiveTab}
         className="flex-1 flex flex-col min-h-0"
       >
-        {/* Tab list — horizontally scrollable for narrow sidebars. A full-width
-            brand-gradient BAR sits under the whole strip (rendered below the
-            scroll row so the scrollbar can't fragment it); the active tab is
-            marked by accent text (no competing underline). */}
-        <div className="shrink-0">
+        {/* Tab list — horizontally scrollable for narrow sidebars. The ACTIVE
+            tab's moving underline indicator is the brand gradient, thick enough
+            to read as a colour bar (not a hairline). */}
+        <div className="shrink-0 border-b border-chrome-line">
           <div className="w-full overflow-x-auto overflow-y-hidden pretty-scrollbar">
             <TabsList variant="line" className="w-max min-w-full justify-start p-0">
               {TABS.map((tab) => (
                 <TabsTrigger
                   key={tab.value}
                   value={tab.value}
-                  className="px-3 py-3 text-xs sm:text-sm font-medium data-active:font-semibold data-active:text-chrome-accent after:bg-transparent"
+                  className="px-3 py-3 text-xs sm:text-sm font-medium data-active:font-semibold data-active:text-chrome-accent after:bottom-0 after:h-[3px] after:rounded-full after:bg-[image:var(--chrome-mark)]"
                 >
                   {tab.label}
                 </TabsTrigger>
@@ -224,7 +223,7 @@ export function EditorSidebar({
                   />
                   <TabsTrigger
                     value="advanced"
-                    className="flex items-center gap-1.5 px-3 py-3 text-xs sm:text-sm font-medium data-active:font-semibold data-active:text-chrome-accent after:bg-transparent"
+                    className="flex items-center gap-1.5 px-3 py-3 text-xs sm:text-sm font-medium data-active:font-semibold data-active:text-chrome-accent after:bottom-0 after:h-[3px] after:rounded-full after:bg-[image:var(--chrome-mark)]"
                   >
                     Advanced
                     <span
@@ -238,9 +237,6 @@ export function EditorSidebar({
               )}
             </TabsList>
           </div>
-          {/* The actual brand bar — a full-width multicolour gradient ribbon. */}
-          {/* eslint-disable-next-line no-restricted-syntax -- chrome-only gradient bar, scoped to [data-editor] */}
-          <div aria-hidden className="chrome-mark h-1 w-full" />
         </div>
 
         <ScrollArea className="flex-1 h-0" viewportRef={viewportRef}>
