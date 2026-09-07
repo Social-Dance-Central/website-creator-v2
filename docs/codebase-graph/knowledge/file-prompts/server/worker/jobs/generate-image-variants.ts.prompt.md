@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/generate-image-variants.ts",
   "purpose": "pg-boss job handler: download an uploaded raster image from R2 and write a resized WebP variant for EVERY lossy ladder rung (quality per webpQualityForWidth: q90 for 2560/3840, q85 otherwise) PLUS a near-lossless `.nl.webp` copy at the small logo widths [200,400,800], each to a derivable key (rungs wider than the original reuse the full-size image — no upscaling; idempotent, skipping existing variants). Powers the precomputed srcset served by the public renderer.",
   "confidence": "verified",
-  "reviewed_hash": "4e5e7accb122",
+  "reviewed_hash": "89280135ba00",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-image-variants.ts" language="ts" loc="216" blast_radius="medium" current_hash="4e5e7accb122" review_status="verified">
+<file_context path="server/worker/jobs/generate-image-variants.ts" language="ts" loc="231" blast_radius="medium" current_hash="89280135ba00" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,9 +26,9 @@ pg-boss job handler: download an uploaded raster image from R2 and write a resiz
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isMissingObjectError (line 36) — True for an S3/R2 "object does not exist" error (deleted / re-homed source). [docstring]
-- [fn] isSkippableContentType (line 48) — Content types we refuse to rasterize (vector / animated). [docstring]
-- [fn] handleGenerateImageVariants (line 81, exported) — Generate + upload WebP variants for the raster object at `key`. [docstring]
+- [fn] isMissingObjectError (line 51) — True for an S3/R2 "object does not exist" error (deleted / re-homed source). [docstring]
+- [fn] isSkippableContentType (line 63) — Content types we refuse to rasterize (vector / animated). [docstring]
+- [fn] handleGenerateImageVariants (line 96, exported) — Generate + upload WebP variants for the raster object at `key`. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -102,6 +102,14 @@ pg-boss job handler: download an uploaded raster image from R2 and write a resiz
 - Guarded by `isVariantKey` (after `isRasterKey`) so a variant key is never
   re-processed into a variant-of-a-variant.
 - No tmpdir/ffmpeg: operates entirely on in-memory buffers via `sharp`.
+- MEMORY HYGIENE (module-load side effects): `sharp.cache(false)` +
+  `sharp.concurrency(1)` run at import (worker start). The worker processes
+  thousands of DISTINCT images, so the libvips op-cache pins memory for nothing,
+  and libvips' default per-op thread count (= CPU cores, 48 on-host) × job
+  concurrency × the per-image `Promise.all` explodes threads → RSS spikes (8GB
+  observed) and stays pinned (~1.3GB) while idle until restart. cache-off +
+  1-thread-per-op + `MALLOC_ARENA_MAX=2` (worker env) keep RSS bounded and
+  released; parallelism comes from `VARIANT_WORKER_CONCURRENCY` + `UV_THREADPOOL_SIZE`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

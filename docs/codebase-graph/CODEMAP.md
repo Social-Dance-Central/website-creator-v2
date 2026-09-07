@@ -218,7 +218,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### server/worker/jobs/
 
 - generate-export.ts — 384 LOC — PushToGitHubPayload, EnqueuePushToGitHub, handleGenerateExport
-- generate-image-variants.ts — 216 LOC — handleGenerateImageVariants
+- generate-image-variants.ts — 231 LOC — handleGenerateImageVariants
 - push-to-github.ts — 88 LOC — handlePushToGitHub
 - transcode-video.ts — 134 LOC — handleTranscodeVideo
 
