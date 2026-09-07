@@ -113,7 +113,7 @@ describe("HighlightsEditor", () => {
         highlights: [{ text: "<p>Live DJ</p>", icon: "sparkles" }],
       });
       const trashBtns = screen.getAllByRole("button").filter((b) =>
-        b.classList.contains("text-destructive"),
+        b.classList.contains("text-chrome-danger"),
       );
       await user.click(trashBtns[0]!);
       expect(onContentChange).toHaveBeenCalledWith(

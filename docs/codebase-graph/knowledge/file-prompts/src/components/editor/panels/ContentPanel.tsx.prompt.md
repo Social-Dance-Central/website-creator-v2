@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/ContentPanel.tsx",
   "purpose": "Renders the Content tab accordion for editing hero layout, display toggles, text content, media, and effects fields on the page record with i18n support.",
   "confidence": "verified",
-  "reviewed_hash": "d2be28a88129",
+  "reviewed_hash": "b0545df1ce9a",
   "symbols": {
     "ContentPanel": {
       "purpose": "Editor accordion panel that writes hero layout/height, display toggles, translatable text fields, hero image/video, blur, overlay, and shadow to the page via EditorStoreApi and EditorLanguageContext.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" loc="426" blast_radius="medium" current_hash="d2be28a88129" review_status="verified">
+<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" loc="406" blast_radius="medium" current_hash="b0545df1ce9a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -36,18 +36,20 @@ Translatable fields (`title`, `tagline`, `location_text`, `main_cta_label`, etc.
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useHeroFields (line 70) — Shared hero read/write helpers (translatable text + page-level fields + colors). [docstring]
-- [fn] DisplayChips (line 91) — The six hero display toggles (plus an optional media-card chip) as a wrapping chip set: on = accent chip, off = surface-3 chip. [docstring]
-- [fn] HeroMainFields (line 117, exported) — (purpose not filled) [heuristic]
-- [fn] HeroLayoutFields (line 253, exported) — (purpose not filled) [heuristic]
-- [fn] HeroMediaFields (line 299, exported) — (purpose not filled) [heuristic]
-- [fn] HeroEffectsFields (line 371, exported) — (purpose not filled) [heuristic]
+- [fn] useHeroFields (line 72) — Shared hero read/write helpers (translatable text + page-level fields + colors). [docstring]
+- [fn] DisplayChips (line 93) — The six hero display toggles (plus an optional media-card chip) as a wrapping chip set: on = accent chip, off = surface-3 chip. [docstring]
+- [fn] HeroMainFields (line 119, exported) — (purpose not filled) [heuristic]
+- [fn] HeroLayoutFields (line 237, exported) — (purpose not filled) [heuristic]
+- [fn] HeroMediaFields (line 281, exported) — (purpose not filled) [heuristic]
+- [fn] HeroEffectsFields (line 352, exported) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/ColorPickerPopover.tsx::ColorPickerPopover (calls, medium)
+- -> src/components/editor/shared/DatePair.tsx::DatePair (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelEyebrow (calls, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
@@ -66,6 +68,8 @@ Translatable fields (`title`, `tagline`, `location_text`, `main_cta_label`, etc.
 - -> src/lib/colors.ts::hslToHex (calls, medium)
 - -> src/store/editor-store.ts (calls, medium)
 - -> src/components/editor/shared/ColorPickerPopover.tsx (imports, medium)
+- -> src/components/editor/shared/DatePair.tsx (imports, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx (imports, medium)

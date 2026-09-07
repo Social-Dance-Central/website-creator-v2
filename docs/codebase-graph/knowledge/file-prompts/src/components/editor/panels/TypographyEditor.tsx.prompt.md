@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/TypographyEditor.tsx",
   "purpose": "Render font selectors and pairing shortcuts that write page.font_heading and page.font_body via storeApi.updatePage.",
   "confidence": "verified",
-  "reviewed_hash": "a3770349767a",
+  "reviewed_hash": "0ba605df4b6e",
   "symbols": {
     "TypographyEditor": {
       "purpose": "Editor component that writes exactly font_heading and font_body; defaults to Outfit/Inter via nullish coalescing; coerces empty Select value to undefined.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/TypographyEditor.tsx" language="tsx" loc="150" blast_radius="medium" current_hash="a3770349767a" review_status="verified">
+<file_context path="src/components/editor/panels/TypographyEditor.tsx" language="tsx" loc="148" blast_radius="medium" current_hash="0ba605df4b6e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -37,14 +37,14 @@ Render font selectors and pairing shortcuts that write page.font_heading and pag
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/ui/label.tsx::Label (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/ui/select.tsx::Select (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/store/editor-store.ts (calls, medium)
-- -> src/components/ui/label.tsx (imports, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/store/index.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)

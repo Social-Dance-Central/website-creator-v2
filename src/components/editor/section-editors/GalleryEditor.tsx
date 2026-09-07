@@ -117,7 +117,7 @@ export default function GalleryEditor({ content, onContentChange, pageId }: Gall
       {images.length > 0 && (
         <div className="space-y-3">
           {images.map((image, index) => (
-            <div key={`${image.url}-${String(index)}`} className="border border-border rounded-lg p-3 space-y-2 bg-card">
+            <div key={`${image.url}-${String(index)}`} className="border border-chrome-line rounded-lg p-3 space-y-2 bg-chrome-surface">
               <div className="flex items-start gap-2">
                 {image.url && (
                   <img
@@ -170,7 +170,7 @@ export default function GalleryEditor({ content, onContentChange, pageId }: Gall
                   variant="ghost"
                   size="icon"
                   onClick={() => { handleRemove(index); }}
-                  className="text-destructive hover:text-destructive flex-shrink-0"
+                  className="text-chrome-danger hover:text-chrome-danger flex-shrink-0"
                 >
                   <Trash2 className="h-4 w-4" />
                 </Button>
@@ -194,7 +194,7 @@ export default function GalleryEditor({ content, onContentChange, pageId }: Gall
 
         <TabsContent value="upload" className="space-y-2 pt-2">
           <label className="cursor-pointer">
-            <div className="flex items-center gap-2 px-3 py-2 border border-border rounded-md text-sm hover:bg-muted/50 transition-colors">
+            <div className="flex items-center gap-2 px-3 py-2 border border-chrome-line rounded-md text-sm hover:bg-chrome-surface-3 transition-colors">
               {upload ? (
                 <div className="flex-1 space-y-1.5">
                   <div className="flex items-center gap-2">
@@ -219,7 +219,7 @@ export default function GalleryEditor({ content, onContentChange, pageId }: Gall
               className="sr-only"
             />
           </label>
-          <p className="text-xs text-muted-foreground">JPEG, PNG, GIF, WebP, SVG</p>
+          <p className="text-xs text-chrome-ink-3">JPEG, PNG, GIF, WebP, SVG</p>
         </TabsContent>
 
         <TabsContent value="url" className="space-y-2 pt-2">

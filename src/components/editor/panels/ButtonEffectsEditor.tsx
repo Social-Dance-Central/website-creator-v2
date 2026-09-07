@@ -13,6 +13,7 @@
 import type React from "react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
 import {
   Select,
   SelectContent,
@@ -94,8 +95,7 @@ function EffectStyleSelect({
   onChange: (v: string) => void;
 }) {
   return (
-    <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
+    <FieldRow label={label} htmlFor={id} help={hint}>
       <Select value={value} onValueChange={(v) => { onChange(v ?? ""); }}>
         <SelectTrigger id={id}>
           <SelectValue />
@@ -106,8 +106,7 @@ function EffectStyleSelect({
           ))}
         </SelectContent>
       </Select>
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
-    </div>
+    </FieldRow>
   );
 }
 
@@ -118,8 +117,11 @@ export function ButtonEffectsEditor({ page, storeApi }: ButtonEffectsEditorProps
 
   return (
     <div className="space-y-4">
-      <div className="space-y-2">
-        <Label htmlFor="button_style">Button Style</Label>
+      <FieldRow
+        label="Button Style"
+        htmlFor="button_style"
+        help='The default for every button ("Page default"); each button can override its own style.'
+      >
         <Select
           value={page.button_style ?? "solid"}
           onValueChange={(v) => { up("button_style", v ?? ""); }}
@@ -133,13 +135,13 @@ export function ButtonEffectsEditor({ page, storeApi }: ButtonEffectsEditorProps
             <SelectItem value="gradient">Gradient — Color blend</SelectItem>
           </SelectContent>
         </Select>
-        <p className="text-xs text-muted-foreground">
-          The default for every button ("Page default"); each button can override its own style.
-        </p>
-      </div>
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label htmlFor="gradient_direction">Gradient Direction</Label>
+      <FieldRow
+        label="Gradient Direction"
+        htmlFor="gradient_direction"
+        help="Applies when a button uses the gradient style. Gradient colors live in Colors → Effects."
+      >
         <Select
           value={page.gradient_direction ?? "diagonal"}
           onValueChange={(v) => { up("gradient_direction", v ?? ""); }}
@@ -154,10 +156,7 @@ export function ButtonEffectsEditor({ page, storeApi }: ButtonEffectsEditorProps
             <SelectItem value="radial">◉ Radial</SelectItem>
           </SelectContent>
         </Select>
-        <p className="text-xs text-muted-foreground">
-          Applies when a button uses the gradient style. Gradient colors live in Colors → Effects.
-        </p>
-      </div>
+      </FieldRow>
 
       <EffectStyleSelect
         id="button_animation_type"
@@ -170,7 +169,7 @@ export function ButtonEffectsEditor({ page, storeApi }: ButtonEffectsEditorProps
       <div className="flex items-center justify-between rounded-lg border p-3">
         <div className="space-y-0.5 pr-3">
           <Label htmlFor="button_animation_default" className="cursor-pointer">Animate section buttons by default</Label>
-          <p className="text-xs text-muted-foreground">Each section button can override this (Off / Default / On).</p>
+          <p className="text-xs text-chrome-ink-3">Each section button can override this (Off / Default / On).</p>
         </div>
         <Switch
           id="button_animation_default"
@@ -204,7 +203,7 @@ export function ButtonEffectsEditor({ page, storeApi }: ButtonEffectsEditorProps
       />
 
       {/* CTA Preview — one button per effect style so all four can be compared. */}
-      <div className="p-4 border rounded-lg bg-muted/30">
+      <div className="p-4 border border-chrome-line rounded-lg bg-chrome-surface-2">
         <p className="text-sm font-medium mb-3">CTA Preview</p>
         <div className="grid grid-cols-2 gap-x-4 gap-y-5 justify-items-center">
           {([
@@ -224,7 +223,7 @@ export function ButtonEffectsEditor({ page, storeApi }: ButtonEffectsEditorProps
               >
                 {item.label}
               </button>
-              <span className="text-[11px] text-muted-foreground">{item.effect === "none" ? "no animation" : item.effect}</span>
+              <span className="text-[11px] text-chrome-ink-3">{item.effect === "none" ? "no animation" : item.effect}</span>
             </div>
           ))}
         </div>

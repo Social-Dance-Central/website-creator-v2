@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/EffectsEditor.tsx",
   "purpose": "Edit card border-radius and shadow/glow effect style for the page, with an inline live preview that mirrors the chosen style.",
   "confidence": "verified",
-  "reviewed_hash": "2767da2b5591",
+  "reviewed_hash": "8960b4c26b53",
   "symbols": {
     "EffectsEditor": {
       "purpose": "Panel editor writing card_border_radius and card_effect_style to page; resolves backward-compat from card_glow_enabled/card_shadow_intensity",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/EffectsEditor.tsx" language="tsx" loc="123" blast_radius="medium" current_hash="2767da2b5591" review_status="verified">
+<file_context path="src/components/editor/panels/EffectsEditor.tsx" language="tsx" loc="121" blast_radius="medium" current_hash="8960b4c26b53" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -52,14 +52,14 @@ Edit card border-radius and shadow/glow effect style for the page, with an inlin
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/ui/label.tsx::Label (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/ui/select.tsx::Select (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/store/editor-store.ts (calls, medium)
-- -> src/components/ui/label.tsx (imports, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/store/index.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)

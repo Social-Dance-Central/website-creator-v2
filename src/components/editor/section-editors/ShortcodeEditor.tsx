@@ -2,6 +2,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { AlertTriangle, AlignLeft, AlignCenter, AlignRight, AlignJustify } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -26,30 +27,27 @@ export default function ShortcodeEditor({ content, onContentChange }: ShortcodeE
 
   return (
     <div className="space-y-4">
-      <Alert variant="destructive" className="bg-destructive/10 border-destructive/30">
+      <Alert variant="destructive" className="bg-chrome-danger/10 border-chrome-danger/30">
         <AlertTriangle className="h-4 w-4" />
         <AlertDescription className="text-sm">
           Only paste shortcodes from trusted sources. Malicious code can compromise your site.
         </AlertDescription>
       </Alert>
 
-      <div className="space-y-2">
-        <Label htmlFor="shortcode-content">Shortcode / Embed Code</Label>
+      <FieldRow
+        label="Shortcode / Embed Code"
+        help="Paste embed codes, shortcodes, or widget snippets from third-party services."
+      >
         <Textarea
-          id="shortcode-content"
           value={shortcodeContent}
           onChange={(e) => { onContentChange({ shortcodeContent: e.target.value }); }}
           placeholder="Paste your shortcode or embed code here..."
           className="min-h-[200px] font-mono text-sm"
           onKeyDown={(e) => { e.stopPropagation(); }}
         />
-        <p className="text-xs text-muted-foreground">
-          Paste embed codes, shortcodes, or widget snippets from third-party services.
-        </p>
-      </div>
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label>Content Alignment</Label>
+      <FieldRow label="Content Alignment">
         <RadioGroup
           value={alignment}
           onValueChange={(v) => { onContentChange({ shortcodeAlignment: v }); }}
@@ -64,7 +62,7 @@ export default function ShortcodeEditor({ content, onContentChange }: ShortcodeE
             </div>
           ))}
         </RadioGroup>
-      </div>
+      </FieldRow>
     </div>
   );
 }

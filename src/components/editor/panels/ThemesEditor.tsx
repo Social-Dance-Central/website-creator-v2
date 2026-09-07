@@ -292,7 +292,7 @@ export function ThemesEditor({ page, storeApi }: ThemesEditorProps) {
             <Card
               key={theme.id}
               className={`p-3 cursor-pointer transition-all hover:scale-[1.02] ${
-                isActive ? "ring-2 ring-primary" : ""
+                isActive ? "ring-2 ring-chrome-accent" : ""
               }`}
               onClick={() => { applyTheme(theme); }}
             >
@@ -314,13 +314,13 @@ export function ThemesEditor({ page, storeApi }: ThemesEditorProps) {
                 />
                 {isActive && (
                   <div className="absolute top-1 right-1 bg-chrome-accent rounded-full p-0.5">
-                    <Check className="h-3 w-3 text-primary-foreground" />
+                    <Check className="h-3 w-3 text-white" />
                   </div>
                 )}
               </div>
 
               <h4 className="font-medium text-sm">{theme.name}</h4>
-              <p className="text-xs text-muted-foreground line-clamp-1">
+              <p className="text-xs text-chrome-ink-3 line-clamp-1">
                 {theme.description}
               </p>
             </Card>
@@ -328,7 +328,7 @@ export function ThemesEditor({ page, storeApi }: ThemesEditorProps) {
         })}
       </div>
 
-      <div className="pt-4 border-t">
+      <div className="pt-4 border-t border-chrome-line">
         <Button
           variant="outline"
           size="sm"

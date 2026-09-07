@@ -88,7 +88,7 @@ describe("DetailsEditor", () => {
       const user = userEvent.setup();
       const { onContentChange } = setup({ danceStyles: ["Salsa"] });
       const trashBtns = screen.getAllByRole("button").filter((b) =>
-        b.classList.contains("text-destructive"),
+        b.classList.contains("text-chrome-danger"),
       );
       await user.click(trashBtns[0]!);
       expect(onContentChange).toHaveBeenCalledWith(
@@ -162,7 +162,7 @@ describe("DetailsEditor", () => {
         customDetails: [{ title: "Parking", description: "Free on site" }],
       });
       const trashBtns = screen.getAllByRole("button").filter((b) =>
-        b.classList.contains("text-destructive"),
+        b.classList.contains("text-chrome-danger"),
       );
       // Last destructive button belongs to the custom detail row
       await user.click(trashBtns[trashBtns.length - 1]!);

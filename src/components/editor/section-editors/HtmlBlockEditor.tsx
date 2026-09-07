@@ -3,6 +3,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { AlertTriangle, AlignLeft, AlignCenter, AlignRight, AlignJustify } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -28,40 +29,35 @@ export default function HtmlBlockEditor({ content, onContentChange }: HtmlBlockE
 
   return (
     <div className="space-y-4">
-      <Alert variant="destructive" className="bg-destructive/10 border-destructive/30">
+      <Alert variant="destructive" className="bg-chrome-danger/10 border-chrome-danger/30">
         <AlertTriangle className="h-4 w-4" />
         <AlertDescription className="text-sm">
           Only paste HTML from trusted sources. Malicious code can compromise your site.
         </AlertDescription>
       </Alert>
 
-      <div className="space-y-2">
-        <Label htmlFor="html-title">Title (optional)</Label>
+      <FieldRow label="Title (optional)">
         <Input
-          id="html-title"
           value={title}
           onChange={(e) => { onContentChange({ title: e.target.value }); }}
           placeholder="Section title"
         />
-      </div>
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label htmlFor="html-content">HTML Content</Label>
+      <FieldRow
+        label="HTML Content"
+        help="Paste embed codes from Eventbrite, YouTube, Vimeo, or Google Maps. Iframes only display for these trusted providers; embeds from other sources are removed for security."
+      >
         <Textarea
-          id="html-content"
           value={htmlContent}
           onChange={(e) => { onContentChange({ htmlContent: e.target.value }); }}
           placeholder="<div>Your HTML here...</div>"
           className="min-h-[200px] font-mono text-sm"
           onKeyDown={(e) => { e.stopPropagation(); }}
         />
-        <p className="text-xs text-muted-foreground">
-          Paste embed codes from Eventbrite, YouTube, Vimeo, or Google Maps. Iframes only display for these trusted providers; embeds from other sources are removed for security.
-        </p>
-      </div>
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label>Content Alignment</Label>
+      <FieldRow label="Content Alignment">
         <RadioGroup
           value={alignment}
           onValueChange={(v) => { onContentChange({ htmlBlockAlignment: v }); }}
@@ -76,7 +72,7 @@ export default function HtmlBlockEditor({ content, onContentChange }: HtmlBlockE
             </div>
           ))}
         </RadioGroup>
-      </div>
+      </FieldRow>
     </div>
   );
 }

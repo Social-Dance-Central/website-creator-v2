@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/ImageSectionEditor.tsx",
   "purpose": "Render the editor panel for image sections, writing image, caption, altText, linkType, and linkTarget content fields.",
   "confidence": "verified",
-  "reviewed_hash": "878b685aa70a",
+  "reviewed_hash": "aa4cebacaf09",
   "symbols": {
     "ImageSectionEditor": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/ImageSectionEditor.tsx" language="tsx" loc="66" blast_radius="medium" current_hash="878b685aa70a" review_status="verified">
+<file_context path="src/components/editor/section-editors/ImageSectionEditor.tsx" language="tsx" loc="63" blast_radius="medium" current_hash="aa4cebacaf09" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -37,14 +37,14 @@ Render the editor panel for image sections, writing image, caption, altText, lin
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
 - -> src/components/editor/shared/LinkTargetField.tsx::LinkTargetField (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/components/ui/label.tsx::Label (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
 - -> src/components/editor/shared/LinkTargetField.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
-- -> src/components/ui/label.tsx (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

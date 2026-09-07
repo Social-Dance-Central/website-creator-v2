@@ -1,7 +1,7 @@
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { LinkTargetField, type LinkTargetOption } from "@/components/editor/shared/LinkTargetField";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
 
 interface ImageSectionEditorProps {
   sectionId: string;
@@ -25,26 +25,23 @@ export default function ImageSectionEditor({ sectionId, content, onContentChange
         pageId={sectionId}
       />
 
-      <div className="space-y-2">
-        <Label>Caption (optional)</Label>
+      <FieldRow label="Caption (optional)">
         <Input
           value={str("caption")}
           onChange={(e) => { onContentChange({ caption: e.target.value }); }}
           placeholder="Add a caption..."
         />
-      </div>
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label>Alt Text</Label>
+      <FieldRow label="Alt Text">
         <Input
           value={str("altText")}
           onChange={(e) => { onContentChange({ altText: e.target.value }); }}
           placeholder="Describe the image for accessibility..."
         />
-      </div>
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label>Link on Click (optional)</Label>
+      <FieldRow label="Link on Click (optional)">
         <LinkTargetField
           type={str("linkType")}
           target={str("linkTarget")}
@@ -59,7 +56,7 @@ export default function ImageSectionEditor({ sectionId, content, onContentChange
             });
           }}
         />
-      </div>
+      </FieldRow>
     </div>
   );
 }

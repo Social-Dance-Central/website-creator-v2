@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/PricingEditor.tsx",
   "purpose": "Render the editor panel for pricing sections, managing the tiers array and pricingColumns layout field.",
   "confidence": "verified",
-  "reviewed_hash": "2a28b9b95b54",
+  "reviewed_hash": "7760a6e72d4e",
   "symbols": {
     "PricingEditor": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/PricingEditor.tsx" language="tsx" loc="206" blast_radius="medium" current_hash="2a28b9b95b54" review_status="verified">
+<file_context path="src/components/editor/section-editors/PricingEditor.tsx" language="tsx" loc="203" blast_radius="medium" current_hash="7760a6e72d4e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,13 +31,14 @@ Render the editor panel for pricing sections, managing the tiers array and prici
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PricingEditor (line 42, exported) — verified [verified]
+- [fn] PricingEditor (line 43, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/ButtonConfigEditor.tsx::ButtonConfigEditor (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/card.tsx::Card (calls, medium)
@@ -52,6 +53,7 @@ Render the editor panel for pricing sections, managing the tiers array and prici
 - -> src/schemas/button.ts::buttonConfigFromPricingTier (calls, medium)
 - -> src/schemas/button.ts::pricingTierFromButtonConfig (calls, medium)
 - -> src/components/editor/shared/ButtonConfigEditor.tsx (imports, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/card.tsx (imports, medium)

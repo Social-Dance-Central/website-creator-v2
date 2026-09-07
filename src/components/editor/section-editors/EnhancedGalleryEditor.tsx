@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { ColorField } from "@/components/editor/shared/ColorField";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { Progress } from "@/components/ui/progress";
 import { Plus, Trash2, ChevronUp, ChevronDown, ChevronRight, Upload, Loader2 } from "lucide-react";
 import { uploadImage, enqueueImageVariants } from "@/lib/media-upload";
@@ -132,20 +133,19 @@ export default function EnhancedGalleryEditor({ content, onContentChange, pageId
   return (
     <div className="space-y-3">
       {/* Gallery Settings */}
-      <div className="border border-border rounded-lg overflow-hidden">
+      <div className="border border-chrome-line rounded-lg overflow-hidden">
         <button
           type="button"
           onClick={() => { setSettingsOpen((v) => !v); }}
-          className="w-full flex items-center justify-between px-3 py-2 bg-muted/50 hover:bg-muted transition-colors text-sm font-medium"
+          className="w-full flex items-center justify-between px-3 py-2 bg-chrome-surface-2 hover:bg-chrome-surface-3 transition-colors text-sm font-medium"
         >
           <span>Gallery Settings</span>
-          <ChevronRight className={`h-4 w-4 text-muted-foreground transition-transform ${settingsOpen ? "rotate-90" : ""}`} />
+          <ChevronRight className={`h-4 w-4 text-chrome-ink-3 transition-transform ${settingsOpen ? "rotate-90" : ""}`} />
         </button>
 
         {settingsOpen && (
           <div className="p-3 space-y-4">
-            <div className="space-y-2">
-              <Label>Layout</Label>
+            <FieldRow label="Layout">
               <Select value={layout} onValueChange={(v) => { onContentChange({ enhancedGalleryLayout: v }); }}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -155,11 +155,10 @@ export default function EnhancedGalleryEditor({ content, onContentChange, pageId
                   <SelectItem value="justified">Justified</SelectItem>
                 </SelectContent>
               </Select>
-            </div>
+            </FieldRow>
 
             {showColumns && (
-              <div className="space-y-2">
-                <Label>Columns</Label>
+              <FieldRow label="Columns">
                 <Select value={String(columns)} onValueChange={(v) => { onContentChange({ enhancedGalleryColumns: Number(v) }); }}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -169,11 +168,10 @@ export default function EnhancedGalleryEditor({ content, onContentChange, pageId
                     <SelectItem value="5">5</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
+              </FieldRow>
             )}
 
-            <div className="space-y-2">
-              <Label>Gap</Label>
+            <FieldRow label="Gap">
               <Select value={gap} onValueChange={(v) => { onContentChange({ enhancedGalleryGap: v }); }}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -182,10 +180,9 @@ export default function EnhancedGalleryEditor({ content, onContentChange, pageId
                   <SelectItem value="wide">Wide</SelectItem>
                 </SelectContent>
               </Select>
-            </div>
+            </FieldRow>
 
-            <div className="space-y-2">
-              <Label>Image Fit</Label>
+            <FieldRow label="Image Fit">
               <Select value={imageFit} onValueChange={(v) => { onContentChange({ enhancedGalleryImageFit: v }); }}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -193,10 +190,9 @@ export default function EnhancedGalleryEditor({ content, onContentChange, pageId
                   <SelectItem value="contain">Contain</SelectItem>
                 </SelectContent>
               </Select>
-            </div>
+            </FieldRow>
 
-            <div className="space-y-2">
-              <Label>Hover Effect</Label>
+            <FieldRow label="Hover Effect">
               <Select value={hoverEffect} onValueChange={(v) => { onContentChange({ enhancedGalleryHoverEffect: v }); }}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -206,21 +202,19 @@ export default function EnhancedGalleryEditor({ content, onContentChange, pageId
                   <SelectItem value="overlay">Overlay</SelectItem>
                 </SelectContent>
               </Select>
-            </div>
+            </FieldRow>
 
             {hoverEffect === "overlay" && (
-              <div className="space-y-2">
-                <Label>Overlay Text</Label>
+              <FieldRow label="Overlay Text">
                 <Input
                   value={overlayText}
                   onChange={(e) => { onContentChange({ enhancedGalleryOverlayText: e.target.value }); }}
                   placeholder="View Photo"
                 />
-              </div>
+              </FieldRow>
             )}
 
-            <div className="space-y-2">
-              <Label>Roundness</Label>
+            <FieldRow label="Roundness">
               <Select value={roundness} onValueChange={(v) => { onContentChange({ enhancedGalleryRoundness: v }); }}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -231,7 +225,7 @@ export default function EnhancedGalleryEditor({ content, onContentChange, pageId
                   <SelectItem value="full">Extra Large</SelectItem>
                 </SelectContent>
               </Select>
-            </div>
+            </FieldRow>
 
             <div className="flex items-center justify-between">
               <Label>Show Captions</Label>
@@ -272,20 +266,20 @@ export default function EnhancedGalleryEditor({ content, onContentChange, pageId
       </div>
 
       {/* Images */}
-      <div className="border border-border rounded-lg overflow-hidden">
+      <div className="border border-chrome-line rounded-lg overflow-hidden">
         <button
           type="button"
           onClick={() => { setImagesOpen((v) => !v); }}
-          className="w-full flex items-center justify-between px-3 py-2 bg-muted/50 hover:bg-muted transition-colors text-sm font-medium"
+          className="w-full flex items-center justify-between px-3 py-2 bg-chrome-surface-2 hover:bg-chrome-surface-3 transition-colors text-sm font-medium"
         >
           <span>Images {images.length > 0 ? `(${String(images.length)})` : ""}</span>
-          <ChevronRight className={`h-4 w-4 text-muted-foreground transition-transform ${imagesOpen ? "rotate-90" : ""}`} />
+          <ChevronRight className={`h-4 w-4 text-chrome-ink-3 transition-transform ${imagesOpen ? "rotate-90" : ""}`} />
         </button>
 
         {imagesOpen && (
           <div className="p-3 space-y-3">
             {images.map((image, index) => (
-              <div key={`${image.url}-${String(index)}`} className="border border-border rounded-lg p-3 space-y-2 bg-card">
+              <div key={`${image.url}-${String(index)}`} className="border border-chrome-line rounded-lg p-3 space-y-2 bg-chrome-surface">
                 <div className="flex items-start gap-2">
                   {image.url && (
                     <img src={image.url} alt={image.altText ?? `Gallery ${String(index + 1)}`} className="w-14 h-14 object-cover rounded flex-shrink-0" />
@@ -303,7 +297,7 @@ export default function EnhancedGalleryEditor({ content, onContentChange, pageId
                     <Input value={image.altText ?? ""} onChange={(e) => { handleUpdateImage(index, "altText", e.target.value); }} placeholder="Alt text" className="text-sm h-7" />
                     <Input value={image.caption ?? ""} onChange={(e) => { handleUpdateImage(index, "caption", e.target.value); }} placeholder="Caption" className="text-sm h-7" />
                   </div>
-                  <Button variant="ghost" size="icon" onClick={() => { handleRemove(index); }} className="text-destructive hover:text-destructive flex-shrink-0">
+                  <Button variant="ghost" size="icon" onClick={() => { handleRemove(index); }} className="text-chrome-danger hover:text-chrome-danger flex-shrink-0">
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
@@ -324,7 +318,7 @@ export default function EnhancedGalleryEditor({ content, onContentChange, pageId
             </div>
 
             <label className="cursor-pointer">
-              <div className="flex items-center gap-2 px-3 py-2 border border-border rounded-md text-sm hover:bg-muted/50 transition-colors">
+              <div className="flex items-center gap-2 px-3 py-2 border border-chrome-line rounded-md text-sm hover:bg-chrome-surface-3 transition-colors">
                 {upload ? (
                   <div className="flex-1 space-y-1.5">
                     <div className="flex items-center gap-2">

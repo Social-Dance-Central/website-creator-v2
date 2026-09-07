@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/EnhancedGalleryEditor.tsx",
   "purpose": "Render the editor panel for enhanced-gallery sections, managing image list and all display settings (layout, columns, gap, hover effect, roundness, captions, border, glow) via upload or URL.",
   "confidence": "verified",
-  "reviewed_hash": "3ac09ab9166f",
+  "reviewed_hash": "22dbd0260a31",
   "symbols": {
     "EnhancedGalleryEditor": {
       "purpose": "Default-exported editor component for the enhanced-gallery section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/EnhancedGalleryEditor.tsx" language="tsx" loc="358" blast_radius="medium" current_hash="3ac09ab9166f" review_status="verified">
+<file_context path="src/components/editor/section-editors/EnhancedGalleryEditor.tsx" language="tsx" loc="352" blast_radius="medium" current_hash="22dbd0260a31" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,14 +35,15 @@ Render the editor panel for enhanced-gallery sections, managing image list and a
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] normalizeImages (line 29) — Coerces legacy string-URL array items into GalleryImage objects. [verified]
-- [fn] EnhancedGalleryEditor (line 36, exported) — Default-exported editor component for the enhanced-gallery section type. [verified]
+- [fn] normalizeImages (line 30) — Coerces legacy string-URL array items into GalleryImage objects. [verified]
+- [fn] EnhancedGalleryEditor (line 37, exported) — Default-exported editor component for the enhanced-gallery section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/label.tsx::Label (calls, medium)
@@ -57,6 +58,7 @@ Render the editor panel for enhanced-gallery sections, managing image list and a
 - -> src/lib/media-upload.ts::enqueueImageVariants (calls, medium)
 - -> src/lib/media-upload.ts::uploadImage (calls, medium)
 - -> src/components/editor/shared/ColorField.tsx (imports, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)

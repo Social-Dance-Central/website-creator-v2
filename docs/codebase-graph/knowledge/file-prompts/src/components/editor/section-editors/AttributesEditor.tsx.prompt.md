@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/AttributesEditor.tsx",
   "purpose": "Edits the 'attributes' section's badge list and alignment, writing content.attributes (AttributeItem[]) and content.alignment consumed by AttributesSection renderer.",
   "confidence": "verified",
-  "reviewed_hash": "1c0e5c081200",
+  "reviewed_hash": "1891e9722d0a",
   "symbols": {
     "AttributesEditor": {
       "purpose": "Full CRUD UI for icon-labelled attribute badges with optional URLs; handles alignment toggle; normalises bare URLs to https://.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/AttributesEditor.tsx" language="tsx" loc="205" blast_radius="medium" current_hash="1c0e5c081200" review_status="verified">
+<file_context path="src/components/editor/section-editors/AttributesEditor.tsx" language="tsx" loc="203" blast_radius="medium" current_hash="1891e9722d0a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -43,10 +43,10 @@ Edits the 'attributes' section's badge list and alignment, writing content.attri
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/section-editors/iconUtils.ts::getIconComponent (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/ui/badge.tsx::Badge (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/components/ui/label.tsx::Label (calls, medium)
 - -> src/components/ui/popover.tsx::Popover (calls, medium)
 - -> src/components/ui/popover.tsx::PopoverContent (calls, medium)
 - -> src/components/ui/popover.tsx::PopoverTrigger (calls, medium)
@@ -54,10 +54,10 @@ Edits the 'attributes' section's badge list and alignment, writing content.attri
 - -> src/components/ui/toggle-group.tsx::ToggleGroup (calls, medium)
 - -> src/components/ui/toggle-group.tsx::ToggleGroupItem (calls, medium)
 - -> src/components/editor/section-editors/iconUtils.ts (imports, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/ui/badge.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
-- -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/popover.tsx (imports, medium)
 - -> src/components/ui/scroll-area.tsx (imports, medium)
 - -> src/components/ui/toggle-group.tsx (imports, medium)

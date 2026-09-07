@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ImageUpload.tsx",
   "purpose": "Render a two-tab (file upload / URL paste) image picker that calls uploadImage via src/lib/media-upload and notifies the parent via onChange.",
   "confidence": "verified",
-  "reviewed_hash": "e6d3cef49cdb",
+  "reviewed_hash": "59247091a10b",
   "symbols": {
     "ImageUpload": {
       "purpose": "Editor image field: shows a preview + remove button when value is set; otherwise shows Upload/URL tabs; calls uploadImage(file, 'pages/<pageId>') on file select or commits trimmed URL on Enter/button click.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ImageUpload.tsx" language="tsx" loc="113" blast_radius="high" current_hash="e6d3cef49cdb" review_status="verified">
+<file_context path="src/components/editor/shared/ImageUpload.tsx" language="tsx" loc="111" blast_radius="high" current_hash="59247091a10b" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -37,9 +37,9 @@ Render a two-tab (file upload / URL paste) image picker that calls uploadImage v
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/components/ui/label.tsx::Label (calls, medium)
 - -> src/components/ui/tabs.tsx::Tabs (calls, medium)
 - -> src/components/ui/tabs.tsx::TabsContent (calls, medium)
 - -> src/components/ui/tabs.tsx::TabsList (calls, medium)
@@ -47,9 +47,9 @@ Render a two-tab (file upload / URL paste) image picker that calls uploadImage v
 - -> src/lib/logger.ts (calls, medium)
 - -> src/lib/media-upload.ts::enqueueImageVariants (calls, medium)
 - -> src/lib/media-upload.ts::uploadImage (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
-- -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/tabs.tsx (imports, medium)
 - -> src/lib/logger.ts (imports, medium)
 - -> src/lib/media-upload.ts (imports, medium)

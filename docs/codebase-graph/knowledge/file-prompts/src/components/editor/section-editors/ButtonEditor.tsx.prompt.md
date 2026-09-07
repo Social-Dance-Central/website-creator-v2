@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/ButtonEditor.tsx",
   "purpose": "Edits button-section fields, writing content.buttonLabel, buttonType, buttonTarget, buttonAlignment, buttonStyle, and buttonSubtitle consumed by ButtonSection renderer.",
   "confidence": "verified",
-  "reviewed_hash": "e27b2d2eee36",
+  "reviewed_hash": "e94fbaa72993",
   "symbols": {
     "ButtonEditor": {
       "purpose": "Section editor for the standalone CTA button; supports url/whatsapp/scroll action types; scroll mode shows a section-picker Select when sections prop is provided.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/ButtonEditor.tsx" language="tsx" loc="51" blast_radius="medium" current_hash="e27b2d2eee36" review_status="verified">
+<file_context path="src/components/editor/section-editors/ButtonEditor.tsx" language="tsx" loc="51" blast_radius="medium" current_hash="e94fbaa72993" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,19 +31,21 @@ Edits button-section fields, writing content.buttonLabel, buttonType, buttonTarg
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ButtonEditor (line 13, exported) — Section editor for the standalone CTA button; supports url/whatsapp/scroll action types; scroll mode shows a section-picker Select when sections prop is provided. [verified]
+- [fn] ButtonEditor (line 14, exported) — Section editor for the standalone CTA button; supports url/whatsapp/scroll action types; scroll mode shows a section-picker Select when sections prop is provided. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/ButtonConfigEditor.tsx::ButtonConfigEditor (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/ui/label.tsx::Label (calls, medium)
 - -> src/components/ui/radio-group.tsx::RadioGroup (calls, medium)
 - -> src/components/ui/radio-group.tsx::RadioGroupItem (calls, medium)
 - -> src/schemas/button.ts::buttonConfigFromButtonSection (calls, medium)
 - -> src/schemas/button.ts::buttonConfigToButtonSection (calls, medium)
 - -> src/components/editor/shared/ButtonConfigEditor.tsx (imports, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/radio-group.tsx (imports, medium)
 - -> src/schemas/button.ts (imports, medium)

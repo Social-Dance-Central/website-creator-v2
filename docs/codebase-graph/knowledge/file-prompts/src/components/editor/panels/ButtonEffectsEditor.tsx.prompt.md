@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/ButtonEffectsEditor.tsx",
   "purpose": "",
   "confidence": "heuristic",
-  "reviewed_hash": "c6605570825b",
+  "reviewed_hash": "256f97c5b132",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/ButtonEffectsEditor.tsx" language="tsx" loc="235" blast_radius="medium" current_hash="c6605570825b" review_status="verified">
+<file_context path="src/components/editor/panels/ButtonEffectsEditor.tsx" language="tsx" loc="234" blast_radius="medium" current_hash="256f97c5b132" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,16 +26,17 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] buttonEffectClass (line 44) — Maps a button effect type to its animation utility class (for the preview). [docstring]
-- [fn] getBorderRadiusValue (line 55) — (purpose not filled) [heuristic]
-- [fn] getButtonPreviewStyle (line 66) — Resolves the preview button style from the page's button settings. [docstring]
-- [fn] EffectStyleSelect (line 83) — One "… Effect Style" animation-type selector, bound to a page field. [docstring]
-- [fn] ButtonEffectsEditor (line 114, exported) — (purpose not filled) [heuristic]
+- [fn] buttonEffectClass (line 45) — Maps a button effect type to its animation utility class (for the preview). [docstring]
+- [fn] getBorderRadiusValue (line 56) — (purpose not filled) [heuristic]
+- [fn] getButtonPreviewStyle (line 67) — Resolves the preview button style from the page's button settings. [docstring]
+- [fn] EffectStyleSelect (line 84) — One "… Effect Style" animation-type selector, bound to a page field. [docstring]
+- [fn] ButtonEffectsEditor (line 113, exported) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/ui/label.tsx::Label (calls, medium)
 - -> src/components/ui/select.tsx::Select (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
@@ -46,6 +47,7 @@
 - -> src/hooks/public/use-public-styles.ts::getGradientCss (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/store/editor-store.ts (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/components/ui/switch.tsx (imports, medium)

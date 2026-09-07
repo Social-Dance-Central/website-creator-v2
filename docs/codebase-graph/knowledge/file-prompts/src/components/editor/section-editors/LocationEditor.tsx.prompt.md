@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/LocationEditor.tsx",
   "purpose": "Render the editor panel for location sections, writing venueName, address, city, and country content fields.",
   "confidence": "verified",
-  "reviewed_hash": "b5105deb1c0e",
+  "reviewed_hash": "0938b20b0b63",
   "symbols": {
     "LocationEditor": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/LocationEditor.tsx" language="tsx" loc="62" blast_radius="medium" current_hash="b5105deb1c0e" review_status="verified">
+<file_context path="src/components/editor/section-editors/LocationEditor.tsx" language="tsx" loc="54" blast_radius="medium" current_hash="0938b20b0b63" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -37,10 +37,10 @@ Render the editor panel for location sections, writing venueName, address, city,
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/components/ui/label.tsx::Label (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
-- -> src/components/ui/label.tsx (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

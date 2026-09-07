@@ -123,7 +123,7 @@ describe("SocialLinksEditor", () => {
       const { updatePage } = renderEditor(page);
       // Find destructive trash buttons
       const allBtns = screen.getAllByRole("button");
-      const trashBtns = allBtns.filter((b) => b.className.includes("text-destructive"));
+      const trashBtns = allBtns.filter((b) => b.className.includes("text-chrome-danger"));
       await user.click(trashBtns[0]!);
       expect(updatePage).toHaveBeenCalledWith({
         social_links: expect.arrayContaining([

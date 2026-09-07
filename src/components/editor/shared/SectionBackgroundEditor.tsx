@@ -19,6 +19,7 @@ import { ColorField } from "./ColorField";
 import { ImageUpload } from "./ImageUpload";
 import { VideoUpload } from "./VideoUpload";
 import { DividerSelector } from "./DividerSelector";
+import { FieldRow } from "./FieldRow";
 
 type BackgroundType = "default" | "solid" | "gradient" | "image" | "video";
 type DividerType =
@@ -82,11 +83,10 @@ export function SectionBackgroundEditor({
 }: SectionBackgroundEditorProps) {
   const Wrapper = hideHeading ? "div" : Card;
   return (
-    <Wrapper className={hideHeading ? "space-y-4" : "p-4 space-y-4 bg-muted/50"}>
+    <Wrapper className={hideHeading ? "space-y-4" : "p-4 space-y-4 bg-chrome-surface-2"}>
       {!hideHeading && <h4 className="font-semibold text-sm">Background</h4>}
 
-      <div className="space-y-2">
-        <Label htmlFor="bg-type">Background Type</Label>
+      <FieldRow label="Background Type" htmlFor="bg-type">
         <Select
           value={backgroundType}
           onValueChange={(v) => { onChange({ background_type: v }); }}
@@ -102,7 +102,7 @@ export function SectionBackgroundEditor({
             <SelectItem value="video">Video</SelectItem>
           </SelectContent>
         </Select>
-      </div>
+      </FieldRow>
 
       {backgroundType === "solid" && (
         <ColorField
@@ -159,14 +159,14 @@ export function SectionBackgroundEditor({
             onChange={(url) => { onChange({ background_image_mobile: url }); }}
             pageId={pageId}
           />
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-chrome-ink-3">
             Optional. Shown below 768px; falls back to the main image.
           </p>
 
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <Label htmlFor="overlay-opacity">Overlay Darkness</Label>
-              <span className="text-sm text-muted-foreground">
+              <span className="text-sm text-chrome-ink-3">
                 {overlayOpacity}%
               </span>
             </div>
@@ -180,7 +180,7 @@ export function SectionBackgroundEditor({
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => { onChange({ overlay_opacity: Number(e.target.value) }); }}
               className="w-full"
             />
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-chrome-ink-3">
               Adjust the dark overlay to improve text readability
             </p>
 
@@ -219,7 +219,7 @@ export function SectionBackgroundEditor({
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <Label htmlFor="video-overlay-opacity">Overlay Darkness</Label>
-              <span className="text-sm text-muted-foreground">
+              <span className="text-sm text-chrome-ink-3">
                 {overlayOpacity}%
               </span>
             </div>
@@ -233,7 +233,7 @@ export function SectionBackgroundEditor({
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => { onChange({ overlay_opacity: Number(e.target.value) }); }}
               className="w-full"
             />
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-chrome-ink-3">
               Adjust the dark overlay to improve text readability over the video
             </p>
           </div>

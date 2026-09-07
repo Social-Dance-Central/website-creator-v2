@@ -298,33 +298,33 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/editor/panels/
 
-- AdvancedPanel.tsx — 733 LOC — AdvancedPanel
-- AnimationEditor.tsx — 126 LOC — AnimationEditor
+- AdvancedPanel.tsx — 713 LOC — AdvancedPanel
+- AnimationEditor.tsx — 124 LOC — AnimationEditor
 - BlogPanel.tsx — 540 LOC — BlogPanel
 - BlogPostEditor.tsx — 280 LOC — BlogPostEditor
 - BrandMediaEditor.tsx — 49 LOC — BrandMediaEditor
-- ButtonEffectsEditor.tsx — 235 LOC — ButtonEffectsEditor
+- ButtonEffectsEditor.tsx — 234 LOC — ButtonEffectsEditor
 - ColorsEditor.tsx — 79 LOC — ColorsEditor
-- ContentPanel.tsx — 426 LOC — HeroMainFields, HeroLayoutFields, HeroMediaFields, HeroEffectsFields
-- CTAPanel.tsx — 485 LOC — CTAPanel
+- ContentPanel.tsx — 406 LOC — HeroMainFields, HeroLayoutFields, HeroMediaFields, HeroEffectsFields
+- CTAPanel.tsx — 477 LOC — CTAPanel
 - DesignPanel.tsx — 169 LOC — DesignPanel
-- EffectsEditor.tsx — 123 LOC — EffectsEditor
+- EffectsEditor.tsx — 121 LOC — EffectsEditor
 - FaviconDimensionHint.tsx — 114 LOC — FaviconAssessment, assessFavicon, FaviconDimensionHint
-- FooterInfoEditor.tsx — 103 LOC — FooterInfoEditor
-- FooterLinksEditor.tsx — 200 LOC — FooterLinksEditor
+- FooterInfoEditor.tsx — 98 LOC — FooterInfoEditor
+- FooterLinksEditor.tsx — 196 LOC — FooterLinksEditor
 - LanguageEditor.tsx — 202 LOC — LanguageEditor
 - LanguageSelectorInline.tsx — 105 LOC — LanguageSelectorInline
-- LanguageSwitcherAppearance.tsx — 174 LOC — LanguageSwitcherAppearance
+- LanguageSwitcherAppearance.tsx — 171 LOC — LanguageSwitcherAppearance
 - MediaMigrationSection.tsx — 279 LOC — MediaMigrationSection
 - PagesPanel.tsx — 977 LOC — PagesPanel
 - SectionsPanel.tsx — 1280 LOC — SectionsPanel
 - sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
 - sectionVisual.ts — 39 LOC — getSectionCategory, TileStyle, getCategoryTileStyle
-- SEOPanel.tsx — 309 LOC — SEOPanel
+- SEOPanel.tsx — 313 LOC — SEOPanel
 - SettingsPanel.tsx — 87 LOC — SettingsPanel
 - SocialLinksEditor.tsx — 128 LOC — SocialLinksEditor
 - ThemesEditor.tsx — 347 LOC — ThemePreset, THEME_PRESETS, ThemesEditor
-- TypographyEditor.tsx — 150 LOC — TypographyEditor
+- TypographyEditor.tsx — 148 LOC — TypographyEditor
 
 ### src/components/editor/panels/__tests__/
 
@@ -372,31 +372,31 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/editor/section-editors/
 
-- AboutEditor.tsx — 24 LOC — AboutEditor
-- AttributesEditor.tsx — 205 LOC — AttributesEditor
-- BlogSectionEditor.tsx — 81 LOC — BlogSectionEditor
+- AboutEditor.tsx — 23 LOC — AboutEditor
+- AttributesEditor.tsx — 203 LOC — AttributesEditor
+- BlogSectionEditor.tsx — 77 LOC — BlogSectionEditor
 - ButtonEditor.tsx — 51 LOC — ButtonEditor
-- CountdownEditor.tsx — 120 LOC — CountdownEditor
-- DetailsEditor.tsx — 157 LOC — DetailsEditor
+- CountdownEditor.tsx — 111 LOC — CountdownEditor
+- DetailsEditor.tsx — 156 LOC — DetailsEditor
 - DownloadsEditor.tsx — 182 LOC — DownloadsEditor
-- EnhancedGalleryEditor.tsx — 358 LOC — EnhancedGalleryEditor
-- FormEditor.tsx — 407 LOC — FormEditor
+- EnhancedGalleryEditor.tsx — 352 LOC — EnhancedGalleryEditor
+- FormEditor.tsx — 393 LOC — FormEditor
 - GalleryEditor.tsx — 252 LOC — GalleryEditor
-- HeroSectionEditor.tsx — 293 LOC — HeroSectionEditor
-- HighlightsEditor.tsx — 137 LOC — HighlightsEditor
-- HtmlBlockEditor.tsx — 83 LOC — HtmlBlockEditor
+- HeroSectionEditor.tsx — 291 LOC — HeroSectionEditor
+- HighlightsEditor.tsx — 136 LOC — HighlightsEditor
+- HtmlBlockEditor.tsx — 79 LOC — HtmlBlockEditor
 - iconUtils.ts — 127 LOC — AVAILABLE_ICONS, getIconComponent
-- ImageSectionEditor.tsx — 66 LOC — ImageSectionEditor
-- InfoEditor.tsx — 96 LOC — InfoEditor
+- ImageSectionEditor.tsx — 63 LOC — ImageSectionEditor
+- InfoEditor.tsx — 94 LOC — InfoEditor
 - LinksEditor.tsx — 73 LOC — LinksEditor
-- LocationEditor.tsx — 62 LOC — LocationEditor
-- PricingEditor.tsx — 206 LOC — PricingEditor
-- ScriptEditor.tsx — 71 LOC — ScriptEditor
+- LocationEditor.tsx — 54 LOC — LocationEditor
+- PricingEditor.tsx — 203 LOC — PricingEditor
+- ScriptEditor.tsx — 69 LOC — ScriptEditor
 - SectionEditorRegistry.tsx — 116 LOC — EditorProps, SectionEditorRegistry
-- ShortcodeEditor.tsx — 71 LOC — ShortcodeEditor
-- TestimonialsEditor.tsx — 113 LOC — TestimonialsEditor
+- ShortcodeEditor.tsx — 69 LOC — ShortcodeEditor
+- TestimonialsEditor.tsx — 111 LOC — TestimonialsEditor
 - TicketTailorEditor.tsx — 97 LOC — TicketTailorEditor
-- VideoEditor.tsx — 72 LOC — VideoEditor
+- VideoEditor.tsx — 69 LOC — VideoEditor
 
 ### src/components/editor/section-editors/__tests__/
 
@@ -428,12 +428,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/components/editor/shared/
 
 - ButtonConfigEditor.tsx — 163 LOC — ButtonStyleField, ButtonConfigEditor
-- CardBackgroundEditor.tsx — 224 LOC — CardBackgroundEditor
-- ColorField.tsx — 143 LOC — ColorField
+- CardBackgroundEditor.tsx — 225 LOC — CardBackgroundEditor
+- ColorField.tsx — 153 LOC — ColorField
 - ColorPickerPopover.tsx — 114 LOC — ColorPickerPopover
+- DatePair.tsx — 120 LOC — DateBoxProps, DateBox, DatePairProps, DatePair
 - DividerSelector.tsx — 299 LOC — DividerSelector
 - FieldRow.tsx — 86 LOC — FieldRowProps, FieldRow
-- ImageUpload.tsx — 113 LOC — ImageUpload
+- ImageUpload.tsx — 111 LOC — ImageUpload
 - KineticDecor.tsx — 88 LOC — KineticDecorBackground, KineticDecorRow
 - LinkTargetField.tsx — 164 LOC — LinkTargetOption, LinkTargetField
 - NavigationModeSelector.tsx — 315 LOC — NavigationModeSelectorProps, NavigationModeSelector
@@ -442,10 +443,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PanelGroup.tsx — 223 LOC — PanelGroupTone, BadgeTone, PanelGroupProps, PanelGroup, PanelEyebrow, PanelFieldLabel
 - PanelList.tsx — 190 LOC — PanelListProps, PanelList
 - PanelSection.tsx — 45 LOC — EmptyState
-- RichTextEditor.tsx — 503 LOC — RichTextEditor
+- RichTextEditor.tsx — 557 LOC — RichTextEditor
 - SectionBackgroundEditor.tsx — 261 LOC — SectionBackgroundEditor
 - ToggleChip.tsx — 38 LOC — ToggleChipProps, ToggleChip
-- VideoUpload.tsx — 115 LOC — VideoUpload
+- VideoUpload.tsx — 113 LOC — VideoUpload
 
 ### src/components/editor/shared/__tests__/
 

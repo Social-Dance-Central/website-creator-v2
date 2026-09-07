@@ -230,7 +230,7 @@ describe("EnhancedGalleryEditor", () => {
         ],
       });
       const trashBtns = screen.getAllByRole("button").filter((b) =>
-        b.classList.contains("text-destructive"),
+        b.classList.contains("text-chrome-danger"),
       );
       await user.click(trashBtns[0]!);
       expect(onContentChange).toHaveBeenCalledWith(

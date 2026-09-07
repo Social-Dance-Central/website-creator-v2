@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2, X, Link as LinkIcon } from "lucide-react";
 import { uploadImage, enqueueImageVariants } from "@/lib/media-upload";
 import { logger } from "@/lib/logger";
+import { FieldRow } from "./FieldRow";
 
 interface ImageUploadProps {
   value?: string;
@@ -51,12 +51,10 @@ export function ImageUpload({ value, onChange, label = "Image", pageId }: ImageU
   const handleRemove = () => { onChange(""); };
 
   return (
-    <div className="space-y-3">
-      <Label>{label}</Label>
-
+    <FieldRow label={label}>
       {value ? (
         <div className="relative">
-          <div className="w-full h-32 bg-muted rounded-md overflow-hidden border">
+          <div className="w-full h-32 bg-chrome-surface-2 rounded-md overflow-hidden border">
             <img src={value} alt="Preview" className="w-full h-full object-cover" />
           </div>
           <Button
@@ -87,7 +85,7 @@ export function ImageUpload({ value, onChange, label = "Image", pageId }: ImageU
               />
               {isUploading && <Loader2 className="h-4 w-4 animate-spin" />}
             </div>
-            <p className="text-xs text-muted-foreground">JPEG, PNG, WebP, GIF, SVG</p>
+            <p className="text-xs text-chrome-ink-3">JPEG, PNG, WebP, GIF, SVG</p>
           </TabsContent>
 
           <TabsContent value="url" className="space-y-2">
@@ -107,6 +105,6 @@ export function ImageUpload({ value, onChange, label = "Image", pageId }: ImageU
           </TabsContent>
         </Tabs>
       )}
-    </div>
+    </FieldRow>
   );
 }

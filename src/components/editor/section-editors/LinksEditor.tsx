@@ -43,14 +43,14 @@ export default function LinksEditor({ content, onContentChange, sections }: Link
       </div>
 
       {links.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No links yet. Click "Add Link" to create one.</p>
+        <p className="text-sm text-chrome-ink-3">No links yet. Click "Add Link" to create one.</p>
       ) : (
         <div className="space-y-4">
           {links.map((link, index) => (
-            <div key={index} className="p-3 border rounded-lg space-y-3">
+            <div key={index} className="p-3 border border-chrome-line rounded-lg space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-medium">Link {index + 1}</span>
-                <Button variant="ghost" size="icon" onClick={() => { removeLink(index); }} className="text-destructive flex-shrink-0">
+                <Button variant="ghost" size="icon" onClick={() => { removeLink(index); }} className="text-chrome-danger hover:bg-chrome-danger-bg flex-shrink-0">
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>

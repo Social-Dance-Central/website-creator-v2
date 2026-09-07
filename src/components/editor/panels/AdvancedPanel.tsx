@@ -9,8 +9,10 @@ import { toast } from "sonner";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -302,7 +304,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
         {/* Full page import / export */}
         <PanelGroup title="Import" summary="Full-page v1 import" icon={Upload}>
           <div className="space-y-2">
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-chrome-ink-3">
               Download this whole page (hero, theme, colors, typography, sections
               and blog posts) as a JSON file — useful for backups or reproducing a
               real page in a local editor.
@@ -317,8 +319,8 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
               Download full-page JSON
             </Button>
           </div>
-          <div className="space-y-2 border-t pt-3">
-            <p className="text-xs text-muted-foreground">
+          <div className="space-y-2 border-t border-chrome-line pt-3">
+            <p className="text-xs text-chrome-ink-3">
               Import a full-page JSON export. This <strong>overwrites this
               page&apos;s settings and replaces all its sections</strong> — its URL
               slug is kept. Blog posts in the file are added to this page (posts
@@ -347,7 +349,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
         <PanelGroup title="Ownership" summary="Transfer to another account" icon={UserCog}>
           <div className="space-y-1">
             <Label className="text-sm">Current owner</Label>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-chrome-ink-3">
               {ownerLoading ? (
                 <span className="flex items-center gap-1.5">
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -358,8 +360,11 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
               )}
             </p>
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="transfer-owner-email">Transfer to (email)</Label>
+          <FieldRow
+            label="Transfer to (email)"
+            htmlFor="transfer-owner-email"
+            help="The email must belong to a registered user. The current owner loses access once the page is transferred."
+          >
             <Input
               id="transfer-owner-email"
               type="email"
@@ -368,11 +373,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
               placeholder="new-owner@example.com"
               autoComplete="off"
             />
-            <p className="text-xs text-muted-foreground">
-              The email must belong to a registered user. The current owner loses
-              access once the page is transferred.
-            </p>
-          </div>
+          </FieldRow>
           <AlertDialog open={transferDialogOpen} onOpenChange={setTransferDialogOpen}>
             <AlertDialogTrigger render={
               <Button
@@ -417,20 +418,22 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
                 : undefined
           }
         >
-          <div className="space-y-1.5">
-            <Label htmlFor="github-repo">Repository Name</Label>
+          <FieldRow
+            label="Repository Name"
+            htmlFor="github-repo"
+            help={
+              repoStatus === "missing"
+                ? "Repository not found under the connected GitHub account — create it on GitHub first (it isn't created automatically)."
+                : "The GitHub repository where your site will be published"
+            }
+          >
             <Input
               id="github-repo"
               value={page.github_repo_name ?? ""}
               onChange={(e) => { updatePage({ github_repo_name: e.target.value.trim() }); }}
               placeholder="my-dance-website"
             />
-            <p className="text-xs text-muted-foreground">
-              {repoStatus === "missing"
-                ? "Repository not found under the connected GitHub account — create it on GitHub first (it isn't created automatically)."
-                : "The GitHub repository where your site will be published"}
-            </p>
-          </div>
+          </FieldRow>
         </PanelGroup>
 
         {/* Cookie Consent */}
@@ -462,10 +465,11 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
             label: "Enable cookie banner",
           }}
         >
-          <div className="space-y-2">
-            <Label htmlFor="privacy_policy_url" className="text-sm">
-              Privacy Policy URL (optional)
-            </Label>
+          <FieldRow
+            label="Privacy Policy URL (optional)"
+            htmlFor="privacy_policy_url"
+            help="Linked from the banner and the &ldquo;Manage Cookies&rdquo; dialog."
+          >
             <Input
               id="privacy_policy_url"
               value={page.privacy_policy_url ?? ""}
@@ -474,15 +478,13 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
               }}
               placeholder="https://example.com/privacy"
             />
-            <p className="text-xs text-muted-foreground">
-              Linked from the banner and the &ldquo;Manage Cookies&rdquo; dialog.
-            </p>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="cookie_banner_text" className="text-sm">
-              Banner Text (optional)
-            </Label>
-            <textarea
+          </FieldRow>
+          <FieldRow
+            label="Banner Text (optional)"
+            htmlFor="cookie_banner_text"
+            help="Overrides the default notice for all languages. Leave blank to keep the translated default."
+          >
+            <Textarea
               id="cookie_banner_text"
               value={page.cookie_banner_text ?? ""}
               onChange={(e) => {
@@ -490,13 +492,8 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
               }}
               rows={3}
               placeholder="Leave blank to use the built-in, language-aware notice."
-              className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             />
-            <p className="text-xs text-muted-foreground">
-              Overrides the default notice for all languages. Leave blank to keep the
-              translated default.
-            </p>
-          </div>
+          </FieldRow>
         </PanelGroup>
 
         {/* Analytics (PostHog) */}
@@ -516,10 +513,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
             label: "Enable PostHog",
           }}
         >
-          <div className="space-y-2">
-            <Label htmlFor="posthog_api_key" className="text-sm">
-              Project API Key
-            </Label>
+          <FieldRow label="Project API Key" htmlFor="posthog_api_key">
             <Input
               id="posthog_api_key"
               value={page.posthog_api_key ?? ""}
@@ -528,11 +522,8 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
               }}
               placeholder="phc_..."
             />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="posthog_api_host" className="text-sm">
-              API Host (optional)
-            </Label>
+          </FieldRow>
+          <FieldRow label="API Host (optional)" htmlFor="posthog_api_host">
             <Input
               id="posthog_api_host"
               value={page.posthog_api_host ?? ""}
@@ -541,11 +532,11 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
               }}
               placeholder="https://eu.i.posthog.com"
             />
-          </div>
+          </FieldRow>
           <div className="flex items-center justify-between gap-4">
             <div>
               <Label className="text-sm">Require consent before tracking</Label>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-chrome-ink-3">
                 {page.posthog_consent_mode === "consent-first"
                   ? "No analytics load until a visitor accepts (strictest; recommended for the EU)."
                   : "Runs cookieless/anonymous immediately and upgrades to cookies on consent."}
@@ -578,10 +569,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
             label: "Enable Meta Pixel",
           }}
         >
-          <div className="space-y-2">
-            <Label htmlFor="meta_pixel_id" className="text-sm">
-              Pixel ID
-            </Label>
+          <FieldRow label="Pixel ID" htmlFor="meta_pixel_id">
             <Input
               id="meta_pixel_id"
               value={page.meta_pixel_id ?? ""}
@@ -590,7 +578,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
               }}
               placeholder="1234567890"
             />
-          </div>
+          </FieldRow>
         </PanelGroup>
 
         {/* Google (Analytics + Ads) */}
@@ -613,10 +601,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
             label: "Enable Google tags",
           }}
         >
-          <div className="space-y-2">
-            <Label htmlFor="ga4_measurement_id" className="text-sm">
-              GA4 Measurement ID
-            </Label>
+          <FieldRow label="GA4 Measurement ID" htmlFor="ga4_measurement_id">
             <Input
               id="ga4_measurement_id"
               value={page.ga4_measurement_id ?? ""}
@@ -625,11 +610,8 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
               }}
               placeholder="G-XXXXXXXXXX"
             />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="google_ads_id" className="text-sm">
-              Google Ads ID (optional)
-            </Label>
+          </FieldRow>
+          <FieldRow label="Google Ads ID (optional)" htmlFor="google_ads_id">
             <Input
               id="google_ads_id"
               value={page.google_ads_id ?? ""}
@@ -638,12 +620,13 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
               }}
               placeholder="AW-XXXXXXXXX"
             />
-          </div>
+          </FieldRow>
           {(page.google_ads_id ?? "").trim() !== "" && (
-            <div className="space-y-2">
-              <Label htmlFor="google_ads_conversion_label" className="text-sm">
-                Ads Conversion Label
-              </Label>
+            <FieldRow
+              label="Ads Conversion Label"
+              htmlFor="google_ads_conversion_label"
+              help="The label from your conversion action (the part after the slash in &ldquo;AW-XXXX/label&rdquo;). One conversion fires on booking / WhatsApp clicks and form submits."
+            >
               <Input
                 id="google_ads_conversion_label"
                 value={page.google_ads_conversion_label ?? ""}
@@ -652,12 +635,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
                 }}
                 placeholder="abcDEFGhiJ"
               />
-              <p className="text-xs text-muted-foreground">
-                The label from your conversion action (the part after the slash in
-                &ldquo;AW-XXXX/label&rdquo;). One conversion fires on booking / WhatsApp
-                clicks and form submits.
-              </p>
-            </div>
+            </FieldRow>
           )}
         </PanelGroup>
 
@@ -674,31 +652,33 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
           tone="danger"
           badge={{ label: "CARE", tone: "danger" }}
         >
-          <p className="text-xs text-muted-foreground">
-            Apply the current theme text color to all uncolored text across this
-            page&apos;s sections. Custom colors are preserved.
-          </p>
-          <AlertDialog>
-            <AlertDialogTrigger render={
-              <Button variant="outline" size="sm" className="w-full">
-                Apply Theme Color to All Text
-              </Button>
-            } />
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Apply theme color to all text?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  This sets the current theme text color ({themeTextColor}) on all
-                  text that doesn&apos;t have a custom color. Custom-colored text is
-                  not changed. You can undo this with Ctrl+Z.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={handleApplyThemeColors}>Apply</AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+          <div className="rounded-[var(--chrome-control-r)] border border-chrome-danger bg-chrome-danger-bg p-3 space-y-2">
+            <p className="text-[12px] text-chrome-danger">
+              Apply the current theme text color to all uncolored text across this
+              page&apos;s sections. Custom colors are preserved.
+            </p>
+            <AlertDialog>
+              <AlertDialogTrigger render={
+                <Button variant="outline" size="sm" className="h-[30px] w-full">
+                  Apply Theme Color to All Text
+                </Button>
+              } />
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Apply theme color to all text?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This sets the current theme text color ({themeTextColor}) on all
+                    text that doesn&apos;t have a custom color. Custom-colored text is
+                    not changed. You can undo this with Ctrl+Z.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleApplyThemeColors}>Apply</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
         </PanelGroup>
 
       </PanelList>

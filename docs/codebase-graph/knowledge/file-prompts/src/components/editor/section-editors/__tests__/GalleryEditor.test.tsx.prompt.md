@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/__tests__/GalleryEditor.test.tsx",
   "purpose": "Test GalleryEditor image add via URL/Enter/slot-button, remove, alt-text/caption/URL editing, reorder up/down with disabled boundary buttons, and file-upload via uploadImage.",
   "confidence": "verified",
-  "reviewed_hash": "c5dae0bb854a",
+  "reviewed_hash": "e3c49f71d79c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/GalleryEditor.test.tsx" language="tsx" loc="285" blast_radius="low" current_hash="c5dae0bb854a" review_status="verified" template="light">
+<file_context path="src/components/editor/section-editors/__tests__/GalleryEditor.test.tsx" language="tsx" loc="285" blast_radius="low" current_hash="e3c49f71d79c" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

@@ -194,7 +194,7 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
     <Card size="sm">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <CloudUpload className="h-4 w-4 text-muted-foreground" />
+          <CloudUpload className="h-4 w-4 text-chrome-ink-3" />
           Media Migration
         </CardTitle>
         <CardDescription>
@@ -206,7 +206,7 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-chrome-ink-3">
             {urls.length > 0
               ? `${String(urls.length)} external media file(s) found`
               : "No external media found"}
@@ -246,7 +246,7 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
         </Button>
 
         <div className="space-y-1.5 border-t pt-3">
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-chrome-ink-3">
             Already-migrated images broken? Re-point this page&apos;s R2 media
             links to the current public URL (the files stay put).
           </p>

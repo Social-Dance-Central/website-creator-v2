@@ -1,5 +1,5 @@
-import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
 
 interface LocationEditorProps {
   sectionId: string;
@@ -15,46 +15,38 @@ export default function LocationEditor({ content, onContentChange }: LocationEdi
 
   return (
     <div className="space-y-4">
-      <div className="space-y-2">
-        <Label htmlFor="venue-name">Venue Name</Label>
+      <FieldRow label="Venue Name">
         <Input
-          id="venue-name"
           value={str("venueName")}
           onChange={(e) => { onContentChange({ venueName: e.target.value }); }}
           placeholder="e.g., Dance Studio XYZ"
         />
-      </div>
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label htmlFor="address">Address</Label>
+      <FieldRow label="Address">
         <Input
-          id="address"
           value={str("address")}
           onChange={(e) => { onContentChange({ address: e.target.value }); }}
           placeholder="123 Main Street"
         />
-      </div>
+      </FieldRow>
 
       <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="city">City</Label>
+        <FieldRow label="City">
           <Input
-            id="city"
             value={str("city")}
             onChange={(e) => { onContentChange({ city: e.target.value }); }}
             placeholder="City"
           />
-        </div>
+        </FieldRow>
 
-        <div className="space-y-2">
-          <Label htmlFor="country">Country</Label>
+        <FieldRow label="Country">
           <Input
-            id="country"
             value={str("country")}
             onChange={(e) => { onContentChange({ country: e.target.value }); }}
             placeholder="Country"
           />
-        </div>
+        </FieldRow>
       </div>
     </div>
   );

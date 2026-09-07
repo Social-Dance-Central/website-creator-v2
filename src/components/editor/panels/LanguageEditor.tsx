@@ -89,7 +89,7 @@ export function LanguageEditor({ page, updatePage }: LanguageEditorProps) {
       {isAddingLanguage ? (
         <div className="flex gap-2">
           <Select value={selectedNew} onValueChange={(v) => { setSelectedNew(v ?? ""); }}>
-            <SelectTrigger className="h-9 flex-1">
+            <SelectTrigger className="flex-1">
               <SelectValue placeholder="Select language" />
             </SelectTrigger>
             <SelectContent>
@@ -182,7 +182,7 @@ export function LanguageEditor({ page, updatePage }: LanguageEditorProps) {
                           <AlertDialogCancel>Cancel</AlertDialogCancel>
                           <AlertDialogAction
                             onClick={() => { handleRemove(langCode); }}
-                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                            className="bg-chrome-danger text-white hover:bg-chrome-danger/90"
                           >
                             Remove
                           </AlertDialogAction>

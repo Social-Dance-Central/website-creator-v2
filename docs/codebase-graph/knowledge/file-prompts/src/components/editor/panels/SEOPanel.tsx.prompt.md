@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/SEOPanel.tsx",
   "purpose": "Render the editor's SEO tab with four collapsible cards: SEO score preview, search-engine optimization fields (translation-aware title/description), crawling toggles, and social-sharing metadata.",
   "confidence": "verified",
-  "reviewed_hash": "529c523cfe55",
+  "reviewed_hash": "0d95bf72f1bc",
   "symbols": {
     "isValidCanonicalUrl": {
       "purpose": "Validate that a canonical URL string is a well-formed http/https URL; used to show an amber warning when unset or malformed.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" loc="309" blast_radius="medium" current_hash="529c523cfe55" review_status="verified">
+<file_context path="src/components/editor/panels/SEOPanel.tsx" language="tsx" loc="313" blast_radius="medium" current_hash="0d95bf72f1bc" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,7 +35,7 @@ Render the editor's SEO tab with four collapsible cards: SEO score preview, sear
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SEOPanel (line 37, exported) — Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page. [verified]
+- [fn] SEOPanel (line 38, exported) — Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -43,6 +43,7 @@ Render the editor's SEO tab with four collapsible cards: SEO score preview, sear
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/panels/FaviconDimensionHint.tsx::FaviconDimensionHint (calls, medium)
 - -> src/components/editor/panels/seo/SEOScorePanel.tsx::SEOScorePanel (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
@@ -60,6 +61,7 @@ Render the editor's SEO tab with four collapsible cards: SEO score preview, sear
 - -> src/lib/public/url-utils.ts::isValidCanonicalUrl (calls, medium)
 - -> src/components/editor/panels/FaviconDimensionHint.tsx (imports, medium)
 - -> src/components/editor/panels/seo/SEOScorePanel.tsx (imports, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/PanelList.tsx (imports, medium)

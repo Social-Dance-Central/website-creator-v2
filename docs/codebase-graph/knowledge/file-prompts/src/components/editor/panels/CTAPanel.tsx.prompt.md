@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/CTAPanel.tsx",
   "purpose": "Renders accordion editors for Main CTA, Bottom CTA, and Floating CTA buttons with type/target/label controls and background style options, supporting i18n.",
   "confidence": "verified",
-  "reviewed_hash": "b0182e37f3f6",
+  "reviewed_hash": "2c9f2f624d19",
   "symbols": {
     "CTAPanel": {
       "purpose": "Editor panel managing all three CTA variants (hero main + up to 3 extra buttons, bottom section, floating button) with translatable labels and targets via EditorLanguageContext.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/CTAPanel.tsx" language="tsx" loc="485" blast_radius="medium" current_hash="b0182e37f3f6" review_status="verified">
+<file_context path="src/components/editor/panels/CTAPanel.tsx" language="tsx" loc="477" blast_radius="medium" current_hash="2c9f2f624d19" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -36,10 +36,10 @@ Three CTA variants are managed: (1) Main CTA plus up to 3 optional additional he
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] OnOffPill (line 55) — Small on/off pill shown beside each CTA sub-section eyebrow. [docstring]
-- [fn] SubHeader (line 68) — (purpose not filled) [heuristic]
-- [fn] TargetInput (line 77) — Renders either a section-picker Select or a plain URL/phone Input depending on the ctaType prop. [verified]
-- [fn] CTAPanel (line 129, exported) — Editor panel managing all three CTA variants (hero main + up to 3 extra buttons, bottom section, floating button) with translatable labels and targets via EditorLanguageContext. [verified]
+- [fn] OnOffPill (line 56) — Small on/off pill shown beside each CTA sub-section eyebrow. [docstring]
+- [fn] SubHeader (line 69) — (purpose not filled) [heuristic]
+- [fn] TargetInput (line 78) — Renders either a section-picker Select or a plain URL/phone Input depending on the ctaType prop. [verified]
+- [fn] CTAPanel (line 130, exported) — Editor panel managing all three CTA variants (hero main + up to 3 extra buttons, bottom section, floating button) with translatable labels and targets via EditorLanguageContext. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -48,6 +48,7 @@ Three CTA variants are managed: (1) Main CTA plus up to 3 optional additional he
 - -> src/components/editor/shared/ButtonConfigEditor.tsx::ButtonConfigEditor (calls, medium)
 - -> src/components/editor/shared/ButtonConfigEditor.tsx::ButtonStyleField (calls, medium)
 - -> src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelEyebrow (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
@@ -67,6 +68,7 @@ Three CTA variants are managed: (1) Main CTA plus up to 3 optional additional he
 - -> src/store/editor-store.ts (calls, medium)
 - -> src/components/editor/shared/ButtonConfigEditor.tsx (imports, medium)
 - -> src/components/editor/shared/ColorField.tsx (imports, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)

@@ -5,7 +5,7 @@
  * in Design → Button Effects, not here.
  */
 
-import { Label } from "@/components/ui/label";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
 import {
   Select,
   SelectContent,
@@ -28,8 +28,7 @@ export function AnimationEditor({ page, storeApi }: AnimationEditorProps) {
 
   return (
     <div className="space-y-4">
-      <div className="space-y-2">
-        <Label htmlFor="animation_style">Animation Intensity</Label>
+      <FieldRow label="Animation Intensity" htmlFor="animation_style">
         <Select
           value={page.animation_style ?? "normal"}
           onValueChange={(v) => { up("animation_style", v ?? ""); }}
@@ -44,10 +43,9 @@ export function AnimationEditor({ page, storeApi }: AnimationEditorProps) {
             <SelectItem value="dramatic">Dramatic — Bold effects</SelectItem>
           </SelectContent>
         </Select>
-      </div>
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label htmlFor="animation_speed">Animation Speed</Label>
+      <FieldRow label="Animation Speed" htmlFor="animation_speed">
         <Select
           value={page.animation_speed ?? "normal"}
           onValueChange={(v) => { up("animation_speed", v ?? ""); }}
@@ -61,10 +59,9 @@ export function AnimationEditor({ page, storeApi }: AnimationEditorProps) {
             <SelectItem value="fast">Fast — 0.4s</SelectItem>
           </SelectContent>
         </Select>
-      </div>
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label htmlFor="section_animation_type">Section Entrance</Label>
+      <FieldRow label="Section Entrance" htmlFor="section_animation_type" help="How sections appear when scrolling into view">
         <Select
           value={page.section_animation_type ?? "fade-up"}
           onValueChange={(v) => { up("section_animation_type", v ?? ""); }}
@@ -81,11 +78,13 @@ export function AnimationEditor({ page, storeApi }: AnimationEditorProps) {
             <SelectItem value="zoom-in">Zoom In</SelectItem>
           </SelectContent>
         </Select>
-        <p className="text-xs text-muted-foreground">How sections appear when scrolling into view</p>
-      </div>
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label htmlFor="page_transition">Page Transition</Label>
+      <FieldRow
+        label="Page Transition"
+        htmlFor="page_transition"
+        help="Fade between pages on the published site (not shown in preview)"
+      >
         <Select
           value={page.page_transition ?? "relaxing"}
           onValueChange={(v) => { up("page_transition", v ?? ""); }}
@@ -99,11 +98,10 @@ export function AnimationEditor({ page, storeApi }: AnimationEditorProps) {
             <SelectItem value="none">None — No transition</SelectItem>
           </SelectContent>
         </Select>
-        <p className="text-xs text-muted-foreground">Fade between pages on the published site (not shown in preview)</p>
-      </div>
+      </FieldRow>
 
       {/* Section entrance preview (all button/CTA effect styles live in Button Effects). */}
-      <div className="p-4 border rounded-lg bg-muted/30">
+      <div className="p-4 border border-chrome-line rounded-lg bg-chrome-surface-2">
         <p className="text-sm font-medium mb-3">Section Entrance Preview</p>
         <div className="flex gap-3">
           <div

@@ -139,9 +139,9 @@ describe("FooterLinksEditor", () => {
         ],
       } as Partial<Page>);
       const { updatePage } = renderEditor(page);
-      // Destructive ghost trash buttons (className includes "text-destructive")
+      // Destructive ghost trash buttons (className includes "text-chrome-danger")
       const allBtns = screen.getAllByRole("button");
-      const trashBtns = allBtns.filter((b) => b.className.includes("text-destructive"));
+      const trashBtns = allBtns.filter((b) => b.className.includes("text-chrome-danger"));
       await user.click(trashBtns[0]!);
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({

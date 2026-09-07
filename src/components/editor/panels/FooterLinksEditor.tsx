@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
 import {
   Select,
   SelectContent,
@@ -73,45 +74,43 @@ export function FooterLinksEditor({ page, storeApi, hideHeading = false }: Foote
         </Button>
       </div>
 
-      <p className="text-xs text-muted-foreground">
+      <p className="text-xs text-chrome-ink-3">
         Add links like Terms & Conditions or Privacy Policy to your footer.
       </p>
 
       {links.length === 0 ? (
-        <p className="text-sm text-muted-foreground italic">No footer links added yet.</p>
+        <p className="text-sm text-chrome-ink-3 italic">No footer links added yet.</p>
       ) : (
         <div className="space-y-3">
           {links.map((link, index) => (
             <Card key={index} className="p-3 space-y-3">
               <div className="flex items-center gap-2">
                 {link.type === "url" ? (
-                  <Link className="h-4 w-4 text-muted-foreground" />
+                  <Link className="h-4 w-4 text-chrome-ink-3" />
                 ) : (
-                  <FileText className="h-4 w-4 text-muted-foreground" />
+                  <FileText className="h-4 w-4 text-chrome-ink-3" />
                 )}
                 <span className="text-sm font-medium flex-1">Link {index + 1}</span>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => { removeLink(index); }}
-                  className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                  className="h-8 w-8 p-0 text-chrome-danger hover:text-chrome-danger"
                 >
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor={`${uid}-${String(index)}-label`} className="text-xs">Label</Label>
+              <FieldRow label="Label" htmlFor={`${uid}-${String(index)}-label`}>
                 <Input
                   id={`${uid}-${String(index)}-label`}
                   value={link.label}
                   onChange={(e) => { updateLink(index, "label", e.target.value); }}
                   placeholder="e.g., Terms & Conditions"
                 />
-              </div>
+              </FieldRow>
 
-              <div className="space-y-2">
-                <Label htmlFor={`${uid}-${String(index)}-type`} className="text-xs">Link Type</Label>
+              <FieldRow label="Link Type" htmlFor={`${uid}-${String(index)}-type`}>
                 <Select
                   value={link.type}
                   onValueChange={(v) => { updateLink(index, "type", v ?? ""); }}
@@ -124,12 +123,9 @@ export function FooterLinksEditor({ page, storeApi, hideHeading = false }: Foote
                     <SelectItem value="internal">Internal Page</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
+              </FieldRow>
 
-              <div className="space-y-2">
-                <Label htmlFor={`${uid}-${String(index)}-target`} className="text-xs">
-                  {link.type === "url" ? "URL" : "Page"}
-                </Label>
+              <FieldRow label={link.type === "url" ? "URL" : "Page"} htmlFor={`${uid}-${String(index)}-target`}>
                 {link.type === "url" ? (
                   <Input
                     id={`${uid}-${String(index)}-target`}
@@ -189,7 +185,7 @@ export function FooterLinksEditor({ page, storeApi, hideHeading = false }: Foote
                     Create a section with "Separate Page" navigation mode to link to it
                   </p>
                 )}
-              </div>
+              </FieldRow>
             </Card>
           ))}
         </div>

@@ -92,12 +92,12 @@ export default function DownloadsEditor({ sectionId, content, onContentChange }:
       {files.length > 0 && (
         <div className="space-y-3">
           {files.map((file, index) => (
-            <div key={index} className="p-3 border rounded-lg bg-muted/30 space-y-3">
+            <div key={index} className="p-3 border rounded-lg bg-chrome-surface-2 space-y-3">
               <div className="flex items-start gap-3">
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium truncate">{file.fileName}</p>
                   {file.fileSize > 0 && (
-                    <p className="text-xs text-muted-foreground">{formatFileSize(file.fileSize)}</p>
+                    <p className="text-xs text-chrome-ink-3">{formatFileSize(file.fileSize)}</p>
                   )}
                 </div>
                 <Button
@@ -147,7 +147,7 @@ export default function DownloadsEditor({ sectionId, content, onContentChange }:
             />
             {isUploading && <Loader2 className="h-4 w-4 animate-spin" />}
           </div>
-          <p className="text-xs text-muted-foreground">PDF, ZIP, audio, video, images accepted</p>
+          <p className="text-xs text-chrome-ink-3">PDF, ZIP, audio, video, images accepted</p>
         </TabsContent>
 
         <TabsContent value="url" className="space-y-2">
@@ -170,7 +170,7 @@ export default function DownloadsEditor({ sectionId, content, onContentChange }:
               <Plus className="h-4 w-4" />
             </Button>
           </div>
-          <p className="text-xs text-muted-foreground flex items-center gap-1">
+          <p className="text-xs text-chrome-ink-3 flex items-center gap-1">
             <LinkIcon className="h-3 w-3" />
             Link to an external file URL
           </p>

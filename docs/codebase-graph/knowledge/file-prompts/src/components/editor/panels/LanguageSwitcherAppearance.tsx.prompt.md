@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/LanguageSwitcherAppearance.tsx",
   "purpose": "Edit language_switcher_position and language_switcher_style page fields and render a live preview using the real LanguageSwitcher component.",
   "confidence": "verified",
-  "reviewed_hash": "df849d221429",
+  "reviewed_hash": "8d468dbf4286",
   "symbols": {
     "LanguageSwitcherAppearance": {
       "purpose": "Appearance sub-panel writing language_switcher_position (navbar/hero/floating/footer/hidden) and language_switcher_style (dropdown/flags-only/full-names/compact) to page; returns null when fewer than 2 languages enabled",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/LanguageSwitcherAppearance.tsx" language="tsx" loc="174" blast_radius="medium" current_hash="df849d221429" review_status="verified">
+<file_context path="src/components/editor/panels/LanguageSwitcherAppearance.tsx" language="tsx" loc="171" blast_radius="medium" current_hash="8d468dbf4286" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -37,7 +37,7 @@ Edit language_switcher_position and language_switcher_style page fields and rend
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/public/navigation/LanguageSwitcher.tsx::LanguageSwitcher (calls, medium)
 - -> src/components/ui/select.tsx::Select (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
@@ -45,7 +45,7 @@ Edit language_switcher_position and language_switcher_style page fields and rend
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
-- -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/public/navigation/LanguageSwitcher.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/lib/utils.ts (imports, medium)

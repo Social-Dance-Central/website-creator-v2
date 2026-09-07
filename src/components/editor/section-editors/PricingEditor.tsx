@@ -8,6 +8,7 @@ import { Plus, Trash2, X } from "lucide-react";
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
 import { ButtonConfigEditor } from "@/components/editor/shared/ButtonConfigEditor";
 import { buttonConfigFromPricingTier, pricingTierFromButtonConfig } from "@/schemas/button";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
 
 interface PricingTier {
   name: string;
@@ -80,8 +81,7 @@ export default function PricingEditor({ content, onContentChange, sections }: Pr
 
   return (
     <div className="space-y-4">
-      <div className="space-y-1">
-        <Label className="text-xs">Columns per row</Label>
+      <FieldRow label="Columns per row">
         <Select value={String(pricingColumns)} onValueChange={(v) => { onContentChange({ pricingColumns: Number(v) }); }}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
@@ -90,7 +90,7 @@ export default function PricingEditor({ content, onContentChange, sections }: Pr
             <SelectItem value="4">4</SelectItem>
           </SelectContent>
         </Select>
-      </div>
+      </FieldRow>
 
       {tiers.map((tier, index) => (
         <Card key={index} className="p-4 space-y-4">
@@ -108,7 +108,7 @@ export default function PricingEditor({ content, onContentChange, sections }: Pr
                 variant="ghost"
                 size="icon"
                 onClick={() => { removeTier(index); }}
-                className="text-destructive hover:text-destructive h-8 w-8"
+                className="text-chrome-danger hover:text-chrome-danger h-8 w-8"
               >
                 <Trash2 className="h-4 w-4" />
               </Button>
@@ -116,16 +116,14 @@ export default function PricingEditor({ content, onContentChange, sections }: Pr
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <Label className="text-xs">Plan Name</Label>
+            <FieldRow label="Plan Name">
               <Input
                 value={tier.name}
                 onChange={(e) => { updateTier(index, "name", e.target.value); }}
                 placeholder="Pro Plan"
               />
-            </div>
-            <div className="space-y-1">
-              <Label className="text-xs">Price</Label>
+            </FieldRow>
+            <FieldRow label="Price">
               <div className="flex gap-1">
                 <Select value={tier.currency} onValueChange={(v) => { updateTier(index, "currency", v ?? ""); }}>
                   <SelectTrigger className="w-16">
@@ -145,11 +143,10 @@ export default function PricingEditor({ content, onContentChange, sections }: Pr
                   className="flex-1"
                 />
               </div>
-            </div>
+            </FieldRow>
           </div>
 
-          <div className="space-y-1">
-            <Label className="text-xs">Billing Period</Label>
+          <FieldRow label="Billing Period">
             <Select value={tier.period} onValueChange={(v) => { updateTier(index, "period", v ?? ""); }}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -159,14 +156,14 @@ export default function PricingEditor({ content, onContentChange, sections }: Pr
                 <SelectItem value="event">Per Event</SelectItem>
               </SelectContent>
             </Select>
-          </div>
+          </FieldRow>
 
           <div className="space-y-2">
             <Label className="text-xs">Features</Label>
             {tier.features.map((feature, fi) => (
-              <div key={fi} className="space-y-1 p-2 border rounded-lg">
+              <div key={fi} className="space-y-1 p-2 border border-chrome-line rounded-lg">
                 <div className="flex justify-between items-center">
-                  <Label className="text-xs text-muted-foreground">Feature {fi + 1}</Label>
+                  <Label className="text-xs text-chrome-ink-3">Feature {fi + 1}</Label>
                   <Button variant="ghost" size="icon" onClick={() => { removeFeature(index, fi); }} className="h-6 w-6">
                     <X className="h-3 w-3" />
                   </Button>

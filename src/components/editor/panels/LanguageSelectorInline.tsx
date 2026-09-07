@@ -38,7 +38,7 @@ export function LanguageSelectorInline({ page, storeApi }: LanguageSelectorInlin
     <div className="space-y-3">
       {/* Language selector buttons */}
       <div>
-        <p className="text-xs font-medium text-muted-foreground mb-2">Editing Language</p>
+        <p className="text-xs font-medium text-chrome-ink-3 mb-2">Editing Language</p>
         <div className="flex flex-wrap gap-2">
           {enabledLanguages.map((langCode) => {
             const lang = getLanguageByCode(langCode);
@@ -53,8 +53,8 @@ export function LanguageSelectorInline({ page, storeApi }: LanguageSelectorInlin
                 onClick={() => { setLanguage(langCode); }}
                 className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-all ${
                   isSelected
-                    ? "border-primary bg-chrome-accent/10 ring-1 ring-primary/30"
-                    : "border-border hover:border-primary/50 hover:bg-muted/50"
+                    ? "border-chrome-accent bg-chrome-accent/10 ring-1 ring-chrome-accent/30"
+                    : "border-chrome-line hover:border-chrome-accent/50 hover:bg-chrome-surface-3"
                 }`}
               >
                 <LanguageFlag language={lang} className="text-lg" />
@@ -63,7 +63,7 @@ export function LanguageSelectorInline({ page, storeApi }: LanguageSelectorInlin
                     {lang.nativeName}
                   </p>
                   {isDefault && (
-                    <p className="text-[10px] text-muted-foreground">Default</p>
+                    <p className="text-[10px] text-chrome-ink-3">Default</p>
                   )}
                 </div>
                 {isSelected && (
@@ -79,12 +79,12 @@ export function LanguageSelectorInline({ page, storeApi }: LanguageSelectorInlin
 
       {/* Copy from default — only when editing a non-default language */}
       {!isDefaultLanguage && (
-        <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50 border border-dashed border-border">
+        <div className="flex items-center justify-between p-3 rounded-lg bg-chrome-surface-2 border border-dashed border-chrome-line">
           <div className="space-y-0.5">
             <p className="text-sm font-medium">
               Copy from {getLanguageByCode(defaultLanguage)?.nativeName ?? defaultLanguage}
             </p>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-chrome-ink-3">
               Copy all content to start translating
             </p>
           </div>

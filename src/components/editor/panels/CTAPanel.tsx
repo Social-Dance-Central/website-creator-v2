@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { ColorField } from "@/components/editor/shared/ColorField";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
 import {
   Select,
   SelectContent,
@@ -277,18 +278,16 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
 
         {page.show_bottom_cta !== false && (
           <div className="space-y-3">
-            <div className="space-y-2">
-              <Label htmlFor="bottom_cta_heading">Heading</Label>
+            <FieldRow label="Heading" htmlFor="bottom_cta_heading">
               <Input
                 id="bottom_cta_heading"
                 value={tv("bottom_cta_heading")}
                 onChange={(e) => { setT("bottom_cta_heading", e.target.value); }}
                 placeholder="Ready to Join?"
               />
-            </div>
+            </FieldRow>
 
-            <div className="space-y-2">
-              <Label htmlFor="bottom_cta_description">Description</Label>
+            <FieldRow label="Description" htmlFor="bottom_cta_description">
               <Textarea
                 id="bottom_cta_description"
                 value={tv("bottom_cta_description")}
@@ -296,21 +295,18 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
                 placeholder="Don't miss out on this amazing experience."
                 rows={2}
               />
-            </div>
+            </FieldRow>
 
-            <div className="space-y-2">
-              <Label htmlFor="bottom_cta_label">Button Label</Label>
+            <FieldRow label="Button Label" htmlFor="bottom_cta_label" help="Leave empty to use main CTA label">
               <Input
                 id="bottom_cta_label"
                 value={tv("bottom_cta_label")}
                 onChange={(e) => { setT("bottom_cta_label", e.target.value); }}
                 placeholder={page.main_cta_label ?? "Get Started"}
               />
-              <p className="text-xs text-chrome-ink-3">Leave empty to use main CTA label</p>
-            </div>
+            </FieldRow>
 
-            <div className="space-y-2">
-              <Label htmlFor="bottom_cta_type">Action Type</Label>
+            <FieldRow label="Action Type" htmlFor="bottom_cta_type">
               <Select
                 value={bottomCtaType}
                 onValueChange={(v) => { up({ bottom_cta_type: v ?? undefined }); }}
@@ -324,10 +320,9 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
                   <SelectItem value="scroll-to-section">Scroll to Section</SelectItem>
                 </SelectContent>
               </Select>
-            </div>
+            </FieldRow>
 
-            <div className="space-y-2">
-              <Label htmlFor="bottom_cta_target">Target</Label>
+            <FieldRow label="Target" htmlFor="bottom_cta_target">
               <TargetInput
                 id="bottom_cta_target"
                 ctaType={bottomCtaType}
@@ -335,7 +330,7 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
                 sections={visibleSections}
                 onChange={(v) => { setT("bottom_cta_target", v); }}
               />
-            </div>
+            </FieldRow>
 
             {/* "Page default" → onChange(undefined) → up clears the field. */}
             <ButtonStyleField
@@ -345,21 +340,22 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
             />
 
             <div className="space-y-2 border-t border-chrome-line pt-2">
-              <Label htmlFor="bottom_cta_bg_type">Background Style</Label>
-              <Select
-                value={page.bottom_cta_bg_type ?? "default"}
-                onValueChange={(v) => { up({ bottom_cta_bg_type: v ?? undefined }); }}
-              >
-                <SelectTrigger id="bottom_cta_bg_type">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="default">Default (Inherit)</SelectItem>
-                  <SelectItem value="solid">Solid Color</SelectItem>
-                  <SelectItem value="gradient">Gradient</SelectItem>
-                  <SelectItem value="image">Image</SelectItem>
-                </SelectContent>
-              </Select>
+              <FieldRow label="Background Style" htmlFor="bottom_cta_bg_type">
+                <Select
+                  value={page.bottom_cta_bg_type ?? "default"}
+                  onValueChange={(v) => { up({ bottom_cta_bg_type: v ?? undefined }); }}
+                >
+                  <SelectTrigger id="bottom_cta_bg_type">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="default">Default (Inherit)</SelectItem>
+                    <SelectItem value="solid">Solid Color</SelectItem>
+                    <SelectItem value="gradient">Gradient</SelectItem>
+                    <SelectItem value="image">Image</SelectItem>
+                  </SelectContent>
+                </Select>
+              </FieldRow>
 
               {page.bottom_cta_bg_type === "solid" && (
                 <ColorField
@@ -431,19 +427,16 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
 
         {page.show_floating_cta && (
           <div className="space-y-3">
-            <div className="space-y-2">
-              <Label htmlFor="floating_cta_label">Button Label</Label>
+            <FieldRow label="Button Label" htmlFor="floating_cta_label" help="Leave empty to use main CTA label">
               <Input
                 id="floating_cta_label"
                 value={tv("floating_cta_label")}
                 onChange={(e) => { setT("floating_cta_label", e.target.value); }}
                 placeholder={page.main_cta_label ?? "Get Started"}
               />
-              <p className="text-xs text-chrome-ink-3">Leave empty to use main CTA label</p>
-            </div>
+            </FieldRow>
 
-            <div className="space-y-2">
-              <Label htmlFor="floating_cta_type">Action Type</Label>
+            <FieldRow label="Action Type" htmlFor="floating_cta_type">
               <Select
                 value={floatingCtaType}
                 onValueChange={(v) => { up({ floating_cta_type: v ?? undefined }); }}
@@ -457,10 +450,9 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
                   <SelectItem value="scroll-to-section">Scroll to Section</SelectItem>
                 </SelectContent>
               </Select>
-            </div>
+            </FieldRow>
 
-            <div className="space-y-2">
-              <Label htmlFor="floating_cta_target">Target</Label>
+            <FieldRow label="Target" htmlFor="floating_cta_target">
               <TargetInput
                 id="floating_cta_target"
                 ctaType={floatingCtaType}
@@ -468,7 +460,7 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
                 sections={visibleSections}
                 onChange={(v) => { setT("floating_cta_target", v); }}
               />
-            </div>
+            </FieldRow>
 
             {/* "Page default" → onChange(undefined) → up clears the field. */}
             <ButtonStyleField

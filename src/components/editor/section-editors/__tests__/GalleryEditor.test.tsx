@@ -121,13 +121,13 @@ describe("GalleryEditor", () => {
       // Use data-slot="button" and filter for those containing an SVG without accessible text
       const allButtons = screen.getAllByRole("button");
       // Ghost buttons in the image card area: up, down, delete per image
-      // The delete button is the last button in each image card (.text-destructive or last ghost)
+      // The delete button is the last button in each image card (.text-chrome-danger or last ghost)
       // Find by querying closest card structure — or use aria approach:
       // Each image row ends with a Trash2 button that has no label
-      // Most reliable: look for buttons with class "text-destructive"
-      // GalleryEditor uses: className="text-destructive hover:text-destructive flex-shrink-0"
+      // Most reliable: look for buttons with the chrome danger class
+      // GalleryEditor uses: className="text-chrome-danger hover:text-chrome-danger flex-shrink-0"
       const destructiveButtons = allButtons.filter((b) =>
-        b.className.includes("text-destructive"),
+        b.className.includes("text-chrome-danger"),
       );
       await user.click(destructiveButtons[0]!);
       expect(onContentChange).toHaveBeenCalled();

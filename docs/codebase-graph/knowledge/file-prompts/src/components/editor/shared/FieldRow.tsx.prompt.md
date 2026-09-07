@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/FieldRow.tsx" language="tsx" loc="86" blast_radius="low" current_hash="940b12856c05" review_status="verified">
+<file_context path="src/components/editor/shared/FieldRow.tsx" language="tsx" loc="86" blast_radius="high" current_hash="940b12856c05" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -40,7 +40,47 @@ The one labelled-control wrapper for the editor sidebar (§9 field model): label
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-(none detected)
+- <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
+- <- src/components/editor/panels/AnimationEditor.tsx::AnimationEditor (calls, medium)
+- <- src/components/editor/panels/BrandMediaEditor.tsx::BrandMediaEditor (calls, medium)
+- <- src/components/editor/panels/ButtonEffectsEditor.tsx::ButtonEffectsEditor (calls, medium)
+- <- src/components/editor/panels/ButtonEffectsEditor.tsx::EffectStyleSelect (calls, medium)
+- <- src/components/editor/panels/ContentPanel.tsx::HeroEffectsFields (calls, medium)
+- <- src/components/editor/panels/ContentPanel.tsx::HeroLayoutFields (calls, medium)
+- <- src/components/editor/panels/ContentPanel.tsx::HeroMainFields (calls, medium)
+- <- src/components/editor/panels/ContentPanel.tsx::HeroMediaFields (calls, medium)
+- <- src/components/editor/panels/CTAPanel.tsx::CTAPanel (calls, medium)
+- <- src/components/editor/panels/EffectsEditor.tsx::EffectsEditor (calls, medium)
+- <- src/components/editor/panels/FooterInfoEditor.tsx::FooterInfoEditor (calls, medium)
+- <- src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
+- <- src/components/editor/panels/LanguageSwitcherAppearance.tsx::LanguageSwitcherAppearance (calls, medium)
+- <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
+- <- src/components/editor/panels/TypographyEditor.tsx::TypographyEditor (calls, medium)
+- <- src/components/editor/section-editors/AboutEditor.tsx::AboutEditor (calls, medium)
+- <- src/components/editor/section-editors/AttributesEditor.tsx::AttributesEditor (calls, medium)
+- <- src/components/editor/section-editors/BlogSectionEditor.tsx::BlogSectionEditor (calls, medium)
+- <- src/components/editor/section-editors/ButtonEditor.tsx::ButtonEditor (calls, medium)
+- <- src/components/editor/section-editors/CountdownEditor.tsx::CountdownEditor (calls, medium)
+- <- src/components/editor/section-editors/DetailsEditor.tsx::DetailsEditor (calls, medium)
+- <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx::EnhancedGalleryEditor (calls, medium)
+- <- src/components/editor/section-editors/FormEditor.tsx::FormEditor (calls, medium)
+- <- src/components/editor/section-editors/FormEditor.tsx::SortableField (calls, medium)
+- <- src/components/editor/section-editors/HeroSectionEditor.tsx::HeroSectionEditor (calls, medium)
+- <- src/components/editor/section-editors/HighlightsEditor.tsx::HighlightsEditor (calls, medium)
+- <- src/components/editor/section-editors/HtmlBlockEditor.tsx::HtmlBlockEditor (calls, medium)
+- <- src/components/editor/section-editors/ImageSectionEditor.tsx::ImageSectionEditor (calls, medium)
+- <- src/components/editor/section-editors/InfoEditor.tsx::InfoEditor (calls, medium)
+- <- src/components/editor/section-editors/LocationEditor.tsx::LocationEditor (calls, medium)
+- <- src/components/editor/section-editors/PricingEditor.tsx::PricingEditor (calls, medium)
+- <- src/components/editor/section-editors/ScriptEditor.tsx::ScriptEditor (calls, medium)
+- <- src/components/editor/section-editors/ShortcodeEditor.tsx::ShortcodeEditor (calls, medium)
+- <- src/components/editor/section-editors/TestimonialsEditor.tsx::TestimonialsEditor (calls, medium)
+- <- src/components/editor/section-editors/TicketTailorEditor.tsx::TicketTailorEditor (calls, medium)
+- <- src/components/editor/section-editors/VideoEditor.tsx::VideoEditor (calls, medium)
+- <- src/components/editor/shared/CardBackgroundEditor.tsx::CardBackgroundEditor (calls, medium)
+- <- src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
+- <- src/components/editor/shared/SectionBackgroundEditor.tsx::SectionBackgroundEditor (calls, medium)
+- …and 37 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

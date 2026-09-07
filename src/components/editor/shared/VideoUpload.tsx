@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2, X, Link as LinkIcon } from "lucide-react";
 import { uploadVideo } from "@/lib/media-upload";
 import { logger } from "@/lib/logger";
+import { FieldRow } from "./FieldRow";
 
 interface VideoUploadProps {
   value?: string;
@@ -49,12 +49,10 @@ export function VideoUpload({ value, onChange, label = "Video", pageId }: VideoU
   const handleRemove = () => { onChange(""); };
 
   return (
-    <div className="space-y-3">
-      <Label>{label}</Label>
-
+    <FieldRow label={label}>
       {value ? (
         <div className="relative">
-          <div className="w-full bg-muted rounded-md overflow-hidden border">
+          <div className="w-full bg-chrome-surface-2 rounded-md overflow-hidden border">
             <video
               src={value}
               controls
@@ -89,7 +87,7 @@ export function VideoUpload({ value, onChange, label = "Video", pageId }: VideoU
               />
               {isUploading && <Loader2 className="h-4 w-4 animate-spin" />}
             </div>
-            <p className="text-xs text-muted-foreground">MP4, WebM — max 50 MB</p>
+            <p className="text-xs text-chrome-ink-3">MP4, WebM — max 50 MB</p>
           </TabsContent>
 
           <TabsContent value="url" className="space-y-2">
@@ -109,6 +107,6 @@ export function VideoUpload({ value, onChange, label = "Video", pageId }: VideoU
           </TabsContent>
         </Tabs>
       )}
-    </div>
+    </FieldRow>
   );
 }

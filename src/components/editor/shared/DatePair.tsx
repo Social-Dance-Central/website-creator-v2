@@ -1,0 +1,119 @@
+/**
+ * @file DatePair.tsx
+ * @description The field-model date control (§9.3). Replaces the raw
+ * `<input type="date">` — whose `mm/dd/yyyy` mask and browser calendar button are
+ * the single most "unstyled" element in the editor — with a quiet 34px field-model
+ * box. A real native date input still sits underneath (so the OS date picker,
+ * keyboard entry and accessibility all keep working), but when the field is empty
+ * we paint an "Add start" / "Add end" affordance over the mask instead of showing
+ * `mm/dd/yyyy`. `DatePair` composes two boxes with a `→` between; `DateBox` is the
+ * single-date primitive (used by Countdown). Chrome-only tokens.
+ *
+ * Value contract: `value` is a `YYYY-MM-DD` string (or "" when unset); `onChange`
+ * emits the same. Callers map to/from their stored ISO timestamp.
+ */
+
+import { useId } from "react";
+import { ArrowRight } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+export interface DateBoxProps {
+  value: string;
+  onChange: (value: string) => void;
+  /** Accessible label (visually provided by the surrounding FieldRow/eyebrow). */
+  label: string;
+  /** Shown over the empty field instead of the browser's `mm/dd/yyyy`. */
+  placeholder?: string;
+  id?: string;
+  min?: string;
+  max?: string;
+  className?: string;
+}
+
+/**
+ * One field-model date box. The native input is transparent-but-present; the
+ * empty-state label is an overlay, so nothing about date entry changes.
+ */
+export function DateBox({
+  value,
+  onChange,
+  label,
+  placeholder = "Add date",
+  id,
+  min,
+  max,
+  className,
+}: DateBoxProps) {
+  const reactId = useId();
+  const inputId = id ?? `date-${reactId}`;
+  const empty = !value;
+
+  return (
+    <div className={cn("relative min-w-0 flex-1", className)}>
+      <input
+        id={inputId}
+        type="date"
+        value={value}
+        min={min}
+        max={max}
+        onChange={(e) => { onChange(e.target.value); }}
+        aria-label={label}
+        data-empty={empty || undefined}
+        className={cn(
+          "h-[var(--chrome-control-h)] w-full rounded-[var(--chrome-control-r)] border border-chrome-line bg-transparent px-[var(--chrome-control-px)]",
+          "text-[13px] tabular-nums text-chrome-ink outline-none transition-colors",
+          "hover:border-chrome-line-strong focus-visible:border-chrome-accent focus-visible:ring-3 focus-visible:ring-chrome-ring",
+          // Hide the browser's mm/dd/yyyy mask while empty; the overlay stands in.
+          "data-[empty]:[&::-webkit-datetime-edit]:opacity-0",
+          "[&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-50 [&::-webkit-calendar-picker-indicator]:hover:opacity-100",
+        )}
+      />
+      {empty && (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 left-[var(--chrome-control-px)] flex items-center text-[13px] text-chrome-ink-3"
+        >
+          {placeholder}
+        </span>
+      )}
+    </div>
+  );
+}
+
+export interface DatePairProps {
+  start: { value: string; onChange: (value: string) => void };
+  end: { value: string; onChange: (value: string) => void };
+  /** Accessible labels for each box. Defaults to Start/End date. */
+  startLabel?: string;
+  endLabel?: string;
+  className?: string;
+}
+
+/** Two date boxes with an arrow between — the canonical start→end range control. */
+export function DatePair({
+  start,
+  end,
+  startLabel = "Start date",
+  endLabel = "End date",
+  className,
+}: DatePairProps) {
+  return (
+    <div className={cn("flex items-center gap-2", className)}>
+      <DateBox
+        value={start.value}
+        onChange={start.onChange}
+        label={startLabel}
+        placeholder="Add start"
+        max={end.value || undefined}
+      />
+      <ArrowRight aria-hidden className="size-3.5 shrink-0 text-chrome-ink-3" />
+      <DateBox
+        value={end.value}
+        onChange={end.onChange}
+        label={endLabel}
+        placeholder="Add end"
+        min={start.value || undefined}
+      />
+    </div>
+  );
+}

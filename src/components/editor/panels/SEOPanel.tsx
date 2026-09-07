@@ -21,6 +21,7 @@ import {
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { PanelList } from "@/components/editor/shared/PanelList";
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { FaviconDimensionHint } from "./FaviconDimensionHint";
 import { Search, Share2, Bot, TrendingUp, AlertTriangle } from "lucide-react";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
@@ -112,8 +113,11 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
         icon={Search}
         badge={seoGaps > 0 ? { label: `${String(seoGaps)} GAP${seoGaps === 1 ? "" : "S"}`, tone: "warning" } : undefined}
       >
-        <div className="space-y-1.5">
-          <Label htmlFor="seo-title">Page Title</Label>
+        <FieldRow
+          label="Page Title"
+          htmlFor="seo-title"
+          help={`${String(seoTitle.length)}/60 chars • Recommended: 50–60`}
+        >
           <Input
             id="seo-title"
             value={seoTitle}
@@ -121,13 +125,13 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
             placeholder={page.title ?? "Your Page Title"}
             maxLength={60}
           />
-          <p className="text-[11px] text-chrome-ink-3">
-            {seoTitle.length}/60 chars • Recommended: 50–60
-          </p>
-        </div>
+        </FieldRow>
 
-        <div className="space-y-1.5">
-          <Label htmlFor="seo-desc">Meta Description</Label>
+        <FieldRow
+          label="Meta Description"
+          htmlFor="seo-desc"
+          help={`${String(seoDesc.length)}/160 chars • Recommended: 150–160`}
+        >
           <Textarea
             id="seo-desc"
             value={seoDesc}
@@ -136,32 +140,29 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
             maxLength={160}
             rows={3}
           />
-          <p className="text-[11px] text-chrome-ink-3">
-            {seoDesc.length}/160 chars • Recommended: 150–160
-          </p>
-        </div>
+        </FieldRow>
 
-        <div className="space-y-1.5">
-          <Label htmlFor="focus-keyword">Focus Keyword</Label>
+        <FieldRow
+          label="Focus Keyword"
+          htmlFor="focus-keyword"
+          help="Primary keyword to rank for — use it in the title, description and content."
+        >
           <Input
             id="focus-keyword"
             value={page.focus_keyword ?? ""}
             onChange={(e) => { updatePage({ focus_keyword: e.target.value }); }}
             placeholder="e.g. salsa dancing lessons"
           />
-          <p className="text-[11px] text-chrome-ink-3">Primary keyword to rank for — use it in the title, description and content.</p>
-        </div>
+        </FieldRow>
 
-        <div className="space-y-1.5">
-          <Label htmlFor="seo-kw">Keywords</Label>
+        <FieldRow label="Keywords" htmlFor="seo-kw" help="Comma-separated keywords">
           <Input
             id="seo-kw"
             value={page.seo_keywords ?? ""}
             onChange={(e) => { updatePage({ seo_keywords: e.target.value }); }}
             placeholder="salsa dancing, latin dance, dance school"
           />
-          <p className="text-[11px] text-chrome-ink-3">Comma-separated keywords</p>
-        </div>
+        </FieldRow>
 
         {!canonicalValid && (
           <div className="flex items-start gap-2 rounded-chrome-sm border border-chrome-warn bg-chrome-warn-bg p-3 text-[11px] text-chrome-warn">
@@ -173,8 +174,11 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
           </div>
         )}
 
-        <div className="space-y-1.5">
-          <Label htmlFor="canonical-url">Canonical URL</Label>
+        <FieldRow
+          label="Canonical URL"
+          htmlFor="canonical-url"
+          help="Your site's full URL — used for sitemap and the canonical tag."
+        >
           <Input
             id="canonical-url"
             value={page.canonical_url ?? ""}
@@ -190,8 +194,7 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
             }}
             placeholder="https://yourdomain.com"
           />
-          <p className="text-[11px] text-chrome-ink-3">Your site&apos;s full URL — used for sitemap and the canonical tag.</p>
-        </div>
+        </FieldRow>
       </PanelGroup>
 
       <PanelGroup
@@ -227,19 +230,24 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
         summary="OG + Twitter"
         icon={Share2}
       >
-        <div className="space-y-1.5">
-          <Label htmlFor="og-title">Social Title</Label>
+        <FieldRow
+          label="Social Title"
+          htmlFor="og-title"
+          help="Shown when shared on Facebook, LinkedIn, etc."
+        >
           <Input
             id="og-title"
             value={page.og_title ?? ""}
             onChange={(e) => { updatePage({ og_title: e.target.value }); }}
             placeholder={page.title ?? "Your Page Title"}
           />
-          <p className="text-[11px] text-chrome-ink-3">Shown when shared on Facebook, LinkedIn, etc.</p>
-        </div>
+        </FieldRow>
 
-        <div className="space-y-1.5">
-          <Label htmlFor="og-desc">Social Description</Label>
+        <FieldRow
+          label="Social Description"
+          htmlFor="og-desc"
+          help={`${String((page.og_description ?? "").length)}/200 chars`}
+        >
           <Textarea
             id="og-desc"
             value={page.og_description ?? ""}
@@ -248,11 +256,9 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
             maxLength={200}
             rows={2}
           />
-          <p className="text-[11px] text-chrome-ink-3">{(page.og_description ?? "").length}/200 chars</p>
-        </div>
+        </FieldRow>
 
-        <div className="space-y-1.5">
-          <Label htmlFor="twitter-card">Twitter Card Type</Label>
+        <FieldRow label="Twitter Card Type" htmlFor="twitter-card">
           <Select
             value={page.twitter_card_type ?? "summary_large_image"}
             onValueChange={(value) => { updatePage({ twitter_card_type: value ?? undefined }); }}
@@ -265,17 +271,16 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
               <SelectItem value="summary_large_image">Summary with large image</SelectItem>
             </SelectContent>
           </Select>
-        </div>
+        </FieldRow>
 
-        <div className="space-y-1.5">
-          <Label htmlFor="logo-alt">Logo Alt Text</Label>
+        <FieldRow label="Logo Alt Text" htmlFor="logo-alt">
           <Input
             id="logo-alt"
             value={page.logo_alt ?? ""}
             onChange={(e) => { updatePage({ logo_alt: e.target.value }); }}
             placeholder="Your logo description"
           />
-        </div>
+        </FieldRow>
 
         <ImageUpload
           label="Favicon"
@@ -293,15 +298,14 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
         />
         <p className="text-[11px] text-chrome-ink-3 -mt-1">Recommended: 1200×630px</p>
 
-        <div className="space-y-1.5">
-          <Label htmlFor="og-image-alt">Social Image Alt Text</Label>
+        <FieldRow label="Social Image Alt Text" htmlFor="og-image-alt">
           <Input
             id="og-image-alt"
             value={page.og_image_alt ?? ""}
             onChange={(e) => { updatePage({ og_image_alt: e.target.value }); }}
             placeholder="Describe the social image for accessibility"
           />
-        </div>
+        </FieldRow>
       </PanelGroup>
     </PanelList>
   );

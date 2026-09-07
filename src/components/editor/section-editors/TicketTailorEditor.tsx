@@ -5,6 +5,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Info, Ticket, AlignLeft, AlignCenter, AlignRight, AlignJustify } from "lucide-react";
 import type { ReactNode } from "react";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
 
 type BlockAlignment = "none" | "left" | "center" | "right";
 
@@ -49,7 +50,7 @@ export default function TicketTailorEditor({ content, onContentChange }: TicketT
 
   return (
     <div className="space-y-4">
-      <Alert className="bg-muted/50">
+      <Alert className="bg-chrome-surface-2">
         <Info className="h-4 w-4" />
         <AlertDescription className="text-sm">
           Paste your TicketTailor embed code. Get it from your TicketTailor dashboard &rarr; Event &rarr; Embed.
@@ -69,13 +70,12 @@ export default function TicketTailorEditor({ content, onContentChange }: TicketT
           className="font-mono text-sm min-h-[120px]"
           onKeyDown={(e) => { e.stopPropagation(); }}
         />
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-chrome-ink-3">
           Supports shortcodes like <code className="font-mono">[tt-event url='...']</code> or full HTML embeds.
         </p>
       </div>
 
-      <div className="space-y-2">
-        <Label>Widget Alignment</Label>
+      <FieldRow label="Widget Alignment">
         <RadioGroup
           value={alignment}
           onValueChange={(v) => { onContentChange({ ticketTailorAlignment: v }); }}
@@ -90,7 +90,7 @@ export default function TicketTailorEditor({ content, onContentChange }: TicketT
             </div>
           ))}
         </RadioGroup>
-      </div>
+      </FieldRow>
     </div>
   );
 }

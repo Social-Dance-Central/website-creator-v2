@@ -2,6 +2,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
 
 interface BlogSectionEditorProps {
   sectionId: string;
@@ -17,22 +18,19 @@ export default function BlogSectionEditor({ content, onContentChange }: BlogSect
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg bg-muted/50 border border-border p-4 text-sm text-muted-foreground">
-        Blog posts are managed in the <strong className="text-foreground">Blog tab</strong>. Use this section to configure how posts are displayed on the page.
+      <div className="rounded-lg bg-chrome-surface-2 border border-chrome-line p-4 text-sm text-chrome-ink-3">
+        Blog posts are managed in the <strong className="text-chrome-ink">Blog tab</strong>. Use this section to configure how posts are displayed on the page.
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="blog-title">Section Title</Label>
+      <FieldRow label="Section Title">
         <Input
-          id="blog-title"
           value={title}
           onChange={(e) => { onContentChange({ title: e.target.value }); }}
           placeholder="e.g. Latest News"
         />
-      </div>
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label>Display Mode</Label>
+      <FieldRow label="Display Mode">
         <Select
           value={blogLayout}
           onValueChange={(v) => {
@@ -48,12 +46,10 @@ export default function BlogSectionEditor({ content, onContentChange }: BlogSect
             <SelectItem value="featured">Featured (1 large + 2 small)</SelectItem>
           </SelectContent>
         </Select>
-      </div>
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label htmlFor="blog-post-count">Number of Posts to Show</Label>
+      <FieldRow label="Number of Posts to Show">
         <Input
-          id="blog-post-count"
           type="number"
           min={1}
           max={50}
@@ -65,7 +61,7 @@ export default function BlogSectionEditor({ content, onContentChange }: BlogSect
             }
           }}
         />
-      </div>
+      </FieldRow>
 
       <div className="flex items-center justify-between">
         <Label htmlFor="blog-show-view-all">Show "View All" Link</Label>

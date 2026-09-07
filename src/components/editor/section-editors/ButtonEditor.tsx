@@ -1,5 +1,6 @@
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ButtonConfigEditor } from "@/components/editor/shared/ButtonConfigEditor";
 import { buttonConfigFromButtonSection, buttonConfigToButtonSection } from "@/schemas/button";
 
@@ -28,8 +29,7 @@ export default function ButtonEditor({ content, onContentChange, sections }: But
       />
 
       {/* Alignment stays section-level (not part of the shared per-button config). */}
-      <div className="space-y-2">
-        <Label>Alignment</Label>
+      <FieldRow label="Alignment">
         <RadioGroup value={buttonAlignment} onValueChange={(v) => { onContentChange({ buttonAlignment: v }); }} className="flex gap-4">
           <div className="flex items-center space-x-2">
             <RadioGroupItem value="left" id="align-left" />
@@ -44,7 +44,7 @@ export default function ButtonEditor({ content, onContentChange, sections }: But
             <Label htmlFor="align-right" className="cursor-pointer">Right</Label>
           </div>
         </RadioGroup>
-      </div>
+      </FieldRow>
     </div>
   );
 }

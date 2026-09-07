@@ -75,7 +75,7 @@ export function SocialLinksEditor({ page, storeApi, hideHeading = false }: Socia
       </div>
 
       {links.length === 0 ? (
-        <p className="text-sm text-muted-foreground italic">No social links yet. Click "Add Link" to create one.</p>
+        <p className="text-sm text-chrome-ink-3 italic">No social links yet. Click "Add Link" to create one.</p>
       ) : (
         <div className="space-y-3">
           {links.map((link, index) => (
@@ -114,7 +114,7 @@ export function SocialLinksEditor({ page, storeApi, hideHeading = false }: Socia
                 variant="ghost"
                 size="icon"
                 onClick={() => { removeLink(index); }}
-                className="text-destructive flex-shrink-0"
+                className="text-chrome-danger flex-shrink-0"
               >
                 <Trash2 className="h-4 w-4" />
               </Button>

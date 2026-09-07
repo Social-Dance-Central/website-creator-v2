@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/LanguageSelectorInline.tsx",
   "purpose": "Render the Content-tab editing-language switcher with per-language buttons and a 'Copy from default' shortcut to seed a new translation.",
   "confidence": "verified",
-  "reviewed_hash": "144b3a33ade8",
+  "reviewed_hash": "82b0d8e95162",
   "symbols": {
     "LanguageSelectorInline": {
       "purpose": "Inline language picker sourcing active language from EditorLanguageContext; returns null when only one language enabled; copy-from-default writes translations only (never top-level page fields)",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/LanguageSelectorInline.tsx" language="tsx" loc="105" blast_radius="medium" current_hash="144b3a33ade8" review_status="verified">
+<file_context path="src/components/editor/panels/LanguageSelectorInline.tsx" language="tsx" loc="105" blast_radius="medium" current_hash="82b0d8e95162" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

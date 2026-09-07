@@ -21,6 +21,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
 
 type FieldType = "text" | "email" | "phone" | "textarea" | "select" | "date" | "checkbox" | "file";
 
@@ -66,9 +67,9 @@ function SortableField({ field, index, onUpdate, onRemove, onAddOption, onUpdate
     <Card ref={setNodeRef} style={style} className="p-3 space-y-3">
       <div className="flex items-center gap-2">
         <div {...attributes} {...listeners} className="cursor-grab active:cursor-grabbing touch-none">
-          <GripVertical className="h-4 w-4 text-muted-foreground" />
+          <GripVertical className="h-4 w-4 text-chrome-ink-3" />
         </div>
-        <span className="text-xs text-muted-foreground truncate">
+        <span className="text-xs text-chrome-ink-3 truncate">
           {field.label !== "" ? field.label : `Field ${String(index + 1)}`}
         </span>
         <div className="flex-1" />
@@ -83,23 +84,21 @@ function SortableField({ field, index, onUpdate, onRemove, onAddOption, onUpdate
           variant="ghost"
           size="icon"
           onClick={() => { onRemove(index); }}
-          className="text-destructive hover:text-destructive h-8 w-8"
+          className="text-chrome-danger hover:text-chrome-danger h-8 w-8"
         >
           <Trash2 className="h-4 w-4" />
         </Button>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <div className="space-y-1">
-          <Label className="text-xs">Label</Label>
+        <FieldRow label="Label">
           <Input
             value={field.label}
             onChange={(e) => { onUpdate(index, "label", e.target.value); }}
             placeholder="Field label"
           />
-        </div>
-        <div className="space-y-1">
-          <Label className="text-xs">Type</Label>
+        </FieldRow>
+        <FieldRow label="Type">
           <Select value={field.type} onValueChange={(v) => { onUpdate(index, "type", v as FieldType); }}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -113,7 +112,7 @@ function SortableField({ field, index, onUpdate, onRemove, onAddOption, onUpdate
               <SelectItem value="file">File Upload</SelectItem>
             </SelectContent>
           </Select>
-        </div>
+        </FieldRow>
       </div>
 
       {hasOptions && (
@@ -121,7 +120,7 @@ function SortableField({ field, index, onUpdate, onRemove, onAddOption, onUpdate
           <Label className="text-xs">Options</Label>
           {(field.options ?? []).map((option, oi) => (
             <div key={oi} className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground w-4 text-right shrink-0">{oi + 1}</span>
+              <span className="text-xs text-chrome-ink-3 w-4 text-right shrink-0">{oi + 1}</span>
               <Input
                 value={option}
                 onChange={(e) => { onUpdateOption(index, oi, e.target.value); }}
@@ -158,15 +157,13 @@ function SortableField({ field, index, onUpdate, onRemove, onAddOption, onUpdate
       )}
 
       {field.type === "file" && (
-        <div className="space-y-1">
-          <Label className="text-xs">Accepted File Types</Label>
+        <FieldRow label="Accepted File Types" help="Leave empty to accept all types">
           <Input
             value={field.acceptedFileTypes ?? ""}
             onChange={(e) => { onUpdate(index, "acceptedFileTypes", e.target.value); }}
             placeholder=".pdf,.doc,.jpg,.png"
           />
-          <p className="text-xs text-muted-foreground">Leave empty to accept all types</p>
-        </div>
+        </FieldRow>
       )}
     </Card>
   );
@@ -257,17 +254,15 @@ export default function FormEditor({ content, onContentChange }: FormEditorProps
 
   return (
     <div className="space-y-4">
-      <div className="space-y-2">
-        <Label>Form Title (optional)</Label>
+      <FieldRow label="Form Title (optional)">
         <Input
           value={formTitle}
           onChange={(e) => { onContentChange({ formTitle: e.target.value }); }}
           placeholder="Contact Us"
         />
-      </div>
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label>Description (optional)</Label>
+      <FieldRow label="Description (optional)">
         <Textarea
           value={formDescription}
           onChange={(e) => { onContentChange({ formDescription: e.target.value }); }}
@@ -275,7 +270,7 @@ export default function FormEditor({ content, onContentChange }: FormEditorProps
           rows={2}
           onKeyDown={(e) => { e.stopPropagation(); }}
         />
-      </div>
+      </FieldRow>
 
       <div className="space-y-2">
         <Label>Form Fields</Label>
@@ -304,17 +299,15 @@ export default function FormEditor({ content, onContentChange }: FormEditorProps
         </Button>
       </div>
 
-      <div className="space-y-2">
-        <Label>Submit Button Label</Label>
+      <FieldRow label="Submit Button Label">
         <Input
           value={submitLabel}
           onChange={(e) => { onContentChange({ submitLabel: e.target.value }); }}
           placeholder="Submit"
         />
-      </div>
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label>Success Message</Label>
+      <FieldRow label="Success Message">
         <Textarea
           value={successMessage}
           onChange={(e) => { onContentChange({ successMessage: e.target.value }); }}
@@ -322,12 +315,12 @@ export default function FormEditor({ content, onContentChange }: FormEditorProps
           rows={2}
           onKeyDown={(e) => { e.stopPropagation(); }}
         />
-      </div>
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label>
-          Notification Email <span className="text-destructive">*</span>
-        </Label>
+      <FieldRow
+        label="Notification Email *"
+        error={notificationEmail === "" ? "Required for form submissions to work" : undefined}
+      >
         <Input
           type="email"
           value={notificationEmail}
@@ -335,29 +328,25 @@ export default function FormEditor({ content, onContentChange }: FormEditorProps
           placeholder="notify@example.com"
           className={notificationEmail === "" ? "border-destructive/50" : ""}
         />
-        {notificationEmail === "" && (
-          <p className="text-xs text-destructive">Required for form submissions to work</p>
-        )}
-      </div>
+      </FieldRow>
 
       {notificationEmail !== "" && (
-        <div className="space-y-2">
-          <Label>Email Subject (optional)</Label>
+        <FieldRow label="Email Subject (optional)">
           <Input
             value={emailSubject}
             onChange={(e) => { onContentChange({ emailSubject: e.target.value }); }}
             placeholder="New Form Submission"
           />
-        </div>
+        </FieldRow>
       )}
 
-      <div className="space-y-4 pt-4 border-t">
+      <div className="space-y-4 pt-4 border-t border-chrome-line">
         <Label className="text-base font-semibold">Spam Protection</Label>
 
         <div className="flex items-center justify-between">
           <div>
             <Label className="text-sm">Honeypot Field</Label>
-            <p className="text-xs text-muted-foreground">Hidden field that catches bots</p>
+            <p className="text-xs text-chrome-ink-3">Hidden field that catches bots</p>
           </div>
           <Switch
             checked={spamProtection.enableHoneypot !== false}
@@ -368,7 +357,7 @@ export default function FormEditor({ content, onContentChange }: FormEditorProps
         <div className="flex items-center justify-between">
           <div>
             <Label className="text-sm">Time-based Check</Label>
-            <p className="text-xs text-muted-foreground">Reject submissions that are too fast</p>
+            <p className="text-xs text-chrome-ink-3">Reject submissions that are too fast</p>
           </div>
           <Switch
             checked={spamProtection.enableTimeCheck !== false}
@@ -377,8 +366,7 @@ export default function FormEditor({ content, onContentChange }: FormEditorProps
         </div>
 
         {spamProtection.enableTimeCheck !== false && (
-          <div className="space-y-2">
-            <Label className="text-sm">Minimum Time (seconds)</Label>
+          <FieldRow label="Minimum Time (seconds)">
             <Input
               type="number"
               min={1}
@@ -386,11 +374,10 @@ export default function FormEditor({ content, onContentChange }: FormEditorProps
               value={spamProtection.minimumTime ?? 3}
               onChange={(e) => { setSpam({ minimumTime: parseInt(e.target.value) || 3 }); }}
             />
-          </div>
+          </FieldRow>
         )}
 
-        <div className="space-y-2">
-          <Label className="text-sm">Max Submissions per Hour</Label>
+        <FieldRow label="Max Submissions per Hour" help="Limit submissions per visitor per hour">
           <Input
             type="number"
             min={1}
@@ -398,8 +385,7 @@ export default function FormEditor({ content, onContentChange }: FormEditorProps
             value={spamProtection.maxSubmissionsPerHour ?? 5}
             onChange={(e) => { setSpam({ maxSubmissionsPerHour: parseInt(e.target.value) || 5 }); }}
           />
-          <p className="text-xs text-muted-foreground">Limit submissions per visitor per hour</p>
-        </div>
+        </FieldRow>
       </div>
     </div>
   );

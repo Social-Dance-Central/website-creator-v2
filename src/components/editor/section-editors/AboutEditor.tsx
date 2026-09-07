@@ -1,4 +1,4 @@
-import { Label } from "@/components/ui/label";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
 
 interface AboutEditorProps {
@@ -11,13 +11,12 @@ export default function AboutEditor({ content, onContentChange }: AboutEditorPro
   const text = typeof content.text === "string" ? content.text : "";
 
   return (
-    <div className="space-y-2">
-      <Label>About Content</Label>
+    <FieldRow label="About Content">
       <RichTextEditor
         content={text}
         onChange={(html) => { onContentChange({ text: html }); }}
         placeholder="Tell your story..."
       />
-    </div>
+    </FieldRow>
   );
 }

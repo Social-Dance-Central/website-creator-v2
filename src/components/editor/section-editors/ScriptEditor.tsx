@@ -2,6 +2,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { AlertTriangle, AlignLeft, AlignCenter, AlignRight, AlignJustify } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -26,30 +27,27 @@ export default function ScriptEditor({ content, onContentChange }: ScriptEditorP
 
   return (
     <div className="space-y-4">
-      <Alert variant="destructive" className="bg-destructive/10 border-destructive/30">
+      <Alert variant="destructive" className="bg-chrome-danger/10 border-chrome-danger/30">
         <AlertTriangle className="h-4 w-4" />
         <AlertDescription className="text-sm">
           Only add scripts from trusted sources. Malicious scripts can compromise your site.
         </AlertDescription>
       </Alert>
 
-      <div className="space-y-2">
-        <Label htmlFor="script-content">Script Code</Label>
+      <FieldRow
+        label="Script Code"
+        help="Paste tracking codes, chat widgets, or other third-party scripts here."
+      >
         <Textarea
-          id="script-content"
           value={scriptContent}
           onChange={(e) => { onContentChange({ scriptContent: e.target.value }); }}
           placeholder="<script>...</script>"
           className="min-h-[200px] font-mono text-sm"
           onKeyDown={(e) => { e.stopPropagation(); }}
         />
-        <p className="text-xs text-muted-foreground">
-          Paste tracking codes, chat widgets, or other third-party scripts here.
-        </p>
-      </div>
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label>Content Alignment</Label>
+      <FieldRow label="Content Alignment">
         <RadioGroup
           value={alignment}
           onValueChange={(v) => { onContentChange({ scriptAlignment: v }); }}
@@ -64,7 +62,7 @@ export default function ScriptEditor({ content, onContentChange }: ScriptEditorP
             </div>
           ))}
         </RadioGroup>
-      </div>
+      </FieldRow>
     </div>
   );
 }

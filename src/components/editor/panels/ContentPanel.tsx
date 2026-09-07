@@ -12,6 +12,8 @@
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { DatePair } from "@/components/editor/shared/DatePair";
 import {
   Select,
   SelectContent,
@@ -119,8 +121,7 @@ export function HeroMainFields({ page, storeApi }: HeroFieldsProps) {
 
   return (
     <>
-      <div className="space-y-2">
-        <Label htmlFor="title">Title</Label>
+      <FieldRow label="Title" htmlFor="title" help="**bold**, *italic*, [link](url)">
         <div className="flex items-center gap-2">
           <Input
             id="title"
@@ -138,10 +139,7 @@ export function HeroMainFields({ page, storeApi }: HeroFieldsProps) {
             size="md"
           />
         </div>
-        <p className="text-xs text-chrome-ink-3">
-          **bold**, *italic*, [link](url)
-        </p>
-      </div>
+      </FieldRow>
 
       <div className="space-y-2">
         <div className="flex items-center justify-between">
@@ -164,8 +162,7 @@ export function HeroMainFields({ page, storeApi }: HeroFieldsProps) {
         />
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="location_text">Location</Label>
+      <FieldRow label="Location" htmlFor="location_text">
         <div className="flex items-center gap-2">
           <Input
             id="location_text"
@@ -183,52 +180,39 @@ export function HeroMainFields({ page, storeApi }: HeroFieldsProps) {
             size="md"
           />
         </div>
-      </div>
+      </FieldRow>
 
-      <div className="grid grid-cols-2 gap-3">
-        <div className="space-y-2">
-          <Label htmlFor="start_date">Start Date</Label>
-          <Input
-            id="start_date"
-            type="date"
-            value={page.start_date?.split("T")[0] ?? ""}
-            onChange={(e) => {
-              up({ start_date: e.target.value ? new Date(e.target.value).toISOString() : undefined });
-            }}
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="end_date">End Date</Label>
-          <Input
-            id="end_date"
-            type="date"
-            value={page.end_date?.split("T")[0] ?? ""}
-            onChange={(e) => {
-              up({ end_date: e.target.value ? new Date(e.target.value).toISOString() : undefined });
-            }}
-          />
-        </div>
-      </div>
+      <FieldRow label="Event dates">
+        <DatePair
+          start={{
+            value: page.start_date?.split("T")[0] ?? "",
+            onChange: (v) => { up({ start_date: v ? new Date(v).toISOString() : undefined }); },
+          }}
+          end={{
+            value: page.end_date?.split("T")[0] ?? "",
+            onChange: (v) => { up({ end_date: v ? new Date(v).toISOString() : undefined }); },
+          }}
+        />
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label htmlFor="hero_image_alt">Hero Image Alt Text</Label>
+      <FieldRow
+        label="Hero Image Alt Text"
+        htmlFor="hero_image_alt"
+        help="Used by search engines and screen readers"
+      >
         <Input
           id="hero_image_alt"
           value={page.hero_image_alt ?? ""}
           onChange={(e) => { up({ hero_image_alt: e.target.value }); }}
           placeholder="Describe the hero image for SEO and accessibility"
         />
-        <p className="text-xs text-chrome-ink-3">
-          Helps search engines understand your image • Improves accessibility
-        </p>
-      </div>
+      </FieldRow>
 
       <PanelEyebrow>Display</PanelEyebrow>
       <DisplayChips page={page} up={up} />
 
       {(page.show_hero_scroll_indicator ?? true) && (
-        <div className="space-y-2">
-          <Label htmlFor="hero_scroll_icon">Scroll Arrow Icon</Label>
+        <FieldRow label="Scroll Arrow Icon" htmlFor="hero_scroll_icon">
           <Select
             items={HERO_SCROLL_ICONS}
             value={page.hero_scroll_icon ?? "chevron"}
@@ -243,7 +227,7 @@ export function HeroMainFields({ page, storeApi }: HeroFieldsProps) {
               ))}
             </SelectContent>
           </Select>
-        </div>
+        </FieldRow>
       )}
     </>
   );
@@ -256,8 +240,7 @@ export function HeroLayoutFields({ page, storeApi }: HeroFieldsProps) {
 
   return (
     <div className="grid grid-cols-2 gap-3">
-      <div className="space-y-2">
-        <Label htmlFor="hero_layout">Layout Style</Label>
+      <FieldRow label="Layout Style" htmlFor="hero_layout">
         <Select
           items={HERO_LAYOUT_OPTIONS}
           value={heroLayout}
@@ -272,10 +255,9 @@ export function HeroLayoutFields({ page, storeApi }: HeroFieldsProps) {
             ))}
           </SelectContent>
         </Select>
-      </div>
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label htmlFor="hero_height">Hero Height</Label>
+      <FieldRow label="Hero Height" htmlFor="hero_height">
         <Select
           items={HERO_HEIGHT_OPTIONS}
           value={page.hero_height ?? "full"}
@@ -290,7 +272,7 @@ export function HeroLayoutFields({ page, storeApi }: HeroFieldsProps) {
             ))}
           </SelectContent>
         </Select>
-      </div>
+      </FieldRow>
     </div>
   );
 }
@@ -302,8 +284,7 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
 
   return (
     <>
-      <div className="space-y-2">
-        <Label htmlFor="hero_background_type">Background Type</Label>
+      <FieldRow label="Background Type" htmlFor="hero_background_type">
         <Select
           items={HERO_BG_TYPE_OPTIONS}
           value={page.hero_background_type ?? "image"}
@@ -318,7 +299,7 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
             ))}
           </SelectContent>
         </Select>
-      </div>
+      </FieldRow>
 
       {bgType === "video" ? (
         <VideoUpload
@@ -402,8 +383,7 @@ export function HeroEffectsFields({ page, storeApi }: HeroFieldsProps) {
       </div>
 
       {(page.hero_shadow_enabled ?? true) && (
-        <div className="space-y-2">
-          <Label htmlFor="hero_shadow_intensity">Shadow Intensity</Label>
+        <FieldRow label="Shadow Intensity" htmlFor="hero_shadow_intensity">
           <Select
             items={HERO_SHADOW_OPTIONS}
             value={page.hero_shadow_intensity ?? "normal"}
@@ -418,7 +398,7 @@ export function HeroEffectsFields({ page, storeApi }: HeroFieldsProps) {
               ))}
             </SelectContent>
           </Select>
-        </div>
+        </FieldRow>
       )}
     </>
   );

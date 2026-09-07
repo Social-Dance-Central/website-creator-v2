@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/SectionBackgroundEditor.tsx",
   "purpose": "Render a card-wrapped editor panel for section background type, color, gradient, image, video, overlay, and visual divider settings.",
   "confidence": "verified",
-  "reviewed_hash": "90e28e462756",
+  "reviewed_hash": "3eee1b9ea3e1",
   "symbols": {
     "SectionBackgroundEditor": {
       "purpose": "Controlled editor panel that dispatches background/divider field updates via a single onChange callback.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/SectionBackgroundEditor.tsx" language="tsx" loc="261" blast_radius="medium" current_hash="90e28e462756" review_status="verified">
+<file_context path="src/components/editor/shared/SectionBackgroundEditor.tsx" language="tsx" loc="261" blast_radius="medium" current_hash="3eee1b9ea3e1" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -32,7 +32,7 @@ Purely controlled — no local state. The five background types are: default (tr
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SectionBackgroundEditor (line 63, exported) — Controlled editor panel that dispatches background/divider field updates via a single onChange callback. [verified]
+- [fn] SectionBackgroundEditor (line 64, exported) — Controlled editor panel that dispatches background/divider field updates via a single onChange callback. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -40,6 +40,7 @@ Purely controlled — no local state. The five background types are: default (tr
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
 - -> src/components/editor/shared/DividerSelector.tsx::DividerSelector (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
 - -> src/components/editor/shared/VideoUpload.tsx::VideoUpload (calls, medium)
 - -> src/components/ui/label.tsx::Label (calls, medium)
@@ -50,6 +51,7 @@ Purely controlled — no local state. The five background types are: default (tr
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/components/editor/shared/ColorField.tsx (imports, medium)
 - -> src/components/editor/shared/DividerSelector.tsx (imports, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
 - -> src/components/editor/shared/VideoUpload.tsx (imports, medium)
 - -> src/components/ui/card.tsx (imports, medium)

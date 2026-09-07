@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ColorField.tsx",
   "purpose": "Render a native color swatch + hex text box pair that sanitizes values through sanitizeHex so the swatch never shows black for invalid/partial inputs.",
   "confidence": "verified",
-  "reviewed_hash": "205c3aaa90a1",
+  "reviewed_hash": "36cb0d904efe",
   "symbols": {
     "ColorField": {
       "purpose": "Shared color picker component: swatch always receives a valid 6-digit hex via sanitizeHex; text box is buffered locally and committed only on blur or Enter; supports allowUnset to commit empty string for 'auto' semantics.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ColorField.tsx" language="tsx" loc="143" blast_radius="high" current_hash="205c3aaa90a1" review_status="verified">
+<file_context path="src/components/editor/shared/ColorField.tsx" language="tsx" loc="153" blast_radius="high" current_hash="36cb0d904efe" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,7 +31,7 @@ Render a native color swatch + hex text box pair that sanitizes values through s
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ColorField (line 42, exported) — Shared color picker component: swatch always receives a valid 6-digit hex via sanitizeHex; text box is buffered locally and committed only on blur or Enter; supports allowUnset to commit empty string for 'auto' semantics. [verified]
+- [fn] ColorField (line 43, exported) — Shared color picker component: swatch always receives a valid 6-digit hex via sanitizeHex; text box is buffered locally and committed only on blur or Enter; supports allowUnset to commit empty string for 'auto' semantics. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -40,9 +40,11 @@ Render a native color swatch + hex text box pair that sanitizes values through s
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/label.tsx::Label (calls, medium)
 - -> src/lib/colors.ts::sanitizeHex (calls, medium)
+- -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
+- -> src/lib/utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

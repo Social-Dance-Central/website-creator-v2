@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { Plus, Trash2 } from "lucide-react";
 
 interface CustomDetail {
@@ -52,7 +53,7 @@ function StringList({
             variant="ghost"
             size="icon"
             onClick={() => { onChange(items.filter((_, i) => i !== index)); }}
-            className="text-destructive hover:text-destructive"
+            className="text-chrome-danger hover:text-chrome-danger"
           >
             <Trash2 className="h-4 w-4" />
           </Button>
@@ -95,15 +96,13 @@ export default function DetailsEditor({ content, onContentChange }: DetailsEdito
         onChange={(items) => { onContentChange({ djs: items }); }}
       />
 
-      <div className="space-y-2">
-        <Label htmlFor="dress-code">Dress Code</Label>
+      <FieldRow label="Dress Code">
         <Input
-          id="dress-code"
           value={dressCode}
           onChange={(e) => { onContentChange({ dressCode: e.target.value }); }}
           placeholder="e.g., Smart casual"
         />
-      </div>
+      </FieldRow>
 
       <div className="space-y-3">
         <div className="flex items-center justify-between">
@@ -133,7 +132,7 @@ export default function DetailsEditor({ content, onContentChange }: DetailsEdito
                 variant="ghost"
                 size="icon"
                 onClick={() => { onContentChange({ customDetails: customDetails.filter((_, i) => i !== index) }); }}
-                className="text-destructive hover:text-destructive"
+                className="text-chrome-danger hover:text-chrome-danger"
               >
                 <Trash2 className="h-4 w-4" />
               </Button>

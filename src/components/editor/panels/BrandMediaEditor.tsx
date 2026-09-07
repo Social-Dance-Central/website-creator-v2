@@ -7,7 +7,7 @@
 
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -31,18 +31,18 @@ export function BrandMediaEditor({ page, storeApi }: BrandMediaEditorProps) {
         pageId={page.id}
       />
 
-      <div className="space-y-2">
-        <Label htmlFor="brand_logo_alt">Logo Alt Text</Label>
+      <FieldRow
+        label="Logo Alt Text"
+        htmlFor="brand_logo_alt"
+        help="Describes your logo for screen readers and SEO"
+      >
         <Input
           id="brand_logo_alt"
           value={page.logo_alt ?? ""}
           onChange={(e) => { up({ logo_alt: e.target.value }); }}
           placeholder={page.title || "Company logo"}
         />
-        <p className="text-xs text-muted-foreground">
-          Describes your logo for screen readers and SEO
-        </p>
-      </div>
+      </FieldRow>
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Plus, Trash2, Grid, List, AlignLeft, AlignCenter, AlignRight } from "lucide-react";
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { AVAILABLE_ICONS, getIconComponent } from "./iconUtils";
 
 interface Highlight {
@@ -47,8 +48,7 @@ export default function HighlightsEditor({ content, onContentChange }: Highlight
 
   return (
     <div className="space-y-4">
-      <div className="space-y-2">
-        <Label>Display Style</Label>
+      <FieldRow label="Display Style">
         <ToggleGroup
           value={[displayMode]}
           onValueChange={(v) => { onContentChange({ highlightsDisplayMode: v[0] ?? displayMode }); }}
@@ -57,10 +57,9 @@ export default function HighlightsEditor({ content, onContentChange }: Highlight
           <ToggleGroupItem value="grid" className="gap-2"><Grid className="h-4 w-4" />Grid</ToggleGroupItem>
           <ToggleGroupItem value="lines" className="gap-2"><List className="h-4 w-4" />Lines</ToggleGroupItem>
         </ToggleGroup>
-      </div>
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label>Alignment</Label>
+      <FieldRow label="Alignment">
         <ToggleGroup
           value={[alignment]}
           onValueChange={(v) => { onContentChange({ highlightsAlignment: v[0] ?? alignment }); }}
@@ -70,7 +69,7 @@ export default function HighlightsEditor({ content, onContentChange }: Highlight
           <ToggleGroupItem value="center"><AlignCenter className="h-4 w-4" /></ToggleGroupItem>
           <ToggleGroupItem value="right"><AlignRight className="h-4 w-4" /></ToggleGroupItem>
         </ToggleGroup>
-      </div>
+      </FieldRow>
 
       <div className="flex items-center justify-between">
         <Label>Highlights</Label>
@@ -80,13 +79,13 @@ export default function HighlightsEditor({ content, onContentChange }: Highlight
       </div>
 
       {highlights.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No highlights yet. Click "Add Highlight" to create one.</p>
+        <p className="text-sm text-chrome-ink-3">No highlights yet. Click "Add Highlight" to create one.</p>
       ) : (
         <div className="space-y-3">
           {highlights.map((highlight, index) => {
             const IconComponent = getIconComponent(highlight.icon ?? "sparkles");
             return (
-              <div key={index} className="space-y-2 p-2 border rounded-lg">
+              <div key={index} className="space-y-2 p-2 border border-chrome-line rounded-lg">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Popover open={editingIconIndex === index} onOpenChange={(open) => { setEditingIconIndex(open ? index : null); }}>
@@ -114,9 +113,9 @@ export default function HighlightsEditor({ content, onContentChange }: Highlight
                         </ScrollArea>
                       </PopoverContent>
                     </Popover>
-                    <Label className="text-xs text-muted-foreground">Highlight {index + 1}</Label>
+                    <Label className="text-xs text-chrome-ink-3">Highlight {index + 1}</Label>
                   </div>
-                  <Button variant="ghost" size="icon" onClick={() => { removeHighlight(index); }} className="text-destructive h-6 w-6">
+                  <Button variant="ghost" size="icon" onClick={() => { removeHighlight(index); }} className="text-chrome-danger hover:bg-chrome-danger-bg h-6 w-6">
                     <Trash2 className="h-3 w-3" />
                   </Button>
                 </div>

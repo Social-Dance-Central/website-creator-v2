@@ -16,7 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { LanguageSwitcher } from "@/components/public/navigation/LanguageSwitcher";
-import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { cn } from "@/lib/utils";
 import type { Page } from "@/types";
 
@@ -92,8 +92,10 @@ export function LanguageSwitcherAppearance({ page, updatePage }: LanguageSwitche
   return (
     <>
       {/* Position — 5-column grid including Hero */}
-      <div>
-        <PanelFieldLabel>Position</PanelFieldLabel>
+      <FieldRow
+        label="Position"
+        help={POSITION_OPTIONS.find((o) => o.value === currentPosition)?.description}
+      >
         <div className="grid grid-cols-5 gap-1">
           {POSITION_OPTIONS.map((opt) => {
             const on = currentPosition === opt.value;
@@ -116,20 +118,16 @@ export function LanguageSwitcherAppearance({ page, updatePage }: LanguageSwitche
             );
           })}
         </div>
-        <p className="mt-1 text-[11px] text-chrome-ink-3">
-          {POSITION_OPTIONS.find((o) => o.value === currentPosition)?.description}
-        </p>
-      </div>
+      </FieldRow>
 
       {/* Style — hidden when position is hidden */}
       {currentPosition !== "hidden" && (
-        <div>
-          <PanelFieldLabel>Display Style</PanelFieldLabel>
+        <FieldRow label="Display Style" htmlFor="switcher-style">
           <Select
             value={currentStyle}
             onValueChange={(v) => { updatePage({ language_switcher_style: v ?? undefined }); }}
           >
-            <SelectTrigger className="h-9">
+            <SelectTrigger id="switcher-style">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -143,13 +141,12 @@ export function LanguageSwitcherAppearance({ page, updatePage }: LanguageSwitche
               ))}
             </SelectContent>
           </Select>
-        </div>
+        </FieldRow>
       )}
 
       {/* Live Preview — the switcher inherits the page's nav/page colors. */}
       {currentPosition !== "hidden" && (
-        <div>
-          <PanelFieldLabel>Preview</PanelFieldLabel>
+        <FieldRow label="Preview">
           <div
             className="flex items-center justify-center rounded-chrome-sm border border-chrome-line p-4"
             style={{
@@ -166,7 +163,7 @@ export function LanguageSwitcherAppearance({ page, updatePage }: LanguageSwitche
               displayStyle={currentStyle}
             />
           </div>
-        </div>
+        </FieldRow>
       )}
     </>
   );

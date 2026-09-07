@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/AdvancedPanel.tsx",
   "purpose": "Render the admin-only Advanced settings accordion with v1 full-page import, page ownership transfer, GitHub repo link, cookie consent toggle, media migration, and color-maintenance controls.",
   "confidence": "verified",
-  "reviewed_hash": "71d46e0cfef4",
+  "reviewed_hash": "f43179555394",
   "symbols": {
     "AdvancedPanel": {
       "purpose": "Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" loc="733" blast_radius="medium" current_hash="71d46e0cfef4" review_status="verified">
+<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" loc="713" blast_radius="medium" current_hash="f43179555394" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -43,16 +43,17 @@ Render the admin-only Advanced settings accordion with v1 full-page import, page
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] applyThemeColorToHtml (line 46) — Wrap uncolored text nodes in a HTML fragment with a theme-color span, preserving existing colors [verified]
-- [fn] recolorArrayField (line 79) — Apply applyThemeColorToHtml to a named string field across an array of content objects [verified]
-- [fn] applyThemeColorToSections (line 98) — Apply theme color to all uncolored rich-text fields across all page sections [verified]
-- [fn] AdvancedPanel (line 118, exported) — Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance [verified]
+- [fn] applyThemeColorToHtml (line 48) — Wrap uncolored text nodes in a HTML fragment with a theme-color span, preserving existing colors [verified]
+- [fn] recolorArrayField (line 81) — Apply applyThemeColorToHtml to a named string field across an array of content objects [verified]
+- [fn] applyThemeColorToSections (line 100) — Apply theme color to all uncolored rich-text fields across all page sections [verified]
+- [fn] AdvancedPanel (line 120, exported) — Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/panels/MediaMigrationSection.tsx::MediaMigrationSection (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialog (calls, medium)
@@ -68,6 +69,7 @@ Render the admin-only Advanced settings accordion with v1 full-page import, page
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/label.tsx::Label (calls, medium)
 - -> src/components/ui/switch.tsx::Switch (calls, medium)
+- -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
 - -> src/lib/colors.ts::hslToHex (calls, medium)
 - -> src/lib/editor/panel-summaries.ts::consentDependentSummary (calls, medium)
@@ -80,6 +82,7 @@ Render the admin-only Advanced settings accordion with v1 full-page import, page
 - -> src/lib/supabase/queries.ts::transferPageOwnership (calls, medium)
 - -> src/store/editor-store.ts (calls, medium)
 - -> src/components/editor/panels/MediaMigrationSection.tsx (imports, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/PanelList.tsx (imports, medium)
 - -> src/components/ui/alert-dialog.tsx (imports, medium)
@@ -87,12 +90,9 @@ Render the admin-only Advanced settings accordion with v1 full-page import, page
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/switch.tsx (imports, medium)
+- -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/hooks/public/use-effective-colors.ts (imports, medium)
-- -> src/lib/colors.ts (imports, medium)
-- -> src/lib/editor/panel-summaries.ts (imports, medium)
-- -> src/lib/full-page-transfer.ts (imports, medium)
-- -> src/lib/supabase/client.ts (imports, medium)
-- …and 3 more — query the graph parts for the full list
+- …and 7 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
