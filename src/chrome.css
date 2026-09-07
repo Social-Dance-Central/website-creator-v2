@@ -27,23 +27,23 @@
    * only (4 placements), blue (--chrome-accent) is action, and there is deliberately
    * no `select` colour. */
   [data-editor] {
-    --chrome-bg: #F3F0FA;
+    --chrome-bg: #EDF1FB;
     --chrome-surface: #FFFFFF;
-    --chrome-surface-2: #FBF9FE;
-    --chrome-surface-3: #F3F0FA;
-    --chrome-line: #E6E1F2;
-    --chrome-line-strong: #C9C1DE;
-    --chrome-line-soft: #EFECF7;
-    --chrome-ink: #16121F;
-    --chrome-ink-2: #4A4360;
-    --chrome-ink-3: #6B6280;
+    --chrome-surface-2: #F6F9FE;
+    --chrome-surface-3: #EDF2FB;
+    --chrome-line: #DEE7F4;
+    --chrome-line-strong: #BFCBE1;
+    --chrome-line-soft: #E9EFF9;
+    --chrome-ink: #121724;
+    --chrome-ink-2: #414A60;
+    --chrome-ink-3: #616B82;
     --chrome-accent: #1B5CF3;
     --chrome-accent-hover: #1748CB;
     --chrome-accent-bg: #E7EDFE;
     --chrome-accent-ink: #1748CB;
-    --chrome-secondary: #F3F0FA;
-    --chrome-secondary-ink: #16121F;
-    --chrome-secondary-hover: #EAE5F5;
+    --chrome-secondary: #EDF2FB;
+    --chrome-secondary-ink: #121724;
+    --chrome-secondary-hover: #E3EAF7;
     --chrome-confirm: #0B6F6A;
     --chrome-confirm-bg: #DFF5F4;
     --chrome-warn: #B87503;
@@ -74,23 +74,23 @@
    * instead. The gradient marks + radii inherit from the light block (theme-agnostic). */
   [data-editor].dark,
   .dark [data-editor] {
-    --chrome-bg: #120E1C;
-    --chrome-surface: #1A1526;
-    --chrome-surface-2: #221C31;
-    --chrome-surface-3: #221C31;
-    --chrome-line: #332A46;
-    --chrome-line-strong: #453A5E;
-    --chrome-line-soft: #231C33;
-    --chrome-ink: #F1EDF8;
-    --chrome-ink-2: #B7AECB;
-    --chrome-ink-3: #948BAB;
+    --chrome-bg: #0C1120;
+    --chrome-surface: #141B2B;
+    --chrome-surface-2: #1B2436;
+    --chrome-surface-3: #1B2436;
+    --chrome-line: #2A3348;
+    --chrome-line-strong: #3A4663;
+    --chrome-line-soft: #1B2436;
+    --chrome-ink: #EDF1FA;
+    --chrome-ink-2: #AEB7CD;
+    --chrome-ink-3: #8B94AD;
     --chrome-accent: #6E93FF;
     --chrome-accent-hover: #8CA9FF;
     --chrome-accent-bg: color-mix(in srgb, #6E93FF 20%, transparent);
     --chrome-accent-ink: #9DB6FF;
-    --chrome-secondary: #221C31;
-    --chrome-secondary-ink: #F1EDF8;
-    --chrome-secondary-hover: #2A2340;
+    --chrome-secondary: #1B2436;
+    --chrome-secondary-ink: #EDF1FA;
+    --chrome-secondary-hover: #24304A;
     --chrome-confirm: #3CDDD5;
     --chrome-confirm-bg: color-mix(in srgb, #3CDDD5 18%, transparent);
     --chrome-warn: #E3A008;

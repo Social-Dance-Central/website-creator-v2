@@ -268,7 +268,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BackupIndicator.tsx — 68 LOC — BackupIndicator
 - BackupRecoveryDialog.tsx — 122 LOC — BackupRecoveryDialog
 - EditorLayout.tsx — 456 LOC — EditorLayout
-- EditorSidebar.tsx — 370 LOC — EditorSidebar
+- EditorSidebar.tsx — 377 LOC — EditorSidebar
 - EditorStatusBar.tsx — 66 LOC — EditorStatusBar
 - EditorToolbar.tsx — 321 LOC — EditorToolbar
 - LivePreview.tsx — 271 LOC — LivePreview

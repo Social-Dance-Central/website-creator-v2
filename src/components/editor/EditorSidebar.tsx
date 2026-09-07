@@ -199,15 +199,22 @@ export function EditorSidebar({
         onValueChange={setActiveTab}
         className="flex-1 flex flex-col min-h-0"
       >
-        {/* Tab list — horizontally scrollable for narrow sidebars */}
-        <div className="shrink-0 border-b">
+        {/* Tab list — horizontally scrollable for narrow sidebars. The bottom
+            bar is the brand gradient (a full-width mark under the whole strip);
+            the active tab is a solid-accent underline on top of it. */}
+        <div className="shrink-0 relative">
+          {/* eslint-disable-next-line no-restricted-syntax -- chrome-only gradient bar, scoped to [data-editor] */}
+          <span
+            aria-hidden
+            className="chrome-mark pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[2px]"
+          />
           <div className="w-full overflow-x-auto overflow-y-hidden pretty-scrollbar">
             <TabsList variant="line" className="w-max min-w-full justify-start p-0">
               {TABS.map((tab) => (
                 <TabsTrigger
                   key={tab.value}
                   value={tab.value}
-                  className="px-3 py-3 text-xs sm:text-sm font-medium data-active:text-chrome-accent after:bg-[image:var(--chrome-mark)]"
+                  className="px-3 py-3 text-xs sm:text-sm font-medium data-active:text-chrome-accent after:bg-chrome-accent after:z-20 relative"
                 >
                   {tab.label}
                 </TabsTrigger>
@@ -221,7 +228,7 @@ export function EditorSidebar({
                   />
                   <TabsTrigger
                     value="advanced"
-                    className="flex items-center gap-1.5 px-3 py-3 text-xs sm:text-sm font-medium data-active:text-chrome-accent after:bg-[image:var(--chrome-mark)]"
+                    className="flex items-center gap-1.5 px-3 py-3 text-xs sm:text-sm font-medium data-active:text-chrome-accent after:bg-chrome-accent after:z-20 relative"
                   >
                     Advanced
                     <span
