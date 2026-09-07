@@ -38,17 +38,21 @@ const ROLE_LABEL: Record<Role, string> = {
 };
 
 // Each tone is a tinted fill + matching ink; the dot uses the -dot token. Values
-// come straight from the ramp in chrome.css (consumed via var(), not @theme
-// utilities, so they're export-safe without a --color- alias).
+// come from the ramp in chrome.css (consumed via var(), not @theme utilities, so
+// they're export-safe without a --color- alias). Each var() carries the LIGHT
+// literal as a fallback so the badge stays coloured when it renders in a portal
+// (DropdownMenu/Popover content mounts on document.body, OUTSIDE [data-editor],
+// where the scoped --chrome-role-* tokens are undefined — that's what left the
+// page-menu "Owner" tag colourless).
 const badge = cva(
   "inline-flex shrink-0 select-none items-center font-bold leading-none",
   {
     variants: {
       role: {
-        owner: "bg-[var(--chrome-role-owner-bg)] text-[var(--chrome-role-owner-ink)]",
-        admin: "bg-[var(--chrome-role-admin-bg)] text-[var(--chrome-role-admin-ink)]",
-        editor: "bg-[var(--chrome-role-editor-bg)] text-[var(--chrome-role-editor-ink)]",
-        viewer: "bg-[var(--chrome-role-viewer-bg)] text-[var(--chrome-role-viewer-ink)]",
+        owner: "bg-[var(--chrome-role-owner-bg,#FBEEFD)] text-[var(--chrome-role-owner-ink,#8A2E96)]",
+        admin: "bg-[var(--chrome-role-admin-bg,#F1ECFE)] text-[var(--chrome-role-admin-ink,#5B2BC4)]",
+        editor: "bg-[var(--chrome-role-editor-bg,#E7EDFE)] text-[var(--chrome-role-editor-ink,#1748CB)]",
+        viewer: "bg-[var(--chrome-role-viewer-bg,#F0EEF5)] text-[var(--chrome-role-viewer-ink,#4A4360)]",
       },
       size: {
         md: "h-[22px] gap-1.5 rounded-[6px] pl-2 pr-[9px] text-[11px]",
@@ -60,10 +64,10 @@ const badge = cva(
 );
 
 const dotTone: Record<Role, string> = {
-  owner: "bg-[var(--chrome-role-owner-dot)]",
-  admin: "bg-[var(--chrome-role-admin-dot)]",
-  editor: "bg-[var(--chrome-role-editor-dot)]",
-  viewer: "bg-[var(--chrome-role-viewer-dot)]",
+  owner: "bg-[var(--chrome-role-owner-dot,#C845D6)]",
+  admin: "bg-[var(--chrome-role-admin-dot,#8B5CF6)]",
+  editor: "bg-[var(--chrome-role-editor-dot,#1B5CF3)]",
+  viewer: "bg-[var(--chrome-role-viewer-dot,#8A8496)]",
 };
 
 export function RoleBadge({ role, size = "md", isSelf, className }: RoleBadgeProps) {
