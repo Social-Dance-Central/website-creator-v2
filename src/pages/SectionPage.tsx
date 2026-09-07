@@ -473,10 +473,10 @@ const SectionPage = ({
         />
       )}
 
-      <div className="pt-8">
+      <main className="pt-8">
         {metadataHeader}
         {elements}
-      </div>
+      </main>
 
       {page.show_bottom_cta !== false && page.bottom_cta_all_pages && (page.bottom_cta_label || page.main_cta_label) && (
         <BottomCTA

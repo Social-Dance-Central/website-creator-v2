@@ -454,6 +454,7 @@ export function PublicLanding({
         onPreviewNavigate={onPreviewNavigate}
       />
 
+      <main>
       <HeroSection
         page={page}
         effectiveColors={colors}
@@ -490,6 +491,7 @@ export function PublicLanding({
           onCTAClick={handleBottomCTA}
         />
       )}
+      </main>
 
       {page.show_floating_cta && floatingCtaLabel && (
         <FloatingCTA

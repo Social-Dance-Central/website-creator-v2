@@ -30,6 +30,9 @@ import {
   BLOG_PAGE,
   BLOG_POST_PAGE,
   NOT_FOUND_PAGE,
+  generateServerJs,
+  canonicalHostFromUrl,
+  generateLlmsTxt,
 } from "../scaffold.js";
 
 // ── generatePackageJson ───────────────────────────────────────────────────────
@@ -713,5 +716,144 @@ describe("generateAppTsx", () => {
   it("disables the page transition (0ms) when set to none", () => {
     const tsx = generateAppTsx({ page_transition: "none" }, false);
     expect(tsx).toContain("<PageTransition durationMs={0}>");
+  });
+});
+
+// ── canonicalHostFromUrl ──────────────────────────────────────────────────────
+
+describe("canonicalHostFromUrl", () => {
+  it("extracts the host from an absolute canonical URL", () => {
+    expect(canonicalHostFromUrl("https://www.example.com/")).toBe("www.example.com");
+    expect(canonicalHostFromUrl("https://example.com/path?x=1")).toBe("example.com");
+    expect(canonicalHostFromUrl("http://sub.example.com:8080/")).toBe("sub.example.com:8080");
+  });
+
+  it("returns '' for missing, relative, or unparseable values", () => {
+    expect(canonicalHostFromUrl(undefined)).toBe("");
+    expect(canonicalHostFromUrl(null)).toBe("");
+    expect(canonicalHostFromUrl("")).toBe("");
+    expect(canonicalHostFromUrl("/relative/path")).toBe("");
+    expect(canonicalHostFromUrl("not a url")).toBe("");
+    expect(canonicalHostFromUrl(42)).toBe("");
+  });
+});
+
+// ── generateServerJs (exported site's Express server) ─────────────────────────
+
+describe("generateServerJs", () => {
+  it("keeps the core server contract (health route, form API, SPA fallback, start)", () => {
+    const js = generateServerJs("www.example.com");
+    expect(js).toContain('app.get("/api/health"');
+    expect(js).toContain('app.post("/api/submit-form"');
+    expect(js).toContain("app.listen(PORT");
+    // catch-all + immutable asset cache policy must survive
+    expect(js).toContain('app.get("*"');
+    expect(js).toContain("immutable");
+  });
+
+  it("bakes the canonical host as the default, overridable by CANONICAL_HOST env", () => {
+    const js = generateServerJs("www.example.com");
+    expect(js).toContain('const CANONICAL_HOST = process.env.CANONICAL_HOST || "www.example.com";');
+    expect(js).toContain("res.redirect(301,");
+  });
+
+  it("ships a no-op default when no canonical host is provided", () => {
+    const js = generateServerJs();
+    // still emits the middleware, but the baked default is empty → disabled unless env set
+    expect(js).toContain('const CANONICAL_HOST = process.env.CANONICAL_HOST || "";');
+    expect(js).toContain("res.redirect(301,");
+  });
+
+  it("only redirects safe navigations and never breaks health checks / APIs / Railway hosts", () => {
+    const js = generateServerJs("www.example.com");
+    expect(js).toContain('req.method === "GET" || req.method === "HEAD"');
+    expect(js).toContain('req.path.indexOf("/api/") !== 0');
+    expect(js).toContain('host.indexOf(".railway.app") === -1');
+    // guarded by host mismatch so the canonical host itself is never redirected
+    expect(js).toContain("host !== CANONICAL_HOST");
+  });
+
+  it("escapes the baked host so it cannot break out of the JS string literal", () => {
+    const js = generateServerJs('evil".attack');
+    // JSON.stringify keeps it a single safe string literal
+    expect(js).toContain('process.env.CANONICAL_HOST || "evil\\".attack";');
+  });
+});
+
+// ── generateLlmsTxt ───────────────────────────────────────────────────────────
+
+describe("generateLlmsTxt", () => {
+  it("starts with an H1 (Lighthouse llms.txt requires ≥1 H1) using the SEO/site title", () => {
+    const txt = generateLlmsTxt({ seo_title: "Acme Dance", title: "ignored" }, []);
+    expect(txt.startsWith("# Acme Dance\n")).toBe(true);
+  });
+
+  it("falls back to title, then a default, when seo_title is absent", () => {
+    expect(generateLlmsTxt({ title: "My Site" }, []).startsWith("# My Site")).toBe(true);
+    expect(generateLlmsTxt({}, []).startsWith("# Website")).toBe(true);
+  });
+
+  it("includes a blockquote summary from seo_description/tagline", () => {
+    expect(generateLlmsTxt({ title: "T", seo_description: "Best classes" }, [])).toContain("> Best classes");
+    expect(generateLlmsTxt({ title: "T", tagline: "Dance more" }, [])).toContain("> Dance more");
+  });
+
+  it("lists the home page + indexable child pages with absolute canonical URLs", () => {
+    const txt = generateLlmsTxt(
+      {
+        title: "T",
+        canonical_url: "https://www.example.com/",
+        child_pages: [
+          { slug: "festival", title: "Festival" },
+          { slug: "studio", label: "Studio" },
+        ],
+      },
+      [],
+    );
+    expect(txt).toContain("## Pages");
+    expect(txt).toContain("- [T](https://www.example.com)");
+    expect(txt).toContain("- [Festival](https://www.example.com/festival)");
+    expect(txt).toContain("- [Studio](https://www.example.com/studio)");
+  });
+
+  it("omits noindex child pages (mirrors sitemap filtering)", () => {
+    const txt = generateLlmsTxt(
+      {
+        title: "T",
+        canonical_url: "https://www.example.com",
+        child_pages: [
+          { slug: "public", title: "Public" },
+          { slug: "secret", title: "Secret", noindex: true },
+        ],
+      },
+      [],
+    );
+    expect(txt).toContain("/public");
+    expect(txt).not.toContain("/secret");
+  });
+
+  it("lists published blog posts under a Blog heading, skipping unpublished/slugless", () => {
+    const txt = generateLlmsTxt({ title: "T", canonical_url: "https://www.example.com" }, [
+      { slug: "hello", title: "Hello World", published: true },
+      { slug: "draft", title: "Draft", published: false },
+      { title: "No slug" },
+    ]);
+    expect(txt).toContain("## Blog");
+    expect(txt).toContain("- [Blog](https://www.example.com/blog)");
+    expect(txt).toContain("- [Hello World](https://www.example.com/blog/hello)");
+    expect(txt).not.toContain("Draft");
+    expect(txt).not.toContain("No slug");
+  });
+
+  it("uses relative URLs and omits the Blog section when data is missing", () => {
+    const txt = generateLlmsTxt({ title: "Only Home" }, []);
+    expect(txt).toContain("- [Only Home](/)");
+    expect(txt).not.toContain("## Blog");
+  });
+
+  it("collapses newlines in labels/summary so they can't break Markdown structure", () => {
+    const txt = generateLlmsTxt({ title: "A\nB", seo_description: "line1\nline2" }, []);
+    expect(txt).toContain("# A B");
+    expect(txt).toContain("> line1 line2");
   });
 });
