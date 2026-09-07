@@ -851,9 +851,9 @@ function normalizeFaviconPath(faviconPath: string): string {
 function faviconMimeType(faviconPath: string): string {
   if (faviconPath.startsWith("data:")) {
     const m = /^data:([^;,]+)/.exec(faviconPath);
-    return m ? m[1] : "image/png";
+    return m?.[1] ?? "image/png";
   }
-  const path = faviconPath.split("?")[0].split("#")[0].toLowerCase();
+  const path = (faviconPath.split(/[?#]/)[0] ?? "").toLowerCase();
   if (path.endsWith(".svg")) return "image/svg+xml";
   if (path.endsWith(".ico")) return "image/x-icon";
   if (path.endsWith(".jpg") || path.endsWith(".jpeg")) return "image/jpeg";
