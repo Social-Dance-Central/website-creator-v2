@@ -6,7 +6,7 @@
   "path": "src/components/public/BottomCTA.tsx",
   "purpose": "Render a full-width call-to-action section with configurable heading, description, background, and animated anchor button placed below the main page content.",
   "confidence": "verified",
-  "reviewed_hash": "9e6e8ca0594d",
+  "reviewed_hash": "1dbb0d41789c",
   "symbols": {
     "BottomCTA": {
       "purpose": "Public CTA section component; renders as a real anchor via useCtaAnchorProps or falls back to a button with onCTAClick.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/BottomCTA.tsx" language="tsx" loc="193" blast_radius="medium" current_hash="9e6e8ca0594d" review_status="verified">
+<file_context path="src/components/public/BottomCTA.tsx" language="tsx" loc="193" blast_radius="medium" current_hash="1dbb0d41789c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

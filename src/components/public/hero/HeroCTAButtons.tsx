@@ -30,7 +30,7 @@ export function HeroCTAButtons({
 }: HeroCTAButtonsProps) {
   return (
     <div
-      className={`flex flex-wrap items-center ${centered ? "justify-center" : "justify-start"} gap-4`}
+      className={`flex flex-wrap items-center max-md:flex-col ${centered ? "justify-center" : "justify-start"} gap-4`}
     >
       {buttons.map((button, index) =>
         button.label ? (
@@ -39,7 +39,7 @@ export function HeroCTAButtons({
             size="lg"
             variant={button.style === "secondary" ? "secondary" : "default"}
             render={button.anchor ? <a {...button.anchor} /> : undefined}
-            className={`text-lg px-6 sm:px-8 py-6 shadow-elegant max-w-full whitespace-normal text-center ${getCtaAnimationClass()} ${getAnimationSpeedClass()}`}
+            className={`text-lg px-6 sm:px-8 py-6 shadow-elegant max-w-full whitespace-normal text-center w-full md:w-auto min-h-[54px] md:min-h-0 ${getCtaAnimationClass()} ${getAnimationSpeedClass()}`}
             style={{ ...getButtonStyle(button.style ?? undefined), animationDelay: `${(0.4 + index * 0.1).toFixed(1)}s` }}
           >
             <RichButtonLabel label={button.label} />
