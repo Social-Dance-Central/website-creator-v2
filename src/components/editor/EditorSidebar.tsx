@@ -206,7 +206,7 @@ export function EditorSidebar({
                 <TabsTrigger
                   key={tab.value}
                   value={tab.value}
-                  className="px-3 py-3 text-xs sm:text-sm font-medium data-active:font-semibold data-active:text-chrome-accent data-active:after:bg-[image:var(--chrome-mark)]"
+                  className="px-3 py-3 text-xs sm:text-sm font-medium data-active:font-semibold data-active:text-chrome-accent data-active:after:opacity-0"
                 >
                   {tab.label}
                 </TabsTrigger>
@@ -220,7 +220,7 @@ export function EditorSidebar({
                   />
                   <TabsTrigger
                     value="advanced"
-                    className="flex items-center gap-1.5 px-3 py-3 text-xs sm:text-sm font-medium data-active:font-semibold data-active:text-chrome-accent data-active:after:bg-[image:var(--chrome-mark)]"
+                    className="flex items-center gap-1.5 px-3 py-3 text-xs sm:text-sm font-medium data-active:font-semibold data-active:text-chrome-accent data-active:after:opacity-0"
                   >
                     Advanced
                     <span
@@ -234,6 +234,8 @@ export function EditorSidebar({
               )}
             </TabsList>
           </div>
+          {/* eslint-disable-next-line no-restricted-syntax -- chrome-only gradient line under the tab strip */}
+          <div aria-hidden className="chrome-mark h-0.5 w-full" />
         </div>
 
         <ScrollArea className="flex-1 h-0" viewportRef={viewportRef}>
