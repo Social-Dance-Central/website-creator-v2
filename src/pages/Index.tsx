@@ -67,7 +67,7 @@ const Index = () => {
       <header className="relative z-10 flex items-center justify-between px-6 py-4 md:px-12">
         <div className="flex items-center gap-3">
           <img
-            src="/branding/sdc-symbol.png"
+            src="/branding/sdc-symbol.svg"
             alt="SDC"
             width={238}
             height={256}
@@ -82,7 +82,7 @@ const Index = () => {
       <main className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-80px)] px-6 text-center">
         <div className="mb-8">
           <img
-            src="/branding/sdc-symbol.png"
+            src="/branding/sdc-symbol.svg"
             alt="SDC Symbol"
             width={238}
             height={256}

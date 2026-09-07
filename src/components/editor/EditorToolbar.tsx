@@ -136,7 +136,7 @@ export function EditorToolbar({
       <div className="flex flex-1 items-center gap-3 min-w-0">
         <div className="flex items-center gap-2 shrink-0">
           <img
-            src="/branding/sdc-symbol.png"
+            src="/branding/sdc-symbol.svg"
             alt="Social Dance Central"
             width={238}
             height={256}
