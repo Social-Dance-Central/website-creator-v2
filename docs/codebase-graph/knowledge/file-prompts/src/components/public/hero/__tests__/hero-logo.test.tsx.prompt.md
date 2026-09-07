@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/__tests__/hero-logo.test.tsx",
   "purpose": "",
   "confidence": "heuristic",
-  "reviewed_hash": "3cef316b92aa",
+  "reviewed_hash": "288c970f8282",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/__tests__/hero-logo.test.tsx" language="tsx" loc="68" blast_radius="low" current_hash="288c970f8282" review_status="stale" template="light">
+<file_context path="src/components/public/hero/__tests__/hero-logo.test.tsx" language="tsx" loc="68" blast_radius="low" current_hash="288c970f8282" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

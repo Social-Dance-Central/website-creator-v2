@@ -77,6 +77,8 @@ export function appSectionToDb(section: Section): DbSectionForSave {
     "gradient_start",
     "gradient_end",
     "overlay_opacity",
+    // Mobile line-background image — bg_value holds only one URL, so this rides in design jsonb.
+    "background_image_mobile",
     // Card background (paints the card box; the line background stays in bg_type/bg_value).
     "card_background_type",
     "card_background_color",
@@ -157,7 +159,7 @@ export function appPageToDbWrites(appPage: Page): PageDbWrites {
   const heroContent: Record<string, unknown> = {};
   const heroFields = [
     "title", "tagline", "location_text", "start_date", "end_date", "attributes",
-    "logo", "favicon", "banner", "hero_image", "hero_video", "hero_image_alt", "hero_background_type",
+    "logo", "favicon", "banner", "hero_image", "hero_image_mobile", "hero_video", "hero_image_alt", "hero_background_type",
     "hero_height", "show_hero_scroll_indicator", "hero_scroll_icon",
     "show_media_card", "show_hero_logo", "show_hero_title",
     "show_hero_tagline", "show_hero_location", "show_hero_dates", "hero_blur",

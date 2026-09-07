@@ -6,7 +6,7 @@
   "path": "src/components/public/__tests__/PageTransition.test.tsx",
   "purpose": "Test PageTransition: no fade on initial render, opacity 0→1 fade on client-side navigation, and no fade under prefers-reduced-motion.",
   "confidence": "verified",
-  "reviewed_hash": "304f9bce81b9",
+  "reviewed_hash": "b45395ae7332",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/PageTransition.test.tsx" language="tsx" loc="81" blast_radius="low" current_hash="b45395ae7332" review_status="stale" template="light">
+<file_context path="src/components/public/__tests__/PageTransition.test.tsx" language="tsx" loc="81" blast_radius="low" current_hash="b45395ae7332" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

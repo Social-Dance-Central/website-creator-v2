@@ -148,7 +148,11 @@ describe("handleGenerateImageVariants", () => {
     expect(keys).toContain("pages/abc/hero.jpg__w2560.v2.avif");
     expect(keys).toContain("pages/abc/hero.jpg__w3840.v2.avif");
     expect(writtenWidths()).toEqual(FULL_LADDER);
-  });
+    // The only 4000×2600 case: encoding the 2560/3840 AVIF rungs is single-threaded
+    // (sharp.concurrency(1), see generate-image-variants.ts) and CPU-starved under
+    // the full parallel suite, so it can exceed the default 5s. ~2.6s solo; 30s of
+    // headroom keeps it green under load while still catching a genuine hang.
+  }, 30000);
 
   it("never upscales pixels: all rung keys written but decoded widths ≤ origWidth", async () => {
     const body = await makeImage(1200, 800);

@@ -31,5 +31,7 @@ export function useEffectiveColors(page: Partial<Page>): EffectiveColors {
     logo: page.logo ?? SDC_DEFAULTS.logo,
     banner: page.banner ?? SDC_DEFAULTS.banner,
     heroImage: page.hero_image ?? SDC_DEFAULTS.banner,
+    // Optional — no default; absence means "use the desktop hero image".
+    heroImageMobile: page.hero_image_mobile,
   };
 }

@@ -95,6 +95,40 @@ describe("SectionWrapper — background styles", () => {
     const section = container.querySelector("section");
     expect(section?.getAttribute("style")).toContain("https://example.com/bg.jpg");
   });
+
+  it("emits a scoped mobile media query when backgroundImageMobile is set", () => {
+    const { container } = render(
+      <SectionWrapper
+        {...DEFAULT_PROPS}
+        id="mob"
+        backgroundType="image"
+        backgroundImage="https://example.com/desktop.jpg"
+        backgroundImageMobile="https://example.com/mobile.jpg"
+        overlayOpacity={40}
+      />,
+    );
+    // Desktop image stays inline on the <section>.
+    const section = container.querySelector("#section-mob");
+    expect(section?.getAttribute("style")).toContain("https://example.com/desktop.jpg");
+    // A scoped <style> overrides it below 768px, targeting this section only.
+    const style = container.querySelector("style");
+    expect(style?.textContent).toContain("@media (max-width: 767.98px)");
+    expect(style?.textContent).toContain("#section-mob{");
+    expect(style?.textContent).toContain("url(https://example.com/mobile.jpg)");
+    // Overlay opacity matches the desktop layer (40% → 0.4).
+    expect(style?.textContent).toContain("rgba(0, 0, 0, 0.4)");
+  });
+
+  it("emits no mobile <style> when backgroundImageMobile is unset", () => {
+    const { container } = render(
+      <SectionWrapper
+        {...DEFAULT_PROPS}
+        backgroundType="image"
+        backgroundImage="https://example.com/desktop.jpg"
+      />,
+    );
+    expect(container.querySelector("style")).toBeNull();
+  });
 });
 
 describe("SectionWrapper — edit button in preview mode", () => {

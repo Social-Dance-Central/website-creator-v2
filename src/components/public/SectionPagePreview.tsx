@@ -248,6 +248,7 @@ export function SectionPagePreview({
         gradientStart={section.gradient_start}
         gradientEnd={section.gradient_end}
         backgroundImage={section.background_image}
+        backgroundImageMobile={section.background_image_mobile}
         backgroundVideo={section.background_video}
         overlayOpacity={section.overlay_opacity ?? 50}
         cardBackgroundType={section.card_background_type}

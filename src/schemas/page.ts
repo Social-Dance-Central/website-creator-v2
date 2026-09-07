@@ -29,6 +29,8 @@ export const pageSchema = z.object({
   favicon: z.string().optional(),
   banner: z.string().optional(),
   hero_image: z.string().optional(),
+  /** Optional mobile hero image — renders instead of hero_image below 768px. */
+  hero_image_mobile: z.string().optional(),
   hero_video: z.string().optional(),
   hero_image_alt: z.string().optional(),
   hero_background_type: z.string().optional(),

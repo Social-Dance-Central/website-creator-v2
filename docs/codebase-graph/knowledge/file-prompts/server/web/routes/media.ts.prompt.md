@@ -70,6 +70,8 @@ Expose R2 media management endpoints: presigned upload URLs, deletion, video tra
 - -> server/web/middleware/auth.ts::requireAuth (calls, high)
 - -> server/web/middleware/rate-limit.ts (calls, high)
 - -> server/web/middleware/validate.ts::validate (calls, high)
+- -> server/worker/index.ts::job:generate-image-variants (calls, high)
+- -> server/worker/index.ts::job:transcode-video (calls, high)
 - -> server/shared/image-variants.ts::isRasterKey (calls, medium)
 - -> server/shared/r2-media.ts::deleteMediaObjects (calls, medium)
 - -> server/shared/r2-media.ts::generateMediaUploadUrl (calls, medium)

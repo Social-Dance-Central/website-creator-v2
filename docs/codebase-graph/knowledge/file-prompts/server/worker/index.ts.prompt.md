@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/index.ts" language="ts" loc="201" blast_radius="low" current_hash="4da8337d7050" review_status="verified">
+<file_context path="server/worker/index.ts" language="ts" loc="201" blast_radius="high" current_hash="4da8337d7050" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -65,7 +65,8 @@ Bootstrap the pg-boss background worker: start a liveness HTTP server, validate 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-(none detected)
+- <- server/web/routes/exports.ts (calls, high)
+- <- server/web/routes/media.ts (calls, high)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
