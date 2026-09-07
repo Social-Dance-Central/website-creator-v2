@@ -141,6 +141,14 @@ describe("MAIN_TSX", () => {
     expect(MAIN_TSX).not.toContain("createRoot");
     expect(MAIN_TSX).toContain("BrowserRouter");
   });
+
+  it("recovers from a stale-chunk preload error via a guarded reload", () => {
+    expect(MAIN_TSX).toContain('addEventListener("vite:preloadError"');
+    expect(MAIN_TSX).toContain("recoverFromStaleChunk");
+    expect(MAIN_TSX).toContain("location.reload");
+    // Guarded so a persistently-unfetchable chunk can't loop.
+    expect(MAIN_TSX).toContain("PRELOAD_RELOAD_KEY");
+  });
 });
 
 describe("ENTRY_SERVER_TSX (prerender server entry)", () => {
@@ -158,6 +166,14 @@ describe("ENTRY_SERVER_TSX (prerender server entry)", () => {
     expect(ENTRY_SERVER_TSX).toContain("/blog");
     expect(ENTRY_SERVER_TSX).toContain("published");
   });
+
+  it("imports the shared per-route head builders and returns { html, head, lang }", () => {
+    expect(ENTRY_SERVER_TSX).toContain('from "@/lib/public/route-head"');
+    expect(ENTRY_SERVER_TSX).toContain('from "@/lib/public/head-serialize"');
+    expect(ENTRY_SERVER_TSX).toContain("buildRouteHead(url, pageData");
+    expect(ENTRY_SERVER_TSX).toContain("serializeHead(model)");
+    expect(ENTRY_SERVER_TSX).toContain("return { html, head, lang: model.lang };");
+  });
 });
 
 describe("PRERENDER_MJS (build-time prerender script)", () => {
@@ -174,6 +190,19 @@ describe("PRERENDER_MJS (build-time prerender script)", () => {
     expect(PRERENDER_MJS).toContain('id="root"');
     expect(PRERENDER_MJS).toContain("getRoutes");
     expect(PRERENDER_MJS).toContain("index.html");
+  });
+
+  it("splices the per-route <head> into the ROUTE_HEAD marker region", () => {
+    expect(PRERENDER_MJS).toContain("ROUTE_HEAD:START");
+    expect(PRERENDER_MJS).toContain("ROUTE_HEAD:END");
+    // Destructures the new render() return and splices head via a function replacer.
+    expect(PRERENDER_MJS).toContain("const { html: appHtml, head, lang } = await render(route);");
+    expect(PRERENDER_MJS).toContain("HEAD_RE");
+  });
+
+  it("rewrites <html lang> per route from the render() lang", () => {
+    expect(PRERENDER_MJS).toContain("HTML_LANG_RE");
+    expect(PRERENDER_MJS).toContain('<html lang="');
   });
 
   it("prerenders a dist/404.html hard-404 body from the * NotFound route", () => {
@@ -225,6 +254,49 @@ describe("generateIndexHtml — dynamic URL resolution script", () => {
     const html = generateIndexHtml({ title: "T", canonical_url: "https://example.com" }, {});
     expect(html).toContain("window.location.pathname");
     expect(html).toContain('[data-dynamic-url="true"]');
+  });
+
+  it("normalizes a malformed canonical base for the dynamic-url script", () => {
+    const html = generateIndexHtml({ title: "T", canonical_url: "https:/example.com" }, {});
+    expect(html).toContain("var base = 'https://example.com';");
+  });
+});
+
+describe("generateIndexHtml — ROUTE_HEAD marker region", () => {
+  it("wraps the per-route SEO tags (title/description/canonical/OG/JSON-LD) in markers", () => {
+    const html = generateIndexHtml({ title: "T", seo_description: "D" });
+    const start = html.indexOf("<!--ROUTE_HEAD:START-->");
+    const end = html.indexOf("<!--ROUTE_HEAD:END-->");
+    expect(start).toBeGreaterThan(-1);
+    expect(end).toBeGreaterThan(start);
+    const region = html.slice(start, end);
+    expect(region).toContain("<title>T</title>");
+    expect(region).toContain('content="D"');
+    expect(region).toContain('rel="canonical"');
+    expect(region).toContain("og:title");
+    expect(region).toContain("application/ld+json");
+  });
+
+  it("keeps charset/viewport, favicon, theme-color, preconnects OUTSIDE the markers", () => {
+    const html = generateIndexHtml({ title: "T", favicon: "/fav.png" });
+    const beforeStart = html.slice(0, html.indexOf("<!--ROUTE_HEAD:START-->"));
+    expect(beforeStart).toContain('<meta charset="UTF-8" />');
+    expect(beforeStart).toContain('name="viewport"');
+    expect(beforeStart).toContain('rel="icon"');
+    expect(beforeStart).toContain('name="theme-color"');
+    expect(beforeStart).toContain('rel="preconnect"');
+  });
+
+  it("keeps the dynamic-url script and analytics snippets OUTSIDE (after) the markers", () => {
+    const html = generateIndexHtml({
+      title: "T",
+      posthog_enabled: true,
+      cookie_consent_enabled: true,
+      posthog_api_key: "phc_abc123",
+    });
+    const afterEnd = html.slice(html.indexOf("<!--ROUTE_HEAD:END-->"));
+    expect(afterEnd).toContain("Dynamic URL Resolution Script");
+    expect(afterEnd).toContain("posthog.init('phc_abc123'");
   });
 });
 
@@ -356,6 +428,49 @@ describe("generateSitemapXml", () => {
     const xml = generateSitemapXml(pageData, []);
     expect(xml).not.toContain("/blog");
   });
+
+  it("emits only absolute, well-formed <loc>s (never relative or https:/single-slash)", () => {
+    const pageData = {
+      canonical_url: "https://example.com",
+      child_pages: [{ slug: "about" }],
+    };
+    const xml = generateSitemapXml(pageData, [{ slug: "post", published: true }]) ?? "";
+    const locs = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1] ?? "");
+    expect(locs.length).toBeGreaterThan(0);
+    for (const loc of locs) {
+      expect(loc).toMatch(/^https:\/\/[^/]/); // absolute, real double-slash
+      expect(loc.startsWith("https:/example")).toBe(false);
+    }
+  });
+
+  it("repairs a malformed https:/host base into a well-formed absolute base", () => {
+    const xml = generateSitemapXml({ canonical_url: "https:/example.com" }, []) ?? "";
+    expect(xml).toContain("<loc>https://example.com</loc>");
+    expect(xml).not.toContain("https:/example.com/"); // no single-slash artifact
+  });
+
+  it("guards an empty/missing base — emits NO relative <loc>s (empty urlset)", () => {
+    const xml = generateSitemapXml({}, [{ slug: "post", published: true }]) ?? "";
+    expect(xml).toContain("<urlset");
+    expect(xml).not.toContain("<loc>");
+    expect(xml).not.toContain("<loc>/</loc>");
+  });
+
+  it("honors siteConfig.canonicalUrl when pageData.canonical_url is unset", () => {
+    const xml = generateSitemapXml({}, [], { canonicalUrl: "https://from-config.com" }) ?? "";
+    expect(xml).toContain("<loc>https://from-config.com</loc>");
+  });
+
+  it("prefers siteConfig.canonicalUrl over pageData.canonical_url", () => {
+    const xml =
+      generateSitemapXml(
+        { canonical_url: "https://from-page.com" },
+        [],
+        { canonicalUrl: "https://from-config.com" },
+      ) ?? "";
+    expect(xml).toContain("<loc>https://from-config.com</loc>");
+    expect(xml).not.toContain("from-page.com");
+  });
 });
 
 // ── generateRobotsTxt ─────────────────────────────────────────────────────────
@@ -380,6 +495,12 @@ describe("generateRobotsTxt", () => {
   it("always includes Allow: / for all user agents", () => {
     expect(generateRobotsTxt({})).toContain("User-agent: *\nAllow: /");
     expect(generateRobotsTxt({ canonical_url: "https://example.com" })).toContain("Allow: /");
+  });
+
+  it("honors siteConfig.canonicalUrl and normalizes a malformed base", () => {
+    expect(
+      generateRobotsTxt({}, { canonicalUrl: "https:/example.com" }),
+    ).toContain("Sitemap: https://example.com/sitemap.xml");
   });
 });
 
@@ -437,6 +558,54 @@ describe("generateIndexHtml", () => {
   it("passes through absolute favicon URLs unchanged", () => {
     const html = generateIndexHtml({ favicon: "https://cdn.example.com/fav.png" });
     expect(html).toContain('href="https://cdn.example.com/fav.png"');
+  });
+
+  it("never points the icon at the never-emitted /favicon.ico when favicon is unset", () => {
+    const html = generateIndexHtml({});
+    expect(html).not.toContain('href="/favicon.ico"');
+  });
+
+  it("falls back to the site logo as favicon when no favicon is set", () => {
+    const html = generateIndexHtml({ logo: "https://cdn.example.com/logo.png" });
+    expect(html).toContain('rel="icon"');
+    expect(html).toContain('href="https://cdn.example.com/logo.png"');
+  });
+
+  it("falls back to the bundled SDC favicon when neither favicon nor logo is set", () => {
+    const html = generateIndexHtml({});
+    expect(html).toContain('href="/branding/sdc-favicon.png"');
+  });
+
+  it("prefers an explicit favicon over the logo", () => {
+    const html = generateIndexHtml({
+      favicon: "https://cdn.example.com/fav.png",
+      logo: "https://cdn.example.com/logo.png",
+    });
+    expect(html).toContain('href="https://cdn.example.com/fav.png"');
+    expect(html).not.toContain('href="https://cdn.example.com/logo.png"');
+  });
+
+  it("emits an icon type matching the favicon extension", () => {
+    expect(generateIndexHtml({ favicon: "/brand/icon.svg" })).toContain(
+      '<link rel="icon" type="image/svg+xml" href="/brand/icon.svg" />',
+    );
+    expect(generateIndexHtml({ favicon: "/brand/icon.ico" })).toContain(
+      '<link rel="icon" type="image/x-icon" href="/brand/icon.ico" />',
+    );
+    // Default (png) for the bundled fallback.
+    expect(generateIndexHtml({})).toContain(
+      '<link rel="icon" type="image/png" href="/branding/sdc-favicon.png" />',
+    );
+  });
+
+  it("derives the icon type for data-URI and query-stringed favicon paths", () => {
+    expect(generateIndexHtml({ favicon: "data:image/x-icon;base64,AAAA" })).toContain(
+      'type="image/x-icon"',
+    );
+    // A cache-busted URL must not confuse the extension check.
+    expect(generateIndexHtml({ favicon: "/media/fav.svg?v=2" })).toContain(
+      'type="image/svg+xml"',
+    );
   });
 
   it("embeds the lang attribute from default_language", () => {
@@ -717,6 +886,22 @@ describe("generateAppTsx", () => {
   it("includes ErrorBoundary wrapping the app", () => {
     const tsx = generateAppTsx({}, false);
     expect(tsx).toContain("ErrorBoundary");
+  });
+
+  it("never renders the raw error message or stack (no SEO/internals leak)", () => {
+    const tsx = generateAppTsx({}, false);
+    expect(tsx).not.toContain("error?.stack");
+    expect(tsx).not.toContain("error.stack");
+    expect(tsx).not.toContain("state.error?.message");
+  });
+
+  it("detects chunk-load errors and recovers via a guarded reload instead of an error screen", () => {
+    const tsx = generateAppTsx({}, false);
+    expect(tsx).toContain("isChunkLoadError");
+    expect(tsx).toContain("dynamically imported module");
+    expect(tsx).toContain("recoverFromStaleChunk");
+    // Chunk error → render nothing (reload in flight), not the error card.
+    expect(tsx).toContain("if (this.state.isChunkError) return null;");
   });
 
   it("mounts ScrollManager so client-side page changes reset scroll", () => {

@@ -6,18 +6,10 @@
   "path": "src/hooks/public/use-schema-org.ts",
   "purpose": "Injects and maintains a single JSON-LD <script> tag with Organization, WebSite, and optional FAQPage schemas derived from page fields.",
   "confidence": "verified",
-  "reviewed_hash": "8606ea18954e",
+  "reviewed_hash": "14a78486c77e",
   "symbols": {
-    "buildFaqSchema": {
-      "purpose": "builds FAQPage schema from first visible info-type section's items array, or returns null",
-      "confidence": "verified"
-    },
-    "stripHtmlTags": {
-      "purpose": "strips HTML tags and decodes common entities for JSON-LD safe text",
-      "confidence": "verified"
-    },
     "useSchemaOrg": {
-      "purpose": "effect hook: emits Organization (only when business_name present, with optional logo/email/phone/address/sameAs), WebSite (always, uses seo_title/seo_description with toPlainText fallback, optional inLanguage/availableLanguage), FAQPage (when info section exists); single [data-schema-org='true'] script tag upserted; skipped when enabled=false or page=null; script removed on cleanup",
+      "purpose": "effect hook: builds the JSON-LD payload via the shared buildSchemaOrgSchemas (@/lib/public/schema-org) — Organization (only when business_name present), WebSite (always), FAQPage (when an info section exists) — passing window.location.origin; upserts a single [data-schema-org='true'] script; skipped when enabled=false or page=null; script removed on cleanup",
       "confidence": "verified"
     }
   },
@@ -27,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-schema-org.ts" language="ts" loc="168" blast_radius="medium" current_hash="8606ea18954e" review_status="verified">
+<file_context path="src/hooks/public/use-schema-org.ts" language="ts" loc="68" blast_radius="medium" current_hash="14a78486c77e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,16 +31,14 @@ Injects and maintains a single JSON-LD <script> tag with Organization, WebSite, 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] stripHtmlTags (line 16) — strips HTML tags and decodes common entities for JSON-LD safe text [verified]
-- [fn] buildFaqSchema (line 31) — builds FAQPage schema from first visible info-type section's items array, or returns null [verified]
-- [fn] useSchemaOrg (line 75, exported) — effect hook: emits Organization (only when business_name present, with optional logo/email/phone/address/sameAs), WebSite (always, uses seo_title/seo_description with toPlainText fallback, optional inLanguage/availableLanguage), FAQPage (when info section exists); single [data-schema-org='true'] script tag upserted; skipped when enabled=false or page=null; script removed on cleanup [verified]
+- [fn] useSchemaOrg (line 32, exported) — effect hook: builds the JSON-LD payload via the shared buildSchemaOrgSchemas (@/lib/public/schema-org) — Organization (only when business_name present), WebSite (always), FAQPage (when an info section exists) — passing window.location.origin; upserts a single [data-schema-org='true'] script; skipped when enabled=false or page=null; script removed on cleanup [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
-- -> src/lib/public/rich-text.ts (imports, medium)
+- -> src/lib/public/schema-org.ts::buildSchemaOrgSchemas (calls, medium)
+- -> src/lib/public/schema-org.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -71,13 +61,13 @@ Injects and maintains a single JSON-LD <script> tag with Organization, WebSite, 
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Single [data-schema-org="true"] script tag is upserted (found-then-update, else create) — concurrent callers or re-renders never produce duplicate tags. Cleanup removes the script on unmount/effect re-run (line 163-165). Schema emission order: Organization (if business_name) → WebSite (always) → FAQPage (if first visible info section has items). WebSite uses seo_title/seo_description with toPlainText(page.title)/toPlainText(page.tagline) fallback. Organization.url falls back to window.location.origin when business_website is absent. FAQPage is built only from the first section where show===true and type==="info" with non-empty items; items missing title or answer are silently skipped. enabled=false (editor preview) skips injection entirely without unmounting the hook.
+The JSON-LD payload itself is built by the SHARED, pure `buildSchemaOrgSchemas` (`@/lib/public/schema-org`) — this hook only owns the DOM upsert. Keep the client hook and the export prerender (`route-head.ts`) both calling that builder so the live and exported JSON-LD never drift (a parity test asserts this). Single [data-schema-org="true"] script tag is upserted (found-then-update, else create) — concurrent callers or re-renders never produce duplicate tags. Cleanup removes the script on unmount/effect re-run. Emission order/field rules live in schema-org.ts: Organization (if business_name) → WebSite (always, seo_title/seo_description with toPlainText fallback) → FAQPage (first visible info section with items). `origin` is passed as window.location.origin. enabled=false (editor preview) skips injection entirely without unmounting the hook.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Lines 16-28: stripHtmlTags uses regex (not a DOM parser) — intentional for JSON-LD safety, but entity list is fixed (nbsp/amp/lt/gt/quot/&#39;/&#x27; only); uncommon HTML entities in FAQ content will survive as literal text. Line 85: origin computed from window.location.origin — returns "" in non-browser environments, producing an invalid URL field. buildFaqSchema only inspects the first info section; pages with multiple info sections have their second+ sections silently ignored for FAQ schema.
+The schema-building details (stripHtmlTags regex-based entity decoding, first-info-section-only FAQ) now live in `@/lib/public/schema-org` — see that file's prompt. origin is computed from window.location.origin — returns "" in non-browser environments (this hook only runs on the published client, so that is fine; the SSR prerender passes the normalized canonical base instead).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

@@ -28,6 +28,7 @@ import { Globe, Search, Share2, Bot, TrendingUp, ChevronDown, AlertTriangle } fr
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { SEOScorePanel } from "./seo/SEOScorePanel";
 import { isValidCanonicalUrl } from "@/lib/public/url-utils";
+import { normalizeSiteBaseUrl } from "@/lib/public/normalize-site-base-url";
 import type { Page, Translation } from "@/types";
 
 interface SEOPanelProps {
@@ -154,6 +155,15 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
                 id="canonical-url"
                 value={page.canonical_url ?? ""}
                 onChange={(e) => { updatePage({ canonical_url: e.target.value }); }}
+                onBlur={(e) => {
+                  // Normalize on save so sitemap/canonical never ship a malformed
+                  // `https:/host` or a bare host. Leave unusable input untouched so
+                  // the user can fix it (the invalid-URL hint stays visible).
+                  const normalized = normalizeSiteBaseUrl(e.target.value);
+                  if (normalized && normalized !== e.target.value) {
+                    updatePage({ canonical_url: normalized });
+                  }
+                }}
                 placeholder="https://yourdomain.com"
               />
               <p className="text-xs text-muted-foreground">Your site&apos;s full URL — used for sitemap and the canonical tag.</p>
