@@ -268,7 +268,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
     if (exportStatus === "done") {
       const downloadUrl = exportResult?.downloadUrl;
       toast.success("Published successfully", {
-        description: "Your changes have been published.",
+        description: "May take up to 2 min to go live.",
         // Surface the downloadable backup ZIP when the worker produced one
         // (only when R2 is configured — see generate-export.ts).
         ...(downloadUrl
