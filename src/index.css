@@ -84,6 +84,7 @@
   --color-chrome-danger-ink: var(--chrome-danger-ink, var(--destructive));
   --color-chrome-raise-highlight: var(--chrome-raise-highlight, transparent);
   --color-chrome-open: var(--chrome-open, var(--accent));
+  --color-chrome-hover: var(--chrome-hover, var(--muted));
   --color-chrome-ring: var(--chrome-ring, var(--ring));
   --radius-chrome: var(--chrome-radius, var(--radius-md));
   --radius-chrome-lg: var(--chrome-radius-lg, var(--radius-lg));

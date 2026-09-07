@@ -84,7 +84,7 @@ export function ChromeItem({ content, onMoveUp, onMoveDown, rowRef }: ChromeItem
     <li
       ref={rowRef}
       onKeyDown={onKeyDown}
-      className="border-b border-chrome-line-soft p-[8px_8px_9px_5px] transition-colors hover:bg-chrome-surface-2"
+      className="border-b border-chrome-line-soft p-[8px_8px_9px_5px] transition-colors hover:bg-chrome-hover"
     >
       <div className="flex items-center gap-2">
         <button
@@ -187,7 +187,7 @@ export function ChromeItemList<T>({
           <button
             type="button"
             onClick={add}
-            className="flex h-[34px] w-full items-center gap-1.5 px-3 text-[12.5px] font-semibold text-chrome-accent transition-colors outline-none hover:bg-chrome-surface-2 focus-visible:ring-2 focus-visible:ring-chrome-ring focus-visible:ring-inset"
+            className="flex h-[34px] w-full items-center gap-1.5 px-3 text-[12.5px] font-semibold text-chrome-accent transition-colors outline-none hover:bg-chrome-hover focus-visible:ring-2 focus-visible:ring-chrome-ring focus-visible:ring-inset"
           >
             <Plus className="size-3.5" />
             {addLabel}

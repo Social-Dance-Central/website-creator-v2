@@ -15,7 +15,7 @@ const NotFound = () => {
     <div className="min-h-screen flex flex-col items-center justify-center bg-[hsl(222,47%,11%)] px-4">
       <div className="text-center animate-fade-in">
         <img
-          src="/branding/sdc-symbol.svg"
+          src="/branding/sdc-symbol.png"
           alt="SDC"
           width={238}
           height={256}

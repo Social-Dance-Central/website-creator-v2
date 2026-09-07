@@ -132,7 +132,7 @@ export const ObjectRow = forwardRef<HTMLDivElement, ObjectRowProps>(function Obj
         // accent ring so the two cues remain legible when stacked.
         selected
           ? "border-chrome-line-strong bg-chrome-surface-2 pl-[calc(0.375rem+3px)]"
-          : "border-transparent hover:bg-chrome-surface-3",
+          : "border-transparent hover:bg-chrome-hover",
         relationship === "child" && "border-l-[3px] border-l-chrome-accent/50",
         relationship === "hidden-url" && "border-l-[3px] border-l-chrome-warn",
         className,
@@ -254,7 +254,7 @@ export function ObjectRowMenuItem({
         "disabled:pointer-events-none disabled:opacity-50",
         destructive
           ? "text-chrome-danger hover:bg-chrome-danger-bg"
-          : "text-chrome-ink hover:bg-chrome-surface-3",
+          : "text-chrome-ink hover:bg-chrome-hover",
       )}
     >
       <Icon className="size-3.5 shrink-0" />

@@ -126,7 +126,7 @@ export function PanelGroup({
             // Open-card marker (turn 21a / rule 05): Emotion 8% (#FDF1FD via
             // --chrome-open) — the one tint that says which card is open.
             ? "border-b border-chrome-line bg-chrome-open"
-            : "group-has-[button:hover]/pg:bg-chrome-surface-3",
+            : "group-has-[button:hover]/pg:bg-chrome-hover",
         )}
       >
         <button

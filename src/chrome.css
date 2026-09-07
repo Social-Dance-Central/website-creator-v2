@@ -89,6 +89,8 @@
     /* Open-card / control-hover highlight (turn 21c) — Emotion 8% on white, THE
      * open-card marker. This is the one place Emotion appears outside the gradient. */
     --chrome-open: #FDF1FD;
+    /* Row/card hover — the previous violet, kept as the interactive tint (user pref). */
+    --chrome-hover: #F1EDF9;
     /* Role ramp (§1, decision 1): three-step authority — Emotion → Energy Blue →
      * Clarity-neutral, with Admin borrowing Emotion at a deeper mix. Owner=Emotion,
      * admin=Emotion(deeper), editor=Energy Blue, viewer=Clarity-neutral. No violet.
@@ -139,6 +141,7 @@
      * the control must stay quieter than its container in both themes. */
     --chrome-control-border: #3D3D3D;
     --chrome-open: #3A2A3C;
+    --chrome-hover: #2A2340;
     /* Role ramp — dark (§1, decision 1): Emotion → Energy Blue → Clarity-neutral,
      * Admin borrows Emotion deeper. No violet. All ink-on-fill pairs clear ≥ 4.5:1. */
     --chrome-role-owner-bg: #3A2A3C;  --chrome-role-owner-ink: #F0A8F7;  --chrome-role-owner-dot: #E992F0;

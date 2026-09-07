@@ -6,7 +6,7 @@
   "path": "src/pages/Index.tsx",
   "purpose": "Render the SDC marketing landing page with animated starfield background and a login CTA that navigates to /sign-in.",
   "confidence": "verified",
-  "reviewed_hash": "a770e0759558",
+  "reviewed_hash": "2a07501d2a30",
   "symbols": {
     "Index": {
       "purpose": "default export marketing splash component",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/Index.tsx" language="tsx" loc="144" blast_radius="medium" current_hash="a770e0759558" review_status="verified">
+<file_context path="src/pages/Index.tsx" language="tsx" loc="144" blast_radius="medium" current_hash="2a07501d2a30" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

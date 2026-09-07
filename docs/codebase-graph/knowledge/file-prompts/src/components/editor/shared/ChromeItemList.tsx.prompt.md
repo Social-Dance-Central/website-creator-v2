@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ChromeItemList.tsx",
   "purpose": "The one repeatable-list control (control-set 3.5 / board 18c): a bordered rounded block of ChromeItem rows (grip, 22px tile, name/selector, neutral-until-hover delete, indented URL on line 2) with an inline Add row + empty state; Alt+up/down reorder with a polite announcement; delete is immediate + undoable (no dialog). Generic over the item type.",
   "confidence": "heuristic",
-  "reviewed_hash": "56509a18da1e",
+  "reviewed_hash": "43a9e81b7358",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ChromeItemList.tsx" language="tsx" loc="203" blast_radius="medium" current_hash="56509a18da1e" review_status="verified">
+<file_context path="src/components/editor/shared/ChromeItemList.tsx" language="tsx" loc="203" blast_radius="medium" current_hash="43a9e81b7358" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
