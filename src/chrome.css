@@ -116,6 +116,22 @@
     background-image: var(--chrome-mark-v);
   }
 
+  /* Tab-strip horizontal scrollbar painted with the brand gradient — the thumb
+   * is a moving colour bar under the tabs. Webkit only; Firefox keeps the neutral
+   * `.pretty-scrollbar` thumb (scrollbar-color can't take a gradient). Higher
+   * specificity than `.pretty-scrollbar` so it overrides the neutral thumb. */
+  [data-editor] .chrome-scroll-mark::-webkit-scrollbar {
+    height: 8px;
+  }
+  [data-editor] .chrome-scroll-mark::-webkit-scrollbar-thumb {
+    background: var(--chrome-mark);
+    border: 0;
+    border-radius: 9999px;
+  }
+  [data-editor] .chrome-scroll-mark::-webkit-scrollbar-thumb:hover {
+    background: var(--chrome-mark);
+  }
+
   /* Publish-success toast mark (§3.4B, placement 4/4). Sonner renders toasts in a
    * body-level portal OUTSIDE [data-editor], so this rule is deliberately unscoped
    * and carries the gradient literal as a fallback for when --chrome-mark-v isn't in

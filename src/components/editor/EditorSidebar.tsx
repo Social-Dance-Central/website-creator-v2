@@ -199,27 +199,20 @@ export function EditorSidebar({
         onValueChange={setActiveTab}
         className="flex-1 flex flex-col min-h-0"
       >
-        {/* Tab list — horizontally scrollable for narrow sidebars. The ACTIVE
-            tab's moving underline indicator is the brand gradient, thick enough
-            to read as a colour bar (not a hairline). */}
+        {/* Tab list — horizontally scrollable for narrow sidebars. Its horizontal
+            scrollbar thumb is painted with the brand gradient (see
+            `.chrome-scroll-mark` in chrome.css) — a moving colour bar under the
+            tabs. The active tab is marked by accent + semibold text. */}
         <div className="shrink-0 border-b border-chrome-line">
-          <div className="w-full overflow-x-auto overflow-y-hidden pretty-scrollbar">
+          <div className="w-full overflow-x-auto overflow-y-hidden pretty-scrollbar chrome-scroll-mark">
             <TabsList variant="line" className="w-max min-w-full justify-start p-0">
               {TABS.map((tab) => (
                 <TabsTrigger
                   key={tab.value}
                   value={tab.value}
-                  className="relative px-3 py-3 text-xs sm:text-sm font-medium data-active:font-semibold data-active:text-chrome-accent"
+                  className="px-3 py-3 text-xs sm:text-sm font-medium data-active:font-semibold data-active:text-chrome-accent"
                 >
                   {tab.label}
-                  {activeTab === tab.value && (
-                    // Moving active-tab indicator: the brand gradient as a real
-                    // 4px bar (the .chrome-mark utility paints the gradient).
-                    <span
-                      aria-hidden
-                      className="chrome-mark pointer-events-none absolute inset-x-2 bottom-0 h-1 rounded-full"
-                    />
-                  )}
                 </TabsTrigger>
               ))}
               {isAdmin && (
@@ -231,7 +224,7 @@ export function EditorSidebar({
                   />
                   <TabsTrigger
                     value="advanced"
-                    className="relative flex items-center gap-1.5 px-3 py-3 text-xs sm:text-sm font-medium data-active:font-semibold data-active:text-chrome-accent"
+                    className="flex items-center gap-1.5 px-3 py-3 text-xs sm:text-sm font-medium data-active:font-semibold data-active:text-chrome-accent"
                   >
                     Advanced
                     <span
@@ -240,12 +233,6 @@ export function EditorSidebar({
                     >
                       Admin
                     </span>
-                    {activeTab === "advanced" && (
-                      <span
-                        aria-hidden
-                        className="chrome-mark pointer-events-none absolute inset-x-2 bottom-0 h-1 rounded-full"
-                      />
-                    )}
                   </TabsTrigger>
                 </>
               )}
