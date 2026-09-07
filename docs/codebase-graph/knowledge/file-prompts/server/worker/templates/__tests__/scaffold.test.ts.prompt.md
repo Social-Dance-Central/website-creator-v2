@@ -6,7 +6,7 @@
   "path": "server/worker/templates/__tests__/scaffold.test.ts",
   "purpose": "Verify scaffold generators produce valid package.json, HTML, sitemap, robots.txt, and App.tsx templates for exported websites.",
   "confidence": "verified",
-  "reviewed_hash": "05ac8c790d34",
+  "reviewed_hash": "49b3b8b20d5e",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/__tests__/scaffold.test.ts" language="ts" loc="860" blast_radius="low" current_hash="05ac8c790d34" review_status="verified" template="light">
+<file_context path="server/worker/templates/__tests__/scaffold.test.ts" language="ts" loc="973" blast_radius="low" current_hash="75e1e821d5d3" review_status="stale" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

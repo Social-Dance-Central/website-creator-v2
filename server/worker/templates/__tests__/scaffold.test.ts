@@ -158,6 +158,14 @@ describe("ENTRY_SERVER_TSX (prerender server entry)", () => {
     expect(ENTRY_SERVER_TSX).toContain("/blog");
     expect(ENTRY_SERVER_TSX).toContain("published");
   });
+
+  it("imports the shared per-route head builders and returns { html, head, lang }", () => {
+    expect(ENTRY_SERVER_TSX).toContain('from "@/lib/public/route-head"');
+    expect(ENTRY_SERVER_TSX).toContain('from "@/lib/public/head-serialize"');
+    expect(ENTRY_SERVER_TSX).toContain("buildRouteHead(url, pageData");
+    expect(ENTRY_SERVER_TSX).toContain("serializeHead(model)");
+    expect(ENTRY_SERVER_TSX).toContain("return { html, head, lang: model.lang };");
+  });
 });
 
 describe("PRERENDER_MJS (build-time prerender script)", () => {
@@ -174,6 +182,19 @@ describe("PRERENDER_MJS (build-time prerender script)", () => {
     expect(PRERENDER_MJS).toContain('id="root"');
     expect(PRERENDER_MJS).toContain("getRoutes");
     expect(PRERENDER_MJS).toContain("index.html");
+  });
+
+  it("splices the per-route <head> into the ROUTE_HEAD marker region", () => {
+    expect(PRERENDER_MJS).toContain("ROUTE_HEAD:START");
+    expect(PRERENDER_MJS).toContain("ROUTE_HEAD:END");
+    // Destructures the new render() return and splices head via a function replacer.
+    expect(PRERENDER_MJS).toContain("const { html: appHtml, head, lang } = await render(route);");
+    expect(PRERENDER_MJS).toContain("HEAD_RE");
+  });
+
+  it("rewrites <html lang> per route from the render() lang", () => {
+    expect(PRERENDER_MJS).toContain("HTML_LANG_RE");
+    expect(PRERENDER_MJS).toContain('<html lang="');
   });
 });
 
@@ -218,6 +239,49 @@ describe("generateIndexHtml — dynamic URL resolution script", () => {
     const html = generateIndexHtml({ title: "T", canonical_url: "https://example.com" }, {});
     expect(html).toContain("window.location.pathname");
     expect(html).toContain('[data-dynamic-url="true"]');
+  });
+
+  it("normalizes a malformed canonical base for the dynamic-url script", () => {
+    const html = generateIndexHtml({ title: "T", canonical_url: "https:/example.com" }, {});
+    expect(html).toContain("var base = 'https://example.com';");
+  });
+});
+
+describe("generateIndexHtml — ROUTE_HEAD marker region", () => {
+  it("wraps the per-route SEO tags (title/description/canonical/OG/JSON-LD) in markers", () => {
+    const html = generateIndexHtml({ title: "T", seo_description: "D" });
+    const start = html.indexOf("<!--ROUTE_HEAD:START-->");
+    const end = html.indexOf("<!--ROUTE_HEAD:END-->");
+    expect(start).toBeGreaterThan(-1);
+    expect(end).toBeGreaterThan(start);
+    const region = html.slice(start, end);
+    expect(region).toContain("<title>T</title>");
+    expect(region).toContain('content="D"');
+    expect(region).toContain('rel="canonical"');
+    expect(region).toContain("og:title");
+    expect(region).toContain("application/ld+json");
+  });
+
+  it("keeps charset/viewport, favicon, theme-color, preconnects OUTSIDE the markers", () => {
+    const html = generateIndexHtml({ title: "T", favicon: "/fav.png" });
+    const beforeStart = html.slice(0, html.indexOf("<!--ROUTE_HEAD:START-->"));
+    expect(beforeStart).toContain('<meta charset="UTF-8" />');
+    expect(beforeStart).toContain('name="viewport"');
+    expect(beforeStart).toContain('rel="icon"');
+    expect(beforeStart).toContain('name="theme-color"');
+    expect(beforeStart).toContain('rel="preconnect"');
+  });
+
+  it("keeps the dynamic-url script and analytics snippets OUTSIDE (after) the markers", () => {
+    const html = generateIndexHtml({
+      title: "T",
+      posthog_enabled: true,
+      cookie_consent_enabled: true,
+      posthog_api_key: "phc_abc123",
+    });
+    const afterEnd = html.slice(html.indexOf("<!--ROUTE_HEAD:END-->"));
+    expect(afterEnd).toContain("Dynamic URL Resolution Script");
+    expect(afterEnd).toContain("posthog.init('phc_abc123'");
   });
 });
 
@@ -329,6 +393,49 @@ describe("generateSitemapXml", () => {
     const xml = generateSitemapXml(pageData, []);
     expect(xml).not.toContain("/blog");
   });
+
+  it("emits only absolute, well-formed <loc>s (never relative or https:/single-slash)", () => {
+    const pageData = {
+      canonical_url: "https://example.com",
+      child_pages: [{ slug: "about" }],
+    };
+    const xml = generateSitemapXml(pageData, [{ slug: "post", published: true }]) ?? "";
+    const locs = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1] ?? "");
+    expect(locs.length).toBeGreaterThan(0);
+    for (const loc of locs) {
+      expect(loc).toMatch(/^https:\/\/[^/]/); // absolute, real double-slash
+      expect(loc.startsWith("https:/example")).toBe(false);
+    }
+  });
+
+  it("repairs a malformed https:/host base into a well-formed absolute base", () => {
+    const xml = generateSitemapXml({ canonical_url: "https:/example.com" }, []) ?? "";
+    expect(xml).toContain("<loc>https://example.com</loc>");
+    expect(xml).not.toContain("https:/example.com/"); // no single-slash artifact
+  });
+
+  it("guards an empty/missing base — emits NO relative <loc>s (empty urlset)", () => {
+    const xml = generateSitemapXml({}, [{ slug: "post", published: true }]) ?? "";
+    expect(xml).toContain("<urlset");
+    expect(xml).not.toContain("<loc>");
+    expect(xml).not.toContain("<loc>/</loc>");
+  });
+
+  it("honors siteConfig.canonicalUrl when pageData.canonical_url is unset", () => {
+    const xml = generateSitemapXml({}, [], { canonicalUrl: "https://from-config.com" }) ?? "";
+    expect(xml).toContain("<loc>https://from-config.com</loc>");
+  });
+
+  it("prefers siteConfig.canonicalUrl over pageData.canonical_url", () => {
+    const xml =
+      generateSitemapXml(
+        { canonical_url: "https://from-page.com" },
+        [],
+        { canonicalUrl: "https://from-config.com" },
+      ) ?? "";
+    expect(xml).toContain("<loc>https://from-config.com</loc>");
+    expect(xml).not.toContain("from-page.com");
+  });
 });
 
 // ── generateRobotsTxt ─────────────────────────────────────────────────────────
@@ -353,6 +460,12 @@ describe("generateRobotsTxt", () => {
   it("always includes Allow: / for all user agents", () => {
     expect(generateRobotsTxt({})).toContain("User-agent: *\nAllow: /");
     expect(generateRobotsTxt({ canonical_url: "https://example.com" })).toContain("Allow: /");
+  });
+
+  it("honors siteConfig.canonicalUrl and normalizes a malformed base", () => {
+    expect(
+      generateRobotsTxt({}, { canonicalUrl: "https:/example.com" }),
+    ).toContain("Sitemap: https://example.com/sitemap.xml");
   });
 });
 

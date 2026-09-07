@@ -516,6 +516,8 @@ import { StaticRouter } from "react-router";
 import App from "./App";
 import { pageData } from "@/data/pageData";
 import { blogPosts } from "@/data/blogData";
+import { buildRouteHead } from "@/lib/public/route-head";
+import { serializeHead } from "@/lib/public/head-serialize";
 
 export function getRoutes(): string[] {
   const routes: string[] = ["/"];
@@ -545,14 +547,24 @@ export function getRoutes(): string[] {
 // Suspense. react-dom/static's prerender() waits for all Suspense/lazy boundaries to
 // resolve before returning the finished HTML — the legacy synchronous renderToString
 // would emit Suspense fallbacks instead and the client would throw a hydration error.
-export async function render(url: string): Promise<string> {
+//
+// Returns the body HTML PLUS the per-route <head> (title/description/canonical/
+// hreflang/og/JSON-LD) built by the shared, pure buildRouteHead + serializeHead, and
+// the route's <html lang>. prerender.mjs splices \`head\` into the ROUTE_HEAD marker
+// region and rewrites <html lang> so each static route ships its own SEO metadata.
+export async function render(
+  url: string,
+): Promise<{ html: string; head: string; lang: string }> {
   const { prelude } = await prerender(
     <StaticRouter location={url}>
       <App />
     </StaticRouter>,
   );
   // prelude is a web ReadableStream<Uint8Array>; read it fully into a string.
-  return await new Response(prelude).text();
+  const html = await new Response(prelude).text();
+  const model = buildRouteHead(url, pageData as any, blogPosts as any);
+  const head = serializeHead(model);
+  return { html, head, lang: model.lang };
 }
 `;
 
@@ -592,15 +604,22 @@ const { render, getRoutes } = await import("./dist-ssr/entry-server.js");
 // Read the built client shell ONCE, up front — the "/" route overwrites it below.
 const template = readFileSync(join(distDir, "index.html"), "utf8");
 const ROOT_RE = /(<div id="root">)([\\s\\S]*?)(<\\/div>)/;
+// Per-route SEO region + <html lang> — replaced for EVERY route so inner pages stop
+// inheriting the home page's <head> / lang.
+const HEAD_RE = /(<!--ROUTE_HEAD:START-->)([\\s\\S]*?)(<!--ROUTE_HEAD:END-->)/;
+const HTML_LANG_RE = /<html lang="[^"]*"/;
 
 const routes = getRoutes();
 let prerendered = 0;
 for (const route of routes) {
   let html;
   try {
-    const appHtml = await render(route);
-    // Function replacer so \\\`$\\\` in appHtml is not treated as a special pattern.
-    html = template.replace(ROOT_RE, (_m, open, _inner, close) => open + appHtml + close);
+    const { html: appHtml, head, lang } = await render(route);
+    // Function replacers so \\\`$\\\` in appHtml/head is not treated as a special pattern.
+    html = template
+      .replace(ROOT_RE, (_m, open, _inner, close) => open + appHtml + close)
+      .replace(HEAD_RE, (_m, open, _inner, close) => open + "\\n    " + head + "\\n    " + close)
+      .replace(HTML_LANG_RE, '<html lang="' + String(lang).replace(/"/g, "") + '"');
     prerendered++;
   } catch (err) {
     console.error("[prerender] Failed to render " + route + " — writing CSR shell:", err);
@@ -805,41 +824,82 @@ function normalizeFaviconPath(faviconPath: string): string {
   return faviconPath;
 }
 
+// ── Site base URL normalizer ──────────────────────────────────────────────────
+
+/**
+ * Normalize a site base URL to an absolute, well-formed origin (+path) with no
+ * trailing slash; returns "" when there is no usable host. Repairs a collapsed
+ * protocol (`https:/host` → `https://host`) and a bare host (`host` →
+ * `https://host`).
+ *
+ * NOTE: byte-identical to `src/lib/public/normalize-site-base-url.ts`
+ * (`normalizeSiteBaseUrl`), duplicated because server code (rootDir `server`, no
+ * `@/*` path alias) cannot import from `src`. Keep the two in sync — both tested.
+ */
+function normalizeSiteBaseUrl(url: string | null | undefined): string {
+  if (typeof url !== "string") return "";
+  let value = url.trim();
+  if (!value) return "";
+
+  value = value.replace(/^(https?):\/(?!\/)/i, "$1://");
+  if (!/^https?:\/\//i.test(value)) {
+    if (value.startsWith("/")) return "";
+    value = `https://${value}`;
+  }
+  value = value.replace(/\/+$/, "");
+
+  try {
+    const parsed = new URL(value);
+    if (!parsed.hostname) return "";
+  } catch {
+    return "";
+  }
+
+  return value;
+}
+
 // ── Sitemap & robots.txt ──────────────────────────────────────────────────────
 
 export function generateSitemapXml(
   pageData: Record<string, unknown>,
   blogData: Array<Record<string, unknown>>,
+  siteConfig: { canonicalUrl?: string } = {},
 ): string | null {
-  const canonicalUrl = pageData.canonical_url as string | undefined;
+  const domain = normalizeSiteBaseUrl(
+    siteConfig.canonicalUrl ?? (pageData.canonical_url as string | undefined),
+  );
 
-  if (!canonicalUrl || !canonicalUrl.startsWith("http")) {
-    console.warn("[scaffold] No canonical_url set - generating sitemap without absolute URLs");
+  // No usable absolute base — never emit relative or `https:/`-single-slash <loc>s
+  // (Google discards them). Emit an empty urlset + warn, consistent with robots.txt.
+  if (!domain) {
+    console.warn(
+      "[scaffold] No absolute canonical_url — emitting an empty sitemap (relative <loc>s are invalid)",
+    );
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+</urlset>
+`;
   }
 
-  const domain = (canonicalUrl ?? "").replace(/\/+$/, "");
   const urls: Array<{ loc: string; priority: string }> = [];
 
-  urls.push({ loc: domain || "/", priority: "1.0" });
+  urls.push({ loc: domain, priority: "1.0" });
 
   const childPages = (pageData.child_pages ?? []) as Array<{ slug: string; noindex?: boolean }>;
   for (const child of childPages) {
     // Skip pages opted out of indexing (campaign/ads landings) — a noindexed page
     // must not be advertised to crawlers via the sitemap.
     if (child.slug && child.noindex !== true) {
-      const loc = domain ? `${domain}/${child.slug}` : `/${child.slug}`;
-      urls.push({ loc, priority: "0.8" });
+      urls.push({ loc: `${domain}/${child.slug}`, priority: "0.8" });
     }
   }
 
   const publishedPosts = blogData.filter((p) => p.published !== false && p.slug);
   if (publishedPosts.length > 0) {
-    const blogLoc = domain ? `${domain}/blog` : "/blog";
-    urls.push({ loc: blogLoc, priority: "0.7" });
+    urls.push({ loc: `${domain}/blog`, priority: "0.7" });
 
     for (const post of publishedPosts) {
-      const postLoc = domain ? `${domain}/blog/${post.slug as string}` : `/blog/${post.slug as string}`;
-      urls.push({ loc: postLoc, priority: "0.6" });
+      urls.push({ loc: `${domain}/blog/${post.slug as string}`, priority: "0.6" });
     }
   }
 
@@ -850,11 +910,15 @@ ${urls.map((u) => `  <url>\n    <loc>${escapeHtml(u.loc)}</loc>\n    <priority>$
 `;
 }
 
-export function generateRobotsTxt(pageData: Record<string, unknown>): string {
-  const canonicalUrl = pageData.canonical_url as string | undefined;
+export function generateRobotsTxt(
+  pageData: Record<string, unknown>,
+  siteConfig: { canonicalUrl?: string } = {},
+): string {
+  const domain = normalizeSiteBaseUrl(
+    siteConfig.canonicalUrl ?? (pageData.canonical_url as string | undefined),
+  );
 
-  if (canonicalUrl && canonicalUrl.startsWith("http")) {
-    const domain = canonicalUrl.replace(/\/+$/, "");
+  if (domain) {
     return `User-agent: *\nAllow: /\n\nSitemap: ${domain}/sitemap.xml\n`;
   }
 
@@ -994,7 +1058,9 @@ function generateJsonLdSchemas(pageData: Record<string, unknown>): string {
     schemas.push(eventSchema);
   }
 
-  return `<script type="application/ld+json">${JSON.stringify(schemas)}</script>`;
+  // `data-schema-org="true"` so the client `useSchemaOrg` hook updates this script
+  // in place (rather than appending a duplicate) if the page falls back to CSR.
+  return `<script type="application/ld+json" data-schema-org="true">${JSON.stringify(schemas)}</script>`;
 }
 
 // ── Crawler noscript fallback ─────────────────────────────────────────────────
@@ -1066,17 +1132,15 @@ export function generateIndexHtml(
 
   const jsonLdSchemas = generateJsonLdSchemas(pageData);
   const noscriptContent = generateCrawlerFallback(pageData);
-  const canonicalBase = (siteConfig.canonicalUrl ?? toStr(pageData.canonical_url))
-    .replace(/\/+$/, "")
-    .replace(/'/g, "\\'");
+  const canonicalBase = normalizeSiteBaseUrl(
+    siteConfig.canonicalUrl ?? toStr(pageData.canonical_url),
+  ).replace(/'/g, "\\'");
 
   return `<!DOCTYPE html>
 <html lang="${escapeHtml(lang)}">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>${escapeHtml(title)}</title>
-    <meta name="description" content="${escapeHtml(description)}" />
     <link rel="icon" type="image/png" href="${escapeHtml(favicon)}" />
     <meta name="theme-color" content="${escapeHtml(cssBg)}" />
     <style>html,body{background-color:${escapeHtml(cssBg)};}</style>
@@ -1091,6 +1155,15 @@ export function generateIndexHtml(
          connection + font swap/reflow. Harmless when the page uses only default fonts. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- ROUTE_HEAD: per-route SEO region. The static-prerender (prerender.mjs)
+         OVERWRITES everything between these markers for EVERY route (incl. "/")
+         with the shared serializeHead() output, so each exported route ships its
+         own title/description/canonical/hreflang/og/JSON-LD. The tags below are the
+         home-page fallback used only when a route fails to prerender (CSR shell). -->
+    <!--ROUTE_HEAD:START-->
+    <title>${escapeHtml(title)}</title>
+    <meta name="description" content="${escapeHtml(description)}" />
 
     <!-- Canonical and OG URLs - dynamically resolved -->
     <link rel="canonical" href="" data-dynamic-url="true" />
@@ -1110,6 +1183,7 @@ export function generateIndexHtml(
 
     <!-- JSON-LD Structured Data -->
     ${jsonLdSchemas}
+    <!--ROUTE_HEAD:END-->
 
     <!-- Dynamic URL Resolution Script -->
     <script>

@@ -236,7 +236,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - job-status.ts — 40 LOC — JobStatus, updateJobStatus
 - local-fs-sink.ts — 84 LOC — getLocalSinkDir, isLocalSinkEnabled, writeGeneratedFilesToLocalDir, writeExportFilesToLocalDir
 - media-embedder.ts — 445 LOC — extractMediaUrls, rewriteMediaUrls, downloadMediaFiles, embedMedia
-- webapp-generator.ts — 392 LOC — sanitizeForExport, extractChildPages, generateWebapp
+- webapp-generator.ts — 396 LOC — sanitizeForExport, extractChildPages, generateWebapp
 - zip-generator.ts — 100 LOC — createZipFromFiles
 
 ### server/worker/services/__tests__/
@@ -253,12 +253,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/templates/
 
-- scaffold.ts — 1616 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, canonicalHostFromUrl, generateServerJs, +14 more
+- scaffold.ts — 1690 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, canonicalHostFromUrl, generateServerJs, +14 more
 
 ### server/worker/templates/__tests__/
 
 - export-route-parity.test.ts 🧪 — 74 LOC — (no exports)
-- scaffold.test.ts 🧪 — 860 LOC — (no exports)
+- scaffold.test.ts 🧪 — 973 LOC — (no exports)
 
 ### src/
 
@@ -318,7 +318,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - SectionsPanel.tsx — 1349 LOC — SectionsPanel
 - sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
 - sectionVisual.ts — 39 LOC — getSectionCategory, TileStyle, getCategoryTileStyle
-- SEOPanel.tsx — 302 LOC — SEOPanel
+- SEOPanel.tsx — 312 LOC — SEOPanel
 - SettingsPanel.tsx — 55 LOC — SettingsPanel
 - SocialLinksEditor.tsx — 124 LOC — SocialLinksEditor
 - ThemesEditor.tsx — 347 LOC — ThemesEditor
@@ -703,13 +703,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/hooks/public/
 
 - use-cta-handlers.ts — 67 LOC — useCTAHandlers
-- use-document-head.ts — 263 LOC — useDocumentHead
+- use-document-head.ts — 238 LOC — useDocumentHead
 - use-effective-colors.ts — 36 LOC — useEffectiveColors
 - use-hash-scroll.ts — 80 LOC — useHashScroll
 - use-progressive-list.ts — 76 LOC — useProgressiveList
 - use-public-language.ts — 254 LOC — usePublicLanguage
 - use-public-styles.ts — 226 LOC — getGradientCss, usePublicStyles
-- use-schema-org.ts — 168 LOC — useSchemaOrg
+- use-schema-org.ts — 68 LOC — useSchemaOrg
 - use-scroll-reveal.ts — 112 LOC — useScrollReveal
 - use-style-settings.ts — 29 LOC — useStyleSettings
 - use-video-fallback.ts — 20 LOC — useVideoFallback
@@ -788,13 +788,17 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - color-contrast.ts — 76 LOC — isDarkColor, FooterTextColorInput, FooterTextColors, resolveFooterTextColors
 - cta-link.ts — 328 LOC — ResolvedCtaLink, CtaAnchorProps, resolveCtaLink, resolveInheritedCta, buildCtaAnchorProps, useCtaAnchorProps
 - decode-entities.ts — 21 LOC — decodeEntities
+- head-serialize.ts — 124 LOC — serializeHead
 - icon-utils.ts — 258 LOC — getIconComponent
 - image-cdn.ts — 252 LOC — cdnImage, cdnImageSrcSet, PictureSources, cdnPictureSources, cdnFallbackUrl, cdnHeroUrl, handleImgVariantError
 - LanguageFlag.tsx — 29 LOC — LanguageFlag
 - languages.ts — 70 LOC — Language, SUPPORTED_LANGUAGES, getLanguageByCode
+- normalize-site-base-url.ts — 49 LOC — normalizeSiteBaseUrl
 - page-url.ts — 30 LOC — sectionOwnsPageUrl
 - pricing-layout.ts — 37 LOC — pricingConfiguredColumns, pricingEffectiveColumns, pricingCardMaxWidthClass
 - rich-text.ts — 39 LOC — richTextHtml, toPlainText
+- route-head.ts — 212 LOC — HeadModel, buildRouteHead
+- schema-org.ts — 172 LOC — SchemaOrgArgs, buildSchemaOrgSchemas, getOgLocale
 - section-navigation.ts — 171 LOC — SectionRoute, sectionRoute, sectionHref, goToSection
 - section-spacing.ts — 45 LOC — SpacingToNext, SpacingVariant, bottomPadClass, topPadClass
 - simple-markdown.ts — 52 LOC — parseSimpleMarkdown, parseInlineLabel
@@ -809,11 +813,15 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - cta-link.test.ts 🧪 — 332 LOC — (no exports)
 - decode-entities.test.ts 🧪 — 32 LOC — (no exports)
+- head-serialize.test.ts 🧪 — 159 LOC — (no exports)
 - icon-utils.test.ts 🧪 — 70 LOC — (no exports)
 - image-cdn.test.ts 🧪 — 247 LOC — (no exports)
 - LanguageFlag.test.tsx 🧪 — 66 LOC — (no exports)
 - languages.test.ts 🧪 — 68 LOC — (no exports)
+- normalize-site-base-url.test.ts 🧪 — 46 LOC — (no exports)
 - pricing-layout.test.ts 🧪 — 58 LOC — (no exports)
+- route-head.test.ts 🧪 — 139 LOC — (no exports)
+- schema-org.test.ts 🧪 — 102 LOC — (no exports)
 - section-navigation.test.ts 🧪 — 168 LOC — (no exports)
 - section-spacing.test.ts 🧪 — 37 LOC — (no exports)
 - subpage-head.test.ts 🧪 — 72 LOC — (no exports)
