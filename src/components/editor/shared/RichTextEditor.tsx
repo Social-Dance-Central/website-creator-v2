@@ -514,6 +514,7 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
           accept="image/*"
           onChange={(e) => { void handleImageUpload(e); }}
           className="hidden"
+          aria-label="Upload image"
         />
         <ColorPickerPopover
           value={(editor.getAttributes("textStyle").color as string | undefined) || undefined}

@@ -150,20 +150,20 @@ describe("HeroSectionEditor", () => {
   describe("date ISO conversion round-trip", () => {
     it("renders Start Date input as date type", () => {
       setup({ start_date: "2025-06-15T00:00:00.000Z" });
-      const startDateInput = screen.getByLabelText("Start Date");
+      const startDateInput = screen.getByLabelText("Start date");
       expect(startDateInput).toHaveAttribute("type", "date");
     });
 
     it("renders End Date input as date type", () => {
       setup({ end_date: "2025-07-20T00:00:00.000Z" });
-      const endDateInput = screen.getByLabelText("End Date");
+      const endDateInput = screen.getByLabelText("End date");
       expect(endDateInput).toHaveAttribute("type", "date");
     });
 
     it("calls onContentChange with ISO string when start date is set", async () => {
       const user = userEvent.setup();
       const { onContentChange } = setup({ start_date: "" });
-      const startDateInput = screen.getByLabelText("Start Date");
+      const startDateInput = screen.getByLabelText("Start date");
       await user.type(startDateInput, "2025-08-01");
       // The component wraps value in new Date(...).toISOString()
       const calls = onContentChange.mock.calls;

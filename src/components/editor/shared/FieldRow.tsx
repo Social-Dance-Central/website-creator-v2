@@ -3,9 +3,12 @@
  * @description The one wrapper for a labelled control in the editor sidebar (§9.2
  * "field model"). label + control + help/error, stacked. Every field in every panel
  * goes through it — nothing hand-rolls a <Label> + control pair. The persistent,
- * visible label is tied to the control by id, and help/error are wired via
- * aria-describedby (generated id when `htmlFor` is omitted), so the control is always
- * programmatically labelled (§10 rules 3, 10). Chrome-only tokens.
+ * visible label is tied to the control by id (generated id when `htmlFor` is
+ * omitted; the call site is responsible for matching an explicit `htmlFor` to its
+ * own control's `id`), and help/error are ALWAYS wired onto the control via
+ * aria-describedby — regardless of whether `htmlFor` was supplied — so the control
+ * is always programmatically labelled and described (§10 rules 3, 10). Chrome-only
+ * tokens.
  */
 
 import { cloneElement, isValidElement, useId, type ReactNode } from "react";
@@ -40,16 +43,22 @@ export function FieldRow({
   const controlId = htmlFor ?? `fr-${reactId}`;
   const describedById = help || error ? `${controlId}-desc` : undefined;
 
-  // Wire id + aria-describedby onto a single child control when htmlFor wasn't
-  // supplied (so the call site doesn't have to thread ids). Non-element children
-  // (Switch rows that manage their own label) are left untouched.
+  // Wire id (only when htmlFor wasn't supplied — the call site is responsible
+  // for setting a matching id on its control itself when it passes one) and
+  // aria-describedby (always, whenever help/error text is present) onto a
+  // single child control. Non-element children (Switch rows that manage their
+  // own label) are left untouched.
   let control = children;
-  if (!htmlFor && isValidElement(children)) {
+  if (isValidElement(children)) {
     const props = children.props as { id?: string; "aria-describedby"?: string };
-    control = cloneElement(children as React.ReactElement<Record<string, unknown>>, {
-      id: props.id ?? controlId,
-      "aria-describedby": [props["aria-describedby"], describedById].filter(Boolean).join(" ") || undefined,
-    });
+    const nextProps: Record<string, unknown> = {};
+    if (!htmlFor) nextProps.id = props.id ?? controlId;
+    if (describedById) {
+      nextProps["aria-describedby"] = [props["aria-describedby"], describedById].filter(Boolean).join(" ");
+    }
+    if (Object.keys(nextProps).length > 0) {
+      control = cloneElement(children as React.ReactElement<Record<string, unknown>>, nextProps);
+    }
   }
 
   return (

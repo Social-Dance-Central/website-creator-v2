@@ -204,10 +204,11 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
       >
         <div className="flex items-center justify-between gap-4">
           <div className="space-y-0.5 min-w-0 flex-1">
-            <Label className="text-sm">Allow indexing</Label>
+            <Label htmlFor="robots_index" className="text-sm">Allow indexing</Label>
             <p className="text-[11px] text-chrome-ink-3">Let search engines show this page in results.</p>
           </div>
           <Switch
+            id="robots_index"
             checked={page.robots_index !== false}
             onCheckedChange={(checked) => { updatePage({ robots_index: checked }); }}
           />
@@ -215,10 +216,11 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
 
         <div className="flex items-center justify-between gap-4">
           <div className="space-y-0.5 min-w-0 flex-1">
-            <Label className="text-sm">Follow links</Label>
+            <Label htmlFor="robots_follow" className="text-sm">Follow links</Label>
             <p className="text-[11px] text-chrome-ink-3">Let crawlers follow links on this page to discover others.</p>
           </div>
           <Switch
+            id="robots_follow"
             checked={page.robots_follow !== false}
             onCheckedChange={(checked) => { updatePage({ robots_follow: checked }); }}
           />

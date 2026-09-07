@@ -330,10 +330,11 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
 
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label>Background Blur</Label>
+          <Label htmlFor="hero_blur">Background Blur</Label>
           <span className="text-xs text-chrome-ink-3">{page.hero_blur ?? 0}px</span>
         </div>
         <input
+          id="hero_blur"
           type="range"
           min={0}
           max={20}
@@ -356,10 +357,11 @@ export function HeroEffectsFields({ page, storeApi }: HeroFieldsProps) {
     <>
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label>Overlay Opacity</Label>
+          <Label htmlFor="hero_overlay_opacity">Overlay Opacity</Label>
           <span className="text-xs text-chrome-ink-3">{page.hero_overlay_opacity ?? 50}%</span>
         </div>
         <input
+          id="hero_overlay_opacity"
           type="range"
           min={0}
           max={100}

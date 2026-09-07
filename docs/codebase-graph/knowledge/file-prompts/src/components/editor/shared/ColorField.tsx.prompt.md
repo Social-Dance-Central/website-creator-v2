@@ -91,6 +91,7 @@ Render a native color swatch + hex text box pair that sanitizes values through s
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/shared/__tests__/ColorField.a11y.test.tsx
 - src/components/editor/shared/__tests__/ColorField.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

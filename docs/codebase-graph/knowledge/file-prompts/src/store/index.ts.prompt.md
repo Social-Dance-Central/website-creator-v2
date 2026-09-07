@@ -91,6 +91,7 @@ Re-export all store factories, hooks, and types from editor-store, ui-store, and
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/__tests__/EditorSidebar.test.tsx
 - src/components/editor/__tests__/EditorToolbar.test.tsx
+- src/components/editor/panels/__tests__/AdvancedPanel.a11y.test.tsx
 - src/components/editor/panels/__tests__/AdvancedPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
 - src/components/editor/panels/__tests__/AnimationEditor.test.tsx
@@ -101,6 +102,7 @@ Re-export all store factories, hooks, and types from editor-store, ui-store, and
 - src/components/editor/panels/__tests__/CTAPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/ColorsEditor.coverage.test.tsx
 - src/components/editor/panels/__tests__/ColorsEditor.test.tsx
+- src/components/editor/panels/__tests__/ContentPanel.a11y.test.tsx
 - src/components/editor/panels/__tests__/ContentPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/ContentPanel.test.tsx
 - src/components/editor/panels/__tests__/EffectsEditor.test.tsx

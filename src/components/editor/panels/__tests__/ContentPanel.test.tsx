@@ -313,12 +313,12 @@ describe("ContentPanel bodies", () => {
   describe("text content — date inputs (HeroMainFields)", () => {
     it("renders Start Date input", () => {
       renderBody(HeroMainFields, makePage());
-      expect(screen.getByLabelText("Start Date")).toBeInTheDocument();
+      expect(screen.getByLabelText("Start date")).toBeInTheDocument();
     });
 
     it("renders End Date input", () => {
       renderBody(HeroMainFields, makePage());
-      expect(screen.getByLabelText("End Date")).toBeInTheDocument();
+      expect(screen.getByLabelText("End date")).toBeInTheDocument();
     });
 
     it("calls updatePage when hero_image_alt is changed", async () => {

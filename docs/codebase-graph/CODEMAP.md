@@ -305,7 +305,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BrandMediaEditor.tsx — 49 LOC — BrandMediaEditor
 - ButtonEffectsEditor.tsx — 234 LOC — ButtonEffectsEditor
 - ColorsEditor.tsx — 79 LOC — ColorsEditor
-- ContentPanel.tsx — 406 LOC — HeroMainFields, HeroLayoutFields, HeroMediaFields, HeroEffectsFields
+- ContentPanel.tsx — 408 LOC — HeroMainFields, HeroLayoutFields, HeroMediaFields, HeroEffectsFields
 - CTAPanel.tsx — 477 LOC — CTAPanel
 - DesignPanel.tsx — 169 LOC — DesignPanel
 - EffectsEditor.tsx — 121 LOC — EffectsEditor
@@ -320,7 +320,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - SectionsPanel.tsx — 1280 LOC — SectionsPanel
 - sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
 - sectionVisual.ts — 39 LOC — getSectionCategory, TileStyle, getCategoryTileStyle
-- SEOPanel.tsx — 313 LOC — SEOPanel
+- SEOPanel.tsx — 315 LOC — SEOPanel
 - SettingsPanel.tsx — 87 LOC — SettingsPanel
 - SocialLinksEditor.tsx — 128 LOC — SocialLinksEditor
 - ThemesEditor.tsx — 347 LOC — ThemePreset, THEME_PRESETS, ThemesEditor
@@ -328,6 +328,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/editor/panels/__tests__/
 
+- AdvancedPanel.a11y.test.tsx 🧪 — 137 LOC — (no exports)
 - AdvancedPanel.coverage.test.tsx 🧪 — 451 LOC — (no exports)
 - AdvancedPanel.test.tsx 🧪 — 737 LOC — (no exports)
 - AnimationEditor.test.tsx 🧪 — 162 LOC — (no exports)
@@ -337,6 +338,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - ButtonEffectsEditor.test.tsx 🧪 — 180 LOC — (no exports)
 - ColorsEditor.coverage.test.tsx 🧪 — 212 LOC — (no exports)
 - ColorsEditor.test.tsx 🧪 — 182 LOC — (no exports)
+- ContentPanel.a11y.test.tsx 🧪 — 98 LOC — (no exports)
 - ContentPanel.coverage.test.tsx 🧪 — 306 LOC — (no exports)
 - ContentPanel.test.tsx 🧪 — 337 LOC — (no exports)
 - CTAPanel.a11y.test.tsx 🧪 — 91 LOC — (no exports)
@@ -352,6 +354,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LinkEditors.a11y.test.tsx 🧪 — 69 LOC — (no exports)
 - MediaMigrationSection.test.tsx 🧪 — 330 LOC — (no exports)
 - SectionsPanel.test.tsx 🧪 — 264 LOC — (no exports)
+- SEOPanel.a11y.test.tsx 🧪 — 101 LOC — (no exports)
 - SEOPanel.coverage.test.tsx 🧪 — 248 LOC — (no exports)
 - SEOPanel.test.tsx 🧪 — 197 LOC — (no exports)
 - SocialLinksEditor.test.tsx 🧪 — 157 LOC — (no exports)
@@ -433,7 +436,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - ColorPickerPopover.tsx — 114 LOC — ColorPickerPopover
 - DatePair.tsx — 120 LOC — DateBoxProps, DateBox, DatePairProps, DatePair
 - DividerSelector.tsx — 299 LOC — DividerSelector
-- FieldRow.tsx — 86 LOC — FieldRowProps, FieldRow
+- FieldRow.tsx — 95 LOC — FieldRowProps, FieldRow
 - ImageUpload.tsx — 111 LOC — ImageUpload
 - KineticDecor.tsx — 88 LOC — KineticDecorBackground, KineticDecorRow
 - LinkTargetField.tsx — 164 LOC — LinkTargetOption, LinkTargetField
@@ -443,20 +446,24 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PanelGroup.tsx — 223 LOC — PanelGroupTone, BadgeTone, PanelGroupProps, PanelGroup, PanelEyebrow, PanelFieldLabel
 - PanelList.tsx — 190 LOC — PanelListProps, PanelList
 - PanelSection.tsx — 45 LOC — EmptyState
-- RichTextEditor.tsx — 557 LOC — RichTextEditor
+- RichTextEditor.tsx — 558 LOC — RichTextEditor
 - SectionBackgroundEditor.tsx — 261 LOC — SectionBackgroundEditor
 - ToggleChip.tsx — 38 LOC — ToggleChipProps, ToggleChip
 - VideoUpload.tsx — 113 LOC — VideoUpload
 
 ### src/components/editor/shared/__tests__/
 
+- ColorField.a11y.test.tsx 🧪 — 72 LOC — (no exports)
 - ColorField.test.tsx 🧪 — 278 LOC — (no exports)
+- DatePair.a11y.test.tsx 🧪 — 69 LOC — (no exports)
 - DividerSelector.test.tsx 🧪 — 192 LOC — (no exports)
+- FieldRow.a11y.test.tsx 🧪 — 171 LOC — (no exports)
 - ImageUpload.test.tsx 🧪 — 161 LOC — (no exports)
 - NavigationModeSelector.test.tsx 🧪 — 202 LOC — (no exports)
 - ObjectRow.test.tsx 🧪 — 54 LOC — (no exports)
 - PanelGroup.test.tsx 🧪 — 96 LOC — (no exports)
 - PanelList.test.tsx 🧪 — 68 LOC — (no exports)
+- RichTextEditor.a11y.test.tsx 🧪 — 131 LOC — (no exports)
 - RichTextEditor.coverage.test.tsx 🧪 — 485 LOC — (no exports)
 - RichTextEditor.test.tsx 🧪 — 953 LOC — (no exports)
 - SectionBackgroundEditor.test.tsx 🧪 — 189 LOC — (no exports)

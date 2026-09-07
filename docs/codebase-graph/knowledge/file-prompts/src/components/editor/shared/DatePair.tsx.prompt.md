@@ -66,7 +66,7 @@ The field-model date control (§9.3): DatePair renders two 34px boxes + an arrow
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/editor/shared/__tests__/DatePair.a11y.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

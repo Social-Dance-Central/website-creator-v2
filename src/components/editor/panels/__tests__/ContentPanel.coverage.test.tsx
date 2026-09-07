@@ -221,7 +221,7 @@ describe("ContentPanel coverage gaps", () => {
   describe("start_date / end_date inputs (HeroMainFields)", () => {
     it("calls updatePage with a valid ISO string when start_date is set", () => {
       const { updatePage } = renderBody(HeroMainFields, makePage());
-      const startInput = screen.getByLabelText("Start Date");
+      const startInput = screen.getByLabelText("Start date");
       fireEvent.change(startInput, { target: { value: "2025-01-15" } });
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -235,7 +235,7 @@ describe("ContentPanel coverage gaps", () => {
         HeroMainFields,
         makePage({ start_date: "2025-01-15T00:00:00.000Z" }),
       );
-      const startInput = screen.getByLabelText("Start Date");
+      const startInput = screen.getByLabelText("Start date");
       fireEvent.change(startInput, { target: { value: "" } });
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({ start_date: undefined }),
@@ -244,7 +244,7 @@ describe("ContentPanel coverage gaps", () => {
 
     it("calls updatePage with a valid ISO string when end_date is set", () => {
       const { updatePage } = renderBody(HeroMainFields, makePage());
-      const endInput = screen.getByLabelText("End Date");
+      const endInput = screen.getByLabelText("End date");
       fireEvent.change(endInput, { target: { value: "2025-01-20" } });
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -258,7 +258,7 @@ describe("ContentPanel coverage gaps", () => {
         HeroMainFields,
         makePage({ end_date: "2025-01-20T00:00:00.000Z" }),
       );
-      const endInput = screen.getByLabelText("End Date");
+      const endInput = screen.getByLabelText("End date");
       fireEvent.change(endInput, { target: { value: "" } });
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({ end_date: undefined }),

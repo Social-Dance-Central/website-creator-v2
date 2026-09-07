@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/FieldRow.tsx",
   "purpose": "The one labelled-control wrapper for the editor sidebar (§9 field model): label + control + help/error, stacked, with aria-describedby wiring and a generated id. Every panel field goes through it.",
   "confidence": "heuristic",
-  "reviewed_hash": "940b12856c05",
+  "reviewed_hash": "b3c290315fa7",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/FieldRow.tsx" language="tsx" loc="86" blast_radius="high" current_hash="940b12856c05" review_status="verified">
+<file_context path="src/components/editor/shared/FieldRow.tsx" language="tsx" loc="95" blast_radius="high" current_hash="b3c290315fa7" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,7 +26,7 @@ The one labelled-control wrapper for the editor sidebar (§9 field model): label
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] FieldRow (line 30, exported) — (purpose not filled) [heuristic]
+- [fn] FieldRow (line 33, exported) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -102,7 +102,7 @@ The one labelled-control wrapper for the editor sidebar (§9 field model): label
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/editor/shared/__tests__/FieldRow.a11y.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

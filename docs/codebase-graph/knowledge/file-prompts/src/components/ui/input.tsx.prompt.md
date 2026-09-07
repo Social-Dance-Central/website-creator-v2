@@ -115,7 +115,7 @@ Wrap @base-ui/react/input as a styled full-width text field with focus-ring, dis
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/editor/shared/__tests__/FieldRow.a11y.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No automated tests. Manual check: verify focus ring (ring-3), disabled state (cursor-not-allowed, opacity-50), and aria-invalid destructive styles in any editor panel (e.g. SEOPanel title field); also check file input styling in ImageUpload.
