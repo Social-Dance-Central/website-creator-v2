@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/scan.ts",
   "purpose": "Extract symbol nodes, call/inherit/instantiate edges, endpoints, and shared-state globals from TypeScript source files via the TypeChecker.",
   "confidence": "verified",
-  "reviewed_hash": "93722a022055",
+  "reviewed_hash": "9fe5ad03a9fb",
   "symbols": {
     "bundleFor": {
       "purpose": "Return the ProgramBundle whose tsconfig owns a given repo-relative path.",
@@ -87,7 +87,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/scan.ts" language="ts" loc="606" blast_radius="medium" current_hash="9fe5ad03a9fb" review_status="stale">
+<file_context path="scripts/graphlib/scan.ts" language="ts" loc="606" blast_radius="medium" current_hash="9fe5ad03a9fb" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -155,6 +155,7 @@ Extract symbol nodes, call/inherit/instantiate edges, endpoints, and shared-stat
 - All output collections (symbolNodes, endpointNodes, edges) are sorted before being returned so `ScanResult` is byte-for-byte deterministic regardless of filesystem traversal order.
 - Edge deduplication in `scanKnowledge` uses the key `source|target|relationship`; first occurrence wins. Criticality from the first occurrence is kept — a calls edge cannot be upgraded to high by a later duplicate.
 - `extractEndpoints` only visits files whose path contains `/routes/` for Express routes. pg-boss job registration (`boss.work(queue, handler)`) is scanned across all server files.
+- Queue-send edges are recognized from BOTH property-access sends (`QUEUE_SEND_METHODS`: `boss.send*`) and bare-identifier sends (`QUEUE_SEND_FUNCTIONS`: the shared `enqueue(queue, …)` wrapper in `server/web/services/job-queue.ts`, #325). Either form only emits an edge when arg0 is a string literal naming an already-registered queue (`jobNodeByQueue.get`), so no false edges.
 - JSX `<Foo/>` tags are emitted as `calls` edges. Intrinsic lowercase tags are skipped.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
@@ -163,7 +164,7 @@ Extract symbol nodes, call/inherit/instantiate edges, endpoints, and shared-stat
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Lines 266–308 (`resolveTargetId` + `resolveDynamicImportBinding`): the alias-unwrapping loop (max 10 iterations) is the source of cross-barrel edge attribution. Changing the loop limit or the `allowSameFile` logic will alter which edges are emitted for all files — verify with the scan test suite.
 - Lines 513–598 (`scanKnowledge`): pass ordering is load-bearing. Pass C (import edges) must happen before Pass E (shared-state derivation) because `deriveSharedState` consumes `rawEdges` which includes import edges needed for `env.ts`-style coupling. Reordering passes will silently drop `shares_data_with` edges.
-- Lines 391–506 (`extractEndpoints`): the two-pass structure for pg-boss (pass 1: register `boss.work`, pass 2: emit `boss.send*` edges) requires that all `jobNodeByQueue` entries are populated before the sender pass. Merging the passes into one loop would miss cross-file send→job edges.
+- `extractEndpoints`: the two-pass structure for pg-boss (pass 1: register `boss.work`, pass 2: emit send→job edges from `boss.send*` and the `enqueue()` wrapper) requires that all `jobNodeByQueue` entries are populated before the sender pass. Merging the passes into one loop would miss cross-file send→job edges.
 - Lines 359–383 (`collectMountPrefixes`): only the last identifier argument of `app.use(prefix, ..., router)` is checked. Middleware chains with multiple router arguments at the end will only attribute the prefix to the final one.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
