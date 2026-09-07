@@ -6,7 +6,7 @@
   "path": "src/lib/public/section-navigation.ts",
   "purpose": "Provide a single goToSection entry-point handling page-mode routing, same-page scrolling, and cross-route hash navigation for CTAs and nav menus.",
   "confidence": "verified",
-  "reviewed_hash": "ec2d2d53a12e",
+  "reviewed_hash": "f73d736412eb",
   "symbols": {
     "goToSection": {
       "purpose": "Resolve a section target and navigate or scroll appropriately across page-mode, in-page, and cross-route cases.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/section-navigation.ts" language="ts" loc="151" blast_radius="medium" current_hash="ec2d2d53a12e" review_status="verified">
+<file_context path="src/lib/public/section-navigation.ts" language="ts" loc="171" blast_radius="high" current_hash="f73d736412eb" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -34,7 +34,7 @@ Centralises navigation logic that previously diverged across NavigationHeader, C
 <!-- AUTO:BEGIN owns -->
 - [fn] sectionRoute (line 43, exported) — Resolve which page a section renders on, given the full sections array. [docstring]
 - [fn] sectionHref (line 67, exported) — Build the published href for scrolling to a section (page-aware, deep-linkable). [docstring]
-- [fn] goToSection (line 85, exported) — Resolve a section target and navigate or scroll appropriately across page-mode, in-page, and cross-route cases. [verified]
+- [fn] goToSection (line 92, exported) — Resolve a section target and navigate or scroll appropriately across page-mode, in-page, and cross-route cases. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -47,12 +47,14 @@ Centralises navigation logic that previously diverged across NavigationHeader, C
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/navigation/MobileMenu.tsx::MobileMenu (calls, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/hooks/public/use-cta-handlers.ts::useCTAHandlers (calls, medium)
 - <- src/lib/public/cta-link.ts::buildCtaAnchorProps (calls, medium)
 - <- src/lib/public/cta-link.ts::interceptSameOriginClick (calls, medium)
 - <- src/lib/public/cta-link.ts::resolveCtaLink (calls, medium)
+- <- src/components/public/navigation/MobileMenu.tsx (imports, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx (imports, medium)
 - <- src/components/public/PublicLanding.tsx (imports, medium)
 - <- src/hooks/public/use-cta-handlers.ts (imports, medium)
@@ -73,6 +75,8 @@ Centralises navigation logic that previously diverged across NavigationHeader, C
 - Cross-route home-page sections are navigated via `/#section-<id>` and finished by use-hash-scroll on mount.
 - In editor preview, the retry-scroll loop uses requestAnimationFrame (max 60 attempts) before giving up.
 - The defensive fallback (isPreview true but no onPreviewNavigate and no DOM element) falls through to real window.location navigation so links are never dead ends.
+- Optional `navigate` option (react-router's client-side navigate, threaded from [[SiteNavigateContext]] via cta-link / NavigationHeader on the published site): when present, page-mode and cross-page targets use `navigate(...)` instead of `window.location.href`, so navigation happens without a full reload (use-hash-scroll finishes the scroll). Absent → `window.location` fallback, unchanged.
+- On-page (same-pathname) targets scroll directly and sync the URL fragment via `window.history.replaceState(null, "", "#section-<id>")` (production only) so the section stays deep-linkable / back-navigable.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

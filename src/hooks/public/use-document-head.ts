@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { SDC_DEFAULTS } from "@/lib/public/branding-defaults";
+import { getOgLocale } from "@/lib/public/schema-org";
 
 interface DocumentHeadOptions {
   /**
@@ -233,30 +234,4 @@ function updateMetaTag(name: string, content: string, isProperty = false) {
     newMeta.content = content;
     document.head.appendChild(newMeta);
   }
-}
-
-function getOgLocale(langCode: string): string {
-  const localeMap: Record<string, string> = {
-    en: "en_US",
-    es: "es_ES",
-    pt: "pt_BR",
-    fr: "fr_FR",
-    de: "de_DE",
-    it: "it_IT",
-    nl: "nl_NL",
-    pl: "pl_PL",
-    ru: "ru_RU",
-    ja: "ja_JP",
-    ko: "ko_KR",
-    zh: "zh_CN",
-    ar: "ar_SA",
-    he: "he_IL",
-    tr: "tr_TR",
-    sv: "sv_SE",
-    no: "nb_NO",
-    da: "da_DK",
-    fi: "fi_FI",
-    el: "el_GR",
-  };
-  return localeMap[langCode] || `${langCode}_${langCode.toUpperCase()}`;
 }

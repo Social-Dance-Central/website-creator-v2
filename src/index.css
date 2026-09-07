@@ -379,6 +379,24 @@
   .scroll-reveal.animate-zoom-in.is-visible {
     animation-play-state: running;
   }
+
+  /* Above-the-fold at mount (see use-scroll-reveal.ts): show entrance-animated
+     content instantly with no fade, so a page load / SPA navigation doesn't flash
+     opacity:0 → fade-in. Only entrance animations are neutralized — infinite
+     attention loops (pulse-glow, heartbeat, …) are untouched. */
+  .scroll-reveal.reveal-instant .animate-fade-in-up,
+  .scroll-reveal.reveal-instant .animate-fade-in,
+  .scroll-reveal.reveal-instant .animate-slide-in-left,
+  .scroll-reveal.reveal-instant .animate-slide-in-right,
+  .scroll-reveal.reveal-instant .animate-zoom-in,
+  .scroll-reveal.reveal-instant.animate-fade-in-up,
+  .scroll-reveal.reveal-instant.animate-fade-in,
+  .scroll-reveal.reveal-instant.animate-slide-in-left,
+  .scroll-reveal.reveal-instant.animate-slide-in-right,
+  .scroll-reveal.reveal-instant.animate-zoom-in {
+    animation: none !important;
+    opacity: 1 !important;
+  }
 }
 
 /* Enhanced card glow for browsers that support color-mix() (unlayered so it

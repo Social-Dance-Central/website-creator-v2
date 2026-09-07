@@ -182,6 +182,7 @@ export function dbSectionToApp(db: DbSection): Record<string, unknown> {
     background_type,
     background_color,
     background_image,
+    background_image_mobile: design["background_image_mobile"],
     background_video,
     content: db.content,
     // Extract from design jsonb
@@ -300,6 +301,7 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     favicon: heroContent["favicon"] as string | undefined,
     banner: heroContent["banner"] as string | undefined,
     hero_image: heroContent["hero_image"] as string | undefined,
+    hero_image_mobile: heroContent["hero_image_mobile"] as string | undefined,
     hero_video: heroContent["hero_video"] as string | undefined,
     hero_image_alt: heroContent["hero_image_alt"] as string | undefined,
     hero_background_type: heroContent["hero_background_type"] as string | undefined,
@@ -342,6 +344,11 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     floating_cta_animation_type: settingsJsonb["floating_cta_animation_type"] as string | undefined,
     bottom_cta_animation_type: settingsJsonb["bottom_cta_animation_type"] as string | undefined,
     section_animation_type: settingsJsonb["section_animation_type"] as string | undefined,
+    page_transition: settingsJsonb["page_transition"] as
+      | "relaxing"
+      | "sharp"
+      | "none"
+      | undefined,
     card_border_radius: settingsJsonb["card_border_radius"] as string | undefined,
     card_shadow_intensity: settingsJsonb["card_shadow_intensity"] as string | undefined,
     card_glow_enabled: settingsJsonb["card_glow_enabled"] as boolean | undefined,

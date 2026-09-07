@@ -276,7 +276,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
       toast.success("Published successfully", {
         // 3px brand mark-v left edge (§3.4B, placement 4/4). Only this toast.
         className: "chrome-publish-toast",
-        description: "Your changes have been published.",
+        description: "May take up to 2 min to go live.",
         // Surface the downloadable backup ZIP when the worker produced one
         // (only when R2 is configured — see generate-export.ts).
         ...(downloadUrl

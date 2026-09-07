@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/HeroBackground.tsx",
   "purpose": "Render the hero section's layered background (image with blur+overlay, video with overlay, or gradient fallback) and preload the hero image for faster first paint.",
   "confidence": "verified",
-  "reviewed_hash": "b784527d6583",
+  "reviewed_hash": "6e8b4e6023a2",
   "symbols": {
     "HeroBackground": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroBackground.tsx" language="tsx" loc="123" blast_radius="medium" current_hash="b784527d6583" review_status="verified">
+<file_context path="src/components/public/hero/HeroBackground.tsx" language="tsx" loc="153" blast_radius="medium" current_hash="6e8b4e6023a2" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,7 +31,7 @@ Render the hero section's layered background (image with blur+overlay, video wit
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] HeroBackground (line 17, exported) — verified [verified]
+- [fn] HeroBackground (line 20, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -41,10 +41,12 @@ Render the hero section's layered background (image with blur+overlay, video wit
 - -> src/hooks/public/use-video-fallback.ts::useVideoFallback (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/lib/public/image-cdn.ts::cdnHeroUrl (calls, medium)
+- -> src/lib/public/responsive-image-css.ts::responsiveBgMediaCss (calls, medium)
 - -> src/components/public/FallbackVideo.tsx (imports, medium)
 - -> src/hooks/public/use-video-fallback.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
 - -> src/lib/public/image-cdn.ts (imports, medium)
+- -> src/lib/public/responsive-image-css.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -83,7 +85,7 @@ Render the hero section's layered background (image with blur+overlay, video wit
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/public/hero/__tests__/hero-mobile-image.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No dedicated test file. Test manually: image bg with blur, video bg with overlay opacity, video fallback (use a corrupt/HEVC video to trigger videoFailed), gradient-only (no image/video set).

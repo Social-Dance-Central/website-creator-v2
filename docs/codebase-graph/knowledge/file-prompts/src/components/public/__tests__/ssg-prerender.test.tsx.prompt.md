@@ -6,7 +6,7 @@
   "path": "src/components/public/__tests__/ssg-prerender.test.tsx",
   "purpose": "",
   "confidence": "heuristic",
-  "reviewed_hash": "ca35201f0499",
+  "reviewed_hash": "f2cb0452cd57",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/ssg-prerender.test.tsx" language="tsx" loc="99" blast_radius="low" current_hash="ca35201f0499" review_status="verified" template="light">
+<file_context path="src/components/public/__tests__/ssg-prerender.test.tsx" language="tsx" loc="104" blast_radius="low" current_hash="f2cb0452cd57" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

@@ -40,6 +40,8 @@ interface SectionBackgroundEditorProps {
   gradientStartDefault?: string;
   gradientEndDefault?: string;
   backgroundImage?: string;
+  /** Optional mobile background image — shown below 768px, falls back to the main image. */
+  backgroundImageMobile?: string;
   backgroundVideo?: string;
   overlayOpacity?: number;
   pageId?: string;
@@ -66,6 +68,7 @@ export function SectionBackgroundEditor({
   gradientStartDefault = "#3b82f6",
   gradientEndDefault = "#ec4899",
   backgroundImage,
+  backgroundImageMobile,
   backgroundVideo,
   overlayOpacity = 50,
   pageId,
@@ -149,6 +152,16 @@ export function SectionBackgroundEditor({
             onChange={(url) => { onChange({ background_image: url }); }}
             pageId={pageId}
           />
+
+          <ImageUpload
+            label="Background Image (Mobile)"
+            value={backgroundImageMobile}
+            onChange={(url) => { onChange({ background_image_mobile: url }); }}
+            pageId={pageId}
+          />
+          <p className="text-xs text-muted-foreground">
+            Optional. Shown below 768px; falls back to the main image.
+          </p>
 
           <div className="space-y-3">
             <div className="flex items-center justify-between">

@@ -1,32 +1,84 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import type { Section, UnknownSection, EffectiveColors, StyleSettings, Page } from "@/types";
 import { SECTION_TYPE } from "@/constants/section-types";
 
-// Lazy-loaded section components for code splitting.
-// Using wildcard imports (* as mod) avoids unsafe-any member access errors.
-const AboutSection = lazy(() => import("./AboutSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
-const HighlightsSection = lazy(() => import("./HighlightsSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
-const InfoSection = lazy(() => import("./InfoSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
-const AttributesSection = lazy(() => import("./AttributesSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
-const TestimonialsSection = lazy(() => import("./TestimonialsSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
-const BlogSection = lazy(() => import("./BlogSection") as unknown as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
-const CountdownSection = lazy(() => import("./CountdownSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
-const GallerySection = lazy(() => import("./GallerySection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
-const ImageSection = lazy(() => import("./ImageSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
-const VideoSection = lazy(() => import("./VideoSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
-const DownloadsSection = lazy(() => import("./DownloadsSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
-const LinksSection = lazy(() => import("./LinksSection") as unknown as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
-const ButtonSection = lazy(() => import("./ButtonSection") as unknown as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
-const EnhancedGallerySection = lazy(() => import("./EnhancedGallerySection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
-const LocationSection = lazy(() => import("./LocationSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
-const DetailsSection = lazy(() => import("./DetailsSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
-const PricingSection = lazy(() => import("./PricingSection") as unknown as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
-const FormSection = lazy(() => import("./FormSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
-const TicketTailorSection = lazy(() => import("./TicketTailorSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
-const HtmlBlockSection = lazy(() => import("./HtmlBlockSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
-const ScriptSection = lazy(() => import("./ScriptSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
-const ShortcodeSection = lazy(() => import("./ShortcodeSection") as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
-const HeroBlockSection = lazy(() => import("./HeroBlockSection") as unknown as Promise<{ default: React.ComponentType<Record<string, unknown>> }>);
+// Single source of truth for the code-split section chunks: used both to build the
+// lazy components below AND to warm them after hydration (see warmSectionChunks),
+// so a client-side navigation renders the destination sections without the
+// skeleton → full-content height jump. The `as [unknown as] Promise<…>` casts
+// avoid unsafe-any member access on the wildcard module shapes.
+type SectionModule = { default: React.ComponentType<Record<string, unknown>> };
+const loadSection = {
+  AboutSection: () => import("./AboutSection") as Promise<SectionModule>,
+  HighlightsSection: () => import("./HighlightsSection") as Promise<SectionModule>,
+  InfoSection: () => import("./InfoSection") as Promise<SectionModule>,
+  AttributesSection: () => import("./AttributesSection") as Promise<SectionModule>,
+  TestimonialsSection: () => import("./TestimonialsSection") as Promise<SectionModule>,
+  BlogSection: () => import("./BlogSection") as unknown as Promise<SectionModule>,
+  CountdownSection: () => import("./CountdownSection") as Promise<SectionModule>,
+  GallerySection: () => import("./GallerySection") as Promise<SectionModule>,
+  ImageSection: () => import("./ImageSection") as Promise<SectionModule>,
+  VideoSection: () => import("./VideoSection") as Promise<SectionModule>,
+  DownloadsSection: () => import("./DownloadsSection") as Promise<SectionModule>,
+  LinksSection: () => import("./LinksSection") as unknown as Promise<SectionModule>,
+  ButtonSection: () => import("./ButtonSection") as unknown as Promise<SectionModule>,
+  EnhancedGallerySection: () => import("./EnhancedGallerySection") as Promise<SectionModule>,
+  LocationSection: () => import("./LocationSection") as Promise<SectionModule>,
+  DetailsSection: () => import("./DetailsSection") as Promise<SectionModule>,
+  PricingSection: () => import("./PricingSection") as unknown as Promise<SectionModule>,
+  FormSection: () => import("./FormSection") as Promise<SectionModule>,
+  TicketTailorSection: () => import("./TicketTailorSection") as Promise<SectionModule>,
+  HtmlBlockSection: () => import("./HtmlBlockSection") as Promise<SectionModule>,
+  ScriptSection: () => import("./ScriptSection") as Promise<SectionModule>,
+  ShortcodeSection: () => import("./ShortcodeSection") as Promise<SectionModule>,
+  HeroBlockSection: () => import("./HeroBlockSection") as unknown as Promise<SectionModule>,
+} as const;
+
+const AboutSection = lazy(loadSection.AboutSection);
+const HighlightsSection = lazy(loadSection.HighlightsSection);
+const InfoSection = lazy(loadSection.InfoSection);
+const AttributesSection = lazy(loadSection.AttributesSection);
+const TestimonialsSection = lazy(loadSection.TestimonialsSection);
+const BlogSection = lazy(loadSection.BlogSection);
+const CountdownSection = lazy(loadSection.CountdownSection);
+const GallerySection = lazy(loadSection.GallerySection);
+const ImageSection = lazy(loadSection.ImageSection);
+const VideoSection = lazy(loadSection.VideoSection);
+const DownloadsSection = lazy(loadSection.DownloadsSection);
+const LinksSection = lazy(loadSection.LinksSection);
+const ButtonSection = lazy(loadSection.ButtonSection);
+const EnhancedGallerySection = lazy(loadSection.EnhancedGallerySection);
+const LocationSection = lazy(loadSection.LocationSection);
+const DetailsSection = lazy(loadSection.DetailsSection);
+const PricingSection = lazy(loadSection.PricingSection);
+const FormSection = lazy(loadSection.FormSection);
+const TicketTailorSection = lazy(loadSection.TicketTailorSection);
+const HtmlBlockSection = lazy(loadSection.HtmlBlockSection);
+const ScriptSection = lazy(loadSection.ScriptSection);
+const ShortcodeSection = lazy(loadSection.ShortcodeSection);
+const HeroBlockSection = lazy(loadSection.HeroBlockSection);
+
+// Warm every section chunk once, at idle after the first render, so a subsequent
+// client-side (SPA) navigation to another page renders its sections immediately
+// instead of showing the Suspense skeleton then expanding to full height. Vite
+// dedupes: a chunk already fetched by the current page resolves instantly.
+let sectionChunksWarmed = false;
+function warmSectionChunks(): void {
+  if (sectionChunksWarmed || typeof window === "undefined") return;
+  sectionChunksWarmed = true;
+  // requestIdleCallback isn't in every browser (e.g. older Safari); fall back to
+  // a short timeout. Cast via `unknown` so the method is genuinely optional (the
+  // lib.dom Window types it as required), otherwise the fallback reads as dead code.
+  const ric = (window as unknown as {
+    requestIdleCallback?: (cb: () => void) => number;
+  }).requestIdleCallback;
+  const schedule = ric ? ric.bind(window) : (cb: () => void) => window.setTimeout(cb, 200);
+  schedule(() => {
+    for (const load of Object.values(loadSection)) {
+      void load().catch(() => { /* prefetch is best-effort */ });
+    }
+  });
+}
 
 interface SectionRendererProps {
   section: Section | UnknownSection;
@@ -91,6 +143,13 @@ export function SectionRenderer({
   cardColumns,
   onBlogNavigate,
 }: SectionRendererProps) {
+  // Prefetch the remaining section chunks at idle so a later client-side (SPA)
+  // navigation renders its sections without the skeleton → full-height jump.
+  // Published site only — the editor loads chunks on demand as sections mount.
+  useEffect(() => {
+    if (!isPreview) warmSectionChunks();
+  }, [isPreview]);
+
   const c = getContent(section);
   const isFullWidth = section.layout === "full-width";
   // A section inside a card-grid row is narrower than a standard card. Keep the

@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/generate-image-variants.ts",
   "purpose": "pg-boss job handler: download an uploaded raster image from R2 and write a resized WebP variant for EVERY lossy ladder rung (quality per webpQualityForWidth: q90 for 2560/3840, q85 otherwise) PLUS a near-lossless `.nl.webp` copy at the small logo widths [200,400,800], each to a derivable key (rungs wider than the original reuse the full-size image — no upscaling; idempotent, skipping existing variants). Powers the precomputed srcset served by the public renderer.",
   "confidence": "verified",
-  "reviewed_hash": "7559e296cfd8",
+  "reviewed_hash": "89280135ba00",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-image-variants.ts" language="ts" loc="133" blast_radius="medium" current_hash="7559e296cfd8" review_status="verified">
+<file_context path="server/worker/jobs/generate-image-variants.ts" language="ts" loc="231" blast_radius="medium" current_hash="89280135ba00" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,13 +26,15 @@ pg-boss job handler: download an uploaded raster image from R2 and write a resiz
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isSkippableContentType (line 35) — Content types we refuse to rasterize (vector / animated). [docstring]
-- [fn] handleGenerateImageVariants (line 45, exported) — Generate + upload WebP variants for the raster object at `key`. [docstring]
+- [fn] isMissingObjectError (line 51) — True for an S3/R2 "object does not exist" error (deleted / re-homed source). [docstring]
+- [fn] isSkippableContentType (line 63) — Content types we refuse to rasterize (vector / animated). [docstring]
+- [fn] handleGenerateImageVariants (line 96, exported) — Generate + upload WebP variants for the raster object at `key`. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/image-variants.ts::avifQualityForWidth (calls, medium)
 - -> server/shared/image-variants.ts::isRasterKey (calls, medium)
 - -> server/shared/image-variants.ts::isVariantKey (calls, medium)
 - -> server/shared/image-variants.ts::variantKeyForKey (calls, medium)
@@ -63,16 +65,35 @@ pg-boss job handler: download an uploaded raster image from R2 and write a resiz
 <!-- SEMANTIC:BEGIN invariants -->
 - Writes NEW variant keys, never overwrites the original — so no CDN purge is
   needed (contrast transcode-video, which overwrites in place and purges).
-- Writes EVERY lossy ladder rung key (so the renderer's fixed-rung requests, e.g.
-  the hero's `w3840`, never 404) at `webpQualityForWidth(width)` (q90 for the large
-  hero-only 2560/3840 rungs, q85 otherwise), but never upscales pixels: each rung
-  encodes at `min(width, origWidth)` with `withoutEnlargement`. Rungs wider than the
-  original reuse the full-size buffer; a `Map` keyed by `{pixelWidth}@{quality}`
-  encodes each distinct (pixel-width, quality) pair once.
-- ALSO emits near-lossless `.nl.webp` variants at `NEAR_LOSSLESS_WIDTHS`
-  `[200,400,800]` (`sharp(...).webp({ nearLossless: true, quality: 80 })`) for crisp
-  logos — same idempotent-skip + origWidth cap; a modest number of extra small files
-  per image. These use the `nl:{pixelWidth}` cache namespace.
+- DECODE ONCE, ENCODE IN PARALLEL: `const base = sharp(body)` is decoded once
+  and every rung encodes off `base.clone()` concurrently (`Promise.all`).
+  Re-decoding a multi-megapixel original per rung (21 encodes) was the dominant
+  per-image cost; clone() shares the decode and the parallel encodes cut
+  single-image time ~1.7× with BYTE-IDENTICAL output. A raw-buffer decode would
+  be faster still but drops colour management and shifts the result (dssim ≈ 1e-3,
+  same order as the CF-vs-ours delta) — DELIBERATELY avoided, do not "optimize"
+  into it. `mediaObjectExists` checks and `putMediaObject` writes are also batched
+  via `Promise.all`. (Per-image parallelism raises core/RAM pressure — hold each
+  full-res decode in memory; balance against `VARIANT_WORKER_CONCURRENCY`.)
+- Writes EVERY lossy ladder rung key in BOTH formats — a tuned WebP
+  (`.webp({ quality: webpQualityForWidth(w), smartSubsample: true, effort: 5 })`)
+  AND an AVIF (`.avif({ quality: avifQualityForWidth(w), effort: AVIF_EFFORT (3),
+  chromaSubsampling: "4:2:0" })`) — so the renderer's fixed-rung `<picture>`
+  requests never 404. Never upscales pixels: each rung encodes at
+  `min(width, origWidth)` with `withoutEnlargement`. Rungs wider than the original
+  collapse to the same targetWidth and share an `encodeKey`
+  (`{kind}:{pixelWidth}@{quality}`, disjoint `webp:`/`avif:`/`nl:` namespaces), so
+  each distinct encode runs ONCE and its buffer is written to every rung key that
+  maps to it. WebP and AVIF keys are checked/skipped INDEPENDENTLY.
+- Downscaled rungs (`targetWidth < origWidth`) get a mild `.sharpen({ sigma:
+  SHARPEN_SIGMA })` (0.4) BEFORE encoding to mimic Cloudflare's adaptive
+  post-downscale sharpen; full-size rungs (target == origWidth) are NOT sharpened,
+  so an already-crisp original never haloes. 0.4 (not 0.6) was tuned against real
+  photos — higher amplifies fabric/skin texture into encoder-costly noise.
+- ALSO emits near-lossless `.nl.webp` variants (WebP-only, no AVIF twin) at
+  `NEAR_LOSSLESS_WIDTHS` `[200,400,800]`
+  (`.webp({ nearLossless: true, quality: 80 })`) for crisp logos — same
+  idempotent-skip + origWidth cap. These use the `nl:{pixelWidth}` encodeKey.
 - Idempotent: `mediaObjectExists` skips already-written variants, so pg-boss
   retries and the backfill script are cheap re-runs.
 - R2 errors (get/put) THROW so transient failures retry; but a PERMANENT failure
@@ -81,14 +102,25 @@ pg-boss job handler: download an uploaded raster image from R2 and write a resiz
 - Guarded by `isVariantKey` (after `isRasterKey`) so a variant key is never
   re-processed into a variant-of-a-variant.
 - No tmpdir/ffmpeg: operates entirely on in-memory buffers via `sharp`.
+- MEMORY HYGIENE (module-load side effects): `sharp.cache(false)` +
+  `sharp.concurrency(1)` run at import (worker start). The worker processes
+  thousands of DISTINCT images, so the libvips op-cache pins memory for nothing,
+  and libvips' default per-op thread count (= CPU cores, 48 on-host) × job
+  concurrency × the per-image `Promise.all` explodes threads → RSS spikes (8GB
+  observed) and stays pinned (~1.3GB) while idle until restart. cache-off +
+  1-thread-per-op + `MALLOC_ARENA_MAX=2` (worker env) keep RSS bounded and
+  released; parallelism comes from `VARIANT_WORKER_CONCURRENCY` + `UV_THREADPOOL_SIZE`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Variant keys/widths/quality MUST match `@shared/image-variants`
+- Variant keys/widths/quality/format MUST match `@shared/image-variants`
   (`variantKeyForKey`, `VARIANT_WIDTHS`, `NEAR_LOSSLESS_WIDTHS`,
-  `webpQualityForWidth`) — the renderer derives the same keys; divergence yields 404s.
+  `webpQualityForWidth`, `avifQualityForWidth`, `VARIANT_VERSION`) — the renderer
+  derives the same keys; divergence yields 404s. AVIF `effort: 3` is the primary
+  backfill-throughput knob (AVIF is ~3× WebP CPU): higher = smaller/slower, lower =
+  faster; 3 roughly halves encode time vs sharp's default 4 at ~equal fidelity.
 - Non-raster keys and svg/gif content types are skipped; do not attempt to
   rasterize vector/animated inputs.
 <!-- SEMANTIC:END danger-zones -->

@@ -86,7 +86,7 @@ export function makeSupabaseClient(
     },
     from: vi.fn((table: string) =>
       makeQueryBuilder(
-        // eslint-disable-next-line security/detect-object-injection -- test-only lookup by literal table name
+         
         opts.tableResults?.[table] ?? opts.defaultResult ?? { data: null, error: null },
       ),
     ),

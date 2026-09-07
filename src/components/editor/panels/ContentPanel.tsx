@@ -328,12 +328,23 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
           pageId={page.id}
         />
       ) : (
-        <ImageUpload
-          label="Hero Image"
-          value={page.hero_image ?? ""}
-          onChange={(url) => { up({ hero_image: url }); }}
-          pageId={page.id}
-        />
+        <>
+          <ImageUpload
+            label="Hero Image"
+            value={page.hero_image ?? ""}
+            onChange={(url) => { up({ hero_image: url }); }}
+            pageId={page.id}
+          />
+          <ImageUpload
+            label="Hero Image (Mobile)"
+            value={page.hero_image_mobile ?? ""}
+            onChange={(url) => { up({ hero_image_mobile: url }); }}
+            pageId={page.id}
+          />
+          <p className="text-xs text-chrome-ink-3">
+            Optional. Shown below 768px; falls back to the main image.
+          </p>
+        </>
       )}
 
       <div className="space-y-2">

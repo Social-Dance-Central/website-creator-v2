@@ -6,6 +6,7 @@ import { richTextContentClass } from "@/components/shared/rich-text-classes";
 import type { Page } from "@/types";
 import { FallbackVideo } from "@/components/public/FallbackVideo";
 import { useVideoFallback } from "@/hooks/public/use-video-fallback";
+import { MOBILE_MAX } from "@/lib/public/responsive-image-css";
 
 interface StackedLayoutProps {
   page: Page;
@@ -18,6 +19,8 @@ interface StackedLayoutProps {
   headingColor: string;
   taglineColor?: string;
   effectiveHeroImage: string;
+  /** Optional mobile hero image — swaps in below 768px via <picture>. */
+  effectiveHeroImageMobile?: string;
   backgroundNode: React.ReactNode;
   heroLogoNode?: React.ReactNode;
   infoNodeCentered: React.ReactNode;
@@ -40,6 +43,7 @@ export function StackedLayout({
   headingColor,
   taglineColor,
   effectiveHeroImage,
+  effectiveHeroImageMobile,
   backgroundNode,
   heroLogoNode,
   infoNodeCentered,
@@ -70,11 +74,16 @@ export function StackedLayout({
                     className="w-full h-full object-cover"
                   />
                 ) : effectiveHeroImage ? (
-                  <img
-                    src={effectiveHeroImage}
-                    alt={toPlainText(page.title) || "Hero"}
-                    className="w-full h-full object-cover"
-                  />
+                  <picture>
+                    {effectiveHeroImageMobile && (
+                      <source media={`(max-width: ${MOBILE_MAX})`} srcSet={effectiveHeroImageMobile} />
+                    )}
+                    <img
+                      src={effectiveHeroImage}
+                      alt={toPlainText(page.title) || "Hero"}
+                      className="w-full h-full object-cover"
+                    />
+                  </picture>
                 ) : null}
               </div>
             </div>

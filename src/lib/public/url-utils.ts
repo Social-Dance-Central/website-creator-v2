@@ -54,6 +54,21 @@ export function normalizeUrl(url: string): string {
 }
 
 /**
+ * Whether `url` is a valid absolute canonical URL: parseable and http/https.
+ * Used by the SEO editors to warn on malformed canonical input (site-wide
+ * `canonical_url` and the per-page Advanced SEO override). Empty/blank → false.
+ */
+export function isValidCanonicalUrl(url?: string): boolean {
+  if (!url || !url.trim()) return false;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Check if a URL is external (starts with http:// or https://).
  */
 export function isExternalUrl(url: string): boolean {

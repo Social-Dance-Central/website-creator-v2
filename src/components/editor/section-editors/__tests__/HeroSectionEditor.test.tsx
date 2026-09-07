@@ -10,6 +10,7 @@ import HeroSectionEditor from "../HeroSectionEditor";
 
 // Helper: open a closed accordion panel by clicking its trigger text
 async function openAccordion(user: ReturnType<typeof userEvent.setup>, triggerText: string) {
+  // eslint-disable-next-line security/detect-non-literal-regexp -- triggerText is a trusted test literal
   const trigger = screen.getByRole("button", { name: new RegExp(triggerText, "i") });
   await user.click(trigger);
 }

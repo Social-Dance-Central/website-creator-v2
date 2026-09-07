@@ -4,7 +4,7 @@ import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { decodeEntities } from "@/lib/public/decode-entities";
-import { cdnImage, cdnImageSrcSet, handleImgVariantError } from "@/lib/public/image-cdn";
+import { CdnPicture } from "@/components/public/CdnPicture";
 import { useProgressiveList } from "@/hooks/public/use-progressive-list";
 import type { GalleryImage } from "@/types";
 
@@ -181,12 +181,16 @@ export default function GallerySection({ images = [], cardColumns }: GallerySect
             onClick={() => { setLightboxIndex(index); }}
             onMouseEnter={() => { handleThumbnailHover(image.url); }}
           >
-            <img
-              // Grid thumbnail: load a small resized (WebP/AVIF) variant of R2
+            <CdnPicture
+              // Grid thumbnail: serve small resized AVIF/WebP variants of R2
               // images so the page is fast. The lightbox below keeps the
               // original URL, so enlarging + right-click Save = full quality.
-              src={cdnImage(image.url, { width: 600 })}
-              srcSet={cdnImageSrcSet(image.url, [300, 600, 900]) || undefined}
+              // A missing precomputed variant (async job pending / legacy image)
+              // recovers once via the Cloudflare runtime transform (handled inside
+              // CdnPicture's onError) — never runs when the variant loads fine.
+              url={image.url}
+              displayWidth={600}
+              widths={[300, 600, 900]}
               sizes="(min-width:1024px) 25vw, (min-width:640px) 33vw, 50vw"
               alt={image.altText ?? `Gallery ${String(index + 1)}`}
               title={image.altText}
@@ -198,14 +202,10 @@ export default function GallerySection({ images = [], cardColumns }: GallerySect
               // already sizes the cell; intrinsic dims further help CLS/lazy).
               width={image.width}
               height={image.height}
-              // Block casual right-click/drag saving of the small AVIF thumbnail;
+              // Block casual right-click/drag saving of the small thumbnail;
               // the full-quality JPG is downloaded from the lightbox instead.
               draggable={false}
               onContextMenu={(e) => { e.preventDefault(); }}
-              // A missing precomputed variant (async job pending / legacy image)
-              // recovers once via the Cloudflare runtime transform — never runs
-              // when the variant loads fine, so the R2 path stays the free default.
-              onError={handleImgVariantError(image.url)}
             />
           </figure>
         ))}

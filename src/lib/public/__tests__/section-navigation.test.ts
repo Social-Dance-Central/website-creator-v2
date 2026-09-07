@@ -132,4 +132,36 @@ describe("goToSection", () => {
     goToSection("child", { sections, doc: document, isPreview: true, onPreviewNavigate });
     expect(onPreviewNavigate).toHaveBeenCalledWith("about");
   });
+
+  it("published + navigate: a cross-page section navigates client-side (no full reload)", () => {
+    const loc = stubLocation("/");
+    const navigate = vi.fn();
+    goToSection("child", { sections, doc: document, isPreview: false, navigate });
+    expect(navigate).toHaveBeenCalledWith("/about#section-child");
+    // Must NOT fall back to a full-reload location assignment.
+    expect(loc.href).toBe("https://site.com/");
+  });
+
+  it("published + navigate: a page-mode target navigates client-side", () => {
+    const loc = stubLocation("/");
+    const navigate = vi.fn();
+    goToSection("p1", { sections, doc: document, isPreview: false, navigate });
+    expect(navigate).toHaveBeenCalledWith("/about");
+    expect(loc.href).toBe("https://site.com/");
+  });
+
+  it("published + navigate: an on-page target scrolls (no navigate) and syncs the hash", () => {
+    stubLocation("/");
+    const el = document.createElement("div");
+    el.id = "section-abc";
+    const scrollIntoView = vi.fn();
+    el.scrollIntoView = scrollIntoView;
+    document.body.appendChild(el);
+    const navigate = vi.fn();
+    const replaceState = vi.spyOn(window.history, "replaceState");
+    goToSection("abc", { sections, doc: document, isPreview: false, navigate });
+    expect(navigate).not.toHaveBeenCalled();
+    expect(scrollIntoView).toHaveBeenCalled();
+    expect(replaceState).toHaveBeenCalledWith(null, "", "#section-abc");
+  });
 });

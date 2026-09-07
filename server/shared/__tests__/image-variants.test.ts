@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   VARIANT_WIDTHS,
   NEAR_LOSSLESS_WIDTHS,
+  VARIANT_VERSION,
   RASTER_EXT,
   isRasterKey,
   isRasterUrl,
@@ -10,6 +11,7 @@ import {
   variantUrlForUrl,
   variantSrcSet,
   webpQualityForWidth,
+  avifQualityForWidth,
 } from "../image-variants.js";
 
 const BASE = "https://media.socialdancecentral.com";
@@ -35,6 +37,19 @@ describe("webpQualityForWidth", () => {
   it("gives every smaller rung quality 85", () => {
     for (const w of [200, 400, 600, 900, 1200, 1600, 2048]) {
       expect(webpQualityForWidth(w)).toBe(85);
+    }
+  });
+});
+
+describe("avifQualityForWidth", () => {
+  it("gives the large hero-only rungs (>=2560) quality 78", () => {
+    expect(avifQualityForWidth(2560)).toBe(78);
+    expect(avifQualityForWidth(3840)).toBe(78);
+  });
+
+  it("gives every smaller rung quality 70", () => {
+    for (const w of [200, 400, 600, 900, 1200, 1600, 2048]) {
+      expect(avifQualityForWidth(w)).toBe(70);
     }
   });
 });
@@ -68,17 +83,26 @@ describe("RASTER_EXT / isRasterKey / isRasterUrl", () => {
 });
 
 describe("isVariantKey", () => {
-  it("matches generated variant keys/URLs (any case)", () => {
+  it("matches legacy (v1) variant keys/URLs (any case)", () => {
     expect(isVariantKey("pages/abc/DSC05094.jpg__w600.webp")).toBe(true);
     expect(isVariantKey("uploads/logo.png__w200.webp")).toBe(true);
     expect(isVariantKey(`${BASE}/pages/abc/x.jpg__w2048.webp`)).toBe(true);
     expect(isVariantKey("pages/abc/X.JPG__W600.WEBP")).toBe(true);
   });
 
-  it("also recognizes near-lossless variant keys (`.nl.webp`)", () => {
+  it("matches versioned (v2) webp + avif variant keys", () => {
+    expect(isVariantKey("pages/abc/DSC05094.jpg__w600.v2.webp")).toBe(true);
+    expect(isVariantKey("pages/abc/DSC05094.jpg__w600.v2.avif")).toBe(true);
+    expect(isVariantKey(`${BASE}/pages/abc/x.jpg__w2048.v2.avif`)).toBe(true);
+    expect(isVariantKey("pages/abc/X.JPG__W600.V2.AVIF")).toBe(true);
+  });
+
+  it("recognizes near-lossless variant keys (v1 `.nl.webp` and v2 `.v2.nl.webp`)", () => {
     expect(isVariantKey("uploads/logo.png__w400.nl.webp")).toBe(true);
     expect(isVariantKey(`${BASE}/pages/abc/logo.png__w200.nl.webp`)).toBe(true);
     expect(isVariantKey("pages/abc/LOGO.PNG__W800.NL.WEBP")).toBe(true);
+    expect(isVariantKey("uploads/logo.png__w400.v2.nl.webp")).toBe(true);
+    expect(isVariantKey("pages/abc/LOGO.PNG__W800.V2.NL.WEBP")).toBe(true);
   });
 
   it("rejects originals (incl. plain .webp) and non-variants", () => {
@@ -89,24 +113,39 @@ describe("isVariantKey", () => {
 });
 
 describe("variantKeyForKey", () => {
-  it("appends __w{n}.webp to the full key (extension retained)", () => {
+  // The current variant-key version, asserted once so a VARIANT_VERSION bump
+  // surfaces here rather than silently drifting the hardcoded expectations below.
+  it("is on version v2", () => {
+    expect(VARIANT_VERSION).toBe("v2");
+  });
+
+  it("appends __w{n}.v2.webp to the full key (extension retained)", () => {
     expect(variantKeyForKey("pages/abc/DSC05094.jpg", 600)).toBe(
-      "pages/abc/DSC05094.jpg__w600.webp",
+      "pages/abc/DSC05094.jpg__w600.v2.webp",
     );
     expect(variantKeyForKey("uploads/logo.png", 400)).toBe(
-      "uploads/logo.png__w400.webp",
+      "uploads/logo.png__w400.v2.webp",
     );
     expect(variantKeyForKey("pages/id/media/photo.jpeg", 1200)).toBe(
-      "pages/id/media/photo.jpeg__w1200.webp",
+      "pages/id/media/photo.jpeg__w1200.v2.webp",
+    );
+  });
+
+  it("swaps the extension to .avif for the avif format", () => {
+    expect(variantKeyForKey("pages/abc/DSC05094.jpg", 600, "lossy", "avif")).toBe(
+      "pages/abc/DSC05094.jpg__w600.v2.avif",
+    );
+    expect(variantKeyForKey("uploads/photo.png", 1200, "lossy", "avif")).toBe(
+      "uploads/photo.png__w1200.v2.avif",
     );
   });
 
   it("keeps the extension so .jpg and .png never collide", () => {
     expect(variantKeyForKey("pages/x/banner.jpg", 600)).toBe(
-      "pages/x/banner.jpg__w600.webp",
+      "pages/x/banner.jpg__w600.v2.webp",
     );
     expect(variantKeyForKey("pages/x/banner.png", 600)).toBe(
-      "pages/x/banner.png__w600.webp",
+      "pages/x/banner.png__w600.v2.webp",
     );
     expect(variantKeyForKey("pages/x/banner.jpg", 600)).not.toBe(
       variantKeyForKey("pages/x/banner.png", 600),
@@ -115,17 +154,17 @@ describe("variantKeyForKey", () => {
 
   it("handles uppercase extensions", () => {
     expect(variantKeyForKey("pages/abc/IMG.JPG", 200)).toBe(
-      "pages/abc/IMG.JPG__w200.webp",
+      "pages/abc/IMG.JPG__w200.v2.webp",
     );
   });
 
-  it("appends `.nl.webp` for the nearLossless profile", () => {
+  it("inserts `.nl` before the extension for the nearLossless profile", () => {
     expect(variantKeyForKey("uploads/logo.png", 400, "nearLossless")).toBe(
-      "uploads/logo.png__w400.nl.webp",
+      "uploads/logo.png__w400.v2.nl.webp",
     );
     // Explicit lossy matches the default.
     expect(variantKeyForKey("uploads/logo.png", 400, "lossy")).toBe(
-      "uploads/logo.png__w400.webp",
+      "uploads/logo.png__w400.v2.webp",
     );
   });
 });
@@ -133,19 +172,25 @@ describe("variantKeyForKey", () => {
 describe("variantUrlForUrl", () => {
   it("appends the variant suffix to the pathname, preserving origin", () => {
     expect(variantUrlForUrl(`${BASE}/pages/abc/DSC05094.jpg`, 600)).toBe(
-      `${BASE}/pages/abc/DSC05094.jpg__w600.webp`,
+      `${BASE}/pages/abc/DSC05094.jpg__w600.v2.webp`,
     );
     expect(variantUrlForUrl(`${BASE}/uploads/logo.png`, 400)).toBe(
-      `${BASE}/uploads/logo.png__w400.webp`,
+      `${BASE}/uploads/logo.png__w400.v2.webp`,
     );
     expect(variantUrlForUrl(`${BASE}/pages/id/media/p.jpeg`, 1200)).toBe(
-      `${BASE}/pages/id/media/p.jpeg__w1200.webp`,
+      `${BASE}/pages/id/media/p.jpeg__w1200.v2.webp`,
+    );
+  });
+
+  it("swaps the extension to .avif for the avif format", () => {
+    expect(variantUrlForUrl(`${BASE}/pages/abc/DSC05094.jpg`, 600, "lossy", "avif")).toBe(
+      `${BASE}/pages/abc/DSC05094.jpg__w600.v2.avif`,
     );
   });
 
   it("preserves the query string", () => {
     expect(variantUrlForUrl(`${BASE}/pages/abc/x.jpg?v=2`, 900)).toBe(
-      `${BASE}/pages/abc/x.jpg__w900.webp?v=2`,
+      `${BASE}/pages/abc/x.jpg__w900.v2.webp?v=2`,
     );
   });
 
@@ -163,12 +208,12 @@ describe("variantUrlForUrl", () => {
     expect(variantUrlForUrl("not a url", 600)).toBe("not a url");
   });
 
-  it("appends `.nl.webp` for the nearLossless profile", () => {
+  it("inserts `.nl` for the nearLossless profile", () => {
     expect(variantUrlForUrl(`${BASE}/uploads/logo.png`, 400, "nearLossless")).toBe(
-      `${BASE}/uploads/logo.png__w400.nl.webp`,
+      `${BASE}/uploads/logo.png__w400.v2.nl.webp`,
     );
     expect(variantUrlForUrl(`${BASE}/uploads/logo.png?v=2`, 200, "nearLossless")).toBe(
-      `${BASE}/uploads/logo.png__w200.nl.webp?v=2`,
+      `${BASE}/uploads/logo.png__w200.v2.nl.webp?v=2`,
     );
   });
 });
@@ -180,9 +225,15 @@ describe("NEAR_LOSSLESS_WIDTHS", () => {
 });
 
 describe("variantSrcSet", () => {
-  it("builds a '{url} {w}w, …' string", () => {
+  it("builds a '{url} {w}w, …' string of webp variants by default", () => {
     expect(variantSrcSet(`${BASE}/pages/abc/x.jpg`, [300, 600])).toBe(
-      `${BASE}/pages/abc/x.jpg__w300.webp 300w, ${BASE}/pages/abc/x.jpg__w600.webp 600w`,
+      `${BASE}/pages/abc/x.jpg__w300.v2.webp 300w, ${BASE}/pages/abc/x.jpg__w600.v2.webp 600w`,
+    );
+  });
+
+  it("builds avif variant URLs when format is avif", () => {
+    expect(variantSrcSet(`${BASE}/pages/abc/x.jpg`, [300, 600], "avif")).toBe(
+      `${BASE}/pages/abc/x.jpg__w300.v2.avif 300w, ${BASE}/pages/abc/x.jpg__w600.v2.avif 600w`,
     );
   });
 

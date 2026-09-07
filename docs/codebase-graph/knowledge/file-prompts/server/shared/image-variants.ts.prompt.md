@@ -6,7 +6,7 @@
   "path": "server/shared/image-variants.ts",
   "purpose": "Dependency-free pure helpers for the resize-at-upload image-variant pipeline: derive precomputed WebP variant keys/URLs (append `__w{width}.webp`, or `.nl.webp` for the nearLossless logo profile, to the full key, extension retained) and srcset strings from an original raster key/URL, plus isVariantKey detection and the lossy per-width WebP quality (webpQualityForWidth: >=2560 → 90, else 85); shared by the worker job and the public renderer.",
   "confidence": "verified",
-  "reviewed_hash": "c853143b228e",
+  "reviewed_hash": "9143a939972e",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/image-variants.ts" language="ts" loc="138" blast_radius="high" current_hash="c853143b228e" review_status="verified">
+<file_context path="server/shared/image-variants.ts" language="ts" loc="201" blast_radius="high" current_hash="9143a939972e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,14 +26,15 @@ Dependency-free pure helpers for the resize-at-upload image-variant pipeline: de
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isRasterKey (line 49, exported) — True when `key` (an R2 object key) points at a raster image we can resize. [docstring]
-- [fn] isVariantKey (line 58, exported) — True when `key`/`url` is itself a generated variant (`…__w{n}.webp`). [docstring]
-- [fn] isRasterUrl (line 63, exported) — True when `url`'s pathname points at a raster image we can resize. [docstring]
-- [fn] variantSuffix (line 73) — The variant filename suffix for a width + profile (`__w{w}.webp` / `.nl.webp`). [docstring]
-- [fn] variantKeyForKey (line 87, exported) — Derive the R2 key of the `{width}` WebP variant for an original object key. [docstring]
-- [fn] variantUrlForUrl (line 102, exported) — Pure URL transform: append the `{width}` variant suffix to a public media URL's pathname (extension retained, mirroring {@link variantKeyForKey}), preserving origin and query string. [docstring]
-- [fn] webpQualityForWidth (line 123, exported) — The WebP quality the job encodes a lossy rung at: the large hero-only rungs (2560 / 3840) get 90 for near-original fidelity on 4K/retina; every other rung gets 85. [docstring]
-- [fn] variantSrcSet (line 132, exported) — Build a `srcset` string of precomputed variant URLs at the given widths: `"{url} {w}w, …"`. [docstring]
+- [fn] isRasterKey (line 79, exported) — True when `key` (an R2 object key) points at a raster image we can resize. [docstring]
+- [fn] isVariantKey (line 88, exported) — True when `key`/`url` is itself a generated variant (`…__w{n}.webp`). [docstring]
+- [fn] isRasterUrl (line 93, exported) — True when `url`'s pathname points at a raster image we can resize. [docstring]
+- [fn] variantSuffix (line 109) — The variant filename suffix for a width + profile + format. [docstring]
+- [fn] variantKeyForKey (line 129, exported) — Derive the R2 key of the `{width}` WebP variant for an original object key. [docstring]
+- [fn] variantUrlForUrl (line 147, exported) — Pure URL transform: append the `{width}` variant suffix to a public media URL's pathname (extension retained, mirroring {@link variantKeyForKey}), preserving origin and query string. [docstring]
+- [fn] webpQualityForWidth (line 169, exported) — The WebP quality the job encodes a lossy rung at: the large hero-only rungs (2560 / 3840) get 90 for near-original fidelity on 4K/retina; every other rung gets 85. [docstring]
+- [fn] avifQualityForWidth (line 181, exported) — The AVIF quality the job encodes a lossy rung at. [docstring]
+- [fn] variantSrcSet (line 191, exported) — Build a `srcset` string of precomputed variant URLs at the given widths: `"{url} {w}w, …"`. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -53,10 +54,12 @@ Dependency-free pure helpers for the resize-at-upload image-variant pipeline: de
 - <- server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants (calls, medium)
 - <- src/lib/public/image-cdn.ts::cdnImage (calls, medium)
 - <- src/lib/public/image-cdn.ts::cdnImageSrcSet (calls, medium)
+- <- src/lib/public/image-cdn.ts::cdnPictureSources (calls, medium)
 - <- scripts/backfill-image-variants.ts (imports, medium)
 - <- scripts/migrate-media-prefixes.ts (imports, medium)
 - <- server/web/routes/media.ts (imports, medium)
 - <- server/worker/jobs/generate-image-variants.ts (imports, medium)
+- <- src/components/public/CdnPicture.tsx (imports, medium)
 - <- src/lib/public/image-cdn.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -77,23 +80,36 @@ Dependency-free pure helpers for the resize-at-upload image-variant pipeline: de
   writes EVERY rung key (rungs wider than the original reuse the full-size image;
   pixels are never upscaled), and the renderer snaps requested display widths onto
   it. Because every rung key always exists, a fixed-rung request never 404s.
-- Variant keys/URLs APPEND `__w{width}.webp` (lossy) or `__w{width}.nl.webp`
-  (nearLossless profile) to the full original key/pathname (extension retained:
-  `banner.jpg` → `banner.jpg__w600.webp`) so two originals differing only by
-  extension never collide. `VARIANT_SUFFIX` / `isVariantKey` recognize BOTH forms
-  (they end in `.webp`, so `isRasterKey` alone accepts them — always combine with
-  `isVariantKey` to avoid variant-of-a-variant / re-processing in job+backfill).
+- Variant keys/URLs APPEND `__w{width}.{VARIANT_VERSION}{.nl?}.{format}` to the
+  full original key/pathname (extension retained: `banner.jpg` →
+  `banner.jpg__w600.v2.webp` / `banner.jpg__w600.v2.avif` / logo
+  `logo.png__w400.v2.nl.webp`) so two originals differing only by extension never
+  collide. `VARIANT_SUFFIX` / `isVariantKey` recognize the LEGACY v1 shapes
+  (`__w{n}.webp`, `.nl.webp`) AND the versioned v2 webp+avif shapes — always combine
+  with `isVariantKey` (variants end in `.webp`/`.avif`, and `.webp` variants pass
+  `isRasterKey`) to avoid variant-of-a-variant / re-processing in job+backfill.
+- `VARIANT_VERSION` (currently `"v2"`) is baked into every suffix so bumping it
+  moves the whole precomputed library to a fresh, cache-cold key namespace: a
+  re-encode with new quality settings is served with NO CDN purge, and old-version
+  keys survive as an onError/rollback safety net. Producer (worker) and consumer
+  (renderer/exports) both read the constant, so a bump flips them atomically.
+- Two output formats (`VariantFormat`): `webp` (default, universal baseline) and
+  `avif` (denser, offered first by the renderer's `<picture>`). Emitted only for
+  the `lossy` profile — logos stay WebP-only `.nl`. `variantKeyForKey` /
+  `variantUrlForUrl` / `variantSrcSet` take a `format` arg (default `webp`).
 - Two encode profiles (`VariantProfile`): `lossy` (default, photos/hero) and
-  `nearLossless` (crisp line-art/text logos, `.nl.webp`). `NEAR_LOSSLESS_WIDTHS`
-  `[200,400,800]` is a SEPARATE small logo-only set — intentionally NOT a subset of
-  `VARIANT_WIDTHS` (800 exists only here); the renderer requests logos at width 400
-  nl. `variantKeyForKey`/`variantUrlForUrl` take a `profile` arg (default lossy).
-- `webpQualityForWidth(width)` is the single source of truth for lossy encode
-  quality: the large hero-only rungs (>=2560, i.e. 2560/3840) get WebP q90 for
-  near-original 4K/retina fidelity; every smaller rung gets q85. Pure so the job
-  and its tests agree. 2560/3840 are hero-only (no other caller requests them).
+  `nearLossless` (crisp line-art/text logos, `.nl.webp`, no AVIF twin).
+  `NEAR_LOSSLESS_WIDTHS` `[200,400,800]` is a SEPARATE small logo-only set —
+  intentionally NOT a subset of `VARIANT_WIDTHS` (800 exists only here); the
+  renderer requests logos at width 400 nl.
+- `webpQualityForWidth`/`avifQualityForWidth` are the single sources of truth for
+  lossy encode quality: hero-only rungs (>=2560, i.e. 2560/3840) get WebP q90 /
+  AVIF q78; every smaller rung gets WebP q85 / AVIF q70. AVIF q70 + the encoder's
+  sharpen 0.4 was tuned against Cloudflare (format=auto AVIF q85) on real photos —
+  it measures BETTER than CF (dssim) at ~CF's file size, so exports never look
+  worse than the CF transform they replace. Pure so the job and its tests agree.
 - `variantKeyForKey` / `variantUrlForUrl` are pure and deterministic so the same
-  original+width+profile always maps to the same variant key on producer+consumer.
+  original+width+profile+format always maps to the same key on producer+consumer.
 - Non-raster (svg/gif) and non-parseable inputs return the ORIGINAL unchanged.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

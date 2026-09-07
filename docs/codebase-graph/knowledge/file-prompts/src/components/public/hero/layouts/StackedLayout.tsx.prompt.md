@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/layouts/StackedLayout.tsx",
   "purpose": "Renders the stacked (centered, top-media then text) hero layout, including inline title/tagline rich-text and video/image fallback logic.",
   "confidence": "verified",
-  "reviewed_hash": "a9b20bf55e6f",
+  "reviewed_hash": "32d13e5fba95",
   "symbols": {
     "StackedLayout": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/layouts/StackedLayout.tsx" language="tsx" loc="121" blast_radius="medium" current_hash="a9b20bf55e6f" review_status="verified">
+<file_context path="src/components/public/hero/layouts/StackedLayout.tsx" language="tsx" loc="130" blast_radius="medium" current_hash="32d13e5fba95" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -32,7 +32,7 @@ Unlike SplitLayout, StackedLayout owns its own rich-text rendering: it renders p
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] StackedLayout (line 32, exported) — verified [verified]
+- [fn] StackedLayout (line 35, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -48,6 +48,7 @@ Unlike SplitLayout, StackedLayout owns its own rich-text rendering: it renders p
 - -> src/components/shared/rich-text-classes.ts (imports, medium)
 - -> src/components/shared/SafeHtml.tsx (imports, medium)
 - -> src/hooks/public/use-video-fallback.ts (imports, medium)
+- -> src/lib/public/responsive-image-css.ts (imports, medium)
 - -> src/lib/public/rich-text.ts (imports, medium)
 - -> src/lib/public/simple-markdown.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)

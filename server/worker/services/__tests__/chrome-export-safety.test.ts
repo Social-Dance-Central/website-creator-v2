@@ -22,7 +22,7 @@ import { join } from "node:path";
 
 const ROOT = process.cwd();
 // Paths are ROOT + a hardcoded repo-relative literal — safe.
-// eslint-disable-next-line security/detect-non-literal-fs-filename
+ 
 const read = (rel: string) => readFileSync(join(ROOT, rel), "utf8");
 
 const indexCss = read("src/index.css");

@@ -354,6 +354,10 @@ export function extractFileEdges(sf: ts.SourceFile, ctx: ResolveContext): KGEdge
 
 const ROUTE_METHODS = new Set(["get", "post", "put", "patch", "delete", "all"]);
 const QUEUE_SEND_METHODS = new Set(["send", "sendAfter", "sendThrottled", "sendDebounced"]);
+// Bare-function queue senders: the shared `enqueue(queue, …)` wrapper in
+// server/web/services/job-queue.ts, introduced when the routes' direct
+// `boss.send(…)` calls were consolidated into one pooled instance (see #325).
+const QUEUE_SEND_FUNCTIONS = new Set(["enqueue"]);
 
 /** `app.use("/prefix", …, someRouter)` → mount prefix per router module path. */
 function collectMountPrefixes(structural: StructuralResult, serverSfs: Map<string, ts.SourceFile>): Map<string, string> {
@@ -482,8 +486,10 @@ export function extractEndpoints(
     const visit = (node: ts.Node) => {
       if (
         ts.isCallExpression(node) &&
-        ts.isPropertyAccessExpression(node.expression) &&
-        QUEUE_SEND_METHODS.has(node.expression.name.text)
+        ((ts.isPropertyAccessExpression(node.expression) &&
+          QUEUE_SEND_METHODS.has(node.expression.name.text)) ||
+          (ts.isIdentifier(node.expression) &&
+            QUEUE_SEND_FUNCTIONS.has(node.expression.text)))
       ) {
         const arg0 = node.arguments[0];
         if (arg0 !== undefined && ts.isStringLiteral(arg0)) {

@@ -321,7 +321,29 @@ export default {
   plugins: [require("tailwindcss-animate"), require("@tailwindcss/typography")],
 } satisfies Config;`;
 
-export const SERVER_JS = `import express from "express";
+/**
+ * Extract the hostname from a site's canonical URL
+ * (e.g. "https://www.example.com/" -> "www.example.com"). Returns "" for missing,
+ * relative, or unparseable values so the caller treats it as "no canonical host"
+ * (redirect disabled). Mirrors generateIndexHtml's canonical precedence.
+ */
+export function canonicalHostFromUrl(url: unknown): string {
+  const raw = typeof url === "string" ? url.trim() : "";
+  if (!raw.startsWith("http")) return "";
+  try {
+    return new URL(raw).host;
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * Exported site's Express server (server.js). `canonicalHost` is baked in as the
+ * default target for the canonical-host redirect; pass "" to ship with the redirect
+ * disabled (it can still be enabled at runtime via the CANONICAL_HOST env var).
+ */
+export function generateServerJs(canonicalHost = ""): string {
+  return `import express from "express";
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -329,6 +351,30 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Canonical-host 301 redirect. When a canonical host is configured, any request that
+// arrives on a DIFFERENT host is permanently redirected to it, so search engines and
+// AI crawlers index a single URL (e.g. apex -> www) instead of treating both hosts as
+// duplicate content. The default is baked from the site's Canonical URL (editor SEO
+// panel) at export time; override at runtime with the CANONICAL_HOST env var. Empty
+// disables the redirect. Deliberately skipped: non-GET/HEAD requests (form POSTs to
+// /api are never rewritten), /api/* (the health check must return 200), and Railway's
+// own *.railway.app hosts (internal health checks + the default deploy domain).
+const CANONICAL_HOST = process.env.CANONICAL_HOST || ${JSON.stringify(canonicalHost)};
+app.use(function (req, res, next) {
+  const host = req.headers.host;
+  if (
+    CANONICAL_HOST &&
+    host &&
+    host !== CANONICAL_HOST &&
+    (req.method === "GET" || req.method === "HEAD") &&
+    host.indexOf(".railway.app") === -1 &&
+    req.path.indexOf("/api/") !== 0
+  ) {
+    return res.redirect(301, "https://" + CANONICAL_HOST + req.originalUrl);
+  }
+  next();
+});
 
 app.use(express.json({ limit: "10mb" }));
 
@@ -396,19 +442,39 @@ app.get("/api/health", (req, res) => {
 });
 
 const distPath = path.join(__dirname, "dist");
-app.use(express.static(distPath));
 
-// Static prerendering emits dist/<route>/index.html for every prerendered route.
-// express.static (above) serves those directly. For any unmatched path, try a
-// nested prerendered index first (cold loads of /about, /blog/:slug), else fall
-// back to the root SPA shell so client-only routes still resolve. The { root }
-// option constrains sendFile to distPath (no path traversal).
+// Cache policy: Vite emits content-hashed, immutable build assets under
+// dist/assets/ — cache them for a year so client-side navigations and repeat
+// visits never re-request them (the max-age=0 default forced a revalidation
+// round-trip for every asset on each full navigation). HTML must always
+// revalidate so a new deploy is picked up immediately — a stale index.html would
+// reference deleted asset hashes.
+const ONE_YEAR = 60 * 60 * 24 * 365;
+app.use(express.static(distPath, {
+  setHeaders(res, filePath) {
+    if (filePath.endsWith(".html")) {
+      res.setHeader("Cache-Control", "no-cache");
+    } else if (filePath.includes(path.sep + "assets" + path.sep)) {
+      res.setHeader("Cache-Control", "public, max-age=" + ONE_YEAR + ", immutable");
+    }
+  },
+}));
+
+// Static prerendering emits dist/<route>/index.html for EXACTLY the valid routes
+// (home + child pages + published blog — see getRoutes()). express.static (above)
+// serves those directly. For any unmatched path, try the nested prerendered index
+// (cold loads of /about, /blog/:slug); if none exists the path is genuinely unknown,
+// so serve the prerendered dist/404.html with a real 404 status — NOT the homepage
+// shell — so crawlers see a hard not-found instead of a soft-404. The { root } option
+// constrains sendFile to distPath (no path traversal); no-cache keeps HTML
+// always-revalidated like the static index files above.
 app.get("*", (req, res) => {
   const rel = req.path.replace(/^\\/+/, "");
-  res.sendFile(path.join(rel, "index.html"), { root: distPath }, (err) => {
+  const htmlOpts = { root: distPath, headers: { "Cache-Control": "no-cache" } };
+  res.sendFile(path.join(rel, "index.html"), htmlOpts, (err) => {
     if (err) {
-      res.sendFile("index.html", { root: distPath }, (err2) => {
-        if (err2) res.redirect("/");
+      res.status(404).sendFile("404.html", htmlOpts, (err2) => {
+        if (err2) res.status(404).send("Not found");
       });
     }
   });
@@ -420,6 +486,7 @@ app.listen(PORT, function() {
     console.warn("[server] RESEND_API_KEY not set - email notifications disabled");
   }
 });`;
+}
 
 // Client entry. The site is prerendered to static HTML at build time (see
 // entry-server.tsx + prerender.mjs), so the browser HYDRATES the existing #root
@@ -431,6 +498,29 @@ import { hydrateRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
 import App from "./App";
 import "./index.css";
+
+// Stale-chunk recovery. After a republish, old content-hashed section chunks are
+// deleted, so a client running a cached entry bundle can 404 on a dynamic import()
+// (Vite fires a "vite:preloadError" event). Reload ONCE to pull the fresh HTML +
+// chunk set instead of surfacing an error page. The timestamp guard prevents a
+// reload loop when the chunk is genuinely, persistently unfetchable (e.g. offline),
+// while still allowing recovery from a later, unrelated stale deploy.
+const PRELOAD_RELOAD_KEY = "sdc:preload-reload-ts";
+function recoverFromStaleChunk(): boolean {
+  try {
+    const last = Number(sessionStorage.getItem(PRELOAD_RELOAD_KEY) || "0");
+    if (Date.now() - last < 10000) return false;
+    sessionStorage.setItem(PRELOAD_RELOAD_KEY, String(Date.now()));
+  } catch {
+    // sessionStorage can throw (private mode / disabled) — reload unguarded once.
+  }
+  window.location.reload();
+  return true;
+}
+window.addEventListener("vite:preloadError", (event) => {
+  event.preventDefault();
+  recoverFromStaleChunk();
+});
 
 hydrateRoot(
   document.getElementById("root")!,
@@ -451,6 +541,8 @@ import { StaticRouter } from "react-router";
 import App from "./App";
 import { pageData } from "@/data/pageData";
 import { blogPosts } from "@/data/blogData";
+import { buildRouteHead } from "@/lib/public/route-head";
+import { serializeHead } from "@/lib/public/head-serialize";
 
 export function getRoutes(): string[] {
   const routes: string[] = ["/"];
@@ -480,14 +572,24 @@ export function getRoutes(): string[] {
 // Suspense. react-dom/static's prerender() waits for all Suspense/lazy boundaries to
 // resolve before returning the finished HTML — the legacy synchronous renderToString
 // would emit Suspense fallbacks instead and the client would throw a hydration error.
-export async function render(url: string): Promise<string> {
+//
+// Returns the body HTML PLUS the per-route <head> (title/description/canonical/
+// hreflang/og/JSON-LD) built by the shared, pure buildRouteHead + serializeHead, and
+// the route's <html lang>. prerender.mjs splices \`head\` into the ROUTE_HEAD marker
+// region and rewrites <html lang> so each static route ships its own SEO metadata.
+export async function render(
+  url: string,
+): Promise<{ html: string; head: string; lang: string }> {
   const { prelude } = await prerender(
     <StaticRouter location={url}>
       <App />
     </StaticRouter>,
   );
   // prelude is a web ReadableStream<Uint8Array>; read it fully into a string.
-  return await new Response(prelude).text();
+  const html = await new Response(prelude).text();
+  const model = buildRouteHead(url, pageData as any, blogPosts as any);
+  const head = serializeHead(model);
+  return { html, head, lang: model.lang };
 }
 `;
 
@@ -527,15 +629,22 @@ const { render, getRoutes } = await import("./dist-ssr/entry-server.js");
 // Read the built client shell ONCE, up front — the "/" route overwrites it below.
 const template = readFileSync(join(distDir, "index.html"), "utf8");
 const ROOT_RE = /(<div id="root">)([\\s\\S]*?)(<\\/div>)/;
+// Per-route SEO region + <html lang> — replaced for EVERY route so inner pages stop
+// inheriting the home page's <head> / lang.
+const HEAD_RE = /(<!--ROUTE_HEAD:START-->)([\\s\\S]*?)(<!--ROUTE_HEAD:END-->)/;
+const HTML_LANG_RE = /<html lang="[^"]*"/;
 
 const routes = getRoutes();
 let prerendered = 0;
 for (const route of routes) {
   let html;
   try {
-    const appHtml = await render(route);
-    // Function replacer so \\\`$\\\` in appHtml is not treated as a special pattern.
-    html = template.replace(ROOT_RE, (_m, open, _inner, close) => open + appHtml + close);
+    const { html: appHtml, head, lang } = await render(route);
+    // Function replacers so \\\`$\\\` in appHtml/head is not treated as a special pattern.
+    html = template
+      .replace(ROOT_RE, (_m, open, _inner, close) => open + appHtml + close)
+      .replace(HEAD_RE, (_m, open, _inner, close) => open + "\\n    " + head + "\\n    " + close)
+      .replace(HTML_LANG_RE, '<html lang="' + String(lang).replace(/"/g, "") + '"');
     prerendered++;
   } catch (err) {
     console.error("[prerender] Failed to render " + route + " — writing CSR shell:", err);
@@ -544,6 +653,22 @@ for (const route of routes) {
   const outDir = route === "/" ? distDir : join(distDir, route);
   mkdirSync(outDir, { recursive: true });
   writeFileSync(join(outDir, "index.html"), html);
+}
+
+// Prerender dist/404.html — the hard 404 body served by server.js for unknown paths.
+// A multi-segment sentinel path is guaranteed to fall through to the <Route path="*">
+// NotFound route, so we always render the real 404 page (not a /:slug placeholder).
+// NotFound reads no route params, so this markup matches whatever the client hydrates.
+try {
+  const { html: appHtml, head, lang } = await render("/__404__/__");
+  const html404 = template
+    .replace(ROOT_RE, (_m, open, _inner, close) => open + appHtml + close)
+    .replace(HEAD_RE, (_m, open, _inner, close) => open + "\\n    " + head + "\\n    " + close)
+    .replace(HTML_LANG_RE, '<html lang="' + String(lang).replace(/"/g, "") + '"');
+  writeFileSync(join(distDir, "404.html"), html404);
+} catch (err) {
+  console.error("[prerender] Failed to render 404.html — writing CSR shell:", err);
+  writeFileSync(join(distDir, "404.html"), template);
 }
 
 console.log("[prerender] Wrote " + routes.length + " route(s), " + prerendered + " prerendered.");
@@ -733,11 +858,64 @@ function generateGoogleTagsSnippet(pageData: Record<string, unknown>): string {
 }
 
 function normalizeFaviconPath(faviconPath: string): string {
-  if (!faviconPath) return "/favicon.ico";
+  // The bundled SDC favicon (collectStaticAssets ships public/branding/sdc-favicon.png)
+  // is the last-resort default — NEVER "/favicon.ico", which the export doesn't emit
+  // (a 404 there is why Google shows a broken/default globe for unbranded sites).
+  if (!faviconPath) return "/branding/sdc-favicon.png";
   if (faviconPath.startsWith("http://") || faviconPath.startsWith("https://")) return faviconPath;
   if (faviconPath.startsWith("data:")) return faviconPath;
   if (!faviconPath.startsWith("/")) return "/" + faviconPath;
   return faviconPath;
+}
+
+// ── Site base URL normalizer ──────────────────────────────────────────────────
+
+/**
+ * Normalize a site base URL to an absolute, well-formed origin (+path) with no
+ * trailing slash; returns "" when there is no usable host. Repairs a collapsed
+ * protocol (`https:/host` → `https://host`) and a bare host (`host` →
+ * `https://host`).
+ *
+ * NOTE: byte-identical to `src/lib/public/normalize-site-base-url.ts`
+ * (`normalizeSiteBaseUrl`), duplicated because server code (rootDir `server`, no
+ * `@/*` path alias) cannot import from `src`. Keep the two in sync — both tested.
+ */
+function normalizeSiteBaseUrl(url: string | null | undefined): string {
+  if (typeof url !== "string") return "";
+  let value = url.trim();
+  if (!value) return "";
+
+  value = value.replace(/^(https?):\/(?!\/)/i, "$1://");
+  if (!/^https?:\/\//i.test(value)) {
+    if (value.startsWith("/")) return "";
+    value = `https://${value}`;
+  }
+  value = value.replace(/\/+$/, "");
+
+  try {
+    const parsed = new URL(value);
+    if (!parsed.hostname) return "";
+  } catch {
+    return "";
+  }
+
+  return value;
+}
+
+// The <link rel="icon"> type must match the actual asset — a hardcoded image/png on
+// an .svg/.ico href makes some crawlers reject the icon. Derive it from the extension.
+function faviconMimeType(faviconPath: string): string {
+  if (faviconPath.startsWith("data:")) {
+    const m = /^data:([^;,]+)/.exec(faviconPath);
+    return m?.[1] ?? "image/png";
+  }
+  const path = (faviconPath.split(/[?#]/)[0] ?? "").toLowerCase();
+  if (path.endsWith(".svg")) return "image/svg+xml";
+  if (path.endsWith(".ico")) return "image/x-icon";
+  if (path.endsWith(".jpg") || path.endsWith(".jpeg")) return "image/jpeg";
+  if (path.endsWith(".webp")) return "image/webp";
+  if (path.endsWith(".gif")) return "image/gif";
+  return "image/png";
 }
 
 // ── Sitemap & robots.txt ──────────────────────────────────────────────────────
@@ -745,36 +923,43 @@ function normalizeFaviconPath(faviconPath: string): string {
 export function generateSitemapXml(
   pageData: Record<string, unknown>,
   blogData: Array<Record<string, unknown>>,
+  siteConfig: { canonicalUrl?: string } = {},
 ): string | null {
-  const canonicalUrl = pageData.canonical_url as string | undefined;
+  const domain = normalizeSiteBaseUrl(
+    siteConfig.canonicalUrl ?? (pageData.canonical_url as string | undefined),
+  );
 
-  if (!canonicalUrl || !canonicalUrl.startsWith("http")) {
-    console.warn("[scaffold] No canonical_url set - generating sitemap without absolute URLs");
+  // No usable absolute base — never emit relative or `https:/`-single-slash <loc>s
+  // (Google discards them). Emit an empty urlset + warn, consistent with robots.txt.
+  if (!domain) {
+    console.warn(
+      "[scaffold] No absolute canonical_url — emitting an empty sitemap (relative <loc>s are invalid)",
+    );
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+</urlset>
+`;
   }
 
-  const domain = (canonicalUrl ?? "").replace(/\/+$/, "");
   const urls: Array<{ loc: string; priority: string }> = [];
 
-  urls.push({ loc: domain || "/", priority: "1.0" });
+  urls.push({ loc: domain, priority: "1.0" });
 
   const childPages = (pageData.child_pages ?? []) as Array<{ slug: string; noindex?: boolean }>;
   for (const child of childPages) {
     // Skip pages opted out of indexing (campaign/ads landings) — a noindexed page
     // must not be advertised to crawlers via the sitemap.
     if (child.slug && child.noindex !== true) {
-      const loc = domain ? `${domain}/${child.slug}` : `/${child.slug}`;
-      urls.push({ loc, priority: "0.8" });
+      urls.push({ loc: `${domain}/${child.slug}`, priority: "0.8" });
     }
   }
 
   const publishedPosts = blogData.filter((p) => p.published !== false && p.slug);
   if (publishedPosts.length > 0) {
-    const blogLoc = domain ? `${domain}/blog` : "/blog";
-    urls.push({ loc: blogLoc, priority: "0.7" });
+    urls.push({ loc: `${domain}/blog`, priority: "0.7" });
 
     for (const post of publishedPosts) {
-      const postLoc = domain ? `${domain}/blog/${post.slug as string}` : `/blog/${post.slug as string}`;
-      urls.push({ loc: postLoc, priority: "0.6" });
+      urls.push({ loc: `${domain}/blog/${post.slug as string}`, priority: "0.6" });
     }
   }
 
@@ -785,15 +970,77 @@ ${urls.map((u) => `  <url>\n    <loc>${escapeHtml(u.loc)}</loc>\n    <priority>$
 `;
 }
 
-export function generateRobotsTxt(pageData: Record<string, unknown>): string {
-  const canonicalUrl = pageData.canonical_url as string | undefined;
+export function generateRobotsTxt(
+  pageData: Record<string, unknown>,
+  siteConfig: { canonicalUrl?: string } = {},
+): string {
+  const domain = normalizeSiteBaseUrl(
+    siteConfig.canonicalUrl ?? (pageData.canonical_url as string | undefined),
+  );
 
-  if (canonicalUrl && canonicalUrl.startsWith("http")) {
-    const domain = canonicalUrl.replace(/\/+$/, "");
+  if (domain) {
     return `User-agent: *\nAllow: /\n\nSitemap: ${domain}/sitemap.xml\n`;
   }
 
   return `User-agent: *\nAllow: /\n`;
+}
+
+/**
+ * Generates llms.txt — the emerging convention (https://llmstxt.org) that tells LLM
+ * crawlers how to read a site. Lighthouse's "agentic browsing" audit requires a
+ * Markdown file with at least one H1; we emit a real one: an H1 site title, a
+ * blockquote summary, and Markdown link lists for the home page, indexable child
+ * pages, and published blog posts. URLs mirror generateSitemapXml exactly (same
+ * canonical domain, same noindex/published filtering) so the two never drift.
+ */
+export function generateLlmsTxt(
+  pageData: Record<string, unknown>,
+  blogData: Array<Record<string, unknown>>,
+): string {
+  // Collapse whitespace/newlines so a value can't break Markdown line structure.
+  const clean = (v: unknown): string => {
+    const s = typeof v === "string" ? v : typeof v === "number" || typeof v === "boolean" ? String(v) : "";
+    return s.replace(/\s+/g, " ").trim();
+  };
+
+  const title = clean(pageData.seo_title ?? pageData.title) || "Website";
+  const description = clean(pageData.seo_description ?? pageData.tagline);
+  const canonicalUrl = typeof pageData.canonical_url === "string" ? pageData.canonical_url : "";
+  const domain = canonicalUrl.replace(/\/+$/, "");
+  const home = domain || "/";
+
+  const lines: string[] = [`# ${title}`, ""];
+  if (description) lines.push(`> ${description}`, "");
+
+  lines.push("## Pages", `- [${title}](${home})`);
+
+  const childPages = (pageData.child_pages ?? []) as Array<{
+    slug?: string;
+    title?: string;
+    label?: string;
+    noindex?: boolean;
+  }>;
+  for (const child of childPages) {
+    if (child.slug && child.noindex !== true) {
+      const loc = domain ? `${domain}/${child.slug}` : `/${child.slug}`;
+      const label = clean(child.title ?? child.label) || child.slug;
+      lines.push(`- [${label}](${loc})`);
+    }
+  }
+
+  const publishedPosts = blogData.filter((p) => p.published !== false && p.slug);
+  if (publishedPosts.length > 0) {
+    const blogIndex = domain ? `${domain}/blog` : "/blog";
+    lines.push("", "## Blog", `- [Blog](${blogIndex})`);
+    for (const post of publishedPosts) {
+      const slug = post.slug as string;
+      const loc = domain ? `${domain}/blog/${slug}` : `/blog/${slug}`;
+      const label = clean(post.title) || slug;
+      lines.push(`- [${label}](${loc})`);
+    }
+  }
+
+  return lines.join("\n") + "\n";
 }
 
 // ── JSON-LD ───────────────────────────────────────────────────────────────────
@@ -871,7 +1118,9 @@ function generateJsonLdSchemas(pageData: Record<string, unknown>): string {
     schemas.push(eventSchema);
   }
 
-  return `<script type="application/ld+json">${JSON.stringify(schemas)}</script>`;
+  // `data-schema-org="true"` so the client `useSchemaOrg` hook updates this script
+  // in place (rather than appending a duplicate) if the page falls back to CSR.
+  return `<script type="application/ld+json" data-schema-org="true">${JSON.stringify(schemas)}</script>`;
 }
 
 // ── Crawler noscript fallback ─────────────────────────────────────────────────
@@ -911,6 +1160,18 @@ function generateCrawlerFallback(pageData: Record<string, unknown>): string {
 
 // ── index.html generator ──────────────────────────────────────────────────────
 
+/**
+ * Coerce a stored background color into a valid CSS color. `color_background` is
+ * either a ready CSS value (hex `#100e25`, `rgb(...)`, `hsl(...)`, or a named
+ * color) or a legacy bare HSL triplet like `25 33% 95%` that needs wrapping.
+ */
+function toCssColor(value: string, fallback = "hsl(25 33% 95%)"): string {
+  const v = value.trim();
+  if (!v) return fallback;
+  if (/^(#|rgb|hsl|[a-z]+$)/i.test(v)) return v;
+  return `hsl(${v})`;
+}
+
 export function generateIndexHtml(
   pageData: Record<string, unknown>,
   siteConfig: { canonicalUrl?: string; favicon?: string; ogImage?: string } = {},
@@ -920,26 +1181,34 @@ export function generateIndexHtml(
   const ogTitle = toStr(pageData.og_title, title);
   const ogDescription = toStr(pageData.og_description, description);
   const ogImage = siteConfig.ogImage ?? toStr(pageData.seo_image);
-  const rawFavicon = siteConfig.favicon ?? toStr(pageData.favicon, "/favicon.ico");
+  // Favicon fallback chain so the exported <head> always points at a real, shipped
+  // asset: an explicit favicon → the site's own logo → the bundled SDC favicon.
+  // (Empty falls through normalizeFaviconPath's /branding/sdc-favicon.png default.)
+  const rawFavicon =
+    siteConfig.favicon || toStr(pageData.favicon) || toStr(pageData.logo);
   const favicon = normalizeFaviconPath(rawFavicon);
+  const faviconType = faviconMimeType(favicon);
   const lang = toStr(pageData.default_language, "en");
   const bgColor = toStr(pageData.color_background, "25 33% 95%");
+  // Effective CSS background for the document itself — so overscroll and the
+  // client-side page-transition fade reveal the site's own background color, never
+  // the browser-default white (which reads as a flash between pages).
+  const cssBg = toCssColor(bgColor);
 
   const jsonLdSchemas = generateJsonLdSchemas(pageData);
   const noscriptContent = generateCrawlerFallback(pageData);
-  const canonicalBase = (siteConfig.canonicalUrl ?? toStr(pageData.canonical_url))
-    .replace(/\/+$/, "")
-    .replace(/'/g, "\\'");
+  const canonicalBase = normalizeSiteBaseUrl(
+    siteConfig.canonicalUrl ?? toStr(pageData.canonical_url),
+  ).replace(/'/g, "\\'");
 
   return `<!DOCTYPE html>
 <html lang="${escapeHtml(lang)}">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>${escapeHtml(title)}</title>
-    <meta name="description" content="${escapeHtml(description)}" />
-    <link rel="icon" type="image/png" href="${escapeHtml(favicon)}" />
-    <meta name="theme-color" content="hsl(${escapeHtml(bgColor)})" />
+    <link rel="icon" type="${escapeHtml(faviconType)}" href="${escapeHtml(favicon)}" />
+    <meta name="theme-color" content="${escapeHtml(cssBg)}" />
+    <style>html,body{background-color:${escapeHtml(cssBg)};}</style>
 
     <!-- TicketTailor CDN preconnect -->
     <link rel="preconnect" href="https://cdn.tickettailor.com" crossorigin />
@@ -951,6 +1220,15 @@ export function generateIndexHtml(
          connection + font swap/reflow. Harmless when the page uses only default fonts. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- ROUTE_HEAD: per-route SEO region. The static-prerender (prerender.mjs)
+         OVERWRITES everything between these markers for EVERY route (incl. "/")
+         with the shared serializeHead() output, so each exported route ships its
+         own title/description/canonical/hreflang/og/JSON-LD. The tags below are the
+         home-page fallback used only when a route fails to prerender (CSR shell). -->
+    <!--ROUTE_HEAD:START-->
+    <title>${escapeHtml(title)}</title>
+    <meta name="description" content="${escapeHtml(description)}" />
 
     <!-- Canonical and OG URLs - dynamically resolved -->
     <link rel="canonical" href="" data-dynamic-url="true" />
@@ -970,6 +1248,7 @@ export function generateIndexHtml(
 
     <!-- JSON-LD Structured Data -->
     ${jsonLdSchemas}
+    <!--ROUTE_HEAD:END-->
 
     <!-- Dynamic URL Resolution Script -->
     <script>
@@ -1007,62 +1286,109 @@ ${generateGoogleTagsSnippet(pageData)}
 
 // ── App.tsx generator ─────────────────────────────────────────────────────────
 
-export function generateAppTsx(_pageData: Record<string, unknown>, hasBlog: boolean): string {
+export function generateAppTsx(pageData: Record<string, unknown>, hasBlog: boolean): string {
+  // Page-to-page fade duration (ms) from the editor's Animation → Page Transition
+  // control: "sharp" → 400, "none" → 0 (disabled), everything else (incl. unset) →
+  // 800 ("relaxing", the default). PageTransition treats <= 0 as no fade.
+  const pageTransition = pageData.page_transition;
+  const transitionMs = String(pageTransition === "sharp" ? 400 : pageTransition === "none" ? 0 : 800);
   return `import React from "react";
-import { Routes, Route } from "react-router";
+import { Routes, Route, useNavigate } from "react-router";
 import { Toaster } from "sonner";
 import Index from "@/pages/Index";
 import SectionPage from "@/pages/SectionPage";
 import NotFound from "@/pages/NotFound";
 import { ScrollManager } from "@/components/public/ScrollManager";
+import { SiteNavigateProvider } from "@/components/public/SiteNavigateContext";
+import { PageTransition } from "@/components/public/PageTransition";
 ${hasBlog ? 'import Blog from "@/pages/Blog";\nimport BlogPost from "@/pages/BlogPost";' : ""}
+
+// A failed dynamic import() of a section chunk (e.g. a stale/deleted hash after a
+// republish) surfaces as one of these signatures. It's recoverable — unlike a real
+// app bug — so we reload rather than paint an error screen crawlers would index.
+function isChunkLoadError(error: unknown): boolean {
+  const err = error as { name?: string; message?: string } | null;
+  const msg = err?.message || "";
+  return (
+    err?.name === "ChunkLoadError" ||
+    /dynamically imported module/i.test(msg) ||
+    /Loading chunk [\\d]+ failed/i.test(msg) ||
+    /Importing a module script failed/i.test(msg)
+  );
+}
+
+// Stale-chunk recovery (mirrors main.tsx): reload ONCE, guarded by a timestamp so a
+// genuinely-unfetchable chunk doesn't loop, while a later unrelated stale deploy can
+// still recover.
+const PRELOAD_RELOAD_KEY = "sdc:preload-reload-ts";
+function recoverFromStaleChunk(): boolean {
+  try {
+    const last = Number(sessionStorage.getItem(PRELOAD_RELOAD_KEY) || "0");
+    if (Date.now() - last < 10000) return false;
+    sessionStorage.setItem(PRELOAD_RELOAD_KEY, String(Date.now()));
+  } catch {
+    // sessionStorage unavailable (private mode) — fall through to an unguarded reload.
+  }
+  if (typeof window !== "undefined") window.location.reload();
+  return true;
+}
 
 class ErrorBoundary extends React.Component<
   { children: React.ReactNode },
-  { hasError: boolean; error: Error | null }
+  { hasError: boolean; isChunkError: boolean }
 > {
   constructor(props: { children: React.ReactNode }) {
     super(props);
-    this.state = { hasError: false, error: null };
+    this.state = { hasError: false, isChunkError: false };
   }
 
   static getDerivedStateFromError(error: Error) {
-    return { hasError: true, error };
+    return { hasError: true, isChunkError: isChunkLoadError(error) };
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     console.error("[ErrorBoundary] Caught error:", error);
     console.error("[ErrorBoundary] Component stack:", errorInfo.componentStack);
+    // Recoverable stale-chunk failure → reload to pick up the fresh chunk set.
+    if (isChunkLoadError(error)) recoverFromStaleChunk();
   }
 
   render() {
     if (this.state.hasError) {
+      // Chunk-load error: a guarded reload is in flight — render nothing rather than
+      // flash (and let Google index) an error screen over the good prerendered page.
+      if (this.state.isChunkError) return null;
+      // Genuine app error: a minimal user-facing fallback. NEVER render the raw error
+      // message/stack — it leaks internals and gets indexed by crawlers.
       return (
         <div style={{
           minHeight: "100vh",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: "#1a1a1a",
-          color: "#fff",
-          padding: "20px"
+          padding: "20px",
+          textAlign: "center"
         }}>
-          <div style={{ maxWidth: "800px", textAlign: "center" }}>
-            <h1 style={{ fontSize: "24px", marginBottom: "16px" }}>Something went wrong</h1>
-            <pre style={{
-              textAlign: "left",
-              backgroundColor: "#333",
-              padding: "16px",
-              borderRadius: "8px",
-              overflow: "auto",
-              fontSize: "12px",
-              whiteSpace: "pre-wrap",
-              wordBreak: "break-word"
-            }}>
-              {this.state.error?.message}
-              {"\\n\\n"}
-              {this.state.error?.stack}
-            </pre>
+          <div style={{ maxWidth: "480px" }}>
+            <h1 style={{ fontSize: "22px", marginBottom: "12px" }}>Something went wrong</h1>
+            <p style={{ opacity: 0.8, marginBottom: "20px" }}>
+              Please refresh the page to try again.
+            </p>
+            <button
+              type="button"
+              onClick={() => { if (typeof window !== "undefined") window.location.reload(); }}
+              style={{
+                padding: "10px 18px",
+                borderRadius: "8px",
+                border: "1px solid currentColor",
+                background: "transparent",
+                color: "inherit",
+                cursor: "pointer",
+                fontSize: "15px"
+              }}
+            >
+              Refresh
+            </button>
           </div>
         </div>
       );
@@ -1077,16 +1403,24 @@ class ErrorBoundary extends React.Component<
 // that router; it renders null + is useLayoutEffect-driven, so it is inert during
 // server renderToString.
 function App() {
+  // Publish react-router's client-side navigate to the render tree so CTA / nav /
+  // section links navigate WITHOUT a full document reload (no blank-page flash).
+  // Inert during prerender (StaticRouter) — it's only invoked on a real click.
+  const navigate = useNavigate();
   return (
     <ErrorBoundary>
-      <ScrollManager />
-      <Routes>
-        <Route path="/" element={<Index />} />
-        <Route path="/:slug" element={<SectionPage />} />
-${hasBlog ? '        <Route path="/blog" element={<Blog />} />\n        <Route path="/blog/:slug" element={<BlogPost />} />' : ""}
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-      <Toaster />
+      <SiteNavigateProvider value={navigate}>
+        <ScrollManager />
+        <PageTransition durationMs={${transitionMs}}>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/:slug" element={<SectionPage />} />
+${hasBlog ? '            <Route path="/blog" element={<Blog />} />\n            <Route path="/blog/:slug" element={<BlogPost />} />' : ""}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </PageTransition>
+        <Toaster />
+      </SiteNavigateProvider>
     </ErrorBoundary>
   );
 }
@@ -1103,15 +1437,21 @@ export default function Index() {
   return <PublicLanding page={pageData} />;
 }`;
 
-export const SECTION_PAGE = `import { useParams, Navigate } from "react-router";
+export const SECTION_PAGE = `import { useParams } from "react-router";
 import { pageData } from "@/data/pageData";
 import { SectionPagePreview } from "@/components/public/SectionPagePreview";
+import NotFound from "./NotFound";
 
 export default function SectionPage() {
   const { slug } = useParams<{ slug: string }>();
 
-  if (!slug) {
-    return <Navigate to="/" replace />;
+  // Gate against the bundled valid-slug set (mirrors getRoutes/sitemap). Unknown
+  // slugs render the real 404 page so the client matches server.js's 404 response
+  // (no soft-404, no hydration mismatch) instead of a "section not found" placeholder.
+  const validSlugs = ((pageData as { child_pages?: Array<{ slug?: string }> }).child_pages ?? [])
+    .map((c) => c.slug);
+  if (!slug || !validSlugs.includes(slug)) {
+    return <NotFound />;
   }
 
   return <SectionPagePreview page={pageData} slug={slug} />;
@@ -1218,6 +1558,7 @@ import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { useDocumentHead } from "@/hooks/public/use-document-head";
 import { getSiteBaseUrl } from "@/lib/site-config";
 import { toCSS } from "@/lib/colors";
+import NotFound from "./NotFound";
 
 export default function BlogPost() {
   const { slug } = useParams<{ slug: string }>();
@@ -1277,32 +1618,10 @@ export default function BlogPost() {
     };
   }, [post]);
 
+  // Unknown post slug: render the real 404 page so the client matches server.js's
+  // 404 response (an unprerendered /blog/:slug is served 404.html) — no soft-404.
   if (!post) {
-    return (
-      <div style={{ backgroundColor: colors.background, minHeight: "100vh" }}>
-        <NavigationHeader
-          logo={colors.logo}
-          logoAlt={(pageData as any).logo_alt}
-          sections={pageData.sections || []}
-          backgroundColor={colors.background}
-          textColor={colors.text}
-          primaryColor={colors.primary}
-        />
-        <div className="min-h-screen flex items-center justify-center pt-16">
-          <h1 className="text-2xl" style={{ color: colors.text }}>Post not found</h1>
-        </div>
-        <FooterSection
-          page={pageData}
-          effectiveColorFooterBg={colors.footerBg}
-          effectiveColorBorder={colors.border}
-          effectiveColorSecondaryText={colors.secondaryText}
-          effectiveColorLink={colors.link}
-          effectiveColorPrimary={colors.primary}
-          effectiveColorText={colors.text}
-          fontHeading={styles.fontHeading}
-        />
-      </div>
-    );
+    return <NotFound />;
   }
 
   return (

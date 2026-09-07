@@ -17,7 +17,7 @@ import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import { usePublicLanguage } from "@/hooks/public/use-public-language";
 import { useDocumentHead } from "@/hooks/public/use-document-head";
-import { subPageHeadFields, isAdvancedSeoEnabled } from "@/lib/public/subpage-head";
+import { subPageHeadFields, isAdvancedSeoEnabled, resolveSubPageCanonical } from "@/lib/public/subpage-head";
 import { buildLanguageSwitcherSlots } from "./navigation/language-switcher-slots";
 import { SectionWrapper } from "./SectionWrapper";
 import { SectionRenderer } from "./sections/SectionRenderer";
@@ -222,9 +222,7 @@ export function SectionPagePreview({
     ogDescription: headFields.ogDescription,
     ogImage: page?.seo_image,
     ogImageAlt: page?.og_image_alt,
-    canonicalUrl: page?.canonical_url
-      ? `${(page.canonical_url ?? "").replace(/\/+$/, "")}/${slug}`
-      : undefined,
+    canonicalUrl: resolveSubPageCanonical(page ?? undefined, mainSectionContent, slug),
     robotsIndex: subPageNoindex ? false : page?.robots_index,
     robotsFollow: page?.robots_follow,
     twitterCardType: page?.twitter_card_type,
@@ -250,6 +248,7 @@ export function SectionPagePreview({
         gradientStart={section.gradient_start}
         gradientEnd={section.gradient_end}
         backgroundImage={section.background_image}
+        backgroundImageMobile={section.background_image_mobile}
         backgroundVideo={section.background_video}
         overlayOpacity={section.overlay_opacity ?? 50}
         cardBackgroundType={section.card_background_type}
@@ -462,6 +461,7 @@ export function SectionPagePreview({
       {/* Canonical (SEO) page <h1> for a metadata-anchored sub-page. A metadata node
           is structural-only, so this heading is ALWAYS visually hidden (sr-only); the
           visible title comes from the content sections below (each with its own eye icon). */}
+      <main>
       {anchorIsMetadata && (
         <SafeHtml
           as="h1"
@@ -471,6 +471,7 @@ export function SectionPagePreview({
       )}
 
       {elements}
+      </main>
 
       {page.show_bottom_cta !== false && page.bottom_cta_all_pages && (page.bottom_cta_label || page.main_cta_label) && (
         <BottomCTA

@@ -6,7 +6,7 @@
   "path": "src/components/public/PublicLanding.tsx",
   "purpose": "Orchestrate the full public landing page: hero, sorted section list (with card-grid row packing), bottom/floating CTAs, footer, cookie consent, and language switcher.",
   "confidence": "verified",
-  "reviewed_hash": "d379c1e33df9",
+  "reviewed_hash": "fc982ba15ce0",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "verified",
@@ -33,7 +33,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PublicLanding.tsx" language="tsx" loc="565" blast_radius="medium" current_hash="d379c1e33df9" review_status="verified">
+<file_context path="src/components/public/PublicLanding.tsx" language="tsx" loc="568" blast_radius="medium" current_hash="fc982ba15ce0" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

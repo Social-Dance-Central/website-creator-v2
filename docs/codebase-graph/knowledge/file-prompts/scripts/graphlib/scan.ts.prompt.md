@@ -87,7 +87,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/scan.ts" language="ts" loc="600" blast_radius="medium" current_hash="93722a022055" review_status="verified">
+<file_context path="scripts/graphlib/scan.ts" language="ts" loc="606" blast_radius="medium" current_hash="9fe5ad03a9fb" review_status="stale">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -115,9 +115,9 @@ Extract symbol nodes, call/inherit/instantiate edges, endpoints, and shared-stat
 - [fn] resolveTargetId (line 266) — Resolve an AST expression to a repo-internal knowledge-graph node id via the TypeChecker. [verified]
 - [fn] resolveDynamicImportBinding (line 291) — Resolve a dynamic-import binding element to its target module node id. [verified]
 - [fn] extractFileEdges (line 311, exported) — Walk a source file's AST and emit calls/instantiates/inherits edges via the TypeChecker. [verified]
-- [fn] collectMountPrefixes (line 359) — Collect Express app.use mount-prefix strings per router module path. [verified]
-- [fn] extractEndpoints (line 391, exported) — Extract Express route nodes and pg-boss job nodes/edges from server source files. [verified]
-- [fn] scanKnowledge (line 513, exported) — Orchestrate all scan passes and return the complete ScanResult for the repo. [verified]
+- [fn] collectMountPrefixes (line 363) — Collect Express app.use mount-prefix strings per router module path. [verified]
+- [fn] extractEndpoints (line 395, exported) — Extract Express route nodes and pg-boss job nodes/edges from server source files. [verified]
+- [fn] scanKnowledge (line 519, exported) — Orchestrate all scan passes and return the complete ScanResult for the repo. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

@@ -6,7 +6,7 @@
   "path": "src/types/index.ts",
   "purpose": "Export all application TypeScript types as z.infer<> derivations from Zod schemas, plus two hand-authored interfaces (EffectiveColors, StyleSettings); contains zero runtime values.",
   "confidence": "verified",
-  "reviewed_hash": "6af560880e17",
+  "reviewed_hash": "2beae912b836",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/types/index.ts" language="ts" loc="134" blast_radius="high" current_hash="6af560880e17" review_status="verified">
+<file_context path="src/types/index.ts" language="ts" loc="136" blast_radius="high" current_hash="2beae912b836" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -85,7 +85,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - <- src/components/public/FooterSection.tsx (imports, medium)
 - <- src/components/public/hero/HeroBackground.tsx (imports, medium)
 - <- src/components/public/hero/HeroMediaCard.tsx (imports, medium)
-- …and 52 more — query the graph parts for the full list
+- …and 55 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -154,6 +154,8 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - src/components/public/__tests__/SectionPagePreview.extra.test.tsx
 - src/components/public/__tests__/SectionPagePreview.test.tsx
 - src/components/public/blog/__tests__/BlogPostCard.test.tsx
+- src/components/public/hero/__tests__/hero-logo.test.tsx
+- src/components/public/hero/__tests__/hero-mobile-image.test.tsx
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.coverage.test.tsx
 - src/components/public/navigation/__tests__/NavigationHeader.extra.test.tsx
@@ -185,6 +187,9 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - src/lib/editor/__tests__/panel-summaries.test.ts
 - src/lib/media/__tests__/external-media-urls.test.ts
 - src/lib/public/__tests__/cta-link.test.ts
+- src/lib/public/__tests__/head-serialize.test.ts
+- src/lib/public/__tests__/route-head.test.ts
+- src/lib/public/__tests__/schema-org.test.ts
 - src/lib/public/__tests__/section-navigation.test.ts
 - src/lib/public/__tests__/subpage-head.test.ts
 - src/lib/public/__tests__/theme-vars.test.ts

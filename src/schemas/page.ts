@@ -29,6 +29,8 @@ export const pageSchema = z.object({
   favicon: z.string().optional(),
   banner: z.string().optional(),
   hero_image: z.string().optional(),
+  /** Optional mobile hero image — renders instead of hero_image below 768px. */
+  hero_image_mobile: z.string().optional(),
   hero_video: z.string().optional(),
   hero_image_alt: z.string().optional(),
   hero_background_type: z.string().optional(),
@@ -66,6 +68,10 @@ export const pageSchema = z.object({
   floating_cta_animation_type: z.string().optional(),
   bottom_cta_animation_type: z.string().optional(),
   section_animation_type: z.string().optional(),
+  // Page-to-page fade on published sites (client-side SPA nav). "relaxing" (800ms,
+  // default) | "sharp" (400ms) | "none" (disabled). Consumed only by the exported
+  // site's PageTransition; unset = relaxing.
+  page_transition: z.enum(["relaxing", "sharp", "none"]).optional(),
   card_border_radius: z.string().optional(),
   card_shadow_intensity: z.string().optional(),
   card_glow_enabled: z.boolean().optional(),

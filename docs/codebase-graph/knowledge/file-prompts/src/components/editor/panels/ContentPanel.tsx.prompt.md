@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/ContentPanel.tsx",
   "purpose": "Renders the Content tab accordion for editing hero layout, display toggles, text content, media, and effects fields on the page record with i18n support.",
   "confidence": "verified",
-  "reviewed_hash": "8101a64c7883",
+  "reviewed_hash": "d2be28a88129",
   "symbols": {
     "ContentPanel": {
       "purpose": "Editor accordion panel that writes hero layout/height, display toggles, translatable text fields, hero image/video, blur, overlay, and shadow to the page via EditorStoreApi and EditorLanguageContext.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" loc="415" blast_radius="medium" current_hash="8101a64c7883" review_status="verified">
+<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" loc="426" blast_radius="medium" current_hash="d2be28a88129" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -41,7 +41,7 @@ Translatable fields (`title`, `tagline`, `location_text`, `main_cta_label`, etc.
 - [fn] HeroMainFields (line 117, exported) — (purpose not filled) [heuristic]
 - [fn] HeroLayoutFields (line 253, exported) — (purpose not filled) [heuristic]
 - [fn] HeroMediaFields (line 299, exported) — (purpose not filled) [heuristic]
-- [fn] HeroEffectsFields (line 360, exported) — (purpose not filled) [heuristic]
+- [fn] HeroEffectsFields (line 371, exported) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 

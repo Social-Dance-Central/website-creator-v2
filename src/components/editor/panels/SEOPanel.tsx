@@ -21,24 +21,17 @@ import {
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { PanelList } from "@/components/editor/shared/PanelList";
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
+import { FaviconDimensionHint } from "./FaviconDimensionHint";
 import { Search, Share2, Bot, TrendingUp, AlertTriangle } from "lucide-react";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { SEOScorePanel } from "./seo/SEOScorePanel";
+import { isValidCanonicalUrl } from "@/lib/public/url-utils";
+import { normalizeSiteBaseUrl } from "@/lib/public/normalize-site-base-url";
 import type { Page, Translation } from "@/types";
 
 interface SEOPanelProps {
   page: Page;
   updatePage: (updates: Partial<Page>) => void;
-}
-
-function isValidCanonicalUrl(url?: string): boolean {
-  if (!url || !url.trim()) return false;
-  try {
-    const parsed = new URL(url);
-    return parsed.protocol === "http:" || parsed.protocol === "https:";
-  } catch {
-    return false;
-  }
 }
 
 export function SEOPanel({ page, updatePage }: SEOPanelProps) {
@@ -186,6 +179,15 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
             id="canonical-url"
             value={page.canonical_url ?? ""}
             onChange={(e) => { updatePage({ canonical_url: e.target.value }); }}
+            onBlur={(e) => {
+              // Normalize on save so sitemap/canonical never ship a malformed
+              // `https:/host` or a bare host. Leave unusable input untouched so
+              // the user can fix it (the invalid-URL hint stays visible).
+              const normalized = normalizeSiteBaseUrl(e.target.value);
+              if (normalized && normalized !== e.target.value) {
+                updatePage({ canonical_url: normalized });
+              }
+            }}
             placeholder="https://yourdomain.com"
           />
           <p className="text-[11px] text-chrome-ink-3">Your site&apos;s full URL — used for sitemap and the canonical tag.</p>
@@ -281,7 +283,7 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
           onChange={(url) => { updatePage({ favicon: url }); }}
           pageId={page.id}
         />
-        <p className="text-[11px] text-chrome-ink-3 -mt-1">Recommended: 32×32px or 64×64px square</p>
+        <FaviconDimensionHint url={page.favicon ?? ""} />
 
         <ImageUpload
           label="Social / OG Image"

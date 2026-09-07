@@ -127,6 +127,7 @@ export function SEOScorePanel({ page }: { page: Page }) {
     };
     // currentLanguage is a dep so the analysis recomputes when the editing
     // language changes even though getTranslatedValue's identity also tracks it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional extra dep (see above)
   }, [page, currentLanguage, getTranslatedValue]);
 
   return (

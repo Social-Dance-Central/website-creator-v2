@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/HeroMediaCard.tsx",
   "purpose": "Render the hero split-layout media card showing a video or image with a decorative accent glow, returning null when no media is available.",
   "confidence": "verified",
-  "reviewed_hash": "c5dc70b288fb",
+  "reviewed_hash": "cb764276804b",
   "symbols": {
     "HeroMediaCard": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroMediaCard.tsx" language="tsx" loc="58" blast_radius="medium" current_hash="c5dc70b288fb" review_status="verified">
+<file_context path="src/components/public/hero/HeroMediaCard.tsx" language="tsx" loc="67" blast_radius="medium" current_hash="cb764276804b" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,7 +31,7 @@ Render the hero split-layout media card showing a video or image with a decorati
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] HeroMediaCard (line 16, exported) — verified [verified]
+- [fn] HeroMediaCard (line 19, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -44,6 +44,7 @@ Render the hero split-layout media card showing a video or image with a decorati
 - -> src/components/public/FallbackVideo.tsx (imports, medium)
 - -> src/hooks/public/use-video-fallback.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
+- -> src/lib/public/responsive-image-css.ts (imports, medium)
 - -> src/lib/public/rich-text.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -81,7 +82,7 @@ Render the hero split-layout media card showing a video or image with a decorati
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/public/hero/__tests__/hero-mobile-image.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No dedicated test file. Test manually: hasMedia=false (card absent), video mode with valid video, video mode with failed video (falls back to image), image-only mode, no media at all (empty inner content).

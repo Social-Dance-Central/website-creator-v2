@@ -29,7 +29,8 @@ import {
   VITE_CONFIG,
   TSCONFIG,
   TSCONFIG_NODE,
-  SERVER_JS,
+  generateServerJs,
+  canonicalHostFromUrl,
   MAIN_TSX,
   ENTRY_SERVER_TSX,
   PRERENDER_MJS,
@@ -38,6 +39,7 @@ import {
   generateAppTsx,
   generateSitemapXml,
   generateRobotsTxt,
+  generateLlmsTxt,
   INDEX_PAGE,
   SECTION_PAGE,
   NOT_FOUND_PAGE,
@@ -192,13 +194,20 @@ export async function generateWebapp(
     // ── Step 1: Scaffold files ────────────────────────────────────────────────
     console.log("[webapp-generator] Step 1: Adding scaffold files...");
 
+    // Bake the canonical host into server.js so it 301-redirects apex↔www onto the
+    // single URL the editor's Canonical URL points at (same precedence as index.html:
+    // siteConfig.canonicalUrl first, then the page's canonical_url). "" = no redirect.
+    const canonicalHost = canonicalHostFromUrl(
+      input.siteConfig?.canonicalUrl ?? input.pageData.canonical_url,
+    );
+
     files.push(
       { path: "package.json", content: PACKAGE_JSON, encoding: "utf8" },
       { path: "railpack.json", content: RAILPACK_JSON, encoding: "utf8" },
       { path: "vite.config.ts", content: VITE_CONFIG, encoding: "utf8" },
       { path: "tsconfig.json", content: TSCONFIG, encoding: "utf8" },
       { path: "tsconfig.node.json", content: TSCONFIG_NODE, encoding: "utf8" },
-      { path: "server.js", content: SERVER_JS, encoding: "utf8" },
+      { path: "server.js", content: generateServerJs(canonicalHost), encoding: "utf8" },
       { path: "src/main.tsx", content: MAIN_TSX, encoding: "utf8" },
       // Static-prerender build inputs: entry-server.tsx is SSR-built and driven by
       // prerender.mjs during `npm run build` to fill #root with real HTML.
@@ -249,15 +258,23 @@ export async function generateWebapp(
     // ── Step 4b: Sitemap + robots.txt ─────────────────────────────────────────
     console.log("[webapp-generator] Step 4b: Generating sitemap.xml and robots.txt...");
 
-    const sitemapXml = generateSitemapXml(pageDataWithChildren, rewrittenBlogData);
+    const sitemapXml = generateSitemapXml(
+      pageDataWithChildren,
+      rewrittenBlogData,
+      input.siteConfig ?? {},
+    );
     if (sitemapXml) {
       files.push({ path: "public/sitemap.xml", content: sitemapXml, encoding: "utf8" });
       console.log("  - Generated sitemap.xml");
     }
 
-    const robotsTxt = generateRobotsTxt(pageDataWithChildren);
+    const robotsTxt = generateRobotsTxt(pageDataWithChildren, input.siteConfig ?? {});
     files.push({ path: "public/robots.txt", content: robotsTxt, encoding: "utf8" });
     console.log("  - Generated robots.txt");
+
+    const llmsTxt = generateLlmsTxt(pageDataWithChildren, rewrittenBlogData);
+    files.push({ path: "public/llms.txt", content: llmsTxt, encoding: "utf8" });
+    console.log("  - Generated llms.txt");
 
     // ── Step 5: App.tsx + pages ───────────────────────────────────────────────
     console.log("[webapp-generator] Step 5: Generating App and pages...");

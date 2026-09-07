@@ -142,6 +142,8 @@ export function EditorToolbar({
           <img
             src="/branding/sdc-symbol.png"
             alt="Social Dance Central"
+            width={238}
+            height={256}
             className="h-5 w-5 shrink-0"
           />
           <span className="font-heading font-bold tracking-tight text-foreground hidden md:inline">

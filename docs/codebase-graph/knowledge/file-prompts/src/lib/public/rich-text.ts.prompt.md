@@ -60,7 +60,7 @@ Provide richTextHtml() and toPlainText() to normalize subtitle/tagline fields th
 - <- src/components/public/PublicLanding.tsx::renderContent (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::renderSectionContent (calls, medium)
 - <- src/components/shared/RichTextContent.tsx::RichTextContent (calls, medium)
-- <- src/hooks/public/use-schema-org.ts::useSchemaOrg (calls, medium)
+- <- src/lib/public/schema-org.ts::buildSchemaOrgSchemas (calls, medium)
 - <- src/lib/public/subpage-head.ts::subPageHeadFields (calls, medium)
 - <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
 - <- src/components/public/FooterSection.tsx (imports, medium)
@@ -73,7 +73,7 @@ Provide richTextHtml() and toPlainText() to normalize subtitle/tagline fields th
 - <- src/components/public/PublicLanding.tsx (imports, medium)
 - <- src/components/public/SectionPagePreview.tsx (imports, medium)
 - <- src/components/shared/RichTextContent.tsx (imports, medium)
-- <- src/hooks/public/use-schema-org.ts (imports, medium)
+- <- src/lib/public/schema-org.ts (imports, medium)
 - <- src/lib/public/subpage-head.ts (imports, medium)
 - <- src/pages/SectionPage.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

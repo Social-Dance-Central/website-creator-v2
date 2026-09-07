@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/SectionBackgroundEditor.tsx",
   "purpose": "Render a card-wrapped editor panel for section background type, color, gradient, image, video, overlay, and visual divider settings.",
   "confidence": "verified",
-  "reviewed_hash": "983c54a3762d",
+  "reviewed_hash": "90e28e462756",
   "symbols": {
     "SectionBackgroundEditor": {
       "purpose": "Controlled editor panel that dispatches background/divider field updates via a single onChange callback.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/SectionBackgroundEditor.tsx" language="tsx" loc="248" blast_radius="medium" current_hash="983c54a3762d" review_status="verified">
+<file_context path="src/components/editor/shared/SectionBackgroundEditor.tsx" language="tsx" loc="261" blast_radius="medium" current_hash="90e28e462756" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -32,7 +32,7 @@ Purely controlled — no local state. The five background types are: default (tr
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SectionBackgroundEditor (line 61, exported) — Controlled editor panel that dispatches background/divider field updates via a single onChange callback. [verified]
+- [fn] SectionBackgroundEditor (line 63, exported) — Controlled editor panel that dispatches background/divider field updates via a single onChange callback. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

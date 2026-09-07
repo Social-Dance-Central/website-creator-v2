@@ -19,7 +19,7 @@ import { useHashScroll } from "@/hooks/public/use-hash-scroll";
 import { usePublicLanguage } from "@/hooks/public/use-public-language";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
 import { resolveInheritedCta } from "@/lib/public/cta-link";
-import { subPageHeadFields, isAdvancedSeoEnabled } from "@/lib/public/subpage-head";
+import { subPageHeadFields, isAdvancedSeoEnabled, resolveSubPageCanonical } from "@/lib/public/subpage-head";
 import { SectionWrapper } from "@/components/public/SectionWrapper";
 import { SectionRenderer } from "@/components/public/sections/SectionRenderer";
 import { CardGridRow } from "@/components/public/CardGridRow";
@@ -111,7 +111,9 @@ const SectionPage = ({
     };
 
     void loadPage();
-  }, [pageProp]);
+    // `slug` drives the section lookup, so re-fetch when it changes (e.g. a
+    // client-side navigation between sub-pages keeps this component mounted).
+  }, [pageProp, slug]);
 
   const sections = useMemo(() => page?.sections ?? [], [page]);
 
@@ -231,9 +233,7 @@ const SectionPage = ({
     ogDescription: headFields.ogDescription,
     ogImage: translatedPage?.seo_image,
     ogImageAlt: translatedPage?.og_image_alt,
-    canonicalUrl: page?.canonical_url
-      ? `${(page.canonical_url ?? '').replace(/\/+$/, '')}/${slug ?? ''}`
-      : undefined,
+    canonicalUrl: resolveSubPageCanonical(page ?? undefined, mainSectionContent, slug),
     robotsIndex: subPageNoindex
       ? false
       : page != null ? (page as unknown as Record<string, unknown>).robots_index as boolean | undefined : undefined,
@@ -288,6 +288,7 @@ const SectionPage = ({
         gradientStart={sectionData.gradient_start}
         gradientEnd={sectionData.gradient_end}
         backgroundImage={sectionData.background_image}
+        backgroundImageMobile={sectionData.background_image_mobile}
         backgroundVideo={sectionData.background_video}
         overlayOpacity={sectionData.overlay_opacity ?? 50}
         cardBackgroundType={sectionData.card_background_type}
@@ -471,10 +472,10 @@ const SectionPage = ({
         />
       )}
 
-      <div className="pt-8">
+      <main className="pt-8">
         {metadataHeader}
         {elements}
-      </div>
+      </main>
 
       {page.show_bottom_cta !== false && page.bottom_cta_all_pages && (page.bottom_cta_label || page.main_cta_label) && (
         <BottomCTA
