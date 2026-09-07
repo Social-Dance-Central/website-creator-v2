@@ -142,17 +142,7 @@ export function HeroMainFields({ page, storeApi }: HeroFieldsProps) {
       </FieldRow>
 
       <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <Label>Tagline</Label>
-          <ColorPickerPopover
-            value={page.hero_tagline_color || undefined}
-            defaultColor="#FFFFFF"
-            onChange={(color) => { up({ hero_tagline_color: color }); }}
-            onReset={() => { up({ hero_tagline_color: "" }); }}
-            label="Tagline color"
-            size="md"
-          />
-        </div>
+        <Label>Tagline</Label>
         <RichTextEditor
           content={tv("tagline")}
           onChange={(html) => { setT("tagline", html); }}

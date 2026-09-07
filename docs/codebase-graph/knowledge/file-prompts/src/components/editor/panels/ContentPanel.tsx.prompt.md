@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/ContentPanel.tsx",
   "purpose": "Renders the Content tab accordion for editing hero layout, display toggles, text content, media, and effects fields on the page record with i18n support.",
   "confidence": "verified",
-  "reviewed_hash": "f5cee6130dea",
+  "reviewed_hash": "06cd3c1ef3c7",
   "symbols": {
     "ContentPanel": {
       "purpose": "Editor accordion panel that writes hero layout/height, display toggles, translatable text fields, hero image/video, blur, overlay, and shadow to the page via EditorStoreApi and EditorLanguageContext.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" loc="408" blast_radius="medium" current_hash="f5cee6130dea" review_status="verified">
+<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" loc="398" blast_radius="medium" current_hash="06cd3c1ef3c7" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,9 +39,9 @@ Translatable fields (`title`, `tagline`, `location_text`, `main_cta_label`, etc.
 - [fn] useHeroFields (line 72) — Shared hero read/write helpers (translatable text + page-level fields + colors). [docstring]
 - [fn] DisplayChips (line 93) — The six hero display toggles (plus an optional media-card chip) as a wrapping chip set: on = accent chip, off = surface-3 chip. [docstring]
 - [fn] HeroMainFields (line 119, exported) — (purpose not filled) [heuristic]
-- [fn] HeroLayoutFields (line 237, exported) — (purpose not filled) [heuristic]
-- [fn] HeroMediaFields (line 281, exported) — (purpose not filled) [heuristic]
-- [fn] HeroEffectsFields (line 353, exported) — (purpose not filled) [heuristic]
+- [fn] HeroLayoutFields (line 227, exported) — (purpose not filled) [heuristic]
+- [fn] HeroMediaFields (line 271, exported) — (purpose not filled) [heuristic]
+- [fn] HeroEffectsFields (line 343, exported) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 

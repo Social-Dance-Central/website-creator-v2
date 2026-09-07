@@ -5,9 +5,8 @@
  */
 
 import { useState } from "react";
-import { Badge } from "@/components/ui/badge";
+import { RoleBadge } from "@/components/editor/shared/RoleBadge";
 import { Button } from "@/components/ui/button";
-import { getRoleBadge } from "./pageRole";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -102,28 +101,23 @@ export function PageSelector({
           }
         />
         <DropdownMenuContent align="start" className="min-w-56 max-w-[min(90vw,32rem)] w-auto">
-          {pages.map((page) => {
-            const roleBadge = getRoleBadge(page.userRole);
-            return (
-              <DropdownMenuItem
-                key={page.id}
-                onClick={() => { handleSelect(page.id); }}
-                className="gap-2"
-              >
-                <Check
-                  className={
-                    page.id === currentPageId
-                      ? "h-4 w-4 shrink-0 opacity-100"
-                      : "h-4 w-4 shrink-0 opacity-0"
-                  }
-                />
-                <span className="whitespace-nowrap">{page.title || page.slug || "Untitled"}</span>
-                <Badge variant={roleBadge.variant} className="ml-auto shrink-0">
-                  {roleBadge.label}
-                </Badge>
-              </DropdownMenuItem>
-            );
-          })}
+          {pages.map((page) => (
+            <DropdownMenuItem
+              key={page.id}
+              onClick={() => { handleSelect(page.id); }}
+              className="gap-2"
+            >
+              <Check
+                className={
+                  page.id === currentPageId
+                    ? "h-4 w-4 shrink-0 opacity-100"
+                    : "h-4 w-4 shrink-0 opacity-0"
+                }
+              />
+              <span className="whitespace-nowrap">{page.title || page.slug || "Untitled"}</span>
+              <RoleBadge role={page.userRole} size="sm" className="ml-auto" />
+            </DropdownMenuItem>
+          ))}
           {pages.length > 0 && canCreatePage && <DropdownMenuSeparator />}
           {canCreatePage && (
             <DropdownMenuItem onClick={handleCreate} className="gap-2">

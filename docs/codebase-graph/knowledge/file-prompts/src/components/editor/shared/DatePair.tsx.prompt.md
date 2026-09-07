@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/DatePair.tsx",
   "purpose": "The field-model date control (§9.3): DatePair renders two 34px boxes + an arrow (start→end range), DateBox one; both replace the raw native date input's mm/dd/yyyy mask with a quiet chrome box + Add-start/Add-end empty state, keeping a native input underneath for the real OS picker + keyboard entry.",
   "confidence": "heuristic",
-  "reviewed_hash": "8837bf8f0495",
+  "reviewed_hash": "08381c978cba",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/DatePair.tsx" language="tsx" loc="123" blast_radius="medium" current_hash="8837bf8f0495" review_status="verified">
+<file_context path="src/components/editor/shared/DatePair.tsx" language="tsx" loc="132" blast_radius="medium" current_hash="08381c978cba" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -27,7 +27,7 @@ The field-model date control (§9.3): DatePair renders two 34px boxes + an arrow
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] DateBox (line 37, exported) — One field-model date box. [docstring]
-- [fn] DatePair (line 96, exported) — Two date boxes with an arrow between — the canonical start→end range control. [docstring]
+- [fn] DatePair (line 105, exported) — Two date boxes with an arrow between — the canonical start→end range control. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 

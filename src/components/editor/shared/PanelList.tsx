@@ -154,13 +154,17 @@ export function PanelList({
       {showToolbar && (
         <div className="flex items-center gap-1.5">
           <div className="relative min-w-0 flex-1">
-            <Search className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-chrome-ink-3" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-chrome-ink-3" />
             <Input
               value={filter}
               onChange={(e) => { updateFilter(e.target.value); }}
               placeholder="Filter settings"
               aria-label="Filter settings"
-              className="h-7 pl-7 text-[12px]"
+              className="text-[13px]"
+              // Inline height/left-padding beat the unlayered field-model rule in
+              // chrome.css (which forces height:34 + padding-inline:10, clobbering
+              // utility h-/pl-). 36px reads less compact; 34px left clears the icon.
+              style={{ height: 36, minHeight: 36, paddingLeft: 34 }}
             />
           </div>
           <button
@@ -168,12 +172,12 @@ export function PanelList({
             onClick={() => { setOpen(anyOpen ? null : (groups[0]?.id ?? null)); }}
             aria-label={anyOpen ? "Collapse all" : "Expand first"}
             title={anyOpen ? "Collapse all" : "Expand first"}
-            className="flex size-7 shrink-0 items-center justify-center rounded-chrome-sm border border-chrome-line text-chrome-ink-2 outline-none hover:bg-chrome-surface-3 focus-visible:ring-3 focus-visible:ring-chrome-ring"
+            className="flex size-9 shrink-0 items-center justify-center rounded-chrome-sm border border-chrome-line text-chrome-ink-2 outline-none hover:bg-chrome-surface-3 focus-visible:ring-3 focus-visible:ring-chrome-ring"
           >
             {anyOpen ? (
-              <ChevronsDownUp className="size-3.5" />
+              <ChevronsDownUp className="size-4" />
             ) : (
-              <ChevronsUpDown className="size-3.5" />
+              <ChevronsUpDown className="size-4" />
             )}
           </button>
           {action}

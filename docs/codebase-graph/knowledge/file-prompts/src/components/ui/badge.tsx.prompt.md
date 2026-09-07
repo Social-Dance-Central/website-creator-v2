@@ -51,7 +51,6 @@ Provide a polymorphic Badge component backed by @base-ui/react/use-render and cv
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
 - <- src/components/editor/EditorToolbar.tsx::EditorToolbar (calls, medium)
-- <- src/components/editor/PageSelector.tsx::PageSelector (calls, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx::LanguageEditor (calls, medium)
 - <- src/components/editor/panels/LanguageSelectorInline.tsx::LanguageSelectorInline (calls, medium)
 - <- src/components/editor/section-editors/AttributesEditor.tsx::AttributesEditor (calls, medium)
@@ -60,7 +59,6 @@ Provide a polymorphic Badge component backed by @base-ui/react/use-render and cv
 - <- src/components/editor/EditorSidebar.tsx (imports, medium)
 - <- src/components/editor/EditorToolbar.tsx (imports, medium)
 - <- src/components/editor/pageRole.ts (imports, medium)
-- <- src/components/editor/PageSelector.tsx (imports, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx (imports, medium)
 - <- src/components/editor/panels/LanguageSelectorInline.tsx (imports, medium)
 - <- src/components/editor/section-editors/AttributesEditor.tsx (imports, medium)

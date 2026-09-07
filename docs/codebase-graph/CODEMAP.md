@@ -277,7 +277,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - EditorToolbar.tsx — 320 LOC — EditorToolbar
 - LivePreview.tsx — 271 LOC — LivePreview
 - pageRole.ts — 30 LOC — getRoleBadge
-- PageSelector.tsx — 159 LOC — PageSelector
+- PageSelector.tsx — 153 LOC — PageSelector
 - PanelErrorBoundary.tsx — 28 LOC — PanelErrorBoundary
 - PreviewIframe.tsx — 172 LOC — PreviewSize, PreviewIframe
 
@@ -305,7 +305,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BrandMediaEditor.tsx — 49 LOC — BrandMediaEditor
 - ButtonEffectsEditor.tsx — 234 LOC — ButtonEffectsEditor
 - ColorsEditor.tsx — 79 LOC — ColorsEditor
-- ContentPanel.tsx — 408 LOC — HeroMainFields, HeroLayoutFields, HeroMediaFields, HeroEffectsFields
+- ContentPanel.tsx — 398 LOC — HeroMainFields, HeroLayoutFields, HeroMediaFields, HeroEffectsFields
 - CTAPanel.tsx — 477 LOC — CTAPanel
 - DesignPanel.tsx — 169 LOC — DesignPanel
 - EffectsEditor.tsx — 121 LOC — EffectsEditor
@@ -434,7 +434,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - CardBackgroundEditor.tsx — 225 LOC — CardBackgroundEditor
 - ColorField.tsx — 153 LOC — ColorField
 - ColorPickerPopover.tsx — 114 LOC — ColorPickerPopover
-- DatePair.tsx — 123 LOC — DateBoxProps, DateBox, DatePairProps, DatePair
+- DatePair.tsx — 132 LOC — DateBoxProps, DateBox, DatePairProps, DatePair
 - DividerSelector.tsx — 299 LOC — DividerSelector
 - FieldRow.tsx — 95 LOC — FieldRowProps, FieldRow
 - ImageUpload.tsx — 111 LOC — ImageUpload
@@ -444,7 +444,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - ObjectRow.tsx — 265 LOC — ObjectRowRelationship, ObjectRowProps, ObjectRow, ObjectRowMenuItem
 - panel-list-context.ts — 16 LOC — PanelGroupContextValue, PanelGroupContext
 - PanelGroup.tsx — 223 LOC — PanelGroupTone, BadgeTone, PanelGroupProps, PanelGroup, PanelEyebrow, PanelFieldLabel
-- PanelList.tsx — 190 LOC — PanelListProps, PanelList
+- PanelList.tsx — 194 LOC — PanelListProps, PanelList
 - PanelSection.tsx — 45 LOC — EmptyState
 - RichTextEditor.tsx — 558 LOC — RichTextEditor
 - RoleBadge.tsx — 93 LOC — Role, RoleBadgeProps, RoleBadge

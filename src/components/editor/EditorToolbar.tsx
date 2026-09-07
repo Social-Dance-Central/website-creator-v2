@@ -131,7 +131,7 @@ export function EditorToolbar({
     pages.find((p) => p.id === currentPageId)?.userRole ?? (isAdmin ? "admin" : "owner");
 
   return (
-    <header className="relative border-t border-t-chrome-raise-highlight border-b bg-card px-3 sm:px-6 h-12 flex items-center justify-between gap-2 shrink-0">
+    <header className="relative border-t border-t-chrome-raise-highlight border-b bg-card px-3 sm:px-6 h-14 flex items-center justify-between gap-2 shrink-0">
       {/* Brand mark — 2px gradient hairline at the toolbar's top edge (§3.4B, 1/4).
           A position marker only; in dark it doubles as the raised-edge cue (§3.4E). */}
       <span aria-hidden className="chrome-mark absolute inset-x-0 top-0 h-0.5" />

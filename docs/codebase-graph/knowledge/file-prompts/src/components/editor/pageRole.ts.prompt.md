@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/pageRole.ts" language="ts" loc="30" blast_radius="medium" current_hash="a0e8396981ac" review_status="verified">
+<file_context path="src/components/editor/pageRole.ts" language="ts" loc="30" blast_radius="low" current_hash="a0e8396981ac" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -45,8 +45,7 @@ Map PageRole values to human-readable labels and Badge variants so EditorToolbar
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/PageSelector.tsx::PageSelector (calls, medium)
-- <- src/components/editor/PageSelector.tsx (imports, medium)
+(none detected)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

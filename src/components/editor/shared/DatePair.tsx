@@ -57,18 +57,27 @@ export function DateBox({
         min={min}
         max={max}
         onChange={(e) => { onChange(e.target.value); }}
+        // Open the native calendar picker on a click anywhere in the box (not just
+        // the tiny indicator) — restores the "dropdown" affordance that the quiet
+        // field-model styling made hard to find. showPicker() needs the user
+        // gesture a click provides; guard for older browsers.
+        onClick={(e) => {
+          // try/catch covers older browsers without showPicker (throws TypeError).
+          try { e.currentTarget.showPicker(); } catch { /* not supported / not activated */ }
+        }}
         aria-label={label}
         data-empty={empty || undefined}
         className={cn(
-          "peer h-[var(--chrome-control-h)] w-full rounded-[var(--chrome-control-r)] border border-chrome-line bg-transparent px-[var(--chrome-control-px)]",
+          "peer h-[var(--chrome-control-h)] w-full cursor-pointer rounded-[var(--chrome-control-r)] border border-chrome-line bg-transparent px-[var(--chrome-control-px)]",
           "text-[13px] tabular-nums text-chrome-ink outline-none transition-colors",
           "hover:border-chrome-line-strong focus-visible:border-chrome-accent focus-visible:ring-3 focus-visible:ring-chrome-ring",
           // While empty, make the browser's mm/dd/yyyy mask invisible (transparent
           // text) so the "Add start/end" overlay stands alone; focusing/typing/
           // picking clears `empty` and the real value shows. The calendar-picker
-          // button is an icon (not text) so it stays visible + clickable.
+          // indicator is an icon (not text), kept fully visible so the dropdown is
+          // obviously there.
           "data-[empty]:text-transparent focus:text-chrome-ink",
-          "[&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-50 [&::-webkit-calendar-picker-indicator]:hover:opacity-100",
+          "[&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-70 [&::-webkit-calendar-picker-indicator]:hover:opacity-100",
         )}
       />
       {empty && (
