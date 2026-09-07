@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/GalleryEditor.tsx",
   "purpose": "Render the editor panel for basic gallery sections, managing an ordered image list with alt text and captions via file upload or URL.",
   "confidence": "verified",
-  "reviewed_hash": "a6da6b41bac7",
+  "reviewed_hash": "3364073c9c01",
   "symbols": {
     "GalleryEditor": {
       "purpose": "Default-exported editor component for the gallery section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/GalleryEditor.tsx" language="tsx" loc="252" blast_radius="medium" current_hash="a6da6b41bac7" review_status="verified">
+<file_context path="src/components/editor/section-editors/GalleryEditor.tsx" language="tsx" loc="252" blast_radius="medium" current_hash="3364073c9c01" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -52,6 +52,7 @@ Render the editor panel for basic gallery sections, managing an ordered image li
 - -> src/components/ui/tabs.tsx::TabsTrigger (calls, medium)
 - -> src/lib/logger.ts (calls, medium)
 - -> src/lib/media-upload.ts::enqueueImageVariants (calls, medium)
+- -> src/lib/media-upload.ts::uploadErrorMessage (calls, medium)
 - -> src/lib/media-upload.ts::uploadImage (calls, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)

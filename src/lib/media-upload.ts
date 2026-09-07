@@ -18,6 +18,20 @@ export class UploadError extends Error {
   }
 }
 
+/**
+ * The message to show a user for a failed upload: the friendly `userMessage`
+ * from an {@link UploadError}, or a generic fallback for anything unexpected
+ * (never the raw technical message — that stays in the logs). Every
+ * `uploadImage`/`uploadVideo`/`uploadFile` failure is an `UploadError`, so the
+ * fallback only applies to truly unforeseen errors.
+ */
+export function uploadErrorMessage(
+  error: unknown,
+  fallback = "Upload failed. Please try again.",
+): string {
+  return error instanceof UploadError ? error.userMessage : fallback;
+}
+
 const ALLOWED_IMAGE_TYPES = new Set([
   "image/jpeg",
   "image/png",
@@ -236,11 +250,17 @@ export async function uploadVideo(
   path: string,
 ): Promise<UploadResult> {
   if (!ALLOWED_VIDEO_TYPES.has(file.type)) {
-    throw new Error(`Unsupported video type: ${file.type}`);
+    throw new UploadError(
+      `Unsupported video type: ${file.type}`,
+      "That video format isn't supported. Use an MP4 or WebM file.",
+    );
   }
 
   if (file.size > MAX_VIDEO_UPLOAD_SIZE) {
-    throw new Error(`File too large: ${String(Math.round(file.size / 1024 / 1024))}MB (max ${String(MAX_VIDEO_UPLOAD_SIZE / 1024 / 1024)}MB)`);
+    throw new UploadError(
+      `File too large: ${String(Math.round(file.size / 1024 / 1024))}MB (max ${String(MAX_VIDEO_UPLOAD_SIZE / 1024 / 1024)}MB)`,
+      `That video is too large (max ${String(MAX_VIDEO_UPLOAD_SIZE / 1024 / 1024)}MB). Please choose a smaller file.`,
+    );
   }
 
   const result = await uploadToR2(file, path);
@@ -255,11 +275,17 @@ export async function uploadFile(
   path: string,
 ): Promise<UploadResult> {
   if (!ALLOWED_FILE_TYPES.has(file.type)) {
-    throw new Error(`Unsupported file type: ${file.type}`);
+    throw new UploadError(
+      `Unsupported file type: ${file.type}`,
+      "That file type isn't supported.",
+    );
   }
 
   if (file.size > MAX_FILE_UPLOAD_SIZE) {
-    throw new Error(`File too large: ${String(Math.round(file.size / 1024 / 1024))}MB (max ${String(MAX_FILE_UPLOAD_SIZE / 1024 / 1024)}MB)`);
+    throw new UploadError(
+      `File too large: ${String(Math.round(file.size / 1024 / 1024))}MB (max ${String(MAX_FILE_UPLOAD_SIZE / 1024 / 1024)}MB)`,
+      `That file is too large (max ${String(MAX_FILE_UPLOAD_SIZE / 1024 / 1024)}MB). Please choose a smaller file.`,
+    );
   }
 
   return uploadToR2(file, path);

@@ -4,9 +4,25 @@ import userEvent from "@testing-library/user-event";
 import DownloadsEditor from "../DownloadsEditor";
 
 // uploadFile makes a real network call — mock it.
-vi.mock("@/lib/media-upload", () => ({
-  uploadFile: vi.fn().mockResolvedValue({ url: "https://cdn.example.com/file.pdf" }),
-}));
+const mockUploadFile = vi.fn().mockResolvedValue({ url: "https://cdn.example.com/file.pdf" });
+vi.mock("@/lib/media-upload", () => {
+  class UploadError extends Error {
+    userMessage: string;
+    constructor(technicalMessage: string, userMessage: string) {
+      super(technicalMessage);
+      this.name = "UploadError";
+      this.userMessage = userMessage;
+    }
+  }
+  return {
+    uploadFile: (...args: unknown[]) => mockUploadFile(...args),
+    UploadError,
+    uploadErrorMessage: (error: unknown, fallback = "Upload failed. Please try again.") =>
+      error instanceof UploadError ? error.userMessage : fallback,
+  };
+});
+
+import { UploadError } from "@/lib/media-upload";
 
 function setup(content: Record<string, unknown> = {}) {
   const onContentChange = vi.fn();
@@ -155,6 +171,31 @@ describe("DownloadsEditor", () => {
       await user.type(descriptionInput, "New description");
       const lastCall = onContentChange.mock.calls.at(-1)?.[0] as { files: { description: string }[] };
       expect(lastCall.files[0]!.description).toContain("n"); // last char of "New description"
+    });
+  });
+
+  describe("file upload failure", () => {
+    it("surfaces the friendly userMessage and does not add a file", async () => {
+      mockUploadFile.mockRejectedValueOnce(
+        new UploadError(
+          "File too large: 60MB (max 50MB)",
+          "That file is too large (max 50MB). Please choose a smaller file.",
+        ),
+      );
+      const { onContentChange } = setup({ files: [] });
+      const fileInput = document.querySelector(
+        'input[type="file"]',
+      ) as HTMLInputElement;
+      await userEvent.upload(
+        fileInput,
+        new File(["x"], "big.pdf", { type: "application/pdf" }),
+      );
+
+      const alert = await screen.findByRole("alert");
+      expect(alert).toHaveTextContent(
+        "That file is too large (max 50MB). Please choose a smaller file.",
+      );
+      expect(onContentChange).not.toHaveBeenCalled();
     });
   });
 });

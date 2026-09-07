@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/DownloadsEditor.tsx",
   "purpose": "Render the editor panel for downloads sections, managing a list of downloadable files via upload or URL and writing them into section content.",
   "confidence": "verified",
-  "reviewed_hash": "3b574168b3f2",
+  "reviewed_hash": "e1d1ae5cf53f",
   "symbols": {
     "DownloadsEditor": {
       "purpose": "Default-exported editor component for the downloads section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/DownloadsEditor.tsx" language="tsx" loc="182" blast_radius="medium" current_hash="3b574168b3f2" review_status="verified">
+<file_context path="src/components/editor/section-editors/DownloadsEditor.tsx" language="tsx" loc="191" blast_radius="medium" current_hash="e1d1ae5cf53f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -51,6 +51,7 @@ Render the editor panel for downloads sections, managing a list of downloadable 
 - -> src/components/ui/tabs.tsx::TabsTrigger (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/lib/logger.ts (calls, medium)
+- -> src/lib/media-upload.ts::uploadErrorMessage (calls, medium)
 - -> src/lib/media-upload.ts::uploadFile (calls, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)

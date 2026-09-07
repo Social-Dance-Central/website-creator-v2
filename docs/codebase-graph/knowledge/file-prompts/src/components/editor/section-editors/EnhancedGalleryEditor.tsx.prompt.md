@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/EnhancedGalleryEditor.tsx",
   "purpose": "Render the editor panel for enhanced-gallery sections, managing image list and all display settings (layout, columns, gap, hover effect, roundness, captions, border, glow) via upload or URL.",
   "confidence": "verified",
-  "reviewed_hash": "3ac09ab9166f",
+  "reviewed_hash": "067df6a96640",
   "symbols": {
     "EnhancedGalleryEditor": {
       "purpose": "Default-exported editor component for the enhanced-gallery section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/EnhancedGalleryEditor.tsx" language="tsx" loc="358" blast_radius="medium" current_hash="3ac09ab9166f" review_status="verified">
+<file_context path="src/components/editor/section-editors/EnhancedGalleryEditor.tsx" language="tsx" loc="358" blast_radius="medium" current_hash="067df6a96640" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -55,6 +55,7 @@ Render the editor panel for enhanced-gallery sections, managing image list and a
 - -> src/components/ui/switch.tsx::Switch (calls, medium)
 - -> src/lib/logger.ts (calls, medium)
 - -> src/lib/media-upload.ts::enqueueImageVariants (calls, medium)
+- -> src/lib/media-upload.ts::uploadErrorMessage (calls, medium)
 - -> src/lib/media-upload.ts::uploadImage (calls, medium)
 - -> src/components/editor/shared/ColorField.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)

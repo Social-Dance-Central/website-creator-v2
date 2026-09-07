@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/__tests__/VideoUpload.test.tsx" language="tsx" loc="161" blast_radius="low" current_hash="f3b7cf185d3a" review_status="verified" template="light">
+<file_context path="src/components/editor/shared/__tests__/VideoUpload.test.tsx" language="tsx" loc="199" blast_radius="low" current_hash="83e1b6075a7f" review_status="stale" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -25,6 +25,7 @@ Tests VideoUpload UI: Upload/URL tabs, URL submission via button and Enter, vide
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/editor/shared/VideoUpload.tsx
+- src/lib/media-upload.ts
 <!-- AUTO:END covers -->
 </covers>
 

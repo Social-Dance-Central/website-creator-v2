@@ -10,6 +10,7 @@ import { Extension, mergeAttributes } from "@tiptap/core";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { MAX_IMAGE_UPLOAD_SIZE } from "@/constants/limits";
+import { uploadErrorMessage } from "@/lib/media-upload";
 import {
   Bold, Italic, Underline as UnderlineIcon, Strikethrough, AlignLeft, AlignCenter, AlignRight, AlignJustify,
   List, ListOrdered, IndentIncrease, IndentDecrease, Link as LinkIcon,
@@ -306,7 +307,7 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
       void enqueueImageVariants([result.url]);
       toast.success("Image uploaded");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to upload image");
+      toast.error(uploadErrorMessage(error, "Failed to upload image"));
     } finally {
       setUploading(false);
       event.target.value = "";

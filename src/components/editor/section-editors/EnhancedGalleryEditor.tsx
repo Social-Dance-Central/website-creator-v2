@@ -7,7 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { ColorField } from "@/components/editor/shared/ColorField";
 import { Progress } from "@/components/ui/progress";
 import { Plus, Trash2, ChevronUp, ChevronDown, ChevronRight, Upload, Loader2 } from "lucide-react";
-import { uploadImage, enqueueImageVariants } from "@/lib/media-upload";
+import { uploadImage, enqueueImageVariants, uploadErrorMessage } from "@/lib/media-upload";
 import { logger } from "@/lib/logger";
 import { toast } from "sonner";
 
@@ -80,7 +80,7 @@ export default function EnhancedGalleryEditor({ content, onContentChange, pageId
           newImages.push({ url: result.url, altText: "", caption: "" });
           setUpload({ done: i + 1, total: arr.length });
         } catch (error) {
-          failure = error instanceof Error ? error.message : "Upload failed";
+          failure = uploadErrorMessage(error);
           logger.error("Enhanced gallery image upload failed", { error });
           break;
         }

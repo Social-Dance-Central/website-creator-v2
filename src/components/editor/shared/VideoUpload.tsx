@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2, X, Link as LinkIcon } from "lucide-react";
-import { uploadVideo } from "@/lib/media-upload";
+import { uploadVideo, uploadErrorMessage } from "@/lib/media-upload";
 import { logger } from "@/lib/logger";
 
 interface VideoUploadProps {
@@ -16,6 +16,7 @@ interface VideoUploadProps {
 
 export function VideoUpload({ value, onChange, label = "Video", pageId }: VideoUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [urlInput, setUrlInput] = useState("");
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -23,12 +24,15 @@ export function VideoUpload({ value, onChange, label = "Video", pageId }: VideoU
     if (!file) return;
 
     setIsUploading(true);
+    setUploadError(null);
     try {
       const path = pageId ? `pages/${pageId}` : "uploads";
       const result = await uploadVideo(file, path);
       onChange(result.url);
     } catch (error) {
+      // Technical detail stays in the console; the user sees the friendly text.
       logger.error("Video upload failed", { error });
+      setUploadError(uploadErrorMessage(error, "We couldn't upload your video. Please try again."));
     } finally {
       setIsUploading(false);
       event.target.value = "";
@@ -90,6 +94,11 @@ export function VideoUpload({ value, onChange, label = "Video", pageId }: VideoU
               {isUploading && <Loader2 className="h-4 w-4 animate-spin" />}
             </div>
             <p className="text-xs text-muted-foreground">MP4, WebM — max 50 MB</p>
+            {uploadError && (
+              <p role="alert" className="text-xs text-destructive">
+                {uploadError}
+              </p>
+            )}
           </TabsContent>
 
           <TabsContent value="url" className="space-y-2">
