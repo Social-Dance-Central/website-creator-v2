@@ -100,7 +100,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - knowledge-emit.ts — 610 LOC — BuildOptions, BuildOutcome, buildKnowledge
 - prompts.ts — 490 LOC — KNOWLEDGE_DIR_REL, PROMPTS_DIR_REL, promptPathFor, scaffoldMeta, normalizeMeta, serializeMeta, ParsedPrompt, parsePromptFile, AutoSections, renderPromptFile, +4 more
-- scan.ts — 600 LOC — createPrograms, extractSymbolNodes, detectGlobals, extractFileEdges, extractEndpoints, scanKnowledge
+- scan.ts — 606 LOC — createPrograms, extractSymbolNodes, detectGlobals, extractFileEdges, extractEndpoints, scanKnowledge
 - shared-state.ts — 104 LOC — SharedStateEntry, SHARED_STATE_REGISTRY, DetectedGlobal, SharedStateResult, deriveSharedState
 - structural.ts — 410 LOC — ROOT, OUT_DIR, ExportEntry, ImportEntry, FileNode, rel, getOrCreate, collectFiles, resolveSpecifier, lineOf, +8 more
 - types.ts — 103 LOC — NodeType, Relationship, Criticality, Confidence, KGNode, KGEdge, ReviewStatus, PromptMeta, SEMANTIC_SPAN_IDS, SemanticSpanId, +2 more
@@ -225,7 +225,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### server/worker/jobs/__tests__/
 
 - generate-export.test.ts 🧪 — 346 LOC — (no exports)
-- generate-image-variants.test.ts 🧪 — 283 LOC — (no exports)
+- generate-image-variants.test.ts 🧪 — 287 LOC — (no exports)
 - push-to-github.test.ts 🧪 — 235 LOC — (no exports)
 - transcode-video.test.ts 🧪 — 230 LOC — (no exports)
 

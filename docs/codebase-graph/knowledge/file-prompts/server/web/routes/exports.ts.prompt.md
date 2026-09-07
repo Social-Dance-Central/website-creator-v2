@@ -61,6 +61,7 @@ Expose REST endpoints for creating and polling page-export jobs, inserting rows 
 - -> server/web/middleware/auth.ts::requireAuth (calls, high)
 - -> server/web/middleware/rate-limit.ts (calls, high)
 - -> server/web/middleware/validate.ts::validate (calls, high)
+- -> server/worker/index.ts::job:generate-export (calls, high)
 - -> server/web/services/job-queue.ts::enqueue (calls, medium)
 - -> server/web/services/job-queue.ts::isQueueConfigured (calls, medium)
 - -> server/web/config/env.ts (imports, medium)
