@@ -304,7 +304,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BrandMediaEditor.tsx — 49 LOC — BrandMediaEditor
 - ButtonEffectsEditor.tsx — 234 LOC — ButtonEffectsEditor
 - ColorsEditor.tsx — 79 LOC — ColorsEditor
-- ContentPanel.tsx — 396 LOC — HeroMainFields, HeroLayoutFields, HeroMediaFields
+- ContentPanel.tsx — 405 LOC — HeroMainFields, HeroLayoutFields, HeroMediaFields
 - CTAPanel.tsx — 477 LOC — CTAPanel
 - DesignPanel.tsx — 169 LOC — DesignPanel
 - EffectsEditor.tsx — 121 LOC — EffectsEditor

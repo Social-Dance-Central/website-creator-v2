@@ -126,22 +126,28 @@ export function HeroMainFields({ page, storeApi }: HeroFieldsProps) {
   return (
     <>
       <FieldRow label="Title" htmlFor="title" help="Markdown supported">
-        <div className="flex items-center gap-2">
+        {/* Colour control lives INSIDE the field at its right edge (turn 18d rule
+            2), not floating in the gutter. Inline padding-right beats the scoped
+            field-model padding-inline. */}
+        <div className="relative">
           <Input
             id="title"
             value={tv("title")}
             onChange={(e) => { setT("title", e.target.value); }}
             placeholder="My Amazing Dance Event"
-            className="flex-1"
+            className="w-full"
+            style={{ paddingRight: 34 }}
           />
-          <ColorPickerPopover
-            value={page.hero_title_color || undefined}
-            defaultColor={toHexDefault(effectiveColors.heading)}
-            onChange={(color) => { up({ hero_title_color: color }); }}
-            onReset={() => { up({ hero_title_color: "" }); }}
-            label="Title color"
-            size="md"
-          />
+          <span className="absolute top-1/2 right-1 -translate-y-1/2">
+            <ColorPickerPopover
+              value={page.hero_title_color || undefined}
+              defaultColor={toHexDefault(effectiveColors.heading)}
+              onChange={(color) => { up({ hero_title_color: color }); }}
+              onReset={() => { up({ hero_title_color: "" }); }}
+              label="Title color"
+              size="sm"
+            />
+          </span>
         </div>
       </FieldRow>
 
@@ -150,29 +156,32 @@ export function HeroMainFields({ page, storeApi }: HeroFieldsProps) {
         <RichTextEditor
           content={tv("tagline")}
           onChange={(html) => { setT("tagline", html); }}
-          minHeight="90px"
+          minHeight="72px"
           pageId={page.id}
           themeTextColor={toHexDefault(effectiveColors.text)}
         />
       </div>
 
       <FieldRow label="Location" htmlFor="location_text">
-        <div className="flex items-center gap-2">
+        <div className="relative">
           <Input
             id="location_text"
             value={tv("location_text")}
             onChange={(e) => { setT("location_text", e.target.value); }}
             placeholder="Barcelona, Spain"
-            className="flex-1"
+            className="w-full"
+            style={{ paddingRight: 34 }}
           />
-          <ColorPickerPopover
-            value={page.hero_info_color || undefined}
-            defaultColor="#FFFFFF"
-            onChange={(color) => { up({ hero_info_color: color }); }}
-            onReset={() => { up({ hero_info_color: "" }); }}
-            label="Location & dates color"
-            size="md"
-          />
+          <span className="absolute top-1/2 right-1 -translate-y-1/2">
+            <ColorPickerPopover
+              value={page.hero_info_color || undefined}
+              defaultColor="#FFFFFF"
+              onChange={(color) => { up({ hero_info_color: color }); }}
+              onReset={() => { up({ hero_info_color: "" }); }}
+              label="Location & dates color"
+              size="sm"
+            />
+          </span>
         </div>
       </FieldRow>
 
