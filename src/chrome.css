@@ -38,7 +38,7 @@
     --chrome-ink: #17131F;
     --chrome-ink-2: #4A4460;
     --chrome-ink-3: #6B6382;
-    --chrome-accent: #1B5CF3;
+    --chrome-accent: #1B62F3;
     --chrome-accent-hover: #1748CB;
     --chrome-accent-bg: #E7EDFE;
     --chrome-accent-ink: #1748CB;
@@ -56,8 +56,8 @@
      * selected row/card left edge, publish-success toast). Never a fill. Horizontal
      * runs use --chrome-mark (90°), vertical use --chrome-mark-v (180°) so orchid
      * always leads the reading direction. */
-    --chrome-mark: linear-gradient(90deg, #EA92F2, #3CDDD5, #1B5CF3);
-    --chrome-mark-v: linear-gradient(180deg, #EA92F2, #3CDDD5, #1B5CF3);
+    --chrome-mark: linear-gradient(90deg, #E992F0, #37DBE0, #1B62F3);
+    --chrome-mark-v: linear-gradient(180deg, #E992F0, #37DBE0, #1B62F3);
     --chrome-ring: color-mix(in srgb, var(--chrome-accent) 28%, transparent);
     --chrome-radius-sm: 6px;
     --chrome-radius: 8px;
@@ -190,6 +190,6 @@
     left: 0;
     width: 3px;
     border-radius: 3px 0 0 3px;
-    background-image: var(--chrome-mark-v, linear-gradient(180deg, #EA92F2, #3CDDD5, #1B5CF3));
+    background-image: var(--chrome-mark-v, linear-gradient(180deg, #E992F0, #37DBE0, #1B62F3));
   }
 }
