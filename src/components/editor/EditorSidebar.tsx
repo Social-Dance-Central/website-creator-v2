@@ -209,9 +209,17 @@ export function EditorSidebar({
                 <TabsTrigger
                   key={tab.value}
                   value={tab.value}
-                  className="px-3 py-3 text-xs sm:text-sm font-medium data-active:font-semibold data-active:text-chrome-accent after:bottom-0 after:h-[3px] after:rounded-full after:bg-[image:var(--chrome-mark)]"
+                  className="relative px-3 py-3 text-xs sm:text-sm font-medium data-active:font-semibold data-active:text-chrome-accent"
                 >
                   {tab.label}
+                  {activeTab === tab.value && (
+                    // Moving active-tab indicator: the brand gradient as a real
+                    // 4px bar (the .chrome-mark utility paints the gradient).
+                    <span
+                      aria-hidden
+                      className="chrome-mark pointer-events-none absolute inset-x-2 bottom-0 h-1 rounded-full"
+                    />
+                  )}
                 </TabsTrigger>
               ))}
               {isAdmin && (
@@ -223,7 +231,7 @@ export function EditorSidebar({
                   />
                   <TabsTrigger
                     value="advanced"
-                    className="flex items-center gap-1.5 px-3 py-3 text-xs sm:text-sm font-medium data-active:font-semibold data-active:text-chrome-accent after:bottom-0 after:h-[3px] after:rounded-full after:bg-[image:var(--chrome-mark)]"
+                    className="relative flex items-center gap-1.5 px-3 py-3 text-xs sm:text-sm font-medium data-active:font-semibold data-active:text-chrome-accent"
                   >
                     Advanced
                     <span
@@ -232,6 +240,12 @@ export function EditorSidebar({
                     >
                       Admin
                     </span>
+                    {activeTab === "advanced" && (
+                      <span
+                        aria-hidden
+                        className="chrome-mark pointer-events-none absolute inset-x-2 bottom-0 h-1 rounded-full"
+                      />
+                    )}
                   </TabsTrigger>
                 </>
               )}
