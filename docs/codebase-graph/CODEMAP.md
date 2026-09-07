@@ -434,7 +434,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - CardBackgroundEditor.tsx — 225 LOC — CardBackgroundEditor
 - ColorField.tsx — 153 LOC — ColorField
 - ColorPickerPopover.tsx — 114 LOC — ColorPickerPopover
-- DatePair.tsx — 120 LOC — DateBoxProps, DateBox, DatePairProps, DatePair
+- DatePair.tsx — 123 LOC — DateBoxProps, DateBox, DatePairProps, DatePair
 - DividerSelector.tsx — 299 LOC — DividerSelector
 - FieldRow.tsx — 95 LOC — FieldRowProps, FieldRow
 - ImageUpload.tsx — 111 LOC — ImageUpload

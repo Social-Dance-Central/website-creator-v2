@@ -375,7 +375,7 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
         aria-orientation="horizontal"
         onKeyDown={onToolbarKeyDown}
         onFocus={onToolbarFocus}
-        className="flex flex-wrap items-center gap-px border-b border-chrome-line-soft bg-chrome-surface-2 p-[4px_5px]"
+        className="flex flex-wrap items-center gap-px border-b border-chrome-line-soft bg-chrome-surface p-[4px_5px]"
       >
         <Button type="button" variant="ghost" size="sm" className={iconBtn} title="Undo" onClick={() => { editor.chain().focus().undo().run(); }} disabled={!editor.can().undo()}>
           <Undo className="h-3.5 w-3.5" />
