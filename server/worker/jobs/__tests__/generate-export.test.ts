@@ -22,17 +22,10 @@ const { updateJobStatusMock } = vi.hoisted(() => ({ updateJobStatusMock: vi.fn()
 const { generateWebappMock } = vi.hoisted(() => ({ generateWebappMock: vi.fn() }));
 const { createZipFromFilesMock } = vi.hoisted(() => ({ createZipFromFilesMock: vi.fn() }));
 const { S3SendMock } = vi.hoisted(() => ({ S3SendMock: vi.fn() }));
-const { pgBossSendMock } = vi.hoisted(() => ({
-  pgBossSendMock: vi.fn().mockResolvedValue(undefined),
-}));
-const { pgBossStartMock } = vi.hoisted(() => ({
-  pgBossStartMock: vi.fn().mockResolvedValue(undefined),
-}));
-const { pgBossStopMock } = vi.hoisted(() => ({
-  pgBossStopMock: vi.fn().mockResolvedValue(undefined),
-}));
-const { pgBossCreateQueueMock } = vi.hoisted(() => ({
-  pgBossCreateQueueMock: vi.fn().mockResolvedValue(undefined),
+// The worker injects an enqueue callback (reusing its shared pg-boss pool)
+// rather than the job opening its own pg-boss connection.
+const { enqueuePushMock } = vi.hoisted(() => ({
+  enqueuePushMock: vi.fn().mockResolvedValue(undefined),
 }));
 
 vi.mock("../../../worker/config/env.js", () => ({ env: envMock }));
@@ -61,17 +54,6 @@ vi.mock("@aws-sdk/client-s3", () => {
     PutObjectCommand: PutObjectCommandMock,
   };
 });
-vi.mock("pg-boss", () => {
-  // Must use class syntax — pg-boss is instantiated with `new PgBoss(...)`.
-  class PgBossMock {
-    start = pgBossStartMock;
-    stop = pgBossStopMock;
-    createQueue = pgBossCreateQueueMock;
-    send = pgBossSendMock;
-  }
-  return { default: PgBossMock };
-});
-
 // Node fs — only mkdirSync matters for orchestration; readFileSync used by
 // toExportFiles when mediaFiles are present.
 vi.mock("node:fs", () => ({
@@ -207,11 +189,11 @@ describe("handleGenerateExport: webapp generation failure", () => {
 });
 
 describe("handleGenerateExport: success without target_repo", () => {
-  it("marks job as generated and does not enqueue pg-boss job", async () => {
+  it("marks job as generated and does not enqueue a push-to-github job", async () => {
     createClientMock.mockReturnValue(makeDefaultSupabase({ jobRow: { page_id: "page-1", target_repo: null } }));
     generateWebappMock.mockResolvedValue(makeWebappResult({ files: [makeInMemoryFile()] }));
 
-    await handleGenerateExport("job-ok-no-repo");
+    await handleGenerateExport("job-ok-no-repo", enqueuePushMock);
 
     // Should reach "generated"
     expect(updateJobStatusMock).toHaveBeenCalledWith(
@@ -219,8 +201,8 @@ describe("handleGenerateExport: success without target_repo", () => {
       "generated",
       expect.objectContaining({ result: expect.objectContaining({ fileCount: 1 }) as unknown }),
     );
-    // pg-boss should never be called
-    expect(pgBossSendMock).not.toHaveBeenCalled();
+    // No target repo → the injected enqueue callback is never used.
+    expect(enqueuePushMock).not.toHaveBeenCalled();
   });
 
   it("includes downloadUrl in the manifest when createZipFromFiles returns a key", async () => {
@@ -252,22 +234,37 @@ describe("handleGenerateExport: success without target_repo", () => {
 });
 
 describe("handleGenerateExport: success with target_repo", () => {
-  it("enqueues a push-to-github pg-boss job when target_repo is set", async () => {
+  it("invokes the injected enqueue callback when target_repo is set", async () => {
     createClientMock.mockReturnValue(
       makeDefaultSupabase({ jobRow: { page_id: "page-1", target_repo: "owner/repo" } }),
     );
     generateWebappMock.mockResolvedValue(makeWebappResult({ files: [makeInMemoryFile()] }));
-    envMock.DATABASE_URL = "postgres://localhost/test";
 
-    await handleGenerateExport("job-push");
+    await handleGenerateExport("job-push", enqueuePushMock);
 
-    expect(pgBossSendMock).toHaveBeenCalledWith(
-      "push-to-github",
+    expect(enqueuePushMock).toHaveBeenCalledWith(
       expect.objectContaining({ jobId: "job-push", targetRepo: "owner/repo" }),
     );
+  });
 
-    // Cleanup
-    envMock.DATABASE_URL = undefined;
+  it("logs an error and skips the hand-off when no enqueue callback is injected", async () => {
+    createClientMock.mockReturnValue(
+      makeDefaultSupabase({ jobRow: { page_id: "page-1", target_repo: "owner/repo" } }),
+    );
+    generateWebappMock.mockResolvedValue(makeWebappResult({ files: [makeInMemoryFile()] }));
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    // Called without the second arg — the job should still reach "generated"
+    // (never throw) but must not silently pretend it enqueued the push.
+    await handleGenerateExport("job-push-no-cb");
+
+    const calls = updateJobStatusMock.mock.calls;
+    const generatedCall = calls.find((c) => c[1] === "generated");
+    expect(generatedCall).toBeDefined();
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.stringContaining("no enqueue function was provided"),
+    );
+    errorSpy.mockRestore();
   });
 });
 

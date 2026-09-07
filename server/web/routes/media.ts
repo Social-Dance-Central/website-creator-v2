@@ -12,6 +12,7 @@ import {
   mediaKeyFromPublicUrl,
 } from "../../shared/r2-media.js";
 import { isRasterKey } from "../../shared/image-variants.js";
+import { enqueue, isQueueConfigured } from "../services/job-queue.js";
 
 const router = Router();
 
@@ -158,21 +159,16 @@ router.post(
     }
 
     try {
-      const PgBoss = (await import("pg-boss")).default;
-      const databaseUrl = process.env.DATABASE_URL;
-      if (!databaseUrl) {
+      if (!isQueueConfigured()) {
         res.json({ enqueued: false, reason: "queue-unavailable" });
         return;
       }
-      const boss = new PgBoss({ connectionString: databaseUrl });
-      await boss.start();
-      await boss.createQueue("transcode-video");
+      // Enqueue via the shared web pg-boss instance (single process-wide pool).
       // Explicit retry policy (send-side, since the worker's constructor
       // defaults don't apply to jobs enqueued from this instance): a transient
       // failure (R2 hiccup, ffmpeg error) gets retried instead of silently
       // leaving the unplayable original in place.
-      await boss.send("transcode-video", { key }, { retryLimit: 3, retryDelay: 60 });
-      await boss.stop();
+      await enqueue("transcode-video", { key }, { retryLimit: 3, retryDelay: 60 });
 
       res.json({ enqueued: true });
     } catch (error) {
@@ -226,25 +222,19 @@ router.post(
     }
 
     try {
-      const PgBoss = (await import("pg-boss")).default;
-      const databaseUrl = process.env.DATABASE_URL;
-      if (!databaseUrl) {
+      if (!isQueueConfigured()) {
         res.json({ enqueued: 0, reason: "queue-unavailable" });
         return;
       }
-      const boss = new PgBoss({ connectionString: databaseUrl });
-      await boss.start();
-      await boss.createQueue("generate-image-variants");
-      // One job per key, in a single connection. Explicit retry policy
-      // (send-side) mirrors the transcode route.
+      // One job per key on the shared web pg-boss instance (single process-wide
+      // pool). Explicit retry policy (send-side) mirrors the transcode route.
       for (const key of keys) {
-        await boss.send(
+        await enqueue(
           "generate-image-variants",
           { key },
           { retryLimit: 3, retryDelay: 60 },
         );
       }
-      await boss.stop();
 
       res.json({ enqueued: keys.length });
     } catch (error) {

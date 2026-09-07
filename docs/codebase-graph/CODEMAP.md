@@ -9,17 +9,17 @@
 
 | Method | Path | Middleware | File |
 |---|---|---|---|
-| POST | `/exports` | requireAuth, exportLimiter, validate(…) | server/web/routes/exports.ts:25 |
-| GET | `/exports/:id` | requireAuth | server/web/routes/exports.ts:81 |
+| POST | `/exports` | requireAuth, exportLimiter, validate(…) | server/web/routes/exports.ts:26 |
+| GET | `/exports/:id` | requireAuth | server/web/routes/exports.ts:75 |
 | POST | `/submit-form` | formLimiter, validate(…) | server/web/routes/forms.ts:121 |
 | POST | `/check-repo` | requireAuth, validate(…) | server/web/routes/github.ts:29 |
 | GET | `/health` | — | server/web/routes/health.ts:6 |
-| POST | `/upload-url` | requireAuth, uploadLimiter, validate(…) | server/web/routes/media.ts:83 |
-| POST | `/delete-media` | requireAuth, validate(…) | server/web/routes/media.ts:112 |
-| POST | `/transcode-video` | requireAuth, uploadLimiter, validate(…) | server/web/routes/media.ts:140 |
-| POST | `/generate-image-variants` | requireAuth, uploadLimiter, validate(…) | server/web/routes/media.ts:199 |
-| POST | `/cleanup-page-media` | requireAuth, requireAdmin, validate(…) | server/web/routes/media.ts:261 |
-| POST | `/migrate-media-to-r2` | requireAuth, requireAdmin, uploadLimiter, validate(…) | server/web/routes/media.ts:294 |
+| POST | `/upload-url` | requireAuth, uploadLimiter, validate(…) | server/web/routes/media.ts:84 |
+| POST | `/delete-media` | requireAuth, validate(…) | server/web/routes/media.ts:113 |
+| POST | `/transcode-video` | requireAuth, uploadLimiter, validate(…) | server/web/routes/media.ts:141 |
+| POST | `/generate-image-variants` | requireAuth, uploadLimiter, validate(…) | server/web/routes/media.ts:195 |
+| POST | `/cleanup-page-media` | requireAuth, requireAdmin, validate(…) | server/web/routes/media.ts:251 |
+| POST | `/migrate-media-to-r2` | requireAuth, requireAdmin, uploadLimiter, validate(…) | server/web/routes/media.ts:284 |
 
 ## Section renderer ↔ editor matrix
 
@@ -139,7 +139,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/web/
 
-- index.ts — 86 LOC — (no exports)
+- index.ts — 90 LOC — (no exports)
 
 ### server/web/__tests__/
 
@@ -180,28 +180,32 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/web/routes/
 
-- exports.ts — 121 LOC — exportRoutes
+- exports.ts — 115 LOC — exportRoutes
 - forms.ts — 187 LOC — formRoutes
 - github.ts — 64 LOC — githubRoutes
 - health.ts — 24 LOC — healthRoutes
-- media.ts — 340 LOC — mediaRoutes
+- media.ts — 330 LOC — mediaRoutes
 
 ### server/web/routes/__tests__/
 
-- exports.test.ts 🧪 — 220 LOC — (no exports)
+- exports.test.ts 🧪 — 218 LOC — (no exports)
 - forms.test.ts 🧪 — 126 LOC — (no exports)
 - github.test.ts 🧪 — 122 LOC — (no exports)
-- media-transcode.test.ts 🧪 — 267 LOC — (no exports)
+- media-transcode.test.ts 🧪 — 256 LOC — (no exports)
 - media.test.ts 🧪 — 254 LOC — (no exports)
+
+### server/web/services/
+
+- job-queue.ts — 101 LOC — isQueueConfigured, enqueue, stopWebBoss
 
 ### server/worker/
 
-- index.ts — 179 LOC — (no exports)
+- index.ts — 201 LOC — (no exports)
 
 ### server/worker/__tests__/
 
 - index.coverage.test.ts 🧪 — 376 LOC — (no exports)
-- index.test.ts 🧪 — 277 LOC — (no exports)
+- index.test.ts 🧪 — 281 LOC — (no exports)
 
 ### server/worker/config/
 
@@ -213,14 +217,14 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/jobs/
 
-- generate-export.ts — 363 LOC — handleGenerateExport
+- generate-export.ts — 384 LOC — PushToGitHubPayload, EnqueuePushToGitHub, handleGenerateExport
 - generate-image-variants.ts — 216 LOC — handleGenerateImageVariants
 - push-to-github.ts — 88 LOC — handlePushToGitHub
 - transcode-video.ts — 134 LOC — handleTranscodeVideo
 
 ### server/worker/jobs/__tests__/
 
-- generate-export.test.ts 🧪 — 349 LOC — (no exports)
+- generate-export.test.ts 🧪 — 346 LOC — (no exports)
 - generate-image-variants.test.ts 🧪 — 283 LOC — (no exports)
 - push-to-github.test.ts 🧪 — 235 LOC — (no exports)
 - transcode-video.test.ts 🧪 — 230 LOC — (no exports)
