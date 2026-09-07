@@ -199,22 +199,18 @@ export function EditorSidebar({
         onValueChange={setActiveTab}
         className="flex-1 flex flex-col min-h-0"
       >
-        {/* Tab list — horizontally scrollable for narrow sidebars. The bottom
-            bar is the brand gradient (a full-width mark under the whole strip);
-            the active tab is a solid-accent underline on top of it. */}
-        <div className="shrink-0 relative">
-          {/* eslint-disable-next-line no-restricted-syntax -- chrome-only gradient bar, scoped to [data-editor] */}
-          <span
-            aria-hidden
-            className="chrome-mark pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[2px]"
-          />
+        {/* Tab list — horizontally scrollable for narrow sidebars. A full-width
+            brand-gradient BAR sits under the whole strip (rendered below the
+            scroll row so the scrollbar can't fragment it); the active tab is
+            marked by accent text (no competing underline). */}
+        <div className="shrink-0">
           <div className="w-full overflow-x-auto overflow-y-hidden pretty-scrollbar">
             <TabsList variant="line" className="w-max min-w-full justify-start p-0">
               {TABS.map((tab) => (
                 <TabsTrigger
                   key={tab.value}
                   value={tab.value}
-                  className="px-3 py-3 text-xs sm:text-sm font-medium data-active:text-chrome-accent after:bg-chrome-accent after:z-20 relative"
+                  className="px-3 py-3 text-xs sm:text-sm font-medium data-active:font-semibold data-active:text-chrome-accent after:bg-transparent"
                 >
                   {tab.label}
                 </TabsTrigger>
@@ -228,7 +224,7 @@ export function EditorSidebar({
                   />
                   <TabsTrigger
                     value="advanced"
-                    className="flex items-center gap-1.5 px-3 py-3 text-xs sm:text-sm font-medium data-active:text-chrome-accent after:bg-chrome-accent after:z-20 relative"
+                    className="flex items-center gap-1.5 px-3 py-3 text-xs sm:text-sm font-medium data-active:font-semibold data-active:text-chrome-accent after:bg-transparent"
                   >
                     Advanced
                     <span
@@ -242,6 +238,9 @@ export function EditorSidebar({
               )}
             </TabsList>
           </div>
+          {/* The actual brand bar — a full-width multicolour gradient ribbon. */}
+          {/* eslint-disable-next-line no-restricted-syntax -- chrome-only gradient bar, scoped to [data-editor] */}
+          <div aria-hidden className="chrome-mark h-1 w-full" />
         </div>
 
         <ScrollArea className="flex-1 h-0" viewportRef={viewportRef}>
