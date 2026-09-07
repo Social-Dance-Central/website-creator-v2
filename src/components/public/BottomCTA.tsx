@@ -167,7 +167,7 @@ export function BottomCTA({
           <Button
             size="lg"
             variant={variant}
-            className={`text-lg px-6 sm:px-10 py-6 shadow-elegant gap-2 max-w-full whitespace-normal text-center ${animClass}`}
+            className={`text-lg px-6 sm:px-10 py-6 shadow-elegant gap-2 max-w-full whitespace-normal text-center w-full md:w-auto min-h-[54px] md:min-h-0 ${animClass}`}
             style={btnStyle}
             render={<a {...anchor} />}
           >
@@ -179,7 +179,7 @@ export function BottomCTA({
             size="lg"
             variant={variant}
             onClick={onCTAClick}
-            className={`text-lg px-6 sm:px-10 py-6 shadow-elegant gap-2 max-w-full whitespace-normal text-center ${animClass}`}
+            className={`text-lg px-6 sm:px-10 py-6 shadow-elegant gap-2 max-w-full whitespace-normal text-center w-full md:w-auto min-h-[54px] md:min-h-0 ${animClass}`}
             style={btnStyle}
           >
             <RichButtonLabel label={label} />

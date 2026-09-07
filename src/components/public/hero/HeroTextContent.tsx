@@ -84,7 +84,7 @@ export function HeroTextContent({
       />
 
       <div
-        className={`flex flex-wrap items-center ${aligned === "right" ? "justify-end" : "justify-start"} gap-4`}
+        className={`flex flex-wrap items-center max-md:flex-col ${aligned === "right" ? "justify-end" : "justify-start"} gap-4`}
       >
         {buttons.map((button, index) =>
           button.label ? (
@@ -93,7 +93,7 @@ export function HeroTextContent({
               size="lg"
               variant={button.style === "secondary" ? "secondary" : "default"}
               render={button.anchor ? <a {...button.anchor} /> : undefined}
-              className={`text-lg px-8 py-6 shadow-elegant ${getCtaAnimationClass()} ${speedClass}`}
+              className={`text-lg px-8 py-6 shadow-elegant w-full md:w-auto min-h-[54px] md:min-h-0 ${getCtaAnimationClass()} ${speedClass}`}
               style={{ ...getButtonStyle(button.style ?? undefined), animationDelay: `${(0.4 + index * 0.1).toFixed(1)}s` }}
             >
               <RichButtonLabel label={button.label} />

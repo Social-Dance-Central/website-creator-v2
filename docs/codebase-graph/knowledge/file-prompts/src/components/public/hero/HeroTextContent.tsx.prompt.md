@@ -6,7 +6,7 @@
   "path": "src/components/public/hero/HeroTextContent.tsx",
   "purpose": "Renders the hero text block (title, tagline, info line, and up to 4 CTA buttons) for left- or right-aligned split/right layouts.",
   "confidence": "verified",
-  "reviewed_hash": "a633026a2302",
+  "reviewed_hash": "0c9c32461cb2",
   "symbols": {
     "HeroTextContent": {
       "purpose": "Left/right-aligned hero text column: title via SafeHtml with configurable heading tag, rich-text tagline, HeroInfoLine, and up to 4 anchor CTA buttons from a buttons array.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/hero/HeroTextContent.tsx" language="tsx" loc="107" blast_radius="medium" current_hash="a633026a2302" review_status="verified">
+<file_context path="src/components/public/hero/HeroTextContent.tsx" language="tsx" loc="107" blast_radius="medium" current_hash="0c9c32461cb2" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
