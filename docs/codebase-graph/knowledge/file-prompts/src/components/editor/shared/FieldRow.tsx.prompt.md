@@ -45,14 +45,12 @@ The one labelled-control wrapper for the editor sidebar (§9 field model): label
 - <- src/components/editor/panels/BrandMediaEditor.tsx::BrandMediaEditor (calls, medium)
 - <- src/components/editor/panels/ButtonEffectsEditor.tsx::ButtonEffectsEditor (calls, medium)
 - <- src/components/editor/panels/ButtonEffectsEditor.tsx::EffectStyleSelect (calls, medium)
-- <- src/components/editor/panels/ContentPanel.tsx::HeroEffectsFields (calls, medium)
 - <- src/components/editor/panels/ContentPanel.tsx::HeroLayoutFields (calls, medium)
 - <- src/components/editor/panels/ContentPanel.tsx::HeroMainFields (calls, medium)
 - <- src/components/editor/panels/ContentPanel.tsx::HeroMediaFields (calls, medium)
 - <- src/components/editor/panels/CTAPanel.tsx::CTAPanel (calls, medium)
 - <- src/components/editor/panels/EffectsEditor.tsx::EffectsEditor (calls, medium)
 - <- src/components/editor/panels/FooterInfoEditor.tsx::FooterInfoEditor (calls, medium)
-- <- src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
 - <- src/components/editor/panels/LanguageSwitcherAppearance.tsx::LanguageSwitcherAppearance (calls, medium)
 - <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
 - <- src/components/editor/panels/TypographyEditor.tsx::TypographyEditor (calls, medium)
@@ -80,7 +78,9 @@ The one labelled-control wrapper for the editor sidebar (§9 field model): label
 - <- src/components/editor/shared/CardBackgroundEditor.tsx::CardBackgroundEditor (calls, medium)
 - <- src/components/editor/shared/ChromeSlider.tsx::ChromeSlider (calls, medium)
 - <- src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
-- …and 43 more — query the graph parts for the full list
+- <- src/components/editor/shared/ChromeUpload.tsx::ChromeUpload (calls, medium)
+- <- src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
+- …and 40 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ChromeSlider.tsx",
   "purpose": "The one editor slider (control-set §3.1): base-ui Slider in the 34px field-model box, 3px line-soft track + accent fill + 13px ringed knob, live value inside the box (aria-hidden, right-aligned). Never a bare input type=range.",
   "confidence": "heuristic",
-  "reviewed_hash": "e03e836c2ac7",
+  "reviewed_hash": "a454507efcae",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ChromeSlider.tsx" language="tsx" loc="83" blast_radius="low" current_hash="e03e836c2ac7" review_status="verified">
+<file_context path="src/components/editor/shared/ChromeSlider.tsx" language="tsx" loc="84" blast_radius="medium" current_hash="a454507efcae" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -40,7 +40,8 @@ The one editor slider (control-set §3.1): base-ui Slider in the 34px field-mode
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-(none detected)
+- <- src/components/editor/panels/ContentPanel.tsx::HeroMediaFields (calls, medium)
+- <- src/components/editor/panels/ContentPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

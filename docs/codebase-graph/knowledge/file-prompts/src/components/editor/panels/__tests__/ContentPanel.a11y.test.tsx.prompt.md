@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/__tests__/ContentPanel.a11y.test.tsx",
   "purpose": "vitest-axe a11y coverage for the Personalise hero field bodies — asserts no WCAG violations (labels, focus, colour cue).",
   "confidence": "heuristic",
-  "reviewed_hash": "e1b98abda358",
+  "reviewed_hash": "93c67283535e",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/ContentPanel.a11y.test.tsx" language="tsx" loc="98" blast_radius="low" current_hash="e1b98abda358" review_status="verified" template="light">
+<file_context path="src/components/editor/panels/__tests__/ContentPanel.a11y.test.tsx" language="tsx" loc="98" blast_radius="low" current_hash="93c67283535e" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

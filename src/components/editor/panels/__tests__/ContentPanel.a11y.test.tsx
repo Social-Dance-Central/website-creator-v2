@@ -15,7 +15,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render } from "@testing-library/react";
 import { axe } from "vitest-axe";
 import "vitest-axe/extend-expect";
-import { HeroMainFields, HeroEffectsFields } from "../ContentPanel";
+import { HeroMainFields, HeroMediaFields } from "../ContentPanel";
 import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
@@ -85,13 +85,13 @@ describe("ContentPanel accessibility", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it("HeroEffectsFields has no axe violations", async () => {
-    const { container } = renderBody(HeroEffectsFields, makePage());
+  it("HeroMediaFields (effects merged) has no axe violations", async () => {
+    const { container } = renderBody(HeroMediaFields, makePage());
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it("HeroEffectsFields has no axe violations with the shadow switch off", async () => {
-    const { container } = renderBody(HeroEffectsFields, makePage({ hero_shadow_enabled: false }));
+  it("HeroMediaFields (effects merged) has no axe violations with the shadow switch off", async () => {
+    const { container } = renderBody(HeroMediaFields, makePage({ hero_shadow_enabled: false }));
     expect(await axe(container)).toHaveNoViolations();
   });
 });

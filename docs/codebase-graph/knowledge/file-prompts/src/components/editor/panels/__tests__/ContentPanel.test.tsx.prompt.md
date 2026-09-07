@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/__tests__/ContentPanel.test.tsx",
   "purpose": "Verify ContentPanel accordion sections render hero text, layout, display-toggle, and media fields and call updatePage on each interaction.",
   "confidence": "verified",
-  "reviewed_hash": "a65da70114ad",
+  "reviewed_hash": "f6a8db4db52a",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/ContentPanel.test.tsx" language="tsx" loc="337" blast_radius="low" current_hash="a65da70114ad" review_status="verified" template="light">
+<file_context path="src/components/editor/panels/__tests__/ContentPanel.test.tsx" language="tsx" loc="338" blast_radius="low" current_hash="f6a8db4db52a" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

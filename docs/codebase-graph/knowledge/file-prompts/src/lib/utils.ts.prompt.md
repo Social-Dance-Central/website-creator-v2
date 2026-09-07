@@ -49,14 +49,12 @@ Export the cn() class-name merge helper (clsx + tailwind-merge) used across all 
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
 - <- src/components/editor/panels/CTAPanel.tsx::OnOffPill (calls, medium)
 - <- src/components/editor/panels/DesignPanel.tsx::DesignPanel (calls, medium)
-- <- src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
 - <- src/components/editor/panels/LanguageSwitcherAppearance.tsx::LanguageSwitcherAppearance (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::NodeSlugInput (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::NavigationAssign (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::Segmented (calls, medium)
 - <- src/components/editor/panels/seo/SEOScore.tsx::SEOScore (calls, medium)
-- <- src/components/editor/panels/SocialLinksEditor.tsx::SocialLinksEditor (calls, medium)
 - <- src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
 - <- src/components/editor/shared/ChromeUpload.tsx::ChromeUpload (calls, medium)
 - <- src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
@@ -84,7 +82,9 @@ Export the cn() class-name merge helper (clsx + tailwind-merge) used across all 
 - <- src/components/ui/alert-dialog.tsx::AlertDialogOverlay (calls, medium)
 - <- src/components/ui/alert-dialog.tsx::AlertDialogTitle (calls, medium)
 - <- src/components/ui/alert.tsx::Alert (calls, medium)
-- …and 114 more — query the graph parts for the full list
+- <- src/components/ui/alert.tsx::AlertAction (calls, medium)
+- <- src/components/ui/alert.tsx::AlertDescription (calls, medium)
+- …and 110 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

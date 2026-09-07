@@ -1,14 +1,12 @@
 /**
  * @file FooterLinksEditor.tsx
- * @description Add/remove footer links (label, type: url/internal, target).
+ * @description Add/remove/reorder footer links (label, type: url/internal, target),
+ * rendered through the shared ChromeItemList control.
  */
 
-import { useId } from "react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card } from "@/components/ui/card";
-import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import {
   Select,
   SelectContent,
@@ -18,8 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Link, FileText, Plus, Trash2 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Link, FileText } from "lucide-react";
 import { sectionOwnsPageUrl } from "@/lib/page-nodes";
 import type { Page, FooterLink, Section } from "@/types";
 import type { EditorStoreApi } from "@/store";
@@ -33,7 +30,6 @@ interface FooterLinksEditorProps {
 }
 
 export function FooterLinksEditor({ page, storeApi, hideHeading = false }: FooterLinksEditorProps) {
-  const uid = useId();
   const links: FooterLink[] = page.footer_links ?? [];
 
   // Sections available as internal link targets: any section that owns its own
@@ -64,132 +60,126 @@ export function FooterLinksEditor({ page, storeApi, hideHeading = false }: Foote
     save(links.filter((_, i) => i !== index));
   };
 
+  const reorder = (from: number, to: number) => {
+    const updated = [...links];
+    const [moved] = updated.splice(from, 1);
+    if (moved) updated.splice(to, 0, moved);
+    save(updated);
+  };
+
   return (
-    <div className="space-y-4">
-      <div className={cn("flex items-center", hideHeading ? "justify-end" : "justify-between")}>
-        {!hideHeading && <Label className="text-sm font-medium">Footer Links</Label>}
-        <Button variant="outline" size="sm" onClick={addLink}>
-          <Plus className="h-4 w-4 mr-1" />
-          Add Link
-        </Button>
-      </div>
+    <div className="space-y-3">
+      {!hideHeading && <Label className="text-sm font-medium">Footer Links</Label>}
 
       <p className="text-xs text-chrome-ink-3">
-        Add links like Terms & Conditions or Privacy Policy to your footer.
+        Add links like Terms &amp; Conditions or Privacy Policy to your footer.
       </p>
 
-      {links.length === 0 ? (
-        <p className="text-sm text-chrome-ink-3 italic">No footer links added yet.</p>
-      ) : (
-        <div className="space-y-3">
-          {links.map((link, index) => (
-            <Card key={index} className="p-3 space-y-3">
-              <div className="flex items-center gap-2">
-                {link.type === "url" ? (
-                  <Link className="h-4 w-4 text-chrome-ink-3" />
-                ) : (
-                  <FileText className="h-4 w-4 text-chrome-ink-3" />
-                )}
-                <span className="text-sm font-medium flex-1">Link {index + 1}</span>
-                <Button
-                  variant="ghost"
+      <ChromeItemList
+        items={links}
+        getKey={(_, i) => String(i)}
+        onReorder={reorder}
+        onAdd={addLink}
+        addLabel="Add link"
+        emptyLabel="No footer links added yet."
+        renderItem={(link, index) => ({
+          icon: link.type === "url" ? <Link /> : <FileText />,
+          label: link.label || `Footer link ${String(index + 1)}`,
+          onDelete: () => { removeLink(index); },
+          name: (
+            <Input
+              value={link.label}
+              onChange={(e) => { updateLink(index, "label", e.target.value); }}
+              placeholder="e.g., Terms & Conditions"
+              aria-label={`Footer link ${String(index + 1)} label`}
+              className="h-[26px] border-0 bg-transparent px-0 text-[13px] font-semibold text-chrome-ink shadow-none focus-visible:ring-2 focus-visible:ring-chrome-ring"
+            />
+          ),
+          control: (
+            <div className="space-y-1.5">
+              <Select
+                value={link.type}
+                onValueChange={(v) => { updateLink(index, "type", v ?? ""); }}
+              >
+                <SelectTrigger
                   size="sm"
-                  onClick={() => { removeLink(index); }}
-                  className="h-8 w-8 p-0 text-chrome-danger hover:text-chrome-danger"
+                  aria-label={`Footer link ${String(index + 1)} type`}
                 >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="url">External URL</SelectItem>
+                  <SelectItem value="internal">Internal Page</SelectItem>
+                </SelectContent>
+              </Select>
 
-              <FieldRow label="Label" htmlFor={`${uid}-${String(index)}-label`}>
+              {link.type === "url" ? (
                 <Input
-                  id={`${uid}-${String(index)}-label`}
-                  value={link.label}
-                  onChange={(e) => { updateLink(index, "label", e.target.value); }}
-                  placeholder="e.g., Terms & Conditions"
+                  value={link.target}
+                  onChange={(e) => { updateLink(index, "target", e.target.value); }}
+                  placeholder="https://example.com/terms"
+                  aria-label={`Footer link ${String(index + 1)} URL`}
+                  className="h-[30px]"
                 />
-              </FieldRow>
-
-              <FieldRow label="Link Type" htmlFor={`${uid}-${String(index)}-type`}>
+              ) : (
                 <Select
-                  value={link.type}
-                  onValueChange={(v) => { updateLink(index, "type", v ?? ""); }}
+                  value={link.target}
+                  onValueChange={(v) => { updateLink(index, "target", v ?? ""); }}
+                  disabled={pageSections.length === 0}
                 >
-                  <SelectTrigger id={`${uid}-${String(index)}-type`}>
-                    <SelectValue />
+                  <SelectTrigger
+                    size="sm"
+                    aria-label={`Footer link ${String(index + 1)} page`}
+                  >
+                    <SelectValue placeholder="Select a page">
+                      {(v) => {
+                        // base-ui renders the raw stored value (slug or
+                        // section-<uuid>); resolve it to the page's label.
+                        const target = pageSections.find(
+                          (s) => (s.page_slug ?? `section-${s.id}`) === v,
+                        );
+                        return target ? target.label : "Select a page";
+                      }}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="url">External URL</SelectItem>
-                    <SelectItem value="internal">Internal Page</SelectItem>
+                    {pageSections.length === 0 && (
+                      <SelectItem value="__none__" disabled>
+                        No pages available
+                      </SelectItem>
+                    )}
+                    {visiblePages.length > 0 && (
+                      <SelectGroup>
+                        <SelectLabel>Pages</SelectLabel>
+                        {visiblePages.map((s) => (
+                          <SelectItem key={s.id} value={s.page_slug ?? `section-${s.id}`}>
+                            {s.label}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    )}
+                    {hiddenPages.length > 0 && (
+                      <SelectGroup>
+                        <SelectLabel>Hidden pages</SelectLabel>
+                        {hiddenPages.map((s) => (
+                          <SelectItem key={s.id} value={s.page_slug ?? `section-${s.id}`}>
+                            {s.label}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    )}
                   </SelectContent>
                 </Select>
-              </FieldRow>
-
-              <FieldRow label={link.type === "url" ? "URL" : "Page"} htmlFor={`${uid}-${String(index)}-target`}>
-                {link.type === "url" ? (
-                  <Input
-                    id={`${uid}-${String(index)}-target`}
-                    value={link.target}
-                    onChange={(e) => { updateLink(index, "target", e.target.value); }}
-                    placeholder="https://example.com/terms"
-                  />
-                ) : (
-                  <Select
-                    value={link.target}
-                    onValueChange={(v) => { updateLink(index, "target", v ?? ""); }}
-                    disabled={pageSections.length === 0}
-                  >
-                    <SelectTrigger id={`${uid}-${String(index)}-target`}>
-                      <SelectValue placeholder="Select a page">
-                        {(v) => {
-                          // base-ui renders the raw stored value (slug or
-                          // section-<uuid>); resolve it to the page's label.
-                          const target = pageSections.find(
-                            (s) => (s.page_slug ?? `section-${s.id}`) === v,
-                          );
-                          return target ? target.label : "Select a page";
-                        }}
-                      </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      {pageSections.length === 0 && (
-                        <SelectItem value="__none__" disabled>
-                          No pages available
-                        </SelectItem>
-                      )}
-                      {visiblePages.length > 0 && (
-                        <SelectGroup>
-                          <SelectLabel>Pages</SelectLabel>
-                          {visiblePages.map((s) => (
-                            <SelectItem key={s.id} value={s.page_slug ?? `section-${s.id}`}>
-                              {s.label}
-                            </SelectItem>
-                          ))}
-                        </SelectGroup>
-                      )}
-                      {hiddenPages.length > 0 && (
-                        <SelectGroup>
-                          <SelectLabel>Hidden pages</SelectLabel>
-                          {hiddenPages.map((s) => (
-                            <SelectItem key={s.id} value={s.page_slug ?? `section-${s.id}`}>
-                              {s.label}
-                            </SelectItem>
-                          ))}
-                        </SelectGroup>
-                      )}
-                    </SelectContent>
-                  </Select>
-                )}
-                {link.type === "internal" && pageSections.length === 0 && (
-                  <p className="text-xs text-amber-600">
-                    Create a section with "Separate Page" navigation mode to link to it
-                  </p>
-                )}
-              </FieldRow>
-            </Card>
-          ))}
-        </div>
-      )}
+              )}
+              {link.type === "internal" && pageSections.length === 0 && (
+                <p className="text-xs text-amber-600">
+                  Create a section with "Separate Page" navigation mode to link to it
+                </p>
+              )}
+            </div>
+          ),
+        })}
+      />
     </div>
   );
 }

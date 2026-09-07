@@ -32,7 +32,6 @@ vi.mock("../panels/ContentPanel", () => ({
   HeroMainFields: () => <div data-testid="hero-main-fields" />,
   HeroLayoutFields: () => <div data-testid="hero-layout-fields" />,
   HeroMediaFields: () => <div data-testid="hero-media-fields" />,
-  HeroEffectsFields: () => <div data-testid="hero-effects-fields" />,
 }));
 
 vi.mock("../panels/CTAPanel", () => ({

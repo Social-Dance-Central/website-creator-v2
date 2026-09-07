@@ -13,7 +13,6 @@ import {
   HeroMainFields,
   HeroLayoutFields,
   HeroMediaFields,
-  HeroEffectsFields,
 } from "../ContentPanel";
 import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
 import type { Page } from "@/types";
@@ -142,7 +141,7 @@ describe("ContentPanel coverage gaps", () => {
     it("calls updatePage with hero_background_type=video when Video is selected", async () => {
       const user = userEvent.setup();
       const { updatePage } = renderBody(HeroMediaFields, makePage({ hero_background_type: "image" }));
-      const bgTypeSelect = screen.getByRole("combobox");
+      const bgTypeSelect = screen.getAllByRole("combobox")[0]!;
       await user.click(bgTypeSelect);
       const videoOption = await screen.findByRole("option", { name: /Video/i });
       await user.click(videoOption);
@@ -152,34 +151,37 @@ describe("ContentPanel coverage gaps", () => {
     });
   });
 
-  describe("background blur range input (HeroMediaFields)", () => {
-    it("calls updatePage with hero_blur when the blur slider is changed", () => {
+  describe("background blur slider (HeroMediaFields)", () => {
+    it("calls updatePage with hero_blur when the blur slider steps up", () => {
       const { updatePage } = renderBody(HeroMediaFields, makePage({ hero_blur: 0 }));
-      const blurSlider = screen.getByRole("slider");
-      fireEvent.change(blurSlider, { target: { value: "10" } });
+      // Two sliders now (blur, then overlay); blur is first. ChromeSlider is a real
+      // role=slider — an arrow key steps it (step 1 → 0 becomes 1).
+      const blurSlider = screen.getAllByRole("slider")[0]!;
+      blurSlider.focus();
+      fireEvent.keyDown(blurSlider, { key: "ArrowRight" });
       expect(updatePage).toHaveBeenCalledWith(
-        expect.objectContaining({ hero_blur: 10 }),
+        expect.objectContaining({ hero_blur: 1 }),
       );
     });
   });
 
-  describe("overlay opacity range input (HeroEffectsFields)", () => {
-    it("calls updatePage with hero_overlay_opacity when the opacity slider is changed", () => {
-      const { updatePage } = renderBody(HeroEffectsFields, makePage({ hero_overlay_opacity: 50 }));
-      const sliders = document.querySelectorAll('input[type="range"]');
-      const opacitySlider = sliders[0] as HTMLInputElement;
-      fireEvent.change(opacitySlider, { target: { value: "75" } });
+  describe("overlay opacity slider (HeroMediaFields — effects merged)", () => {
+    it("calls updatePage with hero_overlay_opacity when the opacity slider steps up", () => {
+      const { updatePage } = renderBody(HeroMediaFields, makePage({ hero_overlay_opacity: 50 }));
+      const opacitySlider = screen.getAllByRole("slider")[1]!; // second slider
+      opacitySlider.focus();
+      fireEvent.keyDown(opacitySlider, { key: "ArrowRight" }); // step 5 → 55
       expect(updatePage).toHaveBeenCalledWith(
-        expect.objectContaining({ hero_overlay_opacity: 75 }),
+        expect.objectContaining({ hero_overlay_opacity: 55 }),
       );
     });
   });
 
-  describe("hero shadow intensity select (HeroEffectsFields)", () => {
+  describe("hero shadow intensity select (HeroMediaFields — effects merged)", () => {
     it("calls updatePage with hero_shadow_intensity when a different intensity is chosen", async () => {
       const user = userEvent.setup();
       const { updatePage } = renderBody(
-        HeroEffectsFields,
+        HeroMediaFields,
         makePage({ hero_shadow_enabled: true, hero_shadow_intensity: "normal" }),
       );
       const selects = screen.getAllByRole("combobox");

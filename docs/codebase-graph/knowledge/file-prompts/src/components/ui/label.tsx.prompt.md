@@ -48,9 +48,7 @@ Render a styled <label> that inherits disabled state from a parent group and fro
 - <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
 - <- src/components/editor/panels/BlogPostEditor.tsx::BlogPostEditor (calls, medium)
 - <- src/components/editor/panels/ButtonEffectsEditor.tsx::ButtonEffectsEditor (calls, medium)
-- <- src/components/editor/panels/ContentPanel.tsx::HeroEffectsFields (calls, medium)
 - <- src/components/editor/panels/ContentPanel.tsx::HeroMainFields (calls, medium)
-- <- src/components/editor/panels/ContentPanel.tsx::HeroMediaFields (calls, medium)
 - <- src/components/editor/panels/CTAPanel.tsx::CTAPanel (calls, medium)
 - <- src/components/editor/panels/FooterInfoEditor.tsx::FooterInfoEditor (calls, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
@@ -85,7 +83,9 @@ Render a styled <label> that inherits disabled state from a parent group and fro
 - <- src/components/editor/shared/NavigationModeSelector.tsx::NavigationModeSelector (calls, medium)
 - <- src/components/editor/shared/NavigationModeSelector.tsx::PageSlugInput (calls, medium)
 - <- src/components/editor/shared/SectionBackgroundEditor.tsx::SectionBackgroundEditor (calls, medium)
-- …and 37 more — query the graph parts for the full list
+- <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
+- <- src/pages/SignIn.tsx::SignIn (calls, medium)
+- …and 35 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

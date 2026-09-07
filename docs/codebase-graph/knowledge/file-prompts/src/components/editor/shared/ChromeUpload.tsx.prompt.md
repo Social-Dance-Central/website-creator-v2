@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ChromeUpload.tsx" language="tsx" loc="139" blast_radius="low" current_hash="3316b04e949c" review_status="verified">
+<file_context path="src/components/editor/shared/ChromeUpload.tsx" language="tsx" loc="139" blast_radius="medium" current_hash="3316b04e949c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -47,7 +47,8 @@ The one image control (control-set 3.4): 44px box with 28px preview + drop targe
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-(none detected)
+- <- src/components/editor/panels/ContentPanel.tsx::HeroMediaFields (calls, medium)
+- <- src/components/editor/panels/ContentPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -23,7 +23,6 @@ import {
   HeroMainFields,
   HeroLayoutFields,
   HeroMediaFields,
-  HeroEffectsFields,
 } from "./panels/ContentPanel";
 import { CTAPanel } from "./panels/CTAPanel";
 import { SocialLinksEditor } from "./panels/SocialLinksEditor";
@@ -41,7 +40,6 @@ import {
   LayoutTemplate,
   Rows3,
   Image as ImageIcon,
-  Sparkles,
   MousePointerClick,
   Share2,
   PanelBottom,
@@ -84,13 +82,11 @@ function heroLayoutSummary(page: Page): string {
 }
 
 function heroMediaSummary(page: Page): string {
+  // Hero effects merged into Hero media — the summary carries both (e.g.
+  // "Image · 0px blur"), per the control-set decision.
   const type = page.hero_background_type ?? "image";
-  if (type === "video") return page.hero_video ? "Video" : "None";
-  return page.hero_image ? "Image" : "None";
-}
-
-function heroEffectsSummary(page: Page): string {
-  return (page.hero_shadow_enabled ?? true) ? "Bottom shadow" : "None";
+  const base = type === "video" ? (page.hero_video ? "Video" : "None") : (page.hero_image ? "Image" : "None");
+  return `${base} · ${String(page.hero_blur ?? 0)}px blur`;
 }
 
 function ctaSummary(page: Page): string {
@@ -270,13 +266,6 @@ export function EditorSidebar({
                       icon={ImageIcon}
                     >
                       <HeroMediaFields page={page} storeApi={storeApi} />
-                    </PanelGroup>
-                    <PanelGroup
-                      title="Hero effects"
-                      summary={heroEffectsSummary(page)}
-                      icon={Sparkles}
-                    >
-                      <HeroEffectsFields page={page} storeApi={storeApi} />
                     </PanelGroup>
                     <PanelGroup
                       title="Call to action"

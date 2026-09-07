@@ -59,7 +59,6 @@ Wrap @base-ui/react/button with cva-driven variant/size system (6 variants × 8 
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
 - <- src/components/editor/panels/BlogPostEditor.tsx::BlogPostEditor (calls, medium)
 - <- src/components/editor/panels/CTAPanel.tsx::CTAPanel (calls, medium)
-- <- src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx::LanguageEditor (calls, medium)
 - <- src/components/editor/panels/LanguageSelectorInline.tsx::LanguageSelectorInline (calls, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx::MediaMigrationSection (calls, medium)
@@ -67,7 +66,6 @@ Wrap @base-ui/react/button with cva-driven variant/size system (6 variants × 8 
 - <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
-- <- src/components/editor/panels/SocialLinksEditor.tsx::SocialLinksEditor (calls, medium)
 - <- src/components/editor/panels/ThemesEditor.tsx::ThemesEditor (calls, medium)
 - <- src/components/editor/section-editors/AttributesEditor.tsx::AttributesEditor (calls, medium)
 - <- src/components/editor/section-editors/DetailsEditor.tsx::DetailsEditor (calls, medium)
@@ -89,7 +87,9 @@ Wrap @base-ui/react/button with cva-driven variant/size system (6 variants × 8 
 - <- src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
 - <- src/components/editor/shared/VideoUpload.tsx::VideoUpload (calls, medium)
 - <- src/components/public/BottomCTA.tsx::BottomCTA (calls, medium)
-- …and 72 more — query the graph parts for the full list
+- <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
+- <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
+- …and 68 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

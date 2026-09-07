@@ -4,11 +4,14 @@
  * consumed by the Personalise tab's <PanelList> (EditorSidebar):
  *   • HeroMainFields   — title, tagline, location, dates, alt + display chip set
  *   • HeroLayoutFields — layout style + hero height
- *   • HeroMediaFields  — background type, image/video upload, blur
- *   • HeroEffectsFields — overlay opacity + bottom shadow
+ *   • HeroMediaFields  — background type, image/video upload, blur, overlay,
+ *       bottom shadow (Hero effects merged in — control-set decision)
  * Each renders a FLAT body (no Accordion/bordered box) so it drops straight into a
  * PanelGroup, whose header supplies the title + summary. Chrome-only tokens.
  */
+
+import { useState } from "react";
+import { toast } from "sonner";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,11 +24,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 import { PanelEyebrow } from "@/components/editor/shared/PanelGroup";
 import { ToggleChip } from "@/components/editor/shared/ToggleChip";
+import { ChromeSlider } from "@/components/editor/shared/ChromeSlider";
+import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
+import { ChromeUpload } from "@/components/editor/shared/ChromeUpload";
 import { ColorPickerPopover } from "@/components/editor/shared/ColorPickerPopover";
-import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { VideoUpload } from "@/components/editor/shared/VideoUpload";
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
 import { HERO_SCROLL_ICONS } from "@/components/public/hero/hero-scroll-icons";
@@ -268,13 +272,34 @@ export function HeroLayoutFields({ page, storeApi }: HeroFieldsProps) {
 }
 
 // ── Hero media ───────────────────────────────────────────────────────────────
+// ── Hero media (Hero effects merged in — control-set decision: they are one
+// object; the group summary reads e.g. "Image · 0px blur"). ──────────────────
 export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
   const { up } = useHeroFields(page, storeApi);
   const bgType = page.hero_background_type ?? "image";
+  const [uploading, setUploading] = useState<"main" | "mobile" | null>(null);
+
+  const uploadHero = async (
+    file: File,
+    field: "hero_image" | "hero_image_mobile",
+    which: "main" | "mobile",
+  ) => {
+    setUploading(which);
+    try {
+      const { uploadImage, enqueueImageVariants } = await import("@/lib/media-upload");
+      const result = await uploadImage(file, page.id);
+      up({ [field]: result.url });
+      void enqueueImageVariants([result.url]);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to upload image");
+    } finally {
+      setUploading(null);
+    }
+  };
 
   return (
     <>
-      <FieldRow label="Background Type" htmlFor="hero_background_type">
+      <FieldRow label="Background type" htmlFor="hero_background_type">
         <Select
           items={HERO_BG_TYPE_OPTIONS}
           value={page.hero_background_type ?? "image"}
@@ -293,89 +318,62 @@ export function HeroMediaFields({ page, storeApi }: HeroFieldsProps) {
 
       {bgType === "video" ? (
         <VideoUpload
-          label="Hero Video"
+          label="Hero video"
           value={page.hero_video ?? ""}
           onChange={(url) => { up({ hero_video: url }); }}
           pageId={page.id}
         />
       ) : (
         <>
-          <ImageUpload
-            label="Hero Image"
+          <ChromeUpload
+            label="Hero image"
             value={page.hero_image ?? ""}
-            onChange={(url) => { up({ hero_image: url }); }}
-            pageId={page.id}
+            onFile={(f) => { void uploadHero(f, "hero_image", "main"); }}
+            onUrlChange={(url) => { up({ hero_image: url }); }}
+            help="JPEG, PNG, WebP, GIF or SVG · up to 5 MB"
+            uploading={uploading === "main"}
           />
-          <ImageUpload
-            label="Hero Image (Mobile)"
+          <ChromeUpload
+            label="Hero image (mobile)"
             value={page.hero_image_mobile ?? ""}
-            onChange={(url) => { up({ hero_image_mobile: url }); }}
-            pageId={page.id}
+            onFile={(f) => { void uploadHero(f, "hero_image_mobile", "mobile"); }}
+            onUrlChange={(url) => { up({ hero_image_mobile: url }); }}
+            help="Optional · used below 768px, falls back to the main image"
+            uploading={uploading === "mobile"}
           />
-          <p className="text-xs text-chrome-ink-3">
-            Optional. Shown below 768px; falls back to the main image.
-          </p>
         </>
       )}
 
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <Label htmlFor="hero_blur">Background Blur</Label>
-          <span className="text-xs text-chrome-ink-3">{page.hero_blur ?? 0}px</span>
-        </div>
-        <input
-          id="hero_blur"
-          type="range"
-          min={0}
-          max={20}
-          step={1}
-          value={page.hero_blur ?? 0}
-          onChange={(e) => { up({ hero_blur: Number(e.target.value) }); }}
-          className="w-full"
-        />
-        <p className="text-xs text-chrome-ink-3">Soften the hero background (0 = no blur)</p>
-      </div>
-    </>
-  );
-}
+      <ChromeSlider
+        label="Background blur"
+        value={page.hero_blur ?? 0}
+        onChange={(v) => { up({ hero_blur: v }); }}
+        min={0}
+        max={20}
+        step={1}
+        unit="px"
+        help="Soften the hero background (0 = no blur)"
+      />
 
-// ── Hero effects ─────────────────────────────────────────────────────────────
-export function HeroEffectsFields({ page, storeApi }: HeroFieldsProps) {
-  const { up } = useHeroFields(page, storeApi);
+      <ChromeSlider
+        label="Overlay opacity"
+        value={page.hero_overlay_opacity ?? 50}
+        onChange={(v) => { up({ hero_overlay_opacity: v }); }}
+        min={0}
+        max={100}
+        step={5}
+        unit="%"
+      />
 
-  return (
-    <>
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <Label htmlFor="hero_overlay_opacity">Overlay Opacity</Label>
-          <span className="text-xs text-chrome-ink-3">{page.hero_overlay_opacity ?? 50}%</span>
-        </div>
-        <input
-          id="hero_overlay_opacity"
-          type="range"
-          min={0}
-          max={100}
-          step={5}
-          value={page.hero_overlay_opacity ?? 50}
-          onChange={(e) => { up({ hero_overlay_opacity: Number(e.target.value) }); }}
-          className="w-full"
-        />
-      </div>
-
-      <div className="flex items-center justify-between gap-3">
-        <div className="space-y-0.5 pr-2">
-          <Label htmlFor="hero_shadow_enabled" className="cursor-pointer">Bottom Shadow</Label>
-          <p className="text-xs text-chrome-ink-3">Gradient fade at the bottom of the hero</p>
-        </div>
-        <Switch
-          id="hero_shadow_enabled"
-          checked={page.hero_shadow_enabled ?? true}
-          onCheckedChange={(v) => { up({ hero_shadow_enabled: v }); }}
-        />
-      </div>
+      <ChromeSwitchRow
+        label="Bottom shadow"
+        checked={page.hero_shadow_enabled ?? true}
+        onChange={(v) => { up({ hero_shadow_enabled: v }); }}
+        help="Gradient fade at the bottom of the hero"
+      />
 
       {(page.hero_shadow_enabled ?? true) && (
-        <FieldRow label="Shadow Intensity" htmlFor="hero_shadow_intensity">
+        <FieldRow label="Shadow intensity" htmlFor="hero_shadow_intensity">
           <Select
             items={HERO_SHADOW_OPTIONS}
             value={page.hero_shadow_intensity ?? "normal"}

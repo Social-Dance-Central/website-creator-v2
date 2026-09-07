@@ -64,6 +64,7 @@ export function ChromeSlider({
             <Slider.Track className="relative h-[3px] w-full rounded-full bg-chrome-line-soft">
               <Slider.Indicator className="rounded-full bg-chrome-accent" />
               <Slider.Thumb
+                aria-label={label}
                 getAriaValueText={() => spoken}
                 className="size-[13px] rounded-full bg-chrome-surface shadow-[0_0_0_1.5px_var(--chrome-accent)] outline-none focus-visible:ring-3 focus-visible:ring-chrome-ring"
               />

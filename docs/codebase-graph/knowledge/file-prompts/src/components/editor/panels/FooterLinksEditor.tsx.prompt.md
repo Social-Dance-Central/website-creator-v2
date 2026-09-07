@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/FooterLinksEditor.tsx",
   "purpose": "Manage the page footer_links array, allowing add/remove/edit of external URL or internal page links with label and target fields.",
   "confidence": "verified",
-  "reviewed_hash": "cc0b0e74df45",
+  "reviewed_hash": "91ce43bd071d",
   "symbols": {
     "FooterLinksEditor": {
       "purpose": "CRUD editor for footer_links; resolves internal link targets from sections with navigation_mode='page' and a page_slug; resets target when link type changes",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/FooterLinksEditor.tsx" language="tsx" loc="196" blast_radius="medium" current_hash="cc0b0e74df45" review_status="verified">
+<file_context path="src/components/editor/panels/FooterLinksEditor.tsx" language="tsx" loc="186" blast_radius="medium" current_hash="91ce43bd071d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,15 +31,13 @@ Manage the page footer_links array, allowing add/remove/edit of external URL or 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] FooterLinksEditor (line 35, exported) — CRUD editor for footer_links; resolves internal link targets from sections with navigation_mode='page' and a page_slug; resets target when link type changes [verified]
+- [fn] FooterLinksEditor (line 32, exported) — CRUD editor for footer_links; resolves internal link targets from sections with navigation_mode='page' and a page_slug; resets target when link type changes [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
-- -> src/components/ui/button.tsx::Button (calls, medium)
-- -> src/components/ui/card.tsx::Card (calls, medium)
+- -> src/components/editor/shared/ChromeItemList.tsx::ChromeItemList (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/label.tsx::Label (calls, medium)
 - -> src/components/ui/select.tsx::Select (calls, medium)
@@ -49,16 +47,12 @@ Manage the page footer_links array, allowing add/remove/edit of external URL or 
 - -> src/components/ui/select.tsx::SelectLabel (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
-- -> src/lib/utils.ts::cn (calls, medium)
 - -> src/store/editor-store.ts (calls, medium)
-- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
-- -> src/components/ui/button.tsx (imports, medium)
-- -> src/components/ui/card.tsx (imports, medium)
+- -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/lib/page-nodes.ts (imports, medium)
-- -> src/lib/utils.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

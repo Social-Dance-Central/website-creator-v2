@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/__tests__/FooterLinksEditor.test.tsx",
   "purpose": "Test FooterLinksEditor CRUD operations: adding, editing, removing footer links and rendering internal-page warnings.",
   "confidence": "verified",
-  "reviewed_hash": "01c4dbb169da",
+  "reviewed_hash": "a1b8201ce9e8",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/FooterLinksEditor.test.tsx" language="tsx" loc="189" blast_radius="low" current_hash="01c4dbb169da" review_status="verified" template="light">
+<file_context path="src/components/editor/panels/__tests__/FooterLinksEditor.test.tsx" language="tsx" loc="190" blast_radius="low" current_hash="a1b8201ce9e8" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

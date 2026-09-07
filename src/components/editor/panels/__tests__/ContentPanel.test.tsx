@@ -17,7 +17,6 @@ import {
   HeroMainFields,
   HeroLayoutFields,
   HeroMediaFields,
-  HeroEffectsFields,
 } from "../ContentPanel";
 import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
 import type { Page } from "@/types";
@@ -253,20 +252,22 @@ describe("ContentPanel bodies", () => {
   });
 
   describe("hero media (HeroMediaFields)", () => {
-    it("shows the desktop and mobile Hero Image uploads", () => {
+    it("shows the desktop and mobile Hero Image uploads (ChromeUpload)", () => {
       renderBody(HeroMediaFields, makePage({ hero_background_type: "image" }));
-      expect(screen.getAllByTestId("image-upload")).toHaveLength(2);
-      expect(screen.getByText("Hero Image")).toBeInTheDocument();
-      expect(screen.getByText("Hero Image (Mobile)")).toBeInTheDocument();
+      // Two ChromeUpload boxes — each a button named "Upload <label>".
+      expect(screen.getAllByRole("button", { name: /^Upload Hero image/ })).toHaveLength(2);
+      expect(screen.getByText("Hero image")).toBeInTheDocument();
+      expect(screen.getByText("Hero image (mobile)")).toBeInTheDocument();
     });
 
-    it("calls updatePage with hero_image_mobile when the mobile hero image changes", async () => {
+    it("calls updatePage with hero_image_mobile via the mobile upload's URL mode", async () => {
       const user = userEvent.setup();
       const { updatePage } = renderBody(HeroMediaFields, makePage({ hero_background_type: "image" }));
-      // The second image-upload input is the mobile one (rendered after the main).
-      const mobileInput = screen.getAllByTestId("image-upload")[1];
-      if (!mobileInput) throw new Error("expected a mobile hero image upload input");
-      await user.type(mobileInput, "m");
+      // Switch the mobile upload (second) to URL mode, then type — main stays in
+      // upload mode so the only textbox is the mobile URL control.
+      const urlRadios = screen.getAllByRole("radio", { name: "URL" });
+      await user.click(urlRadios[1]!);
+      await user.type(screen.getByRole("textbox"), "m");
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({ hero_image_mobile: expect.stringContaining("m") }),
       );
@@ -279,29 +280,29 @@ describe("ContentPanel bodies", () => {
 
     it("renders background blur range input", () => {
       renderBody(HeroMediaFields, makePage());
-      expect(screen.getByText("Background Blur")).toBeInTheDocument();
+      expect(screen.getByText("Background blur")).toBeInTheDocument();
     });
   });
 
   describe("hero effects (HeroEffectsFields)", () => {
     it("renders Bottom Shadow toggle", () => {
-      renderBody(HeroEffectsFields, makePage());
-      expect(screen.getByText("Bottom Shadow")).toBeInTheDocument();
+      renderBody(HeroMediaFields, makePage());
+      expect(screen.getByText("Bottom shadow")).toBeInTheDocument();
     });
 
     it("shows Shadow Intensity selector when shadow is enabled", () => {
-      renderBody(HeroEffectsFields, makePage({ hero_shadow_enabled: true }));
-      expect(screen.getByText("Shadow Intensity")).toBeInTheDocument();
+      renderBody(HeroMediaFields, makePage({ hero_shadow_enabled: true }));
+      expect(screen.getByText("Shadow intensity")).toBeInTheDocument();
     });
 
     it("hides Shadow Intensity selector when shadow is disabled", () => {
-      renderBody(HeroEffectsFields, makePage({ hero_shadow_enabled: false }));
-      expect(screen.queryByText("Shadow Intensity")).not.toBeInTheDocument();
+      renderBody(HeroMediaFields, makePage({ hero_shadow_enabled: false }));
+      expect(screen.queryByText("Shadow intensity")).not.toBeInTheDocument();
     });
 
     it("calls updatePage with hero_shadow_enabled=false when Bottom Shadow is toggled off", async () => {
       const user = userEvent.setup();
-      const { updatePage } = renderBody(HeroEffectsFields, makePage({ hero_shadow_enabled: true }));
+      const { updatePage } = renderBody(HeroMediaFields, makePage({ hero_shadow_enabled: true }));
       const shadowSwitch = screen.getByRole("switch", { name: /Bottom Shadow/i });
       await user.click(shadowSwitch);
       expect(updatePage).toHaveBeenCalledWith(

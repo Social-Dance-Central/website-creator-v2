@@ -272,7 +272,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BackupIndicator.tsx — 68 LOC — BackupIndicator
 - BackupRecoveryDialog.tsx — 122 LOC — BackupRecoveryDialog
 - EditorLayout.tsx — 481 LOC — EditorLayout
-- EditorSidebar.tsx — 376 LOC — EditorSidebar
+- EditorSidebar.tsx — 365 LOC — EditorSidebar
 - EditorStatusBar.tsx — 128 LOC — EditorStatusBar
 - EditorToolbar.tsx — 307 LOC — EditorToolbar
 - LivePreview.tsx — 271 LOC — LivePreview
@@ -286,7 +286,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BackupIndicator.test.tsx 🧪 — 62 LOC — (no exports)
 - BackupRecoveryDialog.test.tsx 🧪 — 163 LOC — (no exports)
 - EditorLayout.test.tsx 🧪 — 329 LOC — (no exports)
-- EditorSidebar.test.tsx 🧪 — 241 LOC — (no exports)
+- EditorSidebar.test.tsx 🧪 — 240 LOC — (no exports)
 - EditorStatusBar.test.tsx 🧪 — 102 LOC — (no exports)
 - EditorToolbar.test.tsx 🧪 — 238 LOC — (no exports)
 - LivePreview.test.tsx 🧪 — 234 LOC — (no exports)
@@ -304,13 +304,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BrandMediaEditor.tsx — 49 LOC — BrandMediaEditor
 - ButtonEffectsEditor.tsx — 234 LOC — ButtonEffectsEditor
 - ColorsEditor.tsx — 79 LOC — ColorsEditor
-- ContentPanel.tsx — 398 LOC — HeroMainFields, HeroLayoutFields, HeroMediaFields, HeroEffectsFields
+- ContentPanel.tsx — 396 LOC — HeroMainFields, HeroLayoutFields, HeroMediaFields
 - CTAPanel.tsx — 477 LOC — CTAPanel
 - DesignPanel.tsx — 169 LOC — DesignPanel
 - EffectsEditor.tsx — 121 LOC — EffectsEditor
 - FaviconDimensionHint.tsx — 114 LOC — FaviconAssessment, assessFavicon, FaviconDimensionHint
 - FooterInfoEditor.tsx — 98 LOC — FooterInfoEditor
-- FooterLinksEditor.tsx — 196 LOC — FooterLinksEditor
+- FooterLinksEditor.tsx — 186 LOC — FooterLinksEditor
 - LanguageEditor.tsx — 202 LOC — LanguageEditor
 - LanguageSelectorInline.tsx — 105 LOC — LanguageSelectorInline
 - LanguageSwitcherAppearance.tsx — 171 LOC — LanguageSwitcherAppearance
@@ -321,7 +321,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - sectionVisual.ts — 39 LOC — getSectionCategory, TileStyle, getCategoryTileStyle
 - SEOPanel.tsx — 315 LOC — SEOPanel
 - SettingsPanel.tsx — 87 LOC — SettingsPanel
-- SocialLinksEditor.tsx — 128 LOC — SocialLinksEditor
+- SocialLinksEditor.tsx — 119 LOC — SocialLinksEditor
 - ThemesEditor.tsx — 347 LOC — ThemePreset, THEME_PRESETS, ThemesEditor
 - TypographyEditor.tsx — 148 LOC — TypographyEditor
 
@@ -338,15 +338,15 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - ColorsEditor.coverage.test.tsx 🧪 — 212 LOC — (no exports)
 - ColorsEditor.test.tsx 🧪 — 182 LOC — (no exports)
 - ContentPanel.a11y.test.tsx 🧪 — 98 LOC — (no exports)
-- ContentPanel.coverage.test.tsx 🧪 — 306 LOC — (no exports)
-- ContentPanel.test.tsx 🧪 — 337 LOC — (no exports)
+- ContentPanel.coverage.test.tsx 🧪 — 308 LOC — (no exports)
+- ContentPanel.test.tsx 🧪 — 338 LOC — (no exports)
 - CTAPanel.a11y.test.tsx 🧪 — 91 LOC — (no exports)
 - CTAPanel.behavior.test.tsx 🧪 — 445 LOC — (no exports)
 - CTAPanel.coverage.test.tsx 🧪 — 355 LOC — (no exports)
 - EffectsEditor.test.tsx 🧪 — 128 LOC — (no exports)
 - FaviconDimensionHint.test.tsx 🧪 — 79 LOC — (no exports)
 - FooterInfoEditor.test.tsx 🧪 — 142 LOC — (no exports)
-- FooterLinksEditor.test.tsx 🧪 — 189 LOC — (no exports)
+- FooterLinksEditor.test.tsx 🧪 — 190 LOC — (no exports)
 - LanguageEditor.test.tsx 🧪 — 189 LOC — (no exports)
 - LanguageSelectorInline.test.tsx 🧪 — 149 LOC — (no exports)
 - LanguageSwitcherAppearance.test.tsx 🧪 — 153 LOC — (no exports)
@@ -431,8 +431,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - ButtonConfigEditor.tsx — 163 LOC — ButtonStyleField, ButtonConfigEditor
 - CardBackgroundEditor.tsx — 225 LOC — CardBackgroundEditor
+- ChromeItemList.tsx — 203 LOC — ChromeItemRenderResult, ChromeItemListProps, ChromeItem, ChromeItemList
 - ChromeSegmented.tsx — 90 LOC — SegmentedOption, ChromeSegmentedProps, ChromeSegmented
-- ChromeSlider.tsx — 83 LOC — ChromeSliderProps, ChromeSlider
+- ChromeSlider.tsx — 84 LOC — ChromeSliderProps, ChromeSlider
 - ChromeSwitchRow.tsx — 34 LOC — ChromeSwitchRowProps, ChromeSwitchRow
 - ChromeUpload.tsx — 139 LOC — ChromeUploadProps, ChromeUpload
 - ColorField.tsx — 153 LOC — ColorField
@@ -457,6 +458,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/editor/shared/__tests__/
 
+- ChromeItemList.test.tsx 🧪 — 143 LOC — (no exports)
 - ChromeSegmented.test.tsx 🧪 — 38 LOC — (no exports)
 - ChromeSlider.test.tsx 🧪 — 35 LOC — (no exports)
 - ChromeSwitchRow.test.tsx 🧪 — 30 LOC — (no exports)

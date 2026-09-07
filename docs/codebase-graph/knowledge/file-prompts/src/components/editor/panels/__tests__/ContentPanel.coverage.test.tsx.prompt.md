@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/__tests__/ContentPanel.coverage.test.tsx",
   "purpose": "Cover ContentPanel gaps: hero height/background/blur/opacity/shadow controls, date set and clear, tagline editor, and layout options.",
   "confidence": "verified",
-  "reviewed_hash": "13168aaa3b95",
+  "reviewed_hash": "809e60653256",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/ContentPanel.coverage.test.tsx" language="tsx" loc="306" blast_radius="low" current_hash="13168aaa3b95" review_status="verified" template="light">
+<file_context path="src/components/editor/panels/__tests__/ContentPanel.coverage.test.tsx" language="tsx" loc="308" blast_radius="low" current_hash="809e60653256" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

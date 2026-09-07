@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ChromeSwitchRow.tsx" language="tsx" loc="34" blast_radius="low" current_hash="1b7395b8a404" review_status="verified">
+<file_context path="src/components/editor/shared/ChromeSwitchRow.tsx" language="tsx" loc="34" blast_radius="medium" current_hash="1b7395b8a404" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -42,7 +42,8 @@ The one in-body switch (control-set §3.2): 34px box with On/Off state word left
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-(none detected)
+- <- src/components/editor/panels/ContentPanel.tsx::HeroMediaFields (calls, medium)
+- <- src/components/editor/panels/ContentPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
