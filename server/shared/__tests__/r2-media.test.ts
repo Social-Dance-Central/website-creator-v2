@@ -148,10 +148,20 @@ describe("generateMediaUploadUrl", () => {
 
     expect(getSignedUrlMock).toHaveBeenCalledOnce();
     // Second arg is the PutObjectCommand — check its properties
-    const cmd = getSignedUrlMock.mock.calls[0]?.[1] as { Bucket?: string; Key?: string; ContentType?: string };
+    const cmd = getSignedUrlMock.mock.calls[0]?.[1] as {
+      Bucket?: string;
+      Key?: string;
+      ContentType?: string;
+      CacheControl?: string;
+    };
     expect(cmd.Bucket).toBe("test-bucket");
     expect(cmd.Key).toBe("media/photo.jpg");
     expect(cmd.ContentType).toBe("image/jpeg");
+    // Regression: CacheControl must NOT be bound to the *presigned* command.
+    // Every header set here becomes a signed header the browser must replay,
+    // but the direct browser PUT only sends Content-Type — binding
+    // CacheControl would make R2 reject the upload with SignatureDoesNotMatch.
+    expect(cmd.CacheControl).toBeUndefined();
   });
 });
 

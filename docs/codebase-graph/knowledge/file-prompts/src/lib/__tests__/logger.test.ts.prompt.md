@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/__tests__/logger.test.ts" language="ts" loc="103" blast_radius="low" current_hash="5f21cd85194d" review_status="verified" template="light">
+<file_context path="src/lib/__tests__/logger.test.ts" language="ts" loc="112" blast_radius="low" current_hash="262085ba658d" review_status="stale" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

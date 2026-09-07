@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ImageUpload.tsx",
   "purpose": "Render a two-tab (file upload / URL paste) image picker that calls uploadImage via src/lib/media-upload and notifies the parent via onChange.",
   "confidence": "verified",
-  "reviewed_hash": "e6d3cef49cdb",
+  "reviewed_hash": "25a9e23da0ae",
   "symbols": {
     "ImageUpload": {
       "purpose": "Editor image field: shows a preview + remove button when value is set; otherwise shows Upload/URL tabs; calls uploadImage(file, 'pages/<pageId>') on file select or commits trimmed URL on Enter/button click.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ImageUpload.tsx" language="tsx" loc="113" blast_radius="high" current_hash="e6d3cef49cdb" review_status="verified">
+<file_context path="src/components/editor/shared/ImageUpload.tsx" language="tsx" loc="127" blast_radius="high" current_hash="25a9e23da0ae" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

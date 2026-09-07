@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2, X, Link as LinkIcon } from "lucide-react";
-import { uploadImage, enqueueImageVariants } from "@/lib/media-upload";
+import { uploadImage, enqueueImageVariants, UploadError } from "@/lib/media-upload";
 import { logger } from "@/lib/logger";
 
 interface ImageUploadProps {
@@ -16,6 +16,7 @@ interface ImageUploadProps {
 
 export function ImageUpload({ value, onChange, label = "Image", pageId }: ImageUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [urlInput, setUrlInput] = useState("");
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -23,6 +24,7 @@ export function ImageUpload({ value, onChange, label = "Image", pageId }: ImageU
     if (!file) return;
 
     setIsUploading(true);
+    setUploadError(null);
     try {
       const path = pageId ? `pages/${pageId}` : "uploads";
       const result = await uploadImage(file, path);
@@ -30,7 +32,14 @@ export function ImageUpload({ value, onChange, label = "Image", pageId }: ImageU
       // Fire-and-forget: precompute resized variants for the new upload.
       void enqueueImageVariants([result.url]);
     } catch (error) {
+      // Keep the technical detail (HTTP status / network cause) in the console
+      // for diagnosis; show the user only the friendly message.
       logger.error("Image upload failed", { error });
+      setUploadError(
+        error instanceof UploadError
+          ? error.userMessage
+          : "We couldn't upload your image. Please try again.",
+      );
     } finally {
       setIsUploading(false);
       event.target.value = "";
@@ -88,6 +97,11 @@ export function ImageUpload({ value, onChange, label = "Image", pageId }: ImageU
               {isUploading && <Loader2 className="h-4 w-4 animate-spin" />}
             </div>
             <p className="text-xs text-muted-foreground">JPEG, PNG, WebP, GIF, SVG</p>
+            {uploadError && (
+              <p role="alert" className="text-xs text-destructive">
+                {uploadError}
+              </p>
+            )}
           </TabsContent>
 
           <TabsContent value="url" className="space-y-2">
