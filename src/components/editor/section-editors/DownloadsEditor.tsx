@@ -5,7 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { X, Plus, Loader2, Link as LinkIcon } from "lucide-react";
-import { uploadFile } from "@/lib/media-upload";
+import { uploadFile, uploadErrorMessage } from "@/lib/media-upload";
 import { logger } from "@/lib/logger";
 
 // Explicit image MIME types (not `image/*`) so the picker filter matches the
@@ -39,6 +39,7 @@ function formatFileSize(bytes: number): string {
 
 export default function DownloadsEditor({ sectionId, content, onContentChange }: DownloadsEditorProps) {
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [urlInput, setUrlInput] = useState("");
   const [urlName, setUrlName] = useState("");
 
@@ -50,6 +51,7 @@ export default function DownloadsEditor({ sectionId, content, onContentChange }:
     const file = event.target.files?.[0];
     if (!file) return;
     setIsUploading(true);
+    setUploadError(null);
     try {
       const path = `pages/${sectionId}/downloads`;
       const result = await uploadFile(file, path);
@@ -62,7 +64,9 @@ export default function DownloadsEditor({ sectionId, content, onContentChange }:
         description: "",
       }]);
     } catch (error) {
+      // Technical detail stays in the console; the user sees the friendly text.
       logger.error("File upload failed", { error });
+      setUploadError(uploadErrorMessage(error, "We couldn't upload your file. Please try again."));
     } finally {
       setIsUploading(false);
       event.target.value = "";
@@ -148,6 +152,11 @@ export default function DownloadsEditor({ sectionId, content, onContentChange }:
             {isUploading && <Loader2 className="h-4 w-4 animate-spin" />}
           </div>
           <p className="text-xs text-muted-foreground">PDF, ZIP, audio, video, images accepted</p>
+          {uploadError && (
+            <p role="alert" className="text-xs text-destructive">
+              {uploadError}
+            </p>
+          )}
         </TabsContent>
 
         <TabsContent value="url" className="space-y-2">

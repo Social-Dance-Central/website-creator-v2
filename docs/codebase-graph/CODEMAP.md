@@ -377,7 +377,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - ButtonEditor.tsx — 51 LOC — ButtonEditor
 - CountdownEditor.tsx — 120 LOC — CountdownEditor
 - DetailsEditor.tsx — 157 LOC — DetailsEditor
-- DownloadsEditor.tsx — 182 LOC — DownloadsEditor
+- DownloadsEditor.tsx — 191 LOC — DownloadsEditor
 - EnhancedGalleryEditor.tsx — 358 LOC — EnhancedGalleryEditor
 - FormEditor.tsx — 407 LOC — FormEditor
 - GalleryEditor.tsx — 252 LOC — GalleryEditor
@@ -404,7 +404,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - ButtonEditor.test.tsx 🧪 — 210 LOC — (no exports)
 - CountdownEditor.test.tsx 🧪 — 161 LOC — (no exports)
 - DetailsEditor.test.tsx 🧪 — 175 LOC — (no exports)
-- DownloadsEditor.test.tsx 🧪 — 161 LOC — (no exports)
+- DownloadsEditor.test.tsx 🧪 — 202 LOC — (no exports)
 - EnhancedGalleryEditor.test.tsx 🧪 — 441 LOC — (no exports)
 - FormEditor.coverage.test.tsx 🧪 — 247 LOC — (no exports)
 - FormEditor.test.tsx 🧪 — 337 LOC — (no exports)
@@ -436,9 +436,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LinkTargetField.tsx — 164 LOC — LinkTargetOption, LinkTargetField
 - NavigationModeSelector.tsx — 315 LOC — NavigationModeSelectorProps, NavigationModeSelector
 - PanelSection.tsx — 134 LOC — panelHeadingClass, PanelDivisionHeading, panelDivisionClass, CollapsibleDivision, PanelSection, EmptyState
-- RichTextEditor.tsx — 503 LOC — RichTextEditor
+- RichTextEditor.tsx — 504 LOC — RichTextEditor
 - SectionBackgroundEditor.tsx — 253 LOC — SectionBackgroundEditor
-- VideoUpload.tsx — 115 LOC — VideoUpload
+- VideoUpload.tsx — 124 LOC — VideoUpload
 
 ### src/components/editor/shared/__tests__/
 
@@ -447,9 +447,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - ImageUpload.test.tsx 🧪 — 222 LOC — (no exports)
 - NavigationModeSelector.test.tsx 🧪 — 202 LOC — (no exports)
 - RichTextEditor.coverage.test.tsx 🧪 — 485 LOC — (no exports)
-- RichTextEditor.test.tsx 🧪 — 953 LOC — (no exports)
+- RichTextEditor.test.tsx 🧪 — 971 LOC — (no exports)
 - SectionBackgroundEditor.test.tsx 🧪 — 189 LOC — (no exports)
-- VideoUpload.test.tsx 🧪 — 161 LOC — (no exports)
+- VideoUpload.test.tsx 🧪 — 199 LOC — (no exports)
 
 ### src/components/public/
 
@@ -742,7 +742,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - google-tags.ts — 135 LOC — getGa4Id, getGoogleAdsId, getGoogleAdsConversionLabel, isGoogleTagsConfigured, getGtag, applyGoogleTagsConsent, trackGoogleEvent, trackGoogleAdsConversion
 - logger.ts — 44 LOC — logger
 - markdown.ts — 37 LOC — parseSimpleMarkdown
-- media-upload.ts — 275 LOC — UploadError, UploadResult, enqueueImageVariants, uploadImage, uploadVideo, uploadFile, isAllowedFileType, isAllowedImageType
+- media-upload.ts — 301 LOC — UploadError, uploadErrorMessage, UploadResult, enqueueImageVariants, uploadImage, uploadVideo, uploadFile, isAllowedFileType, isAllowedImageType
 - meta-pixel.ts — 115 LOC — getMetaPixelId, isMetaPixelConfigured, getMetaPixel, applyMetaPixelConsent, trackMetaPixelEvent
 - page-nodes.ts — 257 LOC — sectionOwnsPageUrl, MAIN_PAGE_ID, PageNodeKind, isPageNodeSection, pageNodeKind, getParentCandidates, getHiddenParentCandidates, newPageNodeOverrides, assignToMainPatch, assignToPageNodePatch, +5 more
 - sanitize.ts — 79 LOC — sanitizeStrict, sanitizePermissive, sanitizeEmbed
@@ -763,7 +763,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - google-tags.test.ts 🧪 — 171 LOC — (no exports)
 - logger.test.ts 🧪 — 112 LOC — (no exports)
 - markdown.test.ts 🧪 — 37 LOC — (no exports)
-- media-upload.test.ts 🧪 — 371 LOC — (no exports)
+- media-upload.test.ts 🧪 — 415 LOC — (no exports)
 - meta-pixel.test.ts 🧪 — 122 LOC — (no exports)
 - page-nodes.test.ts 🧪 — 279 LOC — (no exports)
 - rich-text.test.ts 🧪 — 49 LOC — (no exports)

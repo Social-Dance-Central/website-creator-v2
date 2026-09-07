@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/DownloadsEditor.test.tsx" language="tsx" loc="161" blast_radius="low" current_hash="bdf650d819b2" review_status="verified" template="light">
+<file_context path="src/components/editor/section-editors/__tests__/DownloadsEditor.test.tsx" language="tsx" loc="202" blast_radius="low" current_hash="47e65c1a0299" review_status="stale" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -25,6 +25,7 @@ Test DownloadsEditor add-by-URL (with optional name and filename fallback), file
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/editor/section-editors/DownloadsEditor.tsx
+- src/lib/media-upload.ts
 <!-- AUTO:END covers -->
 </covers>
 

@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/VideoUpload.tsx",
   "purpose": "Render a tabbed video picker that accepts file upload or direct URL input and delegates upload to the media-upload library.",
   "confidence": "verified",
-  "reviewed_hash": "88188b285886",
+  "reviewed_hash": "b46318521778",
   "symbols": {
     "VideoUpload": {
       "purpose": "Controlled editor component for picking or uploading a video; calls onChange with the final CDN URL.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/VideoUpload.tsx" language="tsx" loc="115" blast_radius="medium" current_hash="88188b285886" review_status="verified">
+<file_context path="src/components/editor/shared/VideoUpload.tsx" language="tsx" loc="124" blast_radius="medium" current_hash="b46318521778" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -46,6 +46,7 @@ Two UI states: (1) a value is set — shows a native <video> preview with a dest
 - -> src/components/ui/tabs.tsx::TabsList (calls, medium)
 - -> src/components/ui/tabs.tsx::TabsTrigger (calls, medium)
 - -> src/lib/logger.ts (calls, medium)
+- -> src/lib/media-upload.ts::uploadErrorMessage (calls, medium)
 - -> src/lib/media-upload.ts::uploadVideo (calls, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)

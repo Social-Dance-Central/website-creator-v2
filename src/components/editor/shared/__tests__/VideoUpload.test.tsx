@@ -11,10 +11,25 @@ import { VideoUpload } from "../VideoUpload";
 // ── Mocks ──────────────────────────────────────────────────────────────────
 
 const mockUploadVideo = vi.fn();
-vi.mock("@/lib/media-upload", () => ({
-  uploadImage: vi.fn(),
-  uploadVideo: (...args: unknown[]) => mockUploadVideo(...args),
-}));
+vi.mock("@/lib/media-upload", () => {
+  class UploadError extends Error {
+    userMessage: string;
+    constructor(technicalMessage: string, userMessage: string) {
+      super(technicalMessage);
+      this.name = "UploadError";
+      this.userMessage = userMessage;
+    }
+  }
+  return {
+    uploadImage: vi.fn(),
+    uploadVideo: (...args: unknown[]) => mockUploadVideo(...args),
+    UploadError,
+    uploadErrorMessage: (error: unknown, fallback = "Upload failed. Please try again.") =>
+      error instanceof UploadError ? error.userMessage : fallback,
+  };
+});
+
+import { UploadError } from "@/lib/media-upload";
 
 // ── Tests ──────────────────────────────────────────────────────────────────
 
@@ -155,6 +170,29 @@ describe("VideoUpload", () => {
         expect(mockUploadVideo).toHaveBeenCalledWith(file, "pages/page-99");
         expect(onChange).toHaveBeenCalledWith("https://cdn.example.com/uploaded.mp4");
       });
+    });
+
+    it("surfaces the friendly userMessage (not the technical one) and does not call onChange on failure", async () => {
+      mockUploadVideo.mockRejectedValue(
+        new UploadError(
+          "Upload failed (HTTP 403). Please try again.",
+          "We couldn't upload your video. Please try again.",
+        ),
+      );
+      const onChange = vi.fn();
+      render(<VideoUpload onChange={onChange} pageId="page-99" />);
+
+      const fileInput = document.querySelector(
+        'input[type="file"]',
+      ) as HTMLInputElement;
+      const file = new File(["video"], "clip.mp4", { type: "video/mp4" });
+
+      await userEvent.upload(fileInput, file);
+
+      const alert = await screen.findByRole("alert");
+      expect(alert).toHaveTextContent("We couldn't upload your video. Please try again.");
+      expect(alert).not.toHaveTextContent("HTTP 403");
+      expect(onChange).not.toHaveBeenCalled();
     });
   });
 });
