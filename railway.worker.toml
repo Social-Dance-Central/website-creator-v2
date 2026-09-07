@@ -13,6 +13,13 @@ healthcheckTimeout = 120
 # (variant/transcode writes are keyed, export writes are jobId-scoped), so
 # replicas drain the same queue without double-processing. Each replica runs its
 # own VARIANT_WORKER_CONCURRENCY independently, so per-container RAM is unchanged.
+#
+# CONNECTION BUDGET: DATABASE_URL is the Supabase SESSION-mode pooler, capped at a
+# small client count (pool_size: 15 — see docs/publish-export-pipeline.md). pg-boss
+# is the ONLY raw-PG consumer. Its per-replica pool is capped at WORKER_DB_POOL_MAX
+# (server/worker/index.ts). Keep (WORKER_DB_POOL_MAX × numReplicas) + the web pool
+# (WEB_DB_POOL_MAX in server/web/services/job-queue.ts) UNDER the pooler pool_size
+# before raising numReplicas — currently 4×2 + 3 = 11 < 15.
 numReplicas = 2
 restartPolicyType = "ON_FAILURE"
 restartPolicyMaxRetries = 5

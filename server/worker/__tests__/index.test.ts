@@ -218,8 +218,12 @@ describe("worker/index: full mode (valid env)", () => {
     await import("../index.js");
     await new Promise((r) => setTimeout(r, 10));
 
-    // handleGenerateExport was called with the job's jobId
-    expect(handleGenerateExportMock).toHaveBeenCalledWith("test-job-id");
+    // handleGenerateExport was called with the job's jobId and an injected
+    // enqueue callback (which reuses the worker's shared pg-boss pool).
+    expect(handleGenerateExportMock).toHaveBeenCalledWith(
+      "test-job-id",
+      expect.any(Function),
+    );
     // The error is swallowed (no unhandled rejection)
   });
 

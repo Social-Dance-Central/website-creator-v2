@@ -5,6 +5,7 @@ import { env } from "../config/env.js";
 import { requireAuth } from "../middleware/auth.js";
 import { validate } from "../middleware/validate.js";
 import { exportLimiter } from "../middleware/rate-limit.js";
+import { enqueue, isQueueConfigured } from "../services/job-queue.js";
 
 const router = Router();
 
@@ -56,17 +57,10 @@ router.post(
         return;
       }
 
-      // Enqueue pg-boss job
-      const PgBoss = (await import("pg-boss")).default;
-      const databaseUrl = process.env.DATABASE_URL;
-      if (databaseUrl) {
-        const boss = new PgBoss({ connectionString: databaseUrl });
-        await boss.start();
-        // pg-boss v10 no longer auto-creates queues on send(); ensure it exists
-        // (idempotent) so the job is actually enqueued, not silently dropped.
-        await boss.createQueue("generate-export");
-        await boss.send("generate-export", { jobId });
-        await boss.stop();
+      // Enqueue via the shared web pg-boss instance (single process-wide pool —
+      // see server/web/services/job-queue.ts; no per-request connections).
+      if (isQueueConfigured()) {
+        await enqueue("generate-export", { jobId });
       }
 
       console.log(`[exports] Job ${jobId} created for page ${pageId} by user ${userId}`);

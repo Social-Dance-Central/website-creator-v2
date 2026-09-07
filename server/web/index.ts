@@ -12,6 +12,7 @@ import { exportRoutes } from "./routes/exports.js";
 import { formRoutes } from "./routes/forms.js";
 import { mediaRoutes } from "./routes/media.js";
 import { githubRoutes } from "./routes/github.js";
+import { stopWebBoss } from "./services/job-queue.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -74,6 +75,9 @@ async function start() {
   // Graceful shutdown
   const shutdown = (signal: string) => {
     console.log(`[web] ${signal} received, shutting down gracefully`);
+    // Release the shared pg-boss pool's Postgres connections before exiting so a
+    // redeploy doesn't briefly stack old + new replicas against the session pooler.
+    void stopWebBoss();
     server.close(() => { process.exit(0); });
     setTimeout(() => { process.exit(1); }, 10_000);
   };
