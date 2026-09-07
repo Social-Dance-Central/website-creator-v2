@@ -20,33 +20,35 @@
  */
 
 @layer base {
-  /* "Plum ink / Plum night" palette. LIGHT is the default and is NEVER gated on
+  /* Social Dance Central brand kit. LIGHT is the default and is NEVER gated on
    * prefers-color-scheme — the chrome dark theme is an explicit per-user toggle
-   * (see src/store/chrome-theme.ts + EditorToolbar). Surfaces carry a plum cast so
-   * the chrome reads as SDC; the brand gradient (--chrome-mark) is a POSITION marker
-   * only (4 placements), blue (--chrome-accent) is action, and there is deliberately
-   * no `select` colour. */
+   * (see src/store/chrome-theme.ts + EditorToolbar). Clarity (#F5F1EE) is the matting
+   * the customer page floats on, Respect (#333333) is the ink, Energy Blue
+   * (--chrome-accent) is the ONLY action colour, and the brand gradient (--chrome-mark)
+   * is a POSITION marker only (4 placements). Shine + Emotion appear at full strength
+   * ONLY inside the gradient and the 8% open-card highlight — never as standalone UI.
+   * No violet, no plum. There is deliberately no `select` colour. */
   [data-editor] {
-    /* Violet 8% wash — ~8% #8B5CF6 mixed into white for the tinted neutrals. */
-    --chrome-bg: #F6F2FE;
+    /* Clarity matting + warm off-white neutrals (turn 21c). */
+    --chrome-bg: #F5F1EE;
     --chrome-surface: #FFFFFF;
-    --chrome-surface-2: #FAF8FE;
-    --chrome-surface-3: #F6F2FE;
-    --chrome-line: #E9E3F5;
-    --chrome-line-strong: #CDC4E2;
-    --chrome-line-soft: #F1EDF9;
-    --chrome-ink: #17131F;
-    --chrome-ink-2: #4A4460;
-    --chrome-ink-3: #6B6382;
+    --chrome-surface-2: #FAF8F6;
+    --chrome-surface-3: #F1ECE4;
+    --chrome-line: #E7E1DB;
+    --chrome-line-strong: #D8D0C6;
+    --chrome-line-soft: #F1ECE4;
+    --chrome-ink: #333333;
+    --chrome-ink-2: #5F5B57;
+    --chrome-ink-3: #6E675F;
     --chrome-accent: #1B62F3;
     --chrome-accent-hover: #1748CB;
     --chrome-accent-bg: #E7EDFE;
     --chrome-accent-ink: #1748CB;
-    --chrome-secondary: #F6F2FE;
-    --chrome-secondary-ink: #17131F;
-    --chrome-secondary-hover: #EDE7F7;
-    --chrome-confirm: #0B6F6A;
-    --chrome-confirm-bg: #DFF5F4;
+    --chrome-secondary: #F5F1EE;
+    --chrome-secondary-ink: #333333;
+    --chrome-secondary-hover: #EDE7DF;
+    --chrome-confirm: #0B6B44;
+    --chrome-confirm-bg: #DEF3E7;
     --chrome-warn: #B87503;
     --chrome-warn-bg: #FFFCF5;
     --chrome-danger: #C4162E;
@@ -81,43 +83,46 @@
     --chrome-field-gap: 12px;
     --chrome-label-gap: 5px;
     --chrome-icon-btn: 26px;
-    /* Open-card / control-hover fill (turn 13a) — a quiet accent-tinted wash. */
-    --chrome-open: color-mix(in srgb, var(--chrome-accent) 7%, transparent);
-    /* Role ramp (§1, turn 17a): authority along the brand arc orchid→violet→blue→
-     * slate. Owner at the brand end, Viewer falls off into neutral. Tinted fill +
-     * dot (never a border) so a RoleBadge never reads as a state badge. Consumed
-     * directly via var() in RoleBadge's cva, not as bg-chrome-* utilities. */
-    --chrome-role-owner-bg: #FBEEFD;  --chrome-role-owner-ink: #8A2E96;  --chrome-role-owner-dot: #C845D6;
-    --chrome-role-admin-bg: #F1ECFE;  --chrome-role-admin-ink: #5B2BC4;  --chrome-role-admin-dot: #8B5CF6;
-    --chrome-role-editor-bg: #E7EDFE; --chrome-role-editor-ink: #1748CB; --chrome-role-editor-dot: #1B5CF3;
-    --chrome-role-viewer-bg: #F0EEF5; --chrome-role-viewer-ink: #4A4360; --chrome-role-viewer-dot: #8A8496;
+    /* Open-card / control-hover highlight (turn 21c) — Emotion 8% on white, THE
+     * open-card marker. This is the one place Emotion appears outside the gradient. */
+    --chrome-open: #FDF1FD;
+    /* Role ramp (§1, decision 1): three-step authority — Emotion → Energy Blue →
+     * Clarity-neutral, with Admin borrowing Emotion at a deeper mix. Owner=Emotion,
+     * admin=Emotion(deeper), editor=Energy Blue, viewer=Clarity-neutral. No violet.
+     * Tinted fill + dot (never a border) so a RoleBadge never reads as a state badge.
+     * Consumed directly via var() in RoleBadge's cva, not as bg-chrome-* utilities. */
+    --chrome-role-owner-bg: #FBEAF9;  --chrome-role-owner-ink: #8A2E96;  --chrome-role-owner-dot: #E992F0;
+    --chrome-role-admin-bg: #F6DCF3;  --chrome-role-admin-ink: #7A2A86;  --chrome-role-admin-dot: #D95FD0;
+    --chrome-role-editor-bg: #E7EDFE; --chrome-role-editor-ink: #1748CB; --chrome-role-editor-dot: #1B62F3;
+    --chrome-role-viewer-bg: #F1ECE4; --chrome-role-viewer-ink: #5F5B57; --chrome-role-viewer-dot: #8C857B;
   }
 
   /* DARK — explicit opt-in only (the toggle adds `.dark` on/above `[data-editor]`).
-   * On a plum ground, shadows read as dirt: --chrome-shadow-1 is `none` here on
+   * Built on Respect (#141414 ground) with Clarity (#F5F1EE) as the ink (turn 22).
+   * On a dark ground, shadows read as dirt: --chrome-shadow-1 is `none` here on
    * purpose — raise a surface with --chrome-raise-highlight (a 1px top border)
    * instead. The gradient marks + radii inherit from the light block (theme-agnostic). */
   [data-editor].dark,
   .dark [data-editor] {
-    --chrome-bg: #110D1C;
-    --chrome-surface: #191322;
-    --chrome-surface-2: #211B31;
-    --chrome-surface-3: #211B31;
-    --chrome-line: #322A46;
-    --chrome-line-strong: #443A5E;
-    --chrome-line-soft: #211B31;
-    --chrome-ink: #F1EDF8;
-    --chrome-ink-2: #B5ADC9;
-    --chrome-ink-3: #928AA8;
-    --chrome-accent: #6E93FF;
-    --chrome-accent-hover: #8CA9FF;
-    --chrome-accent-bg: color-mix(in srgb, #6E93FF 20%, transparent);
-    --chrome-accent-ink: #9DB6FF;
-    --chrome-secondary: #211B31;
-    --chrome-secondary-ink: #F1EDF8;
-    --chrome-secondary-hover: #2A2340;
-    --chrome-confirm: #3CDDD5;
-    --chrome-confirm-bg: color-mix(in srgb, #3CDDD5 18%, transparent);
+    --chrome-bg: #141414;
+    --chrome-surface: #1F1F1F;
+    --chrome-surface-2: #292929;
+    --chrome-surface-3: #292929;
+    --chrome-line: #3D3D3D;
+    --chrome-line-strong: #4D4D4D;
+    --chrome-line-soft: #292929;
+    --chrome-ink: #F5F1EE;
+    --chrome-ink-2: #C9C4BC;
+    --chrome-ink-3: #9A948C;
+    --chrome-accent: #3E80FF;
+    --chrome-accent-hover: #5A93FF;
+    --chrome-accent-bg: color-mix(in srgb, #3E80FF 20%, transparent);
+    --chrome-accent-ink: #7EA6FF;
+    --chrome-secondary: #292929;
+    --chrome-secondary-ink: #F5F1EE;
+    --chrome-secondary-hover: #333333;
+    --chrome-confirm: #34D399;
+    --chrome-confirm-bg: color-mix(in srgb, #34D399 16%, transparent);
     --chrome-warn: #E3A008;
     --chrome-warn-bg: color-mix(in srgb, #E3A008 16%, transparent);
     --chrome-danger: #FF8A96;
@@ -128,13 +133,14 @@
     --chrome-raise-highlight: rgb(255 255 255 / 0.09);
     /* Dark: the control border is LIGHTER than the card (light mode's is darker);
      * the control must stay quieter than its container in both themes. */
-    --chrome-control-border: #3B3154;
-    --chrome-open: color-mix(in srgb, var(--chrome-accent) 16%, transparent);
-    /* Role ramp — dark (§1, turn 17a). All four ink-on-fill pairs clear 7.0–8.0:1. */
-    --chrome-role-owner-bg: #3A1F42;  --chrome-role-owner-ink: #F0A8F7;  --chrome-role-owner-dot: #EA92F2;
-    --chrome-role-admin-bg: #2C2154;  --chrome-role-admin-ink: #C0A9FF;  --chrome-role-admin-dot: #A78BFA;
+    --chrome-control-border: #3D3D3D;
+    --chrome-open: #3A2A3C;
+    /* Role ramp — dark (§1, decision 1): Emotion → Energy Blue → Clarity-neutral,
+     * Admin borrows Emotion deeper. No violet. All ink-on-fill pairs clear ≥ 4.5:1. */
+    --chrome-role-owner-bg: #3A2A3C;  --chrome-role-owner-ink: #F0A8F7;  --chrome-role-owner-dot: #E992F0;
+    --chrome-role-admin-bg: #46243F;  --chrome-role-admin-ink: #F3B8EC;  --chrome-role-admin-dot: #E992F0;
     --chrome-role-editor-bg: #1B2A55; --chrome-role-editor-ink: #9DBBFF; --chrome-role-editor-dot: #7EA6FF;
-    --chrome-role-viewer-bg: #2A2340; --chrome-role-viewer-ink: #B7AECB; --chrome-role-viewer-dot: #8A80A6;
+    --chrome-role-viewer-bg: #2A2724; --chrome-role-viewer-ink: #C9C4BC; --chrome-role-viewer-dot: #9A948C;
   }
 }
 

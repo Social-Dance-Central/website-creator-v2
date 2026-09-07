@@ -450,7 +450,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PanelList.tsx — 194 LOC — PanelListProps, PanelList
 - PanelSection.tsx — 45 LOC — EmptyState
 - RichTextEditor.tsx — 558 LOC — RichTextEditor
-- RoleBadge.tsx — 97 LOC — Role, RoleBadgeProps, RoleBadge
+- RoleBadge.tsx — 98 LOC — Role, RoleBadgeProps, RoleBadge
 - SectionBackgroundEditor.tsx — 261 LOC — SectionBackgroundEditor
 - ToggleChip.tsx — 38 LOC — ToggleChipProps, ToggleChip
 - VideoUpload.tsx — 113 LOC — VideoUpload

@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/RoleBadge.tsx",
   "purpose": "The editor role marker (§1, turn 17a): tinted-fill + coloured-dot sentence-case badge on the brand authority ramp (owner orchid → admin violet → editor blue → viewer slate). Non-interactive; says WHO you are, deliberately unlike a bordered UPPERCASE state badge.",
   "confidence": "heuristic",
-  "reviewed_hash": "0366cca223f8",
+  "reviewed_hash": "d9b8c64bd704",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/RoleBadge.tsx" language="tsx" loc="97" blast_radius="medium" current_hash="0366cca223f8" review_status="verified">
+<file_context path="src/components/editor/shared/RoleBadge.tsx" language="tsx" loc="98" blast_radius="medium" current_hash="d9b8c64bd704" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,7 +26,7 @@ The editor role marker (§1, turn 17a): tinted-fill + coloured-dot sentence-case
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] RoleBadge (line 73, exported) — (purpose not filled) [heuristic]
+- [fn] RoleBadge (line 74, exported) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 
