@@ -6,7 +6,7 @@
   "path": "src/lib/editor/history.ts",
   "purpose": "Session-local read model over the zundo temporal store (§2.6, turn 17b): unsavedCount (since a save marker), historyCount, changesSince, rollbackTo (one redoable temporal.undo(n)). Not a second undo model or source of truth.",
   "confidence": "heuristic",
-  "reviewed_hash": "582f1c7c0dd5",
+  "reviewed_hash": "c67fc4d3328f",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/history.ts" language="ts" loc="82" blast_radius="medium" current_hash="582f1c7c0dd5" review_status="verified">
+<file_context path="src/lib/editor/history.ts" language="ts" loc="192" blast_radius="medium" current_hash="c67fc4d3328f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,17 +26,21 @@ Session-local read model over the zundo temporal store (§2.6, turn 17b): unsave
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] trackSaveMarker (line 33, exported) — Start tracking the save marker for a store. [docstring]
-- [fn] unsavedCount (line 51, exported) — How many unsaved changes there are right now. [docstring]
-- [fn] historyCount (line 59, exported) — Total history depth — the count the "History · N" affordance shows. [docstring]
-- [fn] changesSince (line 68, exported) — How many changes rolling back to `targetIndex` (an index into `pastStates`, where 0 is the oldest kept state) would undo. [docstring]
-- [fn] rollbackTo (line 78, exported) — Roll the page back to `targetIndex` in one logical action (a single `temporal.undo(n)`), which zundo keeps redoable for exactly one step — so the result toast can offer a working "Undo". [docstring]
+- [fn] summarizeChange (line 48) — Top-level page diff → a short sentence. [docstring]
+- [fn] trackHistory (line 84, exported) — Start capturing per-edit timestamps + summaries for a store (call once in EditorLayout; idempotent). [docstring]
+- [fn] historyEntries (line 110, exported) — The display list, newest first. [docstring]
+- [fn] trackSaveMarker (line 143, exported) — Start tracking the save marker for a store. [docstring]
+- [fn] unsavedCount (line 161, exported) — How many unsaved changes there are right now. [docstring]
+- [fn] historyCount (line 169, exported) — Total history depth — the count the "History · N" affordance shows. [docstring]
+- [fn] changesSince (line 178, exported) — How many changes rolling back to `targetIndex` (an index into `pastStates`, where 0 is the oldest kept state) would undo. [docstring]
+- [fn] rollbackTo (line 188, exported) — Roll the page back to `targetIndex` in one logical action (a single `temporal.undo(n)`), which zundo keeps redoable for exactly one step — so the result toast can offer a working "Undo". [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/store/index.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

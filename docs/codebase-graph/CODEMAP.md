@@ -807,12 +807,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/lib/editor/
 
-- history.ts — 82 LOC — trackSaveMarker, unsavedCount, historyCount, changesSince, rollbackTo
+- history.ts — 192 LOC — HistoryEntry, trackHistory, historyEntries, trackSaveMarker, unsavedCount, historyCount, changesSince, rollbackTo
 - panel-summaries.ts — 168 LOC — COLOUR_FIELDS, COLOUR_FIELD_COUNT, colourSummary, typographySummary, presetSummary, githubSummary, consentDependentSummary, assignedSectionsSummary, onOffSummary, pageSettingsSummary, +5 more
 
 ### src/lib/editor/__tests__/
 
-- history.test.ts 🧪 — 86 LOC — (no exports)
+- history.test.ts 🧪 — 128 LOC — (no exports)
 - panel-summaries.test.ts 🧪 — 220 LOC — (no exports)
 
 ### src/lib/media/
