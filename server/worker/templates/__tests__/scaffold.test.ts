@@ -141,6 +141,14 @@ describe("MAIN_TSX", () => {
     expect(MAIN_TSX).not.toContain("createRoot");
     expect(MAIN_TSX).toContain("BrowserRouter");
   });
+
+  it("recovers from a stale-chunk preload error via a guarded reload", () => {
+    expect(MAIN_TSX).toContain('addEventListener("vite:preloadError"');
+    expect(MAIN_TSX).toContain("recoverFromStaleChunk");
+    expect(MAIN_TSX).toContain("location.reload");
+    // Guarded so a persistently-unfetchable chunk can't loop.
+    expect(MAIN_TSX).toContain("PRELOAD_RELOAD_KEY");
+  });
 });
 
 describe("ENTRY_SERVER_TSX (prerender server entry)", () => {
@@ -195,6 +203,13 @@ describe("PRERENDER_MJS (build-time prerender script)", () => {
   it("rewrites <html lang> per route from the render() lang", () => {
     expect(PRERENDER_MJS).toContain("HTML_LANG_RE");
     expect(PRERENDER_MJS).toContain('<html lang="');
+  });
+
+  it("prerenders a dist/404.html hard-404 body from the * NotFound route", () => {
+    // server.js serves this file with a 404 status for unknown paths (no soft-404).
+    expect(PRERENDER_MJS).toContain('"404.html"');
+    // Rendered from a multi-segment sentinel so it falls through to <Route path="*">.
+    expect(PRERENDER_MJS).toContain('render("/__404__/__")');
   });
 });
 
@@ -326,6 +341,26 @@ describe("Exported page wrappers delegate to shared renderers (no reimplementati
     expect(SECTION_PAGE).not.toContain("SectionRenderer");
     expect(SECTION_PAGE).not.toMatch(/switch\s*\(/);
     expect(SECTION_PAGE.toLowerCase()).not.toContain("lazy(");
+  });
+});
+
+// The exported wrappers must gate unknown slugs on the real <NotFound/> page (matching
+// server.js's 404 response) rather than a soft-404 placeholder or a redirect to home.
+describe("Exported wrappers render the real 404 page for unknown paths (no soft-404)", () => {
+  it("SECTION_PAGE gates unknown slugs against child_pages and renders <NotFound/>", () => {
+    expect(SECTION_PAGE).toContain('import NotFound from "./NotFound"');
+    expect(SECTION_PAGE).toContain("child_pages");
+    expect(SECTION_PAGE).toContain("<NotFound");
+    // No longer bounces unknown slugs back to the homepage.
+    expect(SECTION_PAGE).not.toContain("Navigate");
+  });
+
+  it("BLOG_POST_PAGE renders <NotFound/> for an unknown post slug", () => {
+    expect(BLOG_POST_PAGE).toContain('import NotFound from "./NotFound"');
+    expect(BLOG_POST_PAGE).toContain("if (!post)");
+    expect(BLOG_POST_PAGE).toContain("<NotFound");
+    // The old inline soft-404 placeholder is gone.
+    expect(BLOG_POST_PAGE).not.toContain("Post not found");
   });
 });
 
@@ -523,6 +558,54 @@ describe("generateIndexHtml", () => {
   it("passes through absolute favicon URLs unchanged", () => {
     const html = generateIndexHtml({ favicon: "https://cdn.example.com/fav.png" });
     expect(html).toContain('href="https://cdn.example.com/fav.png"');
+  });
+
+  it("never points the icon at the never-emitted /favicon.ico when favicon is unset", () => {
+    const html = generateIndexHtml({});
+    expect(html).not.toContain('href="/favicon.ico"');
+  });
+
+  it("falls back to the site logo as favicon when no favicon is set", () => {
+    const html = generateIndexHtml({ logo: "https://cdn.example.com/logo.png" });
+    expect(html).toContain('rel="icon"');
+    expect(html).toContain('href="https://cdn.example.com/logo.png"');
+  });
+
+  it("falls back to the bundled SDC favicon when neither favicon nor logo is set", () => {
+    const html = generateIndexHtml({});
+    expect(html).toContain('href="/branding/sdc-favicon.png"');
+  });
+
+  it("prefers an explicit favicon over the logo", () => {
+    const html = generateIndexHtml({
+      favicon: "https://cdn.example.com/fav.png",
+      logo: "https://cdn.example.com/logo.png",
+    });
+    expect(html).toContain('href="https://cdn.example.com/fav.png"');
+    expect(html).not.toContain('href="https://cdn.example.com/logo.png"');
+  });
+
+  it("emits an icon type matching the favicon extension", () => {
+    expect(generateIndexHtml({ favicon: "/brand/icon.svg" })).toContain(
+      '<link rel="icon" type="image/svg+xml" href="/brand/icon.svg" />',
+    );
+    expect(generateIndexHtml({ favicon: "/brand/icon.ico" })).toContain(
+      '<link rel="icon" type="image/x-icon" href="/brand/icon.ico" />',
+    );
+    // Default (png) for the bundled fallback.
+    expect(generateIndexHtml({})).toContain(
+      '<link rel="icon" type="image/png" href="/branding/sdc-favicon.png" />',
+    );
+  });
+
+  it("derives the icon type for data-URI and query-stringed favicon paths", () => {
+    expect(generateIndexHtml({ favicon: "data:image/x-icon;base64,AAAA" })).toContain(
+      'type="image/x-icon"',
+    );
+    // A cache-busted URL must not confuse the extension check.
+    expect(generateIndexHtml({ favicon: "/media/fav.svg?v=2" })).toContain(
+      'type="image/svg+xml"',
+    );
   });
 
   it("embeds the lang attribute from default_language", () => {
@@ -805,6 +888,22 @@ describe("generateAppTsx", () => {
     expect(tsx).toContain("ErrorBoundary");
   });
 
+  it("never renders the raw error message or stack (no SEO/internals leak)", () => {
+    const tsx = generateAppTsx({}, false);
+    expect(tsx).not.toContain("error?.stack");
+    expect(tsx).not.toContain("error.stack");
+    expect(tsx).not.toContain("state.error?.message");
+  });
+
+  it("detects chunk-load errors and recovers via a guarded reload instead of an error screen", () => {
+    const tsx = generateAppTsx({}, false);
+    expect(tsx).toContain("isChunkLoadError");
+    expect(tsx).toContain("dynamically imported module");
+    expect(tsx).toContain("recoverFromStaleChunk");
+    // Chunk error → render nothing (reload in flight), not the error card.
+    expect(tsx).toContain("if (this.state.isChunkError) return null;");
+  });
+
   it("mounts ScrollManager so client-side page changes reset scroll", () => {
     const tsx = generateAppTsx({}, false);
     expect(tsx).toContain("<ScrollManager />");
@@ -890,6 +989,16 @@ describe("generateServerJs", () => {
     const js = generateServerJs('evil".attack');
     // JSON.stringify keeps it a single safe string literal
     expect(js).toContain('process.env.CANONICAL_HOST || "evil\\".attack";');
+  });
+
+  it("serves a real 404 (dist/404.html + status 404) for unknown paths, not the homepage shell", () => {
+    const js = generateServerJs("www.example.com");
+    // Unknown path → hard 404 with the prerendered 404 body.
+    expect(js).toContain("res.status(404).sendFile(\"404.html\"");
+    expect(js).toContain("res.status(404).send(\"Not found\")");
+    // The old soft-404 fallbacks (homepage shell + redirect-to-home) must be gone.
+    expect(js).not.toContain('res.redirect("/")');
+    expect(js).not.toMatch(/sendFile\("index\.html"[^)]*\)\s*,\s*\(err2\)/);
   });
 });
 

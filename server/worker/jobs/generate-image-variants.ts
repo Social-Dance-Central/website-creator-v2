@@ -32,6 +32,21 @@ import {
   avifQualityForWidth,
 } from "../../shared/image-variants.js";
 
+// sharp/libvips memory hygiene for a batch worker (module load = worker start).
+// Without these, RSS balloons during a backfill and never returns to baseline
+// while idle (observed: worker pinned at ~1.3GB for hours after a burst):
+//   - cache(false): the libvips operation cache (default 50 ops / 100MB / 500
+//     files) only helps repeated ops on the SAME input; we process thousands of
+//     DISTINCT images, so it caches nothing reusable and just pins memory.
+//   - concurrency(1): libvips defaults to CPU-core count (48 on this host) THREADS
+//     PER OP; combined with VARIANT_WORKER_CONCURRENCY + the per-image Promise.all
+//     that explodes thread count (→ 8GB spikes) and leaves a malloc arena per
+//     thread. 1 thread/op keeps it bounded — parallelism comes from job concurrency
+//     + UV_THREADPOOL_SIZE. Pair with MALLOC_ARENA_MAX=2 (env) so glibc returns
+//     freed memory to the OS.
+sharp.cache(false);
+sharp.concurrency(1);
+
 /** True for an S3/R2 "object does not exist" error (deleted / re-homed source). */
 function isMissingObjectError(err: unknown): boolean {
   if (typeof err !== "object" || err === null) return false;
