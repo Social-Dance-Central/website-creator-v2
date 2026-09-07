@@ -69,22 +69,31 @@ describe("CdnPicture", () => {
     expect(container.querySelector("img")?.getAttribute("src")).toContain(".v2.nl.webp");
   });
 
-  it("onError swaps the <img> to the Cloudflare transform once and clears srcset", () => {
+  it("onError removes the <source>s and stages variant → CF transform → raw original", () => {
     const { container } = render(
       <CdnPicture url={MEDIA} displayWidth={600} widths={[600]} alt="Photo" />,
     );
-    const img = container.querySelector("img") as HTMLImageElement;
+    const picture = container.querySelector("picture") as HTMLPictureElement;
+    const img = picture.querySelector("img") as HTMLImageElement;
+    expect(picture.querySelectorAll("source").length).toBeGreaterThan(0);
     expect(img.getAttribute("src")).not.toContain("/cdn-cgi/image/");
 
+    // 1st error: the matching <source>s must be removed (else they shadow the
+    // <img> src and the browser keeps rendering the 404'd variant → alt text),
+    // and the src swaps to the Cloudflare runtime transform.
     fireEvent.error(img);
-
-    expect(img.dataset.fellBack).toBe("true");
+    expect(picture.querySelectorAll("source")).toHaveLength(0);
+    expect(img.dataset.variantFallback).toBe("cf");
     expect(img.getAttribute("src")).toContain("/cdn-cgi/image/");
     expect(img.getAttribute("srcset") ?? "").toBe("");
 
-    // A second error is a no-op (no reload loop).
-    const afterFirst = img.getAttribute("src");
+    // 2nd error (CF transform also failed): fall back to the raw original bytes.
     fireEvent.error(img);
-    expect(img.getAttribute("src")).toBe(afterFirst);
+    expect(img.dataset.variantFallback).toBe("original");
+    expect(img.getAttribute("src")).toBe(MEDIA);
+
+    // 3rd error: no further change (no reload loop).
+    fireEvent.error(img);
+    expect(img.getAttribute("src")).toBe(MEDIA);
   });
 });

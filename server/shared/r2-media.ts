@@ -118,11 +118,16 @@ export async function generateMediaUploadUrl(
   const safeName = sanitizeFilename(filename);
   const key = `${path}/${safeName}`;
 
+  // NB: only `ContentType` is bound here. Every header set on a presigned
+  // PutObjectCommand becomes a *signed* header the browser must replay exactly,
+  // and the direct browser PUT (src/lib/media-upload.ts) only sends
+  // `Content-Type`. Binding `CacheControl` too would make R2 reject the upload
+  // with 403 SignatureDoesNotMatch. Cache-Control on stored objects is set by
+  // the server-side puts (putMediaObject / migrateUrlsToR2) and the CDN edge.
   const command = new PutObjectCommand({
     Bucket: R2_MEDIA_BUCKET,
     Key: key,
     ContentType: contentType,
-    CacheControl: "public, max-age=31536000, immutable",
   });
 
   const uploadUrl = await getSignedUrl(s3, command, { expiresIn: 600 });

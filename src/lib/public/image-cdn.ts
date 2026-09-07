@@ -234,18 +234,47 @@ export function cdnHeroUrl(url: string, width: number, quality = 88): string {
 
 /**
  * React `onError` handler factory for `<img>` elements pointing at precomputed
- * variants. On the first error it swaps in the Cloudflare runtime transform of
- * the original URL and clears `srcset`, guarded by a `data-fell-back` flag so it
- * fires exactly once (no reload loop). SSR/hydration-safe: touches no browser
- * globals except the event target's own element, only inside the handler.
+ * variants. Recovers when a variant is missing (async job pending, backfill not
+ * run, or a just-uploaded image whose variants don't exist yet).
+ *
+ * Two-stage fallback, so an image ALWAYS resolves to something that exists:
+ *   1. Cloudflare runtime transform of the original (`cdnFallbackUrl`).
+ *   2. The original URL itself (the raw uploaded bytes), if the transform also
+ *      fails or is disabled.
+ *
+ * Crucially, inside a `<picture>` a matching `<source>` (our AVIF/WebP variant
+ * `srcSet`) takes precedence over the `<img>` `src` — so clearing `img.srcset`
+ * alone is NOT enough; the browser keeps using the failed `<source>` and the
+ * `<img>` renders its `alt` text. We must also remove the sibling `<source>`
+ * elements for the fallback `src` to be honored. SSR/hydration-safe: touches no
+ * browser globals except the event target's own element, only inside the handler.
  */
 export function handleImgVariantError(originalUrl: string) {
   return (event: SyntheticEvent<HTMLImageElement>): void => {
     const img = event.currentTarget;
-    if (img.dataset.fellBack) return;
-    img.dataset.fellBack = "true";
-    const widthGuess = img.naturalWidth || img.width || 900;
+    const stage = img.dataset.variantFallback;
+    if (stage === "original") return; // already at the last resort; stop.
+
+    // Drop any <picture><source> siblings so our <img> src is actually used.
+    const parent = img.parentElement;
+    if (parent && parent.tagName === "PICTURE") {
+      for (const source of Array.from(parent.querySelectorAll("source"))) {
+        source.remove();
+      }
+    }
     img.srcset = "";
-    img.src = cdnFallbackUrl(originalUrl, widthGuess);
+
+    if (!stage) {
+      // First failure: try the Cloudflare runtime transform of the original.
+      const fallback = cdnFallbackUrl(originalUrl, img.naturalWidth || img.width || 900);
+      // If CF is disabled/non-media, cdnFallbackUrl returns the original — skip
+      // straight to the "original" stage so we don't loop on the same URL.
+      img.dataset.variantFallback = fallback === originalUrl ? "original" : "cf";
+      img.src = fallback;
+      return;
+    }
+    // stage === "cf": the transform failed too → use the raw original bytes.
+    img.dataset.variantFallback = "original";
+    img.src = originalUrl;
   };
 }

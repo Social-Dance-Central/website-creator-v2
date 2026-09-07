@@ -6,7 +6,7 @@
   "path": "src/lib/logger.ts",
   "purpose": "Expose a structured console logger that gates debug output to DEV mode and formats all levels as [LEVEL] message {context}.",
   "confidence": "verified",
-  "reviewed_hash": "c3a020635d18",
+  "reviewed_hash": "e7a30c631293",
   "symbols": {
     "formatMessage": {
       "purpose": "Format a log line as `[LEVEL] message {json context}` — the shape log-scraping relies on.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/logger.ts" language="ts" loc="31" blast_radius="high" current_hash="c3a020635d18" review_status="verified">
+<file_context path="src/lib/logger.ts" language="ts" loc="44" blast_radius="high" current_hash="e7a30c631293" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,7 +35,8 @@ Expose a structured console logger that gates debug output to DEV mode and forma
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] formatMessage (line 5) — Format a log line as `[LEVEL] message {json context}` — the shape log-scraping relies on. [verified]
+- [fn] errorReplacer (line 11) — `JSON.stringify` replacer that makes `Error` values legible. [docstring]
+- [fn] formatMessage (line 18) — Format a log line as `[LEVEL] message {json context}` — the shape log-scraping relies on. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

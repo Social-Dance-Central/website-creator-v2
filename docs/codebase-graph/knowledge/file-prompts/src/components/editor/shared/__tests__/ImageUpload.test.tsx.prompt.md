@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/__tests__/ImageUpload.test.tsx" language="tsx" loc="161" blast_radius="low" current_hash="85147d1bea23" review_status="verified" template="light">
+<file_context path="src/components/editor/shared/__tests__/ImageUpload.test.tsx" language="tsx" loc="222" blast_radius="low" current_hash="7f5eca7f9bc4" review_status="stale" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -25,6 +25,7 @@ Tests ImageUpload UI: Upload/URL tabs, URL input submission via button and Enter
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/editor/shared/ImageUpload.tsx
+- src/lib/media-upload.ts
 <!-- AUTO:END covers -->
 </covers>
 

@@ -5,7 +5,9 @@ import {
   cdnFallbackUrl,
   cdnHeroUrl,
   cdnPictureSources,
+  handleImgVariantError,
 } from "@/lib/public/image-cdn";
+import type { SyntheticEvent } from "react";
 
 const MEDIA = "https://media.socialdancecentral.com/pages/abc/DSC05094.jpg";
 const MEDIA_SVG = "https://media.socialdancecentral.com/pages/abc/logo.svg";
@@ -242,5 +244,62 @@ describe("cdnHeroUrl", () => {
   it("returns non-media / empty URLs unchanged", () => {
     expect(cdnHeroUrl(SUPABASE, 2560)).toBe(SUPABASE);
     expect(cdnHeroUrl("", 2560)).toBe("");
+  });
+});
+
+describe("handleImgVariantError (onError fallback inside <picture>)", () => {
+  function makePicture(): { picture: HTMLPictureElement; img: HTMLImageElement } {
+    const picture = document.createElement("picture");
+    const avif = document.createElement("source");
+    avif.type = "image/avif";
+    avif.srcset = `${MEDIA}__w600.v2.avif 600w`;
+    const webp = document.createElement("source");
+    webp.type = "image/webp";
+    webp.srcset = `${MEDIA}__w600.v2.webp 600w`;
+    const img = document.createElement("img");
+    img.setAttribute("srcset", `${MEDIA}__w600.v2.webp 600w`);
+    picture.append(avif, webp, img);
+    return { picture, img };
+  }
+
+  function fire(handler: (e: SyntheticEvent<HTMLImageElement>) => void, img: HTMLImageElement) {
+    handler({ currentTarget: img } as unknown as SyntheticEvent<HTMLImageElement>);
+  }
+
+  it("removes the <source> siblings so the fallback src is honored, then uses the CF transform", () => {
+    const { picture, img } = makePicture();
+    fire(handleImgVariantError(MEDIA), img);
+    // <source> precedence is the whole bug — they must be gone.
+    expect(picture.querySelectorAll("source")).toHaveLength(0);
+    expect(img.getAttribute("srcset")).toBe("");
+    expect(img.src).toBe(cdnFallbackUrl(MEDIA, 900)); // jsdom naturalWidth 0 → 900
+    expect(img.dataset.variantFallback).toBe("cf");
+  });
+
+  it("falls back to the raw original on a second error (CF transform also failed)", () => {
+    const { img } = makePicture();
+    const handler = handleImgVariantError(MEDIA);
+    fire(handler, img); // → CF transform
+    fire(handler, img); // → raw original
+    expect(img.src).toBe(MEDIA);
+    expect(img.dataset.variantFallback).toBe("original");
+  });
+
+  it("stops after the original — no reload loop", () => {
+    const { img } = makePicture();
+    const handler = handleImgVariantError(MEDIA);
+    fire(handler, img);
+    fire(handler, img);
+    img.setAttribute("src", "sentinel");
+    fire(handler, img); // stage 'original' → early return, src untouched
+    expect(img.getAttribute("src")).toBe("sentinel");
+  });
+
+  it("goes straight to the raw original on the first error when CF is disabled", () => {
+    cfOff();
+    const { img } = makePicture();
+    fire(handleImgVariantError(MEDIA), img);
+    expect(img.src).toBe(MEDIA);
+    expect(img.dataset.variantFallback).toBe("original");
   });
 });
