@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorToolbar.tsx",
   "purpose": "Render the top editor header bar with branding, page selector, role badge, undo/redo, save, publish, fullscreen, AI assistant, and logout controls.",
   "confidence": "verified",
-  "reviewed_hash": "a7e157e1e822",
+  "reviewed_hash": "f37efa298bdc",
   "symbols": {
     "EditorToolbar": {
       "purpose": "Top toolbar component; receives all editor action callbacks as props",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorToolbar.tsx" language="tsx" loc="320" blast_radius="medium" current_hash="a7e157e1e822" review_status="verified">
+<file_context path="src/components/editor/EditorToolbar.tsx" language="tsx" loc="307" blast_radius="medium" current_hash="f37efa298bdc" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -43,10 +43,9 @@ Render the top editor header bar with branding, page selector, role badge, undo/
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] handleLogout (line 65) — Sign out via Supabase, reset auth store, redirect to /sign-in [verified]
-- [fn] openAIAssistant (line 75) — Open external AI assistant URL in new tab [verified]
-- [fn] TipButton (line 84) — Icon button with an accessible label + a Tooltip carrying the keyboard shortcut. [docstring]
-- [fn] EditorToolbar (line 104, exported) — Top toolbar component; receives all editor action callbacks as props [verified]
+- [fn] handleLogout (line 64) — Sign out via Supabase, reset auth store, redirect to /sign-in [verified]
+- [fn] TipButton (line 79) — Icon button with an accessible label + a Tooltip carrying the keyboard shortcut. [docstring]
+- [fn] EditorToolbar (line 99, exported) — Top toolbar component; receives all editor action callbacks as props [verified]
 <!-- AUTO:END owns -->
 </owns>
 

@@ -115,7 +115,7 @@ export function PageSelector({
                 }
               />
               <span className="whitespace-nowrap">{page.title || page.slug || "Untitled"}</span>
-              <RoleBadge role={page.userRole} size="sm" className="ml-auto" />
+              <RoleBadge role={page.userRole} className="ml-auto" />
             </DropdownMenuItem>
           ))}
           {pages.length > 0 && canCreatePage && <DropdownMenuSeparator />}

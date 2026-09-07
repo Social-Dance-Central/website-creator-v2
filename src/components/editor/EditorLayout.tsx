@@ -339,6 +339,12 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
     >
       <div
         data-editor
+        // The editor chrome is a tool UI with no i18n — browser auto-translate
+        // (Chrome "Translate this page") mangles it: the brand becomes "Centro de
+        // baile social", Save → "Ahorrar" (save money, not "Guardar"), Owner →
+        // "DUEÑO". Mark the whole shell notranslate so the real English strings
+        // stand. The preview iframe is a separate document and is unaffected.
+        translate="no"
         className={cn(
           "h-screen flex flex-col bg-background overflow-hidden",
           chromeTheme === "dark" && "dark",

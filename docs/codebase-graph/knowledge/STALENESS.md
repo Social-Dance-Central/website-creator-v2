@@ -18,6 +18,7 @@
 
 - src/components/editor/EditorStatusBar.tsx :: formatTime
 - src/components/editor/EditorToolbar.tsx :: formatTime
+- src/components/editor/EditorToolbar.tsx :: openAIAssistant
 - src/components/editor/panels/AnimationEditor.tsx :: CTA_ANIMATION_OPTIONS
 - src/components/editor/panels/ContentPanel.tsx :: ContentPanel
 - src/components/editor/panels/ContentPanel.tsx :: ToggleRow

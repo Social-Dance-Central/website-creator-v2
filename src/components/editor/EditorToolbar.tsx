@@ -32,7 +32,6 @@ import {
   Moon,
   Redo2,
   Save,
-  Sparkles,
   Sun,
   Undo2,
 } from "lucide-react";
@@ -70,10 +69,6 @@ async function handleLogout() {
   }
   useAuthStore.getState().reset();
   window.location.href = "/sign-in";
-}
-
-function openAIAssistant() {
-  window.open("https://aihelper.socialdancecentral.com/", "_blank", "noopener,noreferrer");
 }
 
 /**
@@ -135,8 +130,10 @@ export function EditorToolbar({
       {/* Brand mark — 2px gradient hairline at the toolbar's top edge (§3.4B, 1/4).
           A position marker only; in dark it doubles as the raised-edge cue (§3.4E). */}
       <span aria-hidden className="chrome-mark absolute inset-x-0 top-0 h-0.5" />
-      {/* Left: branding + title + status */}
-      <div className="flex items-center gap-3 min-w-0">
+      {/* Left: branding + title + status. flex-1 + min-w-0 so a long page title
+          truncates to the space left of the actions instead of overflowing into
+          them (the resize/overlap bug). */}
+      <div className="flex flex-1 items-center gap-3 min-w-0">
         <div className="flex items-center gap-2 shrink-0">
           <img
             src="/branding/sdc-symbol.png"
@@ -145,7 +142,9 @@ export function EditorToolbar({
             height={256}
             className="h-5 w-5 shrink-0"
           />
-          <span className="font-heading font-bold tracking-tight text-foreground hidden md:inline">
+          {/* Brand name — never translate it (belt-and-suspenders with the
+              notranslate shell); it is the product name, not UI copy. */}
+          <span translate="no" className="font-heading font-bold tracking-tight text-foreground hidden md:inline">
             Social Dance Central
           </span>
         </div>
@@ -259,18 +258,6 @@ export function EditorToolbar({
         </Button>
 
         <div className="hidden sm:block h-6 w-px bg-border shrink-0" />
-
-        {/* AI Assistant */}
-        <TipButton
-          label="AI Assistant"
-          variant="ghost"
-          size="sm"
-          onClick={openAIAssistant}
-          className="h-8 sm:h-9 px-2"
-        >
-          <Sparkles className="h-4 w-4" />
-          <span className="ml-1 hidden lg:inline">AI</span>
-        </TipButton>
 
         {/* Chrome light/dark toggle (§3.4D) */}
         <TipButton

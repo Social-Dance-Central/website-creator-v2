@@ -271,10 +271,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - AddSectionDialog.tsx — 126 LOC — AddSectionDialog
 - BackupIndicator.tsx — 68 LOC — BackupIndicator
 - BackupRecoveryDialog.tsx — 122 LOC — BackupRecoveryDialog
-- EditorLayout.tsx — 475 LOC — EditorLayout
+- EditorLayout.tsx — 481 LOC — EditorLayout
 - EditorSidebar.tsx — 376 LOC — EditorSidebar
 - EditorStatusBar.tsx — 128 LOC — EditorStatusBar
-- EditorToolbar.tsx — 320 LOC — EditorToolbar
+- EditorToolbar.tsx — 307 LOC — EditorToolbar
 - LivePreview.tsx — 271 LOC — LivePreview
 - pageRole.ts — 30 LOC — getRoleBadge
 - PageSelector.tsx — 153 LOC — PageSelector

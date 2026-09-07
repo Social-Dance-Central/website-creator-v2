@@ -6,7 +6,7 @@
   "path": "src/components/editor/PageSelector.tsx",
   "purpose": "Render a dropdown for switching between pages or creating a new one, with an unsaved-changes guard dialog before navigation.",
   "confidence": "verified",
-  "reviewed_hash": "e0f6c875c4e2",
+  "reviewed_hash": "f6fc3af1cb46",
   "symbols": {
     "PageSelector": {
       "purpose": "Dropdown + confirmation dialog component; gates page-switch and page-create on hasUnsavedChanges",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/PageSelector.tsx" language="tsx" loc="153" blast_radius="medium" current_hash="e0f6c875c4e2" review_status="verified">
+<file_context path="src/components/editor/PageSelector.tsx" language="tsx" loc="153" blast_radius="medium" current_hash="f6fc3af1cb46" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
