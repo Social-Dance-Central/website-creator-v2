@@ -235,7 +235,7 @@ export function EditorSidebar({
             </TabsList>
           </div>
           {/* eslint-disable-next-line no-restricted-syntax -- chrome-only gradient line under the tab strip */}
-          <div aria-hidden className="chrome-mark h-0.5 w-full" />
+          <div aria-hidden className="chrome-mark h-1 w-full" />
         </div>
 
         <ScrollArea className="flex-1 h-0" viewportRef={viewportRef}>
