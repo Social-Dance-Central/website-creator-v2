@@ -314,11 +314,11 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageSelectorInline.tsx — 105 LOC — LanguageSelectorInline
 - LanguageSwitcherAppearance.tsx — 190 LOC — LanguageSwitcherAppearance
 - MediaMigrationSection.tsx — 279 LOC — MediaMigrationSection
-- PagesPanel.tsx — 1077 LOC — PagesPanel
+- PagesPanel.tsx — 1100 LOC — PagesPanel
 - SectionsPanel.tsx — 1349 LOC — SectionsPanel
 - sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
 - sectionVisual.ts — 39 LOC — getSectionCategory, TileStyle, getCategoryTileStyle
-- SEOPanel.tsx — 302 LOC — SEOPanel
+- SEOPanel.tsx — 293 LOC — SEOPanel
 - SettingsPanel.tsx — 55 LOC — SettingsPanel
 - SocialLinksEditor.tsx — 124 LOC — SocialLinksEditor
 - ThemesEditor.tsx — 347 LOC — ThemesEditor
@@ -469,7 +469,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PublicLanguageContext.tsx — 21 LOC — PublicLanguageProvider, usePublicLanguageCode
 - ScrollManager.tsx — 38 LOC — ScrollManager
 - SectionDivider.tsx — 153 LOC — SectionDivider
-- SectionPagePreview.tsx — 561 LOC — SectionPagePreview
+- SectionPagePreview.tsx — 559 LOC — SectionPagePreview
 - SectionWrapper.tsx — 424 LOC — getBackgroundStyle, getCardFillStyle, SectionWrapper
 - SiteBaseUrlContext.tsx — 32 LOC — SiteBaseUrlProvider, useSiteBaseUrl
 - SiteNavigateContext.tsx — 32 LOC — SiteNavigate, SiteNavigateProvider, useSiteNavigate
@@ -798,12 +798,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - section-navigation.ts — 171 LOC — SectionRoute, sectionRoute, sectionHref, goToSection
 - section-spacing.ts — 45 LOC — SpacingToNext, SpacingVariant, bottomPadClass, topPadClass
 - simple-markdown.ts — 52 LOC — parseSimpleMarkdown, parseInlineLabel
-- subpage-head.ts — 77 LOC — SubPageHeadFields, isAdvancedSeoEnabled, subPageHeadFields
+- subpage-head.ts — 110 LOC — SubPageHeadFields, isAdvancedSeoEnabled, resolveSubPageCanonical, subPageHeadFields
 - theme-vars.ts — 57 LOC — buildThemeVars
 - title-heading.ts — 32 LOC — TitleHeadingLevel, getTitleSizeClasses
 - translatable-fields.ts — 43 LOC — TRANSLATABLE_PAGE_FIELD_KEYS, TranslatablePageFieldKey
 - ui-strings.ts — 388 LOC — UiStringKey, t
-- url-utils.ts — 109 LOC — normalizeUrl, isExternalUrl, internalPathSlug, sameSiteRelativeTarget
+- url-utils.ts — 124 LOC — normalizeUrl, isValidCanonicalUrl, isExternalUrl, internalPathSlug, sameSiteRelativeTarget
 
 ### src/lib/public/__tests__/
 
@@ -816,7 +816,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - pricing-layout.test.ts 🧪 — 58 LOC — (no exports)
 - section-navigation.test.ts 🧪 — 168 LOC — (no exports)
 - section-spacing.test.ts 🧪 — 37 LOC — (no exports)
-- subpage-head.test.ts 🧪 — 72 LOC — (no exports)
+- subpage-head.test.ts 🧪 — 128 LOC — (no exports)
 - theme-vars.test.ts 🧪 — 71 LOC — (no exports)
 - title-heading.test.ts 🧪 — 91 LOC — (no exports)
 - ui-strings.test.ts 🧪 — 33 LOC — (no exports)
@@ -845,7 +845,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - Index.tsx — 144 LOC — Index
 - NotFound.tsx — 46 LOC — NotFound
 - PagePreview.tsx — 77 LOC — PagePreview
-- SectionPage.tsx — 576 LOC — SectionPage
+- SectionPage.tsx — 574 LOC — SectionPage
 - SignIn.tsx — 203 LOC — SignIn
 
 ### src/pages/__tests__/
@@ -872,7 +872,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - common.ts — 112 LOC — socialLinkSchema, footerLinkSchema, galleryImageSchema, downloadFileSchema, formFieldSchema, spamProtectionSchema, highlightItemSchema, faqItemSchema, attributeItemSchema, linkItemSchema, +5 more
 - index.ts — 7 LOC — * from ./common, * from ./section-content, * from ./section, * from ./page, * from ./blog, * from ./translation
 - page.ts — 244 LOC — pageSchema, lenientPageSchema
-- section-content.ts — 332 LOC — aboutContentSchema, highlightsContentSchema, infoContentSchema, attributesContentSchema, testimonialsContentSchema, blogContentSchema, countdownContentSchema, galleryContentSchema, imageContentSchema, videoContentSchema, +17 more
+- section-content.ts — 338 LOC — aboutContentSchema, highlightsContentSchema, infoContentSchema, attributesContentSchema, testimonialsContentSchema, blogContentSchema, countdownContentSchema, galleryContentSchema, imageContentSchema, videoContentSchema, +17 more
 - section.ts — 171 LOC — sectionTypeSchema, sectionLayoutSchema, backgroundTypeSchema, cardBackgroundTypeSchema, navigationModeSchema, sectionSchema, unknownSectionSchema, parseSection
 - translation.ts — 25 LOC — translationSchema
 

@@ -298,6 +298,12 @@ export const metadataContentSchema = z.object({
   /** When true, this sub-page emits <meta name="robots" content="noindex"> (only on
    *  its own route) and is dropped from sitemap.xml (campaign/ads landings). */
   noindex: z.boolean().optional(),
+  /** Per-page canonical override. When set (and Advanced SEO is on), this exact
+   *  absolute URL is emitted verbatim as the page's <link rel="canonical"> / og:url,
+   *  bypassing the site-wide `canonical_url` base + slug derivation. Used to keep one
+   *  page canonical to a specific URL (e.g. a cross-domain duplicate). Blank falls back
+   *  to the derived canonical — see resolveSubPageCanonical in lib/public/subpage-head. */
+  canonical_url: z.string().optional(),
 }).passthrough();
 
 export const unknownContentSchema = z.record(z.unknown());

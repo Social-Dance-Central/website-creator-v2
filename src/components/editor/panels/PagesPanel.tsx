@@ -82,6 +82,7 @@ import {
 import { cn } from "@/lib/utils";
 import { isReservedSlug } from "@/lib/slug";
 import { isAdvancedSeoEnabled } from "@/lib/public/subpage-head";
+import { isValidCanonicalUrl } from "@/lib/public/url-utils";
 import {
   isPageNodeSection,
   pageNodeKind,
@@ -638,6 +639,28 @@ function PageDetail({
                       checked={content.noindex === true}
                       onCheckedChange={(v) => { updateContent({ noindex: v }); }}
                     />
+                  </div>
+                  <div>
+                    <FieldLabel>Canonical URL</FieldLabel>
+                    <Input
+                      value={(content.canonical_url as string | undefined) ?? ""}
+                      onChange={(e) => { updateContent({ canonical_url: e.target.value }); }}
+                      placeholder="https://example.com/this-page"
+                      className="h-9"
+                    />
+                    <p className="mt-1 text-[11px] text-muted-foreground">
+                      Overrides the site-wide canonical for this page only. Enter the full
+                      absolute URL (it may point to another domain). Leave blank to use your
+                      site's default.
+                    </p>
+                    {typeof content.canonical_url === "string" &&
+                      content.canonical_url.trim() !== "" &&
+                      !isValidCanonicalUrl(content.canonical_url) && (
+                        <p className="mt-1 flex items-center gap-1 text-[11px] text-destructive">
+                          <AlertCircle className="h-3 w-3 shrink-0" />
+                          Enter a full URL starting with http:// or https://
+                        </p>
+                      )}
                   </div>
                 </div>
               )}

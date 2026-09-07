@@ -17,7 +17,7 @@ import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import { usePublicLanguage } from "@/hooks/public/use-public-language";
 import { useDocumentHead } from "@/hooks/public/use-document-head";
-import { subPageHeadFields, isAdvancedSeoEnabled } from "@/lib/public/subpage-head";
+import { subPageHeadFields, isAdvancedSeoEnabled, resolveSubPageCanonical } from "@/lib/public/subpage-head";
 import { buildLanguageSwitcherSlots } from "./navigation/language-switcher-slots";
 import { SectionWrapper } from "./SectionWrapper";
 import { SectionRenderer } from "./sections/SectionRenderer";
@@ -222,9 +222,7 @@ export function SectionPagePreview({
     ogDescription: headFields.ogDescription,
     ogImage: page?.seo_image,
     ogImageAlt: page?.og_image_alt,
-    canonicalUrl: page?.canonical_url
-      ? `${(page.canonical_url ?? "").replace(/\/+$/, "")}/${slug}`
-      : undefined,
+    canonicalUrl: resolveSubPageCanonical(page ?? undefined, mainSectionContent, slug),
     robotsIndex: subPageNoindex ? false : page?.robots_index,
     robotsFollow: page?.robots_follow,
     twitterCardType: page?.twitter_card_type,

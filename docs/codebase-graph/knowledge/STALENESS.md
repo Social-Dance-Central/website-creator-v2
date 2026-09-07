@@ -20,6 +20,7 @@
 
 - src/components/editor/EditorToolbar.tsx :: formatTime
 - src/components/editor/panels/AnimationEditor.tsx :: CTA_ANIMATION_OPTIONS
+- src/components/editor/panels/SEOPanel.tsx :: isValidCanonicalUrl
 - src/components/editor/panels/SectionsPanel.tsx :: SortableSectionCard
 - src/components/editor/section-editors/HeroSectionEditor.tsx :: CtaTargetInput
 - src/hooks/editor/use-backup-recovery.ts :: BACKUP_BUFFER_MS

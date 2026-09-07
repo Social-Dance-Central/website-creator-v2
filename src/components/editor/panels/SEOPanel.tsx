@@ -27,21 +27,12 @@ import { panelDivisionClass } from "../shared/PanelSection";
 import { Globe, Search, Share2, Bot, TrendingUp, ChevronDown, AlertTriangle } from "lucide-react";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { SEOScorePanel } from "./seo/SEOScorePanel";
+import { isValidCanonicalUrl } from "@/lib/public/url-utils";
 import type { Page, Translation } from "@/types";
 
 interface SEOPanelProps {
   page: Page;
   updatePage: (updates: Partial<Page>) => void;
-}
-
-function isValidCanonicalUrl(url?: string): boolean {
-  if (!url || !url.trim()) return false;
-  try {
-    const parsed = new URL(url);
-    return parsed.protocol === "http:" || parsed.protocol === "https:";
-  } catch {
-    return false;
-  }
 }
 
 export function SEOPanel({ page, updatePage }: SEOPanelProps) {

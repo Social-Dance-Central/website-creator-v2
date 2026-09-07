@@ -6,7 +6,7 @@
   "path": "src/lib/public/url-utils.ts",
   "purpose": "Normalize URLs to safe, protocol-complete strings and classify them as external, internal, or anchor for CTA link rendering.",
   "confidence": "verified",
-  "reviewed_hash": "2b41c33722bd",
+  "reviewed_hash": "e4bc7391c726",
   "symbols": {
     "internalPathSlug": {
       "purpose": "Extract slug (without leading slash) from internal paths; return null for external/anchor/mailto/tel.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/url-utils.ts" language="ts" loc="109" blast_radius="medium" current_hash="2b41c33722bd" review_status="verified">
+<file_context path="src/lib/public/url-utils.ts" language="ts" loc="124" blast_radius="high" current_hash="e4bc7391c726" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -41,9 +41,10 @@ Used by cta-link.ts (resolveCtaLink, buildCtaAnchorProps), PublicLanding, and At
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] normalizeUrl (line 9, exported) — Add https:// if no protocol present; block javascript:/data:/vbscript: schemes by returning '#'. [verified]
-- [fn] isExternalUrl (line 59, exported) — Return true if normalizeUrl resolves to http:// or https://. [verified]
-- [fn] internalPathSlug (line 70, exported) — Extract slug (without leading slash) from internal paths; return null for external/anchor/mailto/tel. [verified]
-- [fn] sameSiteRelativeTarget (line 89, exported) — If `target` is an absolute URL whose origin equals `siteBaseUrl`'s origin, return its path + hash as a same-site relative destination (`{ path, hash }`, e.g. [docstring]
+- [fn] isValidCanonicalUrl (line 61, exported) — Whether `url` is a valid absolute canonical URL: parseable and http/https. [docstring]
+- [fn] isExternalUrl (line 74, exported) — Return true if normalizeUrl resolves to http:// or https://. [verified]
+- [fn] internalPathSlug (line 85, exported) — Extract slug (without leading slash) from internal paths; return null for external/anchor/mailto/tel. [verified]
+- [fn] sameSiteRelativeTarget (line 104, exported) — If `target` is an absolute URL whose origin equals `siteBaseUrl`'s origin, return its path + hash as a same-site relative destination (`{ path, hash }`, e.g. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -56,9 +57,13 @@ Used by cta-link.ts (resolveCtaLink, buildCtaAnchorProps), PublicLanding, and At
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
+- <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/sections/AttributesSection.tsx::AttributesSection (calls, medium)
 - <- src/lib/public/cta-link.ts::resolveCtaLink (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
+- <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
 - <- src/components/public/PublicLanding.tsx (imports, medium)
 - <- src/components/public/sections/AttributesSection.tsx (imports, medium)
 - <- src/lib/public/cta-link.ts (imports, medium)
