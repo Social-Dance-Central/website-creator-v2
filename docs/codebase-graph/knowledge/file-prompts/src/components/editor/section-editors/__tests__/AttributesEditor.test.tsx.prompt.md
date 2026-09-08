@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/__tests__/AttributesEditor.test.tsx",
   "purpose": "Test AttributesEditor add/remove/dedup attribute badges, URL-scheme normalisation, alignment toggle, and legacy string-array data normalisation.",
   "confidence": "verified",
-  "reviewed_hash": "035d0cb75633",
+  "reviewed_hash": "2ebcbe618a9b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/AttributesEditor.test.tsx" language="tsx" loc="148" blast_radius="low" current_hash="035d0cb75633" review_status="verified" template="light">
+<file_context path="src/components/editor/section-editors/__tests__/AttributesEditor.test.tsx" language="tsx" loc="144" blast_radius="low" current_hash="2ebcbe618a9b" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

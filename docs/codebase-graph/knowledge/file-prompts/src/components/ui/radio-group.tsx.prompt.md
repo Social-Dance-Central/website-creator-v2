@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/radio-group.tsx" language="tsx" loc="37" blast_radius="high" current_hash="e016e7ddc294" review_status="verified">
+<file_context path="src/components/ui/radio-group.tsx" language="tsx" loc="37" blast_radius="medium" current_hash="e016e7ddc294" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -50,21 +50,10 @@ Compose @base-ui/react/radio and radio-group primitives into styled RadioGroup a
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/section-editors/ButtonEditor.tsx::ButtonEditor (calls, medium)
 - <- src/components/editor/section-editors/CountdownEditor.tsx::CountdownEditor (calls, medium)
-- <- src/components/editor/section-editors/HtmlBlockEditor.tsx::HtmlBlockEditor (calls, medium)
-- <- src/components/editor/section-editors/ScriptEditor.tsx::ScriptEditor (calls, medium)
-- <- src/components/editor/section-editors/ShortcodeEditor.tsx::ShortcodeEditor (calls, medium)
-- <- src/components/editor/section-editors/TicketTailorEditor.tsx::TicketTailorEditor (calls, medium)
-- <- src/components/editor/shared/ButtonConfigEditor.tsx::ButtonConfigEditor (calls, medium)
 - <- src/components/editor/shared/ButtonConfigEditor.tsx::ButtonStyleField (calls, medium)
 - <- src/components/editor/shared/DividerSelector.tsx::DividerSelector (calls, medium)
-- <- src/components/editor/section-editors/ButtonEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/CountdownEditor.tsx (imports, medium)
-- <- src/components/editor/section-editors/HtmlBlockEditor.tsx (imports, medium)
-- <- src/components/editor/section-editors/ScriptEditor.tsx (imports, medium)
-- <- src/components/editor/section-editors/ShortcodeEditor.tsx (imports, medium)
-- <- src/components/editor/section-editors/TicketTailorEditor.tsx (imports, medium)
 - <- src/components/editor/shared/ButtonConfigEditor.tsx (imports, medium)
 - <- src/components/editor/shared/DividerSelector.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

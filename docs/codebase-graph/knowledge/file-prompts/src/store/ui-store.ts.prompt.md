@@ -49,10 +49,11 @@ Define the global Zustand UI store (useUIStore) that persists editor sidebar wid
 - <- src/components/editor/EditorToolbar.tsx::EditorToolbar (calls, medium)
 - <- src/components/editor/LivePreview.tsx::LivePreview (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
-- <- src/components/editor/panels/PagesPanel.tsx::PageRow (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx::SortablePageRow (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
+- <- src/pages/DevEditorPreview.tsx::DevEditorPreview (calls, medium)
 - <- src/hooks/editor/use-keyboard-shortcuts.ts (imports, medium)
 - <- src/store/index.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -67,6 +68,7 @@ Define the global Zustand UI store (useUIStore) that persists editor sidebar wid
 - shares_data_with <- src/components/editor/LivePreview.tsx (medium)
 - shares_data_with <- src/components/editor/panels/PagesPanel.tsx (medium)
 - shares_data_with <- src/components/editor/panels/SectionsPanel.tsx (medium)
+- shares_data_with <- src/pages/DevEditorPreview.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

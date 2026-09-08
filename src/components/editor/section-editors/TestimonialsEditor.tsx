@@ -1,10 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { Plus, Trash2, Star } from "lucide-react";
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
 
 interface Testimonial {
   quote: string;
@@ -45,41 +45,37 @@ export default function TestimonialsEditor({ sectionId, content, onContentChange
         <Card key={index} className="p-4 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium">Testimonial {index + 1}</span>
-            <Button variant="ghost" size="icon" onClick={() => { removeTestimonial(index); }} className="text-destructive h-8 w-8">
+            <Button variant="ghost" size="icon" onClick={() => { removeTestimonial(index); }} className="text-chrome-danger hover:bg-chrome-danger-bg h-8 w-8">
               <Trash2 className="h-4 w-4" />
             </Button>
           </div>
 
-          <div className="space-y-2">
-            <Label>Quote</Label>
+          <FieldRow label="Quote">
             <RichTextEditor
               content={testimonial.quote}
               onChange={(v) => { updateTestimonial(index, "quote", v); }}
               minHeight="100px"
             />
-          </div>
+          </FieldRow>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-2">
-              <Label>Author Name</Label>
+            <FieldRow label="Author Name">
               <Input
                 value={testimonial.authorName}
                 onChange={(e) => { updateTestimonial(index, "authorName", e.target.value); }}
                 placeholder="John Doe"
               />
-            </div>
-            <div className="space-y-2">
-              <Label>Title/Role</Label>
+            </FieldRow>
+            <FieldRow label="Title/Role">
               <Input
                 value={testimonial.authorTitle ?? ""}
                 onChange={(e) => { updateTestimonial(index, "authorTitle", e.target.value); }}
                 placeholder="Dance Instructor"
               />
-            </div>
+            </FieldRow>
           </div>
 
-          <div className="space-y-2">
-            <Label>Rating (optional)</Label>
+          <FieldRow label="Rating (optional)" help="Click a star to set rating, click again to remove">
             <div className="flex gap-1">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
@@ -88,12 +84,11 @@ export default function TestimonialsEditor({ sectionId, content, onContentChange
                   onClick={() => { updateTestimonial(index, "rating", testimonial.rating === star ? undefined : star); }}
                   className="p-1 hover:scale-110 transition-transform"
                 >
-                  <Star className={`h-5 w-5 ${testimonial.rating !== undefined && star <= testimonial.rating ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground"}`} />
+                  <Star className={`h-5 w-5 ${testimonial.rating !== undefined && star <= testimonial.rating ? "fill-yellow-400 text-yellow-400" : "text-chrome-ink-3"}`} />
                 </button>
               ))}
             </div>
-            <p className="text-xs text-muted-foreground">Click a star to set rating, click again to remove</p>
-          </div>
+          </FieldRow>
 
           <ImageUpload
             label="Author Photo (optional)"
@@ -104,7 +99,7 @@ export default function TestimonialsEditor({ sectionId, content, onContentChange
         </Card>
       ))}
 
-      <Button variant="outline" onClick={addTestimonial} className="w-full">
+      <Button variant="secondary" size="sm" onClick={addTestimonial}>
         <Plus className="h-4 w-4 mr-2" />Add Testimonial
       </Button>
     </div>

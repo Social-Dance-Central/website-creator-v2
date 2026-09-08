@@ -18,6 +18,13 @@ import type { Page, Section } from "@/types";
 beforeEach(() => {
   useUIStore.getState().setActiveSectionId(null);
   useUIStore.getState().setPreviewSlug(null);
+  // PanelList persists its open group to localStorage under `editor:panel:*`; clear
+  // it so a group left open by one test can't affect the next.
+  try {
+    localStorage.clear();
+  } catch {
+    /* localStorage unavailable in this env */
+  }
 });
 
 // ── Mocks ──────────────────────────────────────────────────────────────────
@@ -124,16 +131,19 @@ describe("SectionsPanel — list view", () => {
     expect(screen.getByText("About · Card")).toBeInTheDocument();
   });
 
-  it("shows the Import/Export JSON footer", () => {
+  it("exposes Import/Export JSON in the header actions menu", async () => {
+    const user = userEvent.setup();
     renderPanel(makePage([makeSection()]));
-    expect(screen.getByRole("button", { name: "Import JSON" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /More section actions/i }));
+    expect(await screen.findByRole("button", { name: "Import JSON" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Export JSON" })).toBeInTheDocument();
   });
 
-  it("toggles a section's visibility from its row switch", async () => {
+  it("toggles a section's visibility from its row actions menu", async () => {
     const user = userEvent.setup();
     const { store } = renderPanel(makePage([makeSection({ id: "a", show: true })]));
-    await user.click(screen.getByRole("switch", { name: /Hide section/i }));
+    await user.click(screen.getByRole("button", { name: "Actions" }));
+    await user.click(await screen.findByRole("button", { name: "Hide" }));
     await waitFor(() => {
       expect(store.getState().page?.sections?.[0]?.show).toBe(false);
     });
@@ -175,12 +185,14 @@ describe("SectionsPanel — detail view", () => {
     });
   });
 
-  it("toggles show_title with the eye button in the Title & subtitle accordion", async () => {
+  it("toggles show_title with the eye button in the Title style popover", async () => {
     const user = userEvent.setup();
     const { store } = renderPanel(makePage([makeSection({ id: "a", label: "About" })]));
     await user.click(screen.getByText("About"));
     await user.click(screen.getByRole("button", { name: /Title & subtitle/i }));
-    await user.click(screen.getByRole("button", { name: /Hide title/i }));
+    // Colour / heading / alignment / show-title now live inside the Title style popover.
+    await user.click(screen.getByRole("button", { name: /Title style/i }));
+    await user.click(await screen.findByRole("button", { name: /Hide title/i }));
     await waitFor(() => {
       expect(store.getState().page?.sections?.[0]?.show_title).toBe(false);
     });
@@ -190,6 +202,8 @@ describe("SectionsPanel — detail view", () => {
     const user = userEvent.setup();
     const { store } = renderPanel(makePage([makeSection({ id: "a", type: "about", layout: "card" })]));
     await user.click(screen.getByText("About Us"));
+    // Type & layout is collapsed by default (Content opens first); open it.
+    await user.click(screen.getByRole("button", { name: /Type & layout/i }));
     await user.click(screen.getByRole("button", { name: "2 Cards" }));
     await waitFor(() => {
       expect(store.getState().page?.sections?.[0]?.layout).toBe("card-half");

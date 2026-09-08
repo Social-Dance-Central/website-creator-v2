@@ -24,7 +24,7 @@ describe("DetailsEditor", () => {
   describe("initial render", () => {
     it("renders the Dance Styles section", () => {
       setup();
-      expect(screen.getByText("Dance Styles")).toBeInTheDocument();
+      expect(screen.getByText("Dance styles")).toBeInTheDocument();
     });
 
     it("renders the Instructors section", () => {
@@ -46,7 +46,7 @@ describe("DetailsEditor", () => {
 
     it("renders the Custom Details section", () => {
       setup();
-      expect(screen.getByText("Custom Details")).toBeInTheDocument();
+      expect(screen.getByText("Custom details")).toBeInTheDocument();
     });
 
     it("pre-fills dance styles from content", () => {
@@ -88,7 +88,7 @@ describe("DetailsEditor", () => {
       const user = userEvent.setup();
       const { onContentChange } = setup({ danceStyles: ["Salsa"] });
       const trashBtns = screen.getAllByRole("button").filter((b) =>
-        b.classList.contains("text-destructive"),
+        b.classList.contains("text-chrome-danger"),
       );
       await user.click(trashBtns[0]!);
       expect(onContentChange).toHaveBeenCalledWith(
@@ -162,7 +162,7 @@ describe("DetailsEditor", () => {
         customDetails: [{ title: "Parking", description: "Free on site" }],
       });
       const trashBtns = screen.getAllByRole("button").filter((b) =>
-        b.classList.contains("text-destructive"),
+        b.classList.contains("text-chrome-danger"),
       );
       // Last destructive button belongs to the custom detail row
       await user.click(trashBtns[trashBtns.length - 1]!);

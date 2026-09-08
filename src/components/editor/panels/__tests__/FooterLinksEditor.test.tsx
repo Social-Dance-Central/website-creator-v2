@@ -74,9 +74,9 @@ describe("FooterLinksEditor", () => {
       footer_links: [{ label: "Privacy Policy", type: "url", target: "https://example.com/privacy" }],
     } as Partial<Page>);
 
-    it("renders the link label by its index number", () => {
+    it("renders a labelled row for each footer link", () => {
       renderEditor(pageWithLink);
-      expect(screen.getByText("Link 1")).toBeInTheDocument();
+      expect(screen.getByLabelText("Footer link 1 label")).toBeInTheDocument();
     });
 
     it("renders the label input with its current value", () => {
@@ -139,9 +139,9 @@ describe("FooterLinksEditor", () => {
         ],
       } as Partial<Page>);
       const { updatePage } = renderEditor(page);
-      // Destructive ghost trash buttons (className includes "text-destructive")
+      // Destructive ghost trash buttons (className includes "text-chrome-danger")
       const allBtns = screen.getAllByRole("button");
-      const trashBtns = allBtns.filter((b) => b.className.includes("text-destructive"));
+      const trashBtns = allBtns.filter((b) => b.className.includes("text-chrome-danger"));
       await user.click(trashBtns[0]!);
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -156,12 +156,13 @@ describe("FooterLinksEditor", () => {
   });
 
   describe("internal link type", () => {
-    it("shows 'Page' label (not 'URL') when link type is internal", () => {
+    it("shows the page selector (not a URL input) when link type is internal", () => {
       const page = makePage({
         footer_links: [{ label: "About", type: "internal", target: "" }],
       } as Partial<Page>);
       renderEditor(page);
-      expect(screen.getByText("Page")).toBeInTheDocument();
+      expect(screen.getByLabelText("Footer link 1 page")).toBeInTheDocument();
+      expect(screen.queryByLabelText("Footer link 1 URL")).not.toBeInTheDocument();
     });
 
     it("shows warning when type is internal and no page sections exist", () => {

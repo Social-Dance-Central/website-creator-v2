@@ -4,7 +4,6 @@
  */
 
 import { Type } from "lucide-react";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -12,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -47,24 +47,29 @@ const BODY_FONTS = [
 interface TypographyEditorProps {
   page: Page;
   storeApi: EditorStoreApi;
+  /** Hide the internal "Typography Settings" heading (used when embedded in a
+   * PanelGroup, which supplies its own title). Default false keeps standalone use. */
+  hideHeading?: boolean;
 }
 
-export function TypographyEditor({ page, storeApi }: TypographyEditorProps) {
+export function TypographyEditor({ page, storeApi, hideHeading = false }: TypographyEditorProps) {
   const headingFont = page.font_heading ?? "Outfit";
   const bodyFont = page.font_body ?? "Inter";
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <Type className="h-5 w-5 text-muted-foreground" />
-        <h3 className="text-base font-semibold">Typography Settings</h3>
-      </div>
+      {!hideHeading && (
+        <div className="flex items-center gap-2">
+          <Type className="h-5 w-5 text-chrome-ink-3" />
+          <h3 className="text-base font-semibold">Typography Settings</h3>
+        </div>
+      )}
 
-      <div className="space-y-2">
-        <Label htmlFor="font_heading" className="flex items-center gap-1.5">
-          <Type className="h-3.5 w-3.5" />
-          Heading Font
-        </Label>
+      <FieldRow
+        label="Heading Font"
+        htmlFor="font_heading"
+        help="Used for titles, section headers, and important text"
+      >
         <Select
           value={headingFont}
           onValueChange={(v) => { storeApi.getState().updatePage({ font_heading: v ?? undefined }); }}
@@ -76,19 +81,18 @@ export function TypographyEditor({ page, storeApi }: TypographyEditorProps) {
             {HEADING_FONTS.map((f) => (
               <SelectItem key={f.value} value={f.value}>
                 <span style={{ fontFamily: f.value }}>{f.label}</span>
-                <span className="text-muted-foreground ml-2 text-xs">— {f.style}</span>
+                <span className="text-chrome-ink-3 ml-2 text-xs">— {f.style}</span>
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
-        <p className="text-xs text-muted-foreground">Used for titles, section headers, and important text</p>
-      </div>
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label htmlFor="font_body" className="flex items-center gap-1.5">
-          <Type className="h-3.5 w-3.5" />
-          Body Font
-        </Label>
+      <FieldRow
+        label="Body Font"
+        htmlFor="font_body"
+        help="Used for paragraphs, descriptions, and general text"
+      >
         <Select
           value={bodyFont}
           onValueChange={(v) => { storeApi.getState().updatePage({ font_body: v ?? undefined }); }}
@@ -100,35 +104,34 @@ export function TypographyEditor({ page, storeApi }: TypographyEditorProps) {
             {BODY_FONTS.map((f) => (
               <SelectItem key={f.value} value={f.value}>
                 <span style={{ fontFamily: f.value }}>{f.label}</span>
-                <span className="text-muted-foreground ml-2 text-xs">— {f.style}</span>
+                <span className="text-chrome-ink-3 ml-2 text-xs">— {f.style}</span>
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
-        <p className="text-xs text-muted-foreground">Used for paragraphs, descriptions, and general text</p>
-      </div>
+      </FieldRow>
 
-      <div className="p-3 rounded-lg border bg-muted/30 space-y-2">
+      <div className="p-3 rounded-chrome-lg border border-chrome-line bg-chrome-surface-2 space-y-2">
         <p className="text-xs font-medium">Typography Preview</p>
         <h2 className="text-2xl font-bold" style={{ fontFamily: headingFont }}>Heading Example</h2>
         <h3 className="text-lg font-semibold" style={{ fontFamily: headingFont }}>Section Header</h3>
         <p className="text-sm" style={{ fontFamily: bodyFont }}>
           Body text in {bodyFont}. Good typography creates hierarchy and improves readability.
         </p>
-        <p className="text-xs text-muted-foreground" style={{ fontFamily: bodyFont }}>
+        <p className="text-xs text-chrome-ink-3" style={{ fontFamily: bodyFont }}>
           Secondary text — captions, helper text, and supporting copy.
         </p>
       </div>
 
       {/* Popular Pairings */}
-      <div className="p-3 bg-muted/50 rounded-lg">
+      <div className="p-3 bg-chrome-surface-2 rounded-chrome-lg">
         <p className="text-xs font-medium mb-2">Popular Pairings</p>
         <ul className="space-y-1">
           {POPULAR_PAIRINGS.map((pair) => (
             <li key={`${pair.heading}+${pair.body}`}>
               <button
                 type="button"
-                className="w-full text-left text-xs text-muted-foreground hover:text-foreground transition-colors py-0.5"
+                className="w-full text-left text-xs text-chrome-ink-3 hover:text-chrome-ink transition-colors py-0.5"
                 onClick={() => {
                   storeApi.getState().updatePage({ font_heading: pair.heading, font_body: pair.body });
                 }}

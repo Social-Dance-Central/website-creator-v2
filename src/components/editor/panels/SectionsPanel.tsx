@@ -1,13 +1,13 @@
 /**
  * @file SectionsPanel.tsx
  * @description Sections tab — a master → detail editor. The LIST view shows compact
- * rows grouped by page (Main page / each sub-page / hidden pages) with a category
- * tile, meta line, visibility switch and a kebab menu. Selecting a row opens the
- * DETAIL view: title, status row, and collapsible groups (Type & layout, Title &
- * subtitle, Content, Navigation, Background). Redesign of the former flat card list.
+ * <ObjectRow>s grouped by page (Main page / each sub-page / hidden pages) with a type
+ * tile, meta line, and a kebab menu. Selecting a row opens the DETAIL view: identity
+ * header, status strip, and the shared <PanelList>/<PanelGroup> disclosure groups
+ * (Content, Type & layout, Title & subtitle, Navigation, Card background, Background).
  */
 
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef, type CSSProperties } from "react";
 import { toast } from "sonner";
 import { exportSectionsToJson, parseSectionsFromJson } from "@/lib/section-transfer";
 import {
@@ -53,11 +53,8 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import {
-  GripVertical,
   Plus,
   Trash2,
-  ChevronRight,
-  ChevronDown,
   Copy,
   AlignLeft,
   AlignCenter,
@@ -71,7 +68,11 @@ import {
   EyeOff,
   ChevronsDownUp,
   ChevronsUpDown,
-  CornerDownRight,
+  ChevronDown,
+  ChevronRight,
+  SlidersHorizontal,
+  Upload,
+  Download,
   Square,
   Columns2,
   Columns3,
@@ -88,12 +89,12 @@ import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { hslToHex } from "@/lib/colors";
 import { AddSectionDialog } from "@/components/editor/AddSectionDialog";
 import { getSectionTypeIcon, getSectionTypeLabel } from "@/components/editor/panels/sectionTypeIcon";
-import { getSectionCategory, getCategoryTileStyle } from "@/components/editor/panels/sectionVisual";
 import { SECTION_TYPES_BY_CATEGORY } from "@/constants/section-types";
 import {
   getAllowedLayouts,
   isCardGridLayout,
   getLineSectionIds,
+  LAYOUT_LABELS,
 } from "@/lib/section-layout-matrix";
 import {
   isPageNodeSection,
@@ -108,6 +109,20 @@ import { useUIStore } from "@/store";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { getLanguageByCode } from "@/lib/public/languages";
 import { LanguageFlag } from "@/lib/public/LanguageFlag";
+import {
+  PanelGroup,
+  PanelFieldLabel,
+} from "@/components/editor/shared/PanelGroup";
+import { PanelList } from "@/components/editor/shared/PanelList";
+import { EditorLanguageChip } from "@/components/editor/shared/EditorLanguageChip";
+import { ChromeSearchField } from "@/components/editor/shared/ChromeSearchField";
+import { ObjectRow, ObjectRowMenuItem, type ObjectRowRelationship } from "@/components/editor/shared/ObjectRow";
+import {
+  sectionTypeSummary,
+  sectionContentSummary,
+  titleStyleSummary,
+  cardBackgroundSummary,
+} from "@/lib/editor/panel-summaries";
 import type { Page, Section, SectionType } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -120,13 +135,6 @@ const LAYOUT_DEFS: { value: Section["layout"]; label: string; icon: typeof Squar
   { value: "card-quarter", label: "4 Cards", icon: Columns4, bars: [6, 6, 6, 6] },
   { value: "full-width", label: "Full", icon: LayoutGrid, bars: [30] },
 ];
-const LAYOUT_LABELS: Record<string, string> = {
-  card: "Card",
-  "card-half": "2 Cards",
-  "card-third": "3 Cards",
-  "card-quarter": "4 Cards",
-  "full-width": "Full width",
-};
 
 // "Spacing to next section" options for the visual picker (mirrors LAYOUT_DEFS).
 // `gap` drives the mini glyph: two stacked bars whose vertical gap grows with the
@@ -142,161 +150,89 @@ interface SectionsPanelProps {
   pageId: string;
 }
 
-// ── Category tile ───────────────────────────────────────────────────────────
-// Small rounded square, tinted by the section's category, holding its type icon.
-
-function SectionTile({ type, size = 26 }: { type: string; size?: number }) {
-  const Icon = getSectionTypeIcon(type);
-  const style = getCategoryTileStyle(getSectionCategory(type));
-  return (
-    <div
-      className="flex items-center justify-center rounded-[7px] shrink-0"
-      style={{ width: size, height: size, background: style.bg, color: style.fg }}
-    >
-      <Icon style={{ width: size * 0.55, height: size * 0.55 }} />
-    </div>
-  );
-}
-
 // ── List row ────────────────────────────────────────────────────────────────
+// Hosts the per-row `useSortable` hook and renders the shared <ObjectRow>.
 
-interface SectionRowProps {
+function SortableSectionRow({
+  section,
+  storeApi,
+  relationship,
+  onSelect,
+}: {
   section: Section;
   storeApi: EditorStoreApi;
-  isChild: boolean;
+  relationship?: ObjectRowRelationship;
   onSelect: (id: string) => void;
-}
-
-function SectionRow({ section, storeApi, isChild, onSelect }: SectionRowProps) {
-  const [menuOpen, setMenuOpen] = useState(false);
+}) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: section.id,
   });
-  const style = {
+  const style: CSSProperties = {
     transform: CSS.Transform.toString(transform),
     transition,
     opacity: isDragging ? 0.5 : 1,
   };
 
+  const typeLabel = getSectionTypeLabel(section.type);
   const isHiddenOnPage =
     section.navigation_mode === "hidden" &&
     section.hidden_location === "page" &&
     !!section.page_slug;
-  const typeLabel = getSectionTypeLabel(section.type);
-  const meta = `${typeLabel} · ${LAYOUT_LABELS[section.layout] ?? "Card"}${
+  const layoutLabel = LAYOUT_LABELS[section.layout] ?? "Card";
+  const meta = `${typeLabel} · ${layoutLabel}${
     isHiddenOnPage ? ` · /${section.page_slug ?? ""}` : ""
   }`;
 
-  const act = (fn: () => void) => {
-    setMenuOpen(false);
-    fn();
-  };
-
   return (
-    <div
+    <ObjectRow
       ref={setNodeRef}
+      icon={getSectionTypeIcon(section.type)}
+      title={section.label || typeLabel}
+      meta={meta}
+      off={!section.show}
+      relationship={relationship}
       style={style}
-      data-section-id={section.id}
-      onClick={() => { onSelect(section.id); }}
-      className={cn(
-        "group flex items-center gap-2 rounded-lg border px-1.5 py-1.5 cursor-pointer transition-colors",
-        "border-transparent hover:bg-chrome-surface-3",
-        !section.show && "opacity-60",
-        isDragging && "bg-chrome-surface-3",
-      )}
-    >
-      <span
-        {...attributes}
-        {...listeners}
-        onClick={(e) => { e.stopPropagation(); }}
-        className="shrink-0 cursor-grab touch-none text-chrome-ink-3 opacity-0 transition-opacity group-hover:opacity-100 hover:text-chrome-ink-2 active:cursor-grabbing"
-        aria-label="Drag to reorder"
-      >
-        <GripVertical className="h-4 w-4" />
-      </span>
-      {isChild && <CornerDownRight className="h-3.5 w-3.5 shrink-0 text-chrome-accent/70" />}
-      <SectionTile type={section.type} />
-      <div className="flex-1 min-w-0">
-        <div className={cn("text-[13px] font-semibold truncate", !section.show && "text-muted-foreground")}>
-          {section.label || typeLabel}
-        </div>
-        <div className="text-[10.5px] text-muted-foreground truncate">{meta}</div>
-      </div>
-      {isHiddenOnPage && (
-        <span className="shrink-0 rounded-full border border-amber-300 bg-amber-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-700">
-          Hidden URL
-        </span>
-      )}
-      {!section.show && (
-        <span className="shrink-0 rounded-md bg-chrome-surface-3 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-chrome-ink-2">
-          Off
-        </span>
-      )}
-      <Switch
-        checked={section.show}
-        onClick={(e) => { e.stopPropagation(); }}
-        onCheckedChange={() => { storeApi.getState().toggleSectionVisibility(section.id); }}
-        aria-label={section.show ? "Hide section" : "Show section"}
-        className="scale-90 shrink-0"
-      />
-      <Popover open={menuOpen} onOpenChange={setMenuOpen}>
-        <PopoverTrigger
-          render={
-            <button
-              onClick={(e) => { e.stopPropagation(); }}
-              className="shrink-0 flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
-              aria-label="Section actions"
-            >
-              <MoreHorizontal className="h-4 w-4" />
-            </button>
-          }
-        />
-        <PopoverContent align="end" className="w-44 p-1" onClick={(e) => { e.stopPropagation(); }}>
-          <MenuItem icon={Copy} onClick={() => { act(() => { storeApi.getState().duplicateSection(section.id); }); }}>
+      dragHandleProps={{ ...attributes, ...listeners }}
+      onSelect={() => { onSelect(section.id); }}
+      onMoveUp={() => { moveByOne(storeApi, section.id, -1); }}
+      onMoveDown={() => { moveByOne(storeApi, section.id, 1); }}
+      menu={
+        <>
+          <ObjectRowMenuItem
+            icon={section.show ? EyeOff : Eye}
+            onClick={() => { storeApi.getState().toggleSectionVisibility(section.id); }}
+          >
+            {section.show ? "Hide" : "Show"}
+          </ObjectRowMenuItem>
+          <ObjectRowMenuItem
+            icon={Copy}
+            onClick={() => { storeApi.getState().duplicateSection(section.id); }}
+          >
             Duplicate
-          </MenuItem>
-          <MenuItem icon={ArrowUpToLine} onClick={() => { act(() => { moveTo(storeApi, section.id, "top"); }); }}>
+          </ObjectRowMenuItem>
+          <ObjectRowMenuItem
+            icon={ArrowUpToLine}
+            onClick={() => { moveTo(storeApi, section.id, "top"); }}
+          >
             Move to top
-          </MenuItem>
-          <MenuItem icon={ArrowDownToLine} onClick={() => { act(() => { moveTo(storeApi, section.id, "bottom"); }); }}>
+          </ObjectRowMenuItem>
+          <ObjectRowMenuItem
+            icon={ArrowDownToLine}
+            onClick={() => { moveTo(storeApi, section.id, "bottom"); }}
+          >
             Move to bottom
-          </MenuItem>
-          <div className="my-1 h-px bg-border" />
-          <MenuItem
+          </ObjectRowMenuItem>
+          <div className="my-1 h-px bg-chrome-line" />
+          <ObjectRowMenuItem
             icon={Trash2}
             destructive
-            onClick={() => { act(() => { storeApi.getState().removeSection(section.id); }); }}
+            onClick={() => { storeApi.getState().removeSection(section.id); }}
           >
             Delete
-          </MenuItem>
-        </PopoverContent>
-      </Popover>
-    </div>
-  );
-}
-
-function MenuItem({
-  icon: Icon,
-  children,
-  onClick,
-  destructive,
-}: {
-  icon: typeof Copy;
-  children: React.ReactNode;
-  onClick: () => void;
-  destructive?: boolean;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className={cn(
-        "flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-[12.5px] text-left transition-colors",
-        destructive ? "text-destructive hover:bg-destructive/10" : "hover:bg-chrome-surface-3",
-      )}
-    >
-      <Icon className="h-3.5 w-3.5 shrink-0" />
-      {children}
-    </button>
+          </ObjectRowMenuItem>
+        </>
+      }
+    />
   );
 }
 
@@ -311,6 +247,21 @@ function moveTo(storeApi: EditorStoreApi, id: string, where: "top" | "bottom") {
   storeApi.getState().reorderSections(ids);
 }
 
+// Single-step keyboard reorder (⌘/Ctrl+↑/↓ via ObjectRow): swap with the adjacent
+// section in the full section array, mirroring the drag reorder's global model.
+function moveByOne(storeApi: EditorStoreApi, id: string, dir: -1 | 1) {
+  const ids = (storeApi.getState().page?.sections ?? []).map((s) => s.id);
+  const i = ids.indexOf(id);
+  const j = i + dir;
+  if (i === -1 || j < 0 || j >= ids.length) return;
+  const swapped = ids[i];
+  const target = ids[j];
+  if (swapped === undefined || target === undefined) return;
+  ids[i] = target;
+  ids[j] = swapped;
+  storeApi.getState().reorderSections(ids);
+}
+
 // ── Detail view ─────────────────────────────────────────────────────────────
 
 interface DetailViewProps {
@@ -320,8 +271,6 @@ interface DetailViewProps {
   pageId: string;
   onBack: () => void;
 }
-
-type PanelKey = "type" | "title" | "content" | "nav" | "cardBg" | "bg";
 
 function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps) {
   const {
@@ -336,15 +285,6 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
   const effectiveColors = useEffectiveColors(page);
   const toHexDefault = (c: string) => (c.startsWith("#") ? c : hslToHex(c));
 
-  const [panels, setPanels] = useState<Record<PanelKey, boolean>>({
-    type: true,
-    title: false,
-    content: false,
-    nav: false,
-    cardBg: false,
-    bg: false,
-  });
-  const togglePanel = (k: PanelKey) => { setPanels((p) => ({ ...p, [k]: !p[k] })); };
   const [pendingType, setPendingType] = useState<SectionType | null>(null);
 
   const upSection = (updates: Partial<Omit<Section, "type" | "id">>) => {
@@ -372,6 +312,7 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
 
   const isEmpty = section.type === "empty";
   const typeLabel = getSectionTypeLabel(section.type);
+  const HeaderIcon = getSectionTypeIcon(section.type);
   const allowedLayouts = getAllowedLayouts(section.type);
 
   // Card vs. line background wiring:
@@ -419,68 +360,76 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
     else storeApi.getState().changeSectionType(section.id, next);
   };
 
+  const lineBgSummary =
+    lineFirst.background_type && lineFirst.background_type !== "default"
+      ? lineFirst.background_type.charAt(0).toUpperCase() + lineFirst.background_type.slice(1)
+      : "Theme default";
+
   return (
     <div className="flex flex-col">
       {/* Header */}
       <div className="px-1 pt-1">
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold text-muted-foreground hover:bg-chrome-surface-3 hover:text-foreground"
+          className="inline-flex items-center gap-1.5 rounded-chrome-sm px-2 py-1 text-[11.5px] font-bold text-chrome-ink-2 hover:bg-chrome-surface-3 hover:text-chrome-ink"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           All sections
         </button>
         <div className="mt-2 flex items-center gap-2.5">
-          <SectionTile type={section.type} size={34} />
+          <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[7px] bg-chrome-accent-bg text-chrome-accent">
+            <HeaderIcon className="size-[18px]" />
+          </span>
           {isEmpty ? (
-            // Empty sections have no "Title & subtitle" accordion, so keep the
-            // title editable here; every other type edits it inside the accordion.
+            // Empty sections have no "Title & subtitle" group, so keep the title
+            // editable here; every other type edits it inside that group.
             <Input
               value={displayLabel}
               onChange={(e) => { handleMetaChange("label", e.target.value); }}
               placeholder="Section title"
-              className="flex-1 h-9 text-[15px] font-bold"
+              className="h-8 flex-1 text-[14px] font-bold"
             />
           ) : (
-            <div className="flex h-9 flex-1 items-center truncate text-[15px] font-bold">
+            <div className="flex h-8 flex-1 items-center truncate text-[14px] font-bold text-chrome-ink">
               {displayLabel || (
-                <span className="font-medium text-muted-foreground">Untitled section</span>
+                <span className="font-medium text-chrome-ink-3">Untitled section</span>
               )}
             </div>
           )}
         </div>
         {/* Status / quick actions */}
-        <div className="mt-2.5 flex items-center gap-2 rounded-[10px] border bg-muted/40 px-2.5 py-2">
-          <Switch
-            checked={section.show}
-            onCheckedChange={() => { storeApi.getState().toggleSectionVisibility(section.id); }}
-            aria-label={section.show ? "Hide section" : "Show section"}
-          />
-          <span className={cn("text-xs font-semibold", section.show ? "text-emerald-600" : "text-muted-foreground")}>
-            {section.show ? "Visible on site" : "Hidden from site"}
+        <div className="mt-2.5 flex items-center gap-2 rounded-chrome-lg border border-chrome-line bg-chrome-surface-2 px-2.5 py-2">
+          <span className="inline-flex items-center rounded-full bg-chrome-accent-bg px-2 py-0.5 text-[11px] font-semibold text-chrome-accent-ink">
+            {typeLabel}
           </span>
-          <div className="flex-1" />
           <button
             onClick={() => {
               useUIStore.getState().setPreviewSlug(sectionPageSlug(section, page.sections ?? []));
               useUIStore.getState().setActiveSectionId(section.id);
             }}
-            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-semibold text-muted-foreground hover:bg-muted hover:text-chrome-accent"
+            className="inline-flex items-center gap-1 rounded-chrome-sm px-2 py-1 text-[11.5px] font-semibold text-chrome-ink-2 hover:bg-chrome-surface-3"
             title="Show this section in the preview"
           >
             <ExternalLink className="h-3 w-3" />
             Preview
           </button>
+          <div className="flex-1" />
+          <Switch
+            checked={section.show}
+            onCheckedChange={() => { storeApi.getState().toggleSectionVisibility(section.id); }}
+            aria-label={section.show ? "Hide section" : "Show section"}
+            className="shrink-0"
+          />
           <button
             onClick={() => { storeApi.getState().duplicateSection(section.id); }}
-            className="rounded-md px-2 py-1 text-[11.5px] font-semibold text-muted-foreground hover:bg-muted"
+            className="rounded-chrome-sm px-2 py-1 text-[11.5px] font-semibold text-chrome-ink-2 hover:bg-chrome-surface-3"
           >
             Duplicate
           </button>
           <AlertDialog>
             <AlertDialogTrigger
               render={
-                <button className="rounded-md px-2 py-1 text-[11.5px] font-semibold text-destructive hover:bg-destructive/10">
+                <button className="rounded-chrome-sm px-2 py-1 text-[11.5px] font-semibold text-chrome-danger hover:bg-chrome-danger-bg">
                   Delete
                 </button>
               }
@@ -506,225 +455,21 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
         </div>
       </div>
 
-      {/* Accordions */}
-      <div className="mt-3 flex flex-col gap-2 px-1 pb-6">
-        {/* Type & layout */}
-        <AccordionCard
-          title="Type & layout"
-          summary={`${typeLabel} · ${LAYOUT_LABELS[section.layout] ?? "Card"}`}
-          open={panels.type}
-          onToggle={() => { togglePanel("type"); }}
+      {/* Groups */}
+      <div className="mt-3 px-1 pb-6">
+        <PanelList
+          scope="sections-detail"
+          language={<EditorLanguageChip page={page} storeApi={storeApi} />}
         >
-          <div className="flex flex-col gap-3">
-            <div>
-              <FieldLabel>Section type</FieldLabel>
-              <Select value={section.type} onValueChange={(v) => { if (v) handleTypeSelect(v); }}>
-                <SelectTrigger className="h-10">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <SectionTile type={section.type} size={20} />
-                    <span className="truncate text-[12.5px] font-semibold">{typeLabel}</span>
-                  </div>
-                </SelectTrigger>
-                <SelectContent>
-                  {Object.entries(SECTION_TYPES_BY_CATEGORY).map(([category, types]) => (
-                    <SelectGroup key={category}>
-                      <SelectLabel className="uppercase tracking-wide text-[10px]">{category}</SelectLabel>
-                      {types.map((st) => {
-                        const ItemIcon = getSectionTypeIcon(st.value);
-                        return (
-                          <SelectItem key={st.value} value={st.value} label={st.label}>
-                            <div className="flex items-center gap-2">
-                              <ItemIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
-                              <span>{st.label}</span>
-                            </div>
-                          </SelectItem>
-                        );
-                      })}
-                    </SelectGroup>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            {!isEmpty && (
-              <div>
-                <FieldLabel>Layout</FieldLabel>
-                <div className="grid grid-cols-5 gap-1.5">
-                  {LAYOUT_DEFS.map((lo) => {
-                    const on = section.layout === lo.value;
-                    const enabled = allowedLayouts.includes(lo.value) || on;
-                    return (
-                      <button
-                        key={lo.value}
-                        disabled={!enabled}
-                        onClick={() => { upSection({ layout: lo.value }); }}
-                        className={cn(
-                          "flex flex-col items-center gap-1 rounded-lg border px-1 pb-1.5 pt-2 transition-colors",
-                          on ? "border-primary bg-chrome-accent/[0.07]" : "border-border hover:border-primary/60",
-                          !enabled && "opacity-35 cursor-not-allowed hover:border-border",
-                        )}
-                        title={lo.label}
-                      >
-                        <span className="flex h-3.5 items-end gap-[2px]">
-                          {lo.bars.map((w, i) => (
-                            <span
-                              key={i}
-                              className={cn("h-3.5 rounded-[2px]", on ? "bg-chrome-accent" : "bg-muted-foreground/40")}
-                              style={{ width: w }}
-                            />
-                          ))}
-                        </span>
-                        <span
-                          className={cn(
-                            "text-[9.5px] font-semibold whitespace-nowrap",
-                            on ? "text-chrome-accent" : "text-muted-foreground",
-                          )}
-                        >
-                          {lo.label}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-            <div>
-              <FieldLabel>Spacing to next section</FieldLabel>
-              <div className="grid grid-cols-3 gap-1.5">
-                {SPACING_DEFS.map((sp) => {
-                  const on = (section.spacing_to_next ?? "default") === sp.value;
-                  return (
-                    <button
-                      key={sp.value}
-                      onClick={() => {
-                        upSection({ spacing_to_next: sp.value === "default" ? undefined : sp.value });
-                      }}
-                      className={cn(
-                        "flex flex-col items-center gap-1 rounded-lg border px-1 pb-1.5 pt-2 transition-colors",
-                        on ? "border-primary bg-chrome-accent/[0.07]" : "border-border hover:border-primary/60",
-                      )}
-                      title={sp.label}
-                    >
-                      <span className="flex h-3.5 w-6 flex-col justify-center" style={{ gap: sp.gap }}>
-                        <span className={cn("h-[3px] rounded-[2px]", on ? "bg-chrome-accent" : "bg-muted-foreground/40")} />
-                        <span className={cn("h-[3px] rounded-[2px]", on ? "bg-chrome-accent" : "bg-muted-foreground/40")} />
-                      </span>
-                      <span
-                        className={cn(
-                          "text-[9.5px] font-semibold whitespace-nowrap",
-                          on ? "text-chrome-accent" : "text-muted-foreground",
-                        )}
-                      >
-                        {sp.label}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="mt-1 text-[10.5px] leading-tight text-muted-foreground">
-                Minimal merges this with the next section; Large adds a big gap.
-              </p>
-            </div>
-          </div>
-        </AccordionCard>
-
-        {/* Title & subtitle */}
-        {!isEmpty && (
-          <AccordionCard
-            title="Title & subtitle"
-            summary={`${(section.title_heading_level ?? "h2").toUpperCase()} · ${section.title_alignment ?? "left"}`}
-            open={panels.title}
-            onToggle={() => { togglePanel("title"); }}
-          >
-            <div className="flex flex-col gap-2.5">
-              <div>
-                <div className="mb-1 flex items-center justify-between">
-                  <FieldLabel>Title</FieldLabel>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => { upSection({ show_title: section.show_title === false }); }}
-                    className="h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground"
-                    aria-label={section.show_title === false ? "Show title" : "Hide title"}
-                    title={section.show_title === false ? "Show title" : "Hide title"}
-                  >
-                    {section.show_title === false ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                  </Button>
-                </div>
-                <Input
-                  value={displayLabel}
-                  onChange={(e) => { handleMetaChange("label", e.target.value); }}
-                  placeholder="Section title"
-                  className="h-9 font-semibold"
-                />
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Segmented
-                  options={[
-                    { value: "h1", label: "H1" },
-                    { value: "h2", label: "H2" },
-                    { value: "h3", label: "H3" },
-                  ]}
-                  value={section.title_heading_level ?? "h2"}
-                  onChange={(v) => { upSection({ title_heading_level: v as "h1" | "h2" | "h3" }); }}
-                />
-                <Segmented
-                  options={[
-                    { value: "left", icon: AlignLeft },
-                    { value: "center", icon: AlignCenter },
-                    { value: "right", icon: AlignRight },
-                  ]}
-                  value={section.title_alignment ?? "left"}
-                  onChange={(v) => { upSection({ title_alignment: v as "left" | "center" | "right" }); }}
-                />
-                <div className="flex-1" />
-                <ColorPickerPopover
-                  value={section.title_color || undefined}
-                  defaultColor={toHexDefault(effectiveColors.heading)}
-                  onChange={(color) => { upSection({ title_color: color }); }}
-                  onReset={() => { upSection({ title_color: "" }); }}
-                  label="Title color"
-                  size="md"
-                />
-              </div>
-              <div>
-                <div className="mb-1 flex items-center justify-between">
-                  <FieldLabel>Subtitle</FieldLabel>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => { upSection({ show_subtitle: section.show_subtitle === false }); }}
-                    className="h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground"
-                    aria-label={section.show_subtitle === false ? "Show subtitle" : "Hide subtitle"}
-                    title={section.show_subtitle === false ? "Show subtitle" : "Hide subtitle"}
-                  >
-                    {section.show_subtitle === false ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                  </Button>
-                </div>
-                <RichTextEditor
-                  content={displayDescription}
-                  onChange={(html) => { handleMetaChange("description", html); }}
-                  minHeight="64px"
-                  pageId={pageId}
-                  themeTextColor={toHexDefault(effectiveColors.text)}
-                />
-              </div>
-            </div>
-          </AccordionCard>
-        )}
-
-        {/* Content */}
-        {!isEmpty && (
-          <AccordionCard
-            title="Content"
-            summary={`${typeLabel} editor`}
-            open={panels.content}
-            onToggle={() => { togglePanel("content"); }}
-          >
-            <div className="flex flex-col gap-2">
+          {/* Content */}
+          {!isEmpty && (
+            <PanelGroup title="Content" summary={sectionContentSummary(section)}>
               <div
                 className={cn(
-                  "flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[11.5px] font-semibold",
-                  isDefaultLanguage ? "bg-muted/40" : "border-primary/20 bg-chrome-accent/[0.07] text-chrome-accent",
+                  "flex items-center gap-2 rounded-chrome-sm px-2.5 py-1.5 text-[11.5px] font-semibold",
+                  isDefaultLanguage
+                    ? "bg-chrome-surface-3 text-chrome-ink-2"
+                    : "bg-chrome-accent-bg text-chrome-accent-ink",
                 )}
               >
                 <LanguageFlag language={currentLang} />
@@ -745,84 +490,301 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
                   show: s.show,
                 }))}
               />
+            </PanelGroup>
+          )}
+
+          {/* Type & layout */}
+          <PanelGroup title="Type & layout" summary={sectionTypeSummary(section)}>
+            <div>
+              <PanelFieldLabel>Section type</PanelFieldLabel>
+              <Select value={section.type} onValueChange={(v) => { if (v) handleTypeSelect(v); }}>
+                <SelectTrigger className="h-10">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="flex size-5 shrink-0 items-center justify-center rounded-[5px] bg-chrome-accent-bg text-chrome-accent">
+                      <HeaderIcon className="size-3.5" />
+                    </span>
+                    <span className="truncate text-[12.5px] font-semibold">{typeLabel}</span>
+                  </div>
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.entries(SECTION_TYPES_BY_CATEGORY).map(([category, types]) => (
+                    <SelectGroup key={category}>
+                      <SelectLabel className="text-[10px] uppercase tracking-wide">{category}</SelectLabel>
+                      {types.map((st) => {
+                        const ItemIcon = getSectionTypeIcon(st.value);
+                        return (
+                          <SelectItem key={st.value} value={st.value} label={st.label}>
+                            <div className="flex items-center gap-2">
+                              <ItemIcon className="h-4 w-4 shrink-0 text-chrome-ink-3" />
+                              <span>{st.label}</span>
+                            </div>
+                          </SelectItem>
+                        );
+                      })}
+                    </SelectGroup>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
-          </AccordionCard>
-        )}
-
-        {/* Navigation */}
-        {!isEmpty && (
-          <AccordionCard
-            title="Navigation"
-            summary={navSummary(section, page)}
-            open={panels.nav}
-            onToggle={() => { togglePanel("nav"); }}
-          >
-            <NavigationAssign section={section} page={page} storeApi={storeApi} />
-          </AccordionCard>
-        )}
-
-        {/* Card background — only for layouts that have a card box (not full-width). */}
-        {!isEmpty && layoutHasCard && (
-          <AccordionCard
-            title="Card background"
-            summary={
-              section.card_background_type && section.card_background_type !== "default"
-                ? section.card_background_type
-                : "Theme card color"
-            }
-            open={panels.cardBg}
-            onToggle={() => { togglePanel("cardBg"); }}
-          >
-            <CardBackgroundEditor
-              backgroundType={section.card_background_type ?? "default"}
-              backgroundColor={section.card_background_color}
-              gradientStart={section.card_gradient_start}
-              gradientEnd={section.card_gradient_end}
-              gradientStartDefault={toHexDefault(effectiveColors.primary)}
-              gradientEndDefault={toHexDefault(effectiveColors.gradientEnd)}
-              backgroundImage={section.card_background_image}
-              backgroundVideo={section.card_background_video}
-              overlayOpacity={section.card_overlay_opacity}
-              hideBorder={section.card_hide_border}
-              pageId={pageId}
-              onChange={(updates) => { upSection(updates); }}
-            />
-          </AccordionCard>
-        )}
-
-        {/* Background — the section/line background. For a card-grid row this is the
-            shared band behind the whole row, sourced from the row's first card. */}
-        {!isEmpty && (
-          <AccordionCard
-            title={isGridLine ? "Background (line)" : "Background"}
-            summary={lineFirst.background_type && lineFirst.background_type !== "default" ? lineFirst.background_type : "Theme default"}
-            open={panels.bg}
-            onToggle={() => { togglePanel("bg"); }}
-          >
-            {isGridLine && (
-              <p className="text-xs text-muted-foreground mb-3">
-                Shared by every card in this row.
-              </p>
+            {!isEmpty && (
+              <div>
+                <PanelFieldLabel>Layout</PanelFieldLabel>
+                <div className="grid grid-cols-5 gap-1.5">
+                  {LAYOUT_DEFS.map((lo) => {
+                    const on = section.layout === lo.value;
+                    const enabled = allowedLayouts.includes(lo.value) || on;
+                    return (
+                      <button
+                        key={lo.value}
+                        disabled={!enabled}
+                        onClick={() => { upSection({ layout: lo.value }); }}
+                        className={cn(
+                          "flex flex-col items-center gap-1 rounded-chrome-sm border px-1 pb-1.5 pt-2 transition-colors",
+                          on
+                            ? "border-chrome-accent bg-chrome-accent-bg"
+                            : "border-chrome-line hover:border-chrome-accent/60",
+                          !enabled && "cursor-not-allowed opacity-35 hover:border-chrome-line",
+                        )}
+                        title={lo.label}
+                      >
+                        <span className="flex h-3.5 items-end gap-[2px]">
+                          {lo.bars.map((w, i) => (
+                            <span
+                              key={i}
+                              className={cn("h-3.5 rounded-[2px]", on ? "bg-chrome-accent" : "bg-chrome-ink-3/40")}
+                              style={{ width: w }}
+                            />
+                          ))}
+                        </span>
+                        <span
+                          className={cn(
+                            "whitespace-nowrap text-[9.5px] font-semibold",
+                            on ? "text-chrome-accent" : "text-chrome-ink-3",
+                          )}
+                        >
+                          {lo.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             )}
-            <SectionBackgroundEditor
-              backgroundType={lineFirst.background_type ?? "default"}
-              backgroundColor={lineFirst.background_color}
-              gradientStart={lineFirst.gradient_start}
-              gradientEnd={lineFirst.gradient_end}
-              gradientStartDefault={toHexDefault(effectiveColors.primary)}
-              gradientEndDefault={toHexDefault(effectiveColors.gradientEnd)}
-              backgroundImage={lineFirst.background_image}
-              backgroundImageMobile={lineFirst.background_image_mobile}
-              backgroundVideo={lineFirst.background_video}
-              overlayOpacity={lineFirst.overlay_opacity}
-              pageId={pageId}
-              dividerType={section.divider_type as "none" | "wave" | "slant" | "curve" | "triangle" | "glow" | "shadow" | undefined}
-              dividerColor={section.divider_color}
-              dividerIntensity={section.divider_intensity}
-              onChange={onLineBackgroundChange}
-            />
-          </AccordionCard>
-        )}
+            <div>
+              <PanelFieldLabel>Spacing to next section</PanelFieldLabel>
+              <div className="grid grid-cols-3 gap-1.5">
+                {SPACING_DEFS.map((sp) => {
+                  const on = (section.spacing_to_next ?? "default") === sp.value;
+                  return (
+                    <button
+                      key={sp.value}
+                      onClick={() => {
+                        upSection({ spacing_to_next: sp.value === "default" ? undefined : sp.value });
+                      }}
+                      className={cn(
+                        "flex flex-col items-center gap-1 rounded-chrome-sm border px-1 pb-1.5 pt-2 transition-colors",
+                        on
+                          ? "border-chrome-accent bg-chrome-accent-bg"
+                          : "border-chrome-line hover:border-chrome-accent/60",
+                      )}
+                      title={sp.label}
+                    >
+                      <span className="flex h-3.5 w-6 flex-col justify-center" style={{ gap: sp.gap }}>
+                        <span className={cn("h-[3px] rounded-[2px]", on ? "bg-chrome-accent" : "bg-chrome-ink-3/40")} />
+                        <span className={cn("h-[3px] rounded-[2px]", on ? "bg-chrome-accent" : "bg-chrome-ink-3/40")} />
+                      </span>
+                      <span
+                        className={cn(
+                          "whitespace-nowrap text-[9.5px] font-semibold",
+                          on ? "text-chrome-accent" : "text-chrome-ink-3",
+                        )}
+                      >
+                        {sp.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="mt-1 text-[10.5px] leading-tight text-chrome-ink-3">
+                Minimal merges this with the next section; Large adds a big gap.
+              </p>
+            </div>
+          </PanelGroup>
+
+          {/* Title & subtitle */}
+          {!isEmpty && (
+            <PanelGroup title="Title & subtitle" summary={titleStyleSummary(section)}>
+              <div>
+                <PanelFieldLabel>Title</PanelFieldLabel>
+                <div className="flex items-center gap-1.5">
+                  <Input
+                    value={displayLabel}
+                    onChange={(e) => { handleMetaChange("label", e.target.value); }}
+                    placeholder="Section title"
+                    className="h-9 flex-1 font-semibold"
+                  />
+                  <Popover>
+                    <PopoverTrigger
+                      render={
+                        <button
+                          type="button"
+                          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-chrome-sm border border-chrome-line px-2 text-[11px] font-semibold text-chrome-ink-2 hover:bg-chrome-surface-3"
+                          title="Title style"
+                          aria-label="Title style"
+                        >
+                          <SlidersHorizontal className="size-3.5" />
+                          <span>{titleStyleSummary(section)}</span>
+                          {/* Show the title colour + show/hide state at a glance, so
+                              they read off the trigger without opening the popover. */}
+                          <span
+                            aria-hidden
+                            className="size-3 shrink-0 rounded-full border border-chrome-line-strong"
+                            style={{ backgroundColor: toHexDefault(section.title_color || effectiveColors.heading) }}
+                          />
+                          {section.show_title === false
+                            ? <EyeOff aria-hidden className="size-3.5 shrink-0 text-chrome-ink-3" />
+                            : <Eye aria-hidden className="size-3.5 shrink-0 text-chrome-ink-2" />}
+                        </button>
+                      }
+                    />
+                    <PopoverContent align="end" className="w-60">
+                      <div className="flex flex-col gap-3">
+                        <div>
+                          <PanelFieldLabel>Heading level</PanelFieldLabel>
+                          <Segmented
+                            options={[
+                              { value: "h1", label: "H1" },
+                              { value: "h2", label: "H2" },
+                              { value: "h3", label: "H3" },
+                            ]}
+                            value={section.title_heading_level ?? "h2"}
+                            onChange={(v) => { upSection({ title_heading_level: v as "h1" | "h2" | "h3" }); }}
+                          />
+                        </div>
+                        <div>
+                          <PanelFieldLabel>Alignment</PanelFieldLabel>
+                          <Segmented
+                            options={[
+                              { value: "left", icon: AlignLeft },
+                              { value: "center", icon: AlignCenter },
+                              { value: "right", icon: AlignRight },
+                            ]}
+                            value={section.title_alignment ?? "left"}
+                            onChange={(v) => { upSection({ title_alignment: v as "left" | "center" | "right" }); }}
+                          />
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] font-semibold text-chrome-ink-2">Title colour</span>
+                          <ColorPickerPopover
+                            value={section.title_color || undefined}
+                            defaultColor={toHexDefault(effectiveColors.heading)}
+                            onChange={(color) => { upSection({ title_color: color }); }}
+                            onReset={() => { upSection({ title_color: "" }); }}
+                            label="Title color"
+                            size="md"
+                          />
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] font-semibold text-chrome-ink-2">Show title</span>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => { upSection({ show_title: section.show_title === false }); }}
+                            className="h-7 w-7 shrink-0 text-chrome-ink-2 hover:text-chrome-ink"
+                            aria-label={section.show_title === false ? "Show title" : "Hide title"}
+                            title={section.show_title === false ? "Show title" : "Hide title"}
+                          >
+                            {section.show_title === false ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                          </Button>
+                        </div>
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                </div>
+              </div>
+              <div>
+                <div className="mb-1 flex items-center justify-between">
+                  <PanelFieldLabel>Subtitle</PanelFieldLabel>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => { upSection({ show_subtitle: section.show_subtitle === false }); }}
+                    className="h-7 w-7 shrink-0 text-chrome-ink-2 hover:text-chrome-ink"
+                    aria-label={section.show_subtitle === false ? "Show subtitle" : "Hide subtitle"}
+                    title={section.show_subtitle === false ? "Show subtitle" : "Hide subtitle"}
+                  >
+                    {section.show_subtitle === false ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                  </Button>
+                </div>
+                <RichTextEditor
+                  content={displayDescription}
+                  onChange={(html) => { handleMetaChange("description", html); }}
+                  minHeight="64px"
+                  pageId={pageId}
+                  themeTextColor={toHexDefault(effectiveColors.text)}
+                />
+              </div>
+            </PanelGroup>
+          )}
+
+          {/* Navigation */}
+          {!isEmpty && (
+            <PanelGroup title="Navigation" summary={navSummary(section, page)}>
+              <NavigationAssign section={section} page={page} storeApi={storeApi} />
+            </PanelGroup>
+          )}
+
+          {/* Card background — only for layouts that have a card box (not full-width). */}
+          {!isEmpty && layoutHasCard && (
+            <PanelGroup title="Card background" summary={cardBackgroundSummary(section)}>
+              <CardBackgroundEditor
+                hideHeading
+                backgroundType={section.card_background_type ?? "default"}
+                backgroundColor={section.card_background_color}
+                gradientStart={section.card_gradient_start}
+                gradientEnd={section.card_gradient_end}
+                gradientStartDefault={toHexDefault(effectiveColors.primary)}
+                gradientEndDefault={toHexDefault(effectiveColors.gradientEnd)}
+                backgroundImage={section.card_background_image}
+                backgroundVideo={section.card_background_video}
+                overlayOpacity={section.card_overlay_opacity}
+                hideBorder={section.card_hide_border}
+                pageId={pageId}
+                onChange={(updates) => { upSection(updates); }}
+              />
+            </PanelGroup>
+          )}
+
+          {/* Background — the section/line background. For a card-grid row this is the
+              shared band behind the whole row, sourced from the row's first card. */}
+          {!isEmpty && (
+            <PanelGroup title={isGridLine ? "Background (line)" : "Background"} summary={lineBgSummary}>
+              {isGridLine && (
+                <p className="text-[11px] text-chrome-ink-3">
+                  Shared by every card in this row.
+                </p>
+              )}
+              <SectionBackgroundEditor
+                hideHeading
+                backgroundType={lineFirst.background_type ?? "default"}
+                backgroundColor={lineFirst.background_color}
+                gradientStart={lineFirst.gradient_start}
+                gradientEnd={lineFirst.gradient_end}
+                gradientStartDefault={toHexDefault(effectiveColors.primary)}
+                gradientEndDefault={toHexDefault(effectiveColors.gradientEnd)}
+                backgroundImage={lineFirst.background_image}
+                backgroundImageMobile={lineFirst.background_image_mobile}
+                backgroundVideo={lineFirst.background_video}
+                overlayOpacity={lineFirst.overlay_opacity}
+                pageId={pageId}
+                dividerType={section.divider_type as "none" | "wave" | "slant" | "curve" | "triangle" | "glow" | "shadow" | undefined}
+                dividerColor={section.divider_color}
+                dividerIntensity={section.divider_intensity}
+                onChange={onLineBackgroundChange}
+              />
+            </PanelGroup>
+          )}
+        </PanelList>
       </div>
 
       {/* Type-change confirm */}
@@ -855,42 +817,6 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
 
 // ── Detail sub-components ────────────────────────────────────────────────────
 
-function AccordionCard({
-  title,
-  summary,
-  open,
-  onToggle,
-  children,
-}: {
-  title: string;
-  summary?: string;
-  open: boolean;
-  onToggle: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="overflow-hidden rounded-[10px] border">
-      <button
-        onClick={onToggle}
-        className="flex w-full items-center gap-2 bg-card px-3 py-2.5 text-left transition-colors hover:bg-chrome-surface-3"
-      >
-        <span className="flex-1 text-[12.5px] font-bold">{title}</span>
-        {summary && <span className="truncate text-[11px] text-muted-foreground">{summary}</span>}
-        {open ? (
-          <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-        ) : (
-          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-        )}
-      </button>
-      {open && <div className="border-t px-3 pb-3.5 pt-3">{children}</div>}
-    </div>
-  );
-}
-
-function FieldLabel({ children }: { children: React.ReactNode }) {
-  return <div className="mb-1.5 text-[11px] font-semibold text-muted-foreground">{children}</div>;
-}
-
 function Segmented({
   options,
   value,
@@ -901,7 +827,7 @@ function Segmented({
   onChange: (v: string) => void;
 }) {
   return (
-    <div className="flex overflow-hidden rounded-lg border">
+    <div className="inline-flex overflow-hidden rounded-chrome-sm border border-chrome-line">
       {options.map((o, i) => {
         const on = o.value === value;
         const Icon = o.icon;
@@ -911,8 +837,14 @@ function Segmented({
             onClick={() => { onChange(o.value); }}
             className={cn(
               "flex items-center justify-center px-2.5 py-1.5 text-[11px] font-bold transition-colors",
-              i > 0 && "border-l",
-              on ? "bg-chrome-accent text-primary-foreground" : "bg-card text-muted-foreground hover:bg-chrome-surface-3",
+              i > 0 && "border-l border-chrome-line",
+              // This Segmented lives in a Popover portal (outside [data-editor]), where
+              // the scoped `--chrome-*` tokens fall back to the SITE accent (can be
+              // violet). Use the raw var with a literal chrome-blue fallback — the same
+              // portal-safe pattern as RoleBadge — so the active segment is always blue.
+              on
+                ? "bg-[var(--chrome-accent-bg,#E7EDFE)] text-[var(--chrome-accent-ink,#1748CB)]"
+                : "bg-chrome-surface text-chrome-ink-2 hover:bg-chrome-surface-3",
             )}
           >
             {Icon ? <Icon className="h-3.5 w-3.5" /> : o.label}
@@ -987,25 +919,27 @@ function NavigationAssign({
           key={o.key}
           onClick={o.apply}
           className={cn(
-            "flex items-start gap-2 rounded-lg border px-2.5 py-2 text-left transition-colors",
-            o.active ? "border-primary bg-chrome-accent/[0.06]" : "border-border hover:border-primary/50",
+            "flex items-start gap-2 rounded-chrome-sm border px-2.5 py-2 text-left transition-colors",
+            o.active
+              ? "border-chrome-accent bg-chrome-accent-bg"
+              : "border-chrome-line hover:border-chrome-accent/50",
           )}
         >
           <span
             className={cn(
               "mt-0.5 flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border-2",
-              o.active ? "border-primary" : "border-muted-foreground/40",
+              o.active ? "border-chrome-accent" : "border-chrome-ink-3/40",
             )}
           >
             {o.active && <span className="h-1.5 w-1.5 rounded-full bg-chrome-accent" />}
           </span>
           <span className="min-w-0">
-            <span className="block text-[12px] font-semibold">{o.label}</span>
-            <span className="block text-[10.5px] text-muted-foreground">{o.desc}</span>
+            <span className="block text-[12px] font-semibold text-chrome-ink">{o.label}</span>
+            <span className="block text-[10.5px] text-chrome-ink-3">{o.desc}</span>
           </span>
         </button>
       ))}
-      <p className="mt-1 text-[10.5px] text-muted-foreground">
+      <p className="mt-1 text-[10.5px] text-chrome-ink-3">
         Create and organise pages, sub-pages and hidden pages in the <strong>Pages</strong> tab.
       </p>
     </div>
@@ -1072,6 +1006,7 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  const [query, setQuery] = useState("");
   const importInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -1121,8 +1056,20 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
     () => allSections.filter((s) => !isPageNodeSection(s)).length,
     [allSections],
   );
-  // dnd: reorder against the full content-row order (across groups).
-  const rowIds = useMemo(() => groups.flatMap((g) => g.sections.map((s) => s.id)), [groups]);
+  // Filter sections by title (label) within each page group; groups with no
+  // matches are hidden entirely while a query is active.
+  const q = query.trim().toLowerCase();
+  const filteredGroups = useMemo(() => {
+    if (!q) return groups;
+    return groups
+      .map((g) => ({ ...g, sections: g.sections.filter((s) => (s.label || "").toLowerCase().includes(q)) }))
+      .filter((g) => g.sections.length > 0);
+  }, [groups, q]);
+  // dnd: reorder against the (possibly filtered) content-row order rendered below.
+  const rowIds = useMemo(
+    () => filteredGroups.flatMap((g) => g.sections.map((s) => s.id)),
+    [filteredGroups],
+  );
 
   const groupOpen = (key: string) => openGroups[key] !== false; // default open
   const toggleGroup = (key: string) => {
@@ -1224,15 +1171,15 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
     <div className="flex flex-col">
       {/* Header */}
       <div className="flex items-center gap-2 pb-2.5">
-        <h2 className="text-[15px] font-bold">Sections</h2>
-        <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
+        <h2 className="text-[15px] font-bold text-chrome-ink">Sections</h2>
+        <span className="rounded-full bg-chrome-surface-3 px-2 py-0.5 text-[11px] font-semibold text-chrome-ink-2">
           {contentCount}
         </span>
         <div className="flex-1" />
         {groups.length > 1 && (
           <button
             onClick={toggleAllGroups}
-            className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-chrome-surface-3 hover:text-foreground"
+            className="flex size-8 items-center justify-center rounded-chrome-sm text-chrome-ink-2 hover:bg-chrome-surface-3 hover:text-chrome-ink"
             title={allExpanded ? "Collapse all" : "Expand all"}
             aria-label={allExpanded ? "Collapse all groups" : "Expand all groups"}
           >
@@ -1243,67 +1190,106 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
             )}
           </button>
         )}
+        <Popover>
+          <PopoverTrigger
+            render={
+              <button
+                type="button"
+                className="flex size-8 items-center justify-center rounded-chrome-sm text-chrome-ink-2 hover:bg-chrome-surface-3 hover:text-chrome-ink"
+                aria-label="More section actions"
+              >
+                <MoreHorizontal className="h-4 w-4" />
+              </button>
+            }
+          />
+          <PopoverContent align="end" className="w-44 p-1">
+            <ObjectRowMenuItem icon={Upload} onClick={() => { importInputRef.current?.click(); }}>
+              Import JSON
+            </ObjectRowMenuItem>
+            <ObjectRowMenuItem icon={Download} onClick={handleExport} disabled={contentCount === 0}>
+              Export JSON
+            </ObjectRowMenuItem>
+          </PopoverContent>
+        </Popover>
         <Button size="sm" onClick={() => { setAddOpen(true); }}>
           <Plus className="mr-1 h-4 w-4" />
           Add section
         </Button>
       </div>
 
+      {contentCount > 0 && (
+        <div className="mb-2.5 flex">
+          <ChromeSearchField value={query} onChange={setQuery} placeholder="Search sections by title" />
+        </div>
+      )}
+
       {contentCount === 0 && groups.length === 1 ? (
         <Card className="p-8 text-center">
-          <p className="mb-4 text-muted-foreground">No sections yet</p>
+          <p className="mb-4 text-chrome-ink-3">No sections yet</p>
           <div className="flex flex-col items-center gap-2">
-            <Button variant="outline" onClick={() => { setAddOpen(true); }}>
+            <Button variant="secondary" size="sm" onClick={() => { setAddOpen(true); }}>
               <Plus className="mr-2 h-4 w-4" />
               Create your first section
             </Button>
-            <Button variant="outline" onClick={() => { importInputRef.current?.click(); }}>
+            <Button variant="secondary" size="sm" onClick={() => { importInputRef.current?.click(); }}>
               <Plus className="mr-2 h-4 w-4" />
               Import from JSON
             </Button>
           </div>
         </Card>
+      ) : q && filteredGroups.length === 0 ? (
+        <div className="rounded-chrome-lg border border-chrome-line bg-chrome-surface p-6 text-center">
+          <p className="text-sm text-chrome-ink-3">No sections match “{query}”.</p>
+        </div>
       ) : (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <SortableContext items={rowIds} strategy={verticalListSortingStrategy}>
             <div className="flex flex-col gap-1">
-              {groups.map((g) => (
+              {filteredGroups.map((g) => (
                 <div key={g.key} className="mt-1.5">
                   <button
                     onClick={() => { toggleGroup(g.key); }}
-                    className="flex w-full items-center gap-1.5 rounded-md px-1.5 py-1 hover:bg-chrome-surface-3"
+                    className="flex w-full items-center gap-1.5 rounded-chrome-sm px-1.5 py-1 hover:bg-chrome-surface-3"
                   >
                     {groupOpen(g.key) ? (
-                      <ChevronDown className="h-3 w-3 text-muted-foreground/70" />
+                      <ChevronDown className="h-3 w-3 text-chrome-ink-3" />
                     ) : (
-                      <ChevronRight className="h-3 w-3 text-muted-foreground/70" />
+                      <ChevronRight className="h-3 w-3 text-chrome-ink-3" />
                     )}
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-chrome-ink-3">
                       {g.name}
                     </span>
                     {g.badge && (
-                      <span className="rounded-full bg-muted px-1.5 py-0.5 text-[9px] font-semibold text-muted-foreground">
+                      <span className="rounded-full bg-chrome-surface-3 px-1.5 py-0.5 text-[9px] font-semibold text-chrome-ink-2">
                         {g.badge}
                       </span>
                     )}
-                    <span className="text-[10.5px] text-muted-foreground/70">{g.sections.length}</span>
-                    <span className="ml-1 h-px flex-1 bg-border" />
+                    <span className="text-[10.5px] text-chrome-ink-3">{g.sections.length}</span>
+                    <span className="ml-1 h-px flex-1 bg-chrome-line" />
                   </button>
                   {groupOpen(g.key) && (
                     <div className="mt-1 flex flex-col gap-0.5">
                       {g.sections.length === 0 ? (
-                        <p className="px-2 py-1.5 text-[11px] text-muted-foreground/70">
+                        <p className="px-2 py-1.5 text-[11px] text-chrome-ink-3">
                           {g.key === "main"
                             ? "No sections on the main page yet."
                             : "No sections yet — preview this page, then Add section."}
                         </p>
                       ) : (
                         g.sections.map((s) => (
-                          <SectionRow
+                          <SortableSectionRow
                             key={s.id}
                             section={s}
                             storeApi={storeApi}
-                            isChild={s.navigation_mode === "submenu"}
+                            relationship={
+                              s.navigation_mode === "hidden" &&
+                              s.hidden_location === "page" &&
+                              !!s.page_slug
+                                ? "hidden-url"
+                                : s.navigation_mode === "submenu"
+                                  ? "child"
+                                  : undefined
+                            }
                             onSelect={handleSelect}
                           />
                         ))
@@ -1318,22 +1304,8 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
       )}
 
       {/* Footer */}
-      <div className="mt-3 flex items-center gap-3 border-t pt-2.5">
-        <button
-          onClick={() => { importInputRef.current?.click(); }}
-          className="text-[11.5px] text-muted-foreground underline underline-offset-2 hover:text-chrome-accent"
-        >
-          Import JSON
-        </button>
-        <button
-          onClick={handleExport}
-          disabled={contentCount === 0}
-          className="text-[11.5px] text-muted-foreground underline underline-offset-2 hover:text-chrome-accent disabled:opacity-40"
-        >
-          Export JSON
-        </button>
-        <div className="flex-1" />
-        <span className="text-[11px] text-muted-foreground/70">Drag rows to reorder</span>
+      <div className="mt-3 flex items-center gap-3 border-t border-chrome-line pt-2.5">
+        <span className="text-[11px] text-chrome-ink-3">Drag rows to reorder</span>
       </div>
 
       <input

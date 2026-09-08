@@ -6,7 +6,6 @@
  * text, and DividerSelector visual radio-grid.
  */
 
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -19,6 +18,9 @@ import { ColorField } from "./ColorField";
 import { ImageUpload } from "./ImageUpload";
 import { VideoUpload } from "./VideoUpload";
 import { DividerSelector } from "./DividerSelector";
+import { FieldRow } from "./FieldRow";
+import { ChromeSlider } from "./ChromeSlider";
+import { PanelEyebrow } from "./PanelGroup";
 
 type BackgroundType = "default" | "solid" | "gradient" | "image" | "video";
 type DividerType =
@@ -51,6 +53,12 @@ interface SectionBackgroundEditorProps {
   pageBackgroundColor?: string;
   /** Used for unique DividerSelector radio ids. Defaults to "section" if omitted. */
   sectionId?: string | number;
+  /**
+   * Render flat (no bordered card wrapper, no "Background" heading) for hosts that
+   * already provide their own titled container — e.g. the editor sidebar's
+   * <PanelGroup>. Default false preserves the standalone card + heading.
+   */
+  hideHeading?: boolean;
   onChange: (updates: Record<string, unknown>) => void;
 }
 
@@ -71,14 +79,15 @@ export function SectionBackgroundEditor({
   dividerIntensity = "normal",
   pageBackgroundColor,
   sectionId = "section",
+  hideHeading = false,
   onChange,
 }: SectionBackgroundEditorProps) {
+  const Wrapper = hideHeading ? "div" : Card;
   return (
-    <Card className="p-4 space-y-4 bg-muted/50">
-      <h4 className="font-semibold text-sm">Background</h4>
+    <Wrapper className={hideHeading ? "space-y-4" : "p-4 space-y-4 bg-chrome-surface-2"}>
+      {!hideHeading && <PanelEyebrow>Background</PanelEyebrow>}
 
-      <div className="space-y-2">
-        <Label htmlFor="bg-type">Background Type</Label>
+      <FieldRow label="Background type" htmlFor="bg-type">
         <Select
           value={backgroundType}
           onValueChange={(v) => { onChange({ background_type: v }); }}
@@ -94,7 +103,7 @@ export function SectionBackgroundEditor({
             <SelectItem value="video">Video</SelectItem>
           </SelectContent>
         </Select>
-      </div>
+      </FieldRow>
 
       {backgroundType === "solid" && (
         <ColorField
@@ -111,7 +120,7 @@ export function SectionBackgroundEditor({
       {backgroundType === "gradient" && (
         <div className="space-y-3">
           <ColorField
-            label="Gradient Start"
+            label="Gradient start"
             value={gradientStart}
             defaultValue={gradientStartDefault}
             onChange={(v) => { onChange({ gradient_start: v }); }}
@@ -119,7 +128,7 @@ export function SectionBackgroundEditor({
             className="space-y-2"
           />
           <ColorField
-            label="Gradient End"
+            label="Gradient end"
             value={gradientEnd}
             defaultValue={gradientEndDefault}
             onChange={(v) => { onChange({ gradient_end: v }); }}
@@ -139,42 +148,33 @@ export function SectionBackgroundEditor({
       {backgroundType === "image" && (
         <div className="space-y-3">
           <ImageUpload
-            label="Background Image"
+            label="Background image"
             value={backgroundImage}
             onChange={(url) => { onChange({ background_image: url }); }}
             pageId={pageId}
           />
 
           <ImageUpload
-            label="Background Image (Mobile)"
+            label="Background image (mobile)"
             value={backgroundImageMobile}
             onChange={(url) => { onChange({ background_image_mobile: url }); }}
             pageId={pageId}
           />
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-chrome-ink-3">
             Optional. Shown below 768px; falls back to the main image.
           </p>
 
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="overlay-opacity">Overlay Darkness</Label>
-              <span className="text-sm text-muted-foreground">
-                {overlayOpacity}%
-              </span>
-            </div>
-            <input
-              id="overlay-opacity"
-              type="range"
+            <ChromeSlider
+              label="Overlay darkness"
+              help="Adjust the dark overlay to improve text readability"
+              value={overlayOpacity}
+              onChange={(v) => { onChange({ overlay_opacity: v }); }}
               min={0}
               max={100}
               step={5}
-              value={overlayOpacity}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => { onChange({ overlay_opacity: Number(e.target.value) }); }}
-              className="w-full"
+              unit="%"
             />
-            <p className="text-xs text-muted-foreground">
-              Adjust the dark overlay to improve text readability
-            </p>
 
             {/* Live preview with overlay + "Preview Text" */}
             {backgroundImage && (
@@ -202,32 +202,23 @@ export function SectionBackgroundEditor({
       {backgroundType === "video" && (
         <div className="space-y-3">
           <VideoUpload
-            label="Background Video"
+            label="Background video"
             value={backgroundVideo}
             onChange={(url) => { onChange({ background_video: url }); }}
             pageId={pageId}
           />
 
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="video-overlay-opacity">Overlay Darkness</Label>
-              <span className="text-sm text-muted-foreground">
-                {overlayOpacity}%
-              </span>
-            </div>
-            <input
-              id="video-overlay-opacity"
-              type="range"
+            <ChromeSlider
+              label="Overlay darkness"
+              help="Adjust the dark overlay to improve text readability over the video"
+              value={overlayOpacity}
+              onChange={(v) => { onChange({ overlay_opacity: v }); }}
               min={0}
               max={100}
               step={5}
-              value={overlayOpacity}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => { onChange({ overlay_opacity: Number(e.target.value) }); }}
-              className="w-full"
+              unit="%"
             />
-            <p className="text-xs text-muted-foreground">
-              Adjust the dark overlay to improve text readability over the video
-            </p>
           </div>
         </div>
       )}
@@ -247,6 +238,6 @@ export function SectionBackgroundEditor({
           sectionId={sectionId}
         />
       </div>
-    </Card>
+    </Wrapper>
   );
 }

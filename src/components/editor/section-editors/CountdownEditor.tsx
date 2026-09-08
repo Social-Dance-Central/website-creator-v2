@@ -2,6 +2,8 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
 
 interface CountdownEditorProps {
   sectionId: string;
@@ -36,35 +38,28 @@ export default function CountdownEditor({ content, onContentChange }: CountdownE
 
   return (
     <div className="space-y-4">
-      <div className="space-y-2">
-        <Label htmlFor="countdown-date">Target Date</Label>
+      <FieldRow label="Target date">
         <Input
-          id="countdown-date"
           type="date"
           value={targetDate}
           onChange={(e) => {
             onContentChange({ countdownTargetDate: e.target.value });
           }}
         />
-      </div>
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label htmlFor="countdown-time">Target Time</Label>
+      <FieldRow label="Target time" help="Optional — defaults to midnight (00:00)">
         <Input
-          id="countdown-time"
           type="time"
           value={targetTime}
           onChange={(e) => {
             onContentChange({ countdownTargetTime: e.target.value });
           }}
         />
-        <p className="text-xs text-muted-foreground">Optional — defaults to midnight (00:00)</p>
-      </div>
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label htmlFor="expired-text">Expired Message</Label>
+      <FieldRow label="Expired message" help="Shown when the countdown reaches zero">
         <Textarea
-          id="expired-text"
           value={expiredText}
           onChange={(e) => {
             onContentChange({ countdownExpiredText: e.target.value });
@@ -72,11 +67,9 @@ export default function CountdownEditor({ content, onContentChange }: CountdownE
           placeholder="Event Started!"
           rows={2}
         />
-        <p className="text-xs text-muted-foreground">Shown when the countdown reaches zero</p>
-      </div>
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label>Display Style</Label>
+      <FieldRow label="Display style">
         <RadioGroup
           value={style}
           onValueChange={(v) => {
@@ -93,27 +86,18 @@ export default function CountdownEditor({ content, onContentChange }: CountdownE
             </div>
           ))}
         </RadioGroup>
-      </div>
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label>Alignment</Label>
-        <RadioGroup
+      <FieldRow label="Alignment">
+        <ChromeSegmented
+          ariaLabel="Alignment"
           value={alignment}
-          onValueChange={(v) => {
+          onChange={(v) => {
             onContentChange({ countdownAlignment: v });
           }}
-          className="flex gap-4"
-        >
-          {ALIGNMENTS.map(({ value, label }) => (
-            <div key={value} className="flex items-center space-x-2">
-              <RadioGroupItem value={value} id={`align-${value}`} />
-              <Label htmlFor={`align-${value}`} className="font-normal cursor-pointer">
-                {label}
-              </Label>
-            </div>
-          ))}
-        </RadioGroup>
-      </div>
+          options={ALIGNMENTS}
+        />
+      </FieldRow>
     </div>
   );
 }

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/__tests__/LanguageSwitcherAppearance.test.tsx",
   "purpose": "Test LanguageSwitcherAppearance position/style controls: null for single language, position buttons call updatePage, hidden position hides style select and preview.",
   "confidence": "verified",
-  "reviewed_hash": "a293673dd720",
+  "reviewed_hash": "46dbc276125e",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/LanguageSwitcherAppearance.test.tsx" language="tsx" loc="184" blast_radius="low" current_hash="a293673dd720" review_status="verified" template="light">
+<file_context path="src/components/editor/panels/__tests__/LanguageSwitcherAppearance.test.tsx" language="tsx" loc="153" blast_radius="low" current_hash="46dbc276125e" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

@@ -4,7 +4,7 @@
  * lives in its own ButtonEffectsEditor section.
  */
 
-import { Label } from "@/components/ui/label";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
 import {
   Select,
   SelectContent,
@@ -61,8 +61,7 @@ export function EffectsEditor({ page, storeApi }: EffectsEditorProps) {
 
   return (
     <div className="space-y-4">
-      <div className="space-y-2">
-        <Label htmlFor="card_border_radius">Card Corner Radius</Label>
+      <FieldRow label="Card Corner Radius" htmlFor="card_border_radius">
         <Select
           value={page.card_border_radius ?? "large"}
           onValueChange={(v) => { up("card_border_radius", v ?? ""); }}
@@ -77,10 +76,9 @@ export function EffectsEditor({ page, storeApi }: EffectsEditorProps) {
             <SelectItem value="large">Large — 16px</SelectItem>
           </SelectContent>
         </Select>
-      </div>
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label htmlFor="card_effect_style">Card Effect Style</Label>
+      <FieldRow label="Card Effect Style" htmlFor="card_effect_style">
         <Select
           value={effectStyle}
           onValueChange={(v) => { up("card_effect_style", v ?? ""); }}
@@ -98,13 +96,13 @@ export function EffectsEditor({ page, storeApi }: EffectsEditorProps) {
             <SelectItem value="glow-strong">Glow — Strong</SelectItem>
           </SelectContent>
         </Select>
-      </div>
+      </FieldRow>
 
       {/* Effects Preview */}
-      <div className="p-4 border rounded-lg bg-muted/30">
+      <div className="p-4 border border-chrome-line rounded-lg bg-chrome-surface-2">
         <p className="text-sm font-medium mb-3">Effects Preview</p>
         <div
-          className={`p-4 bg-card text-card-foreground transition-all duration-300${isGlowStyle(effectStyle) ? ` card-glow-${effectStyle.replace("glow-", "")}` : ""}`}
+          className={`p-4 bg-chrome-surface text-chrome-ink transition-all duration-300${isGlowStyle(effectStyle) ? ` card-glow-${effectStyle.replace("glow-", "")}` : ""}`}
           style={{
             borderRadius: getBorderRadiusValue(page.card_border_radius ?? "large"),
             boxShadow: isGlowStyle(effectStyle) ? undefined : getPreviewShadow(effectStyle),
@@ -112,7 +110,7 @@ export function EffectsEditor({ page, storeApi }: EffectsEditorProps) {
           }}
         >
           <p className="text-sm font-medium">Sample Card</p>
-          <p className="text-xs text-muted-foreground mt-1">
+          <p className="text-xs text-chrome-ink-3 mt-1">
             {isGlowStyle(effectStyle) ? "Hover to see glow effect" : "Preview of radius and shadow"}
           </p>
         </div>

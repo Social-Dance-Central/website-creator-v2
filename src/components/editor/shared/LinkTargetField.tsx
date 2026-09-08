@@ -154,7 +154,7 @@ export function LinkTargetField({
             placeholder={selectedType === "whatsapp" ? "+1234567890" : "https://example.com or /page-slug"}
           />
           {selectedType === "whatsapp" && (
-            <p className="text-xs text-muted-foreground">Include country code</p>
+            <p className="text-xs text-chrome-ink-3">Include country code</p>
           )}
         </>
       )}

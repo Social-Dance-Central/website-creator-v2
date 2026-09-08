@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/VideoEditor.tsx",
   "purpose": "Render a video section editor supporting YouTube, Vimeo URL entry, or direct file upload with an optional caption field.",
   "confidence": "verified",
-  "reviewed_hash": "cc6c6b36646e",
+  "reviewed_hash": "3809618f28b7",
   "symbols": {
     "VideoEditor": {
       "purpose": "Editor that stores videoType, videoUrl, and caption in section content; switches between URL input and VideoUpload based on videoType.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/VideoEditor.tsx" language="tsx" loc="72" blast_radius="medium" current_hash="cc6c6b36646e" review_status="verified">
+<file_context path="src/components/editor/section-editors/VideoEditor.tsx" language="tsx" loc="69" blast_radius="medium" current_hash="3809618f28b7" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -38,18 +38,18 @@ videoType controls which input is shown: "youtube" and "vimeo" show a URL text f
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/VideoUpload.tsx::VideoUpload (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/components/ui/label.tsx::Label (calls, medium)
-- -> src/components/ui/select.tsx (calls, medium)
+- -> src/components/ui/select.tsx::Select (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/VideoUpload.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
-- -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
 <!-- AUTO:END depends_on -->

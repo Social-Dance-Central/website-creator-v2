@@ -66,7 +66,7 @@ describe("BrandMediaEditor", () => {
 
     it("renders the Logo Alt Text label", () => {
       renderEditor();
-      expect(screen.getByLabelText("Logo Alt Text")).toBeInTheDocument();
+      expect(screen.getByLabelText("Logo alt text")).toBeInTheDocument();
     });
 
     it("renders the alt text helper text", () => {
@@ -102,7 +102,7 @@ describe("BrandMediaEditor", () => {
     it("calls updatePage with logo_alt when alt text input changes", async () => {
       const user = userEvent.setup();
       const { updatePage } = renderEditor();
-      await user.type(screen.getByLabelText("Logo Alt Text"), "My Logo");
+      await user.type(screen.getByLabelText("Logo alt text"), "My Logo");
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({ logo_alt: expect.stringContaining("M") }),
       );

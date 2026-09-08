@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/TicketTailorEditor.tsx",
   "purpose": "Provide a debounced editor for pasting TicketTailor embed codes with alignment controls and contextual instructions.",
   "confidence": "verified",
-  "reviewed_hash": "1c7ad3ec733b",
+  "reviewed_hash": "104775705b12",
   "symbols": {
     "TicketTailorEditor": {
       "purpose": "Editor that stores ticketTailorShortcode (debounced 500 ms) and ticketTailorAlignment in section content.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/TicketTailorEditor.tsx" language="tsx" loc="97" blast_radius="medium" current_hash="1c7ad3ec733b" review_status="verified">
+<file_context path="src/components/editor/section-editors/TicketTailorEditor.tsx" language="tsx" loc="84" blast_radius="medium" current_hash="104775705b12" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -32,21 +32,20 @@ The debounce (500 ms) on shortcode changes prevents spamming onContentChange whi
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] TicketTailorEditor (line 24, exported) — Editor that stores ticketTailorShortcode (debounced 500 ms) and ticketTailorAlignment in section content. [verified]
+- [fn] TicketTailorEditor (line 23, exported) — Editor that stores ticketTailorShortcode (debounced 500 ms) and ticketTailorAlignment in section content. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/ui/alert.tsx::Alert (calls, medium)
 - -> src/components/ui/alert.tsx::AlertDescription (calls, medium)
-- -> src/components/ui/label.tsx::Label (calls, medium)
-- -> src/components/ui/radio-group.tsx::RadioGroup (calls, medium)
-- -> src/components/ui/radio-group.tsx::RadioGroupItem (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
+- -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/ui/alert.tsx (imports, medium)
-- -> src/components/ui/label.tsx (imports, medium)
-- -> src/components/ui/radio-group.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

@@ -1,19 +1,16 @@
 /**
  * @file SettingsPanel.tsx
- * @description Settings tab — footer branding, language management and switcher
- * appearance. (Footer information now lives in the Personalise tab.)
+ * @description Settings tab — three flat <PanelGroup>s: Languages (enabled/default
+ * language management), Branding (footer badge), and Language Switcher (appearance).
+ * Footer information now lives in the Personalise tab.
  */
 
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { BadgeCheck } from "lucide-react";
+import { Languages, BadgeCheck, Globe } from "lucide-react";
+import { PanelGroup } from "@/components/editor/shared/PanelGroup";
+import { PanelList } from "@/components/editor/shared/PanelList";
+import { getLanguageByCode } from "@/lib/public/languages";
 import { LanguageEditor } from "./LanguageEditor";
+import { LanguageSwitcherAppearance } from "./LanguageSwitcherAppearance";
 import type { Page } from "@/types";
 
 interface SettingsPanelProps {
@@ -21,34 +18,69 @@ interface SettingsPanelProps {
   updatePage: (updates: Partial<Page>) => void;
 }
 
-export function SettingsPanel({ page, updatePage }: SettingsPanelProps) {
-  return (
-    <div className="space-y-6">
-      <Accordion multiple className="space-y-2">
-        <AccordionItem value="branding" className="border rounded-lg px-3">
-          <AccordionTrigger className="text-sm font-medium py-3 hover:no-underline">
-            <span className="flex items-center gap-2">
-              <BadgeCheck className="h-4 w-4 text-muted-foreground" />
-              Branding
-            </span>
-          </AccordionTrigger>
-          <AccordionContent className="pb-4">
-            <div className="flex items-center justify-between rounded-lg border p-3">
-              <div className="space-y-0.5 pr-3">
-                <Label htmlFor="show_footer_branding" className="cursor-pointer">Show "Powered by Social Dance Central"</Label>
-                <p className="text-xs text-muted-foreground">Display the Social Dance Central badge in the footer.</p>
-              </div>
-              <Switch
-                id="show_footer_branding"
-                checked={page.show_footer_branding !== false}
-                onCheckedChange={(v) => { updatePage({ show_footer_branding: v }); }}
-              />
-            </div>
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
+// Short labels for the Language Switcher summary, e.g. "Flags · Floating".
+const SWITCHER_STYLE_LABEL: Record<string, string> = {
+  dropdown: "Dropdown",
+  "flags-only": "Flags",
+  "full-names": "Names",
+  compact: "Compact",
+};
 
-      <LanguageEditor page={page} updatePage={updatePage} />
-    </div>
+export function SettingsPanel({ page, updatePage }: SettingsPanelProps) {
+  const enabledLanguages = page.enabled_languages ?? ["en"];
+  const defaultLanguage = page.default_language ?? "en";
+  const defaultName = getLanguageByCode(defaultLanguage)?.name ?? defaultLanguage;
+  const languagesSummary = `${enabledLanguages.length.toString()} · ${defaultName} default`;
+
+  const brandingOn = page.show_footer_branding !== false;
+  const brandingSummary = brandingOn ? "Badge shown" : "Hidden";
+
+  const pickerEnabled = page.enable_language_picker === true;
+  const switcherStyle = page.language_switcher_style ?? "dropdown";
+  const switcherPosition = page.language_switcher_position ?? "navbar";
+  // Safe: switcherStyle indexes a frozen literal map, not a mutable object.
+  // eslint-disable-next-line security/detect-object-injection
+  const styleLabel = SWITCHER_STYLE_LABEL[switcherStyle] ?? "Dropdown";
+  const switcherSummary = pickerEnabled
+    ? `${styleLabel} · ${switcherPosition.charAt(0).toUpperCase()}${switcherPosition.slice(1)}`
+    : "Off";
+
+  return (
+    <PanelList scope="settings" toolbar>
+      <PanelGroup id="languages" title="Languages" summary={languagesSummary} icon={Languages}>
+        <LanguageEditor page={page} updatePage={updatePage} />
+      </PanelGroup>
+
+      <PanelGroup
+        id="branding"
+        title="Branding"
+        summary={brandingSummary}
+        icon={BadgeCheck}
+        toggle={{
+          checked: brandingOn,
+          onChange: (v) => { updatePage({ show_footer_branding: v }); },
+          label: 'Show "Powered by Social Dance Central" badge',
+        }}
+      >
+        <p className="text-[11px] text-chrome-ink-3">
+          Show the “Powered by Social Dance Central” badge in your site’s footer. Turn it
+          off to hide the badge on the published site.
+        </p>
+      </PanelGroup>
+
+      <PanelGroup
+        id="language-switcher"
+        title="Language Switcher"
+        summary={switcherSummary}
+        icon={Globe}
+        toggle={{
+          checked: pickerEnabled,
+          onChange: (v) => { updatePage({ enable_language_picker: v }); },
+          label: "Show language picker",
+        }}
+      >
+        <LanguageSwitcherAppearance page={page} updatePage={updatePage} />
+      </PanelGroup>
+    </PanelList>
   );
 }

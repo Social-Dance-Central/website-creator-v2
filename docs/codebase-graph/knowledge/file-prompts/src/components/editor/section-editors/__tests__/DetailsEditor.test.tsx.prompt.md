@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/__tests__/DetailsEditor.test.tsx",
   "purpose": "Test DetailsEditor list-based fields (dance styles, instructors, DJs, dress code, custom details) for add/edit/remove operations calling onContentChange.",
   "confidence": "verified",
-  "reviewed_hash": "6a2a9160d207",
+  "reviewed_hash": "4148204ee251",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/DetailsEditor.test.tsx" language="tsx" loc="175" blast_radius="low" current_hash="6a2a9160d207" review_status="verified" template="light">
+<file_context path="src/components/editor/section-editors/__tests__/DetailsEditor.test.tsx" language="tsx" loc="175" blast_radius="low" current_hash="4148204ee251" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

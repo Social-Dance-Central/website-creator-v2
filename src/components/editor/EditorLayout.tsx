@@ -13,8 +13,10 @@ import {
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
-import { useUIStore } from "@/store";
+import { cn } from "@/lib/utils";
+import { useUIStore, useChromeThemeStore, useAuthStore } from "@/store";
 import { usePageCrud } from "@/hooks/editor/use-page-crud";
+import { trackSaveMarker, unsavedCount } from "@/lib/editor/history";
 import { getLatestBackup, isBackupNewer, clearBackups } from "@/lib/backup";
 import { useExport } from "@/hooks/editor/use-export";
 import { toast } from "sonner";
@@ -72,6 +74,16 @@ interface EditorLayoutProps {
 export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: EditorLayoutProps) {
   const { isFullScreenPreview, toggleFullScreenPreview, setActiveSectionId, activeSectionId } =
     useUIStore();
+  // Chrome light/dark theme (§3.4D). Read synchronously from the persisted store so
+  // the first paint already carries `.dark` when saved — no flash. Scoped to the
+  // `[data-editor]` root only; the preview iframe is a separate document and never
+  // inverts. Never applied to <html>/<body>.
+  const chromeTheme = useChromeThemeStore((s) => s.chromeTheme);
+  const isAdmin = useAuthStore((s) => s.isAdmin);
+  // Dark chrome is admin-only for now (gated with the toolbar toggle). A
+  // non-admin — or a persisted dark value from before the gate — always renders
+  // light, so dark mode can never leak to non-admin users.
+  const isDarkChrome = isAdmin && chromeTheme === "dark";
   const { savePage } = usePageCrud(storeApi);
 
   const [mobileEditorOpen, setMobileEditorOpen] = useState(false);
@@ -138,6 +150,18 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
       setHistoryCount(state.pastStates.length);
     });
     return unsub;
+  }, [storeApi]);
+
+  // Unsaved-change count for the status strip (§2.2) — derived from the same
+  // zundo temporal store, tracked against a save marker (history.ts).
+  const [unsavedChanges, setUnsavedChanges] = useState(() => unsavedCount(storeApi));
+  useEffect(() => {
+    const untrack = trackSaveMarker(storeApi);
+    const recompute = () => { setUnsavedChanges(unsavedCount(storeApi)); };
+    recompute();
+    const unsubStore = storeApi.subscribe(recompute);
+    const unsubTemporal = storeApi.temporal.subscribe(recompute);
+    return () => { untrack(); unsubStore(); unsubTemporal(); };
   }, [storeApi]);
 
   const handleUndo = useCallback(() => {
@@ -268,6 +292,8 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
     if (exportStatus === "done") {
       const downloadUrl = exportResult?.downloadUrl;
       toast.success("Published successfully", {
+        // 3px brand mark-v left edge (§3.4B, placement 4/4). Only this toast.
+        className: "chrome-publish-toast",
         description: "May take up to 2 min to go live.",
         // Surface the downloadable backup ZIP when the worker produced one
         // (only when R2 is configured — see generate-export.ts).
@@ -316,7 +342,19 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
       key={page?.id ?? "new"}
       defaultLanguage={page?.default_language ?? "en"}
     >
-      <div data-editor className="h-screen flex flex-col bg-background overflow-hidden">
+      <div
+        data-editor
+        // The editor chrome is a tool UI with no i18n — browser auto-translate
+        // (Chrome "Translate this page") mangles it: the brand becomes "Centro de
+        // baile social", Save → "Ahorrar" (save money, not "Guardar"), Owner →
+        // "DUEÑO". Mark the whole shell notranslate so the real English strings
+        // stand. The preview iframe is a separate document and is unaffected.
+        translate="no"
+        className={cn(
+          "h-screen flex flex-col bg-background overflow-hidden",
+          isDarkChrome && "dark",
+        )}
+      >
       <EditorToolbar
         pageTitle={page?.title ?? ""}
         currentPageId={page?.id}
@@ -337,7 +375,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
       />
 
       {/* Mobile sidebar trigger */}
-      <div className="lg:hidden px-3 py-2 border-b bg-card flex items-center gap-2 shrink-0">
+      <div className="lg:hidden px-3 py-2 border-b border-chrome-line bg-chrome-surface flex items-center gap-2 shrink-0">
         <Sheet open={mobileEditorOpen} onOpenChange={setMobileEditorOpen}>
           <SheetTrigger render={<Button variant="outline" size="icon" className="shrink-0" />}>
             <Menu className="h-5 w-5" />
@@ -346,7 +384,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
             <EditorSidebar {...sidebarProps} />
           </SheetContent>
         </Sheet>
-        <span className="text-sm text-muted-foreground truncate">
+        <span className="text-sm text-chrome-ink-3 truncate">
           {page?.title ?? "Loading..."}
         </span>
       </div>
@@ -400,7 +438,13 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
       </div>
 
       {/* Bottom status bar (desktop) */}
-      <EditorStatusBar saveStatus={saveStatus} lastSavedAt={lastSavedAt} />
+      <EditorStatusBar
+        saveStatus={saveStatus}
+        unsavedCount={unsavedChanges}
+        historyCount={historyCount}
+        onUndo={handleUndo}
+        onSaveNow={() => { void savePage(); }}
+      />
 
       {/* Section-type picker for the preview "+" gaps */}
       <AddSectionDialog

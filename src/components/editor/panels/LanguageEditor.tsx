@@ -1,17 +1,16 @@
 /**
  * @file LanguageEditor.tsx
- * @description Manage enabled languages, default language, and language switcher appearance.
+ * @description Manage enabled languages and the default language. Renders a FLAT
+ * body (the "Add language" control + language rows) for the Settings tab's
+ * Languages group. The language-switcher appearance now lives in its own
+ * PanelGroup (see SettingsPanel).
  */
 
 import { useState } from "react";
-import { Plus, Check, X, Globe, ChevronDown } from "lucide-react";
+import { Check, X, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { ChromeItemList, type ChromeItemRenderResult } from "@/components/editor/shared/ChromeItemList";
 import { toast } from "sonner";
 import {
   Select,
@@ -34,7 +33,6 @@ import {
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import { SUPPORTED_LANGUAGES, getLanguageByCode } from "@/lib/public/languages";
 import { LanguageFlag } from "@/lib/public/LanguageFlag";
-import { LanguageSwitcherAppearance } from "./LanguageSwitcherAppearance";
 import type { Page } from "@/types";
 
 interface LanguageEditorProps {
@@ -46,7 +44,6 @@ export function LanguageEditor({ page, updatePage }: LanguageEditorProps) {
   const { currentLanguage, setLanguage } = useEditorLanguage();
   const [isAddingLanguage, setIsAddingLanguage] = useState(false);
   const [selectedNew, setSelectedNew] = useState("");
-  const [showLanguageSettings, setShowLanguageSettings] = useState(false);
 
   const defaultLanguage = page.default_language ?? "en";
   const enabledLanguages = page.enabled_languages ?? ["en"];
@@ -87,131 +84,119 @@ export function LanguageEditor({ page, updatePage }: LanguageEditorProps) {
     });
   };
 
-  return (
-    <div className="space-y-4">
-      {/* Collapsible "Manage Languages" wrapper */}
-      <Collapsible open={showLanguageSettings} onOpenChange={setShowLanguageSettings}>
-        <CollapsibleTrigger className="flex w-full items-center justify-between rounded-md px-3 py-2 text-sm font-medium hover:bg-chrome-surface-3 transition-colors">
-          <span className="flex items-center gap-2">
-            <Globe className="h-4 w-4" />
-            Manage Languages
-          </span>
-          <ChevronDown
-            className={`h-4 w-4 transition-transform ${showLanguageSettings ? "rotate-180" : ""}`}
-          />
-        </CollapsibleTrigger>
-
-        <CollapsibleContent className="space-y-4 pt-4">
-          {/* Add language */}
-          {isAddingLanguage ? (
-            <div className="flex gap-2">
-              <Select value={selectedNew} onValueChange={(v) => { setSelectedNew(v ?? ""); }}>
-                <SelectTrigger className="flex-1">
-                  <SelectValue placeholder="Select language" />
-                </SelectTrigger>
-                <SelectContent>
-                  {availableToAdd.map((lang) => (
-                    <SelectItem key={lang.code} value={lang.code}>
-                      <span className="flex items-center gap-2">
-                        <LanguageFlag language={lang} />
-                        <span>{lang.name}</span>
-                        <span className="text-muted-foreground text-xs">({lang.nativeName})</span>
-                      </span>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Button size="icon" onClick={handleAdd} disabled={!selectedNew}>
-                <Check className="h-4 w-4" />
-              </Button>
-              <Button size="icon" variant="ghost" onClick={() => { setIsAddingLanguage(false); }}>
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
-          ) : (
-            <Button
-              variant="outline"
-              className="w-full gap-2"
-              onClick={() => { setIsAddingLanguage(true); }}
-              disabled={availableToAdd.length === 0}
-            >
-              <Plus className="h-4 w-4" />
-              Add Language
-            </Button>
-          )}
-
-          {/* Language list */}
-          <div className="space-y-2">
-            {enabledLanguages.map((langCode) => {
-          const lang = getLanguageByCode(langCode);
-          const isDefault = langCode === defaultLanguage;
-          return (
-            <div
-              key={langCode}
-              className="flex items-center justify-between p-3 bg-card rounded-lg border"
-            >
-              <div className="flex items-center gap-3">
-                <LanguageFlag language={lang} className="text-xl" />
-                <div>
-                  <p className="font-medium text-sm">{lang?.name}</p>
-                  {isDefault && (
-                    <p className="text-xs text-muted-foreground">Default language</p>
-                  )}
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                {isDefault ? (
-                  <Badge variant="secondary">Default</Badge>
-                ) : (
-                  <>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-xs h-7"
-                      onClick={() => { handleSetDefault(langCode); }}
-                    >
-                      Set default
-                    </Button>
-                    <AlertDialog>
-                      <AlertDialogTrigger render={
-                        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive">
-                          <X className="h-4 w-4" />
-                        </Button>
-                      } />
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>Remove {lang?.name}?</AlertDialogTitle>
-                          <AlertDialogDescription>
-                            This will delete all translations for this language. This action cannot be undone.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
-                          <AlertDialogAction
-                            onClick={() => { handleRemove(langCode); }}
-                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                          >
-                            Remove
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
-                  </>
-                )}
-              </div>
-            </div>
-          );
-            })}
+  // One language row for the shared ChromeItemList — same framing as the link
+  // lists (flag tile · name · red action). Removal keeps its confirm dialog (it
+  // deletes translations), so the built-in immediate bin is off (deletable:false)
+  // and the row renders its own confirm-delete; the default language shows a badge
+  // and has no remove control.
+  const renderLangItem = (langCode: string): ChromeItemRenderResult => {
+    const lang = getLanguageByCode(langCode);
+    const isDefault = langCode === defaultLanguage;
+    return {
+      icon: <LanguageFlag language={lang} />,
+      label: lang?.name ?? langCode,
+      deletable: false,
+      onDelete: () => { /* handled by the in-row confirm dialog */ },
+      control: null,
+      name: (
+        <div className="flex w-full items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="truncate text-[12.5px] font-semibold text-chrome-ink">{lang?.name}</p>
+            {isDefault && <p className="text-[11px] text-chrome-ink-3">Default language</p>}
           </div>
-        </CollapsibleContent>
-      </Collapsible>
+          {isDefault ? (
+            <Badge variant="secondary">Default</Badge>
+          ) : (
+            <div className="flex shrink-0 items-center gap-1">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 text-[11px]"
+                onClick={() => { handleSetDefault(langCode); }}
+              >
+                Set default
+              </Button>
+              <AlertDialog>
+                <AlertDialogTrigger render={
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Remove ${lang?.name ?? langCode}`}
+                    className="size-7 text-chrome-danger hover:bg-chrome-danger-bg hover:text-chrome-danger"
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                } />
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Remove {lang?.name}?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This will delete all translations for this language. This action cannot be undone.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={() => { handleRemove(langCode); }}
+                      className="bg-chrome-danger text-white hover:bg-chrome-danger/90"
+                    >
+                      Remove
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
+          )}
+        </div>
+      ),
+    };
+  };
 
-      {/* Language switcher appearance (shown when >1 language) */}
-      {enabledLanguages.length > 1 && (
-        <div className="border-t pt-4">
-          <LanguageSwitcherAppearance page={page} updatePage={updatePage} />
+  return (
+    <div className="space-y-2">
+      {/* Add-language picker (inline) — opened by the list's Add button below. */}
+      {isAddingLanguage && (
+        <div className="flex gap-2">
+          <Select value={selectedNew} onValueChange={(v) => { setSelectedNew(v ?? ""); }}>
+            <SelectTrigger className="flex-1">
+              <SelectValue placeholder="Select language" />
+            </SelectTrigger>
+            <SelectContent>
+              {availableToAdd.map((lang) => (
+                <SelectItem key={lang.code} value={lang.code}>
+                  <span className="flex items-center gap-2">
+                    <LanguageFlag language={lang} />
+                    <span>{lang.name}</span>
+                    <span className="text-chrome-ink-3 text-xs">({lang.nativeName})</span>
+                  </span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Button size="icon" className="h-9 w-9" onClick={handleAdd} disabled={!selectedNew}>
+            <Check className="h-4 w-4" />
+          </Button>
+          <Button
+            size="icon"
+            variant="ghost"
+            className="h-9 w-9"
+            onClick={() => { setIsAddingLanguage(false); }}
+          >
+            <X className="h-4 w-4" />
+          </Button>
         </div>
       )}
+
+      <ChromeItemList
+        items={enabledLanguages}
+        getKey={(code) => code}
+        renderItem={renderLangItem}
+        onAdd={() => { setIsAddingLanguage(true); }}
+        addLabel="Add language"
+        emptyLabel="No languages"
+        reorderable={false}
+        canAdd={!isAddingLanguage && availableToAdd.length > 0}
+      />
     </div>
   );
 }

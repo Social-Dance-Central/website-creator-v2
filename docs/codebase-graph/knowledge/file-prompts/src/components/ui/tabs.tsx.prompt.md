@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/tabs.tsx" language="tsx" loc="81" blast_radius="high" current_hash="84c1ebcee9c6" review_status="verified">
+<file_context path="src/components/ui/tabs.tsx" language="tsx" loc="81" blast_radius="medium" current_hash="84c1ebcee9c6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -65,15 +65,7 @@ Wrap @base-ui/react Tabs primitives with project tokens, exposing default/line v
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
-- <- src/components/editor/section-editors/DownloadsEditor.tsx::DownloadsEditor (calls, medium)
-- <- src/components/editor/section-editors/GalleryEditor.tsx::GalleryEditor (calls, medium)
-- <- src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
-- <- src/components/editor/shared/VideoUpload.tsx::VideoUpload (calls, medium)
 - <- src/components/editor/EditorSidebar.tsx (imports, medium)
-- <- src/components/editor/section-editors/DownloadsEditor.tsx (imports, medium)
-- <- src/components/editor/section-editors/GalleryEditor.tsx (imports, medium)
-- <- src/components/editor/shared/ImageUpload.tsx (imports, medium)
-- <- src/components/editor/shared/VideoUpload.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

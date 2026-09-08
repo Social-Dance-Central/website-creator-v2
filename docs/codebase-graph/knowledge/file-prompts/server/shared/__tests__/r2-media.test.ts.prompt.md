@@ -6,7 +6,7 @@
   "path": "server/shared/__tests__/r2-media.test.ts",
   "purpose": "Exercise r2-media configuration detection, presigned-upload URL generation, migrateUrlsToR2 batch download/upload, deleteMediaObjects chunking, and listKeysByPrefix pagination.",
   "confidence": "verified",
-  "reviewed_hash": "a52f5e8a0d97",
+  "reviewed_hash": "6c5987af8f8d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/__tests__/r2-media.test.ts" language="ts" loc="332" blast_radius="low" current_hash="6c5987af8f8d" review_status="stale" template="light">
+<file_context path="server/shared/__tests__/r2-media.test.ts" language="ts" loc="332" blast_radius="low" current_hash="6c5987af8f8d" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

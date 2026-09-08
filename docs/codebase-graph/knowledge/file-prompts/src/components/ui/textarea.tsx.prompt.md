@@ -45,7 +45,8 @@ Provide a styled native textarea with field-sizing-content auto-resize and proje
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/BlogPostEditor.tsx::BlogPostEditor (calls, medium)
+- <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
+- <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
 - <- src/components/editor/panels/CTAPanel.tsx::CTAPanel (calls, medium)
 - <- src/components/editor/panels/FooterInfoEditor.tsx::FooterInfoEditor (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
@@ -61,7 +62,8 @@ Provide a styled native textarea with field-sizing-content auto-resize and proje
 - <- src/components/editor/section-editors/VideoEditor.tsx::VideoEditor (calls, medium)
 - <- src/components/editor/shared/ButtonConfigEditor.tsx::ButtonConfigEditor (calls, medium)
 - <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
-- <- src/components/editor/panels/BlogPostEditor.tsx (imports, medium)
+- <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
+- <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
 - <- src/components/editor/panels/CTAPanel.tsx (imports, medium)
 - <- src/components/editor/panels/FooterInfoEditor.tsx (imports, medium)
 - <- src/components/editor/panels/PagesPanel.tsx (imports, medium)

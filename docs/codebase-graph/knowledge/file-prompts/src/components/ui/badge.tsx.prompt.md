@@ -49,20 +49,13 @@ Provide a polymorphic Badge component backed by @base-ui/react/use-render and cv
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
 - <- src/components/editor/EditorToolbar.tsx::EditorToolbar (calls, medium)
-- <- src/components/editor/PageSelector.tsx::PageSelector (calls, medium)
-- <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx::LanguageEditor (calls, medium)
 - <- src/components/editor/panels/LanguageSelectorInline.tsx::LanguageSelectorInline (calls, medium)
 - <- src/components/editor/section-editors/AttributesEditor.tsx::AttributesEditor (calls, medium)
 - <- src/components/public/blog/BlogPostCard.tsx::BlogPostCard (calls, medium)
 - <- src/components/public/blog/BlogPostContent.tsx::BlogPostContent (calls, medium)
-- <- src/components/editor/EditorSidebar.tsx (imports, medium)
 - <- src/components/editor/EditorToolbar.tsx (imports, medium)
-- <- src/components/editor/pageRole.ts (imports, medium)
-- <- src/components/editor/PageSelector.tsx (imports, medium)
-- <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx (imports, medium)
 - <- src/components/editor/panels/LanguageSelectorInline.tsx (imports, medium)
 - <- src/components/editor/section-editors/AttributesEditor.tsx (imports, medium)

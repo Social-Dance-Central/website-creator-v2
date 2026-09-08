@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -8,6 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { Navigation, ChevronRight, FileText, EyeOff, AlertCircle } from "lucide-react";
 import { isReservedSlug } from "@/lib/slug";
 import type { Section } from "@/types";
@@ -45,11 +45,11 @@ function PageSlugInput({
   };
 
   return (
-    <div className="space-y-1">
-      <Label className="text-xs text-muted-foreground">Page URL Slug</Label>
+    <FieldRow label="Page URL slug" htmlFor="page-slug">
       <div className="flex items-center gap-1">
-        <span className="text-xs text-muted-foreground">/</span>
+        <span className="text-xs text-chrome-ink-3">/</span>
         <Input
+          id="page-slug"
           value={value}
           onChange={handleChange}
           placeholder={placeholder}
@@ -62,7 +62,7 @@ function PageSlugInput({
           <span>{slugError}</span>
         </div>
       )}
-    </div>
+    </FieldRow>
   );
 }
 
@@ -109,10 +109,9 @@ export function NavigationModeSelector({
   return (
     <div className="space-y-2">
       {/* Main mode select */}
-      <div className="space-y-1">
-        <Label className="text-xs text-muted-foreground">Navigation</Label>
+      <FieldRow label="Navigation" htmlFor="nav-mode">
         <Select value={navigationMode} onValueChange={handleModeChange}>
-          <SelectTrigger className="h-9">
+          <SelectTrigger id="nav-mode" className="h-9">
             <SelectValue>
               <div className="flex items-center gap-2">
                 {navigationMode === "menu" && <Navigation className="h-3.5 w-3.5" />}
@@ -159,21 +158,21 @@ export function NavigationModeSelector({
             </SelectItem>
           </SelectContent>
         </Select>
-      </div>
+      </FieldRow>
 
       {/* Parent section — shown for submenu + page modes */}
       {(navigationMode === "submenu" || navigationMode === "page") && (
-        <div className="space-y-1">
-          <Label className="text-xs text-muted-foreground">
-            {navigationMode === "page" ? "Nest Under (Optional)" : "Parent Section"}
-          </Label>
+        <FieldRow
+          label={navigationMode === "page" ? "Nest under (optional)" : "Parent section"}
+          htmlFor="nav-parent-section"
+        >
           <Select
             value={section.parent_section_id ?? "__none__"}
             onValueChange={(value) => {
               onUpdate({ parent_section_id: value === "__none__" ? undefined : (value ?? undefined) });
             }}
           >
-            <SelectTrigger className="h-9">
+            <SelectTrigger id="nav-parent-section" className="h-9">
               <SelectValue
                 placeholder={navigationMode === "page" ? "Top level (none)" : "Select parent..."}
               >
@@ -209,7 +208,7 @@ export function NavigationModeSelector({
               ))}
             </SelectContent>
           </Select>
-        </div>
+        </FieldRow>
       )}
 
       {/* Page slug — shown for page mode */}
@@ -223,8 +222,7 @@ export function NavigationModeSelector({
       {/* Hidden mode controls */}
       {navigationMode === "hidden" && (
         <div className="space-y-2">
-          <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground">Display Location</Label>
+          <FieldRow label="Display location" htmlFor="nav-hidden-location">
             <Select
               value={section.hidden_location ?? "main"}
               onValueChange={(value) => {
@@ -235,7 +233,7 @@ export function NavigationModeSelector({
                 });
               }}
             >
-              <SelectTrigger className="h-9">
+              <SelectTrigger id="nav-hidden-location" className="h-9">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -262,7 +260,7 @@ export function NavigationModeSelector({
                 </SelectItem>
               </SelectContent>
             </Select>
-          </div>
+          </FieldRow>
 
           {section.hidden_location === "page" && (
             <PageSlugInput
@@ -273,15 +271,14 @@ export function NavigationModeSelector({
           )}
 
           {section.hidden_location === "parent" && (
-            <div className="space-y-1">
-              <Label className="text-xs text-muted-foreground">Parent Page</Label>
+            <FieldRow label="Parent page" htmlFor="nav-hidden-parent">
               <Select
                 value={section.hidden_parent_id ?? ""}
                 onValueChange={(value) => {
                   onUpdate({ hidden_parent_id: value || undefined });
                 }}
               >
-                <SelectTrigger className="h-9">
+                <SelectTrigger id="nav-hidden-parent" className="h-9">
                   <SelectValue placeholder="Select parent page...">
                     {(value) => {
                       // Resolve the stored UUID to the parent page's name + slug
@@ -305,7 +302,7 @@ export function NavigationModeSelector({
                   ))}
                 </SelectContent>
               </Select>
-            </div>
+            </FieldRow>
           )}
         </div>
       )}

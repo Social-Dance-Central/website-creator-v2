@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/collapsible.tsx" language="tsx" loc="22" blast_radius="medium" current_hash="ead4349ff7b0" review_status="verified">
+<file_context path="src/components/ui/collapsible.tsx" language="tsx" loc="22" blast_radius="low" current_hash="ead4349ff7b0" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -54,12 +54,7 @@ Re-export base-ui Collapsible.Root/Trigger/Panel as thin data-slot wrappers (no 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/LanguageEditor.tsx::LanguageEditor (calls, medium)
-- <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
-- <- src/components/editor/shared/PanelSection.tsx::CollapsibleDivision (calls, medium)
-- <- src/components/editor/panels/LanguageEditor.tsx (imports, medium)
-- <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
-- <- src/components/editor/shared/PanelSection.tsx (imports, medium)
+(none detected)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

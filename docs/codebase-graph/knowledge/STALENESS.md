@@ -4,20 +4,11 @@
 > and **unreviewed** when no agent has verified it yet. Re-verify a file's `.prompt.md` semantics, then stamp it:
 > `npm run graph:build -- --stamp <path…>`. CI fails when counts exceed `ratchet.json`.
 
-**585** verified · **10** stale (allowed 15) · **0** unreviewed (allowed 0) · 595 files total
+**628** verified · **0** stale (allowed 15) · **0** unreviewed (allowed 0) · 628 files total
 
 ## Stale
 
-- server/shared/__tests__/r2-media.test.ts (reviewed a52f5e8a0d97 ≠ current 6c5987af8f8d)
-- src/components/editor/section-editors/__tests__/DownloadsEditor.test.tsx (reviewed bdf650d819b2 ≠ current 47e65c1a0299)
-- src/components/editor/shared/__tests__/ImageUpload.test.tsx (reviewed 85147d1bea23 ≠ current 7f5eca7f9bc4)
-- src/components/editor/shared/__tests__/RichTextEditor.test.tsx (reviewed eb5157610ffe ≠ current 57c073378e95)
-- src/components/editor/shared/__tests__/VideoUpload.test.tsx (reviewed f3b7cf185d3a ≠ current 83e1b6075a7f)
-- src/components/public/__tests__/CdnPicture.test.tsx (reviewed 797033b6b51b ≠ current 221c3dd5cefd)
-- src/components/public/sections/__tests__/EnhancedGallerySection.test.tsx (reviewed 0a024f26b1cb ≠ current b7ec45669851)
-- src/lib/__tests__/logger.test.ts (reviewed 5f21cd85194d ≠ current 262085ba658d)
-- src/lib/__tests__/media-upload.test.ts (reviewed e772f5cdba2f ≠ current d377be58e85d)
-- src/lib/public/__tests__/image-cdn.test.ts (reviewed 332d4fcf4515 ≠ current 0d3643b5d10e)
+(none)
 
 ## Unreviewed
 
@@ -25,11 +16,17 @@
 
 ## Orphaned META.symbols entries (symbol no longer in scan)
 
+- src/components/editor/EditorStatusBar.tsx :: formatTime
 - src/components/editor/EditorToolbar.tsx :: formatTime
+- src/components/editor/EditorToolbar.tsx :: openAIAssistant
 - src/components/editor/panels/AnimationEditor.tsx :: CTA_ANIMATION_OPTIONS
+- src/components/editor/panels/CTAPanel.tsx :: TargetInput
+- src/components/editor/panels/ContentPanel.tsx :: ContentPanel
+- src/components/editor/panels/ContentPanel.tsx :: ToggleRow
 - src/components/editor/panels/SEOPanel.tsx :: isValidCanonicalUrl
 - src/components/editor/panels/SectionsPanel.tsx :: SortableSectionCard
 - src/components/editor/section-editors/HeroSectionEditor.tsx :: CtaTargetInput
+- src/components/editor/section-editors/HeroSectionEditor.tsx :: ToggleRow
 - src/hooks/editor/use-backup-recovery.ts :: BACKUP_BUFFER_MS
 - src/hooks/editor/use-export.ts :: CreateExportResponse
 - src/hooks/editor/use-export.ts :: ExportJobResponse

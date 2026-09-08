@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/RichTextEditor.tsx",
   "purpose": "Render the tiptap-based rich text editor with full toolbar (formatting, lists, links, inline images, color) whose HTML output matches the public RichTextContent renderer.",
   "confidence": "verified",
-  "reviewed_hash": "bb0cca84c6f8",
+  "reviewed_hash": "a6447dc852b4",
   "symbols": {
     "RichTextEditor": {
       "purpose": "Full tiptap editor component: mounts StarterKit + TextAlign + Link + Underline + TextStyle + Color + FontSize + InlineImage; applies class 'rich-text' to the editable div for index.css list-marker rules; tracks themeTextColor and re-colors matching text on change.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/RichTextEditor.tsx" language="tsx" loc="504" blast_radius="high" current_hash="bb0cca84c6f8" review_status="verified">
+<file_context path="src/components/editor/shared/RichTextEditor.tsx" language="tsx" loc="559" blast_radius="high" current_hash="a6447dc852b4" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,8 @@ Render the tiptap-based rich text editor with full toolbar (formatting, lists, l
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] sizeToMaxWidth (line 78) — Map an image size keyword (small/medium/large/full) to a CSS max-width percentage string; unknown values default to 50%. [verified]
-- [fn] RichTextEditor (line 187, exported) — Full tiptap editor component: mounts StarterKit + TextAlign + Link + Underline + TextStyle + Color + FontSize + InlineImage; applies class 'rich-text' to the editable div for index.css list-marker rules; tracks themeTextColor and re-colors matching text on change. [verified]
+- [fn] sizeToMaxWidth (line 77) — Map an image size keyword (small/medium/large/full) to a CSS max-width percentage string; unknown values default to 50%. [verified]
+- [fn] RichTextEditor (line 186, exported) — Full tiptap editor component: mounts StarterKit + TextAlign + Link + Underline + TextStyle + Color + FontSize + InlineImage; applies class 'rich-text' to the editable div for index.css list-marker rules; tracks themeTextColor and re-colors matching text on change. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -52,7 +52,6 @@ Render the tiptap-based rich text editor with full toolbar (formatting, lists, l
 - -> src/components/ui/popover.tsx::Popover (calls, medium)
 - -> src/components/ui/popover.tsx::PopoverContent (calls, medium)
 - -> src/components/ui/popover.tsx::PopoverTrigger (calls, medium)
-- -> src/components/ui/separator.tsx::Separator (calls, medium)
 - -> src/components/ui/toggle.tsx::Toggle (calls, medium)
 - -> src/lib/media-upload.ts::enqueueImageVariants (calls, medium)
 - -> src/lib/media-upload.ts::uploadErrorMessage (calls, medium)
@@ -62,7 +61,6 @@ Render the tiptap-based rich text editor with full toolbar (formatting, lists, l
 - -> src/components/ui/dropdown-menu.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/popover.tsx (imports, medium)
-- -> src/components/ui/separator.tsx (imports, medium)
 - -> src/components/ui/toggle.tsx (imports, medium)
 - -> src/constants/limits.ts (imports, medium)
 - -> src/lib/media-upload.ts (imports, medium)
@@ -72,8 +70,8 @@ Render the tiptap-based rich text editor with full toolbar (formatting, lists, l
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/BlogPostEditor.tsx::BlogPostEditor (calls, medium)
-- <- src/components/editor/panels/ContentPanel.tsx::ContentPanel (calls, medium)
+- <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
+- <- src/components/editor/panels/ContentPanel.tsx::HeroMainFields (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
 - <- src/components/editor/section-editors/AboutEditor.tsx::AboutEditor (calls, medium)
 - <- src/components/editor/section-editors/HeroSectionEditor.tsx::HeroSectionEditor (calls, medium)
@@ -81,7 +79,7 @@ Render the tiptap-based rich text editor with full toolbar (formatting, lists, l
 - <- src/components/editor/section-editors/InfoEditor.tsx::InfoEditor (calls, medium)
 - <- src/components/editor/section-editors/PricingEditor.tsx::PricingEditor (calls, medium)
 - <- src/components/editor/section-editors/TestimonialsEditor.tsx::TestimonialsEditor (calls, medium)
-- <- src/components/editor/panels/BlogPostEditor.tsx (imports, medium)
+- <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
 - <- src/components/editor/panels/ContentPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 - <- src/components/editor/section-editors/AboutEditor.tsx (imports, medium)
@@ -120,6 +118,7 @@ Render the tiptap-based rich text editor with full toolbar (formatting, lists, l
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/shared/__tests__/RichTextEditor.a11y.test.tsx
 - src/components/editor/shared/__tests__/RichTextEditor.coverage.test.tsx
 - src/components/editor/shared/__tests__/RichTextEditor.test.tsx
 <!-- AUTO:END test-files -->

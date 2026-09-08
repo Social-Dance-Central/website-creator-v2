@@ -3,27 +3,22 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/components/editor/pageRole.ts",
-  "purpose": "Map PageRole values to human-readable labels and Badge variants so EditorToolbar and PageSelector display consistent role badges.",
-  "confidence": "verified",
-  "reviewed_hash": "a0e8396981ac",
-  "symbols": {
-    "getRoleBadge": {
-      "purpose": "Return { label, variant } for a PageRole, defaulting to viewer when role is undefined",
-      "confidence": "verified"
-    }
-  },
+  "path": "src/components/editor/shared/DatePair.tsx",
+  "purpose": "The field-model date control (§9.3): DatePair renders two 34px boxes + an arrow (start→end range), DateBox one; both replace the raw native date input's mm/dd/yyyy mask with a quiet chrome box + Add-start/Add-end empty state, keeping a native input underneath for the real OS picker + keyboard entry.",
+  "confidence": "heuristic",
+  "reviewed_hash": "37662ea18cac",
+  "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/pageRole.ts" language="ts" loc="30" blast_radius="medium" current_hash="a0e8396981ac" review_status="verified">
+<file_context path="src/components/editor/shared/DatePair.tsx" language="tsx" loc="164" blast_radius="medium" current_hash="37662ea18cac" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Map PageRole values to human-readable labels and Badge variants so EditorToolbar and PageSelector display consistent role badges.
+The field-model date control (§9.3): DatePair renders two 34px boxes + an arrow (start→end range), DateBox one; both replace the raw native date input's mm/dd/yyyy mask with a quiet chrome box + Add-start/Add-end empty state, keeping a native input underneath for the real OS picker + keyboard entry.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -31,24 +26,26 @@ Map PageRole values to human-readable labels and Badge variants so EditorToolbar
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getRoleBadge (line 27, exported) — Return { label, variant } for a PageRole, defaulting to viewer when role is undefined [verified]
+- [fn] toDateInputValue (line 29, exported) — Normalize any stored date string to the `YYYY-MM-DD` a native `<input type="date">` requires, so a saved value restores into the picker regardless of how it was stored. [docstring]
+- [fn] DateBox (line 58, exported) — One field-model date box. [docstring]
+- [fn] DatePair (line 137, exported) — Two date boxes with an arrow between — the canonical start→end range control. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/ui/badge.tsx (imports, medium)
-- -> src/lib/supabase/queries.ts (imports, medium)
+- -> src/lib/utils.ts::cn (calls, medium)
+- -> src/lib/utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/EditorToolbar.tsx::EditorToolbar (calls, medium)
-- <- src/components/editor/PageSelector.tsx::PageSelector (calls, medium)
-- <- src/components/editor/EditorToolbar.tsx (imports, medium)
-- <- src/components/editor/PageSelector.tsx (imports, medium)
+- <- src/components/editor/panels/ContentPanel.tsx::HeroMainFields (calls, medium)
+- <- src/components/editor/section-editors/HeroSectionEditor.tsx::HeroSectionEditor (calls, medium)
+- <- src/components/editor/panels/ContentPanel.tsx (imports, medium)
+- <- src/components/editor/section-editors/HeroSectionEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -60,23 +57,19 @@ Map PageRole values to human-readable labels and Badge variants so EditorToolbar
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- ROLE_BADGES must contain an entry for every value of PageRole; getRoleBadge defaults to "viewer" for undefined/unknown roles, so new roles must be added here before being used in UI.
-- Both EditorToolbar and PageSelector consume getRoleBadge — badge label/variant changes propagate to both without further edits.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- lines 19-24: ROLE_BADGES map — if PageRole gains a new value in queries.ts without a corresponding entry here, getRoleBadge silently falls back to viewer badge, hiding the real role.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/editor/shared/__tests__/DatePair.a11y.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-No dedicated test file. Pure mapping function — unit test by calling getRoleBadge with each PageRole value and undefined, asserting expected label and variant.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/PricingEditor.tsx",
   "purpose": "Render the editor panel for pricing sections, managing the tiers array and pricingColumns layout field.",
   "confidence": "verified",
-  "reviewed_hash": "2a28b9b95b54",
+  "reviewed_hash": "db306d696ced",
   "symbols": {
     "PricingEditor": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/PricingEditor.tsx" language="tsx" loc="206" blast_radius="medium" current_hash="2a28b9b95b54" review_status="verified">
+<file_context path="src/components/editor/section-editors/PricingEditor.tsx" language="tsx" loc="208" blast_radius="medium" current_hash="db306d696ced" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,34 +31,38 @@ Render the editor panel for pricing sections, managing the tiers array and prici
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PricingEditor (line 42, exported) — verified [verified]
+- [fn] PricingEditor (line 44, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/ButtonConfigEditor.tsx::ButtonConfigEditor (calls, medium)
+- -> src/components/editor/shared/ChromeItemList.tsx::ChromeItemList (calls, medium)
+- -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
+- -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
-- -> src/components/ui/card.tsx::Card (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/label.tsx::Label (calls, medium)
-- -> src/components/ui/select.tsx (calls, medium)
+- -> src/components/ui/select.tsx::Select (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
-- -> src/components/ui/switch.tsx::Switch (calls, medium)
 - -> src/schemas/button.ts::buttonConfigFromPricingTier (calls, medium)
 - -> src/schemas/button.ts::pricingTierFromButtonConfig (calls, medium)
 - -> src/components/editor/shared/ButtonConfigEditor.tsx (imports, medium)
+- -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
+- -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
+- -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
-- -> src/components/ui/card.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
-- -> src/components/ui/switch.tsx (imports, medium)
 - -> src/schemas/button.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

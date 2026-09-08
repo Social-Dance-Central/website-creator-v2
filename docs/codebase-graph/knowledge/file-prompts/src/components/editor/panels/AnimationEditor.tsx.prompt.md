@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/AnimationEditor.tsx",
   "purpose": "Renders animation settings selectors (intensity, speed, section entrance, CTA animations) and writes them to page fields via EditorStoreApi.",
   "confidence": "verified",
-  "reviewed_hash": "e33f79c0dea2",
+  "reviewed_hash": "3946bd2d4406",
   "symbols": {
     "AnimationEditor": {
       "purpose": "Editor panel component that renders animation intensity, speed, section entrance, and CTA animation selectors with a live preview.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/AnimationEditor.tsx" language="tsx" loc="126" blast_radius="medium" current_hash="e33f79c0dea2" review_status="verified">
+<file_context path="src/components/editor/panels/AnimationEditor.tsx" language="tsx" loc="138" blast_radius="medium" current_hash="3946bd2d4406" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -36,21 +36,27 @@ Floating and bottom CTA animation selectors fall back to the main CTA animation 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] AnimationEditor (line 24, exported) — Editor panel component that renders animation intensity, speed, section entrance, and CTA animation selectors with a live preview. [verified]
+- [fn] AnimationEditor (line 27, exported) — Editor panel component that renders animation intensity, speed, section entrance, and CTA animation selectors with a live preview. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/ui/label.tsx::Label (calls, medium)
-- -> src/components/ui/select.tsx (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
+- -> src/components/editor/shared/PanelGroup.tsx::PanelEyebrow (calls, medium)
+- -> src/components/ui/select.tsx::Select (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
+- -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
+- -> src/lib/colors.ts::hslToHex (calls, medium)
 - -> src/store/editor-store.ts (calls, medium)
-- -> src/components/ui/label.tsx (imports, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
+- -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
+- -> src/hooks/public/use-effective-colors.ts (imports, medium)
+- -> src/lib/colors.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

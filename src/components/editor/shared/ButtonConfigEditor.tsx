@@ -2,6 +2,8 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
 import { LinkTargetField, type LinkTargetOption } from "@/components/editor/shared/LinkTargetField";
 import { normalizeActionType, normalizeButtonStyle, normalizeAnimate, type ButtonConfig, type ButtonStyle, type ButtonAnimate } from "@/schemas/button";
 
@@ -56,8 +58,7 @@ export function ButtonStyleField({
   idPrefix?: string;
 }) {
   return (
-    <div className="space-y-2">
-      <Label>Button Style</Label>
+    <FieldRow label="Button style">
       <RadioGroup
         value={value ?? PAGE_DEFAULT_STYLE}
         // "Page default" (or any non-canonical value) normalizes to undefined.
@@ -71,7 +72,7 @@ export function ButtonStyleField({
           </div>
         ))}
       </RadioGroup>
-    </div>
+    </FieldRow>
   );
 }
 
@@ -93,18 +94,16 @@ export function ButtonConfigEditor({
 
   return (
     <div className="space-y-4">
-      <div className="space-y-2">
-        <Label htmlFor={`${idPrefix}-label`}>Button Label</Label>
+      <FieldRow label="Button label" htmlFor={`${idPrefix}-label`}>
         <Input
           id={`${idPrefix}-label`}
           value={value.label ?? ""}
           onChange={(e) => { onChange({ label: e.target.value }); }}
           placeholder="e.g., Register Now"
         />
-      </div>
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label>Action</Label>
+      <FieldRow label="Action">
         <LinkTargetField
           type={type}
           target={target}
@@ -115,7 +114,7 @@ export function ButtonConfigEditor({
             onChange({ type: normalizeActionType(nextType), target: nextTarget });
           }}
         />
-      </div>
+      </FieldRow>
 
       {/* style: undefined ("Page default") is emitted as a PRESENT key — the
           write adapters treat it as an explicit clear → follow the page style. */}
@@ -126,28 +125,20 @@ export function ButtonConfigEditor({
       />
 
       {showAnimate && (
-        <div className="space-y-2">
-          <Label>Button Animation</Label>
-          <RadioGroup
+        <FieldRow label="Button animation">
+          <ChromeSegmented
             // "Default" (or any non on/off value) normalizes to undefined = follow
             // the page "Animate by default" setting.
+            options={ANIMATE_OPTIONS}
             value={value.animate ?? DEFAULT_ANIMATE}
-            onValueChange={(v) => { onChange({ animate: normalizeAnimate(v) }); }}
-            className="flex flex-wrap gap-4"
-          >
-            {ANIMATE_OPTIONS.map((opt) => (
-              <div key={opt.value} className="flex items-center space-x-2">
-                <RadioGroupItem value={opt.value} id={`${idPrefix}-animate-${opt.value}`} />
-                <Label htmlFor={`${idPrefix}-animate-${opt.value}`} className="cursor-pointer">{opt.label}</Label>
-              </div>
-            ))}
-          </RadioGroup>
-        </div>
+            onChange={(v) => { onChange({ animate: normalizeAnimate(v) }); }}
+            ariaLabel="Button animation"
+          />
+        </FieldRow>
       )}
 
       {showSubtitle && (
-        <div className="space-y-2">
-          <Label htmlFor={`${idPrefix}-subtitle`}>Subtitle (optional)</Label>
+        <FieldRow label="Subtitle (optional)" htmlFor={`${idPrefix}-subtitle`}>
           <Textarea
             id={`${idPrefix}-subtitle`}
             value={value.subtitle ?? ""}
@@ -155,7 +146,7 @@ export function ButtonConfigEditor({
             placeholder="e.g., Ready to get started?"
             rows={2}
           />
-        </div>
+        </FieldRow>
       )}
     </div>
   );

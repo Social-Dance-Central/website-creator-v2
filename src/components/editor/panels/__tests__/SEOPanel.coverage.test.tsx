@@ -15,7 +15,7 @@
  * - og_image_alt input update
  * - SEO Score & Preview collapsible opens and shows SEOScorePanel
  */
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SEOPanel } from "../SEOPanel";
@@ -58,10 +58,16 @@ function renderPanel(page: Page = makePage(), updatePage = vi.fn()) {
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
 describe("SEOPanel coverage gaps", () => {
+  // PanelList persists its open-group id to localStorage per scope; clear it so
+  // each test starts from the panel's default-open group.
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
   describe("isValidCanonicalUrl edge cases", () => {
     it("shows warning when canonical_url is an empty string", async () => {
       renderPanel(makePage({ canonical_url: "" }));
-      await userEvent.click(screen.getByText("Search Engine Optimization"));
+      await userEvent.click(screen.getByText("Search engine optimization"));
       expect(
         screen.getByText(/Canonical URL is recommended/i),
       ).toBeInTheDocument();
@@ -69,7 +75,7 @@ describe("SEOPanel coverage gaps", () => {
 
     it("shows warning when canonical_url has a non-http/https protocol (ftp://)", async () => {
       renderPanel(makePage({ canonical_url: "ftp://example.com" }));
-      await userEvent.click(screen.getByText("Search Engine Optimization"));
+      await userEvent.click(screen.getByText("Search engine optimization"));
       expect(
         screen.getByText(/Canonical URL is recommended/i),
       ).toBeInTheDocument();
@@ -77,7 +83,7 @@ describe("SEOPanel coverage gaps", () => {
 
     it("shows warning when canonical_url is an invalid URL (no protocol)", async () => {
       renderPanel(makePage({ canonical_url: "not-a-url" }));
-      await userEvent.click(screen.getByText("Search Engine Optimization"));
+      await userEvent.click(screen.getByText("Search engine optimization"));
       expect(
         screen.getByText(/Canonical URL is recommended/i),
       ).toBeInTheDocument();
@@ -85,7 +91,7 @@ describe("SEOPanel coverage gaps", () => {
 
     it("hides warning when canonical_url uses http protocol", async () => {
       renderPanel(makePage({ canonical_url: "http://example.com" }));
-      await userEvent.click(screen.getByText("Search Engine Optimization"));
+      await userEvent.click(screen.getByText("Search engine optimization"));
       expect(
         screen.queryByText(/Canonical URL is recommended/i),
       ).not.toBeInTheDocument();
@@ -95,7 +101,7 @@ describe("SEOPanel coverage gaps", () => {
   describe("seo_description character count", () => {
     it("shows character count for seo_description", async () => {
       renderPanel(makePage({ seo_description: "Hello world" }));
-      await userEvent.click(screen.getByText("Search Engine Optimization"));
+      await userEvent.click(screen.getByText("Search engine optimization"));
       // "Hello world" is 11 chars
       expect(screen.getByText(/11\/160 chars/)).toBeInTheDocument();
     });
@@ -105,7 +111,7 @@ describe("SEOPanel coverage gaps", () => {
     it("calls updatePage with seo_keywords when Keywords input changes", async () => {
       const user = userEvent.setup();
       const { updatePage } = renderPanel(makePage({ seo_keywords: "" }));
-      await user.click(screen.getByText("Search Engine Optimization"));
+      await user.click(screen.getByText("Search engine optimization"));
       const kwInput = await screen.findByPlaceholderText(
         "salsa dancing, latin dance, dance school",
       );
@@ -122,7 +128,7 @@ describe("SEOPanel coverage gaps", () => {
     it("calls updatePage with canonical_url when input changes", async () => {
       const user = userEvent.setup();
       const { updatePage } = renderPanel(makePage({ canonical_url: "" }));
-      await user.click(screen.getByText("Search Engine Optimization"));
+      await user.click(screen.getByText("Search engine optimization"));
       const urlInput = await screen.findByPlaceholderText("https://yourdomain.com");
       await user.type(urlInput, "h");
       expect(updatePage).toHaveBeenCalledWith(
@@ -137,7 +143,7 @@ describe("SEOPanel coverage gaps", () => {
     it("calls updatePage with robots_follow=false when Follow links switch is toggled", async () => {
       const user = userEvent.setup();
       const { updatePage } = renderPanel(makePage({ robots_follow: true }));
-      await user.click(screen.getByText("Search Engine Crawling"));
+      await user.click(screen.getByText("Search engine crawling"));
       const switches = screen.getAllByRole("switch");
       // Second switch is robots_follow
       await user.click(switches[1]!);
@@ -149,8 +155,8 @@ describe("SEOPanel coverage gaps", () => {
     it("calls updatePage with og_description when Social Description is changed", async () => {
       const user = userEvent.setup();
       const { updatePage } = renderPanel(makePage({ og_description: "" }));
-      await user.click(screen.getByText("Social Media Sharing"));
-      const textarea = await screen.findByLabelText("Social Description");
+      await user.click(screen.getByText("Social media sharing"));
+      const textarea = await screen.findByLabelText("Social description");
       await user.type(textarea, "X");
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -161,7 +167,7 @@ describe("SEOPanel coverage gaps", () => {
 
     it("shows character count for og_description", async () => {
       renderPanel(makePage({ og_description: "Hello" }));
-      await userEvent.click(screen.getByText("Social Media Sharing"));
+      await userEvent.click(screen.getByText("Social media sharing"));
       expect(screen.getByText(/5\/200 chars/)).toBeInTheDocument();
     });
   });
@@ -172,8 +178,8 @@ describe("SEOPanel coverage gaps", () => {
       const { updatePage } = renderPanel(
         makePage({ twitter_card_type: "summary_large_image" }),
       );
-      await user.click(screen.getByText("Social Media Sharing"));
-      const cardTypeSelect = await screen.findByLabelText("Twitter Card Type");
+      await user.click(screen.getByText("Social media sharing"));
+      const cardTypeSelect = await screen.findByLabelText("Twitter card type");
       await user.click(cardTypeSelect);
       const summaryOption = await screen.findByRole("option", {
         name: /Summary \(small image\)/i,
@@ -189,8 +195,8 @@ describe("SEOPanel coverage gaps", () => {
     it("calls updatePage with logo_alt when Logo Alt Text changes", async () => {
       const user = userEvent.setup();
       const { updatePage } = renderPanel(makePage({ logo_alt: "" }));
-      await user.click(screen.getByText("Social Media Sharing"));
-      const logoAltInput = await screen.findByLabelText("Logo Alt Text");
+      await user.click(screen.getByText("Social media sharing"));
+      const logoAltInput = await screen.findByLabelText("Logo alt text");
       await user.type(logoAltInput, "L");
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -204,8 +210,8 @@ describe("SEOPanel coverage gaps", () => {
     it("calls updatePage with og_image_alt when Social Image Alt Text changes", async () => {
       const user = userEvent.setup();
       const { updatePage } = renderPanel(makePage({ og_image_alt: "" }));
-      await user.click(screen.getByText("Social Media Sharing"));
-      const ogAltInput = await screen.findByLabelText("Social Image Alt Text");
+      await user.click(screen.getByText("Social media sharing"));
+      const ogAltInput = await screen.findByLabelText("Social image alt text");
       await user.type(ogAltInput, "O");
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -215,11 +221,12 @@ describe("SEOPanel coverage gaps", () => {
     });
   });
 
-  describe("SEO Score & Preview collapsible", () => {
-    it("shows SEOScorePanel after opening the SEO Score collapsible", async () => {
+  describe("SEO score & preview group", () => {
+    it("shows SEOScorePanel in the SEO score group", async () => {
       renderPanel();
-      await userEvent.click(screen.getByText("SEO Score & Preview"));
-      expect(await screen.findByTestId("seo-score-panel")).toBeInTheDocument();
+      // Groups start collapsed; open "SEO score & preview" before asserting its body.
+      await userEvent.click(screen.getByText("SEO score & preview"));
+      expect(screen.getByTestId("seo-score-panel")).toBeInTheDocument();
     });
   });
 
@@ -227,8 +234,8 @@ describe("SEOPanel coverage gaps", () => {
     it("calls updatePage with seo_description when Meta Description is changed", async () => {
       const user = userEvent.setup();
       const { updatePage } = renderPanel(makePage({ seo_description: "" }));
-      await user.click(screen.getByText("Search Engine Optimization"));
-      const textarea = await screen.findByLabelText("Meta Description");
+      await user.click(screen.getByText("Search engine optimization"));
+      const textarea = await screen.findByLabelText("Meta description");
       await user.type(textarea, "A");
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({

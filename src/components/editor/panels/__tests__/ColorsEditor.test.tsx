@@ -66,12 +66,12 @@ describe("ColorsEditor", () => {
 
     it("renders the Background section label", () => {
       renderEditor();
-      // "Background" appears as both a section heading and within color field
+      // "Background" appears as both a section eyebrow and within color field
       // labels like "Nav Background". Use getAllByText and confirm at least one
-      // exact match is rendered as a <p> heading.
+      // exact match is rendered as the PanelEyebrow (a <div>), not a color field.
       const matches = screen.getAllByText("Background");
       expect(matches.length).toBeGreaterThan(0);
-      expect(matches.some((el) => el.tagName === "P")).toBe(true);
+      expect(matches.some((el) => el.tagName === "DIV")).toBe(true);
     });
 
     it("renders the Text section label", () => {

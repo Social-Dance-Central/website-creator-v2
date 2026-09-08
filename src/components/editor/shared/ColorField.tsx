@@ -16,6 +16,7 @@
 import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 import { sanitizeHex } from "@/lib/colors";
 
 interface ColorFieldProps {
@@ -84,7 +85,10 @@ export function ColorField({
     }
   }, [value, swatchDraft]);
 
-  const swatchClass = size === "sm" ? "w-10 h-8 p-1" : "w-12 h-9 p-1";
+  // The colour tile stays at control height in both sizes so it aligns with the
+  // hex box; `type=color` opts out of the scoped field-model geometry (chrome.css)
+  // so it can paint the picked colour edge-to-edge.
+  const swatchClass = size === "sm" ? "w-10" : "w-12";
 
   const commitText = () => {
     const clean = sanitizeHex(text);
@@ -100,13 +104,16 @@ export function ColorField({
   };
 
   return (
-    <div className={className ?? "space-y-1"}>
+    <div className={className ?? "flex flex-col gap-[var(--chrome-label-gap)]"}>
       {label && (
-        <Label htmlFor={id} className="text-xs">
+        <Label
+          htmlFor={id}
+          className="text-[length:var(--chrome-label-size)] font-semibold text-chrome-ink-2"
+        >
           {label}
         </Label>
       )}
-      <div className="flex gap-2">
+      <div className="flex gap-1.5">
         <Input
           id={id}
           type="color"
@@ -117,7 +124,10 @@ export function ColorField({
             onChange(e.target.value);
           }}
           onBlur={() => { setSwatchDraft(null); }}
-          className={`${swatchClass} cursor-pointer flex-shrink-0`}
+          className={cn(
+            swatchClass,
+            "h-[var(--chrome-control-h)] shrink-0 cursor-pointer rounded-[var(--chrome-control-r)] border-chrome-line p-1",
+          )}
           aria-label={label ? `${label} picker` : "Color picker"}
         />
         <Input
@@ -133,7 +143,7 @@ export function ColorField({
             if (e.key === "Enter") { commitText(); }
           }}
           placeholder={placeholder ?? defaultValue}
-          className="flex-1 text-xs h-8"
+          className="flex-1 font-mono text-[13px] tabular-nums"
           aria-label={label ? `${label} hex value` : "Color hex value"}
         />
       </div>

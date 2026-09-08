@@ -23,7 +23,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Plus, Trash2 } from "lucide-react";
 import { HERO_SCROLL_ICONS } from "@/components/public/hero/hero-scroll-icons";
@@ -31,6 +30,10 @@ import { ColorPickerPopover } from "@/components/editor/shared/ColorPickerPopove
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
 import { ButtonConfigEditor } from "@/components/editor/shared/ButtonConfigEditor";
 import { heroButtonConfigFromPage, heroButtonToPageFields } from "@/schemas/button";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
+import { ToggleChip } from "@/components/editor/shared/ToggleChip";
+import { DatePair, toDateInputValue } from "@/components/editor/shared/DatePair";
 
 interface HeroSectionEditorProps {
   sectionId: string;
@@ -48,29 +51,15 @@ const EXTRA_CTA_SLOTS = [
 ] as const;
 type ExtraCtaSlot = (typeof EXTRA_CTA_SLOTS)[number];
 
-function ToggleRow({
-  id,
-  label,
-  description,
-  checked,
-  onCheckedChange,
-}: {
-  id: string;
-  label: string;
-  description?: string;
-  checked: boolean;
-  onCheckedChange: (v: boolean) => void;
-}) {
-  return (
-    <div className="flex items-center justify-between p-3 rounded-xl bg-muted/50 hover:bg-muted transition-colors">
-      <div className="space-y-0.5">
-        <Label htmlFor={id} className="text-sm font-medium cursor-pointer">{label}</Label>
-        {description && <p className="text-xs text-muted-foreground">{description}</p>}
-      </div>
-      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
-    </div>
-  );
-}
+/** The hero-section display toggles, as a chip set matching the page hero's DISPLAY. */
+const HERO_DISPLAY_CHIPS: { key: string; label: string; def: boolean }[] = [
+  { key: "show_hero_logo", label: "Logo", def: false },
+  { key: "show_hero_title", label: "Title", def: true },
+  { key: "show_hero_tagline", label: "Tagline", def: true },
+  { key: "show_hero_location", label: "Location", def: true },
+  { key: "show_hero_dates", label: "Dates", def: true },
+  { key: "show_hero_scroll_indicator", label: "Scroll arrow", def: false },
+];
 
 export default function HeroSectionEditor({
   sectionId,
@@ -99,10 +88,9 @@ export default function HeroSectionEditor({
         <AccordionTrigger className="text-sm font-medium">Layout & Height</AccordionTrigger>
         <AccordionContent>
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-2">
-              <Label htmlFor="hero_layout">Layout Style</Label>
+            <FieldRow label="Layout style">
               <Select value={heroLayout} onValueChange={(v) => { set({ hero_layout: v }); }}>
-                <SelectTrigger id="hero_layout"><SelectValue /></SelectTrigger>
+                <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="centered">Centered (Classic)</SelectItem>
                   <SelectItem value="split">Split (Text Left)</SelectItem>
@@ -112,11 +100,10 @@ export default function HeroSectionEditor({
                   <SelectItem value="minimal">Minimal (No Media)</SelectItem>
                 </SelectContent>
               </Select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="hero_height">Height</Label>
+            </FieldRow>
+            <FieldRow label="Height">
               <Select value={str("hero_height") || "large"} onValueChange={(v) => { set({ hero_height: v }); }}>
-                <SelectTrigger id="hero_height"><SelectValue /></SelectTrigger>
+                <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="full">Full Screen</SelectItem>
                   <SelectItem value="large">Large (85%)</SelectItem>
@@ -124,41 +111,38 @@ export default function HeroSectionEditor({
                   <SelectItem value="small">Compact (50%)</SelectItem>
                 </SelectContent>
               </Select>
-            </div>
+            </FieldRow>
           </div>
         </AccordionContent>
       </AccordionItem>
 
       {/* Display Toggles */}
       <AccordionItem value="hero-display">
-        <AccordionTrigger className="text-sm font-medium">Display Toggles</AccordionTrigger>
-        <AccordionContent className="space-y-2">
-          <ToggleRow id="show_hero_logo" label="Show Logo" description="Display the site logo in the hero"
-            checked={boolV("show_hero_logo", false)} onCheckedChange={(v) => { set({ show_hero_logo: v }); }} />
-          <ToggleRow id="show_hero_title" label="Show Title"
-            checked={boolV("show_hero_title", true)} onCheckedChange={(v) => { set({ show_hero_title: v }); }} />
-          <ToggleRow id="show_hero_tagline" label="Show Tagline"
-            checked={boolV("show_hero_tagline", true)} onCheckedChange={(v) => { set({ show_hero_tagline: v }); }} />
-          <ToggleRow id="show_hero_location" label="Show Location"
-            checked={boolV("show_hero_location", true)} onCheckedChange={(v) => { set({ show_hero_location: v }); }} />
-          <ToggleRow id="show_hero_dates" label="Show Dates"
-            checked={boolV("show_hero_dates", true)} onCheckedChange={(v) => { set({ show_hero_dates: v }); }} />
-          <ToggleRow id="show_hero_scroll_indicator" label="Show Scroll Arrow"
-            description="Animated arrow prompting visitors to scroll down"
-            checked={boolV("show_hero_scroll_indicator", false)}
-            onCheckedChange={(v) => { set({ show_hero_scroll_indicator: v }); }} />
+        <AccordionTrigger className="text-sm font-medium">Display</AccordionTrigger>
+        <AccordionContent className="space-y-3">
+          {/* Same chip set as the page hero's DISPLAY (ContentPanel) — a compact
+              wrapping ToggleChip row, not stacked switches. */}
+          <div className="flex flex-wrap gap-1.5">
+            {HERO_DISPLAY_CHIPS.map((c) => (
+              <ToggleChip
+                key={c.key}
+                label={c.label}
+                checked={boolV(c.key, c.def)}
+                onChange={() => { set({ [c.key]: !boolV(c.key, c.def) }); }}
+              />
+            ))}
+          </div>
           {boolV("show_hero_scroll_indicator", false) && (
-            <div className="space-y-2 p-3 rounded-xl bg-muted/50">
-              <Label htmlFor="hero_scroll_icon">Scroll Arrow Icon</Label>
+            <FieldRow label="Scroll arrow icon">
               <Select value={str("hero_scroll_icon") || "chevron"} onValueChange={(v) => { set({ hero_scroll_icon: v }); }}>
-                <SelectTrigger id="hero_scroll_icon"><SelectValue /></SelectTrigger>
+                <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {HERO_SCROLL_ICONS.map(({ value, label }) => (
                     <SelectItem key={value} value={value}>{label}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-            </div>
+            </FieldRow>
           )}
         </AccordionContent>
       </AccordionItem>
@@ -167,10 +151,9 @@ export default function HeroSectionEditor({
       <AccordionItem value="hero-text">
         <AccordionTrigger className="text-sm font-medium">Text Content</AccordionTrigger>
         <AccordionContent className="space-y-3">
-          <div className="space-y-2">
-            <Label htmlFor="hero_title">Title</Label>
+          <FieldRow label="Title" help="**bold**, *italic*, [link](url)">
             <div className="flex items-center gap-2">
-              <Input id="hero_title" value={str("title")} className="flex-1"
+              <Input value={str("title")} className="flex-1"
                 onChange={(e) => { set({ title: e.target.value }); }}
                 placeholder="Section hero title" />
               <ColorPickerPopover
@@ -182,12 +165,11 @@ export default function HeroSectionEditor({
                 size="md"
               />
             </div>
-            <p className="text-xs text-muted-foreground">**bold**, *italic*, [link](url)</p>
-          </div>
+          </FieldRow>
 
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label>Tagline</Label>
+          <FieldRow
+            label="Tagline"
+            action={
               <ColorPickerPopover
                 value={str("hero_tagline_color") || undefined}
                 defaultColor="#FFFFFF"
@@ -196,19 +178,19 @@ export default function HeroSectionEditor({
                 label="Tagline color"
                 size="md"
               />
-            </div>
+            }
+          >
             <RichTextEditor
               content={str("tagline")}
               onChange={(html) => { set({ tagline: html }); }}
               minHeight="90px"
               pageId={uploadPageId}
             />
-          </div>
+          </FieldRow>
 
-          <div className="space-y-2">
-            <Label htmlFor="hero_location">Location</Label>
+          <FieldRow label="Location">
             <div className="flex items-center gap-2">
-              <Input id="hero_location" value={str("location_text")} className="flex-1"
+              <Input value={str("location_text")} className="flex-1"
                 onChange={(e) => { set({ location_text: e.target.value }); }}
                 placeholder="Barcelona, Spain" />
               <ColorPickerPopover
@@ -220,20 +202,20 @@ export default function HeroSectionEditor({
                 size="md"
               />
             </div>
-          </div>
+          </FieldRow>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-2">
-              <Label htmlFor="hero_start_date">Start Date</Label>
-              <Input id="hero_start_date" type="date" value={str("start_date").split("T")[0]}
-                onChange={(e) => { set({ start_date: e.target.value ? new Date(e.target.value).toISOString() : undefined }); }} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="hero_end_date">End Date</Label>
-              <Input id="hero_end_date" type="date" value={str("end_date").split("T")[0]}
-                onChange={(e) => { set({ end_date: e.target.value ? new Date(e.target.value).toISOString() : undefined }); }} />
-            </div>
-          </div>
+          <FieldRow label="Event dates">
+            <DatePair
+              start={{
+                value: toDateInputValue(str("start_date")),
+                onChange: (v) => { set({ start_date: v ? new Date(v).toISOString() : undefined }); },
+              }}
+              end={{
+                value: toDateInputValue(str("end_date")),
+                onChange: (v) => { set({ end_date: v ? new Date(v).toISOString() : undefined }); },
+              }}
+            />
+          </FieldRow>
         </AccordionContent>
       </AccordionItem>
 
@@ -241,11 +223,11 @@ export default function HeroSectionEditor({
       <AccordionItem value="hero-cta">
         <AccordionTrigger className="text-sm font-medium">Buttons</AccordionTrigger>
         <AccordionContent className="space-y-3">
-          <ToggleRow id="show_hero_buttons" label="Show buttons" description="Hide both hero buttons at once"
-            checked={showButtons} onCheckedChange={(v) => { set({ show_hero_buttons: v }); }} />
+          <ChromeSwitchRow label="Show buttons" help="Hide both hero buttons at once"
+            checked={showButtons} onChange={(v) => { set({ show_hero_buttons: v }); }} />
 
           {showButtons && (
-            <div className="space-y-3 pt-2 border-t">
+            <div className="space-y-3 pt-2 border-t border-chrome-line">
               <ButtonConfigEditor
                 value={heroButtonConfigFromPage(content, "main_cta")}
                 onChange={(patch) => { set(heroButtonToPageFields("main_cta", patch)); }}
@@ -257,10 +239,11 @@ export default function HeroSectionEditor({
               {presentSlots.map((slot) => {
                 const prefix = slot.label.replace(/_label$/, "");
                 return (
-                  <div key={slot.label} className="space-y-3 pt-3 border-t">
+                  <div key={slot.label} className="space-y-3 pt-3 border-t border-chrome-line">
                     <div className="flex items-center justify-between">
-                      <Label className="text-sm font-medium">{slot.ordinal} Button</Label>
+                      <Label className="text-[length:var(--chrome-label-size)] font-semibold text-chrome-ink-2">{slot.ordinal} Button</Label>
                       <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${slot.ordinal.toLowerCase()} button`}
+                        className="text-chrome-danger hover:text-chrome-danger"
                         onClick={() => { set({ [slot.label]: undefined, [slot.type]: undefined, [slot.target]: undefined, [`${prefix}_style`]: undefined }); }}>
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -277,7 +260,7 @@ export default function HeroSectionEditor({
               })}
 
               {nextSlot && (
-                <Button type="button" variant="outline" className="w-full"
+                <Button type="button" variant="secondary" size="sm"
                   onClick={() => { set({ [nextSlot.type]: "url", [nextSlot.label]: "" }); }}>
                   <Plus className="h-4 w-4 mr-2" />
                   Add button

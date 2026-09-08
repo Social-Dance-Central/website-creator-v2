@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Toggle } from "@/components/ui/toggle";
-import { Separator } from "@/components/ui/separator";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -190,6 +189,11 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const prevThemeColorRef = useRef(themeTextColor);
+  // Roving tabindex (§9.4): the whole toolbar is ONE tab stop — Tab must not walk
+  // the user through ~22 buttons to reach the text. Exactly one control is tabbable
+  // (tabIndex 0) at a time; ← → / Home / End move between them.
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const [rovingIdx, setRovingIdx] = useState(0);
 
   const editor = useEditor({
     extensions: [
@@ -264,7 +268,44 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
     prevThemeColorRef.current = themeTextColor;
   }, [themeTextColor, editor]);
 
+  // Keep exactly one toolbar button tabbable. Runs every render so buttons that
+  // enable/disable (undo/redo) or appear/disappear (image controls) stay correct.
+  useEffect(() => {
+    const items = Array.from(
+      toolbarRef.current?.querySelectorAll<HTMLButtonElement>("button") ?? [],
+    ).filter((b) => !b.disabled);
+    if (items.length === 0) return;
+    const active = Math.min(rovingIdx, items.length - 1);
+    items.forEach((el, i) => { el.tabIndex = i === active ? 0 : -1; });
+  });
+
   if (!editor) return null;
+
+  const rovingItems = () =>
+    Array.from(
+      toolbarRef.current?.querySelectorAll<HTMLButtonElement>("button") ?? [],
+    ).filter((b) => !b.disabled);
+
+  const onToolbarKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+    const items = rovingItems();
+    if (items.length === 0) return;
+    const current = items.findIndex((el) => el === document.activeElement);
+    let next = current < 0 ? 0 : current;
+    if (e.key === "ArrowRight") next = (next + 1) % items.length;
+    else if (e.key === "ArrowLeft") next = (next - 1 + items.length) % items.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = items.length - 1;
+    e.preventDefault();
+    const target = items[next];
+    if (target) { target.focus(); setRovingIdx(next); }
+  };
+
+  const onToolbarFocus = (e: React.FocusEvent<HTMLDivElement>) => {
+    const focused = e.target as HTMLElement;
+    const idx = rovingItems().findIndex((el) => el === focused);
+    if (idx >= 0) setRovingIdx(idx);
+  };
 
   const applyLink = () => {
     if (!linkUrl) {
@@ -320,20 +361,34 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
   const imageSelected = editor.isActive("image");
   const currentImageSize = (editor.getAttributes("image").size as string | undefined) ?? "medium";
 
+  // Field-model toolbar glyph (§9.4): 26px square, 5px radius, quiet ink-2 glyph,
+  // `--chrome-open` hover, accent fill + aria-pressed when active (Toggle sets both).
+  const iconBtn =
+    "size-[var(--chrome-icon-btn)] rounded-[5px] p-0 text-chrome-ink-2 hover:bg-chrome-open data-[state=on]:bg-chrome-accent-bg data-[state=on]:text-chrome-accent";
+  const sep = "mx-[5px] h-4 w-px shrink-0 bg-chrome-line-soft";
+
   return (
-    <div className="border border-border rounded-md overflow-hidden">
-      <div className="flex flex-wrap items-center gap-0.5 p-1.5 bg-muted/50 border-b border-border">
-        <Button type="button" variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => { editor.chain().focus().undo().run(); }} disabled={!editor.can().undo()}>
+    <div className="overflow-hidden rounded-[var(--chrome-control-r)] border border-chrome-line">
+      <div
+        ref={toolbarRef}
+        role="toolbar"
+        aria-label="Text formatting"
+        aria-orientation="horizontal"
+        onKeyDown={onToolbarKeyDown}
+        onFocus={onToolbarFocus}
+        className="flex flex-wrap items-center gap-px border-b border-chrome-line-soft bg-chrome-surface p-[4px_5px]"
+      >
+        <Button type="button" variant="ghost" size="sm" className={iconBtn} title="Undo" onClick={() => { editor.chain().focus().undo().run(); }} disabled={!editor.can().undo()}>
           <Undo className="h-3.5 w-3.5" />
         </Button>
-        <Button type="button" variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => { editor.chain().focus().redo().run(); }} disabled={!editor.can().redo()}>
+        <Button type="button" variant="ghost" size="sm" className={iconBtn} title="Redo" onClick={() => { editor.chain().focus().redo().run(); }} disabled={!editor.can().redo()}>
           <Redo className="h-3.5 w-3.5" />
         </Button>
-        <Separator orientation="vertical" className="mx-1 h-5" />
+        <span aria-hidden className={sep} />
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
-              <Button type="button" variant="ghost" size="sm" className="h-7 px-2 gap-1">
+              <Button type="button" variant="ghost" size="sm" className="h-[var(--chrome-icon-btn)] gap-1 rounded-[5px] px-2 text-chrome-ink-2 hover:bg-chrome-open">
                 <Type className="h-3.5 w-3.5" />
                 <span className="text-xs">{currentFontSizeLabel}</span>
               </Button>
@@ -355,64 +410,63 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <Separator orientation="vertical" className="mx-1 h-5" />
-        <Toggle size="sm" pressed={editor.isActive("bold")} onPressedChange={() => { editor.chain().focus().toggleBold().run(); }} className="h-7 w-7 p-0">
+        <span aria-hidden className={sep} />
+        <Toggle size="sm" pressed={editor.isActive("bold")} onPressedChange={() => { editor.chain().focus().toggleBold().run(); }} className={iconBtn} aria-label="Bold">
           <Bold className="h-3.5 w-3.5" />
         </Toggle>
-        <Toggle size="sm" pressed={editor.isActive("italic")} onPressedChange={() => { editor.chain().focus().toggleItalic().run(); }} className="h-7 w-7 p-0">
+        <Toggle size="sm" pressed={editor.isActive("italic")} onPressedChange={() => { editor.chain().focus().toggleItalic().run(); }} className={iconBtn} aria-label="Italic">
           <Italic className="h-3.5 w-3.5" />
         </Toggle>
-        <Toggle size="sm" pressed={editor.isActive("underline")} onPressedChange={() => { editor.chain().focus().toggleUnderline().run(); }} className="h-7 w-7 p-0">
+        <Toggle size="sm" pressed={editor.isActive("underline")} onPressedChange={() => { editor.chain().focus().toggleUnderline().run(); }} className={iconBtn} aria-label="Underline">
           <UnderlineIcon className="h-3.5 w-3.5" />
         </Toggle>
-        <Toggle size="sm" pressed={editor.isActive("strike")} onPressedChange={() => { editor.chain().focus().toggleStrike().run(); }} className="h-7 w-7 p-0">
+        <Toggle size="sm" pressed={editor.isActive("strike")} onPressedChange={() => { editor.chain().focus().toggleStrike().run(); }} className={iconBtn} aria-label="Strikethrough">
           <Strikethrough className="h-3.5 w-3.5" />
         </Toggle>
-        <Separator orientation="vertical" className="mx-1 h-5" />
-        <Toggle size="sm" pressed={editor.isActive({ textAlign: "left" })} onPressedChange={() => { editor.chain().focus().setTextAlign("left").run(); }} className="h-7 w-7 p-0">
+        <span aria-hidden className={sep} />
+        <Toggle size="sm" pressed={editor.isActive({ textAlign: "left" })} onPressedChange={() => { editor.chain().focus().setTextAlign("left").run(); }} className={iconBtn} aria-label="Align left">
           <AlignLeft className="h-3.5 w-3.5" />
         </Toggle>
-        <Toggle size="sm" pressed={editor.isActive({ textAlign: "center" })} onPressedChange={() => { editor.chain().focus().setTextAlign("center").run(); }} className="h-7 w-7 p-0">
+        <Toggle size="sm" pressed={editor.isActive({ textAlign: "center" })} onPressedChange={() => { editor.chain().focus().setTextAlign("center").run(); }} className={iconBtn} aria-label="Align center">
           <AlignCenter className="h-3.5 w-3.5" />
         </Toggle>
-        <Toggle size="sm" pressed={editor.isActive({ textAlign: "right" })} onPressedChange={() => { editor.chain().focus().setTextAlign("right").run(); }} className="h-7 w-7 p-0">
+        <Toggle size="sm" pressed={editor.isActive({ textAlign: "right" })} onPressedChange={() => { editor.chain().focus().setTextAlign("right").run(); }} className={iconBtn} aria-label="Align right">
           <AlignRight className="h-3.5 w-3.5" />
         </Toggle>
-        <Toggle size="sm" pressed={editor.isActive({ textAlign: "justify" })} onPressedChange={() => { editor.chain().focus().setTextAlign("justify").run(); }} className="h-7 w-7 p-0">
+        <Toggle size="sm" pressed={editor.isActive({ textAlign: "justify" })} onPressedChange={() => { editor.chain().focus().setTextAlign("justify").run(); }} className={iconBtn} aria-label="Justify">
           <AlignJustify className="h-3.5 w-3.5" />
         </Toggle>
-        <Separator orientation="vertical" className="mx-1 h-5" />
-        <Toggle size="sm" pressed={editor.isActive("bulletList")} onPressedChange={() => { editor.chain().focus().toggleBulletList().run(); }} className="h-7 w-7 p-0">
+        <span aria-hidden className={sep} />
+        <Toggle size="sm" pressed={editor.isActive("bulletList")} onPressedChange={() => { editor.chain().focus().toggleBulletList().run(); }} className={iconBtn} aria-label="Bullet list">
           <List className="h-3.5 w-3.5" />
         </Toggle>
-        <Toggle size="sm" pressed={editor.isActive("orderedList")} onPressedChange={() => { editor.chain().focus().toggleOrderedList().run(); }} className="h-7 w-7 p-0">
+        <Toggle size="sm" pressed={editor.isActive("orderedList")} onPressedChange={() => { editor.chain().focus().toggleOrderedList().run(); }} className={iconBtn} aria-label="Numbered list">
           <ListOrdered className="h-3.5 w-3.5" />
         </Toggle>
         {/* Nest / un-nest the current list item (also bound to Tab / Shift+Tab).
             Disabled outside a list, or when nesting further isn't possible. */}
-        <Button type="button" variant="ghost" size="sm" title="Outdent (Shift+Tab)" className="h-7 w-7 p-0" disabled={!editor.can().liftListItem("listItem")} onClick={() => { editor.chain().focus().liftListItem("listItem").run(); }}>
+        <Button type="button" variant="ghost" size="sm" title="Outdent (Shift+Tab)" className={iconBtn} disabled={!editor.can().liftListItem("listItem")} onClick={() => { editor.chain().focus().liftListItem("listItem").run(); }}>
           <IndentDecrease className="h-3.5 w-3.5" />
         </Button>
-        <Button type="button" variant="ghost" size="sm" title="Indent (Tab)" className="h-7 w-7 p-0" disabled={!editor.can().sinkListItem("listItem")} onClick={() => { editor.chain().focus().sinkListItem("listItem").run(); }}>
+        <Button type="button" variant="ghost" size="sm" title="Indent (Tab)" className={iconBtn} disabled={!editor.can().sinkListItem("listItem")} onClick={() => { editor.chain().focus().sinkListItem("listItem").run(); }}>
           <IndentIncrease className="h-3.5 w-3.5" />
         </Button>
         {/* Insert a soft line break (hardBreak / <br>) — drops to a new line
             inside the SAME paragraph or bullet, without starting a new one. */}
-        <Button type="button" variant="ghost" size="sm" title="Line break" className="h-7 w-7 p-0" onClick={() => { editor.chain().focus().setHardBreak().run(); }}>
+        <Button type="button" variant="ghost" size="sm" title="Line break" className={iconBtn} onClick={() => { editor.chain().focus().setHardBreak().run(); }}>
           <WrapText className="h-3.5 w-3.5" />
         </Button>
-        <Separator orientation="vertical" className="mx-1 h-5" />
-        <Toggle size="sm" pressed={editor.isActive("blockquote")} onPressedChange={() => { editor.chain().focus().toggleBlockquote().run(); }} className="h-7 w-7 p-0">
+        <span aria-hidden className={sep} />
+        <Toggle size="sm" pressed={editor.isActive("blockquote")} onPressedChange={() => { editor.chain().focus().toggleBlockquote().run(); }} className={iconBtn} aria-label="Quote">
           <Quote className="h-3.5 w-3.5" />
         </Toggle>
-        <Button type="button" variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => { editor.chain().focus().setHorizontalRule().run(); }}>
+        <Button type="button" variant="ghost" size="sm" title="Horizontal rule" className={iconBtn} onClick={() => { editor.chain().focus().setHorizontalRule().run(); }}>
           <Minus className="h-3.5 w-3.5" />
         </Button>
-        <Separator orientation="vertical" className="mx-1 h-5" />
         <Popover open={linkPopoverOpen} onOpenChange={setLinkPopoverOpen}>
           <PopoverTrigger
             render={
-              <Toggle size="sm" pressed={editor.isActive("link")} onPressedChange={openLinkPopover} className="h-7 w-7 p-0">
+              <Toggle size="sm" pressed={editor.isActive("link")} onPressedChange={openLinkPopover} className={iconBtn} aria-label="Link" title="Add link — Markdown supported">
                 <LinkIcon className="h-3.5 w-3.5" />
               </Toggle>
             }
@@ -424,11 +478,10 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
                 value={linkUrl}
                 onChange={(e) => { setLinkUrl(e.target.value); }}
                 placeholder="https://example.com"
-                className="h-8"
                 onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyLink(); } }}
               />
               <div className="flex gap-2">
-                <Button type="button" size="sm" className="flex-1 h-8" onClick={applyLink}>Apply</Button>
+                <Button type="button" size="sm" className="h-8 flex-1" onClick={applyLink}>Apply</Button>
                 {editor.isActive("link") && (
                   <Button
                     type="button"
@@ -444,11 +497,13 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
             </div>
           </PopoverContent>
         </Popover>
+        <span aria-hidden className={sep} />
         <Button
           type="button"
           variant="ghost"
           size="sm"
-          className="h-7 w-7 p-0"
+          className={iconBtn}
+          title="Upload image"
           onClick={() => { fileInputRef.current?.click(); }}
           disabled={uploading}
         >
@@ -460,8 +515,8 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
           accept="image/*"
           onChange={(e) => { void handleImageUpload(e); }}
           className="hidden"
+          aria-label="Upload image"
         />
-        <Separator orientation="vertical" className="mx-1 h-5" />
         <ColorPickerPopover
           value={(editor.getAttributes("textStyle").color as string | undefined) || undefined}
           defaultColor={themeTextColor ?? "#000000"}
@@ -479,15 +534,15 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
         />
         {imageSelected && (
           <>
-            <Separator orientation="vertical" className="mx-1 h-5" />
-            <span className="text-xs text-muted-foreground px-1">Image:</span>
+            <span aria-hidden className={sep} />
+            <span className="px-1 text-xs text-chrome-ink-3">Image:</span>
             {IMAGE_SIZES.map((size) => (
               <Button
                 key={size.value}
                 type="button"
                 variant={currentImageSize === size.value ? "default" : "outline"}
                 size="sm"
-                className="h-7 px-2 text-xs"
+                className="h-[var(--chrome-icon-btn)] rounded-[5px] px-2 text-xs"
                 onMouseDown={(e) => { e.preventDefault(); }}
                 onClick={() => { editor.chain().focus().updateAttributes("image", { size: size.value }).run(); }}
               >

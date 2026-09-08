@@ -9,17 +9,17 @@
 import { useRef, useEffect } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Badge } from "@/components/ui/badge";
 import { useUIStore } from "@/store";
 import { useAuthStore } from "@/store";
-import { getLanguageByCode } from "@/lib/public/languages";
-import { LanguageFlag } from "@/lib/public/LanguageFlag";
-import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
-import { LanguageSelectorInline } from "./panels/LanguageSelectorInline";
+import { EditorLanguageChip } from "./shared/EditorLanguageChip";
 import { BlogPanel } from "./panels/BlogPanel";
 import { SettingsPanel } from "./panels/SettingsPanel";
 import { AdvancedPanel } from "./panels/AdvancedPanel";
-import { ContentPanel } from "./panels/ContentPanel";
+import {
+  HeroMainFields,
+  HeroLayoutFields,
+  HeroMediaFields,
+} from "./panels/ContentPanel";
 import { CTAPanel } from "./panels/CTAPanel";
 import { SocialLinksEditor } from "./panels/SocialLinksEditor";
 import { FooterLinksEditor } from "./panels/FooterLinksEditor";
@@ -29,10 +29,74 @@ import { PagesPanel } from "./panels/PagesPanel";
 import { DesignPanel } from "./panels/DesignPanel";
 import { SEOPanel } from "./panels/SEOPanel";
 import { PanelErrorBoundary } from "./PanelErrorBoundary";
-import { PanelDivisionHeading, EmptyState } from "./shared/PanelSection";
-import { LayoutTemplate, MousePointerClick, Share2, PanelBottom, Palette } from "lucide-react";
+import { EmptyState } from "./shared/PanelSection";
+import { PanelList } from "./shared/PanelList";
+import { PanelGroup } from "./shared/PanelGroup";
+import {
+  LayoutTemplate,
+  Rows3,
+  Image as ImageIcon,
+  MousePointerClick,
+  Share2,
+  PanelBottom,
+} from "lucide-react";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
+
+// ── Personalise-tab group summaries (computed inline; presentation-only) ───────
+
+const HERO_LAYOUT_LABELS: Record<string, string> = {
+  centered: "Centered",
+  split: "Split",
+  left: "Left",
+  right: "Right",
+  stacked: "Stacked",
+  minimal: "Minimal",
+};
+const HERO_HEIGHT_LABELS: Record<string, string> = {
+  full: "Full",
+  large: "Large",
+  medium: "Medium",
+  small: "Compact",
+};
+
+function heroDisplaySummary(page: Page): string {
+  const parts: string[] = [];
+  if (page.show_hero_logo ?? false) parts.push("Logo");
+  if (page.show_hero_title ?? true) parts.push("Title");
+  if (page.show_hero_tagline ?? true) parts.push("Tagline");
+  if (page.show_hero_location ?? true) parts.push("Location");
+  if (page.show_hero_dates ?? true) parts.push("Dates");
+  if (page.show_hero_scroll_indicator ?? true) parts.push("Scroll arrow");
+  return parts.length > 0 ? parts.join(" · ") : "Nothing shown";
+}
+
+function heroLayoutSummary(page: Page): string {
+  const layout = HERO_LAYOUT_LABELS[page.hero_layout ?? "centered"] ?? "Centered";
+  const height = HERO_HEIGHT_LABELS[page.hero_height ?? "full"] ?? "Full";
+  return `${layout} · ${height}`;
+}
+
+function heroMediaSummary(page: Page): string {
+  // Hero effects merged into Hero media — the summary carries both (e.g.
+  // "Image · 0px blur"), per the control-set decision.
+  const type = page.hero_background_type ?? "image";
+  const base = type === "video" ? (page.hero_video ? "Video" : "None") : (page.hero_image ? "Image" : "None");
+  return `${base} · ${String(page.hero_blur ?? 0)}px blur`;
+}
+
+function ctaSummary(page: Page): string {
+  let count = 0;
+  if (page.show_hero_buttons !== false) count += 1;
+  if (page.show_bottom_cta !== false) count += 1;
+  if (page.show_floating_cta === true) count += 1;
+  return count === 0 ? "None" : `${count.toString()} button${count === 1 ? "" : "s"}`;
+}
+
+function socialSummary(page: Page): string {
+  const n = page.social_links?.length ?? 0;
+  return n === 0 ? "None" : `${n.toString()} link${n === 1 ? "" : "s"}`;
+}
 
 interface EditorSidebarProps {
   page: Page | null;
@@ -71,14 +135,11 @@ export function EditorSidebar({
 }: EditorSidebarProps) {
   const { activeTab, setActiveTab } = useUIStore();
   const { isAdmin } = useAuthStore();
-  const { currentLanguage, isDefaultLanguage } = useEditorLanguage();
   const viewportRef = useRef<HTMLDivElement>(null);
 
   const updatePage = (updates: Partial<Page>) => {
     storeApi.getState().updatePage(updates);
   };
-
-  const currentLang = getLanguageByCode(currentLanguage);
 
   // Handle focus request: switch to Sections tab and scroll to the section card
   useEffect(() => {
@@ -102,93 +163,99 @@ export function EditorSidebar({
   }, [focusSectionId, onFocusHandled, setActiveTab]);
 
   return (
-    <div className="w-full h-full border-r bg-card flex flex-col min-w-0 max-w-full overflow-x-hidden">
-      {/* Language indicator bar — always visible so the active editing language is clear */}
-      {currentLang && (
-        <div
-          className={`shrink-0 px-4 py-2 border-b flex items-center justify-between ${
-            isDefaultLanguage ? "bg-muted/50" : "bg-chrome-accent/10"
-          }`}
-        >
-          <span className="text-sm flex items-center gap-2">
-            <LanguageFlag language={currentLang} className="text-lg" />
-            <span>
-              Editing in <strong>{currentLang.nativeName}</strong>
-            </span>
-          </span>
-          <Badge variant={isDefaultLanguage ? "secondary" : "outline"} className="text-xs">
-            {isDefaultLanguage ? "Default" : "Translation"}
-          </Badge>
-        </div>
-      )}
-
+    <div className="w-full h-full border-r border-chrome-line bg-chrome-surface flex flex-col min-w-0 max-w-full overflow-x-hidden">
+      {/* The editing-language control now rides each translatable tab's filter row
+          (board 30a) as an <EditorLanguageChip>, so there is no separate banner. */}
       <Tabs
         value={activeTab}
         onValueChange={setActiveTab}
         className="flex-1 flex flex-col min-h-0"
       >
-        {/* Tab list — horizontally scrollable for narrow sidebars */}
-        <div className="shrink-0 border-b">
+        {/* Tab list — horizontally scrollable for narrow sidebars. A full-width
+            brand-gradient line runs under the whole strip (rendered below the
+            scroll row so the scrollbar can't fragment it). Active tab = accent +
+            semibold text. */}
+        <div className="shrink-0">
           <div className="w-full overflow-x-auto overflow-y-hidden pretty-scrollbar">
             <TabsList variant="line" className="w-max min-w-full justify-start p-0">
               {TABS.map((tab) => (
                 <TabsTrigger
                   key={tab.value}
                   value={tab.value}
-                  className="px-3 py-3 text-xs sm:text-sm font-medium data-active:text-chrome-accent after:bg-chrome-accent"
+                  className="px-3 py-3 text-xs sm:text-sm font-medium data-active:font-semibold data-active:text-chrome-accent data-active:after:opacity-0"
                 >
                   {tab.label}
                 </TabsTrigger>
               ))}
               {isAdmin && (
                 <>
-                  {/* Divider marks Advanced as a separate, admin-only surface. */}
+                  {/* Divider marks Admin as a separate, admin-only surface. */}
                   <span
                     aria-hidden
                     className="mx-1 my-2 w-px shrink-0 self-center bg-chrome-line"
                   />
                   <TabsTrigger
                     value="advanced"
-                    className="flex items-center gap-1.5 px-3 py-3 text-xs sm:text-sm font-medium data-active:text-chrome-accent after:bg-chrome-accent"
+                    className="px-3 py-3 text-xs sm:text-sm font-medium data-active:font-semibold data-active:text-chrome-accent data-active:after:opacity-0"
                   >
-                    Advanced
-                    <span
-                      aria-hidden
-                      className="rounded bg-chrome-surface-3 px-1 py-0.5 text-[9px] font-bold tracking-wide text-chrome-ink-3 uppercase"
-                    >
-                      Admin
-                    </span>
+                    Admin
                   </TabsTrigger>
                 </>
               )}
             </TabsList>
           </div>
+          {/* eslint-disable-next-line no-restricted-syntax -- chrome-only gradient line under the tab strip */}
+          <div aria-hidden className="chrome-mark h-1 w-full" />
         </div>
 
         <ScrollArea className="flex-1 h-0" viewportRef={viewportRef}>
           <TabsContent value="content" className="m-0 px-3 py-4">
             <PanelErrorBoundary>
               {page ? (
-                <div className="space-y-6">
-                  <LanguageSelectorInline page={page} storeApi={storeApi} />
-                  <div className="space-y-3">
-                    <PanelDivisionHeading icon={LayoutTemplate} title="Main Hero Section" />
-                    <ContentPanel page={page} storeApi={storeApi} />
-                  </div>
-                  <div className="space-y-3">
-                    <PanelDivisionHeading icon={MousePointerClick} title="Call to Action" />
-                    <CTAPanel page={page} storeApi={storeApi} />
-                  </div>
-                  <div className="space-y-3">
-                    <PanelDivisionHeading icon={Share2} title="Social Links" />
-                    <SocialLinksEditor page={page} storeApi={storeApi} />
-                  </div>
-                  <div className="space-y-4">
-                    <PanelDivisionHeading icon={PanelBottom} title="Footer" />
-                    <FooterLinksEditor page={page} storeApi={storeApi} />
-                    <FooterInfoEditor page={page} updatePage={updatePage} />
-                  </div>
-                </div>
+                  <PanelList
+                    scope="personalise"
+                    language={<EditorLanguageChip page={page} storeApi={storeApi} />}
+                  >
+                    <PanelGroup
+                      title="Main hero section"
+                      summary={heroDisplaySummary(page)}
+                      icon={LayoutTemplate}
+                    >
+                      <HeroMainFields page={page} storeApi={storeApi} />
+                    </PanelGroup>
+                    <PanelGroup
+                      title="Main hero layout & height"
+                      summary={heroLayoutSummary(page)}
+                      icon={Rows3}
+                    >
+                      <HeroLayoutFields page={page} storeApi={storeApi} />
+                    </PanelGroup>
+                    <PanelGroup
+                      title="Main hero media"
+                      summary={heroMediaSummary(page)}
+                      icon={ImageIcon}
+                    >
+                      <HeroMediaFields page={page} storeApi={storeApi} />
+                    </PanelGroup>
+                    <PanelGroup
+                      title="Call to action"
+                      summary={ctaSummary(page)}
+                      icon={MousePointerClick}
+                    >
+                      <CTAPanel page={page} storeApi={storeApi} />
+                    </PanelGroup>
+                    <PanelGroup
+                      title="Social links"
+                      summary={socialSummary(page)}
+                      icon={Share2}
+                    >
+                      <SocialLinksEditor page={page} storeApi={storeApi} hideHeading />
+                    </PanelGroup>
+                    <PanelGroup title="Footer" summary="Info + links" icon={PanelBottom}>
+                      <FooterInfoEditor page={page} updatePage={updatePage} hideHeading />
+                      <FooterLinksEditor page={page} storeApi={storeApi} hideHeading />
+                    </PanelGroup>
+                  </PanelList>
               ) : (
                 <PlaceholderPanel name="Personalise" />
               )}
@@ -224,10 +291,7 @@ export function EditorSidebar({
           <TabsContent value="design" className="m-0 px-3 py-4">
             <PanelErrorBoundary>
               {page ? (
-                <div className="space-y-3">
-                  <PanelDivisionHeading icon={Palette} title="Branding" />
-                  <DesignPanel page={page} storeApi={storeApi} />
-                </div>
+                <DesignPanel page={page} storeApi={storeApi} />
               ) : (
                 <PlaceholderPanel name="Branding" />
               )}

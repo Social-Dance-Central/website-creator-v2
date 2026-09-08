@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Info, Ticket, AlignLeft, AlignCenter, AlignRight, AlignJustify } from "lucide-react";
-import type { ReactNode } from "react";
+import { Info } from "lucide-react";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
 
 type BlockAlignment = "none" | "left" | "center" | "right";
 
@@ -14,11 +13,11 @@ interface TicketTailorEditorProps {
   onContentChange: (updates: Record<string, unknown>) => void;
 }
 
-const ALIGNMENTS: Array<{ value: BlockAlignment; label: string; icon: ReactNode }> = [
-  { value: "none", label: "Original", icon: <AlignJustify className="h-4 w-4" /> },
-  { value: "left", label: "Left", icon: <AlignLeft className="h-4 w-4" /> },
-  { value: "center", label: "Center", icon: <AlignCenter className="h-4 w-4" /> },
-  { value: "right", label: "Right", icon: <AlignRight className="h-4 w-4" /> },
+const ALIGNMENTS: Array<{ value: BlockAlignment; label: string }> = [
+  { value: "none", label: "Original" },
+  { value: "left", label: "Left" },
+  { value: "center", label: "Center" },
+  { value: "right", label: "Right" },
 ];
 
 export default function TicketTailorEditor({ content, onContentChange }: TicketTailorEditorProps) {
@@ -49,18 +48,18 @@ export default function TicketTailorEditor({ content, onContentChange }: TicketT
 
   return (
     <div className="space-y-4">
-      <Alert className="bg-muted/50">
+      <Alert className="bg-chrome-surface-2">
         <Info className="h-4 w-4" />
         <AlertDescription className="text-sm">
           Paste your TicketTailor embed code. Get it from your TicketTailor dashboard &rarr; Event &rarr; Embed.
         </AlertDescription>
       </Alert>
 
-      <div className="space-y-2">
-        <Label htmlFor="tt-shortcode" className="flex items-center gap-2">
-          <Ticket className="h-4 w-4" />
-          TicketTailor Embed Code
-        </Label>
+      <FieldRow
+        label="TicketTailor embed code"
+        htmlFor="tt-shortcode"
+        help="Supports shortcodes like [tt-event url='...'] or full HTML embeds."
+      >
         <Textarea
           id="tt-shortcode"
           value={localShortcode}
@@ -69,28 +68,16 @@ export default function TicketTailorEditor({ content, onContentChange }: TicketT
           className="font-mono text-sm min-h-[120px]"
           onKeyDown={(e) => { e.stopPropagation(); }}
         />
-        <p className="text-xs text-muted-foreground">
-          Supports shortcodes like <code className="font-mono">[tt-event url='...']</code> or full HTML embeds.
-        </p>
-      </div>
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label>Widget Alignment</Label>
-        <RadioGroup
+      <FieldRow label="Widget Alignment">
+        <ChromeSegmented
+          ariaLabel="Widget alignment"
           value={alignment}
-          onValueChange={(v) => { onContentChange({ ticketTailorAlignment: v }); }}
-          className="flex flex-wrap gap-4"
-        >
-          {ALIGNMENTS.map(({ value, label, icon }) => (
-            <div key={value} className="flex items-center space-x-2">
-              <RadioGroupItem value={value} id={`tt-align-${value}`} />
-              <Label htmlFor={`tt-align-${value}`} className="flex items-center gap-1 cursor-pointer font-normal">
-                {icon} {label}
-              </Label>
-            </div>
-          ))}
-        </RadioGroup>
-      </div>
+          onChange={(v) => { onContentChange({ ticketTailorAlignment: v }); }}
+          options={ALIGNMENTS}
+        />
+      </FieldRow>
     </div>
   );
 }

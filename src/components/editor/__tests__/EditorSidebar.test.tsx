@@ -29,7 +29,9 @@ vi.mock("../panels/AdvancedPanel", () => ({
 }));
 
 vi.mock("../panels/ContentPanel", () => ({
-  ContentPanel: () => <div data-testid="content-panel" />,
+  HeroMainFields: () => <div data-testid="hero-main-fields" />,
+  HeroLayoutFields: () => <div data-testid="hero-layout-fields" />,
+  HeroMediaFields: () => <div data-testid="hero-media-fields" />,
 }));
 
 vi.mock("../panels/CTAPanel", () => ({
@@ -58,10 +60,6 @@ vi.mock("../panels/DesignPanel", () => ({
 
 vi.mock("../panels/SEOPanel", () => ({
   SEOPanel: () => <div data-testid="seo-panel" />,
-}));
-
-vi.mock("../panels/LanguageSelectorInline", () => ({
-  LanguageSelectorInline: () => <div data-testid="language-selector-inline" />,
 }));
 
 // ── Helpers ────────────────────────────────────────────────────────────────
@@ -108,9 +106,11 @@ describe("EditorSidebar", () => {
       expect(screen.getByRole("tab", { name: "Personalise" })).toBeInTheDocument();
     });
 
-    it("renders Footer Information inside the Personalise tab", () => {
+    it("renders the Footer group inside the Personalise tab", () => {
       renderSidebar();
-      expect(screen.getByTestId("footer-info-editor")).toBeInTheDocument();
+      // Personalise is a PanelList of collapsible groups; assert the group header
+      // (the Footer body only mounts when its group is expanded).
+      expect(screen.getByText("Footer")).toBeInTheDocument();
     });
 
     it("renders Sections tab", () => {
@@ -135,20 +135,20 @@ describe("EditorSidebar", () => {
 
     it("does not render Advanced tab when isAdmin is false", () => {
       renderSidebar();
-      expect(screen.queryByRole("tab", { name: "Advanced" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("tab", { name: "Admin" })).not.toBeInTheDocument();
     });
 
     it("renders Advanced tab when isAdmin is true", () => {
       useAuthStore.setState({ isAdmin: true });
       renderSidebar();
-      expect(screen.getByRole("tab", { name: "Advanced" })).toBeInTheDocument();
+      expect(screen.getByRole("tab", { name: "Admin" })).toBeInTheDocument();
     });
   });
 
   describe("tab switching", () => {
-    it("shows ContentPanel stub on the Content tab (default)", () => {
+    it("shows the Main hero section group on the Content tab (default)", () => {
       renderSidebar();
-      expect(screen.getByTestId("content-panel")).toBeInTheDocument();
+      expect(screen.getByText("Main hero section")).toBeInTheDocument();
     });
 
     it("shows SectionsPanel stub when Sections tab is clicked", async () => {
@@ -190,7 +190,7 @@ describe("EditorSidebar", () => {
       useAuthStore.setState({ isAdmin: true });
       const user = userEvent.setup();
       renderSidebar();
-      await user.click(screen.getByRole("tab", { name: "Advanced" }));
+      await user.click(screen.getByRole("tab", { name: "Admin" }));
       expect(screen.getByTestId("advanced-panel")).toBeInTheDocument();
     });
   });
@@ -213,23 +213,31 @@ describe("EditorSidebar", () => {
     });
   });
 
-  describe("language indicator", () => {
-    it("shows language indicator bar when page has default_language set", () => {
-      renderSidebar(makePage({ default_language: "en" }));
-      // The language indicator shows the native name of English
-      expect(screen.getByText(/Editing in/)).toBeInTheDocument();
+  describe("editing-language chip (filter row — board 30a)", () => {
+    it("shows no language chip when the page has a single language", () => {
+      renderSidebar(makePage({ enabled_languages: ["en"] }));
+      expect(
+        screen.queryByRole("button", { name: /editing language/i }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("shows the editing-language chip in the filter row when 2+ languages are enabled", () => {
+      renderSidebar(makePage({ enabled_languages: ["en", "es"] }));
+      expect(
+        screen.getByRole("button", { name: /editing language/i }),
+      ).toBeInTheDocument();
     });
   });
 
   describe("personalise tab sub-panels", () => {
-    it("renders SocialLinksEditor stub in Personalise tab", () => {
+    it("renders the Social links group in Personalise tab", () => {
       renderSidebar();
-      expect(screen.getByTestId("social-links-editor")).toBeInTheDocument();
+      expect(screen.getByText("Social links")).toBeInTheDocument();
     });
 
-    it("renders FooterLinksEditor stub in Personalise tab", () => {
+    it("renders the Call to action group in Personalise tab", () => {
       renderSidebar();
-      expect(screen.getByTestId("footer-links-editor")).toBeInTheDocument();
+      expect(screen.getByText("Call to action")).toBeInTheDocument();
     });
   });
 });

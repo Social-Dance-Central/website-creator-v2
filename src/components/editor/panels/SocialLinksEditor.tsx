@@ -1,11 +1,10 @@
 /**
  * @file SocialLinksEditor.tsx
- * @description Add/remove social media links with platform selector and URL input.
+ * @description Add/remove/reorder social media links with a platform selector and
+ * URL input, rendered through the shared ChromeItemList control.
  */
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -13,34 +12,31 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Music,
-  MessageCircle,
-  Pin,
-  AtSign,
-  Plus,
-  Trash2,
-  Share2,
-} from "lucide-react";
+import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
+import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
+import { Music, MessageCircle, Pin, AtSign, Share2 } from "lucide-react";
 import type { Page, SocialLink } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
 interface SocialLinksEditorProps {
   page: Page;
   storeApi: EditorStoreApi;
+  /** Hide the internal "Social Media Links" heading (used when embedded in a
+   * PanelGroup, which supplies its own title). Default false keeps standalone use. */
+  hideHeading?: boolean;
 }
 
 function platformIcon(platform: string) {
   switch (platform) {
-    case "tiktok": return <Music className="h-4 w-4" />;
-    case "threads": return <AtSign className="h-4 w-4" />;
-    case "pinterest": return <Pin className="h-4 w-4" />;
-    case "whatsapp": return <MessageCircle className="h-4 w-4" />;
-    default: return <Share2 className="h-4 w-4" />;
+    case "tiktok": return <Music />;
+    case "threads": return <AtSign />;
+    case "pinterest": return <Pin />;
+    case "whatsapp": return <MessageCircle />;
+    default: return <Share2 />;
   }
 }
 
-export function SocialLinksEditor({ page, storeApi }: SocialLinksEditorProps) {
+export function SocialLinksEditor({ page, storeApi, hideHeading = false }: SocialLinksEditorProps) {
   const links: SocialLink[] = page.social_links ?? [];
 
   const save = (updated: SocialLink[]) => {
@@ -60,64 +56,63 @@ export function SocialLinksEditor({ page, storeApi }: SocialLinksEditorProps) {
     save(links.filter((_, i) => i !== index));
   };
 
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <Label className="text-sm font-medium">Social Media Links</Label>
-        <Button onClick={addLink} size="sm" variant="outline">
-          <Plus className="h-4 w-4 mr-1" />
-          Add Link
-        </Button>
-      </div>
+  const reorder = (from: number, to: number) => {
+    const updated = [...links];
+    const [moved] = updated.splice(from, 1);
+    if (moved) updated.splice(to, 0, moved);
+    save(updated);
+  };
 
-      {links.length === 0 ? (
-        <p className="text-sm text-muted-foreground italic">No social links yet. Click "Add Link" to create one.</p>
-      ) : (
-        <div className="space-y-3">
-          {links.map((link, index) => (
-            <div key={index} className="flex gap-2 items-end">
-              <div className="flex-1 space-y-2">
-                <Select
-                  value={link.platform}
-                  onValueChange={(v) => { updateLink(index, "platform", v ?? ""); }}
-                >
-                  <SelectTrigger aria-label={`Social link ${String(index + 1)} platform`}>
-                    <div className="flex items-center gap-2">
-                      {platformIcon(link.platform)}
-                      <SelectValue />
-                    </div>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="facebook">Facebook</SelectItem>
-                    <SelectItem value="instagram">Instagram</SelectItem>
-                    <SelectItem value="twitter">Twitter / X</SelectItem>
-                    <SelectItem value="youtube">YouTube</SelectItem>
-                    <SelectItem value="tiktok">TikTok</SelectItem>
-                    <SelectItem value="linkedin">LinkedIn</SelectItem>
-                    <SelectItem value="threads">Threads</SelectItem>
-                    <SelectItem value="pinterest">Pinterest</SelectItem>
-                    <SelectItem value="whatsapp">WhatsApp</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Input
-                  value={link.url}
-                  onChange={(e) => { updateLink(index, "url", e.target.value); }}
-                  placeholder="https://..."
-                  aria-label={`Social link ${String(index + 1)} URL`}
-                />
-              </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => { removeLink(index); }}
-                className="text-destructive flex-shrink-0"
+  return (
+    <div className="space-y-3">
+      {!hideHeading && <PanelFieldLabel>Social Media Links</PanelFieldLabel>}
+
+      <ChromeItemList
+        items={links}
+        getKey={(_, i) => String(i)}
+        onReorder={reorder}
+        onAdd={addLink}
+        addLabel="Add link"
+        emptyLabel="No social links yet"
+        renderItem={(link, index) => ({
+          icon: platformIcon(link.platform),
+          label: link.platform,
+          onDelete: () => { removeLink(index); },
+          name: (
+            <Select
+              value={link.platform}
+              onValueChange={(v) => { updateLink(index, "platform", v ?? ""); }}
+            >
+              <SelectTrigger
+                aria-label={`Social link ${String(index + 1)} platform`}
+                className="h-auto w-auto gap-1 border-0 bg-transparent p-0 text-[13px] font-semibold text-chrome-ink shadow-none hover:text-chrome-accent focus-visible:ring-2 focus-visible:ring-chrome-ring data-[size=default]:h-auto"
               >
-                <Trash2 className="h-4 w-4" />
-              </Button>
-            </div>
-          ))}
-        </div>
-      )}
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="facebook">Facebook</SelectItem>
+                <SelectItem value="instagram">Instagram</SelectItem>
+                <SelectItem value="twitter">Twitter / X</SelectItem>
+                <SelectItem value="youtube">YouTube</SelectItem>
+                <SelectItem value="tiktok">TikTok</SelectItem>
+                <SelectItem value="linkedin">LinkedIn</SelectItem>
+                <SelectItem value="threads">Threads</SelectItem>
+                <SelectItem value="pinterest">Pinterest</SelectItem>
+                <SelectItem value="whatsapp">WhatsApp</SelectItem>
+              </SelectContent>
+            </Select>
+          ),
+          control: (
+            <Input
+              value={link.url}
+              onChange={(e) => { updateLink(index, "url", e.target.value); }}
+              placeholder="https://..."
+              aria-label={`Social link ${String(index + 1)} URL`}
+              className="h-[30px]"
+            />
+          ),
+        })}
+      />
     </div>
   );
 }

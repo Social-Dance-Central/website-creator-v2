@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/BrandMediaEditor.tsx",
   "purpose": "Renders the Brand sub-panel in the Design tab with logo upload and logo alt-text fields, writing page.logo and page.logo_alt via EditorStoreApi.",
   "confidence": "verified",
-  "reviewed_hash": "5dc42e7fbbcf",
+  "reviewed_hash": "abeceff1e210",
   "symbols": {
     "BrandMediaEditor": {
       "purpose": "Design-tab sub-panel component that provides logo image upload and alt-text input, persisting changes to the page record via storeApi.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/BrandMediaEditor.tsx" language="tsx" loc="49" blast_radius="medium" current_hash="5dc42e7fbbcf" review_status="verified">
+<file_context path="src/components/editor/panels/BrandMediaEditor.tsx" language="tsx" loc="49" blast_radius="medium" current_hash="abeceff1e210" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -38,13 +38,13 @@ Hero background media (image/video) was moved to the Content tab's Hero Media se
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/components/ui/label.tsx::Label (calls, medium)
 - -> src/store/editor-store.ts (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
-- -> src/components/ui/label.tsx (imports, medium)
 - -> src/store/index.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

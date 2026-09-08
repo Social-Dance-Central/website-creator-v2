@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/DesignPanel.tsx",
   "purpose": "Render the Design tab accordion container housing Brand, Themes, Colors, Typography, Animations, Effects, and CTA Effects sub-editors plus the footer-branding toggle.",
   "confidence": "verified",
-  "reviewed_hash": "792478f67bfb",
+  "reviewed_hash": "ee9cb78dc91a",
   "symbols": {
     "DesignPanel": {
       "purpose": "Top-level accordion container for all visual design sub-editors; writes show_footer_branding to page via storeApi",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/DesignPanel.tsx" language="tsx" loc="118" blast_radius="medium" current_hash="792478f67bfb" review_status="verified">
+<file_context path="src/components/editor/panels/DesignPanel.tsx" language="tsx" loc="223" blast_radius="medium" current_hash="ee9cb78dc91a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,7 +31,10 @@ Render the Design tab accordion container housing Brand, Themes, Colors, Typogra
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] DesignPanel (line 29, exported) — Top-level accordion container for all visual design sub-editors; writes show_footer_branding to page via storeApi [verified]
+- [fn] animationSummary (line 58) — e.g. [docstring]
+- [fn] cardEffectSummary (line 66) — e.g. [docstring]
+- [fn] buttonStyleSummary (line 85) — The page-wide default button style, e.g. [docstring]
+- [fn] DesignPanel (line 90, exported) — Top-level accordion container for all visual design sub-editors; writes show_footer_branding to page via storeApi [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -42,20 +45,34 @@ Render the Design tab accordion container housing Brand, Themes, Colors, Typogra
 - -> src/components/editor/panels/ButtonEffectsEditor.tsx::ButtonEffectsEditor (calls, medium)
 - -> src/components/editor/panels/ColorsEditor.tsx::ColorsEditor (calls, medium)
 - -> src/components/editor/panels/EffectsEditor.tsx::EffectsEditor (calls, medium)
-- -> src/components/editor/panels/ThemesEditor.tsx::ThemesEditor (calls, medium)
 - -> src/components/editor/panels/TypographyEditor.tsx::TypographyEditor (calls, medium)
-- -> src/components/ui/accordion.tsx::Accordion (calls, medium)
-- -> src/components/ui/accordion.tsx::AccordionContent (calls, medium)
-- -> src/components/ui/accordion.tsx::AccordionItem (calls, medium)
-- -> src/components/ui/accordion.tsx::AccordionTrigger (calls, medium)
+- -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
+- -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
+- -> src/components/ui/alert-dialog.tsx::AlertDialog (calls, medium)
+- -> src/components/ui/alert-dialog.tsx::AlertDialogAction (calls, medium)
+- -> src/components/ui/alert-dialog.tsx::AlertDialogCancel (calls, medium)
+- -> src/components/ui/alert-dialog.tsx::AlertDialogContent (calls, medium)
+- -> src/components/ui/alert-dialog.tsx::AlertDialogDescription (calls, medium)
+- -> src/components/ui/alert-dialog.tsx::AlertDialogFooter (calls, medium)
+- -> src/components/ui/alert-dialog.tsx::AlertDialogHeader (calls, medium)
+- -> src/components/ui/alert-dialog.tsx::AlertDialogTitle (calls, medium)
+- -> src/lib/editor/panel-summaries.ts::colourSummary (calls, medium)
+- -> src/lib/editor/panel-summaries.ts::presetSummary (calls, medium)
+- -> src/lib/editor/panel-summaries.ts::typographySummary (calls, medium)
+- -> src/lib/utils.ts::cn (calls, medium)
+- -> src/store/editor-store.ts (calls, medium)
 - -> src/components/editor/panels/AnimationEditor.tsx (imports, medium)
 - -> src/components/editor/panels/BrandMediaEditor.tsx (imports, medium)
 - -> src/components/editor/panels/ButtonEffectsEditor.tsx (imports, medium)
 - -> src/components/editor/panels/ColorsEditor.tsx (imports, medium)
 - -> src/components/editor/panels/EffectsEditor.tsx (imports, medium)
-- -> src/components/editor/panels/ThemesEditor.tsx (imports, medium)
 - -> src/components/editor/panels/TypographyEditor.tsx (imports, medium)
-- -> src/components/ui/accordion.tsx (imports, medium)
+- -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
+- -> src/components/editor/shared/PanelList.tsx (imports, medium)
+- -> src/components/ui/alert-dialog.tsx (imports, medium)
+- -> src/lib/editor/color-presets.ts (imports, medium)
+- -> src/lib/editor/panel-summaries.ts (imports, medium)
+- -> src/lib/utils.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -71,7 +88,7 @@ Render the Design tab accordion container housing Brand, Themes, Colors, Typogra
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-(none detected)
+- shares_data_with -> src/store/editor-store.ts (high)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/AboutEditor.tsx",
   "purpose": "Edits the 'about' section's rich-text body, writing content.text (HTML string) consumed by AboutSection renderer.",
   "confidence": "verified",
-  "reviewed_hash": "8d515284c829",
+  "reviewed_hash": "b8a91bed90a7",
   "symbols": {
     "AboutEditor": {
       "purpose": "Minimal wrapper: extracts content.text, delegates editing to RichTextEditor, emits { text: html } via onContentChange.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/AboutEditor.tsx" language="tsx" loc="24" blast_radius="medium" current_hash="8d515284c829" review_status="verified">
+<file_context path="src/components/editor/section-editors/AboutEditor.tsx" language="tsx" loc="23" blast_radius="medium" current_hash="b8a91bed90a7" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -37,10 +37,10 @@ Edits the 'about' section's rich-text body, writing content.text (HTML string) c
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
-- -> src/components/ui/label.tsx::Label (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx (imports, medium)
-- -> src/components/ui/label.tsx (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

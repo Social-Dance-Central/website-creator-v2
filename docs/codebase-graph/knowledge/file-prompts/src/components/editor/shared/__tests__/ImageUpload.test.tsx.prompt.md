@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/__tests__/ImageUpload.test.tsx",
   "purpose": "Tests ImageUpload UI: Upload/URL tabs, URL input submission via button and Enter, image preview and removal, and file-upload path calling uploadImage and emitting the resulting URL.",
   "confidence": "verified",
-  "reviewed_hash": "85147d1bea23",
+  "reviewed_hash": "b8710aa01407",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/__tests__/ImageUpload.test.tsx" language="tsx" loc="222" blast_radius="low" current_hash="7f5eca7f9bc4" review_status="stale" template="light">
+<file_context path="src/components/editor/shared/__tests__/ImageUpload.test.tsx" language="tsx" loc="197" blast_radius="low" current_hash="b8710aa01407" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

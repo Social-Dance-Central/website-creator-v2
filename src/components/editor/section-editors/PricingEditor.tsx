@@ -1,13 +1,15 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card } from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Trash2, X } from "lucide-react";
+import { Plus, Trash2, Tag } from "lucide-react";
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
 import { ButtonConfigEditor } from "@/components/editor/shared/ButtonConfigEditor";
 import { buttonConfigFromPricingTier, pricingTierFromButtonConfig } from "@/schemas/button";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
+import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
+import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
 
 interface PricingTier {
   name: string;
@@ -80,8 +82,7 @@ export default function PricingEditor({ content, onContentChange, sections }: Pr
 
   return (
     <div className="space-y-4">
-      <div className="space-y-1">
-        <Label className="text-xs">Columns per row</Label>
+      <FieldRow label="Columns per row">
         <Select value={String(pricingColumns)} onValueChange={(v) => { onContentChange({ pricingColumns: Number(v) }); }}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
@@ -90,116 +91,117 @@ export default function PricingEditor({ content, onContentChange, sections }: Pr
             <SelectItem value="4">4</SelectItem>
           </SelectContent>
         </Select>
-      </div>
+      </FieldRow>
 
-      {tiers.map((tier, index) => (
-        <Card key={index} className="p-4 space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium">Tier {index + 1}</span>
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2">
-                <Switch
+      {/* Same shared repeatable-item shape as the Links view (ChromeItemList): one
+          bordered block, a row per tier (icon · "Tier N" · delete) with all of the
+          tier's fields in its line-2 control, and an inline Add row. */}
+      <div className="space-y-2">
+        <PanelFieldLabel>Pricing tiers</PanelFieldLabel>
+        <ChromeItemList
+          items={tiers}
+          getKey={(_, i) => String(i)}
+          reorderable={false}
+          onAdd={() => { updateTiers([...tiers, { ...DEFAULT_TIER }]); }}
+          addLabel="Add pricing tier"
+          emptyLabel="No pricing tiers yet."
+          renderItem={(tier, index) => ({
+            icon: <Tag />,
+            label: tier.name || `Tier ${String(index + 1)}`,
+            onDelete: () => { removeTier(index); },
+            name: (
+              <span className="text-[13px] font-semibold text-chrome-ink">
+                {`Tier ${String(index + 1)}`}
+              </span>
+            ),
+            control: (
+              <div className="space-y-3">
+                <ChromeSwitchRow
+                  label="Featured"
                   checked={tier.highlighted ?? false}
-                  onCheckedChange={(v) => { updateTier(index, "highlighted", v); }}
+                  onChange={(v) => { updateTier(index, "highlighted", v); }}
                 />
-                <Label className="text-xs cursor-pointer">Featured</Label>
-              </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => { removeTier(index); }}
-                className="text-destructive hover:text-destructive h-8 w-8"
-              >
-                <Trash2 className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <Label className="text-xs">Plan Name</Label>
-              <Input
-                value={tier.name}
-                onChange={(e) => { updateTier(index, "name", e.target.value); }}
-                placeholder="Pro Plan"
-              />
-            </div>
-            <div className="space-y-1">
-              <Label className="text-xs">Price</Label>
-              <div className="flex gap-1">
-                <Select value={tier.currency} onValueChange={(v) => { updateTier(index, "currency", v ?? ""); }}>
-                  <SelectTrigger className="w-16">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="$">$</SelectItem>
-                    <SelectItem value="€">€</SelectItem>
-                    <SelectItem value="£">£</SelectItem>
-                    <SelectItem value="R$">R$</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Input
-                  type="number"
-                  value={tier.price}
-                  onChange={(e) => { updateTier(index, "price", parseFloat(e.target.value) || 0); }}
-                  className="flex-1"
-                />
-              </div>
-            </div>
-          </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <FieldRow label="Plan name">
+                    <Input
+                      value={tier.name}
+                      onChange={(e) => { updateTier(index, "name", e.target.value); }}
+                      placeholder="Pro Plan"
+                    />
+                  </FieldRow>
+                  <FieldRow label="Price">
+                    <div className="flex gap-1">
+                      <Select value={tier.currency} onValueChange={(v) => { updateTier(index, "currency", v ?? ""); }}>
+                        <SelectTrigger className="w-16">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="$">$</SelectItem>
+                          <SelectItem value="€">€</SelectItem>
+                          <SelectItem value="£">£</SelectItem>
+                          <SelectItem value="R$">R$</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <Input
+                        type="number"
+                        value={tier.price}
+                        onChange={(e) => { updateTier(index, "price", parseFloat(e.target.value) || 0); }}
+                        className="flex-1"
+                      />
+                    </div>
+                  </FieldRow>
+                </div>
 
-          <div className="space-y-1">
-            <Label className="text-xs">Billing Period</Label>
-            <Select value={tier.period} onValueChange={(v) => { updateTier(index, "period", v ?? ""); }}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="one-time">One-time</SelectItem>
-                <SelectItem value="month">Per Month</SelectItem>
-                <SelectItem value="year">Per Year</SelectItem>
-                <SelectItem value="event">Per Event</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+                <FieldRow label="Billing period">
+                  <Select value={tier.period} onValueChange={(v) => { updateTier(index, "period", v ?? ""); }}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="one-time">One-time</SelectItem>
+                      <SelectItem value="month">Per Month</SelectItem>
+                      <SelectItem value="year">Per Year</SelectItem>
+                      <SelectItem value="event">Per Event</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </FieldRow>
 
-          <div className="space-y-2">
-            <Label className="text-xs">Features</Label>
-            {tier.features.map((feature, fi) => (
-              <div key={fi} className="space-y-1 p-2 border rounded-lg">
-                <div className="flex justify-between items-center">
-                  <Label className="text-xs text-muted-foreground">Feature {fi + 1}</Label>
-                  <Button variant="ghost" size="icon" onClick={() => { removeFeature(index, fi); }} className="h-6 w-6">
-                    <X className="h-3 w-3" />
+                <div className="space-y-2">
+                  <PanelFieldLabel>Features</PanelFieldLabel>
+                  {tier.features.map((feature, fi) => (
+                    <div key={fi} className="space-y-1 p-2 border border-chrome-line rounded-lg">
+                      <div className="flex justify-between items-center">
+                        <Label className="text-[length:var(--chrome-help-size)] font-medium text-chrome-ink-3">Feature {fi + 1}</Label>
+                        <Button variant="ghost" size="icon" onClick={() => { removeFeature(index, fi); }} className="text-chrome-danger hover:bg-chrome-danger-bg h-6 w-6">
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      </div>
+                      <RichTextEditor
+                        content={feature}
+                        onChange={(value) => { updateFeature(index, fi, value); }}
+                        placeholder="Feature description"
+                        minHeight="60px"
+                      />
+                    </div>
+                  ))}
+                  <Button variant="outline" size="sm" onClick={() => { addFeature(index); }}>
+                    <Plus className="h-3 w-3 mr-1" />
+                    Add feature
                   </Button>
                 </div>
-                <RichTextEditor
-                  content={feature}
-                  onChange={(value) => { updateFeature(index, fi, value); }}
-                  placeholder="Feature description"
-                  minHeight="60px"
+
+                <ButtonConfigEditor
+                  value={buttonConfigFromPricingTier(tier as unknown as Record<string, unknown>)}
+                  onChange={(patch) => { updateTierPatch(index, pricingTierFromButtonConfig(patch)); }}
+                  sections={sections}
+                  showSubtitle={false}
+                  showAnimate
+                  idPrefix={`tier-${String(index)}`}
                 />
               </div>
-            ))}
-            <Button variant="outline" size="sm" onClick={() => { addFeature(index); }}>
-              <Plus className="h-3 w-3 mr-1" />
-              Add Feature
-            </Button>
-          </div>
-
-          <ButtonConfigEditor
-            value={buttonConfigFromPricingTier(tier as unknown as Record<string, unknown>)}
-            onChange={(patch) => { updateTierPatch(index, pricingTierFromButtonConfig(patch)); }}
-            sections={sections}
-            showSubtitle={false}
-            showAnimate
-            idPrefix={`tier-${String(index)}`}
-          />
-        </Card>
-      ))}
-
-      <Button variant="outline" onClick={() => { updateTiers([...tiers, { ...DEFAULT_TIER }]); }} className="w-full">
-        <Plus className="h-4 w-4 mr-2" />
-        Add Pricing Tier
-      </Button>
+            ),
+          })}
+        />
+      </div>
     </div>
   );
 }

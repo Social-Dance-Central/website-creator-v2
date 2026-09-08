@@ -6,7 +6,7 @@
   "path": "src/components/editor/PageSelector.tsx",
   "purpose": "Render a dropdown for switching between pages or creating a new one, with an unsaved-changes guard dialog before navigation.",
   "confidence": "verified",
-  "reviewed_hash": "7f771be97834",
+  "reviewed_hash": "0ab64d505928",
   "symbols": {
     "PageSelector": {
       "purpose": "Dropdown + confirmation dialog component; gates page-switch and page-create on hasUnsavedChanges",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/PageSelector.tsx" language="tsx" loc="159" blast_radius="medium" current_hash="7f771be97834" review_status="verified">
+<file_context path="src/components/editor/PageSelector.tsx" language="tsx" loc="153" blast_radius="medium" current_hash="0ab64d505928" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,13 +31,13 @@ Render a dropdown for switching between pages or creating a new one, with an uns
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PageSelector (line 45, exported) — Dropdown + confirmation dialog component; gates page-switch and page-create on hasUnsavedChanges [verified]
+- [fn] PageSelector (line 44, exported) — Dropdown + confirmation dialog component; gates page-switch and page-create on hasUnsavedChanges [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/editor/pageRole.ts::getRoleBadge (calls, medium)
+- -> src/components/editor/shared/RoleBadge.tsx::RoleBadge (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialog (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialogAction (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialogCancel (calls, medium)
@@ -46,16 +46,14 @@ Render a dropdown for switching between pages or creating a new one, with an uns
 - -> src/components/ui/alert-dialog.tsx::AlertDialogFooter (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialogHeader (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialogTitle (calls, medium)
-- -> src/components/ui/badge.tsx::Badge (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/dropdown-menu.tsx::DropdownMenu (calls, medium)
 - -> src/components/ui/dropdown-menu.tsx::DropdownMenuContent (calls, medium)
 - -> src/components/ui/dropdown-menu.tsx::DropdownMenuItem (calls, medium)
 - -> src/components/ui/dropdown-menu.tsx::DropdownMenuSeparator (calls, medium)
 - -> src/components/ui/dropdown-menu.tsx::DropdownMenuTrigger (calls, medium)
-- -> src/components/editor/pageRole.ts (imports, medium)
+- -> src/components/editor/shared/RoleBadge.tsx (imports, medium)
 - -> src/components/ui/alert-dialog.tsx (imports, medium)
-- -> src/components/ui/badge.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/dropdown-menu.tsx (imports, medium)
 - -> src/lib/supabase/queries.ts (imports, medium)

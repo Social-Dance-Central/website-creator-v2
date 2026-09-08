@@ -2,6 +2,9 @@
  * LanguageSwitcherAppearance tests.
  *
  * Mocks: LanguageSwitcher (avoids complex public component rendering).
+ *
+ * The master enable toggle now lives on the enclosing PanelGroup header (Settings
+ * tab), so this component renders a flat body of appearance options only.
  */
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
@@ -41,9 +44,6 @@ function makePage(overrides: Partial<Page> = {}): Page {
     sections: [],
     default_language: "en",
     enabled_languages: ["en", "es"],
-    // The picker controls are gated behind the master toggle; enable it by default so the
-    // appearance-control tests exercise the visible state. Toggle-specific tests override this.
-    enable_language_picker: true,
     language_switcher_position: "navbar",
     language_switcher_style: "dropdown",
     ...overrides,
@@ -58,48 +58,17 @@ function renderAppearance(page: Page = makePage(), updatePage = vi.fn()) {
 // ── Tests ──────────────────────────────────────────────────────────────────
 
 describe("LanguageSwitcherAppearance", () => {
-  describe("single language — returns null", () => {
-    it("renders nothing when only one language is enabled", () => {
-      const { container } = render(
-        <LanguageSwitcherAppearance
-          page={makePage({ enabled_languages: ["en"] })}
-          updatePage={vi.fn()}
-        />,
-      );
-      expect(container.firstChild).toBeNull();
-    });
-  });
-
-  describe("master enable toggle (default off)", () => {
-    it("renders the toggle and hides the controls when the picker is disabled", () => {
-      renderAppearance(makePage({ enable_language_picker: undefined }));
-      expect(screen.getByText("Show language picker")).toBeInTheDocument();
+  describe("single language", () => {
+    it("renders a hint instead of the controls when only one language is enabled", () => {
+      renderAppearance(makePage({ enabled_languages: ["en"] }));
+      expect(
+        screen.getByText(/Add a second language to use the switcher/i),
+      ).toBeInTheDocument();
       expect(screen.queryByText("Position")).not.toBeInTheDocument();
-      expect(screen.queryByText("Display Style")).not.toBeInTheDocument();
-      expect(screen.queryByTestId("language-switcher-preview")).not.toBeInTheDocument();
-    });
-
-    it("reveals the controls once the picker is enabled", () => {
-      renderAppearance(makePage({ enable_language_picker: true }));
-      expect(screen.getByText("Position")).toBeInTheDocument();
-    });
-
-    it("calls updatePage({ enable_language_picker: true }) when toggled on", async () => {
-      const user = userEvent.setup();
-      const { updatePage } = renderAppearance(makePage({ enable_language_picker: undefined }));
-      await user.click(screen.getByRole("switch"));
-      expect(updatePage).toHaveBeenCalledWith(
-        expect.objectContaining({ enable_language_picker: true }),
-      );
     });
   });
 
   describe("rendering with multiple languages", () => {
-    it("renders the Language Switcher Appearance heading", () => {
-      renderAppearance();
-      expect(screen.getByText("Language Switcher Appearance")).toBeInTheDocument();
-    });
-
     it("renders the Position label", () => {
       renderAppearance();
       expect(screen.getByText("Position")).toBeInTheDocument();
@@ -116,7 +85,7 @@ describe("LanguageSwitcherAppearance", () => {
 
     it("renders the Display Style select when position is not hidden", () => {
       renderAppearance();
-      expect(screen.getByText("Display Style")).toBeInTheDocument();
+      expect(screen.getByText("Display style")).toBeInTheDocument();
     });
 
     it("renders the live preview when position is not hidden", () => {
@@ -148,7 +117,7 @@ describe("LanguageSwitcherAppearance", () => {
   describe("hidden position", () => {
     it("hides Display Style select when position is hidden", () => {
       renderAppearance(makePage({ language_switcher_position: "hidden" }));
-      expect(screen.queryByText("Display Style")).not.toBeInTheDocument();
+      expect(screen.queryByText("Display style")).not.toBeInTheDocument();
     });
 
     it("hides the live preview when position is hidden", () => {

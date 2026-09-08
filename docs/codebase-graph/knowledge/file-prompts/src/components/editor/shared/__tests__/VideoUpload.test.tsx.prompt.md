@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/__tests__/VideoUpload.test.tsx",
   "purpose": "Tests VideoUpload UI: Upload/URL tabs, URL submission via button and Enter, video preview element and removal, and file-upload path calling uploadVideo and emitting the resulting URL.",
   "confidence": "verified",
-  "reviewed_hash": "f3b7cf185d3a",
+  "reviewed_hash": "1d3d2f332674",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/__tests__/VideoUpload.test.tsx" language="tsx" loc="199" blast_radius="low" current_hash="83e1b6075a7f" review_status="stale" template="light">
+<file_context path="src/components/editor/shared/__tests__/VideoUpload.test.tsx" language="tsx" loc="166" blast_radius="low" current_hash="1d3d2f332674" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

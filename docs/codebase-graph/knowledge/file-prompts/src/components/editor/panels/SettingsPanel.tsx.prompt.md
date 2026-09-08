@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/SettingsPanel.tsx",
   "purpose": "Compose the editor's Settings tab by rendering the footer-branding toggle and LanguageEditor as a thin layout wrapper (Footer Information moved to the Personalise tab).",
   "confidence": "verified",
-  "reviewed_hash": "a6f0eb7ce4ff",
+  "reviewed_hash": "f9be1b3a14c6",
   "symbols": {
     "SettingsPanel": {
       "purpose": "Exported panel: stacks the footer-branding (show_footer_branding) accordion and LanguageEditor in a space-y-6 container; owns no local state.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SettingsPanel.tsx" language="tsx" loc="55" blast_radius="medium" current_hash="a6f0eb7ce4ff" review_status="verified">
+<file_context path="src/components/editor/panels/SettingsPanel.tsx" language="tsx" loc="87" blast_radius="medium" current_hash="f9be1b3a14c6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,23 +31,22 @@ Compose the editor's Settings tab by rendering the footer-branding toggle and La
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SettingsPanel (line 24, exported) — Exported panel: stacks the footer-branding (show_footer_branding) accordion and LanguageEditor in a space-y-6 container; owns no local state. [verified]
+- [fn] SettingsPanel (line 29, exported) — Exported panel: stacks the footer-branding (show_footer_branding) accordion and LanguageEditor in a space-y-6 container; owns no local state. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/panels/LanguageEditor.tsx::LanguageEditor (calls, medium)
-- -> src/components/ui/accordion.tsx::Accordion (calls, medium)
-- -> src/components/ui/accordion.tsx::AccordionContent (calls, medium)
-- -> src/components/ui/accordion.tsx::AccordionItem (calls, medium)
-- -> src/components/ui/accordion.tsx::AccordionTrigger (calls, medium)
-- -> src/components/ui/label.tsx::Label (calls, medium)
-- -> src/components/ui/switch.tsx::Switch (calls, medium)
+- -> src/components/editor/panels/LanguageSwitcherAppearance.tsx::LanguageSwitcherAppearance (calls, medium)
+- -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
+- -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
+- -> src/lib/public/languages.ts::getLanguageByCode (calls, medium)
 - -> src/components/editor/panels/LanguageEditor.tsx (imports, medium)
-- -> src/components/ui/accordion.tsx (imports, medium)
-- -> src/components/ui/label.tsx (imports, medium)
-- -> src/components/ui/switch.tsx (imports, medium)
+- -> src/components/editor/panels/LanguageSwitcherAppearance.tsx (imports, medium)
+- -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
+- -> src/components/editor/shared/PanelList.tsx (imports, medium)
+- -> src/lib/public/languages.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

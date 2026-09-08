@@ -6,7 +6,7 @@
   "path": "src/components/public/__tests__/CdnPicture.test.tsx",
   "purpose": "",
   "confidence": "heuristic",
-  "reviewed_hash": "797033b6b51b",
+  "reviewed_hash": "221c3dd5cefd",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/__tests__/CdnPicture.test.tsx" language="tsx" loc="100" blast_radius="low" current_hash="221c3dd5cefd" review_status="stale" template="light">
+<file_context path="src/components/public/__tests__/CdnPicture.test.tsx" language="tsx" loc="100" blast_radius="low" current_hash="221c3dd5cefd" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

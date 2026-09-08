@@ -97,9 +97,9 @@ export function FaviconDimensionHint({ url }: { url: string }) {
     return (
       <div
         role="alert"
-        className="-mt-3 flex items-start gap-2 rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-400"
+        className="-mt-3 flex items-start gap-2 rounded-md border border-chrome-warn bg-chrome-warn-bg p-3 text-xs text-chrome-warn"
       >
-        <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-amber-600" />
+        <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-chrome-warn" />
         <span>{state.assessment.message}</span>
       </div>
     );
@@ -109,5 +109,5 @@ export function FaviconDimensionHint({ url }: { url: string }) {
   if (state.kind === "svg") text = "SVG favicon — scales cleanly to any size.";
   else if (state.kind === "assessed") text = state.assessment.message;
 
-  return <p className="-mt-3 text-xs text-muted-foreground">{text}</p>;
+  return <p className="-mt-3 text-xs text-chrome-ink-3">{text}</p>;
 }

@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/DownloadsEditor.tsx",
   "purpose": "Render the editor panel for downloads sections, managing a list of downloadable files via upload or URL and writing them into section content.",
   "confidence": "verified",
-  "reviewed_hash": "e1d1ae5cf53f",
+  "reviewed_hash": "b126eb3a23d6",
   "symbols": {
     "DownloadsEditor": {
       "purpose": "Default-exported editor component for the downloads section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/DownloadsEditor.tsx" language="tsx" loc="191" blast_radius="medium" current_hash="e1d1ae5cf53f" review_status="verified">
+<file_context path="src/components/editor/section-editors/DownloadsEditor.tsx" language="tsx" loc="234" blast_radius="medium" current_hash="b126eb3a23d6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,31 +35,34 @@ Render the editor panel for downloads sections, managing a list of downloadable 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] formatFileSize (line 32) — Utility that formats a byte count into a human-readable string (B/KB/MB/GB). [verified]
-- [fn] DownloadsEditor (line 40, exported) — Default-exported editor component for the downloads section type. [verified]
+- [fn] formatFileSize (line 35) — Utility that formats a byte count into a human-readable string (B/KB/MB/GB). [verified]
+- [fn] DownloadsEditor (line 43, exported) — Default-exported editor component for the downloads section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/ChromeItemList.tsx::ChromeItemList (calls, medium)
+- -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
+- -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/components/ui/label.tsx::Label (calls, medium)
-- -> src/components/ui/tabs.tsx::Tabs (calls, medium)
-- -> src/components/ui/tabs.tsx::TabsContent (calls, medium)
-- -> src/components/ui/tabs.tsx::TabsList (calls, medium)
-- -> src/components/ui/tabs.tsx::TabsTrigger (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/lib/logger.ts (calls, medium)
 - -> src/lib/media-upload.ts::uploadErrorMessage (calls, medium)
 - -> src/lib/media-upload.ts::uploadFile (calls, medium)
+- -> src/lib/utils.ts::cn (calls, medium)
+- -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
+- -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
+- -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
-- -> src/components/ui/label.tsx (imports, medium)
-- -> src/components/ui/tabs.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/lib/logger.ts (imports, medium)
 - -> src/lib/media-upload.ts (imports, medium)
+- -> src/lib/utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

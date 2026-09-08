@@ -36,12 +36,12 @@ export interface EditorProps {
 }
 
 function EditorFallback() {
-  return <div className="py-6 animate-pulse bg-muted/20 rounded-lg" aria-hidden="true" />;
+  return <div className="py-6 animate-pulse bg-chrome-surface-2 rounded-lg" aria-hidden="true" />;
 }
 
 function UnknownEditor({ type }: { type: string }) {
   return (
-    <p className="text-sm text-muted-foreground italic p-4">
+    <p className="text-sm text-chrome-ink-3 italic p-4">
       No editor available for section type: {type}
     </p>
   );

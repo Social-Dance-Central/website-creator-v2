@@ -6,7 +6,7 @@
   "path": "src/lib/section-layout-matrix.ts",
   "purpose": "Define and enforce allowed layout combinations per section type, providing helpers for card-grid column counts, span logic, and layout validation.",
   "confidence": "verified",
-  "reviewed_hash": "2908db01acab",
+  "reviewed_hash": "e082bebcc37c",
   "symbols": {
     "ALL_LAYOUTS": {
       "purpose": "Ordered array of all possible SectionLayout values.",
@@ -59,7 +59,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/section-layout-matrix.ts" language="ts" loc="197" blast_radius="high" current_hash="2908db01acab" review_status="verified">
+<file_context path="src/lib/section-layout-matrix.ts" language="ts" loc="211" blast_radius="high" current_hash="e082bebcc37c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -71,15 +71,15 @@ Define and enforce allowed layout combinations per section type, providing helpe
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getCardGridColumns (line 25, exported) — Returns the cards-per-row count for a card-grid layout, or undefined if not a card-grid layout. [verified]
-- [fn] isCardGridLayout (line 30, exported) — True if the layout is one of the side-by-side card variants (card-half/card-third/card-quarter). [verified]
-- [fn] getCardSpan (line 40, exported) — Resolve how many grid slots a card occupies, clamped to the row column count; span-2 only valid for 3/4-up rows. [verified]
-- [fn] supportsCardSpan (line 46, exported) — True if the layout is a card-grid type where cards are allowed to span 2 slots (3-up or 4-up). [verified]
-- [fn] isSpacerSection (line 110, exported) — True for the 'empty' section type, the borderless spacer used for grid alignment. [verified]
-- [fn] getLineSectionIds (line 122, exported) — Returns the ids of every card that shares one card-grid *row* (line) with the given section, in visual order. [docstring]
-- [fn] isLayoutAllowed (line 170, exported) — Check whether a layout string is valid for a section type; permissive (true) for unknown types. [verified]
-- [fn] getAllowedLayouts (line 185, exported) — Return the allowed layouts for a section type, falling back to ALL_LAYOUTS for unknown types. [verified]
-- [fn] getDefaultLayout (line 193, exported) — Return the safest fallback layout for a section type ('card' when permitted, else first allowed). [verified]
+- [fn] getCardGridColumns (line 39, exported) — Returns the cards-per-row count for a card-grid layout, or undefined if not a card-grid layout. [verified]
+- [fn] isCardGridLayout (line 44, exported) — True if the layout is one of the side-by-side card variants (card-half/card-third/card-quarter). [verified]
+- [fn] getCardSpan (line 54, exported) — Resolve how many grid slots a card occupies, clamped to the row column count; span-2 only valid for 3/4-up rows. [verified]
+- [fn] supportsCardSpan (line 60, exported) — True if the layout is a card-grid type where cards are allowed to span 2 slots (3-up or 4-up). [verified]
+- [fn] isSpacerSection (line 124, exported) — True for the 'empty' section type, the borderless spacer used for grid alignment. [verified]
+- [fn] getLineSectionIds (line 136, exported) — Returns the ids of every card that shares one card-grid *row* (line) with the given section, in visual order. [docstring]
+- [fn] isLayoutAllowed (line 184, exported) — Check whether a layout string is valid for a section type; permissive (true) for unknown types. [verified]
+- [fn] getAllowedLayouts (line 199, exported) — Return the allowed layouts for a section type, falling back to ALL_LAYOUTS for unknown types. [verified]
+- [fn] getDefaultLayout (line 207, exported) — Return the safest fallback layout for a section type ('card' when permitted, else first allowed). [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -108,6 +108,7 @@ Define and enforce allowed layout combinations per section type, providing helpe
 - <- src/components/public/SectionDivider.tsx (imports, medium)
 - <- src/components/public/SectionPagePreview.tsx (imports, medium)
 - <- src/components/public/SectionWrapper.tsx (imports, medium)
+- <- src/lib/editor/panel-summaries.ts (imports, medium)
 - <- src/pages/SectionPage.tsx (imports, medium)
 - <- src/store/editor-store.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

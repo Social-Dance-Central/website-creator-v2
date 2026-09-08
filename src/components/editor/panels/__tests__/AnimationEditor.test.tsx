@@ -40,22 +40,22 @@ describe("AnimationEditor", () => {
   describe("rendering", () => {
     it("renders the Animation Intensity label", () => {
       renderEditor();
-      expect(screen.getByText("Animation Intensity")).toBeInTheDocument();
+      expect(screen.getByText("Animation intensity")).toBeInTheDocument();
     });
 
     it("renders the Animation Speed label", () => {
       renderEditor();
-      expect(screen.getByText("Animation Speed")).toBeInTheDocument();
+      expect(screen.getByText("Animation speed")).toBeInTheDocument();
     });
 
     it("renders the Section Entrance label", () => {
       renderEditor();
-      expect(screen.getByText("Section Entrance")).toBeInTheDocument();
+      expect(screen.getByText("Section entrance")).toBeInTheDocument();
     });
 
     it("renders the Page Transition label", () => {
       renderEditor();
-      expect(screen.getByText("Page Transition")).toBeInTheDocument();
+      expect(screen.getByText("Page transition")).toBeInTheDocument();
     });
 
     it("does NOT render any CTA effect controls (all moved to Button Effects)", () => {
@@ -67,7 +67,7 @@ describe("AnimationEditor", () => {
 
     it("renders the Section Entrance Preview section", () => {
       renderEditor();
-      expect(screen.getByText("Section Entrance Preview")).toBeInTheDocument();
+      expect(screen.getByText("Section entrance preview")).toBeInTheDocument();
     });
 
     it("renders the Section preview box (Main moved to Button Effects)", () => {

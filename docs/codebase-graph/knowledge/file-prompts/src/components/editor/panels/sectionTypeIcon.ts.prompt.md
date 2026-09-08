@@ -50,11 +50,15 @@ Map a section-type string to its Lucide icon component and human-readable label 
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/AddSectionDialog.tsx::AddSectionDialog (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::SectionRow (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::SectionTile (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx::SortableSectionRow (calls, medium)
+- <- src/lib/editor/panel-summaries.ts::sectionContentSummary (calls, medium)
+- <- src/lib/editor/panel-summaries.ts::sectionTypeSummary (calls, medium)
 - <- src/components/editor/AddSectionDialog.tsx (imports, medium)
+- <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
+- <- src/lib/editor/panel-summaries.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

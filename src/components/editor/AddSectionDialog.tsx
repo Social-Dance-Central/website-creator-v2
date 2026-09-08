@@ -7,14 +7,13 @@
  */
 
 import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { ChromeSearchField } from "@/components/editor/shared/ChromeSearchField";
 import { SECTION_TYPES_BY_CATEGORY } from "@/constants/section-types";
 import { getSectionTypeIcon } from "@/components/editor/panels/sectionTypeIcon";
 import type { SectionType } from "@/types";
@@ -69,17 +68,12 @@ export function AddSectionDialog({
         </DialogHeader>
 
         <div className="px-4 pt-2">
-          <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-chrome-ink-3" />
-            <Input
-              autoFocus
-              value={query}
-              onChange={(e) => { setQuery(e.target.value); }}
-              placeholder="Search section types…"
-              aria-label="Search section types"
-              className="pl-8"
-            />
-          </div>
+          <ChromeSearchField
+            autoFocus
+            value={query}
+            onChange={setQuery}
+            placeholder="Search section types…"
+          />
         </div>
 
         <div className="flex-1 space-y-4 overflow-y-auto px-4 pt-3 pb-4">

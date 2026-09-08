@@ -1,8 +1,8 @@
-import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { VideoUpload } from "@/components/editor/shared/VideoUpload";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
 
 interface VideoEditorProps {
   sectionId: string;
@@ -18,8 +18,7 @@ export default function VideoEditor({ content, onContentChange, pageId }: VideoE
 
   return (
     <div className="space-y-4">
-      <div className="space-y-2">
-        <Label>Video Source</Label>
+      <FieldRow label="Video Source">
         <Select value={videoType} onValueChange={(v) => { onContentChange({ videoType: v }); }}>
           <SelectTrigger>
             <SelectValue placeholder="Select video source" />
@@ -30,7 +29,7 @@ export default function VideoEditor({ content, onContentChange, pageId }: VideoE
             <SelectItem value="upload">Upload Video</SelectItem>
           </SelectContent>
         </Select>
-      </div>
+      </FieldRow>
 
       {videoType === "upload" ? (
         <VideoUpload
@@ -40,8 +39,10 @@ export default function VideoEditor({ content, onContentChange, pageId }: VideoE
           pageId={pageId}
         />
       ) : (
-        <div className="space-y-2">
-          <Label>{videoType === "youtube" ? "YouTube URL" : "Vimeo URL"}</Label>
+        <FieldRow
+          label={videoType === "youtube" ? "YouTube URL" : "Vimeo URL"}
+          help={`Paste the full ${videoType} video URL`}
+        >
           <Input
             value={videoUrl}
             onChange={(e) => { onContentChange({ videoUrl: e.target.value }); }}
@@ -51,21 +52,17 @@ export default function VideoEditor({ content, onContentChange, pageId }: VideoE
                 : "https://vimeo.com/..."
             }
           />
-          <p className="text-xs text-muted-foreground">
-            {`Paste the full ${videoType} video URL`}
-          </p>
-        </div>
+        </FieldRow>
       )}
 
-      <div className="space-y-2">
-        <Label>Caption (optional)</Label>
+      <FieldRow label="Caption (optional)">
         <Textarea
           value={caption}
           onChange={(e) => { onContentChange({ caption: e.target.value }); }}
           placeholder="Add a caption or description for the video..."
           rows={2}
         />
-      </div>
+      </FieldRow>
     </div>
   );
 }

@@ -6,7 +6,7 @@
   "path": "src/lib/__tests__/logger.test.ts",
   "purpose": "Test logger utility: info/warn/error/debug methods emit correct [LEVEL] prefixed console calls with optional JSON-serialised context, and debug respects import.meta.env.DEV flag.",
   "confidence": "verified",
-  "reviewed_hash": "5f21cd85194d",
+  "reviewed_hash": "262085ba658d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/__tests__/logger.test.ts" language="ts" loc="112" blast_radius="low" current_hash="262085ba658d" review_status="stale" template="light">
+<file_context path="src/lib/__tests__/logger.test.ts" language="ts" loc="112" blast_radius="low" current_hash="262085ba658d" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

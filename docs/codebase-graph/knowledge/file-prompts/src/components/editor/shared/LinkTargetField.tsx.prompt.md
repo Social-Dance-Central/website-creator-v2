@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/LinkTargetField.tsx",
   "purpose": "",
   "confidence": "heuristic",
-  "reviewed_hash": "b426953efe8f",
+  "reviewed_hash": "4a45e39b31cd",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/LinkTargetField.tsx" language="tsx" loc="164" blast_radius="medium" current_hash="b426953efe8f" review_status="verified">
+<file_context path="src/components/editor/shared/LinkTargetField.tsx" language="tsx" loc="164" blast_radius="medium" current_hash="4a45e39b31cd" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -33,7 +33,7 @@
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/components/ui/select.tsx (calls, medium)
+- -> src/components/ui/select.tsx::Select (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
 - -> src/components/ui/select.tsx::SelectGroup (calls, medium)
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)

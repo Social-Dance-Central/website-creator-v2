@@ -8,7 +8,7 @@
  */
 
 import { useRef } from "react";
-import { createEditorStore, useAuthStore } from "@/store";
+import { createEditorStore, useAuthStore, useUIStore, useChromeThemeStore } from "@/store";
 import type { EditorStoreApi } from "@/store";
 import { EditorLayout } from "@/components/editor/EditorLayout";
 import type { Page, Section } from "@/types";
@@ -142,6 +142,30 @@ export default function DevEditorPreview() {
     // Dev harness has no auth; flag admin so admin-only chrome (e.g. the
     // Advanced tab) is visible for local inspection.
     useAuthStore.getState().setAdmin(true);
+    // Optional `?tab=` deep-link so each sidebar tab can be opened directly
+    // (used by the visual-review screenshot pass). Any of the sidebar tab keys:
+    // content | pages | sections | blog | design | analytics | settings | advanced.
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get("tab");
+    if (tab) useUIStore.getState().setActiveTab(tab);
+    // Optional `?chrome-theme=dark|light` to preview the chrome dark toggle.
+    const chromeTheme = params.get("chrome-theme");
+    if (chromeTheme === "dark" || chromeTheme === "light") {
+      useChromeThemeStore.getState().setChromeTheme(chromeTheme);
+    }
+    // Optional `?open=<scope>:<groupId>` pre-opens a PanelList group (for the
+    // visual-review screenshot pass), e.g. ?open=personalise:Main hero section.
+    const open = params.get("open");
+    if (open) {
+      const idx = open.indexOf(":");
+      if (idx > 0) {
+        try {
+          localStorage.setItem(`editor:panel:${open.slice(0, idx)}:open`, open.slice(idx + 1));
+        } catch {
+          /* localStorage unavailable */
+        }
+      }
+    }
   }
   return (
     <EditorLayout

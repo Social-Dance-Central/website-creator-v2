@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/__tests__/EnhancedGallerySection.test.tsx",
   "purpose": "Verify EnhancedGallerySection renders correctly across all four layouts (strip, grid, masonry, justified), empty state, caption display, and lightbox open/navigate/close interactions.",
   "confidence": "verified",
-  "reviewed_hash": "0a024f26b1cb",
+  "reviewed_hash": "b7ec45669851",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/EnhancedGallerySection.test.tsx" language="tsx" loc="223" blast_radius="low" current_hash="b7ec45669851" review_status="stale" template="light">
+<file_context path="src/components/public/sections/__tests__/EnhancedGallerySection.test.tsx" language="tsx" loc="223" blast_radius="low" current_hash="b7ec45669851" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

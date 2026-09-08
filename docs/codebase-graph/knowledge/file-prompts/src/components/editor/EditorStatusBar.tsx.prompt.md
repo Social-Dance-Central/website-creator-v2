@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorStatusBar.tsx",
   "purpose": "Render a slim footer bar showing live save status (dot + text) and hardwired keyboard shortcut hints.",
   "confidence": "verified",
-  "reviewed_hash": "c85017680ff9",
+  "reviewed_hash": "1d1612da2de5",
   "symbols": {
     "EditorStatusBar": {
       "purpose": "Footer bar component; accepts saveStatus + lastSavedAt, renders dot indicator and shortcut keys",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorStatusBar.tsx" language="tsx" loc="66" blast_radius="medium" current_hash="c85017680ff9" review_status="verified">
+<file_context path="src/components/editor/EditorStatusBar.tsx" language="tsx" loc="130" blast_radius="medium" current_hash="1d1612da2de5" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,9 @@ Render a slim footer bar showing live save status (dot + text) and hardwired key
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] formatTime (line 16) — Format a Date to HH:MM locale string [verified]
-- [fn] EditorStatusBar (line 26, exported) — Footer bar component; accepts saveStatus + lastSavedAt, renders dot indicator and shortcut keys [verified]
+- [fn] plural (line 26) — (purpose not filled) [heuristic]
+- [fn] StripAction (line 37) — (purpose not filled) [heuristic]
+- [fn] EditorStatusBar (line 49, exported) — Footer bar component; accepts saveStatus + lastSavedAt, renders dot indicator and shortcut keys [verified]
 <!-- AUTO:END owns -->
 </owns>
 

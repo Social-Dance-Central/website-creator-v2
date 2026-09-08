@@ -6,7 +6,7 @@
   "path": "src/components/editor/__tests__/EditorLayout.test.tsx",
   "purpose": "Verify EditorLayout renders toolbar/sidebar/preview, handles fullscreen toggling, and manages backup recovery dialog flow.",
   "confidence": "verified",
-  "reviewed_hash": "726727470fce",
+  "reviewed_hash": "6fcac940f60e",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/__tests__/EditorLayout.test.tsx" language="tsx" loc="329" blast_radius="low" current_hash="726727470fce" review_status="verified" template="light">
+<file_context path="src/components/editor/__tests__/EditorLayout.test.tsx" language="tsx" loc="352" blast_radius="low" current_hash="6fcac940f60e" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,6 +26,8 @@ Verify EditorLayout renders toolbar/sidebar/preview, handles fullscreen toggling
 <!-- AUTO:BEGIN covers -->
 - src/components/editor/EditorLayout.tsx
 - src/lib/backup.ts
+- src/store/auth-store.ts
+- src/store/chrome-theme.ts
 - src/store/editor-store.ts
 - src/store/ui-store.ts
 - src/types/index.ts

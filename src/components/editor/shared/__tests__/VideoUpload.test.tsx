@@ -39,10 +39,10 @@ describe("VideoUpload", () => {
   });
 
   describe("empty state (no value)", () => {
-    it("renders the Upload and URL tabs", () => {
+    it("renders the Upload | URL segmented control", () => {
       render(<VideoUpload onChange={vi.fn()} />);
-      expect(screen.getByRole("tab", { name: /Upload/i })).toBeInTheDocument();
-      expect(screen.getByRole("tab", { name: /URL/i })).toBeInTheDocument();
+      expect(screen.getByRole("radio", { name: "Upload" })).toBeInTheDocument();
+      expect(screen.getByRole("radio", { name: "URL" })).toBeInTheDocument();
     });
 
     it("renders with the default 'Video' label", () => {
@@ -55,7 +55,7 @@ describe("VideoUpload", () => {
       expect(screen.getByText("Background Video")).toBeInTheDocument();
     });
 
-    it("renders a file input accepting mp4 and webm", () => {
+    it("renders a hidden file input accepting mp4 and webm", () => {
       render(<VideoUpload onChange={vi.fn()} />);
       const fileInput = document.querySelector<HTMLInputElement>('input[type="file"]');
       expect(fileInput).toBeInTheDocument();
@@ -66,80 +66,45 @@ describe("VideoUpload", () => {
       render(<VideoUpload onChange={vi.fn()} />);
       expect(screen.getByText(/MP4, WebM/i)).toBeInTheDocument();
     });
+
+    it("shows the drop/browse prompt", () => {
+      render(<VideoUpload onChange={vi.fn()} />);
+      expect(screen.getByText("browse")).toBeInTheDocument();
+    });
   });
 
-  describe("URL tab", () => {
-    it("shows URL input after switching to URL tab", async () => {
+  describe("URL mode", () => {
+    it("shows URL input after switching to URL mode", async () => {
       const user = userEvent.setup();
       render(<VideoUpload onChange={vi.fn()} />);
-      await user.click(screen.getByRole("tab", { name: /URL/i }));
-      expect(
-        screen.getByPlaceholderText("https://example.com/video.mp4"),
-      ).toBeInTheDocument();
+      await user.click(screen.getByRole("radio", { name: "URL" }));
+      expect(screen.getByPlaceholderText("https://…")).toBeInTheDocument();
     });
 
-    it("calls onChange with URL when link button is clicked", async () => {
+    it("calls onChange as the URL input value changes", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
       render(<VideoUpload onChange={onChange} />);
-      await user.click(screen.getByRole("tab", { name: /URL/i }));
-      await user.type(
-        screen.getByPlaceholderText("https://example.com/video.mp4"),
-        "https://cdn.example.com/my-video.mp4",
-      );
-      await user.click(screen.getByRole("button", { name: "" })); // LinkIcon button
-      expect(onChange).toHaveBeenCalledWith("https://cdn.example.com/my-video.mp4");
-    });
-
-    it("calls onChange when Enter is pressed in URL input", async () => {
-      const user = userEvent.setup();
-      const onChange = vi.fn();
-      render(<VideoUpload onChange={onChange} />);
-      await user.click(screen.getByRole("tab", { name: /URL/i }));
-      await user.type(
-        screen.getByPlaceholderText("https://example.com/video.mp4"),
-        "https://cdn.example.com/vid.mp4{Enter}",
-      );
-      expect(onChange).toHaveBeenCalledWith("https://cdn.example.com/vid.mp4");
-    });
-
-    it("does not call onChange when URL is empty", async () => {
-      const user = userEvent.setup();
-      const onChange = vi.fn();
-      render(<VideoUpload onChange={onChange} />);
-      await user.click(screen.getByRole("tab", { name: /URL/i }));
-      await user.type(
-        screen.getByPlaceholderText("https://example.com/video.mp4"),
-        "{Enter}",
-      );
-      expect(onChange).not.toHaveBeenCalled();
+      await user.click(screen.getByRole("radio", { name: "URL" }));
+      const input = screen.getByPlaceholderText("https://…");
+      await user.type(input, "x");
+      expect(onChange).toHaveBeenCalledWith("x");
     });
   });
 
-  describe("video preview (value set)", () => {
-    it("renders a video element when value is provided", () => {
+  describe("video set (value provided)", () => {
+    it("shows the filename and a Replace affordance", () => {
       render(
         <VideoUpload
           value="https://cdn.example.com/clip.mp4"
           onChange={vi.fn()}
         />,
       );
-      const video = document.querySelector("video");
-      expect(video).toBeInTheDocument();
-      expect(video?.getAttribute("src")).toBe("https://cdn.example.com/clip.mp4");
+      expect(screen.getByText("clip.mp4")).toBeInTheDocument();
+      expect(screen.getByText("Replace")).toBeInTheDocument();
     });
 
-    it("hides the tab panel when a value is set", () => {
-      render(
-        <VideoUpload
-          value="https://cdn.example.com/clip.mp4"
-          onChange={vi.fn()}
-        />,
-      );
-      expect(screen.queryByRole("tab", { name: /Upload/i })).not.toBeInTheDocument();
-    });
-
-    it("calls onChange with empty string when remove button is clicked", async () => {
+    it("calls onChange with empty string when Remove is clicked", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
       render(
@@ -148,7 +113,7 @@ describe("VideoUpload", () => {
           onChange={onChange}
         />,
       );
-      await user.click(screen.getByRole("button", { name: "" }));
+      await user.click(screen.getByRole("button", { name: /Remove/i }));
       expect(onChange).toHaveBeenCalledWith("");
     });
   });
@@ -168,7 +133,9 @@ describe("VideoUpload", () => {
 
       await waitFor(() => {
         expect(mockUploadVideo).toHaveBeenCalledWith(file, "pages/page-99");
-        expect(onChange).toHaveBeenCalledWith("https://cdn.example.com/uploaded.mp4");
+        expect(onChange).toHaveBeenCalledWith(
+          "https://cdn.example.com/uploaded.mp4",
+        );
       });
     });
 

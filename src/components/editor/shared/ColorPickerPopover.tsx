@@ -98,9 +98,8 @@ export function ColorPickerPopover({
           {isCustom && (
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               size="sm"
-              className="w-full h-7 text-xs"
               onClick={onReset}
             >
               Reset to default

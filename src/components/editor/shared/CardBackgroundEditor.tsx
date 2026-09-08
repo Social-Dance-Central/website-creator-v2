@@ -7,7 +7,6 @@
  * color, and omits the divider (dividers are a line-level concern).
  */
 
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -16,10 +15,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
 import { ColorField } from "./ColorField";
 import { ImageUpload } from "./ImageUpload";
 import { VideoUpload } from "./VideoUpload";
+import { FieldRow } from "./FieldRow";
+import { ChromeSwitchRow } from "./ChromeSwitchRow";
+import { ChromeSlider } from "./ChromeSlider";
+import { PanelEyebrow } from "./PanelGroup";
 
 type CardBackgroundType = "default" | "transparent" | "solid" | "gradient" | "image" | "video";
 
@@ -36,6 +38,12 @@ interface CardBackgroundEditorProps {
   /** Transparent card: hide the border + shadow/glow effect. */
   hideBorder?: boolean;
   pageId?: string;
+  /**
+   * Render flat (no bordered card wrapper, no "Card background" heading) for hosts
+   * that already provide their own titled container — e.g. the editor sidebar's
+   * <PanelGroup>. Default false preserves the standalone card + heading.
+   */
+  hideHeading?: boolean;
   onChange: (updates: Record<string, unknown>) => void;
 }
 
@@ -51,14 +59,19 @@ export function CardBackgroundEditor({
   overlayOpacity = 50,
   hideBorder = false,
   pageId,
+  hideHeading = false,
   onChange,
 }: CardBackgroundEditorProps) {
+  const Wrapper = hideHeading ? "div" : Card;
   return (
-    <Card className="p-4 space-y-4 bg-muted/50">
-      <h4 className="font-semibold text-sm">Card background</h4>
+    <Wrapper className={hideHeading ? "space-y-4" : "p-4 space-y-4 bg-chrome-surface-2"}>
+      {!hideHeading && <PanelEyebrow>Card background</PanelEyebrow>}
 
-      <div className="space-y-2">
-        <Label htmlFor="card-bg-type">Card background</Label>
+      <FieldRow
+        label="Card background"
+        htmlFor="card-bg-type"
+        help="Paints the card only. “Transparent” lets the background behind the card show through."
+      >
         <Select
           value={backgroundType}
           onValueChange={(v) => { onChange({ card_background_type: v }); }}
@@ -75,10 +88,7 @@ export function CardBackgroundEditor({
             <SelectItem value="video">Video</SelectItem>
           </SelectContent>
         </Select>
-        <p className="text-xs text-muted-foreground">
-          Paints the card only. “Transparent” lets the background behind the card show through.
-        </p>
-      </div>
+      </FieldRow>
 
       {backgroundType === "solid" && (
         <ColorField
@@ -95,7 +105,7 @@ export function CardBackgroundEditor({
       {backgroundType === "gradient" && (
         <div className="space-y-3">
           <ColorField
-            label="Gradient Start"
+            label="Gradient start"
             value={gradientStart}
             defaultValue={gradientStartDefault}
             onChange={(v) => { onChange({ card_gradient_start: v }); }}
@@ -103,7 +113,7 @@ export function CardBackgroundEditor({
             className="space-y-2"
           />
           <ColorField
-            label="Gradient End"
+            label="Gradient end"
             value={gradientEnd}
             defaultValue={gradientEndDefault}
             onChange={(v) => { onChange({ card_gradient_end: v }); }}
@@ -122,29 +132,22 @@ export function CardBackgroundEditor({
       {backgroundType === "image" && (
         <div className="space-y-3">
           <ImageUpload
-            label="Card Image"
+            label="Card image"
             value={backgroundImage}
             onChange={(url) => { onChange({ card_background_image: url }); }}
             pageId={pageId}
           />
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="card-overlay-opacity">Overlay Darkness</Label>
-              <span className="text-sm text-muted-foreground">{overlayOpacity}%</span>
-            </div>
-            <input
-              id="card-overlay-opacity"
-              type="range"
+            <ChromeSlider
+              label="Overlay darkness"
+              help="Adjust the dark overlay to improve text readability"
+              value={overlayOpacity}
+              onChange={(v) => { onChange({ card_overlay_opacity: v }); }}
               min={0}
               max={100}
               step={5}
-              value={overlayOpacity}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => { onChange({ card_overlay_opacity: Number(e.target.value) }); }}
-              className="w-full"
+              unit="%"
             />
-            <p className="text-xs text-muted-foreground">
-              Adjust the dark overlay to improve text readability
-            </p>
             {backgroundImage && (
               <div
                 className="w-full h-24 rounded-md border relative overflow-hidden"
@@ -170,46 +173,36 @@ export function CardBackgroundEditor({
       {backgroundType === "video" && (
         <div className="space-y-3">
           <VideoUpload
-            label="Card Video"
+            label="Card video"
             value={backgroundVideo}
             onChange={(url) => { onChange({ card_background_video: url }); }}
             pageId={pageId}
           />
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="card-video-overlay-opacity">Overlay Darkness</Label>
-              <span className="text-sm text-muted-foreground">{overlayOpacity}%</span>
-            </div>
-            <input
-              id="card-video-overlay-opacity"
-              type="range"
+            <ChromeSlider
+              label="Overlay darkness"
+              help="Adjust the dark overlay to improve text readability over the video"
+              value={overlayOpacity}
+              onChange={(v) => { onChange({ card_overlay_opacity: v }); }}
               min={0}
               max={100}
               step={5}
-              value={overlayOpacity}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => { onChange({ card_overlay_opacity: Number(e.target.value) }); }}
-              className="w-full"
+              unit="%"
             />
-            <p className="text-xs text-muted-foreground">
-              Adjust the dark overlay to improve text readability over the video
-            </p>
           </div>
         </div>
       )}
 
       {/* Transparent card toggle — removes the border and the shadow/glow effect
           (keeps the fill + padding). */}
-      <div className="flex items-center justify-between border-t pt-3">
-        <div className="space-y-0.5">
-          <Label htmlFor="card-hide-border">Transparent Card Border</Label>
-          <p className="text-xs text-muted-foreground">Removes the border and shadow/glow effect.</p>
-        </div>
-        <Switch
-          id="card-hide-border"
+      <div className="border-t pt-3">
+        <ChromeSwitchRow
+          label="Transparent card border"
           checked={hideBorder}
-          onCheckedChange={(v) => { onChange({ card_hide_border: v }); }}
+          onChange={(v) => { onChange({ card_hide_border: v }); }}
+          help="Removes the border and shadow/glow effect."
         />
       </div>
-    </Card>
+    </Wrapper>
   );
 }

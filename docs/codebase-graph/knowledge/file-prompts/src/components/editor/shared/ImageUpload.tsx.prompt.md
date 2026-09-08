@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ImageUpload.tsx",
   "purpose": "Render a two-tab (file upload / URL paste) image picker that calls uploadImage via src/lib/media-upload and notifies the parent via onChange.",
   "confidence": "verified",
-  "reviewed_hash": "25a9e23da0ae",
+  "reviewed_hash": "2fa63f5481e1",
   "symbols": {
     "ImageUpload": {
       "purpose": "Editor image field: shows a preview + remove button when value is set; otherwise shows Upload/URL tabs; calls uploadImage(file, 'pages/<pageId>') on file select or commits trimmed URL on Enter/button click.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ImageUpload.tsx" language="tsx" loc="127" blast_radius="high" current_hash="25a9e23da0ae" review_status="verified">
+<file_context path="src/components/editor/shared/ImageUpload.tsx" language="tsx" loc="169" blast_radius="high" current_hash="2fa63f5481e1" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,46 +31,43 @@ Render a two-tab (file upload / URL paste) image picker that calls uploadImage v
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ImageUpload (line 17, exported) — Editor image field: shows a preview + remove button when value is set; otherwise shows Upload/URL tabs; calls uploadImage(file, 'pages/<pageId>') on file select or commits trimmed URL on Enter/button click. [verified]
+- [fn] filenameOf (line 17) — (purpose not filled) [heuristic]
+- [fn] ImageUpload (line 26, exported) — Editor image field: shows a preview + remove button when value is set; otherwise shows Upload/URL tabs; calls uploadImage(file, 'pages/<pageId>') on file select or commits trimmed URL on Enter/button click. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/ui/button.tsx::Button (calls, medium)
+- -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/components/ui/label.tsx::Label (calls, medium)
-- -> src/components/ui/tabs.tsx::Tabs (calls, medium)
-- -> src/components/ui/tabs.tsx::TabsContent (calls, medium)
-- -> src/components/ui/tabs.tsx::TabsList (calls, medium)
-- -> src/components/ui/tabs.tsx::TabsTrigger (calls, medium)
 - -> src/lib/logger.ts (calls, medium)
 - -> src/lib/media-upload.ts::enqueueImageVariants (calls, medium)
+- -> src/lib/media-upload.ts::uploadErrorMessage (calls, medium)
 - -> src/lib/media-upload.ts::uploadImage (calls, medium)
-- -> src/components/ui/button.tsx (imports, medium)
+- -> src/lib/utils.ts::cn (calls, medium)
+- -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
-- -> src/components/ui/label.tsx (imports, medium)
-- -> src/components/ui/tabs.tsx (imports, medium)
 - -> src/lib/logger.ts (imports, medium)
 - -> src/lib/media-upload.ts (imports, medium)
+- -> src/lib/utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/panels/BlogPostEditor.tsx::BlogPostEditor (calls, medium)
+- <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
 - <- src/components/editor/panels/BrandMediaEditor.tsx::BrandMediaEditor (calls, medium)
-- <- src/components/editor/panels/ContentPanel.tsx::ContentPanel (calls, medium)
 - <- src/components/editor/panels/CTAPanel.tsx::CTAPanel (calls, medium)
 - <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
 - <- src/components/editor/section-editors/ImageSectionEditor.tsx::ImageSectionEditor (calls, medium)
 - <- src/components/editor/section-editors/TestimonialsEditor.tsx::TestimonialsEditor (calls, medium)
 - <- src/components/editor/shared/CardBackgroundEditor.tsx::CardBackgroundEditor (calls, medium)
 - <- src/components/editor/shared/SectionBackgroundEditor.tsx::SectionBackgroundEditor (calls, medium)
-- <- src/components/editor/panels/BlogPostEditor.tsx (imports, medium)
+- <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
 - <- src/components/editor/panels/BrandMediaEditor.tsx (imports, medium)
-- <- src/components/editor/panels/ContentPanel.tsx (imports, medium)
 - <- src/components/editor/panels/CTAPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
 - <- src/components/editor/section-editors/ImageSectionEditor.tsx (imports, medium)

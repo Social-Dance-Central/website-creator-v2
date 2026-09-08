@@ -96,6 +96,24 @@ describe("chrome export-safety invariants", () => {
         // namespaces (--radius-chrome*, --shadow-chrome-*), so skip those here.
         !name.startsWith("radius") &&
         !name.startsWith("shadow") &&
+        // `mark` / `mark-v` are brand GRADIENTS, not colours — they're applied via
+        // the `.chrome-mark` / `.chrome-mark-v` utility classes in chrome.css, not
+        // via `@theme` colour aliases, so they intentionally have no --color- alias.
+        name !== "mark" &&
+        name !== "mark-v" &&
+        // Field-model (§9) sizing/spacing tokens are consumed directly via
+        // `var(--chrome-*)` in chrome.css scoped rules + FieldRow arbitrary values,
+        // not as `bg/text-chrome-*` utilities, so they need no --color- alias.
+        !name.startsWith("control") &&
+        name !== "label-size" &&
+        name !== "help-size" &&
+        name !== "field-gap" &&
+        name !== "label-gap" &&
+        name !== "icon-btn" &&
+        // Role-ramp tokens (§1, turn 17a) are consumed directly via
+        // `var(--chrome-role-*)` in RoleBadge's cva (bg/ink/dot triples), not as
+        // `bg/text-chrome-*` utilities, so they need no --color- alias.
+        !name.startsWith("role-") &&
         !aliased.has(name),
     );
     expect(missing).toEqual([]);

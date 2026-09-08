@@ -9,14 +9,10 @@ import { toast } from "sonner";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,8 +24,11 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { GitBranch, Cookie, ImageIcon, Upload, Download, Loader2, Check, X, Palette, UserCog, BarChart3, Megaphone, LineChart } from "lucide-react";
+import { GitBranch, Cookie, ImageIcon, Upload, Download, Loader2, Palette, UserCog, BarChart3, Megaphone, LineChart } from "lucide-react";
 import { MediaMigrationSection } from "./MediaMigrationSection";
+import { PanelGroup } from "@/components/editor/shared/PanelGroup";
+import { PanelList } from "@/components/editor/shared/PanelList";
+import { githubSummary, consentDependentSummary } from "@/lib/editor/panel-summaries";
 import { getPageOwnerEmail, transferPageOwnership, saveBlogPost } from "@/lib/supabase/queries";
 import {
   exportFullPageToJson,
@@ -299,476 +298,365 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
   };
 
   return (
-    <div className="space-y-2">
-      <Accordion multiple defaultValue={["import"]} className="space-y-2">
+    <>
+      <PanelList scope="advanced" toolbar>
 
         {/* Full page import / export */}
-        <AccordionItem value="import" className="border rounded-lg px-3">
-          <AccordionTrigger className="text-sm font-medium py-3 hover:no-underline">
-            <span className="flex items-center gap-2">
-              <Upload className="h-4 w-4 text-muted-foreground" />
-              Import / Export Full Page
-            </span>
-          </AccordionTrigger>
-          <AccordionContent className="pb-4 space-y-4">
-            <div className="space-y-2">
-              <p className="text-xs text-muted-foreground">
-                Download this whole page (hero, theme, colors, typography, sections
-                and blog posts) as a JSON file — useful for backups or reproducing a
-                real page in a local editor.
-              </p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleExportFullPage}
-                aria-label="Download this page as JSON"
-              >
-                <Download className="h-4 w-4 mr-2" />
-                Download full-page JSON
-              </Button>
-            </div>
-            <div className="space-y-2 border-t pt-3">
-              <p className="text-xs text-muted-foreground">
-                Import a full-page JSON export. This <strong>overwrites this
-                page&apos;s settings and replaces all its sections</strong> — its URL
-                slug is kept. Blog posts in the file are added to this page (posts
-                with the same slug are overwritten). Review and Save afterwards.
-              </p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => { importInputRef.current?.click(); }}
-                aria-label="Choose a full-page file to import"
-              >
-                <Upload className="h-4 w-4 mr-2" />
-                Choose full-page file…
-              </Button>
-              <input
-                ref={importInputRef}
-                type="file"
-                accept=".json,application/json"
-                className="hidden"
-                onChange={handleImportFile}
-              />
-            </div>
-          </AccordionContent>
-        </AccordionItem>
+        <PanelGroup title="Import" summary="Full-page v1 import" icon={Upload}>
+          <div className="space-y-2">
+            <p className="text-xs text-chrome-ink-3">
+              Download this whole page (hero, theme, colors, typography, sections
+              and blog posts) as a JSON file — useful for backups or reproducing a
+              real page in a local editor.
+            </p>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handleExportFullPage}
+              aria-label="Download this page as JSON"
+            >
+              <Download className="h-4 w-4 mr-2" />
+              Download full-page JSON
+            </Button>
+          </div>
+          <div className="space-y-2 border-t border-chrome-line pt-3">
+            <p className="text-xs text-chrome-ink-3">
+              Import a full-page JSON export. This <strong>overwrites this
+              page&apos;s settings and replaces all its sections</strong> — its URL
+              slug is kept. Blog posts in the file are added to this page (posts
+              with the same slug are overwritten). Review and Save afterwards.
+            </p>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => { importInputRef.current?.click(); }}
+              aria-label="Choose a full-page file to import"
+            >
+              <Upload className="h-4 w-4 mr-2" />
+              Choose full-page file…
+            </Button>
+            <input
+              ref={importInputRef}
+              type="file"
+              accept=".json,application/json"
+              className="hidden"
+              onChange={handleImportFile}
+            />
+          </div>
+        </PanelGroup>
 
         {/* Ownership */}
-        <AccordionItem value="ownership" className="border rounded-lg px-3">
-          <AccordionTrigger className="text-sm font-medium py-3 hover:no-underline">
-            <span className="flex items-center gap-2">
-              <UserCog className="h-4 w-4 text-muted-foreground" />
-              Ownership
-            </span>
-          </AccordionTrigger>
-          <AccordionContent className="pb-4 space-y-3">
-            <div className="space-y-1">
-              <Label className="text-sm">Current owner</Label>
-              <p className="text-sm text-muted-foreground">
-                {ownerLoading ? (
-                  <span className="flex items-center gap-1.5">
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    Loading…
-                  </span>
-                ) : (
-                  ownerEmail ?? "Unknown"
-                )}
-              </p>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="transfer-owner-email">Transfer to (email)</Label>
-              <Input
-                id="transfer-owner-email"
-                type="email"
-                value={newOwnerEmail}
-                onChange={(e) => { setNewOwnerEmail(e.target.value); }}
-                placeholder="new-owner@example.com"
-                autoComplete="off"
-              />
-              <p className="text-xs text-muted-foreground">
-                The email must belong to a registered user. The current owner loses
-                access once the page is transferred.
-              </p>
-            </div>
-            <AlertDialog open={transferDialogOpen} onOpenChange={setTransferDialogOpen}>
-              <AlertDialogTrigger render={
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  className="w-full"
-                  disabled={newOwnerEmail.trim() === "" || transferring}
-                >
-                  {transferring && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                  Transfer ownership
-                </Button>
-              } />
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Transfer this page to {newOwnerEmail.trim()}?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    {ownerEmail ? `${ownerEmail} will lose access to this page. ` : ""}
-                    If {newOwnerEmail.trim()} is a registered user, they become the new
-                    owner. This takes effect immediately.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={handleTransferOwnership}>
-                    Transfer
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          </AccordionContent>
-        </AccordionItem>
+        <PanelGroup title="Ownership" summary="Transfer to another account" icon={UserCog}>
+          <div className="flex flex-col gap-[var(--chrome-label-gap)]">
+            <Label className="text-[length:var(--chrome-label-size)] font-semibold text-chrome-ink-2">Current owner</Label>
+            <p className="text-sm text-chrome-ink-3">
+              {ownerLoading ? (
+                <span className="flex items-center gap-1.5">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  Loading…
+                </span>
+              ) : (
+                ownerEmail ?? "Unknown"
+              )}
+            </p>
+          </div>
+          <FieldRow
+            label="Transfer to (email)"
+            htmlFor="transfer-owner-email"
+            help="The email must belong to a registered user. The current owner loses access once the page is transferred."
+          >
+            <Input
+              id="transfer-owner-email"
+              type="email"
+              value={newOwnerEmail}
+              onChange={(e) => { setNewOwnerEmail(e.target.value); }}
+              placeholder="new-owner@example.com"
+              autoComplete="off"
+            />
+          </FieldRow>
+          <AlertDialog open={transferDialogOpen} onOpenChange={setTransferDialogOpen}>
+            <AlertDialogTrigger render={
+              <Button
+                variant="destructive"
+                size="sm"
+                className="w-full"
+                disabled={newOwnerEmail.trim() === "" || transferring}
+              >
+                {transferring && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                Transfer ownership
+              </Button>
+            } />
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Transfer this page to {newOwnerEmail.trim()}?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  {ownerEmail ? `${ownerEmail} will lose access to this page. ` : ""}
+                  If {newOwnerEmail.trim()} is a registered user, they become the new
+                  owner. This takes effect immediately.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handleTransferOwnership}>
+                  Transfer
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </PanelGroup>
 
         {/* GitHub */}
-        <AccordionItem value="github" className="border rounded-lg px-3">
-          <AccordionTrigger className="text-sm font-medium py-3 hover:no-underline">
-            <span className="flex items-center gap-2">
-              <GitBranch className="h-4 w-4 text-muted-foreground" />
-              GitHub
-            </span>
-          </AccordionTrigger>
-          <AccordionContent className="pb-4 space-y-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="github-repo">Repository Name</Label>
-              <div className="relative">
-                <Input
-                  id="github-repo"
-                  value={page.github_repo_name ?? ""}
-                  onChange={(e) => { updatePage({ github_repo_name: e.target.value.trim() }); }}
-                  placeholder="my-dance-website"
-                  className="pr-8"
-                />
-                <span className="absolute right-2 top-1/2 -translate-y-1/2" aria-hidden="true">
-                  {repoStatus === "checking" && (
-                    <Loader2 className="h-3.5 w-3.5 text-muted-foreground animate-spin" />
-                  )}
-                  {repoStatus === "exists" && <Check className="h-3.5 w-3.5 text-green-500" />}
-                  {repoStatus === "missing" && <X className="h-3.5 w-3.5 text-destructive" />}
-                </span>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {repoStatus === "missing"
-                  ? "Repository not found under the connected GitHub account — create it on GitHub first (it isn't created automatically)."
-                  : "The GitHub repository where your site will be published"}
-              </p>
-            </div>
-          </AccordionContent>
-        </AccordionItem>
+        <PanelGroup
+          title="GitHub"
+          summary={githubSummary(page)}
+          icon={GitBranch}
+          badge={
+            repoStatus === "exists"
+              ? { label: "REPO FOUND", tone: "success" }
+              : repoStatus === "missing"
+                ? { label: "NOT FOUND", tone: "danger" }
+                : undefined
+          }
+        >
+          <FieldRow
+            label="Repository name"
+            htmlFor="github-repo"
+            help={
+              repoStatus === "missing"
+                ? "Repository not found under the connected GitHub account — create it on GitHub first (it isn't created automatically)."
+                : "The GitHub repository where your site will be published"
+            }
+          >
+            <Input
+              id="github-repo"
+              value={page.github_repo_name ?? ""}
+              onChange={(e) => { updatePage({ github_repo_name: e.target.value.trim() }); }}
+              placeholder="my-dance-website"
+            />
+          </FieldRow>
+        </PanelGroup>
 
         {/* Cookie Consent */}
-        <AccordionItem value="cookie" className="border rounded-lg px-3">
-          <AccordionTrigger className="text-sm font-medium py-3 hover:no-underline">
-            <span className="flex items-center gap-2">
-              <Cookie className="h-4 w-4 text-muted-foreground" />
-              Cookie Consent
-            </span>
-          </AccordionTrigger>
-          <AccordionContent className="pb-4 space-y-4">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <Label className="text-sm">Enable Cookie Banner</Label>
-                <p className="text-xs text-muted-foreground">
-                  Show a cookie consent notice to visitors. The banner only appears on the
-                  published site when analytics is also enabled.
-                </p>
-              </div>
-              <Switch
-                checked={page.cookie_consent_enabled !== false}
-                onCheckedChange={(checked) => {
-                  // Analytics/marketing require the cookie banner: disabling it forces them off.
-                  updatePage(
-                    checked
-                      ? { cookie_consent_enabled: true }
-                      : {
-                          cookie_consent_enabled: false,
-                          posthog_enabled: false,
-                          meta_pixel_enabled: false,
-                          google_tags_enabled: false,
-                        },
-                  );
-                }}
-              />
-            </div>
-
-            {page.cookie_consent_enabled !== false && (
-              <>
-                <div className="space-y-2">
-                  <Label htmlFor="privacy_policy_url" className="text-sm">
-                    Privacy Policy URL (optional)
-                  </Label>
-                  <Input
-                    id="privacy_policy_url"
-                    value={page.privacy_policy_url ?? ""}
-                    onChange={(e) => {
-                      updatePage({ privacy_policy_url: e.target.value });
-                    }}
-                    placeholder="https://example.com/privacy"
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    Linked from the banner and the &ldquo;Manage Cookies&rdquo; dialog.
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="cookie_banner_text" className="text-sm">
-                    Banner Text (optional)
-                  </Label>
-                  <textarea
-                    id="cookie_banner_text"
-                    value={page.cookie_banner_text ?? ""}
-                    onChange={(e) => {
-                      updatePage({ cookie_banner_text: e.target.value });
-                    }}
-                    rows={3}
-                    placeholder="Leave blank to use the built-in, language-aware notice."
-                    className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    Overrides the default notice for all languages. Leave blank to keep the
-                    translated default.
-                  </p>
-                </div>
-              </>
-            )}
-          </AccordionContent>
-        </AccordionItem>
+        <PanelGroup
+          title="Cookie Consent"
+          summary={
+            page.cookie_consent_enabled === false
+              ? "Banner off"
+              : page.privacy_policy_url
+                ? "Banner on · privacy URL set"
+                : "Banner on"
+          }
+          icon={Cookie}
+          toggle={{
+            checked: page.cookie_consent_enabled !== false,
+            // Analytics/marketing require the cookie banner: disabling it forces them off.
+            onChange: (checked) => {
+              updatePage(
+                checked
+                  ? { cookie_consent_enabled: true }
+                  : {
+                      cookie_consent_enabled: false,
+                      posthog_enabled: false,
+                      meta_pixel_enabled: false,
+                      google_tags_enabled: false,
+                    },
+              );
+            },
+            label: "Enable cookie banner",
+          }}
+        >
+          <FieldRow
+            label="Privacy policy URL (optional)"
+            htmlFor="privacy_policy_url"
+            help="Linked from the banner and the &ldquo;Manage Cookies&rdquo; dialog."
+          >
+            <Input
+              id="privacy_policy_url"
+              value={page.privacy_policy_url ?? ""}
+              onChange={(e) => {
+                updatePage({ privacy_policy_url: e.target.value });
+              }}
+              placeholder="https://example.com/privacy"
+            />
+          </FieldRow>
+          <FieldRow
+            label="Banner text (optional)"
+            htmlFor="cookie_banner_text"
+            help="Overrides the default notice for all languages. Leave blank to keep the translated default."
+          >
+            <Textarea
+              id="cookie_banner_text"
+              value={page.cookie_banner_text ?? ""}
+              onChange={(e) => {
+                updatePage({ cookie_banner_text: e.target.value });
+              }}
+              rows={3}
+              placeholder="Leave blank to use the built-in, language-aware notice."
+            />
+          </FieldRow>
+        </PanelGroup>
 
         {/* Analytics (PostHog) */}
-        <AccordionItem value="posthog" className="border rounded-lg px-3">
-          <AccordionTrigger className="text-sm font-medium py-3 hover:no-underline">
-            <span className="flex items-center gap-2">
-              <BarChart3 className="h-4 w-4 text-muted-foreground" />
-              Analytics (PostHog)
-            </span>
-          </AccordionTrigger>
-          <AccordionContent className="pb-4 space-y-4">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <Label className="text-sm">Enable PostHog</Label>
-                <p className="text-xs text-muted-foreground">
-                  {page.cookie_consent_enabled === false
-                    ? "Enable the cookie banner first to use analytics."
-                    : "Inject PostHog into the published site. Runs cookieless/anonymous until visitors consent."}
-                </p>
-              </div>
-              <Switch
-                checked={page.posthog_enabled === true}
-                disabled={page.cookie_consent_enabled === false}
-                onCheckedChange={(checked) => {
-                  updatePage({ posthog_enabled: checked });
-                }}
-              />
-            </div>
-
-            {page.posthog_enabled === true && page.cookie_consent_enabled !== false && (
-              <>
-                <div className="space-y-2">
-                  <Label htmlFor="posthog_api_key" className="text-sm">
-                    Project API Key
-                  </Label>
-                  <Input
-                    id="posthog_api_key"
-                    value={page.posthog_api_key ?? ""}
-                    onChange={(e) => {
-                      updatePage({ posthog_api_key: e.target.value });
-                    }}
-                    placeholder="phc_..."
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="posthog_api_host" className="text-sm">
-                    API Host (optional)
-                  </Label>
-                  <Input
-                    id="posthog_api_host"
-                    value={page.posthog_api_host ?? ""}
-                    onChange={(e) => {
-                      updatePage({ posthog_api_host: e.target.value });
-                    }}
-                    placeholder="https://eu.i.posthog.com"
-                  />
-                </div>
-                <div className="flex items-center justify-between gap-4">
-                  <div>
-                    <Label className="text-sm">Require consent before tracking</Label>
-                    <p className="text-xs text-muted-foreground">
-                      {page.posthog_consent_mode === "consent-first"
-                        ? "No analytics load until a visitor accepts (strictest; recommended for the EU)."
-                        : "Runs cookieless/anonymous immediately and upgrades to cookies on consent."}
-                    </p>
-                  </div>
-                  <Switch
-                    checked={page.posthog_consent_mode === "consent-first"}
-                    onCheckedChange={(checked) => {
-                      updatePage({
-                        posthog_consent_mode: checked ? "consent-first" : "cookieless-default",
-                      });
-                    }}
-                  />
-                </div>
-              </>
-            )}
-          </AccordionContent>
-        </AccordionItem>
+        <PanelGroup
+          title="PostHog"
+          summary={consentDependentSummary(page, page.posthog_enabled === true)}
+          icon={BarChart3}
+          toggle={{
+            checked: page.posthog_enabled === true,
+            // The cookie banner gates analytics: the switch is disabled while it's off.
+            disabled: page.cookie_consent_enabled === false,
+            onChange: (checked) => {
+              if (page.cookie_consent_enabled !== false) {
+                updatePage({ posthog_enabled: checked });
+              }
+            },
+            label: "Enable PostHog",
+          }}
+        >
+          <FieldRow label="Project API key" htmlFor="posthog_api_key">
+            <Input
+              id="posthog_api_key"
+              value={page.posthog_api_key ?? ""}
+              onChange={(e) => {
+                updatePage({ posthog_api_key: e.target.value });
+              }}
+              placeholder="phc_..."
+            />
+          </FieldRow>
+          <FieldRow label="API host (optional)" htmlFor="posthog_api_host">
+            <Input
+              id="posthog_api_host"
+              value={page.posthog_api_host ?? ""}
+              onChange={(e) => {
+                updatePage({ posthog_api_host: e.target.value });
+              }}
+              placeholder="https://eu.i.posthog.com"
+            />
+          </FieldRow>
+          <ChromeSwitchRow
+            label="Require consent before tracking"
+            checked={page.posthog_consent_mode === "consent-first"}
+            onChange={(checked) => {
+              updatePage({
+                posthog_consent_mode: checked ? "consent-first" : "cookieless-default",
+              });
+            }}
+            help={
+              page.posthog_consent_mode === "consent-first"
+                ? "No analytics load until a visitor accepts (strictest; recommended for the EU)."
+                : "Runs cookieless/anonymous immediately and upgrades to cookies on consent."
+            }
+          />
+        </PanelGroup>
 
         {/* Marketing (Meta Pixel) */}
-        <AccordionItem value="meta-pixel" className="border rounded-lg px-3">
-          <AccordionTrigger className="text-sm font-medium py-3 hover:no-underline">
-            <span className="flex items-center gap-2">
-              <Megaphone className="h-4 w-4 text-muted-foreground" />
-              Marketing (Meta Pixel)
-            </span>
-          </AccordionTrigger>
-          <AccordionContent className="pb-4 space-y-4">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <Label className="text-sm">Enable Meta Pixel</Label>
-                <p className="text-xs text-muted-foreground">
-                  {page.cookie_consent_enabled === false
-                    ? "Enable the cookie banner first to use the Meta Pixel."
-                    : "Inject the Meta (Facebook) Pixel into the published site. Loads only after visitors accept marketing cookies."}
-                </p>
-              </div>
-              <Switch
-                checked={page.meta_pixel_enabled === true}
-                disabled={page.cookie_consent_enabled === false}
-                onCheckedChange={(checked) => {
-                  updatePage({ meta_pixel_enabled: checked });
-                }}
-              />
-            </div>
-
-            {page.meta_pixel_enabled === true && page.cookie_consent_enabled !== false && (
-              <div className="space-y-2">
-                <Label htmlFor="meta_pixel_id" className="text-sm">
-                  Pixel ID
-                </Label>
-                <Input
-                  id="meta_pixel_id"
-                  value={page.meta_pixel_id ?? ""}
-                  onChange={(e) => {
-                    updatePage({ meta_pixel_id: e.target.value });
-                  }}
-                  placeholder="1234567890"
-                />
-              </div>
-            )}
-          </AccordionContent>
-        </AccordionItem>
+        <PanelGroup
+          title="Meta Pixel"
+          summary={consentDependentSummary(page, page.meta_pixel_enabled === true)}
+          icon={Megaphone}
+          toggle={{
+            checked: page.meta_pixel_enabled === true,
+            disabled: page.cookie_consent_enabled === false,
+            onChange: (checked) => {
+              if (page.cookie_consent_enabled !== false) {
+                updatePage({ meta_pixel_enabled: checked });
+              }
+            },
+            label: "Enable Meta Pixel",
+          }}
+        >
+          <FieldRow label="Pixel ID" htmlFor="meta_pixel_id">
+            <Input
+              id="meta_pixel_id"
+              value={page.meta_pixel_id ?? ""}
+              onChange={(e) => {
+                updatePage({ meta_pixel_id: e.target.value });
+              }}
+              placeholder="1234567890"
+            />
+          </FieldRow>
+        </PanelGroup>
 
         {/* Google (Analytics + Ads) */}
-        <AccordionItem value="google-tags" className="border rounded-lg px-3">
-          <AccordionTrigger className="text-sm font-medium py-3 hover:no-underline">
-            <span className="flex items-center gap-2">
-              <LineChart className="h-4 w-4 text-muted-foreground" />
-              Google (Analytics + Ads)
-            </span>
-          </AccordionTrigger>
-          <AccordionContent className="pb-4 space-y-4">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <Label className="text-sm">Enable Google tags</Label>
-                <p className="text-xs text-muted-foreground">
-                  {page.cookie_consent_enabled === false
-                    ? "Enable the cookie banner first to use Google tags."
-                    : "Inject GA4 + Google Ads (gtag.js, no Tag Manager) into the published site. Loads only after visitors accept marketing cookies."}
-                </p>
-              </div>
-              <Switch
-                checked={page.google_tags_enabled === true}
-                disabled={page.cookie_consent_enabled === false}
-                onCheckedChange={(checked) => {
-                  updatePage({ google_tags_enabled: checked });
+        <PanelGroup
+          title="Google tags"
+          summary={
+            page.google_tags_enabled === true && page.cookie_consent_enabled !== false
+              ? "GA4 · Ads"
+              : consentDependentSummary(page, page.google_tags_enabled === true)
+          }
+          icon={LineChart}
+          toggle={{
+            checked: page.google_tags_enabled === true,
+            disabled: page.cookie_consent_enabled === false,
+            onChange: (checked) => {
+              if (page.cookie_consent_enabled !== false) {
+                updatePage({ google_tags_enabled: checked });
+              }
+            },
+            label: "Enable Google tags",
+          }}
+        >
+          <FieldRow label="GA4 measurement ID" htmlFor="ga4_measurement_id">
+            <Input
+              id="ga4_measurement_id"
+              value={page.ga4_measurement_id ?? ""}
+              onChange={(e) => {
+                updatePage({ ga4_measurement_id: e.target.value });
+              }}
+              placeholder="G-XXXXXXXXXX"
+            />
+          </FieldRow>
+          <FieldRow label="Google Ads ID (optional)" htmlFor="google_ads_id">
+            <Input
+              id="google_ads_id"
+              value={page.google_ads_id ?? ""}
+              onChange={(e) => {
+                updatePage({ google_ads_id: e.target.value });
+              }}
+              placeholder="AW-XXXXXXXXX"
+            />
+          </FieldRow>
+          {(page.google_ads_id ?? "").trim() !== "" && (
+            <FieldRow
+              label="Ads conversion label"
+              htmlFor="google_ads_conversion_label"
+              help="The label from your conversion action (the part after the slash in &ldquo;AW-XXXX/label&rdquo;). One conversion fires on booking / WhatsApp clicks and form submits."
+            >
+              <Input
+                id="google_ads_conversion_label"
+                value={page.google_ads_conversion_label ?? ""}
+                onChange={(e) => {
+                  updatePage({ google_ads_conversion_label: e.target.value });
                 }}
+                placeholder="abcDEFGhiJ"
               />
-            </div>
-
-            {page.google_tags_enabled === true && page.cookie_consent_enabled !== false && (
-              <>
-                <div className="space-y-2">
-                  <Label htmlFor="ga4_measurement_id" className="text-sm">
-                    GA4 Measurement ID
-                  </Label>
-                  <Input
-                    id="ga4_measurement_id"
-                    value={page.ga4_measurement_id ?? ""}
-                    onChange={(e) => {
-                      updatePage({ ga4_measurement_id: e.target.value });
-                    }}
-                    placeholder="G-XXXXXXXXXX"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="google_ads_id" className="text-sm">
-                    Google Ads ID (optional)
-                  </Label>
-                  <Input
-                    id="google_ads_id"
-                    value={page.google_ads_id ?? ""}
-                    onChange={(e) => {
-                      updatePage({ google_ads_id: e.target.value });
-                    }}
-                    placeholder="AW-XXXXXXXXX"
-                  />
-                </div>
-                {(page.google_ads_id ?? "").trim() !== "" && (
-                  <div className="space-y-2">
-                    <Label htmlFor="google_ads_conversion_label" className="text-sm">
-                      Ads Conversion Label
-                    </Label>
-                    <Input
-                      id="google_ads_conversion_label"
-                      value={page.google_ads_conversion_label ?? ""}
-                      onChange={(e) => {
-                        updatePage({ google_ads_conversion_label: e.target.value });
-                      }}
-                      placeholder="abcDEFGhiJ"
-                    />
-                    <p className="text-xs text-muted-foreground">
-                      The label from your conversion action (the part after the slash in
-                      &ldquo;AW-XXXX/label&rdquo;). One conversion fires on booking / WhatsApp
-                      clicks and form submits.
-                    </p>
-                  </div>
-                )}
-              </>
-            )}
-          </AccordionContent>
-        </AccordionItem>
+            </FieldRow>
+          )}
+        </PanelGroup>
 
         {/* Media */}
-        <AccordionItem value="media" className="border rounded-lg px-3">
-          <AccordionTrigger className="text-sm font-medium py-3 hover:no-underline">
-            <span className="flex items-center gap-2">
-              <ImageIcon className="h-4 w-4 text-muted-foreground" />
-              Media
-            </span>
-          </AccordionTrigger>
-          <AccordionContent className="pb-4">
-            <MediaMigrationSection page={page} storeApi={storeApi} />
-          </AccordionContent>
-        </AccordionItem>
+        <PanelGroup title="Media" summary="Migrate external images" icon={ImageIcon}>
+          <MediaMigrationSection page={page} storeApi={storeApi} />
+        </PanelGroup>
 
-        {/* Color Maintenance */}
-        <AccordionItem value="color-maintenance" className="border rounded-lg px-3">
-          <AccordionTrigger className="text-sm font-medium py-3 hover:no-underline">
-            <span className="flex items-center gap-2">
-              <Palette className="h-4 w-4 text-muted-foreground" />
-              Color Maintenance
-            </span>
-          </AccordionTrigger>
-          <AccordionContent className="pb-4 space-y-3">
-            <p className="text-xs text-muted-foreground">
+        {/* Colour maintenance */}
+        <PanelGroup
+          title="Colour maintenance"
+          summary="Bulk-rewrites stored section colours"
+          icon={Palette}
+          tone="danger"
+          badge={{ label: "CARE", tone: "danger" }}
+        >
+          <div className="rounded-[var(--chrome-control-r)] border border-chrome-danger bg-chrome-danger-bg p-3 space-y-2">
+            <p className="text-[12px] text-chrome-danger">
               Apply the current theme text color to all uncolored text across this
               page&apos;s sections. Custom colors are preserved.
             </p>
             <AlertDialog>
               <AlertDialogTrigger render={
-                <Button variant="outline" size="sm" className="w-full">
-                  Apply Theme Color to All Text
+                <Button variant="secondary" size="sm" className="h-[30px] w-full">
+                  Apply theme color to all text
                 </Button>
               } />
               <AlertDialogContent>
@@ -786,10 +674,10 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
-          </AccordionContent>
-        </AccordionItem>
+          </div>
+        </PanelGroup>
 
-      </Accordion>
+      </PanelList>
 
       {/* Destructive-import confirmation */}
       <AlertDialog
@@ -815,6 +703,6 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </>
   );
 }

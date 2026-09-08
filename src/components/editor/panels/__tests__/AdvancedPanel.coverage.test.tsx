@@ -1,6 +1,11 @@
 /**
  * AdvancedPanel.coverage.test.tsx
  *
+ * Re-housed for the PanelList/PanelGroup "Editor Panel System" refactor — see
+ * AdvancedPanel.test.tsx for the full rundown of structural changes (single-open
+ * `<PanelList>` of `<PanelGroup>`s, always-rendered headers, new group titles,
+ * localStorage-persisted open state).
+ *
  * Gap-fill tests targeting uncovered branches in AdvancedPanel:
  * - handleTransferOwnership: "ok" status updates ownerEmail + calls updatePage
  * - handleTransferOwnership: throw path (catch block)
@@ -99,6 +104,15 @@ function renderPanel(page: Page = makePage(), updatePage = vi.fn()) {
   return { updatePage };
 }
 
+/**
+ * Opens a PanelGroup by clicking its title text. PanelList is single-open and
+ * every group starts collapsed, so this collapses whichever group (if any)
+ * was previously opened.
+ */
+async function openGroup(title: string): Promise<void> {
+  await userEvent.click(screen.getByText(title));
+}
+
 function makeJsonFile(content: string, name = "page.json"): File {
   const file = new File([content], name, { type: "application/json" });
   if (typeof file.text !== "function") {
@@ -123,6 +137,13 @@ describe("AdvancedPanel coverage gaps", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockFetch.mockResolvedValue({ ok: false });
+    // PanelList persists its open group to localStorage under `editor:panel:*`; clear
+    // it so a group left open by one test can't leak into the next.
+    try {
+      localStorage.clear();
+    } catch {
+      /* localStorage unavailable in this env */
+    }
   });
 
   describe("ownership transfer — ok status updates local state", () => {
@@ -137,7 +158,7 @@ describe("AdvancedPanel coverage gaps", () => {
       const user = userEvent.setup();
       const updatePage = vi.fn();
       renderPanel(makePage(), updatePage);
-      await user.click(screen.getByText("Ownership"));
+      await openGroup("Ownership");
       const emailInput = await screen.findByPlaceholderText("new-owner@example.com");
       await user.type(emailInput, "transferred@example.com");
       await user.click(screen.getByRole("button", { name: /Transfer ownership/i }));
@@ -159,7 +180,7 @@ describe("AdvancedPanel coverage gaps", () => {
 
       const user = userEvent.setup();
       renderPanel();
-      await user.click(screen.getByText("Ownership"));
+      await openGroup("Ownership");
       const emailInput = await screen.findByPlaceholderText("new-owner@example.com");
       await user.type(emailInput, "transferred@example.com");
       await user.click(screen.getByRole("button", { name: /Transfer ownership/i }));
@@ -180,7 +201,7 @@ describe("AdvancedPanel coverage gaps", () => {
 
       const user = userEvent.setup();
       renderPanel();
-      await user.click(screen.getByText("Ownership"));
+      await openGroup("Ownership");
       const emailInput = await screen.findByPlaceholderText("new-owner@example.com");
       await user.type(emailInput, "unknown@example.com");
       await user.click(screen.getByRole("button", { name: /Transfer ownership/i }));
@@ -203,7 +224,7 @@ describe("AdvancedPanel coverage gaps", () => {
 
       const user = userEvent.setup();
       renderPanel();
-      await user.click(screen.getByText("Ownership"));
+      await openGroup("Ownership");
       const emailInput = await screen.findByPlaceholderText("new-owner@example.com");
       await user.type(emailInput, "throw@example.com");
       await user.click(screen.getByRole("button", { name: /Transfer ownership/i }));
@@ -218,6 +239,7 @@ describe("AdvancedPanel coverage gaps", () => {
     it("shows error toast when file.text() rejects", async () => {
       const { toast } = await import("sonner");
       renderPanel();
+      await openGroup("Import");
       const fileInput = document.querySelector(
         'input[type="file"]',
       ) as HTMLInputElement;
@@ -254,6 +276,7 @@ describe("AdvancedPanel coverage gaps", () => {
 
       const user = userEvent.setup();
       renderPanel();
+      await openGroup("Import");
       const fileInput = document.querySelector(
         'input[type="file"]',
       ) as HTMLInputElement;
@@ -306,7 +329,7 @@ describe("AdvancedPanel coverage gaps", () => {
       });
 
       render(<AdvancedPanel page={page} updatePage={vi.fn()} storeApi={storeApi} />);
-      await user.click(screen.getByText("Color Maintenance"));
+      await openGroup("Colour maintenance");
       await user.click(
         await screen.findByRole("button", { name: /Apply Theme Color to All Text/i }),
       );
@@ -344,7 +367,7 @@ describe("AdvancedPanel coverage gaps", () => {
       });
 
       render(<AdvancedPanel page={page} updatePage={vi.fn()} storeApi={storeApi} />);
-      await user.click(screen.getByText("Color Maintenance"));
+      await openGroup("Colour maintenance");
       await user.click(
         await screen.findByRole("button", { name: /Apply Theme Color to All Text/i }),
       );
@@ -369,7 +392,7 @@ describe("AdvancedPanel coverage gaps", () => {
         () => new Promise((resolve) => { setTimeout(() => { resolve("late@example.com"); }, 5000); }),
       );
       renderPanel();
-      await userEvent.click(screen.getByText("Ownership"));
+      await openGroup("Ownership");
       // Loading spinner text is "Loading…" (with ellipsis)
       expect(await screen.findByText(/Loading/i)).toBeInTheDocument();
     });
@@ -378,7 +401,7 @@ describe("AdvancedPanel coverage gaps", () => {
       const { getPageOwnerEmail } = await import("@/lib/supabase/queries");
       vi.mocked(getPageOwnerEmail).mockResolvedValueOnce(null as unknown as string);
       renderPanel();
-      await userEvent.click(screen.getByText("Ownership"));
+      await openGroup("Ownership");
       expect(await screen.findByText("Unknown")).toBeInTheDocument();
     });
   });
@@ -394,8 +417,8 @@ describe("AdvancedPanel coverage gaps", () => {
           }),
       );
       renderPanel(makePage({ github_repo_name: "my-repo" }));
-      await userEvent.click(screen.getByText("GitHub"));
-      // After fetch resolves we should see the check icon (exists)
+      await openGroup("GitHub");
+      // After fetch resolves we should see the "REPO FOUND" badge.
       await waitFor(
         () => {
           expect(mockFetch).toHaveBeenCalledWith(
@@ -413,7 +436,7 @@ describe("AdvancedPanel coverage gaps", () => {
       const user = userEvent.setup();
       const updatePage = vi.fn();
       renderPanel(makePage({ github_repo_name: "" }), updatePage);
-      await user.click(screen.getByText("GitHub"));
+      await openGroup("GitHub");
       const repoInput = await screen.findByPlaceholderText("my-dance-website");
       // Type then clear
       await user.type(repoInput, "r");

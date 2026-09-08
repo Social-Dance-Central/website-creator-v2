@@ -50,7 +50,7 @@ Expose a structured console logger that gates debug output to DEV mode and forma
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
-- <- src/components/editor/panels/BlogPostEditor.tsx::BlogPostEditor (calls, medium)
+- <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx::MediaMigrationSection (calls, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx::DownloadsEditor (calls, medium)
 - <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx::EnhancedGalleryEditor (calls, medium)
@@ -77,7 +77,6 @@ Expose a structured console logger that gates debug output to DEV mode and forma
 - <- src/lib/supabase/queries.ts::savePage (calls, medium)
 - <- src/lib/supabase/queries.ts::transferPageOwnership (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
-- <- src/components/editor/panels/BlogPostEditor.tsx (imports, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx (imports, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx (imports, medium)

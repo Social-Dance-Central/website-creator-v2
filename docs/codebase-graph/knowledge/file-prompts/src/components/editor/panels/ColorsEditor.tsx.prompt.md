@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/ColorsEditor.tsx",
   "purpose": "Renders color picker inputs for all page color fields grouped by category, writing each color_* DB column directly via EditorStoreApi.",
   "confidence": "verified",
-  "reviewed_hash": "8e05fb3a6b2d",
+  "reviewed_hash": "c38b1efd5d45",
   "symbols": {
     "ColorsEditor": {
       "purpose": "Design-tab panel that exposes ColorField pickers for all 15 page color columns grouped as Brand, Background, Text, Nav & Footer, and Effects.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/ColorsEditor.tsx" language="tsx" loc="78" blast_radius="medium" current_hash="8e05fb3a6b2d" review_status="verified">
+<file_context path="src/components/editor/panels/ColorsEditor.tsx" language="tsx" loc="79" blast_radius="medium" current_hash="c38b1efd5d45" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -32,15 +32,17 @@ Each ColorField writes the exact `color_*` DB column name as the page field key.
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ColorsEditor (line 15, exported) — Design-tab panel that exposes ColorField pickers for all 15 page color columns grouped as Brand, Background, Text, Nav & Footer, and Effects. [verified]
+- [fn] ColorsEditor (line 16, exported) — Design-tab panel that exposes ColorField pickers for all 15 page color columns grouped as Brand, Background, Text, Nav & Footer, and Effects. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
+- -> src/components/editor/shared/PanelGroup.tsx::PanelEyebrow (calls, medium)
 - -> src/store/editor-store.ts (calls, medium)
 - -> src/components/editor/shared/ColorField.tsx (imports, medium)
+- -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/store/index.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

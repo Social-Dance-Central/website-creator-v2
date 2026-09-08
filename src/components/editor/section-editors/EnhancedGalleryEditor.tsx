@@ -1,12 +1,18 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 import { ColorField } from "@/components/editor/shared/ColorField";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Progress } from "@/components/ui/progress";
-import { Plus, Trash2, ChevronUp, ChevronDown, ChevronRight, Upload, Loader2 } from "lucide-react";
+import { Plus, Trash2, ChevronUp, ChevronDown, Upload, Loader2 } from "lucide-react";
 import { uploadImage, enqueueImageVariants, uploadErrorMessage } from "@/lib/media-upload";
 import { logger } from "@/lib/logger";
 import { toast } from "sonner";
@@ -34,8 +40,6 @@ const normalizeImages = (raw: unknown): GalleryImage[] => {
 };
 
 export default function EnhancedGalleryEditor({ content, onContentChange, pageId }: EnhancedGalleryEditorProps) {
-  const [settingsOpen, setSettingsOpen] = useState(true);
-  const [imagesOpen, setImagesOpen] = useState(true);
   const [urlInput, setUrlInput] = useState("");
   const [upload, setUpload] = useState<{ done: number; total: number } | null>(null);
   const isUploading = upload !== null;
@@ -130,228 +134,202 @@ export default function EnhancedGalleryEditor({ content, onContentChange, pageId
   };
 
   return (
-    <div className="space-y-3">
-      {/* Gallery Settings */}
-      <div className="border border-border rounded-lg overflow-hidden">
-        <button
-          type="button"
-          onClick={() => { setSettingsOpen((v) => !v); }}
-          className="w-full flex items-center justify-between px-3 py-2 bg-muted/50 hover:bg-muted transition-colors text-sm font-medium"
-        >
-          <span>Gallery Settings</span>
-          <ChevronRight className={`h-4 w-4 text-muted-foreground transition-transform ${settingsOpen ? "rotate-90" : ""}`} />
-        </button>
+    <Accordion multiple defaultValue={["gallery-settings", "gallery-images"]} className="w-full">
+      <AccordionItem value="gallery-settings">
+        <AccordionTrigger className="text-sm font-medium">Gallery settings</AccordionTrigger>
+        <AccordionContent className="space-y-3">
+        <FieldRow label="Layout">
+          <Select value={layout} onValueChange={(v) => { onContentChange({ enhancedGalleryLayout: v }); }}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="strip">Strip</SelectItem>
+              <SelectItem value="masonry">Masonry</SelectItem>
+              <SelectItem value="grid">Grid</SelectItem>
+              <SelectItem value="justified">Justified</SelectItem>
+            </SelectContent>
+          </Select>
+        </FieldRow>
 
-        {settingsOpen && (
-          <div className="p-3 space-y-4">
-            <div className="space-y-2">
-              <Label>Layout</Label>
-              <Select value={layout} onValueChange={(v) => { onContentChange({ enhancedGalleryLayout: v }); }}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="strip">Strip</SelectItem>
-                  <SelectItem value="masonry">Masonry</SelectItem>
-                  <SelectItem value="grid">Grid</SelectItem>
-                  <SelectItem value="justified">Justified</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            {showColumns && (
-              <div className="space-y-2">
-                <Label>Columns</Label>
-                <Select value={String(columns)} onValueChange={(v) => { onContentChange({ enhancedGalleryColumns: Number(v) }); }}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="2">2</SelectItem>
-                    <SelectItem value="3">3</SelectItem>
-                    <SelectItem value="4">4</SelectItem>
-                    <SelectItem value="5">5</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
-
-            <div className="space-y-2">
-              <Label>Gap</Label>
-              <Select value={gap} onValueChange={(v) => { onContentChange({ enhancedGalleryGap: v }); }}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="tight">Tight</SelectItem>
-                  <SelectItem value="normal">Normal</SelectItem>
-                  <SelectItem value="wide">Wide</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <Label>Image Fit</Label>
-              <Select value={imageFit} onValueChange={(v) => { onContentChange({ enhancedGalleryImageFit: v }); }}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="cover">Cover</SelectItem>
-                  <SelectItem value="contain">Contain</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <Label>Hover Effect</Label>
-              <Select value={hoverEffect} onValueChange={(v) => { onContentChange({ enhancedGalleryHoverEffect: v }); }}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="zoom">Zoom</SelectItem>
-                  <SelectItem value="lift">Lift</SelectItem>
-                  <SelectItem value="glow">Glow</SelectItem>
-                  <SelectItem value="overlay">Overlay</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            {hoverEffect === "overlay" && (
-              <div className="space-y-2">
-                <Label>Overlay Text</Label>
-                <Input
-                  value={overlayText}
-                  onChange={(e) => { onContentChange({ enhancedGalleryOverlayText: e.target.value }); }}
-                  placeholder="View Photo"
-                />
-              </div>
-            )}
-
-            <div className="space-y-2">
-              <Label>Roundness</Label>
-              <Select value={roundness} onValueChange={(v) => { onContentChange({ enhancedGalleryRoundness: v }); }}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">None</SelectItem>
-                  <SelectItem value="sm">Small</SelectItem>
-                  <SelectItem value="md">Medium</SelectItem>
-                  <SelectItem value="lg">Large</SelectItem>
-                  <SelectItem value="full">Extra Large</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <Label>Show Captions</Label>
-              <Switch checked={showCaptions} onCheckedChange={(v) => { onContentChange({ enhancedGalleryShowCaptions: v }); }} />
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label>Border</Label>
-                <Switch checked={borderEnabled} onCheckedChange={(v) => { onContentChange({ enhancedGalleryBorderEnabled: v }); }} />
-              </div>
-              {borderEnabled && (
-                <ColorField
-                  value={borderColor}
-                  defaultValue="#000000"
-                  onChange={(v) => { onContentChange({ enhancedGalleryBorderColor: v }); }}
-                  size="md"
-                />
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label>Glow</Label>
-                <Switch checked={glowEnabled} onCheckedChange={(v) => { onContentChange({ enhancedGalleryGlowEnabled: v }); }} />
-              </div>
-              {glowEnabled && (
-                <ColorField
-                  value={glowColor}
-                  defaultValue="#6366f1"
-                  onChange={(v) => { onContentChange({ enhancedGalleryGlowColor: v }); }}
-                  size="md"
-                />
-              )}
-            </div>
-          </div>
+        {showColumns && (
+          <FieldRow label="Columns">
+            <Select value={String(columns)} onValueChange={(v) => { onContentChange({ enhancedGalleryColumns: Number(v) }); }}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="2">2</SelectItem>
+                <SelectItem value="3">3</SelectItem>
+                <SelectItem value="4">4</SelectItem>
+                <SelectItem value="5">5</SelectItem>
+              </SelectContent>
+            </Select>
+          </FieldRow>
         )}
-      </div>
 
-      {/* Images */}
-      <div className="border border-border rounded-lg overflow-hidden">
-        <button
-          type="button"
-          onClick={() => { setImagesOpen((v) => !v); }}
-          className="w-full flex items-center justify-between px-3 py-2 bg-muted/50 hover:bg-muted transition-colors text-sm font-medium"
-        >
-          <span>Images {images.length > 0 ? `(${String(images.length)})` : ""}</span>
-          <ChevronRight className={`h-4 w-4 text-muted-foreground transition-transform ${imagesOpen ? "rotate-90" : ""}`} />
-        </button>
+        <FieldRow label="Gap">
+          <Select value={gap} onValueChange={(v) => { onContentChange({ enhancedGalleryGap: v }); }}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="tight">Tight</SelectItem>
+              <SelectItem value="normal">Normal</SelectItem>
+              <SelectItem value="wide">Wide</SelectItem>
+            </SelectContent>
+          </Select>
+        </FieldRow>
 
-        {imagesOpen && (
-          <div className="p-3 space-y-3">
-            {images.map((image, index) => (
-              <div key={`${image.url}-${String(index)}`} className="border border-border rounded-lg p-3 space-y-2 bg-card">
-                <div className="flex items-start gap-2">
-                  {image.url && (
-                    <img src={image.url} alt={image.altText ?? `Gallery ${String(index + 1)}`} className="w-14 h-14 object-cover rounded flex-shrink-0" />
-                  )}
-                  <div className="flex flex-col gap-1 flex-shrink-0">
-                    <Button variant="ghost" size="icon" onClick={() => { handleMove(index, "up"); }} disabled={index === 0} className="h-6 w-6">
-                      <ChevronUp className="h-3 w-3" />
-                    </Button>
-                    <Button variant="ghost" size="icon" onClick={() => { handleMove(index, "down"); }} disabled={index === images.length - 1} className="h-6 w-6">
-                      <ChevronDown className="h-3 w-3" />
-                    </Button>
-                  </div>
-                  <div className="flex-1 space-y-1 min-w-0">
-                    <Input value={image.url} onChange={(e) => { handleUpdateImage(index, "url", e.target.value); }} placeholder="Image URL" className="text-sm h-7" />
-                    <Input value={image.altText ?? ""} onChange={(e) => { handleUpdateImage(index, "altText", e.target.value); }} placeholder="Alt text" className="text-sm h-7" />
-                    <Input value={image.caption ?? ""} onChange={(e) => { handleUpdateImage(index, "caption", e.target.value); }} placeholder="Caption" className="text-sm h-7" />
-                  </div>
-                  <Button variant="ghost" size="icon" onClick={() => { handleRemove(index); }} className="text-destructive hover:text-destructive flex-shrink-0">
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
+        <FieldRow label="Image fit">
+          <Select value={imageFit} onValueChange={(v) => { onContentChange({ enhancedGalleryImageFit: v }); }}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="cover">Cover</SelectItem>
+              <SelectItem value="contain">Contain</SelectItem>
+            </SelectContent>
+          </Select>
+        </FieldRow>
+
+        <FieldRow label="Hover effect">
+          <Select value={hoverEffect} onValueChange={(v) => { onContentChange({ enhancedGalleryHoverEffect: v }); }}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="zoom">Zoom</SelectItem>
+              <SelectItem value="lift">Lift</SelectItem>
+              <SelectItem value="glow">Glow</SelectItem>
+              <SelectItem value="overlay">Overlay</SelectItem>
+            </SelectContent>
+          </Select>
+        </FieldRow>
+
+        {hoverEffect === "overlay" && (
+          <FieldRow label="Overlay text">
+            <Input
+              value={overlayText}
+              onChange={(e) => { onContentChange({ enhancedGalleryOverlayText: e.target.value }); }}
+              placeholder="View Photo"
+            />
+          </FieldRow>
+        )}
+
+        <FieldRow label="Roundness">
+          <Select value={roundness} onValueChange={(v) => { onContentChange({ enhancedGalleryRoundness: v }); }}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">None</SelectItem>
+              <SelectItem value="sm">Small</SelectItem>
+              <SelectItem value="md">Medium</SelectItem>
+              <SelectItem value="lg">Large</SelectItem>
+              <SelectItem value="full">Extra Large</SelectItem>
+            </SelectContent>
+          </Select>
+        </FieldRow>
+
+        <ChromeSwitchRow
+          label="Show captions"
+          checked={showCaptions}
+          onChange={(v) => { onContentChange({ enhancedGalleryShowCaptions: v }); }}
+        />
+
+        <div className="space-y-2">
+          <ChromeSwitchRow
+            label="Border"
+            checked={borderEnabled}
+            onChange={(v) => { onContentChange({ enhancedGalleryBorderEnabled: v }); }}
+          />
+          {borderEnabled && (
+            <ColorField
+              value={borderColor}
+              defaultValue="#000000"
+              onChange={(v) => { onContentChange({ enhancedGalleryBorderColor: v }); }}
+              size="md"
+            />
+          )}
+        </div>
+
+        <div className="space-y-2">
+          <ChromeSwitchRow
+            label="Glow"
+            checked={glowEnabled}
+            onChange={(v) => { onContentChange({ enhancedGalleryGlowEnabled: v }); }}
+          />
+          {glowEnabled && (
+            <ColorField
+              value={glowColor}
+              defaultValue="#6366f1"
+              onChange={(v) => { onContentChange({ enhancedGalleryGlowColor: v }); }}
+              size="md"
+            />
+          )}
+        </div>
+        </AccordionContent>
+      </AccordionItem>
+
+      <AccordionItem value="gallery-images">
+        <AccordionTrigger className="text-sm font-medium">Images</AccordionTrigger>
+        <AccordionContent className="space-y-3">
+        {images.map((image, index) => (
+          <div key={`${image.url}-${String(index)}`} className="border border-chrome-line rounded-lg p-3 space-y-2 bg-chrome-surface">
+            <div className="flex items-start gap-2">
+              {image.url && (
+                <img src={image.url} alt={image.altText ?? `Gallery ${String(index + 1)}`} className="w-14 h-14 object-cover rounded flex-shrink-0" />
+              )}
+              <div className="flex flex-col gap-1 flex-shrink-0">
+                <Button variant="ghost" size="icon" onClick={() => { handleMove(index, "up"); }} disabled={index === 0} className="h-6 w-6">
+                  <ChevronUp className="h-3 w-3" />
+                </Button>
+                <Button variant="ghost" size="icon" onClick={() => { handleMove(index, "down"); }} disabled={index === images.length - 1} className="h-6 w-6">
+                  <ChevronDown className="h-3 w-3" />
+                </Button>
               </div>
-            ))}
-
-            <div className="flex gap-2">
-              <Input
-                value={urlInput}
-                onChange={(e) => { setUrlInput(e.target.value); }}
-                onKeyDown={(e) => { if (e.key === "Enter") handleAddUrl(); }}
-                placeholder="https://example.com/image.jpg"
-                className="text-sm"
-              />
-              <Button onClick={handleAddUrl} size="sm" variant="outline">
-                <Plus className="h-4 w-4" />
+              <div className="flex-1 space-y-1 min-w-0">
+                <Input value={image.url} onChange={(e) => { handleUpdateImage(index, "url", e.target.value); }} placeholder="Image URL" className="text-sm h-7" />
+                <Input value={image.altText ?? ""} onChange={(e) => { handleUpdateImage(index, "altText", e.target.value); }} placeholder="Alt text" className="text-sm h-7" />
+                <Input value={image.caption ?? ""} onChange={(e) => { handleUpdateImage(index, "caption", e.target.value); }} placeholder="Caption" className="text-sm h-7" />
+              </div>
+              <Button variant="ghost" size="icon" onClick={() => { handleRemove(index); }} className="text-chrome-danger hover:text-chrome-danger flex-shrink-0">
+                <Trash2 className="h-4 w-4" />
               </Button>
             </div>
-
-            <label className="cursor-pointer">
-              <div className="flex items-center gap-2 px-3 py-2 border border-border rounded-md text-sm hover:bg-muted/50 transition-colors">
-                {upload ? (
-                  <div className="flex-1 space-y-1.5">
-                    <div className="flex items-center gap-2">
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Uploading {String(Math.min(upload.done + 1, upload.total))} of {String(upload.total)}…</span>
-                    </div>
-                    <Progress value={(upload.done / upload.total) * 100} />
-                  </div>
-                ) : (
-                  <>
-                    <Upload className="h-4 w-4" />
-                    <span>Upload images</span>
-                  </>
-                )}
-              </div>
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/gif,image/webp,image/svg+xml"
-                multiple
-                onChange={onFileChange}
-                disabled={isUploading}
-                className="sr-only"
-              />
-            </label>
           </div>
-        )}
-      </div>
-    </div>
+        ))}
+
+        <div className="flex gap-2">
+          <Input
+            value={urlInput}
+            onChange={(e) => { setUrlInput(e.target.value); }}
+            onKeyDown={(e) => { if (e.key === "Enter") handleAddUrl(); }}
+            placeholder="https://example.com/image.jpg"
+            className="text-sm"
+          />
+          <Button onClick={handleAddUrl} size="sm" variant="outline">
+            <Plus className="h-4 w-4" />
+          </Button>
+        </div>
+
+        <label className="cursor-pointer">
+          <div className="flex items-center gap-2 px-3 py-2 border border-chrome-line rounded-md text-sm hover:bg-chrome-surface-3 transition-colors">
+            {upload ? (
+              <div className="flex-1 space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Uploading {String(Math.min(upload.done + 1, upload.total))} of {String(upload.total)}…</span>
+                </div>
+                <Progress value={(upload.done / upload.total) * 100} />
+              </div>
+            ) : (
+              <>
+                <Upload className="h-4 w-4" />
+                <span>Upload images</span>
+              </>
+            )}
+          </div>
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/gif,image/webp,image/svg+xml"
+            multiple
+            onChange={onFileChange}
+            disabled={isUploading}
+            className="sr-only"
+          />
+        </label>
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
   );
 }

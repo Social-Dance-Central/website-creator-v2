@@ -29,16 +29,17 @@ import {
   Loader2,
   LogOut,
   Maximize2,
+  Moon,
   Redo2,
   Save,
-  Sparkles,
+  Sun,
   Undo2,
 } from "lucide-react";
-import { useUIStore, useAuthStore } from "@/store";
+import { useUIStore, useAuthStore, useChromeThemeStore } from "@/store";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { BackupIndicator } from "./BackupIndicator";
 import { PageSelector } from "./PageSelector";
-import { getRoleBadge } from "./pageRole";
+import { RoleBadge } from "@/components/editor/shared/RoleBadge";
 import type { PageSummary } from "@/lib/supabase/queries";
 
 interface EditorToolbarProps {
@@ -68,10 +69,6 @@ async function handleLogout() {
   }
   useAuthStore.getState().reset();
   window.location.href = "/sign-in";
-}
-
-function openAIAssistant() {
-  window.open("https://aihelper.socialdancecentral.com/", "_blank", "noopener,noreferrer");
 }
 
 /**
@@ -118,18 +115,25 @@ export function EditorToolbar({
 }: EditorToolbarProps) {
   const { toggleFullScreenPreview } = useUIStore();
   const { isAdmin } = useAuthStore();
+  const chromeTheme = useChromeThemeStore((s) => s.chromeTheme);
+  const toggleChromeTheme = useChromeThemeStore((s) => s.toggleChromeTheme);
+  const isDarkChrome = chromeTheme === "dark";
   const isSaving = saveStatus === "saving";
 
   // Reflect the selected page's role; fall back to global admin/owner status
   // when no current page is resolved (e.g. during the initial load).
   const currentRole =
     pages.find((p) => p.id === currentPageId)?.userRole ?? (isAdmin ? "admin" : "owner");
-  const roleBadge = getRoleBadge(currentRole);
 
   return (
-    <header className="border-b bg-card px-3 sm:px-6 h-12 flex items-center justify-between gap-2 shrink-0">
-      {/* Left: branding + title + status */}
-      <div className="flex items-center gap-3 min-w-0">
+    <header className="relative border-t border-t-chrome-raise-highlight border-b border-chrome-line bg-chrome-surface px-3 sm:px-6 h-14 flex items-center justify-between gap-2 shrink-0">
+      {/* Brand mark — 2px gradient hairline at the toolbar's top edge (§3.4B, 1/4).
+          A position marker only; in dark it doubles as the raised-edge cue (§3.4E). */}
+      <span aria-hidden className="chrome-mark absolute inset-x-0 top-0 h-0.5" />
+      {/* Left: branding + title + status. flex-1 + min-w-0 so a long page title
+          truncates to the space left of the actions instead of overflowing into
+          them (the resize/overlap bug). */}
+      <div className="flex flex-1 items-center gap-3 min-w-0">
         <div className="flex items-center gap-2 shrink-0">
           <img
             src="/branding/sdc-symbol.png"
@@ -138,11 +142,13 @@ export function EditorToolbar({
             height={256}
             className="h-5 w-5 shrink-0"
           />
-          <span className="font-heading font-bold tracking-tight text-foreground hidden md:inline">
+          {/* Brand name — never translate it (belt-and-suspenders with the
+              notranslate shell); it is the product name, not UI copy. */}
+          <span translate="no" className="font-heading font-bold tracking-tight text-chrome-ink hidden md:inline">
             Social Dance Central
           </span>
         </div>
-        <div className="h-6 w-px bg-border shrink-0" />
+        <div className="h-6 w-px bg-chrome-line shrink-0" />
         {/* Single-line: the save-state readout lives only in the status bar now
             (plus the Save button's own spinner) — no longer duplicated here. */}
         <div className="flex items-center gap-2 min-w-0">
@@ -155,9 +161,7 @@ export function EditorToolbar({
             hasUnsavedChanges={saveStatus === "dirty"}
             canCreatePage={isAdmin}
           />
-          <Badge variant={roleBadge.variant} className="shrink-0 uppercase">
-            {roleBadge.label}
-          </Badge>
+          <RoleBadge role={currentRole} isSelf />
         </div>
       </div>
 
@@ -200,21 +204,21 @@ export function EditorToolbar({
           <Redo2 className="h-4 w-4" />
         </TipButton>
 
-        <div className="hidden sm:block h-6 w-px bg-border shrink-0" />
+        <div className="hidden sm:block h-6 w-px bg-chrome-line shrink-0" />
 
         {/* Backup status */}
         <BackupIndicator lastBackupTime={lastBackupTime} className="hidden md:flex" />
 
-        <div className="hidden md:block h-6 w-px bg-border shrink-0" />
+        <div className="hidden md:block h-6 w-px bg-chrome-line shrink-0" />
 
-        {/* Save */}
+        {/* Save — secondary: Clarity ½ on a warm line, never grey (rule 01). */}
         <Button
-          variant="outline"
+          variant="secondary"
           size="sm"
           onClick={onSave}
           disabled={isSaving}
           aria-label="Save"
-          className="h-8 sm:h-9 px-2 sm:px-3"
+          className="h-8 sm:h-9 px-2 sm:px-3 border border-chrome-secondary-line"
         >
           {isSaving ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -228,10 +232,10 @@ export function EditorToolbar({
         <TipButton
           label="Full-screen preview"
           shortcut="Esc"
-          variant="outline"
+          variant="secondary"
           size="sm"
           onClick={toggleFullScreenPreview}
-          className="h-8 sm:h-9 px-2 sm:px-3"
+          className="h-8 sm:h-9 px-2 sm:px-3 border border-chrome-secondary-line"
         >
           <Maximize2 className="h-4 w-4" />
         </TipButton>
@@ -253,19 +257,22 @@ export function EditorToolbar({
           <span className="ml-1 sm:ml-2 hidden md:inline">Publish Changes</span>
         </Button>
 
-        <div className="hidden sm:block h-6 w-px bg-border shrink-0" />
+        <div className="hidden sm:block h-6 w-px bg-chrome-line shrink-0" />
 
-        {/* AI Assistant */}
-        <TipButton
-          label="AI Assistant"
-          variant="ghost"
-          size="sm"
-          onClick={openAIAssistant}
-          className="h-8 sm:h-9 px-2"
-        >
-          <Sparkles className="h-4 w-4" />
-          <span className="ml-1 hidden lg:inline">AI</span>
-        </TipButton>
+        {/* Chrome light/dark toggle (§3.4D). Admin-only for now — dark mode is
+            gated behind admin while it is still being finished; EditorLayout also
+            forces light for non-admins so a persisted value can't leak through. */}
+        {isAdmin && (
+          <TipButton
+            label={isDarkChrome ? "Switch to light mode" : "Switch to dark mode"}
+            variant="ghost"
+            size="sm"
+            onClick={toggleChromeTheme}
+            className="h-8 sm:h-9 px-2"
+          >
+            {isDarkChrome ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </TipButton>
+        )}
 
         {/* Logout */}
         <AlertDialog>
@@ -275,7 +282,7 @@ export function EditorToolbar({
                 variant="ghost"
                 size="sm"
                 aria-label="Log out"
-                className="h-8 sm:h-9 px-2 text-muted-foreground hover:text-destructive"
+                className="h-8 sm:h-9 px-2 text-chrome-ink-3 hover:text-chrome-danger"
               />
             }
           >

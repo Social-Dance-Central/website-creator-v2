@@ -230,8 +230,26 @@ describe("EditorToolbar", () => {
     it("shows admin role when isAdmin is true and no page match", () => {
       useAuthStore.setState({ isAdmin: true });
       renderToolbar({ currentPageId: undefined, pages: [] });
-      // Badge text comes from getRoleBadge — admin shows "admin" or "Admin"
+      // Role text comes from RoleBadge — admin shows "Admin"
       expect(screen.getByText(/admin/i)).toBeInTheDocument();
+    });
+  });
+
+  describe("dark-mode toggle (admin-only)", () => {
+    it("hides the light/dark toggle for non-admins", () => {
+      useAuthStore.setState({ isAdmin: false });
+      renderToolbar();
+      expect(
+        screen.queryByRole("button", { name: /switch to (dark|light) mode/i }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("shows the light/dark toggle for admins", () => {
+      useAuthStore.setState({ isAdmin: true });
+      renderToolbar();
+      expect(
+        screen.getByRole("button", { name: /switch to (dark|light) mode/i }),
+      ).toBeInTheDocument();
     });
   });
 });

@@ -6,7 +6,7 @@
   "path": "src/components/ui/select.tsx",
   "purpose": "Wrap @base-ui/react/select primitives into a fully styled dropdown with positioner, scroll arrows, and item-check indicator; marked 'use client'.",
   "confidence": "verified",
-  "reviewed_hash": "2c903b421799",
+  "reviewed_hash": "cc01f08741a4",
   "symbols": {
     "Select": {
       "purpose": "Root re-export of SelectPrimitive.Root (no wrapper).",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/select.tsx" language="tsx" loc="202" blast_radius="high" current_hash="2c903b421799" review_status="verified">
+<file_context path="src/components/ui/select.tsx" language="tsx" loc="244" blast_radius="high" current_hash="cc01f08741a4" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -67,15 +67,17 @@ Wrap @base-ui/react/select primitives into a fully styled dropdown with position
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SelectGroup (line 11) — Scroll-padded group container (scroll-my-1 p-1); data-slot='select-group'. [verified]
-- [fn] SelectValue (line 21) — Flex value display (flex-1 text-left); data-slot='select-value'. [verified]
-- [fn] SelectTrigger (line 31) — Trigger button with size prop (default h-9 | sm h-7); chevron icon appended via SelectPrimitive.Icon; data-placeholder muted colour. [verified]
-- [fn] SelectContent (line 59) — Popup via Portal+Positioner; accepts side/align/offset/alignItemWithTrigger; animated open/close with zoom+fade; scroll arrows rendered inside. [verified]
-- [fn] SelectLabel (line 98) — Muted xs group label inside SelectGroup. [verified]
-- [fn] SelectItem (line 111) — Row item with absolute CheckIcon indicator at right-2; focus:bg-accent; data-disabled pointer-events-none. [verified]
-- [fn] SelectSeparator (line 139) — Full-width 1px border-t divider (h-px bg-border). [verified]
-- [fn] SelectScrollUpButton (line 152) — Sticky top scroll arrow (ChevronUp) via ScrollUpArrow primitive. [verified]
-- [fn] SelectScrollDownButton (line 171) — Sticky bottom scroll arrow (ChevronDown) via ScrollDownArrow primitive. [verified]
+- [fn] collectSelectItems (line 10) — Walk a subtree collecting every <SelectItem>'s value + label (its children). [docstring]
+- [fn] Select (line 34) — Root re-export of SelectPrimitive.Root (no wrapper). [verified]
+- [fn] SelectGroup (line 53) — Scroll-padded group container (scroll-my-1 p-1); data-slot='select-group'. [verified]
+- [fn] SelectValue (line 63) — Flex value display (flex-1 text-left); data-slot='select-value'. [verified]
+- [fn] SelectTrigger (line 73) — Trigger button with size prop (default h-9 | sm h-7); chevron icon appended via SelectPrimitive.Icon; data-placeholder muted colour. [verified]
+- [fn] SelectContent (line 101) — Popup via Portal+Positioner; accepts side/align/offset/alignItemWithTrigger; animated open/close with zoom+fade; scroll arrows rendered inside. [verified]
+- [fn] SelectLabel (line 140) — Muted xs group label inside SelectGroup. [verified]
+- [fn] SelectItem (line 153) — Row item with absolute CheckIcon indicator at right-2; focus:bg-accent; data-disabled pointer-events-none. [verified]
+- [fn] SelectSeparator (line 181) — Full-width 1px border-t divider (h-px bg-border). [verified]
+- [fn] SelectScrollUpButton (line 194) — Sticky top scroll arrow (ChevronUp) via ScrollUpArrow primitive. [verified]
+- [fn] SelectScrollDownButton (line 213) — Sticky bottom scroll arrow (ChevronDown) via ScrollDownArrow primitive. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -93,9 +95,10 @@ Wrap @base-ui/react/select primitives into a fully styled dropdown with position
 - <- src/components/editor/panels/AnimationEditor.tsx::AnimationEditor (calls, medium)
 - <- src/components/editor/panels/ButtonEffectsEditor.tsx::ButtonEffectsEditor (calls, medium)
 - <- src/components/editor/panels/ButtonEffectsEditor.tsx::EffectStyleSelect (calls, medium)
-- <- src/components/editor/panels/ContentPanel.tsx::ContentPanel (calls, medium)
+- <- src/components/editor/panels/ContentPanel.tsx::HeroLayoutFields (calls, medium)
+- <- src/components/editor/panels/ContentPanel.tsx::HeroMainFields (calls, medium)
+- <- src/components/editor/panels/ContentPanel.tsx::HeroMediaFields (calls, medium)
 - <- src/components/editor/panels/CTAPanel.tsx::CTAPanel (calls, medium)
-- <- src/components/editor/panels/CTAPanel.tsx::TargetInput (calls, medium)
 - <- src/components/editor/panels/EffectsEditor.tsx::EffectsEditor (calls, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx::LanguageEditor (calls, medium)
@@ -112,6 +115,7 @@ Wrap @base-ui/react/select primitives into a fully styled dropdown with position
 - <- src/components/editor/section-editors/PricingEditor.tsx::PricingEditor (calls, medium)
 - <- src/components/editor/section-editors/VideoEditor.tsx::VideoEditor (calls, medium)
 - <- src/components/editor/shared/CardBackgroundEditor.tsx::CardBackgroundEditor (calls, medium)
+- <- src/components/editor/shared/DividerSelector.tsx::DividerSelector (calls, medium)
 - <- src/components/editor/shared/LinkTargetField.tsx::LinkTargetField (calls, medium)
 - <- src/components/editor/shared/NavigationModeSelector.tsx::NavigationModeSelector (calls, medium)
 - <- src/components/editor/shared/SectionBackgroundEditor.tsx::SectionBackgroundEditor (calls, medium)
@@ -127,9 +131,7 @@ Wrap @base-ui/react/select primitives into a fully styled dropdown with position
 - <- src/components/editor/panels/LanguageSwitcherAppearance.tsx (imports, medium)
 - <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
-- <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
-- <- src/components/editor/panels/SocialLinksEditor.tsx (imports, medium)
-- …and 12 more — query the graph parts for the full list
+- …and 15 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

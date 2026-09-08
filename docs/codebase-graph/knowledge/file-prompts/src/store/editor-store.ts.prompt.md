@@ -65,24 +65,26 @@ Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (creat
 - <- src/components/editor/panels/BrandMediaEditor.tsx::BrandMediaEditor (calls, medium)
 - <- src/components/editor/panels/ButtonEffectsEditor.tsx::ButtonEffectsEditor (calls, medium)
 - <- src/components/editor/panels/ColorsEditor.tsx::ColorsEditor (calls, medium)
-- <- src/components/editor/panels/ContentPanel.tsx::ContentPanel (calls, medium)
+- <- src/components/editor/panels/ContentPanel.tsx::useHeroFields (calls, medium)
 - <- src/components/editor/panels/CTAPanel.tsx::CTAPanel (calls, medium)
+- <- src/components/editor/panels/DesignPanel.tsx::DesignPanel (calls, medium)
 - <- src/components/editor/panels/EffectsEditor.tsx::EffectsEditor (calls, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
 - <- src/components/editor/panels/LanguageSelectorInline.tsx::LanguageSelectorInline (calls, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx::MediaMigrationSection (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::moveTo (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
-- <- src/components/editor/panels/PagesPanel.tsx::PageRow (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx::SortablePageRow (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx::moveByOne (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::moveTo (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::NavigationAssign (calls, medium)
-- <- src/components/editor/panels/SectionsPanel.tsx::SectionRow (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx::SortableSectionRow (calls, medium)
 - <- src/components/editor/panels/SocialLinksEditor.tsx::SocialLinksEditor (calls, medium)
-- <- src/components/editor/panels/ThemesEditor.tsx::ThemesEditor (calls, medium)
 - <- src/components/editor/panels/TypographyEditor.tsx::TypographyEditor (calls, medium)
+- <- src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
 - <- src/hooks/editor/use-page-crud.ts::usePageCrud (calls, medium)
 - <- src/pages/DevEditorPreview.tsx::DevEditorPreview (calls, medium)
 - <- src/pages/Edit.tsx::Edit (calls, medium)
@@ -107,6 +109,7 @@ Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (creat
 - shares_data_with <- src/components/editor/panels/CTAPanel.tsx (high)
 - shares_data_with <- src/components/editor/panels/ColorsEditor.tsx (high)
 - shares_data_with <- src/components/editor/panels/ContentPanel.tsx (high)
+- shares_data_with <- src/components/editor/panels/DesignPanel.tsx (high)
 - shares_data_with <- src/components/editor/panels/EffectsEditor.tsx (high)
 - shares_data_with <- src/components/editor/panels/FooterLinksEditor.tsx (high)
 - shares_data_with <- src/components/editor/panels/LanguageSelectorInline.tsx (high)
@@ -114,8 +117,8 @@ Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (creat
 - shares_data_with <- src/components/editor/panels/PagesPanel.tsx (high)
 - shares_data_with <- src/components/editor/panels/SectionsPanel.tsx (high)
 - shares_data_with <- src/components/editor/panels/SocialLinksEditor.tsx (high)
-- shares_data_with <- src/components/editor/panels/ThemesEditor.tsx (high)
 - shares_data_with <- src/components/editor/panels/TypographyEditor.tsx (high)
+- shares_data_with <- src/components/editor/shared/EditorLanguageChip.tsx (high)
 - shares_data_with <- src/hooks/editor/use-page-crud.ts (high)
 - shares_data_with <- src/pages/DevEditorPreview.tsx (high)
 - shares_data_with <- src/pages/Edit.tsx (high)
@@ -150,6 +153,7 @@ Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (creat
 - src/hooks/editor/__tests__/use-before-unload.test.ts
 - src/hooks/editor/__tests__/use-keyboard-shortcuts.test.ts
 - src/hooks/editor/__tests__/use-page-crud.test.ts
+- src/lib/editor/__tests__/history.test.ts
 - src/store/__tests__/editor-store.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

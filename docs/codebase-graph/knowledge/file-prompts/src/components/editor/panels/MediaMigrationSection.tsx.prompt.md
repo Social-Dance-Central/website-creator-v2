@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/MediaMigrationSection.tsx",
   "purpose": "Scan a page for external media URLs, migrate them to Cloudflare R2 via POST /api/v1/migrate-media-to-r2, and rewrite all page URL references; also repairs stale R2 URL prefixes via /api/v1/health.",
   "confidence": "verified",
-  "reviewed_hash": "b051bc89526e",
+  "reviewed_hash": "8d8241cbd2fc",
   "symbols": {
     "MediaMigrationSection": {
       "purpose": "Admin panel card orchestrating external-media scan, R2 migration (POST /api/v1/migrate-media-to-r2), URL rewrite across full serialized page JSON, and stale-prefix repair via /api/v1/health",
@@ -26,7 +26,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/MediaMigrationSection.tsx" language="tsx" loc="279" blast_radius="medium" current_hash="b051bc89526e" review_status="verified">
+<file_context path="src/components/editor/panels/MediaMigrationSection.tsx" language="tsx" loc="279" blast_radius="medium" current_hash="8d8241cbd2fc" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

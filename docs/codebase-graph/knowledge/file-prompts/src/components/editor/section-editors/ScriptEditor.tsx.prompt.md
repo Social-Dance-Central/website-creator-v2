@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/ScriptEditor.tsx",
   "purpose": "Render the editor panel for script sections, writing scriptContent and scriptAlignment content fields.",
   "confidence": "verified",
-  "reviewed_hash": "543eabb1f38c",
+  "reviewed_hash": "ea1a66648563",
   "symbols": {
     "ScriptEditor": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/ScriptEditor.tsx" language="tsx" loc="71" blast_radius="medium" current_hash="543eabb1f38c" review_status="verified">
+<file_context path="src/components/editor/section-editors/ScriptEditor.tsx" language="tsx" loc="59" blast_radius="medium" current_hash="ea1a66648563" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,21 +31,20 @@ Render the editor panel for script sections, writing scriptContent and scriptAli
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ScriptEditor (line 23, exported) — verified [verified]
+- [fn] ScriptEditor (line 22, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/ui/alert.tsx::Alert (calls, medium)
 - -> src/components/ui/alert.tsx::AlertDescription (calls, medium)
-- -> src/components/ui/label.tsx::Label (calls, medium)
-- -> src/components/ui/radio-group.tsx::RadioGroup (calls, medium)
-- -> src/components/ui/radio-group.tsx::RadioGroupItem (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
+- -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/ui/alert.tsx (imports, medium)
-- -> src/components/ui/label.tsx (imports, medium)
-- -> src/components/ui/radio-group.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

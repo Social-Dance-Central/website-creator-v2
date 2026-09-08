@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/SectionBackgroundEditor.tsx",
   "purpose": "Render a card-wrapped editor panel for section background type, color, gradient, image, video, overlay, and visual divider settings.",
   "confidence": "verified",
-  "reviewed_hash": "2d66d74d9b34",
+  "reviewed_hash": "5a30c14a991e",
   "symbols": {
     "SectionBackgroundEditor": {
       "purpose": "Controlled editor panel that dispatches background/divider field updates via a single onChange callback.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/SectionBackgroundEditor.tsx" language="tsx" loc="253" blast_radius="medium" current_hash="2d66d74d9b34" review_status="verified">
+<file_context path="src/components/editor/shared/SectionBackgroundEditor.tsx" language="tsx" loc="244" blast_radius="medium" current_hash="5a30c14a991e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -32,29 +32,32 @@ Purely controlled — no local state. The five background types are: default (tr
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SectionBackgroundEditor (line 57, exported) — Controlled editor panel that dispatches background/divider field updates via a single onChange callback. [verified]
+- [fn] SectionBackgroundEditor (line 65, exported) — Controlled editor panel that dispatches background/divider field updates via a single onChange callback. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/ChromeSlider.tsx::ChromeSlider (calls, medium)
 - -> src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
 - -> src/components/editor/shared/DividerSelector.tsx::DividerSelector (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
+- -> src/components/editor/shared/PanelGroup.tsx::PanelEyebrow (calls, medium)
 - -> src/components/editor/shared/VideoUpload.tsx::VideoUpload (calls, medium)
-- -> src/components/ui/card.tsx::Card (calls, medium)
-- -> src/components/ui/label.tsx::Label (calls, medium)
-- -> src/components/ui/select.tsx (calls, medium)
+- -> src/components/ui/select.tsx::Select (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
+- -> src/components/editor/shared/ChromeSlider.tsx (imports, medium)
 - -> src/components/editor/shared/ColorField.tsx (imports, medium)
 - -> src/components/editor/shared/DividerSelector.tsx (imports, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
+- -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/VideoUpload.tsx (imports, medium)
 - -> src/components/ui/card.tsx (imports, medium)
-- -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

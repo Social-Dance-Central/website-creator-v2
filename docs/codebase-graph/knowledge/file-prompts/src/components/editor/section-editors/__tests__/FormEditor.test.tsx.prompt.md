@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/__tests__/FormEditor.test.tsx",
   "purpose": "Test FormEditor field management (add/remove/label/type/required), spam-protection switches, select-option CRUD with paste-splitting, and metadata fields.",
   "confidence": "verified",
-  "reviewed_hash": "0e80a742c0be",
+  "reviewed_hash": "2141b484cad7",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/FormEditor.test.tsx" language="tsx" loc="337" blast_radius="low" current_hash="0e80a742c0be" review_status="verified" template="light">
+<file_context path="src/components/editor/section-editors/__tests__/FormEditor.test.tsx" language="tsx" loc="336" blast_radius="low" current_hash="2141b484cad7" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

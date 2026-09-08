@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/CountdownEditor.tsx",
   "purpose": "Render the editor panel for countdown sections, writing target date/time, expired message, display style, and alignment into section content.",
   "confidence": "verified",
-  "reviewed_hash": "403fc61d9940",
+  "reviewed_hash": "d8b78bf052db",
   "symbols": {
     "CountdownEditor": {
       "purpose": "Default-exported editor component for the countdown section type.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/CountdownEditor.tsx" language="tsx" loc="120" blast_radius="medium" current_hash="403fc61d9940" review_status="verified">
+<file_context path="src/components/editor/section-editors/CountdownEditor.tsx" language="tsx" loc="104" blast_radius="medium" current_hash="d8b78bf052db" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,17 +31,21 @@ Render the editor panel for countdown sections, writing target date/time, expire
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] CountdownEditor (line 30, exported) — Default-exported editor component for the countdown section type. [verified]
+- [fn] CountdownEditor (line 32, exported) — Default-exported editor component for the countdown section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/label.tsx::Label (calls, medium)
 - -> src/components/ui/radio-group.tsx::RadioGroup (calls, medium)
 - -> src/components/ui/radio-group.tsx::RadioGroupItem (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
+- -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/radio-group.tsx (imports, medium)

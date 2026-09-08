@@ -4,9 +4,16 @@
  * Restored from v1 oldeditor/src/components/editor/section-editors/DividerSelector.tsx.
  */
 
-import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ColorField } from "./ColorField";
+import { FieldRow } from "./FieldRow";
 import { Button } from "@/components/ui/button";
 import { RotateCcw, Sparkles, Eclipse } from "lucide-react";
 import { SectionDivider } from "@/components/public/SectionDivider";
@@ -108,42 +115,42 @@ export function DividerSelector({
 
   return (
     <div className="space-y-3">
-      <Label className="text-sm font-medium">Bottom Divider</Label>
-      <RadioGroup
-        value={safeValue}
-        onValueChange={onChange}
-        className="grid grid-cols-4 gap-2"
-      >
-        {dividerOptions.map((option) => (
-          <div key={option.value} className="flex flex-col items-center">
-            <RadioGroupItem
-              value={option.value}
-              id={`divider-${String(sectionId)}-${option.value}`}
-              className="sr-only"
-            />
-            <label
-              htmlFor={`divider-${String(sectionId)}-${option.value}`}
-              className={[
-                "cursor-pointer w-full p-2 rounded-md border-2 transition-all flex flex-col items-center gap-1",
-                safeValue === option.value
-                  ? "border-primary bg-chrome-accent/10"
-                  : "border-border hover:border-primary/50",
-              ].join(" ")}
-            >
-              <div className="h-4 w-full flex items-end justify-center text-foreground">
-                {option.preview}
-              </div>
-              <span className="text-xs">{option.label}</span>
-            </label>
-          </div>
-        ))}
-      </RadioGroup>
+      <FieldRow label="Bottom divider">
+        <RadioGroup
+          value={safeValue}
+          onValueChange={onChange}
+          className="grid grid-cols-4 gap-2"
+        >
+          {dividerOptions.map((option) => (
+            <div key={option.value} className="flex flex-col items-center">
+              <RadioGroupItem
+                value={option.value}
+                id={`divider-${String(sectionId)}-${option.value}`}
+                className="sr-only"
+              />
+              <label
+                htmlFor={`divider-${String(sectionId)}-${option.value}`}
+                className={[
+                  "cursor-pointer w-full p-2 rounded-md border-2 transition-all flex flex-col items-center gap-1",
+                  safeValue === option.value
+                    ? "border-chrome-accent bg-chrome-accent/10"
+                    : "border-chrome-line hover:border-chrome-line-strong",
+                ].join(" ")}
+              >
+                <div className="h-4 w-full flex items-end justify-center text-foreground">
+                  {option.preview}
+                </div>
+                <span className="text-xs">{option.label}</span>
+              </label>
+            </div>
+          ))}
+        </RadioGroup>
+      </FieldRow>
 
       {/* Live Preview */}
-      <div className="space-y-2 pt-2 border-t min-h-[100px]">
-        <Label className="text-sm">Preview</Label>
+      <FieldRow label="Preview" className="pt-2 border-t min-h-[100px]">
         {safeValue === "none" ? (
-          <div className="rounded-md border h-20 flex items-center justify-center text-xs text-muted-foreground">
+          <div className="rounded-md border h-20 flex items-center justify-center text-xs text-chrome-ink-3">
             Select a divider to preview
           </div>
         ) : (
@@ -194,55 +201,58 @@ export function DividerSelector({
             </div>
           </div>
         )}
-      </div>
+      </FieldRow>
 
       {/* Color Picker */}
       {onColorChange && (
         <div
           className={[
-            "space-y-2 pt-2 border-t min-h-[80px] transition-opacity",
+            "pt-2 border-t min-h-[80px] transition-opacity",
             showColorPicker
               ? "opacity-100"
               : "opacity-50 pointer-events-none",
           ].join(" ")}
         >
-          <div className="flex items-center justify-between">
-            <Label className="text-sm">Divider Color</Label>
-            {dividerColor && showColorPicker && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => { onColorChange(undefined); }}
-                className="h-7 px-2 text-xs"
-              >
-                <RotateCcw className="h-3 w-3 mr-1" />
-                Auto
-              </Button>
-            )}
-          </div>
-          {showColorPicker ? (
-            <>
-              <ColorField
-                value={dividerColor}
-                defaultValue={pageBackgroundColor ?? "#000000"}
-                onChange={(v) => { onColorChange(v || undefined); }}
-                size="md"
-                allowUnset
-                placeholder="Auto (page background)"
-              />
-              <p className="text-xs text-muted-foreground">
-                {dividerColor
-                  ? "Custom color"
-                  : "Matches page background automatically"}
+          <FieldRow
+            label="Divider color"
+            action={
+              dividerColor && showColorPicker ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => { onColorChange(undefined); }}
+                  className="h-7 px-2 text-xs"
+                >
+                  <RotateCcw className="h-3 w-3 mr-1" />
+                  Auto
+                </Button>
+              ) : undefined
+            }
+          >
+            {showColorPicker ? (
+              <div className="space-y-2">
+                <ColorField
+                  value={dividerColor}
+                  defaultValue={pageBackgroundColor ?? "#000000"}
+                  onChange={(v) => { onColorChange(v || undefined); }}
+                  size="md"
+                  allowUnset
+                  placeholder="Auto (page background)"
+                />
+                <p className="text-xs text-chrome-ink-3">
+                  {dividerColor
+                    ? "Custom color"
+                    : "Matches page background automatically"}
+                </p>
+              </div>
+            ) : (
+              <p className="text-xs text-chrome-ink-3">
+                {safeValue === "none"
+                  ? "Select a divider first"
+                  : "Shadow uses automatic gradient"}
               </p>
-            </>
-          ) : (
-            <p className="text-xs text-muted-foreground">
-              {safeValue === "none"
-                ? "Select a divider first"
-                : "Shadow uses automatic gradient"}
-            </p>
-          )}
+            )}
+          </FieldRow>
         </div>
       )}
 
@@ -250,47 +260,33 @@ export function DividerSelector({
       {onIntensityChange && (
         <div
           className={[
-            "space-y-2 pt-2 border-t min-h-[56px] transition-opacity",
+            "pt-2 border-t min-h-[56px] transition-opacity",
             showIntensityOptions
               ? "opacity-100"
               : "opacity-50 pointer-events-none",
           ].join(" ")}
         >
-          <Label className="text-sm">Intensity</Label>
-          {showIntensityOptions ? (
-            <RadioGroup
-              value={safeIntensity}
-              onValueChange={(val) => {
-                onIntensityChange(val as DividerIntensity);
-              }}
-              className="grid grid-cols-3 gap-2"
-            >
-              {intensityOptions.map((option) => (
-                <div key={option.value} className="flex flex-col items-center">
-                  <RadioGroupItem
-                    value={option.value}
-                    id={`intensity-${String(sectionId)}-${option.value}`}
-                    className="sr-only"
-                  />
-                  <label
-                    htmlFor={`intensity-${String(sectionId)}-${option.value}`}
-                    className={[
-                      "cursor-pointer w-full py-1.5 px-3 rounded-md border-2 transition-all text-center",
-                      safeIntensity === option.value
-                        ? "border-primary bg-chrome-accent/10"
-                        : "border-border hover:border-primary/50",
-                    ].join(" ")}
-                  >
-                    <span className="text-xs">{option.label}</span>
-                  </label>
-                </div>
-              ))}
-            </RadioGroup>
-          ) : (
-            <p className="text-xs text-muted-foreground">
-              Available for Glow and Shadow dividers
-            </p>
-          )}
+          <FieldRow label="Intensity" htmlFor="divider-intensity">
+            {showIntensityOptions ? (
+              <Select
+                value={safeIntensity}
+                onValueChange={(v) => { onIntensityChange(v as DividerIntensity); }}
+              >
+                <SelectTrigger id="divider-intensity">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {intensityOptions.map((o) => (
+                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : (
+              <p className="text-xs text-chrome-ink-3">
+                Available for Glow and Shadow dividers
+              </p>
+            )}
+          </FieldRow>
         </div>
       )}
     </div>

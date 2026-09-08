@@ -1,11 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Card } from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Trash2, X, GripVertical } from "lucide-react";
+import { Plus, Trash2, CircleDot, GripVertical } from "lucide-react";
 import {
   DndContext,
   closestCenter,
@@ -21,6 +18,10 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
+import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
+import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
 
 type FieldType = "text" | "email" | "phone" | "textarea" | "select" | "date" | "checkbox" | "file";
 
@@ -63,43 +64,34 @@ function SortableField({ field, index, onUpdate, onRemove, onAddOption, onUpdate
   const hasOptions = field.type === "select" || field.type === "checkbox";
 
   return (
-    <Card ref={setNodeRef} style={style} className="p-3 space-y-3">
+    <div ref={setNodeRef} style={style} className="space-y-3 rounded-chrome-lg border border-chrome-line bg-chrome-surface p-3">
       <div className="flex items-center gap-2">
         <div {...attributes} {...listeners} className="cursor-grab active:cursor-grabbing touch-none">
-          <GripVertical className="h-4 w-4 text-muted-foreground" />
+          <GripVertical className="h-4 w-4 text-chrome-ink-3" />
         </div>
-        <span className="text-xs text-muted-foreground truncate">
+        <span className="text-xs text-chrome-ink-3 truncate">
           {field.label !== "" ? field.label : `Field ${String(index + 1)}`}
         </span>
         <div className="flex-1" />
-        <div className="flex items-center gap-2">
-          <Switch
-            checked={field.required}
-            onCheckedChange={(v) => { onUpdate(index, "required", v); }}
-          />
-          <Label className="text-xs">Required</Label>
-        </div>
         <Button
           variant="ghost"
           size="icon"
           onClick={() => { onRemove(index); }}
-          className="text-destructive hover:text-destructive h-8 w-8"
+          className="text-chrome-danger hover:text-chrome-danger h-8 w-8"
         >
           <Trash2 className="h-4 w-4" />
         </Button>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <div className="space-y-1">
-          <Label className="text-xs">Label</Label>
+        <FieldRow label="Label">
           <Input
             value={field.label}
             onChange={(e) => { onUpdate(index, "label", e.target.value); }}
             placeholder="Field label"
           />
-        </div>
-        <div className="space-y-1">
-          <Label className="text-xs">Type</Label>
+        </FieldRow>
+        <FieldRow label="Type">
           <Select value={field.type} onValueChange={(v) => { onUpdate(index, "type", v as FieldType); }}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -113,62 +105,71 @@ function SortableField({ field, index, onUpdate, onRemove, onAddOption, onUpdate
               <SelectItem value="file">File Upload</SelectItem>
             </SelectContent>
           </Select>
-        </div>
+        </FieldRow>
       </div>
+
+      <ChromeSwitchRow
+        label="Required"
+        checked={field.required}
+        onChange={(v) => { onUpdate(index, "required", v); }}
+      />
 
       {hasOptions && (
         <div className="space-y-2">
-          <Label className="text-xs">Options</Label>
-          {(field.options ?? []).map((option, oi) => (
-            <div key={oi} className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground w-4 text-right shrink-0">{oi + 1}</span>
-              <Input
-                value={option}
-                onChange={(e) => { onUpdateOption(index, oi, e.target.value); }}
-                onPaste={(e) => { onOptionPaste(index, oi, e); }}
-                placeholder={`Option ${String(oi + 1)}`}
-                className="h-8 text-sm"
-                onKeyDown={(e) => {
-                  e.stopPropagation();
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    onAddOption(index);
-                    // Focus the newly added input after render
-                    setTimeout(() => {
-                      const card = (e.target as HTMLElement).closest(".space-y-2");
-                      if (card) {
-                        const inputs = card.querySelectorAll("input");
-                        const lastInput = inputs[inputs.length - 1] as HTMLInputElement | undefined;
-                        lastInput?.focus();
-                      }
-                    }, 50);
-                  }
-                }}
-              />
-              <Button variant="ghost" size="icon" onClick={() => { onRemoveOption(index, oi); }} className="h-6 w-6 shrink-0">
-                <X className="h-3 w-3" />
-              </Button>
-            </div>
-          ))}
-          <Button variant="outline" size="sm" onClick={() => { onAddOption(index); }}>
-            <Plus className="h-3 w-3 mr-1" />
-            Add Option
-          </Button>
+          <PanelFieldLabel>Options</PanelFieldLabel>
+          <ChromeItemList
+            items={field.options ?? []}
+            getKey={(_, oi) => String(oi)}
+            reorderable={false}
+            onAdd={() => { onAddOption(index); }}
+            addLabel="Add option"
+            emptyLabel="No options yet."
+            renderItem={(option, oi) => ({
+              icon: <CircleDot />,
+              label: option || `Option ${String(oi + 1)}`,
+              onDelete: () => { onRemoveOption(index, oi); },
+              name: (
+                <Input
+                  value={option}
+                  onChange={(e) => { onUpdateOption(index, oi, e.target.value); }}
+                  onPaste={(e) => { onOptionPaste(index, oi, e); }}
+                  placeholder={`Option ${String(oi + 1)}`}
+                  aria-label={`Option ${String(oi + 1)}`}
+                  className="h-[26px] border-0 bg-transparent px-0 text-[13px] font-semibold text-chrome-ink shadow-none focus-visible:ring-2 focus-visible:ring-chrome-ring"
+                  onKeyDown={(e) => {
+                    e.stopPropagation();
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      onAddOption(index);
+                      // Focus the newly added input after render
+                      setTimeout(() => {
+                        const list = (e.target as HTMLElement).closest("ul");
+                        if (list) {
+                          const inputs = list.querySelectorAll("input");
+                          const lastInput = inputs[inputs.length - 1] as HTMLInputElement | undefined;
+                          lastInput?.focus();
+                        }
+                      }, 50);
+                    }
+                  }}
+                />
+              ),
+              control: null,
+            })}
+          />
         </div>
       )}
 
       {field.type === "file" && (
-        <div className="space-y-1">
-          <Label className="text-xs">Accepted File Types</Label>
+        <FieldRow label="Accepted file types" help="Leave empty to accept all types">
           <Input
             value={field.acceptedFileTypes ?? ""}
             onChange={(e) => { onUpdate(index, "acceptedFileTypes", e.target.value); }}
             placeholder=".pdf,.doc,.jpg,.png"
           />
-          <p className="text-xs text-muted-foreground">Leave empty to accept all types</p>
-        </div>
+        </FieldRow>
       )}
-    </Card>
+    </div>
   );
 }
 
@@ -257,17 +258,15 @@ export default function FormEditor({ content, onContentChange }: FormEditorProps
 
   return (
     <div className="space-y-4">
-      <div className="space-y-2">
-        <Label>Form Title (optional)</Label>
+      <FieldRow label="Form title (optional)">
         <Input
           value={formTitle}
           onChange={(e) => { onContentChange({ formTitle: e.target.value }); }}
           placeholder="Contact Us"
         />
-      </div>
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label>Description (optional)</Label>
+      <FieldRow label="Description (optional)">
         <Textarea
           value={formDescription}
           onChange={(e) => { onContentChange({ formDescription: e.target.value }); }}
@@ -275,10 +274,10 @@ export default function FormEditor({ content, onContentChange }: FormEditorProps
           rows={2}
           onKeyDown={(e) => { e.stopPropagation(); }}
         />
-      </div>
+      </FieldRow>
 
       <div className="space-y-2">
-        <Label>Form Fields</Label>
+        <PanelFieldLabel>Form fields</PanelFieldLabel>
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <SortableContext items={fields.map((f) => f.id)} strategy={verticalListSortingStrategy}>
             <div className="space-y-3">
@@ -298,23 +297,21 @@ export default function FormEditor({ content, onContentChange }: FormEditorProps
             </div>
           </SortableContext>
         </DndContext>
-        <Button variant="outline" onClick={addField} className="w-full">
+        <Button variant="secondary" size="sm" onClick={addField}>
           <Plus className="h-4 w-4 mr-2" />
           Add Field
         </Button>
       </div>
 
-      <div className="space-y-2">
-        <Label>Submit Button Label</Label>
+      <FieldRow label="Submit button label">
         <Input
           value={submitLabel}
           onChange={(e) => { onContentChange({ submitLabel: e.target.value }); }}
           placeholder="Submit"
         />
-      </div>
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label>Success Message</Label>
+      <FieldRow label="Success message">
         <Textarea
           value={successMessage}
           onChange={(e) => { onContentChange({ successMessage: e.target.value }); }}
@@ -322,63 +319,50 @@ export default function FormEditor({ content, onContentChange }: FormEditorProps
           rows={2}
           onKeyDown={(e) => { e.stopPropagation(); }}
         />
-      </div>
+      </FieldRow>
 
-      <div className="space-y-2">
-        <Label>
-          Notification Email <span className="text-destructive">*</span>
-        </Label>
+      <FieldRow
+        label="Notification email *"
+        error={notificationEmail === "" ? "Required for form submissions to work" : undefined}
+      >
         <Input
           type="email"
           value={notificationEmail}
           onChange={(e) => { onContentChange({ notificationEmail: e.target.value }); }}
           placeholder="notify@example.com"
-          className={notificationEmail === "" ? "border-destructive/50" : ""}
+          className={notificationEmail === "" ? "border-chrome-danger" : ""}
         />
-        {notificationEmail === "" && (
-          <p className="text-xs text-destructive">Required for form submissions to work</p>
-        )}
-      </div>
+      </FieldRow>
 
       {notificationEmail !== "" && (
-        <div className="space-y-2">
-          <Label>Email Subject (optional)</Label>
+        <FieldRow label="Email subject (optional)">
           <Input
             value={emailSubject}
             onChange={(e) => { onContentChange({ emailSubject: e.target.value }); }}
             placeholder="New Form Submission"
           />
-        </div>
+        </FieldRow>
       )}
 
-      <div className="space-y-4 pt-4 border-t">
-        <Label className="text-base font-semibold">Spam Protection</Label>
+      <div className="space-y-4 pt-4 border-t border-chrome-line">
+        <PanelFieldLabel>Spam protection</PanelFieldLabel>
 
-        <div className="flex items-center justify-between">
-          <div>
-            <Label className="text-sm">Honeypot Field</Label>
-            <p className="text-xs text-muted-foreground">Hidden field that catches bots</p>
-          </div>
-          <Switch
-            checked={spamProtection.enableHoneypot !== false}
-            onCheckedChange={(v) => { setSpam({ enableHoneypot: v }); }}
-          />
-        </div>
+        <ChromeSwitchRow
+          label="Honeypot field"
+          help="Hidden field that catches bots"
+          checked={spamProtection.enableHoneypot !== false}
+          onChange={(v) => { setSpam({ enableHoneypot: v }); }}
+        />
 
-        <div className="flex items-center justify-between">
-          <div>
-            <Label className="text-sm">Time-based Check</Label>
-            <p className="text-xs text-muted-foreground">Reject submissions that are too fast</p>
-          </div>
-          <Switch
-            checked={spamProtection.enableTimeCheck !== false}
-            onCheckedChange={(v) => { setSpam({ enableTimeCheck: v }); }}
-          />
-        </div>
+        <ChromeSwitchRow
+          label="Time-based check"
+          help="Reject submissions that are too fast"
+          checked={spamProtection.enableTimeCheck !== false}
+          onChange={(v) => { setSpam({ enableTimeCheck: v }); }}
+        />
 
         {spamProtection.enableTimeCheck !== false && (
-          <div className="space-y-2">
-            <Label className="text-sm">Minimum Time (seconds)</Label>
+          <FieldRow label="Minimum time (seconds)">
             <Input
               type="number"
               min={1}
@@ -386,11 +370,10 @@ export default function FormEditor({ content, onContentChange }: FormEditorProps
               value={spamProtection.minimumTime ?? 3}
               onChange={(e) => { setSpam({ minimumTime: parseInt(e.target.value) || 3 }); }}
             />
-          </div>
+          </FieldRow>
         )}
 
-        <div className="space-y-2">
-          <Label className="text-sm">Max Submissions per Hour</Label>
+        <FieldRow label="Max submissions per hour" help="Limit submissions per visitor per hour">
           <Input
             type="number"
             min={1}
@@ -398,8 +381,7 @@ export default function FormEditor({ content, onContentChange }: FormEditorProps
             value={spamProtection.maxSubmissionsPerHour ?? 5}
             onChange={(e) => { setSpam({ maxSubmissionsPerHour: parseInt(e.target.value) || 5 }); }}
           />
-          <p className="text-xs text-muted-foreground">Limit submissions per visitor per hour</p>
-        </div>
+        </FieldRow>
       </div>
     </div>
   );

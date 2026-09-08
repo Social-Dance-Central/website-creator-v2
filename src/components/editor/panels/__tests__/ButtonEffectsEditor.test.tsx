@@ -43,12 +43,12 @@ describe("ButtonEffectsEditor", () => {
   describe("initial render", () => {
     it("renders Button Style label", () => {
       renderEditor();
-      expect(screen.getByText("Button Style")).toBeInTheDocument();
+      expect(screen.getByText("Button style")).toBeInTheDocument();
     });
 
     it("renders the CTA Preview section", () => {
       renderEditor();
-      expect(screen.getByText("CTA Preview")).toBeInTheDocument();
+      expect(screen.getByText("CTA preview")).toBeInTheDocument();
     });
 
     it("renders a preview button for each of the four effect styles", () => {
@@ -61,19 +61,19 @@ describe("ButtonEffectsEditor", () => {
 
     it("renders Gradient Direction for solid style (now always shown)", () => {
       renderEditor(makePage({ button_style: "solid" }));
-      expect(screen.getByText("Gradient Direction")).toBeInTheDocument();
+      expect(screen.getByText("Gradient direction")).toBeInTheDocument();
     });
 
     it("renders Gradient Direction for outline style too", () => {
       renderEditor(makePage({ button_style: "outline" }));
-      expect(screen.getByText("Gradient Direction")).toBeInTheDocument();
+      expect(screen.getByText("Gradient direction")).toBeInTheDocument();
     });
   });
 
   describe("gradient mode", () => {
     it("shows Gradient Direction select when style is gradient", () => {
       renderEditor(makePage({ button_style: "gradient" }));
-      expect(screen.getByText("Gradient Direction")).toBeInTheDocument();
+      expect(screen.getByText("Gradient direction")).toBeInTheDocument();
     });
 
     it("does NOT render gradient color fields (they live in Colors → Effects)", () => {
@@ -112,10 +112,10 @@ describe("ButtonEffectsEditor", () => {
   describe("effect style selectors", () => {
     it("renders all four independent effect-style labels", () => {
       renderEditor();
-      expect(screen.getByText("Button Effect Style")).toBeInTheDocument();
-      expect(screen.getByText("Main CTA Effect Style")).toBeInTheDocument();
-      expect(screen.getByText("Footer CTA Effect Style")).toBeInTheDocument();
-      expect(screen.getByText("Floating CTA Effect Style")).toBeInTheDocument();
+      expect(screen.getByText("Button effect style")).toBeInTheDocument();
+      expect(screen.getByText("Main CTA effect style")).toBeInTheDocument();
+      expect(screen.getByText("Footer CTA effect style")).toBeInTheDocument();
+      expect(screen.getByText("Floating CTA effect style")).toBeInTheDocument();
     });
 
     it("Button Effect Style writes button_animation_type", async () => {

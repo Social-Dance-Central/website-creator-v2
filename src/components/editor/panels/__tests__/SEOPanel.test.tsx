@@ -4,7 +4,7 @@
  * Mocks: ImageUpload, SEOScorePanel (heavy sub-panels).
  * Tests the four collapsible sections and their field interactions.
  */
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SEOPanel } from "../SEOPanel";
@@ -47,37 +47,38 @@ function renderPanel(page: Page = makePage(), updatePage = vi.fn()) {
 // ── Tests ──────────────────────────────────────────────────────────────────
 
 describe("SEOPanel", () => {
-  describe("section headings visible", () => {
-    it("renders the SEO Settings heading", () => {
-      renderPanel();
-      expect(screen.getByText("SEO Settings")).toBeInTheDocument();
-    });
+  // PanelList persists its open-group id to localStorage per scope; clear it so
+  // each test starts from the panel's default-open group.
+  beforeEach(() => {
+    localStorage.clear();
+  });
 
-    it("renders all four collapsible trigger labels", () => {
+  describe("section headings visible", () => {
+    it("renders all four group titles", () => {
       renderPanel();
-      expect(screen.getByText("SEO Score & Preview")).toBeInTheDocument();
-      expect(screen.getByText("Search Engine Optimization")).toBeInTheDocument();
-      expect(screen.getByText("Search Engine Crawling")).toBeInTheDocument();
-      expect(screen.getByText("Social Media Sharing")).toBeInTheDocument();
+      expect(screen.getByText("SEO score & preview")).toBeInTheDocument();
+      expect(screen.getByText("Search engine optimization")).toBeInTheDocument();
+      expect(screen.getByText("Search engine crawling")).toBeInTheDocument();
+      expect(screen.getByText("Social media sharing")).toBeInTheDocument();
     });
   });
 
   describe("Search Engine Optimization section", () => {
     async function openSEOSection() {
       const user = userEvent.setup();
-      await user.click(screen.getByText("Search Engine Optimization"));
+      await user.click(screen.getByText("Search engine optimization"));
     }
 
     it("shows Page Title input after opening the section", async () => {
       renderPanel();
       await openSEOSection();
-      expect(screen.getByLabelText("Page Title")).toBeInTheDocument();
+      expect(screen.getByLabelText("Page title")).toBeInTheDocument();
     });
 
     it("shows Meta Description textarea after opening the section", async () => {
       renderPanel();
       await openSEOSection();
-      expect(screen.getByLabelText("Meta Description")).toBeInTheDocument();
+      expect(screen.getByLabelText("Meta description")).toBeInTheDocument();
     });
 
     it("shows Focus Keyword input after opening the section", async () => {
@@ -105,8 +106,8 @@ describe("SEOPanel", () => {
     it("calls updatePage with seo_title when Page Title is changed", async () => {
       const user = userEvent.setup();
       const { updatePage } = renderPanel();
-      await user.click(screen.getByText("Search Engine Optimization"));
-      await user.type(screen.getByLabelText("Page Title"), "A");
+      await user.click(screen.getByText("Search engine optimization"));
+      await user.type(screen.getByLabelText("Page title"), "A");
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({ seo_title: expect.stringContaining("A") }),
       );
@@ -115,7 +116,7 @@ describe("SEOPanel", () => {
     it("calls updatePage with focus_keyword when Focus Keyword is changed", async () => {
       const user = userEvent.setup();
       const { updatePage } = renderPanel();
-      await user.click(screen.getByText("Search Engine Optimization"));
+      await user.click(screen.getByText("Search engine optimization"));
       await user.type(screen.getByPlaceholderText("e.g. salsa dancing lessons"), "salsa");
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({ focus_keyword: expect.stringContaining("s") }),
@@ -132,7 +133,7 @@ describe("SEOPanel", () => {
   describe("Search Engine Crawling section", () => {
     async function openCrawlingSection() {
       const user = userEvent.setup();
-      await user.click(screen.getByText("Search Engine Crawling"));
+      await user.click(screen.getByText("Search engine crawling"));
     }
 
     it("shows Allow indexing switch after opening", async () => {
@@ -144,7 +145,7 @@ describe("SEOPanel", () => {
     it("calls updatePage with robots_index false when the Allow indexing switch is toggled off", async () => {
       const user = userEvent.setup();
       const { updatePage } = renderPanel(makePage({ robots_index: true }));
-      await user.click(screen.getByText("Search Engine Crawling"));
+      await user.click(screen.getByText("Search engine crawling"));
       const switches = screen.getAllByRole("switch");
       await user.click(switches[0]!);
       expect(updatePage).toHaveBeenCalledWith({ robots_index: false });
@@ -160,20 +161,20 @@ describe("SEOPanel", () => {
   describe("Social Media Sharing section", () => {
     async function openSocialSection() {
       const user = userEvent.setup();
-      await user.click(screen.getByText("Social Media Sharing"));
+      await user.click(screen.getByText("Social media sharing"));
     }
 
     it("shows Social Title input after opening", async () => {
       renderPanel();
       await openSocialSection();
-      expect(screen.getByLabelText("Social Title")).toBeInTheDocument();
+      expect(screen.getByLabelText("Social title")).toBeInTheDocument();
     });
 
     it("calls updatePage with og_title when Social Title is changed", async () => {
       const user = userEvent.setup();
       const { updatePage } = renderPanel();
-      await user.click(screen.getByText("Social Media Sharing"));
-      await user.type(screen.getByLabelText("Social Title"), "My Title");
+      await user.click(screen.getByText("Social media sharing"));
+      await user.type(screen.getByLabelText("Social title"), "My Title");
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({ og_title: expect.stringContaining("M") }),
       );
@@ -183,13 +184,13 @@ describe("SEOPanel", () => {
       renderPanel();
       await openSocialSection();
       expect(screen.getByTestId("image-upload-Favicon")).toBeInTheDocument();
-      expect(screen.getByTestId("image-upload-Social / OG Image")).toBeInTheDocument();
+      expect(screen.getByTestId("image-upload-Social / OG image")).toBeInTheDocument();
     });
 
     it("shows Twitter Card Type select after opening", async () => {
       renderPanel();
       await openSocialSection();
-      expect(screen.getByLabelText("Twitter Card Type")).toBeInTheDocument();
+      expect(screen.getByLabelText("Twitter card type")).toBeInTheDocument();
     });
   });
 });

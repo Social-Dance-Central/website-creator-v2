@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/FormEditor.tsx",
   "purpose": "Render the editor panel for form sections, managing drag-sortable field definitions, submission settings, and spam-protection config written into section content.",
   "confidence": "verified",
-  "reviewed_hash": "61e2014fa012",
+  "reviewed_hash": "fadfa2a40a01",
   "symbols": {
     "FormEditor": {
       "purpose": "Default-exported editor component for the form section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/FormEditor.tsx" language="tsx" loc="407" blast_radius="medium" current_hash="61e2014fa012" review_status="verified">
+<file_context path="src/components/editor/section-editors/FormEditor.tsx" language="tsx" loc="389" blast_radius="medium" current_hash="fadfa2a40a01" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,30 +35,32 @@ Render the editor panel for form sections, managing drag-sortable field definiti
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SortableField (line 60) — Internal dnd-kit sortable card that renders controls for a single form field. [verified]
-- [fn] FormEditor (line 175, exported) — Default-exported editor component for the form section type. [verified]
+- [fn] SortableField (line 61) — Internal dnd-kit sortable card that renders controls for a single form field. [verified]
+- [fn] FormEditor (line 176, exported) — Default-exported editor component for the form section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/ChromeItemList.tsx::ChromeItemList (calls, medium)
+- -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
+- -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
-- -> src/components/ui/card.tsx::Card (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/components/ui/label.tsx::Label (calls, medium)
-- -> src/components/ui/select.tsx (calls, medium)
+- -> src/components/ui/select.tsx::Select (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
-- -> src/components/ui/switch.tsx::Switch (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
+- -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
+- -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
+- -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
-- -> src/components/ui/card.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
-- -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
-- -> src/components/ui/switch.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

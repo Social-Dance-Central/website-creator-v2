@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/PagesPanel.tsx",
   "purpose": "The editor 'Pages' tab: renders the virtual Main page plus each page node (metadata section / auto-adopted legacy anchor), and lets the user add, edit, reorder, and delete sub-pages, submenus, and hidden pages by writing their structural nav fields through the store. Content-to-page assignment lives in the Sections tab, not here.",
   "confidence": "heuristic",
-  "reviewed_hash": "8b882163b510",
+  "reviewed_hash": "21ff9c6dcc19",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" loc="1100" blast_radius="medium" current_hash="8b882163b510" review_status="verified">
+<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" loc="997" blast_radius="medium" current_hash="21ff9c6dcc19" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,25 +26,29 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PageTile (line 111) — (purpose not filled) [heuristic]
-- [fn] MenuItem (line 122) — (purpose not filled) [heuristic]
-- [fn] AccordionCard (line 147) — (purpose not filled) [heuristic]
-- [fn] FieldLabel (line 179) — (purpose not filled) [heuristic]
-- [fn] GroupHeader (line 184) — (purpose not filled) [heuristic]
-- [fn] moveTo (line 196) — (purpose not filled) [heuristic]
-- [fn] NodeSlugInput (line 208) — (purpose not filled) [heuristic]
-- [fn] PageRow (line 248) — (purpose not filled) [heuristic]
-- [fn] PageDetail (line 359) — (purpose not filled) [heuristic]
-- [fn] AddPageDialog (line 707) — (purpose not filled) [heuristic]
-- [fn] orderTree (line 753) — (purpose not filled) [heuristic]
-- [fn] clampDepth (line 796) — (purpose not filled) [heuristic]
-- [fn] getProjection (line 800) — (purpose not filled) [heuristic]
-- [fn] PagesPanel (line 840, exported) — (purpose not filled) [heuristic]
+- [fn] moveTo (line 117) — (purpose not filled) [heuristic]
+- [fn] NodeSlugInput (line 129) — (purpose not filled) [heuristic]
+- [fn] SortablePageRow (line 170) — (purpose not filled) [heuristic]
+- [fn] PageDetail (line 246) — (purpose not filled) [heuristic]
+- [fn] AddPageDialog (line 568) — (purpose not filled) [heuristic]
+- [fn] orderTree (line 614) — (purpose not filled) [heuristic]
+- [fn] clampDepth (line 657) — (purpose not filled) [heuristic]
+- [fn] getProjection (line 661) — (purpose not filled) [heuristic]
+- [fn] PagesPanel (line 701, exported) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/panels/sectionTypeIcon.ts::getSectionTypeIcon (calls, medium)
+- -> src/components/editor/shared/ChromeSearchField.tsx::ChromeSearchField (calls, medium)
+- -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
+- -> src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
+- -> src/components/editor/shared/ObjectRow.tsx (calls, medium)
+- -> src/components/editor/shared/ObjectRow.tsx::ObjectRowMenuItem (calls, medium)
+- -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
+- -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
+- -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialog (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialogAction (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialogCancel (calls, medium)
@@ -61,31 +65,22 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 - -> src/components/ui/dialog.tsx::DialogHeader (calls, medium)
 - -> src/components/ui/dialog.tsx::DialogTitle (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/components/ui/popover.tsx::Popover (calls, medium)
-- -> src/components/ui/popover.tsx::PopoverContent (calls, medium)
-- -> src/components/ui/popover.tsx::PopoverTrigger (calls, medium)
-- -> src/components/ui/select.tsx (calls, medium)
+- -> src/components/ui/select.tsx::Select (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
-- -> src/components/ui/switch.tsx::Switch (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
+- -> src/lib/editor/panel-summaries.ts::advancedSeoSummary (calls, medium)
+- -> src/lib/editor/panel-summaries.ts::assignedSectionsSummary (calls, medium)
+- -> src/lib/editor/panel-summaries.ts::pageSettingsSummary (calls, medium)
 - -> src/lib/page-nodes.ts::getParentCandidates (calls, medium)
 - -> src/lib/page-nodes.ts::groupContentByPage (calls, medium)
 - -> src/lib/page-nodes.ts::newPageNodeOverrides (calls, medium)
 - -> src/lib/page-nodes.ts::pageNodeKind (calls, medium)
 - -> src/lib/public/subpage-head.ts::isAdvancedSeoEnabled (calls, medium)
-- -> src/lib/public/url-utils.ts::isValidCanonicalUrl (calls, medium)
-- -> src/lib/slug.ts::isReservedSlug (calls, medium)
-- -> src/lib/utils.ts::cn (calls, medium)
-- -> src/store/editor-store.ts (calls, medium)
-- -> src/store/ui-store.ts (calls, medium)
-- -> src/components/ui/alert-dialog.tsx (imports, medium)
-- -> src/components/ui/button.tsx (imports, medium)
-- -> src/components/ui/card.tsx (imports, medium)
-- …and 14 more — query the graph parts for the full list
+- …and 28 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

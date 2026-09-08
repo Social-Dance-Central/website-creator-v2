@@ -6,7 +6,7 @@
   "path": "src/store/index.ts",
   "purpose": "Re-export all store factories, hooks, and types from editor-store, ui-store, and auth-store as a single public barrel.",
   "confidence": "verified",
-  "reviewed_hash": "89ced7a06d28",
+  "reviewed_hash": "f54ad8afe758",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/index.ts" language="ts" loc="7" blast_radius="high" current_hash="89ced7a06d28" review_status="verified">
+<file_context path="src/store/index.ts" language="ts" loc="9" blast_radius="high" current_hash="f54ad8afe758" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -33,6 +33,7 @@ Re-export all store factories, hooks, and types from editor-store, ui-store, and
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/store/auth-store.ts (imports, medium)
+- -> src/store/chrome-theme.ts (imports, medium)
 - -> src/store/editor-store.ts (imports, medium)
 - -> src/store/ui-store.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -60,9 +61,10 @@ Re-export all store factories, hooks, and types from editor-store, ui-store, and
 - <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SocialLinksEditor.tsx (imports, medium)
-- <- src/components/editor/panels/ThemesEditor.tsx (imports, medium)
 - <- src/components/editor/panels/TypographyEditor.tsx (imports, medium)
+- <- src/components/editor/shared/EditorLanguageChip.tsx (imports, medium)
 - <- src/hooks/editor/use-page-crud.ts (imports, medium)
+- <- src/lib/editor/history.ts (imports, medium)
 - <- src/pages/DevEditorPreview.tsx (imports, medium)
 - <- src/pages/Edit.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -90,6 +92,7 @@ Re-export all store factories, hooks, and types from editor-store, ui-store, and
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/__tests__/EditorSidebar.test.tsx
 - src/components/editor/__tests__/EditorToolbar.test.tsx
+- src/components/editor/panels/__tests__/AdvancedPanel.a11y.test.tsx
 - src/components/editor/panels/__tests__/AdvancedPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
 - src/components/editor/panels/__tests__/AnimationEditor.test.tsx
@@ -100,6 +103,7 @@ Re-export all store factories, hooks, and types from editor-store, ui-store, and
 - src/components/editor/panels/__tests__/CTAPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/ColorsEditor.coverage.test.tsx
 - src/components/editor/panels/__tests__/ColorsEditor.test.tsx
+- src/components/editor/panels/__tests__/ContentPanel.a11y.test.tsx
 - src/components/editor/panels/__tests__/ContentPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/ContentPanel.test.tsx
 - src/components/editor/panels/__tests__/EffectsEditor.test.tsx
@@ -109,7 +113,6 @@ Re-export all store factories, hooks, and types from editor-store, ui-store, and
 - src/components/editor/panels/__tests__/MediaMigrationSection.test.tsx
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx
 - src/components/editor/panels/__tests__/SocialLinksEditor.test.tsx
-- src/components/editor/panels/__tests__/ThemesEditor.test.tsx
 - src/components/editor/panels/__tests__/TypographyEditor.test.tsx
 - src/hooks/editor/__tests__/use-page-crud.test.ts
 - src/pages/__tests__/DevEditorPreview.test.tsx

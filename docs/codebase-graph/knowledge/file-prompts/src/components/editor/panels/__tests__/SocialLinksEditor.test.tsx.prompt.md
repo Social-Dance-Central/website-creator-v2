@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/__tests__/SocialLinksEditor.test.tsx",
   "purpose": "Verify SocialLinksEditor empty state, add/edit/remove link flows, and platform select labels.",
   "confidence": "verified",
-  "reviewed_hash": "ed89f8256012",
+  "reviewed_hash": "7cf77fd65e90",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/SocialLinksEditor.test.tsx" language="tsx" loc="157" blast_radius="low" current_hash="ed89f8256012" review_status="verified" template="light">
+<file_context path="src/components/editor/panels/__tests__/SocialLinksEditor.test.tsx" language="tsx" loc="157" blast_radius="low" current_hash="7cf77fd65e90" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

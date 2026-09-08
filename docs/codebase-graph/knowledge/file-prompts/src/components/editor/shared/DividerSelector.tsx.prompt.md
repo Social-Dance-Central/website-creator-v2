@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/DividerSelector.tsx",
   "purpose": "Render a visual radio-grid picker for section bottom divider shapes with a live preview, optional color picker, and intensity controls.",
   "confidence": "verified",
-  "reviewed_hash": "214684c67e50",
+  "reviewed_hash": "b90cf0e76029",
   "symbols": {
     "DividerSelector": {
       "purpose": "Compound editor widget that combines divider type selection, SectionDivider live preview, ColorField, and intensity RadioGroup into one panel.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/DividerSelector.tsx" language="tsx" loc="299" blast_radius="medium" current_hash="214684c67e50" review_status="verified">
+<file_context path="src/components/editor/shared/DividerSelector.tsx" language="tsx" loc="295" blast_radius="medium" current_hash="b90cf0e76029" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -32,23 +32,29 @@ Restored from the v1 oldeditor. The component renders the live SectionDivider pr
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] DividerSelector (line 91, exported) — Compound editor widget that combines divider type selection, SectionDivider live preview, ColorField, and intensity RadioGroup into one panel. [verified]
+- [fn] DividerSelector (line 98, exported) — Compound editor widget that combines divider type selection, SectionDivider live preview, ColorField, and intensity RadioGroup into one panel. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/public/SectionDivider.tsx::SectionDivider (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
-- -> src/components/ui/label.tsx::Label (calls, medium)
 - -> src/components/ui/radio-group.tsx::RadioGroup (calls, medium)
 - -> src/components/ui/radio-group.tsx::RadioGroupItem (calls, medium)
+- -> src/components/ui/select.tsx::Select (calls, medium)
+- -> src/components/ui/select.tsx::SelectContent (calls, medium)
+- -> src/components/ui/select.tsx::SelectItem (calls, medium)
+- -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
+- -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/components/editor/shared/ColorField.tsx (imports, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/public/SectionDivider.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
-- -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/radio-group.tsx (imports, medium)
+- -> src/components/ui/select.tsx (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

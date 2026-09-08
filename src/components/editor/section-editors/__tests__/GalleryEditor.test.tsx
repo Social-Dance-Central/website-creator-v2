@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, within, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import GalleryEditor from "../GalleryEditor";
 
@@ -33,13 +33,13 @@ describe("GalleryEditor", () => {
   describe("rendering", () => {
     it("shows the Gallery Images label", () => {
       setup();
-      expect(screen.getByText("Gallery Images")).toBeInTheDocument();
+      expect(screen.getByText("Gallery images")).toBeInTheDocument();
     });
 
     it("renders Upload and URL tabs", () => {
       setup();
-      expect(screen.getByRole("tab", { name: /Upload/i })).toBeInTheDocument();
-      expect(screen.getByRole("tab", { name: /URL/i })).toBeInTheDocument();
+      expect(screen.getByRole("radio", { name: "Upload" })).toBeInTheDocument();
+      expect(screen.getByRole("radio", { name: "URL" })).toBeInTheDocument();
     });
 
     it("renders existing images with their alt text inputs", () => {
@@ -58,13 +58,11 @@ describe("GalleryEditor", () => {
     it("adds an image via URL when Add button is clicked", async () => {
       const user = userEvent.setup();
       const { onContentChange } = setup({ images: [] });
-      await user.click(screen.getByRole("tab", { name: /URL/i }));
+      await user.click(screen.getByRole("radio", { name: "URL" }));
       const urlInput = screen.getByPlaceholderText("https://example.com/image.jpg");
       await user.type(urlInput, "https://new.example.com/photo.jpg");
-      // There are two "Add" buttons (tab-list contains "Add Image Slot" button at bottom).
-      // The URL-tab Add button is the one inside the tab panel.
-      const urlPanel = screen.getByRole("tabpanel");
-      const addBtn = within(urlPanel).getByRole("button", { name: /Add/i });
+      // Exact name "Add" — distinct from the "Add Image Slot" button below.
+      const addBtn = screen.getByRole("button", { name: "Add" });
       await user.click(addBtn);
       expect(onContentChange).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -78,9 +76,8 @@ describe("GalleryEditor", () => {
     it("does not add an empty URL", async () => {
       const user = userEvent.setup();
       const { onContentChange } = setup({ images: [] });
-      await user.click(screen.getByRole("tab", { name: /URL/i }));
-      const urlPanel = screen.getByRole("tabpanel");
-      const addBtn = within(urlPanel).getByRole("button", { name: /Add/i });
+      await user.click(screen.getByRole("radio", { name: "URL" }));
+      const addBtn = screen.getByRole("button", { name: "Add" });
       await user.click(addBtn);
       expect(onContentChange).not.toHaveBeenCalled();
     });
@@ -88,7 +85,7 @@ describe("GalleryEditor", () => {
     it("adds image via URL when Enter is pressed in the input", async () => {
       const user = userEvent.setup();
       const { onContentChange } = setup({ images: [] });
-      await user.click(screen.getByRole("tab", { name: /URL/i }));
+      await user.click(screen.getByRole("radio", { name: "URL" }));
       const urlInput = screen.getByPlaceholderText("https://example.com/image.jpg");
       await user.type(urlInput, "https://enter-test.com/img.jpg{Enter}");
       expect(onContentChange).toHaveBeenCalledWith(
@@ -121,13 +118,13 @@ describe("GalleryEditor", () => {
       // Use data-slot="button" and filter for those containing an SVG without accessible text
       const allButtons = screen.getAllByRole("button");
       // Ghost buttons in the image card area: up, down, delete per image
-      // The delete button is the last button in each image card (.text-destructive or last ghost)
+      // The delete button is the last button in each image card (.text-chrome-danger or last ghost)
       // Find by querying closest card structure — or use aria approach:
       // Each image row ends with a Trash2 button that has no label
-      // Most reliable: look for buttons with class "text-destructive"
-      // GalleryEditor uses: className="text-destructive hover:text-destructive flex-shrink-0"
+      // Most reliable: look for buttons with the chrome danger class
+      // GalleryEditor uses: className="text-chrome-danger hover:text-chrome-danger flex-shrink-0"
       const destructiveButtons = allButtons.filter((b) =>
-        b.className.includes("text-destructive"),
+        b.className.includes("text-chrome-danger"),
       );
       await user.click(destructiveButtons[0]!);
       expect(onContentChange).toHaveBeenCalled();

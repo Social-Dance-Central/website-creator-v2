@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/ui/toggle-group.tsx" language="tsx" loc="90" blast_radius="medium" current_hash="0edd71799780" review_status="verified">
+<file_context path="src/components/ui/toggle-group.tsx" language="tsx" loc="90" blast_radius="low" current_hash="0edd71799780" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -52,10 +52,7 @@ Wrap @base-ui/react/toggle-group into ToggleGroup and ToggleGroupItem with share
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/section-editors/AttributesEditor.tsx::AttributesEditor (calls, medium)
-- <- src/components/editor/section-editors/HighlightsEditor.tsx::HighlightsEditor (calls, medium)
-- <- src/components/editor/section-editors/AttributesEditor.tsx (imports, medium)
-- <- src/components/editor/section-editors/HighlightsEditor.tsx (imports, medium)
+(none detected)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -862,7 +862,7 @@
   {"source": "src/components/public/sections/FormSection.tsx::FormSection","target":"src/components/ui/checkbox.tsx::Checkbox","relationship":"calls","criticality":"medium"},
   {"source": "src/components/public/sections/FormSection.tsx::FormSection","target":"src/components/ui/input.tsx::Input","relationship":"calls","criticality":"medium"},
   {"source": "src/components/public/sections/FormSection.tsx::FormSection","target":"src/components/ui/label.tsx::Label","relationship":"calls","criticality":"medium"},
-  {"source": "src/components/public/sections/FormSection.tsx::FormSection","target":"src/components/ui/select.tsx","relationship":"calls","criticality":"medium"},
+  {"source": "src/components/public/sections/FormSection.tsx::FormSection","target":"src/components/ui/select.tsx::Select","relationship":"calls","criticality":"medium"},
   {"source": "src/components/public/sections/FormSection.tsx::FormSection","target":"src/components/ui/select.tsx::SelectContent","relationship":"calls","criticality":"medium"},
   {"source": "src/components/public/sections/FormSection.tsx::FormSection","target":"src/components/ui/select.tsx::SelectItem","relationship":"calls","criticality":"medium"},
   {"source": "src/components/public/sections/FormSection.tsx::FormSection","target":"src/components/ui/select.tsx::SelectTrigger","relationship":"calls","criticality":"medium"},
