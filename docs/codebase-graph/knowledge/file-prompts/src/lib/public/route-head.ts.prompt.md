@@ -6,7 +6,7 @@
   "path": "src/lib/public/route-head.ts",
   "purpose": "Pure per-route SEO <head> model builder for the static-export prerender. buildRouteHead(route, page, blogPosts) returns a HeadModel for home, section (/<slug>), blog-index (/blog) and blog-post (/blog/<slug>) routes, mirroring the exact precedence the client hooks use (use-document-head/use-schema-org, the SectionPage sub-page head, and the exported Blog/BlogPost templates). Prerender emits the default-language document, so currentLanguage === defaultLanguage.",
   "confidence": "verified",
-  "reviewed_hash": "82e8152d27a4",
+  "reviewed_hash": "6d7c200200e0",
   "symbols": {
     "buildRouteHead": {
       "purpose": "Branch on the route to build the HeadModel: reuses subPageHeadFields/isAdvancedSeoEnabled for sub-pages, buildSchemaOrgSchemas for JSON-LD, normalizeSiteBaseUrl for the canonical base, and a BlogPosting builder for blog posts.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/route-head.ts" language="ts" loc="212" blast_radius="medium" current_hash="82e8152d27a4" review_status="verified">
+<file_context path="src/lib/public/route-head.ts" language="ts" loc="209" blast_radius="medium" current_hash="6d7c200200e0" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,22 +35,23 @@ Pure per-route SEO <head> model builder for the static-export prerender. buildRo
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toStr (line 47) — (purpose not filled) [heuristic]
-- [fn] resolveLanguages (line 52) — enabled/default languages via the same pure derivation as `usePublicLanguage`. [docstring]
-- [fn] findMainSection (line 62) — The sub-page's "main" section — same filter as SectionPage / SectionPagePreview. [docstring]
-- [fn] joinCanonical (line 72) — (purpose not filled) [heuristic]
-- [fn] buildRouteHead (line 77, exported) — Branch on the route to build the HeadModel: reuses subPageHeadFields/isAdvancedSeoEnabled for sub-pages, buildSchemaOrgSchemas for JSON-LD, normalizeSiteBaseUrl for the canonical base, and a BlogPosting builder for blog posts. [verified]
-- [fn] buildBlogPostSchema (line 188) — BlogPosting JSON-LD, mirroring the exported BlogPost template's useEffect (`BLOG_POST_PAGE` in scaffold.ts) so the baked `#blog-post-jsonld` and the client-injected one agree. [docstring]
+- [fn] resolveLanguages (line 49) — enabled/default languages via the same pure derivation as `usePublicLanguage`. [docstring]
+- [fn] findMainSection (line 59) — The sub-page's "main" section — same filter as SectionPage / SectionPagePreview. [docstring]
+- [fn] joinCanonical (line 69) — (purpose not filled) [heuristic]
+- [fn] buildRouteHead (line 74, exported) — Branch on the route to build the HeadModel: reuses subPageHeadFields/isAdvancedSeoEnabled for sub-pages, buildSchemaOrgSchemas for JSON-LD, normalizeSiteBaseUrl for the canonical base, and a BlogPosting builder for blog posts. [verified]
+- [fn] buildBlogPostSchema (line 185) — BlogPosting JSON-LD, mirroring the exported BlogPost template's useEffect (`BLOG_POST_PAGE` in scaffold.ts) so the baked `#blog-post-jsonld` and the client-injected one agree. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/coerce.ts::toStr (calls, medium)
 - -> src/lib/public/normalize-site-base-url.ts::normalizeSiteBaseUrl (calls, medium)
 - -> src/lib/public/schema-org.ts::buildSchemaOrgSchemas (calls, medium)
 - -> src/lib/public/subpage-head.ts::isAdvancedSeoEnabled (calls, medium)
 - -> src/lib/public/subpage-head.ts::subPageHeadFields (calls, medium)
 - -> src/lib/public/branding-defaults.ts (imports, medium)
+- -> src/lib/public/coerce.ts (imports, medium)
 - -> src/lib/public/normalize-site-base-url.ts (imports, medium)
 - -> src/lib/public/schema-org.ts (imports, medium)
 - -> src/lib/public/subpage-head.ts (imports, medium)

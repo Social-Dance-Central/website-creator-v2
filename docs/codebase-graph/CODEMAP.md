@@ -381,7 +381,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - HeroSectionEditor.tsx — 276 LOC — HeroSectionEditor
 - HighlightsEditor.tsx — 143 LOC — HighlightsEditor
 - HtmlBlockEditor.tsx — 69 LOC — HtmlBlockEditor
-- iconUtils.ts — 127 LOC — AVAILABLE_ICONS, getIconComponent
+- iconUtils.ts — 128 LOC — AVAILABLE_ICONS, getIconComponent
 - ImageSectionEditor.tsx — 63 LOC — ImageSectionEditor
 - InfoEditor.tsx — 88 LOC — InfoEditor
 - LinksEditor.tsx — 70 LOC — LinksEditor
@@ -587,12 +587,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BlogSection.tsx — 220 LOC — BlogSection
 - ButtonSection.tsx — 95 LOC — ButtonSection
 - CountdownSection.tsx — 304 LOC — CountdownSection
-- DetailsSection.tsx — 117 LOC — DetailsSection
+- DetailsSection.tsx — 114 LOC — DetailsSection
 - DownloadsSection.tsx — 102 LOC — DownloadsSection
-- EnhancedGallerySection.tsx — 496 LOC — EnhancedGallerySection
+- EnhancedGallerySection.tsx — 478 LOC — EnhancedGallerySection
 - FormSection.tsx — 486 LOC — FormSection
-- GallerySection.tsx — 222 LOC — GallerySection
-- HeroBlockSection.tsx — 123 LOC — HeroBlockSection
+- GallerySection.tsx — 203 LOC — GallerySection
+- HeroBlockSection.tsx — 118 LOC — HeroBlockSection
 - HighlightsSection.tsx — 123 LOC — HighlightsSection
 - HtmlBlockSection.tsx — 57 LOC — HtmlBlockSection
 - ImageSection.tsx — 59 LOC — ImageSection
@@ -601,7 +601,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LocationSection.tsx — 36 LOC — LocationSection
 - PricingSection.tsx — 200 LOC — PricingSection
 - ScriptSection.tsx — 83 LOC — ScriptSection
-- SectionRenderer.tsx — 431 LOC — SectionRenderer
+- SectionRenderer.tsx — 416 LOC — SectionRenderer
 - ShortcodeSection.tsx — 83 LOC — ShortcodeSection
 - TestimonialsSection.tsx — 168 LOC — TestimonialsSection
 - TicketTailorSection.tsx — 183 LOC — TicketTailorSection
@@ -825,9 +825,11 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - alignment-classes.ts — 23 LOC — getAlignmentClasses
 - branding-defaults.ts — 39 LOC — SDC_DEFAULTS, hslToCSS
+- coerce.ts — 40 LOC — str, num, bool, arr, toStr, toStringArray
 - color-contrast.ts — 76 LOC — isDarkColor, FooterTextColorInput, FooterTextColors, resolveFooterTextColors
 - cta-link.ts — 328 LOC — ResolvedCtaLink, CtaAnchorProps, resolveCtaLink, resolveInheritedCta, buildCtaAnchorProps, useCtaAnchorProps
 - decode-entities.ts — 21 LOC — decodeEntities
+- gallery.ts — 32 LOC — normalizeGalleryImages
 - head-serialize.ts — 124 LOC — serializeHead
 - icon-utils.ts — 258 LOC — getIconComponent
 - image-cdn.ts — 281 LOC — cdnImage, cdnImageSrcSet, PictureSources, cdnPictureSources, cdnFallbackUrl, cdnHeroUrl, handleImgVariantError
@@ -838,7 +840,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - pricing-layout.ts — 37 LOC — pricingConfiguredColumns, pricingEffectiveColumns, pricingCardMaxWidthClass
 - responsive-image-css.ts — 52 LOC — MOBILE_MAX, responsiveBgMediaCss, blackOverlayGradient
 - rich-text.ts — 39 LOC — richTextHtml, toPlainText
-- route-head.ts — 212 LOC — HeadModel, buildRouteHead
+- route-head.ts — 209 LOC — HeadModel, buildRouteHead
 - schema-org.ts — 172 LOC — SchemaOrgArgs, buildSchemaOrgSchemas, getOgLocale
 - section-navigation.ts — 171 LOC — SectionRoute, sectionRoute, sectionHref, goToSection
 - section-spacing.ts — 45 LOC — SpacingToNext, SpacingVariant, bottomPadClass, topPadClass
@@ -918,7 +920,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/schemas/
 
 - blog.ts — 24 LOC — blogPostSchema
-- button.ts — 233 LOC — buttonStyleSchema, buttonActionTypeSchema, buttonAnimateSchema, ButtonStyle, ButtonActionType, ButtonAnimate, buttonConfigSchema, ButtonConfig, normalizeButtonStyle, normalizeActionType, +12 more
+- button.ts — 230 LOC — buttonStyleSchema, buttonActionTypeSchema, buttonAnimateSchema, ButtonStyle, ButtonActionType, ButtonAnimate, buttonConfigSchema, ButtonConfig, normalizeButtonStyle, normalizeActionType, +12 more
 - common.ts — 112 LOC — socialLinkSchema, footerLinkSchema, galleryImageSchema, downloadFileSchema, formFieldSchema, spamProtectionSchema, highlightItemSchema, faqItemSchema, attributeItemSchema, linkItemSchema, +5 more
 - index.ts — 7 LOC — * from ./common, * from ./section-content, * from ./section, * from ./page, * from ./blog, * from ./translation
 - page.ts — 246 LOC — pageSchema, lenientPageSchema

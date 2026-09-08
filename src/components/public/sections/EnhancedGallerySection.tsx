@@ -7,6 +7,7 @@ import { decodeEntities } from "@/lib/public/decode-entities";
 import { CdnPicture } from "@/components/public/CdnPicture";
 import { useProgressiveList } from "@/hooks/public/use-progressive-list";
 import type { GalleryImage } from "@/types";
+import { normalizeGalleryImages } from "@/lib/public/gallery";
 
 interface EnhancedGallerySectionProps {
   images?: unknown[];
@@ -40,25 +41,6 @@ const ROUNDNESS_CLASSES: Record<string, string> = {
   full: "rounded-xl",
 };
 
-function normalizeImages(images: unknown[]): GalleryImage[] {
-  return images.map((img, index) => {
-    if (typeof img === "string") {
-      return { url: img, altText: `Gallery image ${String(index + 1)}` };
-    }
-    const obj = img as Record<string, unknown>;
-    return {
-      url: typeof obj.url === "string" ? obj.url : "",
-      altText:
-        typeof obj.altText === "string"
-          ? obj.altText
-          : `Gallery image ${String(index + 1)}`,
-      caption: typeof obj.caption === "string" ? obj.caption : undefined,
-      width: typeof obj.width === "number" ? obj.width : undefined,
-      height: typeof obj.height === "number" ? obj.height : undefined,
-    };
-  });
-}
-
 function getHoverClasses(hoverEffect: string): string {
   switch (hoverEffect) {
     case "zoom": return "group-hover:scale-110";
@@ -91,7 +73,7 @@ export default function EnhancedGallerySection({
   // keys/scroll-lock there) so it stays within the preview pane.
   const previewDoc = usePreviewDocument();
 
-  const normalizedImages = useMemo(() => normalizeImages(images), [images]);
+  const normalizedImages = useMemo(() => normalizeGalleryImages(images), [images]);
 
   // Window the vertical layouts (grid/masonry/justified) so huge galleries
   // don't mount every <img> at once; more reveal as the sentinel scrolls in.

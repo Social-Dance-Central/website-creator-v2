@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/iconUtils.ts",
   "purpose": "Export the canonical AVAILABLE_ICONS registry and getIconComponent resolver used by icon-picker UIs across section editors.",
   "confidence": "verified",
-  "reviewed_hash": "60b83805b695",
+  "reviewed_hash": "1fa1dfb88f76",
   "symbols": {
     "AVAILABLE_ICONS": {
       "purpose": "verified",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/iconUtils.ts" language="ts" loc="127" blast_radius="medium" current_hash="60b83805b695" review_status="verified">
+<file_context path="src/components/editor/section-editors/iconUtils.ts" language="ts" loc="128" blast_radius="medium" current_hash="1fa1dfb88f76" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,21 +35,19 @@ Export the canonical AVAILABLE_ICONS registry and getIconComponent resolver used
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getIconComponent (line 123, exported) — verified [verified]
+(none detected)
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/lib/public/icon-utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/section-editors/AttributesEditor.tsx::AttributesEditor (calls, medium)
-- <- src/components/editor/section-editors/HighlightsEditor.tsx::HighlightsEditor (calls, medium)
 - <- src/components/editor/section-editors/AttributesEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/HighlightsEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

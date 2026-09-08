@@ -21,6 +21,7 @@
 
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import type { Page, StyleSettings } from "@/types";
+import { str, bool } from "@/lib/public/coerce";
 import { HeroSection } from "@/components/public/hero/HeroSection";
 import type { HeroTitleTag } from "@/components/public/hero/HeroSection";
 
@@ -33,12 +34,6 @@ interface HeroBlockSectionProps {
   isPreview?: boolean;
 }
 
-function str(v: unknown): string | undefined {
-  return typeof v === "string" ? v : undefined;
-}
-function bool(v: unknown): boolean | undefined {
-  return typeof v === "boolean" ? v : undefined;
-}
 
 export default function HeroBlockSection({
   page,

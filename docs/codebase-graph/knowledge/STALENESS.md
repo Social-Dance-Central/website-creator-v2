@@ -4,7 +4,7 @@
 > and **unreviewed** when no agent has verified it yet. Re-verify a file's `.prompt.md` semantics, then stamp it:
 > `npm run graph:build -- --stamp <path…>`. CI fails when counts exceed `ratchet.json`.
 
-**626** verified · **0** stale (allowed 15) · **0** unreviewed (allowed 0) · 626 files total
+**628** verified · **0** stale (allowed 15) · **0** unreviewed (allowed 0) · 628 files total
 
 ## Stale
 
@@ -30,6 +30,15 @@
 - src/components/public/CardGridRow.tsx :: getAlignmentClasses
 - src/components/public/PublicLanding.tsx :: getAlignmentClasses
 - src/components/public/SectionPagePreview.tsx :: getAlignmentClasses
+- src/components/public/sections/DetailsSection.tsx :: toStringArray
+- src/components/public/sections/EnhancedGallerySection.tsx :: normalizeImages
+- src/components/public/sections/GallerySection.tsx :: normalizeImages
+- src/components/public/sections/HeroBlockSection.tsx :: bool
+- src/components/public/sections/HeroBlockSection.tsx :: str
+- src/components/public/sections/SectionRenderer.tsx :: arr
+- src/components/public/sections/SectionRenderer.tsx :: bool
+- src/components/public/sections/SectionRenderer.tsx :: num
+- src/components/public/sections/SectionRenderer.tsx :: str
 - src/hooks/editor/use-backup-recovery.ts :: BACKUP_BUFFER_MS
 - src/hooks/editor/use-export.ts :: CreateExportResponse
 - src/hooks/editor/use-export.ts :: ExportJobResponse

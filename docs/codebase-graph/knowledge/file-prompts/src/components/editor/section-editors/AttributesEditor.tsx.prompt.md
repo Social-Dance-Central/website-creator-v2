@@ -42,7 +42,6 @@ Edits the 'attributes' section's badge list and alignment, writing content.attri
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/editor/section-editors/iconUtils.ts::getIconComponent (calls, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/ui/badge.tsx::Badge (calls, medium)
@@ -52,6 +51,7 @@ Edits the 'attributes' section's badge list and alignment, writing content.attri
 - -> src/components/ui/popover.tsx::PopoverContent (calls, medium)
 - -> src/components/ui/popover.tsx::PopoverTrigger (calls, medium)
 - -> src/components/ui/scroll-area.tsx::ScrollArea (calls, medium)
+- -> src/lib/public/icon-utils.ts::getIconComponent (calls, medium)
 - -> src/components/editor/section-editors/iconUtils.ts (imports, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)

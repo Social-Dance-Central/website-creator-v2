@@ -16,6 +16,7 @@
  */
 import type { BlogPost, Page, Section } from "@/types";
 import { SDC_DEFAULTS } from "@/lib/public/branding-defaults";
+import { toStr } from "@/lib/public/coerce";
 import { normalizeSiteBaseUrl } from "@/lib/public/normalize-site-base-url";
 import { isAdvancedSeoEnabled, subPageHeadFields } from "@/lib/public/subpage-head";
 import { buildSchemaOrgSchemas } from "@/lib/public/schema-org";
@@ -42,10 +43,6 @@ export interface HeadModel {
   schemas: Record<string, unknown>[];
   /** BlogPosting JSON-LD for `/blog/<slug>` (rendered into `#blog-post-jsonld`). */
   blogPostSchema?: Record<string, unknown>;
-}
-
-function toStr(value: unknown, fallback = ""): string {
-  return typeof value === "string" ? value : fallback;
 }
 
 /** enabled/default languages via the same pure derivation as `usePublicLanguage`. */
