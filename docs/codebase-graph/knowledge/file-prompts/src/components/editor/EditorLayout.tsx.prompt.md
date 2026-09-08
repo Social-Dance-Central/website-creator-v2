@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorLayout.tsx",
   "purpose": "Orchestrate the full editor shell: toolbar, resizable sidebar/preview panels, mobile sheet, backup recovery dialog, keyboard shortcuts, publish flow, and undo/redo.",
   "confidence": "verified",
-  "reviewed_hash": "d21258b9e562",
+  "reviewed_hash": "8f4b115ac0d1",
   "symbols": {
     "EditorLayout": {
       "purpose": "Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" loc="499" blast_radius="high" current_hash="d21258b9e562" review_status="verified">
+<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" loc="498" blast_radius="high" current_hash="8f4b115ac0d1" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -67,7 +67,6 @@ Orchestrate the full editor shell: toolbar, resizable sidebar/preview panels, mo
 - -> src/lib/editor/history.ts::trackSaveMarker (calls, medium)
 - -> src/lib/editor/history.ts::unsavedCount (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
-- -> src/store/auth-store.ts (calls, medium)
 - -> src/store/chrome-theme.ts (calls, medium)
 - -> src/store/editor-store.ts (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
@@ -82,7 +81,8 @@ Orchestrate the full editor shell: toolbar, resizable sidebar/preview panels, mo
 - -> src/components/ui/sheet.tsx (imports, medium)
 - -> src/contexts/EditorLanguageContext.tsx (imports, medium)
 - -> src/hooks/editor/use-auto-backup.ts (imports, medium)
-- …and 10 more — query the graph parts for the full list
+- -> src/hooks/editor/use-before-unload.ts (imports, medium)
+- …and 9 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -99,7 +99,6 @@ Orchestrate the full editor shell: toolbar, resizable sidebar/preview panels, mo
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - shares_data_with -> src/contexts/EditorLanguageContext.tsx (medium)
-- shares_data_with -> src/store/auth-store.ts (medium)
 - shares_data_with -> src/store/chrome-theme.ts (medium)
 - shares_data_with -> src/store/editor-store.ts (high)
 - shares_data_with -> src/store/ui-store.ts (medium)

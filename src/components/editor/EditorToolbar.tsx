@@ -259,20 +259,18 @@ export function EditorToolbar({
 
         <div className="hidden sm:block h-6 w-px bg-chrome-line shrink-0" />
 
-        {/* Chrome light/dark toggle (§3.4D). Admin-only for now — dark mode is
-            gated behind admin while it is still being finished; EditorLayout also
-            forces light for non-admins so a persisted value can't leak through. */}
-        {isAdmin && (
-          <TipButton
-            label={isDarkChrome ? "Switch to light mode" : "Switch to dark mode"}
-            variant="ghost"
-            size="sm"
-            onClick={toggleChromeTheme}
-            className="h-8 sm:h-9 px-2"
-          >
-            {isDarkChrome ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </TipButton>
-        )}
+        {/* Chrome light/dark toggle (§3.4D). Available to every editor user; the
+            choice persists per user in localStorage (sdc-chrome-theme), light by
+            default. Chrome-only — never affects the previewed/exported customer site. */}
+        <TipButton
+          label={isDarkChrome ? "Switch to light mode" : "Switch to dark mode"}
+          variant="ghost"
+          size="sm"
+          onClick={toggleChromeTheme}
+          className="h-8 sm:h-9 px-2"
+        >
+          {isDarkChrome ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+        </TipButton>
 
         {/* Logout */}
         <AlertDialog>
