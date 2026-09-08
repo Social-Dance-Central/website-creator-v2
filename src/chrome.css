@@ -100,6 +100,20 @@
     --chrome-role-admin-bg: #F6DCF3;  --chrome-role-admin-ink: #7A2A86;  --chrome-role-admin-dot: #D95FD0;
     --chrome-role-editor-bg: #E7EDFE; --chrome-role-editor-ink: #1748CB; --chrome-role-editor-dot: #1B62F3;
     --chrome-role-viewer-bg: #F1ECE4; --chrome-role-viewer-ink: #5F5B57; --chrome-role-viewer-dot: #8C857B;
+
+    /* Section-type category tiles (turn 32a "six-tone code") — tint a section icon's
+     * tile by its SECTION_CATEGORY so the picker/list is scannable by colour. On the
+     * brand's own arc only (no violet/amber/crimson/green — off-brand or reserved for
+     * warn/danger/confirm). content/commerce/embed reuse the role-ramp hues verbatim.
+     * Consumed via var() in sectionVisual.ts (not @theme), so export-safe. Rule: a tint
+     * only ever fills the small icon tile — never a row, card or band. Layout gets no
+     * fill + a dashed line (a spacer isn't content). Each ink clears 4.5:1 on its bg. */
+    --chrome-cat-content-bg: #E6EDFD;  --chrome-cat-content-ink: #1748CB;
+    --chrome-cat-media-bg: #DEF5F6;    --chrome-cat-media-ink: #0F6B6F;
+    --chrome-cat-venue-bg: #E2F0F9;    --chrome-cat-venue-ink: #0E6E9E;
+    --chrome-cat-commerce-bg: #FBEEFD; --chrome-cat-commerce-ink: #8A2E96;
+    --chrome-cat-embed-bg: #F1EDE9;    --chrome-cat-embed-ink: #5F5B57;
+    --chrome-cat-layout-line: #C9BCB0; --chrome-cat-layout-ink: #7A736C;
   }
 
   /* DARK — explicit opt-in only (the toggle adds `.dark` on/above `[data-editor]`).
@@ -148,6 +162,14 @@
     --chrome-role-admin-bg: #46243F;  --chrome-role-admin-ink: #F3B8EC;  --chrome-role-admin-dot: #E992F0;
     --chrome-role-editor-bg: #1B2A55; --chrome-role-editor-ink: #9DBBFF; --chrome-role-editor-dot: #7EA6FF;
     --chrome-role-viewer-bg: #2A2724; --chrome-role-viewer-ink: #C9C4BC; --chrome-role-viewer-dot: #9A948C;
+    /* Category tiles — dark. content←editor, commerce←owner, embed←viewer reuse the
+     * role ramp; media/venue/layout derived on the same deep-bg + light-ink model. */
+    --chrome-cat-content-bg: #1B2A55;  --chrome-cat-content-ink: #9DBBFF;
+    --chrome-cat-media-bg: #123536;    --chrome-cat-media-ink: #6FD6D9;
+    --chrome-cat-venue-bg: #10303F;    --chrome-cat-venue-ink: #79C6EC;
+    --chrome-cat-commerce-bg: #3A2A3C; --chrome-cat-commerce-ink: #F0A8F7;
+    --chrome-cat-embed-bg: #2A2724;    --chrome-cat-embed-ink: #C9C4BC;
+    --chrome-cat-layout-line: #4D4D4D; --chrome-cat-layout-ink: #A7A099;
   }
 }
 

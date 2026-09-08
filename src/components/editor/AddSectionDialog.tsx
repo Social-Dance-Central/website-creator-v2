@@ -16,6 +16,8 @@ import {
 import { ChromeSearchField } from "@/components/editor/shared/ChromeSearchField";
 import { SECTION_TYPES_BY_CATEGORY } from "@/constants/section-types";
 import { getSectionTypeIcon } from "@/components/editor/panels/sectionTypeIcon";
+import { getSectionTileClass } from "@/components/editor/panels/sectionVisual";
+import { cn } from "@/lib/utils";
 import type { SectionType } from "@/types";
 
 export function AddSectionDialog({
@@ -96,10 +98,14 @@ export function AddSectionDialog({
                       onClick={() => { add(st.value as SectionType); }}
                       className="flex flex-col gap-1 rounded-[10px] border border-chrome-line bg-chrome-surface p-2.5 text-left transition-colors hover:border-chrome-line-strong focus-visible:border-chrome-accent focus-visible:ring-3 focus-visible:ring-chrome-ring focus-visible:outline-none"
                     >
-                      <Icon
-                        className="h-[18px] w-[18px] text-chrome-ink-2"
-                        strokeWidth={1.75}
-                      />
+                      <span
+                        className={cn(
+                          "flex size-[26px] items-center justify-center rounded-[7px]",
+                          getSectionTileClass(st.value),
+                        )}
+                      >
+                        <Icon className="size-3.5" strokeWidth={1.75} />
+                      </span>
                       <span className="text-[11.5px] font-semibold text-chrome-ink">
                         {st.label}
                       </span>

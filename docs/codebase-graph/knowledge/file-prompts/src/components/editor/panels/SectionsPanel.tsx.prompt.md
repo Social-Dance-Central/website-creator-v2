@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/SectionsPanel.tsx",
   "purpose": "Render the editor's Sections tab: drag-and-drop sortable section list with per-section inline editor, visibility toggle, type/layout selectors, Import JSON, and Export JSON.",
   "confidence": "verified",
-  "reviewed_hash": "b699ebeb0930",
+  "reviewed_hash": "01576e631f3f",
   "symbols": {
     "SectionsPanel": {
       "purpose": "Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" loc="1390" blast_radius="medium" current_hash="b699ebeb0930" review_status="verified">
+<file_context path="src/components/editor/panels/SectionsPanel.tsx" language="tsx" loc="1394" blast_radius="medium" current_hash="01576e631f3f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -36,16 +36,16 @@ Known god-file (improvement-plan C1). SortableSectionCard is the inner workhorse
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SortableSectionRow (line 166) — (purpose not filled) [heuristic]
-- [fn] moveTo (line 252) — (purpose not filled) [heuristic]
-- [fn] moveByOne (line 264) — (purpose not filled) [heuristic]
-- [fn] DetailView (line 289) — (purpose not filled) [heuristic]
-- [fn] Segmented (line 877) — (purpose not filled) [heuristic]
-- [fn] navSummary (line 916) — (purpose not filled) [heuristic]
-- [fn] NavigationAssign (line 926) — (purpose not filled) [heuristic]
-- [fn] buildGroups (line 1015) — (purpose not filled) [heuristic]
-- [fn] sectionPageSlug (line 1044) — (purpose not filled) [heuristic]
-- [fn] SectionsPanel (line 1058, exported) — Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list. [verified]
+- [fn] SortableSectionRow (line 167) — (purpose not filled) [heuristic]
+- [fn] moveTo (line 254) — (purpose not filled) [heuristic]
+- [fn] moveByOne (line 266) — (purpose not filled) [heuristic]
+- [fn] DetailView (line 291) — (purpose not filled) [heuristic]
+- [fn] Segmented (line 881) — (purpose not filled) [heuristic]
+- [fn] navSummary (line 920) — (purpose not filled) [heuristic]
+- [fn] NavigationAssign (line 930) — (purpose not filled) [heuristic]
+- [fn] buildGroups (line 1019) — (purpose not filled) [heuristic]
+- [fn] sectionPageSlug (line 1048) — (purpose not filled) [heuristic]
+- [fn] SectionsPanel (line 1062, exported) — Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -54,6 +54,7 @@ Known god-file (improvement-plan C1). SortableSectionCard is the inner workhorse
 - -> src/components/editor/AddSectionDialog.tsx::AddSectionDialog (calls, medium)
 - -> src/components/editor/panels/sectionTypeIcon.ts::getSectionTypeIcon (calls, medium)
 - -> src/components/editor/panels/sectionTypeIcon.ts::getSectionTypeLabel (calls, medium)
+- -> src/components/editor/panels/sectionVisual.ts::getSectionTileClass (calls, medium)
 - -> src/components/editor/section-editors/SectionEditorRegistry.tsx::SectionEditorRegistry (calls, medium)
 - -> src/components/editor/shared/CardBackgroundEditor.tsx::CardBackgroundEditor (calls, medium)
 - -> src/components/editor/shared/ChromeSearchField.tsx::ChromeSearchField (calls, medium)
@@ -90,8 +91,7 @@ Known god-file (improvement-plan C1). SortableSectionCard is the inner workhorse
 - -> src/components/ui/switch.tsx::Switch (calls, medium)
 - -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
 - -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
-- -> src/lib/colors.ts::hslToHex (calls, medium)
-- …and 53 more — query the graph parts for the full list
+- …and 55 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

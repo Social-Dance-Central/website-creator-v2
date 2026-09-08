@@ -90,6 +90,7 @@ import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { hslToHex } from "@/lib/colors";
 import { AddSectionDialog } from "@/components/editor/AddSectionDialog";
 import { getSectionTypeIcon, getSectionTypeLabel } from "@/components/editor/panels/sectionTypeIcon";
+import { getSectionTileClass } from "@/components/editor/panels/sectionVisual";
 import { SECTION_TYPES_BY_CATEGORY } from "@/constants/section-types";
 import {
   getAllowedLayouts,
@@ -199,6 +200,7 @@ function SortableSectionRow({
     <ObjectRow
       ref={setNodeRef}
       icon={getSectionTypeIcon(section.type)}
+      tileClassName={getSectionTileClass(section.type)}
       title={section.label || typeLabel}
       meta={meta}
       off={!section.show}
@@ -391,7 +393,7 @@ function DetailView({ section, page, storeApi, pageId, onBack, onDuplicate }: De
           All sections
         </button>
         <div className="mt-2 flex items-center gap-2.5">
-          <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[7px] bg-chrome-accent-bg text-chrome-accent">
+          <span className={cn("flex size-[34px] shrink-0 items-center justify-center rounded-[7px]", getSectionTileClass(section.type))}>
             <HeaderIcon className="size-[18px]" />
           </span>
           {isEmpty ? (
@@ -514,7 +516,7 @@ function DetailView({ section, page, storeApi, pageId, onBack, onDuplicate }: De
               <Select value={section.type} onValueChange={(v) => { if (v) handleTypeSelect(v); }}>
                 <SelectTrigger className="h-10">
                   <div className="flex min-w-0 items-center gap-2">
-                    <span className="flex size-5 shrink-0 items-center justify-center rounded-[5px] bg-chrome-accent-bg text-chrome-accent">
+                    <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-[5px]", getSectionTileClass(section.type))}>
                       <HeaderIcon className="size-3.5" />
                     </span>
                     <span className="truncate text-[12.5px] font-semibold">{typeLabel}</span>
@@ -529,7 +531,9 @@ function DetailView({ section, page, storeApi, pageId, onBack, onDuplicate }: De
                         return (
                           <SelectItem key={st.value} value={st.value} label={st.label}>
                             <div className="flex items-center gap-2">
-                              <ItemIcon className="h-4 w-4 shrink-0 text-chrome-ink-3" />
+                              <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-[5px]", getSectionTileClass(st.value))}>
+                                <ItemIcon className="size-3.5" />
+                              </span>
                               <span>{st.label}</span>
                             </div>
                           </SelectItem>
