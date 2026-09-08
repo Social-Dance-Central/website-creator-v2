@@ -311,10 +311,12 @@ consumer), routing empty-states through `EmptyState` (adds an icon/padding).
 | 2a | `808c993` | U1, U5, U6 |
 | 2b | `dc1e5c8` | U2, U3, U4 (Part-A slice) |
 | 2c | `9319fa9` | C1, P1 |
+| 2d | `11df084` `ed67cdf` `7b1342a` | U7 pluralize, C2 IconPicker, C3 GalleryUploadTile |
+| 3 | `7a6e8a4` | P2 SectionBlock |
 
-**Remaining Part A** (each needs a careful parity pass — deferred, not dropped): **C2** IconPicker
-(pass literal `grid-cols-*`/size classes as props — Tailwind won't generate a templated
-`grid-cols-${n}`), **C3** multi-file upload tile (async loop, 2 gallery editors), **U7** pluralize
-(12 sites, some render "None" at 0 → needs a `zeroLabel` option), **P2** SectionBlock (a ~72-line
-stateful `useCallback` → component with ~10 props; do with a visual diff, adjacent to Part C's
-`PageChrome`). Nothing pushed; no PRs opened yet.
+**Part A is COMPLETE** (all 12 items U1–U7, C1–C3, P1–P2 landed). Final verification: tsc clean,
+eslint 0 errors, vitest 3718 passed, `npm run build` + `npm run size` green (JS 569/750 kB, CSS
+25/50 kB gzip), export-import-resolution guard green, graph stamped. Nothing pushed; no PRs opened.
+
+**Remaining:** Part C (visible-change items, one PR each with before/after screenshots) — C-D1…C-D5
+above. Plus the latent `SectionPagePreview` CookieBanner drift bug.
