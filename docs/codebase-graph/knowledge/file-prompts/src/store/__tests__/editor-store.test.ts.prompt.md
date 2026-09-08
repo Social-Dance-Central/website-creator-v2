@@ -6,7 +6,7 @@
   "path": "src/store/__tests__/editor-store.test.ts",
   "purpose": "Test editor-store section CRUD, reorder, undo/redo (limit=30), save lifecycle, and layout-clamping on section type changes.",
   "confidence": "verified",
-  "reviewed_hash": "16a9062fe69e",
+  "reviewed_hash": "011802323a57",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/__tests__/editor-store.test.ts" language="ts" loc="642" blast_radius="low" current_hash="16a9062fe69e" review_status="verified" template="light">
+<file_context path="src/store/__tests__/editor-store.test.ts" language="ts" loc="642" blast_radius="low" current_hash="011802323a57" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
