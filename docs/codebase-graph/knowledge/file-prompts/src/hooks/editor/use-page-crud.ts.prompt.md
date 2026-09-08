@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-page-crud.ts",
   "purpose": "Provides loadPage, loadPageById, and savePage operations against Supabase, wiring auth/admin branching and editor-store state updates.",
   "confidence": "verified",
-  "reviewed_hash": "94c5c4afd8f7",
+  "reviewed_hash": "233d07bf099f",
   "symbols": {
     "usePageCrud": {
       "purpose": "hook exposing isLoading, isSaving, error, loadPage, loadPageById, savePage; loadPage has owner→admin→random fallback logic; savePage drives markSaving/markSaved/markError on the editor store",
@@ -30,7 +30,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" loc="160" blast_radius="medium" current_hash="94c5c4afd8f7" review_status="verified">
+<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" loc="164" blast_radius="medium" current_hash="233d07bf099f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -53,6 +53,7 @@ Provides loadPage, loadPageById, and savePage operations against Supabase, wirin
 - -> src/lib/logger.ts (calls, medium)
 - -> src/lib/supabase/client.ts::getSupabaseClient (calls, medium)
 - -> src/store/editor-store.ts (calls, medium)
+- -> src/store/ui-store.ts (calls, medium)
 - -> src/lib/logger.ts (imports, medium)
 - -> src/lib/supabase/client.ts (imports, medium)
 - -> src/lib/supabase/queries.ts (imports, medium)
@@ -78,6 +79,7 @@ Provides loadPage, loadPageById, and savePage operations against Supabase, wirin
 <!-- AUTO:BEGIN shared_state -->
 - shares_data_with -> src/lib/supabase/client.ts (high)
 - shares_data_with -> src/store/editor-store.ts (high)
+- shares_data_with -> src/store/ui-store.ts (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 
