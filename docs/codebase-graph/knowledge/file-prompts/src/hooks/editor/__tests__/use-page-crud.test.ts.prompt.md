@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/__tests__/use-page-crud.test.ts" language="ts" loc="323" blast_radius="low" current_hash="fef41c6199fa" review_status="verified" template="light">
+<file_context path="src/hooks/editor/__tests__/use-page-crud.test.ts" language="ts" loc="340" blast_radius="low" current_hash="4ab3cafffbc6" review_status="stale" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

@@ -2,7 +2,7 @@ import { useState, useCallback, useRef } from "react";
 import { fetchPage, savePage as savePageQuery } from "@/lib/supabase/queries";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { logger } from "@/lib/logger";
-import { useAuthStore } from "@/store";
+import { useAuthStore, useUIStore } from "@/store";
 import type { EditorStoreApi } from "@/store/editor-store";
 import type { Page } from "@/types";
 
@@ -30,6 +30,10 @@ export function usePageCrud(store: EditorStoreApi): UsePageCrudResult {
     (page: Page) => {
       store.getState().setPage(page);
       store.temporal.getState().clear();
+      // Switching/loading a page must start on the main/home page. The previous
+      // page's previewSlug points at a sub-page that usually doesn't exist here,
+      // which would render "Section not found" in the live preview.
+      useUIStore.getState().setPreviewSlug(null);
     },
     [store],
   );
