@@ -7,8 +7,6 @@
 import { useMemo, useCallback } from "react";
 import { toCSS } from "@/lib/colors";
 import { buildThemeVars } from "@/lib/public/theme-vars";
-import { normalizeUrl, internalPathSlug } from "@/lib/public/url-utils";
-import { goToSection } from "@/lib/public/section-navigation";
 import { resolveInheritedCta } from "@/lib/public/cta-link";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { useStyleSettings } from "@/hooks/public/use-style-settings";
@@ -16,6 +14,7 @@ import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import { usePublicLanguage } from "@/hooks/public/use-public-language";
 import { useSchemaOrg } from "@/hooks/public/use-schema-org";
 import { useHashScroll } from "@/hooks/public/use-hash-scroll";
+import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
 import { renderSectionContent } from "./section-render-content";
 import { SectionBlock } from "./SectionBlock";
 import { CardGridRow } from "./CardGridRow";
@@ -32,7 +31,6 @@ import { HeroSection } from "./hero/HeroSection";
 import { PreviewNavProvider } from "./PreviewNavContext";
 import { PublicLanguageProvider } from "./PublicLanguageContext";
 import { SiteBaseUrlProvider } from "./SiteBaseUrlContext";
-import { usePreviewDocument } from "./PreviewDocumentContext";
 import { normalizeButtonStyle } from "@/schemas/button";
 import type { Page, Section } from "@/types";
 
@@ -77,7 +75,6 @@ export function PublicLanding({
     [rawPage, getTranslatedPage],
   );
 
-  const previewDoc = usePreviewDocument();
   const colors = useEffectiveColors(page ?? {});
 
   // Single source of truth for where/whether the language picker renders (navbar/hero/footer/
@@ -119,6 +116,16 @@ export function PublicLanding({
     buttonText: colors.buttonText,
     buttonGradientStart: page?.button_gradient_start,
     buttonGradientEnd: page?.button_gradient_end,
+  });
+
+  // Bottom / floating CTA click actions — shared with the sub-page renderers via
+  // useCTAHandlers (scroll in-preview, internal sub-page nav in preview,
+  // whatsapp/url in production). The hook resolves CTA inheritance itself; the
+  // bottomCta/floatingCta consts below stay for the button DISPLAY props.
+  const { handleBottomCTA, handleFloatingCTA } = useCTAHandlers({
+    page: page ?? ({} as Page),
+    isPreview,
+    onPreviewNavigate,
   });
 
   const sections = useMemo(
@@ -290,38 +297,6 @@ export function PublicLanding({
     page.floating_cta_type, page.floating_cta_target, page.main_cta_type, page.main_cta_target,
   );
 
-  // Shared CTA action for the hero / bottom / floating buttons.
-  // - scroll-to-section: scrolls (works in preview too via the iframe document)
-  // - in the editor preview: internal sub-page targets switch the preview pane;
-  //   external destinations (external url / whatsapp) are intentionally not opened
-  // - production: opens whatsapp / url in a new tab
-  const runCta = (type: string | undefined, target: string | undefined) => {
-    if (!target) return;
-    if (type === "scroll-to-section") {
-      goToSection(target, { sections, doc: previewDoc, isPreview, onPreviewNavigate });
-      return;
-    }
-    if (isPreview) {
-      const slug = internalPathSlug(target);
-      if (onPreviewNavigate && type !== "whatsapp" && slug !== null) {
-        onPreviewNavigate(slug || null);
-      }
-      return;
-    }
-    if (type === "whatsapp") {
-      window.open(`https://wa.me/${target.replace(/[^0-9]/g, "")}`, "_blank");
-    } else {
-      window.open(normalizeUrl(target), "_blank");
-    }
-  };
-
-  const handleBottomCTA = () => {
-    runCta(bottomCta.type, bottomCta.target);
-  };
-
-  const handleFloatingCTA = () => {
-    runCta(floatingCta.type, floatingCta.target);
-  };
 
   return (
     <PreviewNavProvider value={isPreview ? (onPreviewNavigate ?? null) : null}>

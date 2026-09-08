@@ -3,6 +3,7 @@ import type { Page } from "@/types";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { goToSection } from "@/lib/public/section-navigation";
 import { resolveInheritedCta } from "@/lib/public/cta-link";
+import { internalPathSlug } from "@/lib/public/url-utils";
 
 interface UseCTAHandlersProps {
   page: Page;
@@ -28,19 +29,32 @@ export function useCTAHandlers({ page, isPreview = false, onPreviewNavigate }: U
     const ctaType = type || page.main_cta_type;
     const ctaTarget = target || page.main_cta_target;
 
-    if (ctaType === "whatsapp") {
-      if (isPreview) return;
-      window.open(`https://wa.me/${(ctaTarget ?? "").replace(/[^0-9]/g, "")}`, "_blank");
-    } else if (ctaType === "url") {
-      if (isPreview) return;
-      window.open(normalizeUrl(ctaTarget || ""), "_blank");
-    } else if (ctaType === "scroll-to-section") {
+    if (ctaType === "scroll-to-section") {
       goToSection(ctaTarget ?? "", {
         sections: page.sections ?? [],
         doc: previewDoc,
         isPreview,
         onPreviewNavigate,
       });
+      return;
+    }
+
+    // In the editor preview: an internal sub-page target switches the preview
+    // pane; external destinations (external url / whatsapp) are intentionally
+    // not opened. Mirrors PublicLanding's runCta so all three renderers share
+    // one CTA implementation.
+    if (isPreview) {
+      const slug = internalPathSlug(ctaTarget ?? "");
+      if (onPreviewNavigate && ctaType !== "whatsapp" && slug !== null) {
+        onPreviewNavigate(slug || null);
+      }
+      return;
+    }
+
+    if (ctaType === "whatsapp") {
+      window.open(`https://wa.me/${(ctaTarget ?? "").replace(/[^0-9]/g, "")}`, "_blank");
+    } else if (ctaType === "url") {
+      window.open(normalizeUrl(ctaTarget || ""), "_blank");
     }
   }, [page.main_cta_type, page.main_cta_target, page.sections, isPreview, previewDoc, onPreviewNavigate]);
 

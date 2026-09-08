@@ -18,7 +18,7 @@
         "src/components/public/"
       ],
       "node_count": 247,
-      "edge_count": 765
+      "edge_count": 759
     },
     {
       "file": "graph.part-03.json",
@@ -36,7 +36,7 @@
         "src/hooks/"
       ],
       "node_count": 79,
-      "edge_count": 125
+      "edge_count": 127
     },
     {
       "file": "graph.part-05.json",
@@ -72,9 +72,9 @@
       "function": 971
     },
     "edges_by_relationship": {
-      "calls": 1664,
-      "imports": 1786,
-      "shares_data_with": 111
+      "calls": 1662,
+      "imports": 1785,
+      "shares_data_with": 110
     },
     "review_status": {
       "stale": 15,
