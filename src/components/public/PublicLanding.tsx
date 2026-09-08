@@ -9,7 +9,6 @@ import { toCSS } from "@/lib/colors";
 import { buildThemeVars } from "@/lib/public/theme-vars";
 import { getAlignmentClasses } from "@/lib/public/alignment-classes";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
-import { toPlainText } from "@/lib/public/rich-text";
 import { getTitleSizeClasses } from "@/lib/public/title-heading";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { RichTextContent } from "@/components/shared/RichTextContent";
@@ -23,7 +22,7 @@ import { usePublicLanguage } from "@/hooks/public/use-public-language";
 import { useSchemaOrg } from "@/hooks/public/use-schema-org";
 import { useHashScroll } from "@/hooks/public/use-hash-scroll";
 import { SectionWrapper } from "./SectionWrapper";
-import { SectionRenderer } from "./sections/SectionRenderer";
+import { renderSectionContent } from "./section-render-content";
 import { CardGridRow } from "./CardGridRow";
 import { AddSectionGap } from "./AddSectionGap";
 import { getCardGridColumns, getCardSpan, isSpacerSection } from "@/lib/section-layout-matrix";
@@ -41,7 +40,7 @@ import { PublicLanguageProvider } from "./PublicLanguageContext";
 import { SiteBaseUrlProvider } from "./SiteBaseUrlContext";
 import { usePreviewDocument } from "./PreviewDocumentContext";
 import { normalizeButtonStyle } from "@/schemas/button";
-import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
+import type { Page, Section } from "@/types";
 
 
 interface PublicLandingProps {
@@ -60,30 +59,6 @@ interface PublicLandingProps {
   /** Editor-only: commit a card's new span (1 or 2 slots) from the resize handle. */
   onCardSpanChange?: (sectionId: string, span: 1 | 2) => void;
   onBlogNavigate?: (slug: string) => void;
-}
-
-function renderContent(
-  section: Section,
-  page: Page,
-  colors: EffectiveColors,
-  styleSettings: StyleSettings,
-  isPreview: boolean,
-  cardColumns?: number,
-  onBlogNavigate?: (slug: string) => void,
-) {
-  return (
-    <SectionRenderer
-      section={section}
-      effectiveColors={colors}
-      styleSettings={styleSettings}
-      page={page}
-      pageId={page.id}
-      pageTitle={toPlainText(page.title)}
-      isPreview={isPreview}
-      cardColumns={cardColumns}
-      onBlogNavigate={onBlogNavigate}
-    />
-  );
 }
 
 export function PublicLanding({
@@ -183,7 +158,7 @@ export function PublicLanding({
 
   const renderHalfContent = useCallback(
     (section: Section, cardColumns: number | undefined, resolvedPage: Page) =>
-      renderContent(section, resolvedPage, colors, styleSettings, isPreview, cardColumns, onBlogNavigate),
+      renderSectionContent(section, resolvedPage, colors, styleSettings, isPreview, cardColumns, onBlogNavigate),
     [colors, styleSettings, isPreview, onBlogNavigate],
   );
 
@@ -255,7 +230,7 @@ export function PublicLanding({
               className={`${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
               style={{ animationDelay: "0.1s" }}
             >
-              {renderContent(section, resolvedPage, colors, styleSettings, isPreview, undefined, onBlogNavigate)}
+              {renderSectionContent(section, resolvedPage, colors, styleSettings, isPreview, undefined, onBlogNavigate)}
             </div>
           </>
         )}

@@ -9,7 +9,6 @@ import { toCSS } from "@/lib/colors";
 import { buildThemeVars } from "@/lib/public/theme-vars";
 import { getAlignmentClasses } from "@/lib/public/alignment-classes";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
-import { toPlainText } from "@/lib/public/rich-text";
 import { getTitleSizeClasses } from "@/lib/public/title-heading";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { RichTextContent } from "@/components/shared/RichTextContent";
@@ -21,7 +20,7 @@ import { useDocumentHead } from "@/hooks/public/use-document-head";
 import { subPageHeadFields, isAdvancedSeoEnabled, resolveSubPageCanonical } from "@/lib/public/subpage-head";
 import { buildLanguageSwitcherSlots } from "./navigation/language-switcher-slots";
 import { SectionWrapper } from "./SectionWrapper";
-import { SectionRenderer } from "./sections/SectionRenderer";
+import { renderSectionContent } from "./section-render-content";
 import { CardGridRow } from "./CardGridRow";
 import { AddSectionGap } from "./AddSectionGap";
 import { getCardGridColumns, getCardSpan, isSpacerSection } from "@/lib/section-layout-matrix";
@@ -37,7 +36,7 @@ import { FloatingCTA } from "./FloatingCTA";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
 import { resolveInheritedCta } from "@/lib/public/cta-link";
 import { normalizeButtonStyle } from "@/schemas/button";
-import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
+import type { Page, Section } from "@/types";
 
 interface SectionPagePreviewProps {
   page: Page | null;
@@ -57,30 +56,6 @@ interface SectionPagePreviewProps {
   onAddSectionAfter?: (afterSectionId: string, overrides?: Partial<Section>) => void;
   /** Editor-only: commit a card's new span (1 or 2 slots) from the resize handle. */
   onCardSpanChange?: (sectionId: string, span: 1 | 2) => void;
-}
-
-function renderSectionContent(
-  section: Section,
-  page: Page,
-  colors: EffectiveColors,
-  styleSettings: StyleSettings,
-  isPreview: boolean,
-  cardColumns?: number,
-  onBlogNavigate?: (slug: string) => void,
-) {
-  return (
-    <SectionRenderer
-      section={section}
-      effectiveColors={colors}
-      styleSettings={styleSettings}
-      page={page}
-      pageId={page.id}
-      pageTitle={toPlainText(page.title)}
-      isPreview={isPreview}
-      cardColumns={cardColumns}
-      onBlogNavigate={onBlogNavigate}
-    />
-  );
 }
 
 export function SectionPagePreview({

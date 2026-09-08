@@ -5,6 +5,7 @@
  */
 
 import { Input } from "@/components/ui/input";
+import { InlineTitleInput } from "@/components/editor/shared/InlineTitleInput";
 import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
 import {
@@ -87,12 +88,11 @@ export function FooterLinksEditor({ page, storeApi, hideHeading = false }: Foote
           label: link.label || `Footer link ${String(index + 1)}`,
           onDelete: () => { removeLink(index); },
           name: (
-            <Input
+            <InlineTitleInput
               value={link.label}
               onChange={(e) => { updateLink(index, "label", e.target.value); }}
               placeholder="e.g., Terms & Conditions"
               aria-label={`Footer link ${String(index + 1)} label`}
-              className="h-[26px] border-0 bg-transparent px-0 text-[13px] font-semibold text-chrome-ink shadow-none focus-visible:ring-2 focus-visible:ring-chrome-ring"
             />
           ),
           control: (

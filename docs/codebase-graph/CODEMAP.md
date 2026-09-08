@@ -373,7 +373,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BlogSectionEditor.tsx — 73 LOC — BlogSectionEditor
 - ButtonEditor.tsx — 48 LOC — ButtonEditor
 - CountdownEditor.tsx — 104 LOC — CountdownEditor
-- DetailsEditor.tsx — 167 LOC — DetailsEditor
+- DetailsEditor.tsx — 166 LOC — DetailsEditor
 - DownloadsEditor.tsx — 234 LOC — DownloadsEditor
 - EnhancedGalleryEditor.tsx — 336 LOC — EnhancedGalleryEditor
 - FormEditor.tsx — 389 LOC — FormEditor
@@ -438,6 +438,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - EditorLanguageChip.tsx — 124 LOC — EditorLanguageChip
 - FieldRow.tsx — 113 LOC — FieldRowProps, FieldRow
 - ImageUpload.tsx — 169 LOC — ImageUpload
+- InlineTitleInput.tsx — 21 LOC — InlineTitleInput
 - KineticDecor.tsx — 88 LOC — KineticDecorBackground, KineticDecorRow
 - LinkTargetField.tsx — 164 LOC — LinkTargetOption, LinkTargetField
 - NavigationModeSelector.tsx — 312 LOC — NavigationModeSelectorProps, NavigationModeSelector
@@ -493,11 +494,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PageTransition.tsx — 70 LOC — PageTransition
 - PreviewDocumentContext.tsx — 28 LOC — PreviewDocumentProvider, usePreviewDocument
 - PreviewNavContext.tsx — 26 LOC — PreviewNavigate, PreviewNavProvider, usePreviewNav
-- PublicLanding.tsx — 561 LOC — PublicLanding
+- PublicLanding.tsx — 536 LOC — PublicLanding
 - PublicLanguageContext.tsx — 21 LOC — PublicLanguageProvider, usePublicLanguageCode
 - ScrollManager.tsx — 38 LOC — ScrollManager
+- section-render-content.tsx — 38 LOC — renderSectionContent
 - SectionDivider.tsx — 153 LOC — SectionDivider
-- SectionPagePreview.tsx — 553 LOC — SectionPagePreview
+- SectionPagePreview.tsx — 528 LOC — SectionPagePreview
 - SectionWrapper.tsx — 442 LOC — getBackgroundStyle, getCardFillStyle, SectionWrapper
 - SiteBaseUrlContext.tsx — 32 LOC — SiteBaseUrlProvider, useSiteBaseUrl
 - SiteNavigateContext.tsx — 32 LOC — SiteNavigate, SiteNavigateProvider, useSiteNavigate

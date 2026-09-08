@@ -1,4 +1,5 @@
 import { Input } from "@/components/ui/input";
+import { InlineTitleInput } from "@/components/editor/shared/InlineTitleInput";
 import { Textarea } from "@/components/ui/textarea";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
@@ -50,7 +51,7 @@ function StringList({
           label: item || `${itemNoun} ${String(index + 1)}`,
           onDelete: () => { onChange(items.filter((_, i) => i !== index)); },
           name: (
-            <Input
+            <InlineTitleInput
               value={item}
               onChange={(e) => {
                 const updated = [...items];
@@ -59,7 +60,6 @@ function StringList({
               }}
               placeholder={placeholder}
               aria-label={`${itemNoun} ${String(index + 1)}`}
-              className="h-[26px] border-0 bg-transparent px-0 text-[13px] font-semibold text-chrome-ink shadow-none focus-visible:ring-2 focus-visible:ring-chrome-ring"
             />
           ),
           control: null,
@@ -133,7 +133,7 @@ export default function DetailsEditor({ content, onContentChange }: DetailsEdito
             label: detail.title || `Detail ${String(index + 1)}`,
             onDelete: () => { onContentChange({ customDetails: customDetails.filter((_, i) => i !== index) }); },
             name: (
-              <Input
+              <InlineTitleInput
                 value={detail.title ?? ""}
                 onChange={(e) => {
                   const updated = [...customDetails];
@@ -142,7 +142,6 @@ export default function DetailsEditor({ content, onContentChange }: DetailsEdito
                 }}
                 placeholder="Detail title"
                 aria-label={`Detail ${String(index + 1)} title`}
-                className="h-[26px] border-0 bg-transparent px-0 text-[13px] font-semibold text-chrome-ink shadow-none focus-visible:ring-2 focus-visible:ring-chrome-ring"
               />
             ),
             control: (

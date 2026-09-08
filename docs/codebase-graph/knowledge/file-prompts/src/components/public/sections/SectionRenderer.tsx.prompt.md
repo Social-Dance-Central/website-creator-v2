@@ -109,11 +109,9 @@ Dispatch every known SECTION_TYPE to its React.lazy-loaded component wrapped in 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/PublicLanding.tsx::renderContent (calls, medium)
-- <- src/components/public/SectionPagePreview.tsx::renderSectionContent (calls, medium)
+- <- src/components/public/section-render-content.tsx::renderSectionContent (calls, medium)
 - <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
-- <- src/components/public/PublicLanding.tsx (imports, medium)
-- <- src/components/public/SectionPagePreview.tsx (imports, medium)
+- <- src/components/public/section-render-content.tsx (imports, medium)
 - <- src/pages/SectionPage.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

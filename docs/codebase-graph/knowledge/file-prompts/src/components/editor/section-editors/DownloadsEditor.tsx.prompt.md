@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/DownloadsEditor.tsx",
   "purpose": "Render the editor panel for downloads sections, managing a list of downloadable files via upload or URL and writing them into section content.",
   "confidence": "verified",
-  "reviewed_hash": "b126eb3a23d6",
+  "reviewed_hash": "3717f2797b3f",
   "symbols": {
     "DownloadsEditor": {
       "purpose": "Default-exported editor component for the downloads section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/DownloadsEditor.tsx" language="tsx" loc="234" blast_radius="medium" current_hash="b126eb3a23d6" review_status="verified">
+<file_context path="src/components/editor/section-editors/DownloadsEditor.tsx" language="tsx" loc="234" blast_radius="medium" current_hash="3717f2797b3f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,8 @@ Render the editor panel for downloads sections, managing a list of downloadable 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] formatFileSize (line 35) — Utility that formats a byte count into a human-readable string (B/KB/MB/GB). [verified]
-- [fn] DownloadsEditor (line 43, exported) — Default-exported editor component for the downloads section type. [verified]
+- [fn] formatFileSize (line 36) — Utility that formats a byte count into a human-readable string (B/KB/MB/GB). [verified]
+- [fn] DownloadsEditor (line 44, exported) — Default-exported editor component for the downloads section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -45,6 +45,7 @@ Render the editor panel for downloads sections, managing a list of downloadable 
 - -> src/components/editor/shared/ChromeItemList.tsx::ChromeItemList (calls, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
+- -> src/components/editor/shared/InlineTitleInput.tsx::InlineTitleInput (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
@@ -56,6 +57,7 @@ Render the editor panel for downloads sections, managing a list of downloadable 
 - -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
+- -> src/components/editor/shared/InlineTitleInput.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)

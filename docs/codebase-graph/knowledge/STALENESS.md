@@ -4,7 +4,7 @@
 > and **unreviewed** when no agent has verified it yet. Re-verify a file's `.prompt.md` semantics, then stamp it:
 > `npm run graph:build -- --stamp <path…>`. CI fails when counts exceed `ratchet.json`.
 
-**628** verified · **0** stale (allowed 15) · **0** unreviewed (allowed 0) · 628 files total
+**630** verified · **0** stale (allowed 15) · **0** unreviewed (allowed 0) · 630 files total
 
 ## Stale
 
@@ -29,7 +29,9 @@
 - src/components/editor/section-editors/HeroSectionEditor.tsx :: ToggleRow
 - src/components/public/CardGridRow.tsx :: getAlignmentClasses
 - src/components/public/PublicLanding.tsx :: getAlignmentClasses
+- src/components/public/PublicLanding.tsx :: renderContent
 - src/components/public/SectionPagePreview.tsx :: getAlignmentClasses
+- src/components/public/SectionPagePreview.tsx :: renderSectionContent
 - src/components/public/sections/DetailsSection.tsx :: toStringArray
 - src/components/public/sections/EnhancedGallerySection.tsx :: normalizeImages
 - src/components/public/sections/GallerySection.tsx :: normalizeImages
