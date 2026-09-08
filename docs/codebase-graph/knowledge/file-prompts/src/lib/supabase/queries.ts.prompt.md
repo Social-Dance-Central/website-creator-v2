@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/queries.ts",
   "purpose": "Implement all Supabase data-access functions for pages, blog posts, collaborators, and ownership — bridging the RPC/table layer to typed app models.",
   "confidence": "verified",
-  "reviewed_hash": "8c71caab6bea",
+  "reviewed_hash": "c071c440c245",
   "symbols": {
     "addCollaborator": {
       "purpose": "Invite a collaborator by email via the owner-only add_collaborator RPC.",
@@ -53,7 +53,7 @@
       "confidence": "verified"
     },
     "saveBlogPost": {
-      "purpose": "Upsert a blog post row by page_id+slug conflict key.",
+      "purpose": "Upsert a blog post row keyed on the primary-key id conflict target (UNIQUE(page_id,slug) still guards duplicate slugs).",
       "confidence": "verified"
     },
     "savePage": {
@@ -71,7 +71,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/queries.ts" language="ts" loc="472" blast_radius="high" current_hash="8c71caab6bea" review_status="verified">
+<file_context path="src/lib/supabase/queries.ts" language="ts" loc="477" blast_radius="high" current_hash="c071c440c245" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -90,14 +90,14 @@ Implement all Supabase data-access functions for pages, blog posts, collaborator
 - [fn] fetchPage (line 172, exported) — Fetch a page by id via the get_full_page RPC with two-pass lenient Zod recovery, returning null on failure. [verified]
 - [fn] savePage (line 233, exported) — Persist a full page via the save_full_page RPC (clean-replace semantics), returning true on success. [verified]
 - [fn] fetchBlogPosts (line 253, exported) — Fetch all blog posts for a page from the blog_posts table, filtering invalid rows via blogPostSchema. [verified]
-- [fn] saveBlogPost (line 272, exported) — Upsert a blog post row by page_id+slug conflict key. [verified]
-- [fn] deleteBlogPost (line 286, exported) — Delete a blog post row by id. [verified]
-- [fn] checkIsAdmin (line 301, exported) — Return true if the user has a role=admin row in user_roles, using maybeSingle to tolerate duplicates. [verified]
-- [fn] listCollaborators (line 351, exported) — List page_collaborators rows for a page, oldest invite first. [verified]
-- [fn] addCollaborator (line 381, exported) — Invite a collaborator by email via the owner-only add_collaborator RPC. [verified]
-- [fn] removeCollaborator (line 405, exported) — Delete a page_collaborators row by id. [verified]
-- [fn] getPageOwnerEmail (line 434, exported) — Resolve a page owner's email via the SECURITY DEFINER get_page_owner_email RPC. [verified]
-- [fn] transferPageOwnership (line 455, exported) — Transfer page ownership by email via the admin-only transfer_page_ownership RPC. [verified]
+- [fn] saveBlogPost (line 272, exported) — Upsert a blog post row keyed on the primary-key id conflict target (UNIQUE(page_id,slug) still guards duplicate slugs). [verified]
+- [fn] deleteBlogPost (line 291, exported) — Delete a blog post row by id. [verified]
+- [fn] checkIsAdmin (line 306, exported) — Return true if the user has a role=admin row in user_roles, using maybeSingle to tolerate duplicates. [verified]
+- [fn] listCollaborators (line 356, exported) — List page_collaborators rows for a page, oldest invite first. [verified]
+- [fn] addCollaborator (line 386, exported) — Invite a collaborator by email via the owner-only add_collaborator RPC. [verified]
+- [fn] removeCollaborator (line 410, exported) — Delete a page_collaborators row by id. [verified]
+- [fn] getPageOwnerEmail (line 439, exported) — Resolve a page owner's email via the SECURITY DEFINER get_page_owner_email RPC. [verified]
+- [fn] transferPageOwnership (line 460, exported) — Transfer page ownership by email via the admin-only transfer_page_ownership RPC. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
