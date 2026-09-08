@@ -60,6 +60,7 @@ import {
 import {
   Plus,
   Trash2,
+  Copy,
   FileText,
   ChevronRight,
   EyeOff,
@@ -175,6 +176,7 @@ function SortablePageRow({
   dragDepth,
   storeApi,
   onSelect,
+  onDuplicate,
 }: {
   node: Section;
   attachedCount: number;
@@ -183,6 +185,7 @@ function SortablePageRow({
   dragDepth?: number;
   storeApi: EditorStoreApi;
   onSelect: (id: string) => void;
+  onDuplicate: (id: string) => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: node.id,
@@ -227,6 +230,12 @@ function SortablePageRow({
             onClick={() => { moveTo(storeApi, node.id, "bottom"); }}
           >
             Move to bottom
+          </ObjectRowMenuItem>
+          <ObjectRowMenuItem
+            icon={Copy}
+            onClick={() => { onDuplicate(node.id); }}
+          >
+            Duplicate
           </ObjectRowMenuItem>
           <div className="my-1 h-px bg-chrome-line" />
           <ObjectRowMenuItem
@@ -846,6 +855,12 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
     }
   };
 
+  // Duplicate a page (node + its assigned sections), then open the copy's detail view.
+  const handleDuplicate = (id: string) => {
+    const newId = storeApi.getState().duplicatePageNode(id);
+    if (newId) handleSelect(newId);
+  };
+
   if (!page) return null;
 
   const selected = selectedId ? pageNodes.find((n) => n.id === selectedId) : undefined;
@@ -956,6 +971,7 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
                         attachedCount={(grouped.byNodeId.get(node.id) ?? []).length}
                         storeApi={storeApi}
                         onSelect={handleSelect}
+                        onDuplicate={handleDuplicate}
                       />
                     ))}
                   </div>
@@ -980,6 +996,7 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
                         attachedCount={(grouped.byNodeId.get(node.id) ?? []).length}
                         storeApi={storeApi}
                         onSelect={handleSelect}
+                        onDuplicate={handleDuplicate}
                       />
                     ))}
                   </div>

@@ -168,11 +168,13 @@ function SortableSectionRow({
   storeApi,
   relationship,
   onSelect,
+  onDuplicate,
 }: {
   section: Section;
   storeApi: EditorStoreApi;
   relationship?: ObjectRowRelationship;
   onSelect: (id: string) => void;
+  onDuplicate: (id: string) => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: section.id,
@@ -216,7 +218,7 @@ function SortableSectionRow({
           </ObjectRowMenuItem>
           <ObjectRowMenuItem
             icon={Copy}
-            onClick={() => { storeApi.getState().duplicateSection(section.id); }}
+            onClick={() => { onDuplicate(section.id); }}
           >
             Duplicate
           </ObjectRowMenuItem>
@@ -280,9 +282,11 @@ interface DetailViewProps {
   storeApi: EditorStoreApi;
   pageId: string;
   onBack: () => void;
+  /** Duplicate this section and navigate to the copy. */
+  onDuplicate: () => void;
 }
 
-function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps) {
+function DetailView({ section, page, storeApi, pageId, onBack, onDuplicate }: DetailViewProps) {
   const {
     isDefaultLanguage,
     currentLanguage,
@@ -431,7 +435,7 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
             className="shrink-0"
           />
           <button
-            onClick={() => { storeApi.getState().duplicateSection(section.id); }}
+            onClick={onDuplicate}
             className="rounded-chrome-sm px-2 py-1 text-[11.5px] font-semibold text-chrome-ink-2 hover:bg-chrome-surface-3"
           >
             Duplicate
@@ -1094,6 +1098,15 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
     useUIStore.getState().setActiveSectionId(null);
   }, []);
 
+  // Duplicate a section, then open the new copy's detail view.
+  const handleDuplicate = useCallback(
+    (id: string) => {
+      const newId = storeApi.getState().duplicateSection(id);
+      if (newId) handleSelect(newId);
+    },
+    [storeApi, handleSelect],
+  );
+
   // Preview → editor: clicking a section in the preview opens its detail here.
   useEffect(() => {
     if (!activeSectionId || activeSectionId === lastActiveRef.current) return;
@@ -1215,6 +1228,7 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
         storeApi={storeApi}
         pageId={pageId}
         onBack={handleBack}
+        onDuplicate={() => { handleDuplicate(selected.id); }}
       />
     );
   }
@@ -1344,6 +1358,7 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
                                   : undefined
                             }
                             onSelect={handleSelect}
+                            onDuplicate={handleDuplicate}
                           />
                         ))
                       )}
