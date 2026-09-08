@@ -45,6 +45,12 @@ export interface ObjectRowProps {
   icon: LucideIcon;
   /** Optional thumbnail image URL — replaces the icon tile when present. */
   thumbnail?: string;
+  /**
+   * Optional tile bg+ink classes (e.g. the section-category "six-tone code" from
+   * `getSectionTileClass`). Replaces the default neutral chrome-accent tile. Leave unset
+   * for neutral (pages/page-kind icons keep the accent tile — categories are for sections).
+   */
+  tileClassName?: string;
   title: string;
   meta?: string;
   /** Indent depth (nested rows). Renders a CornerDownRight + 18px/level margin. */
@@ -76,6 +82,7 @@ export const ObjectRow = forwardRef<HTMLDivElement, ObjectRowProps>(function Obj
   {
     icon: Icon,
     thumbnail,
+    tileClassName,
     title,
     meta,
     depth = 0,
@@ -164,7 +171,12 @@ export const ObjectRow = forwardRef<HTMLDivElement, ObjectRowProps>(function Obj
           className="size-[26px] shrink-0 rounded-[7px] object-cover"
         />
       ) : (
-        <span className="flex size-[26px] shrink-0 items-center justify-center rounded-[7px] bg-chrome-accent-bg text-chrome-accent">
+        <span
+          className={cn(
+            "flex size-[26px] shrink-0 items-center justify-center rounded-[7px]",
+            tileClassName ?? "bg-chrome-accent-bg text-chrome-accent",
+          )}
+        >
           <Icon className="size-3.5" />
         </span>
       )}
