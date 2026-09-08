@@ -14,8 +14,10 @@ const pickerValues = Object.values(SECTION_TYPES_BY_CATEGORY)
 
 describe("section-types deprecation", () => {
   it("no longer includes the retired legacy gallery type", () => {
-    expect(SECTION_TYPES.find((s) => s.value === "gallery")).toBeUndefined();
-    expect(pickerValues).not.toContain("gallery");
+    // "gallery" was removed from SectionTypeValue in #346, so compare as a plain
+    // string to assert it is truly gone from the runtime list.
+    expect(SECTION_TYPES.find((s) => (s.value as string) === "gallery")).toBeUndefined();
+    expect(pickerValues as string[]).not.toContain("gallery");
   });
 
   it("still offers enhanced_gallery in the section pickers", () => {

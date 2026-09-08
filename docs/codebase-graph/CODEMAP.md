@@ -701,7 +701,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/constants/__tests__/
 
-- section-types.test.ts 🧪 — 32 LOC — (no exports)
+- section-types.test.ts 🧪 — 34 LOC — (no exports)
 
 ### src/contexts/
 
