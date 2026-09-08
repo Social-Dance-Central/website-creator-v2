@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/GalleryEditor.tsx",
   "purpose": "Render the editor panel for basic gallery sections, managing an ordered image list with alt text and captions via file upload or URL.",
   "confidence": "verified",
-  "reviewed_hash": "52ef7779e1b6",
+  "reviewed_hash": "1f30acd12bc5",
   "symbols": {
     "GalleryEditor": {
       "purpose": "Default-exported editor component for the gallery section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/GalleryEditor.tsx" language="tsx" loc="255" blast_radius="medium" current_hash="52ef7779e1b6" review_status="verified">
+<file_context path="src/components/editor/section-editors/GalleryEditor.tsx" language="tsx" loc="255" blast_radius="medium" current_hash="1f30acd12bc5" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -50,6 +50,7 @@ Render the editor panel for basic gallery sections, managing an ordered image li
 - -> src/components/ui/progress.tsx::Progress (calls, medium)
 - -> src/lib/logger.ts (calls, medium)
 - -> src/lib/media-upload.ts::enqueueImageVariants (calls, medium)
+- -> src/lib/media-upload.ts::uploadErrorMessage (calls, medium)
 - -> src/lib/media-upload.ts::uploadImage (calls, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)

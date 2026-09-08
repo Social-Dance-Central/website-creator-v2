@@ -6,7 +6,7 @@ import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
 import { Progress } from "@/components/ui/progress";
 import { Plus, Trash2, ChevronUp, ChevronDown, Link, Upload, Loader2 } from "lucide-react";
-import { uploadImage, enqueueImageVariants } from "@/lib/media-upload";
+import { uploadImage, enqueueImageVariants, uploadErrorMessage } from "@/lib/media-upload";
 import { logger } from "@/lib/logger";
 import { toast } from "sonner";
 
@@ -56,7 +56,7 @@ export default function GalleryEditor({ content, onContentChange, pageId }: Gall
           newImages.push({ url: result.url, altText: "", caption: "" });
           setUpload({ done: i + 1, total: arr.length });
         } catch (error) {
-          failure = error instanceof Error ? error.message : "Upload failed";
+          failure = uploadErrorMessage(error);
           logger.error("Gallery image upload failed", { error });
           break;
         }

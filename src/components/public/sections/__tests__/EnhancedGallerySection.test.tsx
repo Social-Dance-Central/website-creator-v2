@@ -182,33 +182,41 @@ describe("EnhancedGallerySection — missing-variant fallback", () => {
     expect(avif?.getAttribute("srcset")).not.toContain("/cdn-cgi/image/");
   });
 
-  it("recovers a 404'd variant once via the Cloudflare transform, without touching CF on success", () => {
-    const { getAllByRole } = render(
+  it("recovers a 404'd variant via the Cloudflare transform, removing the shadowing <source>s", () => {
+    const { container, getAllByRole } = render(
       <EnhancedGallerySection images={CDN_IMAGES} layout="grid" />,
     );
     const img = getAllByRole("img")[0] as HTMLImageElement;
+    const picture = img.closest("picture") as HTMLPictureElement;
 
     // Happy path: src points at the precomputed R2 variant (free), not Cloudflare.
     expect(img.getAttribute("src")).toContain("__w");
     expect(img.getAttribute("src")).not.toContain("/cdn-cgi/image/");
+    expect(picture.querySelectorAll("source").length).toBeGreaterThan(0);
 
     // Simulate the variant 404'ing.
     fireEvent.error(img);
 
-    // Recovery swaps once to the Cloudflare runtime transform and clears srcset.
-    expect(img.dataset.fellBack).toBe("true");
+    // Recovery swaps to the Cloudflare runtime transform, clears srcset, and
+    // removes the <source>s (they'd otherwise shadow the <img> src → alt text).
+    expect(img.dataset.variantFallback).toBe("cf");
     expect(img.getAttribute("src")).toContain("/cdn-cgi/image/");
     expect(img.getAttribute("srcset") ?? "").toBe("");
+    expect(picture.querySelectorAll("source")).toHaveLength(0);
+    expect(container).toBeTruthy();
   });
 
-  it("does not loop: a second error after fallback is a no-op", () => {
+  it("falls back to the raw original on a second error, then stops (no loop)", () => {
     const { getAllByRole } = render(
       <EnhancedGallerySection images={CDN_IMAGES} layout="grid" />,
     );
     const img = getAllByRole("img")[0] as HTMLImageElement;
-    fireEvent.error(img);
-    const afterFirst = img.getAttribute("src");
-    fireEvent.error(img);
-    expect(img.getAttribute("src")).toBe(afterFirst);
+    fireEvent.error(img); // → CF transform
+    fireEvent.error(img); // → raw original
+    expect(img.dataset.variantFallback).toBe("original");
+    expect(img.getAttribute("src")).toBe(CDN_IMAGES[0]?.url);
+    const afterOriginal = img.getAttribute("src");
+    fireEvent.error(img); // → no-op
+    expect(img.getAttribute("src")).toBe(afterOriginal);
   });
 });

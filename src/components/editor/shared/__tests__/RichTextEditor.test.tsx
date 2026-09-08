@@ -42,11 +42,26 @@ vi.mock("sonner", () => ({
 }));
 
 const mockUploadImage = vi.fn();
-vi.mock("@/lib/media-upload", () => ({
-  uploadImage: (...args: unknown[]) => mockUploadImage(...args),
-  uploadVideo: vi.fn(),
-  enqueueImageVariants: vi.fn().mockResolvedValue(undefined),
-}));
+vi.mock("@/lib/media-upload", () => {
+  class UploadError extends Error {
+    userMessage: string;
+    constructor(technicalMessage: string, userMessage: string) {
+      super(technicalMessage);
+      this.name = "UploadError";
+      this.userMessage = userMessage;
+    }
+  }
+  return {
+    uploadImage: (...args: unknown[]) => mockUploadImage(...args),
+    uploadVideo: vi.fn(),
+    enqueueImageVariants: vi.fn().mockResolvedValue(undefined),
+    UploadError,
+    uploadErrorMessage: (error: unknown, fallback = "Upload failed. Please try again.") =>
+      error instanceof UploadError ? error.userMessage : fallback,
+  };
+});
+
+import { UploadError } from "@/lib/media-upload";
 
 // ── jsdom polyfills for ProseMirror ─────────────────────────────────────────
 // These live here (not in setup.ts) so they don't risk breaking other suites.
@@ -879,8 +894,10 @@ describe("RichTextEditor component", () => {
     });
   });
 
-  it("image upload: shows error toast when uploadImage rejects", async () => {
-    mockUploadImage.mockRejectedValue(new Error("network error"));
+  it("image upload: shows the friendly userMessage toast when uploadImage rejects", async () => {
+    mockUploadImage.mockRejectedValue(
+      new UploadError("Upload failed (HTTP 403).", "We couldn't upload your image. Please try again."),
+    );
     const { toast } = await import("sonner");
     render(
       <RichTextEditor content="<p>upload</p>" onChange={vi.fn()} />,
@@ -902,9 +919,10 @@ describe("RichTextEditor component", () => {
     });
 
     await waitFor(() => {
-      // The real error message is surfaced to the user (not a generic string).
-      expect(toast.error).toHaveBeenCalledWith("network error");
+      // The friendly userMessage is surfaced — not the technical HTTP detail.
+      expect(toast.error).toHaveBeenCalledWith("We couldn't upload your image. Please try again.");
     });
+    expect(toast.error).not.toHaveBeenCalledWith(expect.stringContaining("HTTP 403"));
   });
 
   it("themeTextColor prop: component renders without error when themeTextColor is provided", async () => {

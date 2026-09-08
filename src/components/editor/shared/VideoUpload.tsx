@@ -2,7 +2,7 @@ import { useId, useRef, useState } from "react";
 import { Film, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { uploadVideo } from "@/lib/media-upload";
+import { uploadVideo, uploadErrorMessage } from "@/lib/media-upload";
 import { logger } from "@/lib/logger";
 import { FieldRow } from "./FieldRow";
 import { ChromeSegmented } from "./ChromeSegmented";
@@ -25,6 +25,7 @@ function filenameOf(url: string): string {
 
 export function VideoUpload({ value, onChange, label = "Video", pageId }: VideoUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [mode, setMode] = useState<"upload" | "url">("upload");
   const [dragOver, setDragOver] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -32,11 +33,14 @@ export function VideoUpload({ value, onChange, label = "Video", pageId }: VideoU
 
   const uploadFile = async (file: File) => {
     setIsUploading(true);
+    setUploadError(null);
     try {
       const path = pageId ? `pages/${pageId}` : "uploads";
       const result = await uploadVideo(file, path);
       onChange(result.url);
     } catch (error) {
+      // Surface a friendly reason (size/type/rate-limit) rather than failing silently.
+      setUploadError(uploadErrorMessage(error, "We couldn't upload your video. Please try again."));
       logger.error("Video upload failed", { error });
     } finally {
       setIsUploading(false);
@@ -146,6 +150,11 @@ export function VideoUpload({ value, onChange, label = "Video", pageId }: VideoU
             tabIndex={-1}
             onChange={handleFileInputChange}
           />
+          {uploadError && (
+            <p role="alert" className="text-[11px] text-chrome-danger">
+              {uploadError}
+            </p>
+          )}
         </>
       )}
     </FieldRow>

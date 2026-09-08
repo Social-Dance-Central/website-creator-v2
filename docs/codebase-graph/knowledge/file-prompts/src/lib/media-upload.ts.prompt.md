@@ -6,7 +6,7 @@
   "path": "src/lib/media-upload.ts",
   "purpose": "Upload images, videos, and generic files directly to Cloudflare R2 via server-issued presigned URLs, enforcing MIME type and size limits. No Supabase Storage fallback.",
   "confidence": "verified",
-  "reviewed_hash": "6ba6047f9d65",
+  "reviewed_hash": "2ef273c720cf",
   "symbols": {
     "enqueueTranscode": {
       "purpose": "Fire-and-forget POST to transcode a just-uploaded video to H.264+faststart for cross-browser playback.",
@@ -47,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/media-upload.ts" language="ts" loc="230" blast_radius="high" current_hash="6ba6047f9d65" review_status="verified">
+<file_context path="src/lib/media-upload.ts" language="ts" loc="301" blast_radius="high" current_hash="2ef273c720cf" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -59,15 +59,17 @@ Upload images, videos, and generic files directly to Cloudflare R2 via server-is
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] sanitizeFilename (line 38) — Strip non-safe chars from a filename, collapse repeated underscores, and truncate to 255 chars. [verified]
-- [fn] uploadToR2 (line 64) — Upload a file browser-to-R2 via a server-issued presigned URL; throws a user-facing message on any failure (no Supabase fallback). Maps 429 to a friendly rate-limit message. [verified]
-- [fn] enqueueTranscode (line 124) — Fire-and-forget POST to transcode a just-uploaded video to H.264+faststart for cross-browser playback. [verified]
-- [fn] enqueueImageVariants (line 152, exported) — Ask the server to generate resized WebP variants for just-uploaded images so the public renderer can serve a precomputed `srcset` instead of Cloudflare runtime transforms. [docstring]
-- [fn] uploadImage (line 174, exported) — Validate MIME type and size, then upload an image to R2. [verified]
-- [fn] uploadVideo (line 189, exported) — Validate MIME type and size, upload a video to R2, and enqueue an H.264 transcode. [verified]
-- [fn] uploadFile (line 208, exported) — Validate MIME type and size, then upload a generic file (PDF, zip, audio, Office, etc.) to R2. [verified]
-- [fn] isAllowedFileType (line 223, exported) — Return true if a MIME type is in the generic allowed-file set. [verified]
-- [fn] isAllowedImageType (line 227, exported) — Return true if a MIME type is in the allowed-image set. [verified]
+- [class] UploadError (line 12, exported) — Error thrown by the upload pipeline. [docstring]
+- [fn] uploadErrorMessage (line 28, exported) — The message to show a user for a failed upload: the friendly `userMessage` from an {@link UploadError}, or a generic fallback for anything unexpected (never the raw technical message — that stays in the logs). [docstring]
+- [fn] sanitizeFilename (line 68) — Strip non-safe chars from a filename, collapse repeated underscores, and truncate to 255 chars. [verified]
+- [fn] uploadToR2 (line 94) — Upload a file browser-to-R2 via a server-issued presigned URL; throws a user-facing message on any failure (no Supabase fallback). Maps 429 to a friendly rate-limit message. [verified]
+- [fn] enqueueTranscode (line 177) — Fire-and-forget POST to transcode a just-uploaded video to H.264+faststart for cross-browser playback. [verified]
+- [fn] enqueueImageVariants (line 205, exported) — Ask the server to generate resized WebP variants for just-uploaded images so the public renderer can serve a precomputed `srcset` instead of Cloudflare runtime transforms. [docstring]
+- [fn] uploadImage (line 227, exported) — Validate MIME type and size, then upload an image to R2. [verified]
+- [fn] uploadVideo (line 248, exported) — Validate MIME type and size, upload a video to R2, and enqueue an H.264 transcode. [verified]
+- [fn] uploadFile (line 273, exported) — Validate MIME type and size, then upload a generic file (PDF, zip, audio, Office, etc.) to R2. [verified]
+- [fn] isAllowedFileType (line 294, exported) — Return true if a MIME type is in the generic allowed-file set. [verified]
+- [fn] isAllowedImageType (line 298, exported) — Return true if a MIME type is in the allowed-image set. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -127,7 +129,11 @@ Upload images, videos, and generic files directly to Cloudflare R2 via server-is
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/section-editors/__tests__/DownloadsEditor.test.tsx
 - src/components/editor/section-editors/__tests__/GalleryEditor.test.tsx
+- src/components/editor/shared/__tests__/ImageUpload.test.tsx
+- src/components/editor/shared/__tests__/RichTextEditor.test.tsx
+- src/components/editor/shared/__tests__/VideoUpload.test.tsx
 - src/lib/__tests__/media-upload.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

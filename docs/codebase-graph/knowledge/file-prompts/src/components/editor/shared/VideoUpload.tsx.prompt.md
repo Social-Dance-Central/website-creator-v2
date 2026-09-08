@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/VideoUpload.tsx",
   "purpose": "Render a tabbed video picker that accepts file upload or direct URL input and delegates upload to the media-upload library.",
   "confidence": "verified",
-  "reviewed_hash": "f69cb6c93a5c",
+  "reviewed_hash": "0f2dd197df63",
   "symbols": {
     "VideoUpload": {
       "purpose": "Controlled editor component for picking or uploading a video; calls onChange with the final CDN URL.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/VideoUpload.tsx" language="tsx" loc="154" blast_radius="medium" current_hash="f69cb6c93a5c" review_status="verified">
+<file_context path="src/components/editor/shared/VideoUpload.tsx" language="tsx" loc="163" blast_radius="medium" current_hash="0f2dd197df63" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -43,6 +43,7 @@ Two UI states: (1) a value is set — shows a native <video> preview with a dest
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/lib/logger.ts (calls, medium)
+- -> src/lib/media-upload.ts::uploadErrorMessage (calls, medium)
 - -> src/lib/media-upload.ts::uploadVideo (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)

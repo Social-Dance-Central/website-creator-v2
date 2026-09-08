@@ -2,7 +2,7 @@ import { useId, useRef, useState } from "react";
 import { Image as ImageIcon, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { uploadImage, enqueueImageVariants } from "@/lib/media-upload";
+import { uploadImage, enqueueImageVariants, uploadErrorMessage } from "@/lib/media-upload";
 import { logger } from "@/lib/logger";
 import { FieldRow } from "./FieldRow";
 import { ChromeSegmented } from "./ChromeSegmented";
@@ -25,6 +25,7 @@ function filenameOf(url: string): string {
 
 export function ImageUpload({ value, onChange, label = "Image", pageId }: ImageUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [mode, setMode] = useState<"upload" | "url">("upload");
   const [dragOver, setDragOver] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -32,6 +33,7 @@ export function ImageUpload({ value, onChange, label = "Image", pageId }: ImageU
 
   const uploadFile = async (file: File) => {
     setIsUploading(true);
+    setUploadError(null);
     try {
       const path = pageId ? `pages/${pageId}` : "uploads";
       const result = await uploadImage(file, path);
@@ -39,6 +41,8 @@ export function ImageUpload({ value, onChange, label = "Image", pageId }: ImageU
       // Fire-and-forget: precompute resized variants for the new upload.
       void enqueueImageVariants([result.url]);
     } catch (error) {
+      // Surface a friendly reason (size/type/rate-limit) rather than failing silently.
+      setUploadError(uploadErrorMessage(error, "We couldn't upload your image. Please try again."));
       logger.error("Image upload failed", { error });
     } finally {
       setIsUploading(false);
@@ -152,6 +156,11 @@ export function ImageUpload({ value, onChange, label = "Image", pageId }: ImageU
             tabIndex={-1}
             onChange={handleFileInputChange}
           />
+          {uploadError && (
+            <p role="alert" className="text-[11px] text-chrome-danger">
+              {uploadError}
+            </p>
+          )}
         </>
       )}
     </FieldRow>

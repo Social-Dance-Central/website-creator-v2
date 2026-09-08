@@ -67,6 +67,15 @@ describe("logger.error", () => {
     logger.error("db error", { error: "unique violation" });
     expect(console.error).toHaveBeenCalledWith('[ERROR] db error {"error":"unique violation"}');
   });
+
+  it("serialises Error values with their message instead of an empty object", () => {
+    logger.error("Image upload failed", { error: new Error("Upload failed (HTTP 403).") });
+    const call = (console.error as ReturnType<typeof vi.spyOn>).mock.calls[0][0] as string;
+    // Regression: JSON.stringify(new Error()) is "{}" (message/stack are
+    // non-enumerable) — the replacer must surface the real message.
+    expect(call).toContain('"message":"Upload failed (HTTP 403)."');
+    expect(call).not.toBe("[ERROR] Image upload failed {\"error\":{}}");
+  });
 });
 
 describe("logger.debug", () => {

@@ -8,7 +8,7 @@ import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
 import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
 import { Plus, Loader2, FileText } from "lucide-react";
-import { uploadFile } from "@/lib/media-upload";
+import { uploadFile, uploadErrorMessage } from "@/lib/media-upload";
 import { logger } from "@/lib/logger";
 
 // Explicit image MIME types (not `image/*`) so the picker filter matches the
@@ -42,6 +42,7 @@ function formatFileSize(bytes: number): string {
 
 export default function DownloadsEditor({ sectionId, content, onContentChange }: DownloadsEditorProps) {
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [addMode, setAddMode] = useState<"upload" | "url">("upload");
   const [urlInput, setUrlInput] = useState("");
   const [urlName, setUrlName] = useState("");
@@ -54,6 +55,7 @@ export default function DownloadsEditor({ sectionId, content, onContentChange }:
 
   const uploadPicked = async (file: File) => {
     setIsUploading(true);
+    setUploadError(null);
     try {
       const path = `pages/${sectionId}/downloads`;
       const result = await uploadFile(file, path);
@@ -66,6 +68,8 @@ export default function DownloadsEditor({ sectionId, content, onContentChange }:
         description: "",
       }]);
     } catch (error) {
+      // Surface a friendly reason (size/type/rate-limit) rather than failing silently.
+      setUploadError(uploadErrorMessage(error, "We couldn't upload your file. Please try again."));
       logger.error("File upload failed", { error });
     } finally {
       setIsUploading(false);
@@ -194,6 +198,11 @@ export default function DownloadsEditor({ sectionId, content, onContentChange }:
                 e.target.value = "";
               }}
             />
+            {uploadError && (
+              <p role="alert" className="text-[11px] text-chrome-danger">
+                {uploadError}
+              </p>
+            )}
           </>
         ) : (
           <div className="space-y-2">

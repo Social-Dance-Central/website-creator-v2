@@ -11,11 +11,28 @@ import { ImageUpload } from "../ImageUpload";
 // ── Mocks ──────────────────────────────────────────────────────────────────
 
 const mockUploadImage = vi.fn();
-vi.mock("@/lib/media-upload", () => ({
-  uploadImage: (...args: unknown[]) => mockUploadImage(...args),
-  uploadVideo: vi.fn(),
-  enqueueImageVariants: vi.fn().mockResolvedValue(undefined),
-}));
+vi.mock("@/lib/media-upload", () => {
+  class UploadError extends Error {
+    userMessage: string;
+    constructor(technicalMessage: string, userMessage: string) {
+      super(technicalMessage);
+      this.name = "UploadError";
+      this.userMessage = userMessage;
+    }
+  }
+  return {
+    uploadImage: (...args: unknown[]) => mockUploadImage(...args),
+    uploadVideo: vi.fn(),
+    enqueueImageVariants: vi.fn().mockResolvedValue(undefined),
+    UploadError,
+    uploadErrorMessage: (error: unknown, fallback = "Upload failed. Please try again.") =>
+      error instanceof UploadError ? error.userMessage : fallback,
+  };
+});
+
+// The component imports UploadError from the (mocked) module, so this is the
+// same class instances are checked against via `instanceof`.
+import { UploadError } from "@/lib/media-upload";
 
 // ── Tests ──────────────────────────────────────────────────────────────────
 
@@ -128,6 +145,52 @@ describe("ImageUpload", () => {
           "https://cdn.example.com/uploaded.jpg",
         );
       });
+    });
+
+    it("surfaces the friendly userMessage (not the technical one) when upload fails", async () => {
+      mockUploadImage.mockRejectedValue(
+        new UploadError(
+          "Upload failed (HTTP 403). Please try again.",
+          "We couldn't upload your image. Please try again.",
+        ),
+      );
+      const onChange = vi.fn();
+      render(<ImageUpload onChange={onChange} pageId="page-42" />);
+
+      const fileInput = document.querySelector(
+        'input[type="file"]',
+      ) as HTMLInputElement;
+      const file = new File(["img"], "photo.jpg", { type: "image/jpeg" });
+
+      await userEvent.upload(fileInput, file);
+
+      const alert = await screen.findByRole("alert");
+      expect(alert).toHaveTextContent(
+        "We couldn't upload your image. Please try again.",
+      );
+      // The technical detail must not leak into the UI.
+      expect(alert).not.toHaveTextContent("HTTP 403");
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it("shows a generic friendly message for an unexpected (non-UploadError) failure", async () => {
+      mockUploadImage.mockRejectedValue(new TypeError("Failed to fetch"));
+      const onChange = vi.fn();
+      render(<ImageUpload onChange={onChange} pageId="page-42" />);
+
+      const fileInput = document.querySelector(
+        'input[type="file"]',
+      ) as HTMLInputElement;
+      const file = new File(["img"], "photo.jpg", { type: "image/jpeg" });
+
+      await userEvent.upload(fileInput, file);
+
+      const alert = await screen.findByRole("alert");
+      expect(alert).toHaveTextContent(
+        "We couldn't upload your image. Please try again.",
+      );
+      expect(alert).not.toHaveTextContent("Failed to fetch");
+      expect(onChange).not.toHaveBeenCalled();
     });
   });
 });

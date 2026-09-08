@@ -86,7 +86,7 @@ export default function ButtonSection({
         getButtonStyle={getButtonStyle}
         getCtaAnimationClass={getButtonAnimationClass}
         getAnimationSpeedClass={getAnimationSpeedClass}
-        className="text-lg px-6 sm:px-8 py-3 shadow-elegant max-w-full whitespace-normal text-center"
+        className="text-lg px-6 sm:px-8 py-3 shadow-elegant max-w-full whitespace-normal text-center w-full md:w-auto min-h-[54px] md:min-h-0"
         fallbackLabel="Click Here"
       />
     </div>

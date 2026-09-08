@@ -121,7 +121,13 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-import { uploadImage, uploadVideo, uploadFile } from "@/lib/media-upload";
+import {
+  uploadImage,
+  uploadVideo,
+  uploadFile,
+  UploadError,
+  uploadErrorMessage,
+} from "@/lib/media-upload";
 import {
   MAX_IMAGE_UPLOAD_SIZE,
   MAX_VIDEO_UPLOAD_SIZE,
@@ -264,6 +270,15 @@ describe("uploadVideo", () => {
     await expect(uploadVideo(file, "pages/p1")).rejects.toThrow(/File too large/);
   });
 
+  it("throws an UploadError carrying a friendly userMessage for an unsupported type", async () => {
+    const file = makeFile("clip.avi", "video/avi");
+    await expect(uploadVideo(file, "pages/p1")).rejects.toBeInstanceOf(UploadError);
+    await uploadVideo(file, "pages/p1").catch((e: unknown) => {
+      expect(e).toBeInstanceOf(UploadError);
+      expect((e as UploadError).userMessage).toMatch(/MP4 or WebM/);
+    });
+  });
+
   it("uses R2 for video when presigned URL is available", async () => {
     mockToken();
     mockUploadUrlResponse({
@@ -313,6 +328,14 @@ describe("uploadFile", () => {
   it("throws when the file exceeds MAX_FILE_UPLOAD_SIZE", async () => {
     const file = makeFile("big.pdf", "application/pdf", MAX_FILE_UPLOAD_SIZE + 1);
     await expect(uploadFile(file, "pages/p1")).rejects.toThrow(/File too large/);
+  });
+
+  it("throws an UploadError with a friendly userMessage for an unsupported type", async () => {
+    const file = makeFile("script.js", "application/javascript");
+    await uploadFile(file, "pages/p1").catch((e: unknown) => {
+      expect(e).toBeInstanceOf(UploadError);
+      expect((e as UploadError).userMessage).toMatch(/isn't supported/);
+    });
   });
 
   it("uses R2 for generic files when presigned URL is available", async () => {
@@ -366,5 +389,26 @@ describe("uploadFile", () => {
     const body = JSON.parse(init.body as string) as { path: string; contentType: string };
     expect(body.path).toBe("pages/p1/files");
     expect(body.contentType).toBe("application/zip");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// uploadErrorMessage
+// ---------------------------------------------------------------------------
+
+describe("uploadErrorMessage", () => {
+  it("returns the friendly userMessage for an UploadError", () => {
+    const err = new UploadError("Upload failed (HTTP 403).", "Please try again in a moment.");
+    expect(uploadErrorMessage(err)).toBe("Please try again in a moment.");
+  });
+
+  it("returns the generic fallback (not the raw message) for a non-UploadError", () => {
+    expect(uploadErrorMessage(new TypeError("Failed to fetch"))).toBe(
+      "Upload failed. Please try again.",
+    );
+  });
+
+  it("honors a custom fallback for unexpected errors", () => {
+    expect(uploadErrorMessage("boom", "Could not upload.")).toBe("Could not upload.");
   });
 });

@@ -124,7 +124,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - github-auth.ts — 248 LOC — generateGitHubAppJWT, getInstallationAccessToken, getInstallationOwner
 - image-variants.ts — 201 LOC — VARIANT_WIDTHS, NEAR_LOSSLESS_WIDTHS, VariantProfile, VariantFormat, VARIANT_VERSION, RASTER_EXT, VARIANT_SUFFIX, isRasterKey, isVariantKey, isRasterUrl, +5 more
 - page-adapter.ts — 477 LOC — DbSection, RpcPageRow, RpcSettingsRow, RpcSectionEntry, RpcTranslationRow, RpcBlogPost, RpcFullPage, dbSectionToApp, rpcResponseToAppPage
-- r2-media.ts — 461 LOC — isR2MediaConfigured, r2MediaStatus, generateMediaUploadUrl, migrateUrlsToR2, mediaPublicUrlForKey, mediaKeyFromPublicUrl, getMediaObject, mediaObjectExists, putMediaObject, purgeMediaCdnCache, +2 more
+- r2-media.ts — 466 LOC — isR2MediaConfigured, r2MediaStatus, generateMediaUploadUrl, migrateUrlsToR2, mediaPublicUrlForKey, mediaKeyFromPublicUrl, getMediaObject, mediaObjectExists, putMediaObject, purgeMediaCdnCache, +2 more
 - types.ts — 61 LOC — InMemoryFile, DiskFile, OutputFile, isDiskFile, MediaMapping, GenerateWebappInput, GenerateWebappOutput
 
 ### server/shared/__tests__/
@@ -132,7 +132,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - github-auth.test.ts 🧪 — 225 LOC — (no exports)
 - image-variants.test.ts 🧪 — 244 LOC — (no exports)
 - r2-media-extended.test.ts 🧪 — 388 LOC — (no exports)
-- r2-media.test.ts 🧪 — 322 LOC — (no exports)
+- r2-media.test.ts 🧪 — 332 LOC — (no exports)
 
 ### server/test/
 
@@ -376,7 +376,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - ButtonEditor.tsx — 48 LOC — ButtonEditor
 - CountdownEditor.tsx — 104 LOC — CountdownEditor
 - DetailsEditor.tsx — 167 LOC — DetailsEditor
-- DownloadsEditor.tsx — 225 LOC — DownloadsEditor
+- DownloadsEditor.tsx — 234 LOC — DownloadsEditor
 - EnhancedGalleryEditor.tsx — 336 LOC — EnhancedGalleryEditor
 - FormEditor.tsx — 389 LOC — FormEditor
 - GalleryEditor.tsx — 255 LOC — GalleryEditor
@@ -403,7 +403,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - ButtonEditor.test.tsx 🧪 — 210 LOC — (no exports)
 - CountdownEditor.test.tsx 🧪 — 161 LOC — (no exports)
 - DetailsEditor.test.tsx 🧪 — 175 LOC — (no exports)
-- DownloadsEditor.test.tsx 🧪 — 161 LOC — (no exports)
+- DownloadsEditor.test.tsx 🧪 — 202 LOC — (no exports)
 - EnhancedGalleryEditor.test.tsx 🧪 — 431 LOC — (no exports)
 - FormEditor.coverage.test.tsx 🧪 — 249 LOC — (no exports)
 - FormEditor.test.tsx 🧪 — 336 LOC — (no exports)
@@ -439,7 +439,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - DividerSelector.tsx — 295 LOC — DividerSelector
 - EditorLanguageChip.tsx — 124 LOC — EditorLanguageChip
 - FieldRow.tsx — 113 LOC — FieldRowProps, FieldRow
-- ImageUpload.tsx — 160 LOC — ImageUpload
+- ImageUpload.tsx — 169 LOC — ImageUpload
 - KineticDecor.tsx — 88 LOC — KineticDecorBackground, KineticDecorRow
 - LinkTargetField.tsx — 164 LOC — LinkTargetOption, LinkTargetField
 - NavigationModeSelector.tsx — 312 LOC — NavigationModeSelectorProps, NavigationModeSelector
@@ -448,11 +448,11 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PanelGroup.tsx — 225 LOC — PanelGroupTone, BadgeTone, PanelGroupProps, PanelGroup, PanelEyebrow, PanelFieldLabel
 - PanelList.tsx — 201 LOC — PanelListProps, PanelList
 - PanelSection.tsx — 45 LOC — EmptyState
-- RichTextEditor.tsx — 558 LOC — RichTextEditor
+- RichTextEditor.tsx — 559 LOC — RichTextEditor
 - RoleBadge.tsx — 98 LOC — Role, RoleBadgeProps, RoleBadge
 - SectionBackgroundEditor.tsx — 244 LOC — SectionBackgroundEditor
 - ToggleChip.tsx — 38 LOC — ToggleChipProps, ToggleChip
-- VideoUpload.tsx — 154 LOC — VideoUpload
+- VideoUpload.tsx — 163 LOC — VideoUpload
 
 ### src/components/editor/shared/__tests__/
 
@@ -466,18 +466,18 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - DatePair.a11y.test.tsx 🧪 — 93 LOC — (no exports)
 - DividerSelector.test.tsx 🧪 — 193 LOC — (no exports)
 - FieldRow.a11y.test.tsx 🧪 — 171 LOC — (no exports)
-- ImageUpload.test.tsx 🧪 — 134 LOC — (no exports)
+- ImageUpload.test.tsx 🧪 — 197 LOC — (no exports)
 - NavigationModeSelector.test.tsx 🧪 — 202 LOC — (no exports)
 - ObjectRow.test.tsx 🧪 — 54 LOC — (no exports)
 - PanelGroup.test.tsx 🧪 — 96 LOC — (no exports)
 - PanelList.test.tsx 🧪 — 68 LOC — (no exports)
 - RichTextEditor.a11y.test.tsx 🧪 — 131 LOC — (no exports)
 - RichTextEditor.coverage.test.tsx 🧪 — 485 LOC — (no exports)
-- RichTextEditor.test.tsx 🧪 — 953 LOC — (no exports)
+- RichTextEditor.test.tsx 🧪 — 971 LOC — (no exports)
 - RoleBadge.test.tsx 🧪 — 47 LOC — (no exports)
 - SectionBackgroundEditor.test.tsx 🧪 — 190 LOC — (no exports)
 - ToggleChip.test.tsx 🧪 — 31 LOC — (no exports)
-- VideoUpload.test.tsx 🧪 — 128 LOC — (no exports)
+- VideoUpload.test.tsx 🧪 — 166 LOC — (no exports)
 
 ### src/components/public/
 
@@ -510,7 +510,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BottomCTA.test.tsx 🧪 — 75 LOC — (no exports)
 - CardGridRow.test.tsx 🧪 — 303 LOC — (no exports)
 - CardSpanHandle.test.tsx 🧪 — 193 LOC — (no exports)
-- CdnPicture.test.tsx 🧪 — 91 LOC — (no exports)
+- CdnPicture.test.tsx 🧪 — 100 LOC — (no exports)
 - CookieBanner.test.tsx 🧪 — 238 LOC — (no exports)
 - CookieConsent.test.tsx 🧪 — 253 LOC — (no exports)
 - FallbackVideo.test.tsx 🧪 — 161 LOC — (no exports)
@@ -621,7 +621,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - EnhancedGallerySection.branches.test.tsx 🧪 — 459 LOC — (no exports)
 - EnhancedGallerySection.extra.test.tsx 🧪 — 250 LOC — (no exports)
 - EnhancedGallerySection.progressive.test.tsx 🧪 — 79 LOC — (no exports)
-- EnhancedGallerySection.test.tsx 🧪 — 215 LOC — (no exports)
+- EnhancedGallerySection.test.tsx 🧪 — 223 LOC — (no exports)
 - FormSection.a11y.test.tsx 🧪 — 73 LOC — (no exports)
 - FormSection.behavior.test.tsx 🧪 — 273 LOC — (no exports)
 - FormSection.coverage.test.tsx 🧪 — 122 LOC — (no exports)
@@ -768,9 +768,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - errors.ts — 29 LOC — AppError, isAppError, getErrorMessage
 - full-page-transfer.ts — 204 LOC — FULL_PAGE_EXPORT_KIND, FullPageExportPayload, FullPageImportResult, exportFullPageToJson, convertFullPage
 - google-tags.ts — 135 LOC — getGa4Id, getGoogleAdsId, getGoogleAdsConversionLabel, isGoogleTagsConfigured, getGtag, applyGoogleTagsConsent, trackGoogleEvent, trackGoogleAdsConversion
-- logger.ts — 31 LOC — logger
+- logger.ts — 44 LOC — logger
 - markdown.ts — 37 LOC — parseSimpleMarkdown
-- media-upload.ts — 230 LOC — UploadResult, enqueueImageVariants, uploadImage, uploadVideo, uploadFile, isAllowedFileType, isAllowedImageType
+- media-upload.ts — 301 LOC — UploadError, uploadErrorMessage, UploadResult, enqueueImageVariants, uploadImage, uploadVideo, uploadFile, isAllowedFileType, isAllowedImageType
 - meta-pixel.ts — 115 LOC — getMetaPixelId, isMetaPixelConfigured, getMetaPixel, applyMetaPixelConsent, trackMetaPixelEvent
 - page-nodes.ts — 257 LOC — sectionOwnsPageUrl, MAIN_PAGE_ID, PageNodeKind, isPageNodeSection, pageNodeKind, getParentCandidates, getHiddenParentCandidates, newPageNodeOverrides, assignToMainPatch, assignToPageNodePatch, +5 more
 - sanitize.ts — 79 LOC — sanitizeStrict, sanitizePermissive, sanitizeEmbed
@@ -789,9 +789,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - errors.test.ts 🧪 — 53 LOC — (no exports)
 - full-page-transfer.test.ts 🧪 — 167 LOC — (no exports)
 - google-tags.test.ts 🧪 — 171 LOC — (no exports)
-- logger.test.ts 🧪 — 103 LOC — (no exports)
+- logger.test.ts 🧪 — 112 LOC — (no exports)
 - markdown.test.ts 🧪 — 37 LOC — (no exports)
-- media-upload.test.ts 🧪 — 371 LOC — (no exports)
+- media-upload.test.ts 🧪 — 415 LOC — (no exports)
 - meta-pixel.test.ts 🧪 — 122 LOC — (no exports)
 - page-nodes.test.ts 🧪 — 279 LOC — (no exports)
 - rich-text.test.ts 🧪 — 49 LOC — (no exports)
@@ -832,7 +832,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - decode-entities.ts — 21 LOC — decodeEntities
 - head-serialize.ts — 124 LOC — serializeHead
 - icon-utils.ts — 258 LOC — getIconComponent
-- image-cdn.ts — 252 LOC — cdnImage, cdnImageSrcSet, PictureSources, cdnPictureSources, cdnFallbackUrl, cdnHeroUrl, handleImgVariantError
+- image-cdn.ts — 281 LOC — cdnImage, cdnImageSrcSet, PictureSources, cdnPictureSources, cdnFallbackUrl, cdnHeroUrl, handleImgVariantError
 - LanguageFlag.tsx — 29 LOC — LanguageFlag
 - languages.ts — 70 LOC — Language, SUPPORTED_LANGUAGES, getLanguageByCode
 - normalize-site-base-url.ts — 49 LOC — normalizeSiteBaseUrl
@@ -858,7 +858,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - decode-entities.test.ts 🧪 — 32 LOC — (no exports)
 - head-serialize.test.ts 🧪 — 159 LOC — (no exports)
 - icon-utils.test.ts 🧪 — 70 LOC — (no exports)
-- image-cdn.test.ts 🧪 — 247 LOC — (no exports)
+- image-cdn.test.ts 🧪 — 306 LOC — (no exports)
 - LanguageFlag.test.tsx 🧪 — 66 LOC — (no exports)
 - languages.test.ts 🧪 — 68 LOC — (no exports)
 - normalize-site-base-url.test.ts 🧪 — 46 LOC — (no exports)

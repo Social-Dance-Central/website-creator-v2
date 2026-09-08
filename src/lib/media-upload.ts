@@ -2,6 +2,36 @@ import { getSupabaseClient } from "@/lib/supabase/client";
 import { logger } from "@/lib/logger";
 import { MAX_FILE_UPLOAD_SIZE, MAX_IMAGE_UPLOAD_SIZE, MAX_VIDEO_UPLOAD_SIZE } from "@/constants/limits";
 
+/**
+ * Error thrown by the upload pipeline. Carries two messages on purpose:
+ * - `message` (Error): the *technical* detail (HTTP status, network cause)
+ *   kept for console logs / diagnosis.
+ * - `userMessage`: a short, friendly line safe to show in the editor UI.
+ * Callers should render `userMessage` and log the error for the rest.
+ */
+export class UploadError extends Error {
+  readonly userMessage: string;
+  constructor(technicalMessage: string, userMessage: string) {
+    super(technicalMessage);
+    this.name = "UploadError";
+    this.userMessage = userMessage;
+  }
+}
+
+/**
+ * The message to show a user for a failed upload: the friendly `userMessage`
+ * from an {@link UploadError}, or a generic fallback for anything unexpected
+ * (never the raw technical message — that stays in the logs). Every
+ * `uploadImage`/`uploadVideo`/`uploadFile` failure is an `UploadError`, so the
+ * fallback only applies to truly unforeseen errors.
+ */
+export function uploadErrorMessage(
+  error: unknown,
+  fallback = "Upload failed. Please try again.",
+): string {
+  return error instanceof UploadError ? error.userMessage : fallback;
+}
+
 const ALLOWED_IMAGE_TYPES = new Set([
   "image/jpeg",
   "image/png",
@@ -65,7 +95,12 @@ async function uploadToR2(file: File, path: string): Promise<UploadResult> {
   const supabase = getSupabaseClient();
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
-  if (!token) throw new Error("You must be signed in to upload files.");
+  if (!token) {
+    throw new UploadError(
+      "You must be signed in to upload files.",
+      "Your session expired. Please sign in again and retry.",
+    );
+  }
 
   const safeName = sanitizeFilename(file.name);
 
@@ -83,29 +118,47 @@ async function uploadToR2(file: File, path: string): Promise<UploadResult> {
   });
 
   if (res.status === 429) {
-    throw new Error(
+    throw new UploadError(
       "Too many uploads right now — please wait a minute and try again.",
+      "Too many uploads right now. Please wait a minute and try again.",
     );
   }
   if (!res.ok) {
-    throw new Error(
+    throw new UploadError(
       `Could not start upload (HTTP ${String(res.status)}). Please try again.`,
+      "We couldn't start the upload. Please try again.",
     );
   }
 
   const result = (await res.json()) as UploadUrlResponse;
   if (!result.configured || !result.uploadUrl || !result.publicUrl) {
-    throw new Error("Media storage is not configured. Please contact support.");
+    throw new UploadError(
+      "Media storage is not configured. Please contact support.",
+      "Image uploads aren't available right now. Please contact support.",
+    );
   }
 
-  const put = await fetch(result.uploadUrl, {
-    method: "PUT",
-    headers: { "Content-Type": file.type },
-    body: file,
-  });
+  // A network/CORS failure rejects `fetch` before we can read `.ok`; wrap it so
+  // the console keeps the technical cause (e.g. "Failed to fetch" → likely R2
+  // bucket CORS) while the user sees a friendly line.
+  let put: Response;
+  try {
+    put = await fetch(result.uploadUrl, {
+      method: "PUT",
+      headers: { "Content-Type": file.type },
+      body: file,
+    });
+  } catch (cause) {
+    const detail = cause instanceof Error ? cause.message : String(cause);
+    throw new UploadError(
+      `Upload PUT to storage failed: ${detail}`,
+      "We couldn't reach image storage. Check your connection and try again.",
+    );
+  }
   if (!put.ok) {
-    throw new Error(
+    throw new UploadError(
       `Upload failed (HTTP ${String(put.status)}). Please try again.`,
+      "We couldn't upload your image. Please try again.",
     );
   }
 
@@ -176,11 +229,17 @@ export async function uploadImage(
   path: string,
 ): Promise<UploadResult> {
   if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
-    throw new Error(`Unsupported image type: ${file.type}`);
+    throw new UploadError(
+      `Unsupported image type: ${file.type}`,
+      "That file type isn't supported. Use a JPEG, PNG, WebP, GIF, or SVG image.",
+    );
   }
 
   if (file.size > MAX_IMAGE_UPLOAD_SIZE) {
-    throw new Error(`File too large: ${String(Math.round(file.size / 1024 / 1024))}MB (max ${String(MAX_IMAGE_UPLOAD_SIZE / 1024 / 1024)}MB)`);
+    throw new UploadError(
+      `File too large: ${String(Math.round(file.size / 1024 / 1024))}MB (max ${String(MAX_IMAGE_UPLOAD_SIZE / 1024 / 1024)}MB)`,
+      `That image is too large (max ${String(MAX_IMAGE_UPLOAD_SIZE / 1024 / 1024)}MB). Please choose a smaller file.`,
+    );
   }
 
   return uploadToR2(file, path);
@@ -191,11 +250,17 @@ export async function uploadVideo(
   path: string,
 ): Promise<UploadResult> {
   if (!ALLOWED_VIDEO_TYPES.has(file.type)) {
-    throw new Error(`Unsupported video type: ${file.type}`);
+    throw new UploadError(
+      `Unsupported video type: ${file.type}`,
+      "That video format isn't supported. Use an MP4 or WebM file.",
+    );
   }
 
   if (file.size > MAX_VIDEO_UPLOAD_SIZE) {
-    throw new Error(`File too large: ${String(Math.round(file.size / 1024 / 1024))}MB (max ${String(MAX_VIDEO_UPLOAD_SIZE / 1024 / 1024)}MB)`);
+    throw new UploadError(
+      `File too large: ${String(Math.round(file.size / 1024 / 1024))}MB (max ${String(MAX_VIDEO_UPLOAD_SIZE / 1024 / 1024)}MB)`,
+      `That video is too large (max ${String(MAX_VIDEO_UPLOAD_SIZE / 1024 / 1024)}MB). Please choose a smaller file.`,
+    );
   }
 
   const result = await uploadToR2(file, path);
@@ -210,11 +275,17 @@ export async function uploadFile(
   path: string,
 ): Promise<UploadResult> {
   if (!ALLOWED_FILE_TYPES.has(file.type)) {
-    throw new Error(`Unsupported file type: ${file.type}`);
+    throw new UploadError(
+      `Unsupported file type: ${file.type}`,
+      "That file type isn't supported.",
+    );
   }
 
   if (file.size > MAX_FILE_UPLOAD_SIZE) {
-    throw new Error(`File too large: ${String(Math.round(file.size / 1024 / 1024))}MB (max ${String(MAX_FILE_UPLOAD_SIZE / 1024 / 1024)}MB)`);
+    throw new UploadError(
+      `File too large: ${String(Math.round(file.size / 1024 / 1024))}MB (max ${String(MAX_FILE_UPLOAD_SIZE / 1024 / 1024)}MB)`,
+      `That file is too large (max ${String(MAX_FILE_UPLOAD_SIZE / 1024 / 1024)}MB). Please choose a smaller file.`,
+    );
   }
 
   return uploadToR2(file, path);

@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/__tests__/RichTextEditor.test.tsx",
   "purpose": "Tests RichTextEditor via headless tiptap instances (FontSize, InlineImage renderHTML/sizeToMaxWidth, Link, marks, alignment, color, lists, undo/redo) and component-render tests (toolbar, image upload flow, link popover, themeTextColor).",
   "confidence": "verified",
-  "reviewed_hash": "eb5157610ffe",
+  "reviewed_hash": "57c073378e95",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/__tests__/RichTextEditor.test.tsx" language="tsx" loc="953" blast_radius="low" current_hash="eb5157610ffe" review_status="verified" template="light">
+<file_context path="src/components/editor/shared/__tests__/RichTextEditor.test.tsx" language="tsx" loc="971" blast_radius="low" current_hash="57c073378e95" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -25,6 +25,7 @@ Tests RichTextEditor via headless tiptap instances (FontSize, InlineImage render
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/editor/shared/RichTextEditor.tsx
+- src/lib/media-upload.ts
 <!-- AUTO:END covers -->
 </covers>
 
