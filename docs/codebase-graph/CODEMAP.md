@@ -313,7 +313,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageEditor.tsx — 203 LOC — LanguageEditor
 - LanguageSwitcherAppearance.tsx — 171 LOC — LanguageSwitcherAppearance
 - MediaMigrationSection.tsx — 279 LOC — MediaMigrationSection
-- PagesPanel.tsx — 1015 LOC — PagesPanel
+- PagesPanel.tsx — 1031 LOC — PagesPanel
 - SectionsPanel.tsx — 1390 LOC — SectionsPanel
 - sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
 - sectionVisual.ts — 39 LOC — getSectionCategory, TileStyle, getCategoryTileStyle
