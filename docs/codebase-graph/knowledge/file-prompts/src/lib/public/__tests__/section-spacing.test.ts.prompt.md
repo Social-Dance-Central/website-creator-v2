@@ -6,7 +6,7 @@
   "path": "src/lib/public/__tests__/section-spacing.test.ts",
   "purpose": "Tests bottomPadClass/topPadClass spacing-to-next mappings: default reproduces the historical py-8 sm:py-12 md:py-16 (standard) / py-8 md:py-12 (grid), minimal collapses to pb-0/pt-0, and large opens the big gap.",
   "confidence": "verified",
-  "reviewed_hash": "3af3f5b0f897",
+  "reviewed_hash": "a71aacf30aef",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/__tests__/section-spacing.test.ts" language="ts" loc="37" blast_radius="low" current_hash="3af3f5b0f897" review_status="verified" template="light">
+<file_context path="src/lib/public/__tests__/section-spacing.test.ts" language="ts" loc="52" blast_radius="low" current_hash="a71aacf30aef" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

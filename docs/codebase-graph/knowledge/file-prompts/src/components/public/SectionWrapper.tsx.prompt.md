@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionWrapper.tsx",
   "purpose": "Render each page section's background, card chrome, entrance animation, divider, and preview edit button based on layout type and per-section effect/background config.",
   "confidence": "verified",
-  "reviewed_hash": "e1131b09bd18",
+  "reviewed_hash": "71f99d8c38bb",
   "symbols": {
     "getBackgroundStyle": {
       "purpose": "verified",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionWrapper.tsx" language="tsx" loc="442" blast_radius="medium" current_hash="e1131b09bd18" review_status="verified">
+<file_context path="src/components/public/SectionWrapper.tsx" language="tsx" loc="450" blast_radius="medium" current_hash="71f99d8c38bb" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,10 +39,10 @@ Render each page section's background, card chrome, entrance animation, divider,
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getBackgroundStyle (line 88, exported) — verified [verified]
-- [fn] getCardFillStyle (line 134, exported) — Resolve the card box's background CSS from its own card-background config, independent of the section/line background. [docstring]
-- [fn] resolveEffectShadow (line 170) — verified [verified]
-- [fn] SectionWrapper (line 186, exported) — verified [verified]
+- [fn] getBackgroundStyle (line 95, exported) — verified [verified]
+- [fn] getCardFillStyle (line 141, exported) — Resolve the card box's background CSS from its own card-background config, independent of the section/line background. [docstring]
+- [fn] resolveEffectShadow (line 177) — verified [verified]
+- [fn] SectionWrapper (line 193, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -56,6 +56,7 @@ Render each page section's background, card chrome, entrance animation, divider,
 - -> src/lib/public/responsive-image-css.ts::blackOverlayGradient (calls, medium)
 - -> src/lib/public/responsive-image-css.ts::responsiveBgMediaCss (calls, medium)
 - -> src/lib/public/section-spacing.ts::bottomPadClass (calls, medium)
+- -> src/lib/public/section-spacing.ts::fullWidthInsetClass (calls, medium)
 - -> src/lib/public/section-spacing.ts::topPadClass (calls, medium)
 - -> src/lib/section-layout-matrix.ts::isCardGridLayout (calls, medium)
 - -> src/components/public/FallbackVideo.tsx (imports, medium)
