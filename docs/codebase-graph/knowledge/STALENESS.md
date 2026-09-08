@@ -4,11 +4,25 @@
 > and **unreviewed** when no agent has verified it yet. Re-verify a file's `.prompt.md` semantics, then stamp it:
 > `npm run graph:build -- --stamp <path…>`. CI fails when counts exceed `ratchet.json`.
 
-**637** verified · **0** stale (allowed 15) · **0** unreviewed (allowed 0) · 637 files total
+**618** verified · **15** stale (allowed 15) · **0** unreviewed (allowed 0) · 633 files total
 
 ## Stale
 
-(none)
+- src/components/editor/section-editors/__tests__/SectionEditorRegistry.test.tsx (reviewed c1a77462b04c ≠ current dc19e450157c)
+- src/components/editor/section-editors/SectionEditorRegistry.tsx (reviewed 376952532ff9 ≠ current 0ce2863df675)
+- src/components/public/sections/__tests__/EnhancedGallerySection.progressive.test.tsx (reviewed 53fd718fed41 ≠ current eaa70e9729dc)
+- src/components/public/sections/__tests__/SectionRenderer.test.tsx (reviewed 8e9c0f58cb31 ≠ current 774555122e62)
+- src/components/public/sections/SectionRenderer.tsx (reviewed a874743cbdfc ≠ current c025d8ea57e9)
+- src/constants/__tests__/section-types.test.ts (reviewed bfd07e3e0a85 ≠ current 54c4c666e08c)
+- src/constants/defaults.ts (reviewed b736adbd1a24 ≠ current 1d5daa706b08)
+- src/constants/section-types.ts (reviewed 073b56ae14fc ≠ current b5aaa66cc23c)
+- src/lib/__tests__/v1-import.coverage.test.ts (reviewed 53cad34d5e52 ≠ current b69343bbf949)
+- src/lib/editor/__tests__/panel-summaries.test.ts (reviewed dea486aa90a5 ≠ current a77c6392416b)
+- src/lib/section-layout-matrix.ts (reviewed e082bebcc37c ≠ current eda23a1865f0)
+- src/lib/v1-import.ts (reviewed 03f850ce5597 ≠ current 4ce30630eb2a)
+- src/schemas/section-content.ts (reviewed 463517089c21 ≠ current 9027e030f7b9)
+- src/schemas/section.ts (reviewed da57ab627391 ≠ current 2675b2b4f16c)
+- src/types/index.ts (reviewed 2beae912b836 ≠ current 120110fa02de)
 
 ## Unreviewed
 
@@ -34,7 +48,6 @@
 - src/components/public/SectionPagePreview.tsx :: renderSectionContent
 - src/components/public/sections/DetailsSection.tsx :: toStringArray
 - src/components/public/sections/EnhancedGallerySection.tsx :: normalizeImages
-- src/components/public/sections/GallerySection.tsx :: normalizeImages
 - src/components/public/sections/HeroBlockSection.tsx :: bool
 - src/components/public/sections/HeroBlockSection.tsx :: str
 - src/components/public/sections/SectionRenderer.tsx :: arr
@@ -49,6 +62,7 @@
 - src/hooks/editor/use-export.ts :: IN_PROGRESS_STATUSES
 - src/pages/DevEditorPreview.tsx :: SAMPLE_PAGE
 - src/pages/SectionPage.tsx :: getAlignmentClasses
+- src/schemas/section-content.ts :: galleryContentSchema
 
 ## edge_overrides that matched no edge
 

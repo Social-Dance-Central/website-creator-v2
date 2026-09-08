@@ -126,7 +126,6 @@ Upload images, videos, and generic files directly to Cloudflare R2 via server-is
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/section-editors/__tests__/DownloadsEditor.test.tsx
-- src/components/editor/section-editors/__tests__/GalleryEditor.test.tsx
 - src/components/editor/shared/__tests__/ImageUpload.test.tsx
 - src/components/editor/shared/__tests__/RichTextEditor.test.tsx
 - src/components/editor/shared/__tests__/VideoUpload.test.tsx

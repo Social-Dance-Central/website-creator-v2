@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/section.ts" language="ts" loc="174" blast_radius="high" current_hash="da57ab627391" review_status="verified">
+<file_context path="src/schemas/section.ts" language="ts" loc="171" blast_radius="high" current_hash="2675b2b4f16c" review_status="stale">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,7 +31,7 @@ Define the Zod discriminated-union sectionSchema (24 variants), shared base fiel
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] parseSection (line 167, exported) — Parse raw unknown data: try strict sectionSchema first, fall back to unknownSectionSchema (preserving the row) rather than throwing. [verified]
+- [fn] parseSection (line 164, exported) — Parse raw unknown data: try strict sectionSchema first, fall back to unknownSectionSchema (preserving the row) rather than throwing. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

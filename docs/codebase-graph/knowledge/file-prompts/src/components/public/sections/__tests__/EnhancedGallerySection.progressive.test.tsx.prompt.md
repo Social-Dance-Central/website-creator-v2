@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/__tests__/EnhancedGallerySection.progressive.test.tsx" language="tsx" loc="79" blast_radius="low" current_hash="53fd718fed41" review_status="verified" template="light">
+<file_context path="src/components/public/sections/__tests__/EnhancedGallerySection.progressive.test.tsx" language="tsx" loc="64" blast_radius="low" current_hash="eaa70e9729dc" review_status="stale" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -25,7 +25,6 @@ Tests gallery layout-space reservation (aspect-ratio + decoding=async) and progr
 <covers>
 <!-- AUTO:BEGIN covers -->
 - src/components/public/sections/EnhancedGallerySection.tsx
-- src/components/public/sections/GallerySection.tsx
 <!-- AUTO:END covers -->
 </covers>
 
