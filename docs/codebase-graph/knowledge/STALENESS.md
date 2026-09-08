@@ -21,7 +21,7 @@
 - src/lib/section-layout-matrix.ts (reviewed e082bebcc37c ≠ current eda23a1865f0)
 - src/lib/v1-import.ts (reviewed 03f850ce5597 ≠ current 4ce30630eb2a)
 - src/schemas/section-content.ts (reviewed 463517089c21 ≠ current 9027e030f7b9)
-- src/schemas/section.ts (reviewed da57ab627391 ≠ current 2675b2b4f16c)
+- src/schemas/section.ts (reviewed 33dc09f97adf ≠ current d01139338dcb)
 - src/types/index.ts (reviewed 2beae912b836 ≠ current 120110fa02de)
 
 ## Unreviewed
