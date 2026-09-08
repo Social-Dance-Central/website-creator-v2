@@ -17,10 +17,7 @@ import { useDocumentHead } from "@/hooks/public/use-document-head";
 import { subPageHeadFields, isAdvancedSeoEnabled, resolveSubPageCanonical } from "@/lib/public/subpage-head";
 import { buildLanguageSwitcherSlots } from "./navigation/language-switcher-slots";
 import { renderSectionContent } from "./section-render-content";
-import { SectionBlock } from "./SectionBlock";
-import { CardGridRow } from "./CardGridRow";
-import { AddSectionGap } from "./AddSectionGap";
-import { getCardGridColumns, getCardSpan } from "@/lib/section-layout-matrix";
+import { buildSectionBlocks } from "./build-section-blocks";
 import { FooterSection } from "./FooterSection";
 import { CookieConsent } from "./CookieConsent";
 import { CookieBanner } from "./CookieBanner";
@@ -228,7 +225,6 @@ export function SectionPagePreview({
   const hideNav = anchorIsMetadata && nodeContent.hide_nav === true;
   const hideFooter = anchorIsMetadata && nodeContent.hide_footer === true;
   const allSections = anchorIsMetadata ? [...childSections] : [mainSection, ...childSections];
-  const elements: React.ReactNode[] = [];
   // Editor-only: inserting in a sub-page gap must link the new section as a
   // child of this page's main section, otherwise it would land on the main page.
   const childOverrides: Partial<Section> = {
@@ -236,95 +232,21 @@ export function SectionPagePreview({
     hidden_location: "parent",
     hidden_parent_id: mainSection.id,
   };
-  const pushGap = (controlling: Section) => {
-    // Suppress the inline "Add section" spacer after a section that chose
-    // "minimal" spacing, so the editor preview reflects the true flush
-    // (pb-0 + pt-0) layout instead of the fixed 48px gap.
-    if (isPreview && onAddSectionAfter && controlling.spacing_to_next !== "minimal") {
-      elements.push(
-        <AddSectionGap
-          key={`add-gap-${controlling.id}`}
-          onClick={() => { onAddSectionAfter(controlling.id, childOverrides); }}
-        />,
-      );
-    }
-  };
-  let i = 0;
-  // Controlling section of the previously-emitted block (plain section = itself;
-  // card row = its last card); "minimal" spacing collapses the next block's top.
-  let prevControlling: Section | null = null;
-
-  while (i < allSections.length) {
-    const section = allSections[i];
-    if (!section) {
-      i++;
-      continue;
-    }
-    const collapseTop = prevControlling?.spacing_to_next === "minimal";
-    const cols = getCardGridColumns(section.layout);
-    if (cols) {
-      // Pack consecutive same-layout cards into one row by *span units* (a wide
-      // card takes 2 of N slots), stopping before the row overflows.
-      const group: Section[] = [section];
-      let units = getCardSpan(section.card_span, cols);
-      let j = i + 1;
-      while (j < allSections.length) {
-        const next = allSections[j];
-        if (!next || next.layout !== section.layout) break;
-        const nextSpan = getCardSpan(next.card_span, cols);
-        if (units + nextSpan > cols) break;
-        group.push(next);
-        units += nextSpan;
-        j++;
-      }
-      const capturedPage = resolvedPage;
-      elements.push(
-        <CardGridRow
-          key={`grid-row-${section.id}`}
-          sections={group}
-          columns={cols}
-          layout={section.layout}
-          colors={colors}
-          styleSettings={styleSettings}
-          borderRadius={getBorderRadiusValue()}
-          boxShadow={getShadowValue()}
-          borderColor={toCSS(colors.border)}
-          cardEffectStyle={resolvedPage.card_effect_style}
-          getSectionAnimationClass={getSectionAnimationClass}
-          getAnimationSpeedClass={getAnimationSpeedClass}
-          renderSection={(s, cardColumns) => renderHalfContent(s, cardColumns, capturedPage)}
-          isPreview={isPreview}
-          onSectionClick={onSectionClick}
-          onCardSpanChange={onCardSpanChange}
-          collapseTop={collapseTop}
-        />,
-      );
-      pushGap(group[group.length - 1] ?? section);
-      prevControlling = group[group.length - 1] ?? section;
-      i = j;
-    } else {
-      elements.push(
-        <SectionBlock
-          key={section.id}
-          section={section}
-          page={resolvedPage}
-          colors={colors}
-          styleSettings={styleSettings}
-          isPreview={isPreview}
-          collapseTop={collapseTop}
-          getBorderRadiusValue={getBorderRadiusValue}
-          getShadowValue={getShadowValue}
-          getSectionAnimationClass={getSectionAnimationClass}
-          getAnimationSpeedClass={getAnimationSpeedClass}
-          onSectionClick={onSectionClick}
-          onBlogNavigate={onBlogNavigate}
-        />,
-      );
-      pushGap(section);
-      prevControlling = section;
-      i++;
-    }
-  }
+  const elements = buildSectionBlocks(allSections, resolvedPage, {
+    colors,
+    styleSettings,
+    isPreview,
+    getBorderRadiusValue,
+    getShadowValue,
+    getSectionAnimationClass,
+    getAnimationSpeedClass,
+    renderSection: renderHalfContent,
+    onSectionClick,
+    onBlogNavigate,
+    onAddSectionAfter,
+    onCardSpanChange,
+    childOverrides,
+  });
 
   return (
     <PreviewNavProvider value={onPreviewNavigate ?? null}>

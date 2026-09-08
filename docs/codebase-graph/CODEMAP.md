@@ -486,6 +486,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - AddSectionGap.tsx — 32 LOC — AddSectionGap
 - BottomCTA.tsx — 193 LOC — BottomCTA
+- build-section-blocks.tsx — 166 LOC — BuildSectionBlocksDeps, buildSectionBlocks
 - CardGridRow.tsx — 247 LOC — CardGridRow
 - CardSpanHandle.tsx — 96 LOC — CardSpanHandle
 - CdnPicture.tsx — 62 LOC — CdnPicture
@@ -498,13 +499,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PageTransition.tsx — 70 LOC — PageTransition
 - PreviewDocumentContext.tsx — 28 LOC — PreviewDocumentProvider, usePreviewDocument
 - PreviewNavContext.tsx — 26 LOC — PreviewNavigate, PreviewNavProvider, usePreviewNav
-- PublicLanding.tsx — 443 LOC — PublicLanding
+- PublicLanding.tsx — 360 LOC — PublicLanding
 - PublicLanguageContext.tsx — 21 LOC — PublicLanguageProvider, usePublicLanguageCode
 - ScrollManager.tsx — 38 LOC — ScrollManager
 - section-render-content.tsx — 38 LOC — renderSectionContent
 - SectionBlock.tsx — 125 LOC — SectionBlockProps, SectionBlock
 - SectionDivider.tsx — 153 LOC — SectionDivider
-- SectionPagePreview.tsx — 476 LOC — SectionPagePreview
+- SectionPagePreview.tsx — 398 LOC — SectionPagePreview
 - SectionWrapper.tsx — 450 LOC — getBackgroundStyle, getCardFillStyle, SectionWrapper
 - SiteBaseUrlContext.tsx — 32 LOC — SiteBaseUrlProvider, useSiteBaseUrl
 - SiteNavigateContext.tsx — 32 LOC — SiteNavigate, SiteNavigateProvider, useSiteNavigate

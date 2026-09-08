@@ -81,6 +81,7 @@ Convert colors between hex and the `H S% L%` HSL-triple token format used by the
 - <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
 - <- src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
 - <- src/components/editor/shared/ColorPickerPopover.tsx::ColorPickerPopover (calls, medium)
+- <- src/components/public/build-section-blocks.tsx::buildSectionBlocks (calls, medium)
 - <- src/components/public/CardGridRow.tsx::CardGridRow (calls, medium)
 - <- src/components/public/hero/HeroBackground.tsx::HeroBackground (calls, medium)
 - <- src/components/public/hero/HeroMediaCard.tsx::HeroMediaCard (calls, medium)
@@ -110,11 +111,10 @@ Convert colors between hex and the `H S% L%` HSL-triple token format used by the
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 - <- src/components/editor/shared/ColorField.tsx (imports, medium)
 - <- src/components/editor/shared/ColorPickerPopover.tsx (imports, medium)
+- <- src/components/public/build-section-blocks.tsx (imports, medium)
 - <- src/components/public/CardGridRow.tsx (imports, medium)
 - <- src/components/public/hero/HeroBackground.tsx (imports, medium)
-- <- src/components/public/hero/HeroMediaCard.tsx (imports, medium)
-- <- src/components/public/hero/HeroSection.tsx (imports, medium)
-- …and 15 more — query the graph parts for the full list
+- …and 17 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -45,10 +45,8 @@ Lives in the public component tree but is an editor-only affordance. Callers (Pu
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
-- <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
-- <- src/components/public/PublicLanding.tsx (imports, medium)
-- <- src/components/public/SectionPagePreview.tsx (imports, medium)
+- <- src/components/public/build-section-blocks.tsx::buildSectionBlocks (calls, medium)
+- <- src/components/public/build-section-blocks.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
