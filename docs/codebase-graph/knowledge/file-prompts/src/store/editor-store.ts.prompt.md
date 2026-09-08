@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.ts",
   "purpose": "Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (createEditorStore) that holds page state, section CRUD actions, and undo history.",
   "confidence": "verified",
-  "reviewed_hash": "5a4baf46d15f",
+  "reviewed_hash": "af838a78208d",
   "symbols": {
     "createEditorStore": {
       "purpose": "Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.ts" language="ts" loc="357" blast_radius="high" current_hash="5a4baf46d15f" review_status="verified">
+<file_context path="src/store/editor-store.ts" language="ts" loc="416" blast_radius="high" current_hash="af838a78208d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,8 @@ Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (creat
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] createNewSection (line 60) — Build a new Section value with a fresh UUID, default label/layout, and caller-supplied overrides. [verified]
-- [fn] createEditorStore (line 76, exported) — Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY. [verified]
+- [fn] createNewSection (line 69) — Build a new Section value with a fresh UUID, default label/layout, and caller-supplied overrides. [verified]
+- [fn] createEditorStore (line 85, exported) — Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -45,6 +45,8 @@ Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (creat
 - -> src/lib/page-nodes.ts::assignToMainPatch (calls, medium)
 - -> src/lib/page-nodes.ts::assignToPageNodePatch (calls, medium)
 - -> src/lib/page-nodes.ts::ensurePageNodes (calls, medium)
+- -> src/lib/page-nodes.ts::isPageNodeSection (calls, medium)
+- -> src/lib/page-nodes.ts::makeUniquePageSlug (calls, medium)
 - -> src/lib/section-layout-matrix.ts::getDefaultLayout (calls, medium)
 - -> src/lib/section-layout-matrix.ts::isLayoutAllowed (calls, medium)
 - -> src/constants/defaults.ts (imports, medium)

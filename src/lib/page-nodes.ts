@@ -15,6 +15,7 @@
 
 import type { Section } from "@/types";
 import { sectionOwnsPageUrl } from "@/lib/public/page-url";
+import { isReservedSlug } from "@/lib/slug";
 
 // Re-exported so editor consumers can keep importing it from the Pages model.
 // The canonical definition lives in the export-safe `src/lib/public` zone because
@@ -66,6 +67,24 @@ export function getParentCandidates(section: Section, allSections: Section[]): S
 /** Sections that can serve as a hidden-parent page (must own a URL slug). */
 export function getHiddenParentCandidates(section: Section, allSections: Section[]): Section[] {
   return allSections.filter((s) => s.id !== section.id && sectionOwnsPageUrl(s));
+}
+
+// ── Slug helpers ─────────────────────────────────────────────────────────────
+
+/**
+ * Derive a unique page slug from `base`, avoiding both `taken` slugs and reserved
+ * system slugs. Appends `-copy`, then `-copy-2`, `-copy-3`, … until free. Used when
+ * duplicating a page so the copy never collides with the original or a reserved path.
+ */
+export function makeUniquePageSlug(base: string, taken: string[]): string {
+  const takenSet = new Set(taken);
+  const isFree = (slug: string) => !takenSet.has(slug) && !isReservedSlug(slug);
+  let candidate = `${base}-copy`;
+  if (isFree(candidate)) return candidate;
+  for (let n = 2; ; n++) {
+    candidate = `${base}-copy-${String(n)}`;
+    if (isFree(candidate)) return candidate;
+  }
 }
 
 // ── Field-patch builders ───────────────────────────────────────────────────────

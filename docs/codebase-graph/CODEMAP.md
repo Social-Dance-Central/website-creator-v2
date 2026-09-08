@@ -313,8 +313,8 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageEditor.tsx — 203 LOC — LanguageEditor
 - LanguageSwitcherAppearance.tsx — 171 LOC — LanguageSwitcherAppearance
 - MediaMigrationSection.tsx — 279 LOC — MediaMigrationSection
-- PagesPanel.tsx — 998 LOC — PagesPanel
-- SectionsPanel.tsx — 1375 LOC — SectionsPanel
+- PagesPanel.tsx — 1015 LOC — PagesPanel
+- SectionsPanel.tsx — 1390 LOC — SectionsPanel
 - sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
 - sectionVisual.ts — 39 LOC — getSectionCategory, TileStyle, getCategoryTileStyle
 - SEOPanel.tsx — 304 LOC — SEOPanel
@@ -773,7 +773,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - markdown.ts — 37 LOC — parseSimpleMarkdown
 - media-upload.ts — 301 LOC — UploadError, uploadErrorMessage, UploadResult, enqueueImageVariants, uploadImage, uploadVideo, uploadFile, isAllowedFileType, isAllowedImageType
 - meta-pixel.ts — 115 LOC — getMetaPixelId, isMetaPixelConfigured, getMetaPixel, applyMetaPixelConsent, trackMetaPixelEvent
-- page-nodes.ts — 257 LOC — sectionOwnsPageUrl, MAIN_PAGE_ID, PageNodeKind, isPageNodeSection, pageNodeKind, getParentCandidates, getHiddenParentCandidates, newPageNodeOverrides, assignToMainPatch, assignToPageNodePatch, +5 more
+- page-nodes.ts — 276 LOC — sectionOwnsPageUrl, MAIN_PAGE_ID, PageNodeKind, isPageNodeSection, pageNodeKind, getParentCandidates, getHiddenParentCandidates, makeUniquePageSlug, newPageNodeOverrides, assignToMainPatch, +6 more
 - sanitize.ts — 79 LOC — sanitizeStrict, sanitizePermissive, sanitizeEmbed
 - section-layout-matrix.ts — 210 LOC — CARD_GRID_COLUMNS, LAYOUT_LABELS, getCardGridColumns, isCardGridLayout, getCardSpan, supportsCardSpan, ALLOWED_LAYOUTS, isSpacerSection, getLineSectionIds, ALL_LAYOUTS, +3 more
 - section-transfer.ts — 190 LOC — SectionExportPayload, exportSectionsToJson, remapReferences, remapReferencesWithIdMap, parseSectionsFromJson, finalizeSections, finalizeSectionsWithIdMap
@@ -942,14 +942,14 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - auth-store.ts — 47 LOC — AuthState, AuthActions, AuthStore, useAuthStore
 - chrome-theme.ts — 61 LOC — ChromeTheme, ChromeThemeState, ChromeThemeActions, ChromeThemeStore, useChromeThemeStore
-- editor-store.ts — 357 LOC — EditorState, EditorActions, EditorStore, createEditorStore, EditorStoreApi
+- editor-store.ts — 416 LOC — EditorState, EditorActions, EditorStore, createEditorStore, EditorStoreApi
 - index.ts — 9 LOC — createEditorStore, EditorActions, EditorState, EditorStore, EditorStoreApi, useUIStore, UIActions, UIState, UIStore, useAuthStore, +8 more
 - ui-store.ts — 74 LOC — UIState, UIActions, UIStore, useUIStore
 
 ### src/store/__tests__/
 
 - auth-store.test.ts 🧪 — 64 LOC — (no exports)
-- editor-store.test.ts 🧪 — 517 LOC — (no exports)
+- editor-store.test.ts 🧪 — 642 LOC — (no exports)
 - ui-store.test.ts 🧪 — 97 LOC — (no exports)
 
 ### src/test/

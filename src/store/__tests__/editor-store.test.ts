@@ -377,6 +377,131 @@ describe("editor-store", () => {
       store.getState().duplicateSection(id);
       expect(store.getState().saveStatus).toBe("dirty");
     });
+
+    it("returns the new section's id", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(2));
+      const originalId = store.getState().page!.sections![0]!.id;
+      const newId = store.getState().duplicateSection(originalId);
+      const sections = store.getState().page!.sections!;
+      expect(newId).toBe(sections[1]!.id);
+      expect(newId).not.toBe(originalId);
+    });
+
+    it("returns null when the section does not exist", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createTestPage(2));
+      expect(store.getState().duplicateSection("missing")).toBeNull();
+    });
+  });
+
+  describe("duplicatePageNode", () => {
+    // A page = a metadata page node plus content sections attached under it.
+    function createPageWithSubPage(): Page {
+      const sections = [
+        {
+          id: "node-1",
+          type: "metadata" as const,
+          label: "About us",
+          show: true,
+          sort_order: 0,
+          layout: "card" as const,
+          content: {},
+          navigation_mode: "page" as const,
+          page_slug: "about",
+        },
+        {
+          id: "child-1",
+          type: "about" as const,
+          label: "Intro",
+          show: true,
+          sort_order: 1,
+          layout: "card" as const,
+          content: {},
+          navigation_mode: "hidden" as const,
+          hidden_location: "parent" as const,
+          hidden_parent_id: "node-1",
+        },
+        {
+          id: "child-2",
+          type: "about" as const,
+          label: "Team",
+          show: true,
+          sort_order: 2,
+          layout: "card" as const,
+          content: {},
+          navigation_mode: "hidden" as const,
+          hidden_location: "parent" as const,
+          hidden_parent_id: "node-1",
+        },
+      ];
+      return { id: "p", owner_id: "o", title: "T", sections } as Page;
+    }
+
+    it("clones the node and its attached content sections", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createPageWithSubPage());
+      const newId = store.getState().duplicatePageNode("node-1");
+      const sections = store.getState().page!.sections!;
+      // 3 originals + node copy + 2 child copies
+      expect(sections).toHaveLength(6);
+      const copyNode = sections.find((s) => s.id === newId)!;
+      expect(copyNode.label).toBe("About us (copy)");
+      const copiedChildren = sections.filter((s) => s.hidden_parent_id === newId);
+      expect(copiedChildren).toHaveLength(2);
+      expect(copiedChildren.map((s) => s.label)).toEqual(["Intro", "Team"]);
+    });
+
+    it("gives the copied page a unique, non-colliding slug", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createPageWithSubPage());
+      const newId = store.getState().duplicatePageNode("node-1");
+      const sections = store.getState().page!.sections!;
+      const copyNode = sections.find((s) => s.id === newId)!;
+      expect(copyNode.page_slug).toBe("about-copy");
+      // original slug is untouched
+      expect(sections.find((s) => s.id === "node-1")!.page_slug).toBe("about");
+    });
+
+    it("assigns fresh ids to the node and children (no shared references)", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createPageWithSubPage());
+      const newId = store.getState().duplicatePageNode("node-1");
+      const sections = store.getState().page!.sections!;
+      const ids = sections.map((s) => s.id);
+      expect(new Set(ids).size).toBe(ids.length); // all unique
+      expect(newId).not.toBe("node-1");
+    });
+
+    it("inserts the copied block right after the original node and re-indexes sort_order", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createPageWithSubPage());
+      const newId = store.getState().duplicatePageNode("node-1");
+      const sections = store.getState().page!.sections!;
+      sections.forEach((s, i) => { expect(s.sort_order).toBe(i); });
+      // The copy block (node + its children) is spliced right after the original node:
+      // node-1, copyNode, copyChild1, copyChild2, child-1, child-2
+      expect(sections[0]!.id).toBe("node-1");
+      expect(sections[1]!.id).toBe(newId);
+      expect(sections[2]!.hidden_parent_id).toBe(newId);
+      expect(sections[3]!.hidden_parent_id).toBe(newId);
+    });
+
+    it("sets saveStatus to dirty and returns the new node id", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createPageWithSubPage());
+      const newId = store.getState().duplicatePageNode("node-1");
+      expect(newId).toBeTruthy();
+      expect(store.getState().saveStatus).toBe("dirty");
+    });
+
+    it("returns null for a non-existent or non-page-node id", () => {
+      const store = createEditorStore();
+      store.getState().setPage(createPageWithSubPage());
+      expect(store.getState().duplicatePageNode("missing")).toBeNull();
+      // child-1 is content, not a page node
+      expect(store.getState().duplicatePageNode("child-1")).toBeNull();
+    });
   });
 
   describe("undo/redo", () => {
