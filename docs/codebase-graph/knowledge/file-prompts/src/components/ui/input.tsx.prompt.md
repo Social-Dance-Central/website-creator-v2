@@ -79,13 +79,13 @@ Wrap @base-ui/react/input as a styled full-width text field with focus-ring, dis
 - <- src/components/editor/shared/ChromeUpload.tsx::ChromeUpload (calls, medium)
 - <- src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
 - <- src/components/editor/shared/ColorPickerPopover.tsx::ColorPickerPopover (calls, medium)
-- <- src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
 - <- src/components/editor/shared/InlineTitleInput.tsx::InlineTitleInput (calls, medium)
 - <- src/components/editor/shared/LinkTargetField.tsx::LinkTargetField (calls, medium)
+- <- src/components/editor/shared/MediaUpload.tsx::MediaUpload (calls, medium)
 - <- src/components/editor/shared/NavigationModeSelector.tsx::PageSlugInput (calls, medium)
 - <- src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
 - <- src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
-- …and 44 more — query the graph parts for the full list
+- …and 42 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
