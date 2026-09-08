@@ -254,12 +254,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/templates/
 
-- scaffold.ts — 1809 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, canonicalHostFromUrl, generateServerJs, +14 more
+- scaffold.ts — 1818 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, canonicalHostFromUrl, generateServerJs, +14 more
 
 ### server/worker/templates/__tests__/
 
 - export-route-parity.test.ts 🧪 — 74 LOC — (no exports)
-- scaffold.test.ts 🧪 — 1138 LOC — (no exports)
+- scaffold.test.ts 🧪 — 1147 LOC — (no exports)
 
 ### src/
 
@@ -607,7 +607,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - SectionRenderer.tsx — 411 LOC — SectionRenderer
 - ShortcodeSection.tsx — 83 LOC — ShortcodeSection
 - TestimonialsSection.tsx — 168 LOC — TestimonialsSection
-- TicketTailorSection.tsx — 189 LOC — TicketTailorSection
+- TicketTailorSection.tsx — 191 LOC — TicketTailorSection
 - VideoSection.tsx — 78 LOC — VideoSection
 
 ### src/components/public/sections/__tests__/

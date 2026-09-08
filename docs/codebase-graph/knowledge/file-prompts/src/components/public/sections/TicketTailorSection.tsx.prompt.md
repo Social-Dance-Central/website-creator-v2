@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/TicketTailorSection.tsx",
   "purpose": "Dynamically inject the TicketTailor inline widget script from a user-supplied shortcode or HTML snippet, with URL validation and alignment control.",
   "confidence": "verified",
-  "reviewed_hash": "0b43d4420b9e",
+  "reviewed_hash": "8a7f711b8bcc",
   "symbols": {
     "isValidAttrValue": {
       "purpose": "allowlist-validates individual widget attribute values before injecting onto script element",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/TicketTailorSection.tsx" language="tsx" loc="189" blast_radius="medium" current_hash="0b43d4420b9e" review_status="verified">
+<file_context path="src/components/public/sections/TicketTailorSection.tsx" language="tsx" loc="191" blast_radius="medium" current_hash="8a7f711b8bcc" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

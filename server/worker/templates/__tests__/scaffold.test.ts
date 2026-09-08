@@ -667,6 +667,15 @@ describe("generateIndexHtml", () => {
       expect(html).toContain('rel="dns-prefetch" href="https://cdn.tickettailor.com"');
     });
 
+    it("also warms the www.tickettailor.com iframe origin (checkout app)", () => {
+      const html = generateIndexHtml({
+        title: "T",
+        sections: [{ type: "ticket_tailor", show: true, content: {} }],
+      });
+      expect(html).toContain('rel="preconnect" href="https://www.tickettailor.com"');
+      expect(html).toContain('rel="dns-prefetch" href="https://www.tickettailor.com"');
+    });
+
     it("never emits a rel=preload for widget.js (it is lazy-loaded on scroll)", () => {
       const html = generateIndexHtml({
         title: "T",
