@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/shared/RichTextContent.tsx" language="tsx" loc="41" blast_radius="high" current_hash="7886295cfa11" review_status="verified">
+<file_context path="src/components/shared/RichTextContent.tsx" language="tsx" loc="41" blast_radius="medium" current_hash="7886295cfa11" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -51,13 +51,11 @@ This is the single source of truth for rich-text rendering on the public site. A
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/CardGridRow.tsx::CardGridRow (calls, medium)
 - <- src/components/public/hero/HeroTextContent.tsx::HeroTextContent (calls, medium)
-- <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
-- <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
+- <- src/components/public/SectionBlock.tsx::SectionBlock (calls, medium)
 - <- src/components/public/sections/AboutSection.tsx::AboutSection (calls, medium)
 - <- src/components/public/CardGridRow.tsx (imports, medium)
 - <- src/components/public/hero/HeroTextContent.tsx (imports, medium)
-- <- src/components/public/PublicLanding.tsx (imports, medium)
-- <- src/components/public/SectionPagePreview.tsx (imports, medium)
+- <- src/components/public/SectionBlock.tsx (imports, medium)
 - <- src/components/public/sections/AboutSection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

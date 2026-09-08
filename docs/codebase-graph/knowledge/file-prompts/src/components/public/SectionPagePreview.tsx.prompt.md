@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionPagePreview.tsx",
   "purpose": "Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "575c1e459cac",
+  "reviewed_hash": "fe9d7175806e",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "verified",
@@ -33,7 +33,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" loc="528" blast_radius="medium" current_hash="575c1e459cac" review_status="verified">
+<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" loc="462" blast_radius="medium" current_hash="fe9d7175806e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -46,7 +46,7 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SectionPagePreview (line 61, exported) — verified [verified]
+- [fn] SectionPagePreview (line 57, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -64,9 +64,8 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 - -> src/components/public/PreviewNavContext.tsx (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx (calls, medium)
 - -> src/components/public/section-render-content.tsx::renderSectionContent (calls, medium)
-- -> src/components/public/SectionWrapper.tsx::SectionWrapper (calls, medium)
+- -> src/components/public/SectionBlock.tsx::SectionBlock (calls, medium)
 - -> src/components/public/SiteBaseUrlContext.tsx (calls, medium)
-- -> src/components/shared/RichTextContent.tsx::RichTextContent (calls, medium)
 - -> src/components/shared/SafeHtml.tsx::SafeHtml (calls, medium)
 - -> src/hooks/public/use-cta-handlers.ts::useCTAHandlers (calls, medium)
 - -> src/hooks/public/use-document-head.ts::useDocumentHead (calls, medium)
@@ -75,24 +74,25 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 - -> src/hooks/public/use-public-styles.ts::usePublicStyles (calls, medium)
 - -> src/hooks/public/use-style-settings.ts::useStyleSettings (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
-- -> src/lib/public/alignment-classes.ts::getAlignmentClasses (calls, medium)
 - -> src/lib/public/cta-link.ts::resolveInheritedCta (calls, medium)
-- -> src/lib/public/pricing-layout.ts::pricingCardMaxWidthClass (calls, medium)
 - -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
 - -> src/lib/public/subpage-head.ts::isAdvancedSeoEnabled (calls, medium)
 - -> src/lib/public/subpage-head.ts::resolveSubPageCanonical (calls, medium)
 - -> src/lib/public/subpage-head.ts::subPageHeadFields (calls, medium)
-- -> src/lib/public/title-heading.ts::getTitleSizeClasses (calls, medium)
 - -> src/lib/section-layout-matrix.ts::getCardGridColumns (calls, medium)
 - -> src/lib/section-layout-matrix.ts::getCardSpan (calls, medium)
-- -> src/lib/section-layout-matrix.ts::isSpacerSection (calls, medium)
 - -> src/schemas/button.ts::normalizeButtonStyle (calls, medium)
 - -> src/components/public/AddSectionGap.tsx (imports, medium)
 - -> src/components/public/BottomCTA.tsx (imports, medium)
 - -> src/components/public/CardGridRow.tsx (imports, medium)
 - -> src/components/public/CookieConsent.tsx (imports, medium)
 - -> src/components/public/FloatingCTA.tsx (imports, medium)
-- …and 27 more — query the graph parts for the full list
+- -> src/components/public/FooterSection.tsx (imports, medium)
+- -> src/components/public/navigation/language-switcher-slots.tsx (imports, medium)
+- -> src/components/public/navigation/NavigationHeader.tsx (imports, medium)
+- -> src/components/public/PreviewNavContext.tsx (imports, medium)
+- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
+- …and 18 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

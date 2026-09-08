@@ -54,11 +54,9 @@ Provide shared column-count and card-width math for the Pricing section so rende
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
-- <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
+- <- src/components/public/SectionBlock.tsx::SectionBlock (calls, medium)
 - <- src/components/public/sections/PricingSection.tsx::PricingSection (calls, medium)
-- <- src/components/public/PublicLanding.tsx (imports, medium)
-- <- src/components/public/SectionPagePreview.tsx (imports, medium)
+- <- src/components/public/SectionBlock.tsx (imports, medium)
 - <- src/components/public/sections/PricingSection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

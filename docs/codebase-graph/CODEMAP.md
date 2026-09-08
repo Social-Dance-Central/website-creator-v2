@@ -496,12 +496,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PageTransition.tsx — 70 LOC — PageTransition
 - PreviewDocumentContext.tsx — 28 LOC — PreviewDocumentProvider, usePreviewDocument
 - PreviewNavContext.tsx — 26 LOC — PreviewNavigate, PreviewNavProvider, usePreviewNav
-- PublicLanding.tsx — 536 LOC — PublicLanding
+- PublicLanding.tsx — 468 LOC — PublicLanding
 - PublicLanguageContext.tsx — 21 LOC — PublicLanguageProvider, usePublicLanguageCode
 - ScrollManager.tsx — 38 LOC — ScrollManager
 - section-render-content.tsx — 38 LOC — renderSectionContent
+- SectionBlock.tsx — 124 LOC — SectionBlockProps, SectionBlock
 - SectionDivider.tsx — 153 LOC — SectionDivider
-- SectionPagePreview.tsx — 528 LOC — SectionPagePreview
+- SectionPagePreview.tsx — 462 LOC — SectionPagePreview
 - SectionWrapper.tsx — 442 LOC — getBackgroundStyle, getCardFillStyle, SectionWrapper
 - SiteBaseUrlContext.tsx — 32 LOC — SiteBaseUrlProvider, useSiteBaseUrl
 - SiteNavigateContext.tsx — 32 LOC — SiteNavigate, SiteNavigateProvider, useSiteNavigate
