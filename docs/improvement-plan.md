@@ -298,7 +298,8 @@ Replaces `Accordion` / `Collapsible+Card` / the duplicated local `AccordionCard`
 | C-D5 | `ImageUpload`+`VideoUpload` → one `MediaUpload` (13 call sites; preserve Remove + inline error) | — |
 
 **Latent bug found:** `SectionPagePreview.tsx` renders `<CookieConsent>` but omits `<CookieBanner>`
-(present in PublicLanding + SectionPage) — preview/published drift; fix separately.
+(present in PublicLanding + SectionPage) — preview/published drift. **Being resolved separately,
+outside this standardization effort — do not fix here.**
 
 **Refuted / skip:** `GRID_PRESETS` (breakpoint ladders genuinely differ), `StarRating` (single
 consumer), routing empty-states through `EmptyState` (adds an icon/padding).
@@ -319,4 +320,4 @@ eslint 0 errors, vitest 3718 passed, `npm run build` + `npm run size` green (JS 
 25/50 kB gzip), export-import-resolution guard green, graph stamped. Nothing pushed; no PRs opened.
 
 **Remaining:** Part C (visible-change items, one PR each with before/after screenshots) — C-D1…C-D5
-above. Plus the latent `SectionPagePreview` CookieBanner drift bug.
+above. (The `SectionPagePreview` CookieBanner drift is being handled separately, outside this effort.)
