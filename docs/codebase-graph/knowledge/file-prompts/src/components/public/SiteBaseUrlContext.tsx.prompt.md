@@ -44,12 +44,10 @@ Provide the site's own canonical base URL (origin) to the render tree so CTA/nav
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
-- <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
+- <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
 - <- src/lib/public/cta-link.ts::useCtaAnchorProps (calls, medium)
 - <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
-- <- src/components/public/PublicLanding.tsx (imports, medium)
-- <- src/components/public/SectionPagePreview.tsx (imports, medium)
+- <- src/components/public/PageChrome.tsx (imports, medium)
 - <- src/lib/public/cta-link.ts (imports, medium)
 - <- src/pages/SectionPage.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -58,8 +56,7 @@ Provide the site's own canonical base URL (origin) to the render tree so CTA/nav
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - global: context:SiteBaseUrlContext
-- shares_data_with <- src/components/public/PublicLanding.tsx (medium)
-- shares_data_with <- src/components/public/SectionPagePreview.tsx (medium)
+- shares_data_with <- src/components/public/PageChrome.tsx (medium)
 - shares_data_with <- src/lib/public/cta-link.ts (medium)
 - shares_data_with <- src/pages/SectionPage.tsx (medium)
 <!-- AUTO:END shared_state -->

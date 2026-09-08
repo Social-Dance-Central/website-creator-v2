@@ -44,14 +44,12 @@ Provide a context function that switches the editor preview pane to an internal 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
-- <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
+- <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
 - <- src/components/public/sections/AttributesSection.tsx::AttributesSection (calls, medium)
 - <- src/components/public/sections/LinksSection.tsx::LinksSection (calls, medium)
 - <- src/components/public/sections/PricingSection.tsx::PricingSection (calls, medium)
 - <- src/lib/public/cta-link.ts::useCtaAnchorProps (calls, medium)
-- <- src/components/public/PublicLanding.tsx (imports, medium)
-- <- src/components/public/SectionPagePreview.tsx (imports, medium)
+- <- src/components/public/PageChrome.tsx (imports, medium)
 - <- src/components/public/sections/AttributesSection.tsx (imports, medium)
 - <- src/components/public/sections/LinksSection.tsx (imports, medium)
 - <- src/components/public/sections/PricingSection.tsx (imports, medium)
@@ -62,8 +60,7 @@ Provide a context function that switches the editor preview pane to an internal 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - global: context:PreviewNavContext
-- shares_data_with <- src/components/public/PublicLanding.tsx (medium)
-- shares_data_with <- src/components/public/SectionPagePreview.tsx (medium)
+- shares_data_with <- src/components/public/PageChrome.tsx (medium)
 - shares_data_with <- src/components/public/sections/AttributesSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/LinksSection.tsx (medium)
 - shares_data_with <- src/components/public/sections/PricingSection.tsx (medium)

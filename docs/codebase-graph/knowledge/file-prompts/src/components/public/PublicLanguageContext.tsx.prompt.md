@@ -46,14 +46,12 @@ Provide and expose the current page language code via React context so descendan
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - <- src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
-- <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
-- <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
+- <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
 - <- src/components/public/sections/PricingSection.tsx::PricingSection (calls, medium)
 - <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
 - <- src/components/public/CookieBanner.tsx (imports, medium)
 - <- src/components/public/CookieConsent.tsx (imports, medium)
-- <- src/components/public/PublicLanding.tsx (imports, medium)
-- <- src/components/public/SectionPagePreview.tsx (imports, medium)
+- <- src/components/public/PageChrome.tsx (imports, medium)
 - <- src/components/public/sections/PricingSection.tsx (imports, medium)
 - <- src/pages/SectionPage.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -64,8 +62,7 @@ Provide and expose the current page language code via React context so descendan
 - global: context:PublicLanguageContext
 - shares_data_with <- src/components/public/CookieBanner.tsx (medium)
 - shares_data_with <- src/components/public/CookieConsent.tsx (medium)
-- shares_data_with <- src/components/public/PublicLanding.tsx (medium)
-- shares_data_with <- src/components/public/SectionPagePreview.tsx (medium)
+- shares_data_with <- src/components/public/PageChrome.tsx (medium)
 - shares_data_with <- src/components/public/sections/PricingSection.tsx (medium)
 - shares_data_with <- src/pages/SectionPage.tsx (medium)
 <!-- AUTO:END shared_state -->

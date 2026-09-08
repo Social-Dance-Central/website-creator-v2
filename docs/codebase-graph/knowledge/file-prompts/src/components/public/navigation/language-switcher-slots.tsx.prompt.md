@@ -47,6 +47,7 @@ Single source of truth for whether/where the public language picker renders (nav
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
+- <- src/components/public/PageChrome.tsx (imports, medium)
 - <- src/components/public/PublicLanding.tsx (imports, medium)
 - <- src/components/public/SectionPagePreview.tsx (imports, medium)
 - <- src/pages/SectionPage.tsx (imports, medium)

@@ -6,7 +6,6 @@
 
 import { useMemo, useCallback } from "react";
 import { toCSS } from "@/lib/colors";
-import { buildThemeVars } from "@/lib/public/theme-vars";
 import { resolveInheritedCta } from "@/lib/public/cta-link";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { useStyleSettings } from "@/hooks/public/use-style-settings";
@@ -17,17 +16,11 @@ import { useHashScroll } from "@/hooks/public/use-hash-scroll";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
 import { renderSectionContent } from "./section-render-content";
 import { buildSectionBlocks } from "./build-section-blocks";
-import { FooterSection } from "./FooterSection";
+import { PageChrome } from "./PageChrome";
 import { BottomCTA } from "./BottomCTA";
 import { FloatingCTA } from "./FloatingCTA";
 import { buildLanguageSwitcherSlots } from "./navigation/language-switcher-slots";
-import { CookieConsent } from "./CookieConsent";
-import { CookieBanner } from "./CookieBanner";
-import { NavigationHeader } from "./navigation/NavigationHeader";
 import { HeroSection } from "./hero/HeroSection";
-import { PreviewNavProvider } from "./PreviewNavContext";
-import { PublicLanguageProvider } from "./PublicLanguageContext";
-import { SiteBaseUrlProvider } from "./SiteBaseUrlContext";
 import { normalizeButtonStyle } from "@/schemas/button";
 import type { Page, Section } from "@/types";
 
@@ -216,144 +209,76 @@ export function PublicLanding({
 
 
   return (
-    <PreviewNavProvider value={isPreview ? (onPreviewNavigate ?? null) : null}>
-    <SiteBaseUrlProvider value={page.canonical_url ?? null}>
-    <PublicLanguageProvider value={currentLanguage}>
-    <div
-      className="min-h-screen"
-      style={{
-        overflowX: "clip",
-        backgroundColor: toCSS(colors.background),
-        color: toCSS(colors.text),
-        // Theme CSS variables — shared with SectionPage / SectionPagePreview via
-        // buildThemeVars so the three renderers can't drift apart.
-        ...buildThemeVars(colors, {
-          borderRadius: getBorderRadiusValue(),
-          shadow: getShadowValue(),
-          fontHeading: styleSettings.fontHeading,
-        }),
-        fontFamily: `'${styleSettings.fontBody}', system-ui, sans-serif`,
-      } as React.CSSProperties}
-    >
-      <NavigationHeader
-        logo={colors.logo}
-        logoAlt={page.logo_alt}
-        sections={allVisibleSections}
-        backgroundColor={toCSS(colors.nav)}
-        textColor={toCSS(colors.navText)}
-        primaryColor={toCSS(colors.primary)}
-        {...(langSlots.navbarProps ?? {})}
-        isPreview={isPreview}
-        onPreviewNavigate={onPreviewNavigate}
-      />
-
-      <main>
-      <HeroSection
-        page={page}
-        effectiveColors={colors}
-        styleSettings={styleSettings}
-        sortedSections={sortedSections}
-        showScrollIndicator={page.show_hero_scroll_indicator ?? true}
-        scrollIcon={page.hero_scroll_icon}
-        isPreview={isPreview}
-        languageSwitcher={langSlots.heroNode}
-      />
-
-      {sectionElements}
-
-      {page.show_bottom_cta !== false && bottomCtaLabel && (
-        <BottomCTA
-          label={bottomCtaLabel}
-          ctaType={bottomCta.type}
-          ctaTarget={bottomCta.target}
-          sections={sections}
-          heading={page.bottom_cta_heading ?? "Ready to Join?"}
-          description={page.bottom_cta_description ?? "Don't miss out on this amazing experience. Secure your spot now!"}
-          bgType={page.bottom_cta_bg_type ?? "default"}
-          bgColor={page.bottom_cta_bg_color ?? "#1F2937"}
-          bgGradientStart={page.bottom_cta_bg_gradient_start ?? "var(--primary)"}
-          bgGradientEnd={page.bottom_cta_bg_gradient_end ?? "var(--accent)"}
-          bgImage={page.bottom_cta_bg_image}
-          primaryColor={toCSS(colors.accent)}
-          buttonTextColor={colors.buttonText}
-          animationType={styleSettings.animationStyle === "none" ? "none" : styleSettings.bottomCtaAnimationType}
-          buttonStyle={normalizeButtonStyle(page.bottom_cta_style) ?? styleSettings.buttonStyle}
-          gradientStart={toCSS(page.button_gradient_start ?? colors.gradientStart)}
-          gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
-          gradientDirection={styleSettings.gradientDirection}
-          onCTAClick={handleBottomCTA}
-        />
-      )}
-      </main>
-
-      {page.show_floating_cta && floatingCtaLabel && (
-        <FloatingCTA
-          label={floatingCtaLabel}
-          ctaType={floatingCta.type}
-          ctaTarget={floatingCta.target}
-          sections={sections}
-          primaryColor={toCSS(colors.accent)}
-          buttonTextColor={colors.buttonText}
-          animationType={styleSettings.animationStyle === "none" ? "none" : styleSettings.floatingCtaAnimationType}
-          buttonStyle={normalizeButtonStyle(page.floating_cta_style) ?? styleSettings.buttonStyle}
-          gradientStart={toCSS(page.button_gradient_start ?? colors.gradientStart)}
-          gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
-          gradientDirection={styleSettings.gradientDirection}
-          onCTAClick={handleFloatingCTA}
-        />
-      )}
-
-      {langSlots.floatingNode}
-
-      <FooterSection
-        page={page}
-        languageSwitcher={langSlots.footerNode}
-        effectiveColorFooterBg={toCSS(colors.footerBg)}
-        effectiveColorBorder={toCSS(colors.border)}
-        effectiveColorSecondaryText={toCSS(colors.secondaryText)}
-        effectiveColorLink={toCSS(colors.link)}
-        effectiveColorPrimary={toCSS(colors.primary)}
-        effectiveColorText={toCSS(colors.text)}
-        fontHeading={styleSettings.fontHeading}
-        isPreview={isPreview}
-        onPreviewNavigate={onPreviewNavigate}
-      />
-
-      {/* Consent UI ships only when a tracker does — no tracker, nothing to consent to — and
-          never in the editor preview: no real tracker runs there, and mounting the consent
-          dialog in the live-preview tree makes it re-render on every edit for no benefit. */}
-      {!isPreview &&
-        (page.posthog_enabled === true || page.meta_pixel_enabled === true || page.google_tags_enabled === true) &&
-        page.cookie_consent_enabled !== false && (
+    <PageChrome
+      page={page}
+      colors={colors}
+      styleSettings={styleSettings}
+      allVisibleSections={allVisibleSections}
+      currentLanguage={currentLanguage}
+      isPreview={isPreview}
+      onPreviewNavigate={onPreviewNavigate}
+      previewNavValue={isPreview ? (onPreviewNavigate ?? null) : null}
+      langSlots={langSlots}
+      getBorderRadiusValue={getBorderRadiusValue}
+      getShadowValue={getShadowValue}
+      mainChildren={
         <>
-          <CookieConsent
-            effectiveColorPrimary={toCSS(colors.primary)}
-            effectiveColorFooterBg={toCSS(colors.footerBg)}
-            effectiveColorBorder={toCSS(colors.border)}
-            effectiveColorText={toCSS(colors.text)}
-            effectiveColorSecondaryText={toCSS(colors.secondaryText)}
-            effectiveColorButtonText={toCSS(colors.buttonText)}
-            footerTextOverride={page.color_footer_text}
-            privacyPolicyUrl={page.privacy_policy_url}
-            analyticsEnabled={page.posthog_enabled === true}
-            marketingEnabled={page.meta_pixel_enabled === true || page.google_tags_enabled === true}
+          <HeroSection
+            page={page}
+            effectiveColors={colors}
+            styleSettings={styleSettings}
+            sortedSections={sortedSections}
+            showScrollIndicator={page.show_hero_scroll_indicator ?? true}
+            scrollIcon={page.hero_scroll_icon}
+            isPreview={isPreview}
+            languageSwitcher={langSlots.heroNode}
           />
-          <CookieBanner
-            effectiveColorPrimary={toCSS(colors.primary)}
-            effectiveColorFooterBg={toCSS(colors.footerBg)}
-            effectiveColorBorder={toCSS(colors.border)}
-            effectiveColorText={toCSS(colors.text)}
-            effectiveColorSecondaryText={toCSS(colors.secondaryText)}
-            effectiveColorButtonText={toCSS(colors.buttonText)}
-            footerTextOverride={page.color_footer_text}
-            privacyPolicyUrl={page.privacy_policy_url}
-            bannerText={page.cookie_banner_text}
-          />
+
+          {sectionElements}
+
+          {page.show_bottom_cta !== false && bottomCtaLabel && (
+            <BottomCTA
+              label={bottomCtaLabel}
+              ctaType={bottomCta.type}
+              ctaTarget={bottomCta.target}
+              sections={sections}
+              heading={page.bottom_cta_heading ?? "Ready to Join?"}
+              description={page.bottom_cta_description ?? "Don't miss out on this amazing experience. Secure your spot now!"}
+              bgType={page.bottom_cta_bg_type ?? "default"}
+              bgColor={page.bottom_cta_bg_color ?? "#1F2937"}
+              bgGradientStart={page.bottom_cta_bg_gradient_start ?? "var(--primary)"}
+              bgGradientEnd={page.bottom_cta_bg_gradient_end ?? "var(--accent)"}
+              bgImage={page.bottom_cta_bg_image}
+              primaryColor={toCSS(colors.accent)}
+              buttonTextColor={colors.buttonText}
+              animationType={styleSettings.animationStyle === "none" ? "none" : styleSettings.bottomCtaAnimationType}
+              buttonStyle={normalizeButtonStyle(page.bottom_cta_style) ?? styleSettings.buttonStyle}
+              gradientStart={toCSS(page.button_gradient_start ?? colors.gradientStart)}
+              gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
+              gradientDirection={styleSettings.gradientDirection}
+              onCTAClick={handleBottomCTA}
+            />
+          )}
         </>
-      )}
-    </div>
-    </PublicLanguageProvider>
-    </SiteBaseUrlProvider>
-    </PreviewNavProvider>
+      }
+      floatingCta={
+        page.show_floating_cta && floatingCtaLabel && (
+          <FloatingCTA
+            label={floatingCtaLabel}
+            ctaType={floatingCta.type}
+            ctaTarget={floatingCta.target}
+            sections={sections}
+            primaryColor={toCSS(colors.accent)}
+            buttonTextColor={colors.buttonText}
+            animationType={styleSettings.animationStyle === "none" ? "none" : styleSettings.floatingCtaAnimationType}
+            buttonStyle={normalizeButtonStyle(page.floating_cta_style) ?? styleSettings.buttonStyle}
+            gradientStart={toCSS(page.button_gradient_start ?? colors.gradientStart)}
+            gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
+            gradientDirection={styleSettings.gradientDirection}
+            onCTAClick={handleFloatingCTA}
+          />
+        )
+      }
+    />
   );
 }
