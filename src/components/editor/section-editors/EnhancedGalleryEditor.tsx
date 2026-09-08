@@ -6,12 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ColorField } from "@/components/editor/shared/ColorField";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { PanelDivision } from "@/components/editor/shared/PanelDivision";
 import { Plus, Trash2, ChevronUp, ChevronDown } from "lucide-react";
 
 interface GalleryImage {
@@ -85,10 +80,8 @@ export default function EnhancedGalleryEditor({ content, onContentChange, pageId
   };
 
   return (
-    <Accordion multiple defaultValue={["gallery-settings", "gallery-images"]} className="w-full">
-      <AccordionItem value="gallery-settings">
-        <AccordionTrigger className="text-sm font-medium">Gallery settings</AccordionTrigger>
-        <AccordionContent className="space-y-3">
+    <div>
+      <PanelDivision title="Gallery settings" defaultOpen>
         <FieldRow label="Layout">
           <Select value={layout} onValueChange={(v) => { onContentChange({ enhancedGalleryLayout: v }); }}>
             <SelectTrigger><SelectValue /></SelectTrigger>
@@ -208,12 +201,9 @@ export default function EnhancedGalleryEditor({ content, onContentChange, pageId
             />
           )}
         </div>
-        </AccordionContent>
-      </AccordionItem>
+      </PanelDivision>
 
-      <AccordionItem value="gallery-images">
-        <AccordionTrigger className="text-sm font-medium">Images</AccordionTrigger>
-        <AccordionContent className="space-y-3">
+      <PanelDivision title="Images" defaultOpen>
         {images.map((image, index) => (
           <div key={`${image.url}-${String(index)}`} className="border border-chrome-line rounded-lg p-3 space-y-2 bg-chrome-surface">
             <div className="flex items-start gap-2">
@@ -260,8 +250,7 @@ export default function EnhancedGalleryEditor({ content, onContentChange, pageId
           logLabel="Enhanced gallery image upload failed"
           idleLabel="Upload images"
         />
-        </AccordionContent>
-      </AccordionItem>
-    </Accordion>
+      </PanelDivision>
+    </div>
   );
 }

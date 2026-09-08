@@ -8,12 +8,7 @@
  * header, like every other section.
  */
 
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { PanelDivision } from "@/components/editor/shared/PanelDivision";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -82,11 +77,9 @@ export default function HeroSectionEditor({
   const showButtons = boolV("show_hero_buttons", true);
 
   return (
-    <Accordion multiple defaultValue={["hero-layout", "hero-text"]} className="w-full">
+    <div>
       {/* Layout & Height */}
-      <AccordionItem value="hero-layout">
-        <AccordionTrigger className="text-sm font-medium">Layout & Height</AccordionTrigger>
-        <AccordionContent>
+      <PanelDivision title="Layout & Height" defaultOpen>
           <div className="grid grid-cols-2 gap-3">
             <FieldRow label="Layout style">
               <Select value={heroLayout} onValueChange={(v) => { set({ hero_layout: v }); }}>
@@ -113,13 +106,10 @@ export default function HeroSectionEditor({
               </Select>
             </FieldRow>
           </div>
-        </AccordionContent>
-      </AccordionItem>
+      </PanelDivision>
 
       {/* Display Toggles */}
-      <AccordionItem value="hero-display">
-        <AccordionTrigger className="text-sm font-medium">Display</AccordionTrigger>
-        <AccordionContent className="space-y-3">
+      <PanelDivision title="Display">
           {/* Same chip set as the page hero's DISPLAY (ContentPanel) — a compact
               wrapping ToggleChip row, not stacked switches. */}
           <div className="flex flex-wrap gap-1.5">
@@ -144,13 +134,10 @@ export default function HeroSectionEditor({
               </Select>
             </FieldRow>
           )}
-        </AccordionContent>
-      </AccordionItem>
+      </PanelDivision>
 
       {/* Text Content */}
-      <AccordionItem value="hero-text">
-        <AccordionTrigger className="text-sm font-medium">Text Content</AccordionTrigger>
-        <AccordionContent className="space-y-3">
+      <PanelDivision title="Text Content" defaultOpen>
           <FieldRow label="Title" help="**bold**, *italic*, [link](url)">
             <div className="flex items-center gap-2">
               <Input value={str("title")} className="flex-1"
@@ -216,13 +203,10 @@ export default function HeroSectionEditor({
               }}
             />
           </FieldRow>
-        </AccordionContent>
-      </AccordionItem>
+      </PanelDivision>
 
       {/* CTA Buttons */}
-      <AccordionItem value="hero-cta">
-        <AccordionTrigger className="text-sm font-medium">Buttons</AccordionTrigger>
-        <AccordionContent className="space-y-3">
+      <PanelDivision title="Buttons">
           <ChromeSwitchRow label="Show buttons" help="Hide both hero buttons at once"
             checked={showButtons} onChange={(v) => { set({ show_hero_buttons: v }); }} />
 
@@ -268,8 +252,7 @@ export default function HeroSectionEditor({
               )}
             </div>
           )}
-        </AccordionContent>
-      </AccordionItem>
-    </Accordion>
+      </PanelDivision>
+    </div>
   );
 }

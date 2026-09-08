@@ -281,7 +281,7 @@ Replaces `Accordion` / `Collapsible+Card` / the duplicated local `AccordionCard`
 | B2 | Commit the governing spec (`editor-chrome-panel-system.md` §9/§10, `editor-chrome-control-set.md` §3) | **done 2026-09-08** |
 | B3 | Add "reuse the kit" pointers to panel/section-editor `.prompt.md` SEMANTIC spans | in progress |
 | B4 | Document `FieldRow` vs `PanelFieldLabel` + `Chrome*` naming | **done 2026-09-08** (in design-system doc) |
-| B5 | Lint: ban `ui/accordion`/`collapsible` in `editor/**` (`warn`); raw `<input type=date/range/color>` deferred to C-D4 | partial (import ban done at `warn`) |
+| B5 | Lint: ban `ui/accordion`/`collapsible` in `editor/**`; raw `<input type=date/range/color>` in C-D4 | **done** (accordion import-ban flipped `warn`→**`error`** in C-D2 once the last two importers migrated; raw-`<input>` lint landed in C-D4) |
 | B6 | Barrel decision: **no runtime barrel** (catalog doc instead) | decided |
 | B7 | Refresh this backlog | **done 2026-09-08** |
 | X1 | Delete dead `src/components/ui/collapsible.tsx` | **done 2026-09-08** |
@@ -292,7 +292,7 @@ Replaces `Accordion` / `Collapsible+Card` / the duplicated local `AccordionCard`
 | ID | Change | Spec |
 |---|---|---|
 | C-D1 | Public renderer unification: `PageChrome` shell + `buildSectionBlocks`; adopt `useCTAHandlers` in PublicLanding (extend hook first) | D1 |
-| C-D2 | Disclosure: Hero/EnhancedGallery editors off `ui/accordion`; SectionsPanel group-collapse → new division-heading primitive | EPS §2/§9.1 |
+| C-D2 | Disclosure: Hero/EnhancedGallery editors off `ui/accordion` | **done 2026-09-09** — new shared **`PanelDivision`** (multi-open, flat, chrome-token; the sanctioned in-body exception, EPS §2.1) replaced `ui/accordion` in both editors; accordion lint flipped to `error`. Multi-open preserved (user-chosen Option B). SectionsPanel group-collapse deliberately **left as-is** (its flat cross-group DnD rules out a PanelGroup/division swap). |
 | C-D3 | Repeatable lists → `ChromeItemList` (Testimonials, gallery images, Form fields) — note keyboard-only reorder | Control Set §3.5 |
 | C-D4 | Field controls: Countdown date → `DateBox`; EnhancedGallery "Image fit" → `ChromeSegmented`; Countdown radios. Then add the raw-`<input>` lint at `error` | EPS §9.3 |
 | C-D5 | `ImageUpload`+`VideoUpload` → one `MediaUpload` (13 call sites; preserve Remove + inline error) | — |

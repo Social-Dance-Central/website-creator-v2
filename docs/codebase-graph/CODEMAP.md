@@ -376,10 +376,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - CountdownEditor.tsx — 105 LOC — CountdownEditor
 - DetailsEditor.tsx — 166 LOC — DetailsEditor
 - DownloadsEditor.tsx — 234 LOC — DownloadsEditor
-- EnhancedGalleryEditor.tsx — 268 LOC — EnhancedGalleryEditor
+- EnhancedGalleryEditor.tsx — 257 LOC — EnhancedGalleryEditor
 - FormEditor.tsx — 389 LOC — FormEditor
 - GalleryUploadTile.tsx — 112 LOC — GalleryUploadTileProps, GalleryUploadTile
-- HeroSectionEditor.tsx — 276 LOC — HeroSectionEditor
+- HeroSectionEditor.tsx — 259 LOC — HeroSectionEditor
 - HighlightsEditor.tsx — 134 LOC — HighlightsEditor
 - HtmlBlockEditor.tsx — 69 LOC — HtmlBlockEditor
 - iconUtils.ts — 128 LOC — AVAILABLE_ICONS, getIconComponent
@@ -446,6 +446,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - NavigationModeSelector.tsx — 308 LOC — NavigationModeSelectorProps, NavigationModeSelector
 - ObjectRow.tsx — 341 LOC — ObjectRowRelationship, ObjectRowProps, ObjectRow, ObjectRowMenuItem
 - panel-list-context.ts — 16 LOC — PanelGroupContextValue, PanelGroupContext
+- PanelDivision.tsx — 92 LOC — PanelDivisionProps, PanelDivision
 - PanelGroup.tsx — 225 LOC — PanelGroupTone, BadgeTone, PanelGroupProps, PanelGroup, PanelEyebrow, PanelFieldLabel
 - PanelList.tsx — 201 LOC — PanelListProps, PanelList
 - PanelSection.tsx — 45 LOC — EmptyState
@@ -470,6 +471,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - ImageUpload.test.tsx 🧪 — 197 LOC — (no exports)
 - NavigationModeSelector.test.tsx 🧪 — 202 LOC — (no exports)
 - ObjectRow.test.tsx 🧪 — 54 LOC — (no exports)
+- PanelDivision.test.tsx 🧪 — 87 LOC — (no exports)
 - PanelGroup.test.tsx 🧪 — 96 LOC — (no exports)
 - PanelList.test.tsx 🧪 — 68 LOC — (no exports)
 - RichTextEditor.a11y.test.tsx 🧪 — 131 LOC — (no exports)
@@ -899,7 +901,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - AuthCallback.tsx — 41 LOC — AuthCallback
 - Blog.tsx — 152 LOC — Blog
 - BlogPost.tsx — 253 LOC — BlogPost
-- DevEditorPreview.tsx — 247 LOC — DevEditorPreview
+- DevEditorPreview.tsx — 286 LOC — DevEditorPreview
 - Edit.tsx — 165 LOC — Edit
 - Index.tsx — 144 LOC — Index
 - NotFound.tsx — 46 LOC — NotFound

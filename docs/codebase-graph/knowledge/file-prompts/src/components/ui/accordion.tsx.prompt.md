@@ -60,11 +60,7 @@ Wrap @base-ui/react/accordion primitives with project design tokens, exposing Ac
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx::EnhancedGalleryEditor (calls, medium)
-- <- src/components/editor/section-editors/HeroSectionEditor.tsx::HeroSectionEditor (calls, medium)
 - <- src/components/public/sections/InfoSection.tsx::InfoSection (calls, medium)
-- <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx (imports, medium)
-- <- src/components/editor/section-editors/HeroSectionEditor.tsx (imports, medium)
 - <- src/components/public/sections/InfoSection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
