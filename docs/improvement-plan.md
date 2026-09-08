@@ -291,11 +291,11 @@ Replaces `Accordion` / `Collapsible+Card` / the duplicated local `AccordionCard`
 
 | ID | Change | Spec |
 |---|---|---|
-| C-D1 | Public renderer unification: `PageChrome` shell + `buildSectionBlocks`; adopt `useCTAHandlers` in PublicLanding (extend hook first) | D1 |
+| C-D1 | Public renderer unification: shared `useCTAHandlers` + `buildSectionBlocks` (safe subset); `PageChrome` shell deferred | **done 2026-09-09 (safe subset)** — PR #359 extended `useCTAHandlers` with the internal-path preview-nav branch + adopted it in PublicLanding (deleted inline `runCta`); PR #360 extracted `build-section-blocks.tsx` (span-unit card-grid packer), adopted in PublicLanding + SectionPagePreview. Presentation-preserving (`ssg-prerender` + `theme-vars` snapshots unchanged → byte-identical DOM). `SectionPage` kept on its own null-safe / count-based path. **`PageChrome` shell deferred** (high risk / modest reward: the 3 renderers still diverge across provider stacks, `<main>` gating, CTA placement, SEO hooks, data lifecycle). |
 | C-D2 | Disclosure: Hero/EnhancedGallery editors off `ui/accordion` | **done 2026-09-09** — new shared **`PanelDivision`** (multi-open, flat, chrome-token; the sanctioned in-body exception, EPS §2.1) replaced `ui/accordion` in both editors; accordion lint flipped to `error`. Multi-open preserved (user-chosen Option B). SectionsPanel group-collapse deliberately **left as-is** (its flat cross-group DnD rules out a PanelGroup/division swap). |
-| C-D3 | Repeatable lists → `ChromeItemList` (Testimonials, gallery images, Form fields) — note keyboard-only reorder | Control Set §3.5 |
-| C-D4 | Field controls: Countdown date → `DateBox`; EnhancedGallery "Image fit" → `ChromeSegmented`; Countdown radios. Then add the raw-`<input>` lint at `error` | EPS §9.3 |
-| C-D5 | `ImageUpload`+`VideoUpload` → one `MediaUpload` (13 call sites; preserve Remove + inline error) | — |
+| C-D3 | Repeatable lists → `ChromeItemList` | **done 2026-09-09** — PR #352 added mouse-drag to `ChromeItemList` itself (all consumers gained it); PR #353 migrated `TestimonialsEditor` (Card list → `ChromeItemList`). FormEditor field list + both gallery image lists deliberately **kept** (form row already embeds a nested `ChromeItemList` → §9.1 nested-box; gallery rows carry a 56px thumbnail + dual add that don't fit the shape). |
+| C-D4 | Field controls: Countdown date → `DateBox`; raw-`<input>` lint at `error` | **done** (PR #343) — Countdown date → `DateBox`; raw `<input type=date\|range\|color>` lint at `error` (editor/** except shared/). EnhancedGallery "Image fit" kept as `Select` per user; Countdown 6-option radios deferred (grid redesign). |
+| C-D5 | `ImageUpload`+`VideoUpload` → one `MediaUpload` | **done** (PR #345) — folded into one `MediaUpload(kind)` with the two kept as thin wrappers (0 call-site/test churn, invisible). |
 
 **Latent bug found:** `SectionPagePreview.tsx` renders `<CookieConsent>` but omits `<CookieBanner>`
 (present in PublicLanding + SectionPage) — preview/published drift. **Being resolved separately,
