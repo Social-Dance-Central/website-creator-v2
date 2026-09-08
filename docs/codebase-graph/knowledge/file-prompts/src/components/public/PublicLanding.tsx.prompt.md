@@ -6,7 +6,7 @@
   "path": "src/components/public/PublicLanding.tsx",
   "purpose": "Orchestrate the full public landing page: hero, sorted section list (with card-grid row packing), bottom/floating CTAs, footer, cookie consent, and language switcher.",
   "confidence": "verified",
-  "reviewed_hash": "fc982ba15ce0",
+  "reviewed_hash": "137e4a2732ae",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "verified",
@@ -33,7 +33,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PublicLanding.tsx" language="tsx" loc="568" blast_radius="medium" current_hash="fc982ba15ce0" review_status="verified">
+<file_context path="src/components/public/PublicLanding.tsx" language="tsx" loc="561" blast_radius="medium" current_hash="137e4a2732ae" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -46,9 +46,8 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getAlignmentClasses (line 45) — verified [verified]
-- [fn] renderContent (line 72) — verified [verified]
-- [fn] PublicLanding (line 96, exported) — verified [verified]
+- [fn] renderContent (line 65) — verified [verified]
+- [fn] PublicLanding (line 89, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -80,6 +79,7 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 - -> src/hooks/public/use-schema-org.ts::useSchemaOrg (calls, medium)
 - -> src/hooks/public/use-style-settings.ts::useStyleSettings (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
+- -> src/lib/public/alignment-classes.ts::getAlignmentClasses (calls, medium)
 - -> src/lib/public/cta-link.ts::resolveInheritedCta (calls, medium)
 - -> src/lib/public/pricing-layout.ts::pricingCardMaxWidthClass (calls, medium)
 - -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
@@ -93,8 +93,7 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 - -> src/lib/section-layout-matrix.ts::isSpacerSection (calls, medium)
 - -> src/schemas/button.ts::normalizeButtonStyle (calls, medium)
 - -> src/components/public/AddSectionGap.tsx (imports, medium)
-- -> src/components/public/BottomCTA.tsx (imports, medium)
-- …and 34 more — query the graph parts for the full list
+- …and 36 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

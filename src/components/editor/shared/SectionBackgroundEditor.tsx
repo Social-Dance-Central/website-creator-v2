@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
 import { ColorField } from "./ColorField";
+import { EDITOR_GRADIENT_DEFAULTS } from "@/lib/editor/color-presets";
 import { ImageUpload } from "./ImageUpload";
 import { VideoUpload } from "./VideoUpload";
 import { DividerSelector } from "./DividerSelector";
@@ -67,8 +68,8 @@ export function SectionBackgroundEditor({
   backgroundColor,
   gradientStart,
   gradientEnd,
-  gradientStartDefault = "#3b82f6",
-  gradientEndDefault = "#ec4899",
+  gradientStartDefault = EDITOR_GRADIENT_DEFAULTS.start,
+  gradientEndDefault = EDITOR_GRADIENT_DEFAULTS.end,
   backgroundImage,
   backgroundImageMobile,
   backgroundVideo,

@@ -7,6 +7,7 @@
 import { useMemo, useCallback } from "react";
 import { toCSS } from "@/lib/colors";
 import { buildThemeVars } from "@/lib/public/theme-vars";
+import { getAlignmentClasses } from "@/lib/public/alignment-classes";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
 import { toPlainText } from "@/lib/public/rich-text";
 import { getTitleSizeClasses } from "@/lib/public/title-heading";
@@ -41,14 +42,6 @@ import { SiteBaseUrlProvider } from "./SiteBaseUrlContext";
 import { usePreviewDocument } from "./PreviewDocumentContext";
 import { normalizeButtonStyle } from "@/schemas/button";
 import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
-
-function getAlignmentClasses(alignment?: "left" | "center" | "right"): string {
-  switch (alignment) {
-    case "center": return "text-center";
-    case "right":  return "text-right";
-    default:       return "text-left";
-  }
-}
 
 
 interface PublicLandingProps {

@@ -424,7 +424,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/components/editor/shared/
 
 - ButtonConfigEditor.tsx — 154 LOC — ButtonStyleField, ButtonConfigEditor
-- CardBackgroundEditor.tsx — 209 LOC — CardBackgroundEditor
+- CardBackgroundEditor.tsx — 210 LOC — CardBackgroundEditor
 - ChromeItemList.tsx — 220 LOC — ChromeItemRenderResult, ChromeItemListProps, ChromeItem, ChromeItemList
 - ChromeSearchField.tsx — 46 LOC — ChromeSearchFieldProps, ChromeSearchField
 - ChromeSegmented.tsx — 109 LOC — SegmentedOption, ChromeSegmentedProps, ChromeSegmented
@@ -432,7 +432,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - ChromeSwitchRow.tsx — 60 LOC — ChromeSwitchRowProps, ChromeSwitchRow
 - ChromeUpload.tsx — 148 LOC — ChromeUploadProps, ChromeUpload
 - ColorField.tsx — 153 LOC — ColorField
-- ColorPickerPopover.tsx — 113 LOC — ColorPickerPopover
+- ColorPickerPopover.tsx — 106 LOC — ColorPickerPopover
 - DatePair.tsx — 164 LOC — toDateInputValue, DateBoxProps, DateBox, DatePairProps, DatePair
 - DividerSelector.tsx — 295 LOC — DividerSelector
 - EditorLanguageChip.tsx — 124 LOC — EditorLanguageChip
@@ -446,9 +446,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PanelGroup.tsx — 225 LOC — PanelGroupTone, BadgeTone, PanelGroupProps, PanelGroup, PanelEyebrow, PanelFieldLabel
 - PanelList.tsx — 201 LOC — PanelListProps, PanelList
 - PanelSection.tsx — 45 LOC — EmptyState
-- RichTextEditor.tsx — 559 LOC — RichTextEditor
+- RichTextEditor.tsx — 552 LOC — RichTextEditor
 - RoleBadge.tsx — 98 LOC — Role, RoleBadgeProps, RoleBadge
-- SectionBackgroundEditor.tsx — 244 LOC — SectionBackgroundEditor
+- SectionBackgroundEditor.tsx — 245 LOC — SectionBackgroundEditor
 - ToggleChip.tsx — 38 LOC — ToggleChipProps, ToggleChip
 - VideoUpload.tsx — 163 LOC — VideoUpload
 
@@ -481,7 +481,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - AddSectionGap.tsx — 32 LOC — AddSectionGap
 - BottomCTA.tsx — 193 LOC — BottomCTA
-- CardGridRow.tsx — 254 LOC — CardGridRow
+- CardGridRow.tsx — 247 LOC — CardGridRow
 - CardSpanHandle.tsx — 96 LOC — CardSpanHandle
 - CdnPicture.tsx — 62 LOC — CdnPicture
 - CookieBanner.tsx — 171 LOC — CookieBanner
@@ -493,11 +493,11 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PageTransition.tsx — 70 LOC — PageTransition
 - PreviewDocumentContext.tsx — 28 LOC — PreviewDocumentProvider, usePreviewDocument
 - PreviewNavContext.tsx — 26 LOC — PreviewNavigate, PreviewNavProvider, usePreviewNav
-- PublicLanding.tsx — 568 LOC — PublicLanding
+- PublicLanding.tsx — 561 LOC — PublicLanding
 - PublicLanguageContext.tsx — 21 LOC — PublicLanguageProvider, usePublicLanguageCode
 - ScrollManager.tsx — 38 LOC — ScrollManager
 - SectionDivider.tsx — 153 LOC — SectionDivider
-- SectionPagePreview.tsx — 560 LOC — SectionPagePreview
+- SectionPagePreview.tsx — 553 LOC — SectionPagePreview
 - SectionWrapper.tsx — 442 LOC — getBackgroundStyle, getCardFillStyle, SectionWrapper
 - SiteBaseUrlContext.tsx — 32 LOC — SiteBaseUrlProvider, useSiteBaseUrl
 - SiteNavigateContext.tsx — 32 LOC — SiteNavigate, SiteNavigateProvider, useSiteNavigate
@@ -804,7 +804,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/lib/editor/
 
-- color-presets.ts — 269 LOC — PresetColors, ColorPreset, COLOR_PRESETS, PRESET_COLOR_KEYS
+- color-presets.ts — 289 LOC — PresetColors, ColorPreset, COLOR_PRESETS, PRESET_COLOR_KEYS, SWATCH_PRESET_COLORS, EDITOR_GRADIENT_DEFAULTS
 - history.ts — 192 LOC — HistoryEntry, trackHistory, historyEntries, trackSaveMarker, unsavedCount, historyCount, changesSince, rollbackTo
 - panel-summaries.ts — 168 LOC — COLOUR_FIELDS, COLOUR_FIELD_COUNT, colourSummary, typographySummary, presetSummary, githubSummary, consentDependentSummary, assignedSectionsSummary, onOffSummary, pageSettingsSummary, +5 more
 
@@ -823,6 +823,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/lib/public/
 
+- alignment-classes.ts — 23 LOC — getAlignmentClasses
 - branding-defaults.ts — 39 LOC — SDC_DEFAULTS, hslToCSS
 - color-contrast.ts — 76 LOC — isDarkColor, FooterTextColorInput, FooterTextColors, resolveFooterTextColors
 - cta-link.ts — 328 LOC — ResolvedCtaLink, CtaAnchorProps, resolveCtaLink, resolveInheritedCta, buildCtaAnchorProps, useCtaAnchorProps
@@ -894,7 +895,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - Index.tsx — 144 LOC — Index
 - NotFound.tsx — 46 LOC — NotFound
 - PagePreview.tsx — 77 LOC — PagePreview
-- SectionPage.tsx — 575 LOC — SectionPage
+- SectionPage.tsx — 568 LOC — SectionPage
 - SignIn.tsx — 203 LOC — SignIn
 
 ### src/pages/__tests__/

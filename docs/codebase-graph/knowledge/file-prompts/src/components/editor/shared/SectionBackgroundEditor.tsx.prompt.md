@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/SectionBackgroundEditor.tsx",
   "purpose": "Render a card-wrapped editor panel for section background type, color, gradient, image, video, overlay, and visual divider settings.",
   "confidence": "verified",
-  "reviewed_hash": "5a30c14a991e",
+  "reviewed_hash": "cb0e7e8561ae",
   "symbols": {
     "SectionBackgroundEditor": {
       "purpose": "Controlled editor panel that dispatches background/divider field updates via a single onChange callback.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/SectionBackgroundEditor.tsx" language="tsx" loc="244" blast_radius="medium" current_hash="5a30c14a991e" review_status="verified">
+<file_context path="src/components/editor/shared/SectionBackgroundEditor.tsx" language="tsx" loc="245" blast_radius="medium" current_hash="cb0e7e8561ae" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -32,7 +32,7 @@ Purely controlled — no local state. The five background types are: default (tr
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SectionBackgroundEditor (line 65, exported) — Controlled editor panel that dispatches background/divider field updates via a single onChange callback. [verified]
+- [fn] SectionBackgroundEditor (line 66, exported) — Controlled editor panel that dispatches background/divider field updates via a single onChange callback. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -59,6 +59,7 @@ Purely controlled — no local state. The five background types are: default (tr
 - -> src/components/editor/shared/VideoUpload.tsx (imports, medium)
 - -> src/components/ui/card.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
+- -> src/lib/editor/color-presets.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

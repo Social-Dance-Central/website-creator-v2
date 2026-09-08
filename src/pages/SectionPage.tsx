@@ -2,6 +2,7 @@ import { useParams } from "react-router";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { fetchPage as fetchFullPage } from "@/lib/supabase/queries";
+import { getAlignmentClasses } from "@/lib/public/alignment-classes";
 import { LoadingScreen } from "@/components/shared/LoadingScreen";
 import NotFound from "./NotFound";
 import { toCSS } from "@/lib/colors";
@@ -35,14 +36,6 @@ import { FloatingCTA } from "@/components/public/FloatingCTA";
 import { buildLanguageSwitcherSlots } from "@/components/public/navigation/language-switcher-slots";
 import { normalizeButtonStyle } from "@/schemas/button";
 import type { Page, Section } from "@/types";
-
-function getAlignmentClasses(alignment?: "left" | "center" | "right"): string {
-  switch (alignment) {
-    case "center": return "text-center";
-    case "right":  return "text-right";
-    default:       return "text-left";
-  }
-}
 
 interface SectionPageProps {
   page?: Page;

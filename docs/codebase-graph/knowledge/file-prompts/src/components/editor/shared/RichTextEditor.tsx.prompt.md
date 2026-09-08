@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/RichTextEditor.tsx",
   "purpose": "Render the tiptap-based rich text editor with full toolbar (formatting, lists, links, inline images, color) whose HTML output matches the public RichTextContent renderer.",
   "confidence": "verified",
-  "reviewed_hash": "a6447dc852b4",
+  "reviewed_hash": "33720446c352",
   "symbols": {
     "RichTextEditor": {
       "purpose": "Full tiptap editor component: mounts StarterKit + TextAlign + Link + Underline + TextStyle + Color + FontSize + InlineImage; applies class 'rich-text' to the editable div for index.css list-marker rules; tracks themeTextColor and re-colors matching text on change.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/RichTextEditor.tsx" language="tsx" loc="559" blast_radius="high" current_hash="a6447dc852b4" review_status="verified">
+<file_context path="src/components/editor/shared/RichTextEditor.tsx" language="tsx" loc="552" blast_radius="high" current_hash="33720446c352" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,8 @@ Render the tiptap-based rich text editor with full toolbar (formatting, lists, l
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] sizeToMaxWidth (line 77) — Map an image size keyword (small/medium/large/full) to a CSS max-width percentage string; unknown values default to 50%. [verified]
-- [fn] RichTextEditor (line 186, exported) — Full tiptap editor component: mounts StarterKit + TextAlign + Link + Underline + TextStyle + Color + FontSize + InlineImage; applies class 'rich-text' to the editable div for index.css list-marker rules; tracks themeTextColor and re-colors matching text on change. [verified]
+- [fn] sizeToMaxWidth (line 78) — Map an image size keyword (small/medium/large/full) to a CSS max-width percentage string; unknown values default to 50%. [verified]
+- [fn] RichTextEditor (line 179, exported) — Full tiptap editor component: mounts StarterKit + TextAlign + Link + Underline + TextStyle + Color + FontSize + InlineImage; applies class 'rich-text' to the editable div for index.css list-marker rules; tracks themeTextColor and re-colors matching text on change. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -63,6 +63,7 @@ Render the tiptap-based rich text editor with full toolbar (formatting, lists, l
 - -> src/components/ui/popover.tsx (imports, medium)
 - -> src/components/ui/toggle.tsx (imports, medium)
 - -> src/constants/limits.ts (imports, medium)
+- -> src/lib/editor/color-presets.ts (imports, medium)
 - -> src/lib/media-upload.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

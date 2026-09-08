@@ -8,16 +8,9 @@
 import { Palette } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SWATCH_PRESET_COLORS } from "@/lib/editor/color-presets";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { sanitizeHex } from "@/lib/colors";
-
-const DEFAULT_PRESET_COLORS = [
-  "#000000", "#374151", "#6B7280", "#9CA3AF",
-  "#EF4444", "#F97316", "#F59E0B", "#EAB308",
-  "#22C55E", "#10B981", "#14B8A6", "#06B6D4",
-  "#3B82F6", "#6366F1", "#8B5CF6", "#A855F7",
-  "#EC4899", "#F43F5E", "#FFFFFF",
-];
 
 interface ColorPickerPopoverProps {
   /** Current custom color (hex). Undefined means "use the default". */
@@ -36,7 +29,7 @@ export function ColorPickerPopover({
   defaultColor,
   onChange,
   onReset,
-  presetColors = DEFAULT_PRESET_COLORS,
+  presetColors = SWATCH_PRESET_COLORS,
   label = "Color",
   size = "sm",
 }: ColorPickerPopoverProps) {

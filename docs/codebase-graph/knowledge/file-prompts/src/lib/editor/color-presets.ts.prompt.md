@@ -6,7 +6,7 @@
   "path": "src/lib/editor/color-presets.ts",
   "purpose": "",
   "confidence": "heuristic",
-  "reviewed_hash": "e7d1bf5b77c0",
+  "reviewed_hash": "66a7489bc6ff",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/color-presets.ts" language="ts" loc="269" blast_radius="medium" current_hash="e7d1bf5b77c0" review_status="verified">
+<file_context path="src/lib/editor/color-presets.ts" language="ts" loc="289" blast_radius="high" current_hash="66a7489bc6ff" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -40,6 +40,10 @@
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/DesignPanel.tsx (imports, medium)
+- <- src/components/editor/shared/CardBackgroundEditor.tsx (imports, medium)
+- <- src/components/editor/shared/ColorPickerPopover.tsx (imports, medium)
+- <- src/components/editor/shared/RichTextEditor.tsx (imports, medium)
+- <- src/components/editor/shared/SectionBackgroundEditor.tsx (imports, medium)
 - <- src/lib/editor/panel-summaries.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

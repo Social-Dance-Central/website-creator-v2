@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionPagePreview.tsx",
   "purpose": "Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "a945e7b6e35d",
+  "reviewed_hash": "ad3e91a09d51",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "verified",
@@ -33,7 +33,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" loc="560" blast_radius="medium" current_hash="a945e7b6e35d" review_status="verified">
+<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" loc="553" blast_radius="medium" current_hash="ad3e91a09d51" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -46,9 +46,8 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getAlignmentClasses (line 41) — verified [verified]
-- [fn] renderSectionContent (line 69) — verified [verified]
-- [fn] SectionPagePreview (line 93, exported) — verified [verified]
+- [fn] renderSectionContent (line 62) — verified [verified]
+- [fn] SectionPagePreview (line 86, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -77,6 +76,7 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 - -> src/hooks/public/use-public-styles.ts::usePublicStyles (calls, medium)
 - -> src/hooks/public/use-style-settings.ts::useStyleSettings (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
+- -> src/lib/public/alignment-classes.ts::getAlignmentClasses (calls, medium)
 - -> src/lib/public/cta-link.ts::resolveInheritedCta (calls, medium)
 - -> src/lib/public/pricing-layout.ts::pricingCardMaxWidthClass (calls, medium)
 - -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
@@ -93,8 +93,7 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 - -> src/components/public/BottomCTA.tsx (imports, medium)
 - -> src/components/public/CardGridRow.tsx (imports, medium)
 - -> src/components/public/CookieConsent.tsx (imports, medium)
-- -> src/components/public/FloatingCTA.tsx (imports, medium)
-- …and 27 more — query the graph parts for the full list
+- …and 29 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
