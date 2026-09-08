@@ -59,7 +59,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/section-layout-matrix.ts" language="ts" loc="211" blast_radius="high" current_hash="e082bebcc37c" review_status="verified">
+<file_context path="src/lib/section-layout-matrix.ts" language="ts" loc="210" blast_radius="high" current_hash="eda23a1865f0" review_status="stale">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -75,11 +75,11 @@ Define and enforce allowed layout combinations per section type, providing helpe
 - [fn] isCardGridLayout (line 44, exported) — True if the layout is one of the side-by-side card variants (card-half/card-third/card-quarter). [verified]
 - [fn] getCardSpan (line 54, exported) — Resolve how many grid slots a card occupies, clamped to the row column count; span-2 only valid for 3/4-up rows. [verified]
 - [fn] supportsCardSpan (line 60, exported) — True if the layout is a card-grid type where cards are allowed to span 2 slots (3-up or 4-up). [verified]
-- [fn] isSpacerSection (line 124, exported) — True for the 'empty' section type, the borderless spacer used for grid alignment. [verified]
-- [fn] getLineSectionIds (line 136, exported) — Returns the ids of every card that shares one card-grid *row* (line) with the given section, in visual order. [docstring]
-- [fn] isLayoutAllowed (line 184, exported) — Check whether a layout string is valid for a section type; permissive (true) for unknown types. [verified]
-- [fn] getAllowedLayouts (line 199, exported) — Return the allowed layouts for a section type, falling back to ALL_LAYOUTS for unknown types. [verified]
-- [fn] getDefaultLayout (line 207, exported) — Return the safest fallback layout for a section type ('card' when permitted, else first allowed). [verified]
+- [fn] isSpacerSection (line 123, exported) — True for the 'empty' section type, the borderless spacer used for grid alignment. [verified]
+- [fn] getLineSectionIds (line 135, exported) — Returns the ids of every card that shares one card-grid *row* (line) with the given section, in visual order. [docstring]
+- [fn] isLayoutAllowed (line 183, exported) — Check whether a layout string is valid for a section type; permissive (true) for unknown types. [verified]
+- [fn] getAllowedLayouts (line 198, exported) — Return the allowed layouts for a section type, falling back to ALL_LAYOUTS for unknown types. [verified]
+- [fn] getDefaultLayout (line 206, exported) — Return the safest fallback layout for a section type ('card' when permitted, else first allowed). [verified]
 <!-- AUTO:END owns -->
 </owns>
 

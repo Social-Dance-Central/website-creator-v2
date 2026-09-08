@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { render } from "@testing-library/react";
 import EnhancedGallerySection from "../EnhancedGallerySection";
-import GallerySection from "../GallerySection";
 
 // No-op IntersectionObserver: present (so the hook windows instead of falling
 // back to "render all"), but never fires — so the initial batch is what renders.
@@ -60,19 +59,5 @@ describe("EnhancedGallerySection — windowing", () => {
       <EnhancedGallerySection images={manyImages(100)} layout="strip" />,
     );
     expect(getAllByRole("img")).toHaveLength(100);
-  });
-});
-
-describe("GallerySection — windowing & decode hints", () => {
-  it("renders only the initial batch (60) for a large grid", () => {
-    const { getAllByRole } = render(<GallerySection images={manyImages(100)} />);
-    expect(getAllByRole("img")).toHaveLength(60);
-  });
-
-  it("sets decoding=async on thumbnails", () => {
-    const { getAllByRole } = render(<GallerySection images={manyImages(3)} />);
-    for (const img of getAllByRole("img")) {
-      expect(img.getAttribute("decoding")).toBe("async");
-    }
   });
 });

@@ -50,15 +50,18 @@ describe("TestimonialsEditor", () => {
   });
 
   describe("rendering existing testimonials", () => {
-    it("renders a card for each testimonial", () => {
+    it("renders a row for each testimonial", () => {
       setup({
         testimonials: [
           { quote: "Great!", authorName: "Alice" },
           { quote: "Loved it!", authorName: "Bob" },
         ],
       });
-      expect(screen.getByText("Testimonial 1")).toBeInTheDocument();
-      expect(screen.getByText("Testimonial 2")).toBeInTheDocument();
+      // Each row surfaces its author name in the name-slot input; the grip exposes
+      // an accessible reorder label per item.
+      expect(screen.getByDisplayValue("Alice")).toBeInTheDocument();
+      expect(screen.getByDisplayValue("Bob")).toBeInTheDocument();
+      expect(screen.getAllByRole("button", { name: /^Reorder /i })).toHaveLength(2);
     });
 
     it("shows author name input for each testimonial", () => {
@@ -109,11 +112,8 @@ describe("TestimonialsEditor", () => {
       const { onContentChange } = setup({
         testimonials: [{ quote: "A", authorName: "Alice" }],
       });
-      // The remove button is variant ghost with destructive text colour
-      const removeBtn = screen.getAllByRole("button").find(
-        (b) => b.querySelector("svg") && !b.textContent?.includes("Testimonial") && !b.textContent?.includes("Add"),
-      );
-      await user.click(removeBtn!);
+      // ChromeItem's delete has an accessible "Remove <label>" name.
+      await user.click(screen.getByRole("button", { name: /^Remove /i }));
       expect(onContentChange).toHaveBeenCalledWith({ testimonials: [] });
     });
   });
@@ -124,7 +124,7 @@ describe("TestimonialsEditor", () => {
       const { onContentChange } = setup({
         testimonials: [{ quote: "", authorName: "" }],
       });
-      const nameInput = screen.getByPlaceholderText("John Doe");
+      const nameInput = screen.getByPlaceholderText("Author name");
       await user.type(nameInput, "Z");
       const lastCall = onContentChange.mock.calls.at(-1)?.[0] as {
         testimonials: Array<{ authorName: string }>;

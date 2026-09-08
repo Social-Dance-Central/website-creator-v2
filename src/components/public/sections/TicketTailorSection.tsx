@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { useInView } from "../../../hooks/public/use-in-view";
 
 interface TicketTailorSectionProps {
   ticketTailorShortcode?: string;
@@ -86,12 +87,19 @@ export default function TicketTailorSection({
   ticketTailorShortcode,
   alignment = "none",
 }: TicketTailorSectionProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
+  // Defer loading the heavy third-party widget.js until the section nears the
+  // viewport. Ticket sections are usually below the fold, so this keeps the
+  // widget (script → injected checkout iframe) from contending with
+  // above-the-fold / LCP resources during the initial page load. The widget's
+  // own iframe app takes ~1.4s to boot (all-tickets → checkout, Cloudflare), so
+  // we start ~1000px early — roughly a screen of lead time — to hide as much of
+  // that latency as possible before the section is actually on screen.
+  const { ref: containerRef, inView } = useInView({ rootMargin: "1000px 0px" });
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!ticketTailorShortcode || !containerRef.current) return;
+    if (!ticketTailorShortcode || !containerRef.current || !inView) return;
 
     const { url, attrs } = parseTicketTailorInput(ticketTailorShortcode);
 
@@ -135,7 +143,7 @@ export default function TicketTailorSection({
       script.remove();
       containerEl.innerHTML = "";
     };
-  }, [ticketTailorShortcode, alignment]);
+  }, [ticketTailorShortcode, alignment, inView, containerRef]);
 
   if (!ticketTailorShortcode) {
     return (

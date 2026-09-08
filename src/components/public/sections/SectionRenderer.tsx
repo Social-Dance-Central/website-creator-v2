@@ -17,7 +17,6 @@ const loadSection = {
   TestimonialsSection: () => import("./TestimonialsSection") as Promise<SectionModule>,
   BlogSection: () => import("./BlogSection") as unknown as Promise<SectionModule>,
   CountdownSection: () => import("./CountdownSection") as Promise<SectionModule>,
-  GallerySection: () => import("./GallerySection") as Promise<SectionModule>,
   ImageSection: () => import("./ImageSection") as Promise<SectionModule>,
   VideoSection: () => import("./VideoSection") as Promise<SectionModule>,
   DownloadsSection: () => import("./DownloadsSection") as Promise<SectionModule>,
@@ -42,7 +41,6 @@ const AttributesSection = lazy(loadSection.AttributesSection);
 const TestimonialsSection = lazy(loadSection.TestimonialsSection);
 const BlogSection = lazy(loadSection.BlogSection);
 const CountdownSection = lazy(loadSection.CountdownSection);
-const GallerySection = lazy(loadSection.GallerySection);
 const ImageSection = lazy(loadSection.ImageSection);
 const VideoSection = lazy(loadSection.VideoSection);
 const DownloadsSection = lazy(loadSection.DownloadsSection);
@@ -226,9 +224,6 @@ export function SectionRenderer({
             glowColor={effectiveColors.glow}
           />
         );
-
-      case SECTION_TYPE.GALLERY:
-        return <GallerySection images={arr(c.images)} cardColumns={cardColumns} />;
 
       case SECTION_TYPE.IMAGE:
         return (

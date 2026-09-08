@@ -7,6 +7,24 @@ import { FlatCompat } from "@eslint/eslintrc";
 
 const compat = new FlatCompat({ baseDirectory: import.meta.dirname });
 
+// Editor chrome must use --chrome-* tokens, never the customer site theme. Shared by
+// the editor/ui token block and the editor field-control block below (which overrides
+// no-restricted-syntax for its files, so it must re-include these).
+const CHROME_TOKEN_SELECTORS = [
+  {
+    selector:
+      "Literal[value=/(?<![-\\w])(bg-primary|text-primary|bg-secondary|text-secondary|bg-accent|shadow-card)(?![-\\w])/]",
+    message:
+      "Editor chrome must use --chrome-* tokens, not the customer site theme (bg-primary/text-primary/bg-secondary/bg-accent/shadow-card). See src/chrome.css.",
+  },
+  {
+    selector:
+      "TemplateElement[value.raw=/(?<![-\\w])(bg-primary|text-primary|bg-secondary|text-secondary|bg-accent|shadow-card)(?![-\\w])/]",
+    message:
+      "Editor chrome must use --chrome-* tokens, not the customer site theme (bg-primary/text-primary/bg-secondary/bg-accent/shadow-card). See src/chrome.css.",
+  },
+];
+
 export default tseslint.config(
   { ignores: ["dist", "server-dist", "node_modules", "coverage", ".context", "eslint.config.js", "server/start-all.mjs"] },
   js.configs.recommended,
@@ -111,21 +129,7 @@ export default tseslint.config(
       // site token here is a real layer violation (blocked at CI). If a control
       // must render the customer's own theme colour, keep the site token and add
       // `// eslint-disable-next-line no-restricted-syntax -- <why>` on that line.
-      "no-restricted-syntax": [
-        "error",
-        {
-          selector:
-            "Literal[value=/(?<![-\\w])(bg-primary|text-primary|bg-secondary|text-secondary|bg-accent|shadow-card)(?![-\\w])/]",
-          message:
-            "Editor chrome must use --chrome-* tokens, not the customer site theme (bg-primary/text-primary/bg-secondary/bg-accent/shadow-card). See src/chrome.css.",
-        },
-        {
-          selector:
-            "TemplateElement[value.raw=/(?<![-\\w])(bg-primary|text-primary|bg-secondary|text-secondary|bg-accent|shadow-card)(?![-\\w])/]",
-          message:
-            "Editor chrome must use --chrome-* tokens, not the customer site theme (bg-primary/text-primary/bg-secondary/bg-accent/shadow-card). See src/chrome.css.",
-        },
-      ],
+      "no-restricted-syntax": ["error", ...CHROME_TOKEN_SELECTORS],
     },
   },
   {
@@ -176,6 +180,32 @@ export default tseslint.config(
                 "Editor sidebar disclosure is PanelGroup/PanelList, not ui/accordion or ui/collapsible. See docs/editor-chrome-panel-system.md (§2).",
             },
           ],
+        },
+      ],
+    },
+  },
+  // ── Editor field controls: use the field-model wrappers, not raw native inputs ──
+  // date → DateBox/DatePair, range → ChromeSlider, colour → ColorField. Scoped to
+  // editor/** EXCEPT shared/ (where those wrappers legitimately host the native
+  // <input>). This block overrides no-restricted-syntax for the files it matches, so
+  // it re-includes the chrome-token selectors. See docs/editor-chrome-control-set.md.
+  {
+    files: ["src/components/editor/**/*.{ts,tsx}"],
+    ignores: [
+      "src/components/editor/shared/**",
+      "**/__tests__/**",
+      "**/*.test.{ts,tsx}",
+      "**/*.spec.{ts,tsx}",
+    ],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        ...CHROME_TOKEN_SELECTORS,
+        {
+          selector:
+            "JSXOpeningElement[name.name='input'] JSXAttribute[name.name='type'] Literal[value=/^(date|range|color)$/]",
+          message:
+            "Editor controls must use the shared field-model wrappers — DateBox/DatePair (date), ChromeSlider (range), ColorField (color) — not a raw <input type=…>. See docs/editor-chrome-control-set.md (§3).",
         },
       ],
     },

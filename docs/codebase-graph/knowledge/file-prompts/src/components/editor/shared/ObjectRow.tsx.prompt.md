@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ObjectRow.tsx",
   "purpose": "The shared list-level row for editor objects (pages, sections, blog posts) — grip · optional nesting arrow · type tile · title + meta · preview button · kebab menu; presentational, with dnd-kit wiring passed in by the panel.",
   "confidence": "heuristic",
-  "reviewed_hash": "cfc3085f5916",
+  "reviewed_hash": "d4f1b120e1dc",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ObjectRow.tsx" language="tsx" loc="329" blast_radius="medium" current_hash="cfc3085f5916" review_status="verified">
+<file_context path="src/components/editor/shared/ObjectRow.tsx" language="tsx" loc="341" blast_radius="medium" current_hash="d4f1b120e1dc" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,7 +26,7 @@ The shared list-level row for editor objects (pages, sections, blog posts) — g
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ObjectRowMenuItem (line 298, exported) — A single kebab-menu action row for use inside <ObjectRow>'s `menu`. [docstring]
+- [fn] ObjectRowMenuItem (line 310, exported) — A single kebab-menu action row for use inside <ObjectRow>'s `menu`. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 

@@ -29,7 +29,6 @@ export const DEFAULT_SECTION_LABELS: Record<SectionTypeValue, string> = {
   [SECTION_TYPE.TESTIMONIALS]: "Testimonials",
   [SECTION_TYPE.BLOG]: "Blog",
   [SECTION_TYPE.COUNTDOWN]: "Countdown",
-  [SECTION_TYPE.GALLERY]: "Gallery",
   [SECTION_TYPE.IMAGE]: "Image",
   [SECTION_TYPE.VIDEO]: "Video",
   [SECTION_TYPE.DOWNLOADS]: "Downloads",

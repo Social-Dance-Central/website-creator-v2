@@ -10,6 +10,8 @@ import {
   assignToMainPatch,
   assignToPageNodePatch,
   ensurePageNodes,
+  isPageNodeSection,
+  makeUniquePageSlug,
 } from "@/lib/page-nodes";
 
 type SaveStatus = "clean" | "dirty" | "saving" | "error";
@@ -37,13 +39,20 @@ export interface EditorActions {
   updateSectionContent: (sectionId: string, contentUpdates: Record<string, unknown>) => void;
   reorderSections: (sectionIds: string[]) => void;
   toggleSectionVisibility: (sectionId: string) => void;
-  duplicateSection: (sectionId: string) => void;
+  /** Duplicate a section in place; returns the new section's id (or null if not found). */
+  duplicateSection: (sectionId: string) => string | null;
 
   // Pages tab: page-node structure (see @/lib/page-nodes)
   /** Attach a content section to the Main page or a page node (writes nav fields). */
   assignSectionToPage: (sectionId: string, target: string, inNav?: boolean) => void;
   /** Delete a page node; its content sections are reassigned to Main or deleted. */
   deletePageNode: (nodeId: string, deleteChildren?: boolean) => void;
+  /**
+   * Duplicate a page node together with the content sections assigned to it. The copy
+   * gets a unique slug (URL-owning pages) and a "… (copy)" label. Nested child page
+   * nodes are not deep-copied. Returns the new node's id (or null if not found).
+   */
+  duplicatePageNode: (nodeId: string) => string | null;
 
   // Page updates
   updatePage: (updates: Partial<Page>) => void;
@@ -139,6 +148,7 @@ export function createEditorStore(initialState?: Partial<EditorState>) {
         },
 
         duplicateSection: (sectionId) => {
+          let newId: string | null = null;
           set((state) => {
             if (!state.page?.sections) return;
             const idx = state.page.sections.findIndex((s) => s.id === sectionId);
@@ -148,6 +158,7 @@ export function createEditorStore(initialState?: Partial<EditorState>) {
             const copy = JSON.parse(JSON.stringify(original)) as Section;
             copy.id = crypto.randomUUID();
             copy.label = `${original.label} (copy)`;
+            newId = copy.id;
             state.page.sections.splice(idx + 1, 0, copy);
             for (let i = 0; i < state.page.sections.length; i++) {
               const s = state.page.sections[i];
@@ -155,6 +166,7 @@ export function createEditorStore(initialState?: Partial<EditorState>) {
             }
             state.saveStatus = "dirty";
           });
+          return newId;
         },
 
         updateSection: (sectionId: string, updates: Partial<Omit<Section, 'type' | 'id'>>) => {
@@ -299,6 +311,53 @@ export function createEditorStore(initialState?: Partial<EditorState>) {
             }
             state.saveStatus = "dirty";
           });
+        },
+
+        duplicatePageNode: (nodeId) => {
+          let newNodeId: string | null = null;
+          set((state) => {
+            if (!state.page?.sections) return;
+            const sections = state.page.sections;
+            const idx = sections.findIndex((s) => s.id === nodeId);
+            if (idx === -1) return;
+            const original = sections[idx];
+            if (!original || !isPageNodeSection(original)) return;
+
+            // Clone the page node itself with a fresh id + "(copy)" label.
+            const nodeCopy = JSON.parse(JSON.stringify(original)) as Section;
+            nodeCopy.id = crypto.randomUUID();
+            nodeCopy.label = `${original.label} (copy)`;
+            newNodeId = nodeCopy.id;
+            // URL-owning pages need a unique slug; submenu nodes carry none.
+            if (original.page_slug) {
+              const taken = sections
+                .filter((s) => s.id !== nodeId && s.page_slug)
+                .map((s) => s.page_slug as string);
+              nodeCopy.page_slug = makeUniquePageSlug(original.page_slug, taken);
+            }
+
+            // Clone the content sections attached below this node, re-pointing each
+            // to the new node id (same predicate deletePageNode uses).
+            const isAttachedChild = (s: Section) =>
+              s.navigation_mode === "hidden" &&
+              s.hidden_location === "parent" &&
+              s.hidden_parent_id === nodeId;
+            const childCopies = sections.filter(isAttachedChild).map((child) => {
+              const copy = JSON.parse(JSON.stringify(child)) as Section;
+              copy.id = crypto.randomUUID();
+              copy.hidden_parent_id = nodeCopy.id;
+              return copy;
+            });
+
+            // Insert the new node + its content right after the original node.
+            sections.splice(idx + 1, 0, nodeCopy, ...childCopies);
+            for (let i = 0; i < sections.length; i++) {
+              const s = sections[i];
+              if (s) s.sort_order = i;
+            }
+            state.saveStatus = "dirty";
+          });
+          return newNodeId;
         },
 
         updatePage: (updates) => {

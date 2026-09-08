@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { bottomPadClass, topPadClass } from "@/lib/public/section-spacing";
+import { bottomPadClass, topPadClass, fullWidthInsetClass } from "@/lib/public/section-spacing";
 
 describe("bottomPadClass", () => {
   it("reproduces the historical standard spacing for the default (undefined) value", () => {
@@ -32,5 +32,20 @@ describe("topPadClass", () => {
   it("collapses the top padding to zero when the previous section chose minimal", () => {
     expect(topPadClass(true)).toBe("pt-0");
     expect(topPadClass(true, "grid")).toBe("pt-0");
+  });
+});
+
+describe("fullWidthInsetClass", () => {
+  it("returns no padding (edge-to-edge) for none/undefined", () => {
+    expect(fullWidthInsetClass(undefined)).toBe("");
+    expect(fullWidthInsetClass("none")).toBe("");
+  });
+
+  it("returns the small inset scale", () => {
+    expect(fullWidthInsetClass("small")).toBe("px-4 sm:px-8 md:px-12");
+  });
+
+  it("returns the large inset scale (still under a card's side padding)", () => {
+    expect(fullWidthInsetClass("large")).toBe("px-6 sm:px-16 md:px-32");
   });
 });

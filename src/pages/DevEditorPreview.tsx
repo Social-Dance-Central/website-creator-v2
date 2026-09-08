@@ -31,6 +31,14 @@ const SAMPLE_PAGE = {
   main_cta_label: "Get Started Free",
   main_cta_url: "#",
   main_cta_enabled: true,
+  // A few social links so the Social links editor's ChromeItemList has draggable
+  // rows to inspect (grip drag + Alt+↑/↓ keyboard reorder).
+  social_links: [
+    { platform: "instagram", url: "https://instagram.com/socialdancecentral" },
+    { platform: "facebook", url: "https://facebook.com/socialdancecentral" },
+    { platform: "youtube", url: "https://youtube.com/@socialdancecentral" },
+    { platform: "tiktok", url: "https://tiktok.com/@socialdancecentral" },
+  ],
   // Non-blue (Forest-green) theme so the card glow should track green, not blue.
   color_primary: "#16A34A",
   color_secondary: "#DCFCE7",
@@ -71,6 +79,39 @@ const SAMPLE_PAGE = {
           { title: "Fast", text: "Launch in minutes." },
           { title: "Flexible", text: "Your brand, your sections." },
           { title: "Connected", text: "Bookings and links built in." },
+        ],
+      },
+    },
+    {
+      // Countdown — lets the countdown editor's field controls (date box, style
+      // picker, alignment) be inspected in the harness.
+      id: "section-countdown",
+      type: "countdown",
+      label: "Countdown",
+      show: true,
+      sort_order: 2,
+      layout: "card",
+      content: {
+        countdownTargetDate: "2026-12-31",
+        countdownTargetTime: "20:00",
+        countdownStyle: "cards",
+        countdownAlignment: "center",
+      },
+    },
+    {
+      // Testimonials — exercises the ChromeItemList-based editor (grip-drag
+      // reorder, per-row author name / quote / rating / photo).
+      id: "section-testimonials",
+      type: "testimonials",
+      label: "Testimonials",
+      show: true,
+      sort_order: 2,
+      layout: "card",
+      content: {
+        testimonials: [
+          { quote: "Best dance classes in town!", authorName: "Ana García", authorTitle: "Student", rating: 5 },
+          { quote: "The instructors are amazing.", authorName: "Luis Pérez", authorTitle: "Member", rating: 4 },
+          { quote: "Highly recommend the salsa course.", authorName: "María López", authorTitle: "Instructor", rating: 5 },
         ],
       },
     },
@@ -130,13 +171,40 @@ function buildGallerySection(): Section | null {
   } as unknown as Section;
 }
 
+/**
+ * Perf harness: append `?tickettailor=1` to inject a TicketTailor section below
+ * the existing sample sections (so it starts below the fold) — used to eyeball
+ * the lazy, scroll-triggered widget-script injection (useInView in
+ * TicketTailorSection). Override the embed with `?tt_url=<tickettailor.com URL>`.
+ */
+function buildTicketTailorSection(): Section | null {
+  if (typeof window === "undefined") return null;
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("tickettailor") == null) return null;
+  const ttUrl = params.get("tt_url") ?? "https://www.tickettailor.com/checkout/view-event/id/1234567";
+  return {
+    id: "section-perf-tickettailor",
+    type: "ticket_tailor",
+    label: "Tickets",
+    show: true,
+    sort_order: 98,
+    layout: "full-width",
+    content: {
+      ticketTailorShortcode: `url="${ttUrl}"`,
+      ticketTailorAlignment: "center",
+    },
+  } as unknown as Section;
+}
+
 export default function DevEditorPreview() {
   const storeApiRef = useRef<EditorStoreApi | null>(null);
   if (!storeApiRef.current) {
     storeApiRef.current = createEditorStore();
-    const gallerySection = buildGallerySection();
-    const page = gallerySection
-      ? ({ ...SAMPLE_PAGE, sections: [...(SAMPLE_PAGE.sections ?? []), gallerySection] } as unknown as Page)
+    const extraSections = [buildGallerySection(), buildTicketTailorSection()].filter(
+      (s): s is Section => s !== null,
+    );
+    const page = extraSections.length
+      ? ({ ...SAMPLE_PAGE, sections: [...(SAMPLE_PAGE.sections ?? []), ...extraSections] } as unknown as Page)
       : SAMPLE_PAGE;
     storeApiRef.current.getState().setPage(page);
     // Dev harness has no auth; flag admin so admin-only chrome (e.g. the

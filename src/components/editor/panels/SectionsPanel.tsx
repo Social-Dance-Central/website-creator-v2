@@ -90,6 +90,7 @@ import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { hslToHex } from "@/lib/colors";
 import { AddSectionDialog } from "@/components/editor/AddSectionDialog";
 import { getSectionTypeIcon, getSectionTypeLabel } from "@/components/editor/panels/sectionTypeIcon";
+import { getSectionTileClass } from "@/components/editor/panels/sectionVisual";
 import { SECTION_TYPES_BY_CATEGORY } from "@/constants/section-types";
 import {
   getAllowedLayouts,
@@ -146,6 +147,15 @@ const SPACING_DEFS: { value: "minimal" | "default" | "large"; label: string; gap
   { value: "large", label: "Large", gap: 9 },
 ];
 
+// "Side margins" options for full-width sections only (mirrors SPACING_DEFS). `pad`
+// drives the mini glyph: a bar that shrinks inward as the inset grows, so None reads
+// edge-to-edge and Large reads as pulled off the edges.
+const INSET_DEFS: { value: "none" | "small" | "large"; label: string; pad: number }[] = [
+  { value: "none", label: "None", pad: 0 },
+  { value: "small", label: "Small", pad: 4 },
+  { value: "large", label: "Large", pad: 9 },
+];
+
 interface SectionsPanelProps {
   storeApi: EditorStoreApi;
   pageId: string;
@@ -159,11 +169,13 @@ function SortableSectionRow({
   storeApi,
   relationship,
   onSelect,
+  onDuplicate,
 }: {
   section: Section;
   storeApi: EditorStoreApi;
   relationship?: ObjectRowRelationship;
   onSelect: (id: string) => void;
+  onDuplicate: (id: string) => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: section.id,
@@ -188,6 +200,7 @@ function SortableSectionRow({
     <ObjectRow
       ref={setNodeRef}
       icon={getSectionTypeIcon(section.type)}
+      tileClassName={getSectionTileClass(section.type)}
       title={section.label || typeLabel}
       meta={meta}
       off={!section.show}
@@ -207,7 +220,7 @@ function SortableSectionRow({
           </ObjectRowMenuItem>
           <ObjectRowMenuItem
             icon={Copy}
-            onClick={() => { storeApi.getState().duplicateSection(section.id); }}
+            onClick={() => { onDuplicate(section.id); }}
           >
             Duplicate
           </ObjectRowMenuItem>
@@ -271,9 +284,11 @@ interface DetailViewProps {
   storeApi: EditorStoreApi;
   pageId: string;
   onBack: () => void;
+  /** Duplicate this section and navigate to the copy. */
+  onDuplicate: () => void;
 }
 
-function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps) {
+function DetailView({ section, page, storeApi, pageId, onBack, onDuplicate }: DetailViewProps) {
   const {
     isDefaultLanguage,
     currentLanguage,
@@ -378,7 +393,7 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
           All sections
         </button>
         <div className="mt-2 flex items-center gap-2.5">
-          <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[7px] bg-chrome-accent-bg text-chrome-accent">
+          <span className={cn("flex size-[34px] shrink-0 items-center justify-center rounded-[7px]", getSectionTileClass(section.type))}>
             <HeaderIcon className="size-[18px]" />
           </span>
           {isEmpty ? (
@@ -422,7 +437,7 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
             className="shrink-0"
           />
           <button
-            onClick={() => { storeApi.getState().duplicateSection(section.id); }}
+            onClick={onDuplicate}
             className="rounded-chrome-sm px-2 py-1 text-[11.5px] font-semibold text-chrome-ink-2 hover:bg-chrome-surface-3"
           >
             Duplicate
@@ -501,7 +516,7 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
               <Select value={section.type} onValueChange={(v) => { if (v) handleTypeSelect(v); }}>
                 <SelectTrigger className="h-10">
                   <div className="flex min-w-0 items-center gap-2">
-                    <span className="flex size-5 shrink-0 items-center justify-center rounded-[5px] bg-chrome-accent-bg text-chrome-accent">
+                    <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-[5px]", getSectionTileClass(section.type))}>
                       <HeaderIcon className="size-3.5" />
                     </span>
                     <span className="truncate text-[12.5px] font-semibold">{typeLabel}</span>
@@ -516,7 +531,9 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
                         return (
                           <SelectItem key={st.value} value={st.value} label={st.label}>
                             <div className="flex items-center gap-2">
-                              <ItemIcon className="h-4 w-4 shrink-0 text-chrome-ink-3" />
+                              <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-[5px]", getSectionTileClass(st.value))}>
+                                <ItemIcon className="size-3.5" />
+                              </span>
                               <span>{st.label}</span>
                             </div>
                           </SelectItem>
@@ -610,6 +627,49 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
                 Minimal merges this with the next section; Large adds a big gap.
               </p>
             </div>
+            {section.layout === "full-width" && (
+              <div>
+                <PanelFieldLabel>Side margins</PanelFieldLabel>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {INSET_DEFS.map((io) => {
+                    const on = (section.full_width_inset ?? "none") === io.value;
+                    return (
+                      <button
+                        key={io.value}
+                        onClick={() => {
+                          upSection({ full_width_inset: io.value === "none" ? undefined : io.value });
+                        }}
+                        className={cn(
+                          "flex flex-col items-center gap-1 rounded-chrome-sm border px-1 pb-1.5 pt-2 transition-colors",
+                          on
+                            ? "border-chrome-accent bg-chrome-accent-bg"
+                            : "border-chrome-line hover:border-chrome-accent/60",
+                        )}
+                        title={io.label}
+                      >
+                        <span className="flex h-3.5 w-6 items-center justify-center">
+                          <span
+                            className={cn("h-[3px] rounded-[2px]", on ? "bg-chrome-accent" : "bg-chrome-ink-3/40")}
+                            style={{ width: 24 - io.pad * 2 }}
+                          />
+                        </span>
+                        <span
+                          className={cn(
+                            "whitespace-nowrap text-[9.5px] font-semibold",
+                            on ? "text-chrome-accent" : "text-chrome-ink-3",
+                          )}
+                        >
+                          {io.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="mt-1 text-[10.5px] leading-tight text-chrome-ink-3">
+                  Keeps full-width content off the screen edges. Large stays wider than a card.
+                </p>
+              </div>
+            )}
           </PanelGroup>
 
           {/* Title & subtitle */}
@@ -1042,6 +1102,15 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
     useUIStore.getState().setActiveSectionId(null);
   }, []);
 
+  // Duplicate a section, then open the new copy's detail view.
+  const handleDuplicate = useCallback(
+    (id: string) => {
+      const newId = storeApi.getState().duplicateSection(id);
+      if (newId) handleSelect(newId);
+    },
+    [storeApi, handleSelect],
+  );
+
   // Preview → editor: clicking a section in the preview opens its detail here.
   useEffect(() => {
     if (!activeSectionId || activeSectionId === lastActiveRef.current) return;
@@ -1163,6 +1232,7 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
         storeApi={storeApi}
         pageId={pageId}
         onBack={handleBack}
+        onDuplicate={() => { handleDuplicate(selected.id); }}
       />
     );
   }
@@ -1292,6 +1362,7 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
                                   : undefined
                             }
                             onSelect={handleSelect}
+                            onDuplicate={handleDuplicate}
                           />
                         ))
                       )}

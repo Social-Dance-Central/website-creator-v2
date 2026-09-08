@@ -118,6 +118,10 @@ describe("chrome export-safety invariants", () => {
         // `var(--chrome-depth-*)` in ObjectRow's tile (bg/ink pairs), not as
         // `bg/text-chrome-*` utilities, so they need no --color- alias.
         !name.startsWith("depth-") &&
+        // Section-category tiles (turn 32a) are consumed directly via
+        // `var(--chrome-cat-*)` in sectionVisual.ts, not as `bg/text-chrome-*`
+        // utilities, so they need no --color- alias.
+        !name.startsWith("cat-") &&
         !aliased.has(name),
     );
     expect(missing).toEqual([]);

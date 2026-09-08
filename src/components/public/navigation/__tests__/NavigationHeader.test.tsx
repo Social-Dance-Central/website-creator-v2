@@ -42,7 +42,7 @@ function makeSection(
 
 const SECTIONS: Section[] = [
   makeSection({ id: "about", label: "About", type: "about" }),
-  makeSection({ id: "gallery", label: "Gallery", type: "gallery" }),
+  makeSection({ id: "gallery", label: "Gallery", type: "enhanced_gallery" }),
 ];
 
 describe("NavigationHeader — renders nav links", () => {

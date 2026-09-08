@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sectionVisual.ts",
   "purpose": "Maps a section type to its category and the category's tinted tile colours (background + foreground) for the category icon tiles used by the redesigned Sections/Pages panels. Colours mirror the design mock.",
   "confidence": "heuristic",
-  "reviewed_hash": "d4642f115541",
+  "reviewed_hash": "b66d7fab5abd",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sectionVisual.ts" language="ts" loc="39" blast_radius="low" current_hash="d4642f115541" review_status="verified">
+<file_context path="src/components/editor/panels/sectionVisual.ts" language="ts" loc="57" blast_radius="medium" current_hash="b66d7fab5abd" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,8 +26,9 @@ Maps a section type to its category and the category's tinted tile colours (back
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getSectionCategory (line 15, exported) — The section type's category (falls back to "content" for unknown/page-node types). [docstring]
-- [fn] getCategoryTileStyle (line 36, exported) — Tinted tile colours for a category (falls back to the "content" tint). [docstring]
+- [fn] getSectionCategory (line 30, exported) — The section type's category (falls back to "content" for unknown/page-node types). [docstring]
+- [fn] getCategoryTileClass (line 49, exported) — Icon-tile classes (bg + ink) for a category. [docstring]
+- [fn] getSectionTileClass (line 54, exported) — Icon-tile classes for a section type — the common `getCategoryTileClass(getSectionCategory(t))`. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -40,7 +41,13 @@ Maps a section type to its category and the category's tinted tile colours (back
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-(none detected)
+- <- src/components/editor/AddSectionDialog.tsx::AddSectionDialog (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx::SortableSectionRow (calls, medium)
+- <- src/components/editor/AddSectionDialog.tsx (imports, medium)
+- <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
+- <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

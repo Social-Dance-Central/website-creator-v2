@@ -34,7 +34,6 @@
 | Downloads | src/components/public/sections/DownloadsSection.tsx | src/components/editor/section-editors/DownloadsEditor.tsx |
 | EnhancedGallery | src/components/public/sections/EnhancedGallerySection.tsx | src/components/editor/section-editors/EnhancedGalleryEditor.tsx |
 | Form | src/components/public/sections/FormSection.tsx | src/components/editor/section-editors/FormEditor.tsx |
-| Gallery | src/components/public/sections/GallerySection.tsx | src/components/editor/section-editors/GalleryEditor.tsx |
 | HeroBlock | src/components/public/sections/HeroBlockSection.tsx | src/components/editor/section-editors/HeroSectionEditor.tsx |
 | Highlights | src/components/public/sections/HighlightsSection.tsx | src/components/editor/section-editors/HighlightsEditor.tsx |
 | HtmlBlock | src/components/public/sections/HtmlBlockSection.tsx | src/components/editor/section-editors/HtmlBlockEditor.tsx |
@@ -69,6 +68,7 @@
 - `src/hooks/public/use-document-head.ts` — useDocumentHead
 - `src/hooks/public/use-effective-colors.ts` — useEffectiveColors
 - `src/hooks/public/use-hash-scroll.ts` — useHashScroll
+- `src/hooks/public/use-in-view.ts` — useInView
 - `src/hooks/public/use-progressive-list.ts` — useProgressiveList
 - `src/hooks/public/use-public-language.ts` — usePublicLanguage
 - `src/hooks/public/use-public-styles.ts` — getGradientCss, usePublicStyles
@@ -123,7 +123,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - env.ts — 38 LOC — baseEnvSchema, workerEnvSchema, WorkerEnv
 - github-auth.ts — 248 LOC — generateGitHubAppJWT, getInstallationAccessToken, getInstallationOwner
 - image-variants.ts — 201 LOC — VARIANT_WIDTHS, NEAR_LOSSLESS_WIDTHS, VariantProfile, VariantFormat, VARIANT_VERSION, RASTER_EXT, VARIANT_SUFFIX, isRasterKey, isVariantKey, isRasterUrl, +5 more
-- page-adapter.ts — 477 LOC — DbSection, RpcPageRow, RpcSettingsRow, RpcSectionEntry, RpcTranslationRow, RpcBlogPost, RpcFullPage, dbSectionToApp, rpcResponseToAppPage
+- page-adapter.ts — 478 LOC — DbSection, RpcPageRow, RpcSettingsRow, RpcSectionEntry, RpcTranslationRow, RpcBlogPost, RpcFullPage, dbSectionToApp, rpcResponseToAppPage
 - r2-media.ts — 466 LOC — isR2MediaConfigured, r2MediaStatus, generateMediaUploadUrl, migrateUrlsToR2, mediaPublicUrlForKey, mediaKeyFromPublicUrl, getMediaObject, mediaObjectExists, putMediaObject, purgeMediaCdnCache, +2 more
 - types.ts — 61 LOC — InMemoryFile, DiskFile, OutputFile, isDiskFile, MediaMapping, GenerateWebappInput, GenerateWebappOutput
 
@@ -242,7 +242,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/services/__tests__/
 
-- chrome-export-safety.test.ts 🧪 — 126 LOC — (no exports)
+- chrome-export-safety.test.ts 🧪 — 130 LOC — (no exports)
 - export-import-resolution.test.ts 🧪 — 187 LOC — (no exports)
 - file-collector.test.ts 🧪 — 452 LOC — (no exports)
 - github-push.test.ts 🧪 — 1243 LOC — (no exports)
@@ -254,12 +254,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/templates/
 
-- scaffold.ts — 1797 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, canonicalHostFromUrl, generateServerJs, +14 more
+- scaffold.ts — 1818 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, canonicalHostFromUrl, generateServerJs, +14 more
 
 ### server/worker/templates/__tests__/
 
 - export-route-parity.test.ts 🧪 — 74 LOC — (no exports)
-- scaffold.test.ts 🧪 — 1105 LOC — (no exports)
+- scaffold.test.ts 🧪 — 1147 LOC — (no exports)
 
 ### src/
 
@@ -268,7 +268,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/editor/
 
-- AddSectionDialog.tsx — 120 LOC — AddSectionDialog
+- AddSectionDialog.tsx — 126 LOC — AddSectionDialog
 - BackupIndicator.tsx — 68 LOC — BackupIndicator
 - BackupRecoveryDialog.tsx — 123 LOC — BackupRecoveryDialog
 - EditorLayout.tsx — 486 LOC — EditorLayout
@@ -313,10 +313,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageEditor.tsx — 203 LOC — LanguageEditor
 - LanguageSwitcherAppearance.tsx — 171 LOC — LanguageSwitcherAppearance
 - MediaMigrationSection.tsx — 279 LOC — MediaMigrationSection
-- PagesPanel.tsx — 1055 LOC — PagesPanel
-- SectionsPanel.tsx — 1323 LOC — SectionsPanel
+- PagesPanel.tsx — 1093 LOC — PagesPanel
+- SectionsPanel.tsx — 1394 LOC — SectionsPanel
 - sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
-- sectionVisual.ts — 39 LOC — getSectionCategory, TileStyle, getCategoryTileStyle
+- sectionVisual.ts — 57 LOC — getSectionCategory, NEUTRAL_TILE_CLASS, getCategoryTileClass, getSectionTileClass
 - SEOPanel.tsx — 304 LOC — SEOPanel
 - SettingsPanel.tsx — 87 LOC — SettingsPanel
 - SocialLinksEditor.tsx — 119 LOC — SocialLinksEditor
@@ -373,12 +373,11 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - AttributesEditor.tsx — 191 LOC — AttributesEditor
 - BlogSectionEditor.tsx — 73 LOC — BlogSectionEditor
 - ButtonEditor.tsx — 48 LOC — ButtonEditor
-- CountdownEditor.tsx — 104 LOC — CountdownEditor
+- CountdownEditor.tsx — 105 LOC — CountdownEditor
 - DetailsEditor.tsx — 166 LOC — DetailsEditor
 - DownloadsEditor.tsx — 234 LOC — DownloadsEditor
 - EnhancedGalleryEditor.tsx — 268 LOC — EnhancedGalleryEditor
 - FormEditor.tsx — 389 LOC — FormEditor
-- GalleryEditor.tsx — 187 LOC — GalleryEditor
 - GalleryUploadTile.tsx — 112 LOC — GalleryUploadTileProps, GalleryUploadTile
 - HeroSectionEditor.tsx — 276 LOC — HeroSectionEditor
 - HighlightsEditor.tsx — 134 LOC — HighlightsEditor
@@ -390,9 +389,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LocationEditor.tsx — 54 LOC — LocationEditor
 - PricingEditor.tsx — 208 LOC — PricingEditor
 - ScriptEditor.tsx — 59 LOC — ScriptEditor
-- SectionEditorRegistry.tsx — 116 LOC — EditorProps, SectionEditorRegistry
+- SectionEditorRegistry.tsx — 113 LOC — EditorProps, SectionEditorRegistry
 - ShortcodeEditor.tsx — 59 LOC — ShortcodeEditor
-- TestimonialsEditor.tsx — 108 LOC — TestimonialsEditor
+- TestimonialsEditor.tsx — 115 LOC — TestimonialsEditor
 - TicketTailorEditor.tsx — 84 LOC — TicketTailorEditor
 - VideoEditor.tsx — 69 LOC — VideoEditor
 
@@ -407,7 +406,6 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - EnhancedGalleryEditor.test.tsx 🧪 — 431 LOC — (no exports)
 - FormEditor.coverage.test.tsx 🧪 — 249 LOC — (no exports)
 - FormEditor.test.tsx 🧪 — 336 LOC — (no exports)
-- GalleryEditor.test.tsx 🧪 — 282 LOC — (no exports)
 - HeroSectionEditor.test.tsx 🧪 — 373 LOC — (no exports)
 - HighlightsEditor.test.tsx 🧪 — 159 LOC — (no exports)
 - HtmlBlockEditor.test.tsx 🧪 — 110 LOC — (no exports)
@@ -417,7 +415,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LocationEditor.test.tsx 🧪 — 102 LOC — (no exports)
 - PricingEditor.test.tsx 🧪 — 202 LOC — (no exports)
 - ScriptEditor.test.tsx 🧪 — 87 LOC — (no exports)
-- SectionEditorRegistry.test.tsx 🧪 — 120 LOC — (no exports)
+- SectionEditorRegistry.test.tsx 🧪 — 118 LOC — (no exports)
 - ShortcodeEditor.test.tsx 🧪 — 99 LOC — (no exports)
 - TestimonialsEditor.test.tsx 🧪 — 186 LOC — (no exports)
 - TicketTailorEditor.test.tsx 🧪 — 108 LOC — (no exports)
@@ -427,7 +425,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - ButtonConfigEditor.tsx — 154 LOC — ButtonStyleField, ButtonConfigEditor
 - CardBackgroundEditor.tsx — 210 LOC — CardBackgroundEditor
-- ChromeItemList.tsx — 220 LOC — ChromeItemRenderResult, ChromeItemListProps, ChromeItem, ChromeItemList
+- ChromeItemList.tsx — 341 LOC — ChromeItemRenderResult, ChromeItemListProps, ChromeItem, ChromeItemList
 - ChromeSearchField.tsx — 46 LOC — ChromeSearchFieldProps, ChromeSearchField
 - ChromeSegmented.tsx — 109 LOC — SegmentedOption, ChromeSegmentedProps, ChromeSegmented
 - ChromeSlider.tsx — 88 LOC — ChromeSliderProps, ChromeSlider
@@ -440,12 +438,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - EditorLanguageChip.tsx — 124 LOC — EditorLanguageChip
 - FieldRow.tsx — 113 LOC — FieldRowProps, FieldRow
 - IconPicker.tsx — 49 LOC — IconPickerProps, IconPicker
-- ImageUpload.tsx — 169 LOC — ImageUpload
+- ImageUpload.tsx — 20 LOC — ImageUploadProps, ImageUpload
 - InlineTitleInput.tsx — 21 LOC — InlineTitleInput
 - KineticDecor.tsx — 88 LOC — KineticDecorBackground, KineticDecorRow
 - LinkTargetField.tsx — 164 LOC — LinkTargetOption, LinkTargetField
+- MediaUpload.tsx — 223 LOC — MediaKind, MediaUploadProps, MediaUpload
 - NavigationModeSelector.tsx — 308 LOC — NavigationModeSelectorProps, NavigationModeSelector
-- ObjectRow.tsx — 329 LOC — ObjectRowRelationship, ObjectRowProps, ObjectRow, ObjectRowMenuItem
+- ObjectRow.tsx — 341 LOC — ObjectRowRelationship, ObjectRowProps, ObjectRow, ObjectRowMenuItem
 - panel-list-context.ts — 16 LOC — PanelGroupContextValue, PanelGroupContext
 - PanelGroup.tsx — 225 LOC — PanelGroupTone, BadgeTone, PanelGroupProps, PanelGroup, PanelEyebrow, PanelFieldLabel
 - PanelList.tsx — 201 LOC — PanelListProps, PanelList
@@ -454,11 +453,11 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - RoleBadge.tsx — 98 LOC — Role, RoleBadgeProps, RoleBadge
 - SectionBackgroundEditor.tsx — 245 LOC — SectionBackgroundEditor
 - ToggleChip.tsx — 38 LOC — ToggleChipProps, ToggleChip
-- VideoUpload.tsx — 163 LOC — VideoUpload
+- VideoUpload.tsx — 20 LOC — VideoUploadProps, VideoUpload
 
 ### src/components/editor/shared/__tests__/
 
-- ChromeItemList.test.tsx 🧪 — 143 LOC — (no exports)
+- ChromeItemList.test.tsx 🧪 — 144 LOC — (no exports)
 - ChromeSegmented.test.tsx 🧪 — 38 LOC — (no exports)
 - ChromeSlider.test.tsx 🧪 — 35 LOC — (no exports)
 - ChromeSwitchRow.test.tsx 🧪 — 42 LOC — (no exports)
@@ -501,10 +500,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PublicLanguageContext.tsx — 21 LOC — PublicLanguageProvider, usePublicLanguageCode
 - ScrollManager.tsx — 38 LOC — ScrollManager
 - section-render-content.tsx — 38 LOC — renderSectionContent
-- SectionBlock.tsx — 124 LOC — SectionBlockProps, SectionBlock
+- SectionBlock.tsx — 125 LOC — SectionBlockProps, SectionBlock
 - SectionDivider.tsx — 153 LOC — SectionDivider
 - SectionPagePreview.tsx — 476 LOC — SectionPagePreview
-- SectionWrapper.tsx — 442 LOC — getBackgroundStyle, getCardFillStyle, SectionWrapper
+- SectionWrapper.tsx — 450 LOC — getBackgroundStyle, getCardFillStyle, SectionWrapper
 - SiteBaseUrlContext.tsx — 32 LOC — SiteBaseUrlProvider, useSiteBaseUrl
 - SiteNavigateContext.tsx — 32 LOC — SiteNavigate, SiteNavigateProvider, useSiteNavigate
 
@@ -597,7 +596,6 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - DownloadsSection.tsx — 102 LOC — DownloadsSection
 - EnhancedGallerySection.tsx — 478 LOC — EnhancedGallerySection
 - FormSection.tsx — 486 LOC — FormSection
-- GallerySection.tsx — 203 LOC — GallerySection
 - HeroBlockSection.tsx — 118 LOC — HeroBlockSection
 - HighlightsSection.tsx — 123 LOC — HighlightsSection
 - HtmlBlockSection.tsx — 57 LOC — HtmlBlockSection
@@ -607,10 +605,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LocationSection.tsx — 36 LOC — LocationSection
 - PricingSection.tsx — 200 LOC — PricingSection
 - ScriptSection.tsx — 83 LOC — ScriptSection
-- SectionRenderer.tsx — 416 LOC — SectionRenderer
+- SectionRenderer.tsx — 411 LOC — SectionRenderer
 - ShortcodeSection.tsx — 83 LOC — ShortcodeSection
 - TestimonialsSection.tsx — 168 LOC — TestimonialsSection
-- TicketTailorSection.tsx — 183 LOC — TicketTailorSection
+- TicketTailorSection.tsx — 191 LOC — TicketTailorSection
 - VideoSection.tsx — 78 LOC — VideoSection
 
 ### src/components/public/sections/__tests__/
@@ -624,14 +622,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - DownloadsSection.test.tsx 🧪 — 85 LOC — (no exports)
 - EnhancedGallerySection.branches.test.tsx 🧪 — 459 LOC — (no exports)
 - EnhancedGallerySection.extra.test.tsx 🧪 — 250 LOC — (no exports)
-- EnhancedGallerySection.progressive.test.tsx 🧪 — 79 LOC — (no exports)
+- EnhancedGallerySection.progressive.test.tsx 🧪 — 64 LOC — (no exports)
 - EnhancedGallerySection.test.tsx 🧪 — 223 LOC — (no exports)
 - FormSection.a11y.test.tsx 🧪 — 73 LOC — (no exports)
 - FormSection.behavior.test.tsx 🧪 — 273 LOC — (no exports)
 - FormSection.coverage.test.tsx 🧪 — 122 LOC — (no exports)
 - FormSection.extra.test.tsx 🧪 — 197 LOC — (no exports)
 - FormSection.gaps.test.tsx 🧪 — 232 LOC — (no exports)
-- GallerySection.test.tsx 🧪 — 124 LOC — (no exports)
 - HeroBlockSection.test.tsx 🧪 — 201 LOC — (no exports)
 - HighlightsSection.test.tsx 🧪 — 149 LOC — (no exports)
 - HtmlBlockSection.test.tsx 🧪 — 116 LOC — (no exports)
@@ -642,7 +639,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PricingSection.test.tsx 🧪 — 342 LOC — (no exports)
 - ScriptSection.test.tsx 🧪 — 113 LOC — (no exports)
 - SectionRenderer.extra.test.tsx 🧪 — 253 LOC — (no exports)
-- SectionRenderer.test.tsx 🧪 — 188 LOC — (no exports)
+- SectionRenderer.test.tsx 🧪 — 181 LOC — (no exports)
 - ShortcodeSection.test.tsx 🧪 — 146 LOC — (no exports)
 - TestimonialsSection.test.tsx 🧪 — 168 LOC — (no exports)
 - TicketTailorSection.coverage.test.tsx 🧪 — 204 LOC — (no exports)
@@ -696,16 +693,16 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/constants/
 
 - colors.ts — 23 LOC — DEFAULT_COLORS, DEFAULT_ASSETS
-- defaults.ts — 51 LOC — DEFAULT_FONT_HEADING, DEFAULT_FONT_BODY, DEFAULT_ANIMATION_STYLE, DEFAULT_ANIMATION_SPEED, DEFAULT_CTA_ANIMATION, DEFAULT_SECTION_ANIMATION, DEFAULT_CARD_BORDER_RADIUS, DEFAULT_CARD_SHADOW_INTENSITY, DEFAULT_GRADIENT_DIRECTION, DEFAULT_BUTTON_STYLE, +8 more
+- defaults.ts — 50 LOC — DEFAULT_FONT_HEADING, DEFAULT_FONT_BODY, DEFAULT_ANIMATION_STYLE, DEFAULT_ANIMATION_SPEED, DEFAULT_CTA_ANIMATION, DEFAULT_SECTION_ANIMATION, DEFAULT_CARD_BORDER_RADIUS, DEFAULT_CARD_SHADOW_INTENSITY, DEFAULT_GRADIENT_DIRECTION, DEFAULT_BUTTON_STYLE, +8 more
 - hero-layouts.ts — 20 LOC — HERO_LAYOUT, HeroLayoutValue, HERO_LAYOUTS
 - index.ts — 7 LOC — * from ./section-types, * from ./hero-layouts, * from ./navigation, * from ./colors, * from ./limits, * from ./defaults
 - limits.ts — 14 LOC — MAX_HISTORY, MAX_SECTIONS, MAX_BACKUPS_PER_PAGE, MAX_FILE_UPLOAD_SIZE, MAX_IMAGE_UPLOAD_SIZE, MAX_VIDEO_UPLOAD_SIZE, MAX_BLOG_POSTS, BACKUP_DEBOUNCE_MS, SAVE_DEBOUNCE_MS, BACKUP_RECOVERY_THRESHOLD_MS, +3 more
 - navigation.ts — 16 LOC — NAV_MODE, NavModeValue, NAV_MODES
-- section-types.ts — 97 LOC — SECTION_TYPE, SectionTypeValue, SECTION_CATEGORY, SectionTypeConfig, SECTION_TYPES, SECTION_TYPES_BY_CATEGORY
+- section-types.ts — 92 LOC — SECTION_TYPE, SectionTypeValue, SECTION_CATEGORY, SectionTypeConfig, SECTION_TYPES, SECTION_TYPES_BY_CATEGORY
 
 ### src/constants/__tests__/
 
-- section-types.test.ts 🧪 — 37 LOC — (no exports)
+- section-types.test.ts 🧪 — 34 LOC — (no exports)
 
 ### src/contexts/
 
@@ -740,6 +737,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - use-document-head.ts — 238 LOC — useDocumentHead
 - use-effective-colors.ts — 38 LOC — useEffectiveColors
 - use-hash-scroll.ts — 80 LOC — useHashScroll
+- use-in-view.ts — 75 LOC — useInView
 - use-progressive-list.ts — 76 LOC — useProgressiveList
 - use-public-language.ts — 254 LOC — usePublicLanguage
 - use-public-styles.ts — 226 LOC — getGradientCss, usePublicStyles
@@ -754,6 +752,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - use-document-head.test.ts 🧪 — 235 LOC — (no exports)
 - use-effective-colors.test.ts 🧪 — 118 LOC — (no exports)
 - use-hash-scroll.test.ts 🧪 — 110 LOC — (no exports)
+- use-in-view.test.tsx 🧪 — 99 LOC — (no exports)
 - use-progressive-list.test.tsx 🧪 — 108 LOC — (no exports)
 - use-public-language.test.ts 🧪 — 381 LOC — (no exports)
 - use-public-styles.test.ts 🧪 — 334 LOC — (no exports)
@@ -775,15 +774,15 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - markdown.ts — 37 LOC — parseSimpleMarkdown
 - media-upload.ts — 301 LOC — UploadError, uploadErrorMessage, UploadResult, enqueueImageVariants, uploadImage, uploadVideo, uploadFile, isAllowedFileType, isAllowedImageType
 - meta-pixel.ts — 115 LOC — getMetaPixelId, isMetaPixelConfigured, getMetaPixel, applyMetaPixelConsent, trackMetaPixelEvent
-- page-nodes.ts — 284 LOC — sectionOwnsPageUrl, MAIN_PAGE_ID, PageNodeKind, isPageNodeSection, pageNodeKind, getDescendantIds, getParentCandidates, getHiddenParentCandidates, newPageNodeOverrides, assignToMainPatch, +6 more
+- page-nodes.ts — 303 LOC — sectionOwnsPageUrl, MAIN_PAGE_ID, PageNodeKind, isPageNodeSection, pageNodeKind, getDescendantIds, getParentCandidates, getHiddenParentCandidates, makeUniquePageSlug, newPageNodeOverrides, +7 more
 - sanitize.ts — 79 LOC — sanitizeStrict, sanitizePermissive, sanitizeEmbed
-- section-layout-matrix.ts — 211 LOC — CARD_GRID_COLUMNS, LAYOUT_LABELS, getCardGridColumns, isCardGridLayout, getCardSpan, supportsCardSpan, ALLOWED_LAYOUTS, isSpacerSection, getLineSectionIds, ALL_LAYOUTS, +3 more
+- section-layout-matrix.ts — 210 LOC — CARD_GRID_COLUMNS, LAYOUT_LABELS, getCardGridColumns, isCardGridLayout, getCardSpan, supportsCardSpan, ALLOWED_LAYOUTS, isSpacerSection, getLineSectionIds, ALL_LAYOUTS, +3 more
 - section-transfer.ts — 190 LOC — SectionExportPayload, exportSectionsToJson, remapReferences, remapReferencesWithIdMap, parseSectionsFromJson, finalizeSections, finalizeSectionsWithIdMap
 - site-name.ts — 18 LOC — defaultSiteTitleFromEmail
 - slug.ts — 18 LOC — RESERVED_SLUGS, isReservedSlug, generateSlug
 - storage.ts — 31 LOC — getStorageItem, setStorageItem, removeStorageItem
 - utils.ts — 7 LOC — cn
-- v1-import.ts — 290 LOC — RawSection, isV1Export, convertV1Export
+- v1-import.ts — 293 LOC — RawSection, isV1Export, convertV1Export
 
 ### src/lib/__tests__/
 
@@ -851,7 +850,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - route-head.ts — 209 LOC — HeadModel, buildRouteHead
 - schema-org.ts — 172 LOC — SchemaOrgArgs, buildSchemaOrgSchemas, getOgLocale
 - section-navigation.ts — 171 LOC — SectionRoute, sectionRoute, sectionHref, goToSection
-- section-spacing.ts — 45 LOC — SpacingToNext, SpacingVariant, bottomPadClass, topPadClass
+- section-spacing.ts — 59 LOC — SpacingToNext, SpacingVariant, bottomPadClass, topPadClass, FullWidthInset, fullWidthInsetClass
 - simple-markdown.ts — 52 LOC — parseSimpleMarkdown, parseInlineLabel
 - subpage-head.ts — 110 LOC — SubPageHeadFields, isAdvancedSeoEnabled, resolveSubPageCanonical, subPageHeadFields
 - theme-vars.ts — 57 LOC — buildThemeVars
@@ -875,7 +874,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - route-head.test.ts 🧪 — 139 LOC — (no exports)
 - schema-org.test.ts 🧪 — 102 LOC — (no exports)
 - section-navigation.test.ts 🧪 — 168 LOC — (no exports)
-- section-spacing.test.ts 🧪 — 37 LOC — (no exports)
+- section-spacing.test.ts 🧪 — 52 LOC — (no exports)
 - subpage-head.test.ts 🧪 — 128 LOC — (no exports)
 - theme-vars.test.ts 🧪 — 71 LOC — (no exports)
 - title-heading.test.ts 🧪 — 91 LOC — (no exports)
@@ -884,13 +883,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/lib/supabase/
 
-- adapters.ts — 290 LOC — DbSection, RpcBlogPost, RpcFullPage, RpcPageRow, RpcSectionEntry, RpcSettingsRow, RpcTranslationRow, DbSectionForSave, dbSectionToApp, appSectionToDb, +2 more
+- adapters.ts — 291 LOC — DbSection, RpcBlogPost, RpcFullPage, RpcPageRow, RpcSectionEntry, RpcSettingsRow, RpcTranslationRow, DbSectionForSave, dbSectionToApp, appSectionToDb, +2 more
 - client.ts — 19 LOC — getSupabaseClient
 - queries.ts — 472 LOC — PageRole, PageSummary, mapRowToPageSummary, listMyPages, createPage, fetchPage, savePage, fetchBlogPosts, saveBlogPost, deleteBlogPost, +9 more
 
 ### src/lib/supabase/__tests__/
 
-- adapters.test.ts 🧪 — 1197 LOC — (no exports)
+- adapters.test.ts 🧪 — 1205 LOC — (no exports)
 - collaborators.test.ts 🧪 — 120 LOC — (no exports)
 - ownership.test.ts 🧪 — 83 LOC — (no exports)
 - queries.test.ts 🧪 — 726 LOC — (no exports)
@@ -900,7 +899,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - AuthCallback.tsx — 41 LOC — AuthCallback
 - Blog.tsx — 152 LOC — Blog
 - BlogPost.tsx — 253 LOC — BlogPost
-- DevEditorPreview.tsx — 179 LOC — DevEditorPreview
+- DevEditorPreview.tsx — 247 LOC — DevEditorPreview
 - Edit.tsx — 165 LOC — Edit
 - Index.tsx — 144 LOC — Index
 - NotFound.tsx — 46 LOC — NotFound
@@ -932,8 +931,8 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - common.ts — 112 LOC — socialLinkSchema, footerLinkSchema, galleryImageSchema, downloadFileSchema, formFieldSchema, spamProtectionSchema, highlightItemSchema, faqItemSchema, attributeItemSchema, linkItemSchema, +5 more
 - index.ts — 7 LOC — * from ./common, * from ./section-content, * from ./section, * from ./page, * from ./blog, * from ./translation
 - page.ts — 246 LOC — pageSchema, lenientPageSchema
-- section-content.ts — 338 LOC — aboutContentSchema, highlightsContentSchema, infoContentSchema, attributesContentSchema, testimonialsContentSchema, blogContentSchema, countdownContentSchema, galleryContentSchema, imageContentSchema, videoContentSchema, +17 more
-- section.ts — 174 LOC — sectionTypeSchema, sectionLayoutSchema, backgroundTypeSchema, cardBackgroundTypeSchema, navigationModeSchema, sectionSchema, unknownSectionSchema, parseSection
+- section-content.ts — 323 LOC — aboutContentSchema, highlightsContentSchema, infoContentSchema, attributesContentSchema, testimonialsContentSchema, blogContentSchema, countdownContentSchema, imageContentSchema, videoContentSchema, downloadsContentSchema, +16 more
+- section.ts — 175 LOC — sectionTypeSchema, sectionLayoutSchema, backgroundTypeSchema, cardBackgroundTypeSchema, navigationModeSchema, sectionSchema, unknownSectionSchema, parseSection
 - translation.ts — 25 LOC — translationSchema
 
 ### src/schemas/__tests__/
@@ -945,14 +944,14 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - auth-store.ts — 47 LOC — AuthState, AuthActions, AuthStore, useAuthStore
 - chrome-theme.ts — 61 LOC — ChromeTheme, ChromeThemeState, ChromeThemeActions, ChromeThemeStore, useChromeThemeStore
-- editor-store.ts — 362 LOC — EditorState, EditorActions, EditorStore, createEditorStore, EditorStoreApi
+- editor-store.ts — 421 LOC — EditorState, EditorActions, EditorStore, createEditorStore, EditorStoreApi
 - index.ts — 9 LOC — createEditorStore, EditorActions, EditorState, EditorStore, EditorStoreApi, useUIStore, UIActions, UIState, UIStore, useAuthStore, +8 more
 - ui-store.ts — 74 LOC — UIState, UIActions, UIStore, useUIStore
 
 ### src/store/__tests__/
 
 - auth-store.test.ts 🧪 — 64 LOC — (no exports)
-- editor-store.test.ts 🧪 — 568 LOC — (no exports)
+- editor-store.test.ts 🧪 — 693 LOC — (no exports)
 - ui-store.test.ts 🧪 — 97 LOC — (no exports)
 
 ### src/test/
@@ -965,5 +964,5 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/types/
 
-- index.ts — 136 LOC — Section, UnknownSection, SectionType, SectionLayout, BackgroundType, NavigationMode, Page, BlogPost, Translation, SocialLink, +36 more
+- index.ts — 134 LOC — Section, UnknownSection, SectionType, SectionLayout, BackgroundType, NavigationMode, Page, BlogPost, Translation, SocialLink, +35 more
 

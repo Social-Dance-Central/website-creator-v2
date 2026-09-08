@@ -71,7 +71,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/v1-import.ts" language="ts" loc="290" blast_radius="medium" current_hash="03f850ce5597" review_status="verified">
+<file_context path="src/lib/v1-import.ts" language="ts" loc="293" blast_radius="medium" current_hash="4ce30630eb2a" review_status="stale">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -95,7 +95,7 @@ Convert a parsed v1 section export into v2-shaped raw section objects, splitting
 - [fn] extraPlacement (line 164) — internal: computes hidden/page nav placement for split-off sections [verified]
 - [fn] makeExtra (line 184) — internal: builds a split-off section with synthetic id suffix and extraPlacement [verified]
 - [fn] convertSection (line 207) — internal: dispatches by type and emits 1..n v2 sections per v1 section [verified]
-- [fn] convertV1Export (line 287, exported) — entry point: extracts raw sections from any v1 shape and flatMaps through convertSection [verified]
+- [fn] convertV1Export (line 290, exported) — entry point: extracts raw sections from any v1 shape and flatMaps through convertSection [verified]
 <!-- AUTO:END owns -->
 </owns>
 

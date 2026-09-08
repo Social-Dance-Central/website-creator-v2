@@ -42,3 +42,17 @@ export function bottomPadClass(spacing: SpacingToNext, variant: SpacingVariant =
 export function topPadClass(collapseTop: boolean, variant: SpacingVariant = "standard"): string {
   return collapseTop ? "pt-0" : DEFAULT_TOP[variant];
 }
+
+export type FullWidthInset = "none" | "small" | "large" | undefined;
+
+/**
+ * Horizontal inset (side margins) for FULL-WIDTH sections only. Keeps edge-to-edge
+ * content off the screen edges without shrinking it to card width — even "large"
+ * stays wider than a card (`max-w-4xl` ≈ 896px). Returns padding classes as literal
+ * strings so Tailwind emits them (it only sees verbatim class names).
+ */
+export function fullWidthInsetClass(inset: FullWidthInset): string {
+  if (inset === "small") return "px-4 sm:px-8 md:px-12"; // 16 → 48px/side
+  if (inset === "large") return "px-6 sm:px-16 md:px-32"; // 24 → 128px/side (< card's ~192px)
+  return ""; // none → edge-to-edge (default)
+}

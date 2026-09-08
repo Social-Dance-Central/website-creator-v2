@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/VideoUpload.tsx",
   "purpose": "Render a tabbed video picker that accepts file upload or direct URL input and delegates upload to the media-upload library.",
   "confidence": "verified",
-  "reviewed_hash": "0f2dd197df63",
+  "reviewed_hash": "d27d1195cab0",
   "symbols": {
     "VideoUpload": {
       "purpose": "Controlled editor component for picking or uploading a video; calls onChange with the final CDN URL.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/VideoUpload.tsx" language="tsx" loc="163" blast_radius="medium" current_hash="0f2dd197df63" review_status="verified">
+<file_context path="src/components/editor/shared/VideoUpload.tsx" language="tsx" loc="20" blast_radius="medium" current_hash="d27d1195cab0" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -32,26 +32,14 @@ Two UI states: (1) a value is set — shows a native <video> preview with a dest
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] filenameOf (line 17) — (purpose not filled) [heuristic]
-- [fn] VideoUpload (line 26, exported) — Controlled editor component for picking or uploading a video; calls onChange with the final CDN URL. [verified]
+- [fn] VideoUpload (line 17, exported) — Controlled editor component for picking or uploading a video; calls onChange with the final CDN URL. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
-- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
-- -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/lib/logger.ts (calls, medium)
-- -> src/lib/media-upload.ts::uploadErrorMessage (calls, medium)
-- -> src/lib/media-upload.ts::uploadVideo (calls, medium)
-- -> src/lib/utils.ts::cn (calls, medium)
-- -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
-- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
-- -> src/components/ui/input.tsx (imports, medium)
-- -> src/lib/logger.ts (imports, medium)
-- -> src/lib/media-upload.ts (imports, medium)
-- -> src/lib/utils.ts (imports, medium)
+- -> src/components/editor/shared/MediaUpload.tsx::MediaUpload (calls, medium)
+- -> src/components/editor/shared/MediaUpload.tsx (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

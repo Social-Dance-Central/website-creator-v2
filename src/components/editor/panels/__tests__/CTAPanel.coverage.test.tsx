@@ -142,7 +142,7 @@ describe("CTAPanel coverage gaps", () => {
           secondary_cta_type: "scroll-to-section",
           secondary_cta_target: "",
           sections: [
-            { id: "s2", label: "Gallery", show: true, type: "gallery", sort_order: 0, layout: "card", content: {}, navigation_mode: "menu" },
+            { id: "s2", label: "Gallery", show: true, type: "enhanced_gallery", sort_order: 0, layout: "card", content: {}, navigation_mode: "menu" },
           ] as Page["sections"],
         }),
       );

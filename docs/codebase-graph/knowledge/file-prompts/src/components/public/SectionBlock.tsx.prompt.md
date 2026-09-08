@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionBlock.tsx",
   "purpose": "",
   "confidence": "heuristic",
-  "reviewed_hash": "2481d88a9335",
+  "reviewed_hash": "cae13f432a22",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionBlock.tsx" language="tsx" loc="124" blast_radius="medium" current_hash="2481d88a9335" review_status="verified">
+<file_context path="src/components/public/SectionBlock.tsx" language="tsx" loc="125" blast_radius="medium" current_hash="cae13f432a22" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

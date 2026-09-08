@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/SectionEditorRegistry.test.tsx" language="tsx" loc="120" blast_radius="low" current_hash="c1a77462b04c" review_status="verified" template="light">
+<file_context path="src/components/editor/section-editors/__tests__/SectionEditorRegistry.test.tsx" language="tsx" loc="118" blast_radius="low" current_hash="dc19e450157c" review_status="stale" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

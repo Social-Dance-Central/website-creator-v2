@@ -6,7 +6,6 @@ export const SECTION_TYPE = {
   TESTIMONIALS: "testimonials",
   BLOG: "blog",
   COUNTDOWN: "countdown",
-  GALLERY: "gallery",
   IMAGE: "image",
   VIDEO: "video",
   DOWNLOADS: "downloads",
@@ -64,10 +63,6 @@ export const SECTION_TYPES: SectionTypeConfig[] = [
   { value: "testimonials", label: "Testimonials", icon: "Quote", description: "Customer reviews", category: "content" },
   { value: "blog", label: "Blog", icon: "Newspaper", description: "Blog posts grid", category: "content" },
   { value: "countdown", label: "Countdown", icon: "Timer", description: "Event countdown timer", category: "content" },
-  // Legacy: hidden from the pickers (deprecated) — superseded by "enhanced_gallery".
-  // Kept in SECTION_TYPES for backward compatibility so existing gallery sections still
-  // render, edit, and resolve their icon/label.
-  { value: "gallery", label: "Gallery", icon: "Image", description: "Image grid", category: "media", deprecated: true },
   { value: "image", label: "Image", icon: "Frame", description: "Single image", category: "media" },
   { value: "video", label: "Video", icon: "Video", description: "YouTube/Vimeo/Upload", category: "media" },
   { value: "downloads", label: "Downloads", icon: "Download", description: "Downloadable files", category: "media" },

@@ -163,10 +163,10 @@ describe("convertV1Export — about section with image", () => {
 });
 
 // ---------------------------------------------------------------------------
-// gallery section — passes through unchanged (1:1)
+// gallery section — legacy "gallery" is retired → imported as "enhanced_gallery"
 // ---------------------------------------------------------------------------
 describe("convertV1Export — gallery section", () => {
-  it("keeps a gallery section as-is with no extras", () => {
+  it("imports a legacy gallery as an enhanced_gallery with no extras", () => {
     const input = {
       sections: [
         {
@@ -184,7 +184,7 @@ describe("convertV1Export — gallery section", () => {
 
     const out = convertV1Export(input);
     expect(out).toHaveLength(1);
-    expect(out[0]!.type).toBe("gallery");
+    expect(out[0]!.type).toBe("enhanced_gallery");
     expect((out[0]!.content as RawSection).images).toBeDefined();
   });
 });

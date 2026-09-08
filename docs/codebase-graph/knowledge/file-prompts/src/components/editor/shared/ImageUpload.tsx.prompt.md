@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ImageUpload.tsx",
   "purpose": "Render a two-tab (file upload / URL paste) image picker that calls uploadImage via src/lib/media-upload and notifies the parent via onChange.",
   "confidence": "verified",
-  "reviewed_hash": "2fa63f5481e1",
+  "reviewed_hash": "00dc222f84dc",
   "symbols": {
     "ImageUpload": {
       "purpose": "Editor image field: shows a preview + remove button when value is set; otherwise shows Upload/URL tabs; calls uploadImage(file, 'pages/<pageId>') on file select or commits trimmed URL on Enter/button click.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ImageUpload.tsx" language="tsx" loc="169" blast_radius="high" current_hash="2fa63f5481e1" review_status="verified">
+<file_context path="src/components/editor/shared/ImageUpload.tsx" language="tsx" loc="20" blast_radius="high" current_hash="00dc222f84dc" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,27 +31,14 @@ Render a two-tab (file upload / URL paste) image picker that calls uploadImage v
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] filenameOf (line 17) — (purpose not filled) [heuristic]
-- [fn] ImageUpload (line 26, exported) — Editor image field: shows a preview + remove button when value is set; otherwise shows Upload/URL tabs; calls uploadImage(file, 'pages/<pageId>') on file select or commits trimmed URL on Enter/button click. [verified]
+- [fn] ImageUpload (line 17, exported) — Editor image field: shows a preview + remove button when value is set; otherwise shows Upload/URL tabs; calls uploadImage(file, 'pages/<pageId>') on file select or commits trimmed URL on Enter/button click. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
-- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
-- -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/lib/logger.ts (calls, medium)
-- -> src/lib/media-upload.ts::enqueueImageVariants (calls, medium)
-- -> src/lib/media-upload.ts::uploadErrorMessage (calls, medium)
-- -> src/lib/media-upload.ts::uploadImage (calls, medium)
-- -> src/lib/utils.ts::cn (calls, medium)
-- -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
-- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
-- -> src/components/ui/input.tsx (imports, medium)
-- -> src/lib/logger.ts (imports, medium)
-- -> src/lib/media-upload.ts (imports, medium)
-- -> src/lib/utils.ts (imports, medium)
+- -> src/components/editor/shared/MediaUpload.tsx::MediaUpload (calls, medium)
+- -> src/components/editor/shared/MediaUpload.tsx (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

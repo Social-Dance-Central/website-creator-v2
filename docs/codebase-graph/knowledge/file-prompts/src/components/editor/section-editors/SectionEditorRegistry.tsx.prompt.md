@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/SectionEditorRegistry.tsx" language="tsx" loc="116" blast_radius="medium" current_hash="376952532ff9" review_status="verified">
+<file_context path="src/components/editor/section-editors/SectionEditorRegistry.tsx" language="tsx" loc="113" blast_radius="medium" current_hash="0ce2863df675" review_status="stale">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -40,9 +40,9 @@ This is the single source of truth for which editor UI renders for each section 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] EditorFallback (line 38) — Pulse skeleton shown while a lazy editor chunk loads. [verified]
-- [fn] UnknownEditor (line 42) — Fallback displayed when sectionType has no registered case. [verified]
-- [fn] SectionEditorRegistry (line 54, exported) — Top-level switch that maps every SECTION_TYPE constant to the correct editor component. [verified]
+- [fn] EditorFallback (line 37) — Pulse skeleton shown while a lazy editor chunk loads. [verified]
+- [fn] UnknownEditor (line 41) — Fallback displayed when sectionType has no registered case. [verified]
+- [fn] SectionEditorRegistry (line 53, exported) — Top-level switch that maps every SECTION_TYPE constant to the correct editor component. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -57,7 +57,6 @@ This is the single source of truth for which editor UI renders for each section 
 - -> src/components/editor/section-editors/DownloadsEditor.tsx (imports, medium)
 - -> src/components/editor/section-editors/EnhancedGalleryEditor.tsx (imports, medium)
 - -> src/components/editor/section-editors/FormEditor.tsx (imports, medium)
-- -> src/components/editor/section-editors/GalleryEditor.tsx (imports, medium)
 - -> src/components/editor/section-editors/HeroSectionEditor.tsx (imports, medium)
 - -> src/components/editor/section-editors/HighlightsEditor.tsx (imports, medium)
 - -> src/components/editor/section-editors/HtmlBlockEditor.tsx (imports, medium)

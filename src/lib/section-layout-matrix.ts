@@ -88,7 +88,6 @@ export const ALLOWED_LAYOUTS: Record<string, readonly SectionLayout[]> = {
   attributes: NARROW_OK,
 
   // Media sections
-  gallery: NARROW_OK, // Grid adapts columns for narrow cards
   enhanced_gallery: NARROW_OK,
   image: NARROW_OK, // Single image works at any card width
   video: WIDE_ONLY, // Video needs width

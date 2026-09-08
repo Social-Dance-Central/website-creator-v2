@@ -60,6 +60,7 @@ import {
 import {
   Plus,
   Trash2,
+  Copy,
   FileText,
   ChevronRight,
   EyeOff,
@@ -102,6 +103,7 @@ import { EditorLanguageChip } from "@/components/editor/shared/EditorLanguageChi
 import { ChromeSearchField } from "@/components/editor/shared/ChromeSearchField";
 import { ObjectRow, ObjectRowMenuItem } from "@/components/editor/shared/ObjectRow";
 import { getSectionTypeIcon } from "@/components/editor/panels/sectionTypeIcon";
+import { getSectionTileClass } from "@/components/editor/panels/sectionVisual";
 import {
   pageSettingsSummary,
   advancedSeoSummary,
@@ -212,6 +214,7 @@ const SortablePageRow = memo(function SortablePageRow({
   onSelect,
   onIndent,
   onOutdent,
+  onDuplicate,
 }: {
   node: Section;
   attachedCount: number;
@@ -227,6 +230,7 @@ const SortablePageRow = memo(function SortablePageRow({
   onSelect: (id: string) => void;
   onIndent?: (id: string) => void;
   onOutdent?: (id: string) => void;
+  onDuplicate: (id: string) => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: node.id,
@@ -280,6 +284,12 @@ const SortablePageRow = memo(function SortablePageRow({
           >
             Move to bottom
           </ObjectRowMenuItem>
+          <ObjectRowMenuItem
+            icon={Copy}
+            onClick={() => { onDuplicate(node.id); }}
+          >
+            Duplicate
+          </ObjectRowMenuItem>
           <div className="my-1 h-px bg-chrome-line" />
           <ObjectRowMenuItem
             icon={Trash2}
@@ -304,6 +314,7 @@ function PageDetail({
   attachedContent,
   storeApi,
   onBack,
+  onDuplicate,
 }: {
   node: Section;
   page: Page | null;
@@ -311,6 +322,8 @@ function PageDetail({
   attachedContent: Section[];
   storeApi: EditorStoreApi;
   onBack: () => void;
+  /** Duplicate this page and navigate to the copy. */
+  onDuplicate: () => void;
 }) {
   const kind = pageNodeKind(node);
   const { isDefaultLanguage, getTranslatedSectionContent, updateSectionTranslation } =
@@ -393,6 +406,13 @@ function PageDetail({
               Preview
             </button>
           )}
+          <button
+            onClick={onDuplicate}
+            className="inline-flex items-center gap-1 rounded-chrome-sm px-2 py-1 text-[11.5px] font-semibold text-chrome-ink-2 hover:bg-chrome-surface-3"
+          >
+            <Copy className="h-3 w-3" />
+            Duplicate
+          </button>
           <AlertDialog>
             <AlertDialogTrigger
               render={
@@ -410,19 +430,24 @@ function PageDetail({
                     : "The page will be removed. You can undo with Ctrl+Z."}
                 </AlertDialogDescription>
               </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
+              {/* Full-width stacked actions: the labels are long, so a row would
+                  overflow the narrow dialog card. */}
+              <AlertDialogFooter className="flex-col sm:flex-col sm:justify-stretch sm:gap-2">
                 {attachedContent.length > 0 && (
-                  <AlertDialogAction onClick={() => { onBack(); storeApi.getState().deletePageNode(node.id, false); }}>
+                  <AlertDialogAction
+                    className="w-full"
+                    onClick={() => { onBack(); storeApi.getState().deletePageNode(node.id, false); }}
+                  >
                     Move sections to Main
                   </AlertDialogAction>
                 )}
                 <AlertDialogAction
                   onClick={() => { onBack(); storeApi.getState().deletePageNode(node.id, true); }}
-                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  className="w-full bg-destructive text-destructive-foreground hover:bg-destructive/90"
                 >
                   {attachedContent.length > 0 ? "Delete page + sections" : "Delete page"}
                 </AlertDialogAction>
+                <AlertDialogCancel className="w-full">Cancel</AlertDialogCancel>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
@@ -590,7 +615,7 @@ function PageDetail({
                       key={s.id}
                       className="flex items-center gap-2 rounded-chrome-sm border border-chrome-line px-2 py-1.5"
                     >
-                      <span className="flex size-[22px] shrink-0 items-center justify-center rounded-[6px] bg-chrome-accent-bg text-chrome-accent [&_svg]:size-3.5">
+                      <span className={cn("flex size-[22px] shrink-0 items-center justify-center rounded-[6px] [&_svg]:size-3.5", getSectionTileClass(s.type))}>
                         <SectionIcon />
                       </span>
                       <span className="min-w-0 flex-1 truncate text-[12px] font-medium text-chrome-ink">
@@ -866,6 +891,16 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
     [storeApi],
   );
 
+  // Duplicate a page (node + its assigned sections), then open the copy's detail view.
+  // useCallback so memoized rows keep a stable prop identity through a drag.
+  const handleDuplicate = useCallback(
+    (id: string) => {
+      const newId = storeApi.getState().duplicatePageNode(id);
+      if (newId) handleSelect(newId);
+    },
+    [storeApi, handleSelect],
+  );
+
   if (!page) return null;
 
   const selected = selectedId ? pageNodes.find((n) => n.id === selectedId) : undefined;
@@ -880,6 +915,7 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
         attachedContent={grouped.byNodeId.get(selected.id) ?? []}
         storeApi={storeApi}
         onBack={() => { setSelectedId(null); }}
+        onDuplicate={() => { handleDuplicate(selected.id); }}
       />
     );
   }
@@ -981,6 +1017,7 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
                         onSelect={handleSelect}
                         onIndent={handleIndent}
                         onOutdent={handleOutdent}
+                        onDuplicate={handleDuplicate}
                       />
                     ))}
                   </div>
@@ -1005,6 +1042,7 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
                         attachedCount={(grouped.byNodeId.get(node.id) ?? []).length}
                         storeApi={storeApi}
                         onSelect={handleSelect}
+                        onDuplicate={handleDuplicate}
                       />
                     ))}
                   </div>

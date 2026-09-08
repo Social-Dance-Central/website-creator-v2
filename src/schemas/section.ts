@@ -10,7 +10,6 @@ import {
   emptyContentSchema,
   enhancedGalleryContentSchema,
   formContentSchema,
-  galleryContentSchema,
   heroContentSchema,
   highlightsContentSchema,
   htmlBlockContentSchema,
@@ -35,7 +34,6 @@ export const sectionTypeSchema = z.enum([
   "testimonials",
   "blog",
   "countdown",
-  "gallery",
   "image",
   "video",
   "downloads",
@@ -128,6 +126,10 @@ const baseSectionFields = {
   // the gap on both sides so the next section reads as one continuous block;
   // "large" opens a deliberately big gap. Unset/"default" = theme spacing.
   spacing_to_next: z.enum(["minimal", "default", "large"]).optional(),
+  // Horizontal inset for FULL-WIDTH sections only (ignored for card layouts). Keeps
+  // edge-to-edge content off the screen edges. Unset/"none" = edge-to-edge (default);
+  // "large" still stays wider than a card. See section-spacing.ts fullWidthInsetClass.
+  full_width_inset: z.enum(["none", "small", "large"]).optional(),
 };
 
 export const sectionSchema = z.discriminatedUnion("type", [
@@ -138,7 +140,6 @@ export const sectionSchema = z.discriminatedUnion("type", [
   z.object({ ...baseSectionFields, type: z.literal("testimonials"), content: testimonialsContentSchema }),
   z.object({ ...baseSectionFields, type: z.literal("blog"), content: blogContentSchema }),
   z.object({ ...baseSectionFields, type: z.literal("countdown"), content: countdownContentSchema }),
-  z.object({ ...baseSectionFields, type: z.literal("gallery"), content: galleryContentSchema }),
   z.object({ ...baseSectionFields, type: z.literal("image"), content: imageContentSchema }),
   z.object({ ...baseSectionFields, type: z.literal("video"), content: videoContentSchema }),
   z.object({ ...baseSectionFields, type: z.literal("downloads"), content: downloadsContentSchema }),
