@@ -89,6 +89,7 @@ export function SectionBlock({
         entranceClass={getSectionAnimationClass()}
         speedClass={getAnimationSpeedClass()}
         spacingToNext={section.spacing_to_next}
+        fullWidthInset={section.full_width_inset}
         collapseTop={collapseTop}
       >
         {!isEmpty && (

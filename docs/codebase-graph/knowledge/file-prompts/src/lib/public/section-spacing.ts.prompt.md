@@ -6,7 +6,7 @@
   "path": "src/lib/public/section-spacing.ts",
   "purpose": "Map a section's spacing_to_next field (minimal/default/large) to the top/bottom padding Tailwind classes shared by SectionWrapper and CardGridRow, so the inter-section gap is configurable.",
   "confidence": "verified",
-  "reviewed_hash": "bc54450857d8",
+  "reviewed_hash": "17890d3736af",
   "symbols": {
     "bottomPadClass": {
       "purpose": "Bottom padding class for a section driven by its own spacing_to_next: minimal->pb-0, large->big, else the variant default.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/section-spacing.ts" language="ts" loc="45" blast_radius="medium" current_hash="bc54450857d8" review_status="verified">
+<file_context path="src/lib/public/section-spacing.ts" language="ts" loc="59" blast_radius="medium" current_hash="17890d3736af" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -45,6 +45,7 @@ Map a section's spacing_to_next field (minimal/default/large) to the top/bottom 
 <!-- AUTO:BEGIN owns -->
 - [fn] bottomPadClass (line 34, exported) — Bottom padding class for a section driven by its own spacing_to_next: minimal->pb-0, large->big, else the variant default. [verified]
 - [fn] topPadClass (line 42, exported) — Top padding class; pt-0 when the previous section chose minimal (collapseTop) so the two sit flush, else the variant default. [verified]
+- [fn] fullWidthInsetClass (line 54, exported) — Horizontal inset (side margins) for FULL-WIDTH sections only. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -80,6 +81,11 @@ Map a section's spacing_to_next field (minimal/default/large) to the top/bottom 
 - Full literal Tailwind class strings only (Tailwind can't see runtime-computed classes).
 - `collapseTop` is decided by the RENDERER from the previous block's controlling section
   (`spacing_to_next === "minimal"`), not by this file.
+- `fullWidthInsetClass` is HORIZONTAL padding for FULL-WIDTH sections only (applied by
+  `SectionWrapper` on the inner content div, so the section background band stays
+  full-bleed). "none"/undefined must stay edge-to-edge (`""`), and "large" must keep content
+  WIDER than a card — its per-side padding must stay under the card's implied side gap
+  (`max-w-4xl` centered ≈ ~192px/side at 1280px). Never raise "large" past that.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

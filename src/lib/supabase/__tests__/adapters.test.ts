@@ -407,6 +407,14 @@ describe("round-trip dbSectionToApp → appSectionToDb", () => {
     expect(db.bg_type).toBe("image");
     expect(db.bg_value).toBe("https://cdn.example/bg.jpg");
   });
+
+  it("preserves full_width_inset through the design jsonb round-trip", () => {
+    const original = makeDbSection({ layout: "full-width", design: { full_width_inset: "large" } });
+    const app = dbSectionToApp(original);
+    expect(app.full_width_inset).toBe("large");
+    const db = appSectionToDb(app);
+    expect(db.design["full_width_inset"]).toBe("large");
+  });
 });
 
 // ---------------------------------------------------------------------------

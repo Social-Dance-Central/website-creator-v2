@@ -3,7 +3,13 @@ import { Pencil } from "lucide-react";
 import { toCSS } from "@/lib/colors";
 import { useScrollReveal } from "@/hooks/public/use-scroll-reveal";
 import { isCardGridLayout } from "@/lib/section-layout-matrix";
-import { bottomPadClass, topPadClass, type SpacingToNext } from "@/lib/public/section-spacing";
+import {
+  bottomPadClass,
+  topPadClass,
+  fullWidthInsetClass,
+  type SpacingToNext,
+  type FullWidthInset,
+} from "@/lib/public/section-spacing";
 import { responsiveBgMediaCss, blackOverlayGradient } from "@/lib/public/responsive-image-css";
 import type { SectionLayout } from "@/types";
 import { SectionDivider } from "./SectionDivider";
@@ -79,6 +85,7 @@ interface SectionWrapperProps {
   speedClass?: string;
   /** Vertical spacing AFTER this section — drives its bottom padding. */
   spacingToNext?: SpacingToNext;
+  fullWidthInset?: FullWidthInset;
   /** True when the PREVIOUS section chose "minimal" spacing → collapse this
    *  section's top padding so the two sit flush. */
   collapseTop?: boolean;
@@ -223,6 +230,7 @@ export function SectionWrapper({
   entranceClass = "animate-fade-in-up",
   speedClass = "",
   spacingToNext,
+  fullWidthInset,
   collapseTop = false,
   children,
 }: SectionWrapperProps) {
@@ -387,7 +395,7 @@ export function SectionWrapper({
         {sectionMobileBgCss && <style>{sectionMobileBgCss}</style>}
         {videoEl}
         <div
-          className={`${layout === "card" ? "container mx-auto px-4" : "w-full"} ${
+          className={`${layout === "card" ? "container mx-auto px-4" : `w-full ${fullWidthInsetClass(fullWidthInset)}`} ${
             backgroundType === "video" ? "relative z-[2]" : ""
           }`}
         >

@@ -97,6 +97,7 @@ export function appSectionToDb(section: Section): DbSectionForSave {
     "divider_color",
     "divider_intensity",
     "spacing_to_next",
+    "full_width_inset",
   ] as const;
 
   for (const field of designFields) {

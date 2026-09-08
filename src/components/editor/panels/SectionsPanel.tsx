@@ -146,6 +146,15 @@ const SPACING_DEFS: { value: "minimal" | "default" | "large"; label: string; gap
   { value: "large", label: "Large", gap: 9 },
 ];
 
+// "Side margins" options for full-width sections only (mirrors SPACING_DEFS). `pad`
+// drives the mini glyph: a bar that shrinks inward as the inset grows, so None reads
+// edge-to-edge and Large reads as pulled off the edges.
+const INSET_DEFS: { value: "none" | "small" | "large"; label: string; pad: number }[] = [
+  { value: "none", label: "None", pad: 0 },
+  { value: "small", label: "Small", pad: 4 },
+  { value: "large", label: "Large", pad: 9 },
+];
+
 interface SectionsPanelProps {
   storeApi: EditorStoreApi;
   pageId: string;
@@ -610,6 +619,49 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
                 Minimal merges this with the next section; Large adds a big gap.
               </p>
             </div>
+            {section.layout === "full-width" && (
+              <div>
+                <PanelFieldLabel>Side margins</PanelFieldLabel>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {INSET_DEFS.map((io) => {
+                    const on = (section.full_width_inset ?? "none") === io.value;
+                    return (
+                      <button
+                        key={io.value}
+                        onClick={() => {
+                          upSection({ full_width_inset: io.value === "none" ? undefined : io.value });
+                        }}
+                        className={cn(
+                          "flex flex-col items-center gap-1 rounded-chrome-sm border px-1 pb-1.5 pt-2 transition-colors",
+                          on
+                            ? "border-chrome-accent bg-chrome-accent-bg"
+                            : "border-chrome-line hover:border-chrome-accent/60",
+                        )}
+                        title={io.label}
+                      >
+                        <span className="flex h-3.5 w-6 items-center justify-center">
+                          <span
+                            className={cn("h-[3px] rounded-[2px]", on ? "bg-chrome-accent" : "bg-chrome-ink-3/40")}
+                            style={{ width: 24 - io.pad * 2 }}
+                          />
+                        </span>
+                        <span
+                          className={cn(
+                            "whitespace-nowrap text-[9.5px] font-semibold",
+                            on ? "text-chrome-accent" : "text-chrome-ink-3",
+                          )}
+                        >
+                          {io.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="mt-1 text-[10.5px] leading-tight text-chrome-ink-3">
+                  Keeps full-width content off the screen edges. Large stays wider than a card.
+                </p>
+              </div>
+            )}
           </PanelGroup>
 
           {/* Title & subtitle */}
