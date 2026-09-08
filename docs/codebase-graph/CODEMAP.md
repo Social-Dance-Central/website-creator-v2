@@ -499,7 +499,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PublicLanguageContext.tsx — 21 LOC — PublicLanguageProvider, usePublicLanguageCode
 - ScrollManager.tsx — 38 LOC — ScrollManager
 - SectionDivider.tsx — 153 LOC — SectionDivider
-- SectionPagePreview.tsx — 560 LOC — SectionPagePreview
+- SectionPagePreview.tsx — 574 LOC — SectionPagePreview
 - SectionWrapper.tsx — 442 LOC — getBackgroundStyle, getCardFillStyle, SectionWrapper
 - SiteBaseUrlContext.tsx — 32 LOC — SiteBaseUrlProvider, useSiteBaseUrl
 - SiteNavigateContext.tsx — 32 LOC — SiteNavigate, SiteNavigateProvider, useSiteNavigate
@@ -522,7 +522,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PublicLanding.extra.test.tsx 🧪 — 235 LOC — (no exports)
 - PublicLanding.test.tsx 🧪 — 150 LOC — (no exports)
 - ScrollManager.test.tsx 🧪 — 51 LOC — (no exports)
-- SectionPagePreview.coverage.test.tsx 🧪 — 219 LOC — (no exports)
+- SectionPagePreview.coverage.test.tsx 🧪 — 254 LOC — (no exports)
 - SectionPagePreview.extra.test.tsx 🧪 — 258 LOC — (no exports)
 - SectionPagePreview.test.tsx 🧪 — 208 LOC — (no exports)
 - SectionWrapper.test.tsx 🧪 — 287 LOC — (no exports)
