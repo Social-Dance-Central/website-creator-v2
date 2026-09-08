@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/SocialLinksEditor.tsx",
   "purpose": "Render an editor panel that adds, removes, and updates page.social_links entries with platform selector and URL input.",
   "confidence": "verified",
-  "reviewed_hash": "9182eff1c975",
+  "reviewed_hash": "5acad41ef7d7",
   "symbols": {
     "platformIcon": {
       "purpose": "Return a lucide icon for tiktok/threads/pinterest/whatsapp; all other platforms fall back to Share2.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/SocialLinksEditor.tsx" language="tsx" loc="119" blast_radius="medium" current_hash="9182eff1c975" review_status="verified">
+<file_context path="src/components/editor/panels/SocialLinksEditor.tsx" language="tsx" loc="119" blast_radius="medium" current_hash="5acad41ef7d7" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -43,8 +43,8 @@ Render an editor panel that adds, removes, and updates page.social_links entries
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/ChromeItemList.tsx::ChromeItemList (calls, medium)
+- -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/components/ui/label.tsx::Label (calls, medium)
 - -> src/components/ui/select.tsx::Select (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
@@ -52,8 +52,8 @@ Render an editor panel that adds, removes, and updates page.social_links entries
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
 - -> src/store/editor-store.ts (calls, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
+- -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
-- -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/store/index.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)

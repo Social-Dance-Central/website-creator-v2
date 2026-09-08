@@ -156,7 +156,7 @@ describe("SEOPanel coverage gaps", () => {
       const user = userEvent.setup();
       const { updatePage } = renderPanel(makePage({ og_description: "" }));
       await user.click(screen.getByText("Social media sharing"));
-      const textarea = await screen.findByLabelText("Social Description");
+      const textarea = await screen.findByLabelText("Social description");
       await user.type(textarea, "X");
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -179,7 +179,7 @@ describe("SEOPanel coverage gaps", () => {
         makePage({ twitter_card_type: "summary_large_image" }),
       );
       await user.click(screen.getByText("Social media sharing"));
-      const cardTypeSelect = await screen.findByLabelText("Twitter Card Type");
+      const cardTypeSelect = await screen.findByLabelText("Twitter card type");
       await user.click(cardTypeSelect);
       const summaryOption = await screen.findByRole("option", {
         name: /Summary \(small image\)/i,
@@ -196,7 +196,7 @@ describe("SEOPanel coverage gaps", () => {
       const user = userEvent.setup();
       const { updatePage } = renderPanel(makePage({ logo_alt: "" }));
       await user.click(screen.getByText("Social media sharing"));
-      const logoAltInput = await screen.findByLabelText("Logo Alt Text");
+      const logoAltInput = await screen.findByLabelText("Logo alt text");
       await user.type(logoAltInput, "L");
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -211,7 +211,7 @@ describe("SEOPanel coverage gaps", () => {
       const user = userEvent.setup();
       const { updatePage } = renderPanel(makePage({ og_image_alt: "" }));
       await user.click(screen.getByText("Social media sharing"));
-      const ogAltInput = await screen.findByLabelText("Social Image Alt Text");
+      const ogAltInput = await screen.findByLabelText("Social image alt text");
       await user.type(ogAltInput, "O");
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -235,7 +235,7 @@ describe("SEOPanel coverage gaps", () => {
       const user = userEvent.setup();
       const { updatePage } = renderPanel(makePage({ seo_description: "" }));
       await user.click(screen.getByText("Search engine optimization"));
-      const textarea = await screen.findByLabelText("Meta Description");
+      const textarea = await screen.findByLabelText("Meta description");
       await user.type(textarea, "A");
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({

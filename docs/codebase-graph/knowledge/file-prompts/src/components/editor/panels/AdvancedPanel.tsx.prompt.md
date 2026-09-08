@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/AdvancedPanel.tsx",
   "purpose": "Render the admin-only Advanced settings accordion with v1 full-page import, page ownership transfer, GitHub repo link, cookie consent toggle, media migration, and color-maintenance controls.",
   "confidence": "verified",
-  "reviewed_hash": "f43179555394",
+  "reviewed_hash": "44be95d6d82e",
   "symbols": {
     "AdvancedPanel": {
       "purpose": "Admin accordion panel component; orchestrates v1 import, ownership transfer, GitHub check, cookie toggle, media migration, and color maintenance",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" loc="713" blast_radius="medium" current_hash="f43179555394" review_status="verified">
+<file_context path="src/components/editor/panels/AdvancedPanel.tsx" language="tsx" loc="709" blast_radius="medium" current_hash="44be95d6d82e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -53,6 +53,7 @@ Render the admin-only Advanced settings accordion with v1 full-page import, page
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/panels/MediaMigrationSection.tsx::MediaMigrationSection (calls, medium)
+- -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
@@ -68,7 +69,6 @@ Render the admin-only Advanced settings accordion with v1 full-page import, page
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/label.tsx::Label (calls, medium)
-- -> src/components/ui/switch.tsx::Switch (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
 - -> src/lib/colors.ts::hslToHex (calls, medium)
@@ -82,6 +82,7 @@ Render the admin-only Advanced settings accordion with v1 full-page import, page
 - -> src/lib/supabase/queries.ts::transferPageOwnership (calls, medium)
 - -> src/store/editor-store.ts (calls, medium)
 - -> src/components/editor/panels/MediaMigrationSection.tsx (imports, medium)
+- -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/PanelList.tsx (imports, medium)
@@ -89,7 +90,6 @@ Render the admin-only Advanced settings accordion with v1 full-page import, page
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
-- -> src/components/ui/switch.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/hooks/public/use-effective-colors.ts (imports, medium)
 - …and 7 more — query the graph parts for the full list

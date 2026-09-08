@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/PagesPanel.tsx",
   "purpose": "The editor 'Pages' tab: renders the virtual Main page plus each page node (metadata section / auto-adopted legacy anchor), and lets the user add, edit, reorder, and delete sub-pages, submenus, and hidden pages by writing their structural nav fields through the store. Content-to-page assignment lives in the Sections tab, not here.",
   "confidence": "heuristic",
-  "reviewed_hash": "d00e24aa0be9",
+  "reviewed_hash": "21ff9c6dcc19",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" loc="977" blast_radius="medium" current_hash="d00e24aa0be9" review_status="verified">
+<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" loc="997" blast_radius="medium" current_hash="21ff9c6dcc19" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,20 +26,24 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] moveTo (line 114) — (purpose not filled) [heuristic]
-- [fn] NodeSlugInput (line 126) — (purpose not filled) [heuristic]
-- [fn] SortablePageRow (line 167) — (purpose not filled) [heuristic]
-- [fn] PageDetail (line 243) — (purpose not filled) [heuristic]
-- [fn] AddPageDialog (line 572) — (purpose not filled) [heuristic]
-- [fn] orderTree (line 618) — (purpose not filled) [heuristic]
-- [fn] clampDepth (line 661) — (purpose not filled) [heuristic]
-- [fn] getProjection (line 665) — (purpose not filled) [heuristic]
-- [fn] PagesPanel (line 705, exported) — (purpose not filled) [heuristic]
+- [fn] moveTo (line 117) — (purpose not filled) [heuristic]
+- [fn] NodeSlugInput (line 129) — (purpose not filled) [heuristic]
+- [fn] SortablePageRow (line 170) — (purpose not filled) [heuristic]
+- [fn] PageDetail (line 246) — (purpose not filled) [heuristic]
+- [fn] AddPageDialog (line 568) — (purpose not filled) [heuristic]
+- [fn] orderTree (line 614) — (purpose not filled) [heuristic]
+- [fn] clampDepth (line 657) — (purpose not filled) [heuristic]
+- [fn] getProjection (line 661) — (purpose not filled) [heuristic]
+- [fn] PagesPanel (line 701, exported) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/panels/sectionTypeIcon.ts::getSectionTypeIcon (calls, medium)
+- -> src/components/editor/shared/ChromeSearchField.tsx::ChromeSearchField (calls, medium)
+- -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
+- -> src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
 - -> src/components/editor/shared/ObjectRow.tsx (calls, medium)
 - -> src/components/editor/shared/ObjectRow.tsx::ObjectRowMenuItem (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
@@ -66,7 +70,6 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
-- -> src/components/ui/switch.tsx::Switch (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
 - -> src/lib/editor/panel-summaries.ts::advancedSeoSummary (calls, medium)
@@ -77,10 +80,7 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 - -> src/lib/page-nodes.ts::newPageNodeOverrides (calls, medium)
 - -> src/lib/page-nodes.ts::pageNodeKind (calls, medium)
 - -> src/lib/public/subpage-head.ts::isAdvancedSeoEnabled (calls, medium)
-- -> src/lib/public/url-utils.ts::isValidCanonicalUrl (calls, medium)
-- -> src/lib/slug.ts::isReservedSlug (calls, medium)
-- -> src/lib/utils.ts::cn (calls, medium)
-- …and 22 more — query the graph parts for the full list
+- …and 28 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

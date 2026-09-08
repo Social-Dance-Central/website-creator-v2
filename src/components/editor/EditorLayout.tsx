@@ -14,7 +14,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useUIStore, useChromeThemeStore } from "@/store";
+import { useUIStore, useChromeThemeStore, useAuthStore } from "@/store";
 import { usePageCrud } from "@/hooks/editor/use-page-crud";
 import { trackSaveMarker, unsavedCount } from "@/lib/editor/history";
 import { getLatestBackup, isBackupNewer, clearBackups } from "@/lib/backup";
@@ -79,6 +79,11 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
   // `[data-editor]` root only; the preview iframe is a separate document and never
   // inverts. Never applied to <html>/<body>.
   const chromeTheme = useChromeThemeStore((s) => s.chromeTheme);
+  const isAdmin = useAuthStore((s) => s.isAdmin);
+  // Dark chrome is admin-only for now (gated with the toolbar toggle). A
+  // non-admin — or a persisted dark value from before the gate — always renders
+  // light, so dark mode can never leak to non-admin users.
+  const isDarkChrome = isAdmin && chromeTheme === "dark";
   const { savePage } = usePageCrud(storeApi);
 
   const [mobileEditorOpen, setMobileEditorOpen] = useState(false);
@@ -347,7 +352,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
         translate="no"
         className={cn(
           "h-screen flex flex-col bg-background overflow-hidden",
-          chromeTheme === "dark" && "dark",
+          isDarkChrome && "dark",
         )}
       >
       <EditorToolbar
@@ -370,7 +375,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
       />
 
       {/* Mobile sidebar trigger */}
-      <div className="lg:hidden px-3 py-2 border-b bg-card flex items-center gap-2 shrink-0">
+      <div className="lg:hidden px-3 py-2 border-b border-chrome-line bg-chrome-surface flex items-center gap-2 shrink-0">
         <Sheet open={mobileEditorOpen} onOpenChange={setMobileEditorOpen}>
           <SheetTrigger render={<Button variant="outline" size="icon" className="shrink-0" />}>
             <Menu className="h-5 w-5" />
@@ -379,7 +384,7 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
             <EditorSidebar {...sidebarProps} />
           </SheetContent>
         </Sheet>
-        <span className="text-sm text-muted-foreground truncate">
+        <span className="text-sm text-chrome-ink-3 truncate">
           {page?.title ?? "Loading..."}
         </span>
       </div>

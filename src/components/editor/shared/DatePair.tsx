@@ -13,9 +13,28 @@
  * emits the same. Callers map to/from their stored ISO timestamp.
  */
 
-import { useId } from "react";
-import { ArrowRight } from "lucide-react";
+import { useId, useRef } from "react";
+import { ArrowRight, CalendarDays } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+/**
+ * Normalize any stored date string to the `YYYY-MM-DD` a native `<input type="date">`
+ * requires, so a saved value restores into the picker regardless of how it was
+ * stored. Handles ISO with a `T` separator (`2026-09-07T00:00:00.000Z`), a
+ * Postgres-style space-separated timestamp (`2026-09-07 00:00:00+00`), and a bare
+ * date (`2026-09-07`); returns `""` for empty or unparseable input. Callers used to
+ * do `raw.split("T")[0]`, which left the whole string (an invalid date-input value,
+ * so the picker rendered empty) for anything not `T`-separated.
+ */
+export function toDateInputValue(raw: string | null | undefined): string {
+  if (!raw) return "";
+  // Both ISO ('T') and Postgres (' ') timestamps start with the calendar date.
+  const head = /^(\d{4}-\d{2}-\d{2})/.exec(raw);
+  if (head) return head[1] ?? "";
+  // Fallback: parse then format in UTC (slice avoids a local-timezone day shift).
+  const d = new Date(raw);
+  return Number.isNaN(d.getTime()) ? "" : d.toISOString().slice(0, 10);
+}
 
 export interface DateBoxProps {
   value: string;
@@ -31,8 +50,10 @@ export interface DateBoxProps {
 }
 
 /**
- * One field-model date box. The native input is transparent-but-present; the
- * empty-state label is an overlay, so nothing about date entry changes.
+ * One field-model date box. The native input carries the value + keyboard entry;
+ * the empty-state label is a left overlay. Clicking the box body no longer force-
+ * opens the picker — the calendar icon on the RIGHT is the single click affordance
+ * that opens it (the native mm/dd/yyyy indicator is hidden in favour of that icon).
  */
 export function DateBox({
   value,
@@ -46,38 +67,38 @@ export function DateBox({
 }: DateBoxProps) {
   const reactId = useId();
   const inputId = id ?? `date-${reactId}`;
+  const inputRef = useRef<HTMLInputElement>(null);
   const empty = !value;
+
+  const openPicker = () => {
+    // showPicker() needs a user gesture (the icon click provides it); guard for
+    // older browsers where it throws.
+    try { inputRef.current?.showPicker(); } catch { /* not supported */ }
+  };
 
   return (
     <div className={cn("relative min-w-0 flex-1", className)}>
       <input
+        ref={inputRef}
         id={inputId}
         type="date"
         value={value}
         min={min}
         max={max}
         onChange={(e) => { onChange(e.target.value); }}
-        // Open the native calendar picker on a click anywhere in the box (not just
-        // the tiny indicator) — restores the "dropdown" affordance that the quiet
-        // field-model styling made hard to find. showPicker() needs the user
-        // gesture a click provides; guard for older browsers.
-        onClick={(e) => {
-          // try/catch covers older browsers without showPicker (throws TypeError).
-          try { e.currentTarget.showPicker(); } catch { /* not supported / not activated */ }
-        }}
         aria-label={label}
         data-empty={empty || undefined}
         className={cn(
-          "peer h-[var(--chrome-control-h)] w-full cursor-pointer rounded-[var(--chrome-control-r)] border border-chrome-line bg-transparent px-[var(--chrome-control-px)]",
+          // pr-9 clears the calendar-icon button on the right.
+          "peer h-[var(--chrome-control-h)] w-full rounded-[var(--chrome-control-r)] border border-chrome-line bg-transparent pr-9 pl-[var(--chrome-control-px)]",
           "text-[13px] tabular-nums text-chrome-ink outline-none transition-colors",
           "hover:border-chrome-line-strong focus-visible:border-chrome-accent focus-visible:ring-3 focus-visible:ring-chrome-ring",
-          // While empty, make the browser's mm/dd/yyyy mask invisible (transparent
-          // text) so the "Add start/end" overlay stands alone; focusing/typing/
-          // picking clears `empty` and the real value shows. The calendar-picker
-          // indicator is an icon (not text), kept fully visible so the dropdown is
-          // obviously there.
+          // While empty, hide the browser's mm/dd/yyyy mask (transparent text) so the
+          // "Add start/end" overlay stands alone; focusing/typing/picking shows it.
           "data-[empty]:text-transparent focus:text-chrome-ink",
-          "[&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-70 [&::-webkit-calendar-picker-indicator]:hover:opacity-100",
+          // Hide the native picker indicator — the icon button below is the only
+          // open affordance, and the box body no longer hijacks every click.
+          "[&::-webkit-calendar-picker-indicator]:hidden",
         )}
       />
       {empty && (
@@ -88,6 +109,17 @@ export function DateBox({
           {placeholder}
         </span>
       )}
+      {/* The single open affordance: a calendar icon on the right. Not a tab stop
+          (the native input handles keyboard entry + its own picker shortcut). */}
+      <button
+        type="button"
+        tabIndex={-1}
+        onClick={openPicker}
+        aria-label={`Open ${label} calendar`}
+        className="absolute inset-y-0 right-0 flex items-center pr-[10px] pl-1 text-chrome-ink-3 outline-none transition-colors hover:text-chrome-ink-2"
+      >
+        <CalendarDays aria-hidden className="size-4" />
+      </button>
     </div>
   );
 }

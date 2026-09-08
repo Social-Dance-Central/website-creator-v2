@@ -3,6 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
 
 interface CountdownEditorProps {
   sectionId: string;
@@ -37,7 +38,7 @@ export default function CountdownEditor({ content, onContentChange }: CountdownE
 
   return (
     <div className="space-y-4">
-      <FieldRow label="Target Date">
+      <FieldRow label="Target date">
         <Input
           type="date"
           value={targetDate}
@@ -47,7 +48,7 @@ export default function CountdownEditor({ content, onContentChange }: CountdownE
         />
       </FieldRow>
 
-      <FieldRow label="Target Time" help="Optional — defaults to midnight (00:00)">
+      <FieldRow label="Target time" help="Optional — defaults to midnight (00:00)">
         <Input
           type="time"
           value={targetTime}
@@ -57,7 +58,7 @@ export default function CountdownEditor({ content, onContentChange }: CountdownE
         />
       </FieldRow>
 
-      <FieldRow label="Expired Message" help="Shown when the countdown reaches zero">
+      <FieldRow label="Expired message" help="Shown when the countdown reaches zero">
         <Textarea
           value={expiredText}
           onChange={(e) => {
@@ -68,7 +69,7 @@ export default function CountdownEditor({ content, onContentChange }: CountdownE
         />
       </FieldRow>
 
-      <FieldRow label="Display Style">
+      <FieldRow label="Display style">
         <RadioGroup
           value={style}
           onValueChange={(v) => {
@@ -88,22 +89,14 @@ export default function CountdownEditor({ content, onContentChange }: CountdownE
       </FieldRow>
 
       <FieldRow label="Alignment">
-        <RadioGroup
+        <ChromeSegmented
+          ariaLabel="Alignment"
           value={alignment}
-          onValueChange={(v) => {
+          onChange={(v) => {
             onContentChange({ countdownAlignment: v });
           }}
-          className="flex gap-4"
-        >
-          {ALIGNMENTS.map(({ value, label }) => (
-            <div key={value} className="flex items-center space-x-2">
-              <RadioGroupItem value={value} id={`align-${value}`} />
-              <Label htmlFor={`align-${value}`} className="font-normal cursor-pointer">
-                {label}
-              </Label>
-            </div>
-          ))}
-        </RadioGroup>
+          options={ALIGNMENTS}
+        />
       </FieldRow>
     </div>
   );

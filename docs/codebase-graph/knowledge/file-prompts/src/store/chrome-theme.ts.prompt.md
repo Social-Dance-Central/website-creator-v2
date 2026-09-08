@@ -67,7 +67,7 @@ Zustand store for the editor chrome theme (light | dark, default light, persiste
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/editor/__tests__/EditorLayout.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

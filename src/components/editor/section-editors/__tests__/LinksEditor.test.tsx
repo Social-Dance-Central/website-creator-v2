@@ -87,12 +87,12 @@ describe("LinksEditor", () => {
       const { onContentChange } = setup({
         links: [{ label: "Remove Me", type: "url", target: "" }],
       });
-      // The trash button is a ghost icon button inside the link row — it has an
-      // SVG child and sits next to the label input. It is the only ghost/icon
-      // button that is NOT the Add Link button (which is "outline" variant).
-      const buttons = screen.getAllByRole("button");
-      // Add Link is the first button; the trash is the second
-      await user.click(buttons[1]!);
+      // Links render via ChromeItemList — delete is a red Trash2 bin
+      // (text-chrome-danger); Add Link is the list's own last-row button.
+      const trashBtns = screen.getAllByRole("button").filter((b) =>
+        b.className.includes("text-chrome-danger"),
+      );
+      await user.click(trashBtns[0]!);
       expect(onContentChange).toHaveBeenCalledWith({ links: [] });
     });
   });

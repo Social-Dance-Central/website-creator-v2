@@ -1,6 +1,5 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { Plus, Trash2, Star } from "lucide-react";
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
@@ -76,8 +75,7 @@ export default function TestimonialsEditor({ sectionId, content, onContentChange
             </FieldRow>
           </div>
 
-          <div className="space-y-2">
-            <Label>Rating (optional)</Label>
+          <FieldRow label="Rating (optional)" help="Click a star to set rating, click again to remove">
             <div className="flex gap-1">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
@@ -90,8 +88,7 @@ export default function TestimonialsEditor({ sectionId, content, onContentChange
                 </button>
               ))}
             </div>
-            <p className="text-xs text-chrome-ink-3">Click a star to set rating, click again to remove</p>
-          </div>
+          </FieldRow>
 
           <ImageUpload
             label="Author Photo (optional)"
@@ -102,7 +99,7 @@ export default function TestimonialsEditor({ sectionId, content, onContentChange
         </Card>
       ))}
 
-      <Button variant="outline" onClick={addTestimonial} className="w-full">
+      <Button variant="secondary" size="sm" onClick={addTestimonial}>
         <Plus className="h-4 w-4 mr-2" />Add Testimonial
       </Button>
     </div>

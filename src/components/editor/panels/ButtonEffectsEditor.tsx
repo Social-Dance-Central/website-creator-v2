@@ -11,9 +11,9 @@
  */
 
 import type React from "react";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
+import { PanelEyebrow } from "@/components/editor/shared/PanelGroup";
 import {
   Select,
   SelectContent,
@@ -118,7 +118,7 @@ export function ButtonEffectsEditor({ page, storeApi }: ButtonEffectsEditorProps
   return (
     <div className="space-y-4">
       <FieldRow
-        label="Button Style"
+        label="Button style"
         htmlFor="button_style"
         help='The default for every button ("Page default"); each button can override its own style.'
       >
@@ -138,7 +138,7 @@ export function ButtonEffectsEditor({ page, storeApi }: ButtonEffectsEditorProps
       </FieldRow>
 
       <FieldRow
-        label="Gradient Direction"
+        label="Gradient direction"
         htmlFor="gradient_direction"
         help="Applies when a button uses the gradient style. Gradient colors live in Colors → Effects."
       >
@@ -160,27 +160,22 @@ export function ButtonEffectsEditor({ page, storeApi }: ButtonEffectsEditorProps
 
       <EffectStyleSelect
         id="button_animation_type"
-        label="Button Effect Style"
+        label="Button effect style"
         hint="Attention animation + glow for section buttons (Button / Pricing / Links)."
         value={page.button_animation_type ?? "pulse-glow"}
         onChange={(v) => { up("button_animation_type", v); }}
       />
 
-      <div className="flex items-center justify-between rounded-lg border p-3">
-        <div className="space-y-0.5 pr-3">
-          <Label htmlFor="button_animation_default" className="cursor-pointer">Animate section buttons by default</Label>
-          <p className="text-xs text-chrome-ink-3">Each section button can override this (Off / Default / On).</p>
-        </div>
-        <Switch
-          id="button_animation_default"
-          checked={(page.button_animation_default ?? "on") !== "off"}
-          onCheckedChange={(on) => { up("button_animation_default", on ? "on" : "off"); }}
-        />
-      </div>
+      <ChromeSwitchRow
+        label="Animate section buttons by default"
+        checked={(page.button_animation_default ?? "on") !== "off"}
+        onChange={(on) => { up("button_animation_default", on ? "on" : "off"); }}
+        help="Each section button can override this (Off / Default / On)."
+      />
 
       <EffectStyleSelect
         id="cta_animation_type"
-        label="Main CTA Effect Style"
+        label="Main CTA effect style"
         hint="Animation for the hero call-to-action buttons."
         value={page.cta_animation_type ?? "pulse-glow"}
         onChange={(v) => { up("cta_animation_type", v); }}
@@ -188,7 +183,7 @@ export function ButtonEffectsEditor({ page, storeApi }: ButtonEffectsEditorProps
 
       <EffectStyleSelect
         id="bottom_cta_animation_type"
-        label="Footer CTA Effect Style"
+        label="Footer CTA effect style"
         hint="Animation for the bottom (footer) call-to-action."
         value={page.bottom_cta_animation_type ?? page.cta_animation_type ?? "pulse-glow"}
         onChange={(v) => { up("bottom_cta_animation_type", v); }}
@@ -196,7 +191,7 @@ export function ButtonEffectsEditor({ page, storeApi }: ButtonEffectsEditorProps
 
       <EffectStyleSelect
         id="floating_cta_animation_type"
-        label="Floating CTA Effect Style"
+        label="Floating CTA effect style"
         hint="Animation for the floating call-to-action."
         value={page.floating_cta_animation_type ?? page.cta_animation_type ?? "pulse-glow"}
         onChange={(v) => { up("floating_cta_animation_type", v); }}
@@ -204,7 +199,7 @@ export function ButtonEffectsEditor({ page, storeApi }: ButtonEffectsEditorProps
 
       {/* CTA Preview — one button per effect style so all four can be compared. */}
       <div className="p-4 border border-chrome-line rounded-lg bg-chrome-surface-2">
-        <p className="text-sm font-medium mb-3">CTA Preview</p>
+        <PanelEyebrow>CTA preview</PanelEyebrow>
         <div className="grid grid-cols-2 gap-x-4 gap-y-5 justify-items-center">
           {([
             { label: "Button", effect: page.button_animation_type ?? "pulse-glow" },

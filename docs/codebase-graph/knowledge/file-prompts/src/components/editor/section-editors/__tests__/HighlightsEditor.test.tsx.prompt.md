@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/__tests__/HighlightsEditor.test.tsx",
   "purpose": "Tests HighlightsEditor CRUD operations: rendering display-style/alignment controls, adding/removing highlights, updating rich-text content, and toggling grid vs lines display mode.",
   "confidence": "verified",
-  "reviewed_hash": "658294140645",
+  "reviewed_hash": "a67fa5d0edea",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/HighlightsEditor.test.tsx" language="tsx" loc="159" blast_radius="low" current_hash="658294140645" review_status="verified" template="light">
+<file_context path="src/components/editor/section-editors/__tests__/HighlightsEditor.test.tsx" language="tsx" loc="159" blast_radius="low" current_hash="a67fa5d0edea" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

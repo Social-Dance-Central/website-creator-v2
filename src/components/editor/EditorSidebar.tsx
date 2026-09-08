@@ -9,13 +9,9 @@
 import { useRef, useEffect } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Badge } from "@/components/ui/badge";
 import { useUIStore } from "@/store";
 import { useAuthStore } from "@/store";
-import { getLanguageByCode } from "@/lib/public/languages";
-import { LanguageFlag } from "@/lib/public/LanguageFlag";
-import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
-import { LanguageSelectorInline } from "./panels/LanguageSelectorInline";
+import { EditorLanguageChip } from "./shared/EditorLanguageChip";
 import { BlogPanel } from "./panels/BlogPanel";
 import { SettingsPanel } from "./panels/SettingsPanel";
 import { AdvancedPanel } from "./panels/AdvancedPanel";
@@ -139,14 +135,11 @@ export function EditorSidebar({
 }: EditorSidebarProps) {
   const { activeTab, setActiveTab } = useUIStore();
   const { isAdmin } = useAuthStore();
-  const { currentLanguage, isDefaultLanguage } = useEditorLanguage();
   const viewportRef = useRef<HTMLDivElement>(null);
 
   const updatePage = (updates: Partial<Page>) => {
     storeApi.getState().updatePage(updates);
   };
-
-  const currentLang = getLanguageByCode(currentLanguage);
 
   // Handle focus request: switch to Sections tab and scroll to the section card
   useEffect(() => {
@@ -170,26 +163,9 @@ export function EditorSidebar({
   }, [focusSectionId, onFocusHandled, setActiveTab]);
 
   return (
-    <div className="w-full h-full border-r bg-card flex flex-col min-w-0 max-w-full overflow-x-hidden">
-      {/* Language indicator bar — always visible so the active editing language is clear */}
-      {currentLang && (
-        <div
-          className={`shrink-0 px-4 py-2 border-b flex items-center justify-between ${
-            isDefaultLanguage ? "bg-muted/50" : "bg-chrome-accent/10"
-          }`}
-        >
-          <span className="text-sm flex items-center gap-2">
-            <LanguageFlag language={currentLang} className="text-lg" />
-            <span>
-              Editing in <strong>{currentLang.nativeName}</strong>
-            </span>
-          </span>
-          <Badge variant={isDefaultLanguage ? "secondary" : "outline"} className="text-xs">
-            {isDefaultLanguage ? "Default" : "Translation"}
-          </Badge>
-        </div>
-      )}
-
+    <div className="w-full h-full border-r border-chrome-line bg-chrome-surface flex flex-col min-w-0 max-w-full overflow-x-hidden">
+      {/* The editing-language control now rides each translatable tab's filter row
+          (board 30a) as an <EditorLanguageChip>, so there is no separate banner. */}
       <Tabs
         value={activeTab}
         onValueChange={setActiveTab}
@@ -213,22 +189,16 @@ export function EditorSidebar({
               ))}
               {isAdmin && (
                 <>
-                  {/* Divider marks Advanced as a separate, admin-only surface. */}
+                  {/* Divider marks Admin as a separate, admin-only surface. */}
                   <span
                     aria-hidden
                     className="mx-1 my-2 w-px shrink-0 self-center bg-chrome-line"
                   />
                   <TabsTrigger
                     value="advanced"
-                    className="flex items-center gap-1.5 px-3 py-3 text-xs sm:text-sm font-medium data-active:font-semibold data-active:text-chrome-accent data-active:after:opacity-0"
+                    className="px-3 py-3 text-xs sm:text-sm font-medium data-active:font-semibold data-active:text-chrome-accent data-active:after:opacity-0"
                   >
-                    Advanced
-                    <span
-                      aria-hidden
-                      className="rounded bg-chrome-surface-3 px-1 py-0.5 text-[9px] font-bold tracking-wide text-chrome-ink-3 uppercase"
-                    >
-                      Admin
-                    </span>
+                    Admin
                   </TabsTrigger>
                 </>
               )}
@@ -242,9 +212,10 @@ export function EditorSidebar({
           <TabsContent value="content" className="m-0 px-3 py-4">
             <PanelErrorBoundary>
               {page ? (
-                <div className="space-y-4">
-                  <LanguageSelectorInline page={page} storeApi={storeApi} />
-                  <PanelList scope="personalise">
+                  <PanelList
+                    scope="personalise"
+                    language={<EditorLanguageChip page={page} storeApi={storeApi} />}
+                  >
                     <PanelGroup
                       title="Main hero section"
                       summary={heroDisplaySummary(page)}
@@ -280,12 +251,11 @@ export function EditorSidebar({
                     >
                       <SocialLinksEditor page={page} storeApi={storeApi} hideHeading />
                     </PanelGroup>
-                    <PanelGroup title="Footer" summary="Links + info" icon={PanelBottom}>
-                      <FooterLinksEditor page={page} storeApi={storeApi} hideHeading />
+                    <PanelGroup title="Footer" summary="Info + links" icon={PanelBottom}>
                       <FooterInfoEditor page={page} updatePage={updatePage} hideHeading />
+                      <FooterLinksEditor page={page} storeApi={storeApi} hideHeading />
                     </PanelGroup>
                   </PanelList>
-                </div>
               ) : (
                 <PlaceholderPanel name="Personalise" />
               )}

@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ChromeSwitchRow.tsx",
   "purpose": "The one in-body switch (control-set §3.2): 34px box with On/Off state word left + 32x19 ui/switch right, role=switch, label via FieldRow. Not for the PanelGroup header switch.",
   "confidence": "heuristic",
-  "reviewed_hash": "1b7395b8a404",
+  "reviewed_hash": "7f3bfd0da67a",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ChromeSwitchRow.tsx" language="tsx" loc="34" blast_radius="medium" current_hash="1b7395b8a404" review_status="verified">
+<file_context path="src/components/editor/shared/ChromeSwitchRow.tsx" language="tsx" loc="60" blast_radius="high" current_hash="7f3bfd0da67a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,15 +26,13 @@ The one in-body switch (control-set §3.2): 34px box with On/Off state word left
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ChromeSwitchRow (line 23, exported) — (purpose not filled) [heuristic]
+- [fn] ChromeSwitchRow (line 27, exported) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/ui/switch.tsx::Switch (calls, medium)
-- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/ui/switch.tsx (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -42,8 +40,33 @@ The one in-body switch (control-set §3.2): 34px box with On/Off state word left
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
+- <- src/components/editor/panels/ButtonEffectsEditor.tsx::ButtonEffectsEditor (calls, medium)
 - <- src/components/editor/panels/ContentPanel.tsx::HeroMediaFields (calls, medium)
+- <- src/components/editor/panels/CTAPanel.tsx::CTAPanel (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
+- <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
+- <- src/components/editor/section-editors/BlogSectionEditor.tsx::BlogSectionEditor (calls, medium)
+- <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx::EnhancedGalleryEditor (calls, medium)
+- <- src/components/editor/section-editors/FormEditor.tsx::FormEditor (calls, medium)
+- <- src/components/editor/section-editors/FormEditor.tsx::SortableField (calls, medium)
+- <- src/components/editor/section-editors/HeroSectionEditor.tsx::HeroSectionEditor (calls, medium)
+- <- src/components/editor/section-editors/InfoEditor.tsx::InfoEditor (calls, medium)
+- <- src/components/editor/section-editors/PricingEditor.tsx::PricingEditor (calls, medium)
+- <- src/components/editor/shared/CardBackgroundEditor.tsx::CardBackgroundEditor (calls, medium)
+- <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
+- <- src/components/editor/panels/ButtonEffectsEditor.tsx (imports, medium)
 - <- src/components/editor/panels/ContentPanel.tsx (imports, medium)
+- <- src/components/editor/panels/CTAPanel.tsx (imports, medium)
+- <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
+- <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
+- <- src/components/editor/section-editors/BlogSectionEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/FormEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/HeroSectionEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/InfoEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/PricingEditor.tsx (imports, medium)
+- <- src/components/editor/shared/CardBackgroundEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

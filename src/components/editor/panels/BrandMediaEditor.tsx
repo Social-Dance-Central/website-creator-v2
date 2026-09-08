@@ -32,7 +32,7 @@ export function BrandMediaEditor({ page, storeApi }: BrandMediaEditorProps) {
       />
 
       <FieldRow
-        label="Logo Alt Text"
+        label="Logo alt text"
         htmlFor="brand_logo_alt"
         help="Describes your logo for screen readers and SEO"
       >

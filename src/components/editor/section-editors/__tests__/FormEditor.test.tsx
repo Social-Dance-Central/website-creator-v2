@@ -129,18 +129,18 @@ describe("FormEditor", () => {
   describe("spam protection", () => {
     it("renders honeypot and time-check labels", () => {
       setup();
-      expect(screen.getByText("Honeypot Field")).toBeInTheDocument();
-      expect(screen.getByText("Time-based Check")).toBeInTheDocument();
+      expect(screen.getByText("Honeypot field")).toBeInTheDocument();
+      expect(screen.getByText("Time-based check")).toBeInTheDocument();
     });
 
     it("shows minimum time input when time-check is enabled", () => {
       setup({ spamProtection: { enableTimeCheck: true, minimumTime: 3 } });
-      expect(screen.getByText("Minimum Time (seconds)")).toBeInTheDocument();
+      expect(screen.getByText("Minimum time (seconds)")).toBeInTheDocument();
     });
 
     it("hides minimum time input when time-check is disabled", () => {
       setup({ spamProtection: { enableTimeCheck: false } });
-      expect(screen.queryByText("Minimum Time (seconds)")).not.toBeInTheDocument();
+      expect(screen.queryByText("Minimum time (seconds)")).not.toBeInTheDocument();
     });
 
     it("calls onContentChange with updated spam settings when honeypot switch is toggled", async () => {
@@ -278,15 +278,14 @@ describe("FormEditor", () => {
       const { onContentChange } = setup({
         fields: [{ id: "f1", label: "Choice", type: "select", required: false, options: ["Alpha", "Beta"] }],
       });
-      // Find the option input for "Alpha" and then the sibling X button that
-      // follows it in the DOM. The X button is the next sibling button element
-      // after the input inside its flex row.
-      const alphaInput = screen.getByDisplayValue("Alpha");
-      // The input is inside a flex row div; the X button is a sibling button
-      const row = alphaInput.closest("div.flex") ?? alphaInput.parentElement;
-      const xBtn = row?.querySelector("button") as HTMLButtonElement | null;
-      expect(xBtn).not.toBeNull();
-      await user.click(xBtn!);
+      // Options render via ChromeItemList — delete is a red Trash2 bin
+      // (text-chrome-danger). DOM order: the field's own remove button, then
+      // one trash bin per option ("Alpha" first, "Beta" second).
+      const trashBtns = screen.getAllByRole("button").filter((b) =>
+        b.className.includes("text-chrome-danger"),
+      );
+      expect(trashBtns.length).toBe(3);
+      await user.click(trashBtns[1]!);
       const lastCall = onContentChange.mock.calls.at(-1)?.[0] as { fields: Array<{ options: string[] }> };
       expect(lastCall.fields[0]?.options).toHaveLength(1);
     });

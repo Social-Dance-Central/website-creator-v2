@@ -71,7 +71,7 @@ describe("NavigationModeSelector", () => {
     it("shows Page URL Slug input when mode is page", () => {
       const section = makeSection({ navigation_mode: "page", page_slug: "my-page" });
       setup(section, [section]);
-      expect(screen.getByText("Page URL Slug")).toBeInTheDocument();
+      expect(screen.getByText("Page URL slug")).toBeInTheDocument();
       expect(screen.getByDisplayValue("my-page")).toBeInTheDocument();
     });
 
@@ -95,7 +95,7 @@ describe("NavigationModeSelector", () => {
       const section = makeSection({ navigation_mode: "page" });
       const other = makeSection({ id: "s2", label: "Contact", navigation_mode: "menu" });
       setup(section, [section, other]);
-      expect(screen.getByText("Nest Under (Optional)")).toBeInTheDocument();
+      expect(screen.getByText("Nest under (optional)")).toBeInTheDocument();
     });
   });
 
@@ -104,7 +104,7 @@ describe("NavigationModeSelector", () => {
       const section = makeSection({ navigation_mode: "submenu" });
       const parent = makeSection({ id: "s2", label: "Events", navigation_mode: "menu" });
       setup(section, [section, parent]);
-      expect(screen.getByText("Parent Section")).toBeInTheDocument();
+      expect(screen.getByText("Parent section")).toBeInTheDocument();
     });
   });
 
@@ -112,7 +112,7 @@ describe("NavigationModeSelector", () => {
     it("shows Display Location selector when mode is hidden", () => {
       const section = makeSection({ navigation_mode: "hidden" });
       setup(section, [section]);
-      expect(screen.getByText("Display Location")).toBeInTheDocument();
+      expect(screen.getByText("Display location")).toBeInTheDocument();
     });
 
     it("shows Page URL Slug for hidden+page location", () => {
@@ -137,7 +137,7 @@ describe("NavigationModeSelector", () => {
         hidden_location: "parent",
       });
       setup(section, [section, parentSection]);
-      expect(screen.getByText("Parent Page")).toBeInTheDocument();
+      expect(screen.getByText("Parent page")).toBeInTheDocument();
     });
   });
 

@@ -2,8 +2,8 @@
  * CTAPanel.coverage.test.tsx
  *
  * Gap-fill tests targeting uncovered branches in CTAPanel:
- * - TargetInput: scroll-to-section renders a Select with sections list
- * - TargetInput: scroll-to-section with empty sections list
+ * - LinkTargetField (via ButtonConfigEditor): scroll-to-section renders a Select with sections list
+ * - LinkTargetField (via ButtonConfigEditor): scroll-to-section with empty sections list
  * - secondary CTA: whatsapp type shows phone placeholder
  * - secondary CTA: scroll-to-section type renders section select
  * - bottom CTA: whatsapp placeholder
@@ -74,7 +74,7 @@ function renderPanel(page: Page = makePage(), updatePage = vi.fn()) {
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
 describe("CTAPanel coverage gaps", () => {
-  describe("TargetInput — scroll-to-section (main CTA)", () => {
+  describe("LinkTargetField — scroll-to-section (main CTA)", () => {
     it("renders a combobox (select) when main_cta_type is scroll-to-section", () => {
       renderPanel(
         makePage({
@@ -84,7 +84,7 @@ describe("CTAPanel coverage gaps", () => {
           ] as Page["sections"],
         }),
       );
-      // TargetInput renders a Select (combobox) for scroll-to-section
+      // LinkTargetField renders a Select (combobox) for scroll-to-section
       const comboboxes = screen.getAllByRole("combobox");
       expect(comboboxes.length).toBeGreaterThan(0);
     });
@@ -160,7 +160,7 @@ describe("CTAPanel coverage gaps", () => {
       // Use whatsapp for main CTA too so both targets render phone inputs
       renderPanel(makePage({ show_bottom_cta: true, bottom_cta_type: "whatsapp", main_cta_type: "whatsapp" }));
       await user.click(screen.getByText("Bottom CTA Section"));
-      // +1234567890 placeholder appears for whatsapp TargetInput
+      // +1234567890 placeholder appears for whatsapp via LinkTargetField
       await waitFor(() => {
         const inputs = screen.getAllByPlaceholderText("+1234567890");
         expect(inputs.length).toBeGreaterThanOrEqual(1);
@@ -218,59 +218,44 @@ describe("CTAPanel coverage gaps", () => {
       );
       await user.click(screen.getByText("Bottom CTA Section"));
       expect(
-        await screen.findByTestId("image-upload-Background Image"),
+        await screen.findByTestId("image-upload-Background image"),
       ).toBeInTheDocument();
     });
   });
 
-  describe("bottom CTA — all pages switch disabled when show_bottom_cta=false", () => {
-    it("clicking 'Show on all pages' does not call updatePage when show_bottom_cta=false", async () => {
+  describe("bottom CTA — 'Show on all pages' only appears when the CTA is on", () => {
+    it("is hidden when show_bottom_cta is false", () => {
+      renderPanel(makePage({ show_bottom_cta: false }));
+      const block = screen.getByTestId("cta-bottom");
+      expect(within(block).queryByText("Show on all pages")).not.toBeInTheDocument();
+    });
+
+    it("is shown and toggles bottom_cta_all_pages when show_bottom_cta is true", async () => {
       const user = userEvent.setup();
-      const { updatePage } = renderPanel(makePage({ show_bottom_cta: false }));
-      await user.click(screen.getByText("Bottom CTA Section"));
-      // Find the switch span via data-slot and data-disabled
-      await waitFor(() => {
-        const switches = document.querySelectorAll('[data-slot="switch"]');
-        // At least one switch with data-disabled should be present
-        const hasDisabledSwitch = Array.from(switches).some(
-          (s) => s.hasAttribute("data-disabled"),
-        );
-        expect(hasDisabledSwitch).toBe(true);
-      });
-      // Clicking a disabled switch must not fire updatePage
-      const callsBefore = updatePage.mock.calls.length;
-      const switches = document.querySelectorAll('[data-slot="switch"]');
-      const disabledSwitch = Array.from(switches).find((s) =>
-        s.hasAttribute("data-disabled"),
-      ) as HTMLElement | undefined;
-      if (disabledSwitch) {
-        await user.click(disabledSwitch);
-      }
-      expect(updatePage.mock.calls.length).toBe(callsBefore);
+      const { updatePage } = renderPanel(makePage({ show_bottom_cta: true }));
+      const block = screen.getByTestId("cta-bottom");
+      await user.click(within(block).getByRole("switch", { name: "Show on all pages" }));
+      expect(updatePage).toHaveBeenCalledWith(
+        expect.objectContaining({ bottom_cta_all_pages: true }),
+      );
     });
   });
 
-  describe("floating CTA — all pages switch disabled when show_floating_cta=false", () => {
-    it("clicking 'Show on all pages' does not call updatePage when show_floating_cta=false", async () => {
+  describe("floating CTA — 'Show on all pages' only appears when the CTA is on", () => {
+    it("is hidden when show_floating_cta is false", () => {
+      renderPanel(makePage({ show_floating_cta: false }));
+      const block = screen.getByTestId("cta-floating");
+      expect(within(block).queryByText("Show on all pages")).not.toBeInTheDocument();
+    });
+
+    it("is shown and toggles floating_cta_all_pages when show_floating_cta is true", async () => {
       const user = userEvent.setup();
-      const { updatePage } = renderPanel(makePage({ show_floating_cta: false }));
-      await user.click(screen.getByText("Floating CTA Button"));
-      await waitFor(() => {
-        const switches = document.querySelectorAll('[data-slot="switch"]');
-        const hasDisabledSwitch = Array.from(switches).some(
-          (s) => s.hasAttribute("data-disabled"),
-        );
-        expect(hasDisabledSwitch).toBe(true);
-      });
-      const callsBefore = updatePage.mock.calls.length;
-      const switches = document.querySelectorAll('[data-slot="switch"]');
-      const disabledSwitch = Array.from(switches).find((s) =>
-        s.hasAttribute("data-disabled"),
-      ) as HTMLElement | undefined;
-      if (disabledSwitch) {
-        await user.click(disabledSwitch);
-      }
-      expect(updatePage.mock.calls.length).toBe(callsBefore);
+      const { updatePage } = renderPanel(makePage({ show_floating_cta: true }));
+      const block = screen.getByTestId("cta-floating");
+      await user.click(within(block).getByRole("switch", { name: "Show on all pages" }));
+      expect(updatePage).toHaveBeenCalledWith(
+        expect.objectContaining({ floating_cta_all_pages: true }),
+      );
     });
   });
 
@@ -332,8 +317,12 @@ describe("CTAPanel coverage gaps", () => {
       const user = userEvent.setup();
       renderPanel(makePage({ show_bottom_cta: true, bottom_cta_label: "" }));
       await user.click(screen.getByText("Bottom CTA Section"));
-      // placeholder uses main_cta_label ?? "Get Started"
-      expect(await screen.findByPlaceholderText("Get Started")).toBeInTheDocument();
+      // Bottom CTA now renders via the shared ButtonConfigEditor, id-prefixed
+      // "cta-bottom_cta" (shares the "e.g., Register Now" placeholder with
+      // Main CTA, so target it by id instead).
+      await waitFor(() => {
+        expect(document.getElementById("cta-bottom_cta-label")).toBeInTheDocument();
+      });
     });
   });
 
@@ -344,10 +333,11 @@ describe("CTAPanel coverage gaps", () => {
         makePage({ show_floating_cta: true, floating_cta_label: "" }),
       );
       await user.click(screen.getByText("Floating CTA Button"));
-      // Bottom CTA shares the "Get Started" placeholder in the flat layout, so
-      // target the floating label input by its id.
+      // Floating CTA now renders via the shared ButtonConfigEditor, id-prefixed
+      // "cta-floating_cta" (shares the "e.g., Register Now" placeholder with
+      // Main/Bottom CTA, so target it by id instead).
       await waitFor(() => {
-        expect(document.getElementById("floating_cta_label")).toBeInTheDocument();
+        expect(document.getElementById("cta-floating_cta-label")).toBeInTheDocument();
       });
     });
   });

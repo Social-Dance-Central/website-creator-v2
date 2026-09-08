@@ -28,22 +28,22 @@ describe("CountdownEditor", () => {
   describe("rendering", () => {
     it("renders the Target Date label and input", () => {
       setup();
-      expect(screen.getByLabelText("Target Date")).toBeInTheDocument();
+      expect(screen.getByLabelText("Target date")).toBeInTheDocument();
     });
 
     it("renders the Target Time label and input", () => {
       setup();
-      expect(screen.getByLabelText("Target Time")).toBeInTheDocument();
+      expect(screen.getByLabelText("Target time")).toBeInTheDocument();
     });
 
     it("renders the Expired Message textarea", () => {
       setup();
-      expect(screen.getByLabelText("Expired Message")).toBeInTheDocument();
+      expect(screen.getByLabelText("Expired message")).toBeInTheDocument();
     });
 
     it("renders the Display Style radio group", () => {
       setup();
-      expect(screen.getByText("Display Style")).toBeInTheDocument();
+      expect(screen.getByText("Display style")).toBeInTheDocument();
     });
 
     it("renders all six display style options", () => {
@@ -81,7 +81,7 @@ describe("CountdownEditor", () => {
     it("calls onContentChange with countdownTargetDate when date input changes", async () => {
       const user = userEvent.setup();
       const { onContentChange } = setup({ countdownTargetDate: "" });
-      const dateInput = screen.getByLabelText("Target Date");
+      const dateInput = screen.getByLabelText("Target date");
       await user.type(dateInput, "2027-01-01");
       expect(onContentChange).toHaveBeenCalledWith(
         expect.objectContaining({ countdownTargetDate: expect.stringContaining("2027") }),
@@ -93,7 +93,7 @@ describe("CountdownEditor", () => {
     it("calls onContentChange with countdownExpiredText when typed into", async () => {
       const user = userEvent.setup();
       const { onContentChange } = setup({ countdownExpiredText: "" });
-      const textarea = screen.getByLabelText("Expired Message");
+      const textarea = screen.getByLabelText("Expired message");
       await user.type(textarea, "Now live!");
       expect(onContentChange).toHaveBeenCalledWith(
         expect.objectContaining({ countdownExpiredText: expect.stringContaining("N") }),

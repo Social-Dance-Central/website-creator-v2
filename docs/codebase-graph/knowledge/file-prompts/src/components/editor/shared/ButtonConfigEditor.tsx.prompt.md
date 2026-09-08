@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ButtonConfigEditor.tsx",
   "purpose": "Shared per-button editor controls (Label / Action Type / Target / Style / optional Subtitle) used by ButtonEditor, HeroSectionEditor, and CTAPanel. Emits partial ButtonConfig patches via onChange; alignment is intentionally NOT here (stays section-level). idPrefix keeps input ids unique when multiple render on one panel.",
   "confidence": "heuristic",
-  "reviewed_hash": "35c2c87fff20",
+  "reviewed_hash": "5c835ce02d5d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ButtonConfigEditor.tsx" language="tsx" loc="163" blast_radius="high" current_hash="35c2c87fff20" review_status="verified">
+<file_context path="src/components/editor/shared/ButtonConfigEditor.tsx" language="tsx" loc="154" blast_radius="high" current_hash="5c835ce02d5d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,13 +26,15 @@ Shared per-button editor controls (Label / Action Type / Target / Style / option
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ButtonStyleField (line 49, exported) — Standalone Button Style radio (the 4 canonical styles + a "Page default" sentinel). [docstring]
-- [fn] ButtonConfigEditor (line 83, exported) — Shared per-button editor controls (Label / Action Type / Target / Style / Subtitle) used by the Button section editor, the Hero section editor, and the CTA panel. [docstring]
+- [fn] ButtonStyleField (line 51, exported) — Standalone Button Style radio (the 4 canonical styles + a "Page default" sentinel). [docstring]
+- [fn] ButtonConfigEditor (line 84, exported) — Shared per-button editor controls (Label / Action Type / Target / Style / Subtitle) used by the Button section editor, the Hero section editor, and the CTA panel. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
+- -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/LinkTargetField.tsx::LinkTargetField (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/label.tsx::Label (calls, medium)
@@ -42,6 +44,8 @@ Shared per-button editor controls (Label / Action Type / Target / Style / option
 - -> src/schemas/button.ts::normalizeActionType (calls, medium)
 - -> src/schemas/button.ts::normalizeAnimate (calls, medium)
 - -> src/schemas/button.ts::normalizeButtonStyle (calls, medium)
+- -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
+- -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/LinkTargetField.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)

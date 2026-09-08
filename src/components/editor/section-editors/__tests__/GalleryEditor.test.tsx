@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, within, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import GalleryEditor from "../GalleryEditor";
 
@@ -33,13 +33,13 @@ describe("GalleryEditor", () => {
   describe("rendering", () => {
     it("shows the Gallery Images label", () => {
       setup();
-      expect(screen.getByText("Gallery Images")).toBeInTheDocument();
+      expect(screen.getByText("Gallery images")).toBeInTheDocument();
     });
 
     it("renders Upload and URL tabs", () => {
       setup();
-      expect(screen.getByRole("tab", { name: /Upload/i })).toBeInTheDocument();
-      expect(screen.getByRole("tab", { name: /URL/i })).toBeInTheDocument();
+      expect(screen.getByRole("radio", { name: "Upload" })).toBeInTheDocument();
+      expect(screen.getByRole("radio", { name: "URL" })).toBeInTheDocument();
     });
 
     it("renders existing images with their alt text inputs", () => {
@@ -58,13 +58,11 @@ describe("GalleryEditor", () => {
     it("adds an image via URL when Add button is clicked", async () => {
       const user = userEvent.setup();
       const { onContentChange } = setup({ images: [] });
-      await user.click(screen.getByRole("tab", { name: /URL/i }));
+      await user.click(screen.getByRole("radio", { name: "URL" }));
       const urlInput = screen.getByPlaceholderText("https://example.com/image.jpg");
       await user.type(urlInput, "https://new.example.com/photo.jpg");
-      // There are two "Add" buttons (tab-list contains "Add Image Slot" button at bottom).
-      // The URL-tab Add button is the one inside the tab panel.
-      const urlPanel = screen.getByRole("tabpanel");
-      const addBtn = within(urlPanel).getByRole("button", { name: /Add/i });
+      // Exact name "Add" — distinct from the "Add Image Slot" button below.
+      const addBtn = screen.getByRole("button", { name: "Add" });
       await user.click(addBtn);
       expect(onContentChange).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -78,9 +76,8 @@ describe("GalleryEditor", () => {
     it("does not add an empty URL", async () => {
       const user = userEvent.setup();
       const { onContentChange } = setup({ images: [] });
-      await user.click(screen.getByRole("tab", { name: /URL/i }));
-      const urlPanel = screen.getByRole("tabpanel");
-      const addBtn = within(urlPanel).getByRole("button", { name: /Add/i });
+      await user.click(screen.getByRole("radio", { name: "URL" }));
+      const addBtn = screen.getByRole("button", { name: "Add" });
       await user.click(addBtn);
       expect(onContentChange).not.toHaveBeenCalled();
     });
@@ -88,7 +85,7 @@ describe("GalleryEditor", () => {
     it("adds image via URL when Enter is pressed in the input", async () => {
       const user = userEvent.setup();
       const { onContentChange } = setup({ images: [] });
-      await user.click(screen.getByRole("tab", { name: /URL/i }));
+      await user.click(screen.getByRole("radio", { name: "URL" }));
       const urlInput = screen.getByPlaceholderText("https://example.com/image.jpg");
       await user.type(urlInput, "https://enter-test.com/img.jpg{Enter}");
       expect(onContentChange).toHaveBeenCalledWith(

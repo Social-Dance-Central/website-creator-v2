@@ -5,9 +5,15 @@ import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { Badge } from "@/components/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { Plus, X, ExternalLink, AlignLeft, AlignCenter, AlignRight } from "lucide-react";
+import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
+import { Plus, X, ExternalLink } from "lucide-react";
 import { AVAILABLE_ICONS, getIconComponent } from "./iconUtils";
+
+const ALIGNMENT_OPTIONS: { value: string; label: string }[] = [
+  { value: "left", label: "Left" },
+  { value: "center", label: "Center" },
+  { value: "right", label: "Right" },
+];
 
 interface AttributeItem {
   icon?: string;
@@ -73,18 +79,15 @@ export default function AttributesEditor({ content, onContentChange }: Attribute
   return (
     <div className="space-y-4">
       <FieldRow label="Alignment">
-        <ToggleGroup
-          value={[alignment]}
-          onValueChange={(v) => { onContentChange({ alignment: v[0] ?? alignment }); }}
-          className="justify-start"
-        >
-          <ToggleGroupItem value="left"><AlignLeft className="h-4 w-4" /></ToggleGroupItem>
-          <ToggleGroupItem value="center"><AlignCenter className="h-4 w-4" /></ToggleGroupItem>
-          <ToggleGroupItem value="right"><AlignRight className="h-4 w-4" /></ToggleGroupItem>
-        </ToggleGroup>
+        <ChromeSegmented
+          ariaLabel="Alignment"
+          value={alignment}
+          onChange={(v) => { onContentChange({ alignment: v }); }}
+          options={ALIGNMENT_OPTIONS}
+        />
       </FieldRow>
 
-      <FieldRow label="Feature Attributes">
+      <FieldRow label="Feature attributes">
         <div className="space-y-2">
           <div className="flex gap-2">
             <Popover open={iconPickerOpen} onOpenChange={setIconPickerOpen}>

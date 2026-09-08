@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/ContentPanel.tsx",
   "purpose": "Renders the Content tab accordion for editing hero layout, display toggles, text content, media, and effects fields on the page record with i18n support.",
   "confidence": "verified",
-  "reviewed_hash": "e97dfcbf4610",
+  "reviewed_hash": "72c31504ff65",
   "symbols": {
     "ContentPanel": {
       "purpose": "Editor accordion panel that writes hero layout/height, display toggles, translatable text fields, hero image/video, blur, overlay, and shadow to the page via EditorStoreApi and EditorLanguageContext.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" loc="405" blast_radius="medium" current_hash="e97dfcbf4610" review_status="verified">
+<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" loc="411" blast_radius="medium" current_hash="72c31504ff65" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,8 +39,8 @@ Translatable fields (`title`, `tagline`, `location_text`, `main_cta_label`, etc.
 - [fn] useHeroFields (line 76) — Shared hero read/write helpers (translatable text + page-level fields + colors). [docstring]
 - [fn] DisplayChips (line 97) — The six hero display toggles (plus an optional media-card chip) as a wrapping chip set: on = accent chip, off = surface-3 chip. [docstring]
 - [fn] HeroMainFields (line 123, exported) — (purpose not filled) [heuristic]
-- [fn] HeroLayoutFields (line 240, exported) — (purpose not filled) [heuristic]
-- [fn] HeroMediaFields (line 286, exported) — (purpose not filled) [heuristic]
+- [fn] HeroLayoutFields (line 246, exported) — (purpose not filled) [heuristic]
+- [fn] HeroMediaFields (line 292, exported) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -51,6 +51,7 @@ Translatable fields (`title`, `tagline`, `location_text`, `main_cta_label`, etc.
 - -> src/components/editor/shared/ChromeUpload.tsx::ChromeUpload (calls, medium)
 - -> src/components/editor/shared/ColorPickerPopover.tsx::ColorPickerPopover (calls, medium)
 - -> src/components/editor/shared/DatePair.tsx::DatePair (calls, medium)
+- -> src/components/editor/shared/DatePair.tsx::toDateInputValue (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelEyebrow (calls, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
@@ -85,8 +86,7 @@ Translatable fields (`title`, `tagline`, `location_text`, `main_cta_label`, etc.
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/contexts/EditorLanguageContext.tsx (imports, medium)
 - -> src/hooks/public/use-effective-colors.ts (imports, medium)
-- -> src/lib/colors.ts (imports, medium)
-- …and 3 more — query the graph parts for the full list
+- …and 4 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

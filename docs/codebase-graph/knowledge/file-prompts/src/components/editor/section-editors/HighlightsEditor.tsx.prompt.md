@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/HighlightsEditor.tsx",
   "purpose": "Render the editor panel for highlights sections, managing an icon-picker and rich-text content per highlight item plus display-mode and alignment controls.",
   "confidence": "verified",
-  "reviewed_hash": "884b8891d548",
+  "reviewed_hash": "69c0be34938b",
   "symbols": {
     "HighlightsEditor": {
       "purpose": "Default-exported editor component for the highlights section type.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/HighlightsEditor.tsx" language="tsx" loc="136" blast_radius="medium" current_hash="884b8891d548" review_status="verified">
+<file_context path="src/components/editor/section-editors/HighlightsEditor.tsx" language="tsx" loc="143" blast_radius="medium" current_hash="69c0be34938b" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -38,24 +38,25 @@ Render the editor panel for highlights sections, managing an icon-picker and ric
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/section-editors/iconUtils.ts::getIconComponent (calls, medium)
+- -> src/components/editor/shared/ChromeItemList.tsx::ChromeItemList (calls, medium)
+- -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
+- -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
-- -> src/components/ui/label.tsx::Label (calls, medium)
 - -> src/components/ui/popover.tsx::Popover (calls, medium)
 - -> src/components/ui/popover.tsx::PopoverContent (calls, medium)
 - -> src/components/ui/popover.tsx::PopoverTrigger (calls, medium)
 - -> src/components/ui/scroll-area.tsx::ScrollArea (calls, medium)
-- -> src/components/ui/toggle-group.tsx::ToggleGroup (calls, medium)
-- -> src/components/ui/toggle-group.tsx::ToggleGroupItem (calls, medium)
 - -> src/components/editor/section-editors/iconUtils.ts (imports, medium)
+- -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
+- -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
+- -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
-- -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/popover.tsx (imports, medium)
 - -> src/components/ui/scroll-area.tsx (imports, medium)
-- -> src/components/ui/toggle-group.tsx (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

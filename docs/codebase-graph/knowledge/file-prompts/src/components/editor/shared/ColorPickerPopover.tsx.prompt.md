@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ColorPickerPopover.tsx",
   "purpose": "Render a shared color picker popover combining preset swatches, a native color input, and a hex text field with an optional reset-to-default action.",
   "confidence": "verified",
-  "reviewed_hash": "432f893af6d8",
+  "reviewed_hash": "2dec93505626",
   "symbols": {
     "ColorPickerPopover": {
       "purpose": "Controlled popover that fires onChange with a hex string on any interaction and onReset when the user clears a custom color.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ColorPickerPopover.tsx" language="tsx" loc="114" blast_radius="medium" current_hash="432f893af6d8" review_status="verified">
+<file_context path="src/components/editor/shared/ColorPickerPopover.tsx" language="tsx" loc="113" blast_radius="medium" current_hash="2dec93505626" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

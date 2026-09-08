@@ -61,8 +61,8 @@ Re-export all store factories, hooks, and types from editor-store, ui-store, and
 - <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SocialLinksEditor.tsx (imports, medium)
-- <- src/components/editor/panels/ThemesEditor.tsx (imports, medium)
 - <- src/components/editor/panels/TypographyEditor.tsx (imports, medium)
+- <- src/components/editor/shared/EditorLanguageChip.tsx (imports, medium)
 - <- src/hooks/editor/use-page-crud.ts (imports, medium)
 - <- src/lib/editor/history.ts (imports, medium)
 - <- src/pages/DevEditorPreview.tsx (imports, medium)
@@ -113,7 +113,6 @@ Re-export all store factories, hooks, and types from editor-store, ui-store, and
 - src/components/editor/panels/__tests__/MediaMigrationSection.test.tsx
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx
 - src/components/editor/panels/__tests__/SocialLinksEditor.test.tsx
-- src/components/editor/panels/__tests__/ThemesEditor.test.tsx
 - src/components/editor/panels/__tests__/TypographyEditor.test.tsx
 - src/hooks/editor/__tests__/use-page-crud.test.ts
 - src/pages/__tests__/DevEditorPreview.test.tsx

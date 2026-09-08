@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/SectionEditorRegistry.tsx",
   "purpose": "Dispatch a section-type string to its lazy-loaded editor component, wrapping it in a Suspense boundary for code splitting.",
   "confidence": "verified",
-  "reviewed_hash": "0c1fc5970539",
+  "reviewed_hash": "376952532ff9",
   "symbols": {
     "EditorFallback": {
       "purpose": "Pulse skeleton shown while a lazy editor chunk loads.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/SectionEditorRegistry.tsx" language="tsx" loc="116" blast_radius="medium" current_hash="0c1fc5970539" review_status="verified">
+<file_context path="src/components/editor/section-editors/SectionEditorRegistry.tsx" language="tsx" loc="116" blast_radius="medium" current_hash="376952532ff9" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

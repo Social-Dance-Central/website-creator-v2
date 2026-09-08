@@ -46,7 +46,7 @@ describe("DividerSelector", () => {
   describe("rendering", () => {
     it("renders Bottom Divider label", () => {
       setup();
-      expect(screen.getByText("Bottom Divider")).toBeInTheDocument();
+      expect(screen.getByText("Bottom divider")).toBeInTheDocument();
     });
 
     it("renders all 7 divider options: None, Wave, Slant, Curve, Tri, Glow, Shadow", () => {
@@ -100,7 +100,7 @@ describe("DividerSelector", () => {
   describe("color picker visibility", () => {
     it("renders Divider Color section when onColorChange is provided", () => {
       setup("wave");
-      expect(screen.getByText("Divider Color")).toBeInTheDocument();
+      expect(screen.getByText("Divider color")).toBeInTheDocument();
     });
 
     it("color picker section is dimmed (opacity-50) when value is none", () => {
@@ -150,18 +150,17 @@ describe("DividerSelector", () => {
   });
 
   describe("intensity picker visibility", () => {
-    it("shows intensity options (Subtle/Normal/Strong) when value is glow", () => {
+    // Intensity is a Select dropdown — options live in a portal, only mounted on open.
+    it("shows the intensity dropdown (current value) when value is glow", () => {
       setup("glow");
-      expect(screen.getByText("Subtle")).toBeInTheDocument();
+      // Default intensity is "normal" → the trigger shows it.
+      expect(screen.getByRole("combobox")).toBeInTheDocument();
       expect(screen.getByText("Normal")).toBeInTheDocument();
-      expect(screen.getByText("Strong")).toBeInTheDocument();
     });
 
-    it("shows intensity options when value is shadow", () => {
+    it("shows the intensity dropdown when value is shadow", () => {
       setup("shadow");
-      expect(screen.getByText("Subtle")).toBeInTheDocument();
-      expect(screen.getByText("Normal")).toBeInTheDocument();
-      expect(screen.getByText("Strong")).toBeInTheDocument();
+      expect(screen.getByRole("combobox")).toBeInTheDocument();
     });
 
     it("shows intensity unavailable text when value is wave", () => {
@@ -171,20 +170,22 @@ describe("DividerSelector", () => {
       ).toBeInTheDocument();
     });
 
-    it("calls onIntensityChange when a glow intensity option is clicked", async () => {
+    it("calls onIntensityChange when a glow intensity option is picked", async () => {
       const user = userEvent.setup();
       const onIntensityChange = vi.fn();
       setup("glow", { onIntensityChange });
-      await user.click(screen.getByText("Strong"));
+      await user.click(screen.getByRole("combobox"));
+      await user.click(await screen.findByRole("option", { name: "Strong" }));
       // The wrapper strips the event: onIntensityChange(val as DividerIntensity)
       expect(onIntensityChange).toHaveBeenCalledWith("strong");
     });
 
-    it("calls onIntensityChange with subtle when Subtle intensity is clicked", async () => {
+    it("calls onIntensityChange with subtle when Subtle is picked", async () => {
       const user = userEvent.setup();
       const onIntensityChange = vi.fn();
       setup("shadow", { onIntensityChange });
-      await user.click(screen.getByText("Subtle"));
+      await user.click(screen.getByRole("combobox"));
+      await user.click(await screen.findByRole("option", { name: "Subtle" }));
       expect(onIntensityChange).toHaveBeenCalledWith("subtle");
     });
   });

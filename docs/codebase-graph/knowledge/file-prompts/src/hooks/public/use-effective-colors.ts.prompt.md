@@ -47,6 +47,7 @@ Resolve a page's EffectiveColors by merging page color_* fields through the COLO
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
+- <- src/components/editor/panels/AnimationEditor.tsx::AnimationEditor (calls, medium)
 - <- src/components/editor/panels/ContentPanel.tsx::useHeroFields (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
@@ -56,6 +57,7 @@ Resolve a page's EffectiveColors by merging page color_* fields through the COLO
 - <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
 - <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
 - <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
+- <- src/components/editor/panels/AnimationEditor.tsx (imports, medium)
 - <- src/components/editor/panels/ContentPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 - <- src/components/public/PublicLanding.tsx (imports, medium)

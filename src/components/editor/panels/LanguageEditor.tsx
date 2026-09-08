@@ -7,9 +7,10 @@
  */
 
 import { useState } from "react";
-import { Plus, Check, X } from "lucide-react";
+import { Check, X, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { ChromeItemList, type ChromeItemRenderResult } from "@/components/editor/shared/ChromeItemList";
 import { toast } from "sonner";
 import {
   Select,
@@ -83,10 +84,78 @@ export function LanguageEditor({ page, updatePage }: LanguageEditorProps) {
     });
   };
 
+  // One language row for the shared ChromeItemList — same framing as the link
+  // lists (flag tile · name · red action). Removal keeps its confirm dialog (it
+  // deletes translations), so the built-in immediate bin is off (deletable:false)
+  // and the row renders its own confirm-delete; the default language shows a badge
+  // and has no remove control.
+  const renderLangItem = (langCode: string): ChromeItemRenderResult => {
+    const lang = getLanguageByCode(langCode);
+    const isDefault = langCode === defaultLanguage;
+    return {
+      icon: <LanguageFlag language={lang} />,
+      label: lang?.name ?? langCode,
+      deletable: false,
+      onDelete: () => { /* handled by the in-row confirm dialog */ },
+      control: null,
+      name: (
+        <div className="flex w-full items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="truncate text-[12.5px] font-semibold text-chrome-ink">{lang?.name}</p>
+            {isDefault && <p className="text-[11px] text-chrome-ink-3">Default language</p>}
+          </div>
+          {isDefault ? (
+            <Badge variant="secondary">Default</Badge>
+          ) : (
+            <div className="flex shrink-0 items-center gap-1">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 text-[11px]"
+                onClick={() => { handleSetDefault(langCode); }}
+              >
+                Set default
+              </Button>
+              <AlertDialog>
+                <AlertDialogTrigger render={
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Remove ${lang?.name ?? langCode}`}
+                    className="size-7 text-chrome-danger hover:bg-chrome-danger-bg hover:text-chrome-danger"
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                } />
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Remove {lang?.name}?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This will delete all translations for this language. This action cannot be undone.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={() => { handleRemove(langCode); }}
+                      className="bg-chrome-danger text-white hover:bg-chrome-danger/90"
+                    >
+                      Remove
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
+          )}
+        </div>
+      ),
+    };
+  };
+
   return (
-    <>
-      {/* Add language */}
-      {isAddingLanguage ? (
+    <div className="space-y-2">
+      {/* Add-language picker (inline) — opened by the list's Add button below. */}
+      {isAddingLanguage && (
         <div className="flex gap-2">
           <Select value={selectedNew} onValueChange={(v) => { setSelectedNew(v ?? ""); }}>
             <SelectTrigger className="flex-1">
@@ -116,86 +185,18 @@ export function LanguageEditor({ page, updatePage }: LanguageEditorProps) {
             <X className="h-4 w-4" />
           </Button>
         </div>
-      ) : (
-        <Button
-          variant="outline"
-          className="w-full gap-2"
-          onClick={() => { setIsAddingLanguage(true); }}
-          disabled={availableToAdd.length === 0}
-        >
-          <Plus className="h-4 w-4" />
-          Add Language
-        </Button>
       )}
 
-      {/* Language list */}
-      <div className="flex flex-col gap-1.5">
-        {enabledLanguages.map((langCode) => {
-          const lang = getLanguageByCode(langCode);
-          const isDefault = langCode === defaultLanguage;
-          return (
-            <div
-              key={langCode}
-              className="flex items-center justify-between gap-2 rounded-chrome-sm border border-chrome-line bg-chrome-surface-2 px-3 py-2"
-            >
-              <div className="flex items-center gap-2.5">
-                <LanguageFlag language={lang} className="text-xl" />
-                <div>
-                  <p className="text-[12.5px] font-semibold text-chrome-ink">{lang?.name}</p>
-                  {isDefault && (
-                    <p className="text-[11px] text-chrome-ink-3">Default language</p>
-                  )}
-                </div>
-              </div>
-              <div className="flex items-center gap-1.5">
-                {isDefault ? (
-                  <Badge variant="secondary">Default</Badge>
-                ) : (
-                  <>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-7 text-[11px]"
-                      onClick={() => { handleSetDefault(langCode); }}
-                    >
-                      Set default
-                    </Button>
-                    <AlertDialog>
-                      <AlertDialogTrigger render={
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          aria-label={`Remove ${lang?.name ?? langCode}`}
-                          className="h-7 w-7 text-chrome-danger hover:text-chrome-danger"
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
-                      } />
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>Remove {lang?.name}?</AlertDialogTitle>
-                          <AlertDialogDescription>
-                            This will delete all translations for this language. This action cannot be undone.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
-                          <AlertDialogAction
-                            onClick={() => { handleRemove(langCode); }}
-                            className="bg-chrome-danger text-white hover:bg-chrome-danger/90"
-                          >
-                            Remove
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
-                  </>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </>
+      <ChromeItemList
+        items={enabledLanguages}
+        getKey={(code) => code}
+        renderItem={renderLangItem}
+        onAdd={() => { setIsAddingLanguage(true); }}
+        addLabel="Add language"
+        emptyLabel="No languages"
+        reorderable={false}
+        canAdd={!isAddingLanguage && availableToAdd.length > 0}
+      />
+    </div>
   );
 }

@@ -119,11 +119,9 @@ describe("PricingEditor", () => {
     it("removes a tier when the trash button is clicked", async () => {
       const user = userEvent.setup();
       const { onContentChange } = setup({ tiers: [SAMPLE_TIER] });
-      // Trash button has destructive styling
-      const trashButton = screen.getAllByRole("button").find((b) =>
-        b.className.includes("destructive"),
-      );
-      await user.click(trashButton!);
+      // The row's delete bin is labelled with the tier name (ChromeItemList).
+      const trashButton = screen.getByRole("button", { name: /Remove Pro Plan/i });
+      await user.click(trashButton);
       expect(onContentChange).toHaveBeenCalledWith(
         expect.objectContaining({ tiers: [] }),
       );

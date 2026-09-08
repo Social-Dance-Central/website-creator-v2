@@ -107,10 +107,12 @@ describe("InfoEditor", () => {
       const { onContentChange } = setup({
         items: [{ title: "Remove Me", content: "" }],
       });
-      // The layout is: [Add Item btn] then per-item [trash btn] + [open-by-default switch].
-      // The trash button is the second button overall (index 1, after Add Item).
-      const buttons = screen.getAllByRole("button");
-      await user.click(buttons[1]!);
+      // Items render via ChromeItemList — delete is a red Trash2 bin
+      // (text-chrome-danger); Add Item is the list's own last-row button.
+      const trashBtns = screen.getAllByRole("button").filter((b) =>
+        b.className.includes("text-chrome-danger"),
+      );
+      await user.click(trashBtns[0]!);
       expect(onContentChange).toHaveBeenCalledWith({ items: [] });
     });
   });

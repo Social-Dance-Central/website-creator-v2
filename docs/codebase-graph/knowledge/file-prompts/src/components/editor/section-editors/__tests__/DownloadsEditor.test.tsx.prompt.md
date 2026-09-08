@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/__tests__/DownloadsEditor.test.tsx",
   "purpose": "Test DownloadsEditor add-by-URL (with optional name and filename fallback), file removal, display-name/description editing, and file-size formatting.",
   "confidence": "verified",
-  "reviewed_hash": "bdf650d819b2",
+  "reviewed_hash": "b71fb5ff1854",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/DownloadsEditor.test.tsx" language="tsx" loc="161" blast_radius="low" current_hash="bdf650d819b2" review_status="verified" template="light">
+<file_context path="src/components/editor/section-editors/__tests__/DownloadsEditor.test.tsx" language="tsx" loc="161" blast_radius="low" current_hash="b71fb5ff1854" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

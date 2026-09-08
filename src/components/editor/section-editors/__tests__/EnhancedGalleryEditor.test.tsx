@@ -58,7 +58,7 @@ describe("EnhancedGalleryEditor", () => {
   describe("initial render", () => {
     it("renders the Gallery Settings section", () => {
       setup();
-      expect(screen.getByText("Gallery Settings")).toBeInTheDocument();
+      expect(screen.getByText("Gallery settings")).toBeInTheDocument();
     });
 
     it("renders the Images section", () => {
@@ -78,12 +78,12 @@ describe("EnhancedGalleryEditor", () => {
 
     it("renders the Image Fit select", () => {
       setup();
-      expect(screen.getByText("Image Fit")).toBeInTheDocument();
+      expect(screen.getByText("Image fit")).toBeInTheDocument();
     });
 
     it("renders the Hover Effect select", () => {
       setup();
-      expect(screen.getByText("Hover Effect")).toBeInTheDocument();
+      expect(screen.getByText("Hover effect")).toBeInTheDocument();
     });
 
     it("renders the Roundness select", () => {
@@ -93,7 +93,7 @@ describe("EnhancedGalleryEditor", () => {
 
     it("renders the Show Captions switch", () => {
       setup();
-      expect(screen.getByText("Show Captions")).toBeInTheDocument();
+      expect(screen.getByText("Show captions")).toBeInTheDocument();
     });
 
     it("renders the Upload images label", () => {
@@ -155,16 +155,6 @@ describe("EnhancedGalleryEditor", () => {
       });
       expect(screen.getByDisplayValue("https://example.com/a.jpg")).toBeInTheDocument();
       expect(screen.getByDisplayValue("https://example.com/b.jpg")).toBeInTheDocument();
-    });
-
-    it("shows image count in the section header", () => {
-      setup({
-        enhancedGalleryImages: [
-          { url: "https://example.com/a.jpg", altText: "", caption: "" },
-          { url: "https://example.com/b.jpg", altText: "", caption: "" },
-        ],
-      });
-      expect(screen.getByText("Images (2)")).toBeInTheDocument();
     });
 
     it("normalizes string URLs to GalleryImage objects", () => {

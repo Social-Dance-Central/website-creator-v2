@@ -56,6 +56,7 @@ Provide a Zustand global store for Supabase auth state (user, admin flag, loadin
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
 - <- src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
 - <- src/components/editor/EditorToolbar.tsx::EditorToolbar (calls, medium)
 - <- src/components/editor/EditorToolbar.tsx::handleLogout (calls, medium)
@@ -68,6 +69,7 @@ Provide a Zustand global store for Supabase auth state (user, admin flag, loadin
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - global: zustand:useAuthStore
+- shares_data_with <- src/components/editor/EditorLayout.tsx (medium)
 - shares_data_with <- src/components/editor/EditorSidebar.tsx (medium)
 - shares_data_with <- src/components/editor/EditorToolbar.tsx (medium)
 - shares_data_with <- src/pages/DevEditorPreview.tsx (medium)
@@ -89,6 +91,7 @@ Lines 40–42 (setInitialized): must always flip both flags together; separating
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/__tests__/EditorLayout.test.tsx
 - src/store/__tests__/auth-store.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

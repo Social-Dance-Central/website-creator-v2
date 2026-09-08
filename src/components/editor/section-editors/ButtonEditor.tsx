@@ -1,8 +1,13 @@
-import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
 import { ButtonConfigEditor } from "@/components/editor/shared/ButtonConfigEditor";
 import { buttonConfigFromButtonSection, buttonConfigToButtonSection } from "@/schemas/button";
+
+const ALIGNMENT_OPTIONS: { value: string; label: string }[] = [
+  { value: "left", label: "Left" },
+  { value: "center", label: "Center" },
+  { value: "right", label: "Right" },
+];
 
 interface ButtonEditorProps {
   sectionId: string;
@@ -30,20 +35,12 @@ export default function ButtonEditor({ content, onContentChange, sections }: But
 
       {/* Alignment stays section-level (not part of the shared per-button config). */}
       <FieldRow label="Alignment">
-        <RadioGroup value={buttonAlignment} onValueChange={(v) => { onContentChange({ buttonAlignment: v }); }} className="flex gap-4">
-          <div className="flex items-center space-x-2">
-            <RadioGroupItem value="left" id="align-left" />
-            <Label htmlFor="align-left" className="cursor-pointer">Left</Label>
-          </div>
-          <div className="flex items-center space-x-2">
-            <RadioGroupItem value="center" id="align-center" />
-            <Label htmlFor="align-center" className="cursor-pointer">Center</Label>
-          </div>
-          <div className="flex items-center space-x-2">
-            <RadioGroupItem value="right" id="align-right" />
-            <Label htmlFor="align-right" className="cursor-pointer">Right</Label>
-          </div>
-        </RadioGroup>
+        <ChromeSegmented
+          ariaLabel="Alignment"
+          value={buttonAlignment}
+          onChange={(v) => { onContentChange({ buttonAlignment: v }); }}
+          options={ALIGNMENT_OPTIONS}
+        />
       </FieldRow>
     </div>
   );

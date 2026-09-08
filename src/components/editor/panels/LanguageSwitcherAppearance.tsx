@@ -122,7 +122,7 @@ export function LanguageSwitcherAppearance({ page, updatePage }: LanguageSwitche
 
       {/* Style — hidden when position is hidden */}
       {currentPosition !== "hidden" && (
-        <FieldRow label="Display Style" htmlFor="switcher-style">
+        <FieldRow label="Display style" htmlFor="switcher-style">
           <Select
             value={currentStyle}
             onValueChange={(v) => { updatePage({ language_switcher_style: v ?? undefined }); }}

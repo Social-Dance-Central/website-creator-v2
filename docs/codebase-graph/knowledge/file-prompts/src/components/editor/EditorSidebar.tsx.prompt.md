@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorSidebar.tsx",
   "purpose": "Render the multi-tab editor sidebar with Personalise (hero/CTA/social/footer links + footer information), Pages, Sections, Blog, Design, Analytics, Settings, and admin-only Advanced panels.",
   "confidence": "verified",
-  "reviewed_hash": "f2078258d1cd",
+  "reviewed_hash": "4c3550ca4d3c",
   "symbols": {
     "EditorSidebar": {
       "purpose": "6-tab sidebar component: shows language indicator bar, horizontally scrollable tab list, ScrollArea per tab; handles focusSectionId by switching to Sections tab and scrolling to the matching section card via double-rAF.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorSidebar.tsx" language="tsx" loc="364" blast_radius="medium" current_hash="f2078258d1cd" review_status="verified">
+<file_context path="src/components/editor/EditorSidebar.tsx" language="tsx" loc="334" blast_radius="medium" current_hash="4c3550ca4d3c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,13 +35,13 @@ Render the multi-tab editor sidebar with Personalise (hero/CTA/social/footer lin
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] heroDisplaySummary (line 67) — (purpose not filled) [heuristic]
-- [fn] heroLayoutSummary (line 78) — (purpose not filled) [heuristic]
-- [fn] heroMediaSummary (line 84) — (purpose not filled) [heuristic]
-- [fn] ctaSummary (line 92) — (purpose not filled) [heuristic]
-- [fn] socialSummary (line 100) — (purpose not filled) [heuristic]
-- [fn] PlaceholderPanel (line 125) — Empty-state fallback rendered inside any tab when page is null. [verified]
-- [fn] EditorSidebar (line 134, exported) — 6-tab sidebar component: shows language indicator bar, horizontally scrollable tab list, ScrollArea per tab; handles focusSectionId by switching to Sections tab and scrolling to the matching section card via double-rAF. [verified]
+- [fn] heroDisplaySummary (line 63) — (purpose not filled) [heuristic]
+- [fn] heroLayoutSummary (line 74) — (purpose not filled) [heuristic]
+- [fn] heroMediaSummary (line 80) — (purpose not filled) [heuristic]
+- [fn] ctaSummary (line 88) — (purpose not filled) [heuristic]
+- [fn] socialSummary (line 96) — (purpose not filled) [heuristic]
+- [fn] PlaceholderPanel (line 121) — Empty-state fallback rendered inside any tab when page is null. [verified]
+- [fn] EditorSidebar (line 130, exported) — 6-tab sidebar component: shows language indicator bar, horizontally scrollable tab list, ScrollArea per tab; handles focusSectionId by switching to Sections tab and scrolling to the matching section card via double-rAF. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -57,24 +57,20 @@ Render the multi-tab editor sidebar with Personalise (hero/CTA/social/footer lin
 - -> src/components/editor/panels/DesignPanel.tsx::DesignPanel (calls, medium)
 - -> src/components/editor/panels/FooterInfoEditor.tsx::FooterInfoEditor (calls, medium)
 - -> src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
-- -> src/components/editor/panels/LanguageSelectorInline.tsx::LanguageSelectorInline (calls, medium)
 - -> src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
 - -> src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
 - -> src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
 - -> src/components/editor/panels/SettingsPanel.tsx::SettingsPanel (calls, medium)
 - -> src/components/editor/panels/SocialLinksEditor.tsx::SocialLinksEditor (calls, medium)
+- -> src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - -> src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
 - -> src/components/editor/shared/PanelSection.tsx::EmptyState (calls, medium)
-- -> src/components/ui/badge.tsx::Badge (calls, medium)
 - -> src/components/ui/scroll-area.tsx::ScrollArea (calls, medium)
 - -> src/components/ui/tabs.tsx::Tabs (calls, medium)
 - -> src/components/ui/tabs.tsx::TabsContent (calls, medium)
 - -> src/components/ui/tabs.tsx::TabsList (calls, medium)
 - -> src/components/ui/tabs.tsx::TabsTrigger (calls, medium)
-- -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
-- -> src/lib/public/LanguageFlag.tsx::LanguageFlag (calls, medium)
-- -> src/lib/public/languages.ts::getLanguageByCode (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
 - -> src/store/editor-store.ts (calls, medium)
 - -> src/store/ui-store.ts (calls, medium)
@@ -86,8 +82,12 @@ Render the multi-tab editor sidebar with Personalise (hero/CTA/social/footer lin
 - -> src/components/editor/panels/DesignPanel.tsx (imports, medium)
 - -> src/components/editor/panels/FooterInfoEditor.tsx (imports, medium)
 - -> src/components/editor/panels/FooterLinksEditor.tsx (imports, medium)
-- -> src/components/editor/panels/LanguageSelectorInline.tsx (imports, medium)
-- …and 16 more — query the graph parts for the full list
+- -> src/components/editor/panels/PagesPanel.tsx (imports, medium)
+- -> src/components/editor/panels/SectionsPanel.tsx (imports, medium)
+- -> src/components/editor/panels/SEOPanel.tsx (imports, medium)
+- -> src/components/editor/panels/SettingsPanel.tsx (imports, medium)
+- -> src/components/editor/panels/SocialLinksEditor.tsx (imports, medium)
+- …and 8 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -101,7 +101,6 @@ Render the multi-tab editor sidebar with Personalise (hero/CTA/social/footer lin
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-- shares_data_with -> src/contexts/EditorLanguageContext.tsx (medium)
 - shares_data_with -> src/store/auth-store.ts (medium)
 - shares_data_with -> src/store/editor-store.ts (high)
 - shares_data_with -> src/store/ui-store.ts (medium)

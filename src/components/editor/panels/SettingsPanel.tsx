@@ -46,7 +46,7 @@ export function SettingsPanel({ page, updatePage }: SettingsPanelProps) {
     : "Off";
 
   return (
-    <PanelList scope="settings">
+    <PanelList scope="settings" toolbar>
       <PanelGroup id="languages" title="Languages" summary={languagesSummary} icon={Languages}>
         <LanguageEditor page={page} updatePage={updatePage} />
       </PanelGroup>

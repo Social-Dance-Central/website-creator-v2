@@ -45,14 +45,11 @@ Wrap @base-ui/react/input as a styled full-width text field with focus-ring, dis
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/AddSectionDialog.tsx::AddSectionDialog (calls, medium)
 - <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
-- <- src/components/editor/panels/BlogPostEditor.tsx::BlogPostEditor (calls, medium)
 - <- src/components/editor/panels/BrandMediaEditor.tsx::BrandMediaEditor (calls, medium)
 - <- src/components/editor/panels/ContentPanel.tsx::HeroMainFields (calls, medium)
 - <- src/components/editor/panels/CTAPanel.tsx::CTAPanel (calls, medium)
-- <- src/components/editor/panels/CTAPanel.tsx::TargetInput (calls, medium)
 - <- src/components/editor/panels/FooterInfoEditor.tsx::FooterInfoEditor (calls, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::NodeSlugInput (calls, medium)
@@ -79,13 +76,16 @@ Wrap @base-ui/react/input as a styled full-width text field with focus-ring, dis
 - <- src/components/editor/section-editors/TestimonialsEditor.tsx::TestimonialsEditor (calls, medium)
 - <- src/components/editor/section-editors/VideoEditor.tsx::VideoEditor (calls, medium)
 - <- src/components/editor/shared/ButtonConfigEditor.tsx::ButtonConfigEditor (calls, medium)
+- <- src/components/editor/shared/ChromeSearchField.tsx::ChromeSearchField (calls, medium)
 - <- src/components/editor/shared/ChromeUpload.tsx::ChromeUpload (calls, medium)
 - <- src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
 - <- src/components/editor/shared/ColorPickerPopover.tsx::ColorPickerPopover (calls, medium)
 - <- src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
 - <- src/components/editor/shared/LinkTargetField.tsx::LinkTargetField (calls, medium)
 - <- src/components/editor/shared/NavigationModeSelector.tsx::PageSlugInput (calls, medium)
-- …and 46 more — query the graph parts for the full list
+- <- src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
+- <- src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
+- …and 43 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

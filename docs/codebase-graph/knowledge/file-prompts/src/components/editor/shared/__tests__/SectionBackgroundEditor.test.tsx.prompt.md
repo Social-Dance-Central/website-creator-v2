@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/__tests__/SectionBackgroundEditor.test.tsx",
   "purpose": "Verify SectionBackgroundEditor background-type switching, overlay slider, and ImageUpload/VideoUpload mock callbacks emit onChange.",
   "confidence": "verified",
-  "reviewed_hash": "f87b9a4b3e7a",
+  "reviewed_hash": "743abf4e8a78",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/__tests__/SectionBackgroundEditor.test.tsx" language="tsx" loc="189" blast_radius="low" current_hash="f87b9a4b3e7a" review_status="verified" template="light">
+<file_context path="src/components/editor/shared/__tests__/SectionBackgroundEditor.test.tsx" language="tsx" loc="190" blast_radius="low" current_hash="743abf4e8a78" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

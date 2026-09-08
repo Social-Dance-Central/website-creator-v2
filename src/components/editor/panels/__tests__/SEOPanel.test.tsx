@@ -72,13 +72,13 @@ describe("SEOPanel", () => {
     it("shows Page Title input after opening the section", async () => {
       renderPanel();
       await openSEOSection();
-      expect(screen.getByLabelText("Page Title")).toBeInTheDocument();
+      expect(screen.getByLabelText("Page title")).toBeInTheDocument();
     });
 
     it("shows Meta Description textarea after opening the section", async () => {
       renderPanel();
       await openSEOSection();
-      expect(screen.getByLabelText("Meta Description")).toBeInTheDocument();
+      expect(screen.getByLabelText("Meta description")).toBeInTheDocument();
     });
 
     it("shows Focus Keyword input after opening the section", async () => {
@@ -107,7 +107,7 @@ describe("SEOPanel", () => {
       const user = userEvent.setup();
       const { updatePage } = renderPanel();
       await user.click(screen.getByText("Search engine optimization"));
-      await user.type(screen.getByLabelText("Page Title"), "A");
+      await user.type(screen.getByLabelText("Page title"), "A");
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({ seo_title: expect.stringContaining("A") }),
       );
@@ -167,14 +167,14 @@ describe("SEOPanel", () => {
     it("shows Social Title input after opening", async () => {
       renderPanel();
       await openSocialSection();
-      expect(screen.getByLabelText("Social Title")).toBeInTheDocument();
+      expect(screen.getByLabelText("Social title")).toBeInTheDocument();
     });
 
     it("calls updatePage with og_title when Social Title is changed", async () => {
       const user = userEvent.setup();
       const { updatePage } = renderPanel();
       await user.click(screen.getByText("Social media sharing"));
-      await user.type(screen.getByLabelText("Social Title"), "My Title");
+      await user.type(screen.getByLabelText("Social title"), "My Title");
       expect(updatePage).toHaveBeenCalledWith(
         expect.objectContaining({ og_title: expect.stringContaining("M") }),
       );
@@ -184,13 +184,13 @@ describe("SEOPanel", () => {
       renderPanel();
       await openSocialSection();
       expect(screen.getByTestId("image-upload-Favicon")).toBeInTheDocument();
-      expect(screen.getByTestId("image-upload-Social / OG Image")).toBeInTheDocument();
+      expect(screen.getByTestId("image-upload-Social / OG image")).toBeInTheDocument();
     });
 
     it("shows Twitter Card Type select after opening", async () => {
       renderPanel();
       await openSocialSection();
-      expect(screen.getByLabelText("Twitter Card Type")).toBeInTheDocument();
+      expect(screen.getByLabelText("Twitter card type")).toBeInTheDocument();
     });
   });
 });

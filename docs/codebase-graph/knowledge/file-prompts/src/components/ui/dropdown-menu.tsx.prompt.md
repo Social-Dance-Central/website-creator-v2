@@ -116,8 +116,10 @@ Wrap base-ui Menu primitives into a full dropdown-menu system with items, checkb
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/PageSelector.tsx::PageSelector (calls, medium)
+- <- src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
 - <- src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
 - <- src/components/editor/PageSelector.tsx (imports, medium)
+- <- src/components/editor/shared/EditorLanguageChip.tsx (imports, medium)
 - <- src/components/editor/shared/RichTextEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

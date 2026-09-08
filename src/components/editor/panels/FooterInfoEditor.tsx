@@ -1,8 +1,8 @@
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import type { Page, Translation } from "@/types";
 
@@ -32,9 +32,9 @@ export function FooterInfoEditor({ page, updatePage, hideHeading = false }: Foot
 
   return (
     <div className="space-y-4">
-      {!hideHeading && <Label className="text-sm font-medium">Footer Information</Label>}
+      {!hideHeading && <PanelFieldLabel>Footer Information</PanelFieldLabel>}
       <Wrapper className={hideHeading ? "space-y-4" : "p-4 space-y-4"}>
-        <FieldRow label="Business Name" htmlFor="business_name">
+        <FieldRow label="Business name" htmlFor="business_name">
           <Input
             id="business_name"
             value={tv("business_name")}

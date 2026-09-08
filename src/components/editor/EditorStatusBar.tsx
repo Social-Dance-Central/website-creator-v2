@@ -6,7 +6,9 @@
  * / "All changes saved · History · N" — so a user always knows how much is in
  * flight before acting. The right cluster is the genuine keyboard shortcuts.
  * Chrome-only tokens; the strip is a single `aria-live` region (polite, escalating
- * to assertive on failure). No fabricated build/connection chrome.
+ * to assertive on failure). It reads as plain inline text in the footer — no
+ * surrounding box — except the failed state, which keeps a `--chrome-danger`
+ * frame alongside its ⚠ glyph as a semantic alert. No fabricated build/connection chrome.
  */
 
 import { Keyboard, AlertTriangle } from "lucide-react";
@@ -63,10 +65,10 @@ export function EditorStatusBar({
       <div
         role="status"
         aria-live={failed ? "assertive" : "polite"}
-        className={`flex h-[26px] items-center gap-2 rounded-[7px] border px-[10px] text-[12.5px] ${
+        className={`flex h-[26px] items-center gap-2 text-[12.5px] ${
           failed
-            ? "border-chrome-danger text-chrome-danger"
-            : "border-chrome-line text-chrome-ink-2"
+            ? "rounded-[7px] border border-chrome-danger px-[10px] text-chrome-danger"
+            : "text-chrome-ink-2"
         }`}
       >
         {failed ? (

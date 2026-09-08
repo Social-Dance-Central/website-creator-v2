@@ -92,10 +92,14 @@ describe("FormEditor coverage gaps", () => {
           },
         ],
       });
-      // Get the X button for "Alpha" (first option)
-      const alphaInput = screen.getByDisplayValue("Alpha");
-      const row = alphaInput.closest("div.flex") ?? alphaInput.parentElement;
-      const xBtn = row?.querySelector("button") as HTMLButtonElement;
+      // Options render via ChromeItemList — delete is a red Trash2 bin
+      // (text-chrome-danger). The field's own remove button (also
+      // text-chrome-danger) comes first in DOM order, so "Alpha" (the first
+      // option) is the second trash button.
+      const trashBtns = screen.getAllByRole("button").filter((b) =>
+        b.className.includes("text-chrome-danger"),
+      );
+      const xBtn = trashBtns[1] as HTMLButtonElement;
       await user.click(xBtn);
       const lastCall = onContentChange.mock.calls.at(-1)?.[0] as {
         fields: Array<{ options: string[] }>;
@@ -137,29 +141,27 @@ describe("FormEditor coverage gaps", () => {
       // No spamProtection key in content — component should use defaults
       setup({ fields: [] });
       // Defaults: enableHoneypot=true, enableTimeCheck=true, minimumTime=3, maxSubmissionsPerHour=5
-      expect(screen.getByText("Honeypot Field")).toBeInTheDocument();
-      expect(screen.getByText("Minimum Time (seconds)")).toBeInTheDocument();
+      expect(screen.getByText("Honeypot field")).toBeInTheDocument();
+      expect(screen.getByText("Minimum time (seconds)")).toBeInTheDocument();
       expect(screen.getByDisplayValue("3")).toBeInTheDocument();
       expect(screen.getByDisplayValue("5")).toBeInTheDocument();
     });
   });
 
   describe("notification email border style", () => {
-    it("applies border-destructive/50 token when notificationEmail is empty", () => {
+    it("applies border-chrome-danger token when notificationEmail is empty", () => {
       setup({ notificationEmail: "" });
       const emailInput = screen.getByPlaceholderText("notify@example.com");
-      // Source applies className="border-destructive/50" as a bare token when empty
+      // Source applies className="border-chrome-danger" as a bare token when empty
       const tokens = emailInput.className.split(/\s+/);
-      expect(tokens).toContain("border-destructive/50");
+      expect(tokens).toContain("border-chrome-danger");
     });
 
-    it("does not apply border-destructive/50 token when notificationEmail is filled", () => {
+    it("does not apply border-chrome-danger token when notificationEmail is filled", () => {
       setup({ notificationEmail: "me@example.com" });
       const emailInput = screen.getByPlaceholderText("notify@example.com");
-      // aria-invalid:border-destructive is always in the base Input class, but the bare
-      // "border-destructive/50" token is only added by the source when the field is empty
       const tokens = emailInput.className.split(/\s+/);
-      expect(tokens).not.toContain("border-destructive/50");
+      expect(tokens).not.toContain("border-chrome-danger");
     });
   });
 

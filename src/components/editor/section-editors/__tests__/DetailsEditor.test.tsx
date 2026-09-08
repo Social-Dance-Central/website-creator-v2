@@ -24,7 +24,7 @@ describe("DetailsEditor", () => {
   describe("initial render", () => {
     it("renders the Dance Styles section", () => {
       setup();
-      expect(screen.getByText("Dance Styles")).toBeInTheDocument();
+      expect(screen.getByText("Dance styles")).toBeInTheDocument();
     });
 
     it("renders the Instructors section", () => {
@@ -46,7 +46,7 @@ describe("DetailsEditor", () => {
 
     it("renders the Custom Details section", () => {
       setup();
-      expect(screen.getByText("Custom Details")).toBeInTheDocument();
+      expect(screen.getByText("Custom details")).toBeInTheDocument();
     });
 
     it("pre-fills dance styles from content", () => {

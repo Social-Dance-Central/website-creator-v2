@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
 import { Progress } from "@/components/ui/progress";
 import { Plus, Trash2, ChevronUp, ChevronDown, Link, Upload, Loader2 } from "lucide-react";
 import { uploadImage, enqueueImageVariants } from "@/lib/media-upload";
@@ -32,6 +33,7 @@ const normalizeImages = (raw: unknown): GalleryImage[] => {
 
 export default function GalleryEditor({ content, onContentChange, pageId }: GalleryEditorProps) {
   const [urlInput, setUrlInput] = useState("");
+  const [addMode, setAddMode] = useState<"upload" | "url">("upload");
   const [upload, setUpload] = useState<{ done: number; total: number } | null>(null);
   const isUploading = upload !== null;
 
@@ -112,7 +114,7 @@ export default function GalleryEditor({ content, onContentChange, pageId }: Gall
 
   return (
     <div className="space-y-4">
-      <Label>Gallery Images</Label>
+      <PanelFieldLabel>Gallery images</PanelFieldLabel>
 
       {images.length > 0 && (
         <div className="space-y-3">
@@ -180,19 +182,23 @@ export default function GalleryEditor({ content, onContentChange, pageId }: Gall
         </div>
       )}
 
-      <Tabs defaultValue="upload" className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="upload">
-            <Upload className="h-3.5 w-3.5 mr-1.5" />
-            Upload
-          </TabsTrigger>
-          <TabsTrigger value="url">
-            <Link className="h-3.5 w-3.5 mr-1.5" />
-            URL
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="upload" className="space-y-2 pt-2">
+      <FieldRow
+        label="Add images"
+        help={addMode === "upload" ? "JPEG, PNG, GIF, WebP, SVG" : undefined}
+        action={
+          <ChromeSegmented
+            ariaLabel="Add image source"
+            variant="pill"
+            value={addMode}
+            onChange={setAddMode}
+            options={[
+              { value: "upload", label: "Upload" },
+              { value: "url", label: "URL" },
+            ]}
+          />
+        }
+      >
+        {addMode === "upload" ? (
           <label className="cursor-pointer">
             <div className="flex items-center gap-2 px-3 py-2 border border-chrome-line rounded-md text-sm hover:bg-chrome-surface-3 transition-colors">
               {upload ? (
@@ -219,10 +225,7 @@ export default function GalleryEditor({ content, onContentChange, pageId }: Gall
               className="sr-only"
             />
           </label>
-          <p className="text-xs text-chrome-ink-3">JPEG, PNG, GIF, WebP, SVG</p>
-        </TabsContent>
-
-        <TabsContent value="url" className="space-y-2 pt-2">
+        ) : (
           <div className="flex gap-2">
             <Input
               value={urlInput}
@@ -235,12 +238,12 @@ export default function GalleryEditor({ content, onContentChange, pageId }: Gall
               Add
             </Button>
           </div>
-        </TabsContent>
-      </Tabs>
+        )}
+      </FieldRow>
 
       <Button
-        variant="outline"
-        className="w-full"
+        variant="secondary"
+        size="sm"
         onClick={() => { onContentChange({ images: [...images, { url: "", altText: "", caption: "" }] }); }}
       >
         <Plus className="h-4 w-4 mr-2" />

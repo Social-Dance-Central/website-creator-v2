@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorToolbar.tsx",
   "purpose": "Render the top editor header bar with branding, page selector, role badge, undo/redo, save, publish, fullscreen, AI assistant, and logout controls.",
   "confidence": "verified",
-  "reviewed_hash": "01deaef5f872",
+  "reviewed_hash": "37b1cd8051a9",
   "symbols": {
     "EditorToolbar": {
       "purpose": "Top toolbar component; receives all editor action callbacks as props",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorToolbar.tsx" language="tsx" loc="307" blast_radius="medium" current_hash="01deaef5f872" review_status="verified">
+<file_context path="src/components/editor/EditorToolbar.tsx" language="tsx" loc="311" blast_radius="medium" current_hash="37b1cd8051a9" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

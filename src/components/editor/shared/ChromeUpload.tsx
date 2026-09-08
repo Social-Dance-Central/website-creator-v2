@@ -69,6 +69,7 @@ export function ChromeUpload({
       action={
         <ChromeSegmented
           ariaLabel={`${label} source`}
+          variant="pill"
           value={mode}
           onChange={setMode}
           options={[
@@ -105,10 +106,10 @@ export function ChromeUpload({
             <span
               className={cn(
                 "flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-[5px]",
-                // Empty: the brand mark (Emotion → Shine → Energy Blue) so the tile
-                // reads blue-teal like the Hero-media group icon; once set, the
-                // thumbnail fills it.
-                value ? "bg-chrome-open" : "chrome-mark",
+                // Empty: the brand mark (Emotion → Shine → Energy Blue) at reduced
+                // opacity so the gradient tile reads as a soft affordance, not a
+                // loud chip; once set, the thumbnail fills it.
+                value ? "bg-chrome-open" : "chrome-mark opacity-80",
               )}
             >
               {value ? (

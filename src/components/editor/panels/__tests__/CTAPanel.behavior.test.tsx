@@ -8,7 +8,7 @@
  * Mocks: ImageUpload, ColorField (avoids upload/color picker side-effects).
  */
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import { render, screen, waitFor, fireEvent, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CTAPanel } from "../CTAPanel";
 import { EditorLanguageProvider } from "@/contexts/EditorLanguageContext";
@@ -87,8 +87,12 @@ describe("CTAPanel behavior", () => {
 
     it("hides main CTA fields when show_hero_buttons is false", () => {
       renderPanel(makePage({ show_hero_buttons: false }));
+      // Bottom CTA also renders via the shared ButtonConfigEditor (same
+      // placeholder), so scope the query to the Main CTA block.
       expect(
-        screen.queryByPlaceholderText("e.g., Register Now"),
+        within(screen.getByTestId("cta-main")).queryByPlaceholderText(
+          "e.g., Register Now",
+        ),
       ).not.toBeInTheDocument();
     });
 
@@ -111,7 +115,11 @@ describe("CTAPanel behavior", () => {
   describe("main CTA fields", () => {
     it("renders Button Label input", () => {
       renderPanel();
-      expect(screen.getByPlaceholderText("e.g., Register Now")).toBeInTheDocument();
+      // Bottom CTA also renders via the shared ButtonConfigEditor (same
+      // placeholder), so scope the query to the Main CTA block.
+      expect(
+        within(screen.getByTestId("cta-main")).getByPlaceholderText("e.g., Register Now"),
+      ).toBeInTheDocument();
     });
 
     it("calls updatePage with updated main_cta_label when label input changes", async () => {
@@ -120,7 +128,7 @@ describe("CTAPanel behavior", () => {
         makePage({ main_cta_label: "", show_hero_buttons: true }),
       );
       await user.type(
-        screen.getByPlaceholderText("e.g., Register Now"),
+        within(screen.getByTestId("cta-main")).getByPlaceholderText("e.g., Register Now"),
         "Buy Now",
       );
       await waitFor(() => {
@@ -368,16 +376,16 @@ describe("CTAPanel behavior", () => {
       const user = userEvent.setup();
       renderPanel(makePage({ show_floating_cta: false }));
       await user.click(screen.getByText("Floating CTA Button"));
-      // floating_cta_label input should not appear (Bottom CTA may share the
-      // "Get Started" placeholder in the flat layout, so target by id).
-      expect(document.getElementById("floating_cta_label")).toBeNull();
+      // The Floating CTA's ButtonConfigEditor (id-prefixed cta-floating_cta)
+      // should not be rendered at all when the toggle is off.
+      expect(document.getElementById("cta-floating_cta-label")).toBeNull();
     });
   });
 
   describe("action type — whatsapp placeholder", () => {
     it("shows phone number placeholder when main_cta_type is whatsapp", () => {
       renderPanel(makePage({ main_cta_type: "whatsapp" }));
-      // Bottom CTA inherits the main type in the flat layout, so >=1 phone input.
+      // Main CTA's own ButtonConfigEditor renders a phone-number input.
       expect(
         screen.getAllByPlaceholderText("+1234567890").length,
       ).toBeGreaterThanOrEqual(1);
@@ -431,7 +439,11 @@ describe("CTAPanel behavior", () => {
   describe("main CTA type selection", () => {
     it("renders Action selector for main CTA", () => {
       renderPanel();
-      expect(screen.getByText("Action")).toBeInTheDocument();
+      // Bottom CTA also renders an "Action" field via the shared
+      // ButtonConfigEditor, so scope the query to the Main CTA block.
+      expect(
+        within(screen.getByTestId("cta-main")).getByText("Action"),
+      ).toBeInTheDocument();
     });
 
     it("shows scroll section selector when main_cta_type is scroll", () => {

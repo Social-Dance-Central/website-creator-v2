@@ -1,9 +1,9 @@
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
-import { Plus, Trash2 } from "lucide-react";
+import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
+import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
+import { Music, Users, Disc3, FileText, type LucideIcon } from "lucide-react";
 
 interface CustomDetail {
   title?: string;
@@ -18,47 +18,53 @@ interface DetailsEditorProps {
 
 function StringList({
   label,
+  icon: Icon,
   items,
   placeholder,
   addLabel,
+  emptyLabel,
+  itemNoun,
   onChange,
 }: {
   label: string;
+  icon: LucideIcon;
   items: string[];
   placeholder: string;
   addLabel: string;
+  emptyLabel: string;
+  itemNoun: string;
   onChange: (items: string[]) => void;
 }) {
   return (
     <div className="space-y-2">
-      <div className="flex items-center justify-between">
-        <Label>{label}</Label>
-        <Button size="sm" variant="outline" onClick={() => { onChange([...items, ""]); }}>
-          <Plus className="h-4 w-4 mr-1" />
-          {addLabel}
-        </Button>
-      </div>
-      {items.map((item, index) => (
-        <div key={index} className="flex gap-2">
-          <Input
-            value={item}
-            onChange={(e) => {
-              const updated = [...items];
-              updated[index] = e.target.value;
-              onChange(updated);
-            }}
-            placeholder={placeholder}
-          />
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => { onChange(items.filter((_, i) => i !== index)); }}
-            className="text-chrome-danger hover:text-chrome-danger"
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button>
-        </div>
-      ))}
+      <PanelFieldLabel>{label}</PanelFieldLabel>
+      <ChromeItemList
+        items={items}
+        getKey={(_, i) => String(i)}
+        reorderable={false}
+        onAdd={() => { onChange([...items, ""]); }}
+        addLabel={addLabel}
+        emptyLabel={emptyLabel}
+        renderItem={(item, index) => ({
+          icon: <Icon />,
+          label: item || `${itemNoun} ${String(index + 1)}`,
+          onDelete: () => { onChange(items.filter((_, i) => i !== index)); },
+          name: (
+            <Input
+              value={item}
+              onChange={(e) => {
+                const updated = [...items];
+                updated[index] = e.target.value;
+                onChange(updated);
+              }}
+              placeholder={placeholder}
+              aria-label={`${itemNoun} ${String(index + 1)}`}
+              className="h-[26px] border-0 bg-transparent px-0 text-[13px] font-semibold text-chrome-ink shadow-none focus-visible:ring-2 focus-visible:ring-chrome-ring"
+            />
+          ),
+          control: null,
+        })}
+      />
     </div>
   );
 }
@@ -73,30 +79,39 @@ export default function DetailsEditor({ content, onContentChange }: DetailsEdito
   return (
     <div className="space-y-6">
       <StringList
-        label="Dance Styles"
+        label="Dance styles"
+        icon={Music}
         items={danceStyles}
         placeholder="e.g., Salsa"
-        addLabel="Add Style"
+        addLabel="Add style"
+        emptyLabel="No dance styles added yet."
+        itemNoun="Dance style"
         onChange={(items) => { onContentChange({ danceStyles: items }); }}
       />
 
       <StringList
         label="Instructors"
+        icon={Users}
         items={instructors}
         placeholder="Instructor name"
-        addLabel="Add Instructor"
+        addLabel="Add instructor"
+        emptyLabel="No instructors added yet."
+        itemNoun="Instructor"
         onChange={(items) => { onContentChange({ instructors: items }); }}
       />
 
       <StringList
         label="DJs"
+        icon={Disc3}
         items={djs}
         placeholder="DJ name"
         addLabel="Add DJ"
+        emptyLabel="No DJs added yet."
+        itemNoun="DJ"
         onChange={(items) => { onContentChange({ djs: items }); }}
       />
 
-      <FieldRow label="Dress Code">
+      <FieldRow label="Dress code">
         <Input
           value={dressCode}
           onChange={(e) => { onContentChange({ dressCode: e.target.value }); }}
@@ -104,21 +119,20 @@ export default function DetailsEditor({ content, onContentChange }: DetailsEdito
         />
       </FieldRow>
 
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <Label>Custom Details</Label>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => { onContentChange({ customDetails: [...customDetails, { title: "", description: "" }] }); }}
-          >
-            <Plus className="h-4 w-4 mr-1" />
-            Add Detail
-          </Button>
-        </div>
-        {customDetails.map((detail, index) => (
-          <div key={index} className="space-y-2 p-3 border rounded-lg">
-            <div className="flex gap-2">
+      <div className="space-y-2">
+        <PanelFieldLabel>Custom details</PanelFieldLabel>
+        <ChromeItemList
+          items={customDetails}
+          getKey={(_, i) => String(i)}
+          reorderable={false}
+          onAdd={() => { onContentChange({ customDetails: [...customDetails, { title: "", description: "" }] }); }}
+          addLabel="Add detail"
+          emptyLabel="No custom details added yet."
+          renderItem={(detail, index) => ({
+            icon: <FileText />,
+            label: detail.title || `Detail ${String(index + 1)}`,
+            onDelete: () => { onContentChange({ customDetails: customDetails.filter((_, i) => i !== index) }); },
+            name: (
               <Input
                 value={detail.title ?? ""}
                 onChange={(e) => {
@@ -127,28 +141,25 @@ export default function DetailsEditor({ content, onContentChange }: DetailsEdito
                   onContentChange({ customDetails: updated });
                 }}
                 placeholder="Detail title"
+                aria-label={`Detail ${String(index + 1)} title`}
+                className="h-[26px] border-0 bg-transparent px-0 text-[13px] font-semibold text-chrome-ink shadow-none focus-visible:ring-2 focus-visible:ring-chrome-ring"
               />
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => { onContentChange({ customDetails: customDetails.filter((_, i) => i !== index) }); }}
-                className="text-chrome-danger hover:text-chrome-danger"
-              >
-                <Trash2 className="h-4 w-4" />
-              </Button>
-            </div>
-            <Textarea
-              value={detail.description ?? ""}
-              onChange={(e) => {
-                const updated = [...customDetails];
-                updated[index] = { ...detail, description: e.target.value };
-                onContentChange({ customDetails: updated });
-              }}
-              placeholder="Detail description"
-              rows={2}
-            />
-          </div>
-        ))}
+            ),
+            control: (
+              <Textarea
+                value={detail.description ?? ""}
+                onChange={(e) => {
+                  const updated = [...customDetails];
+                  updated[index] = { ...detail, description: e.target.value };
+                  onContentChange({ customDetails: updated });
+                }}
+                placeholder="Detail description"
+                aria-label={`Detail ${String(index + 1)} description`}
+                rows={2}
+              />
+            ),
+          })}
+        />
       </div>
     </div>
   );

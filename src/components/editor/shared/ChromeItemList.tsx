@@ -27,6 +27,7 @@ import {
   type ReactNode,
 } from "react";
 import { GripVertical, Plus, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 /** The per-row content the consumer supplies for one item. */
 export interface ChromeItemRenderResult {
@@ -40,14 +41,17 @@ export interface ChromeItemRenderResult {
   label: string;
   /** Immediate, undoable delete (no dialog). */
   onDelete: () => void;
+  /** Whether this row shows a delete bin. Default true; set false for a fixed row
+   *  that can never be removed (e.g. an always-present main item). */
+  deletable?: boolean;
 }
 
 export interface ChromeItemListProps<T> {
   items: T[];
   /** Stable React key for an item. */
   getKey: (item: T, index: number) => string;
-  /** Move the item at `from` to `to` (both valid indices). */
-  onReorder: (from: number, to: number) => void;
+  /** Move the item at `from` to `to` (both valid indices). Required when reorderable. */
+  onReorder?: (from: number, to: number) => void;
   /** Append a new item; the new row's first control is focused afterwards. */
   onAdd: () => void;
   /** Render one item's line-1 + line-2 content. */
@@ -56,18 +60,24 @@ export interface ChromeItemListProps<T> {
   addLabel?: string;
   /** Empty-state row label (e.g. "No links yet"). */
   emptyLabel: string;
+  /** Show drag/reorder grips + ↑/↓ move. Default true; set false for a fixed-order
+   *  list (e.g. the CTA buttons, whose slots have a semantic order). */
+  reorderable?: boolean;
+  /** Show the Add row. Default true; set false to hide it (e.g. at a max count). */
+  canAdd?: boolean;
 }
 
 interface ChromeItemProps {
   content: ChromeItemRenderResult;
+  reorderable: boolean;
   onMoveUp?: () => void;
   onMoveDown?: () => void;
   rowRef?: (el: HTMLLIElement | null) => void;
 }
 
 /** A single item row (line 1: grip · tile · name · delete; line 2: control). */
-export function ChromeItem({ content, onMoveUp, onMoveDown, rowRef }: ChromeItemProps) {
-  const { icon, name, control, label, onDelete } = content;
+export function ChromeItem({ content, reorderable, onMoveUp, onMoveDown, rowRef }: ChromeItemProps) {
+  const { icon, name, control, label, onDelete, deletable = true } = content;
 
   const onKeyDown = (e: KeyboardEvent<HTMLLIElement>) => {
     if (!e.altKey) return;
@@ -84,31 +94,35 @@ export function ChromeItem({ content, onMoveUp, onMoveDown, rowRef }: ChromeItem
     <li
       ref={rowRef}
       onKeyDown={onKeyDown}
-      className="border-b border-chrome-line-soft p-[8px_8px_9px_5px] transition-colors hover:bg-chrome-hover"
+      className="border-b border-chrome-line-soft p-[8px_8px_9px_5px]"
     >
       <div className="flex items-center gap-2">
-        <button
-          type="button"
-          data-grip
-          aria-label={`Reorder ${label}`}
-          className="flex shrink-0 cursor-grab items-center justify-center rounded-chrome-sm text-chrome-ink-3 transition-colors outline-none hover:text-chrome-ink-2 focus-visible:ring-2 focus-visible:ring-chrome-ring active:cursor-grabbing"
-        >
-          <GripVertical className="h-4 w-[9px]" />
-        </button>
-        <span className="flex size-[22px] shrink-0 items-center justify-center rounded-[6px] bg-chrome-open text-chrome-accent [&_svg]:size-3.5">
+        {reorderable && (
+          <button
+            type="button"
+            data-grip
+            aria-label={`Reorder ${label}`}
+            className="flex shrink-0 cursor-grab items-center justify-center rounded-chrome-sm text-chrome-ink-3 transition-colors outline-none hover:text-chrome-ink-2 focus-visible:ring-2 focus-visible:ring-chrome-ring active:cursor-grabbing"
+          >
+            <GripVertical className="h-4 w-[9px]" />
+          </button>
+        )}
+        <span className="flex size-[22px] shrink-0 items-center justify-center rounded-[6px] bg-chrome-accent-bg text-chrome-accent [&_svg]:size-3.5">
           {icon}
         </span>
         <div className="flex min-w-0 flex-1 items-center">{name}</div>
-        <button
-          type="button"
-          onClick={onDelete}
-          aria-label={`Remove ${label}`}
-          className="ml-auto flex size-[26px] shrink-0 items-center justify-center rounded-chrome-sm text-chrome-ink-2 transition-colors outline-none hover:bg-chrome-danger-bg hover:text-chrome-danger focus-visible:bg-chrome-danger-bg focus-visible:text-chrome-danger focus-visible:ring-2 focus-visible:ring-chrome-ring"
-        >
-          <Trash2 className="size-4" />
-        </button>
+        {deletable && (
+          <button
+            type="button"
+            onClick={onDelete}
+            aria-label={`Remove ${label}`}
+            className="ml-auto flex size-[26px] shrink-0 items-center justify-center rounded-chrome-sm text-chrome-danger transition-colors outline-none hover:bg-chrome-danger-bg focus-visible:bg-chrome-danger-bg focus-visible:ring-2 focus-visible:ring-chrome-ring"
+          >
+            <Trash2 className="size-4" />
+          </button>
+        )}
       </div>
-      <div className="mt-1.5 ml-4">{control}</div>
+      {control != null && <div className="mt-1.5 ml-4">{control}</div>}
     </li>
   );
 }
@@ -125,6 +139,8 @@ export function ChromeItemList<T>({
   renderItem,
   addLabel = "Add link",
   emptyLabel,
+  reorderable = true,
+  canAdd = true,
 }: ChromeItemListProps<T>) {
   const [announcement, setAnnouncement] = useState("");
   const rowRefs = useRef<(HTMLLIElement | null)[]>([]);
@@ -153,7 +169,7 @@ export function ChromeItemList<T>({
   const move = (from: number, dir: -1 | 1) => {
     const to = from + dir;
     if (to < 0 || to >= items.length) return;
-    onReorder(from, to);
+    onReorder?.(from, to);
     setAnnouncement(
       `Moved ${rendered[from]?.content.label ?? ""} to position ${String(to + 1)} of ${String(items.length)}`,
     );
@@ -177,22 +193,23 @@ export function ChromeItemList<T>({
             <ChromeItem
               key={getKey(item, i)}
               content={content}
-              onMoveUp={i > 0 ? () => { move(i, -1); } : undefined}
-              onMoveDown={i < items.length - 1 ? () => { move(i, 1); } : undefined}
+              reorderable={reorderable}
+              onMoveUp={reorderable && i > 0 ? () => { move(i, -1); } : undefined}
+              onMoveDown={reorderable && i < items.length - 1 ? () => { move(i, 1); } : undefined}
               rowRef={(el) => { rowRefs.current[i] = el; }}
             />
           ))
         )}
-        <li>
-          <button
-            type="button"
-            onClick={add}
-            className="flex h-[34px] w-full items-center gap-1.5 px-3 text-[12.5px] font-semibold text-chrome-accent transition-colors outline-none hover:bg-chrome-hover focus-visible:ring-2 focus-visible:ring-chrome-ring focus-visible:ring-inset"
-          >
-            <Plus className="size-3.5" />
-            {addLabel}
-          </button>
-        </li>
+        {/* Add is a real button (not a full-width text row) sitting in the same
+            last-row slot of the list. Hidden when the list is at its max (canAdd). */}
+        {canAdd && (
+          <li className="p-2">
+            <Button type="button" variant="secondary" size="sm" onClick={add} className="gap-1.5">
+              <Plus className="size-3.5" />
+              {addLabel}
+            </Button>
+          </li>
+        )}
       </ul>
       <div aria-live="polite" role="status" className="sr-only">
         {announcement}

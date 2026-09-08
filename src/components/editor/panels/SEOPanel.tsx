@@ -7,10 +7,9 @@
  */
 
 import { useMemo } from "react";
-import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
+import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import {
   Select,
   SelectContent,
@@ -98,7 +97,7 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
   const seoGaps = [!seoTitle.trim(), !seoDesc.trim(), !canonicalValid].filter(Boolean).length;
 
   return (
-    <PanelList scope="analytics">
+    <PanelList scope="analytics" toolbar>
       <PanelGroup
         title="SEO score & preview"
         summary={`${String(seoScore)} / 100`}
@@ -114,7 +113,7 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
         badge={seoGaps > 0 ? { label: `${String(seoGaps)} GAP${seoGaps === 1 ? "" : "S"}`, tone: "warning" } : undefined}
       >
         <FieldRow
-          label="Page Title"
+          label="Page title"
           htmlFor="seo-title"
           help={`${String(seoTitle.length)}/60 chars • Recommended: 50–60`}
         >
@@ -128,7 +127,7 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
         </FieldRow>
 
         <FieldRow
-          label="Meta Description"
+          label="Meta description"
           htmlFor="seo-desc"
           help={`${String(seoDesc.length)}/160 chars • Recommended: 150–160`}
         >
@@ -143,7 +142,7 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
         </FieldRow>
 
         <FieldRow
-          label="Focus Keyword"
+          label="Focus keyword"
           htmlFor="focus-keyword"
           help="Primary keyword to rank for — use it in the title, description and content."
         >
@@ -202,29 +201,19 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
         summary={`${page.robots_index !== false ? "Index" : "No-index"} · ${page.robots_follow !== false ? "follow" : "nofollow"}`}
         icon={Bot}
       >
-        <div className="flex items-center justify-between gap-4">
-          <div className="space-y-0.5 min-w-0 flex-1">
-            <Label htmlFor="robots_index" className="text-sm">Allow indexing</Label>
-            <p className="text-[11px] text-chrome-ink-3">Let search engines show this page in results.</p>
-          </div>
-          <Switch
-            id="robots_index"
-            checked={page.robots_index !== false}
-            onCheckedChange={(checked) => { updatePage({ robots_index: checked }); }}
-          />
-        </div>
+        <ChromeSwitchRow
+          label="Allow indexing"
+          checked={page.robots_index !== false}
+          onChange={(checked) => { updatePage({ robots_index: checked }); }}
+          help="Let search engines show this page in results."
+        />
 
-        <div className="flex items-center justify-between gap-4">
-          <div className="space-y-0.5 min-w-0 flex-1">
-            <Label htmlFor="robots_follow" className="text-sm">Follow links</Label>
-            <p className="text-[11px] text-chrome-ink-3">Let crawlers follow links on this page to discover others.</p>
-          </div>
-          <Switch
-            id="robots_follow"
-            checked={page.robots_follow !== false}
-            onCheckedChange={(checked) => { updatePage({ robots_follow: checked }); }}
-          />
-        </div>
+        <ChromeSwitchRow
+          label="Follow links"
+          checked={page.robots_follow !== false}
+          onChange={(checked) => { updatePage({ robots_follow: checked }); }}
+          help="Let crawlers follow links on this page to discover others."
+        />
       </PanelGroup>
 
       <PanelGroup
@@ -233,7 +222,7 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
         icon={Share2}
       >
         <FieldRow
-          label="Social Title"
+          label="Social title"
           htmlFor="og-title"
           help="Shown when shared on Facebook, LinkedIn, etc."
         >
@@ -246,7 +235,7 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
         </FieldRow>
 
         <FieldRow
-          label="Social Description"
+          label="Social description"
           htmlFor="og-desc"
           help={`${String((page.og_description ?? "").length)}/200 chars`}
         >
@@ -260,7 +249,7 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
           />
         </FieldRow>
 
-        <FieldRow label="Twitter Card Type" htmlFor="twitter-card">
+        <FieldRow label="Twitter card type" htmlFor="twitter-card">
           <Select
             value={page.twitter_card_type ?? "summary_large_image"}
             onValueChange={(value) => { updatePage({ twitter_card_type: value ?? undefined }); }}
@@ -275,7 +264,7 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
           </Select>
         </FieldRow>
 
-        <FieldRow label="Logo Alt Text" htmlFor="logo-alt">
+        <FieldRow label="Logo alt text" htmlFor="logo-alt">
           <Input
             id="logo-alt"
             value={page.logo_alt ?? ""}
@@ -293,14 +282,14 @@ export function SEOPanel({ page, updatePage }: SEOPanelProps) {
         <FaviconDimensionHint url={page.favicon ?? ""} />
 
         <ImageUpload
-          label="Social / OG Image"
+          label="Social / OG image"
           value={page.seo_image ?? ""}
           onChange={(url) => { updatePage({ seo_image: url }); }}
           pageId={page.id}
         />
         <p className="text-[11px] text-chrome-ink-3 -mt-1">Recommended: 1200×630px</p>
 
-        <FieldRow label="Social Image Alt Text" htmlFor="og-image-alt">
+        <FieldRow label="Social image alt text" htmlFor="og-image-alt">
           <Input
             id="og-image-alt"
             value={page.og_image_alt ?? ""}

@@ -3,9 +3,8 @@
  * @description Blog tab — a master → detail editor mirroring the Pages/Sections tabs.
  * The LIST view shows each post as a compact <ObjectRow> (type tile · title · "tags ·
  * date" meta · LIVE/DRAFT badge · kebab). Selecting a row opens the DETAIL view: a
- * back link + a <PanelList> of flat groups (Post · Featured image · Meta · SEO) built
- * from the same fields/handlers as the standalone BlogPostEditor. No data-shape change —
- * posts still round-trip through fetch/save/deleteBlogPost and the BlogPost model.
+ * back link + a <PanelList> of flat groups (Post · Featured image · Meta · SEO).
+ * No data-shape change — posts still round-trip through fetch/save/deleteBlogPost and the BlogPost model.
  */
 
 import { useState, useEffect, useCallback } from "react";
@@ -46,6 +45,7 @@ import { PanelList } from "@/components/editor/shared/PanelList";
 import { ObjectRow, ObjectRowMenuItem } from "@/components/editor/shared/ObjectRow";
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
+import { ChromeSearchField } from "@/components/editor/shared/ChromeSearchField";
 import { fetchBlogPosts, deleteBlogPost, saveBlogPost } from "@/lib/supabase/queries";
 import { logger } from "@/lib/logger";
 import { toast } from "sonner";
@@ -55,7 +55,7 @@ interface BlogPanelProps {
   pageId: string;
 }
 
-// ── Form helpers (shared shape with the standalone BlogPostEditor) ────────────
+// ── Form helpers ─────────────────────────────────────────────────────────────
 
 function generateSlug(title: string): string {
   return title
@@ -209,8 +209,20 @@ function BlogPostDetail({
           <ArrowLeft className="h-3.5 w-3.5" />
           All posts
         </button>
-        {/* Status / quick actions */}
-        <div className="mt-2 flex items-center gap-2 rounded-chrome-lg border border-chrome-line bg-chrome-surface-2 px-2.5 py-2">
+        {/* Icon + title header — matches the Pages/Sections detail views. */}
+        <div className="mt-2 flex items-center gap-2.5">
+          <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[7px] bg-chrome-accent-bg text-chrome-accent">
+            <Newspaper className="size-[18px]" />
+          </span>
+          <div className="flex h-8 flex-1 items-center truncate text-[14px] font-bold text-chrome-ink">
+            {form.title.trim() || (
+              <span className="font-medium text-chrome-ink-3">Untitled post</span>
+            )}
+          </div>
+        </div>
+        {/* Status / quick actions — same strip as the Sections detail view: the
+            Live/Draft pill states it, the switch toggles it (no restated label). */}
+        <div className="mt-2.5 flex items-center gap-2 rounded-chrome-lg border border-chrome-line bg-chrome-surface-2 px-2.5 py-2">
           <span
             className={cn(
               "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold",
@@ -221,15 +233,13 @@ function BlogPostDetail({
           >
             {form.published ? "Live" : "Draft"}
           </span>
-          <div className="flex items-center gap-1.5">
-            <Switch
-              checked={form.published}
-              onCheckedChange={(v) => { set("published", v); }}
-              aria-label="Published"
-            />
-            <span className="text-[11.5px] font-semibold text-chrome-ink-2">Published</span>
-          </div>
           <div className="flex-1" />
+          <Switch
+            checked={form.published}
+            onCheckedChange={(v) => { set("published", v); }}
+            aria-label="Published"
+            className="shrink-0"
+          />
           <Button
             size="sm"
             disabled={saving || !form.title.trim()}
@@ -285,13 +295,13 @@ function BlogPostDetail({
 
           <PanelGroup title="Featured image" summary={imageSummary} icon={ImageIcon}>
             <ImageUpload
-              label="Featured Image"
+              label="Featured image"
               value={form.featured_image ?? ""}
               onChange={(url) => { set("featured_image", url); }}
               pageId={pageId}
             />
             <div>
-              <PanelFieldLabel>Featured Image Alt Text</PanelFieldLabel>
+              <PanelFieldLabel>Featured image alt text</PanelFieldLabel>
               <Input
                 value={form.featured_image_alt ?? ""}
                 onChange={(e) => { set("featured_image_alt", e.target.value); }}
@@ -324,7 +334,7 @@ function BlogPostDetail({
 
           <PanelGroup title="SEO" summary={seoSummary} icon={Search}>
             <div>
-              <PanelFieldLabel>SEO Title</PanelFieldLabel>
+              <PanelFieldLabel>SEO title</PanelFieldLabel>
               <Input
                 value={form.seo_title ?? ""}
                 onChange={(e) => { set("seo_title", e.target.value); }}
@@ -337,7 +347,7 @@ function BlogPostDetail({
               </p>
             </div>
             <div>
-              <PanelFieldLabel>Meta Description</PanelFieldLabel>
+              <PanelFieldLabel>Meta description</PanelFieldLabel>
               <Textarea
                 value={form.seo_description ?? ""}
                 onChange={(e) => { set("seo_description", e.target.value); }}
@@ -350,7 +360,7 @@ function BlogPostDetail({
               </p>
             </div>
             <div>
-              <PanelFieldLabel>Focus Keyword</PanelFieldLabel>
+              <PanelFieldLabel>Focus keyword</PanelFieldLabel>
               <Input
                 value={form.focus_keyword ?? ""}
                 onChange={(e) => { set("focus_keyword", e.target.value); }}
@@ -375,6 +385,7 @@ export function BlogPanel({ pageId }: BlogPanelProps) {
   const [loading, setLoading] = useState(true);
   const [editingPost, setEditingPost] = useState<BlogPost | null | "new">(null);
   const [deleteTarget, setDeleteTarget] = useState<BlogPost | null>(null);
+  const [query, setQuery] = useState("");
 
   const loadPosts = useCallback(async () => {
     setLoading(true);
@@ -431,6 +442,12 @@ export function BlogPanel({ pageId }: BlogPanelProps) {
     setEditingPost("new");
   }, []);
 
+  // Filter the list by post title (the main key).
+  const q = query.trim().toLowerCase();
+  const filteredPosts = q
+    ? posts.filter((p) => (p.title || "").toLowerCase().includes(q))
+    : posts;
+
   if (editingPost !== null) {
     const initial = editingPost === "new" ? undefined : editingPost;
     return (
@@ -466,13 +483,23 @@ export function BlogPanel({ pageId }: BlogPanelProps) {
         </Button>
       </div>
 
+      {posts.length > 0 && (
+        <div className="mt-3 flex">
+          <ChromeSearchField value={query} onChange={setQuery} placeholder="Search posts by title" />
+        </div>
+      )}
+
       {posts.length === 0 ? (
         <div className="mt-3 rounded-chrome-lg border border-chrome-line bg-chrome-surface p-6 text-center">
           <p className="text-sm text-chrome-ink-3">No posts yet. Create your first post!</p>
         </div>
+      ) : filteredPosts.length === 0 ? (
+        <div className="mt-3 rounded-chrome-lg border border-chrome-line bg-chrome-surface p-6 text-center">
+          <p className="text-sm text-chrome-ink-3">No posts match “{query}”.</p>
+        </div>
       ) : (
         <div className="mt-3 flex flex-col gap-0.5">
-          {posts.map((post) => (
+          {filteredPosts.map((post) => (
             <ObjectRow
               key={post.id}
               icon={Newspaper}

@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ChromeSlider.tsx",
   "purpose": "The one editor slider (control-set §3.1): base-ui Slider in the 34px field-model box, 3px line-soft track + accent fill + 13px ringed knob, live value inside the box (aria-hidden, right-aligned). Never a bare input type=range.",
   "confidence": "heuristic",
-  "reviewed_hash": "423db282ad9d",
+  "reviewed_hash": "22ff6aab5c6d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ChromeSlider.tsx" language="tsx" loc="86" blast_radius="medium" current_hash="423db282ad9d" review_status="verified">
+<file_context path="src/components/editor/shared/ChromeSlider.tsx" language="tsx" loc="88" blast_radius="medium" current_hash="22ff6aab5c6d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -41,7 +41,11 @@ The one editor slider (control-set §3.1): base-ui Slider in the 34px field-mode
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/ContentPanel.tsx::HeroMediaFields (calls, medium)
+- <- src/components/editor/shared/CardBackgroundEditor.tsx::CardBackgroundEditor (calls, medium)
+- <- src/components/editor/shared/SectionBackgroundEditor.tsx::SectionBackgroundEditor (calls, medium)
 - <- src/components/editor/panels/ContentPanel.tsx (imports, medium)
+- <- src/components/editor/shared/CardBackgroundEditor.tsx (imports, medium)
+- <- src/components/editor/shared/SectionBackgroundEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

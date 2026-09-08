@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ChromeItemList.tsx",
   "purpose": "The one repeatable-list control (control-set 3.5 / board 18c): a bordered rounded block of ChromeItem rows (grip, 22px tile, name/selector, neutral-until-hover delete, indented URL on line 2) with an inline Add row + empty state; Alt+up/down reorder with a polite announcement; delete is immediate + undoable (no dialog). Generic over the item type.",
   "confidence": "heuristic",
-  "reviewed_hash": "43a9e81b7358",
+  "reviewed_hash": "16ea56500864",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ChromeItemList.tsx" language="tsx" loc="203" blast_radius="medium" current_hash="43a9e81b7358" review_status="verified">
+<file_context path="src/components/editor/shared/ChromeItemList.tsx" language="tsx" loc="220" blast_radius="high" current_hash="16ea56500864" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,24 +26,44 @@ The one repeatable-list control (control-set 3.5 / board 18c): a bordered rounde
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ChromeItem (line 69, exported) — A single item row (line 1: grip · tile · name · delete; line 2: control). [docstring]
-- [fn] ChromeItemList (line 120, exported) — Generic repeatable-list control. [docstring]
+- [fn] ChromeItem (line 79, exported) — A single item row (line 1: grip · tile · name · delete; line 2: control). [docstring]
+- [fn] ChromeItemList (line 134, exported) — Generic repeatable-list control. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/components/ui/button.tsx::Button (calls, medium)
+- -> src/components/ui/button.tsx (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/panels/CTAPanel.tsx::CTAPanel (calls, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
+- <- src/components/editor/panels/LanguageEditor.tsx::LanguageEditor (calls, medium)
 - <- src/components/editor/panels/SocialLinksEditor.tsx::SocialLinksEditor (calls, medium)
+- <- src/components/editor/section-editors/DetailsEditor.tsx::DetailsEditor (calls, medium)
+- <- src/components/editor/section-editors/DetailsEditor.tsx::StringList (calls, medium)
+- <- src/components/editor/section-editors/DownloadsEditor.tsx::DownloadsEditor (calls, medium)
+- <- src/components/editor/section-editors/FormEditor.tsx::SortableField (calls, medium)
+- <- src/components/editor/section-editors/HighlightsEditor.tsx::HighlightsEditor (calls, medium)
+- <- src/components/editor/section-editors/InfoEditor.tsx::InfoEditor (calls, medium)
+- <- src/components/editor/section-editors/LinksEditor.tsx::LinksEditor (calls, medium)
+- <- src/components/editor/section-editors/PricingEditor.tsx::PricingEditor (calls, medium)
+- <- src/components/editor/panels/CTAPanel.tsx (imports, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx (imports, medium)
+- <- src/components/editor/panels/LanguageEditor.tsx (imports, medium)
 - <- src/components/editor/panels/SocialLinksEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/DetailsEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/DownloadsEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/FormEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/HighlightsEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/InfoEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/LinksEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/PricingEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

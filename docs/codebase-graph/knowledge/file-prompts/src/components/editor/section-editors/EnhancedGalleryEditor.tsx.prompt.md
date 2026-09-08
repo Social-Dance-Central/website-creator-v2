@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/EnhancedGalleryEditor.tsx",
   "purpose": "Render the editor panel for enhanced-gallery sections, managing image list and all display settings (layout, columns, gap, hover effect, roundness, captions, border, glow) via upload or URL.",
   "confidence": "verified",
-  "reviewed_hash": "22dbd0260a31",
+  "reviewed_hash": "0e2668325398",
   "symbols": {
     "EnhancedGalleryEditor": {
       "purpose": "Default-exported editor component for the enhanced-gallery section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/EnhancedGalleryEditor.tsx" language="tsx" loc="352" blast_radius="medium" current_hash="22dbd0260a31" review_status="verified">
+<file_context path="src/components/editor/section-editors/EnhancedGalleryEditor.tsx" language="tsx" loc="336" blast_radius="medium" current_hash="0e2668325398" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,36 +35,39 @@ Render the editor panel for enhanced-gallery sections, managing image list and a
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] normalizeImages (line 30) — Coerces legacy string-URL array items into GalleryImage objects. [verified]
-- [fn] EnhancedGalleryEditor (line 37, exported) — Default-exported editor component for the enhanced-gallery section type. [verified]
+- [fn] normalizeImages (line 35) — Coerces legacy string-URL array items into GalleryImage objects. [verified]
+- [fn] EnhancedGalleryEditor (line 42, exported) — Default-exported editor component for the enhanced-gallery section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - -> src/components/editor/shared/ColorField.tsx::ColorField (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
+- -> src/components/ui/accordion.tsx::Accordion (calls, medium)
+- -> src/components/ui/accordion.tsx::AccordionContent (calls, medium)
+- -> src/components/ui/accordion.tsx::AccordionItem (calls, medium)
+- -> src/components/ui/accordion.tsx::AccordionTrigger (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/components/ui/label.tsx::Label (calls, medium)
 - -> src/components/ui/progress.tsx::Progress (calls, medium)
 - -> src/components/ui/select.tsx::Select (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
-- -> src/components/ui/switch.tsx::Switch (calls, medium)
 - -> src/lib/logger.ts (calls, medium)
 - -> src/lib/media-upload.ts::enqueueImageVariants (calls, medium)
 - -> src/lib/media-upload.ts::uploadImage (calls, medium)
+- -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/ColorField.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
+- -> src/components/ui/accordion.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
-- -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/progress.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
-- -> src/components/ui/switch.tsx (imports, medium)
 - -> src/lib/logger.ts (imports, medium)
 - -> src/lib/media-upload.ts (imports, medium)
 <!-- AUTO:END depends_on -->

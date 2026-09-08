@@ -1,8 +1,7 @@
-import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 
 interface BlogSectionEditorProps {
   sectionId: string;
@@ -22,7 +21,7 @@ export default function BlogSectionEditor({ content, onContentChange }: BlogSect
         Blog posts are managed in the <strong className="text-chrome-ink">Blog tab</strong>. Use this section to configure how posts are displayed on the page.
       </div>
 
-      <FieldRow label="Section Title">
+      <FieldRow label="Section title">
         <Input
           value={title}
           onChange={(e) => { onContentChange({ title: e.target.value }); }}
@@ -30,7 +29,7 @@ export default function BlogSectionEditor({ content, onContentChange }: BlogSect
         />
       </FieldRow>
 
-      <FieldRow label="Display Mode">
+      <FieldRow label="Display mode">
         <Select
           value={blogLayout}
           onValueChange={(v) => {
@@ -48,7 +47,7 @@ export default function BlogSectionEditor({ content, onContentChange }: BlogSect
         </Select>
       </FieldRow>
 
-      <FieldRow label="Number of Posts to Show">
+      <FieldRow label="Number of posts to show">
         <Input
           type="number"
           min={1}
@@ -63,14 +62,11 @@ export default function BlogSectionEditor({ content, onContentChange }: BlogSect
         />
       </FieldRow>
 
-      <div className="flex items-center justify-between">
-        <Label htmlFor="blog-show-view-all">Show "View All" Link</Label>
-        <Switch
-          id="blog-show-view-all"
-          checked={showViewAll}
-          onCheckedChange={(checked) => { onContentChange({ showViewAll: checked }); }}
-        />
-      </div>
+      <ChromeSwitchRow
+        label='Show "View All" link'
+        checked={showViewAll}
+        onChange={(checked) => { onContentChange({ showViewAll: checked }); }}
+      />
     </div>
   );
 }

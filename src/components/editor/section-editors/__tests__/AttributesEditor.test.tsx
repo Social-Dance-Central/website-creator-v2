@@ -20,7 +20,7 @@ describe("AttributesEditor", () => {
     it("shows Alignment and Feature Attributes labels", () => {
       setup();
       expect(screen.getByText("Alignment")).toBeInTheDocument();
-      expect(screen.getByText("Feature Attributes")).toBeInTheDocument();
+      expect(screen.getByText("Feature attributes")).toBeInTheDocument();
     });
 
     it("renders existing attribute badges", () => {
@@ -133,12 +133,8 @@ describe("AttributesEditor", () => {
     it("calls onContentChange with alignment when a toggle item is clicked", async () => {
       const user = userEvent.setup();
       const { onContentChange } = setup({ alignment: "left", attributes: [] });
-      // ToggleGroupItems render as buttons with aria-pressed (not radio)
-      // The alignment group has 3 items: left, center, right
-      // They are inside the toggle-group div — get by data-slot
-      const toggleItems = document.querySelectorAll('[data-slot="toggle-group-item"]');
-      // center is index 1
-      await user.click(toggleItems[1] as HTMLElement);
+      // Alignment is a ChromeSegmented (role="radio" options labelled Left/Center/Right).
+      await user.click(screen.getByRole("radio", { name: "Center" }));
       expect(onContentChange).toHaveBeenCalledWith(
         expect.objectContaining({ alignment: "center" }),
       );

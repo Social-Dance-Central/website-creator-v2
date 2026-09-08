@@ -146,8 +146,8 @@ describe("HighlightsEditor", () => {
     it("calls onContentChange when Grid toggle is clicked", async () => {
       const user = userEvent.setup();
       const { onContentChange } = setup({ highlightsDisplayMode: "lines" });
-      // ToggleGroup renders items as buttons inside a role="group" container
-      await user.click(screen.getByRole("button", { name: /Grid/i }));
+      // Display Style is a ChromeSegmented (role="radio" options).
+      await user.click(screen.getByRole("radio", { name: "Grid" }));
       await waitFor(() => {
         expect(onContentChange).toHaveBeenCalledWith(
           expect.objectContaining({ highlightsDisplayMode: "grid" }),

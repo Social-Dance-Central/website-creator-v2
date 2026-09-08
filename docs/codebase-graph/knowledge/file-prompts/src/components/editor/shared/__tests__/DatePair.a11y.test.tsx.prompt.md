@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/__tests__/DatePair.a11y.test.tsx",
   "purpose": "vitest-axe a11y coverage for DatePair and DateBox — both date boxes expose accessible names.",
   "confidence": "heuristic",
-  "reviewed_hash": "32974abf2e97",
+  "reviewed_hash": "267e5e72edda",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/__tests__/DatePair.a11y.test.tsx" language="tsx" loc="69" blast_radius="low" current_hash="32974abf2e97" review_status="verified" template="light">
+<file_context path="src/components/editor/shared/__tests__/DatePair.a11y.test.tsx" language="tsx" loc="93" blast_radius="low" current_hash="267e5e72edda" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

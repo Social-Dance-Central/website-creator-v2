@@ -3,11 +3,23 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { ChromeSwitchRow } from "../ChromeSwitchRow";
 
 describe("ChromeSwitchRow", () => {
-  it("renders the On/Off state word (colour is never the only cue)", () => {
-    const { rerender } = render(<ChromeSwitchRow label="Bottom Shadow" checked={false} onChange={() => {}} />);
-    expect(screen.getByText("Off")).toBeInTheDocument();
-    rerender(<ChromeSwitchRow label="Bottom Shadow" checked onChange={() => {}} />);
-    expect(screen.getByText("On")).toBeInTheDocument();
+  it("names the setting (the label carries the meaning; no On/Off word)", () => {
+    render(<ChromeSwitchRow label="Bottom Shadow" checked={false} onChange={() => {}} />);
+    // The setting name is always present (colour is never the only cue); the
+    // restated "On/Off" word was dropped with the box (board 31a).
+    expect(screen.getByText("Bottom Shadow")).toBeInTheDocument();
+    expect(screen.queryByText("On")).not.toBeInTheDocument();
+    expect(screen.queryByText("Off")).not.toBeInTheDocument();
+  });
+
+  it("renders a helper line wired to the switch via aria-describedby", () => {
+    render(
+      <ChromeSwitchRow label="Allow indexing" checked help="Let search engines show this page." onChange={() => {}} />,
+    );
+    const sw = screen.getByRole("switch", { name: "Allow indexing" });
+    const descId = sw.getAttribute("aria-describedby");
+    expect(descId).toBeTruthy();
+    expect(screen.getByText("Let search engines show this page.")).toHaveAttribute("id", descId);
   });
 
   it("is role=switch with aria-checked that flips", () => {

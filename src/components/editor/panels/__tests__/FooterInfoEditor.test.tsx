@@ -42,7 +42,7 @@ describe("FooterInfoEditor", () => {
 
     it("renders Business Name label", () => {
       renderEditor();
-      expect(screen.getByLabelText("Business Name")).toBeInTheDocument();
+      expect(screen.getByLabelText("Business name")).toBeInTheDocument();
     });
 
     it("renders Description label", () => {
@@ -133,7 +133,7 @@ describe("FooterInfoEditor", () => {
     it("calls updatePage with business_name (via translation) when name input changes", async () => {
       const user = userEvent.setup();
       const { updatePage } = renderEditor();
-      await user.type(screen.getByLabelText("Business Name"), "Tango Club");
+      await user.type(screen.getByLabelText("Business name"), "Tango Club");
       // In default language mode, updatePage is called with the field directly
       expect(updatePage).toHaveBeenCalled();
     });

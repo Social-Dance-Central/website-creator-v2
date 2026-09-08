@@ -16,7 +16,7 @@ import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
-import { DatePair } from "@/components/editor/shared/DatePair";
+import { DatePair, toDateInputValue } from "@/components/editor/shared/DatePair";
 import {
   Select,
   SelectContent,
@@ -151,8 +151,14 @@ export function HeroMainFields({ page, storeApi }: HeroFieldsProps) {
         </div>
       </FieldRow>
 
-      <div className="space-y-2">
-        <Label>Tagline</Label>
+      {/* RichText has no single labelable input, so this can't route through
+          FieldRow — but the label matches FieldRow's canonical treatment
+          (11.5px/semibold/ink-2 + label gap) so it stays consistent with every
+          other field title. */}
+      <div className="flex flex-col gap-[var(--chrome-label-gap)]">
+        <Label className="text-[length:var(--chrome-label-size)] font-semibold text-chrome-ink-2">
+          Tagline
+        </Label>
         <RichTextEditor
           content={tv("tagline")}
           onChange={(html) => { setT("tagline", html); }}
@@ -188,11 +194,11 @@ export function HeroMainFields({ page, storeApi }: HeroFieldsProps) {
       <FieldRow label="Event dates">
         <DatePair
           start={{
-            value: page.start_date?.split("T")[0] ?? "",
+            value: toDateInputValue(page.start_date),
             onChange: (v) => { up({ start_date: v ? new Date(v).toISOString() : undefined }); },
           }}
           end={{
-            value: page.end_date?.split("T")[0] ?? "",
+            value: toDateInputValue(page.end_date),
             onChange: (v) => { up({ end_date: v ? new Date(v).toISOString() : undefined }); },
           }}
         />
@@ -215,7 +221,7 @@ export function HeroMainFields({ page, storeApi }: HeroFieldsProps) {
       <DisplayChips page={page} up={up} />
 
       {(page.show_hero_scroll_indicator ?? true) && (
-        <FieldRow label="Scroll Arrow Icon" htmlFor="hero_scroll_icon">
+        <FieldRow label="Scroll arrow icon" htmlFor="hero_scroll_icon">
           <Select
             items={HERO_SCROLL_ICONS}
             value={page.hero_scroll_icon ?? "chevron"}
@@ -243,7 +249,7 @@ export function HeroLayoutFields({ page, storeApi }: HeroFieldsProps) {
 
   return (
     <div className="grid grid-cols-2 gap-3">
-      <FieldRow label="Layout Style" htmlFor="hero_layout">
+      <FieldRow label="Layout style" htmlFor="hero_layout">
         <Select
           items={HERO_LAYOUT_OPTIONS}
           value={heroLayout}
@@ -260,7 +266,7 @@ export function HeroLayoutFields({ page, storeApi }: HeroFieldsProps) {
         </Select>
       </FieldRow>
 
-      <FieldRow label="Hero Height" htmlFor="hero_height">
+      <FieldRow label="Hero height" htmlFor="hero_height">
         <Select
           items={HERO_HEIGHT_OPTIONS}
           value={page.hero_height ?? "full"}

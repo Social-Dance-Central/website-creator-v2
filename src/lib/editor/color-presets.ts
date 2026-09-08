@@ -1,15 +1,12 @@
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Check, Palette } from "lucide-react";
-import type { Page } from "@/types";
-import type { EditorStoreApi } from "@/store";
+/**
+ * @file color-presets.ts
+ * @description The page-wide colour presets ("Colour presets" in Branding) — the
+ * canonical palette set + the full list of colour keys a preset writes. Moved out
+ * of the (now-deleted) ThemesEditor component so it lives as plain data; the live
+ * preset UI is inline in DesignPanel.tsx.
+ */
 
-interface ThemesEditorProps {
-  page: Page;
-  storeApi: EditorStoreApi;
-}
-
-interface ThemeColors {
+export interface PresetColors {
   color_primary: string;
   color_secondary: string;
   color_accent: string;
@@ -31,11 +28,11 @@ interface ThemeColors {
   color_glow: string;
 }
 
-export interface ThemePreset {
+export interface ColorPreset {
   id: string;
   name: string;
   description: string;
-  colors: ThemeColors;
+  colors: PresetColors;
   preview: {
     bg: string;
     card: string;
@@ -44,7 +41,7 @@ export interface ThemePreset {
   };
 }
 
-export const THEME_PRESETS: ThemePreset[] = [
+export const COLOR_PRESETS: ColorPreset[] = [
   {
     id: "light",
     name: "Light Mode",
@@ -263,84 +260,9 @@ export const THEME_PRESETS: ThemePreset[] = [
   },
 ];
 
-export function ThemesEditor({ page, storeApi }: ThemesEditorProps) {
-  const applyTheme = (theme: ThemePreset) => {
-    storeApi.getState().updatePage(theme.colors);
-  };
-
-  const isThemeActive = (theme: ThemePreset) => {
-    return page.color_primary === theme.colors.color_primary &&
-           page.color_background === theme.colors.color_background;
-  };
-
-  return (
-    <div className="space-y-6">
-      <div>
-        <h3 className="text-lg font-semibold mb-2 flex items-center gap-2">
-          <Palette className="h-5 w-5" />
-          Color Presets
-        </h3>
-        <p className="text-sm text-muted-foreground mb-4">
-          Choose a preset to instantly apply a cohesive color scheme. Customize individual colors below.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3">
-        {THEME_PRESETS.map((theme) => {
-          const isActive = isThemeActive(theme);
-          return (
-            <Card
-              key={theme.id}
-              className={`p-3 cursor-pointer transition-all hover:scale-[1.02] ${
-                isActive ? "ring-2 ring-chrome-accent" : ""
-              }`}
-              onClick={() => { applyTheme(theme); }}
-            >
-              <div
-                className="h-16 rounded-md mb-2 relative overflow-hidden"
-                style={{ backgroundColor: theme.preview.bg }}
-              >
-                <div
-                  className="absolute bottom-1 left-1 right-1 h-8 rounded"
-                  style={{ backgroundColor: theme.preview.card }}
-                />
-                <div
-                  className="absolute top-2 left-2 w-8 h-3 rounded-full"
-                  style={{ backgroundColor: theme.preview.primary }}
-                />
-                <div
-                  className="absolute top-2 right-2 w-6 h-3 rounded-full"
-                  style={{ backgroundColor: theme.preview.accent }}
-                />
-                {isActive && (
-                  <div className="absolute top-1 right-1 bg-chrome-accent rounded-full p-0.5">
-                    <Check className="h-3 w-3 text-white" />
-                  </div>
-                )}
-              </div>
-
-              <h4 className="font-medium text-sm">{theme.name}</h4>
-              <p className="text-xs text-chrome-ink-3 line-clamp-1">
-                {theme.description}
-              </p>
-            </Card>
-          );
-        })}
-      </div>
-
-      <div className="pt-4 border-t border-chrome-line">
-        <Button
-          variant="outline"
-          size="sm"
-          className="w-full"
-          onClick={() => {
-            const lightTheme = THEME_PRESETS.find(t => t.id === "light");
-            if (lightTheme) applyTheme(lightTheme);
-          }}
-        >
-          Reset to Default Colors
-        </Button>
-      </div>
-    </div>
-  );
-}
+export const PRESET_COLOR_KEYS: (keyof PresetColors)[] = [
+  "color_primary", "color_secondary", "color_accent", "color_background", "color_text",
+  "color_border", "color_card", "color_text_secondary", "color_footer", "color_surface",
+  "color_heading", "color_card_text", "color_nav", "color_nav_text", "color_gradient_end",
+  "color_hero_overlay", "color_button_text", "color_link", "color_glow",
+];

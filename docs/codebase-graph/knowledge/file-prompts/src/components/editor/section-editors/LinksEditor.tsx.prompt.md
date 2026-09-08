@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/LinksEditor.tsx",
   "purpose": "Render the editor panel for links sections, managing a list of link items each with label, type, and target fields.",
   "confidence": "verified",
-  "reviewed_hash": "34915674725e",
+  "reviewed_hash": "efe23c3588e8",
   "symbols": {
     "LinksEditor": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/LinksEditor.tsx" language="tsx" loc="73" blast_radius="medium" current_hash="34915674725e" review_status="verified">
+<file_context path="src/components/editor/section-editors/LinksEditor.tsx" language="tsx" loc="70" blast_radius="medium" current_hash="efe23c3588e8" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -38,13 +38,13 @@ Render the editor panel for links sections, managing a list of link items each w
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/ButtonConfigEditor.tsx::ButtonConfigEditor (calls, medium)
-- -> src/components/ui/button.tsx::Button (calls, medium)
-- -> src/components/ui/label.tsx::Label (calls, medium)
+- -> src/components/editor/shared/ChromeItemList.tsx::ChromeItemList (calls, medium)
+- -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
 - -> src/schemas/button.ts::buttonConfigFromLinkItem (calls, medium)
 - -> src/schemas/button.ts::linkItemFromButtonConfig (calls, medium)
 - -> src/components/editor/shared/ButtonConfigEditor.tsx (imports, medium)
-- -> src/components/ui/button.tsx (imports, medium)
-- -> src/components/ui/label.tsx (imports, medium)
+- -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
+- -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/schemas/button.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

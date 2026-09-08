@@ -48,13 +48,13 @@ describe("HeroSectionEditor", () => {
   describe("rendering", () => {
     it("renders Layout Style and Height selects", () => {
       setup();
-      expect(screen.getByText("Layout Style")).toBeInTheDocument();
+      expect(screen.getByText("Layout style")).toBeInTheDocument();
       expect(screen.getByText("Height")).toBeInTheDocument();
     });
 
-    it("renders Display Toggles accordion section", () => {
+    it("renders Display accordion section", () => {
       setup();
-      expect(screen.getByText("Display Toggles")).toBeInTheDocument();
+      expect(screen.getByText("Display")).toBeInTheDocument();
     });
 
     it("renders Text Content accordion section", () => {
@@ -78,34 +78,29 @@ describe("HeroSectionEditor", () => {
     });
   });
 
-  describe("ToggleRow subcomponent", () => {
-    it("renders Show Logo switch after opening Display Toggles panel", async () => {
+  describe("Display chips", () => {
+    it("renders the Logo display chip after opening Display panel", async () => {
       const user = userEvent.setup();
       setup();
-      await openAccordion(user, "Display Toggles");
-      // base-ui Switch renders both a role="switch" span and an aria-hidden input
-      // both labelled by the same id — use getAllByLabelText
-      const logoElements = screen.getAllByLabelText("Show Logo");
-      expect(logoElements.length).toBeGreaterThan(0);
+      await openAccordion(user, "Display");
+      expect(screen.getByRole("button", { name: "Logo" })).toBeInTheDocument();
     });
 
-    it("calls onContentChange with show_hero_logo true when Show Logo switch is toggled", async () => {
+    it("calls onContentChange with show_hero_logo true when the Logo chip is toggled on", async () => {
       const user = userEvent.setup();
       const { onContentChange } = setup({ show_hero_logo: false });
-      await openAccordion(user, "Display Toggles");
-      const showLogoSwitch = screen.getByRole("switch", { name: /show logo/i });
-      await user.click(showLogoSwitch);
+      await openAccordion(user, "Display");
+      await user.click(screen.getByRole("button", { name: "Logo" }));
       expect(onContentChange).toHaveBeenCalledWith(
         expect.objectContaining({ show_hero_logo: true }),
       );
     });
 
-    it("calls onContentChange with show_hero_title false when Show Title is toggled off", async () => {
+    it("calls onContentChange with show_hero_title false when the Title chip is toggled off", async () => {
       const user = userEvent.setup();
       const { onContentChange } = setup({ show_hero_title: true });
-      await openAccordion(user, "Display Toggles");
-      const showTitleSwitch = screen.getByRole("switch", { name: /show title/i });
-      await user.click(showTitleSwitch);
+      await openAccordion(user, "Display");
+      await user.click(screen.getByRole("button", { name: "Title" }));
       expect(onContentChange).toHaveBeenCalledWith(
         expect.objectContaining({ show_hero_title: false }),
       );

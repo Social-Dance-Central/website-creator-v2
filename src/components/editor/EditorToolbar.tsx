@@ -126,7 +126,7 @@ export function EditorToolbar({
     pages.find((p) => p.id === currentPageId)?.userRole ?? (isAdmin ? "admin" : "owner");
 
   return (
-    <header className="relative border-t border-t-chrome-raise-highlight border-b bg-card px-3 sm:px-6 h-14 flex items-center justify-between gap-2 shrink-0">
+    <header className="relative border-t border-t-chrome-raise-highlight border-b border-chrome-line bg-chrome-surface px-3 sm:px-6 h-14 flex items-center justify-between gap-2 shrink-0">
       {/* Brand mark — 2px gradient hairline at the toolbar's top edge (§3.4B, 1/4).
           A position marker only; in dark it doubles as the raised-edge cue (§3.4E). */}
       <span aria-hidden className="chrome-mark absolute inset-x-0 top-0 h-0.5" />
@@ -144,11 +144,11 @@ export function EditorToolbar({
           />
           {/* Brand name — never translate it (belt-and-suspenders with the
               notranslate shell); it is the product name, not UI copy. */}
-          <span translate="no" className="font-heading font-bold tracking-tight text-foreground hidden md:inline">
+          <span translate="no" className="font-heading font-bold tracking-tight text-chrome-ink hidden md:inline">
             Social Dance Central
           </span>
         </div>
-        <div className="h-6 w-px bg-border shrink-0" />
+        <div className="h-6 w-px bg-chrome-line shrink-0" />
         {/* Single-line: the save-state readout lives only in the status bar now
             (plus the Save button's own spinner) — no longer duplicated here. */}
         <div className="flex items-center gap-2 min-w-0">
@@ -204,12 +204,12 @@ export function EditorToolbar({
           <Redo2 className="h-4 w-4" />
         </TipButton>
 
-        <div className="hidden sm:block h-6 w-px bg-border shrink-0" />
+        <div className="hidden sm:block h-6 w-px bg-chrome-line shrink-0" />
 
         {/* Backup status */}
         <BackupIndicator lastBackupTime={lastBackupTime} className="hidden md:flex" />
 
-        <div className="hidden md:block h-6 w-px bg-border shrink-0" />
+        <div className="hidden md:block h-6 w-px bg-chrome-line shrink-0" />
 
         {/* Save — secondary: Clarity ½ on a warm line, never grey (rule 01). */}
         <Button
@@ -257,18 +257,22 @@ export function EditorToolbar({
           <span className="ml-1 sm:ml-2 hidden md:inline">Publish Changes</span>
         </Button>
 
-        <div className="hidden sm:block h-6 w-px bg-border shrink-0" />
+        <div className="hidden sm:block h-6 w-px bg-chrome-line shrink-0" />
 
-        {/* Chrome light/dark toggle (§3.4D) */}
-        <TipButton
-          label={isDarkChrome ? "Switch to light mode" : "Switch to dark mode"}
-          variant="ghost"
-          size="sm"
-          onClick={toggleChromeTheme}
-          className="h-8 sm:h-9 px-2"
-        >
-          {isDarkChrome ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-        </TipButton>
+        {/* Chrome light/dark toggle (§3.4D). Admin-only for now — dark mode is
+            gated behind admin while it is still being finished; EditorLayout also
+            forces light for non-admins so a persisted value can't leak through. */}
+        {isAdmin && (
+          <TipButton
+            label={isDarkChrome ? "Switch to light mode" : "Switch to dark mode"}
+            variant="ghost"
+            size="sm"
+            onClick={toggleChromeTheme}
+            className="h-8 sm:h-9 px-2"
+          >
+            {isDarkChrome ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </TipButton>
+        )}
 
         {/* Logout */}
         <AlertDialog>
@@ -278,7 +282,7 @@ export function EditorToolbar({
                 variant="ghost"
                 size="sm"
                 aria-label="Log out"
-                className="h-8 sm:h-9 px-2 text-muted-foreground hover:text-destructive"
+                className="h-8 sm:h-9 px-2 text-chrome-ink-3 hover:text-chrome-danger"
               />
             }
           >

@@ -234,4 +234,22 @@ describe("EditorToolbar", () => {
       expect(screen.getByText(/admin/i)).toBeInTheDocument();
     });
   });
+
+  describe("dark-mode toggle (admin-only)", () => {
+    it("hides the light/dark toggle for non-admins", () => {
+      useAuthStore.setState({ isAdmin: false });
+      renderToolbar();
+      expect(
+        screen.queryByRole("button", { name: /switch to (dark|light) mode/i }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("shows the light/dark toggle for admins", () => {
+      useAuthStore.setState({ isAdmin: true });
+      renderToolbar();
+      expect(
+        screen.getByRole("button", { name: /switch to (dark|light) mode/i }),
+      ).toBeInTheDocument();
+    });
+  });
 });

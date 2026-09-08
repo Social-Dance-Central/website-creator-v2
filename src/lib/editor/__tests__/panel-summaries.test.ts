@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { Page, Section } from "@/types";
-import { THEME_PRESETS } from "@/components/editor/panels/ThemesEditor";
+import { COLOR_PRESETS } from "@/lib/editor/color-presets";
 import {
   COLOUR_FIELD_COUNT,
   colourSummary,
@@ -61,18 +61,18 @@ describe("panel-summaries", () => {
 
   describe("presetSummary", () => {
     it("identifies a preset from its primary + background", () => {
-      const preset = THEME_PRESETS[0]!;
+      const preset = COLOR_PRESETS[0]!;
       const page = makePage({
         color_primary: preset.colors.color_primary,
         color_background: preset.colors.color_background,
       });
-      const count = THEME_PRESETS.length.toString();
+      const count = COLOR_PRESETS.length.toString();
       expect(presetSummary(page)).toBe(`${preset.name} · ${count} presets`);
     });
 
     it("reports Custom when colours match no preset", () => {
       const page = makePage({ color_primary: "#abcabc", color_background: "#010203" });
-      const count = THEME_PRESETS.length.toString();
+      const count = COLOR_PRESETS.length.toString();
       expect(presetSummary(page)).toBe(`Custom · ${count} presets`);
     });
   });

@@ -6,7 +6,7 @@
   "path": "src/components/editor/__tests__/EditorSidebar.test.tsx",
   "purpose": "Verify EditorSidebar tab switching renders each mocked panel stub, null-page placeholders, language indicator, and admin gate on Advanced.",
   "confidence": "verified",
-  "reviewed_hash": "44727c1c1801",
+  "reviewed_hash": "3986ad386292",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/__tests__/EditorSidebar.test.tsx" language="tsx" loc="240" blast_radius="low" current_hash="44727c1c1801" review_status="verified" template="light">
+<file_context path="src/components/editor/__tests__/EditorSidebar.test.tsx" language="tsx" loc="244" blast_radius="low" current_hash="3986ad386292" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

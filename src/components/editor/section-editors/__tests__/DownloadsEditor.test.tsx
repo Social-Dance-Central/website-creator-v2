@@ -33,13 +33,13 @@ describe("DownloadsEditor", () => {
   describe("rendering", () => {
     it("shows the Downloadable Files label", () => {
       setup();
-      expect(screen.getByText("Downloadable Files")).toBeInTheDocument();
+      expect(screen.getByText("Downloadable files")).toBeInTheDocument();
     });
 
-    it("shows Upload File and Add by URL tabs", () => {
+    it("shows Upload and URL source options", () => {
       setup();
-      expect(screen.getByRole("tab", { name: /Upload File/i })).toBeInTheDocument();
-      expect(screen.getByRole("tab", { name: /Add by URL/i })).toBeInTheDocument();
+      expect(screen.getByRole("radio", { name: "Upload" })).toBeInTheDocument();
+      expect(screen.getByRole("radio", { name: "URL" })).toBeInTheDocument();
     });
 
     it("renders existing files with their file names", () => {
@@ -70,7 +70,7 @@ describe("DownloadsEditor", () => {
     it("adds a file via URL when Enter is pressed", async () => {
       const user = userEvent.setup();
       const { onContentChange } = setup({ files: [] });
-      await user.click(screen.getByRole("tab", { name: /Add by URL/i }));
+      await user.click(screen.getByRole("radio", { name: "URL" }));
       const urlInput = screen.getByPlaceholderText("https://example.com/file.pdf");
       await user.type(urlInput, "https://docs.example.com/manual.pdf{Enter}");
       expect(onContentChange).toHaveBeenCalledWith(
@@ -85,7 +85,7 @@ describe("DownloadsEditor", () => {
     it("does not add a file when URL is empty", async () => {
       const user = userEvent.setup();
       const { onContentChange } = setup({ files: [] });
-      await user.click(screen.getByRole("tab", { name: /Add by URL/i }));
+      await user.click(screen.getByRole("radio", { name: "URL" }));
       await user.keyboard("{Enter}");
       expect(onContentChange).not.toHaveBeenCalled();
     });
@@ -93,7 +93,7 @@ describe("DownloadsEditor", () => {
     it("uses the optional name when provided", async () => {
       const user = userEvent.setup();
       const { onContentChange } = setup({ files: [] });
-      await user.click(screen.getByRole("tab", { name: /Add by URL/i }));
+      await user.click(screen.getByRole("radio", { name: "URL" }));
       const nameInput = screen.getByPlaceholderText("File name (optional)");
       const urlInput = screen.getByPlaceholderText("https://example.com/file.pdf");
       await user.type(nameInput, "My Report");
@@ -105,7 +105,7 @@ describe("DownloadsEditor", () => {
     it("falls back to filename from URL when no name is given", async () => {
       const user = userEvent.setup();
       const { onContentChange } = setup({ files: [] });
-      await user.click(screen.getByRole("tab", { name: /Add by URL/i }));
+      await user.click(screen.getByRole("radio", { name: "URL" }));
       const urlInput = screen.getByPlaceholderText("https://example.com/file.pdf");
       await user.type(urlInput, "https://example.com/brochure.pdf{Enter}");
       const lastCall = onContentChange.mock.calls.at(-1)?.[0] as { files: { name: string }[] };
@@ -117,9 +117,9 @@ describe("DownloadsEditor", () => {
     it("removes a file when its X button is clicked", async () => {
       const user = userEvent.setup();
       const { onContentChange } = setup({ files: [SAMPLE_FILE] });
-      // The X icon button in the file card has class h-8 w-8
+      // ChromeItemList's row delete is a red Trash2 bin (text-chrome-danger).
       const removeButton = screen.getAllByRole("button").find(
-        (b) => b.className.includes("h-8 w-8"),
+        (b) => b.className.includes("text-chrome-danger"),
       );
       await user.click(removeButton!);
       expect(onContentChange).toHaveBeenCalledWith(

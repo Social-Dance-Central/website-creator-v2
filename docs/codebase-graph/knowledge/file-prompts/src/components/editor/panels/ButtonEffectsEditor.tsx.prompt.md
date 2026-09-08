@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/ButtonEffectsEditor.tsx",
   "purpose": "",
   "confidence": "heuristic",
-  "reviewed_hash": "256f97c5b132",
+  "reviewed_hash": "06e6b17d96a7",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/ButtonEffectsEditor.tsx" language="tsx" loc="234" blast_radius="medium" current_hash="256f97c5b132" review_status="verified">
+<file_context path="src/components/editor/panels/ButtonEffectsEditor.tsx" language="tsx" loc="229" blast_radius="medium" current_hash="06e6b17d96a7" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -36,21 +36,21 @@
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
-- -> src/components/ui/label.tsx::Label (calls, medium)
+- -> src/components/editor/shared/PanelGroup.tsx::PanelEyebrow (calls, medium)
 - -> src/components/ui/select.tsx::Select (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
-- -> src/components/ui/switch.tsx::Switch (calls, medium)
 - -> src/hooks/public/use-public-styles.ts::getGradientCss (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/store/editor-store.ts (calls, medium)
+- -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
-- -> src/components/ui/label.tsx (imports, medium)
+- -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
-- -> src/components/ui/switch.tsx (imports, medium)
 - -> src/hooks/public/use-public-styles.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
 - -> src/store/index.ts (imports, medium)

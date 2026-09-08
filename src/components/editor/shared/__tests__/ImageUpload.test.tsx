@@ -25,14 +25,10 @@ describe("ImageUpload", () => {
   });
 
   describe("empty state (no value)", () => {
-    it("renders the Upload tab by default", () => {
+    it("renders the Upload | URL segmented control", () => {
       render(<ImageUpload onChange={vi.fn()} />);
-      expect(screen.getByRole("tab", { name: /Upload/i })).toBeInTheDocument();
-    });
-
-    it("renders the URL tab", () => {
-      render(<ImageUpload onChange={vi.fn()} />);
-      expect(screen.getByRole("tab", { name: /URL/i })).toBeInTheDocument();
+      expect(screen.getByRole("radio", { name: "Upload" })).toBeInTheDocument();
+      expect(screen.getByRole("radio", { name: "URL" })).toBeInTheDocument();
     });
 
     it("renders with a custom label", () => {
@@ -40,7 +36,7 @@ describe("ImageUpload", () => {
       expect(screen.getByText("Hero Image")).toBeInTheDocument();
     });
 
-    it("renders a file input in the upload tab", () => {
+    it("renders a hidden file input in upload mode", () => {
       render(<ImageUpload onChange={vi.fn()} />);
       const fileInput = document.querySelector('input[type="file"]');
       expect(fileInput).toBeInTheDocument();
@@ -50,79 +46,56 @@ describe("ImageUpload", () => {
       render(<ImageUpload onChange={vi.fn()} />);
       expect(screen.getByText(/JPEG, PNG, WebP/i)).toBeInTheDocument();
     });
+
+    it("shows the drop/browse prompt", () => {
+      render(<ImageUpload onChange={vi.fn()} />);
+      expect(screen.getByText("browse")).toBeInTheDocument();
+    });
   });
 
-  describe("URL tab", () => {
-    it("shows the URL input after switching to URL tab", async () => {
+  describe("URL mode", () => {
+    it("shows the URL input after switching to URL mode", async () => {
       const user = userEvent.setup();
       render(<ImageUpload onChange={vi.fn()} />);
-      await user.click(screen.getByRole("tab", { name: /URL/i }));
-      expect(
-        screen.getByPlaceholderText("https://example.com/image.jpg"),
-      ).toBeInTheDocument();
+      await user.click(screen.getByRole("radio", { name: "URL" }));
+      expect(screen.getByPlaceholderText("https://…")).toBeInTheDocument();
     });
 
-    it("calls onChange with the URL when link button is clicked", async () => {
+    it("calls onChange as the URL input value changes", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
       render(<ImageUpload onChange={onChange} />);
-      await user.click(screen.getByRole("tab", { name: /URL/i }));
-      await user.type(
-        screen.getByPlaceholderText("https://example.com/image.jpg"),
-        "https://example.com/photo.jpg",
-      );
-      await user.click(screen.getByRole("button", { name: "" })); // LinkIcon button
-      expect(onChange).toHaveBeenCalledWith("https://example.com/photo.jpg");
-    });
-
-    it("calls onChange when Enter is pressed in the URL input", async () => {
-      const user = userEvent.setup();
-      const onChange = vi.fn();
-      render(<ImageUpload onChange={onChange} />);
-      await user.click(screen.getByRole("tab", { name: /URL/i }));
-      const input = screen.getByPlaceholderText(
-        "https://example.com/image.jpg",
-      );
-      await user.type(input, "https://example.com/pic.jpg{Enter}");
-      expect(onChange).toHaveBeenCalledWith("https://example.com/pic.jpg");
-    });
-
-    it("does not call onChange when URL input is empty and Enter pressed", async () => {
-      const user = userEvent.setup();
-      const onChange = vi.fn();
-      render(<ImageUpload onChange={onChange} />);
-      await user.click(screen.getByRole("tab", { name: /URL/i }));
-      const input = screen.getByPlaceholderText(
-        "https://example.com/image.jpg",
-      );
-      await user.type(input, "{Enter}");
-      expect(onChange).not.toHaveBeenCalled();
+      await user.click(screen.getByRole("radio", { name: "URL" }));
+      const input = screen.getByPlaceholderText("https://…");
+      await user.type(input, "x");
+      expect(onChange).toHaveBeenCalledWith("x");
     });
   });
 
   describe("image preview (value set)", () => {
-    it("shows an img element when value is provided", () => {
+    it("shows the thumbnail image when value is provided", () => {
       render(
         <ImageUpload
           value="https://example.com/img.jpg"
           onChange={vi.fn()}
         />,
       );
-      const img = screen.getByRole("img", { name: /Preview/i });
+      const img = document.querySelector("img");
       expect(img).toHaveAttribute("src", "https://example.com/img.jpg");
     });
 
-    it("hides the tab panel when value is set", () => {
+    it("shows the filename and a Replace affordance", () => {
       render(
         <ImageUpload
           value="https://example.com/img.jpg"
           onChange={vi.fn()}
         />,
       );
-      expect(screen.queryByRole("tab", { name: /Upload/i })).not.toBeInTheDocument();
+      expect(screen.getByText("img.jpg")).toBeInTheDocument();
+      expect(screen.getByText("Replace")).toBeInTheDocument();
     });
 
-    it("calls onChange with empty string when remove button is clicked", async () => {
+    it("calls onChange with empty string when Remove is clicked", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
       render(
@@ -131,7 +104,7 @@ describe("ImageUpload", () => {
           onChange={onChange}
         />,
       );
-      await user.click(screen.getByRole("button", { name: "" }));
+      await user.click(screen.getByRole("button", { name: /Remove/i }));
       expect(onChange).toHaveBeenCalledWith("");
     });
   });

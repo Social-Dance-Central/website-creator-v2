@@ -96,7 +96,7 @@ export function PageSelector({
               <span className="font-heading font-semibold truncate text-sm sm:text-base leading-tight">
                 {currentTitle || "Untitled"}
               </span>
-              <ChevronsUpDown className="ml-1 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+              <ChevronsUpDown className="ml-1 h-3.5 w-3.5 shrink-0 text-chrome-ink-3" />
             </Button>
           }
         />

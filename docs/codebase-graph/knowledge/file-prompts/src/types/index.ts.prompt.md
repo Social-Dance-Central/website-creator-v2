@@ -53,7 +53,6 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
 - <- src/components/editor/panels/AnimationEditor.tsx (imports, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)
-- <- src/components/editor/panels/BlogPostEditor.tsx (imports, medium)
 - <- src/components/editor/panels/BrandMediaEditor.tsx (imports, medium)
 - <- src/components/editor/panels/ButtonEffectsEditor.tsx (imports, medium)
 - <- src/components/editor/panels/ColorsEditor.tsx (imports, medium)
@@ -73,8 +72,8 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SettingsPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SocialLinksEditor.tsx (imports, medium)
-- <- src/components/editor/panels/ThemesEditor.tsx (imports, medium)
 - <- src/components/editor/panels/TypographyEditor.tsx (imports, medium)
+- <- src/components/editor/shared/EditorLanguageChip.tsx (imports, medium)
 - <- src/components/editor/shared/NavigationModeSelector.tsx (imports, medium)
 - <- src/components/public/blog/BlogIndexContent.tsx (imports, medium)
 - <- src/components/public/blog/BlogPostCard.tsx (imports, medium)
@@ -85,7 +84,8 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - <- src/components/public/FooterSection.tsx (imports, medium)
 - <- src/components/public/hero/HeroBackground.tsx (imports, medium)
 - <- src/components/public/hero/HeroMediaCard.tsx (imports, medium)
-- …and 56 more — query the graph parts for the full list
+- <- src/components/public/hero/HeroSection.tsx (imports, medium)
+- …and 55 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -119,7 +119,6 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - src/components/editor/panels/__tests__/AdvancedPanel.test.tsx
 - src/components/editor/panels/__tests__/AnimationEditor.test.tsx
 - src/components/editor/panels/__tests__/BlogPanel.test.tsx
-- src/components/editor/panels/__tests__/BlogPostEditor.test.tsx
 - src/components/editor/panels/__tests__/BrandMediaEditor.test.tsx
 - src/components/editor/panels/__tests__/ButtonEffectsEditor.test.tsx
 - src/components/editor/panels/__tests__/CTAPanel.a11y.test.tsx
@@ -143,7 +142,6 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - src/components/editor/panels/__tests__/SEOPanel.test.tsx
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx
 - src/components/editor/panels/__tests__/SocialLinksEditor.test.tsx
-- src/components/editor/panels/__tests__/ThemesEditor.test.tsx
 - src/components/editor/panels/__tests__/TypographyEditor.test.tsx
 - src/components/editor/panels/seo/__tests__/SEOScorePanel.test.tsx
 - src/components/editor/shared/__tests__/NavigationModeSelector.test.tsx

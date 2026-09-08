@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/FooterInfoEditor.tsx",
   "purpose": "Edit footer business information fields (name, description, address, email, phone, website) with translation-aware writes for the active editor language.",
   "confidence": "verified",
-  "reviewed_hash": "630651dec289",
+  "reviewed_hash": "919a70bcf29d",
   "symbols": {
     "FooterInfoEditor": {
       "purpose": "Form editor for footer business fields; translatable fields (business_name, business_description) route through EditorLanguageContext; non-translatable fields (address, email, phone, website) always write to top-level Page",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/FooterInfoEditor.tsx" language="tsx" loc="98" blast_radius="medium" current_hash="630651dec289" review_status="verified">
+<file_context path="src/components/editor/panels/FooterInfoEditor.tsx" language="tsx" loc="98" blast_radius="medium" current_hash="919a70bcf29d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -38,14 +38,14 @@ Edit footer business information fields (name, description, address, email, phon
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
+- -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/components/ui/label.tsx::Label (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
+- -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/ui/card.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
-- -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
 - -> src/contexts/EditorLanguageContext.tsx (imports, medium)
 - -> src/types/index.ts (imports, medium)

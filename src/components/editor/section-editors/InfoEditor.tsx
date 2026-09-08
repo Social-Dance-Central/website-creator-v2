@@ -1,10 +1,10 @@
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { Plus, Trash2 } from "lucide-react";
+import { Info } from "lucide-react";
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
+import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
+import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
 
 interface InfoItem {
   title: string;
@@ -37,27 +37,26 @@ export default function InfoEditor({ content, onContentChange }: InfoEditorProps
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex justify-between items-center">
-        <Label>Information Items (Accordion)</Label>
-        <Button type="button" onClick={addItem} size="sm" variant="outline">
-          <Plus className="h-4 w-4 mr-2" />Add Item
-        </Button>
-      </div>
-
-      {items.length === 0 ? (
-        <p className="text-sm text-chrome-ink-3">No items yet. Click "Add Item" to create one.</p>
-      ) : (
-        <div className="space-y-4">
-          {items.map((item, index) => (
-            <div key={index} className="border border-chrome-line rounded-lg p-4 space-y-3">
-              <div className="flex justify-between items-start">
-                <Label>Item {index + 1}</Label>
-                <Button type="button" onClick={() => { removeItem(index); }} size="sm" variant="ghost" className="text-chrome-danger hover:bg-chrome-danger-bg">
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
-
+    <div className="space-y-2">
+      <PanelFieldLabel>Information Items (Accordion)</PanelFieldLabel>
+      <ChromeItemList
+        items={items}
+        getKey={(_, i) => String(i)}
+        reorderable={false}
+        onAdd={addItem}
+        addLabel="Add item"
+        emptyLabel="No items yet."
+        renderItem={(item, index) => ({
+          icon: <Info />,
+          label: item.title || `Item ${String(index + 1)}`,
+          onDelete: () => { removeItem(index); },
+          name: (
+            <span className="text-[13px] font-semibold text-chrome-ink">
+              {`Item ${String(index + 1)}`}
+            </span>
+          ),
+          control: (
+            <div className="space-y-3">
               <FieldRow label="Title">
                 <Input
                   value={item.title}
@@ -74,20 +73,15 @@ export default function InfoEditor({ content, onContentChange }: InfoEditorProps
                 />
               </FieldRow>
 
-              <div className="flex items-center justify-between">
-                <Label htmlFor={`item-default-open-${String(index)}`} className="cursor-pointer">
-                  Open by default
-                </Label>
-                <Switch
-                  id={`item-default-open-${String(index)}`}
-                  checked={item.openByDefault ?? false}
-                  onCheckedChange={(v) => { setDefaultOpen(index, v); }}
-                />
-              </div>
+              <ChromeSwitchRow
+                label="Open by default"
+                checked={item.openByDefault ?? false}
+                onChange={(v) => { setDefaultOpen(index, v); }}
+              />
             </div>
-          ))}
-        </div>
-      )}
+          ),
+        })}
+      />
     </div>
   );
 }

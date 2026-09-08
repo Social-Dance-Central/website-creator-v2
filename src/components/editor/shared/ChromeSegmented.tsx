@@ -23,6 +23,10 @@ export interface ChromeSegmentedProps<T extends string> {
   /** Accessible name for the group (e.g. "Image source"). */
   ariaLabel: string;
   className?: string;
+  /** "soft" (default) = white bordered bar, active = the soft display-blue tint
+   *  (`--chrome-accent-bg`), quiet on the eye. "pill" = the original grey track with
+   *  a white active chip (kept for Upload | URL, to match the hero uploader). */
+  variant?: "soft" | "pill";
 }
 
 export function ChromeSegmented<T extends string>({
@@ -31,6 +35,7 @@ export function ChromeSegmented<T extends string>({
   onChange,
   ariaLabel,
   className,
+  variant = "soft",
 }: ChromeSegmentedProps<T>) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -54,11 +59,15 @@ export function ChromeSegmented<T extends string>({
       role="radiogroup"
       aria-label={ariaLabel}
       className={cn(
-        "inline-flex h-[26px] items-center gap-0.5 rounded-[7px] bg-chrome-surface-3 p-[2px]",
+        // `w-fit` stops FieldRow's flex-column from stretching it to fill the line.
+        "inline-flex h-[26px] w-fit items-center",
+        variant === "pill"
+          ? "gap-0.5 rounded-[7px] bg-chrome-surface-3 p-[2px]"
+          : "overflow-hidden rounded-chrome-sm border border-chrome-line",
         className,
       )}
     >
-      {options.map((o) => {
+      {options.map((o, i) => {
         const active = o.value === value;
         return (
           <button
@@ -73,12 +82,22 @@ export function ChromeSegmented<T extends string>({
               if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); move(1); }
               else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); move(-1); }
             }}
-            className={cn(
-              "flex h-[22px] items-center rounded-[5px] px-2 text-[11px] font-semibold outline-none transition-colors focus-visible:ring-3 focus-visible:ring-chrome-ring",
-              active
-                ? "border border-chrome-line bg-chrome-surface text-chrome-ink"
-                : "border border-transparent text-chrome-ink-2 hover:text-chrome-ink",
-            )}
+            className={
+              variant === "pill"
+                ? cn(
+                    "flex h-[22px] items-center rounded-[5px] px-2 text-[11px] font-semibold outline-none transition-colors focus-visible:ring-3 focus-visible:ring-chrome-ring",
+                    active
+                      ? "border border-chrome-line bg-chrome-surface text-chrome-ink"
+                      : "border border-transparent text-chrome-ink-2 hover:text-chrome-ink",
+                  )
+                : cn(
+                    "flex h-full items-center px-2.5 text-[11px] font-semibold outline-none transition-colors focus-visible:ring-3 focus-visible:ring-chrome-ring focus-visible:ring-inset",
+                    i > 0 && "border-l border-chrome-line",
+                    active
+                      ? "bg-chrome-accent-bg text-chrome-accent-ink"
+                      : "bg-chrome-surface text-chrome-ink-2 hover:bg-chrome-surface-3",
+                  )
+            }
           >
             {o.label}
           </button>

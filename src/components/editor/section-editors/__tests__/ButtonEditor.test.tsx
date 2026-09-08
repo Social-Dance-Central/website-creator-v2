@@ -29,7 +29,7 @@ describe("ButtonEditor", () => {
   describe("rendering", () => {
     it("renders the Button Label input", () => {
       setup();
-      expect(screen.getByLabelText("Button Label")).toBeInTheDocument();
+      expect(screen.getByLabelText("Button label")).toBeInTheDocument();
     });
 
     it("renders the current button label value", () => {

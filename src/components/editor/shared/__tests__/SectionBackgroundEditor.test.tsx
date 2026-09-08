@@ -58,12 +58,12 @@ describe("SectionBackgroundEditor", () => {
 
     it("renders Background Type select", () => {
       setup();
-      expect(screen.getByLabelText("Background Type")).toBeInTheDocument();
+      expect(screen.getByLabelText("Background type")).toBeInTheDocument();
     });
 
     it("renders DividerSelector with Bottom Divider label", () => {
       setup();
-      expect(screen.getByText("Bottom Divider")).toBeInTheDocument();
+      expect(screen.getByText("Bottom divider")).toBeInTheDocument();
     });
 
     it("does not render solid color field for default background type", () => {
@@ -83,8 +83,8 @@ describe("SectionBackgroundEditor", () => {
   describe("background type — gradient", () => {
     it("renders Gradient Start and Gradient End color fields", () => {
       setup({ backgroundType: "gradient" });
-      expect(screen.getByText("Gradient Start")).toBeInTheDocument();
-      expect(screen.getByText("Gradient End")).toBeInTheDocument();
+      expect(screen.getByText("Gradient start")).toBeInTheDocument();
+      expect(screen.getByText("Gradient end")).toBeInTheDocument();
     });
   });
 
@@ -93,16 +93,16 @@ describe("SectionBackgroundEditor", () => {
       setup({ backgroundType: "image" });
       expect(screen.getAllByTestId("image-upload")).toHaveLength(2);
       expect(
-        screen.getByRole("button", { name: "Mock Image Upload: Background Image" }),
+        screen.getByRole("button", { name: "Mock Image Upload: Background image" }),
       ).toBeInTheDocument();
       expect(
-        screen.getByRole("button", { name: "Mock Image Upload: Background Image (Mobile)" }),
+        screen.getByRole("button", { name: "Mock Image Upload: Background image (mobile)" }),
       ).toBeInTheDocument();
     });
 
     it("renders Overlay Darkness label and range input", () => {
       setup({ backgroundType: "image" });
-      expect(screen.getByText("Overlay Darkness")).toBeInTheDocument();
+      expect(screen.getByText("Overlay darkness")).toBeInTheDocument();
       expect(screen.getByRole("slider")).toBeInTheDocument();
     });
 
@@ -115,9 +115,10 @@ describe("SectionBackgroundEditor", () => {
       const onChange = vi.fn();
       setup({ backgroundType: "image", overlayOpacity: 50, onChange });
       const slider = screen.getByRole("slider");
-      fireEvent.change(slider, { target: { value: "60" } });
+      slider.focus();
+      fireEvent.keyDown(slider, { key: "ArrowRight" });
       expect(onChange).toHaveBeenCalledWith(
-        expect.objectContaining({ overlay_opacity: 60 }),
+        expect.objectContaining({ overlay_opacity: 55 }),
       );
     });
 
@@ -126,7 +127,7 @@ describe("SectionBackgroundEditor", () => {
       const onChange = vi.fn();
       setup({ backgroundType: "image", onChange });
       await user.click(
-        screen.getByRole("button", { name: "Mock Image Upload: Background Image" }),
+        screen.getByRole("button", { name: "Mock Image Upload: Background image" }),
       );
       expect(onChange).toHaveBeenCalledWith(
         expect.objectContaining({ background_image: "https://cdn.example.com/bg.jpg" }),
@@ -138,7 +139,7 @@ describe("SectionBackgroundEditor", () => {
       const onChange = vi.fn();
       setup({ backgroundType: "image", onChange });
       await user.click(
-        screen.getByRole("button", { name: "Mock Image Upload: Background Image (Mobile)" }),
+        screen.getByRole("button", { name: "Mock Image Upload: Background image (mobile)" }),
       );
       expect(onChange).toHaveBeenCalledWith(
         expect.objectContaining({ background_image_mobile: "https://cdn.example.com/bg.jpg" }),
@@ -154,7 +155,7 @@ describe("SectionBackgroundEditor", () => {
 
     it("renders Overlay Darkness label for video type", () => {
       setup({ backgroundType: "video" });
-      expect(screen.getByText("Overlay Darkness")).toBeInTheDocument();
+      expect(screen.getByText("Overlay darkness")).toBeInTheDocument();
     });
 
     it("calls onChange with background_video url when VideoUpload mock fires", async () => {

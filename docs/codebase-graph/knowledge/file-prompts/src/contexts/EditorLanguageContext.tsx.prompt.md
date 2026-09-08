@@ -51,7 +51,6 @@ Provide editor-side translation state and pure page-mutation helpers for reading
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
-- <- src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
 - <- src/components/editor/LivePreview.tsx::LivePreview (calls, medium)
 - <- src/components/editor/panels/ContentPanel.tsx::useHeroFields (calls, medium)
 - <- src/components/editor/panels/CTAPanel.tsx::CTAPanel (calls, medium)
@@ -62,8 +61,8 @@ Provide editor-side translation state and pure page-mutation helpers for reading
 - <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
 - <- src/components/editor/panels/seo/SEOScorePanel.tsx::SEOScorePanel (calls, medium)
 - <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
+- <- src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
 - <- src/components/editor/EditorLayout.tsx (imports, medium)
-- <- src/components/editor/EditorSidebar.tsx (imports, medium)
 - <- src/components/editor/LivePreview.tsx (imports, medium)
 - <- src/components/editor/panels/ContentPanel.tsx (imports, medium)
 - <- src/components/editor/panels/CTAPanel.tsx (imports, medium)
@@ -74,6 +73,7 @@ Provide editor-side translation state and pure page-mutation helpers for reading
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 - <- src/components/editor/panels/seo/SEOScorePanel.tsx (imports, medium)
 - <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
+- <- src/components/editor/shared/EditorLanguageChip.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -81,7 +81,6 @@ Provide editor-side translation state and pure page-mutation helpers for reading
 <!-- AUTO:BEGIN shared_state -->
 - global: context:EditorLanguageContext
 - shares_data_with <- src/components/editor/EditorLayout.tsx (medium)
-- shares_data_with <- src/components/editor/EditorSidebar.tsx (medium)
 - shares_data_with <- src/components/editor/LivePreview.tsx (medium)
 - shares_data_with <- src/components/editor/panels/CTAPanel.tsx (medium)
 - shares_data_with <- src/components/editor/panels/ContentPanel.tsx (medium)
@@ -92,6 +91,7 @@ Provide editor-side translation state and pure page-mutation helpers for reading
 - shares_data_with <- src/components/editor/panels/SEOPanel.tsx (medium)
 - shares_data_with <- src/components/editor/panels/SectionsPanel.tsx (medium)
 - shares_data_with <- src/components/editor/panels/seo/SEOScorePanel.tsx (medium)
+- shares_data_with <- src/components/editor/shared/EditorLanguageChip.tsx (medium)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

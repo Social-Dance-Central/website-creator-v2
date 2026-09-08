@@ -5,8 +5,8 @@
  */
 
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
+import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
 import {
   Select,
   SelectContent,
@@ -69,7 +69,7 @@ export function FooterLinksEditor({ page, storeApi, hideHeading = false }: Foote
 
   return (
     <div className="space-y-3">
-      {!hideHeading && <Label className="text-sm font-medium">Footer Links</Label>}
+      {!hideHeading && <PanelFieldLabel>Footer Links</PanelFieldLabel>}
 
       <p className="text-xs text-chrome-ink-3">
         Add links like Terms &amp; Conditions or Privacy Policy to your footer.

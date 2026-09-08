@@ -30,8 +30,13 @@ import { PanelGroupContext } from "./panel-list-context";
 export interface PanelListProps {
   /** Tab/detail scope — the localStorage key namespace. */
   scope: string;
-  /** Show the filter + collapse-all toolbar. Default: true when 5+ groups. */
+  /** Show the filter + collapse-all toolbar. Default: true when 5+ groups, or
+   * whenever a `language` chip is supplied (the translatable tabs always show the
+   * row so the editing-language control is reachable). */
   toolbar?: boolean;
+  /** Editing-language chip (board 30a) rendered between the filter field and the
+   * collapse-all button on the translatable tabs. Its presence forces the toolbar. */
+  language?: ReactNode;
   /** Optional primary action rendered at the end of the toolbar row. */
   action?: ReactNode;
   className?: string;
@@ -63,6 +68,7 @@ function childId(props: PanelGroupProps): string {
 export function PanelList({
   scope,
   toolbar,
+  language,
   action,
   className,
   children,
@@ -128,7 +134,7 @@ export function PanelList({
     [effectiveOpenId, setOpen],
   );
 
-  const showToolbar = toolbar ?? groups.length >= 5;
+  const showToolbar = toolbar ?? (groups.length >= 5 || language != null);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
@@ -167,6 +173,7 @@ export function PanelList({
               style={{ height: 36, minHeight: 36, paddingLeft: 34 }}
             />
           </div>
+          {language}
           <button
             type="button"
             onClick={() => { setOpen(anyOpen ? null : (groups[0]?.id ?? null)); }}

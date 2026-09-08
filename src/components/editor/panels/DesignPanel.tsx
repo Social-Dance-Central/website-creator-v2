@@ -7,17 +7,28 @@
  * schema, or store-action changes — presentation only.
  */
 
+import { useState } from "react";
 import { Check, Image as ImageIcon, Palette, Paintbrush, Type, Sparkles, Square, MousePointerClick } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PanelGroup } from "@/components/editor/shared/PanelGroup";
 import { PanelList } from "@/components/editor/shared/PanelList";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   colourSummary,
   presetSummary,
   typographySummary,
 } from "@/lib/editor/panel-summaries";
 import { BrandMediaEditor } from "./BrandMediaEditor";
-import { THEME_PRESETS } from "./ThemesEditor";
+import { COLOR_PRESETS, PRESET_COLOR_KEYS, type ColorPreset } from "@/lib/editor/color-presets";
 import { ColorsEditor } from "./ColorsEditor";
 import { TypographyEditor } from "./TypographyEditor";
 import { AnimationEditor } from "./AnimationEditor";
@@ -77,7 +88,29 @@ function buttonStyleSummary(page: Page): string {
 }
 
 export function DesignPanel({ page, storeApi }: DesignPanelProps) {
+  const [pendingPreset, setPendingPreset] = useState<ColorPreset | null>(null);
+
+  const applyPreset = (preset: ColorPreset) => {
+    storeApi.getState().updatePage(preset.colors);
+  };
+  const norm = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+  // Confirm only when applying the preset would overwrite a colour the user has
+  // already set to a DIFFERENT value (a custom colour); an unchanged/blank palette
+  // applies straight through with no dialog.
+  const wouldOverrideCustom = (preset: ColorPreset) => {
+    const rec = page as unknown as Record<string, unknown>;
+    return PRESET_COLOR_KEYS.some((k) => {
+      const cur = norm(rec[k]);
+      return cur !== "" && cur !== norm(preset.colors[k]);
+    });
+  };
+  const selectPreset = (preset: ColorPreset) => {
+    if (wouldOverrideCustom(preset)) setPendingPreset(preset);
+    else applyPreset(preset);
+  };
+
   return (
+    <>
     <PanelList scope="branding" toolbar>
       <PanelGroup
         title="Brand"
@@ -89,15 +122,15 @@ export function DesignPanel({ page, storeApi }: DesignPanelProps) {
 
       <PanelGroup title="Colour presets" icon={Paintbrush} summary={presetSummary(page)}>
         <div className="grid grid-cols-2 gap-2">
-          {THEME_PRESETS.map((theme) => {
+          {COLOR_PRESETS.map((preset) => {
             const isActive =
-              page.color_primary === theme.colors.color_primary &&
-              page.color_background === theme.colors.color_background;
+              page.color_primary === preset.colors.color_primary &&
+              page.color_background === preset.colors.color_background;
             return (
               <button
-                key={theme.id}
+                key={preset.id}
                 type="button"
-                onClick={() => { storeApi.getState().updatePage(theme.colors); }}
+                onClick={() => { selectPreset(preset); }}
                 className={cn(
                   "rounded-chrome-lg border p-2 text-left transition-colors",
                   isActive
@@ -107,19 +140,19 @@ export function DesignPanel({ page, storeApi }: DesignPanelProps) {
               >
                 <div
                   className="relative mb-1.5 h-14 overflow-hidden rounded-chrome-sm"
-                  style={{ backgroundColor: theme.preview.bg }}
+                  style={{ backgroundColor: preset.preview.bg }}
                 >
                   <div
                     className="absolute bottom-1 left-1 right-1 h-7 rounded"
-                    style={{ backgroundColor: theme.preview.card }}
+                    style={{ backgroundColor: preset.preview.card }}
                   />
                   <div
                     className="absolute left-2 top-2 h-3 w-8 rounded-full"
-                    style={{ backgroundColor: theme.preview.primary }}
+                    style={{ backgroundColor: preset.preview.primary }}
                   />
                   <div
                     className="absolute right-2 top-2 h-3 w-6 rounded-full"
-                    style={{ backgroundColor: theme.preview.accent }}
+                    style={{ backgroundColor: preset.preview.accent }}
                   />
                   {isActive && (
                     <span className="absolute right-1 top-1 flex size-4 items-center justify-center rounded-full bg-chrome-accent">
@@ -127,7 +160,7 @@ export function DesignPanel({ page, storeApi }: DesignPanelProps) {
                     </span>
                   )}
                 </div>
-                <p className="truncate text-[12px] font-semibold text-chrome-ink">{theme.name}</p>
+                <p className="truncate text-[12px] font-semibold text-chrome-ink">{preset.name}</p>
               </button>
             );
           })}
@@ -135,8 +168,8 @@ export function DesignPanel({ page, storeApi }: DesignPanelProps) {
         <button
           type="button"
           onClick={() => {
-            const light = THEME_PRESETS.find((t) => t.id === "light");
-            if (light) storeApi.getState().updatePage(light.colors);
+            const light = COLOR_PRESETS.find((t) => t.id === "light");
+            if (light) selectPreset(light);
           }}
           className="self-start text-[11px] font-medium text-chrome-ink-3 underline-offset-2 hover:text-chrome-accent hover:underline"
         >
@@ -164,5 +197,26 @@ export function DesignPanel({ page, storeApi }: DesignPanelProps) {
         <ButtonEffectsEditor page={page} storeApi={storeApi} />
       </PanelGroup>
     </PanelList>
+
+    <AlertDialog open={pendingPreset !== null} onOpenChange={(o) => { if (!o) setPendingPreset(null); }}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Apply the {pendingPreset?.name} preset?</AlertDialogTitle>
+          <AlertDialogDescription>
+            You’ve customised some colours. Applying this preset overwrites them with its
+            palette — you can re-adjust individual colours afterwards.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction
+            onClick={() => { if (pendingPreset) applyPreset(pendingPreset); setPendingPreset(null); }}
+          >
+            Apply preset
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+    </>
   );
 }

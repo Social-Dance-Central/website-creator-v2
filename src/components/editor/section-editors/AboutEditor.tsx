@@ -11,7 +11,7 @@ export default function AboutEditor({ content, onContentChange }: AboutEditorPro
   const text = typeof content.text === "string" ? content.text : "";
 
   return (
-    <FieldRow label="About Content">
+    <FieldRow label="About content">
       <RichTextEditor
         content={text}
         onChange={(html) => { onContentChange({ text: html }); }}

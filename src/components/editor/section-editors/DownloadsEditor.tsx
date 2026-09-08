@@ -1,10 +1,13 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { X, Plus, Loader2, Link as LinkIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
+import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
+import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
+import { Plus, Loader2, FileText } from "lucide-react";
 import { uploadFile } from "@/lib/media-upload";
 import { logger } from "@/lib/logger";
 
@@ -39,16 +42,17 @@ function formatFileSize(bytes: number): string {
 
 export default function DownloadsEditor({ sectionId, content, onContentChange }: DownloadsEditorProps) {
   const [isUploading, setIsUploading] = useState(false);
+  const [addMode, setAddMode] = useState<"upload" | "url">("upload");
   const [urlInput, setUrlInput] = useState("");
   const [urlName, setUrlName] = useState("");
+  const [dragOver, setDragOver] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const files: DownloadFile[] = Array.isArray(content.files) ? (content.files as DownloadFile[]) : [];
 
   const save = (updated: DownloadFile[]) => { onContentChange({ files: updated }); };
 
-  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+  const uploadPicked = async (file: File) => {
     setIsUploading(true);
     try {
       const path = `pages/${sectionId}/downloads`;
@@ -65,7 +69,6 @@ export default function DownloadsEditor({ sectionId, content, onContentChange }:
       logger.error("File upload failed", { error });
     } finally {
       setIsUploading(false);
-      event.target.value = "";
     }
   };
 
@@ -87,95 +90,135 @@ export default function DownloadsEditor({ sectionId, content, onContentChange }:
 
   return (
     <div className="space-y-4">
-      <Label className="text-sm font-medium">Downloadable Files</Label>
-
-      {files.length > 0 && (
-        <div className="space-y-3">
-          {files.map((file, index) => (
-            <div key={index} className="p-3 border rounded-lg bg-chrome-surface-2 space-y-3">
-              <div className="flex items-start gap-3">
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate">{file.fileName}</p>
-                  {file.fileSize > 0 && (
-                    <p className="text-xs text-chrome-ink-3">{formatFileSize(file.fileSize)}</p>
-                  )}
-                </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="shrink-0 h-8 w-8"
-                  onClick={() => { removeFile(index); }}
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              </div>
-
-              <div className="space-y-2">
-                <Input
-                  value={file.name}
-                  onChange={(e) => { updateFile(index, { name: e.target.value }); }}
-                  placeholder="Display name"
-                  className="text-sm"
-                />
+      <div className="space-y-2">
+        <PanelFieldLabel>Downloadable files</PanelFieldLabel>
+        <ChromeItemList
+          items={files}
+          getKey={(_, i) => String(i)}
+          reorderable={false}
+          onAdd={() => { /* files are appended via the upload/URL picker below */ }}
+          canAdd={false}
+          emptyLabel="No files added yet."
+          renderItem={(file, index) => ({
+            icon: <FileText />,
+            label: file.fileName || file.name || `File ${String(index + 1)}`,
+            onDelete: () => { removeFile(index); },
+            name: (
+              <Input
+                value={file.name}
+                onChange={(e) => { updateFile(index, { name: e.target.value }); }}
+                placeholder="Display name"
+                aria-label={`File ${String(index + 1)} display name`}
+                className="h-[26px] border-0 bg-transparent px-0 text-[13px] font-semibold text-chrome-ink shadow-none focus-visible:ring-2 focus-visible:ring-chrome-ring"
+              />
+            ),
+            control: (
+              <div className="space-y-1.5">
+                <p className="truncate text-[11px] text-chrome-ink-3">{file.fileName}</p>
+                {file.fileSize > 0 && (
+                  <p className="text-[11px] text-chrome-ink-3">{formatFileSize(file.fileSize)}</p>
+                )}
                 <Textarea
                   value={file.description ?? ""}
                   onChange={(e) => { updateFile(index, { description: e.target.value }); }}
                   placeholder="Optional description..."
+                  aria-label={`File ${String(index + 1)} description`}
                   className="text-sm min-h-[60px]"
                 />
               </div>
-            </div>
-          ))}
-        </div>
-      )}
+            ),
+          })}
+        />
+      </div>
 
-      <Tabs defaultValue="upload" className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="upload">Upload File</TabsTrigger>
-          <TabsTrigger value="url">Add by URL</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="upload" className="space-y-2">
-          <div className="flex items-center gap-2">
-            <Input
+      <FieldRow
+        label="Add a file"
+        help={addMode === "upload" ? "PDF, ZIP, audio, video, images accepted" : "Link to an external file URL"}
+        action={
+          <ChromeSegmented
+            ariaLabel="Add file source"
+            variant="pill"
+            value={addMode}
+            onChange={setAddMode}
+            options={[
+              { value: "upload", label: "Upload" },
+              { value: "url", label: "URL" },
+            ]}
+          />
+        }
+      >
+        {addMode === "upload" ? (
+          <>
+            {/* Same drop-or-browse tile as the image/video uploaders (a file-icon
+                gradient tile instead of an image thumbnail); each pick appends to
+                the list above. */}
+            <button
+              type="button"
+              aria-label="Upload a file"
+              onClick={() => { inputRef.current?.click(); }}
+              onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+              onDragLeave={() => { setDragOver(false); }}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragOver(false);
+                const file = e.dataTransfer.files[0];
+                if (file) void uploadPicked(file);
+              }}
+              className={cn(
+                "flex h-[var(--chrome-control-h-lg)] w-full items-center gap-2.5 rounded-[var(--chrome-control-r)] border px-[var(--chrome-control-px)] text-left outline-none transition-colors focus-visible:ring-3 focus-visible:ring-chrome-ring",
+                dragOver
+                  ? "border-chrome-accent bg-chrome-accent-bg"
+                  : "border-chrome-line hover:border-chrome-line-strong",
+              )}
+            >
+              <span className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-[5px] chrome-mark opacity-80">
+                <FileText className="size-3.5 text-white" aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1 truncate text-[13px] text-chrome-ink-2">
+                Drop a file or <span className="font-medium text-chrome-accent">browse</span>
+              </span>
+              {isUploading && (
+                <Loader2 className="size-4 shrink-0 animate-spin text-chrome-ink-3" aria-hidden />
+              )}
+            </button>
+            <input
+              ref={inputRef}
               type="file"
               accept={FILE_UPLOAD_ACCEPT}
-              onChange={(e) => { void handleFileUpload(e); }}
-              disabled={isUploading}
-              className="flex-1"
+              className="sr-only"
+              aria-hidden
+              tabIndex={-1}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void uploadPicked(file);
+                e.target.value = "";
+              }}
             />
-            {isUploading && <Loader2 className="h-4 w-4 animate-spin" />}
-          </div>
-          <p className="text-xs text-chrome-ink-3">PDF, ZIP, audio, video, images accepted</p>
-        </TabsContent>
-
-        <TabsContent value="url" className="space-y-2">
-          <Input
-            value={urlName}
-            onChange={(e) => { setUrlName(e.target.value); }}
-            placeholder="File name (optional)"
-            className="text-sm"
-          />
-          <div className="flex gap-2">
+          </>
+        ) : (
+          <div className="space-y-2">
             <Input
-              type="url"
-              value={urlInput}
-              onChange={(e) => { setUrlInput(e.target.value); }}
-              placeholder="https://example.com/file.pdf"
-              className="flex-1"
-              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleUrlAdd(); } }}
+              value={urlName}
+              onChange={(e) => { setUrlName(e.target.value); }}
+              placeholder="File name (optional)"
+              className="text-sm"
             />
-            <Button type="button" onClick={handleUrlAdd} variant="secondary" size="icon">
-              <Plus className="h-4 w-4" />
-            </Button>
+            <div className="flex gap-2">
+              <Input
+                type="url"
+                value={urlInput}
+                onChange={(e) => { setUrlInput(e.target.value); }}
+                placeholder="https://example.com/file.pdf"
+                className="flex-1"
+                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleUrlAdd(); } }}
+              />
+              <Button type="button" onClick={handleUrlAdd} variant="secondary" size="icon">
+                <Plus className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
-          <p className="text-xs text-chrome-ink-3 flex items-center gap-1">
-            <LinkIcon className="h-3 w-3" />
-            Link to an external file URL
-          </p>
-        </TabsContent>
-      </Tabs>
+        )}
+      </FieldRow>
     </div>
   );
 }

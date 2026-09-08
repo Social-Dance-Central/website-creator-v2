@@ -48,9 +48,11 @@ export function ChromeSlider({
 
   return (
     <FieldRow label={label} help={help} htmlFor={id}>
-      {/* Boxless (user preference): the track sits directly under the label, the
-          value stays right-aligned. Row height kept for vertical rhythm. */}
-      <div className="flex h-[var(--chrome-control-h)] items-center gap-[10px]">
+      {/* The field-model box is present (so the track is inset by the control
+          padding and never runs edge-to-edge, and the value stays clear of the
+          right edge) but its background + border are transparent — the box shapes
+          the layout without drawing a visible chip. */}
+      <div className="flex h-[var(--chrome-control-h)] items-center gap-[10px] rounded-[var(--chrome-control-r)] border border-transparent bg-transparent px-[var(--chrome-control-px)]">
         <Slider.Root
           id={id}
           value={value}

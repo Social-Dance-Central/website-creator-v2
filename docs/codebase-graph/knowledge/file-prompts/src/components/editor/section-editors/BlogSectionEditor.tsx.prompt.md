@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/BlogSectionEditor.tsx",
   "purpose": "Edits blog-section display settings, writing content.title, content.blogLayout, content.postCount, and content.showViewAll consumed by BlogSection renderer.",
   "confidence": "verified",
-  "reviewed_hash": "d4db9272d737",
+  "reviewed_hash": "539a4e36e42d",
   "symbols": {
     "BlogSectionEditor": {
       "purpose": "Configuration-only editor (posts managed in Blog tab); controls section title, layout mode (grid/list/featured), post count (1–50), and View All toggle.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/BlogSectionEditor.tsx" language="tsx" loc="77" blast_radius="medium" current_hash="d4db9272d737" review_status="verified">
+<file_context path="src/components/editor/section-editors/BlogSectionEditor.tsx" language="tsx" loc="73" blast_radius="medium" current_hash="539a4e36e42d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,26 +31,24 @@ Edits blog-section display settings, writing content.title, content.blogLayout, 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] BlogSectionEditor (line 13, exported) — Configuration-only editor (posts managed in Blog tab); controls section title, layout mode (grid/list/featured), post count (1–50), and View All toggle. [verified]
+- [fn] BlogSectionEditor (line 12, exported) — Configuration-only editor (posts managed in Blog tab); controls section title, layout mode (grid/list/featured), post count (1–50), and View All toggle. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/ChromeSwitchRow.tsx::ChromeSwitchRow (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/components/ui/label.tsx::Label (calls, medium)
 - -> src/components/ui/select.tsx::Select (calls, medium)
 - -> src/components/ui/select.tsx::SelectContent (calls, medium)
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
-- -> src/components/ui/switch.tsx::Switch (calls, medium)
+- -> src/components/editor/shared/ChromeSwitchRow.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
-- -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
-- -> src/components/ui/switch.tsx (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

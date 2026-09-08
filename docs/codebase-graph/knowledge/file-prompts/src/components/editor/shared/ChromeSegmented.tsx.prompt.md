@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ChromeSegmented.tsx",
   "purpose": "The one segmented picker (control-set 3.3): 26px role=radiogroup with roving tabindex + arrow keys, rides FieldRow action slot for Upload vs URL.",
   "confidence": "heuristic",
-  "reviewed_hash": "fe128cfdfa53",
+  "reviewed_hash": "0630c380cd04",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ChromeSegmented.tsx" language="tsx" loc="90" blast_radius="medium" current_hash="fe128cfdfa53" review_status="verified">
+<file_context path="src/components/editor/shared/ChromeSegmented.tsx" language="tsx" loc="109" blast_radius="high" current_hash="0630c380cd04" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,7 +26,7 @@ The one segmented picker (control-set 3.3): 26px role=radiogroup with roving tab
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ChromeSegmented (line 28, exported) — (purpose not filled) [heuristic]
+- [fn] ChromeSegmented (line 32, exported) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -40,8 +40,34 @@ The one segmented picker (control-set 3.3): 26px role=radiogroup with roving tab
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/section-editors/AttributesEditor.tsx::AttributesEditor (calls, medium)
+- <- src/components/editor/section-editors/ButtonEditor.tsx::ButtonEditor (calls, medium)
+- <- src/components/editor/section-editors/CountdownEditor.tsx::CountdownEditor (calls, medium)
+- <- src/components/editor/section-editors/DownloadsEditor.tsx::DownloadsEditor (calls, medium)
+- <- src/components/editor/section-editors/GalleryEditor.tsx::GalleryEditor (calls, medium)
+- <- src/components/editor/section-editors/HighlightsEditor.tsx::HighlightsEditor (calls, medium)
+- <- src/components/editor/section-editors/HtmlBlockEditor.tsx::HtmlBlockEditor (calls, medium)
+- <- src/components/editor/section-editors/ScriptEditor.tsx::ScriptEditor (calls, medium)
+- <- src/components/editor/section-editors/ShortcodeEditor.tsx::ShortcodeEditor (calls, medium)
+- <- src/components/editor/section-editors/TicketTailorEditor.tsx::TicketTailorEditor (calls, medium)
+- <- src/components/editor/shared/ButtonConfigEditor.tsx::ButtonConfigEditor (calls, medium)
 - <- src/components/editor/shared/ChromeUpload.tsx::ChromeUpload (calls, medium)
+- <- src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
+- <- src/components/editor/shared/VideoUpload.tsx::VideoUpload (calls, medium)
+- <- src/components/editor/section-editors/AttributesEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/ButtonEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/CountdownEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/DownloadsEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/GalleryEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/HighlightsEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/HtmlBlockEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/ScriptEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/ShortcodeEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/TicketTailorEditor.tsx (imports, medium)
+- <- src/components/editor/shared/ButtonConfigEditor.tsx (imports, medium)
 - <- src/components/editor/shared/ChromeUpload.tsx (imports, medium)
+- <- src/components/editor/shared/ImageUpload.tsx (imports, medium)
+- <- src/components/editor/shared/VideoUpload.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

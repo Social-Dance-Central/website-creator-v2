@@ -114,6 +114,8 @@ import {
   PanelFieldLabel,
 } from "@/components/editor/shared/PanelGroup";
 import { PanelList } from "@/components/editor/shared/PanelList";
+import { EditorLanguageChip } from "@/components/editor/shared/EditorLanguageChip";
+import { ChromeSearchField } from "@/components/editor/shared/ChromeSearchField";
 import { ObjectRow, ObjectRowMenuItem, type ObjectRowRelationship } from "@/components/editor/shared/ObjectRow";
 import {
   sectionTypeSummary,
@@ -455,7 +457,10 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
 
       {/* Groups */}
       <div className="mt-3 px-1 pb-6">
-        <PanelList scope="sections-detail">
+        <PanelList
+          scope="sections-detail"
+          language={<EditorLanguageChip page={page} storeApi={storeApi} />}
+        >
           {/* Content */}
           {!isEmpty && (
             <PanelGroup title="Content" summary={sectionContentSummary(section)}>
@@ -629,6 +634,16 @@ function DetailView({ section, page, storeApi, pageId, onBack }: DetailViewProps
                         >
                           <SlidersHorizontal className="size-3.5" />
                           <span>{titleStyleSummary(section)}</span>
+                          {/* Show the title colour + show/hide state at a glance, so
+                              they read off the trigger without opening the popover. */}
+                          <span
+                            aria-hidden
+                            className="size-3 shrink-0 rounded-full border border-chrome-line-strong"
+                            style={{ backgroundColor: toHexDefault(section.title_color || effectiveColors.heading) }}
+                          />
+                          {section.show_title === false
+                            ? <EyeOff aria-hidden className="size-3.5 shrink-0 text-chrome-ink-3" />
+                            : <Eye aria-hidden className="size-3.5 shrink-0 text-chrome-ink-2" />}
                         </button>
                       }
                     />
@@ -812,7 +827,7 @@ function Segmented({
   onChange: (v: string) => void;
 }) {
   return (
-    <div className="flex overflow-hidden rounded-chrome-sm border border-chrome-line">
+    <div className="inline-flex overflow-hidden rounded-chrome-sm border border-chrome-line">
       {options.map((o, i) => {
         const on = o.value === value;
         const Icon = o.icon;
@@ -823,8 +838,12 @@ function Segmented({
             className={cn(
               "flex items-center justify-center px-2.5 py-1.5 text-[11px] font-bold transition-colors",
               i > 0 && "border-l border-chrome-line",
+              // This Segmented lives in a Popover portal (outside [data-editor]), where
+              // the scoped `--chrome-*` tokens fall back to the SITE accent (can be
+              // violet). Use the raw var with a literal chrome-blue fallback — the same
+              // portal-safe pattern as RoleBadge — so the active segment is always blue.
               on
-                ? "bg-chrome-accent text-white"
+                ? "bg-[var(--chrome-accent-bg,#E7EDFE)] text-[var(--chrome-accent-ink,#1748CB)]"
                 : "bg-chrome-surface text-chrome-ink-2 hover:bg-chrome-surface-3",
             )}
           >
@@ -987,6 +1006,7 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  const [query, setQuery] = useState("");
   const importInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -1036,8 +1056,20 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
     () => allSections.filter((s) => !isPageNodeSection(s)).length,
     [allSections],
   );
-  // dnd: reorder against the full content-row order (across groups).
-  const rowIds = useMemo(() => groups.flatMap((g) => g.sections.map((s) => s.id)), [groups]);
+  // Filter sections by title (label) within each page group; groups with no
+  // matches are hidden entirely while a query is active.
+  const q = query.trim().toLowerCase();
+  const filteredGroups = useMemo(() => {
+    if (!q) return groups;
+    return groups
+      .map((g) => ({ ...g, sections: g.sections.filter((s) => (s.label || "").toLowerCase().includes(q)) }))
+      .filter((g) => g.sections.length > 0);
+  }, [groups, q]);
+  // dnd: reorder against the (possibly filtered) content-row order rendered below.
+  const rowIds = useMemo(
+    () => filteredGroups.flatMap((g) => g.sections.map((s) => s.id)),
+    [filteredGroups],
+  );
 
   const groupOpen = (key: string) => openGroups[key] !== false; // default open
   const toggleGroup = (key: string) => {
@@ -1185,25 +1217,35 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
         </Button>
       </div>
 
+      {contentCount > 0 && (
+        <div className="mb-2.5 flex">
+          <ChromeSearchField value={query} onChange={setQuery} placeholder="Search sections by title" />
+        </div>
+      )}
+
       {contentCount === 0 && groups.length === 1 ? (
         <Card className="p-8 text-center">
           <p className="mb-4 text-chrome-ink-3">No sections yet</p>
           <div className="flex flex-col items-center gap-2">
-            <Button variant="outline" onClick={() => { setAddOpen(true); }}>
+            <Button variant="secondary" size="sm" onClick={() => { setAddOpen(true); }}>
               <Plus className="mr-2 h-4 w-4" />
               Create your first section
             </Button>
-            <Button variant="outline" onClick={() => { importInputRef.current?.click(); }}>
+            <Button variant="secondary" size="sm" onClick={() => { importInputRef.current?.click(); }}>
               <Plus className="mr-2 h-4 w-4" />
               Import from JSON
             </Button>
           </div>
         </Card>
+      ) : q && filteredGroups.length === 0 ? (
+        <div className="rounded-chrome-lg border border-chrome-line bg-chrome-surface p-6 text-center">
+          <p className="text-sm text-chrome-ink-3">No sections match “{query}”.</p>
+        </div>
       ) : (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <SortableContext items={rowIds} strategy={verticalListSortingStrategy}>
             <div className="flex flex-col gap-1">
-              {groups.map((g) => (
+              {filteredGroups.map((g) => (
                 <div key={g.key} className="mt-1.5">
                   <button
                     onClick={() => { toggleGroup(g.key); }}

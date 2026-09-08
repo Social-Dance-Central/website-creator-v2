@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/ShortcodeEditor.tsx",
   "purpose": "Render a code editor panel for pasting arbitrary shortcode/embed snippets with a security warning and alignment controls.",
   "confidence": "verified",
-  "reviewed_hash": "959ab024dc22",
+  "reviewed_hash": "c32083f77a57",
   "symbols": {
     "ShortcodeEditor": {
       "purpose": "Editor form that stores shortcodeContent and shortcodeAlignment in section content via onContentChange.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/ShortcodeEditor.tsx" language="tsx" loc="69" blast_radius="medium" current_hash="959ab024dc22" review_status="verified">
+<file_context path="src/components/editor/section-editors/ShortcodeEditor.tsx" language="tsx" loc="59" blast_radius="medium" current_hash="c32083f77a57" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -32,23 +32,20 @@ Structurally mirrors TicketTailorEditor but without debouncing — changes are p
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ShortcodeEditor (line 24, exported) — Editor form that stores shortcodeContent and shortcodeAlignment in section content via onContentChange. [verified]
+- [fn] ShortcodeEditor (line 22, exported) — Editor form that stores shortcodeContent and shortcodeAlignment in section content via onContentChange. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/ui/alert.tsx::Alert (calls, medium)
 - -> src/components/ui/alert.tsx::AlertDescription (calls, medium)
-- -> src/components/ui/label.tsx::Label (calls, medium)
-- -> src/components/ui/radio-group.tsx::RadioGroup (calls, medium)
-- -> src/components/ui/radio-group.tsx::RadioGroupItem (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
+- -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/ui/alert.tsx (imports, medium)
-- -> src/components/ui/label.tsx (imports, medium)
-- -> src/components/ui/radio-group.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

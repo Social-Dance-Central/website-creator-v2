@@ -5,7 +5,6 @@
  */
 
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -14,6 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
+import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
 import { Music, MessageCircle, Pin, AtSign, Share2 } from "lucide-react";
 import type { Page, SocialLink } from "@/types";
 import type { EditorStoreApi } from "@/store";
@@ -65,7 +65,7 @@ export function SocialLinksEditor({ page, storeApi, hideHeading = false }: Socia
 
   return (
     <div className="space-y-3">
-      {!hideHeading && <Label className="text-sm font-medium">Social Media Links</Label>}
+      {!hideHeading && <PanelFieldLabel>Social Media Links</PanelFieldLabel>}
 
       <ChromeItemList
         items={links}

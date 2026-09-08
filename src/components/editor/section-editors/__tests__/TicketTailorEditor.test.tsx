@@ -61,20 +61,16 @@ describe("TicketTailorEditor", () => {
   });
 
   describe("alignment changes", () => {
-    it("calls onContentChange immediately when the Left alignment label is clicked", () => {
-      // base-ui's RadioGroup wires onValueChange to the Label click, not the
-      // radio span. Click the Label element that wraps the "Left" text.
+    it("calls onContentChange immediately when the Left alignment option is clicked", () => {
+      // Alignment is a ChromeSegmented (role="radio" options).
       const { onContentChange } = setup({ ticketTailorAlignment: "none" });
-      // The label has htmlFor="tt-align-left"
-      const label = document.querySelector('label[for="tt-align-left"]') as HTMLElement;
-      fireEvent.click(label);
+      fireEvent.click(screen.getByRole("radio", { name: "Left" }));
       expect(onContentChange).toHaveBeenCalledWith({ ticketTailorAlignment: "left" });
     });
 
-    it("calls onContentChange with center alignment when the Center label is clicked", () => {
+    it("calls onContentChange with center alignment when the Center option is clicked", () => {
       const { onContentChange } = setup();
-      const label = document.querySelector('label[for="tt-align-center"]') as HTMLElement;
-      fireEvent.click(label);
+      fireEvent.click(screen.getByRole("radio", { name: "Center" }));
       expect(onContentChange).toHaveBeenCalledWith({ ticketTailorAlignment: "center" });
     });
   });

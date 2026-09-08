@@ -10,9 +10,9 @@ import { getSupabaseClient } from "@/lib/supabase/client";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -310,7 +310,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
               real page in a local editor.
             </p>
             <Button
-              variant="outline"
+              variant="secondary"
               size="sm"
               onClick={handleExportFullPage}
               aria-label="Download this page as JSON"
@@ -327,7 +327,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
               with the same slug are overwritten). Review and Save afterwards.
             </p>
             <Button
-              variant="outline"
+              variant="secondary"
               size="sm"
               onClick={() => { importInputRef.current?.click(); }}
               aria-label="Choose a full-page file to import"
@@ -347,8 +347,8 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
 
         {/* Ownership */}
         <PanelGroup title="Ownership" summary="Transfer to another account" icon={UserCog}>
-          <div className="space-y-1">
-            <Label className="text-sm">Current owner</Label>
+          <div className="flex flex-col gap-[var(--chrome-label-gap)]">
+            <Label className="text-[length:var(--chrome-label-size)] font-semibold text-chrome-ink-2">Current owner</Label>
             <p className="text-sm text-chrome-ink-3">
               {ownerLoading ? (
                 <span className="flex items-center gap-1.5">
@@ -419,7 +419,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
           }
         >
           <FieldRow
-            label="Repository Name"
+            label="Repository name"
             htmlFor="github-repo"
             help={
               repoStatus === "missing"
@@ -466,7 +466,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
           }}
         >
           <FieldRow
-            label="Privacy Policy URL (optional)"
+            label="Privacy policy URL (optional)"
             htmlFor="privacy_policy_url"
             help="Linked from the banner and the &ldquo;Manage Cookies&rdquo; dialog."
           >
@@ -480,7 +480,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
             />
           </FieldRow>
           <FieldRow
-            label="Banner Text (optional)"
+            label="Banner text (optional)"
             htmlFor="cookie_banner_text"
             help="Overrides the default notice for all languages. Leave blank to keep the translated default."
           >
@@ -513,7 +513,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
             label: "Enable PostHog",
           }}
         >
-          <FieldRow label="Project API Key" htmlFor="posthog_api_key">
+          <FieldRow label="Project API key" htmlFor="posthog_api_key">
             <Input
               id="posthog_api_key"
               value={page.posthog_api_key ?? ""}
@@ -523,7 +523,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
               placeholder="phc_..."
             />
           </FieldRow>
-          <FieldRow label="API Host (optional)" htmlFor="posthog_api_host">
+          <FieldRow label="API host (optional)" htmlFor="posthog_api_host">
             <Input
               id="posthog_api_host"
               value={page.posthog_api_host ?? ""}
@@ -533,24 +533,20 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
               placeholder="https://eu.i.posthog.com"
             />
           </FieldRow>
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <Label className="text-sm">Require consent before tracking</Label>
-              <p className="text-xs text-chrome-ink-3">
-                {page.posthog_consent_mode === "consent-first"
-                  ? "No analytics load until a visitor accepts (strictest; recommended for the EU)."
-                  : "Runs cookieless/anonymous immediately and upgrades to cookies on consent."}
-              </p>
-            </div>
-            <Switch
-              checked={page.posthog_consent_mode === "consent-first"}
-              onCheckedChange={(checked) => {
-                updatePage({
-                  posthog_consent_mode: checked ? "consent-first" : "cookieless-default",
-                });
-              }}
-            />
-          </div>
+          <ChromeSwitchRow
+            label="Require consent before tracking"
+            checked={page.posthog_consent_mode === "consent-first"}
+            onChange={(checked) => {
+              updatePage({
+                posthog_consent_mode: checked ? "consent-first" : "cookieless-default",
+              });
+            }}
+            help={
+              page.posthog_consent_mode === "consent-first"
+                ? "No analytics load until a visitor accepts (strictest; recommended for the EU)."
+                : "Runs cookieless/anonymous immediately and upgrades to cookies on consent."
+            }
+          />
         </PanelGroup>
 
         {/* Marketing (Meta Pixel) */}
@@ -601,7 +597,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
             label: "Enable Google tags",
           }}
         >
-          <FieldRow label="GA4 Measurement ID" htmlFor="ga4_measurement_id">
+          <FieldRow label="GA4 measurement ID" htmlFor="ga4_measurement_id">
             <Input
               id="ga4_measurement_id"
               value={page.ga4_measurement_id ?? ""}
@@ -623,7 +619,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
           </FieldRow>
           {(page.google_ads_id ?? "").trim() !== "" && (
             <FieldRow
-              label="Ads Conversion Label"
+              label="Ads conversion label"
               htmlFor="google_ads_conversion_label"
               help="The label from your conversion action (the part after the slash in &ldquo;AW-XXXX/label&rdquo;). One conversion fires on booking / WhatsApp clicks and form submits."
             >
@@ -659,8 +655,8 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
             </p>
             <AlertDialog>
               <AlertDialogTrigger render={
-                <Button variant="outline" size="sm" className="h-[30px] w-full">
-                  Apply Theme Color to All Text
+                <Button variant="secondary" size="sm" className="h-[30px] w-full">
+                  Apply theme color to all text
                 </Button>
               } />
               <AlertDialogContent>

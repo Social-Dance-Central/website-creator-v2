@@ -6,6 +6,7 @@
  */
 
 import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { PanelEyebrow } from "@/components/editor/shared/PanelGroup";
 import {
   Select,
   SelectContent,
@@ -13,6 +14,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
+import { hslToHex } from "@/lib/colors";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store";
 
@@ -26,9 +29,15 @@ export function AnimationEditor({ page, storeApi }: AnimationEditorProps) {
     storeApi.getState().updatePage({ [field]: val });
   };
 
+  // Paint the preview using the page's real card colours (like a live section card)
+  // rather than the neutral editor-chrome swatch, so the entrance animation previews
+  // on the actual theme. Effective colours can be HSL — normalise to hex for inline style.
+  const eff = useEffectiveColors(page);
+  const toHex = (c: string) => (c && !c.startsWith("#") ? hslToHex(c) : c);
+
   return (
     <div className="space-y-4">
-      <FieldRow label="Animation Intensity" htmlFor="animation_style">
+      <FieldRow label="Animation intensity" htmlFor="animation_style">
         <Select
           value={page.animation_style ?? "normal"}
           onValueChange={(v) => { up("animation_style", v ?? ""); }}
@@ -45,7 +54,7 @@ export function AnimationEditor({ page, storeApi }: AnimationEditorProps) {
         </Select>
       </FieldRow>
 
-      <FieldRow label="Animation Speed" htmlFor="animation_speed">
+      <FieldRow label="Animation speed" htmlFor="animation_speed">
         <Select
           value={page.animation_speed ?? "normal"}
           onValueChange={(v) => { up("animation_speed", v ?? ""); }}
@@ -61,7 +70,7 @@ export function AnimationEditor({ page, storeApi }: AnimationEditorProps) {
         </Select>
       </FieldRow>
 
-      <FieldRow label="Section Entrance" htmlFor="section_animation_type" help="How sections appear when scrolling into view">
+      <FieldRow label="Section entrance" htmlFor="section_animation_type" help="How sections appear when scrolling into view">
         <Select
           value={page.section_animation_type ?? "fade-up"}
           onValueChange={(v) => { up("section_animation_type", v ?? ""); }}
@@ -81,7 +90,7 @@ export function AnimationEditor({ page, storeApi }: AnimationEditorProps) {
       </FieldRow>
 
       <FieldRow
-        label="Page Transition"
+        label="Page transition"
         htmlFor="page_transition"
         help="Fade between pages on the published site (not shown in preview)"
       >
@@ -102,11 +111,16 @@ export function AnimationEditor({ page, storeApi }: AnimationEditorProps) {
 
       {/* Section entrance preview (all button/CTA effect styles live in Button Effects). */}
       <div className="p-4 border border-chrome-line rounded-lg bg-chrome-surface-2">
-        <p className="text-sm font-medium mb-3">Section Entrance Preview</p>
+        <PanelEyebrow>Section entrance preview</PanelEyebrow>
         <div className="flex gap-3">
           <div
+            style={{
+              backgroundColor: toHex(eff.cardBg),
+              color: toHex(eff.cardText),
+              borderColor: toHex(eff.border),
+            }}
             className={[
-              "w-16 h-16 rounded-lg bg-chrome-secondary flex items-center justify-center text-secondary-foreground text-xs",
+              "w-16 h-16 rounded-lg border flex items-center justify-center text-xs font-medium shadow-sm",
               page.section_animation_type === "fade-up" ? "animate-fade-in-up" : "",
               page.section_animation_type === "fade-in" ? "animate-fade-in" : "",
               page.section_animation_type === "slide-left" ? "animate-slide-in-left" : "",

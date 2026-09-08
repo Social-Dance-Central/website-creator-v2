@@ -5,14 +5,14 @@
  * CTA blocks, each carrying an on/off indicator. Chrome-only tokens.
  */
 
-import { Plus, Trash2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { MousePointerClick } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { ColorField } from "@/components/editor/shared/ColorField";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
+import { ChromeItemList, type ChromeItemRenderResult } from "@/components/editor/shared/ChromeItemList";
 import {
   Select,
   SelectContent,
@@ -20,10 +20,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
-import { cn } from "@/lib/utils";
 import { PanelEyebrow } from "@/components/editor/shared/PanelGroup";
-import { ButtonConfigEditor, ButtonStyleField } from "@/components/editor/shared/ButtonConfigEditor";
+import { ButtonConfigEditor } from "@/components/editor/shared/ButtonConfigEditor";
 import { normalizeActionType, normalizeButtonStyle } from "@/schemas/button";
 import { useEditorLanguage } from "@/contexts/EditorLanguageContext";
 import type { Page, Section, Translation } from "@/types";
@@ -51,81 +49,6 @@ const EXTRA_CTA_SLOTS: ExtraCtaSlot[] = [
   { ordinal: "Third", label: "cta3_label", type: "cta3_type", target: "cta3_target", style: "cta3_style" },
   { ordinal: "Fourth", label: "cta4_label", type: "cta4_type", target: "cta4_target", style: "cta4_style" },
 ];
-
-/** Small on/off pill shown beside each CTA sub-section eyebrow. */
-function OnOffPill({ on }: { on: boolean }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-full px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wide",
-        on ? "bg-chrome-accent-bg text-chrome-accent-ink" : "bg-chrome-surface-3 text-chrome-ink-3",
-      )}
-    >
-      {on ? "On" : "Off"}
-    </span>
-  );
-}
-
-function SubHeader({ title, on }: { title: string; on: boolean }) {
-  return (
-    <div className="flex items-center justify-between gap-2">
-      <PanelEyebrow>{title}</PanelEyebrow>
-      <OnOffPill on={on} />
-    </div>
-  );
-}
-
-function TargetInput({
-  id,
-  ctaType,
-  value,
-  sections,
-  onChange,
-}: {
-  id: string;
-  ctaType: string;
-  value: string;
-  sections: Section[];
-  onChange: (v: string) => void;
-}) {
-  if (ctaType === "scroll-to-section") {
-    return (
-      <Select value={value} onValueChange={(v) => { onChange(v ?? ""); }}>
-        <SelectTrigger id={id}>
-          <SelectValue placeholder="Select a section...">
-            {(v) => {
-              // base-ui renders the raw value (the section UUID) by default;
-              // resolve it to the section's label instead.
-              const target = sections.find((s) => s.id === v);
-              if (!target) return "Select a section...";
-              return target.label || target.type;
-            }}
-          </SelectValue>
-        </SelectTrigger>
-        <SelectContent>
-          {sections.length === 0 ? (
-            <SelectItem value="__none__" disabled>No visible sections</SelectItem>
-          ) : (
-            sections.map((s) => (
-              <SelectItem key={s.id} value={s.id}>
-                {s.label || s.type}
-              </SelectItem>
-            ))
-          )}
-        </SelectContent>
-      </Select>
-    );
-  }
-
-  return (
-    <Input
-      id={id}
-      value={value}
-      onChange={(e) => { onChange(e.target.value); }}
-      placeholder={ctaType === "whatsapp" ? "+1234567890" : "https://..."}
-    />
-  );
-}
 
 export function CTAPanel({ page, storeApi }: CTAPanelProps) {
   const { isDefaultLanguage, getTranslatedValue, updateTranslation } = useEditorLanguage();
@@ -156,128 +79,124 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
   const removeSlot = (s: ExtraCtaSlot) => {
     up({ [s.label]: undefined, [s.target]: undefined, [s.type]: undefined, [s.style]: undefined } as Partial<Page>);
   };
-  const bottomCtaType = page.bottom_cta_type ?? page.main_cta_type ?? "url";
-  const floatingCtaType = page.floating_cta_type ?? page.main_cta_type ?? "url";
+
+  // The Main CTA renders its buttons (main + up to 3 extras) as a fixed-order list
+  // reusing the shared ChromeItemList — same rows/framing as the link lists, but
+  // no drag handle (slots have a semantic order) and the main button can't be
+  // removed. Each row's line-2 control is the canonical ButtonConfigEditor.
+  type CtaButtonItem = { kind: "main" } | { kind: "slot"; slot: ExtraCtaSlot };
+  const buttonItems: CtaButtonItem[] = [
+    { kind: "main" },
+    ...presentSlots.map((slot) => ({ kind: "slot" as const, slot })),
+  ];
+  const buttonEditor = (f: {
+    labelKey: keyof Translation;
+    typeKey: keyof Page;
+    targetKey: keyof Translation;
+    styleKey: keyof Page;
+    idPrefix: string;
+  }) => (
+    <ButtonConfigEditor
+      value={{
+        label: tv(f.labelKey),
+        type: normalizeActionType(page[f.typeKey]),
+        target: tv(f.targetKey),
+        style: normalizeButtonStyle(page[f.styleKey]),
+      }}
+      onChange={(patch) => {
+        if (patch.label !== undefined) setT(f.labelKey, patch.label);
+        if (patch.target !== undefined) setT(f.targetKey, patch.target);
+        if (patch.type !== undefined) up({ [f.typeKey]: patch.type } as Partial<Page>);
+        // Presence check: style: undefined means "clear → page default".
+        if ("style" in patch) up({ [f.styleKey]: patch.style } as Partial<Page>);
+      }}
+      sections={visibleSections}
+      showSubtitle={false}
+      idPrefix={f.idPrefix}
+    />
+  );
+  const renderButtonItem = (it: CtaButtonItem): ChromeItemRenderResult => {
+    if (it.kind === "slot") {
+      const slot = it.slot;
+      const prefix = slot.label.replace(/_label$/, "");
+      return {
+        icon: <MousePointerClick />,
+        name: `${slot.ordinal} Button`,
+        label: `${slot.ordinal.toLowerCase()} button`,
+        onDelete: () => { removeSlot(slot); },
+        control: buttonEditor({
+          labelKey: slot.label,
+          typeKey: slot.type,
+          targetKey: slot.target,
+          styleKey: slot.style,
+          idPrefix: `cta-${prefix}`,
+        }),
+      };
+    }
+    // The main button is always present and can't be removed (deletable: false).
+    return {
+      icon: <MousePointerClick />,
+      name: "Main Button",
+      label: "main button",
+      deletable: false,
+      onDelete: () => { /* main button is fixed */ },
+      control: buttonEditor({
+        labelKey: "main_cta_label",
+        typeKey: "main_cta_type",
+        targetKey: "main_cta_target",
+        styleKey: "main_cta_style",
+        idPrefix: "cta-main_cta",
+      }),
+    };
+  };
 
   return (
     <>
       {/* Main CTA */}
       <div data-testid="cta-main" className="space-y-3">
-        <SubHeader title="Main CTA Button" on={page.show_hero_buttons !== false} />
+        <PanelEyebrow>Main CTA Button</PanelEyebrow>
 
-        <div className="flex items-center justify-between gap-2 rounded-chrome-sm bg-chrome-surface-3 px-2.5 py-2">
-          <div>
-            <Label htmlFor="show_hero_buttons" className="cursor-pointer">Show hero buttons</Label>
-            <p className="text-xs text-chrome-ink-3">Hide both hero buttons at once</p>
-          </div>
-          <Switch
-            id="show_hero_buttons"
-            checked={page.show_hero_buttons ?? true}
-            onCheckedChange={(v) => { up({ show_hero_buttons: v }); }}
-          />
-        </div>
+        <ChromeSwitchRow
+          label="Show hero buttons"
+          checked={page.show_hero_buttons ?? true}
+          onChange={(v) => { up({ show_hero_buttons: v }); }}
+          help="Hide both hero buttons at once"
+        />
 
         {page.show_hero_buttons !== false && (
-          <div className="space-y-3">
-            {/* Label + target are translatable (setT); type + style are page-only (up). */}
-            <ButtonConfigEditor
-              value={{
-                label: tv("main_cta_label"),
-                type: normalizeActionType(page.main_cta_type),
-                target: tv("main_cta_target"),
-                style: normalizeButtonStyle(page.main_cta_style),
-              }}
-              onChange={(patch) => {
-                if (patch.label !== undefined) setT("main_cta_label", patch.label);
-                if (patch.target !== undefined) setT("main_cta_target", patch.target);
-                if (patch.type !== undefined) up({ main_cta_type: patch.type });
-                // Presence check: style: undefined means "clear → page default".
-                if ("style" in patch) up({ main_cta_style: patch.style });
-              }}
-              sections={visibleSections}
-              showSubtitle={false}
-              idPrefix="cta-main_cta"
-            />
-
-            {presentSlots.map((slot) => {
-              const prefix = slot.label.replace(/_label$/, "");
-              return (
-                <div key={slot.label} className="space-y-3 border-t border-chrome-line pt-3">
-                  <div className="flex items-center justify-between">
-                    <Label className="text-sm font-medium">{slot.ordinal} Button</Label>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => { removeSlot(slot); }}
-                      aria-label={`Remove ${slot.ordinal.toLowerCase()} button`}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-
-                  <ButtonConfigEditor
-                    value={{
-                      label: tv(slot.label),
-                      type: normalizeActionType(page[slot.type]),
-                      target: tv(slot.target),
-                      style: normalizeButtonStyle(page[slot.style]),
-                    }}
-                    onChange={(patch) => {
-                      if (patch.label !== undefined) setT(slot.label, patch.label);
-                      if (patch.target !== undefined) setT(slot.target, patch.target);
-                      if (patch.type !== undefined) up({ [slot.type]: patch.type } as Partial<Page>);
-                      // Presence check: style: undefined means "clear → page default".
-                      if ("style" in patch) up({ [slot.style]: patch.style } as Partial<Page>);
-                    }}
-                    sections={visibleSections}
-                    showSubtitle={false}
-                    idPrefix={`cta-${prefix}`}
-                  />
-                </div>
-              );
-            })}
-
-            {nextSlot && (
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full"
-                onClick={() => { addSlot(nextSlot); }}
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                Add button
-              </Button>
-            )}
-          </div>
+          <ChromeItemList
+            items={buttonItems}
+            getKey={(it) => (it.kind === "main" ? "main" : (it.slot.label as string))}
+            renderItem={renderButtonItem}
+            onAdd={() => { if (nextSlot) addSlot(nextSlot); }}
+            addLabel="Add button"
+            emptyLabel="No buttons"
+            reorderable={false}
+            canAdd={nextSlot !== undefined}
+          />
         )}
       </div>
 
-      {/* Bottom CTA */}
-      <div data-testid="cta-bottom" className="space-y-3">
-        <SubHeader title="Bottom CTA Section" on={page.show_bottom_cta !== false} />
+      {/* Bottom CTA — a stronger rule + top padding separates the three CTA
+          blocks (Main / Bottom / Floating) at a glance. */}
+      <div data-testid="cta-bottom" className="space-y-3 border-t border-chrome-line-strong pt-5">
+        <PanelEyebrow>Bottom CTA Section</PanelEyebrow>
 
-        <div className="flex items-center justify-between gap-2 rounded-chrome-sm bg-chrome-surface-3 px-2.5 py-2">
-          <Label htmlFor="show_bottom_cta" className="cursor-pointer">Show Bottom CTA</Label>
-          <Switch
-            id="show_bottom_cta"
-            checked={page.show_bottom_cta ?? true}
-            onCheckedChange={(v) => { up({ show_bottom_cta: v }); }}
-          />
-        </div>
-
-        <div className="flex items-center justify-between gap-2 rounded-chrome-sm bg-chrome-surface-3 px-2.5 py-2">
-          <Label htmlFor="bottom_cta_all_pages" className="cursor-pointer">Show on all pages</Label>
-          <Switch
-            id="bottom_cta_all_pages"
-            checked={page.bottom_cta_all_pages ?? false}
-            onCheckedChange={(v) => { up({ bottom_cta_all_pages: v }); }}
-            disabled={page.show_bottom_cta === false}
-          />
-        </div>
+        <ChromeSwitchRow
+          label="Show bottom CTA"
+          checked={page.show_bottom_cta ?? true}
+          onChange={(v) => { up({ show_bottom_cta: v }); }}
+        />
 
         {page.show_bottom_cta !== false && (
           <div className="space-y-3">
+            {/* Only relevant once the CTA is on. */}
+            <ChromeSwitchRow
+              label="Show on all pages"
+              checked={page.bottom_cta_all_pages ?? false}
+              onChange={(v) => { up({ bottom_cta_all_pages: v }); }}
+            />
+
             <FieldRow label="Heading" htmlFor="bottom_cta_heading">
               <Input
                 id="bottom_cta_heading"
@@ -297,50 +216,28 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
               />
             </FieldRow>
 
-            <FieldRow label="Button Label" htmlFor="bottom_cta_label" help="Leave empty to use main CTA label">
-              <Input
-                id="bottom_cta_label"
-                value={tv("bottom_cta_label")}
-                onChange={(e) => { setT("bottom_cta_label", e.target.value); }}
-                placeholder={page.main_cta_label ?? "Get Started"}
-              />
-            </FieldRow>
-
-            <FieldRow label="Action Type" htmlFor="bottom_cta_type">
-              <Select
-                value={bottomCtaType}
-                onValueChange={(v) => { up({ bottom_cta_type: v ?? undefined }); }}
-              >
-                <SelectTrigger id="bottom_cta_type">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="url">Open URL</SelectItem>
-                  <SelectItem value="whatsapp">WhatsApp</SelectItem>
-                  <SelectItem value="scroll-to-section">Scroll to Section</SelectItem>
-                </SelectContent>
-              </Select>
-            </FieldRow>
-
-            <FieldRow label="Target" htmlFor="bottom_cta_target">
-              <TargetInput
-                id="bottom_cta_target"
-                ctaType={bottomCtaType}
-                value={tv("bottom_cta_target")}
-                sections={visibleSections}
-                onChange={(v) => { setT("bottom_cta_target", v); }}
-              />
-            </FieldRow>
-
-            {/* "Page default" → onChange(undefined) → up clears the field. */}
-            <ButtonStyleField
-              value={normalizeButtonStyle(page.bottom_cta_style)}
-              onChange={(style) => { up({ bottom_cta_style: style }); }}
+            {/* Label + target are translatable (setT); type + style are page-only (up). */}
+            <ButtonConfigEditor
+              value={{
+                label: tv("bottom_cta_label"),
+                type: normalizeActionType(page.bottom_cta_type),
+                target: tv("bottom_cta_target"),
+                style: normalizeButtonStyle(page.bottom_cta_style),
+              }}
+              onChange={(patch) => {
+                if (patch.label !== undefined) setT("bottom_cta_label", patch.label);
+                if (patch.target !== undefined) setT("bottom_cta_target", patch.target);
+                if (patch.type !== undefined) up({ bottom_cta_type: patch.type });
+                // Presence check: style: undefined means "clear → page default".
+                if ("style" in patch) up({ bottom_cta_style: patch.style });
+              }}
+              sections={visibleSections}
+              showSubtitle={false}
               idPrefix="cta-bottom_cta"
             />
 
             <div className="space-y-2 border-t border-chrome-line pt-2">
-              <FieldRow label="Background Style" htmlFor="bottom_cta_bg_type">
+              <FieldRow label="Background style" htmlFor="bottom_cta_bg_type">
                 <Select
                   value={page.bottom_cta_bg_type ?? "default"}
                   onValueChange={(v) => { up({ bottom_cta_bg_type: v ?? undefined }); }}
@@ -387,7 +284,7 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
               {page.bottom_cta_bg_type === "image" && (
                 <div className="mt-2">
                   <ImageUpload
-                    label="Background Image"
+                    label="Background image"
                     value={page.bottom_cta_bg_image ?? ""}
                     onChange={(url) => { up({ bottom_cta_bg_image: url }); }}
                     pageId={page.id}
@@ -400,72 +297,42 @@ export function CTAPanel({ page, storeApi }: CTAPanelProps) {
       </div>
 
       {/* Floating CTA */}
-      <div data-testid="cta-floating" className="space-y-3">
-        <SubHeader title="Floating CTA Button" on={page.show_floating_cta === true} />
+      <div data-testid="cta-floating" className="space-y-3 border-t border-chrome-line-strong pt-5">
+        <PanelEyebrow>Floating CTA Button</PanelEyebrow>
 
-        <div className="flex items-center justify-between gap-2 rounded-chrome-sm bg-chrome-surface-3 px-2.5 py-2">
-          <div>
-            <Label htmlFor="show_floating_cta" className="cursor-pointer">Show Floating CTA</Label>
-            <p className="text-xs text-chrome-ink-3">Fixed button in bottom-right corner</p>
-          </div>
-          <Switch
-            id="show_floating_cta"
-            checked={page.show_floating_cta ?? false}
-            onCheckedChange={(v) => { up({ show_floating_cta: v }); }}
-          />
-        </div>
-
-        <div className="flex items-center justify-between gap-2 rounded-chrome-sm bg-chrome-surface-3 px-2.5 py-2">
-          <Label htmlFor="floating_cta_all_pages" className="cursor-pointer">Show on all pages</Label>
-          <Switch
-            id="floating_cta_all_pages"
-            checked={page.floating_cta_all_pages ?? false}
-            onCheckedChange={(v) => { up({ floating_cta_all_pages: v }); }}
-            disabled={!page.show_floating_cta}
-          />
-        </div>
+        <ChromeSwitchRow
+          label="Show floating CTA"
+          checked={page.show_floating_cta ?? false}
+          onChange={(v) => { up({ show_floating_cta: v }); }}
+          help="Fixed button in bottom-right corner"
+        />
 
         {page.show_floating_cta && (
           <div className="space-y-3">
-            <FieldRow label="Button Label" htmlFor="floating_cta_label" help="Leave empty to use main CTA label">
-              <Input
-                id="floating_cta_label"
-                value={tv("floating_cta_label")}
-                onChange={(e) => { setT("floating_cta_label", e.target.value); }}
-                placeholder={page.main_cta_label ?? "Get Started"}
-              />
-            </FieldRow>
+            {/* Only relevant once the CTA is on. */}
+            <ChromeSwitchRow
+              label="Show on all pages"
+              checked={page.floating_cta_all_pages ?? false}
+              onChange={(v) => { up({ floating_cta_all_pages: v }); }}
+            />
 
-            <FieldRow label="Action Type" htmlFor="floating_cta_type">
-              <Select
-                value={floatingCtaType}
-                onValueChange={(v) => { up({ floating_cta_type: v ?? undefined }); }}
-              >
-                <SelectTrigger id="floating_cta_type">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="url">Open URL</SelectItem>
-                  <SelectItem value="whatsapp">WhatsApp</SelectItem>
-                  <SelectItem value="scroll-to-section">Scroll to Section</SelectItem>
-                </SelectContent>
-              </Select>
-            </FieldRow>
-
-            <FieldRow label="Target" htmlFor="floating_cta_target">
-              <TargetInput
-                id="floating_cta_target"
-                ctaType={floatingCtaType}
-                value={tv("floating_cta_target")}
-                sections={visibleSections}
-                onChange={(v) => { setT("floating_cta_target", v); }}
-              />
-            </FieldRow>
-
-            {/* "Page default" → onChange(undefined) → up clears the field. */}
-            <ButtonStyleField
-              value={normalizeButtonStyle(page.floating_cta_style)}
-              onChange={(style) => { up({ floating_cta_style: style }); }}
+            {/* Label + target are translatable (setT); type + style are page-only (up). */}
+            <ButtonConfigEditor
+              value={{
+                label: tv("floating_cta_label"),
+                type: normalizeActionType(page.floating_cta_type),
+                target: tv("floating_cta_target"),
+                style: normalizeButtonStyle(page.floating_cta_style),
+              }}
+              onChange={(patch) => {
+                if (patch.label !== undefined) setT("floating_cta_label", patch.label);
+                if (patch.target !== undefined) setT("floating_cta_target", patch.target);
+                if (patch.type !== undefined) up({ floating_cta_type: patch.type });
+                // Presence check: style: undefined means "clear → page default".
+                if ("style" in patch) up({ floating_cta_style: patch.style });
+              }}
+              sections={visibleSections}
+              showSubtitle={false}
               idPrefix="cta-floating_cta"
             />
           </div>

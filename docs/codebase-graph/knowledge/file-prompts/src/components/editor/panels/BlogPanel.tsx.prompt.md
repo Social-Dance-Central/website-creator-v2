@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/BlogPanel.tsx",
   "purpose": "Renders the Blog tab panel listing all posts for a page with create, publish/unpublish, and delete actions, delegating to BlogPostEditor for editing.",
   "confidence": "verified",
-  "reviewed_hash": "79c25480c2b9",
+  "reviewed_hash": "abf0b0bb92fd",
   "symbols": {
     "BlogPanel": {
       "purpose": "Tab panel component that fetches, lists, and manages blog posts for a given pageId, mounting BlogPostEditor inline for create/edit flows.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/BlogPanel.tsx" language="tsx" loc="540" blast_radius="medium" current_hash="79c25480c2b9" review_status="verified">
+<file_context path="src/components/editor/panels/BlogPanel.tsx" language="tsx" loc="567" blast_radius="medium" current_hash="abf0b0bb92fd" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -37,12 +37,13 @@ State machine for the panel view: `editingPost === null` shows the list, `"new"`
 - [fn] postToForm (line 86) — (purpose not filled) [heuristic]
 - [fn] postRowMeta (line 105) — (purpose not filled) [heuristic]
 - [fn] BlogPostDetail (line 124) — (purpose not filled) [heuristic]
-- [fn] BlogPanel (line 373, exported) — Tab panel component that fetches, lists, and manages blog posts for a given pageId, mounting BlogPostEditor inline for create/edit flows. [verified]
+- [fn] BlogPanel (line 383, exported) — Tab panel component that fetches, lists, and manages blog posts for a given pageId, mounting BlogPostEditor inline for create/edit flows. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/shared/ChromeSearchField.tsx::ChromeSearchField (calls, medium)
 - -> src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
 - -> src/components/editor/shared/ObjectRow.tsx (calls, medium)
 - -> src/components/editor/shared/ObjectRow.tsx::ObjectRowMenuItem (calls, medium)
@@ -67,6 +68,7 @@ State machine for the panel view: `editingPost === null` shows the list, `"new"`
 - -> src/lib/supabase/queries.ts::fetchBlogPosts (calls, medium)
 - -> src/lib/supabase/queries.ts::saveBlogPost (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
+- -> src/components/editor/shared/ChromeSearchField.tsx (imports, medium)
 - -> src/components/editor/shared/ImageUpload.tsx (imports, medium)
 - -> src/components/editor/shared/ObjectRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)

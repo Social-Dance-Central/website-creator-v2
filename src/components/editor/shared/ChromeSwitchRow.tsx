@@ -1,33 +1,59 @@
 /**
  * @file ChromeSwitchRow.tsx
- * @description The one in-body switch for the editor (control-set §3.2, §6). A
- * 34px field-model box with the state word `On`/`Off` (14px `--chrome-ink`) at the
- * left and the 32×19 `ui/switch` at the right. The word is required — colour alone
- * cannot carry the state (§5). The field label comes from `FieldRow`; the switch
- * is `role="switch"` + `aria-checked` (base-ui). Do NOT use a bare `Switch` beside
- * a heading in a panel body — this is the wrapper for that; the only exception is
- * `PanelGroup`'s own header switch. Chrome-only tokens.
+ * @description The one boolean row for the editor (control-set §3.2, redesigned to
+ * board 31a "the switch row"). A boolean is NOT a field you type into, so it gets
+ * no bordered box and no restated "On/Off" word — just the setting name (loudest
+ * thing in the row, so 12.5px/600 in Respect) with an optional helper beneath, left;
+ * the switch, right. The WHOLE row is the hit target (a `<label>` wrapping both, so
+ * min 44px of click area — larger than the switch alone), and it is min-height, not
+ * fixed, so a helper wrapping to a second line just makes the row taller. The switch
+ * carries the state (off = a Clarity-family grey track from `ui/switch`, on = accent);
+ * colour is not the only cue because the label always names the setting. Never render
+ * a bare `Switch` beside a heading in a panel body — this is the wrapper for that; the
+ * only exception is `PanelGroup`'s own header switch. Chrome-only tokens.
  */
 
 import { useId } from "react";
 import { Switch } from "@/components/ui/switch";
-import { FieldRow } from "./FieldRow";
 
 export interface ChromeSwitchRowProps {
   label: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
   help?: string;
+  disabled?: boolean;
 }
 
-export function ChromeSwitchRow({ label, checked, onChange, help }: ChromeSwitchRowProps) {
+export function ChromeSwitchRow({ label, checked, onChange, help, disabled }: ChromeSwitchRowProps) {
   const id = useId();
+  const labelId = `${id}-label`;
+  const descId = help ? `${id}-desc` : undefined;
+
   return (
-    <FieldRow label={label} help={help} htmlFor={id}>
-      <div className="flex h-[var(--chrome-control-h)] items-center justify-between rounded-[var(--chrome-control-r)] border border-chrome-line pr-2 pl-[10px]">
-        <span className="text-[14px] text-chrome-ink">{checked ? "On" : "Off"}</span>
-        <Switch id={id} checked={checked} onCheckedChange={onChange} aria-label={label} />
-      </div>
-    </FieldRow>
+    // The <label> makes the entire row the switch's hit target — clicking anywhere
+    // (name, helper, or the gap) toggles the switch it wraps. min-h keeps it ≥44px
+    // but lets a wrapped helper grow the row. The switch takes its accessible name
+    // from the name span via aria-labelledby (NOT the label's whole text, so the
+    // helper never leaks into the name), and the helper via aria-describedby.
+    <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-3 py-2">
+      <span className="min-w-0 flex-1">
+        <span id={labelId} className="block text-[12.5px] font-semibold text-chrome-ink">
+          {label}
+        </span>
+        {help && (
+          <span id={descId} className="mt-0.5 block text-[11px] leading-snug text-chrome-ink-3">
+            {help}
+          </span>
+        )}
+      </span>
+      <Switch
+        checked={checked}
+        onCheckedChange={onChange}
+        aria-labelledby={labelId}
+        aria-describedby={descId}
+        disabled={disabled}
+        className="shrink-0"
+      />
+    </label>
   );
 }

@@ -1,10 +1,8 @@
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
-import { AlertTriangle, AlignLeft, AlignCenter, AlignRight, AlignJustify } from "lucide-react";
-import type { ReactNode } from "react";
+import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
+import { AlertTriangle } from "lucide-react";
 
 type BlockAlignment = "none" | "left" | "center" | "right";
 
@@ -14,11 +12,11 @@ interface ShortcodeEditorProps {
   onContentChange: (updates: Record<string, unknown>) => void;
 }
 
-const ALIGNMENTS: Array<{ value: BlockAlignment; label: string; icon: ReactNode }> = [
-  { value: "none", label: "Original", icon: <AlignJustify className="h-4 w-4" /> },
-  { value: "left", label: "Left", icon: <AlignLeft className="h-4 w-4" /> },
-  { value: "center", label: "Center", icon: <AlignCenter className="h-4 w-4" /> },
-  { value: "right", label: "Right", icon: <AlignRight className="h-4 w-4" /> },
+const ALIGNMENTS: Array<{ value: BlockAlignment; label: string }> = [
+  { value: "none", label: "Original" },
+  { value: "left", label: "Left" },
+  { value: "center", label: "Center" },
+  { value: "right", label: "Right" },
 ];
 
 export default function ShortcodeEditor({ content, onContentChange }: ShortcodeEditorProps) {
@@ -48,20 +46,12 @@ export default function ShortcodeEditor({ content, onContentChange }: ShortcodeE
       </FieldRow>
 
       <FieldRow label="Content Alignment">
-        <RadioGroup
+        <ChromeSegmented
+          ariaLabel="Content alignment"
           value={alignment}
-          onValueChange={(v) => { onContentChange({ shortcodeAlignment: v }); }}
-          className="flex flex-wrap gap-4"
-        >
-          {ALIGNMENTS.map(({ value, label, icon }) => (
-            <div key={value} className="flex items-center space-x-2">
-              <RadioGroupItem value={value} id={`shortcode-align-${value}`} />
-              <Label htmlFor={`shortcode-align-${value}`} className="flex items-center gap-1 cursor-pointer font-normal">
-                {icon} {label}
-              </Label>
-            </div>
-          ))}
-        </RadioGroup>
+          onChange={(v) => { onContentChange({ shortcodeAlignment: v }); }}
+          options={ALIGNMENTS}
+        />
       </FieldRow>
     </div>
   );

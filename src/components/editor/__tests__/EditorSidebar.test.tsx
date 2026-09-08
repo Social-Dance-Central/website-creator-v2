@@ -62,10 +62,6 @@ vi.mock("../panels/SEOPanel", () => ({
   SEOPanel: () => <div data-testid="seo-panel" />,
 }));
 
-vi.mock("../panels/LanguageSelectorInline", () => ({
-  LanguageSelectorInline: () => <div data-testid="language-selector-inline" />,
-}));
-
 // ── Helpers ────────────────────────────────────────────────────────────────
 
 function makePage(overrides: Partial<Page> = {}): Page {
@@ -139,13 +135,13 @@ describe("EditorSidebar", () => {
 
     it("does not render Advanced tab when isAdmin is false", () => {
       renderSidebar();
-      expect(screen.queryByRole("tab", { name: "Advanced" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("tab", { name: "Admin" })).not.toBeInTheDocument();
     });
 
     it("renders Advanced tab when isAdmin is true", () => {
       useAuthStore.setState({ isAdmin: true });
       renderSidebar();
-      expect(screen.getByRole("tab", { name: "Advanced" })).toBeInTheDocument();
+      expect(screen.getByRole("tab", { name: "Admin" })).toBeInTheDocument();
     });
   });
 
@@ -194,7 +190,7 @@ describe("EditorSidebar", () => {
       useAuthStore.setState({ isAdmin: true });
       const user = userEvent.setup();
       renderSidebar();
-      await user.click(screen.getByRole("tab", { name: "Advanced" }));
+      await user.click(screen.getByRole("tab", { name: "Admin" }));
       expect(screen.getByTestId("advanced-panel")).toBeInTheDocument();
     });
   });
@@ -217,11 +213,19 @@ describe("EditorSidebar", () => {
     });
   });
 
-  describe("language indicator", () => {
-    it("shows language indicator bar when page has default_language set", () => {
-      renderSidebar(makePage({ default_language: "en" }));
-      // The language indicator shows the native name of English
-      expect(screen.getByText(/Editing in/)).toBeInTheDocument();
+  describe("editing-language chip (filter row — board 30a)", () => {
+    it("shows no language chip when the page has a single language", () => {
+      renderSidebar(makePage({ enabled_languages: ["en"] }));
+      expect(
+        screen.queryByRole("button", { name: /editing language/i }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("shows the editing-language chip in the filter row when 2+ languages are enabled", () => {
+      renderSidebar(makePage({ enabled_languages: ["en", "es"] }));
+      expect(
+        screen.getByRole("button", { name: /editing language/i }),
+      ).toBeInTheDocument();
     });
   });
 

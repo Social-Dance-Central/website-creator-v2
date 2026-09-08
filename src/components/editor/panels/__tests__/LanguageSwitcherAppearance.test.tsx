@@ -85,7 +85,7 @@ describe("LanguageSwitcherAppearance", () => {
 
     it("renders the Display Style select when position is not hidden", () => {
       renderAppearance();
-      expect(screen.getByText("Display Style")).toBeInTheDocument();
+      expect(screen.getByText("Display style")).toBeInTheDocument();
     });
 
     it("renders the live preview when position is not hidden", () => {
@@ -117,7 +117,7 @@ describe("LanguageSwitcherAppearance", () => {
   describe("hidden position", () => {
     it("hides Display Style select when position is hidden", () => {
       renderAppearance(makePage({ language_switcher_position: "hidden" }));
-      expect(screen.queryByText("Display Style")).not.toBeInTheDocument();
+      expect(screen.queryByText("Display style")).not.toBeInTheDocument();
     });
 
     it("hides the live preview when position is hidden", () => {

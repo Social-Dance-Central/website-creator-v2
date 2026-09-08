@@ -4,12 +4,12 @@
  * <PanelGroup>. Summaries are DERIVED on render from `page` (never stored), so they can
  * never go stale, and they live in one unit-tested place. Grows as panels adopt it.
  *
- * Reuses the real domain constants (THEME_PRESETS, section-type helpers, …) rather than
+ * Reuses the real domain constants (COLOR_PRESETS, section-type helpers, …) rather than
  * re-deriving them, so a summary can never disagree with the control it describes.
  */
 
 import type { Page, Section } from "@/types";
-import { THEME_PRESETS } from "@/components/editor/panels/ThemesEditor";
+import { COLOR_PRESETS } from "@/lib/editor/color-presets";
 import { pageNodeKind, type PageNodeKind } from "@/lib/page-nodes";
 import { getSectionTypeLabel } from "@/components/editor/panels/sectionTypeIcon";
 import { LAYOUT_LABELS } from "@/lib/section-layout-matrix";
@@ -71,12 +71,12 @@ export function typographySummary(page: Page): string {
 
 /** Named preset (matched on primary + background) or "Custom", with the preset count. */
 export function presetSummary(page: Page): string {
-  const active = THEME_PRESETS.find(
+  const active = COLOR_PRESETS.find(
     (t) =>
       page.color_primary === t.colors.color_primary &&
       page.color_background === t.colors.color_background,
   );
-  return `${active?.name ?? "Custom"} · ${THEME_PRESETS.length.toString()} presets`;
+  return `${active?.name ?? "Custom"} · ${COLOR_PRESETS.length.toString()} presets`;
 }
 
 /** GitHub repo name or "Not set" — the ✓/✗ found/not-found state goes in a `badge`. */

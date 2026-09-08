@@ -26,17 +26,17 @@ describe("BlogSectionEditor", () => {
   describe("rendering", () => {
     it("renders the Section Title input", () => {
       setup();
-      expect(screen.getByLabelText("Section Title")).toBeInTheDocument();
+      expect(screen.getByLabelText("Section title")).toBeInTheDocument();
     });
 
     it("renders the Display Mode select", () => {
       setup();
-      expect(screen.getByText("Display Mode")).toBeInTheDocument();
+      expect(screen.getByText("Display mode")).toBeInTheDocument();
     });
 
     it("renders the Number of Posts to Show input", () => {
       setup();
-      expect(screen.getByLabelText("Number of Posts to Show")).toBeInTheDocument();
+      expect(screen.getByLabelText("Number of posts to show")).toBeInTheDocument();
     });
 
     it("renders the Show 'View All' Link switch", () => {
@@ -74,7 +74,7 @@ describe("BlogSectionEditor", () => {
   describe("post count editing", () => {
     it("calls onContentChange with numeric postCount when changed", async () => {
       const { onContentChange } = setup({ postCount: 6 });
-      const input = screen.getByLabelText("Number of Posts to Show");
+      const input = screen.getByLabelText("Number of posts to show");
       // Use fireEvent for number inputs to avoid multi-keystroke parsing issues
       const { fireEvent } = await import("@testing-library/react");
       fireEvent.change(input, { target: { value: "3" } });

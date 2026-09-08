@@ -32,7 +32,6 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
 import {
   Select,
   SelectContent,
@@ -88,7 +87,11 @@ import {
   PanelFieldLabel,
 } from "@/components/editor/shared/PanelGroup";
 import { PanelList } from "@/components/editor/shared/PanelList";
+import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
+import { EditorLanguageChip } from "@/components/editor/shared/EditorLanguageChip";
+import { ChromeSearchField } from "@/components/editor/shared/ChromeSearchField";
 import { ObjectRow, ObjectRowMenuItem } from "@/components/editor/shared/ObjectRow";
+import { getSectionTypeIcon } from "@/components/editor/panels/sectionTypeIcon";
 import {
   pageSettingsSummary,
   advancedSeoSummary,
@@ -373,7 +376,10 @@ function PageDetail({
       </div>
 
       <div className="mt-3 px-1 pb-6">
-        <PanelList scope="pages-detail">
+        <PanelList
+          scope="pages-detail"
+          language={page ? <EditorLanguageChip page={page} storeApi={storeApi} /> : undefined}
+        >
           <PanelGroup title="Page settings" summary={pageSettingsSummary(node)}>
             {kind === "hidden" && (
               <p className="rounded-chrome-sm bg-chrome-surface-3 px-2.5 py-2 text-[11px] text-chrome-ink-3">
@@ -430,30 +436,18 @@ function PageDetail({
             {hasUrl && (
               <>
                 <div className="h-px bg-chrome-line" />
-                <div className="flex items-center justify-between gap-3">
-                  <div className="space-y-0.5 pr-2">
-                    <PanelFieldLabel>Hide navigation header</PanelFieldLabel>
-                    <p className="text-[11px] text-chrome-ink-3">
-                      Remove the top navigation bar on this page.
-                    </p>
-                  </div>
-                  <Switch
-                    checked={content.hide_nav === true}
-                    onCheckedChange={(v) => { updateContent({ hide_nav: v }); }}
-                  />
-                </div>
-                <div className="flex items-center justify-between gap-3">
-                  <div className="space-y-0.5 pr-2">
-                    <PanelFieldLabel>Hide footer</PanelFieldLabel>
-                    <p className="text-[11px] text-chrome-ink-3">
-                      Remove the site footer on this page.
-                    </p>
-                  </div>
-                  <Switch
-                    checked={content.hide_footer === true}
-                    onCheckedChange={(v) => { updateContent({ hide_footer: v }); }}
-                  />
-                </div>
+                <ChromeSwitchRow
+                  label="Hide navigation header"
+                  help="Remove the top navigation bar on this page."
+                  checked={content.hide_nav === true}
+                  onChange={(v) => { updateContent({ hide_nav: v }); }}
+                />
+                <ChromeSwitchRow
+                  label="Hide footer"
+                  help="Remove the site footer on this page."
+                  checked={content.hide_footer === true}
+                  onChange={(v) => { updateContent({ hide_footer: v }); }}
+                />
               </>
             )}
           </PanelGroup>
@@ -465,11 +459,11 @@ function PageDetail({
               toggle={{
                 checked: advancedSeoEnabled,
                 onChange: (v) => { updateContent({ advanced_seo: v }); },
-                label: "Enable Advanced SEO",
+                label: "Enable advanced SEO",
               }}
             >
               <div>
-                <PanelFieldLabel>Page Title</PanelFieldLabel>
+                <PanelFieldLabel>Page title</PanelFieldLabel>
                 <Input
                   value={seoTitle}
                   onChange={(e) => { setSeo("seo_title", e.target.value); }}
@@ -482,7 +476,7 @@ function PageDetail({
                 </p>
               </div>
               <div>
-                <PanelFieldLabel>Meta Description</PanelFieldLabel>
+                <PanelFieldLabel>Meta description</PanelFieldLabel>
                 <Textarea
                   value={seoDescription}
                   onChange={(e) => { setSeo("seo_description", e.target.value); }}
@@ -494,18 +488,12 @@ function PageDetail({
                   {seoDescription.length}/160 chars • Recommended: 150–160
                 </p>
               </div>
-              <div className="flex items-center justify-between gap-3">
-                <div className="space-y-0.5 pr-2">
-                  <PanelFieldLabel>Hide from search engines</PanelFieldLabel>
-                  <p className="text-[11px] text-chrome-ink-3">
-                    Add a noindex tag and drop this page from the sitemap.
-                  </p>
-                </div>
-                <Switch
-                  checked={content.noindex === true}
-                  onCheckedChange={(v) => { updateContent({ noindex: v }); }}
-                />
-              </div>
+              <ChromeSwitchRow
+                label="Hide from search engines"
+                help="Add a noindex tag and drop this page from the sitemap."
+                checked={content.noindex === true}
+                onChange={(v) => { updateContent({ noindex: v }); }}
+              />
               <div>
                 <PanelFieldLabel>Canonical URL</PanelFieldLabel>
                 <Input
@@ -541,24 +529,32 @@ function PageDetail({
               </p>
             ) : (
               <div className="flex flex-col gap-1">
-                {attachedContent.map((s) => (
-                  <div
-                    key={s.id}
-                    className="rounded-chrome-sm border border-chrome-line px-2.5 py-1.5 text-[12px] font-medium text-chrome-ink"
-                  >
-                    {s.label || s.type}
-                  </div>
-                ))}
+                {attachedContent.map((s) => {
+                  const SectionIcon = getSectionTypeIcon(s.type);
+                  return (
+                    <div
+                      key={s.id}
+                      className="flex items-center gap-2 rounded-chrome-sm border border-chrome-line px-2 py-1.5"
+                    >
+                      <span className="flex size-[22px] shrink-0 items-center justify-center rounded-[6px] bg-chrome-accent-bg text-chrome-accent [&_svg]:size-3.5">
+                        <SectionIcon />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-[12px] font-medium text-chrome-ink">
+                        {s.label || s.type}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             )}
             <Button
-              variant="outline"
+              variant="secondary"
               size="sm"
-              className="w-full"
+              className="gap-1.5"
               onClick={() => { useUIStore.getState().setActiveTab("sections"); }}
             >
               Go to the Sections tab
-              <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+              <ArrowRight className="h-3.5 w-3.5" />
             </Button>
           </PanelGroup>
         </PanelList>
@@ -601,7 +597,7 @@ function AddPageDialog({
                 <Icon className="h-5 w-5 mt-0.5 shrink-0 text-chrome-accent" />
                 <span className="flex flex-col">
                   <span className="text-sm font-medium">{label}</span>
-                  <span className="text-xs text-muted-foreground">{description}</span>
+                  <span className="text-xs text-chrome-ink-3">{description}</span>
                 </span>
               </button>
             );
@@ -709,6 +705,7 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
   );
   const [addOpen, setAddOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
 
   useEffect(() => {
     const unsub = storeApi.subscribe((state) => {
@@ -723,14 +720,27 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
     [sections],
   );
   const grouped = useMemo(() => groupContentByPage(sections), [sections]);
+  // Filter the page-node list by page URL and title (both keys).
+  const q = query.trim().toLowerCase();
+  const filteredPageNodes = useMemo(
+    () =>
+      q
+        ? pageNodes.filter(
+            (n) =>
+              (n.page_slug ?? "").toLowerCase().includes(q) ||
+              n.label.toLowerCase().includes(q),
+          )
+        : pageNodes,
+    [pageNodes, q],
+  );
   // Nav-visible pages/submenus (ordered as a tree) vs. standalone hidden pages.
   const visibleTree = useMemo(
-    () => orderTree(pageNodes.filter((n) => pageNodeKind(n) !== "hidden")),
-    [pageNodes],
+    () => orderTree(filteredPageNodes.filter((n) => pageNodeKind(n) !== "hidden")),
+    [filteredPageNodes],
   );
   const hiddenNodes = useMemo(
-    () => pageNodes.filter((n) => pageNodeKind(n) === "hidden"),
-    [pageNodes],
+    () => filteredPageNodes.filter((n) => pageNodeKind(n) === "hidden"),
+    [filteredPageNodes],
   );
   const visibleIds = useMemo(() => visibleTree.map((t) => t.node.id), [visibleTree]);
   const hiddenIds = useMemo(() => hiddenNodes.map((n) => n.id), [hiddenNodes]);
@@ -898,6 +908,12 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
         </span>
       </div>
 
+      {pageNodes.length > 0 && (
+        <div className="mt-3 flex">
+          <ChromeSearchField value={query} onChange={setQuery} placeholder="Search pages by title or URL" />
+        </div>
+      )}
+
       {pageNodes.length === 0 ? (
         <Card className="mt-2 rounded-chrome-lg p-6 text-center">
           <p className="text-sm text-chrome-ink-3 mb-1">No extra pages</p>
@@ -905,6 +921,10 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
             Everything lives on the Main page. Add sub-pages, submenus, or hidden pages here.
           </p>
         </Card>
+      ) : filteredPageNodes.length === 0 ? (
+        <div className="mt-3 rounded-chrome-lg border border-chrome-line bg-chrome-surface p-6 text-center">
+          <p className="text-sm text-chrome-ink-3">No pages match “{query}”.</p>
+        </div>
       ) : (
         <>
           <DndContext

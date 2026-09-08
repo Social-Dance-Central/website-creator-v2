@@ -7,13 +7,15 @@
  * behaviour (title update, fullscreen overlay, gap-insert dialog, backup
  * recovery) without rendering any real panel internals.
  */
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 // waitFor is used in backup recovery tests
 
 import { EditorLayout } from "../EditorLayout";
 import { createEditorStore } from "@/store/editor-store";
 import { useUIStore } from "@/store/ui-store";
+import { useAuthStore } from "@/store/auth-store";
+import { useChromeThemeStore } from "@/store/chrome-theme";
 import type { Page } from "@/types";
 
 // ── Mocks ──────────────────────────────────────────────────────────────────
@@ -323,6 +325,27 @@ describe("EditorLayout", () => {
       renderLayout(makePage());
       expect(screen.getByRole("button", { name: "Undo" })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Redo" })).toBeInTheDocument();
+    });
+  });
+
+  describe("dark chrome (admin-only)", () => {
+    afterEach(() => {
+      useAuthStore.setState({ isAdmin: false });
+      useChromeThemeStore.setState({ chromeTheme: "light" });
+    });
+
+    it("does NOT apply .dark for a non-admin even when the theme is dark", () => {
+      useAuthStore.setState({ isAdmin: false });
+      useChromeThemeStore.setState({ chromeTheme: "dark" });
+      renderLayout(makePage());
+      expect(document.querySelector("[data-editor]")).not.toHaveClass("dark");
+    });
+
+    it("applies .dark for an admin when the theme is dark", () => {
+      useAuthStore.setState({ isAdmin: true });
+      useChromeThemeStore.setState({ chromeTheme: "dark" });
+      renderLayout(makePage());
+      expect(document.querySelector("[data-editor]")).toHaveClass("dark");
     });
   });
 });
