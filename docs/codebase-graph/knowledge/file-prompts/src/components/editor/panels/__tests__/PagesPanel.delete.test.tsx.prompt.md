@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/__tests__/PagesPanel.delete.test.tsx",
   "purpose": "",
   "confidence": "heuristic",
-  "reviewed_hash": "0067ba5608ca",
+  "reviewed_hash": "f8d2f5a2e6e8",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/PagesPanel.delete.test.tsx" language="tsx" loc="101" blast_radius="low" current_hash="0067ba5608ca" review_status="verified" template="light">
+<file_context path="src/components/editor/panels/__tests__/PagesPanel.delete.test.tsx" language="tsx" loc="101" blast_radius="low" current_hash="f8d2f5a2e6e8" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
