@@ -390,7 +390,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - ScriptEditor.tsx — 59 LOC — ScriptEditor
 - SectionEditorRegistry.tsx — 113 LOC — EditorProps, SectionEditorRegistry
 - ShortcodeEditor.tsx — 59 LOC — ShortcodeEditor
-- TestimonialsEditor.tsx — 108 LOC — TestimonialsEditor
+- TestimonialsEditor.tsx — 115 LOC — TestimonialsEditor
 - TicketTailorEditor.tsx — 84 LOC — TicketTailorEditor
 - VideoEditor.tsx — 69 LOC — VideoEditor
 
@@ -897,7 +897,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - AuthCallback.tsx — 41 LOC — AuthCallback
 - Blog.tsx — 152 LOC — Blog
 - BlogPost.tsx — 253 LOC — BlogPost
-- DevEditorPreview.tsx — 230 LOC — DevEditorPreview
+- DevEditorPreview.tsx — 247 LOC — DevEditorPreview
 - Edit.tsx — 165 LOC — Edit
 - Index.tsx — 144 LOC — Index
 - NotFound.tsx — 46 LOC — NotFound
