@@ -377,10 +377,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - CountdownEditor.tsx — 105 LOC — CountdownEditor
 - DetailsEditor.tsx — 166 LOC — DetailsEditor
 - DownloadsEditor.tsx — 234 LOC — DownloadsEditor
-- EnhancedGalleryEditor.tsx — 268 LOC — EnhancedGalleryEditor
+- EnhancedGalleryEditor.tsx — 257 LOC — EnhancedGalleryEditor
 - FormEditor.tsx — 389 LOC — FormEditor
 - GalleryUploadTile.tsx — 112 LOC — GalleryUploadTileProps, GalleryUploadTile
-- HeroSectionEditor.tsx — 276 LOC — HeroSectionEditor
+- HeroSectionEditor.tsx — 259 LOC — HeroSectionEditor
 - HighlightsEditor.tsx — 134 LOC — HighlightsEditor
 - HtmlBlockEditor.tsx — 69 LOC — HtmlBlockEditor
 - iconUtils.ts — 128 LOC — AVAILABLE_ICONS, getIconComponent
@@ -447,6 +447,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - NavigationModeSelector.tsx — 308 LOC — NavigationModeSelectorProps, NavigationModeSelector
 - ObjectRow.tsx — 341 LOC — ObjectRowRelationship, ObjectRowProps, ObjectRow, ObjectRowMenuItem
 - panel-list-context.ts — 16 LOC — PanelGroupContextValue, PanelGroupContext
+- PanelDivision.tsx — 92 LOC — PanelDivisionProps, PanelDivision
 - PanelGroup.tsx — 225 LOC — PanelGroupTone, BadgeTone, PanelGroupProps, PanelGroup, PanelEyebrow, PanelFieldLabel
 - PanelList.tsx — 201 LOC — PanelListProps, PanelList
 - PanelSection.tsx — 45 LOC — EmptyState
@@ -471,6 +472,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - ImageUpload.test.tsx 🧪 — 197 LOC — (no exports)
 - NavigationModeSelector.test.tsx 🧪 — 202 LOC — (no exports)
 - ObjectRow.test.tsx 🧪 — 54 LOC — (no exports)
+- PanelDivision.test.tsx 🧪 — 87 LOC — (no exports)
 - PanelGroup.test.tsx 🧪 — 96 LOC — (no exports)
 - PanelList.test.tsx 🧪 — 68 LOC — (no exports)
 - RichTextEditor.a11y.test.tsx 🧪 — 131 LOC — (no exports)
@@ -485,6 +487,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - AddSectionGap.tsx — 32 LOC — AddSectionGap
 - BottomCTA.tsx — 193 LOC — BottomCTA
+- build-section-blocks.tsx — 166 LOC — BuildSectionBlocksDeps, buildSectionBlocks
 - CardGridRow.tsx — 247 LOC — CardGridRow
 - CardSpanHandle.tsx — 96 LOC — CardSpanHandle
 - CdnPicture.tsx — 62 LOC — CdnPicture
@@ -497,13 +500,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PageTransition.tsx — 70 LOC — PageTransition
 - PreviewDocumentContext.tsx — 28 LOC — PreviewDocumentProvider, usePreviewDocument
 - PreviewNavContext.tsx — 26 LOC — PreviewNavigate, PreviewNavProvider, usePreviewNav
-- PublicLanding.tsx — 468 LOC — PublicLanding
+- PublicLanding.tsx — 360 LOC — PublicLanding
 - PublicLanguageContext.tsx — 21 LOC — PublicLanguageProvider, usePublicLanguageCode
 - ScrollManager.tsx — 38 LOC — ScrollManager
 - section-render-content.tsx — 38 LOC — renderSectionContent
 - SectionBlock.tsx — 125 LOC — SectionBlockProps, SectionBlock
 - SectionDivider.tsx — 153 LOC — SectionDivider
-- SectionPagePreview.tsx — 476 LOC — SectionPagePreview
+- SectionPagePreview.tsx — 398 LOC — SectionPagePreview
 - SectionWrapper.tsx — 450 LOC — getBackgroundStyle, getCardFillStyle, SectionWrapper
 - SiteBaseUrlContext.tsx — 32 LOC — SiteBaseUrlProvider, useSiteBaseUrl
 - SiteNavigateContext.tsx — 32 LOC — SiteNavigate, SiteNavigateProvider, useSiteNavigate
@@ -734,7 +737,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/hooks/public/
 
-- use-cta-handlers.ts — 67 LOC — useCTAHandlers
+- use-cta-handlers.ts — 81 LOC — useCTAHandlers
 - use-document-head.ts — 238 LOC — useDocumentHead
 - use-effective-colors.ts — 38 LOC — useEffectiveColors
 - use-hash-scroll.ts — 80 LOC — useHashScroll
@@ -749,7 +752,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/hooks/public/__tests__/
 
-- use-cta-handlers.test.ts 🧪 — 231 LOC — (no exports)
+- use-cta-handlers.test.ts 🧪 — 296 LOC — (no exports)
 - use-document-head.test.ts 🧪 — 235 LOC — (no exports)
 - use-effective-colors.test.ts 🧪 — 118 LOC — (no exports)
 - use-hash-scroll.test.ts 🧪 — 110 LOC — (no exports)
@@ -900,7 +903,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - AuthCallback.tsx — 41 LOC — AuthCallback
 - Blog.tsx — 152 LOC — Blog
 - BlogPost.tsx — 253 LOC — BlogPost
-- DevEditorPreview.tsx — 247 LOC — DevEditorPreview
+- DevEditorPreview.tsx — 286 LOC — DevEditorPreview
 - Edit.tsx — 165 LOC — Edit
 - Index.tsx — 144 LOC — Index
 - NotFound.tsx — 46 LOC — NotFound

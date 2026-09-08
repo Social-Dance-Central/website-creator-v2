@@ -7,8 +7,6 @@
 import { useMemo, useCallback } from "react";
 import { toCSS } from "@/lib/colors";
 import { buildThemeVars } from "@/lib/public/theme-vars";
-import { normalizeUrl, internalPathSlug } from "@/lib/public/url-utils";
-import { goToSection } from "@/lib/public/section-navigation";
 import { resolveInheritedCta } from "@/lib/public/cta-link";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { useStyleSettings } from "@/hooks/public/use-style-settings";
@@ -16,11 +14,9 @@ import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import { usePublicLanguage } from "@/hooks/public/use-public-language";
 import { useSchemaOrg } from "@/hooks/public/use-schema-org";
 import { useHashScroll } from "@/hooks/public/use-hash-scroll";
+import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
 import { renderSectionContent } from "./section-render-content";
-import { SectionBlock } from "./SectionBlock";
-import { CardGridRow } from "./CardGridRow";
-import { AddSectionGap } from "./AddSectionGap";
-import { getCardGridColumns, getCardSpan } from "@/lib/section-layout-matrix";
+import { buildSectionBlocks } from "./build-section-blocks";
 import { FooterSection } from "./FooterSection";
 import { BottomCTA } from "./BottomCTA";
 import { FloatingCTA } from "./FloatingCTA";
@@ -32,7 +28,6 @@ import { HeroSection } from "./hero/HeroSection";
 import { PreviewNavProvider } from "./PreviewNavContext";
 import { PublicLanguageProvider } from "./PublicLanguageContext";
 import { SiteBaseUrlProvider } from "./SiteBaseUrlContext";
-import { usePreviewDocument } from "./PreviewDocumentContext";
 import { normalizeButtonStyle } from "@/schemas/button";
 import type { Page, Section } from "@/types";
 
@@ -77,7 +72,6 @@ export function PublicLanding({
     [rawPage, getTranslatedPage],
   );
 
-  const previewDoc = usePreviewDocument();
   const colors = useEffectiveColors(page ?? {});
 
   // Single source of truth for where/whether the language picker renders (navbar/hero/footer/
@@ -121,6 +115,16 @@ export function PublicLanding({
     buttonGradientEnd: page?.button_gradient_end,
   });
 
+  // Bottom / floating CTA click actions — shared with the sub-page renderers via
+  // useCTAHandlers (scroll in-preview, internal sub-page nav in preview,
+  // whatsapp/url in production). The hook resolves CTA inheritance itself; the
+  // bottomCta/floatingCta consts below stay for the button DISPLAY props.
+  const { handleBottomCTA, handleFloatingCTA } = useCTAHandlers({
+    page: page ?? ({} as Page),
+    isPreview,
+    onPreviewNavigate,
+  });
+
   const sections = useMemo(
     () => page?.sections ?? [],
     [page],
@@ -158,100 +162,20 @@ export function PublicLanding({
 
   const sectionElements = useMemo(() => {
     if (!page) return [];
-    const resolvedPage = page;
-    const elements: React.ReactNode[] = [];
-    // Editor-only: a "+" gap after each top-level element lets the user insert
-    // a new section at that exact spot (afterSectionId = last section above it).
-    const pushGap = (controlling: Section) => {
-      // Suppress the inline "Add section" spacer after a section that chose
-      // "minimal" spacing, so the editor preview reflects the true flush
-      // (pb-0 + pt-0) layout instead of the fixed 48px gap.
-      if (isPreview && onAddSectionAfter && controlling.spacing_to_next !== "minimal") {
-        elements.push(
-          <AddSectionGap
-            key={`add-gap-${controlling.id}`}
-            onClick={() => { onAddSectionAfter(controlling.id); }}
-          />,
-        );
-      }
-    };
-    let i = 0;
-    // The section that controls the trailing gap of the previously-emitted block
-    // (a plain section = itself; a card row = its last card). When it chose
-    // "minimal" spacing, the next block collapses its top padding to sit flush.
-    let prevControlling: Section | null = null;
-    while (i < sortedSections.length) {
-      const section = sortedSections[i];
-      if (!section) {
-        i++;
-        continue;
-      }
-      const collapseTop = prevControlling?.spacing_to_next === "minimal";
-      const cols = getCardGridColumns(section.layout);
-      if (cols) {
-        // Pack consecutive same-layout cards into one row by *span units* (a
-        // wide card takes 2 of N slots), stopping before the row overflows.
-        const group: Section[] = [section];
-        let units = getCardSpan(section.card_span, cols);
-        let j = i + 1;
-        while (j < sortedSections.length) {
-          const next = sortedSections[j];
-          if (!next || next.layout !== section.layout) break;
-          const nextSpan = getCardSpan(next.card_span, cols);
-          if (units + nextSpan > cols) break;
-          group.push(next);
-          units += nextSpan;
-          j++;
-        }
-        const capturedPage = resolvedPage;
-        elements.push(
-          <CardGridRow
-            key={`grid-row-${section.id}`}
-            sections={group}
-            columns={cols}
-            layout={section.layout}
-            colors={colors}
-            styleSettings={styleSettings}
-            borderRadius={getBorderRadiusValue()}
-            boxShadow={getShadowValue()}
-            borderColor={toCSS(colors.border)}
-            cardEffectStyle={resolvedPage.card_effect_style}
-            getSectionAnimationClass={getSectionAnimationClass}
-            getAnimationSpeedClass={getAnimationSpeedClass}
-            renderSection={(s, cardColumns) => renderHalfContent(s, cardColumns, capturedPage)}
-            isPreview={isPreview}
-            onSectionClick={onSectionClick}
-            onCardSpanChange={onCardSpanChange}
-            collapseTop={collapseTop}
-          />,
-        );
-        pushGap(group[group.length - 1] ?? section);
-        prevControlling = group[group.length - 1] ?? section;
-        i = j;
-      } else {
-        elements.push(
-          <SectionBlock
-            key={section.id}
-            section={section}
-            page={resolvedPage}
-            colors={colors}
-            styleSettings={styleSettings}
-            isPreview={isPreview}
-            collapseTop={collapseTop}
-            getBorderRadiusValue={getBorderRadiusValue}
-            getShadowValue={getShadowValue}
-            getSectionAnimationClass={getSectionAnimationClass}
-            getAnimationSpeedClass={getAnimationSpeedClass}
-            onSectionClick={onSectionClick}
-            onBlogNavigate={onBlogNavigate}
-          />,
-        );
-        pushGap(section);
-        prevControlling = section;
-        i++;
-      }
-    }
-    return elements;
+    return buildSectionBlocks(sortedSections, page, {
+      colors,
+      styleSettings,
+      isPreview,
+      getBorderRadiusValue,
+      getShadowValue,
+      getSectionAnimationClass,
+      getAnimationSpeedClass,
+      renderSection: renderHalfContent,
+      onSectionClick,
+      onBlogNavigate,
+      onAddSectionAfter,
+      onCardSpanChange,
+    });
   }, [
     page,
     sortedSections,
@@ -290,38 +214,6 @@ export function PublicLanding({
     page.floating_cta_type, page.floating_cta_target, page.main_cta_type, page.main_cta_target,
   );
 
-  // Shared CTA action for the hero / bottom / floating buttons.
-  // - scroll-to-section: scrolls (works in preview too via the iframe document)
-  // - in the editor preview: internal sub-page targets switch the preview pane;
-  //   external destinations (external url / whatsapp) are intentionally not opened
-  // - production: opens whatsapp / url in a new tab
-  const runCta = (type: string | undefined, target: string | undefined) => {
-    if (!target) return;
-    if (type === "scroll-to-section") {
-      goToSection(target, { sections, doc: previewDoc, isPreview, onPreviewNavigate });
-      return;
-    }
-    if (isPreview) {
-      const slug = internalPathSlug(target);
-      if (onPreviewNavigate && type !== "whatsapp" && slug !== null) {
-        onPreviewNavigate(slug || null);
-      }
-      return;
-    }
-    if (type === "whatsapp") {
-      window.open(`https://wa.me/${target.replace(/[^0-9]/g, "")}`, "_blank");
-    } else {
-      window.open(normalizeUrl(target), "_blank");
-    }
-  };
-
-  const handleBottomCTA = () => {
-    runCta(bottomCta.type, bottomCta.target);
-  };
-
-  const handleFloatingCTA = () => {
-    runCta(floatingCta.type, floatingCta.target);
-  };
 
   return (
     <PreviewNavProvider value={isPreview ? (onPreviewNavigate ?? null) : null}>

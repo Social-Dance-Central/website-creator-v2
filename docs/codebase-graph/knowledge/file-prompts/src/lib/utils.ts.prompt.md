@@ -70,6 +70,7 @@ Export the cn() class-name merge helper (clsx + tailwind-merge) used across all 
 - <- src/components/editor/shared/MediaUpload.tsx::MediaUpload (calls, medium)
 - <- src/components/editor/shared/ObjectRow.tsx (calls, medium)
 - <- src/components/editor/shared/ObjectRow.tsx::ObjectRowMenuItem (calls, medium)
+- <- src/components/editor/shared/PanelDivision.tsx::PanelDivision (calls, medium)
 - <- src/components/editor/shared/PanelGroup.tsx::PanelGroup (calls, medium)
 - <- src/components/editor/shared/PanelList.tsx::PanelList (calls, medium)
 - <- src/components/editor/shared/RoleBadge.tsx::RoleBadge (calls, medium)
@@ -83,8 +84,7 @@ Export the cn() class-name merge helper (clsx + tailwind-merge) used across all 
 - <- src/components/ui/alert-dialog.tsx::AlertDialogCancel (calls, medium)
 - <- src/components/ui/alert-dialog.tsx::AlertDialogContent (calls, medium)
 - <- src/components/ui/alert-dialog.tsx::AlertDialogDescription (calls, medium)
-- <- src/components/ui/alert-dialog.tsx::AlertDialogFooter (calls, medium)
-- …and 123 more — query the graph parts for the full list
+- …and 125 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

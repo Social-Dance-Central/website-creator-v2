@@ -72,12 +72,45 @@ Detail view      = identity header + status strip + PanelList[ PanelGroup, … ]
 
 1. `summary` is a required prop. No group ever renders without one — fall back to
    `"Default"` / `"Off"` / `"None"`, never `""`.
-2. Exactly one group open per list. State is `string | null`, persisted.
+2. Exactly one group open per `PanelList` (tab / detail). State is `string | null`,
+   persisted. **One sanctioned exception — `PanelDivision` (§2.1):** a flat,
+   multi-open group for stacking collapsible field groups *inside* a single
+   `PanelGroup` body, where users routinely keep several open at once.
 3. A `PanelGroup` may never contain a `PanelGroup`.
 4. No bordered box and no heading inside a group body. Sub-structure uses an
-   eyebrow (`text-[10.5px] font-bold uppercase tracking-[0.08em]`).
+   eyebrow (`text-[10.5px] font-bold uppercase tracking-[0.08em]`) or, when the
+   sub-groups must collapse, `PanelDivision` (§2.1) — never a nested card.
 5. Editor chrome never reads site-theme tokens (`primary`, `secondary`, `accent`,
    `shadow-card`). It reads `chrome-*` only. Lint enforces this (§3.3).
+
+### 2.1 `PanelDivision` — the multi-open, in-body grouping primitive
+
+Some type-specific editors render inside the detail's single **"Content"**
+`PanelGroup` and still need to split their own fields into a few collapsible
+groups (Hero: Layout & Height / Display / Text Content / Buttons; Enhanced
+Gallery: Gallery settings / Images). Two things rule out `PanelGroup` here:
+
+- a `PanelGroup` inside the "Content" `PanelGroup` would be a card-in-a-card,
+  violating rule 3; and
+- these groups are edited together, so single-open (rule 2) would be a downgrade —
+  opening "Images" would slam "Gallery settings" shut on every switch.
+
+`shared/PanelDivision.tsx` is the answer: a **flat, hairline-divided, multi-open**
+group. No card border, no icon tile, no summary, no shared open-state context —
+each division owns its own state (uncontrolled `defaultOpen`, or controlled
+`open`/`onToggle`). It keeps the accordion's exact affordances that the section
+editors relied on — a real `<button aria-expanded aria-controls>` named by its
+title, chevron **glyph-swap** (ChevronRight→ChevronDown, no rotate), body
+**unmounted** when closed — but on `--chrome-*` tokens (12.5px/700 title, matching
+`PanelGroup`). It replaced the last `ui/accordion` usages in the editor (C-D2), so
+the accordion-import ban (§3.3 / the `no-restricted-imports` block) is now at
+`error`.
+
+Use `PanelDivision` **only** for in-body sub-grouping. Top-level tab/detail
+disclosure stays `PanelList` + `PanelGroup` (single-open). §11's "no second
+disclosure model" is about not re-inventing ad-hoc accordions/collapsibles per
+panel — `PanelDivision` is the *one* shared, documented exception, not a licence
+for more.
 
 ---
 
@@ -861,5 +894,8 @@ sortable list, 200% zoom screenshot, and a reduced-motion screen recording.
   affordances) — and those must stay excluded from exports.
 - Do not use `scrollIntoView` on new code paths beyond the existing focus
   behaviour in `EditorSidebar`.
-- Do not introduce a second disclosure model "just for short tabs".
+- Do not introduce a second disclosure model "just for short tabs". The one
+  sanctioned multi-open primitive is `PanelDivision` (§2.1), used only for
+  in-body sub-grouping inside a `PanelGroup` — not a licence for per-panel
+  accordions.
 - Do not reformat files you are not otherwise changing; keep diffs reviewable.

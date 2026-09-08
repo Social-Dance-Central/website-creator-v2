@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-cta-handlers.ts",
   "purpose": "Produces memoized click handlers for main, bottom, and floating CTAs, routing whatsapp/url/scroll-to-section actions with preview-mode guards.",
   "confidence": "verified",
-  "reviewed_hash": "c4df101ce6fe",
+  "reviewed_hash": "c9c64fcd8465",
   "symbols": {
     "useCTAHandlers": {
       "purpose": "returns handleCTA, handleBottomCTA, handleFloatingCTA; bottom/floating CTAs inherit from main via resolveInheritedCta; scroll targets use previewDoc for in-iframe accuracy",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-cta-handlers.ts" language="ts" loc="67" blast_radius="medium" current_hash="c4df101ce6fe" review_status="verified">
+<file_context path="src/hooks/public/use-cta-handlers.ts" language="ts" loc="81" blast_radius="medium" current_hash="c9c64fcd8465" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,7 +31,7 @@ Produces memoized click handlers for main, bottom, and floating CTAs, routing wh
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useCTAHandlers (line 14, exported) — returns handleCTA, handleBottomCTA, handleFloatingCTA; bottom/floating CTAs inherit from main via resolveInheritedCta; scroll targets use previewDoc for in-iframe accuracy [verified]
+- [fn] useCTAHandlers (line 15, exported) — returns handleCTA, handleBottomCTA, handleFloatingCTA; bottom/floating CTAs inherit from main via resolveInheritedCta; scroll targets use previewDoc for in-iframe accuracy [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -40,9 +40,11 @@ Produces memoized click handlers for main, bottom, and floating CTAs, routing wh
 - -> src/components/public/PreviewDocumentContext.tsx::usePreviewDocument (calls, medium)
 - -> src/lib/public/cta-link.ts::resolveInheritedCta (calls, medium)
 - -> src/lib/public/section-navigation.ts::goToSection (calls, medium)
+- -> src/lib/public/url-utils.ts::internalPathSlug (calls, medium)
 - -> src/components/public/PreviewDocumentContext.tsx (imports, medium)
 - -> src/lib/public/cta-link.ts (imports, medium)
 - -> src/lib/public/section-navigation.ts (imports, medium)
+- -> src/lib/public/url-utils.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -50,9 +52,11 @@ Produces memoized click handlers for main, bottom, and floating CTAs, routing wh
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
 - <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
 - <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
+- <- src/components/public/PublicLanding.tsx (imports, medium)
 - <- src/components/public/SectionPagePreview.tsx (imports, medium)
 - <- src/pages/BlogPost.tsx (imports, medium)
 - <- src/pages/SectionPage.tsx (imports, medium)

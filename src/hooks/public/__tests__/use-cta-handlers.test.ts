@@ -108,6 +108,71 @@ describe("useCTAHandlers — handleCTA url", () => {
   });
 });
 
+describe("useCTAHandlers — preview internal-path navigation", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("navigates the preview pane when a url CTA targets an internal path", () => {
+    const onPreviewNavigate = vi.fn();
+    const page = makePage({ main_cta_type: "url", main_cta_target: "/about" });
+    const { result } = renderHook(() =>
+      useCTAHandlers({ page, isPreview: true, onPreviewNavigate }),
+    );
+
+    act(() => {
+      result.current.handleCTA();
+    });
+
+    expect(onPreviewNavigate).toHaveBeenCalledWith("about");
+    expect(mockWindowOpen).not.toHaveBeenCalled();
+  });
+
+  it("navigates to null (home) for the root internal path", () => {
+    const onPreviewNavigate = vi.fn();
+    const page = makePage({ main_cta_type: "url", main_cta_target: "/" });
+    const { result } = renderHook(() =>
+      useCTAHandlers({ page, isPreview: true, onPreviewNavigate }),
+    );
+
+    act(() => {
+      result.current.handleCTA();
+    });
+
+    expect(onPreviewNavigate).toHaveBeenCalledWith(null);
+  });
+
+  it("does NOT navigate for an external url in preview", () => {
+    const onPreviewNavigate = vi.fn();
+    const page = makePage({ main_cta_type: "url", main_cta_target: "https://example.com" });
+    const { result } = renderHook(() =>
+      useCTAHandlers({ page, isPreview: true, onPreviewNavigate }),
+    );
+
+    act(() => {
+      result.current.handleCTA();
+    });
+
+    expect(onPreviewNavigate).not.toHaveBeenCalled();
+    expect(mockWindowOpen).not.toHaveBeenCalled();
+  });
+
+  it("does NOT navigate for a whatsapp CTA in preview", () => {
+    const onPreviewNavigate = vi.fn();
+    const page = makePage({ main_cta_type: "whatsapp", main_cta_target: "+15551234567" });
+    const { result } = renderHook(() =>
+      useCTAHandlers({ page, isPreview: true, onPreviewNavigate }),
+    );
+
+    act(() => {
+      result.current.handleCTA();
+    });
+
+    expect(onPreviewNavigate).not.toHaveBeenCalled();
+    expect(mockWindowOpen).not.toHaveBeenCalled();
+  });
+});
+
 describe("useCTAHandlers — handleCTA scroll-to-section", () => {
   beforeEach(() => {
     vi.clearAllMocks();
