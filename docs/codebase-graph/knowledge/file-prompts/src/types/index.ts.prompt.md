@@ -79,13 +79,13 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - <- src/components/public/blog/BlogPostCard.tsx (imports, medium)
 - <- src/components/public/blog/BlogPostContent.tsx (imports, medium)
 - <- src/components/public/BottomCTA.tsx (imports, medium)
+- <- src/components/public/build-section-blocks.tsx (imports, medium)
 - <- src/components/public/CardGridRow.tsx (imports, medium)
 - <- src/components/public/FloatingCTA.tsx (imports, medium)
 - <- src/components/public/FooterSection.tsx (imports, medium)
 - <- src/components/public/hero/HeroBackground.tsx (imports, medium)
 - <- src/components/public/hero/HeroMediaCard.tsx (imports, medium)
-- <- src/components/public/hero/HeroSection.tsx (imports, medium)
-- …and 58 more — query the graph parts for the full list
+- …and 59 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

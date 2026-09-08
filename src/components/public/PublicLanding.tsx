@@ -16,10 +16,7 @@ import { useSchemaOrg } from "@/hooks/public/use-schema-org";
 import { useHashScroll } from "@/hooks/public/use-hash-scroll";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
 import { renderSectionContent } from "./section-render-content";
-import { SectionBlock } from "./SectionBlock";
-import { CardGridRow } from "./CardGridRow";
-import { AddSectionGap } from "./AddSectionGap";
-import { getCardGridColumns, getCardSpan } from "@/lib/section-layout-matrix";
+import { buildSectionBlocks } from "./build-section-blocks";
 import { FooterSection } from "./FooterSection";
 import { BottomCTA } from "./BottomCTA";
 import { FloatingCTA } from "./FloatingCTA";
@@ -165,100 +162,20 @@ export function PublicLanding({
 
   const sectionElements = useMemo(() => {
     if (!page) return [];
-    const resolvedPage = page;
-    const elements: React.ReactNode[] = [];
-    // Editor-only: a "+" gap after each top-level element lets the user insert
-    // a new section at that exact spot (afterSectionId = last section above it).
-    const pushGap = (controlling: Section) => {
-      // Suppress the inline "Add section" spacer after a section that chose
-      // "minimal" spacing, so the editor preview reflects the true flush
-      // (pb-0 + pt-0) layout instead of the fixed 48px gap.
-      if (isPreview && onAddSectionAfter && controlling.spacing_to_next !== "minimal") {
-        elements.push(
-          <AddSectionGap
-            key={`add-gap-${controlling.id}`}
-            onClick={() => { onAddSectionAfter(controlling.id); }}
-          />,
-        );
-      }
-    };
-    let i = 0;
-    // The section that controls the trailing gap of the previously-emitted block
-    // (a plain section = itself; a card row = its last card). When it chose
-    // "minimal" spacing, the next block collapses its top padding to sit flush.
-    let prevControlling: Section | null = null;
-    while (i < sortedSections.length) {
-      const section = sortedSections[i];
-      if (!section) {
-        i++;
-        continue;
-      }
-      const collapseTop = prevControlling?.spacing_to_next === "minimal";
-      const cols = getCardGridColumns(section.layout);
-      if (cols) {
-        // Pack consecutive same-layout cards into one row by *span units* (a
-        // wide card takes 2 of N slots), stopping before the row overflows.
-        const group: Section[] = [section];
-        let units = getCardSpan(section.card_span, cols);
-        let j = i + 1;
-        while (j < sortedSections.length) {
-          const next = sortedSections[j];
-          if (!next || next.layout !== section.layout) break;
-          const nextSpan = getCardSpan(next.card_span, cols);
-          if (units + nextSpan > cols) break;
-          group.push(next);
-          units += nextSpan;
-          j++;
-        }
-        const capturedPage = resolvedPage;
-        elements.push(
-          <CardGridRow
-            key={`grid-row-${section.id}`}
-            sections={group}
-            columns={cols}
-            layout={section.layout}
-            colors={colors}
-            styleSettings={styleSettings}
-            borderRadius={getBorderRadiusValue()}
-            boxShadow={getShadowValue()}
-            borderColor={toCSS(colors.border)}
-            cardEffectStyle={resolvedPage.card_effect_style}
-            getSectionAnimationClass={getSectionAnimationClass}
-            getAnimationSpeedClass={getAnimationSpeedClass}
-            renderSection={(s, cardColumns) => renderHalfContent(s, cardColumns, capturedPage)}
-            isPreview={isPreview}
-            onSectionClick={onSectionClick}
-            onCardSpanChange={onCardSpanChange}
-            collapseTop={collapseTop}
-          />,
-        );
-        pushGap(group[group.length - 1] ?? section);
-        prevControlling = group[group.length - 1] ?? section;
-        i = j;
-      } else {
-        elements.push(
-          <SectionBlock
-            key={section.id}
-            section={section}
-            page={resolvedPage}
-            colors={colors}
-            styleSettings={styleSettings}
-            isPreview={isPreview}
-            collapseTop={collapseTop}
-            getBorderRadiusValue={getBorderRadiusValue}
-            getShadowValue={getShadowValue}
-            getSectionAnimationClass={getSectionAnimationClass}
-            getAnimationSpeedClass={getAnimationSpeedClass}
-            onSectionClick={onSectionClick}
-            onBlogNavigate={onBlogNavigate}
-          />,
-        );
-        pushGap(section);
-        prevControlling = section;
-        i++;
-      }
-    }
-    return elements;
+    return buildSectionBlocks(sortedSections, page, {
+      colors,
+      styleSettings,
+      isPreview,
+      getBorderRadiusValue,
+      getShadowValue,
+      getSectionAnimationClass,
+      getAnimationSpeedClass,
+      renderSection: renderHalfContent,
+      onSectionClick,
+      onBlogNavigate,
+      onAddSectionAfter,
+      onCardSpanChange,
+    });
   }, [
     page,
     sortedSections,
