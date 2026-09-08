@@ -302,3 +302,19 @@ Replaces `Accordion` / `Collapsible+Card` / the duplicated local `AccordionCard`
 
 **Refuted / skip:** `GRID_PRESETS` (breakpoint ladders genuinely differ), `StarRating` (single
 consumer), routing empty-states through `EmptyState` (adds an icon/padding).
+
+### Landed so far (branch `rodriwp/standardize-ui-components`, 2026-09-08)
+
+| Wave | Commit | Items |
+|---|---|---|
+| 1 | `f214fb0` | Part B: B1 catalog, B2 spec docs, B3 (bounded), B4, B5 (accordion import-ban at `warn`), B6, B7, X1, X2 |
+| 2a | `808c993` | U1, U5, U6 |
+| 2b | `dc1e5c8` | U2, U3, U4 (Part-A slice) |
+| 2c | `9319fa9` | C1, P1 |
+
+**Remaining Part A** (each needs a careful parity pass — deferred, not dropped): **C2** IconPicker
+(pass literal `grid-cols-*`/size classes as props — Tailwind won't generate a templated
+`grid-cols-${n}`), **C3** multi-file upload tile (async loop, 2 gallery editors), **U7** pluralize
+(12 sites, some render "None" at 0 → needs a `zeroLabel` option), **P2** SectionBlock (a ~72-line
+stateful `useCallback` → component with ~10 props; do with a visual diff, adjacent to Part C's
+`PageChrome`). Nothing pushed; no PRs opened yet.
