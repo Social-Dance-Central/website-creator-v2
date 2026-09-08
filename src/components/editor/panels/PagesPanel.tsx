@@ -260,6 +260,7 @@ function PageDetail({
   attachedContent,
   storeApi,
   onBack,
+  onDuplicate,
 }: {
   node: Section;
   page: Page | null;
@@ -267,6 +268,8 @@ function PageDetail({
   attachedContent: Section[];
   storeApi: EditorStoreApi;
   onBack: () => void;
+  /** Duplicate this page and navigate to the copy. */
+  onDuplicate: () => void;
 }) {
   const kind = pageNodeKind(node);
   const { isDefaultLanguage, getTranslatedSectionContent, updateSectionTranslation } =
@@ -349,6 +352,13 @@ function PageDetail({
               Preview
             </button>
           )}
+          <button
+            onClick={onDuplicate}
+            className="inline-flex items-center gap-1 rounded-chrome-sm px-2 py-1 text-[11.5px] font-semibold text-chrome-ink-2 hover:bg-chrome-surface-3"
+          >
+            <Copy className="h-3 w-3" />
+            Duplicate
+          </button>
           <AlertDialog>
             <AlertDialogTrigger
               render={
@@ -366,19 +376,24 @@ function PageDetail({
                     : "The page will be removed. You can undo with Ctrl+Z."}
                 </AlertDialogDescription>
               </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
+              {/* Full-width stacked actions: the labels are long, so a row would
+                  overflow the narrow dialog card. */}
+              <AlertDialogFooter className="flex-col sm:flex-col sm:justify-stretch sm:gap-2">
                 {attachedContent.length > 0 && (
-                  <AlertDialogAction onClick={() => { onBack(); storeApi.getState().deletePageNode(node.id, false); }}>
+                  <AlertDialogAction
+                    className="w-full"
+                    onClick={() => { onBack(); storeApi.getState().deletePageNode(node.id, false); }}
+                  >
                     Move sections to Main
                   </AlertDialogAction>
                 )}
                 <AlertDialogAction
                   onClick={() => { onBack(); storeApi.getState().deletePageNode(node.id, true); }}
-                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  className="w-full bg-destructive text-destructive-foreground hover:bg-destructive/90"
                 >
                   {attachedContent.length > 0 ? "Delete page + sections" : "Delete page"}
                 </AlertDialogAction>
+                <AlertDialogCancel className="w-full">Cancel</AlertDialogCancel>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
@@ -875,6 +890,7 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
         attachedContent={grouped.byNodeId.get(selected.id) ?? []}
         storeApi={storeApi}
         onBack={() => { setSelectedId(null); }}
+        onDuplicate={() => { handleDuplicate(selected.id); }}
       />
     );
   }
