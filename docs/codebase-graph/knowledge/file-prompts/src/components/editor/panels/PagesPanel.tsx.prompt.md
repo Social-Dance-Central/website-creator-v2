@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/PagesPanel.tsx",
   "purpose": "The editor 'Pages' tab: renders the virtual Main page plus each page node (metadata section / auto-adopted legacy anchor), and lets the user add, edit, reorder, and delete sub-pages, submenus, and hidden pages by writing their structural nav fields through the store. Content-to-page assignment lives in the Sections tab, not here.",
   "confidence": "heuristic",
-  "reviewed_hash": "b98722f40ded",
+  "reviewed_hash": "fae3b0d98d1c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" loc="1093" blast_radius="medium" current_hash="b98722f40ded" review_status="verified">
+<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" loc="1134" blast_radius="medium" current_hash="fae3b0d98d1c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,13 +26,14 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] levelTileFor (line 131) — (purpose not filled) [heuristic]
-- [fn] pageRowPresentation (line 138) — Title / meta / icon for a page-node row — shared by the list row and the drag overlay clone so both render identically. [docstring]
-- [fn] moveTo (line 147) — (purpose not filled) [heuristic]
-- [fn] NodeSlugInput (line 159) — (purpose not filled) [heuristic]
-- [fn] PageDetail (line 310) — (purpose not filled) [heuristic]
-- [fn] AddPageDialog (line 647) — (purpose not filled) [heuristic]
-- [fn] PagesPanel (line 699, exported) — (purpose not filled) [heuristic]
+- [fn] levelTileFor (line 130) — (purpose not filled) [heuristic]
+- [fn] pageRowPresentation (line 137) — Title / meta / icon for a page-node row — shared by the list row and the drag overlay clone so both render identically. [docstring]
+- [fn] moveTo (line 146) — (purpose not filled) [heuristic]
+- [fn] NodeSlugInput (line 158) — (purpose not filled) [heuristic]
+- [fn] PageDeleteDialog (line 206) — Controlled delete-confirmation dialog for a page node, shared by the list-row kebab and the detail view so both delete paths behave identically. [docstring]
+- [fn] PageDetail (line 375) — (purpose not filled) [heuristic]
+- [fn] AddPageDialog (line 688) — (purpose not filled) [heuristic]
+- [fn] PagesPanel (line 740, exported) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -56,7 +57,6 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 - -> src/components/ui/alert-dialog.tsx::AlertDialogFooter (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialogHeader (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialogTitle (calls, medium)
-- -> src/components/ui/alert-dialog.tsx::AlertDialogTrigger (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/card.tsx::Card (calls, medium)
 - -> src/components/ui/dialog.tsx::Dialog (calls, medium)
@@ -78,7 +78,8 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 - -> src/lib/editor/page-tree.ts::getProjection (calls, medium)
 - -> src/lib/editor/page-tree.ts::orderTree (calls, medium)
 - -> src/lib/editor/panel-summaries.ts::advancedSeoSummary (calls, medium)
-- …and 38 more — query the graph parts for the full list
+- -> src/lib/editor/panel-summaries.ts::assignedSectionsSummary (calls, medium)
+- …and 37 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -112,12 +113,18 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Deleting a page is destructive and MUST be confirmed. Both the list-row kebab
+  (`SortablePageRow`) and the detail-view Delete button open the shared, controlled
+  `PageDeleteDialog` (a Base UI `AlertDialog` portalled to `<body>`) rather than calling
+  `deletePageNode` on click. Keep the kebab item's `onClick` as `setConfirmOpen(true)` — wiring
+  it straight to `deletePageNode` reintroduces the "deletes with no confirmation" regression.
+  `onDelete(true)` also removes assigned sections; `onDelete(false)` reparents them to Main.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/components/editor/panels/__tests__/PagesPanel.delete.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

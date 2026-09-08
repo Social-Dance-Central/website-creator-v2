@@ -44,7 +44,7 @@
 - <- src/components/editor/EditorSidebar.tsx::socialSummary (calls, medium)
 - <- src/components/editor/panels/AdvancedPanel.tsx::AdvancedPanel (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
-- <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx::PageDeleteDialog (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::pageRowPresentation (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)

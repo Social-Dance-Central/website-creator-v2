@@ -55,7 +55,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import {
   Plus,
@@ -194,6 +193,64 @@ function NodeSlugInput({
   );
 }
 
+// ── Delete confirmation ──────────────────────────────────────────────────────
+
+/**
+ * Controlled delete-confirmation dialog for a page node, shared by the list-row
+ * kebab and the detail view so both delete paths behave identically. `onDelete`
+ * receives the value passed to `deletePageNode`'s second arg: `true` also removes
+ * the page's assigned sections, `false` reparents them to Main. Both are undoable
+ * with Ctrl+Z. Base UI's AlertDialog portals to <body>, so this stays independent
+ * of the kebab Popover's lifecycle (no fragile trigger-nested-in-popover).
+ */
+function PageDeleteDialog({
+  open,
+  onOpenChange,
+  label,
+  attachedCount,
+  onDelete,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  label: string;
+  attachedCount: number;
+  onDelete: (deleteSections: boolean) => void;
+}) {
+  return (
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Delete “{label}”?</AlertDialogTitle>
+          <AlertDialogDescription>
+            {attachedCount > 0
+              ? `This page has ${pluralize(attachedCount, "assigned section")}. Choose what to do with them. You can undo with Ctrl+Z.`
+              : "The page will be removed. You can undo with Ctrl+Z."}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        {/* Full-width stacked actions: the labels are long, so a row would
+            overflow the narrow dialog card. */}
+        <AlertDialogFooter className="flex-col sm:flex-col sm:justify-stretch sm:gap-2">
+          {attachedCount > 0 && (
+            <AlertDialogAction
+              className="w-full"
+              onClick={() => { onDelete(false); }}
+            >
+              Move sections to Main
+            </AlertDialogAction>
+          )}
+          <AlertDialogAction
+            onClick={() => { onDelete(true); }}
+            className="w-full bg-destructive text-destructive-foreground hover:bg-destructive/90"
+          >
+            {attachedCount > 0 ? "Delete page + sections" : "Delete page"}
+          </AlertDialogAction>
+          <AlertDialogCancel className="w-full">Cancel</AlertDialogCancel>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
 // ── List row ────────────────────────────────────────────────────────────────
 // Hosts the per-row `useSortable` hook and renders the shared <ObjectRow>.
 
@@ -235,6 +292,7 @@ const SortablePageRow = memo(function SortablePageRow({
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: node.id,
   });
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const wrapperStyle: CSSProperties = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -294,12 +352,19 @@ const SortablePageRow = memo(function SortablePageRow({
           <ObjectRowMenuItem
             icon={Trash2}
             destructive
-            onClick={() => { storeApi.getState().deletePageNode(node.id, false); }}
+            onClick={() => { setConfirmOpen(true); }}
           >
             Delete
           </ObjectRowMenuItem>
         </>
       }
+    />
+    <PageDeleteDialog
+      open={confirmOpen}
+      onOpenChange={setConfirmOpen}
+      label={node.label}
+      attachedCount={attachedCount}
+      onDelete={(deleteSections) => { storeApi.getState().deletePageNode(node.id, deleteSections); }}
     />
     </div>
   );
@@ -369,6 +434,7 @@ function PageDetail({
     .filter((n) => n.id !== node.id && n.page_slug)
     .map((n) => n.page_slug as string);
   const parentCandidates = getParentCandidates(node, allNodes);
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   return (
     <div className="flex flex-col">
@@ -413,44 +479,19 @@ function PageDetail({
             <Copy className="h-3 w-3" />
             Duplicate
           </button>
-          <AlertDialog>
-            <AlertDialogTrigger
-              render={
-                <button className="rounded-chrome-sm px-2 py-1 text-[11.5px] font-semibold text-chrome-danger hover:bg-chrome-danger-bg">
-                  Delete
-                </button>
-              }
-            />
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Delete “{node.label}”?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  {attachedContent.length > 0
-                    ? `This page has ${pluralize(attachedContent.length, "assigned section")}. Choose what to do with them. You can undo with Ctrl+Z.`
-                    : "The page will be removed. You can undo with Ctrl+Z."}
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              {/* Full-width stacked actions: the labels are long, so a row would
-                  overflow the narrow dialog card. */}
-              <AlertDialogFooter className="flex-col sm:flex-col sm:justify-stretch sm:gap-2">
-                {attachedContent.length > 0 && (
-                  <AlertDialogAction
-                    className="w-full"
-                    onClick={() => { onBack(); storeApi.getState().deletePageNode(node.id, false); }}
-                  >
-                    Move sections to Main
-                  </AlertDialogAction>
-                )}
-                <AlertDialogAction
-                  onClick={() => { onBack(); storeApi.getState().deletePageNode(node.id, true); }}
-                  className="w-full bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                >
-                  {attachedContent.length > 0 ? "Delete page + sections" : "Delete page"}
-                </AlertDialogAction>
-                <AlertDialogCancel className="w-full">Cancel</AlertDialogCancel>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+          <button
+            onClick={() => { setDeleteOpen(true); }}
+            className="rounded-chrome-sm px-2 py-1 text-[11.5px] font-semibold text-chrome-danger hover:bg-chrome-danger-bg"
+          >
+            Delete
+          </button>
+          <PageDeleteDialog
+            open={deleteOpen}
+            onOpenChange={setDeleteOpen}
+            label={node.label}
+            attachedCount={attachedContent.length}
+            onDelete={(deleteSections) => { onBack(); storeApi.getState().deletePageNode(node.id, deleteSections); }}
+          />
         </div>
       </div>
 

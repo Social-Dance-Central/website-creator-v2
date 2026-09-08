@@ -313,7 +313,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageEditor.tsx — 203 LOC — LanguageEditor
 - LanguageSwitcherAppearance.tsx — 171 LOC — LanguageSwitcherAppearance
 - MediaMigrationSection.tsx — 279 LOC — MediaMigrationSection
-- PagesPanel.tsx — 1093 LOC — PagesPanel
+- PagesPanel.tsx — 1134 LOC — PagesPanel
 - SectionsPanel.tsx — 1394 LOC — SectionsPanel
 - sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
 - sectionVisual.ts — 57 LOC — getSectionCategory, NEUTRAL_TILE_CLASS, getCategoryTileClass, getSectionTileClass
@@ -347,6 +347,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageSwitcherAppearance.test.tsx 🧪 — 153 LOC — (no exports)
 - LinkEditors.a11y.test.tsx 🧪 — 69 LOC — (no exports)
 - MediaMigrationSection.test.tsx 🧪 — 330 LOC — (no exports)
+- PagesPanel.delete.test.tsx 🧪 — 101 LOC — (no exports)
 - PagesPanel.projection.test.ts 🧪 — 168 LOC — (no exports)
 - SectionsPanel.test.tsx 🧪 — 264 LOC — (no exports)
 - SEOPanel.a11y.test.tsx 🧪 — 101 LOC — (no exports)

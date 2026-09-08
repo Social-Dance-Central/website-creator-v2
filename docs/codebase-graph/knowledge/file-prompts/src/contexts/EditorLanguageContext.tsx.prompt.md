@@ -121,6 +121,7 @@ Provide editor-side translation state and pure page-mutation helpers for reading
 - src/components/editor/panels/__tests__/ContentPanel.test.tsx
 - src/components/editor/panels/__tests__/FooterInfoEditor.test.tsx
 - src/components/editor/panels/__tests__/LanguageEditor.test.tsx
+- src/components/editor/panels/__tests__/PagesPanel.delete.test.tsx
 - src/components/editor/panels/__tests__/SEOPanel.a11y.test.tsx
 - src/components/editor/panels/__tests__/SEOPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/SEOPanel.test.tsx
