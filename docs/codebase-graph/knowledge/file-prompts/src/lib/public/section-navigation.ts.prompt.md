@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/section-navigation.ts" language="ts" loc="171" blast_radius="high" current_hash="f73d736412eb" review_status="verified">
+<file_context path="src/lib/public/section-navigation.ts" language="ts" loc="171" blast_radius="medium" current_hash="f73d736412eb" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -49,14 +49,12 @@ Centralises navigation logic that previously diverged across NavigationHeader, C
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/navigation/MobileMenu.tsx::MobileMenu (calls, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
-- <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/hooks/public/use-cta-handlers.ts::useCTAHandlers (calls, medium)
 - <- src/lib/public/cta-link.ts::buildCtaAnchorProps (calls, medium)
 - <- src/lib/public/cta-link.ts::interceptSameOriginClick (calls, medium)
 - <- src/lib/public/cta-link.ts::resolveCtaLink (calls, medium)
 - <- src/components/public/navigation/MobileMenu.tsx (imports, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx (imports, medium)
-- <- src/components/public/PublicLanding.tsx (imports, medium)
 - <- src/hooks/public/use-cta-handlers.ts (imports, medium)
 - <- src/lib/public/cta-link.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

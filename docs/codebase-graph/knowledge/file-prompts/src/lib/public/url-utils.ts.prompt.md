@@ -59,13 +59,13 @@ Used by cta-link.ts (resolveCtaLink, buildCtaAnchorProps), PublicLanding, and At
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
 - <- src/components/editor/panels/SEOPanel.tsx::SEOPanel (calls, medium)
-- <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/sections/AttributesSection.tsx::AttributesSection (calls, medium)
+- <- src/hooks/public/use-cta-handlers.ts::useCTAHandlers (calls, medium)
 - <- src/lib/public/cta-link.ts::resolveCtaLink (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SEOPanel.tsx (imports, medium)
-- <- src/components/public/PublicLanding.tsx (imports, medium)
 - <- src/components/public/sections/AttributesSection.tsx (imports, medium)
+- <- src/hooks/public/use-cta-handlers.ts (imports, medium)
 - <- src/lib/public/cta-link.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

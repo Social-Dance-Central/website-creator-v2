@@ -498,7 +498,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PageTransition.tsx — 70 LOC — PageTransition
 - PreviewDocumentContext.tsx — 28 LOC — PreviewDocumentProvider, usePreviewDocument
 - PreviewNavContext.tsx — 26 LOC — PreviewNavigate, PreviewNavProvider, usePreviewNav
-- PublicLanding.tsx — 468 LOC — PublicLanding
+- PublicLanding.tsx — 443 LOC — PublicLanding
 - PublicLanguageContext.tsx — 21 LOC — PublicLanguageProvider, usePublicLanguageCode
 - ScrollManager.tsx — 38 LOC — ScrollManager
 - section-render-content.tsx — 38 LOC — renderSectionContent
@@ -735,7 +735,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/hooks/public/
 
-- use-cta-handlers.ts — 67 LOC — useCTAHandlers
+- use-cta-handlers.ts — 81 LOC — useCTAHandlers
 - use-document-head.ts — 238 LOC — useDocumentHead
 - use-effective-colors.ts — 38 LOC — useEffectiveColors
 - use-hash-scroll.ts — 80 LOC — useHashScroll
@@ -750,7 +750,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/hooks/public/__tests__/
 
-- use-cta-handlers.test.ts 🧪 — 231 LOC — (no exports)
+- use-cta-handlers.test.ts 🧪 — 296 LOC — (no exports)
 - use-document-head.test.ts 🧪 — 235 LOC — (no exports)
 - use-effective-colors.test.ts 🧪 — 118 LOC — (no exports)
 - use-hash-scroll.test.ts 🧪 — 110 LOC — (no exports)
