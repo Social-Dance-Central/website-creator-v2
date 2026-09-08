@@ -4,7 +4,7 @@ import { usePageCrud } from "@/hooks/editor/use-page-crud";
 import { createEditorStore } from "@/store/editor-store";
 import { createPage, fetchPage } from "@/lib/supabase/queries";
 import { getSupabaseClient } from "@/lib/supabase/client";
-import { useAuthStore } from "@/store";
+import { useAuthStore, useUIStore } from "@/store";
 import type { Page } from "@/types";
 
 // ── Mocks ───────────────────────────────────────────────────────────────────
@@ -237,6 +237,23 @@ describe("usePageCrud.loadPageById", () => {
     expect(store.temporal.getState().pastStates).toHaveLength(0);
     expect(store.temporal.getState().futureStates).toHaveLength(0);
     expect(store.getState().page?.id).toBe("page-b");
+  });
+
+  it("resets the preview to the main/home page when a new page is loaded", async () => {
+    // A sub-page is being previewed from the previously edited page. Switching to
+    // a different page must return the preview to the main page (previewSlug=null),
+    // otherwise the stale slug renders "Section not found" in the live preview.
+    useUIStore.getState().setPreviewSlug("some-old-sub-page");
+    vi.mocked(fetchPage).mockResolvedValue(createTestPage());
+    const store = createEditorStore();
+
+    const { result } = renderHook(() => usePageCrud(store));
+
+    await act(async () => {
+      await result.current.loadPageById("page-b");
+    });
+
+    expect(useUIStore.getState().previewSlug).toBeNull();
   });
 
   it("sets isLoading to true during fetch and false after", async () => {

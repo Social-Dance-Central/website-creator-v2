@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionPagePreview.tsx",
   "purpose": "Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "fe9d7175806e",
+  "reviewed_hash": "1329196e0605",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "verified",
@@ -33,7 +33,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" loc="462" blast_radius="medium" current_hash="fe9d7175806e" review_status="verified">
+<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" loc="476" blast_radius="medium" current_hash="1329196e0605" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -46,7 +46,7 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SectionPagePreview (line 57, exported) — verified [verified]
+- [fn] SectionPagePreview (line 58, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -56,6 +56,7 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 - -> src/components/public/AddSectionGap.tsx::AddSectionGap (calls, medium)
 - -> src/components/public/BottomCTA.tsx::BottomCTA (calls, medium)
 - -> src/components/public/CardGridRow.tsx::CardGridRow (calls, medium)
+- -> src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
 - -> src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - -> src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
 - -> src/components/public/FooterSection.tsx::FooterSection (calls, medium)
@@ -85,14 +86,13 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 - -> src/components/public/AddSectionGap.tsx (imports, medium)
 - -> src/components/public/BottomCTA.tsx (imports, medium)
 - -> src/components/public/CardGridRow.tsx (imports, medium)
+- -> src/components/public/CookieBanner.tsx (imports, medium)
 - -> src/components/public/CookieConsent.tsx (imports, medium)
 - -> src/components/public/FloatingCTA.tsx (imports, medium)
 - -> src/components/public/FooterSection.tsx (imports, medium)
 - -> src/components/public/navigation/language-switcher-slots.tsx (imports, medium)
 - -> src/components/public/navigation/NavigationHeader.tsx (imports, medium)
-- -> src/components/public/PreviewNavContext.tsx (imports, medium)
-- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
-- …and 18 more — query the graph parts for the full list
+- …and 20 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

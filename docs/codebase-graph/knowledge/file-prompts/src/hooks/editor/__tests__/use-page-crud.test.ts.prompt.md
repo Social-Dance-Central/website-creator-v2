@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/__tests__/use-page-crud.test.ts",
   "purpose": "Test usePageCrud: savePage success/failure/no-page paths, loadPage owned-page and admin random-fallback branches, loadPageById happy/error/loading-state paths, and non-admin empty-state error.",
   "confidence": "verified",
-  "reviewed_hash": "fef41c6199fa",
+  "reviewed_hash": "4ab3cafffbc6",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/__tests__/use-page-crud.test.ts" language="ts" loc="323" blast_radius="low" current_hash="fef41c6199fa" review_status="verified" template="light">
+<file_context path="src/hooks/editor/__tests__/use-page-crud.test.ts" language="ts" loc="340" blast_radius="low" current_hash="4ab3cafffbc6" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

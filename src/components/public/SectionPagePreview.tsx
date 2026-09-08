@@ -23,6 +23,7 @@ import { AddSectionGap } from "./AddSectionGap";
 import { getCardGridColumns, getCardSpan } from "@/lib/section-layout-matrix";
 import { FooterSection } from "./FooterSection";
 import { CookieConsent } from "./CookieConsent";
+import { CookieBanner } from "./CookieBanner";
 import { NavigationHeader } from "./navigation/NavigationHeader";
 import { PreviewNavProvider } from "./PreviewNavContext";
 import { PublicLanguageProvider } from "./PublicLanguageContext";
@@ -440,18 +441,31 @@ export function SectionPagePreview({
       {!isPreview &&
         (page.posthog_enabled === true || page.meta_pixel_enabled === true || page.google_tags_enabled === true) &&
         page.cookie_consent_enabled !== false && (
-        <CookieConsent
-          effectiveColorPrimary={toCSS(colors.primary)}
-          effectiveColorFooterBg={toCSS(colors.footerBg)}
-          effectiveColorBorder={toCSS(colors.border)}
-          effectiveColorText={toCSS(colors.text)}
-          effectiveColorSecondaryText={toCSS(colors.secondaryText)}
-          effectiveColorButtonText={toCSS(colors.buttonText)}
-          footerTextOverride={page.color_footer_text}
-          privacyPolicyUrl={page.privacy_policy_url}
-          analyticsEnabled={page.posthog_enabled === true}
-          marketingEnabled={page.meta_pixel_enabled === true || page.google_tags_enabled === true}
-        />
+        <>
+          <CookieConsent
+            effectiveColorPrimary={toCSS(colors.primary)}
+            effectiveColorFooterBg={toCSS(colors.footerBg)}
+            effectiveColorBorder={toCSS(colors.border)}
+            effectiveColorText={toCSS(colors.text)}
+            effectiveColorSecondaryText={toCSS(colors.secondaryText)}
+            effectiveColorButtonText={toCSS(colors.buttonText)}
+            footerTextOverride={page.color_footer_text}
+            privacyPolicyUrl={page.privacy_policy_url}
+            analyticsEnabled={page.posthog_enabled === true}
+            marketingEnabled={page.meta_pixel_enabled === true || page.google_tags_enabled === true}
+          />
+          <CookieBanner
+            effectiveColorPrimary={toCSS(colors.primary)}
+            effectiveColorFooterBg={toCSS(colors.footerBg)}
+            effectiveColorBorder={toCSS(colors.border)}
+            effectiveColorText={toCSS(colors.text)}
+            effectiveColorSecondaryText={toCSS(colors.secondaryText)}
+            effectiveColorButtonText={toCSS(colors.buttonText)}
+            footerTextOverride={page.color_footer_text}
+            privacyPolicyUrl={page.privacy_policy_url}
+            bannerText={page.cookie_banner_text}
+          />
+        </>
       )}
     </div>
     </PublicLanguageProvider>

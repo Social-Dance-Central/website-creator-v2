@@ -502,7 +502,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - section-render-content.tsx — 38 LOC — renderSectionContent
 - SectionBlock.tsx — 124 LOC — SectionBlockProps, SectionBlock
 - SectionDivider.tsx — 153 LOC — SectionDivider
-- SectionPagePreview.tsx — 462 LOC — SectionPagePreview
+- SectionPagePreview.tsx — 476 LOC — SectionPagePreview
 - SectionWrapper.tsx — 442 LOC — getBackgroundStyle, getCardFillStyle, SectionWrapper
 - SiteBaseUrlContext.tsx — 32 LOC — SiteBaseUrlProvider, useSiteBaseUrl
 - SiteNavigateContext.tsx — 32 LOC — SiteNavigate, SiteNavigateProvider, useSiteNavigate
@@ -525,7 +525,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PublicLanding.extra.test.tsx 🧪 — 235 LOC — (no exports)
 - PublicLanding.test.tsx 🧪 — 150 LOC — (no exports)
 - ScrollManager.test.tsx 🧪 — 51 LOC — (no exports)
-- SectionPagePreview.coverage.test.tsx 🧪 — 219 LOC — (no exports)
+- SectionPagePreview.coverage.test.tsx 🧪 — 254 LOC — (no exports)
 - SectionPagePreview.extra.test.tsx 🧪 — 258 LOC — (no exports)
 - SectionPagePreview.test.tsx 🧪 — 208 LOC — (no exports)
 - SectionWrapper.test.tsx 🧪 — 287 LOC — (no exports)
@@ -721,7 +721,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - use-before-unload.ts — 29 LOC — useBeforeUnload
 - use-export.ts — 158 LOC — UseExportResult, useExport
 - use-keyboard-shortcuts.ts — 53 LOC — UseKeyboardShortcutsOptions, useKeyboardShortcuts
-- use-page-crud.ts — 160 LOC — UsePageCrudResult, usePageCrud
+- use-page-crud.ts — 164 LOC — UsePageCrudResult, usePageCrud
 
 ### src/hooks/editor/__tests__/
 
@@ -731,7 +731,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - use-before-unload.test.ts 🧪 — 119 LOC — (no exports)
 - use-export.test.ts 🧪 — 214 LOC — (no exports)
 - use-keyboard-shortcuts.test.ts 🧪 — 136 LOC — (no exports)
-- use-page-crud.test.ts 🧪 — 323 LOC — (no exports)
+- use-page-crud.test.ts 🧪 — 340 LOC — (no exports)
 
 ### src/hooks/public/
 
