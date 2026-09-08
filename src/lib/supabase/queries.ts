@@ -273,7 +273,12 @@ export async function saveBlogPost(post: BlogPost): Promise<boolean> {
   const supabase = getSupabaseClient();
   const { error } = await supabase
     .from("blog_posts")
-    .upsert(post, { onConflict: "page_id,slug" });
+    // Conflict on the primary key (the row's true identity), not (page_id,slug):
+    // renaming a post's slug produces no (page_id,slug) conflict, so an upsert
+    // keyed on that would attempt an INSERT carrying the existing id → PK
+    // violation. The UNIQUE(page_id, slug) constraint still surfaces genuine
+    // duplicate-slug collisions as an error.
+    .upsert(post, { onConflict: "id" });
 
   if (error) {
     logger.error("Failed to save blog post", { postId: post.id, error: error.message });
