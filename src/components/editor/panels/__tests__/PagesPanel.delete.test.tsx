@@ -49,7 +49,7 @@ function renderPanel(page: Page) {
   store.getState().setPage(page);
   render(
     <EditorLanguageProvider>
-      <PagesPanel storeApi={store} />
+      <PagesPanel storeApi={store} pageId={page.id} />
     </EditorLanguageProvider>,
   );
   return { store };
