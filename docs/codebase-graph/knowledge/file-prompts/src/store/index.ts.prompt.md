@@ -109,6 +109,7 @@ Re-export all store factories, hooks, and types from editor-store, ui-store, and
 - src/components/editor/panels/__tests__/FooterLinksEditor.test.tsx
 - src/components/editor/panels/__tests__/LinkEditors.a11y.test.tsx
 - src/components/editor/panels/__tests__/MediaMigrationSection.test.tsx
+- src/components/editor/panels/__tests__/PagesPanel.delete.test.tsx
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx
 - src/components/editor/panels/__tests__/SocialLinksEditor.test.tsx
 - src/components/editor/panels/__tests__/TypographyEditor.test.tsx
