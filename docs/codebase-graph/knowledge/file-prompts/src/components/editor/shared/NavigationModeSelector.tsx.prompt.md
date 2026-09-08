@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/NavigationModeSelector.tsx",
   "purpose": "Render a section-level navigation-mode picker (menu/submenu/page/hidden) with conditional slug input and parent-section selectors.",
   "confidence": "verified",
-  "reviewed_hash": "f8f433138789",
+  "reviewed_hash": "db4f9e4446c3",
   "symbols": {
     "NavigationModeSelector": {
       "purpose": "Editor control that lets the user set a section's navigation_mode and its associated parent/slug/hidden fields.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/NavigationModeSelector.tsx" language="tsx" loc="312" blast_radius="low" current_hash="f8f433138789" review_status="verified">
+<file_context path="src/components/editor/shared/NavigationModeSelector.tsx" language="tsx" loc="308" blast_radius="low" current_hash="db4f9e4446c3" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -40,8 +40,8 @@ Handles four navigation modes: "menu" (scroll-to anchor on main page), "submenu"
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PageSlugInput (line 23) — Internal slug input with reserved-slug validation and lowercase-alphanumeric sanitization. [verified]
-- [fn] NavigationModeSelector (line 71, exported) — Editor control that lets the user set a section's navigation_mode and its associated parent/slug/hidden fields. [verified]
+- [fn] PageSlugInput (line 24) — Internal slug input with reserved-slug validation and lowercase-alphanumeric sanitization. [verified]
+- [fn] NavigationModeSelector (line 72, exported) — Editor control that lets the user set a section's navigation_mode and its associated parent/slug/hidden fields. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -54,10 +54,12 @@ Handles four navigation modes: "menu" (scroll-to anchor on main page), "submenu"
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
+- -> src/lib/page-nodes.ts::getParentCandidates (calls, medium)
 - -> src/lib/slug.ts::isReservedSlug (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
+- -> src/lib/page-nodes.ts (imports, medium)
 - -> src/lib/slug.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->

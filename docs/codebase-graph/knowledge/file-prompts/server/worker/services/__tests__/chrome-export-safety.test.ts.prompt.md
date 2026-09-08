@@ -6,7 +6,7 @@
   "path": "server/worker/services/__tests__/chrome-export-safety.test.ts",
   "purpose": "",
   "confidence": "heuristic",
-  "reviewed_hash": "fd3c4f0ded83",
+  "reviewed_hash": "ec9832af1806",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/__tests__/chrome-export-safety.test.ts" language="ts" loc="131" blast_radius="low" current_hash="fd3c4f0ded83" review_status="verified" template="light">
+<file_context path="server/worker/services/__tests__/chrome-export-safety.test.ts" language="ts" loc="135" blast_radius="low" current_hash="c121418bdca4" review_status="stale" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

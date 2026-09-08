@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ObjectRow.tsx",
   "purpose": "The shared list-level row for editor objects (pages, sections, blog posts) — grip · optional nesting arrow · type tile · title + meta · preview button · kebab menu; presentational, with dnd-kit wiring passed in by the panel.",
   "confidence": "heuristic",
-  "reviewed_hash": "ceb71453c2a0",
+  "reviewed_hash": "d4f1b120e1dc",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ObjectRow.tsx" language="tsx" loc="277" blast_radius="medium" current_hash="ceb71453c2a0" review_status="verified">
+<file_context path="src/components/editor/shared/ObjectRow.tsx" language="tsx" loc="341" blast_radius="medium" current_hash="d4f1b120e1dc" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,7 +26,7 @@ The shared list-level row for editor objects (pages, sections, blog posts) — g
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ObjectRowMenuItem (line 246, exported) — A single kebab-menu action row for use inside <ObjectRow>'s `menu`. [docstring]
+- [fn] ObjectRowMenuItem (line 310, exported) — A single kebab-menu action row for use inside <ObjectRow>'s `menu`. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -46,7 +46,8 @@ The shared list-level row for editor objects (pages, sections, blog posts) — g
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPanel (calls, medium)
-- <- src/components/editor/panels/PagesPanel.tsx::SortablePageRow (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::SortableSectionRow (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx (imports, medium)

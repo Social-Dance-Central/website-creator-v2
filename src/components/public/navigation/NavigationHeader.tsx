@@ -39,6 +39,67 @@ export interface NavItem {
   children?: NavItem[];
 }
 
+/**
+ * A hover-revealed dropdown/flyout for a nav item that has children. Top-level menus
+ * open downward; nested submenus open to the right, but flip to open leftward when
+ * they would overflow the right edge of the viewport — this is what keeps a deep
+ * (up to 5-level) menu chain on-screen. Direction is measured from the trigger's
+ * right edge + the panel width (both stable regardless of the panel's own position,
+ * so the choice never oscillates). The panel keeps its layout while hidden
+ * (`invisible` = visibility:hidden), so measuring on hover-in is reliable.
+ */
+function NavFlyoutGroup({
+  isTopLevel,
+  trigger,
+  backgroundColor,
+  textColor,
+  children,
+}: {
+  isTopLevel: boolean;
+  trigger: React.ReactNode;
+  backgroundColor: string;
+  textColor: string;
+  children: React.ReactNode;
+}) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [flip, setFlip] = useState(false);
+
+  const measure = () => {
+    if (isTopLevel || !containerRef.current || !panelRef.current) return;
+    if (typeof window === "undefined") return;
+    const containerRight = containerRef.current.getBoundingClientRect().right;
+    const panelWidth = panelRef.current.offsetWidth;
+    setFlip(containerRight + panelWidth > window.innerWidth - 8);
+  };
+
+  const position = isTopLevel
+    ? "top-full left-0 pt-2"
+    : flip
+      ? "top-0 right-full pr-1"
+      : "top-0 left-full pl-1";
+
+  return (
+    <div ref={containerRef} className="relative group/nav" onMouseEnter={measure}>
+      {trigger}
+      <div
+        ref={panelRef}
+        className={`absolute ${position} opacity-0 invisible group-hover/nav:opacity-100 group-hover/nav:visible transition-all duration-200 z-50`}
+      >
+        <div
+          className="min-w-[180px] rounded-lg shadow-lg border backdrop-blur-md py-1"
+          style={{
+            backgroundColor: `${toCSS(backgroundColor)}f0`,
+            borderColor: `${toCSS(textColor)}22`,
+          }}
+        >
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function NavigationHeader({
   logo,
   logoAlt,
@@ -250,24 +311,15 @@ export function NavigationHeader({
         );
 
       return (
-        <div key={item.id} className="relative group/nav">
-          {trigger}
-
-          {/* Dropdown / flyout */}
-          <div
-            className={`absolute ${isTopLevel ? "top-full left-0 pt-2" : "top-0 left-full pl-1"} opacity-0 invisible group-hover/nav:opacity-100 group-hover/nav:visible transition-all duration-200 z-50`}
-          >
-            <div
-              className="min-w-[180px] rounded-lg shadow-lg border backdrop-blur-md py-1"
-              style={{
-                backgroundColor: `${toCSS(backgroundColor)}f0`,
-                borderColor: `${toCSS(textColor)}22`,
-              }}
-            >
-              {item.children?.map((child) => renderDesktopNavItem(child, depth + 1))}
-            </div>
-          </div>
-        </div>
+        <NavFlyoutGroup
+          key={item.id}
+          isTopLevel={isTopLevel}
+          trigger={trigger}
+          backgroundColor={backgroundColor}
+          textColor={textColor}
+        >
+          {item.children?.map((child) => renderDesktopNavItem(child, depth + 1))}
+        </NavFlyoutGroup>
       );
     }
 

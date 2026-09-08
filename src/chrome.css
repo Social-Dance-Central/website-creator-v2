@@ -106,6 +106,19 @@
     --chrome-role-admin-bg: #F6DCF3;  --chrome-role-admin-ink: #7A2A86;  --chrome-role-admin-dot: #D95FD0;
     --chrome-role-editor-bg: #E7EDFE; --chrome-role-editor-ink: #1748CB; --chrome-role-editor-dot: #1B62F3;
     --chrome-role-viewer-bg: #F1ECE4; --chrome-role-viewer-ink: #5F5B57; --chrome-role-viewer-dot: #8C857B;
+    /* Depth ramp — the page-tree nesting levels (Pages panel). Walks the Energy
+     * Gradient in reading order then stops: L1 is the accent pair verbatim, L2–L4
+     * sample the brand gradient (Shine → blue–Shine → Emotion), L5 goes neutral
+     * (Clarity/Respect) because a fifth bright hue would read as a rainbow. Fills the
+     * 26px tile ONLY (bg + glyph ink), never a row/surface; type stays --chrome-ink so
+     * hue is a third cue on top of indent + glyph. Fills descend in luminance
+     * (.841 → .626) so the ladder still reads in greyscale / colour-blindness. Level
+     * 6+ clamps to 5. See docs/editor-chrome-design-system.md. */
+    --chrome-depth-1-bg: #E7EDFE; --chrome-depth-1-ink: #1748CB;
+    --chrome-depth-2-bg: #CFEEF1; --chrome-depth-2-ink: #0B6165;
+    --chrome-depth-3-bg: #C9E3F7; --chrome-depth-3-ink: #0D5C85;
+    --chrome-depth-4-bg: #F0CEF3; --chrome-depth-4-ink: #7E2789;
+    --chrome-depth-5-bg: #D9CFC1; --chrome-depth-5-ink: #5F5B57;
 
     /* Section-type category tiles (turn 32a "six-tone code") — tint a section icon's
      * tile by its SECTION_CATEGORY so the picker/list is scannable by colour. On the
@@ -194,6 +207,12 @@
     --chrome-role-admin-bg: #46243F;  --chrome-role-admin-ink: #F3B8EC;  --chrome-role-admin-dot: #E992F0;
     --chrome-role-editor-bg: #1B2A55; --chrome-role-editor-ink: #9DBBFF; --chrome-role-editor-dot: #7EA6FF;
     --chrome-role-viewer-bg: #2A2724; --chrome-role-viewer-ink: #C9C4BC; --chrome-role-viewer-dot: #9A948C;
+    /* Depth ramp — dark (same intent as light; ink-on-fill pairs clear ≥ 4.4:1). */
+    --chrome-depth-1-bg: #1B2A55; --chrome-depth-1-ink: #9DBBFF;
+    --chrome-depth-2-bg: #0F3134; --chrome-depth-2-ink: #5FD8DD;
+    --chrome-depth-3-bg: #123C55; --chrome-depth-3-ink: #7CC9F0;
+    --chrome-depth-4-bg: #3D2A40; --chrome-depth-4-ink: #F0A8F7;
+    --chrome-depth-5-bg: #322E29; --chrome-depth-5-ink: #C9C4BC;
     /* Category tiles — dark. content←editor, commerce←owner, embed←viewer reuse the
      * role ramp; media/venue/layout derived on the same deep-bg + light-ink model. */
     --chrome-cat-content-bg: #1B2A55;  --chrome-cat-content-ink: #9DBBFF;

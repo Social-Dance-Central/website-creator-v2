@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/PagesPanel.tsx",
   "purpose": "The editor 'Pages' tab: renders the virtual Main page plus each page node (metadata section / auto-adopted legacy anchor), and lets the user add, edit, reorder, and delete sub-pages, submenus, and hidden pages by writing their structural nav fields through the store. Content-to-page assignment lives in the Sections tab, not here.",
   "confidence": "heuristic",
-  "reviewed_hash": "5bc21aa5d208",
+  "reviewed_hash": "b98722f40ded",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" loc="1032" blast_radius="medium" current_hash="5bc21aa5d208" review_status="verified">
+<file_context path="src/components/editor/panels/PagesPanel.tsx" language="tsx" loc="1093" blast_radius="medium" current_hash="b98722f40ded" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,15 +26,13 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] moveTo (line 120) — (purpose not filled) [heuristic]
-- [fn] NodeSlugInput (line 132) — (purpose not filled) [heuristic]
-- [fn] SortablePageRow (line 173) — (purpose not filled) [heuristic]
-- [fn] PageDetail (line 257) — (purpose not filled) [heuristic]
-- [fn] AddPageDialog (line 594) — (purpose not filled) [heuristic]
-- [fn] orderTree (line 640) — (purpose not filled) [heuristic]
-- [fn] clampDepth (line 683) — (purpose not filled) [heuristic]
-- [fn] getProjection (line 687) — (purpose not filled) [heuristic]
-- [fn] PagesPanel (line 727, exported) — (purpose not filled) [heuristic]
+- [fn] levelTileFor (line 131) — (purpose not filled) [heuristic]
+- [fn] pageRowPresentation (line 138) — Title / meta / icon for a page-node row — shared by the list row and the drag overlay clone so both render identically. [docstring]
+- [fn] moveTo (line 147) — (purpose not filled) [heuristic]
+- [fn] NodeSlugInput (line 159) — (purpose not filled) [heuristic]
+- [fn] PageDetail (line 310) — (purpose not filled) [heuristic]
+- [fn] AddPageDialog (line 647) — (purpose not filled) [heuristic]
+- [fn] PagesPanel (line 699, exported) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -74,13 +72,13 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/contexts/EditorLanguageContext.tsx::useEditorLanguage (calls, medium)
 - -> src/lib/editor/format.ts::pluralize (calls, medium)
+- -> src/lib/editor/page-tree.ts::computeDropOrder (calls, medium)
+- -> src/lib/editor/page-tree.ts::getIndentTargetId (calls, medium)
+- -> src/lib/editor/page-tree.ts::getOutdentTarget (calls, medium)
+- -> src/lib/editor/page-tree.ts::getProjection (calls, medium)
+- -> src/lib/editor/page-tree.ts::orderTree (calls, medium)
 - -> src/lib/editor/panel-summaries.ts::advancedSeoSummary (calls, medium)
-- -> src/lib/editor/panel-summaries.ts::assignedSectionsSummary (calls, medium)
-- -> src/lib/editor/panel-summaries.ts::pageSettingsSummary (calls, medium)
-- -> src/lib/page-nodes.ts::getParentCandidates (calls, medium)
-- -> src/lib/page-nodes.ts::groupContentByPage (calls, medium)
-- -> src/lib/page-nodes.ts::newPageNodeOverrides (calls, medium)
-- …and 32 more — query the graph parts for the full list
+- …and 38 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

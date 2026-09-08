@@ -6,7 +6,7 @@
   "path": "src/store/editor-store.ts",
   "purpose": "Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (createEditorStore) that holds page state, section CRUD actions, and undo history.",
   "confidence": "verified",
-  "reviewed_hash": "af838a78208d",
+  "reviewed_hash": "3536bdeb10a7",
   "symbols": {
     "createEditorStore": {
       "purpose": "Instantiate and return a new vanilla Zustand store (not a module singleton) with Immer mutations and Zundo temporal undo capped at MAX_HISTORY.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/editor-store.ts" language="ts" loc="416" blast_radius="high" current_hash="af838a78208d" review_status="verified">
+<file_context path="src/store/editor-store.ts" language="ts" loc="421" blast_radius="high" current_hash="3536bdeb10a7" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -73,10 +73,10 @@ Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (creat
 - <- src/components/editor/panels/EffectsEditor.tsx::EffectsEditor (calls, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx::FooterLinksEditor (calls, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx::MediaMigrationSection (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::moveTo (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
-- <- src/components/editor/panels/PagesPanel.tsx::SortablePageRow (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::moveByOne (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::moveTo (calls, medium)
