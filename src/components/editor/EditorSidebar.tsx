@@ -224,14 +224,14 @@ export function EditorSidebar({
                       <HeroMainFields page={page} storeApi={storeApi} />
                     </PanelGroup>
                     <PanelGroup
-                      title="Layout & height"
+                      title="Main hero layout & height"
                       summary={heroLayoutSummary(page)}
                       icon={Rows3}
                     >
                       <HeroLayoutFields page={page} storeApi={storeApi} />
                     </PanelGroup>
                     <PanelGroup
-                      title="Hero media"
+                      title="Main hero media"
                       summary={heroMediaSummary(page)}
                       icon={ImageIcon}
                     >

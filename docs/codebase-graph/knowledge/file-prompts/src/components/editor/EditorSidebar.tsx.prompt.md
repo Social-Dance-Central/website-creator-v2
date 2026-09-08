@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorSidebar.tsx",
   "purpose": "Render the multi-tab editor sidebar with Personalise (hero/CTA/social/footer links + footer information), Pages, Sections, Blog, Design, Analytics, Settings, and admin-only Advanced panels.",
   "confidence": "verified",
-  "reviewed_hash": "4c3550ca4d3c",
+  "reviewed_hash": "23353412c3df",
   "symbols": {
     "EditorSidebar": {
       "purpose": "6-tab sidebar component: shows language indicator bar, horizontally scrollable tab list, ScrollArea per tab; handles focusSectionId by switching to Sections tab and scrolling to the matching section card via double-rAF.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorSidebar.tsx" language="tsx" loc="334" blast_radius="medium" current_hash="4c3550ca4d3c" review_status="verified">
+<file_context path="src/components/editor/EditorSidebar.tsx" language="tsx" loc="334" blast_radius="medium" current_hash="23353412c3df" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
