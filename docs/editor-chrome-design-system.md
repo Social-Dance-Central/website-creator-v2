@@ -164,6 +164,7 @@ components should follow this split.
 |---|---|---|
 | A collapsible settings group | **`PanelGroup`** | `summary` is **required** (never empty); a `PanelGroup` may never contain a `PanelGroup`; no bordered box or heading inside its body — sub-divide with `PanelEyebrow`. |
 | A list of groups (one-open-at-a-time) | **`PanelList`** | owns single-open + filter state, persisted at `editor:panel:<scope>:*`. |
+| Collapsible sub-groups **inside** a `PanelGroup` body (multi-open) | **`PanelDivision`** | flat hairline-divided groups, no card/summary; each owns its own state (`defaultOpen`, or `open`/`onToggle`). The one sanctioned multi-open exception (panel-system §2.1) — use only for in-body sub-grouping (e.g. Hero / Enhanced-Gallery editors), never as a top-level list. Replaced `ui/accordion` in the editor. |
 | A master-list row (page/section/blog) | **`ObjectRow`** | selection = border + ring (never a fill); hidden objects keep full contrast + an `OFF` badge (no `opacity-60`). `levelColor={{bg,ink}}` colour-codes the 26px tile by nesting depth (Pages tree only). |
 | An empty-state block | **`EmptyState`** (in `PanelSection.tsx`) | glyph + title + description + action. |
 | The editing-language chip | **`EditorLanguageChip`** | replaced the old "Editing in…" banner. |

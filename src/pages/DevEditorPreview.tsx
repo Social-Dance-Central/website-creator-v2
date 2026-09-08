@@ -67,6 +67,45 @@ const SAMPLE_PAGE = {
       },
     },
     {
+      // Hero section — exercises HeroSectionEditor's accordion disclosure (Layout
+      // & Height / Display / Text Content / Buttons) for the C-D2 review.
+      id: "section-hero",
+      type: "hero",
+      label: "Hero",
+      show: true,
+      sort_order: 0,
+      layout: "full-width",
+      content: {
+        title: "Dance with us",
+        hero_layout: "centered",
+        hero_height: "large",
+        hero_subtitle: "Weekly socials, workshops and more.",
+        location_text: "Barcelona, Spain",
+        show_hero_buttons: true,
+      },
+    },
+    {
+      // Small enhanced gallery — exercises EnhancedGalleryEditor's accordion
+      // disclosure (Gallery settings / Images) for the C-D2 review.
+      id: "section-enhanced-gallery",
+      type: "enhanced_gallery",
+      label: "Gallery",
+      show: true,
+      sort_order: 0,
+      layout: "full-width",
+      content: {
+        enhancedGalleryImages: [
+          { url: "https://picsum.photos/seed/eg1/600/400", altText: "Class 1", width: 600, height: 400 },
+          { url: "https://picsum.photos/seed/eg2/600/400", altText: "Class 2", width: 600, height: 400 },
+          { url: "https://picsum.photos/seed/eg3/600/400", altText: "Class 3", width: 600, height: 400 },
+        ],
+        enhancedGalleryLayout: "masonry",
+        enhancedGalleryColumns: 3,
+        enhancedGalleryImageFit: "cover",
+        enhancedGalleryGap: "normal",
+      },
+    },
+    {
       id: "section-highlights",
       type: "highlights",
       label: "Highlights",

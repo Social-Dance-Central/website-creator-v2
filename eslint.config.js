@@ -153,20 +153,21 @@ export default tseslint.config(
       ],
     },
   },
-  // ── Editor disclosure: converge on PanelGroup/PanelList ──────────────────────
-  // The sidebar has ONE disclosure primitive (PanelGroup/PanelList). Raw
-  // ui/accordion + ui/collapsible are not it. Starts at `warn`: two section-editors
-  // (HeroSectionEditor, EnhancedGalleryEditor) still use ui/accordion pending their
-  // own migration PRs (backlog C-D2); flip to `error` once they land. Public code
-  // (e.g. sections/InfoSection.tsx's FAQ) may still use ui/accordion — it's not in
-  // this scope. Uses no-restricted-IMPORTS so it doesn't collide with the
+  // ── Editor disclosure: converge on the shared disclosure kit ─────────────────
+  // The sidebar's disclosure is PanelGroup/PanelList (single-open cards) or, for
+  // stacking groups inside a panel body, PanelDivision (multi-open, flat). Raw
+  // ui/accordion + ui/collapsible are not it. This is at `error`: C-D2 migrated the
+  // last two importers (HeroSectionEditor, EnhancedGalleryEditor) to PanelDivision,
+  // so no editor code needs the raw primitives anymore. Public code (e.g.
+  // sections/InfoSection.tsx's FAQ) may still use ui/accordion — it's not in this
+  // scope. Uses no-restricted-IMPORTS so it doesn't collide with the
   // no-restricted-SYNTAX token rule that also targets editor files.
   {
     files: ["src/components/editor/**/*.{ts,tsx}"],
     ignores: ["**/__tests__/**", "**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
-        "warn",
+        "error",
         {
           patterns: [
             {
@@ -177,7 +178,7 @@ export default tseslint.config(
                 "**/ui/collapsible",
               ],
               message:
-                "Editor sidebar disclosure is PanelGroup/PanelList, not ui/accordion or ui/collapsible. See docs/editor-chrome-panel-system.md (§2).",
+                "Editor sidebar disclosure is PanelGroup/PanelList (single-open) or PanelDivision (multi-open), not ui/accordion or ui/collapsible. See docs/editor-chrome-panel-system.md (§2).",
             },
           ],
         },

@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/HeroSectionEditor.tsx",
   "purpose": "Render the accordion-based editor panel for hero-block sections, writing layout, display toggles, text content, color overrides, and CTA button config into section content using heroContentSchema field names.",
   "confidence": "verified",
-  "reviewed_hash": "440cbc4b4aef",
+  "reviewed_hash": "13926e0a0e0b",
   "symbols": {
     "CtaTargetInput": {
       "purpose": "Internal input that renders either a URL input, a phone input, or a section picker depending on ctaType.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/HeroSectionEditor.tsx" language="tsx" loc="276" blast_radius="medium" current_hash="440cbc4b4aef" review_status="verified">
+<file_context path="src/components/editor/section-editors/HeroSectionEditor.tsx" language="tsx" loc="259" blast_radius="medium" current_hash="13926e0a0e0b" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,7 +39,7 @@ Render the accordion-based editor panel for hero-block sections, writing layout,
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] HeroSectionEditor (line 64, exported) — Default-exported editor component for the hero-block section type. [verified]
+- [fn] HeroSectionEditor (line 59, exported) — Default-exported editor component for the hero-block section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -51,12 +51,9 @@ Render the accordion-based editor panel for hero-block sections, writing layout,
 - -> src/components/editor/shared/DatePair.tsx::DatePair (calls, medium)
 - -> src/components/editor/shared/DatePair.tsx::toDateInputValue (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
+- -> src/components/editor/shared/PanelDivision.tsx::PanelDivision (calls, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
 - -> src/components/editor/shared/ToggleChip.tsx::ToggleChip (calls, medium)
-- -> src/components/ui/accordion.tsx::Accordion (calls, medium)
-- -> src/components/ui/accordion.tsx::AccordionContent (calls, medium)
-- -> src/components/ui/accordion.tsx::AccordionItem (calls, medium)
-- -> src/components/ui/accordion.tsx::AccordionTrigger (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/label.tsx::Label (calls, medium)
@@ -72,10 +69,10 @@ Render the accordion-based editor panel for hero-block sections, writing layout,
 - -> src/components/editor/shared/ColorPickerPopover.tsx (imports, medium)
 - -> src/components/editor/shared/DatePair.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
+- -> src/components/editor/shared/PanelDivision.tsx (imports, medium)
 - -> src/components/editor/shared/RichTextEditor.tsx (imports, medium)
 - -> src/components/editor/shared/ToggleChip.tsx (imports, medium)
 - -> src/components/public/hero/hero-scroll-icons.ts (imports, medium)
-- -> src/components/ui/accordion.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
