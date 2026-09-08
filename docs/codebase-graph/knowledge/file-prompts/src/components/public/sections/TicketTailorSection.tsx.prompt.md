@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/TicketTailorSection.tsx",
   "purpose": "Dynamically inject the TicketTailor inline widget script from a user-supplied shortcode or HTML snippet, with URL validation and alignment control.",
   "confidence": "verified",
-  "reviewed_hash": "5ff870e8071a",
+  "reviewed_hash": "0b43d4420b9e",
   "symbols": {
     "isValidAttrValue": {
       "purpose": "allowlist-validates individual widget attribute values before injecting onto script element",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/TicketTailorSection.tsx" language="tsx" loc="183" blast_radius="medium" current_hash="5ff870e8071a" review_status="verified">
+<file_context path="src/components/public/sections/TicketTailorSection.tsx" language="tsx" loc="189" blast_radius="medium" current_hash="0b43d4420b9e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -40,15 +40,16 @@ Full-width display is NOT controlled here. TT's widget.css hardcodes the iframe 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isValidAttrValue (line 17) — allowlist-validates individual widget attribute values before injecting onto script element [verified]
-- [fn] parseTicketTailorInput (line 32) — parses shortcode/HTML to extract a tickettailor.com URL and safe data-inline- attributes [verified]
-- [fn] TicketTailorSection (line 85, exported) — default-exported public section; manages widget script lifecycle via useEffect + containerRef [verified]
+- [fn] isValidAttrValue (line 18) — allowlist-validates individual widget attribute values before injecting onto script element [verified]
+- [fn] parseTicketTailorInput (line 33) — parses shortcode/HTML to extract a tickettailor.com URL and safe data-inline- attributes [verified]
+- [fn] TicketTailorSection (line 86, exported) — default-exported public section; manages widget script lifecycle via useEffect + containerRef [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/hooks/public/use-in-view.ts::useInView (calls, medium)
+- -> src/hooks/public/use-in-view.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -72,6 +73,7 @@ Full-width display is NOT controlled here. TT's widget.css hardcodes the iframe 
 - `isValidAttrValue` is the only allowlist gate before attribute values are set on the script element; extending supported attributes requires adding a case there.
 - The script element is injected into `widgetDiv` (child of containerRef), not the containerRef directly, so cleanup can safely call `containerEl.innerHTML = ""` without leaving orphaned scripts.
 - `alignment` is included in the useEffect dep array so the widget re-renders when alignment changes (even though the alignment class is on the wrapper, not the widget itself).
+- The widget.js `<script>` is injected LAZILY: the injection effect is gated on `inView` from `useInView` (containerRef is the observed node, ~600px rootMargin). It only runs once the section nears the viewport, so the heavy third-party widget never contends with above-the-fold/LCP resources at page load. Under SSG/jsdom (no IntersectionObserver) `inView` is true immediately, preserving prior behavior. Keep this deferral in sync with the conditional CDN preconnect in `server/worker/templates/scaffold.ts` (no rel=preload — it would defeat the deferral).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
