@@ -99,6 +99,23 @@ const SAMPLE_PAGE = {
       },
     },
     {
+      // Testimonials — exercises the ChromeItemList-based editor (grip-drag
+      // reorder, per-row author name / quote / rating / photo).
+      id: "section-testimonials",
+      type: "testimonials",
+      label: "Testimonials",
+      show: true,
+      sort_order: 2,
+      layout: "card",
+      content: {
+        testimonials: [
+          { quote: "Best dance classes in town!", authorName: "Ana García", authorTitle: "Student", rating: 5 },
+          { quote: "The instructors are amazing.", authorName: "Luis Pérez", authorTitle: "Member", rating: 4 },
+          { quote: "Highly recommend the salsa course.", authorName: "María López", authorTitle: "Instructor", rating: 5 },
+        ],
+      },
+    },
+    {
       // WhatsApp CTA button — uses the shadcn `bg-primary` class, must fill with
       // the theme color (green), not be transparent.
       id: "section-contact-button",
