@@ -7,6 +7,7 @@
  */
 
 import { useRef, useEffect } from "react";
+import { pluralize } from "@/lib/editor/format";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useUIStore } from "@/store";
@@ -90,12 +91,12 @@ function ctaSummary(page: Page): string {
   if (page.show_hero_buttons !== false) count += 1;
   if (page.show_bottom_cta !== false) count += 1;
   if (page.show_floating_cta === true) count += 1;
-  return count === 0 ? "None" : `${count.toString()} button${count === 1 ? "" : "s"}`;
+  return pluralize(count, "button", { zero: "None" });
 }
 
 function socialSummary(page: Page): string {
   const n = page.social_links?.length ?? 0;
-  return n === 0 ? "None" : `${n.toString()} link${n === 1 ? "" : "s"}`;
+  return pluralize(n, "link", { zero: "None" });
 }
 
 interface EditorSidebarProps {

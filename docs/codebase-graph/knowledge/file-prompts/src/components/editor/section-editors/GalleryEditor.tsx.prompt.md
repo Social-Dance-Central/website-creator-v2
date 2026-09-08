@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/GalleryEditor.tsx",
   "purpose": "Render the editor panel for basic gallery sections, managing an ordered image list with alt text and captions via file upload or URL.",
   "confidence": "verified",
-  "reviewed_hash": "1f30acd12bc5",
+  "reviewed_hash": "3422528f4f53",
   "symbols": {
     "GalleryEditor": {
       "purpose": "Default-exported editor component for the gallery section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/GalleryEditor.tsx" language="tsx" loc="255" blast_radius="medium" current_hash="1f30acd12bc5" review_status="verified">
+<file_context path="src/components/editor/section-editors/GalleryEditor.tsx" language="tsx" loc="256" blast_radius="medium" current_hash="3422528f4f53" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,8 @@ Render the editor panel for basic gallery sections, managing an ordered image li
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] normalizeImages (line 26) — Coerces legacy string-URL array items into GalleryImage objects. [verified]
-- [fn] GalleryEditor (line 34, exported) — Default-exported editor component for the gallery section type. [verified]
+- [fn] normalizeImages (line 27) — Coerces legacy string-URL array items into GalleryImage objects. [verified]
+- [fn] GalleryEditor (line 35, exported) — Default-exported editor component for the gallery section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -48,6 +48,7 @@ Render the editor panel for basic gallery sections, managing an ordered image li
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/progress.tsx::Progress (calls, medium)
+- -> src/lib/editor/format.ts::pluralize (calls, medium)
 - -> src/lib/logger.ts (calls, medium)
 - -> src/lib/media-upload.ts::enqueueImageVariants (calls, medium)
 - -> src/lib/media-upload.ts::uploadErrorMessage (calls, medium)
@@ -58,6 +59,7 @@ Render the editor panel for basic gallery sections, managing an ordered image li
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/progress.tsx (imports, medium)
+- -> src/lib/editor/format.ts (imports, medium)
 - -> src/lib/logger.ts (imports, medium)
 - -> src/lib/media-upload.ts (imports, medium)
 <!-- AUTO:END depends_on -->

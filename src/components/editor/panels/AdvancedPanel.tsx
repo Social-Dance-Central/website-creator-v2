@@ -5,6 +5,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
+import { pluralize } from "@/lib/editor/format";
 import { toast } from "sonner";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { Label } from "@/components/ui/label";
@@ -261,7 +262,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
     const { result } = pending;
     updatePage(result.updates);
     toast.success(
-      `Imported full page — ${String(result.sectionCount)} section${result.sectionCount !== 1 ? "s" : ""}. Review and Save.`,
+      `Imported full page — ${pluralize(result.sectionCount, "section")}. Review and Save.`,
     );
     if (result.warnings.length > 0) {
       toast.warning(`${String(result.warnings.length)} field(s) skipped: ${result.warnings.join(", ")}`);
@@ -274,7 +275,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
       void Promise.all(posts.map((p) => saveBlogPost(p)))
         .then((results) => {
           const ok = results.filter(Boolean).length;
-          toast.success(`Imported ${String(ok)} blog post${ok !== 1 ? "s" : ""}.`);
+          toast.success(`Imported ${pluralize(ok, "blog post")}.`);
         })
         .catch(() => {
           toast.error("Some blog posts failed to import.");

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { pluralize } from "@/lib/editor/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
@@ -73,7 +74,7 @@ export default function GalleryEditor({ content, onContentChange, pageId }: Gall
       if (failure) {
         toast.error(failure);
       } else if (newImages.length > 0) {
-        toast.success(`Uploaded ${String(newImages.length)} image${newImages.length !== 1 ? "s" : ""}`);
+        toast.success(`Uploaded ${pluralize(newImages.length, "image")}`);
       }
       setUpload(null);
       event.target.value = "";

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { pluralize } from "@/lib/editor/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -101,7 +102,7 @@ export default function EnhancedGalleryEditor({ content, onContentChange, pageId
       if (failure) {
         toast.error(failure);
       } else if (newImages.length > 0) {
-        toast.success(`Uploaded ${String(newImages.length)} image${newImages.length !== 1 ? "s" : ""}`);
+        toast.success(`Uploaded ${pluralize(newImages.length, "image")}`);
       }
       setUpload(null);
       event.target.value = "";

@@ -270,9 +270,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - AddSectionDialog.tsx — 120 LOC — AddSectionDialog
 - BackupIndicator.tsx — 68 LOC — BackupIndicator
-- BackupRecoveryDialog.tsx — 122 LOC — BackupRecoveryDialog
+- BackupRecoveryDialog.tsx — 123 LOC — BackupRecoveryDialog
 - EditorLayout.tsx — 486 LOC — EditorLayout
-- EditorSidebar.tsx — 334 LOC — EditorSidebar
+- EditorSidebar.tsx — 335 LOC — EditorSidebar
 - EditorStatusBar.tsx — 130 LOC — EditorStatusBar
 - EditorToolbar.tsx — 311 LOC — EditorToolbar
 - LivePreview.tsx — 271 LOC — LivePreview
@@ -297,9 +297,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/editor/panels/
 
-- AdvancedPanel.tsx — 709 LOC — AdvancedPanel
+- AdvancedPanel.tsx — 710 LOC — AdvancedPanel
 - AnimationEditor.tsx — 138 LOC — AnimationEditor
-- BlogPanel.tsx — 567 LOC — BlogPanel
+- BlogPanel.tsx — 568 LOC — BlogPanel
 - BrandMediaEditor.tsx — 49 LOC — BrandMediaEditor
 - ButtonEffectsEditor.tsx — 229 LOC — ButtonEffectsEditor
 - ColorsEditor.tsx — 79 LOC — ColorsEditor
@@ -313,8 +313,8 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageEditor.tsx — 203 LOC — LanguageEditor
 - LanguageSwitcherAppearance.tsx — 171 LOC — LanguageSwitcherAppearance
 - MediaMigrationSection.tsx — 279 LOC — MediaMigrationSection
-- PagesPanel.tsx — 997 LOC — PagesPanel
-- SectionsPanel.tsx — 1322 LOC — SectionsPanel
+- PagesPanel.tsx — 998 LOC — PagesPanel
+- SectionsPanel.tsx — 1323 LOC — SectionsPanel
 - sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
 - sectionVisual.ts — 39 LOC — getSectionCategory, TileStyle, getCategoryTileStyle
 - SEOPanel.tsx — 304 LOC — SEOPanel
@@ -375,9 +375,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - CountdownEditor.tsx — 104 LOC — CountdownEditor
 - DetailsEditor.tsx — 166 LOC — DetailsEditor
 - DownloadsEditor.tsx — 234 LOC — DownloadsEditor
-- EnhancedGalleryEditor.tsx — 336 LOC — EnhancedGalleryEditor
+- EnhancedGalleryEditor.tsx — 337 LOC — EnhancedGalleryEditor
 - FormEditor.tsx — 389 LOC — FormEditor
-- GalleryEditor.tsx — 255 LOC — GalleryEditor
+- GalleryEditor.tsx — 256 LOC — GalleryEditor
 - HeroSectionEditor.tsx — 276 LOC — HeroSectionEditor
 - HighlightsEditor.tsx — 143 LOC — HighlightsEditor
 - HtmlBlockEditor.tsx — 69 LOC — HtmlBlockEditor
@@ -807,6 +807,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/lib/editor/
 
 - color-presets.ts — 289 LOC — PresetColors, ColorPreset, COLOR_PRESETS, PRESET_COLOR_KEYS, SWATCH_PRESET_COLORS, EDITOR_GRADIENT_DEFAULTS
+- format.ts — 21 LOC — pluralize
 - history.ts — 192 LOC — HistoryEntry, trackHistory, historyEntries, trackSaveMarker, unsavedCount, historyCount, changesSince, rollbackTo
 - panel-summaries.ts — 168 LOC — COLOUR_FIELDS, COLOUR_FIELD_COUNT, colourSummary, typographySummary, presetSummary, githubSummary, consentDependentSummary, assignedSectionsSummary, onOffSummary, pageSettingsSummary, +5 more
 
