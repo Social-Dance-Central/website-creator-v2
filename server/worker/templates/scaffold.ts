@@ -1215,21 +1215,30 @@ export function generateIndexHtml(
   const jsonLdSchemas = generateJsonLdSchemas(pageData);
   const noscriptContent = generateCrawlerFallback(pageData);
 
-  // Only warm the TicketTailor CDN when this page actually embeds the widget —
-  // otherwise every page paid for an unused connection + a "preloaded but not
+  // Only warm the TicketTailor origins when this page actually embeds the widget
+  // — otherwise every page paid for an unused connection + a "preloaded but not
   // used" console warning. We keep preconnect/dns-prefetch (cheap TLS/DNS warm-up
   // that speeds the eventual fetch) but NOT rel=preload: the widget script is now
   // lazy-loaded on scroll (TicketTailorSection + use-in-view), so preloading it
   // high-priority would defeat the deferral and contend with LCP resources.
+  //
+  // TWO origins: `cdn.tickettailor.com` serves the tiny widget.js/.css, while the
+  // heavy part — the checkout iframe (all-tickets → new-session → view-event,
+  // Cloudflare-fronted) — loads from `www.tickettailor.com`. That origin's cold
+  // TLS handshake (~200ms) otherwise lands on the critical path the moment the
+  // widget script runs; pre-warming it during hydration overlaps that cost so the
+  // ticket list paints sooner.
   const ttSections = (pageData.sections ?? []) as Array<Record<string, unknown>>;
   const hasTicketTailor = ttSections.some(
     (s) => s.type === "ticket_tailor" && s.show !== false,
   );
   const ticketTailorHead = hasTicketTailor
     ? `
-    <!-- TicketTailor CDN connection warm-up (the widget script is lazy-loaded on scroll) -->
+    <!-- TicketTailor connection warm-up (widget script + checkout iframe are lazy-loaded on scroll) -->
     <link rel="preconnect" href="https://cdn.tickettailor.com" crossorigin />
-    <link rel="dns-prefetch" href="https://cdn.tickettailor.com" />`
+    <link rel="dns-prefetch" href="https://cdn.tickettailor.com" />
+    <link rel="preconnect" href="https://www.tickettailor.com" crossorigin />
+    <link rel="dns-prefetch" href="https://www.tickettailor.com" />`
     : "";
   const canonicalBase = normalizeSiteBaseUrl(
     siteConfig.canonicalUrl ?? toStr(pageData.canonical_url),

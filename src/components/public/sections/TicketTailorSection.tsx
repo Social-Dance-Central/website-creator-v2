@@ -90,9 +90,11 @@ export default function TicketTailorSection({
   // Defer loading the heavy third-party widget.js until the section nears the
   // viewport. Ticket sections are usually below the fold, so this keeps the
   // widget (script → injected checkout iframe) from contending with
-  // above-the-fold / LCP resources during the initial page load. rootMargin
-  // starts the fetch ~600px early so it's ready by the time it's on screen.
-  const { ref: containerRef, inView } = useInView({ rootMargin: "600px 0px" });
+  // above-the-fold / LCP resources during the initial page load. The widget's
+  // own iframe app takes ~1.4s to boot (all-tickets → checkout, Cloudflare), so
+  // we start ~1000px early — roughly a screen of lead time — to hide as much of
+  // that latency as possible before the section is actually on screen.
+  const { ref: containerRef, inView } = useInView({ rootMargin: "1000px 0px" });
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
