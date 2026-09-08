@@ -75,6 +75,22 @@ const SAMPLE_PAGE = {
       },
     },
     {
+      // Countdown — lets the countdown editor's field controls (date box, style
+      // picker, alignment) be inspected in the harness.
+      id: "section-countdown",
+      type: "countdown",
+      label: "Countdown",
+      show: true,
+      sort_order: 2,
+      layout: "card",
+      content: {
+        countdownTargetDate: "2026-12-31",
+        countdownTargetTime: "20:00",
+        countdownStyle: "cards",
+        countdownAlignment: "center",
+      },
+    },
+    {
       // WhatsApp CTA button — uses the shadcn `bg-primary` class, must fill with
       // the theme color (green), not be transparent.
       id: "section-contact-button",
