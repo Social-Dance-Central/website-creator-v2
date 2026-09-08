@@ -56,7 +56,6 @@ Re-export all store factories, hooks, and types from editor-store, ui-store, and
 - <- src/components/editor/panels/DesignPanel.tsx (imports, medium)
 - <- src/components/editor/panels/EffectsEditor.tsx (imports, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx (imports, medium)
-- <- src/components/editor/panels/LanguageSelectorInline.tsx (imports, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx (imports, medium)
 - <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
@@ -108,7 +107,6 @@ Re-export all store factories, hooks, and types from editor-store, ui-store, and
 - src/components/editor/panels/__tests__/ContentPanel.test.tsx
 - src/components/editor/panels/__tests__/EffectsEditor.test.tsx
 - src/components/editor/panels/__tests__/FooterLinksEditor.test.tsx
-- src/components/editor/panels/__tests__/LanguageSelectorInline.test.tsx
 - src/components/editor/panels/__tests__/LinkEditors.a11y.test.tsx
 - src/components/editor/panels/__tests__/MediaMigrationSection.test.tsx
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx

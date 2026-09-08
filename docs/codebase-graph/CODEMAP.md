@@ -311,7 +311,6 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - FooterInfoEditor.tsx — 98 LOC — FooterInfoEditor
 - FooterLinksEditor.tsx — 186 LOC — FooterLinksEditor
 - LanguageEditor.tsx — 203 LOC — LanguageEditor
-- LanguageSelectorInline.tsx — 105 LOC — LanguageSelectorInline
 - LanguageSwitcherAppearance.tsx — 171 LOC — LanguageSwitcherAppearance
 - MediaMigrationSection.tsx — 279 LOC — MediaMigrationSection
 - PagesPanel.tsx — 997 LOC — PagesPanel
@@ -345,7 +344,6 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - FooterInfoEditor.test.tsx 🧪 — 142 LOC — (no exports)
 - FooterLinksEditor.test.tsx 🧪 — 190 LOC — (no exports)
 - LanguageEditor.test.tsx 🧪 — 189 LOC — (no exports)
-- LanguageSelectorInline.test.tsx 🧪 — 149 LOC — (no exports)
 - LanguageSwitcherAppearance.test.tsx 🧪 — 153 LOC — (no exports)
 - LinkEditors.a11y.test.tsx 🧪 — 69 LOC — (no exports)
 - MediaMigrationSection.test.tsx 🧪 — 330 LOC — (no exports)
@@ -670,7 +668,6 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - button.tsx — 62 LOC — Button, buttonVariants
 - card.tsx — 104 LOC — Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle
 - checkbox.tsx — 28 LOC — Checkbox
-- collapsible.tsx — 22 LOC — Collapsible, CollapsibleContent, CollapsibleTrigger
 - dialog.tsx — 159 LOC — Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger
 - dropdown-menu.tsx — 269 LOC — DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, +5 more
 - input.tsx — 21 LOC — Input

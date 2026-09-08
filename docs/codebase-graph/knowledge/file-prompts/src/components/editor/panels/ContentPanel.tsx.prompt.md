@@ -139,6 +139,11 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
+Reuse the shared editor-chrome kit for any new field — `FieldRow` for label+control, and
+`ChromeSwitchRow`/`ChromeSegmented`/`ChromeSlider`/`ChromeUpload`/`DatePair`/`ColorField` for controls
+(this file already does). Do NOT hand-roll a `<Label>`+control pair or a raw `<input type=range|date>`.
+Catalog + rules: `docs/editor-chrome-design-system.md` (component catalog) and
+`docs/editor-chrome-panel-system.md` (§9 field model).
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

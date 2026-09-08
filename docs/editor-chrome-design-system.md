@@ -105,4 +105,79 @@ If you change the token architecture, update **both** guards and this doc.
 - `server/worker/services/__tests__/chrome-export-safety.test.ts` — the export-safety guard.
 
 *History: introduced across PRs #298–#307 (7-step migration), #309 (regression guard), #310
-(completed the migration + flipped the lint rule to `error`).*
+(completed the migration + flipped the lint rule to `error`); shared-kit consistency pass + field
+model + panel system in #339.*
+
+---
+
+# Editor chrome component catalog — reuse before you build
+
+> **Rule (the whole point of this section): before hand-rolling any sidebar UI, find it here and reuse
+> it.** These live in `src/components/editor/shared/` and read `--chrome-*` tokens only (they never
+> ship to exports). The *why/how* behind them is the design spec:
+> [`editor-chrome-panel-system.md`](./editor-chrome-panel-system.md) (§9 field model, §10 a11y) and
+> [`editor-chrome-control-set.md`](./editor-chrome-control-set.md) (§3.x controls). `PagesPanel` and
+> `SectionsPanel` are the reference implementations.
+
+**Import convention:** deep per-file imports (`@/components/editor/shared/FieldRow`). There is
+**deliberately no barrel** `index.ts` — the kit has intra-module cross-imports and adding a value
+barrel would risk import cycles and create a second high–fan-in hub (see `src/types/index.ts`, 143
+importers). Discover components from this catalog, not from a barrel.
+
+**Naming convention:** `Chrome*` = a thin wrapper over exactly one `ui/*` primitive
+(`ChromeSwitchRow`→Switch, `ChromeSegmented`→radio, `ChromeSlider`→Slider, `ChromeUpload`→file input,
+`ChromeItemList`→list). Unprefixed names are composites, fields, or layout
+(`FieldRow`, `PanelGroup`, `ObjectRow`, `ColorField`, `DatePair`, `LinkTargetField`, …). New kit
+components should follow this split.
+
+### Field model — every labelled control
+
+| To build… | Use | Notes |
+|---|---|---|
+| Any labelled field (label + control + help/error) | **`FieldRow`** (§9.2) | The one wrapper. **Never hand-roll a `<Label>` + control pair.** Auto-wires `htmlFor`/`aria-describedby`. |
+| A field label inside a master-detail row | **`PanelFieldLabel`** (from `PanelGroup`) | Use in list-detail views (Pages/Sections/Blog); flat side-panels use `FieldRow`. See "Two label patterns" below. |
+
+### Controls (control set §3)
+
+| To build… | Use | Replaces |
+|---|---|---|
+| On/off boolean row | **`ChromeSwitchRow`** (§3.2) | a bare `Switch` beside a heading |
+| Segmented / small radio picker | **`ChromeSegmented`** (§3.3) | hand-rolled tab/segment toggles (e.g. Upload\|URL) |
+| Slider | **`ChromeSlider`** (§3.1) | bare `<input type="range">` |
+| Single image field | **`ChromeUpload`** (§3.4) / **`ImageUpload`** | native "Browse… No file selected" |
+| Video field | **`VideoUpload`** | native file input |
+| Repeatable add/remove/reorder list | **`ChromeItemList`** (§3.5, board 18c) | "eight boxes + red trash + floating Add" |
+| Small on/off chip | **`ToggleChip`** | bespoke on/off pill buttons |
+| Any inline color control | **`ColorField`** | raw `<input type="color">` (renders black on bad hex) |
+| Color picker popover (presets + hex) | **`ColorPickerPopover`** | duplicated title/rich-text color popovers |
+| Date / date range | **`DateBox`** / **`DatePair`** (§9.3) | raw `<input type="date">` (browser mm/dd/yyyy mask) |
+| Section-divider picker | **`DividerSelector`** | — |
+| "Where does this link go?" (URL/WhatsApp/page/section) | **`LinkTargetField`** | 5 near-identical hand-rolled link inputs |
+| Button/CTA config (style/action/animate) | **`ButtonConfigEditor`** | separate Hero-CTA vs Button-section editors |
+| Section / card background editor | **`SectionBackgroundEditor`** / **`CardBackgroundEditor`** | — |
+| Rich text | **`RichTextEditor`** | — |
+| Search/filter input for a master list | **`ChromeSearchField`** | ad-hoc search inputs |
+
+### Disclosure & structure (panel system §1–§8)
+
+| To build… | Use | Rules |
+|---|---|---|
+| A collapsible settings group | **`PanelGroup`** | `summary` is **required** (never empty); a `PanelGroup` may never contain a `PanelGroup`; no bordered box or heading inside its body — sub-divide with `PanelEyebrow`. |
+| A list of groups (one-open-at-a-time) | **`PanelList`** | owns single-open + filter state, persisted at `editor:panel:<scope>:*`. |
+| A master-list row (page/section/blog) | **`ObjectRow`** | selection = border + ring (never a fill); hidden objects keep full contrast + an `OFF` badge (no `opacity-60`). |
+| An empty-state block | **`EmptyState`** (in `PanelSection.tsx`) | glyph + title + description + action. |
+| The editing-language chip | **`EditorLanguageChip`** | replaced the old "Editing in…" banner. |
+| Section navigation mode | **`NavigationModeSelector`** | — |
+
+Derived group **summaries** live in `src/lib/editor/panel-summaries.ts` (never store them); shared
+editor-only helpers live in `src/lib/editor/` (`color-presets.ts`, `history.ts`).
+
+### Two label patterns — when to use which (§9.2)
+
+Both are legitimate; do not migrate one to the other:
+
+- **`FieldRow`** — flat side-panels (Personalise, Branding, Analytics, Advanced). It generates the
+  control `id` and wires `aria-describedby`, so help text is always programmatically associated.
+- **`PanelFieldLabel` + `<div>`** — master-detail views (Pages/Sections/Blog detail). Note these do
+  **not** carry `FieldRow`'s automatic id↔label + `aria-describedby` wiring; add it at the call site
+  when a field has help/error text.

@@ -61,6 +61,22 @@ use it to answer structural AND semantic questions **without** reading whole sou
   deterministic output). The grammar/contract is documented in
   `.claude/skills/codebase-knowledge-graph/SKILL.md`.
 
+## Editing editor (sidebar/panel) UI? Reuse the shared chrome kit first
+
+The editor's sidebar has a **shared design-system kit** — reuse it before hand-rolling any control,
+field, list, or disclosure group. Before writing editor UI, read, in order:
+
+1. `docs/editor-chrome-design-system.md` — token layers (editor `--chrome-*` vs site tokens) **and the
+   component catalog** ("to build X, use Y"): `FieldRow`, `PanelGroup`/`PanelList`/`ObjectRow`,
+   `ChromeSwitchRow`/`ChromeSegmented`/`ChromeSlider`/`ChromeUpload`/`ChromeItemList`, `ColorField`,
+   `DatePair`, `LinkTargetField`, `ButtonConfigEditor`, … (all in `src/components/editor/shared/`).
+2. `docs/editor-chrome-panel-system.md` — the field model (§9) + accessibility contract (§10); the
+   source the kit's docstrings cite as `§9.2`, `§10`, etc.
+3. `docs/editor-chrome-control-set.md` — the per-control specs (`§3.1–§3.5`, board `18c/18d`).
+
+`PagesPanel`/`SectionsPanel` are the reference implementations. There is no barrel — deep-import each
+component by path.
+
 ## Other conventions
 
 - The improvement backlog with stable task IDs (S1, D2, R1…) is in `docs/improvement-plan.md`;

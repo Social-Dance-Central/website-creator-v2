@@ -63,7 +63,6 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - <- src/components/editor/panels/FooterInfoEditor.tsx (imports, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx (imports, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx (imports, medium)
-- <- src/components/editor/panels/LanguageSelectorInline.tsx (imports, medium)
 - <- src/components/editor/panels/LanguageSwitcherAppearance.tsx (imports, medium)
 - <- src/components/editor/panels/MediaMigrationSection.tsx (imports, medium)
 - <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
@@ -85,7 +84,8 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - <- src/components/public/hero/HeroBackground.tsx (imports, medium)
 - <- src/components/public/hero/HeroMediaCard.tsx (imports, medium)
 - <- src/components/public/hero/HeroSection.tsx (imports, medium)
-- …and 55 more — query the graph parts for the full list
+- <- src/components/public/hero/HeroTextContent.tsx (imports, medium)
+- …and 54 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -133,7 +133,6 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - src/components/editor/panels/__tests__/FooterInfoEditor.test.tsx
 - src/components/editor/panels/__tests__/FooterLinksEditor.test.tsx
 - src/components/editor/panels/__tests__/LanguageEditor.test.tsx
-- src/components/editor/panels/__tests__/LanguageSelectorInline.test.tsx
 - src/components/editor/panels/__tests__/LanguageSwitcherAppearance.test.tsx
 - src/components/editor/panels/__tests__/LinkEditors.a11y.test.tsx
 - src/components/editor/panels/__tests__/MediaMigrationSection.test.tsx
