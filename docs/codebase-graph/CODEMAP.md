@@ -439,10 +439,11 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - EditorLanguageChip.tsx — 124 LOC — EditorLanguageChip
 - FieldRow.tsx — 113 LOC — FieldRowProps, FieldRow
 - IconPicker.tsx — 49 LOC — IconPickerProps, IconPicker
-- ImageUpload.tsx — 169 LOC — ImageUpload
+- ImageUpload.tsx — 20 LOC — ImageUploadProps, ImageUpload
 - InlineTitleInput.tsx — 21 LOC — InlineTitleInput
 - KineticDecor.tsx — 88 LOC — KineticDecorBackground, KineticDecorRow
 - LinkTargetField.tsx — 164 LOC — LinkTargetOption, LinkTargetField
+- MediaUpload.tsx — 223 LOC — MediaKind, MediaUploadProps, MediaUpload
 - NavigationModeSelector.tsx — 312 LOC — NavigationModeSelectorProps, NavigationModeSelector
 - ObjectRow.tsx — 265 LOC — ObjectRowRelationship, ObjectRowProps, ObjectRow, ObjectRowMenuItem
 - panel-list-context.ts — 16 LOC — PanelGroupContextValue, PanelGroupContext
@@ -453,7 +454,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - RoleBadge.tsx — 98 LOC — Role, RoleBadgeProps, RoleBadge
 - SectionBackgroundEditor.tsx — 245 LOC — SectionBackgroundEditor
 - ToggleChip.tsx — 38 LOC — ToggleChipProps, ToggleChip
-- VideoUpload.tsx — 163 LOC — VideoUpload
+- VideoUpload.tsx — 20 LOC — VideoUploadProps, VideoUpload
 
 ### src/components/editor/shared/__tests__/
 
