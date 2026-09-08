@@ -70,14 +70,12 @@ navItems is built via useMemo purely from sections — no external state. Scroll
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
-- <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
+- <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
 - <- src/pages/Blog.tsx::Blog (calls, medium)
 - <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
 - <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
 - <- src/components/public/navigation/MobileMenu.tsx (imports, medium)
-- <- src/components/public/PublicLanding.tsx (imports, medium)
-- <- src/components/public/SectionPagePreview.tsx (imports, medium)
+- <- src/components/public/PageChrome.tsx (imports, medium)
 - <- src/pages/Blog.tsx (imports, medium)
 - <- src/pages/BlogPost.tsx (imports, medium)
 - <- src/pages/SectionPage.tsx (imports, medium)

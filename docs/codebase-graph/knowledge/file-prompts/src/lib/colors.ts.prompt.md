@@ -91,6 +91,7 @@ Convert colors between hex and the `H S% L%` HSL-triple token format used by the
 - <- src/components/public/navigation/MobileMenu.tsx::MobileMenu (calls, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx::NavFlyoutGroup (calls, medium)
 - <- src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
+- <- src/components/public/PageChrome.tsx::PageChrome (calls, medium)
 - <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
 - <- src/components/public/SectionBlock.tsx::SectionBlock (calls, medium)
 - <- src/components/public/SectionDivider.tsx::SectionDivider (calls, medium)
@@ -113,8 +114,7 @@ Convert colors between hex and the `H S% L%` HSL-triple token format used by the
 - <- src/components/editor/shared/ColorPickerPopover.tsx (imports, medium)
 - <- src/components/public/build-section-blocks.tsx (imports, medium)
 - <- src/components/public/CardGridRow.tsx (imports, medium)
-- <- src/components/public/hero/HeroBackground.tsx (imports, medium)
-- …and 17 more — query the graph parts for the full list
+- …and 19 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

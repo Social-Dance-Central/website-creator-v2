@@ -497,16 +497,17 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - FloatingCTA.tsx — 143 LOC — FloatingCTA
 - FloatingLanguageSwitcher.tsx — 143 LOC — FloatingLanguageSwitcher
 - FooterSection.tsx — 251 LOC — FooterSection
+- PageChrome.tsx — 180 LOC — PageChromeProps, PageChrome
 - PageTransition.tsx — 70 LOC — PageTransition
 - PreviewDocumentContext.tsx — 28 LOC — PreviewDocumentProvider, usePreviewDocument
 - PreviewNavContext.tsx — 26 LOC — PreviewNavigate, PreviewNavProvider, usePreviewNav
-- PublicLanding.tsx — 360 LOC — PublicLanding
+- PublicLanding.tsx — 285 LOC — PublicLanding
 - PublicLanguageContext.tsx — 21 LOC — PublicLanguageProvider, usePublicLanguageCode
 - ScrollManager.tsx — 38 LOC — ScrollManager
 - section-render-content.tsx — 38 LOC — renderSectionContent
 - SectionBlock.tsx — 125 LOC — SectionBlockProps, SectionBlock
 - SectionDivider.tsx — 153 LOC — SectionDivider
-- SectionPagePreview.tsx — 398 LOC — SectionPagePreview
+- SectionPagePreview.tsx — 321 LOC — SectionPagePreview
 - SectionWrapper.tsx — 450 LOC — getBackgroundStyle, getCardFillStyle, SectionWrapper
 - SiteBaseUrlContext.tsx — 32 LOC — SiteBaseUrlProvider, useSiteBaseUrl
 - SiteNavigateContext.tsx — 32 LOC — SiteNavigate, SiteNavigateProvider, useSiteNavigate

@@ -6,7 +6,7 @@
   "path": "src/components/public/PublicLanding.tsx",
   "purpose": "Orchestrate the full public landing page: hero, sorted section list (with card-grid row packing), bottom/floating CTAs, footer, cookie consent, and language switcher.",
   "confidence": "verified",
-  "reviewed_hash": "1fff1ae3dd15",
+  "reviewed_hash": "21022e224611",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "verified",
@@ -33,7 +33,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PublicLanding.tsx" language="tsx" loc="360" blast_radius="medium" current_hash="1fff1ae3dd15" review_status="verified">
+<file_context path="src/components/public/PublicLanding.tsx" language="tsx" loc="285" blast_radius="medium" current_hash="21022e224611" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -46,26 +46,19 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PublicLanding (line 53, exported) — verified [verified]
+- [fn] PublicLanding (line 46, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/lib/public/theme-vars.ts::buildThemeVars (calls, high)
 - -> src/components/public/BottomCTA.tsx::BottomCTA (calls, medium)
 - -> src/components/public/build-section-blocks.tsx::buildSectionBlocks (calls, medium)
-- -> src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
-- -> src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - -> src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
-- -> src/components/public/FooterSection.tsx::FooterSection (calls, medium)
 - -> src/components/public/hero/HeroSection.tsx::HeroSection (calls, medium)
 - -> src/components/public/navigation/language-switcher-slots.tsx::buildLanguageSwitcherSlots (calls, medium)
-- -> src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
-- -> src/components/public/PreviewNavContext.tsx (calls, medium)
-- -> src/components/public/PublicLanguageContext.tsx (calls, medium)
+- -> src/components/public/PageChrome.tsx::PageChrome (calls, medium)
 - -> src/components/public/section-render-content.tsx::renderSectionContent (calls, medium)
-- -> src/components/public/SiteBaseUrlContext.tsx (calls, medium)
 - -> src/hooks/public/use-cta-handlers.ts::useCTAHandlers (calls, medium)
 - -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
 - -> src/hooks/public/use-hash-scroll.ts::useHashScroll (calls, medium)
@@ -78,21 +71,22 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 - -> src/schemas/button.ts::normalizeButtonStyle (calls, medium)
 - -> src/components/public/BottomCTA.tsx (imports, medium)
 - -> src/components/public/build-section-blocks.tsx (imports, medium)
-- -> src/components/public/CookieBanner.tsx (imports, medium)
-- -> src/components/public/CookieConsent.tsx (imports, medium)
 - -> src/components/public/FloatingCTA.tsx (imports, medium)
-- -> src/components/public/FooterSection.tsx (imports, medium)
 - -> src/components/public/hero/HeroSection.tsx (imports, medium)
 - -> src/components/public/navigation/language-switcher-slots.tsx (imports, medium)
-- -> src/components/public/navigation/NavigationHeader.tsx (imports, medium)
-- -> src/components/public/PreviewNavContext.tsx (imports, medium)
-- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
+- -> src/components/public/PageChrome.tsx (imports, medium)
 - -> src/components/public/section-render-content.tsx (imports, medium)
-- -> src/components/public/SiteBaseUrlContext.tsx (imports, medium)
 - -> src/hooks/public/use-cta-handlers.ts (imports, medium)
 - -> src/hooks/public/use-effective-colors.ts (imports, medium)
 - -> src/hooks/public/use-hash-scroll.ts (imports, medium)
-- …and 9 more — query the graph parts for the full list
+- -> src/hooks/public/use-public-language.ts (imports, medium)
+- -> src/hooks/public/use-public-styles.ts (imports, medium)
+- -> src/hooks/public/use-schema-org.ts (imports, medium)
+- -> src/hooks/public/use-style-settings.ts (imports, medium)
+- -> src/lib/colors.ts (imports, medium)
+- -> src/lib/public/cta-link.ts (imports, medium)
+- -> src/schemas/button.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -108,9 +102,7 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-- shares_data_with -> src/components/public/PreviewNavContext.tsx (medium)
-- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
-- shares_data_with -> src/components/public/SiteBaseUrlContext.tsx (medium)
+(none detected)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

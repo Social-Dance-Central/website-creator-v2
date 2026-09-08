@@ -6,7 +6,7 @@
   "path": "src/components/public/SectionPagePreview.tsx",
   "purpose": "Render a single page-mode section (navigation_mode='page') and its child sections as a full page layout with NavigationHeader, content, optional CTAs, footer, and cookie consent.",
   "confidence": "verified",
-  "reviewed_hash": "498840710354",
+  "reviewed_hash": "939309abe5fa",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "verified",
@@ -33,7 +33,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" loc="398" blast_radius="medium" current_hash="498840710354" review_status="verified">
+<file_context path="src/components/public/SectionPagePreview.tsx" language="tsx" loc="321" blast_radius="medium" current_hash="939309abe5fa" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -46,25 +46,18 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SectionPagePreview (line 55, exported) — verified [verified]
+- [fn] SectionPagePreview (line 48, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/lib/public/theme-vars.ts::buildThemeVars (calls, high)
 - -> src/components/public/BottomCTA.tsx::BottomCTA (calls, medium)
 - -> src/components/public/build-section-blocks.tsx::buildSectionBlocks (calls, medium)
-- -> src/components/public/CookieBanner.tsx::CookieBanner (calls, medium)
-- -> src/components/public/CookieConsent.tsx::CookieConsent (calls, medium)
 - -> src/components/public/FloatingCTA.tsx::FloatingCTA (calls, medium)
-- -> src/components/public/FooterSection.tsx::FooterSection (calls, medium)
 - -> src/components/public/navigation/language-switcher-slots.tsx::buildLanguageSwitcherSlots (calls, medium)
-- -> src/components/public/navigation/NavigationHeader.tsx::NavigationHeader (calls, medium)
-- -> src/components/public/PreviewNavContext.tsx (calls, medium)
-- -> src/components/public/PublicLanguageContext.tsx (calls, medium)
+- -> src/components/public/PageChrome.tsx::PageChrome (calls, medium)
 - -> src/components/public/section-render-content.tsx::renderSectionContent (calls, medium)
-- -> src/components/public/SiteBaseUrlContext.tsx (calls, medium)
 - -> src/components/shared/SafeHtml.tsx::SafeHtml (calls, medium)
 - -> src/hooks/public/use-cta-handlers.ts::useCTAHandlers (calls, medium)
 - -> src/hooks/public/use-document-head.ts::useDocumentHead (calls, medium)
@@ -81,18 +74,23 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 - -> src/schemas/button.ts::normalizeButtonStyle (calls, medium)
 - -> src/components/public/BottomCTA.tsx (imports, medium)
 - -> src/components/public/build-section-blocks.tsx (imports, medium)
-- -> src/components/public/CookieBanner.tsx (imports, medium)
-- -> src/components/public/CookieConsent.tsx (imports, medium)
 - -> src/components/public/FloatingCTA.tsx (imports, medium)
-- -> src/components/public/FooterSection.tsx (imports, medium)
 - -> src/components/public/navigation/language-switcher-slots.tsx (imports, medium)
-- -> src/components/public/navigation/NavigationHeader.tsx (imports, medium)
-- -> src/components/public/PreviewNavContext.tsx (imports, medium)
-- -> src/components/public/PublicLanguageContext.tsx (imports, medium)
+- -> src/components/public/PageChrome.tsx (imports, medium)
 - -> src/components/public/section-render-content.tsx (imports, medium)
-- -> src/components/public/SiteBaseUrlContext.tsx (imports, medium)
 - -> src/components/shared/SafeHtml.tsx (imports, medium)
-- …and 13 more — query the graph parts for the full list
+- -> src/hooks/public/use-cta-handlers.ts (imports, medium)
+- -> src/hooks/public/use-document-head.ts (imports, medium)
+- -> src/hooks/public/use-effective-colors.ts (imports, medium)
+- -> src/hooks/public/use-public-language.ts (imports, medium)
+- -> src/hooks/public/use-public-styles.ts (imports, medium)
+- -> src/hooks/public/use-style-settings.ts (imports, medium)
+- -> src/lib/colors.ts (imports, medium)
+- -> src/lib/public/cta-link.ts (imports, medium)
+- -> src/lib/public/simple-markdown.ts (imports, medium)
+- -> src/lib/public/subpage-head.ts (imports, medium)
+- -> src/schemas/button.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -106,9 +104,7 @@ SectionPagePreview is ONE OF THREE near-triplicated public renderers, together w
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-- shares_data_with -> src/components/public/PreviewNavContext.tsx (medium)
-- shares_data_with -> src/components/public/PublicLanguageContext.tsx (medium)
-- shares_data_with -> src/components/public/SiteBaseUrlContext.tsx (medium)
+(none detected)
 <!-- AUTO:END shared_state -->
 </shared_state>
 

@@ -6,7 +6,6 @@
 
 import { useMemo, useCallback } from "react";
 import { toCSS } from "@/lib/colors";
-import { buildThemeVars } from "@/lib/public/theme-vars";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
@@ -18,13 +17,7 @@ import { subPageHeadFields, isAdvancedSeoEnabled, resolveSubPageCanonical } from
 import { buildLanguageSwitcherSlots } from "./navigation/language-switcher-slots";
 import { renderSectionContent } from "./section-render-content";
 import { buildSectionBlocks } from "./build-section-blocks";
-import { FooterSection } from "./FooterSection";
-import { CookieConsent } from "./CookieConsent";
-import { CookieBanner } from "./CookieBanner";
-import { NavigationHeader } from "./navigation/NavigationHeader";
-import { PreviewNavProvider } from "./PreviewNavContext";
-import { PublicLanguageProvider } from "./PublicLanguageContext";
-import { SiteBaseUrlProvider } from "./SiteBaseUrlContext";
+import { PageChrome } from "./PageChrome";
 import { BottomCTA } from "./BottomCTA";
 import { FloatingCTA } from "./FloatingCTA";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
@@ -249,149 +242,79 @@ export function SectionPagePreview({
   });
 
   return (
-    <PreviewNavProvider value={onPreviewNavigate ?? null}>
-    <SiteBaseUrlProvider value={page.canonical_url ?? null}>
-    <PublicLanguageProvider value={currentLanguage}>
-    <div
-      className="min-h-screen"
-      style={{
-        overflowX: "clip",
-        backgroundColor: toCSS(colors.background),
-        color: toCSS(colors.text),
-        // Theme CSS variables — shared with PublicLanding / SectionPage via
-        // buildThemeVars so the preview matches published output exactly (this
-        // is where --shadow-card-custom / --border-radius-card used to be lost).
-        ...buildThemeVars(colors, {
-          borderRadius: getBorderRadiusValue(),
-          shadow: getShadowValue(),
-          fontHeading: styleSettings.fontHeading,
-        }),
-        fontFamily: `'${styleSettings.fontBody}', system-ui, sans-serif`,
-      } as React.CSSProperties}
-    >
-      {!hideNav && (
-        <NavigationHeader
-          logo={colors.logo}
-          logoAlt={page.logo_alt}
-          sections={allVisibleSections}
-          backgroundColor={toCSS(colors.nav)}
-          textColor={toCSS(colors.navText)}
-          primaryColor={toCSS(colors.primary)}
-          {...(langSlots.navbarProps ?? {})}
-          isPreview={isPreview}
-          onPreviewNavigate={onPreviewNavigate}
-        />
-      )}
-
-      {/* Canonical (SEO) page <h1> for a metadata-anchored sub-page. A metadata node
-          is structural-only, so this heading is ALWAYS visually hidden (sr-only); the
-          visible title comes from the content sections below (each with its own eye icon). */}
-      <main>
-      {anchorIsMetadata && (
-        <SafeHtml
-          as="h1"
-          html={parseSimpleMarkdown(mainSection.label)}
-          className="sr-only"
-        />
-      )}
-
-      {elements}
-      </main>
-
-      {page.show_bottom_cta !== false && page.bottom_cta_all_pages && (page.bottom_cta_label || page.main_cta_label) && (
-        <BottomCTA
-          label={page.bottom_cta_label || page.main_cta_label || ""}
-          ctaType={bottomCta.type}
-          ctaTarget={bottomCta.target}
-          sections={page.sections ?? []}
-          onCTAClick={handleBottomCTA}
-          primaryColor={toCSS(colors.accent)}
-          buttonTextColor={colors.buttonText}
-          animationType={styleSettings.animationStyle === "none" ? "none" : styleSettings.bottomCtaAnimationType}
-          buttonStyle={normalizeButtonStyle(page.bottom_cta_style) ?? styleSettings.buttonStyle}
-          gradientStart={toCSS(page.button_gradient_start ?? colors.gradientStart)}
-          gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
-          gradientDirection={styleSettings.gradientDirection}
-          heading={page.bottom_cta_heading || "Ready to Join?"}
-          description={page.bottom_cta_description || "Don't miss out on this amazing experience. Secure your spot now!"}
-          bgType={page.bottom_cta_bg_type || "default"}
-          bgColor={page.bottom_cta_bg_color || "#1F2937"}
-          bgGradientStart={page.bottom_cta_bg_gradient_start || "#3B82F6"}
-          bgGradientEnd={page.bottom_cta_bg_gradient_end || "#8B5CF6"}
-          bgImage={page.bottom_cta_bg_image}
-        />
-      )}
-
-      {page.show_floating_cta && page.floating_cta_all_pages && (page.floating_cta_label || page.main_cta_label) && (
-        <FloatingCTA
-          label={page.floating_cta_label || page.main_cta_label || ""}
-          ctaType={floatingCta.type}
-          ctaTarget={floatingCta.target}
-          sections={page.sections ?? []}
-          onCTAClick={handleFloatingCTA}
-          primaryColor={toCSS(colors.accent)}
-          buttonTextColor={colors.buttonText}
-          animationType={styleSettings.animationStyle === "none" ? "none" : styleSettings.floatingCtaAnimationType}
-          buttonStyle={normalizeButtonStyle(page.floating_cta_style) ?? styleSettings.buttonStyle}
-          gradientStart={toCSS(page.button_gradient_start ?? colors.gradientStart)}
-          gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
-          gradientDirection={styleSettings.gradientDirection}
-        />
-      )}
-
-      {langSlots.floatingNode}
-
-      {!hideFooter && (
-      <FooterSection
-        page={page}
-        languageSwitcher={langSlots.footerNode}
-        effectiveColorFooterBg={toCSS(colors.footerBg)}
-        effectiveColorBorder={toCSS(colors.border)}
-        effectiveColorSecondaryText={toCSS(colors.secondaryText)}
-        effectiveColorLink={toCSS(colors.link)}
-        effectiveColorPrimary={toCSS(colors.primary)}
-        effectiveColorText={toCSS(colors.text)}
-        fontHeading={styleSettings.fontHeading}
-        isPreview={isPreview}
-        onPreviewNavigate={onPreviewNavigate}
-      />
-      )}
-
-      {/* Consent UI ships only when a tracker does — no tracker, nothing to consent to — and
-          never in the editor preview: no real tracker runs there, and mounting the consent
-          dialog in the live-preview tree makes it re-render on every edit for no benefit. */}
-      {!isPreview &&
-        (page.posthog_enabled === true || page.meta_pixel_enabled === true || page.google_tags_enabled === true) &&
-        page.cookie_consent_enabled !== false && (
+    <PageChrome
+      page={page}
+      colors={colors}
+      styleSettings={styleSettings}
+      allVisibleSections={allVisibleSections}
+      currentLanguage={currentLanguage}
+      isPreview={isPreview}
+      onPreviewNavigate={onPreviewNavigate}
+      previewNavValue={onPreviewNavigate ?? null}
+      langSlots={langSlots}
+      getBorderRadiusValue={getBorderRadiusValue}
+      getShadowValue={getShadowValue}
+      hideNav={hideNav}
+      hideFooter={hideFooter}
+      mainChildren={
         <>
-          <CookieConsent
-            effectiveColorPrimary={toCSS(colors.primary)}
-            effectiveColorFooterBg={toCSS(colors.footerBg)}
-            effectiveColorBorder={toCSS(colors.border)}
-            effectiveColorText={toCSS(colors.text)}
-            effectiveColorSecondaryText={toCSS(colors.secondaryText)}
-            effectiveColorButtonText={toCSS(colors.buttonText)}
-            footerTextOverride={page.color_footer_text}
-            privacyPolicyUrl={page.privacy_policy_url}
-            analyticsEnabled={page.posthog_enabled === true}
-            marketingEnabled={page.meta_pixel_enabled === true || page.google_tags_enabled === true}
-          />
-          <CookieBanner
-            effectiveColorPrimary={toCSS(colors.primary)}
-            effectiveColorFooterBg={toCSS(colors.footerBg)}
-            effectiveColorBorder={toCSS(colors.border)}
-            effectiveColorText={toCSS(colors.text)}
-            effectiveColorSecondaryText={toCSS(colors.secondaryText)}
-            effectiveColorButtonText={toCSS(colors.buttonText)}
-            footerTextOverride={page.color_footer_text}
-            privacyPolicyUrl={page.privacy_policy_url}
-            bannerText={page.cookie_banner_text}
-          />
+          {/* Canonical (SEO) page <h1> for a metadata-anchored sub-page. A metadata node
+              is structural-only, so this heading is ALWAYS visually hidden (sr-only); the
+              visible title comes from the content sections below (each with its own eye icon). */}
+          {anchorIsMetadata && (
+            <SafeHtml
+              as="h1"
+              html={parseSimpleMarkdown(mainSection.label)}
+              className="sr-only"
+            />
+          )}
+
+          {elements}
         </>
-      )}
-    </div>
-    </PublicLanguageProvider>
-    </SiteBaseUrlProvider>
-    </PreviewNavProvider>
+      }
+      afterMain={
+        page.show_bottom_cta !== false && page.bottom_cta_all_pages && (page.bottom_cta_label || page.main_cta_label) && (
+          <BottomCTA
+            label={page.bottom_cta_label || page.main_cta_label || ""}
+            ctaType={bottomCta.type}
+            ctaTarget={bottomCta.target}
+            sections={page.sections ?? []}
+            onCTAClick={handleBottomCTA}
+            primaryColor={toCSS(colors.accent)}
+            buttonTextColor={colors.buttonText}
+            animationType={styleSettings.animationStyle === "none" ? "none" : styleSettings.bottomCtaAnimationType}
+            buttonStyle={normalizeButtonStyle(page.bottom_cta_style) ?? styleSettings.buttonStyle}
+            gradientStart={toCSS(page.button_gradient_start ?? colors.gradientStart)}
+            gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
+            gradientDirection={styleSettings.gradientDirection}
+            heading={page.bottom_cta_heading || "Ready to Join?"}
+            description={page.bottom_cta_description || "Don't miss out on this amazing experience. Secure your spot now!"}
+            bgType={page.bottom_cta_bg_type || "default"}
+            bgColor={page.bottom_cta_bg_color || "#1F2937"}
+            bgGradientStart={page.bottom_cta_bg_gradient_start || "#3B82F6"}
+            bgGradientEnd={page.bottom_cta_bg_gradient_end || "#8B5CF6"}
+            bgImage={page.bottom_cta_bg_image}
+          />
+        )
+      }
+      floatingCta={
+        page.show_floating_cta && page.floating_cta_all_pages && (page.floating_cta_label || page.main_cta_label) && (
+          <FloatingCTA
+            label={page.floating_cta_label || page.main_cta_label || ""}
+            ctaType={floatingCta.type}
+            ctaTarget={floatingCta.target}
+            sections={page.sections ?? []}
+            onCTAClick={handleFloatingCTA}
+            primaryColor={toCSS(colors.accent)}
+            buttonTextColor={colors.buttonText}
+            animationType={styleSettings.animationStyle === "none" ? "none" : styleSettings.floatingCtaAnimationType}
+            buttonStyle={normalizeButtonStyle(page.floating_cta_style) ?? styleSettings.buttonStyle}
+            gradientStart={toCSS(page.button_gradient_start ?? colors.gradientStart)}
+            gradientEnd={toCSS(page.button_gradient_end ?? colors.gradientEnd)}
+            gradientDirection={styleSettings.gradientDirection}
+          />
+        )
+      }
+    />
   );
 }
