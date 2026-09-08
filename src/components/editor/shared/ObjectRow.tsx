@@ -18,6 +18,8 @@ import {
   CornerDownRight,
   ExternalLink,
   GripVertical,
+  IndentDecrease,
+  IndentIncrease,
   MoreHorizontal,
 } from "lucide-react";
 import {
@@ -28,7 +30,10 @@ import {
 import { cn } from "@/lib/utils";
 import type { BadgeTone } from "./PanelGroup";
 
-const INDENT_PX = 18;
+// Per-level indent (px). MUST match PagesPanel's INDENT_WIDTH so drag-to-nest
+// projection lines up with the rendered indentation. Kept small so a 5-deep tree
+// (max 4 * 14 = 56px) still fits the narrow editor sidebar.
+const INDENT_PX = 14;
 
 const badgeTone: Record<BadgeTone, string> = {
   neutral: "bg-chrome-surface-3 text-chrome-ink-2",
@@ -49,6 +54,10 @@ export interface ObjectRowProps {
   meta?: string;
   /** Indent depth (nested rows). Renders a CornerDownRight + 18px/level margin. */
   depth?: number;
+  /** Depth-ramp colour for this row's nesting level — fills the 26px type tile ONLY
+   *  (bg + glyph ink), giving each level a distinct hue. `{ bg, ink }` are CSS colour
+   *  values (typically `--chrome-depth-*` tokens). */
+  levelColor?: { bg: string; ink: string };
   selected?: boolean;
   /** Hidden/disabled object — shows an OFF badge, keeps full contrast (no fade). */
   off?: boolean;
@@ -60,6 +69,14 @@ export interface ObjectRowProps {
   onMoveUp?: () => void;
   /** Keyboard reorder (⌘/Ctrl+↓). */
   onMoveDown?: () => void;
+  /** Nest one level deeper (indent →). Renders an indent button when provided. */
+  onIndent?: () => void;
+  /** Un-nest one level (outdent ←). Renders an outdent button when provided. */
+  onOutdent?: () => void;
+  /** Disable the indent button (e.g. first child or at max depth). */
+  canIndent?: boolean;
+  /** Disable the outdent button (e.g. already at top level). */
+  canOutdent?: boolean;
   /** When present, renders the ExternalLink preview button. */
   onPreview?: () => void;
   /** Kebab menu contents (rendered inside a Popover). Use <ObjectRowMenuItem>. */
@@ -79,6 +96,7 @@ export const ObjectRow = forwardRef<HTMLDivElement, ObjectRowProps>(function Obj
     title,
     meta,
     depth = 0,
+    levelColor,
     selected,
     off,
     badge,
@@ -86,6 +104,10 @@ export const ObjectRow = forwardRef<HTMLDivElement, ObjectRowProps>(function Obj
     onSelect,
     onMoveUp,
     onMoveDown,
+    onIndent,
+    onOutdent,
+    canIndent,
+    canOutdent,
     onPreview,
     menu,
     dragHandleProps,
@@ -155,7 +177,10 @@ export const ObjectRow = forwardRef<HTMLDivElement, ObjectRowProps>(function Obj
         </span>
       )}
       {depth > 0 && (
-        <CornerDownRight className="size-3.5 shrink-0 text-chrome-accent/60" />
+        <CornerDownRight
+          className="size-3.5 shrink-0 text-chrome-accent/60"
+          style={levelColor ? { color: levelColor.ink } : undefined}
+        />
       )}
       {thumbnail ? (
         <img
@@ -164,7 +189,10 @@ export const ObjectRow = forwardRef<HTMLDivElement, ObjectRowProps>(function Obj
           className="size-[26px] shrink-0 rounded-[7px] object-cover"
         />
       ) : (
-        <span className="flex size-[26px] shrink-0 items-center justify-center rounded-[7px] bg-chrome-accent-bg text-chrome-accent">
+        <span
+          className="flex size-[26px] shrink-0 items-center justify-center rounded-[7px] bg-chrome-accent-bg text-chrome-accent"
+          style={levelColor ? { backgroundColor: levelColor.bg, color: levelColor.ink } : undefined}
+        >
           <Icon className="size-3.5" />
         </span>
       )}
@@ -202,6 +230,42 @@ export const ObjectRow = forwardRef<HTMLDivElement, ObjectRowProps>(function Obj
         >
           <ExternalLink className="size-3.5" />
         </button>
+      )}
+      {/* Indent controls sit in a fixed slot just before the kebab so they line up
+          across every row, whether or not the row has a preview link. */}
+      {(onOutdent || onIndent) && (
+        <span className="flex shrink-0 items-center">
+          {onOutdent && (
+            <button
+              type="button"
+              disabled={!canOutdent}
+              onClick={(e) => {
+                e.stopPropagation();
+                onOutdent();
+              }}
+              className="flex size-6 items-center justify-center rounded-chrome-sm text-chrome-ink-3 hover:bg-chrome-surface-3 hover:text-chrome-accent disabled:pointer-events-none disabled:opacity-30"
+              aria-label="Outdent (move out one level)"
+              title="Move out one level"
+            >
+              <IndentDecrease className="size-3.5" />
+            </button>
+          )}
+          {onIndent && (
+            <button
+              type="button"
+              disabled={!canIndent}
+              onClick={(e) => {
+                e.stopPropagation();
+                onIndent();
+              }}
+              className="flex size-6 items-center justify-center rounded-chrome-sm text-chrome-ink-3 hover:bg-chrome-surface-3 hover:text-chrome-accent disabled:pointer-events-none disabled:opacity-30"
+              aria-label="Indent (nest one level deeper)"
+              title="Nest one level deeper"
+            >
+              <IndentIncrease className="size-3.5" />
+            </button>
+          )}
+        </span>
       )}
       {menu && (
         <Popover>

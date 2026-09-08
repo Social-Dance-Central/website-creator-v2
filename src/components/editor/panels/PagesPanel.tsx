@@ -9,10 +9,11 @@
  * existing navigation fields — no DB shape change (see @/lib/page-nodes).
  */
 
-import { useState, useEffect, useMemo, useCallback, type CSSProperties } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef, memo, type CSSProperties } from "react";
 import { pluralize } from "@/lib/editor/format";
 import {
   DndContext,
+  DragOverlay,
   closestCenter,
   PointerSensor,
   useSensor,
@@ -26,7 +27,6 @@ import {
   SortableContext,
   useSortable,
   verticalListSortingStrategy,
-  arrayMove,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Button } from "@/components/ui/button";
@@ -84,6 +84,15 @@ import {
   type PageNodeKind,
 } from "@/lib/page-nodes";
 import {
+  orderTree,
+  getProjection,
+  computeDropOrder,
+  getIndentTargetId,
+  getOutdentTarget,
+  MAX_DEPTH,
+  type FlatItem,
+} from "@/lib/editor/page-tree";
+import {
   PanelGroup,
   PanelFieldLabel,
 } from "@/components/editor/shared/PanelGroup";
@@ -113,6 +122,24 @@ const KIND_META: Record<PageNodeKind, { label: string; icon: typeof FileText }> 
   submenu: { label: "Submenu", icon: ChevronRight },
   hidden: { label: "Hidden page", icon: EyeOff },
 };
+
+// Per-level tile colour (L1…L5) — the "depth ramp" defined in src/chrome.css. Fills
+// the 26px tile only (bg + glyph ink); the drag ghost + overlay pick up the PROJECTED
+// level's colour too. Level 6+ (can't happen — capped at MAX_DEPTH) clamps to L5.
+function levelTileFor(depth: number): { bg: string; ink: string } {
+  const n = Math.min(Math.max(depth, 0), MAX_DEPTH) + 1; // 1..5
+  return { bg: `var(--chrome-depth-${String(n)}-bg)`, ink: `var(--chrome-depth-${String(n)}-ink)` };
+}
+
+/** Title / meta / icon for a page-node row — shared by the list row and the drag
+ *  overlay clone so both render identically. */
+function pageRowPresentation(node: Section, attachedCount: number) {
+  const kind = pageNodeKind(node);
+  const { label: kindLabel, icon } = KIND_META[kind];
+  const hasUrl = kind === "page" || (kind === "hidden" && node.hidden_location === "page");
+  const meta = `${kindLabel}${hasUrl && node.page_slug ? ` · /${node.page_slug}` : ""} · ${pluralize(attachedCount, "section")}`;
+  return { kind, kindLabel, icon, hasUrl, meta, title: node.label || kindLabel };
+}
 
 // Move a page node to the top/bottom of the full section array (= nav order).
 function moveTo(storeApi: EditorStoreApi, id: string, where: "top" | "bottom") {
@@ -168,47 +195,72 @@ function NodeSlugInput({
 // ── List row ────────────────────────────────────────────────────────────────
 // Hosts the per-row `useSortable` hook and renders the shared <ObjectRow>.
 
-function SortablePageRow({
+// While dragging, the active row previews its PROJECTED depth (`dragDepth`) so you
+// can see which level it will land at (L1…L5) before releasing. The drag transform
+// lives on an OUTER wrapper (the element dnd-kit measures), while the indentation
+// lives on the INNER <ObjectRow> — so changing the previewed depth never moves the
+// measured box, which is what previously fought dnd-kit's transform and flickered.
+const SortablePageRow = memo(function SortablePageRow({
   node,
   attachedCount,
   depth,
   dragDepth,
+  colorByLevel,
+  canIndent,
+  canOutdent,
   storeApi,
   onSelect,
+  onIndent,
+  onOutdent,
 }: {
   node: Section;
   attachedCount: number;
   depth: number;
-  /** Projected depth while this row is the active drag target (overrides `depth`). */
+  /** Projected depth while this row is the one being dragged (overrides `depth`). */
   dragDepth?: number;
+  /** Colour the row by its nesting level (nav tree only, not the flat hidden list). */
+  colorByLevel?: boolean;
+  /** Indent controls — omitted for the flat "hidden pages" list (no nesting there). */
+  canIndent?: boolean;
+  canOutdent?: boolean;
   storeApi: EditorStoreApi;
   onSelect: (id: string) => void;
+  onIndent?: (id: string) => void;
+  onOutdent?: (id: string) => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: node.id,
   });
-  const effectiveDepth = dragDepth ?? depth;
-  const style: CSSProperties = {
+  const wrapperStyle: CSSProperties = {
     transform: CSS.Transform.toString(transform),
     transition,
-    opacity: isDragging ? 0.5 : 1,
   };
+  const effectiveDepth = dragDepth ?? depth;
 
-  const kind = pageNodeKind(node);
-  const { label: kindLabel, icon: KindIcon } = KIND_META[kind];
-  const hasUrl = kind === "page" || (kind === "hidden" && node.hidden_location === "page");
-  const meta = `${kindLabel}${hasUrl && node.page_slug ? ` · /${node.page_slug}` : ""} · ${pluralize(attachedCount, "section")}`;
+  const { icon: KindIcon, meta, title, hasUrl } = pageRowPresentation(node, attachedCount);
 
   return (
+    <div ref={setNodeRef} style={wrapperStyle}>
     <ObjectRow
-      ref={setNodeRef}
       icon={KindIcon}
-      title={node.label || kindLabel}
+      title={title}
       meta={meta}
       depth={effectiveDepth}
-      style={style}
+      levelColor={colorByLevel ? levelTileFor(effectiveDepth) : undefined}
+      // While dragging, this in-list row becomes the PREDICTED-LOCATION ghost (2nd
+      // shadow): dashed accent outline, faded, indented to the projected level. The
+      // floating clone (DragOverlay) is the 1st shadow that follows the cursor.
+      className={
+        isDragging
+          ? "border-dashed !border-chrome-line-strong opacity-60"
+          : undefined
+      }
       dragHandleProps={{ ...attributes, ...listeners }}
       onSelect={() => { onSelect(node.id); }}
+      onIndent={onIndent ? () => { onIndent(node.id); } : undefined}
+      onOutdent={onOutdent ? () => { onOutdent(node.id); } : undefined}
+      canIndent={canIndent}
+      canOutdent={canOutdent}
       onPreview={
         hasUrl && node.page_slug
           ? () => { useUIStore.getState().setPreviewSlug(node.page_slug ?? null); }
@@ -239,8 +291,9 @@ function SortablePageRow({
         </>
       }
     />
+    </div>
   );
-}
+});
 
 // ── Detail view ─────────────────────────────────────────────────────────────
 
@@ -609,93 +662,12 @@ function AddPageDialog({
   );
 }
 
-// ── Tree ordering ───────────────────────────────────────────────────────────
-// Orders page nodes as a tree: each parent is immediately followed by its
-// children (nested under `parent_section_id`), carrying a depth for indentation.
-function orderTree(nodes: Section[]): { node: Section; depth: number }[] {
-  const idSet = new Set(nodes.map((n) => n.id));
-  const childrenOf = new Map<string, Section[]>();
-  const roots: Section[] = [];
-  for (const n of nodes) {
-    const pid = n.parent_section_id;
-    if (pid && idSet.has(pid)) {
-      const arr = childrenOf.get(pid) ?? [];
-      arr.push(n);
-      childrenOf.set(pid, arr);
-    } else {
-      roots.push(n);
-    }
-  }
-  const byOrder = (a: Section, b: Section) => a.sort_order - b.sort_order;
-  const out: { node: Section; depth: number }[] = [];
-  const seen = new Set<string>();
-  const walk = (n: Section, depth: number) => {
-    if (seen.has(n.id)) return;
-    seen.add(n.id);
-    out.push({ node: n, depth });
-    for (const k of (childrenOf.get(n.id) ?? []).slice().sort(byOrder)) walk(k, depth + 1);
-  };
-  for (const r of roots.slice().sort(byOrder)) walk(r, 0);
-  // Cycle safety: append anything not reached at the root level.
-  for (const n of nodes) if (!seen.has(n.id)) out.push({ node: n, depth: 0 });
-  return out;
-}
+// Tree ordering + drag re-nest projection live in a plain module so this component
+// file keeps Fast Refresh (see src/lib/editor/page-tree.ts).
 
-// ── Drag re-nest projection ─────────────────────────────────────────────────
-// Horizontal-offset projection (dnd-kit "sortable tree" pattern): while dragging,
-// the pointer's horizontal travel is quantised into indentation steps to decide
-// the row's projected depth + parent. Depth is capped at 1 (two levels only:
-// top-level pages and their direct children).
-const INDENT_WIDTH = 18;
-const MAX_DEPTH = 1;
-
-interface FlatItem {
-  id: string;
-  depth: number;
-  parentId: string | null;
-}
-
-function clampDepth(n: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, n));
-}
-
-function getProjection(
-  items: FlatItem[],
-  activeId: string,
-  overId: string,
-  dragOffset: number,
-): { depth: number; parentId: string | null } | null {
-  const overIndex = items.findIndex((i) => i.id === overId);
-  const activeIndex = items.findIndex((i) => i.id === activeId);
-  if (overIndex === -1 || activeIndex === -1) return null;
-  const activeItem = items[activeIndex];
-  if (!activeItem) return null;
-
-  const newItems = arrayMove(items, activeIndex, overIndex);
-  const previousItem = newItems[overIndex - 1];
-  const nextItem = newItems[overIndex + 1];
-
-  const dragDepth = Math.round(dragOffset / INDENT_WIDTH);
-  const projectedDepth = activeItem.depth + dragDepth;
-  const maxDepth = previousItem ? Math.min(previousItem.depth + 1, MAX_DEPTH) : 0;
-  const minDepth = nextItem ? nextItem.depth : 0;
-  const depth = clampDepth(projectedDepth, minDepth, maxDepth);
-
-  const parentId = ((): string | null => {
-    if (depth === 0 || !previousItem) return null;
-    if (depth === previousItem.depth) return previousItem.parentId;
-    if (depth > previousItem.depth) return previousItem.id;
-    // depth < previousItem.depth: reuse the parent of the closest prior item at depth.
-    return (
-      newItems
-        .slice(0, overIndex)
-        .reverse()
-        .find((i) => i.depth === depth)?.parentId ?? null
-    );
-  })();
-
-  return { depth, parentId };
-}
+// Hoisted so the options object is a stable reference (a fresh inline object each
+// render churns the sensor during the hot drag path).
+const POINTER_SENSOR_OPTIONS = { activationConstraint: { distance: 5 } };
 
 // ── Main PagesPanel ─────────────────────────────────────────────────────────
 
@@ -778,7 +750,7 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
     [storeApi],
   );
 
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+  const sensors = useSensors(useSensor(PointerSensor, POINTER_SENSOR_OPTIONS));
 
   const resetDrag = () => {
     setActiveDragId(null);
@@ -794,24 +766,52 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
     setDragOffsetX(event.delta.x);
   };
   const handleDragOver = (event: DragOverEvent) => {
-    setOverDragId((event.over?.id as string | undefined) ?? null);
+    // Keep the last row we were over when the pointer strays into empty space (e.g.
+    // dragging far right to nest) so the projected-depth preview doesn't reset.
+    const id = event.over?.id as string | undefined;
+    if (id) setOverDragId(id);
   };
 
-  // Reorder within the full section array AND (visible tree only) re-parent the
-  // dragged node from the projected depth. Two-level cap keeps nav sane.
+  // On drop: for the nav-visible tree, resolve the whole new tree (position + depth +
+  // adoption) via computeDropOrder, then re-parent changed rows and re-slot the visible
+  // ids into their new order (content + hidden rows keep their positions). Hidden pages
+  // are a flat list — positional reorder only.
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     const activeId = active.id as string;
     const overId = over?.id as string | undefined;
-    // Capture the projection now — resetDrag clears the state it derives from.
     const isVisible = visibleIds.includes(activeId);
-    const proj =
-      isVisible && overId ? getProjection(flatVisible, activeId, overId, dragOffsetX) : null;
+    // Capture now — resetDrag clears the state computeDropOrder derives from.
+    const newFlat =
+      isVisible && overId ? computeDropOrder(flatVisible, activeId, overId, dragOffsetX) : null;
     resetDrag();
     if (!overId) return;
 
-    const positionChanged = activeId !== overId;
-    if (positionChanged) {
+    if (isVisible) {
+      if (!newFlat) return; // invalid drop (e.g. onto the row's own descendant)
+      // 1) Re-parent every row whose parent changed (this is where adoption lands).
+      const byId = new Map((storeApi.getState().page?.sections ?? []).map((s) => [s.id, s]));
+      for (const it of newFlat) {
+        const cur = byId.get(it.id);
+        const next = it.parentId ?? undefined;
+        if (cur && (cur.parent_section_id ?? undefined) !== next) {
+          storeApi.getState().updateSection(it.id, { parent_section_id: next });
+        }
+      }
+      // 2) Re-slot the visible ids into their new render order; content + hidden rows
+      //    stay in their existing slots.
+      const queue = newFlat.map((f) => f.id);
+      const visibleSet = new Set(queue);
+      let qi = 0;
+      const fullOrder = (storeApi.getState().page?.sections ?? []).map((s) =>
+        visibleSet.has(s.id) ? (queue[qi++] as string) : s.id,
+      );
+      storeApi.getState().reorderSections(fullOrder);
+      return;
+    }
+
+    // Hidden pages (flat list) — positional reorder only, no re-nesting.
+    if (activeId !== overId) {
       const ids = (storeApi.getState().page?.sections ?? []).map((s) => s.id);
       const from = ids.indexOf(activeId);
       const to = ids.indexOf(overId);
@@ -821,30 +821,50 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
       reordered.splice(to, 0, activeId);
       storeApi.getState().reorderSections(reordered);
     }
-
-    // Apply re-nesting for the nav-visible tree (a purely horizontal drag on the
-    // same row still re-parents even though its position is unchanged).
-    if (isVisible) {
-      const newParentId = proj?.parentId ?? undefined;
-      const current = (storeApi.getState().page?.sections ?? []).find((s) => s.id === activeId);
-      if (current && (current.parent_section_id ?? undefined) !== newParentId) {
-        storeApi.getState().updateSection(activeId, { parent_section_id: newParentId });
-      }
-    }
   };
+
+  // Latest tree/nodes for the stable row callbacks below (so memoized rows keep a
+  // stable `onSelect`/`onIndent`/`onOutdent` identity and don't re-render on every
+  // drag frame).
+  const treeRef = useRef(visibleTree);
+  const nodesRef = useRef(pageNodes);
+  treeRef.current = visibleTree;
+  nodesRef.current = pageNodes;
 
   // Open a page's detail and move the live preview to that page (if it owns a URL).
-  const handleSelect = (id: string) => {
-    setSelectedId(id);
-    const node = (storeApi.getState().page?.sections ?? []).find((s) => s.id === id);
-    if (
-      node?.page_slug &&
-      (node.navigation_mode === "page" ||
-        (node.navigation_mode === "hidden" && node.hidden_location === "page"))
-    ) {
-      useUIStore.getState().setPreviewSlug(node.page_slug);
-    }
-  };
+  const handleSelect = useCallback(
+    (id: string) => {
+      setSelectedId(id);
+      const node = (storeApi.getState().page?.sections ?? []).find((s) => s.id === id);
+      if (
+        node?.page_slug &&
+        (node.navigation_mode === "page" ||
+          (node.navigation_mode === "hidden" && node.hidden_location === "page"))
+      ) {
+        useUIStore.getState().setPreviewSlug(node.page_slug);
+      }
+    },
+    [storeApi],
+  );
+
+  // Indent (→): nest under the previous sibling. Outdent (←): re-parent to grandparent.
+  const handleIndent = useCallback(
+    (id: string) => {
+      const index = treeRef.current.findIndex((t) => t.node.id === id);
+      const target = getIndentTargetId(treeRef.current, index);
+      if (target) storeApi.getState().updateSection(id, { parent_section_id: target });
+    },
+    [storeApi],
+  );
+  const handleOutdent = useCallback(
+    (id: string) => {
+      const node = nodesRef.current.find((n) => n.id === id);
+      if (!node) return;
+      const res = getOutdentTarget(node, nodesRef.current);
+      if (res) storeApi.getState().updateSection(id, { parent_section_id: res.parentId ?? undefined });
+    },
+    [storeApi],
+  );
 
   if (!page) return null;
 
@@ -947,15 +967,20 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
                 </div>
                 <SortableContext items={visibleIds} strategy={verticalListSortingStrategy}>
                   <div className="flex flex-col gap-0.5">
-                    {visibleTree.map(({ node, depth }) => (
+                    {visibleTree.map(({ node, depth }, i) => (
                       <SortablePageRow
                         key={node.id}
                         node={node}
                         depth={depth}
                         dragDepth={activeDragId === node.id ? projected?.depth : undefined}
+                        colorByLevel
+                        canIndent={getIndentTargetId(visibleTree, i) !== null}
+                        canOutdent={getOutdentTarget(node, pageNodes) !== null}
                         attachedCount={(grouped.byNodeId.get(node.id) ?? []).length}
                         storeApi={storeApi}
                         onSelect={handleSelect}
+                        onIndent={handleIndent}
+                        onOutdent={handleOutdent}
                       />
                     ))}
                   </div>
@@ -986,8 +1011,40 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
                 </SortableContext>
               </>
             )}
+            {/* 1st shadow: the floating clone that follows the cursor (the row "in
+                hand"), indented + colour-coded to the projected level so it reads the
+                target depth. The 2nd shadow (predicted location) is the dashed in-list
+                row. Rendered inline inside [data-editor] (no portal → --chrome-* and the
+                depth ramp resolve). */}
+            <DragOverlay dropAnimation={null}>
+              {(() => {
+                const active = activeDragId
+                  ? pageNodes.find((n) => n.id === activeDragId)
+                  : undefined;
+                if (!active) return null;
+                const overlayDepth = visibleIds.includes(active.id)
+                  ? (projected?.depth ??
+                     flatVisible.find((f) => f.id === active.id)?.depth ??
+                     0)
+                  : 0;
+                const { icon: OverlayIcon, meta, title } = pageRowPresentation(
+                  active,
+                  (grouped.byNodeId.get(active.id) ?? []).length,
+                );
+                return (
+                  <ObjectRow
+                    icon={OverlayIcon}
+                    title={title}
+                    meta={meta}
+                    depth={overlayDepth}
+                    levelColor={levelTileFor(overlayDepth)}
+                    className="cursor-grabbing border-chrome-line-strong bg-chrome-surface shadow-lg"
+                  />
+                );
+              })()}
+            </DragOverlay>
           </DndContext>
-          <p className="mt-3 border-t border-chrome-line pt-2.5 text-[11px] text-chrome-ink-3/70">Drag rows to reorder — drag right to nest under the row above, left to un-nest</p>
+          <p className="mt-3 border-t border-chrome-line pt-2.5 text-[11px] text-chrome-ink-3/70">Drag to reorder — sideways to nest — or use the indent arrows on each row</p>
         </>
       )}
 

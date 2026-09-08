@@ -271,14 +271,19 @@ export function createEditorStore(initialState?: Partial<EditorState>) {
               s.hidden_location === "parent" &&
               s.hidden_parent_id === nodeId;
 
+            // Nested page/submenu nodes re-attach to the deleted node's own parent
+            // (its grandparent) so a mid-tree delete preserves the subtree's shape
+            // rather than yanking the whole branch to the root.
+            const grandparentId = sections.find((s) => s.id === nodeId)?.parent_section_id;
+
             for (const s of sections) {
               if (isAttachedChild(s) && !deleteChildren) {
                 // Reassign to Main (in-nav) so content is never orphaned.
                 Object.assign(s, assignToMainPatch(true));
               }
-              // Any node nested under this one (submenu/page) drops to top level.
+              // Any node nested under this one (submenu/page) moves up one level.
               if (s.parent_section_id === nodeId) {
-                s.parent_section_id = undefined;
+                s.parent_section_id = grandparentId;
               }
             }
 

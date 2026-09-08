@@ -512,5 +512,56 @@ describe("editor-store", () => {
       expect(sections.find((s) => s.id === "node-1")).toBeUndefined();
       expect(sections.find((s) => s.id === "child-1")).toBeUndefined();
     });
+
+    it("re-parents a deleted node's nested pages to its grandparent (preserves the subtree)", () => {
+      // root → mid → leaf: deleting `mid` should re-parent `leaf` to `root`,
+      // not drop it to the top level.
+      const page = createTestPage(0);
+      page.sections = [
+        {
+          id: "root", type: "metadata" as const, label: "Root", show: true,
+          sort_order: 0, layout: "card" as const, content: {},
+          navigation_mode: "submenu",
+        },
+        {
+          id: "mid", type: "metadata" as const, label: "Mid", show: true,
+          sort_order: 1, layout: "card" as const, content: {},
+          navigation_mode: "submenu", parent_section_id: "root",
+        },
+        {
+          id: "leaf", type: "metadata" as const, label: "Leaf", show: true,
+          sort_order: 2, layout: "card" as const, content: {},
+          navigation_mode: "page", page_slug: "leaf", parent_section_id: "mid",
+        },
+      ] as Page["sections"];
+      const store = createEditorStore();
+      store.getState().setPage(page);
+      store.getState().deletePageNode("mid", false);
+      const sections = store.getState().page!.sections!;
+      expect(sections.find((s) => s.id === "mid")).toBeUndefined();
+      const leaf = sections.find((s) => s.id === "leaf")!;
+      expect(leaf.parent_section_id).toBe("root");
+    });
+
+    it("promotes children to top level when the deleted node was itself top-level", () => {
+      const page = createTestPage(0);
+      page.sections = [
+        {
+          id: "top", type: "metadata" as const, label: "Top", show: true,
+          sort_order: 0, layout: "card" as const, content: {},
+          navigation_mode: "submenu",
+        },
+        {
+          id: "kid", type: "metadata" as const, label: "Kid", show: true,
+          sort_order: 1, layout: "card" as const, content: {},
+          navigation_mode: "page", page_slug: "kid", parent_section_id: "top",
+        },
+      ] as Page["sections"];
+      const store = createEditorStore();
+      store.getState().setPage(page);
+      store.getState().deletePageNode("top", false);
+      const kid = store.getState().page!.sections!.find((s) => s.id === "kid")!;
+      expect(kid.parent_section_id).toBeUndefined();
+    });
   });
 });

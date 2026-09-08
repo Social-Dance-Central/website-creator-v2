@@ -52,13 +52,40 @@ export function pageNodeKind(s: Section): PageNodeKind {
 
 // ── Parent-candidate rules (ported verbatim from NavigationModeSelector) ───────
 
-/** Sections that can parent a submenu/nested page: not self, not a submenu, not a
- *  child of self (prevents trivial cycles). */
+/**
+ * All transitive descendant ids of `sectionId` following `parent_section_id`
+ * (children, grandchildren, …). Cycle-safe via a visited set. Excludes the node
+ * itself. Used to prevent nesting a page under one of its own descendants, which
+ * would create a cycle — with up to 5 levels, a single-level guard is not enough.
+ */
+export function getDescendantIds(sectionId: string, allSections: Section[]): Set<string> {
+  const childrenOf = new Map<string, string[]>();
+  for (const s of allSections) {
+    const pid = s.parent_section_id;
+    if (!pid) continue;
+    const arr = childrenOf.get(pid) ?? [];
+    arr.push(s.id);
+    childrenOf.set(pid, arr);
+  }
+  const out = new Set<string>();
+  const stack = [...(childrenOf.get(sectionId) ?? [])];
+  while (stack.length > 0) {
+    const id = stack.pop();
+    if (!id || out.has(id)) continue;
+    out.add(id);
+    for (const child of childrenOf.get(id) ?? []) stack.push(child);
+  }
+  return out;
+}
+
+/** Sections that can parent a submenu/nested page: not self, not a submenu, and not
+ *  any descendant of self (prevents cycles at every nesting depth). */
 export function getParentCandidates(section: Section, allSections: Section[]): Section[] {
+  const descendants = getDescendantIds(section.id, allSections);
   return allSections.filter((s) => {
     if (s.id === section.id) return false;
     if ((s.navigation_mode ?? "menu") === "submenu") return false;
-    if (s.parent_section_id === section.id) return false;
+    if (descendants.has(s.id)) return false;
     return true;
   });
 }

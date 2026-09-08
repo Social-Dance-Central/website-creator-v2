@@ -242,7 +242,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/services/__tests__/
 
-- chrome-export-safety.test.ts 🧪 — 122 LOC — (no exports)
+- chrome-export-safety.test.ts 🧪 — 126 LOC — (no exports)
 - export-import-resolution.test.ts 🧪 — 187 LOC — (no exports)
 - file-collector.test.ts 🧪 — 452 LOC — (no exports)
 - github-push.test.ts 🧪 — 1243 LOC — (no exports)
@@ -313,7 +313,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageEditor.tsx — 203 LOC — LanguageEditor
 - LanguageSwitcherAppearance.tsx — 171 LOC — LanguageSwitcherAppearance
 - MediaMigrationSection.tsx — 279 LOC — MediaMigrationSection
-- PagesPanel.tsx — 998 LOC — PagesPanel
+- PagesPanel.tsx — 1055 LOC — PagesPanel
 - SectionsPanel.tsx — 1323 LOC — SectionsPanel
 - sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
 - sectionVisual.ts — 39 LOC — getSectionCategory, TileStyle, getCategoryTileStyle
@@ -347,6 +347,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageSwitcherAppearance.test.tsx 🧪 — 153 LOC — (no exports)
 - LinkEditors.a11y.test.tsx 🧪 — 69 LOC — (no exports)
 - MediaMigrationSection.test.tsx 🧪 — 330 LOC — (no exports)
+- PagesPanel.projection.test.ts 🧪 — 168 LOC — (no exports)
 - SectionsPanel.test.tsx 🧪 — 264 LOC — (no exports)
 - SEOPanel.a11y.test.tsx 🧪 — 101 LOC — (no exports)
 - SEOPanel.coverage.test.tsx 🧪 — 248 LOC — (no exports)
@@ -443,8 +444,8 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - InlineTitleInput.tsx — 21 LOC — InlineTitleInput
 - KineticDecor.tsx — 88 LOC — KineticDecorBackground, KineticDecorRow
 - LinkTargetField.tsx — 164 LOC — LinkTargetOption, LinkTargetField
-- NavigationModeSelector.tsx — 312 LOC — NavigationModeSelectorProps, NavigationModeSelector
-- ObjectRow.tsx — 265 LOC — ObjectRowRelationship, ObjectRowProps, ObjectRow, ObjectRowMenuItem
+- NavigationModeSelector.tsx — 308 LOC — NavigationModeSelectorProps, NavigationModeSelector
+- ObjectRow.tsx — 329 LOC — ObjectRowRelationship, ObjectRowProps, ObjectRow, ObjectRowMenuItem
 - panel-list-context.ts — 16 LOC — PanelGroupContextValue, PanelGroupContext
 - PanelGroup.tsx — 225 LOC — PanelGroupTone, BadgeTone, PanelGroupProps, PanelGroup, PanelEyebrow, PanelFieldLabel
 - PanelList.tsx — 201 LOC — PanelListProps, PanelList
@@ -573,7 +574,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - language-switcher-slots.tsx — 154 LOC — SwitcherPlacement, SwitcherColors, NavbarSwitcherProps, LanguageSwitcherSlots, resolveSwitcherPlacement, buildLanguageSwitcherSlots
 - LanguageSwitcher.tsx — 202 LOC — LanguageSwitcherStyle, LanguageSwitcher
 - MobileMenu.tsx — 191 LOC — MobileMenu
-- NavigationHeader.tsx — 429 LOC — NavItem, NavigationHeader
+- NavigationHeader.tsx — 481 LOC — NavItem, NavigationHeader
 
 ### src/components/public/navigation/__tests__/
 
@@ -774,7 +775,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - markdown.ts — 37 LOC — parseSimpleMarkdown
 - media-upload.ts — 301 LOC — UploadError, uploadErrorMessage, UploadResult, enqueueImageVariants, uploadImage, uploadVideo, uploadFile, isAllowedFileType, isAllowedImageType
 - meta-pixel.ts — 115 LOC — getMetaPixelId, isMetaPixelConfigured, getMetaPixel, applyMetaPixelConsent, trackMetaPixelEvent
-- page-nodes.ts — 257 LOC — sectionOwnsPageUrl, MAIN_PAGE_ID, PageNodeKind, isPageNodeSection, pageNodeKind, getParentCandidates, getHiddenParentCandidates, newPageNodeOverrides, assignToMainPatch, assignToPageNodePatch, +5 more
+- page-nodes.ts — 284 LOC — sectionOwnsPageUrl, MAIN_PAGE_ID, PageNodeKind, isPageNodeSection, pageNodeKind, getDescendantIds, getParentCandidates, getHiddenParentCandidates, newPageNodeOverrides, assignToMainPatch, +6 more
 - sanitize.ts — 79 LOC — sanitizeStrict, sanitizePermissive, sanitizeEmbed
 - section-layout-matrix.ts — 211 LOC — CARD_GRID_COLUMNS, LAYOUT_LABELS, getCardGridColumns, isCardGridLayout, getCardSpan, supportsCardSpan, ALLOWED_LAYOUTS, isSpacerSection, getLineSectionIds, ALL_LAYOUTS, +3 more
 - section-transfer.ts — 190 LOC — SectionExportPayload, exportSectionsToJson, remapReferences, remapReferencesWithIdMap, parseSectionsFromJson, finalizeSections, finalizeSectionsWithIdMap
@@ -795,7 +796,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - markdown.test.ts 🧪 — 37 LOC — (no exports)
 - media-upload.test.ts 🧪 — 415 LOC — (no exports)
 - meta-pixel.test.ts 🧪 — 122 LOC — (no exports)
-- page-nodes.test.ts 🧪 — 279 LOC — (no exports)
+- page-nodes.test.ts 🧪 — 302 LOC — (no exports)
 - rich-text.test.ts 🧪 — 49 LOC — (no exports)
 - sanitize.test.ts 🧪 — 103 LOC — (no exports)
 - section-layout-matrix.test.ts 🧪 — 217 LOC — (no exports)
@@ -812,6 +813,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - color-presets.ts — 289 LOC — PresetColors, ColorPreset, COLOR_PRESETS, PRESET_COLOR_KEYS, SWATCH_PRESET_COLORS, EDITOR_GRADIENT_DEFAULTS
 - format.ts — 21 LOC — pluralize
 - history.ts — 192 LOC — HistoryEntry, trackHistory, historyEntries, trackSaveMarker, unsavedCount, historyCount, changesSince, rollbackTo
+- page-tree.ts — 240 LOC — INDENT_WIDTH, MAX_DEPTH, FlatItem, orderTree, computeDropOrder, getIndentTargetId, getOutdentTarget, getProjection
 - panel-summaries.ts — 168 LOC — COLOUR_FIELDS, COLOUR_FIELD_COUNT, colourSummary, typographySummary, presetSummary, githubSummary, consentDependentSummary, assignedSectionsSummary, onOffSummary, pageSettingsSummary, +5 more
 
 ### src/lib/editor/__tests__/
@@ -943,14 +945,14 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - auth-store.ts — 47 LOC — AuthState, AuthActions, AuthStore, useAuthStore
 - chrome-theme.ts — 61 LOC — ChromeTheme, ChromeThemeState, ChromeThemeActions, ChromeThemeStore, useChromeThemeStore
-- editor-store.ts — 357 LOC — EditorState, EditorActions, EditorStore, createEditorStore, EditorStoreApi
+- editor-store.ts — 362 LOC — EditorState, EditorActions, EditorStore, createEditorStore, EditorStoreApi
 - index.ts — 9 LOC — createEditorStore, EditorActions, EditorState, EditorStore, EditorStoreApi, useUIStore, UIActions, UIState, UIStore, useAuthStore, +8 more
 - ui-store.ts — 74 LOC — UIState, UIActions, UIStore, useUIStore
 
 ### src/store/__tests__/
 
 - auth-store.test.ts 🧪 — 64 LOC — (no exports)
-- editor-store.test.ts 🧪 — 517 LOC — (no exports)
+- editor-store.test.ts 🧪 — 568 LOC — (no exports)
 - ui-store.test.ts 🧪 — 97 LOC — (no exports)
 
 ### src/test/

@@ -164,13 +164,25 @@ components should follow this split.
 |---|---|---|
 | A collapsible settings group | **`PanelGroup`** | `summary` is **required** (never empty); a `PanelGroup` may never contain a `PanelGroup`; no bordered box or heading inside its body — sub-divide with `PanelEyebrow`. |
 | A list of groups (one-open-at-a-time) | **`PanelList`** | owns single-open + filter state, persisted at `editor:panel:<scope>:*`. |
-| A master-list row (page/section/blog) | **`ObjectRow`** | selection = border + ring (never a fill); hidden objects keep full contrast + an `OFF` badge (no `opacity-60`). |
+| A master-list row (page/section/blog) | **`ObjectRow`** | selection = border + ring (never a fill); hidden objects keep full contrast + an `OFF` badge (no `opacity-60`). `levelColor={{bg,ink}}` colour-codes the 26px tile by nesting depth (Pages tree only). |
 | An empty-state block | **`EmptyState`** (in `PanelSection.tsx`) | glyph + title + description + action. |
 | The editing-language chip | **`EditorLanguageChip`** | replaced the old "Editing in…" banner. |
 | Section navigation mode | **`NavigationModeSelector`** | — |
 
 Derived group **summaries** live in `src/lib/editor/panel-summaries.ts` (never store them); shared
 editor-only helpers live in `src/lib/editor/` (`color-presets.ts`, `history.ts`).
+
+**Depth ramp (Pages-tree nesting levels).** The `--chrome-depth-{1..5}-{bg,ink}` tokens
+(`src/chrome.css`, both themes) colour-code page-nesting depth: L1 is the accent pair verbatim,
+L2–L4 sample the brand gradient (Shine → blue–Shine → Emotion) in reading order, L5 goes neutral
+(Clarity/Respect); level 6+ clamps to 5. The fills also **descend in luminance** (.841 → .626) so the
+ladder still reads in greyscale / colour-blindness — hue only confirms what lightness already says.
+Rules: fills the **26px tile only** (bg + glyph ink) via `ObjectRow`'s `levelColor` — never a row or
+surface; row type stays `--chrome-ink` so hue is a third cue on top of indent + glyph. **Collision to
+note:** that same 26px tile encodes *section category* in the Sections tab and *depth* here —
+different tabs / object types, but don't read L3 teal as "Shine/venue". `PagesPanel` maps depth →
+tokens with `levelTileFor`; the mapping is depth-tested in
+`src/components/editor/panels/__tests__/PagesPanel.projection.test.ts`.
 
 ### Two label patterns — when to use which (§9.2)
 

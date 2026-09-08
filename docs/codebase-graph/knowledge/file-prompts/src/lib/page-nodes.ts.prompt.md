@@ -6,7 +6,7 @@
   "path": "src/lib/page-nodes.ts",
   "purpose": "Shared model for the Pages tab: derives page nodes (sub-page/submenu/hidden) and their kind from a section's existing navigation fields (never from type alone, so legacy anchors auto-adopt), and builds the field patches that create a node or attach content to a page — all without changing the Postgres shape.",
   "confidence": "heuristic",
-  "reviewed_hash": "0f260bf9e611",
+  "reviewed_hash": "89a23b8a68ac",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/page-nodes.ts" language="ts" loc="257" blast_radius="high" current_hash="0f260bf9e611" review_status="verified">
+<file_context path="src/lib/page-nodes.ts" language="ts" loc="284" blast_radius="high" current_hash="89a23b8a68ac" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -28,15 +28,16 @@ Shared model for the Pages tab: derives page nodes (sub-page/submenu/hidden) and
 <!-- AUTO:BEGIN owns -->
 - [fn] isPageNodeSection (line 35, exported) — True when the section is a page node (structure), not page content. [docstring]
 - [fn] pageNodeKind (line 46, exported) — The node's kind, derived from its navigation_mode (single source of truth). [docstring]
-- [fn] getParentCandidates (line 57, exported) — Sections that can parent a submenu/nested page: not self, not a submenu, not a child of self (prevents trivial cycles). [docstring]
-- [fn] getHiddenParentCandidates (line 67, exported) — Sections that can serve as a hidden-parent page (must own a URL slug). [docstring]
-- [fn] newPageNodeOverrides (line 74, exported) — Overrides for a freshly created page node of a given kind. [docstring]
-- [fn] assignToMainPatch (line 96, exported) — Patch that attaches a CONTENT section to the Main page (in nav = scroll link). [docstring]
-- [fn] assignToPageNodePatch (line 115, exported) — Patch that attaches a CONTENT section below a page node (renders on that sub-page). [docstring]
-- [fn] getSectionAssignment (line 135, exported) — Where a CONTENT section currently lives (which page it renders on). [docstring]
-- [fn] groupContentByPage (line 155, exported) — Split content sections (excludes page nodes) by the page they render on. [docstring]
-- [fn] isLegacyAnchor (line 183) — A "legacy anchor" is a CONTENT section that predates the Pages tab and itself carries a page's structure — `navigation_mode: "page"` (or `"hidden"` + `hidden_location: "page"`) with a `page_slug`. [docstring]
-- [fn] ensurePageNodes (line 201, exported) — Normalise legacy pages into the metadata-node model. [docstring]
+- [fn] getDescendantIds (line 61, exported) — All transitive descendant ids of `sectionId` following `parent_section_id` (children, grandchildren, …). [docstring]
+- [fn] getParentCandidates (line 83, exported) — Sections that can parent a submenu/nested page: not self, not a submenu, and not any descendant of self (prevents cycles at every nesting depth). [docstring]
+- [fn] getHiddenParentCandidates (line 94, exported) — Sections that can serve as a hidden-parent page (must own a URL slug). [docstring]
+- [fn] newPageNodeOverrides (line 101, exported) — Overrides for a freshly created page node of a given kind. [docstring]
+- [fn] assignToMainPatch (line 123, exported) — Patch that attaches a CONTENT section to the Main page (in nav = scroll link). [docstring]
+- [fn] assignToPageNodePatch (line 142, exported) — Patch that attaches a CONTENT section below a page node (renders on that sub-page). [docstring]
+- [fn] getSectionAssignment (line 162, exported) — Where a CONTENT section currently lives (which page it renders on). [docstring]
+- [fn] groupContentByPage (line 182, exported) — Split content sections (excludes page nodes) by the page they render on. [docstring]
+- [fn] isLegacyAnchor (line 210) — A "legacy anchor" is a CONTENT section that predates the Pages tab and itself carries a page's structure — `navigation_mode: "page"` (or `"hidden"` + `hidden_location: "page"`) with a `page_slug`. [docstring]
+- [fn] ensurePageNodes (line 228, exported) — Normalise legacy pages into the metadata-node model. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -52,18 +53,20 @@ Shared model for the Pages tab: derives page nodes (sub-page/submenu/hidden) and
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx::pageRowPresentation (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PagesPanel (calls, medium)
-- <- src/components/editor/panels/PagesPanel.tsx::SortablePageRow (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::buildGroups (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::NavigationAssign (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::navSummary (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::SectionsPanel (calls, medium)
+- <- src/components/editor/shared/NavigationModeSelector.tsx::NavigationModeSelector (calls, medium)
 - <- src/lib/editor/panel-summaries.ts::pageSettingsSummary (calls, medium)
 - <- src/store/editor-store.ts::createEditorStore (calls, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx (imports, medium)
 - <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 - <- src/components/editor/shared/LinkTargetField.tsx (imports, medium)
+- <- src/components/editor/shared/NavigationModeSelector.tsx (imports, medium)
 - <- src/lib/editor/panel-summaries.ts (imports, medium)
 - <- src/store/editor-store.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
