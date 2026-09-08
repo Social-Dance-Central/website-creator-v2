@@ -114,6 +114,11 @@ describe("chrome export-safety invariants", () => {
         // `var(--chrome-role-*)` in RoleBadge's cva (bg/ink/dot triples), not as
         // `bg/text-chrome-*` utilities, so they need no --color- alias.
         !name.startsWith("role-") &&
+        // Rich-text well tokens (turn 33, dark-chrome repair) are consumed directly
+        // via `var(--chrome-rte-*)` in the `.ProseMirror` rules (chrome.css) and the
+        // rte-neutral-color rule (index.css), never as `bg/text-chrome-*` utilities,
+        // so they need no --color- alias.
+        !name.startsWith("rte-") &&
         !aliased.has(name),
     );
     expect(missing).toEqual([]);

@@ -192,7 +192,7 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
     extensions: [
       StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
-      Link.configure({ openOnClick: false, HTMLAttributes: { class: "text-chrome-accent underline" } }),
+      Link.configure({ openOnClick: false, HTMLAttributes: { class: "text-chrome-accent-ink underline" } }),
       Underline,
       TextStyle,
       Color,
@@ -218,7 +218,7 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
         // ul/ol markers otherwise), so bullets/numbers in the editor match the
         // published output — true WYSIWYG. See src/components/shared/RichTextContent.
         class: "rte-neutral-color rich-text prose prose-sm max-w-none p-3 focus:outline-none rounded-b-md prose-strong:text-inherit prose-em:text-inherit [&_img.ProseMirror-selectednode]:ring-2 [&_img.ProseMirror-selectednode]:ring-ring [&_img.ProseMirror-selectednode]:ring-offset-2",
-        style: `min-height: ${minHeight}; color: #111827; background-color: #ffffff`,
+        style: `min-height: ${minHeight}`,
       },
     },
   });
@@ -369,7 +369,7 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
         aria-orientation="horizontal"
         onKeyDown={onToolbarKeyDown}
         onFocus={onToolbarFocus}
-        className="flex flex-wrap items-center gap-px border-b border-chrome-line-soft bg-chrome-surface p-[4px_5px]"
+        className="flex flex-wrap items-center gap-px border-b border-chrome-line-soft bg-chrome-surface-2 p-[4px_5px]"
       >
         <Button type="button" variant="ghost" size="sm" className={iconBtn} title="Undo" onClick={() => { editor.chain().focus().undo().run(); }} disabled={!editor.can().undo()}>
           <Undo className="h-3.5 w-3.5" />

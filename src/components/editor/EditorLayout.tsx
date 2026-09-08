@@ -84,6 +84,19 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
   // non-admin — or a persisted dark value from before the gate — always renders
   // light, so dark mode can never leak to non-admin users.
   const isDarkChrome = isAdmin && chromeTheme === "dark";
+
+  // The chrome popovers (Select / DropdownMenu / Popover) portal to <body>, which
+  // is OUTSIDE [data-editor], so the `.dark` class above never reaches them and
+  // they render in the light site theme (a white sheet on the dark editor). Mirror
+  // the dark state onto <html> as a marker class that chrome.css keys the portalled
+  // content off (never a real `.dark` on <html> — that would switch the customer
+  // site tokens on globally). Removed on unmount + whenever dark is off.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("editor-chrome-dark", isDarkChrome);
+    return () => { root.classList.remove("editor-chrome-dark"); };
+  }, [isDarkChrome]);
+
   const { savePage } = usePageCrud(storeApi);
 
   const [mobileEditorOpen, setMobileEditorOpen] = useState(false);

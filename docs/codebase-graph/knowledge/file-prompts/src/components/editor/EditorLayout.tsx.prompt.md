@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorLayout.tsx",
   "purpose": "Orchestrate the full editor shell: toolbar, resizable sidebar/preview panels, mobile sheet, backup recovery dialog, keyboard shortcuts, publish flow, and undo/redo.",
   "confidence": "verified",
-  "reviewed_hash": "beba0cc02826",
+  "reviewed_hash": "d21258b9e562",
   "symbols": {
     "EditorLayout": {
       "purpose": "Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" loc="486" blast_radius="high" current_hash="beba0cc02826" review_status="verified">
+<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" loc="499" blast_radius="high" current_hash="d21258b9e562" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

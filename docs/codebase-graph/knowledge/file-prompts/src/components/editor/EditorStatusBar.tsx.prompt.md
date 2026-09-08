@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorStatusBar.tsx",
   "purpose": "Render a slim footer bar showing live save status (dot + text) and hardwired keyboard shortcut hints.",
   "confidence": "verified",
-  "reviewed_hash": "1d1612da2de5",
+  "reviewed_hash": "de28c7fb9aa2",
   "symbols": {
     "EditorStatusBar": {
       "purpose": "Footer bar component; accepts saveStatus + lastSavedAt, renders dot indicator and shortcut keys",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorStatusBar.tsx" language="tsx" loc="130" blast_radius="medium" current_hash="1d1612da2de5" review_status="verified">
+<file_context path="src/components/editor/EditorStatusBar.tsx" language="tsx" loc="130" blast_radius="medium" current_hash="de28c7fb9aa2" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

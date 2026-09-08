@@ -82,7 +82,7 @@ export const KeywordAnalysis = ({
           >
             <span
               className={
-                loc.found ? "text-green-500" : "text-muted-foreground"
+                loc.found ? "text-chrome-confirm" : "text-muted-foreground"
               }
             >
               {loc.found ? "✓" : "○"}

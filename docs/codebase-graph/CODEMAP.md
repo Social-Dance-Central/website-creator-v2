@@ -242,7 +242,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/services/__tests__/
 
-- chrome-export-safety.test.ts 🧪 — 122 LOC — (no exports)
+- chrome-export-safety.test.ts 🧪 — 127 LOC — (no exports)
 - export-import-resolution.test.ts 🧪 — 187 LOC — (no exports)
 - file-collector.test.ts 🧪 — 452 LOC — (no exports)
 - github-push.test.ts 🧪 — 1243 LOC — (no exports)
@@ -271,7 +271,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - AddSectionDialog.tsx — 120 LOC — AddSectionDialog
 - BackupIndicator.tsx — 68 LOC — BackupIndicator
 - BackupRecoveryDialog.tsx — 123 LOC — BackupRecoveryDialog
-- EditorLayout.tsx — 486 LOC — EditorLayout
+- EditorLayout.tsx — 499 LOC — EditorLayout
 - EditorSidebar.tsx — 335 LOC — EditorSidebar
 - EditorStatusBar.tsx — 130 LOC — EditorStatusBar
 - EditorToolbar.tsx — 311 LOC — EditorToolbar
@@ -360,7 +360,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - SEOChecklist.tsx — 51 LOC — SEOChecklist
 - SEOScore.tsx — 97 LOC — SEOScore
 - SEOScorePanel.tsx — 150 LOC — SEOScorePanel
-- SERPPreview.tsx — 97 LOC — SERPPreview
+- SERPPreview.tsx — 101 LOC — SERPPreview
 
 ### src/components/editor/panels/seo/__tests__/
 
