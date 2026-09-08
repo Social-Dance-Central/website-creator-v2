@@ -4,6 +4,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
+import { DateBox, toDateInputValue } from "@/components/editor/shared/DatePair";
 
 interface CountdownEditorProps {
   sectionId: string;
@@ -39,11 +40,11 @@ export default function CountdownEditor({ content, onContentChange }: CountdownE
   return (
     <div className="space-y-4">
       <FieldRow label="Target date">
-        <Input
-          type="date"
-          value={targetDate}
-          onChange={(e) => {
-            onContentChange({ countdownTargetDate: e.target.value });
+        <DateBox
+          label="Target date"
+          value={toDateInputValue(targetDate)}
+          onChange={(v) => {
+            onContentChange({ countdownTargetDate: v });
           }}
         />
       </FieldRow>
