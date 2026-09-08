@@ -10,6 +10,7 @@ import {
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { Navigation, ChevronRight, FileText, EyeOff, AlertCircle } from "lucide-react";
 import { isReservedSlug } from "@/lib/slug";
+import { getParentCandidates } from "@/lib/page-nodes";
 import type { Section } from "@/types";
 
 export interface NavigationModeSelectorProps {
@@ -75,14 +76,9 @@ export function NavigationModeSelector({
 }: NavigationModeSelectorProps) {
   const navigationMode = section.navigation_mode ?? "menu";
 
-  // Sections that can act as parents: not the current section, not a submenu,
-  // and not a section whose parent is this section (prevents trivial cycles).
-  const parentCandidates = allSections.filter((s) => {
-    if (s.id === section.id) return false;
-    if ((s.navigation_mode ?? "menu") === "submenu") return false;
-    if (s.parent_section_id === section.id) return false;
-    return true;
-  });
+  // Sections that can act as parents: not the current section, not a submenu, and
+  // not any descendant of this section (prevents cycles at every nesting depth).
+  const parentCandidates = getParentCandidates(section, allSections);
 
   // Sections that can serve as a hidden-parent page (must have a page_slug).
   const hiddenParentCandidates = allSections.filter(

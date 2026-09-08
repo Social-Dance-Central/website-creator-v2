@@ -5,6 +5,7 @@ import {
   isPageNodeSection,
   pageNodeKind,
   getParentCandidates,
+  getDescendantIds,
   getHiddenParentCandidates,
   sectionOwnsPageUrl,
   newPageNodeOverrides,
@@ -72,6 +73,28 @@ describe("parent candidates", () => {
     expect(ids).not.toContain("self");
     expect(ids).not.toContain("sub");
     expect(ids).not.toContain("child");
+  });
+
+  it("excludes transitive descendants, not just direct children (5-level safe)", () => {
+    // self → child → grandchild → greatgrand (a 4-deep chain under `self`).
+    const grandchild = mk({ id: "gc", navigation_mode: "page", parent_section_id: "child" });
+    const greatgrand = mk({ id: "ggc", navigation_mode: "page", parent_section_id: "gc" });
+    const deep = [self, menu, child, grandchild, greatgrand];
+    const ids = getParentCandidates(self, deep).map((s) => s.id);
+    // None of self's descendants may be offered as its parent (would form a cycle).
+    expect(ids).not.toContain("child");
+    expect(ids).not.toContain("gc");
+    expect(ids).not.toContain("ggc");
+    expect(ids).toContain("menu");
+  });
+
+  it("getDescendantIds walks the whole subtree", () => {
+    const grandchild = mk({ id: "gc", navigation_mode: "page", parent_section_id: "child" });
+    const unrelated = mk({ id: "other", navigation_mode: "page" });
+    const set = getDescendantIds("self", [self, child, grandchild, unrelated]);
+    expect([...set].sort()).toEqual(["child", "gc"]);
+    expect(set.has("self")).toBe(false);
+    expect(set.has("other")).toBe(false);
   });
 
   it("hidden-parent candidates must own a slug", () => {
