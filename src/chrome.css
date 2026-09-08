@@ -270,6 +270,14 @@ html.editor-chrome-dark [data-slot="sheet-content"] {
   --popover-foreground: var(--chrome-ink);
   --muted: var(--chrome-surface-2);
   --muted-foreground: var(--chrome-ink-3);
+  /* Menu-item hover/focus: DropdownMenuItem uses `focus:bg-chrome-surface-3
+   * focus:text-accent-foreground` (and forces accent-foreground on all descendants),
+   * so --accent-foreground MUST resolve to chrome ink here — otherwise a focused item
+   * in a body-level portal falls back to the light `:root --accent-foreground` (dark)
+   * and goes invisible on the dark focus surface. (SelectItem already uses
+   * text-chrome-ink directly, so it was unaffected.) */
+  --accent: var(--chrome-surface-3);
+  --accent-foreground: var(--chrome-ink);
   --border: var(--chrome-line);
   --input: var(--chrome-line);
   --ring: var(--chrome-accent);
