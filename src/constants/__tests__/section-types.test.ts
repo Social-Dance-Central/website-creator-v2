@@ -13,13 +13,8 @@ const pickerValues = Object.values(SECTION_TYPES_BY_CATEGORY)
   .map((s) => s.value);
 
 describe("section-types deprecation", () => {
-  it("keeps legacy gallery in SECTION_TYPES for backward compatibility", () => {
-    const gallery = SECTION_TYPES.find((s) => s.value === "gallery");
-    expect(gallery).toBeDefined();
-    expect(gallery!.deprecated).toBe(true);
-  });
-
-  it("hides legacy gallery from the section pickers", () => {
+  it("no longer includes the retired legacy gallery type", () => {
+    expect(SECTION_TYPES.find((s) => s.value === "gallery")).toBeUndefined();
     expect(pickerValues).not.toContain("gallery");
   });
 

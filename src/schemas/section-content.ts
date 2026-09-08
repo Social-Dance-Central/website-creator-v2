@@ -67,20 +67,6 @@ export const countdownContentSchema = z.object({
   alignment: alignmentSchema,
 }).passthrough();
 
-export const galleryContentSchema = z.object({
-  images: z.preprocess(
-    (val) =>
-      Array.isArray(val)
-        ? (val as unknown[]).map((item: unknown) =>
-            typeof item === "string" ? { url: item, altText: "", caption: "" } : item,
-          )
-        : val,
-    z.array(galleryImageSchema).optional(),
-  ),
-  title: z.string().optional(),
-  alignment: alignmentSchema,
-}).passthrough();
-
 export const imageContentSchema = z.object({
   image: z.string().optional(),
   caption: z.string().optional(),
@@ -316,7 +302,6 @@ export const sectionContentSchemaMap: Record<SectionTypeValue, z.ZodTypeAny> = {
   testimonials: testimonialsContentSchema,
   blog: blogContentSchema,
   countdown: countdownContentSchema,
-  gallery: galleryContentSchema,
   image: imageContentSchema,
   video: videoContentSchema,
   downloads: downloadsContentSchema,

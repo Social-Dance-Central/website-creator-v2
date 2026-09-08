@@ -68,7 +68,6 @@ The single collapsible disclosure card for the editor sidebar — shows title + 
 - <- src/components/editor/section-editors/DownloadsEditor.tsx::DownloadsEditor (calls, medium)
 - <- src/components/editor/section-editors/FormEditor.tsx::FormEditor (calls, medium)
 - <- src/components/editor/section-editors/FormEditor.tsx::SortableField (calls, medium)
-- <- src/components/editor/section-editors/GalleryEditor.tsx::GalleryEditor (calls, medium)
 - <- src/components/editor/section-editors/HighlightsEditor.tsx::HighlightsEditor (calls, medium)
 - <- src/components/editor/section-editors/InfoEditor.tsx::InfoEditor (calls, medium)
 - <- src/components/editor/section-editors/LinksEditor.tsx::LinksEditor (calls, medium)
@@ -86,7 +85,8 @@ The single collapsible disclosure card for the editor sidebar — shows title + 
 - <- src/components/editor/panels/DesignPanel.tsx (imports, medium)
 - <- src/components/editor/panels/FooterInfoEditor.tsx (imports, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx (imports, medium)
-- …and 17 more — query the graph parts for the full list
+- <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
+- …and 15 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

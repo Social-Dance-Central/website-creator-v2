@@ -25,7 +25,6 @@ vi.mock("../VideoEditor", () => ({ default: () => <div data-testid="editor-video
 vi.mock("../LinksEditor", () => ({ default: () => <div data-testid="editor-links" /> }));
 vi.mock("../ButtonEditor", () => ({ default: () => <div data-testid="editor-button" /> }));
 vi.mock("../DownloadsEditor", () => ({ default: () => <div data-testid="editor-downloads" /> }));
-vi.mock("../GalleryEditor", () => ({ default: () => <div data-testid="editor-gallery" /> }));
 vi.mock("../EnhancedGalleryEditor", () => ({ default: () => <div data-testid="editor-enhanced_gallery" /> }));
 vi.mock("../CountdownEditor", () => ({ default: () => <div data-testid="editor-countdown" /> }));
 vi.mock("../DetailsEditor", () => ({ default: () => <div data-testid="editor-details" /> }));
@@ -60,7 +59,6 @@ describe("SectionEditorRegistry", () => {
     { type: SECTION_TYPE.LINKS, testId: "editor-links" },
     { type: SECTION_TYPE.BUTTON, testId: "editor-button" },
     { type: SECTION_TYPE.DOWNLOADS, testId: "editor-downloads" },
-    { type: SECTION_TYPE.GALLERY, testId: "editor-gallery" },
     { type: SECTION_TYPE.ENHANCED_GALLERY, testId: "editor-enhanced_gallery" },
     { type: SECTION_TYPE.COUNTDOWN, testId: "editor-countdown" },
     { type: SECTION_TYPE.DETAILS, testId: "editor-details" },
@@ -105,15 +103,15 @@ describe("SectionEditorRegistry", () => {
     // stub was mounted (no error thrown).
     render(
       <SectionEditorRegistry
-        sectionType={SECTION_TYPE.GALLERY}
+        sectionType={SECTION_TYPE.ENHANCED_GALLERY}
         sectionId="section-99"
-        content={{ images: [] }}
+        content={{ enhancedGalleryImages: [] }}
         onContentChange={onContentChange}
         pageId="page-1"
       />,
     );
     await waitFor(() => {
-      expect(screen.getByTestId("editor-gallery")).toBeInTheDocument();
+      expect(screen.getByTestId("editor-enhanced_gallery")).toBeInTheDocument();
     });
   });
 });

@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/section-types.ts" language="ts" loc="97" blast_radius="high" current_hash="073b56ae14fc" review_status="verified">
+<file_context path="src/constants/section-types.ts" language="ts" loc="92" blast_radius="high" current_hash="b5aaa66cc23c" review_status="stale">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

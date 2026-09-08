@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" loc="416" blast_radius="medium" current_hash="a874743cbdfc" review_status="verified">
+<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" loc="411" blast_radius="medium" current_hash="c025d8ea57e9" review_status="stale">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -63,11 +63,11 @@ Dispatch every known SECTION_TYPE to its React.lazy-loaded component wrapped in 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] warmSectionChunks (line 67) — Prefetch every lazy section chunk once at idle (published only) so a later SPA navigation avoids the Suspense-skeleton height jump. [verified]
-- [fn] UnknownSectionFallback (line 98) — renders italic error text for unrecognized section types [verified]
-- [fn] SectionFallback (line 106) — Suspense skeleton (animate-pulse) shown while lazy chunk loads [verified]
-- [fn] getContent (line 112) — safely extracts section.content as Record<string,unknown> [verified]
-- [fn] SectionRenderer (line 120, exported) — exported named component; the sole section dispatch hub — all SECTION_TYPE cases must have a case here [verified]
+- [fn] warmSectionChunks (line 65) — Prefetch every lazy section chunk once at idle (published only) so a later SPA navigation avoids the Suspense-skeleton height jump. [verified]
+- [fn] UnknownSectionFallback (line 96) — renders italic error text for unrecognized section types [verified]
+- [fn] SectionFallback (line 104) — Suspense skeleton (animate-pulse) shown while lazy chunk loads [verified]
+- [fn] getContent (line 110) — safely extracts section.content as Record<string,unknown> [verified]
+- [fn] SectionRenderer (line 118, exported) — exported named component; the sole section dispatch hub — all SECTION_TYPE cases must have a case here [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -86,7 +86,6 @@ Dispatch every known SECTION_TYPE to its React.lazy-loaded component wrapped in 
 - -> src/components/public/sections/DownloadsSection.tsx (imports, medium)
 - -> src/components/public/sections/EnhancedGallerySection.tsx (imports, medium)
 - -> src/components/public/sections/FormSection.tsx (imports, medium)
-- -> src/components/public/sections/GallerySection.tsx (imports, medium)
 - -> src/components/public/sections/HeroBlockSection.tsx (imports, medium)
 - -> src/components/public/sections/HighlightsSection.tsx (imports, medium)
 - -> src/components/public/sections/HtmlBlockSection.tsx (imports, medium)

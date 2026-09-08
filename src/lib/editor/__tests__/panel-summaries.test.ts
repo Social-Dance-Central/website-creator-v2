@@ -142,8 +142,8 @@ describe("panel-summaries", () => {
 
     it("combines the type label and layout label", () => {
       expect(
-        sectionTypeSummary(makeSection({ type: "gallery", layout: "card-half" })),
-      ).toBe("Gallery · 2 Cards");
+        sectionTypeSummary(makeSection({ type: "enhanced_gallery", layout: "card-half" })),
+      ).toBe("Enhanced Gallery · 2 Cards");
     });
 
     it("falls back to just the type label for an unknown layout", () => {
@@ -154,7 +154,7 @@ describe("panel-summaries", () => {
   });
 
   describe("sectionContentSummary", () => {
-    function makeSection(content: Record<string, unknown>, type = "gallery"): Section {
+    function makeSection(content: Record<string, unknown>, type = "enhanced_gallery"): Section {
       return { id: "s1", type, layout: "card", content } as Section;
     }
 
@@ -175,7 +175,7 @@ describe("panel-summaries", () => {
     });
 
     it("ignores empty arrays and falls back to the type label", () => {
-      expect(sectionContentSummary(makeSection({ images: [] }, "gallery"))).toBe("Gallery");
+      expect(sectionContentSummary(makeSection({ images: [] }, "enhanced_gallery"))).toBe("Enhanced Gallery");
     });
   });
 

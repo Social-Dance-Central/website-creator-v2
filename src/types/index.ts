@@ -34,7 +34,6 @@ import type {
   testimonialsContentSchema,
   blogContentSchema,
   countdownContentSchema,
-  galleryContentSchema,
   imageContentSchema,
   videoContentSchema,
   downloadsContentSchema,
@@ -118,7 +117,6 @@ export type AttributesContent = z.infer<typeof attributesContentSchema>;
 export type TestimonialsContent = z.infer<typeof testimonialsContentSchema>;
 export type BlogContent = z.infer<typeof blogContentSchema>;
 export type CountdownContent = z.infer<typeof countdownContentSchema>;
-export type GalleryContent = z.infer<typeof galleryContentSchema>;
 export type ImageContent = z.infer<typeof imageContentSchema>;
 export type VideoContent = z.infer<typeof videoContentSchema>;
 export type DownloadsContent = z.infer<typeof downloadsContentSchema>;

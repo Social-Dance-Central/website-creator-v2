@@ -127,13 +127,6 @@ describe("SectionRenderer — COUNTDOWN", () => {
   });
 });
 
-describe("SectionRenderer — GALLERY", () => {
-  it("renders the gallery empty state for a gallery section with no images", async () => {
-    const { findByText } = await renderSection(SECTION_TYPE.GALLERY, { images: [] });
-    expect(await findByText("No images added yet")).toBeTruthy();
-  });
-});
-
 describe("SectionRenderer — ENHANCED_GALLERY", () => {
   it("renders the enhanced gallery empty state when no images are provided", async () => {
     const { findByText } = await renderSection(SECTION_TYPE.ENHANCED_GALLERY, {
