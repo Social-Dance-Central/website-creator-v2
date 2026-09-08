@@ -43,7 +43,7 @@
       "scopes": [
         "src/"
       ],
-      "node_count": 423,
+      "node_count": 424,
       "edge_count": 516
     },
     {
@@ -69,7 +69,7 @@
       "api_endpoint": 15,
       "class": 3,
       "file": 636,
-      "function": 961
+      "function": 962
     },
     "edges_by_relationship": {
       "calls": 1665,
