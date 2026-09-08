@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/seo/SERPPreview.tsx",
   "purpose": "Renders a Google Search Result snippet mockup with live character-count indicators for title (60-char) and description (160-char) limits.",
   "confidence": "verified",
-  "reviewed_hash": "708762d1da6f",
+  "reviewed_hash": "86bce2925e5c",
   "symbols": {
     "SERPPreview": {
       "purpose": "Pure display component; truncates title at 57+… and description at 157+… to match Google's displayed limits; shows canonical URL with favicon or an amber prompt when URL is absent.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/seo/SERPPreview.tsx" language="tsx" loc="97" blast_radius="medium" current_hash="708762d1da6f" review_status="verified">
+<file_context path="src/components/editor/panels/seo/SERPPreview.tsx" language="tsx" loc="101" blast_radius="medium" current_hash="86bce2925e5c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

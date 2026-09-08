@@ -57,6 +57,12 @@
     --chrome-danger: #C4162E;
     --chrome-danger-bg: #FDECEE;
     --chrome-danger-ink: #A3121F;
+    /* Rich-text writing surface (turn 33). Light values == the historical inline
+     * literals on the ProseMirror node, so the light theme is unchanged; dark
+     * re-tints these below. Consumed via raw var() in the .ProseMirror rules +
+     * index.css's rte-neutral-color rule — not registered as @theme utilities. */
+    --chrome-rte-bg: #FFFFFF;
+    --chrome-rte-ink: #111827;
     /* Brand gradient — POSITION marker only (toolbar hairline, active-tab underline,
      * selected row/card left edge, publish-success toast). Never a fill. Horizontal
      * runs use --chrome-mark (90°), vertical use --chrome-mark-v (180°) so orchid
@@ -134,33 +140,59 @@
    * On a dark ground, shadows read as dirt: --chrome-shadow-1 is `none` here on
    * purpose — raise a surface with --chrome-raise-highlight (a 1px top border)
    * instead. The gradient marks + radii inherit from the light block (theme-agnostic). */
+  /* Portalled chrome popovers (Select / DropdownMenu / Popover) render in a
+   * body-level portal OUTSIDE [data-editor], so the chrome scope + `.dark` never
+   * reach them and they fall back to the light site theme — a white sheet floating
+   * over the dark editor. When the editor is in dark chrome (marker on <html>, set
+   * by EditorLayout), define the chrome dark tokens directly on the portalled
+   * content so its `bg-popover` / `bg-chrome-*` resolve to chrome values. Tooltip is
+   * excluded on purpose: it uses `bg-foreground`/`text-background` and already
+   * renders dark-on-dark correctly. */
   [data-editor].dark,
-  .dark [data-editor] {
+  .dark [data-editor],
+  html.editor-chrome-dark [data-slot="select-content"],
+  html.editor-chrome-dark [data-slot="dropdown-menu-content"],
+  html.editor-chrome-dark [data-slot="popover-content"],
+  html.editor-chrome-dark [data-slot="dialog-content"],
+  html.editor-chrome-dark [data-slot="alert-dialog-content"],
+  html.editor-chrome-dark [data-slot="sheet-content"] {
     --chrome-bg: #141414;
     --chrome-surface: #1F1F1F;
-    --chrome-surface-2: #292929;
-    --chrome-surface-3: #292929;
+    /* Four-step neutral ramp (turn 33) — well #1A1A1A → card #1F1F1F →
+     * toolbar/inset #242424 → raised/chip #2E2E2E. Structure reads with no shadow;
+     * previously surface-2/surface-3/line-soft were all #292929 (ramp collapsed). */
+    --chrome-surface-2: #242424;
+    --chrome-surface-3: #2E2E2E;
     --chrome-line: #3D3D3D;
     --chrome-line-strong: #4D4D4D;
-    --chrome-line-soft: #292929;
+    --chrome-line-soft: #2B2B2B;
     --chrome-ink: #F5F1EE;
     --chrome-ink-2: #C9C4BC;
-    --chrome-ink-3: #9A948C;
+    /* Bumped from #9A948C for headroom at the smallest type: 6.2:1 on #242424,
+     * 5.6:1 on raised #2E2E2E (was a bare 4.84:1 / 4.52:1). */
+    --chrome-ink-3: #A8A29A;
     --chrome-accent: #3E80FF;
     --chrome-accent-hover: #5A93FF;
-    --chrome-accent-bg: color-mix(in srgb, #3E80FF 20%, transparent);
+    /* Status/accent fills baked OPAQUE (turn 33) — color-mix(…, transparent) let the
+     * effective tint + ink contrast drift with an unknown ground. */
+    --chrome-accent-bg: #1B2A55;
     --chrome-accent-ink: #7EA6FF;
     --chrome-secondary: #292929;
     --chrome-secondary-ink: #F5F1EE;
     --chrome-secondary-hover: #333333;
     --chrome-secondary-line: #3D3D3D;
-    --chrome-confirm: #34D399;
-    --chrome-confirm-bg: color-mix(in srgb, #34D399 16%, transparent);
-    --chrome-warn: #E3A008;
-    --chrome-warn-bg: color-mix(in srgb, #E3A008 16%, transparent);
+    --chrome-confirm: #4ADFAB;
+    --chrome-confirm-bg: #10352A;
+    --chrome-warn: #F0B429;
+    --chrome-warn-bg: #3A2C0C;
     --chrome-danger: #FF8A96;
-    --chrome-danger-bg: color-mix(in srgb, #FF8A96 16%, transparent);
-    --chrome-danger-ink: #FF8A96;
+    --chrome-danger-bg: #3E1A20;
+    --chrome-danger-ink: #FFB3BB;
+    /* Rich-text writing surface, dark. Inverting the well loses nothing — it is a
+     * neutral writing surface (rte-neutral-color strips colour marks), never a
+     * WYSIWYG proof; colour fidelity lives in the preview iframe. */
+    --chrome-rte-bg: #1A1A1A;
+    --chrome-rte-ink: #EDE8E2;
     --chrome-shadow-1: none;
     --chrome-shadow-2: 0 10px 26px -8px rgb(0 0 0 / 0.75);
     --chrome-raise-highlight: rgb(255 255 255 / 0.09);
@@ -189,7 +221,78 @@
     --chrome-cat-commerce-bg: #3A2A3C; --chrome-cat-commerce-ink: #F0A8F7;
     --chrome-cat-embed-bg: #2A2724;    --chrome-cat-embed-ink: #C9C4BC;
     --chrome-cat-layout-line: #4D4D4D; --chrome-cat-layout-ink: #A7A099;
+    /* Base ink for the editor subtree. Ghost-variant buttons (undo/redo) and the
+     * page-title text set no explicit colour, so without this they inherit the
+     * light body foreground (dark grey) and vanish on the dark toolbar surface.
+     * Light needs no equivalent — there the inherited dark foreground is already
+     * visible on the light chrome, so scoping this to dark keeps light unchanged. */
+    color: var(--chrome-ink);
   }
+}
+
+/* Layer-B bridge (turn 33) — the highest-leverage dark-theme fix. Aliases the
+ * customer-site token names to the chrome ramp INSIDE THE EDITOR ONLY, so every
+ * stray `bg-card` / `text-muted-foreground` / `ring-border` that slips into chrome
+ * resolves to a chrome value instead of the customer site's dark blue
+ * (index.css's `.dark { --background: hsl(222 30% 10%) … }`). Retires that whole
+ * class of bug without touching two dozen components.
+ *
+ * DARK-ONLY on purpose. The blue-black collision only exists in dark mode; in LIGHT
+ * mode the customer `:root` values are perfectly readable and simply differ slightly
+ * from the chrome ramp, so bridging them there would shift the light chrome (cards,
+ * dialogs, inputs) off `main` — violating this PR's hard rule that the light theme
+ * stays byte-identical. Scoping to `.dark` keeps light untouched and fixes dark.
+ *
+ * MUST BE UNLAYERED (not inside @layer base): index.css defines `.dark` unlayered,
+ * and unlayered CSS beats any @layer in Tailwind v4 regardless of specificity. In
+ * @layer base this block would lose to the unlayered `.dark` and do nothing. Kept
+ * unlayered here it also outranks `.dark` on specificity — `[data-editor].dark`
+ * (0,2,0) > `.dark` (0,1,0) — so the override is unambiguous.
+ *
+ * chrome.css is never collected by `collectIndexCss`, so none of this reaches an
+ * export. Pre-merge invariant: nothing inside [data-editor] renders *customer*
+ * content via these Layer-B tokens (the preview is an iframe; the background editors
+ * pass page.color_* explicitly). Any future in-DOM section preview must read
+ * page.color_*, never --card. */
+[data-editor].dark,
+.dark [data-editor],
+html.editor-chrome-dark [data-slot="select-content"],
+html.editor-chrome-dark [data-slot="dropdown-menu-content"],
+html.editor-chrome-dark [data-slot="popover-content"],
+html.editor-chrome-dark [data-slot="dialog-content"],
+html.editor-chrome-dark [data-slot="alert-dialog-content"],
+html.editor-chrome-dark [data-slot="sheet-content"] {
+  --background: var(--chrome-bg);
+  --foreground: var(--chrome-ink);
+  --card: var(--chrome-surface);
+  --card-foreground: var(--chrome-ink);
+  --popover: var(--chrome-surface);
+  --popover-foreground: var(--chrome-ink);
+  --muted: var(--chrome-surface-2);
+  --muted-foreground: var(--chrome-ink-3);
+  /* Menu-item hover/focus: DropdownMenuItem uses `focus:bg-chrome-surface-3
+   * focus:text-accent-foreground` (and forces accent-foreground on all descendants),
+   * so --accent-foreground MUST resolve to chrome ink here — otherwise a focused item
+   * in a body-level portal falls back to the light `:root --accent-foreground` (dark)
+   * and goes invisible on the dark focus surface. (SelectItem already uses
+   * text-chrome-ink directly, so it was unaffected.) */
+  --accent: var(--chrome-surface-3);
+  --accent-foreground: var(--chrome-ink);
+  --border: var(--chrome-line);
+  --input: var(--chrome-line);
+  --ring: var(--chrome-accent);
+}
+
+/* The rich-text writing surface, themed. UNLAYERED so it beats Tailwind's utilities
+ * (the class list on the ProseMirror node carries prose/bg utilities). Replaces the
+ * old hard-coded inline `color:#111827; background-color:#fff` on the node. */
+[data-editor] .ProseMirror {
+  background-color: var(--chrome-rte-bg);
+  color: var(--chrome-rte-ink);
+  caret-color: var(--chrome-rte-ink);
+}
+[data-editor] .ProseMirror ::selection {
+  background: color-mix(in srgb, var(--chrome-accent) 32%, transparent);
 }
 
 /* Field model (§9): the editor's controls are quiet 34px no-fill boxes. Scoped to

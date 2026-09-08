@@ -83,7 +83,7 @@ const dividerOptions = [
     label: "Shadow",
     preview: (
       <div className="w-full h-4 flex items-center justify-center">
-        <Eclipse className="h-4 w-4 text-gray-400" />
+        <Eclipse className="h-4 w-4 text-chrome-ink-3" />
       </div>
     ),
   },

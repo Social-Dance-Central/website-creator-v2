@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/__tests__/chrome-export-safety.test.ts" language="ts" loc="130" blast_radius="low" current_hash="ec9832af1806" review_status="verified" template="light">
+<file_context path="server/worker/services/__tests__/chrome-export-safety.test.ts" language="ts" loc="135" blast_radius="low" current_hash="c121418bdca4" review_status="stale" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

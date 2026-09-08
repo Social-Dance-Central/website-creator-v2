@@ -114,7 +114,7 @@ describe("chrome export-safety invariants", () => {
         // `var(--chrome-role-*)` in RoleBadge's cva (bg/ink/dot triples), not as
         // `bg/text-chrome-*` utilities, so they need no --color- alias.
         !name.startsWith("role-") &&
-        // Depth-ramp tokens (Pages-tree levels) are consumed directly via
+        // Depth-ramp tokens (Pages-tree levels, #355) are consumed directly via
         // `var(--chrome-depth-*)` in ObjectRow's tile (bg/ink pairs), not as
         // `bg/text-chrome-*` utilities, so they need no --color- alias.
         !name.startsWith("depth-") &&
@@ -122,6 +122,11 @@ describe("chrome export-safety invariants", () => {
         // `var(--chrome-cat-*)` in sectionVisual.ts, not as `bg/text-chrome-*`
         // utilities, so they need no --color- alias.
         !name.startsWith("cat-") &&
+        // Rich-text well tokens (turn 33, dark-chrome repair) are consumed directly
+        // via `var(--chrome-rte-*)` in the `.ProseMirror` rules (chrome.css) and the
+        // rte-neutral-color rule (index.css), never as `bg/text-chrome-*` utilities,
+        // so they need no --color- alias.
+        !name.startsWith("rte-") &&
         !aliased.has(name),
     );
     expect(missing).toEqual([]);

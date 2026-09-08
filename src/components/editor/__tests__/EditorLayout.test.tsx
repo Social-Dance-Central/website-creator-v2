@@ -328,17 +328,17 @@ describe("EditorLayout", () => {
     });
   });
 
-  describe("dark chrome (admin-only)", () => {
+  describe("dark chrome (available to all)", () => {
     afterEach(() => {
       useAuthStore.setState({ isAdmin: false });
       useChromeThemeStore.setState({ chromeTheme: "light" });
     });
 
-    it("does NOT apply .dark for a non-admin even when the theme is dark", () => {
+    it("applies .dark for a non-admin when the theme is dark", () => {
       useAuthStore.setState({ isAdmin: false });
       useChromeThemeStore.setState({ chromeTheme: "dark" });
       renderLayout(makePage());
-      expect(document.querySelector("[data-editor]")).not.toHaveClass("dark");
+      expect(document.querySelector("[data-editor]")).toHaveClass("dark");
     });
 
     it("applies .dark for an admin when the theme is dark", () => {
@@ -346,6 +346,12 @@ describe("EditorLayout", () => {
       useChromeThemeStore.setState({ chromeTheme: "dark" });
       renderLayout(makePage());
       expect(document.querySelector("[data-editor]")).toHaveClass("dark");
+    });
+
+    it("stays light (no .dark) when the theme is light", () => {
+      useChromeThemeStore.setState({ chromeTheme: "light" });
+      renderLayout(makePage());
+      expect(document.querySelector("[data-editor]")).not.toHaveClass("dark");
     });
   });
 });

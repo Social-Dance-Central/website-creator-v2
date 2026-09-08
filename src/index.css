@@ -581,5 +581,5 @@
    applied. The real color is preserved in the stored HTML and still renders in
    the live preview and the exported page (those use SafeHtml, not .ProseMirror). */
 .ProseMirror.rte-neutral-color [style*="color"] {
-  color: #111827 !important;
+  color: var(--chrome-rte-ink, #111827) !important;
 }

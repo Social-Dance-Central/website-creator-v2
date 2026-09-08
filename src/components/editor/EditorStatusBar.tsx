@@ -81,7 +81,7 @@ export function EditorStatusBar({
                 ? "bg-chrome-confirm"
                 : saveStatus === "dirty"
                   ? "bg-chrome-warn"
-                  : "bg-[#8A8496]"
+                  : "bg-chrome-ink-3"
             }`}
           />
         )}

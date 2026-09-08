@@ -6,7 +6,7 @@
   "path": "src/components/editor/__tests__/EditorToolbar.test.tsx",
   "purpose": "Verify EditorToolbar save status, button states, callbacks, logout dialog, fullscreen toggle, and role badge driven via real UI/auth stores.",
   "confidence": "verified",
-  "reviewed_hash": "1644a46f43a6",
+  "reviewed_hash": "a4b16e54be87",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/__tests__/EditorToolbar.test.tsx" language="tsx" loc="256" blast_radius="low" current_hash="1644a46f43a6" review_status="verified" template="light">
+<file_context path="src/components/editor/__tests__/EditorToolbar.test.tsx" language="tsx" loc="256" blast_radius="low" current_hash="a4b16e54be87" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

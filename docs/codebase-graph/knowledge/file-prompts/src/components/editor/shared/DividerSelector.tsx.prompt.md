@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/DividerSelector.tsx",
   "purpose": "Render a visual radio-grid picker for section bottom divider shapes with a live preview, optional color picker, and intensity controls.",
   "confidence": "verified",
-  "reviewed_hash": "b90cf0e76029",
+  "reviewed_hash": "1cce443b83a4",
   "symbols": {
     "DividerSelector": {
       "purpose": "Compound editor widget that combines divider type selection, SectionDivider live preview, ColorField, and intensity RadioGroup into one panel.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/DividerSelector.tsx" language="tsx" loc="295" blast_radius="medium" current_hash="b90cf0e76029" review_status="verified">
+<file_context path="src/components/editor/shared/DividerSelector.tsx" language="tsx" loc="295" blast_radius="medium" current_hash="1cce443b83a4" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

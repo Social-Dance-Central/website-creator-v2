@@ -8,6 +8,7 @@
 
 ## Stale
 
+- server/worker/services/__tests__/chrome-export-safety.test.ts (reviewed ec9832af1806 ≠ current c121418bdca4)
 - src/components/editor/section-editors/__tests__/SectionEditorRegistry.test.tsx (reviewed c1a77462b04c ≠ current dc19e450157c)
 - src/components/editor/section-editors/__tests__/TestimonialsEditor.test.tsx (reviewed c9fc8cd2ce97 ≠ current 16399d3f5e77)
 - src/components/editor/section-editors/SectionEditorRegistry.tsx (reviewed 376952532ff9 ≠ current 0ce2863df675)
@@ -15,7 +16,6 @@
 - src/components/public/sections/__tests__/SectionRenderer.test.tsx (reviewed 8e9c0f58cb31 ≠ current 774555122e62)
 - src/components/public/sections/SectionRenderer.tsx (reviewed a874743cbdfc ≠ current c025d8ea57e9)
 - src/constants/defaults.ts (reviewed b736adbd1a24 ≠ current 1d5daa706b08)
-- src/constants/section-types.ts (reviewed 073b56ae14fc ≠ current b5aaa66cc23c)
 - src/lib/__tests__/v1-import.coverage.test.ts (reviewed 53cad34d5e52 ≠ current b69343bbf949)
 - src/lib/editor/__tests__/panel-summaries.test.ts (reviewed dea486aa90a5 ≠ current a77c6392416b)
 - src/lib/section-layout-matrix.ts (reviewed e082bebcc37c ≠ current eda23a1865f0)

@@ -235,13 +235,13 @@ describe("EditorToolbar", () => {
     });
   });
 
-  describe("dark-mode toggle (admin-only)", () => {
-    it("hides the light/dark toggle for non-admins", () => {
+  describe("dark-mode toggle (available to all)", () => {
+    it("shows the light/dark toggle for non-admins", () => {
       useAuthStore.setState({ isAdmin: false });
       renderToolbar();
       expect(
-        screen.queryByRole("button", { name: /switch to (dark|light) mode/i }),
-      ).not.toBeInTheDocument();
+        screen.getByRole("button", { name: /switch to (dark|light) mode/i }),
+      ).toBeInTheDocument();
     });
 
     it("shows the light/dark toggle for admins", () => {

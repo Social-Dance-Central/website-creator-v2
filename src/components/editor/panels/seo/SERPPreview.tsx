@@ -35,7 +35,11 @@ export const SERPPreview = ({
       <p className="text-xs text-muted-foreground font-medium">
         Google Search Preview
       </p>
-      <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-200">
+      {/* Intentionally a LIGHT sheet in both themes — it is a picture of Google's
+          result UI (the #1a0dab title, grey url + favicon are Google's own colours),
+          not chrome, so it never inverts. The "Google Search Preview" caption above
+          frames it, and border-chrome-line insets it cleanly on the dark ground. */}
+      <div className="bg-white rounded-lg p-4 shadow-sm border border-chrome-line">
         <div className="flex items-center gap-2 mb-1">
           {hasUrl ? (
             <>
