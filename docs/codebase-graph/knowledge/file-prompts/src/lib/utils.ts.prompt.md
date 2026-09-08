@@ -44,12 +44,14 @@ Export the cn() class-name merge helper (clsx + tailwind-merge) used across all 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/AddSectionDialog.tsx::AddSectionDialog (calls, medium)
 - <- src/components/editor/BackupIndicator.tsx::BackupIndicator (calls, medium)
 - <- src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
 - <- src/components/editor/panels/DesignPanel.tsx::DesignPanel (calls, medium)
 - <- src/components/editor/panels/LanguageSwitcherAppearance.tsx::LanguageSwitcherAppearance (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::NodeSlugInput (calls, medium)
+- <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::NavigationAssign (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::Segmented (calls, medium)
@@ -82,9 +84,7 @@ Export the cn() class-name merge helper (clsx + tailwind-merge) used across all 
 - <- src/components/ui/alert-dialog.tsx::AlertDialogContent (calls, medium)
 - <- src/components/ui/alert-dialog.tsx::AlertDialogDescription (calls, medium)
 - <- src/components/ui/alert-dialog.tsx::AlertDialogFooter (calls, medium)
-- <- src/components/ui/alert-dialog.tsx::AlertDialogHeader (calls, medium)
-- <- src/components/ui/alert-dialog.tsx::AlertDialogMedia (calls, medium)
-- …and 120 more — query the graph parts for the full list
+- …and 123 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

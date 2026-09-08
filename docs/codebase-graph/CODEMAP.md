@@ -268,7 +268,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/editor/
 
-- AddSectionDialog.tsx — 120 LOC — AddSectionDialog
+- AddSectionDialog.tsx — 126 LOC — AddSectionDialog
 - BackupIndicator.tsx — 68 LOC — BackupIndicator
 - BackupRecoveryDialog.tsx — 123 LOC — BackupRecoveryDialog
 - EditorLayout.tsx — 486 LOC — EditorLayout
@@ -313,10 +313,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageEditor.tsx — 203 LOC — LanguageEditor
 - LanguageSwitcherAppearance.tsx — 171 LOC — LanguageSwitcherAppearance
 - MediaMigrationSection.tsx — 279 LOC — MediaMigrationSection
-- PagesPanel.tsx — 1031 LOC — PagesPanel
-- SectionsPanel.tsx — 1390 LOC — SectionsPanel
+- PagesPanel.tsx — 1032 LOC — PagesPanel
+- SectionsPanel.tsx — 1394 LOC — SectionsPanel
 - sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
-- sectionVisual.ts — 39 LOC — getSectionCategory, TileStyle, getCategoryTileStyle
+- sectionVisual.ts — 57 LOC — getSectionCategory, NEUTRAL_TILE_CLASS, getCategoryTileClass, getSectionTileClass
 - SEOPanel.tsx — 304 LOC — SEOPanel
 - SettingsPanel.tsx — 87 LOC — SettingsPanel
 - SocialLinksEditor.tsx — 119 LOC — SocialLinksEditor
@@ -443,7 +443,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LinkTargetField.tsx — 164 LOC — LinkTargetOption, LinkTargetField
 - MediaUpload.tsx — 223 LOC — MediaKind, MediaUploadProps, MediaUpload
 - NavigationModeSelector.tsx — 312 LOC — NavigationModeSelectorProps, NavigationModeSelector
-- ObjectRow.tsx — 265 LOC — ObjectRowRelationship, ObjectRowProps, ObjectRow, ObjectRowMenuItem
+- ObjectRow.tsx — 277 LOC — ObjectRowRelationship, ObjectRowProps, ObjectRow, ObjectRowMenuItem
 - panel-list-context.ts — 16 LOC — PanelGroupContextValue, PanelGroupContext
 - PanelGroup.tsx — 225 LOC — PanelGroupTone, BadgeTone, PanelGroupProps, PanelGroup, PanelEyebrow, PanelFieldLabel
 - PanelList.tsx — 201 LOC — PanelListProps, PanelList

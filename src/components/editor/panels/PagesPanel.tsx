@@ -94,6 +94,7 @@ import { EditorLanguageChip } from "@/components/editor/shared/EditorLanguageChi
 import { ChromeSearchField } from "@/components/editor/shared/ChromeSearchField";
 import { ObjectRow, ObjectRowMenuItem } from "@/components/editor/shared/ObjectRow";
 import { getSectionTypeIcon } from "@/components/editor/panels/sectionTypeIcon";
+import { getSectionTileClass } from "@/components/editor/panels/sectionVisual";
 import {
   pageSettingsSummary,
   advancedSeoSummary,
@@ -561,7 +562,7 @@ function PageDetail({
                       key={s.id}
                       className="flex items-center gap-2 rounded-chrome-sm border border-chrome-line px-2 py-1.5"
                     >
-                      <span className="flex size-[22px] shrink-0 items-center justify-center rounded-[6px] bg-chrome-accent-bg text-chrome-accent [&_svg]:size-3.5">
+                      <span className={cn("flex size-[22px] shrink-0 items-center justify-center rounded-[6px] [&_svg]:size-3.5", getSectionTileClass(s.type))}>
                         <SectionIcon />
                       </span>
                       <span className="min-w-0 flex-1 truncate text-[12px] font-medium text-chrome-ink">
