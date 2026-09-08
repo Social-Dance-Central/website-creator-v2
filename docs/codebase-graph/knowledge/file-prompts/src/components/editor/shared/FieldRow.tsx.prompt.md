@@ -80,7 +80,7 @@ The one labelled-control wrapper for the editor sidebar (§9 field model): label
 - <- src/components/editor/shared/ButtonConfigEditor.tsx::ButtonStyleField (calls, medium)
 - <- src/components/editor/shared/CardBackgroundEditor.tsx::CardBackgroundEditor (calls, medium)
 - <- src/components/editor/shared/ChromeSlider.tsx::ChromeSlider (calls, medium)
-- …and 48 more — query the graph parts for the full list
+- …and 46 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

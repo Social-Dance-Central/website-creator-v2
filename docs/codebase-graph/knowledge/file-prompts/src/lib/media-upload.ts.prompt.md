@@ -89,15 +89,13 @@ Upload images, videos, and generic files directly to Cloudflare R2 via server-is
 - <- src/components/editor/panels/ContentPanel.tsx::HeroMediaFields (calls, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx::DownloadsEditor (calls, medium)
 - <- src/components/editor/section-editors/GalleryUploadTile.tsx::GalleryUploadTile (calls, medium)
-- <- src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
+- <- src/components/editor/shared/MediaUpload.tsx::MediaUpload (calls, medium)
 - <- src/components/editor/shared/RichTextEditor.tsx::RichTextEditor (calls, medium)
-- <- src/components/editor/shared/VideoUpload.tsx::VideoUpload (calls, medium)
 - <- src/components/editor/panels/ContentPanel.tsx (imports, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/GalleryUploadTile.tsx (imports, medium)
-- <- src/components/editor/shared/ImageUpload.tsx (imports, medium)
+- <- src/components/editor/shared/MediaUpload.tsx (imports, medium)
 - <- src/components/editor/shared/RichTextEditor.tsx (imports, medium)
-- <- src/components/editor/shared/VideoUpload.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

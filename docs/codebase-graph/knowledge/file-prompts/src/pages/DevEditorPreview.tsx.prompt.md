@@ -6,7 +6,7 @@
   "path": "src/pages/DevEditorPreview.tsx",
   "purpose": "Mount EditorLayout with an in-memory sample page for DEV-only visual inspection of editor chrome without Supabase auth.",
   "confidence": "verified",
-  "reviewed_hash": "ce8f31d50478",
+  "reviewed_hash": "d4eaa172fd77",
   "symbols": {
     "DevEditorPreview": {
       "purpose": "default export dev harness component",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" loc="195" blast_radius="medium" current_hash="ce8f31d50478" review_status="verified">
+<file_context path="src/pages/DevEditorPreview.tsx" language="tsx" loc="222" blast_radius="medium" current_hash="d4eaa172fd77" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -38,7 +38,8 @@ Mount EditorLayout with an in-memory sample page for DEV-only visual inspection 
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] buildGallerySection (line 119) — Perf harness: append `?gallery=600` (optionally `&layout=masonry|grid|justified|strip` and `&fit=contain|cover`) to inject a large enhanced-gallery section so the progressive-loading / lazy-image behaviour can be eyeb… [docstring]
-- [fn] DevEditorPreview (line 149, exported) — default export dev harness component [verified]
+- [fn] buildTicketTailorSection (line 155) — Perf harness: append `?tickettailor=1` to inject a TicketTailor section below the existing sample sections (so it starts below the fold) — used to eyeball the lazy, scroll-triggered widget-script injection (useInView … [docstring]
+- [fn] DevEditorPreview (line 174, exported) — default export dev harness component [verified]
 <!-- AUTO:END owns -->
 </owns>
 

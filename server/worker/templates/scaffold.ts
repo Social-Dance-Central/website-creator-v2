@@ -1214,6 +1214,23 @@ export function generateIndexHtml(
 
   const jsonLdSchemas = generateJsonLdSchemas(pageData);
   const noscriptContent = generateCrawlerFallback(pageData);
+
+  // Only warm the TicketTailor CDN when this page actually embeds the widget —
+  // otherwise every page paid for an unused connection + a "preloaded but not
+  // used" console warning. We keep preconnect/dns-prefetch (cheap TLS/DNS warm-up
+  // that speeds the eventual fetch) but NOT rel=preload: the widget script is now
+  // lazy-loaded on scroll (TicketTailorSection + use-in-view), so preloading it
+  // high-priority would defeat the deferral and contend with LCP resources.
+  const ttSections = (pageData.sections ?? []) as Array<Record<string, unknown>>;
+  const hasTicketTailor = ttSections.some(
+    (s) => s.type === "ticket_tailor" && s.show !== false,
+  );
+  const ticketTailorHead = hasTicketTailor
+    ? `
+    <!-- TicketTailor CDN connection warm-up (the widget script is lazy-loaded on scroll) -->
+    <link rel="preconnect" href="https://cdn.tickettailor.com" crossorigin />
+    <link rel="dns-prefetch" href="https://cdn.tickettailor.com" />`
+    : "";
   const canonicalBase = normalizeSiteBaseUrl(
     siteConfig.canonicalUrl ?? toStr(pageData.canonical_url),
   ).replace(/'/g, "\\'");
@@ -1226,12 +1243,7 @@ export function generateIndexHtml(
     <link rel="icon" type="${escapeHtml(faviconType)}" href="${escapeHtml(favicon)}" />
     <meta name="theme-color" content="${escapeHtml(cssBg)}" />
     <style>html,body{background-color:${escapeHtml(cssBg)};}</style>
-
-    <!-- TicketTailor CDN preconnect -->
-    <link rel="preconnect" href="https://cdn.tickettailor.com" crossorigin />
-    <link rel="dns-prefetch" href="https://cdn.tickettailor.com" />
-    <link rel="preload" href="https://cdn.tickettailor.com/js/widgets/min/widget.js" as="script" crossorigin />
-
+${ticketTailorHead}
     <!-- Google Fonts preconnect: custom fonts are injected client-side after hydration
          (use-document-head.ts); warming these origins in the shell avoids a late
          connection + font swap/reflow. Harmless when the page uses only default fonts. -->

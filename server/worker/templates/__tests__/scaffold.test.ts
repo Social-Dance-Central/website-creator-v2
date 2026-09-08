@@ -652,6 +652,39 @@ describe("generateIndexHtml", () => {
     expect(html).toContain("The Studio");
   });
 
+  describe("TicketTailor CDN head hints", () => {
+    it("omits the TicketTailor preconnect on pages with no ticket_tailor section", () => {
+      const html = generateIndexHtml({ title: "T" });
+      expect(html).not.toContain("cdn.tickettailor.com");
+    });
+
+    it("emits preconnect + dns-prefetch when a ticket_tailor section is present", () => {
+      const html = generateIndexHtml({
+        title: "T",
+        sections: [{ type: "ticket_tailor", show: true, content: {} }],
+      });
+      expect(html).toContain('rel="preconnect" href="https://cdn.tickettailor.com"');
+      expect(html).toContain('rel="dns-prefetch" href="https://cdn.tickettailor.com"');
+    });
+
+    it("never emits a rel=preload for widget.js (it is lazy-loaded on scroll)", () => {
+      const html = generateIndexHtml({
+        title: "T",
+        sections: [{ type: "ticket_tailor", show: true, content: {} }],
+      });
+      expect(html).not.toContain('rel="preload"');
+      expect(html).not.toContain("widget.js");
+    });
+
+    it("omits the hint when the only ticket_tailor section is hidden (show:false)", () => {
+      const html = generateIndexHtml({
+        title: "T",
+        sections: [{ type: "ticket_tailor", show: false, content: {} }],
+      });
+      expect(html).not.toContain("cdn.tickettailor.com");
+    });
+  });
+
   it("includes navigation links in the noscript fallback", () => {
     const pageData = {
       title: "Home",

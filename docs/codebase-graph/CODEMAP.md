@@ -68,6 +68,7 @@
 - `src/hooks/public/use-document-head.ts` — useDocumentHead
 - `src/hooks/public/use-effective-colors.ts` — useEffectiveColors
 - `src/hooks/public/use-hash-scroll.ts` — useHashScroll
+- `src/hooks/public/use-in-view.ts` — useInView
 - `src/hooks/public/use-progressive-list.ts` — useProgressiveList
 - `src/hooks/public/use-public-language.ts` — usePublicLanguage
 - `src/hooks/public/use-public-styles.ts` — getGradientCss, usePublicStyles
@@ -253,12 +254,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/templates/
 
-- scaffold.ts — 1797 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, canonicalHostFromUrl, generateServerJs, +14 more
+- scaffold.ts — 1809 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, canonicalHostFromUrl, generateServerJs, +14 more
 
 ### server/worker/templates/__tests__/
 
 - export-route-parity.test.ts 🧪 — 74 LOC — (no exports)
-- scaffold.test.ts 🧪 — 1105 LOC — (no exports)
+- scaffold.test.ts 🧪 — 1138 LOC — (no exports)
 
 ### src/
 
@@ -436,10 +437,11 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - EditorLanguageChip.tsx — 124 LOC — EditorLanguageChip
 - FieldRow.tsx — 113 LOC — FieldRowProps, FieldRow
 - IconPicker.tsx — 49 LOC — IconPickerProps, IconPicker
-- ImageUpload.tsx — 169 LOC — ImageUpload
+- ImageUpload.tsx — 20 LOC — ImageUploadProps, ImageUpload
 - InlineTitleInput.tsx — 21 LOC — InlineTitleInput
 - KineticDecor.tsx — 88 LOC — KineticDecorBackground, KineticDecorRow
 - LinkTargetField.tsx — 164 LOC — LinkTargetOption, LinkTargetField
+- MediaUpload.tsx — 223 LOC — MediaKind, MediaUploadProps, MediaUpload
 - NavigationModeSelector.tsx — 312 LOC — NavigationModeSelectorProps, NavigationModeSelector
 - ObjectRow.tsx — 265 LOC — ObjectRowRelationship, ObjectRowProps, ObjectRow, ObjectRowMenuItem
 - panel-list-context.ts — 16 LOC — PanelGroupContextValue, PanelGroupContext
@@ -450,7 +452,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - RoleBadge.tsx — 98 LOC — Role, RoleBadgeProps, RoleBadge
 - SectionBackgroundEditor.tsx — 245 LOC — SectionBackgroundEditor
 - ToggleChip.tsx — 38 LOC — ToggleChipProps, ToggleChip
-- VideoUpload.tsx — 163 LOC — VideoUpload
+- VideoUpload.tsx — 20 LOC — VideoUploadProps, VideoUpload
 
 ### src/components/editor/shared/__tests__/
 
@@ -605,7 +607,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - SectionRenderer.tsx — 411 LOC — SectionRenderer
 - ShortcodeSection.tsx — 83 LOC — ShortcodeSection
 - TestimonialsSection.tsx — 168 LOC — TestimonialsSection
-- TicketTailorSection.tsx — 183 LOC — TicketTailorSection
+- TicketTailorSection.tsx — 189 LOC — TicketTailorSection
 - VideoSection.tsx — 78 LOC — VideoSection
 
 ### src/components/public/sections/__tests__/
@@ -734,6 +736,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - use-document-head.ts — 238 LOC — useDocumentHead
 - use-effective-colors.ts — 38 LOC — useEffectiveColors
 - use-hash-scroll.ts — 80 LOC — useHashScroll
+- use-in-view.ts — 75 LOC — useInView
 - use-progressive-list.ts — 76 LOC — useProgressiveList
 - use-public-language.ts — 254 LOC — usePublicLanguage
 - use-public-styles.ts — 226 LOC — getGradientCss, usePublicStyles
@@ -748,6 +751,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - use-document-head.test.ts 🧪 — 235 LOC — (no exports)
 - use-effective-colors.test.ts 🧪 — 118 LOC — (no exports)
 - use-hash-scroll.test.ts 🧪 — 110 LOC — (no exports)
+- use-in-view.test.tsx 🧪 — 99 LOC — (no exports)
 - use-progressive-list.test.tsx 🧪 — 108 LOC — (no exports)
 - use-public-language.test.ts 🧪 — 381 LOC — (no exports)
 - use-public-styles.test.ts 🧪 — 334 LOC — (no exports)
@@ -893,7 +897,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - AuthCallback.tsx — 41 LOC — AuthCallback
 - Blog.tsx — 152 LOC — Blog
 - BlogPost.tsx — 253 LOC — BlogPost
-- DevEditorPreview.tsx — 195 LOC — DevEditorPreview
+- DevEditorPreview.tsx — 222 LOC — DevEditorPreview
 - Edit.tsx — 165 LOC — Edit
 - Index.tsx — 144 LOC — Index
 - NotFound.tsx — 46 LOC — NotFound
