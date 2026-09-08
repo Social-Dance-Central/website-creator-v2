@@ -1,4 +1,5 @@
 import { Music, Users, Disc, Shirt, Info } from "lucide-react";
+import { toStringArray } from "@/lib/public/coerce";
 
 interface DetailItem {
   title?: string;
@@ -13,10 +14,6 @@ interface DetailsSectionProps {
   djs?: unknown[];
   dressCode?: string;
   customDetails?: unknown[];
-}
-
-function toStringArray(arr: unknown[]): string[] {
-  return arr.filter((x): x is string => typeof x === "string");
 }
 
 function toDetailItems(arr: unknown[]): DetailItem[] {

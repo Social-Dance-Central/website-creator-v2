@@ -194,12 +194,17 @@ Ranked by lines saved / files touched:
 
 Replaces `Accordion` / `Collapsible+Card` / the duplicated local `AccordionCard` / `PanelDivisionHeading` with one `PanelGroup` used at both the tab and object-detail level. Chrome-token-only. See the handoff brief. Token layer + lint already shipped (#298–#307); the ~20-file site-token→chrome migration + lint `warn`→`error` flip is tracked separately and intentionally out of this scope.
 
-- [x] **EP1:** `PanelGroup` + `PanelList` + `ObjectRow` + `panel-summaries.ts` shared primitives, with unit tests; 4 additive chrome tokens (`success-bg`, `warning-bg`, `line-soft`, `radius-xl`). *(nothing consumes them yet)*
-- [ ] **EP2:** Pages — reference implementation (swap local `AccordionCard` for `PanelGroup`, extract `ObjectRow`).
-- [ ] **EP3:** Sections — `ObjectRow` list + 5-group detail; drop nested `bg-muted/30`/`<h4>`; Title-style popover.
-- [ ] **EP4:** Remaining tabs — Personalise, Branding, Analytics, Settings, Advanced, Blog.
-- [ ] **EP5:** Cleanup (`CollapsibleDivision`/`panelHeadingClass`) + dark-mode + a11y pass.
-- [ ] **EP6:** (deferred) site-token→chrome migration of ~20 editor files + flip editor lint `warn`→`error`.
+- [x] **EP1:** `PanelGroup` + `PanelList` + `ObjectRow` + `panel-summaries.ts` shared primitives, with unit tests; 4 additive chrome tokens (`success-bg`, `warning-bg`, `line-soft`, `radius-xl`). *(#339)*
+- [x] **EP2:** Pages — reference implementation (swap local `AccordionCard` for `PanelGroup`, extract `ObjectRow`). *(#339)*
+- [x] **EP3:** Sections — `ObjectRow` list + 5-group detail; drop nested `bg-muted/30`/`<h4>`; Title-style popover. *(#339)*
+- [x] **EP4:** Remaining tabs — Personalise, Branding, Analytics, Settings, Advanced, Blog. *(#339 — mostly; residual section-editor internals tracked as C-D2 in §9)*
+- [x] **EP5:** Cleanup (`CollapsibleDivision`/`panelHeadingClass`) + dark-mode + a11y pass. *(#339 — `PanelSection` reduced to `EmptyState`; admin-gated dark mode shipped)*
+- [ ] **EP6:** (deferred) site-token→chrome migration of remaining editor files + flip editor lint `warn`→`error`.
+
+> **2026-09-08:** a fresh standardization/dedup audit re-verified this whole section against post-#339
+> `main` (much of §4/§6 above is stale — several items shipped in #339). The current, verified backlog
+> lives in **§9** below; the design spec #339 implemented is now committed at
+> `docs/editor-chrome-{design-system,panel-system,control-set}.md`.
 
 ---
 
@@ -241,3 +246,78 @@ Replaces `Accordion` / `Collapsible+Card` / the duplicated local `AccordionCard`
 - **Refactors:** `npm run typecheck && npm run lint && npm run test:coverage` (coverage floor enforced at 79).
 - **Bundle work:** `npm run build && npm run size` (750KB gzip JS / 50KB CSS limits in package.json).
 - **End-to-end:** load a published page + the editor after Waves 3–5 to confirm rendering parity.
+
+---
+
+## 9. Editor-chrome standardization follow-up (2026-09-08 audit)
+
+> Verified against post-#339 `main` by a 15-agent audit. IDs are stable. Tiered by the constraint
+> "no visual/functional change": **Part A/B** are presentation-preserving (ship normally); **Part C**
+> changes pixels/behavior (each its own PR + before/after visual review). Full rationale + file:line
+> evidence archived with the audit; design spec at `docs/editor-chrome-{design-system,panel-system,control-set}.md`.
+
+### Part A — presentation-preserving dedup (safe)
+
+| ID | Consolidate | Into | Backlog |
+|---|---|---|---|
+| A·U1 | `getAlignmentClasses` ×4 (`PublicLanding`, `SectionPage`, `SectionPagePreview`, `CardGridRow`) | new `src/lib/public/alignment-classes.ts` | D3 |
+| A·U2 | type coercers `str/num/bool/arr` (SectionRenderer, HeroBlockSection, DetailsSection, PricingSection, route-head, button schema, v1-import) | new `src/lib/public/coerce.ts` (export-safe) | D2 |
+| A·U3 | `normalizeGalleryImages` — public copies only (Gallery/EnhancedGallery sections) | new `src/lib/public/gallery.ts` | D4 (narrowed) |
+| A·U4 | icon registry `AVAILABLE_ICONS` + dup `getIconComponent` | fold into `lib/public/icon-utils.ts` + ordered `ICON_PICKER` (preserve current subset/order) | D5 |
+| A·U5 | 19-swatch hex palette (ColorPickerPopover + RichTextEditor) | export from `lib/editor/color-presets.ts` | — |
+| A·U6 | editor gradient default hexes (Card/Section BackgroundEditor) | `EDITOR_GRADIENT_DEFAULTS` in `lib/editor/color-presets.ts` | — |
+| A·U7 | `pluralize()` inlined ×12 | new `src/lib/editor/format.ts` (+`zeroLabel`) | — |
+| A·C1 | inline editable-title `<Input>` class cluster ×5 | new `editor/shared/InlineTitleInput` | R-series |
+| A·C2 | icon-grid Popover ×3 (Attributes×2, Highlights) | new `editor/shared/IconPicker` (inner grid; cols/size props) | — |
+| A·C3 | multi-file upload tile+loop (two gallery editors) | new shared multi-file drop-tile (galleries only) | R3 |
+| A·P1 | `renderSectionContent` helper (PublicLanding+SectionPagePreview) | new `public/section-render-content.ts` | R5 (part) |
+| A·P2 | `renderWrappedSection` (identical pair) | new `public/SectionBlock.tsx` | D1 (part) |
+
+### Part B — discoverability & enforcement (zero runtime risk)
+
+| ID | Item | Status |
+|---|---|---|
+| B1 | Component catalog + naming/import conventions in `editor-chrome-design-system.md` + CLAUDE.md pointer | **done 2026-09-08** |
+| B2 | Commit the governing spec (`editor-chrome-panel-system.md` §9/§10, `editor-chrome-control-set.md` §3) | **done 2026-09-08** |
+| B3 | Add "reuse the kit" pointers to panel/section-editor `.prompt.md` SEMANTIC spans | in progress |
+| B4 | Document `FieldRow` vs `PanelFieldLabel` + `Chrome*` naming | **done 2026-09-08** (in design-system doc) |
+| B5 | Lint: ban `ui/accordion`/`collapsible` in `editor/**` (`warn`); raw `<input type=date/range/color>` deferred to C-D4 | partial (import ban done at `warn`) |
+| B6 | Barrel decision: **no runtime barrel** (catalog doc instead) | decided |
+| B7 | Refresh this backlog | **done 2026-09-08** |
+| X1 | Delete dead `src/components/ui/collapsible.tsx` | **done 2026-09-08** |
+| X2 | Delete dead `LanguageSelectorInline.tsx` + test | **done 2026-09-08** |
+
+### Part C — visible standardization (one PR each, before/after screenshots)
+
+| ID | Change | Spec |
+|---|---|---|
+| C-D1 | Public renderer unification: `PageChrome` shell + `buildSectionBlocks`; adopt `useCTAHandlers` in PublicLanding (extend hook first) | D1 |
+| C-D2 | Disclosure: Hero/EnhancedGallery editors off `ui/accordion`; SectionsPanel group-collapse → new division-heading primitive | EPS §2/§9.1 |
+| C-D3 | Repeatable lists → `ChromeItemList` (Testimonials, gallery images, Form fields) — note keyboard-only reorder | Control Set §3.5 |
+| C-D4 | Field controls: Countdown date → `DateBox`; EnhancedGallery "Image fit" → `ChromeSegmented`; Countdown radios. Then add the raw-`<input>` lint at `error` | EPS §9.3 |
+| C-D5 | `ImageUpload`+`VideoUpload` → one `MediaUpload` (13 call sites; preserve Remove + inline error) | — |
+
+**Latent bug found:** `SectionPagePreview.tsx` renders `<CookieConsent>` but omits `<CookieBanner>`
+(present in PublicLanding + SectionPage) — preview/published drift. **Being resolved separately,
+outside this standardization effort — do not fix here.**
+
+**Refuted / skip:** `GRID_PRESETS` (breakpoint ladders genuinely differ), `StarRating` (single
+consumer), routing empty-states through `EmptyState` (adds an icon/padding).
+
+### Landed so far (branch `rodriwp/standardize-ui-components`, 2026-09-08)
+
+| Wave | Commit | Items |
+|---|---|---|
+| 1 | `f214fb0` | Part B: B1 catalog, B2 spec docs, B3 (bounded), B4, B5 (accordion import-ban at `warn`), B6, B7, X1, X2 |
+| 2a | `808c993` | U1, U5, U6 |
+| 2b | `dc1e5c8` | U2, U3, U4 (Part-A slice) |
+| 2c | `9319fa9` | C1, P1 |
+| 2d | `11df084` `ed67cdf` `7b1342a` | U7 pluralize, C2 IconPicker, C3 GalleryUploadTile |
+| 3 | `7a6e8a4` | P2 SectionBlock |
+
+**Part A is COMPLETE** (all 12 items U1–U7, C1–C3, P1–P2 landed). Final verification: tsc clean,
+eslint 0 errors, vitest 3718 passed, `npm run build` + `npm run size` green (JS 569/750 kB, CSS
+25/50 kB gzip), export-import-resolution guard green, graph stamped. Nothing pushed; no PRs opened.
+
+**Remaining:** Part C (visible-change items, one PR each with before/after screenshots) — C-D1…C-D5
+above. (The `SectionPagePreview` CookieBanner drift is being handled separately, outside this effort.)

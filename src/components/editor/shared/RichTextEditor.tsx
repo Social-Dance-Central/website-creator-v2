@@ -24,6 +24,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
 import { ColorPickerPopover } from "@/components/editor/shared/ColorPickerPopover";
+import { SWATCH_PRESET_COLORS } from "@/lib/editor/color-presets";
 
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
@@ -166,14 +167,6 @@ const FONT_SIZES = [
   { label: "Normal", value: "1rem" },
   { label: "Large", value: "1.25rem" },
   { label: "Extra Large", value: "1.5rem" },
-];
-
-const PRESET_COLORS = [
-  "#000000", "#374151", "#6B7280", "#9CA3AF",
-  "#EF4444", "#F97316", "#F59E0B", "#EAB308",
-  "#22C55E", "#10B981", "#14B8A6", "#06B6D4",
-  "#3B82F6", "#6366F1", "#8B5CF6", "#A855F7",
-  "#EC4899", "#F43F5E", "#FFFFFF",
 ];
 
 const IMAGE_SIZES: { value: string; label: string }[] = [
@@ -528,7 +521,7 @@ export function RichTextEditor({ content, onChange, minHeight = "200px", pageId,
               editor.chain().focus().unsetColor().run();
             }
           }}
-          presetColors={PRESET_COLORS}
+          presetColors={SWATCH_PRESET_COLORS}
           label="Text color"
           size="md"
         />

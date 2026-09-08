@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { GalleryUploadTile } from "./GalleryUploadTile";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -11,11 +12,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Progress } from "@/components/ui/progress";
-import { Plus, Trash2, ChevronUp, ChevronDown, Upload, Loader2 } from "lucide-react";
-import { uploadImage, enqueueImageVariants, uploadErrorMessage } from "@/lib/media-upload";
-import { logger } from "@/lib/logger";
-import { toast } from "sonner";
+import { Plus, Trash2, ChevronUp, ChevronDown } from "lucide-react";
 
 interface GalleryImage {
   url: string;
@@ -41,8 +38,6 @@ const normalizeImages = (raw: unknown): GalleryImage[] => {
 
 export default function EnhancedGalleryEditor({ content, onContentChange, pageId }: EnhancedGalleryEditorProps) {
   const [urlInput, setUrlInput] = useState("");
-  const [upload, setUpload] = useState<{ done: number; total: number } | null>(null);
-  const isUploading = upload !== null;
 
   const images = normalizeImages(content.enhancedGalleryImages);
   const layout = typeof content.enhancedGalleryLayout === "string" ? content.enhancedGalleryLayout : "strip";
@@ -67,50 +62,6 @@ export default function EnhancedGalleryEditor({ content, onContentChange, pageId
     setUrlInput("");
   };
 
-  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = event.target.files;
-    if (!files || files.length === 0) return;
-    const arr = Array.from(files);
-    setUpload({ done: 0, total: arr.length });
-    const path = pageId ? `pages/${pageId}` : "uploads";
-    const newImages: GalleryImage[] = [];
-    let failure: string | null = null;
-    try {
-      for (let i = 0; i < arr.length; i++) {
-        const file = arr[i];
-        if (!file) continue;
-        try {
-          const result = await uploadImage(file, path);
-          newImages.push({ url: result.url, altText: "", caption: "" });
-          setUpload({ done: i + 1, total: arr.length });
-        } catch (error) {
-          failure = uploadErrorMessage(error);
-          logger.error("Enhanced gallery image upload failed", { error });
-          break;
-        }
-      }
-    } finally {
-      // Keep any images that did upload, even if a later one failed (e.g. a
-      // rate limit partway through a large batch).
-      if (newImages.length > 0) {
-        onContentChange({ enhancedGalleryImages: [...images, ...newImages] });
-        // Fire-and-forget: precompute resized variants for the new uploads.
-        // Does not block or alter the upload progress bar.
-        void enqueueImageVariants(newImages.map((img) => img.url));
-      }
-      if (failure) {
-        toast.error(failure);
-      } else if (newImages.length > 0) {
-        toast.success(`Uploaded ${String(newImages.length)} image${newImages.length !== 1 ? "s" : ""}`);
-      }
-      setUpload(null);
-      event.target.value = "";
-    }
-  };
-
-  const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    void handleFileUpload(e);
-  };
 
   const handleRemove = (index: number) => {
     onContentChange({ enhancedGalleryImages: images.filter((_, i) => i !== index) });
@@ -302,32 +253,13 @@ export default function EnhancedGalleryEditor({ content, onContentChange, pageId
           </Button>
         </div>
 
-        <label className="cursor-pointer">
-          <div className="flex items-center gap-2 px-3 py-2 border border-chrome-line rounded-md text-sm hover:bg-chrome-surface-3 transition-colors">
-            {upload ? (
-              <div className="flex-1 space-y-1.5">
-                <div className="flex items-center gap-2">
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Uploading {String(Math.min(upload.done + 1, upload.total))} of {String(upload.total)}…</span>
-                </div>
-                <Progress value={(upload.done / upload.total) * 100} />
-              </div>
-            ) : (
-              <>
-                <Upload className="h-4 w-4" />
-                <span>Upload images</span>
-              </>
-            )}
-          </div>
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/gif,image/webp,image/svg+xml"
-            multiple
-            onChange={onFileChange}
-            disabled={isUploading}
-            className="sr-only"
-          />
-        </label>
+        <GalleryUploadTile
+          pageId={pageId}
+          existing={images}
+          apply={(next) => { onContentChange({ enhancedGalleryImages: next }); }}
+          logLabel="Enhanced gallery image upload failed"
+          idleLabel="Upload images"
+        />
         </AccordionContent>
       </AccordionItem>
     </Accordion>

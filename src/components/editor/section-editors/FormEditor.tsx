@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { InlineTitleInput } from "@/components/editor/shared/InlineTitleInput";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Trash2, CircleDot, GripVertical } from "lucide-react";
@@ -129,13 +130,12 @@ function SortableField({ field, index, onUpdate, onRemove, onAddOption, onUpdate
               label: option || `Option ${String(oi + 1)}`,
               onDelete: () => { onRemoveOption(index, oi); },
               name: (
-                <Input
+                <InlineTitleInput
                   value={option}
                   onChange={(e) => { onUpdateOption(index, oi, e.target.value); }}
                   onPaste={(e) => { onOptionPaste(index, oi, e); }}
                   placeholder={`Option ${String(oi + 1)}`}
                   aria-label={`Option ${String(oi + 1)}`}
-                  className="h-[26px] border-0 bg-transparent px-0 text-[13px] font-semibold text-chrome-ink shadow-none focus-visible:ring-2 focus-visible:ring-chrome-ring"
                   onKeyDown={(e) => {
                     e.stopPropagation();
                     if (e.key === "Enter") {

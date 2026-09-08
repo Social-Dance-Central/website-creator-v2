@@ -6,7 +6,7 @@
   "path": "src/pages/SectionPage.tsx",
   "purpose": "Render a sub-page rooted at a single section (by page_slug), composing child sections, nav, CTAs, footer, and i18n.",
   "confidence": "verified",
-  "reviewed_hash": "207f29d93181",
+  "reviewed_hash": "e47961a990d0",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "title alignment helper",
@@ -29,7 +29,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/SectionPage.tsx" language="tsx" loc="575" blast_radius="medium" current_hash="207f29d93181" review_status="verified">
+<file_context path="src/pages/SectionPage.tsx" language="tsx" loc="568" blast_radius="medium" current_hash="e47961a990d0" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -44,8 +44,7 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getAlignmentClasses (line 39) — title alignment helper [verified]
-- [fn] SectionPage (line 57) — default export section sub-page renderer [verified]
+- [fn] SectionPage (line 50) — default export section sub-page renderer [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -75,6 +74,7 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 - -> src/hooks/public/use-schema-org.ts::useSchemaOrg (calls, medium)
 - -> src/hooks/public/use-style-settings.ts::useStyleSettings (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
+- -> src/lib/public/alignment-classes.ts::getAlignmentClasses (calls, medium)
 - -> src/lib/public/cta-link.ts::resolveInheritedCta (calls, medium)
 - -> src/lib/public/rich-text.ts::richTextHtml (calls, medium)
 - -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
@@ -90,8 +90,7 @@ Render a sub-page rooted at a single section (by page_slug), composing child sec
 - -> src/components/public/BottomCTA.tsx (imports, medium)
 - -> src/components/public/CardGridRow.tsx (imports, medium)
 - -> src/components/public/CookieBanner.tsx (imports, medium)
-- -> src/components/public/CookieConsent.tsx (imports, medium)
-- …and 31 more — query the graph parts for the full list
+- …and 33 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

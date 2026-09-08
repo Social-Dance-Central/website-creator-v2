@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/GalleryEditor.tsx",
   "purpose": "Render the editor panel for basic gallery sections, managing an ordered image list with alt text and captions via file upload or URL.",
   "confidence": "verified",
-  "reviewed_hash": "1f30acd12bc5",
+  "reviewed_hash": "75a67841d1d6",
   "symbols": {
     "GalleryEditor": {
       "purpose": "Default-exported editor component for the gallery section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/GalleryEditor.tsx" language="tsx" loc="255" blast_radius="medium" current_hash="1f30acd12bc5" review_status="verified">
+<file_context path="src/components/editor/section-editors/GalleryEditor.tsx" language="tsx" loc="187" blast_radius="medium" current_hash="75a67841d1d6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,31 +35,25 @@ Render the editor panel for basic gallery sections, managing an ordered image li
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] normalizeImages (line 26) — Coerces legacy string-URL array items into GalleryImage objects. [verified]
-- [fn] GalleryEditor (line 34, exported) — Default-exported editor component for the gallery section type. [verified]
+- [fn] normalizeImages (line 23) — Coerces legacy string-URL array items into GalleryImage objects. [verified]
+- [fn] GalleryEditor (line 31, exported) — Default-exported editor component for the gallery section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/section-editors/GalleryUploadTile.tsx::GalleryUploadTile (calls, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/components/ui/progress.tsx::Progress (calls, medium)
-- -> src/lib/logger.ts (calls, medium)
-- -> src/lib/media-upload.ts::enqueueImageVariants (calls, medium)
-- -> src/lib/media-upload.ts::uploadErrorMessage (calls, medium)
-- -> src/lib/media-upload.ts::uploadImage (calls, medium)
+- -> src/components/editor/section-editors/GalleryUploadTile.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
-- -> src/components/ui/progress.tsx (imports, medium)
-- -> src/lib/logger.ts (imports, medium)
-- -> src/lib/media-upload.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/GallerySection.tsx",
   "purpose": "Render a basic responsive image grid with keyboard-navigable lightbox portaled into the preview iframe document.",
   "confidence": "verified",
-  "reviewed_hash": "3c5db9cb8621",
+  "reviewed_hash": "5e01852fb240",
   "symbols": {
     "GallerySection": {
       "purpose": "Public section renderer; consumes content.images and cardColumns; adapts column count when inside a card-grid.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/GallerySection.tsx" language="tsx" loc="222" blast_radius="medium" current_hash="3c5db9cb8621" review_status="verified">
+<file_context path="src/components/public/sections/GallerySection.tsx" language="tsx" loc="203" blast_radius="medium" current_hash="5e01852fb240" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,7 @@ Render a basic responsive image grid with keyboard-navigable lightbox portaled i
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] normalizeImages (line 17) — Coerces unknown[] to GalleryImage[], accepting string URLs or objects with url/altText/caption/width/height. [verified]
-- [fn] GallerySection (line 36, exported) — Public section renderer; consumes content.images and cardColumns; adapts column count when inside a card-grid. [verified]
+- [fn] GallerySection (line 17, exported) — Public section renderer; consumes content.images and cardColumns; adapts column count when inside a card-grid. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -47,12 +46,13 @@ Render a basic responsive image grid with keyboard-navigable lightbox portaled i
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/hooks/public/use-progressive-list.ts::useProgressiveList (calls, medium)
 - -> src/lib/public/decode-entities.ts::decodeEntities (calls, medium)
+- -> src/lib/public/gallery.ts::normalizeGalleryImages (calls, medium)
 - -> src/components/public/CdnPicture.tsx (imports, medium)
 - -> src/components/public/PreviewDocumentContext.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/hooks/public/use-progressive-list.ts (imports, medium)
 - -> src/lib/public/decode-entities.ts (imports, medium)
-- -> src/types/index.ts (imports, medium)
+- -> src/lib/public/gallery.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

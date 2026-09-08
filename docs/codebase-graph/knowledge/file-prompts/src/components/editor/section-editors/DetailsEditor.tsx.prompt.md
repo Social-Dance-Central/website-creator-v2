@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/DetailsEditor.tsx",
   "purpose": "Render the editor panel for event-details sections, writing dance styles, instructors, DJs, dress code, and custom detail pairs into section content.",
   "confidence": "verified",
-  "reviewed_hash": "60a7e9f381d4",
+  "reviewed_hash": "7d8675293905",
   "symbols": {
     "DetailsEditor": {
       "purpose": "Default-exported editor component for the details section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/DetailsEditor.tsx" language="tsx" loc="167" blast_radius="medium" current_hash="60a7e9f381d4" review_status="verified">
+<file_context path="src/components/editor/section-editors/DetailsEditor.tsx" language="tsx" loc="166" blast_radius="medium" current_hash="7d8675293905" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,7 +35,7 @@ Render the editor panel for event-details sections, writing dance styles, instru
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] StringList (line 19) — Internal reusable controlled list widget for adding/removing string items. [verified]
+- [fn] StringList (line 20) — Internal reusable controlled list widget for adding/removing string items. [verified]
 - [fn] DetailsEditor (line 72, exported) — Default-exported editor component for the details section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -44,11 +44,13 @@ Render the editor panel for event-details sections, writing dance styles, instru
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/shared/ChromeItemList.tsx::ChromeItemList (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
+- -> src/components/editor/shared/InlineTitleInput.tsx::InlineTitleInput (calls, medium)
 - -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
 - -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
+- -> src/components/editor/shared/InlineTitleInput.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)

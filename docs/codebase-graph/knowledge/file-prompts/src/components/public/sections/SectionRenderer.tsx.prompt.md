@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/SectionRenderer.tsx",
   "purpose": "Dispatch every known SECTION_TYPE to its React.lazy-loaded component wrapped in Suspense for code splitting.",
   "confidence": "verified",
-  "reviewed_hash": "032c03365ca6",
+  "reviewed_hash": "a874743cbdfc",
   "symbols": {
     "arr": {
       "purpose": "type-narrowing helper: unknown -> unknown[]|undefined",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" loc="431" blast_radius="medium" current_hash="032c03365ca6" review_status="verified">
+<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" loc="416" blast_radius="medium" current_hash="a874743cbdfc" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -63,20 +63,20 @@ Dispatch every known SECTION_TYPE to its React.lazy-loaded component wrapped in 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] warmSectionChunks (line 66) — Prefetch every lazy section chunk once at idle (published only) so a later SPA navigation avoids the Suspense-skeleton height jump. [verified]
-- [fn] UnknownSectionFallback (line 97) — renders italic error text for unrecognized section types [verified]
-- [fn] SectionFallback (line 105) — Suspense skeleton (animate-pulse) shown while lazy chunk loads [verified]
-- [fn] getContent (line 111) — safely extracts section.content as Record<string,unknown> [verified]
-- [fn] str (line 115) — type-narrowing helper: unknown -> string|undefined [verified]
-- [fn] num (line 119) — type-narrowing helper: unknown -> number|undefined [verified]
-- [fn] bool (line 123) — type-narrowing helper: unknown -> boolean|undefined [verified]
-- [fn] arr (line 127) — type-narrowing helper: unknown -> unknown[]|undefined [verified]
-- [fn] SectionRenderer (line 135, exported) — exported named component; the sole section dispatch hub — all SECTION_TYPE cases must have a case here [verified]
+- [fn] warmSectionChunks (line 67) — Prefetch every lazy section chunk once at idle (published only) so a later SPA navigation avoids the Suspense-skeleton height jump. [verified]
+- [fn] UnknownSectionFallback (line 98) — renders italic error text for unrecognized section types [verified]
+- [fn] SectionFallback (line 106) — Suspense skeleton (animate-pulse) shown while lazy chunk loads [verified]
+- [fn] getContent (line 112) — safely extracts section.content as Record<string,unknown> [verified]
+- [fn] SectionRenderer (line 120, exported) — exported named component; the sole section dispatch hub — all SECTION_TYPE cases must have a case here [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/lib/public/coerce.ts::arr (calls, medium)
+- -> src/lib/public/coerce.ts::bool (calls, medium)
+- -> src/lib/public/coerce.ts::num (calls, medium)
+- -> src/lib/public/coerce.ts::str (calls, medium)
 - -> src/components/public/sections/AboutSection.tsx (imports, medium)
 - -> src/components/public/sections/AttributesSection.tsx (imports, medium)
 - -> src/components/public/sections/BlogSection.tsx (imports, medium)
@@ -101,6 +101,7 @@ Dispatch every known SECTION_TYPE to its React.lazy-loaded component wrapped in 
 - -> src/components/public/sections/TicketTailorSection.tsx (imports, medium)
 - -> src/components/public/sections/VideoSection.tsx (imports, medium)
 - -> src/constants/section-types.ts (imports, medium)
+- -> src/lib/public/coerce.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -108,11 +109,9 @@ Dispatch every known SECTION_TYPE to its React.lazy-loaded component wrapped in 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/PublicLanding.tsx::renderContent (calls, medium)
-- <- src/components/public/SectionPagePreview.tsx::renderSectionContent (calls, medium)
+- <- src/components/public/section-render-content.tsx::renderSectionContent (calls, medium)
 - <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
-- <- src/components/public/PublicLanding.tsx (imports, medium)
-- <- src/components/public/SectionPagePreview.tsx (imports, medium)
+- <- src/components/public/section-render-content.tsx (imports, medium)
 - <- src/pages/SectionPage.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

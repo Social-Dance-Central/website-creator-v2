@@ -8,6 +8,7 @@
  */
 
 import { useState, useEffect, useCallback, useMemo, useRef, type CSSProperties } from "react";
+import { pluralize } from "@/lib/editor/format";
 import { toast } from "sonner";
 import { exportSectionsToJson, parseSectionsFromJson } from "@/lib/section-transfer";
 import {
@@ -1141,7 +1142,7 @@ export function SectionsPanel({ storeApi, pageId }: SectionsPanelProps) {
         storeApi.getState().updatePage({
           sections: [...existing, ...imported.map((s, i) => ({ ...s, sort_order: existing.length + i }))],
         });
-        toast.success(`Imported ${imported.length.toString()} section${imported.length !== 1 ? "s" : ""}`);
+        toast.success(`Imported ${pluralize(imported.length, "section")}`);
       }).catch((err: unknown) => {
         toast.error(`Import failed: ${err instanceof Error ? err.message : "Unknown error"}`);
       });

@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/DetailsSection.tsx",
   "purpose": "Render event detail cards (dance styles, instructors, DJs, dress code, custom details) from section content fields into a responsive two-column grid.",
   "confidence": "verified",
-  "reviewed_hash": "0c0ab005a49c",
+  "reviewed_hash": "19d08336c367",
   "symbols": {
     "DetailsSection": {
       "purpose": "Public section renderer for event details; consumes danceStyles, instructors, djs, dressCode, customDetails content fields.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/DetailsSection.tsx" language="tsx" loc="117" blast_radius="medium" current_hash="0c0ab005a49c" review_status="verified">
+<file_context path="src/components/public/sections/DetailsSection.tsx" language="tsx" loc="114" blast_radius="medium" current_hash="19d08336c367" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,15 +39,15 @@ Render event detail cards (dance styles, instructors, DJs, dress code, custom de
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toStringArray (line 18) — Filters an unknown[] to string[] via type guard. [verified]
-- [fn] toDetailItems (line 22) — Filters an unknown[] to DetailItem[] via object type guard. [verified]
-- [fn] DetailsSection (line 26, exported) — Public section renderer for event details; consumes danceStyles, instructors, djs, dressCode, customDetails content fields. [verified]
+- [fn] toDetailItems (line 19) — Filters an unknown[] to DetailItem[] via object type guard. [verified]
+- [fn] DetailsSection (line 23, exported) — Public section renderer for event details; consumes danceStyles, instructors, djs, dressCode, customDetails content fields. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/lib/public/coerce.ts::toStringArray (calls, medium)
+- -> src/lib/public/coerce.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

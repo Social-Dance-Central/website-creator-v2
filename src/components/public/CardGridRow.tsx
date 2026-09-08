@@ -8,6 +8,7 @@
 import { useState } from "react";
 import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
 import { getTitleSizeClasses } from "@/lib/public/title-heading";
+import { getAlignmentClasses } from "@/lib/public/alignment-classes";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { RichTextContent } from "@/components/shared/RichTextContent";
 import { SectionWrapper, getBackgroundStyle } from "./SectionWrapper";
@@ -27,14 +28,6 @@ const GRID_COLS_CLASS: Record<number, string> = {
   4: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4",
 };
 const COL_SPAN2_CLASS = "sm:col-span-2";
-
-function getAlignmentClasses(alignment?: "left" | "center" | "right"): string {
-  switch (alignment) {
-    case "center": return "text-center";
-    case "right":  return "text-right";
-    default:       return "text-left";
-  }
-}
 
 // Wider containers for 3/4-up rows so cards aren't cramped.
 function getContainerMaxWidth(columns: number): string {

@@ -6,7 +6,7 @@
   "path": "src/components/public/PublicLanding.tsx",
   "purpose": "Orchestrate the full public landing page: hero, sorted section list (with card-grid row packing), bottom/floating CTAs, footer, cookie consent, and language switcher.",
   "confidence": "verified",
-  "reviewed_hash": "fc982ba15ce0",
+  "reviewed_hash": "ece61722e9de",
   "symbols": {
     "getAlignmentClasses": {
       "purpose": "verified",
@@ -33,7 +33,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/PublicLanding.tsx" language="tsx" loc="568" blast_radius="medium" current_hash="fc982ba15ce0" review_status="verified">
+<file_context path="src/components/public/PublicLanding.tsx" language="tsx" loc="468" blast_radius="medium" current_hash="ece61722e9de" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -46,9 +46,7 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getAlignmentClasses (line 45) — verified [verified]
-- [fn] renderContent (line 72) — verified [verified]
-- [fn] PublicLanding (line 96, exported) — verified [verified]
+- [fn] PublicLanding (line 58, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -68,11 +66,9 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 - -> src/components/public/PreviewDocumentContext.tsx::usePreviewDocument (calls, medium)
 - -> src/components/public/PreviewNavContext.tsx (calls, medium)
 - -> src/components/public/PublicLanguageContext.tsx (calls, medium)
-- -> src/components/public/sections/SectionRenderer.tsx::SectionRenderer (calls, medium)
-- -> src/components/public/SectionWrapper.tsx::SectionWrapper (calls, medium)
+- -> src/components/public/section-render-content.tsx::renderSectionContent (calls, medium)
+- -> src/components/public/SectionBlock.tsx::SectionBlock (calls, medium)
 - -> src/components/public/SiteBaseUrlContext.tsx (calls, medium)
-- -> src/components/shared/RichTextContent.tsx::RichTextContent (calls, medium)
-- -> src/components/shared/SafeHtml.tsx::SafeHtml (calls, medium)
 - -> src/hooks/public/use-effective-colors.ts::useEffectiveColors (calls, medium)
 - -> src/hooks/public/use-hash-scroll.ts::useHashScroll (calls, medium)
 - -> src/hooks/public/use-public-language.ts::usePublicLanguage (calls, medium)
@@ -81,20 +77,22 @@ PublicLanding is ONE OF THREE near-triplicated public renderers, together with `
 - -> src/hooks/public/use-style-settings.ts::useStyleSettings (calls, medium)
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/lib/public/cta-link.ts::resolveInheritedCta (calls, medium)
-- -> src/lib/public/pricing-layout.ts::pricingCardMaxWidthClass (calls, medium)
-- -> src/lib/public/rich-text.ts::toPlainText (calls, medium)
 - -> src/lib/public/section-navigation.ts::goToSection (calls, medium)
-- -> src/lib/public/simple-markdown.ts::parseSimpleMarkdown (calls, medium)
-- -> src/lib/public/title-heading.ts::getTitleSizeClasses (calls, medium)
 - -> src/lib/public/url-utils.ts::internalPathSlug (calls, medium)
 - -> src/lib/public/url-utils.ts::normalizeUrl (calls, medium)
 - -> src/lib/section-layout-matrix.ts::getCardGridColumns (calls, medium)
 - -> src/lib/section-layout-matrix.ts::getCardSpan (calls, medium)
-- -> src/lib/section-layout-matrix.ts::isSpacerSection (calls, medium)
 - -> src/schemas/button.ts::normalizeButtonStyle (calls, medium)
 - -> src/components/public/AddSectionGap.tsx (imports, medium)
 - -> src/components/public/BottomCTA.tsx (imports, medium)
-- …and 34 more — query the graph parts for the full list
+- -> src/components/public/CardGridRow.tsx (imports, medium)
+- -> src/components/public/CookieBanner.tsx (imports, medium)
+- -> src/components/public/CookieConsent.tsx (imports, medium)
+- -> src/components/public/FloatingCTA.tsx (imports, medium)
+- -> src/components/public/FooterSection.tsx (imports, medium)
+- -> src/components/public/hero/HeroSection.tsx (imports, medium)
+- -> src/components/public/navigation/language-switcher-slots.tsx (imports, medium)
+- …and 21 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

@@ -266,3 +266,23 @@ export const PRESET_COLOR_KEYS: (keyof PresetColors)[] = [
   "color_heading", "color_card_text", "color_nav", "color_nav_text", "color_gradient_end",
   "color_hero_overlay", "color_button_text", "color_link", "color_glow",
 ];
+
+/**
+ * The 19-swatch flat palette shown in the inline color pickers. Single source for
+ * `ColorPickerPopover`'s default `presetColors` and `RichTextEditor`'s text-colour
+ * grid (both previously held a byte-identical private copy).
+ */
+export const SWATCH_PRESET_COLORS = [
+  "#000000", "#374151", "#6B7280", "#9CA3AF",
+  "#EF4444", "#F97316", "#F59E0B", "#EAB308",
+  "#22C55E", "#10B981", "#14B8A6", "#06B6D4",
+  "#3B82F6", "#6366F1", "#8B5CF6", "#A855F7",
+  "#EC4899", "#F43F5E", "#FFFFFF",
+];
+
+/**
+ * Default gradient endpoints offered when a section/card background is switched to
+ * "gradient" before any colour is chosen. Shared by `SectionBackgroundEditor` and
+ * `CardBackgroundEditor` (kept lowercase to match the original default-prop values).
+ */
+export const EDITOR_GRADIENT_DEFAULTS = { start: "#3b82f6", end: "#ec4899" } as const;

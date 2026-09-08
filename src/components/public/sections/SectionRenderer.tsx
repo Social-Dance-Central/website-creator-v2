@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
 import type { Section, UnknownSection, EffectiveColors, StyleSettings, Page } from "@/types";
+import { str, num, bool, arr } from "@/lib/public/coerce";
 import { SECTION_TYPE } from "@/constants/section-types";
 
 // Single source of truth for the code-split section chunks: used both to build the
@@ -110,22 +111,6 @@ type SectionContent = Record<string, unknown>;
 
 function getContent(section: Section | UnknownSection): SectionContent {
   return (section as { content?: SectionContent }).content ?? {};
-}
-
-function str(v: unknown): string | undefined {
-  return typeof v === "string" ? v : undefined;
-}
-
-function num(v: unknown): number | undefined {
-  return typeof v === "number" ? v : undefined;
-}
-
-function bool(v: unknown): boolean | undefined {
-  return typeof v === "boolean" ? v : undefined;
-}
-
-function arr(v: unknown): unknown[] | undefined {
-  return Array.isArray(v) ? v : undefined;
 }
 
 /**

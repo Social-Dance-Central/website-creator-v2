@@ -6,7 +6,7 @@
   "path": "src/components/editor/BackupRecoveryDialog.tsx",
   "purpose": "Show an AlertDialog when a newer localStorage backup exists, letting the user restore or discard it.",
   "confidence": "verified",
-  "reviewed_hash": "b1b540c70227",
+  "reviewed_hash": "dffd6e19258e",
   "symbols": {
     "BackupRecoveryDialog": {
       "purpose": "AlertDialog component: displays backup age (date-fns formatDistanceToNow) and changed-section count; calls onRestore or onDiscard; focuses container div on open to suppress button focus rings.",
@@ -30,7 +30,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/BackupRecoveryDialog.tsx" language="tsx" loc="122" blast_radius="medium" current_hash="b1b540c70227" review_status="verified">
+<file_context path="src/components/editor/BackupRecoveryDialog.tsx" language="tsx" loc="123" blast_radius="medium" current_hash="dffd6e19258e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -42,8 +42,8 @@ Show an AlertDialog when a newer localStorage backup exists, letting the user re
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] countChangedSections (line 30) — Computes the number of sections that differ between backup and current saved state (added + modified + removed). [verified]
-- [fn] BackupRecoveryDialog (line 52, exported) — AlertDialog component: displays backup age (date-fns formatDistanceToNow) and changed-section count; calls onRestore or onDiscard; focuses container div on open to suppress button focus rings. [verified]
+- [fn] countChangedSections (line 31) — Computes the number of sections that differ between backup and current saved state (added + modified + removed). [verified]
+- [fn] BackupRecoveryDialog (line 53, exported) — AlertDialog component: displays backup age (date-fns formatDistanceToNow) and changed-section count; calls onRestore or onDiscard; focuses container div on open to suppress button focus rings. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -57,8 +57,10 @@ Show an AlertDialog when a newer localStorage backup exists, letting the user re
 - -> src/components/ui/alert-dialog.tsx::AlertDialogFooter (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialogHeader (calls, medium)
 - -> src/components/ui/alert-dialog.tsx::AlertDialogTitle (calls, medium)
+- -> src/lib/editor/format.ts::pluralize (calls, medium)
 - -> src/components/ui/alert-dialog.tsx (imports, medium)
 - -> src/lib/backup.ts (imports, medium)
+- -> src/lib/editor/format.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

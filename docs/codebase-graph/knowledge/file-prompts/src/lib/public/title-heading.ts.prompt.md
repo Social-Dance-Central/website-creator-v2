@@ -50,11 +50,9 @@ Tailwind Preflight resets heading font-size to 1rem, so the semantic tag alone g
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/CardGridRow.tsx::CardGridRow (calls, medium)
-- <- src/components/public/PublicLanding.tsx::PublicLanding (calls, medium)
-- <- src/components/public/SectionPagePreview.tsx::SectionPagePreview (calls, medium)
+- <- src/components/public/SectionBlock.tsx::SectionBlock (calls, medium)
 - <- src/components/public/CardGridRow.tsx (imports, medium)
-- <- src/components/public/PublicLanding.tsx (imports, medium)
-- <- src/components/public/SectionPagePreview.tsx (imports, medium)
+- <- src/components/public/SectionBlock.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

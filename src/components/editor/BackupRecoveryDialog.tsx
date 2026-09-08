@@ -4,6 +4,7 @@
  */
 
 import { useMemo, useRef } from "react";
+import { pluralize } from "@/lib/editor/format";
 import { formatDistanceToNow } from "date-fns";
 import {
   AlertDialog,
@@ -96,7 +97,7 @@ export function BackupRecoveryDialog({
                   <span className="font-medium">{timeAgo}</span>
                 </div>
                 <div className="text-muted-foreground">
-                  {changedCount} section{changedCount !== 1 ? "s" : ""}
+                  {pluralize(changedCount, "section")}
                 </div>
               </div>
               <p className="text-sm">

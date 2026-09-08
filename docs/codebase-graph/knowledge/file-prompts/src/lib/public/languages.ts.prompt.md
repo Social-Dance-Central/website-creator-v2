@@ -54,7 +54,6 @@ Declare the Language interface and SUPPORTED_LANGUAGES registry (ISO 639-1 codes
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/LivePreview.tsx::LivePreview (calls, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx::LanguageEditor (calls, medium)
-- <- src/components/editor/panels/LanguageSelectorInline.tsx::LanguageSelectorInline (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
 - <- src/components/editor/panels/SettingsPanel.tsx::SettingsPanel (calls, medium)
 - <- src/components/editor/shared/EditorLanguageChip.tsx::EditorLanguageChip (calls, medium)
@@ -62,7 +61,6 @@ Declare the Language interface and SUPPORTED_LANGUAGES registry (ISO 639-1 codes
 - <- src/components/public/navigation/LanguageSwitcher.tsx::LanguageSwitcher (calls, medium)
 - <- src/components/editor/LivePreview.tsx (imports, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx (imports, medium)
-- <- src/components/editor/panels/LanguageSelectorInline.tsx (imports, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SettingsPanel.tsx (imports, medium)
 - <- src/components/editor/shared/EditorLanguageChip.tsx (imports, medium)

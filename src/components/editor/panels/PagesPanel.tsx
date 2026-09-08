@@ -10,6 +10,7 @@
  */
 
 import { useState, useEffect, useMemo, useCallback, type CSSProperties } from "react";
+import { pluralize } from "@/lib/editor/format";
 import {
   DndContext,
   closestCenter,
@@ -196,7 +197,7 @@ function SortablePageRow({
   const kind = pageNodeKind(node);
   const { label: kindLabel, icon: KindIcon } = KIND_META[kind];
   const hasUrl = kind === "page" || (kind === "hidden" && node.hidden_location === "page");
-  const meta = `${kindLabel}${hasUrl && node.page_slug ? ` · /${node.page_slug}` : ""} · ${attachedCount.toString()} section${attachedCount !== 1 ? "s" : ""}`;
+  const meta = `${kindLabel}${hasUrl && node.page_slug ? ` · /${node.page_slug}` : ""} · ${pluralize(attachedCount, "section")}`;
 
   return (
     <ObjectRow
@@ -352,7 +353,7 @@ function PageDetail({
                 <AlertDialogTitle>Delete “{node.label}”?</AlertDialogTitle>
                 <AlertDialogDescription>
                   {attachedContent.length > 0
-                    ? `This page has ${attachedContent.length.toString()} assigned section${attachedContent.length !== 1 ? "s" : ""}. Choose what to do with them. You can undo with Ctrl+Z.`
+                    ? `This page has ${pluralize(attachedContent.length, "assigned section")}. Choose what to do with them. You can undo with Ctrl+Z.`
                     : "The page will be removed. You can undo with Ctrl+Z."}
                 </AlertDialogDescription>
               </AlertDialogHeader>
@@ -892,7 +893,7 @@ export function PagesPanel({ storeApi }: PagesPanelProps) {
           <p className="text-[10.5px] text-chrome-ink-3">
             {grouped.main.length === 0
               ? "No sections yet"
-              : `${grouped.main.length.toString()} section${grouped.main.length !== 1 ? "s" : ""}`}
+              : pluralize(grouped.main.length, "section")}
           </p>
         </div>
         <button

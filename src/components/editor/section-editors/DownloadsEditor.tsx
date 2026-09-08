@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import { Input } from "@/components/ui/input";
+import { InlineTitleInput } from "@/components/editor/shared/InlineTitleInput";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -108,12 +109,11 @@ export default function DownloadsEditor({ sectionId, content, onContentChange }:
             label: file.fileName || file.name || `File ${String(index + 1)}`,
             onDelete: () => { removeFile(index); },
             name: (
-              <Input
+              <InlineTitleInput
                 value={file.name}
                 onChange={(e) => { updateFile(index, { name: e.target.value }); }}
                 placeholder="Display name"
                 aria-label={`File ${String(index + 1)} display name`}
-                className="h-[26px] border-0 bg-transparent px-0 text-[13px] font-semibold text-chrome-ink shadow-none focus-visible:ring-2 focus-visible:ring-chrome-ring"
               />
             ),
             control: (

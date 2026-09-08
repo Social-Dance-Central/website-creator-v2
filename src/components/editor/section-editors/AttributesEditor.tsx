@@ -4,10 +4,10 @@ import { Input } from "@/components/ui/input";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { Badge } from "@/components/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
 import { Plus, X, ExternalLink } from "lucide-react";
-import { AVAILABLE_ICONS, getIconComponent } from "./iconUtils";
+import { getIconComponent } from "./iconUtils";
+import { IconPicker } from "@/components/editor/shared/IconPicker";
 
 const ALIGNMENT_OPTIONS: { value: string; label: string }[] = [
   { value: "left", label: "Left" },
@@ -95,22 +95,14 @@ export default function AttributesEditor({ content, onContentChange }: Attribute
                 <SelectedIcon className="h-4 w-4" />
               </PopoverTrigger>
               <PopoverContent className="w-72 p-2" align="start">
-                <ScrollArea className="h-48">
-                  <div className="grid grid-cols-8 gap-1">
-                    {AVAILABLE_ICONS.map(({ name, icon: Icon }) => (
-                      <Button
-                        key={name}
-                        type="button"
-                        size="sm"
-                        variant={selectedIcon === name ? "default" : "ghost"}
-                        className="h-7 w-7 p-0"
-                        onClick={() => { setSelectedIcon(name); setIconPickerOpen(false); }}
-                      >
-                        <Icon className="h-3.5 w-3.5" />
-                      </Button>
-                    ))}
-                  </div>
-                </ScrollArea>
+                <IconPicker
+                  value={selectedIcon}
+                  onSelect={(name) => { setSelectedIcon(name); setIconPickerOpen(false); }}
+                  gridClass="grid grid-cols-8 gap-1"
+                  buttonClass="h-7 w-7 p-0"
+                  iconClass="h-3.5 w-3.5"
+                  scrollClass="h-48"
+                />
               </PopoverContent>
             </Popover>
             <Input
@@ -146,20 +138,13 @@ export default function AttributesEditor({ content, onContentChange }: Attribute
                     <IconComponent className="h-3 w-3" />
                   </PopoverTrigger>
                   <PopoverContent className="w-64 p-2" align="start">
-                    <div className="grid grid-cols-6 gap-1">
-                      {AVAILABLE_ICONS.map(({ name, icon: Icon }) => (
-                        <Button
-                          key={name}
-                          type="button"
-                          size="sm"
-                          variant={attr.icon === name ? "default" : "ghost"}
-                          className="h-8 w-8 p-0"
-                          onClick={() => { updateIcon(index, name); }}
-                        >
-                          <Icon className="h-4 w-4" />
-                        </Button>
-                      ))}
-                    </div>
+                    <IconPicker
+                      value={attr.icon}
+                      onSelect={(name) => { updateIcon(index, name); }}
+                      gridClass="grid grid-cols-6 gap-1"
+                      buttonClass="h-8 w-8 p-0"
+                      iconClass="h-4 w-4"
+                    />
                   </PopoverContent>
                 </Popover>
                 {attr.label}

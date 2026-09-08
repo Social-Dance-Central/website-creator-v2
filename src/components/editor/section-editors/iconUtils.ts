@@ -120,7 +120,8 @@ export const AVAILABLE_ICONS: { name: string; icon: LucideIcon }[] = [
   { name: "percent", icon: Percent },
 ];
 
-export function getIconComponent(iconName?: string): LucideIcon {
-  if (!iconName) return Sparkles;
-  return AVAILABLE_ICONS.find((i) => i.name === iconName)?.icon ?? Sparkles;
-}
+// Icon-name → component resolution is shared with the public renderers (a strict
+// superset of the picker names) so the editor preview and the published site always
+// resolve a stored icon the same way. The picker list (AVAILABLE_ICONS) stays a
+// curated, ordered subset here.
+export { getIconComponent } from "@/lib/public/icon-utils";

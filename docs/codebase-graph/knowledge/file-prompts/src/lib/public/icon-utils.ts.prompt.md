@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/public/icon-utils.ts" language="ts" loc="258" blast_radius="medium" current_hash="dff07c52b2af" review_status="verified">
+<file_context path="src/lib/public/icon-utils.ts" language="ts" loc="258" blast_radius="high" current_hash="dff07c52b2af" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -44,8 +44,11 @@ Map string icon names to lucide-react LucideIcon components via a curated ICON_M
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/section-editors/AttributesEditor.tsx::AttributesEditor (calls, medium)
+- <- src/components/editor/section-editors/HighlightsEditor.tsx::HighlightsEditor (calls, medium)
 - <- src/components/public/sections/AttributesSection.tsx::AttributesSection (calls, medium)
 - <- src/components/public/sections/HighlightsSection.tsx::HighlightsSection (calls, medium)
+- <- src/components/editor/section-editors/iconUtils.ts (imports, medium)
 - <- src/components/public/sections/AttributesSection.tsx (imports, medium)
 - <- src/components/public/sections/HighlightsSection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

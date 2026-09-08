@@ -56,7 +56,6 @@ Provide editor-side translation state and pure page-mutation helpers for reading
 - <- src/components/editor/panels/CTAPanel.tsx::CTAPanel (calls, medium)
 - <- src/components/editor/panels/FooterInfoEditor.tsx::FooterInfoEditor (calls, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx::LanguageEditor (calls, medium)
-- <- src/components/editor/panels/LanguageSelectorInline.tsx::LanguageSelectorInline (calls, medium)
 - <- src/components/editor/panels/PagesPanel.tsx::PageDetail (calls, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx::DetailView (calls, medium)
 - <- src/components/editor/panels/seo/SEOScorePanel.tsx::SEOScorePanel (calls, medium)
@@ -68,7 +67,6 @@ Provide editor-side translation state and pure page-mutation helpers for reading
 - <- src/components/editor/panels/CTAPanel.tsx (imports, medium)
 - <- src/components/editor/panels/FooterInfoEditor.tsx (imports, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx (imports, medium)
-- <- src/components/editor/panels/LanguageSelectorInline.tsx (imports, medium)
 - <- src/components/editor/panels/PagesPanel.tsx (imports, medium)
 - <- src/components/editor/panels/SectionsPanel.tsx (imports, medium)
 - <- src/components/editor/panels/seo/SEOScorePanel.tsx (imports, medium)
@@ -86,7 +84,6 @@ Provide editor-side translation state and pure page-mutation helpers for reading
 - shares_data_with <- src/components/editor/panels/ContentPanel.tsx (medium)
 - shares_data_with <- src/components/editor/panels/FooterInfoEditor.tsx (medium)
 - shares_data_with <- src/components/editor/panels/LanguageEditor.tsx (medium)
-- shares_data_with <- src/components/editor/panels/LanguageSelectorInline.tsx (medium)
 - shares_data_with <- src/components/editor/panels/PagesPanel.tsx (medium)
 - shares_data_with <- src/components/editor/panels/SEOPanel.tsx (medium)
 - shares_data_with <- src/components/editor/panels/SectionsPanel.tsx (medium)
@@ -124,7 +121,6 @@ Provide editor-side translation state and pure page-mutation helpers for reading
 - src/components/editor/panels/__tests__/ContentPanel.test.tsx
 - src/components/editor/panels/__tests__/FooterInfoEditor.test.tsx
 - src/components/editor/panels/__tests__/LanguageEditor.test.tsx
-- src/components/editor/panels/__tests__/LanguageSelectorInline.test.tsx
 - src/components/editor/panels/__tests__/SEOPanel.a11y.test.tsx
 - src/components/editor/panels/__tests__/SEOPanel.coverage.test.tsx
 - src/components/editor/panels/__tests__/SEOPanel.test.tsx

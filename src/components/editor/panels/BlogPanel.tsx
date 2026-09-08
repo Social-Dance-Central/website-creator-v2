@@ -8,6 +8,7 @@
  */
 
 import { useState, useEffect, useCallback } from "react";
+import { pluralize } from "@/lib/editor/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -196,7 +197,7 @@ function BlogPostDetail({
   const imageSummary = form.featured_image ? "Set" : "None";
   const metaSummary =
     form.author.trim() ||
-    (tagsList.length > 0 ? `${tagsList.length.toString()} tag${tagsList.length !== 1 ? "s" : ""}` : "None");
+    pluralize(tagsList.length, "tag", { zero: "None" });
   const seoSummary = form.seo_title || form.seo_description || form.focus_keyword ? "Set" : "Off";
 
   return (

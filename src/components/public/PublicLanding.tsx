@@ -7,11 +7,6 @@
 import { useMemo, useCallback } from "react";
 import { toCSS } from "@/lib/colors";
 import { buildThemeVars } from "@/lib/public/theme-vars";
-import { parseSimpleMarkdown } from "@/lib/public/simple-markdown";
-import { toPlainText } from "@/lib/public/rich-text";
-import { getTitleSizeClasses } from "@/lib/public/title-heading";
-import { SafeHtml } from "@/components/shared/SafeHtml";
-import { RichTextContent } from "@/components/shared/RichTextContent";
 import { normalizeUrl, internalPathSlug } from "@/lib/public/url-utils";
 import { goToSection } from "@/lib/public/section-navigation";
 import { resolveInheritedCta } from "@/lib/public/cta-link";
@@ -21,12 +16,11 @@ import { usePublicStyles } from "@/hooks/public/use-public-styles";
 import { usePublicLanguage } from "@/hooks/public/use-public-language";
 import { useSchemaOrg } from "@/hooks/public/use-schema-org";
 import { useHashScroll } from "@/hooks/public/use-hash-scroll";
-import { SectionWrapper } from "./SectionWrapper";
-import { SectionRenderer } from "./sections/SectionRenderer";
+import { renderSectionContent } from "./section-render-content";
+import { SectionBlock } from "./SectionBlock";
 import { CardGridRow } from "./CardGridRow";
 import { AddSectionGap } from "./AddSectionGap";
-import { getCardGridColumns, getCardSpan, isSpacerSection } from "@/lib/section-layout-matrix";
-import { pricingCardMaxWidthClass } from "@/lib/public/pricing-layout";
+import { getCardGridColumns, getCardSpan } from "@/lib/section-layout-matrix";
 import { FooterSection } from "./FooterSection";
 import { BottomCTA } from "./BottomCTA";
 import { FloatingCTA } from "./FloatingCTA";
@@ -40,15 +34,7 @@ import { PublicLanguageProvider } from "./PublicLanguageContext";
 import { SiteBaseUrlProvider } from "./SiteBaseUrlContext";
 import { usePreviewDocument } from "./PreviewDocumentContext";
 import { normalizeButtonStyle } from "@/schemas/button";
-import type { Page, Section, EffectiveColors, StyleSettings } from "@/types";
-
-function getAlignmentClasses(alignment?: "left" | "center" | "right"): string {
-  switch (alignment) {
-    case "center": return "text-center";
-    case "right":  return "text-right";
-    default:       return "text-left";
-  }
-}
+import type { Page, Section } from "@/types";
 
 
 interface PublicLandingProps {
@@ -67,30 +53,6 @@ interface PublicLandingProps {
   /** Editor-only: commit a card's new span (1 or 2 slots) from the resize handle. */
   onCardSpanChange?: (sectionId: string, span: 1 | 2) => void;
   onBlogNavigate?: (slug: string) => void;
-}
-
-function renderContent(
-  section: Section,
-  page: Page,
-  colors: EffectiveColors,
-  styleSettings: StyleSettings,
-  isPreview: boolean,
-  cardColumns?: number,
-  onBlogNavigate?: (slug: string) => void,
-) {
-  return (
-    <SectionRenderer
-      section={section}
-      effectiveColors={colors}
-      styleSettings={styleSettings}
-      page={page}
-      pageId={page.id}
-      pageTitle={toPlainText(page.title)}
-      isPreview={isPreview}
-      cardColumns={cardColumns}
-      onBlogNavigate={onBlogNavigate}
-    />
-  );
 }
 
 export function PublicLanding({
@@ -190,86 +152,8 @@ export function PublicLanding({
 
   const renderHalfContent = useCallback(
     (section: Section, cardColumns: number | undefined, resolvedPage: Page) =>
-      renderContent(section, resolvedPage, colors, styleSettings, isPreview, cardColumns, onBlogNavigate),
+      renderSectionContent(section, resolvedPage, colors, styleSettings, isPreview, cardColumns, onBlogNavigate),
     [colors, styleSettings, isPreview, onBlogNavigate],
-  );
-
-  const renderWrappedSection = useCallback(
-    (section: Section, resolvedPage: Page, collapseTop = false) => {
-      // Spacer card: no title/subtitle/content, always borderless.
-      const isEmpty = isSpacerSection(section.type);
-      return (
-      <SectionWrapper
-        key={section.id}
-        id={section.id}
-        layout={section.layout}
-        backgroundType={section.background_type ?? "default"}
-        backgroundColor={section.background_color}
-        gradientStart={section.gradient_start}
-        gradientEnd={section.gradient_end}
-        backgroundImage={section.background_image}
-        backgroundImageMobile={section.background_image_mobile}
-        backgroundVideo={section.background_video}
-        overlayOpacity={section.overlay_opacity ?? 50}
-        cardBackgroundType={section.card_background_type}
-        cardBackgroundColor={section.card_background_color}
-        cardGradientStart={section.card_gradient_start}
-        cardGradientEnd={section.card_gradient_end}
-        cardBackgroundImage={section.card_background_image}
-        cardBackgroundVideo={section.card_background_video}
-        cardOverlayOpacity={section.card_overlay_opacity ?? 50}
-        cardHideBorder={section.card_hide_border}
-        primaryColor={toCSS(colors.primary)}
-        cardColor={toCSS(colors.cardBg)}
-        textColor={toCSS(colors.text)}
-        borderRadius={getBorderRadiusValue()}
-        boxShadow={getShadowValue()}
-        borderColor={toCSS(colors.border)}
-        dividerType={section.divider_type as "none" | "wave" | "slant" | "curve" | "triangle" | "glow" | "shadow" | undefined}
-        dividerColor={section.divider_color ? toCSS(section.divider_color) : toCSS(colors.background)}
-        dividerIntensity={section.divider_intensity}
-        glowColor={toCSS(colors.glow)}
-        cardEffectStyle={resolvedPage.card_effect_style}
-        cardStyle={isEmpty ? "borderless" : section.card_style}
-        cardMaxWidthClass={section.type === "pricing" ? pricingCardMaxWidthClass(section.content) : undefined}
-        isPreview={isPreview}
-        onEditSection={onSectionClick}
-        entranceClass={getSectionAnimationClass()}
-        speedClass={getAnimationSpeedClass()}
-        spacingToNext={section.spacing_to_next}
-        collapseTop={collapseTop}
-      >
-        {!isEmpty && (
-          <>
-            <SafeHtml
-              as={section.title_heading_level ?? "h2"}
-              html={parseSimpleMarkdown(section.label)}
-              className={`${getTitleSizeClasses(section.title_heading_level, "default")} font-bold ${section.show_subtitle !== false && section.description ? "mb-2" : "mb-6"} ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_title === false ? "sr-only" : ""}`}
-              style={{
-                animationDelay: "0s",
-                fontFamily: `'${styleSettings.fontHeading}', system-ui, sans-serif`,
-                color: toCSS(section.title_color || colors.heading),
-              }}
-            />
-            {section.description && (
-              <RichTextContent
-                html={section.description}
-                className={`text-sm sm:text-base md:text-lg opacity-80 mb-6 ${getAlignmentClasses(section.title_alignment)} ${getSectionAnimationClass()} ${getAnimationSpeedClass()} ${section.show_subtitle === false ? "sr-only" : ""}`}
-                style={section.subtitle_color ? { color: toCSS(section.subtitle_color) } : undefined}
-              />
-            )}
-            <div
-              className={`${getSectionAnimationClass()} ${getAnimationSpeedClass()}`}
-              style={{ animationDelay: "0.1s" }}
-            >
-              {renderContent(section, resolvedPage, colors, styleSettings, isPreview, undefined, onBlogNavigate)}
-            </div>
-          </>
-        )}
-      </SectionWrapper>
-      );
-    },
-    [colors, styleSettings, isPreview, getBorderRadiusValue, getShadowValue, getSectionAnimationClass, getAnimationSpeedClass, onSectionClick, onBlogNavigate],
   );
 
   const sectionElements = useMemo(() => {
@@ -345,7 +229,23 @@ export function PublicLanding({
         prevControlling = group[group.length - 1] ?? section;
         i = j;
       } else {
-        elements.push(renderWrappedSection(section, resolvedPage, collapseTop));
+        elements.push(
+          <SectionBlock
+            key={section.id}
+            section={section}
+            page={resolvedPage}
+            colors={colors}
+            styleSettings={styleSettings}
+            isPreview={isPreview}
+            collapseTop={collapseTop}
+            getBorderRadiusValue={getBorderRadiusValue}
+            getShadowValue={getShadowValue}
+            getSectionAnimationClass={getSectionAnimationClass}
+            getAnimationSpeedClass={getAnimationSpeedClass}
+            onSectionClick={onSectionClick}
+            onBlogNavigate={onBlogNavigate}
+          />,
+        );
         pushGap(section);
         prevControlling = section;
         i++;
@@ -362,9 +262,9 @@ export function PublicLanding({
     getSectionAnimationClass,
     getAnimationSpeedClass,
     renderHalfContent,
-    renderWrappedSection,
     isPreview,
     onSectionClick,
+    onBlogNavigate,
     onAddSectionAfter,
     onCardSpanChange,
   ]);

@@ -149,4 +149,35 @@ export default tseslint.config(
       ],
     },
   },
+  // ── Editor disclosure: converge on PanelGroup/PanelList ──────────────────────
+  // The sidebar has ONE disclosure primitive (PanelGroup/PanelList). Raw
+  // ui/accordion + ui/collapsible are not it. Starts at `warn`: two section-editors
+  // (HeroSectionEditor, EnhancedGalleryEditor) still use ui/accordion pending their
+  // own migration PRs (backlog C-D2); flip to `error` once they land. Public code
+  // (e.g. sections/InfoSection.tsx's FAQ) may still use ui/accordion — it's not in
+  // this scope. Uses no-restricted-IMPORTS so it doesn't collide with the
+  // no-restricted-SYNTAX token rule that also targets editor files.
+  {
+    files: ["src/components/editor/**/*.{ts,tsx}"],
+    ignores: ["**/__tests__/**", "**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "warn",
+        {
+          patterns: [
+            {
+              group: [
+                "@/components/ui/accordion",
+                "@/components/ui/collapsible",
+                "**/ui/accordion",
+                "**/ui/collapsible",
+              ],
+              message:
+                "Editor sidebar disclosure is PanelGroup/PanelList, not ui/accordion or ui/collapsible. See docs/editor-chrome-panel-system.md (§2).",
+            },
+          ],
+        },
+      ],
+    },
+  },
 );

@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/BlogPanel.tsx",
   "purpose": "Renders the Blog tab panel listing all posts for a page with create, publish/unpublish, and delete actions, delegating to BlogPostEditor for editing.",
   "confidence": "verified",
-  "reviewed_hash": "abf0b0bb92fd",
+  "reviewed_hash": "07743fe23eb2",
   "symbols": {
     "BlogPanel": {
       "purpose": "Tab panel component that fetches, lists, and manages blog posts for a given pageId, mounting BlogPostEditor inline for create/edit flows.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/BlogPanel.tsx" language="tsx" loc="567" blast_radius="medium" current_hash="abf0b0bb92fd" review_status="verified">
+<file_context path="src/components/editor/panels/BlogPanel.tsx" language="tsx" loc="568" blast_radius="medium" current_hash="07743fe23eb2" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -32,12 +32,12 @@ State machine for the panel view: `editingPost === null` shows the list, `"new"`
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] generateSlug (line 60) — (purpose not filled) [heuristic]
-- [fn] emptyForm (line 67) — (purpose not filled) [heuristic]
-- [fn] postToForm (line 86) — (purpose not filled) [heuristic]
-- [fn] postRowMeta (line 105) — (purpose not filled) [heuristic]
-- [fn] BlogPostDetail (line 124) — (purpose not filled) [heuristic]
-- [fn] BlogPanel (line 383, exported) — Tab panel component that fetches, lists, and manages blog posts for a given pageId, mounting BlogPostEditor inline for create/edit flows. [verified]
+- [fn] generateSlug (line 61) — (purpose not filled) [heuristic]
+- [fn] emptyForm (line 68) — (purpose not filled) [heuristic]
+- [fn] postToForm (line 87) — (purpose not filled) [heuristic]
+- [fn] postRowMeta (line 106) — (purpose not filled) [heuristic]
+- [fn] BlogPostDetail (line 125) — (purpose not filled) [heuristic]
+- [fn] BlogPanel (line 384, exported) — Tab panel component that fetches, lists, and manages blog posts for a given pageId, mounting BlogPostEditor inline for create/edit flows. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -63,6 +63,7 @@ State machine for the panel view: `editingPost === null` shows the list, `"new"`
 - -> src/components/ui/input.tsx::Input (calls, medium)
 - -> src/components/ui/switch.tsx::Switch (calls, medium)
 - -> src/components/ui/textarea.tsx::Textarea (calls, medium)
+- -> src/lib/editor/format.ts::pluralize (calls, medium)
 - -> src/lib/logger.ts (calls, medium)
 - -> src/lib/supabase/queries.ts::deleteBlogPost (calls, medium)
 - -> src/lib/supabase/queries.ts::fetchBlogPosts (calls, medium)
@@ -79,10 +80,10 @@ State machine for the panel view: `editingPost === null` shows the list, `"new"`
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/switch.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
+- -> src/lib/editor/format.ts (imports, medium)
 - -> src/lib/logger.ts (imports, medium)
 - -> src/lib/supabase/queries.ts (imports, medium)
-- -> src/lib/utils.ts (imports, medium)
-- -> src/types/index.ts (imports, medium)
+- …and 2 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 

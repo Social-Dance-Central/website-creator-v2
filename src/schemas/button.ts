@@ -16,6 +16,7 @@
  * new stored data both resolve to the canonical vocabulary on read.
  */
 import { z } from "zod";
+import { str } from "@/lib/public/coerce";
 
 /** Superset of every button visual style. Legacy `"primary"` maps to `"solid"`. */
 export const buttonStyleSchema = z.enum(["solid", "outline", "secondary", "gradient"]);
@@ -52,10 +53,6 @@ export const buttonConfigSchema = z
   .passthrough();
 
 export type ButtonConfig = z.infer<typeof buttonConfigSchema>;
-
-function str(v: unknown): string | undefined {
-  return typeof v === "string" ? v : undefined;
-}
 
 /**
  * Map any stored style value to the canonical superset. Legacy `"primary"` →

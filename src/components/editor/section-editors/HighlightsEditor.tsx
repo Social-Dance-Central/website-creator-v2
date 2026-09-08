@@ -1,13 +1,12 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
 import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
-import { AVAILABLE_ICONS, getIconComponent } from "./iconUtils";
+import { getIconComponent } from "./iconUtils";
+import { IconPicker } from "@/components/editor/shared/IconPicker";
 
 interface Highlight {
   text: string;
@@ -99,22 +98,14 @@ export default function HighlightsEditor({ content, onContentChange }: Highlight
                     <IconComponent className="h-3.5 w-3.5" />
                   </PopoverTrigger>
                   <PopoverContent className="w-64 p-2" align="start">
-                    <ScrollArea className="h-48">
-                      <div className="grid grid-cols-7 gap-1">
-                        {AVAILABLE_ICONS.map(({ name, icon: Icon }) => (
-                          <Button
-                            key={name}
-                            type="button"
-                            size="sm"
-                            variant={(highlight.icon ?? "sparkles") === name ? "default" : "ghost"}
-                            className="h-7 w-7 p-0"
-                            onClick={() => { updateIcon(index, name); }}
-                          >
-                            <Icon className="h-3.5 w-3.5" />
-                          </Button>
-                        ))}
-                      </div>
-                    </ScrollArea>
+                    <IconPicker
+                      value={highlight.icon ?? "sparkles"}
+                      onSelect={(name) => { updateIcon(index, name); }}
+                      gridClass="grid grid-cols-7 gap-1"
+                      buttonClass="h-7 w-7 p-0"
+                      iconClass="h-3.5 w-3.5"
+                      scrollClass="h-48"
+                    />
                   </PopoverContent>
                 </Popover>
               ),

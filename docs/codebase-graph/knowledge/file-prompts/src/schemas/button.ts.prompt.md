@@ -6,7 +6,7 @@
   "path": "src/schemas/button.ts",
   "purpose": "Canonical, pure (no React) button-config vocabulary shared by the hero CTAs and the standalone Button section: zod schemas (buttonStyle/actionType/buttonConfig), tolerant normalizers (legacy primary→solid, scroll→scroll-to-section), and flat-field adapters for the Button section and hero slot prefixes. Collected into exports (imported at runtime by ButtonSection).",
   "confidence": "heuristic",
-  "reviewed_hash": "84a5f6cb63fa",
+  "reviewed_hash": "93842f9a3f06",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/button.ts" language="ts" loc="233" blast_radius="high" current_hash="84a5f6cb63fa" review_status="verified">
+<file_context path="src/schemas/button.ts" language="ts" loc="230" blast_radius="high" current_hash="93842f9a3f06" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,26 +26,26 @@ Canonical, pure (no React) button-config vocabulary shared by the hero CTAs and 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] str (line 56) — (purpose not filled) [heuristic]
-- [fn] normalizeButtonStyle (line 65, exported) — Map any stored style value to the canonical superset. [docstring]
-- [fn] normalizeActionType (line 76, exported) — Map any stored action-type value to the canonical vocabulary. [docstring]
-- [fn] normalizeAnimate (line 87, exported) — Map any stored per-button animation override to the tri-state vocabulary. [docstring]
-- [fn] shouldAnimateButton (line 98, exported) — Resolve whether a button should run its attention animation, given its per-button override and the page-global default. [docstring]
-- [fn] buttonConfigFromButtonSection (line 108, exported) — Read a Button section's flat `button*` keys into a canonical ButtonConfig. [docstring]
-- [fn] buttonConfigToButtonSection (line 125, exported) — Inverse of {@link buttonConfigFromButtonSection}: write a (partial) config back to the flat `button*` keys. [docstring]
-- [fn] buttonConfigFromPricingTier (line 141, exported) — Read a pricing tier's flat `cta*` keys into a canonical ButtonConfig. [docstring]
-- [fn] pricingTierFromButtonConfig (line 156, exported) — Inverse of {@link buttonConfigFromPricingTier}: write a (partial) config back to the flat `cta*` keys. [docstring]
-- [fn] buttonConfigFromLinkItem (line 171, exported) — Read a Links-section link item into a canonical ButtonConfig. [docstring]
-- [fn] linkItemFromButtonConfig (line 186, exported) — Inverse of {@link buttonConfigFromLinkItem}: write a (partial) config back to a link item's flat keys. [docstring]
-- [fn] heroButtonConfigFromPage (line 200, exported) — Read a single hero CTA slot's flat fields (given its key prefix) into a config. [docstring]
-- [fn] heroButtonsFromPage (line 213, exported) — Read all four hero CTA slots (main/secondary/cta3/cta4) into ButtonConfig[]. [docstring]
-- [fn] heroButtonToPageFields (line 222, exported) — Write a (partial) config back to a hero slot's flat fields given its key prefix. [docstring]
+- [fn] normalizeButtonStyle (line 62, exported) — Map any stored style value to the canonical superset. [docstring]
+- [fn] normalizeActionType (line 73, exported) — Map any stored action-type value to the canonical vocabulary. [docstring]
+- [fn] normalizeAnimate (line 84, exported) — Map any stored per-button animation override to the tri-state vocabulary. [docstring]
+- [fn] shouldAnimateButton (line 95, exported) — Resolve whether a button should run its attention animation, given its per-button override and the page-global default. [docstring]
+- [fn] buttonConfigFromButtonSection (line 105, exported) — Read a Button section's flat `button*` keys into a canonical ButtonConfig. [docstring]
+- [fn] buttonConfigToButtonSection (line 122, exported) — Inverse of {@link buttonConfigFromButtonSection}: write a (partial) config back to the flat `button*` keys. [docstring]
+- [fn] buttonConfigFromPricingTier (line 138, exported) — Read a pricing tier's flat `cta*` keys into a canonical ButtonConfig. [docstring]
+- [fn] pricingTierFromButtonConfig (line 153, exported) — Inverse of {@link buttonConfigFromPricingTier}: write a (partial) config back to the flat `cta*` keys. [docstring]
+- [fn] buttonConfigFromLinkItem (line 168, exported) — Read a Links-section link item into a canonical ButtonConfig. [docstring]
+- [fn] linkItemFromButtonConfig (line 183, exported) — Inverse of {@link buttonConfigFromLinkItem}: write a (partial) config back to a link item's flat keys. [docstring]
+- [fn] heroButtonConfigFromPage (line 197, exported) — Read a single hero CTA slot's flat fields (given its key prefix) into a config. [docstring]
+- [fn] heroButtonsFromPage (line 210, exported) — Read all four hero CTA slots (main/secondary/cta3/cta4) into ButtonConfig[]. [docstring]
+- [fn] heroButtonToPageFields (line 219, exported) — Write a (partial) config back to a hero slot's flat fields given its key prefix. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/lib/public/coerce.ts::str (calls, medium)
+- -> src/lib/public/coerce.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
