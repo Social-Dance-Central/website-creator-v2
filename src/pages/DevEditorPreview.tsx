@@ -31,6 +31,14 @@ const SAMPLE_PAGE = {
   main_cta_label: "Get Started Free",
   main_cta_url: "#",
   main_cta_enabled: true,
+  // A few social links so the Social links editor's ChromeItemList has draggable
+  // rows to inspect (grip drag + Alt+↑/↓ keyboard reorder).
+  social_links: [
+    { platform: "instagram", url: "https://instagram.com/socialdancecentral" },
+    { platform: "facebook", url: "https://facebook.com/socialdancecentral" },
+    { platform: "youtube", url: "https://youtube.com/@socialdancecentral" },
+    { platform: "tiktok", url: "https://tiktok.com/@socialdancecentral" },
+  ],
   // Non-blue (Forest-green) theme so the card glow should track green, not blue.
   color_primary: "#16A34A",
   color_secondary: "#DCFCE7",

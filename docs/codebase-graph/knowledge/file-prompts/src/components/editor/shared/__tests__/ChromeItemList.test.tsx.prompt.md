@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/__tests__/ChromeItemList.test.tsx",
   "purpose": "Tests for ChromeItemList — add appends + focuses first control, delete is immediate with no alertdialog, Alt+down reorders + announces, empty state, delete aria-label includes the item name.",
   "confidence": "heuristic",
-  "reviewed_hash": "e9282d365eb4",
+  "reviewed_hash": "f99eafe3bda6",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/__tests__/ChromeItemList.test.tsx" language="tsx" loc="143" blast_radius="low" current_hash="e9282d365eb4" review_status="verified" template="light">
+<file_context path="src/components/editor/shared/__tests__/ChromeItemList.test.tsx" language="tsx" loc="144" blast_radius="low" current_hash="f99eafe3bda6" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

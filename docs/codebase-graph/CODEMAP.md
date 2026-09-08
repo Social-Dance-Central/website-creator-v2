@@ -424,7 +424,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - ButtonConfigEditor.tsx — 154 LOC — ButtonStyleField, ButtonConfigEditor
 - CardBackgroundEditor.tsx — 210 LOC — CardBackgroundEditor
-- ChromeItemList.tsx — 220 LOC — ChromeItemRenderResult, ChromeItemListProps, ChromeItem, ChromeItemList
+- ChromeItemList.tsx — 341 LOC — ChromeItemRenderResult, ChromeItemListProps, ChromeItem, ChromeItemList
 - ChromeSearchField.tsx — 46 LOC — ChromeSearchFieldProps, ChromeSearchField
 - ChromeSegmented.tsx — 109 LOC — SegmentedOption, ChromeSegmentedProps, ChromeSegmented
 - ChromeSlider.tsx — 88 LOC — ChromeSliderProps, ChromeSlider
@@ -456,7 +456,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/editor/shared/__tests__/
 
-- ChromeItemList.test.tsx 🧪 — 143 LOC — (no exports)
+- ChromeItemList.test.tsx 🧪 — 144 LOC — (no exports)
 - ChromeSegmented.test.tsx 🧪 — 38 LOC — (no exports)
 - ChromeSlider.test.tsx 🧪 — 35 LOC — (no exports)
 - ChromeSwitchRow.test.tsx 🧪 — 42 LOC — (no exports)
@@ -897,7 +897,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - AuthCallback.tsx — 41 LOC — AuthCallback
 - Blog.tsx — 152 LOC — Blog
 - BlogPost.tsx — 253 LOC — BlogPost
-- DevEditorPreview.tsx — 222 LOC — DevEditorPreview
+- DevEditorPreview.tsx — 230 LOC — DevEditorPreview
 - Edit.tsx — 165 LOC — Edit
 - Index.tsx — 144 LOC — Index
 - NotFound.tsx — 46 LOC — NotFound
