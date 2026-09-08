@@ -50,6 +50,7 @@ Export the canonical AVAILABLE_ICONS registry and getIconComponent resolver used
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/section-editors/AttributesEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/HighlightsEditor.tsx (imports, medium)
+- <- src/components/editor/shared/IconPicker.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

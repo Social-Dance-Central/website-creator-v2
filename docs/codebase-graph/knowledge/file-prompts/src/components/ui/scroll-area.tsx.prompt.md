@@ -51,11 +51,9 @@ Wrap @base-ui/react/scroll-area into styled ScrollArea (with optional viewportRe
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
-- <- src/components/editor/section-editors/AttributesEditor.tsx::AttributesEditor (calls, medium)
-- <- src/components/editor/section-editors/HighlightsEditor.tsx::HighlightsEditor (calls, medium)
+- <- src/components/editor/shared/IconPicker.tsx::IconPicker (calls, medium)
 - <- src/components/editor/EditorSidebar.tsx (imports, medium)
-- <- src/components/editor/section-editors/AttributesEditor.tsx (imports, medium)
-- <- src/components/editor/section-editors/HighlightsEditor.tsx (imports, medium)
+- <- src/components/editor/shared/IconPicker.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

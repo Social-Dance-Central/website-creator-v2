@@ -369,7 +369,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/components/editor/section-editors/
 
 - AboutEditor.tsx — 23 LOC — AboutEditor
-- AttributesEditor.tsx — 206 LOC — AttributesEditor
+- AttributesEditor.tsx — 191 LOC — AttributesEditor
 - BlogSectionEditor.tsx — 73 LOC — BlogSectionEditor
 - ButtonEditor.tsx — 48 LOC — ButtonEditor
 - CountdownEditor.tsx — 104 LOC — CountdownEditor
@@ -379,7 +379,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - FormEditor.tsx — 389 LOC — FormEditor
 - GalleryEditor.tsx — 256 LOC — GalleryEditor
 - HeroSectionEditor.tsx — 276 LOC — HeroSectionEditor
-- HighlightsEditor.tsx — 143 LOC — HighlightsEditor
+- HighlightsEditor.tsx — 134 LOC — HighlightsEditor
 - HtmlBlockEditor.tsx — 69 LOC — HtmlBlockEditor
 - iconUtils.ts — 128 LOC — AVAILABLE_ICONS, getIconComponent
 - ImageSectionEditor.tsx — 63 LOC — ImageSectionEditor
@@ -437,6 +437,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - DividerSelector.tsx — 295 LOC — DividerSelector
 - EditorLanguageChip.tsx — 124 LOC — EditorLanguageChip
 - FieldRow.tsx — 113 LOC — FieldRowProps, FieldRow
+- IconPicker.tsx — 49 LOC — IconPickerProps, IconPicker
 - ImageUpload.tsx — 169 LOC — ImageUpload
 - InlineTitleInput.tsx — 21 LOC — InlineTitleInput
 - KineticDecor.tsx — 88 LOC — KineticDecorBackground, KineticDecorRow
