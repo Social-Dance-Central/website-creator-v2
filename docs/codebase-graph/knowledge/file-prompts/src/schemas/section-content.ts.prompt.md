@@ -119,7 +119,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/section-content.ts" language="ts" loc="338" blast_radius="medium" current_hash="463517089c21" review_status="verified">
+<file_context path="src/schemas/section-content.ts" language="ts" loc="323" blast_radius="medium" current_hash="9027e030f7b9" review_status="stale">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

@@ -45,11 +45,9 @@ Decode a fixed set of HTML entities in plain-text fields imported from the v1 ed
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/public/sections/EnhancedGallerySection.tsx::EnhancedGallerySection (calls, medium)
-- <- src/components/public/sections/GallerySection.tsx::GallerySection (calls, medium)
 - <- src/components/public/sections/ImageSection.tsx::ImageSection (calls, medium)
 - <- src/components/public/sections/VideoSection.tsx::VideoSection (calls, medium)
 - <- src/components/public/sections/EnhancedGallerySection.tsx (imports, medium)
-- <- src/components/public/sections/GallerySection.tsx (imports, medium)
 - <- src/components/public/sections/ImageSection.tsx (imports, medium)
 - <- src/components/public/sections/VideoSection.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->

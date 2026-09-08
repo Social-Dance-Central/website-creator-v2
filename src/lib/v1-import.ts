@@ -265,7 +265,10 @@ function convertSection(src: RawSection): RawSection[] {
       break;
     }
     case "gallery": {
-      out.push(primary("gallery", GALLERY_KEYS));
+      // Legacy "gallery" is retired — import v1 galleries as "enhanced_gallery".
+      // The enhanced gallery renderer reads the legacy `images` key as a fallback,
+      // so the copied content round-trips without a key rename.
+      out.push(primary("enhanced_gallery", GALLERY_KEYS));
       break;
     }
     default: {

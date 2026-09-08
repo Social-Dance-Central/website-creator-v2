@@ -1214,6 +1214,32 @@ export function generateIndexHtml(
 
   const jsonLdSchemas = generateJsonLdSchemas(pageData);
   const noscriptContent = generateCrawlerFallback(pageData);
+
+  // Only warm the TicketTailor origins when this page actually embeds the widget
+  // — otherwise every page paid for an unused connection + a "preloaded but not
+  // used" console warning. We keep preconnect/dns-prefetch (cheap TLS/DNS warm-up
+  // that speeds the eventual fetch) but NOT rel=preload: the widget script is now
+  // lazy-loaded on scroll (TicketTailorSection + use-in-view), so preloading it
+  // high-priority would defeat the deferral and contend with LCP resources.
+  //
+  // TWO origins: `cdn.tickettailor.com` serves the tiny widget.js/.css, while the
+  // heavy part — the checkout iframe (all-tickets → new-session → view-event,
+  // Cloudflare-fronted) — loads from `www.tickettailor.com`. That origin's cold
+  // TLS handshake (~200ms) otherwise lands on the critical path the moment the
+  // widget script runs; pre-warming it during hydration overlaps that cost so the
+  // ticket list paints sooner.
+  const ttSections = (pageData.sections ?? []) as Array<Record<string, unknown>>;
+  const hasTicketTailor = ttSections.some(
+    (s) => s.type === "ticket_tailor" && s.show !== false,
+  );
+  const ticketTailorHead = hasTicketTailor
+    ? `
+    <!-- TicketTailor connection warm-up (widget script + checkout iframe are lazy-loaded on scroll) -->
+    <link rel="preconnect" href="https://cdn.tickettailor.com" crossorigin />
+    <link rel="dns-prefetch" href="https://cdn.tickettailor.com" />
+    <link rel="preconnect" href="https://www.tickettailor.com" crossorigin />
+    <link rel="dns-prefetch" href="https://www.tickettailor.com" />`
+    : "";
   const canonicalBase = normalizeSiteBaseUrl(
     siteConfig.canonicalUrl ?? toStr(pageData.canonical_url),
   ).replace(/'/g, "\\'");
@@ -1226,12 +1252,7 @@ export function generateIndexHtml(
     <link rel="icon" type="${escapeHtml(faviconType)}" href="${escapeHtml(favicon)}" />
     <meta name="theme-color" content="${escapeHtml(cssBg)}" />
     <style>html,body{background-color:${escapeHtml(cssBg)};}</style>
-
-    <!-- TicketTailor CDN preconnect -->
-    <link rel="preconnect" href="https://cdn.tickettailor.com" crossorigin />
-    <link rel="dns-prefetch" href="https://cdn.tickettailor.com" />
-    <link rel="preload" href="https://cdn.tickettailor.com/js/widgets/min/widget.js" as="script" crossorigin />
-
+${ticketTailorHead}
     <!-- Google Fonts preconnect: custom fonts are injected client-side after hydration
          (use-document-head.ts); warming these origins in the shell avoids a late
          connection + font swap/reflow. Harmless when the page uses only default fonts. -->

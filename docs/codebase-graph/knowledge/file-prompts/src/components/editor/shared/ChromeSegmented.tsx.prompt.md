@@ -44,7 +44,6 @@ The one segmented picker (control-set 3.3): 26px role=radiogroup with roving tab
 - <- src/components/editor/section-editors/ButtonEditor.tsx::ButtonEditor (calls, medium)
 - <- src/components/editor/section-editors/CountdownEditor.tsx::CountdownEditor (calls, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx::DownloadsEditor (calls, medium)
-- <- src/components/editor/section-editors/GalleryEditor.tsx::GalleryEditor (calls, medium)
 - <- src/components/editor/section-editors/HighlightsEditor.tsx::HighlightsEditor (calls, medium)
 - <- src/components/editor/section-editors/HtmlBlockEditor.tsx::HtmlBlockEditor (calls, medium)
 - <- src/components/editor/section-editors/ScriptEditor.tsx::ScriptEditor (calls, medium)
@@ -52,13 +51,11 @@ The one segmented picker (control-set 3.3): 26px role=radiogroup with roving tab
 - <- src/components/editor/section-editors/TicketTailorEditor.tsx::TicketTailorEditor (calls, medium)
 - <- src/components/editor/shared/ButtonConfigEditor.tsx::ButtonConfigEditor (calls, medium)
 - <- src/components/editor/shared/ChromeUpload.tsx::ChromeUpload (calls, medium)
-- <- src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
-- <- src/components/editor/shared/VideoUpload.tsx::VideoUpload (calls, medium)
+- <- src/components/editor/shared/MediaUpload.tsx::MediaUpload (calls, medium)
 - <- src/components/editor/section-editors/AttributesEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/ButtonEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/CountdownEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx (imports, medium)
-- <- src/components/editor/section-editors/GalleryEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/HighlightsEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/HtmlBlockEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/ScriptEditor.tsx (imports, medium)
@@ -66,8 +63,7 @@ The one segmented picker (control-set 3.3): 26px role=radiogroup with roving tab
 - <- src/components/editor/section-editors/TicketTailorEditor.tsx (imports, medium)
 - <- src/components/editor/shared/ButtonConfigEditor.tsx (imports, medium)
 - <- src/components/editor/shared/ChromeUpload.tsx (imports, medium)
-- <- src/components/editor/shared/ImageUpload.tsx (imports, medium)
-- <- src/components/editor/shared/VideoUpload.tsx (imports, medium)
+- <- src/components/editor/shared/MediaUpload.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

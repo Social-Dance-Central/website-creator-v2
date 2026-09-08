@@ -3,31 +3,22 @@
 <!-- META:BEGIN -->
 ```json
 {
-  "path": "src/components/editor/section-editors/GalleryEditor.tsx",
-  "purpose": "Render the editor panel for basic gallery sections, managing an ordered image list with alt text and captions via file upload or URL.",
-  "confidence": "verified",
-  "reviewed_hash": "75a67841d1d6",
-  "symbols": {
-    "GalleryEditor": {
-      "purpose": "Default-exported editor component for the gallery section type.",
-      "confidence": "verified"
-    },
-    "normalizeImages": {
-      "purpose": "Coerces legacy string-URL array items into GalleryImage objects.",
-      "confidence": "verified"
-    }
-  },
+  "path": "src/components/editor/shared/MediaUpload.tsx",
+  "purpose": "",
+  "confidence": "heuristic",
+  "reviewed_hash": "8c72ef4ba435",
+  "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/GalleryEditor.tsx" language="tsx" loc="187" blast_radius="medium" current_hash="75a67841d1d6" review_status="verified">
+<file_context path="src/components/editor/shared/MediaUpload.tsx" language="tsx" loc="223" blast_radius="medium" current_hash="8c72ef4ba435" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Render the editor panel for basic gallery sections, managing an ordered image list with alt text and captions via file upload or URL.
+[FILL: one verb-first sentence — what does this file do?]
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -35,32 +26,38 @@ Render the editor panel for basic gallery sections, managing an ordered image li
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] normalizeImages (line 23) — Coerces legacy string-URL array items into GalleryImage objects. [verified]
-- [fn] GalleryEditor (line 31, exported) — Default-exported editor component for the gallery section type. [verified]
+- [fn] filenameOf (line 60) — (purpose not filled) [heuristic]
+- [fn] MediaUpload (line 69, exported) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-- -> src/components/editor/section-editors/GalleryUploadTile.tsx::GalleryUploadTile (calls, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
-- -> src/components/editor/shared/PanelGroup.tsx::PanelFieldLabel (calls, medium)
-- -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/input.tsx::Input (calls, medium)
-- -> src/components/editor/section-editors/GalleryUploadTile.tsx (imports, medium)
+- -> src/lib/logger.ts (calls, medium)
+- -> src/lib/media-upload.ts::enqueueImageVariants (calls, medium)
+- -> src/lib/media-upload.ts::uploadErrorMessage (calls, medium)
+- -> src/lib/media-upload.ts::uploadImage (calls, medium)
+- -> src/lib/media-upload.ts::uploadVideo (calls, medium)
+- -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
-- -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
-- -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
+- -> src/lib/logger.ts (imports, medium)
+- -> src/lib/media-upload.ts (imports, medium)
+- -> src/lib/utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/section-editors/SectionEditorRegistry.tsx (imports, medium)
+- <- src/components/editor/shared/ImageUpload.tsx::ImageUpload (calls, medium)
+- <- src/components/editor/shared/VideoUpload.tsx::VideoUpload (calls, medium)
+- <- src/components/editor/shared/ImageUpload.tsx (imports, medium)
+- <- src/components/editor/shared/VideoUpload.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -72,22 +69,19 @@ Render the editor panel for basic gallery sections, managing an ordered image li
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Writes content field: `images` ({url, altText?, caption?}[]). Upload path is `pages/${pageId}` or "uploads" via `uploadImage`. `normalizeImages` handles legacy plain-string-URL arrays. Up/down reorder buttons clamp at array bounds. Paired public renderer: `GallerySection` (src/components/public/sections/GallerySection.tsx).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-(none)
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-- src/components/editor/section-editors/__tests__/GalleryEditor.test.tsx
+NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-npx vitest run src/components/editor/section-editors/__tests__/GalleryEditor.test.tsx
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

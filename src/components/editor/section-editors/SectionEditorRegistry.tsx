@@ -13,7 +13,6 @@ const VideoEditor = lazy(() => import("./VideoEditor") as Promise<{ default: Rea
 const LinksEditor = lazy(() => import("./LinksEditor") as Promise<{ default: React.ComponentType<EditorProps> }>);
 const ButtonEditor = lazy(() => import("./ButtonEditor") as Promise<{ default: React.ComponentType<EditorProps> }>);
 const DownloadsEditor = lazy(() => import("./DownloadsEditor") as Promise<{ default: React.ComponentType<EditorProps> }>);
-const GalleryEditor = lazy(() => import("./GalleryEditor") as Promise<{ default: React.ComponentType<EditorProps> }>);
 const EnhancedGalleryEditor = lazy(() => import("./EnhancedGalleryEditor") as Promise<{ default: React.ComponentType<EditorProps> }>);
 const CountdownEditor = lazy(() => import("./CountdownEditor") as Promise<{ default: React.ComponentType<EditorProps> }>);
 const DetailsEditor = lazy(() => import("./DetailsEditor") as Promise<{ default: React.ComponentType<EditorProps> }>);
@@ -76,8 +75,6 @@ export function SectionEditorRegistry({ sectionType, ...props }: SectionEditorRe
         return <ButtonEditor {...props} />;
       case SECTION_TYPE.DOWNLOADS:
         return <DownloadsEditor {...props} />;
-      case SECTION_TYPE.GALLERY:
-        return <GalleryEditor {...props} />;
       case SECTION_TYPE.ENHANCED_GALLERY:
         return <EnhancedGalleryEditor {...props} />;
       case SECTION_TYPE.COUNTDOWN:

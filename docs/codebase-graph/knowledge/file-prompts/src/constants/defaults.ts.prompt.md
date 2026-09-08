@@ -87,7 +87,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/defaults.ts" language="ts" loc="51" blast_radius="medium" current_hash="b736adbd1a24" review_status="verified">
+<file_context path="src/constants/defaults.ts" language="ts" loc="50" blast_radius="medium" current_hash="1d5daa706b08" review_status="stale">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
