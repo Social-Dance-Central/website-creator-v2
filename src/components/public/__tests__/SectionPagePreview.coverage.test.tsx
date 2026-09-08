@@ -40,6 +40,14 @@ vi.mock("@/hooks/public/use-hash-scroll", () => ({
   useHashScroll: vi.fn(),
 }));
 
+// The real CookieBanner self-gates on a live tracker (getPosthog()/isMetaPixelConfigured()),
+// which never runs in jsdom, so it always returns null here. Mock it to a marker so the test
+// asserts what actually regressed — whether SectionPagePreview *mounts* the banner (parity with
+// PublicLanding), not its runtime visibility.
+vi.mock("@/components/public/CookieBanner", () => ({
+  CookieBanner: () => <div data-testid="cookie-banner" />,
+}));
+
 import { SectionPagePreview } from "@/components/public/SectionPagePreview";
 
 function makeSection(overrides: Partial<Section> & { id: string }): Section {
@@ -214,5 +222,32 @@ describe("SectionPagePreview — cookie_consent_enabled=false", () => {
     const page = { ...MINIMAL_PAGE, cookie_consent_enabled: false } as unknown as Page;
     const { queryByRole } = wrap(<SectionPagePreview page={page} slug="events" />);
     expect(queryByRole("button", { name: /accept/i })).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// First-visit CookieBanner parity with PublicLanding / SectionPage
+// (SectionPagePreview also renders exported sub-pages, so the banner must mount
+//  there — not just the footer "Manage Cookies" dialog.)
+// ---------------------------------------------------------------------------
+describe("SectionPagePreview — first-visit CookieBanner parity", () => {
+  const trackerPage = { ...MINIMAL_PAGE, posthog_enabled: true } as unknown as Page;
+
+  it("mounts the CookieBanner on an exported sub-page (isPreview=false) when a tracker is enabled", () => {
+    const { queryByTestId } = wrap(<SectionPagePreview page={trackerPage} slug="events" />);
+    expect(queryByTestId("cookie-banner")).not.toBeNull();
+  });
+
+  it("does not mount the CookieBanner in the editor preview (isPreview=true)", () => {
+    const { queryByTestId } = wrap(
+      <SectionPagePreview page={trackerPage} slug="events" isPreview />,
+    );
+    expect(queryByTestId("cookie-banner")).toBeNull();
+  });
+
+  it("does not mount the CookieBanner when consent is disabled", () => {
+    const page = { ...trackerPage, cookie_consent_enabled: false } as unknown as Page;
+    const { queryByTestId } = wrap(<SectionPagePreview page={page} slug="events" />);
+    expect(queryByTestId("cookie-banner")).toBeNull();
   });
 });
