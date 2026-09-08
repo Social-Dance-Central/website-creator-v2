@@ -40,10 +40,8 @@ Minimal determinate progress-bar UI primitive (a muted track + primary-colored i
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx::EnhancedGalleryEditor (calls, medium)
-- <- src/components/editor/section-editors/GalleryEditor.tsx::GalleryEditor (calls, medium)
-- <- src/components/editor/section-editors/EnhancedGalleryEditor.tsx (imports, medium)
-- <- src/components/editor/section-editors/GalleryEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/GalleryUploadTile.tsx::GalleryUploadTile (calls, medium)
+- <- src/components/editor/section-editors/GalleryUploadTile.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

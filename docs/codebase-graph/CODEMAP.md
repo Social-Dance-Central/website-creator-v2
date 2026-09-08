@@ -375,9 +375,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - CountdownEditor.tsx — 104 LOC — CountdownEditor
 - DetailsEditor.tsx — 166 LOC — DetailsEditor
 - DownloadsEditor.tsx — 234 LOC — DownloadsEditor
-- EnhancedGalleryEditor.tsx — 337 LOC — EnhancedGalleryEditor
+- EnhancedGalleryEditor.tsx — 268 LOC — EnhancedGalleryEditor
 - FormEditor.tsx — 389 LOC — FormEditor
-- GalleryEditor.tsx — 256 LOC — GalleryEditor
+- GalleryEditor.tsx — 187 LOC — GalleryEditor
+- GalleryUploadTile.tsx — 112 LOC — GalleryUploadTileProps, GalleryUploadTile
 - HeroSectionEditor.tsx — 276 LOC — HeroSectionEditor
 - HighlightsEditor.tsx — 134 LOC — HighlightsEditor
 - HtmlBlockEditor.tsx — 69 LOC — HtmlBlockEditor
