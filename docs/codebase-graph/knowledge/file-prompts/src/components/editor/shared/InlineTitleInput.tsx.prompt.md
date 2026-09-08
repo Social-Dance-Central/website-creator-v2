@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/InlineTitleInput.tsx" language="tsx" loc="21" blast_radius="medium" current_hash="89c5d7472e86" review_status="verified">
+<file_context path="src/components/editor/shared/InlineTitleInput.tsx" language="tsx" loc="21" blast_radius="high" current_hash="89c5d7472e86" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -47,10 +47,12 @@
 - <- src/components/editor/section-editors/DetailsEditor.tsx::StringList (calls, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx::DownloadsEditor (calls, medium)
 - <- src/components/editor/section-editors/FormEditor.tsx::SortableField (calls, medium)
+- <- src/components/editor/section-editors/TestimonialsEditor.tsx::TestimonialsEditor (calls, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/DetailsEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/FormEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/TestimonialsEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

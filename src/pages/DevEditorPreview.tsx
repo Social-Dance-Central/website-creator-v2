@@ -31,6 +31,14 @@ const SAMPLE_PAGE = {
   main_cta_label: "Get Started Free",
   main_cta_url: "#",
   main_cta_enabled: true,
+  // A few social links so the Social links editor's ChromeItemList has draggable
+  // rows to inspect (grip drag + Alt+↑/↓ keyboard reorder).
+  social_links: [
+    { platform: "instagram", url: "https://instagram.com/socialdancecentral" },
+    { platform: "facebook", url: "https://facebook.com/socialdancecentral" },
+    { platform: "youtube", url: "https://youtube.com/@socialdancecentral" },
+    { platform: "tiktok", url: "https://tiktok.com/@socialdancecentral" },
+  ],
   // Non-blue (Forest-green) theme so the card glow should track green, not blue.
   color_primary: "#16A34A",
   color_secondary: "#DCFCE7",
@@ -88,6 +96,23 @@ const SAMPLE_PAGE = {
         countdownTargetTime: "20:00",
         countdownStyle: "cards",
         countdownAlignment: "center",
+      },
+    },
+    {
+      // Testimonials — exercises the ChromeItemList-based editor (grip-drag
+      // reorder, per-row author name / quote / rating / photo).
+      id: "section-testimonials",
+      type: "testimonials",
+      label: "Testimonials",
+      show: true,
+      sort_order: 2,
+      layout: "card",
+      content: {
+        testimonials: [
+          { quote: "Best dance classes in town!", authorName: "Ana García", authorTitle: "Student", rating: 5 },
+          { quote: "The instructors are amazing.", authorName: "Luis Pérez", authorTitle: "Member", rating: 4 },
+          { quote: "Highly recommend the salsa course.", authorName: "María López", authorTitle: "Instructor", rating: 5 },
+        ],
       },
     },
     {

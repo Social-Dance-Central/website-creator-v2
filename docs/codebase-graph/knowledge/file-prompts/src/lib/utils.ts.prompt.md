@@ -57,6 +57,7 @@ Export the cn() class-name merge helper (clsx + tailwind-merge) used across all 
 - <- src/components/editor/panels/SectionsPanel.tsx::Segmented (calls, medium)
 - <- src/components/editor/panels/seo/SEOScore.tsx::SEOScore (calls, medium)
 - <- src/components/editor/section-editors/DownloadsEditor.tsx::DownloadsEditor (calls, medium)
+- <- src/components/editor/shared/ChromeItemList.tsx::ChromeItem (calls, medium)
 - <- src/components/editor/shared/ChromeSearchField.tsx::ChromeSearchField (calls, medium)
 - <- src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
 - <- src/components/editor/shared/ChromeUpload.tsx::ChromeUpload (calls, medium)
@@ -83,8 +84,7 @@ Export the cn() class-name merge helper (clsx + tailwind-merge) used across all 
 - <- src/components/ui/alert-dialog.tsx::AlertDialogContent (calls, medium)
 - <- src/components/ui/alert-dialog.tsx::AlertDialogDescription (calls, medium)
 - <- src/components/ui/alert-dialog.tsx::AlertDialogFooter (calls, medium)
-- <- src/components/ui/alert-dialog.tsx::AlertDialogHeader (calls, medium)
-- …and 121 more — query the graph parts for the full list
+- …and 123 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ChromeItemList.tsx",
   "purpose": "The one repeatable-list control (control-set 3.5 / board 18c): a bordered rounded block of ChromeItem rows (grip, 22px tile, name/selector, neutral-until-hover delete, indented URL on line 2) with an inline Add row + empty state; Alt+up/down reorder with a polite announcement; delete is immediate + undoable (no dialog). Generic over the item type.",
   "confidence": "heuristic",
-  "reviewed_hash": "16ea56500864",
+  "reviewed_hash": "5538186e62e6",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ChromeItemList.tsx" language="tsx" loc="220" blast_radius="high" current_hash="16ea56500864" review_status="verified">
+<file_context path="src/components/editor/shared/ChromeItemList.tsx" language="tsx" loc="341" blast_radius="high" current_hash="5538186e62e6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,15 +26,18 @@ The one repeatable-list control (control-set 3.5 / board 18c): a bordered rounde
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ChromeItem (line 79, exported) — A single item row (line 1: grip · tile · name · delete; line 2: control). [docstring]
-- [fn] ChromeItemList (line 134, exported) — Generic repeatable-list control. [docstring]
+- [fn] ChromeItem (line 109, exported) — A single item row (line 1: grip · tile · name · delete; line 2: control). [docstring]
+- [fn] SortableChromeItem (line 177) — Sortable wrapper: wires one row to dnd-kit and forwards the drag handle to the grip. [docstring]
+- [fn] ChromeItemList (line 222, exported) — Generic repeatable-list control. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/ui/button.tsx::Button (calls, medium)
+- -> src/lib/utils.ts::cn (calls, medium)
 - -> src/components/ui/button.tsx (imports, medium)
+- -> src/lib/utils.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -53,6 +56,7 @@ The one repeatable-list control (control-set 3.5 / board 18c): a bordered rounde
 - <- src/components/editor/section-editors/InfoEditor.tsx::InfoEditor (calls, medium)
 - <- src/components/editor/section-editors/LinksEditor.tsx::LinksEditor (calls, medium)
 - <- src/components/editor/section-editors/PricingEditor.tsx::PricingEditor (calls, medium)
+- <- src/components/editor/section-editors/TestimonialsEditor.tsx::TestimonialsEditor (calls, medium)
 - <- src/components/editor/panels/CTAPanel.tsx (imports, medium)
 - <- src/components/editor/panels/FooterLinksEditor.tsx (imports, medium)
 - <- src/components/editor/panels/LanguageEditor.tsx (imports, medium)
@@ -64,6 +68,7 @@ The one repeatable-list control (control-set 3.5 / board 18c): a bordered rounde
 - <- src/components/editor/section-editors/InfoEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/LinksEditor.tsx (imports, medium)
 - <- src/components/editor/section-editors/PricingEditor.tsx (imports, medium)
+- <- src/components/editor/section-editors/TestimonialsEditor.tsx (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

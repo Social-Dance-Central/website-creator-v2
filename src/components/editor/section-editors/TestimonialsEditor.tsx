@@ -1,9 +1,9 @@
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card } from "@/components/ui/card";
-import { Plus, Trash2, Star } from "lucide-react";
+import { Quote, Star } from "lucide-react";
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
+import { InlineTitleInput } from "@/components/editor/shared/InlineTitleInput";
+import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 
 interface Testimonial {
@@ -39,69 +39,76 @@ export default function TestimonialsEditor({ sectionId, content, onContentChange
 
   const removeTestimonial = (index: number) => { save(testimonials.filter((_, i) => i !== index)); };
 
+  const reorder = (from: number, to: number) => {
+    const updated = [...testimonials];
+    const [moved] = updated.splice(from, 1);
+    if (moved) updated.splice(to, 0, moved);
+    save(updated);
+  };
+
   return (
-    <div className="space-y-4">
-      {testimonials.map((testimonial, index) => (
-        <Card key={index} className="p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium">Testimonial {index + 1}</span>
-            <Button variant="ghost" size="icon" onClick={() => { removeTestimonial(index); }} className="text-chrome-danger hover:bg-chrome-danger-bg h-8 w-8">
-              <Trash2 className="h-4 w-4" />
-            </Button>
-          </div>
-
-          <FieldRow label="Quote">
-            <RichTextEditor
-              content={testimonial.quote}
-              onChange={(v) => { updateTestimonial(index, "quote", v); }}
-              minHeight="100px"
-            />
-          </FieldRow>
-
-          <div className="grid grid-cols-2 gap-3">
-            <FieldRow label="Author Name">
-              <Input
-                value={testimonial.authorName}
-                onChange={(e) => { updateTestimonial(index, "authorName", e.target.value); }}
-                placeholder="John Doe"
+    <ChromeItemList
+      items={testimonials}
+      getKey={(_, i) => String(i)}
+      onReorder={reorder}
+      onAdd={addTestimonial}
+      addLabel="Add testimonial"
+      emptyLabel="No testimonials yet"
+      renderItem={(testimonial, index) => ({
+        icon: <Quote />,
+        label: testimonial.authorName || `Testimonial ${String(index + 1)}`,
+        onDelete: () => { removeTestimonial(index); },
+        name: (
+          <InlineTitleInput
+            value={testimonial.authorName}
+            onChange={(e) => { updateTestimonial(index, "authorName", e.target.value); }}
+            placeholder="Author name"
+            aria-label={`Testimonial ${String(index + 1)} author name`}
+          />
+        ),
+        control: (
+          <div className="space-y-3">
+            <FieldRow label="Quote">
+              <RichTextEditor
+                content={testimonial.quote}
+                onChange={(v) => { updateTestimonial(index, "quote", v); }}
+                minHeight="100px"
               />
             </FieldRow>
-            <FieldRow label="Title/Role">
+
+            <FieldRow label="Title / role">
               <Input
                 value={testimonial.authorTitle ?? ""}
                 onChange={(e) => { updateTestimonial(index, "authorTitle", e.target.value); }}
                 placeholder="Dance Instructor"
               />
             </FieldRow>
+
+            <FieldRow label="Rating" help="Click a star to set, click it again to clear">
+              <div className="flex gap-1">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    type="button"
+                    aria-label={`${String(star)} star${star === 1 ? "" : "s"}`}
+                    onClick={() => { updateTestimonial(index, "rating", testimonial.rating === star ? undefined : star); }}
+                    className="p-1 transition-transform hover:scale-110"
+                  >
+                    <Star className={`h-5 w-5 ${testimonial.rating !== undefined && star <= testimonial.rating ? "fill-yellow-400 text-yellow-400" : "text-chrome-ink-3"}`} />
+                  </button>
+                ))}
+              </div>
+            </FieldRow>
+
+            <ImageUpload
+              label="Author photo"
+              value={testimonial.authorImage ?? ""}
+              onChange={(url) => { updateTestimonial(index, "authorImage", url); }}
+              pageId={sectionId}
+            />
           </div>
-
-          <FieldRow label="Rating (optional)" help="Click a star to set rating, click again to remove">
-            <div className="flex gap-1">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <button
-                  key={star}
-                  type="button"
-                  onClick={() => { updateTestimonial(index, "rating", testimonial.rating === star ? undefined : star); }}
-                  className="p-1 hover:scale-110 transition-transform"
-                >
-                  <Star className={`h-5 w-5 ${testimonial.rating !== undefined && star <= testimonial.rating ? "fill-yellow-400 text-yellow-400" : "text-chrome-ink-3"}`} />
-                </button>
-              ))}
-            </div>
-          </FieldRow>
-
-          <ImageUpload
-            label="Author Photo (optional)"
-            value={testimonial.authorImage ?? ""}
-            onChange={(url) => { updateTestimonial(index, "authorImage", url); }}
-            pageId={sectionId}
-          />
-        </Card>
-      ))}
-
-      <Button variant="secondary" size="sm" onClick={addTestimonial}>
-        <Plus className="h-4 w-4 mr-2" />Add Testimonial
-      </Button>
-    </div>
+        ),
+      })}
+    />
   );
 }

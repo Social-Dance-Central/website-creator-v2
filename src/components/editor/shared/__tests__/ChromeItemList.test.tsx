@@ -110,8 +110,9 @@ describe("ChromeItemList", () => {
 
     expect(onReorderSpy).toHaveBeenCalledWith(0, 1);
 
-    const status = screen.getByRole("status");
-    expect(status).toHaveTextContent("Moved Alpha to position 2 of 2");
+    // Our polite live region announces the keyboard move. (dnd-kit's DndContext
+    // renders its own separate role="status" region, so target the text directly.)
+    expect(screen.getByText("Moved Alpha to position 2 of 2")).toBeInTheDocument();
   });
 
   it("Alt+↑ on the first row is a no-op (cannot move up)", async () => {
