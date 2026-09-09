@@ -1,4 +1,5 @@
 import React from "react";
+import { reportError } from "@/lib/report-error";
 
 interface PanelErrorBoundaryState {
   error: Error | null;
@@ -12,6 +13,10 @@ export class PanelErrorBoundary extends React.Component<
 
   static getDerivedStateFromError(error: Error): PanelErrorBoundaryState {
     return { error };
+  }
+
+  componentDidCatch(error: Error, info: React.ErrorInfo): void {
+    reportError(error, { boundary: "panel", componentStack: info.componentStack });
   }
 
   render() {

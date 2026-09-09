@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorLayout.tsx",
   "purpose": "Orchestrate the full editor shell: toolbar, resizable sidebar/preview panels, mobile sheet, backup recovery dialog, keyboard shortcuts, publish flow, and undo/redo.",
   "confidence": "verified",
-  "reviewed_hash": "8f4b115ac0d1",
+  "reviewed_hash": "722a27c8db28",
   "symbols": {
     "EditorLayout": {
       "purpose": "Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" loc="498" blast_radius="high" current_hash="8f4b115ac0d1" review_status="verified">
+<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" loc="524" blast_radius="high" current_hash="722a27c8db28" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,8 @@ Orchestrate the full editor shell: toolbar, resizable sidebar/preview panels, mo
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getInitialSidebarSize (line 44) — Reads persisted sidebar width from localStorage (key 'editorSidebarWidth'), clamped to [15,50], defaults to 25. [verified]
-- [fn] EditorLayout (line 74, exported) — Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout. [verified]
+- [fn] getInitialSidebarSize (line 45) — Reads persisted sidebar width from localStorage (key 'editorSidebarWidth'), clamped to [15,50], defaults to 25. [verified]
+- [fn] EditorLayout (line 79, exported) — Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -44,6 +44,7 @@ Orchestrate the full editor shell: toolbar, resizable sidebar/preview panels, mo
 <!-- AUTO:BEGIN depends_on -->
 - -> src/components/editor/AddSectionDialog.tsx::AddSectionDialog (calls, medium)
 - -> src/components/editor/BackupRecoveryDialog.tsx::BackupRecoveryDialog (calls, medium)
+- -> src/components/editor/EditorErrorBoundary.tsx::EditorErrorBoundary (calls, medium)
 - -> src/components/editor/EditorSidebar.tsx::EditorSidebar (calls, medium)
 - -> src/components/editor/EditorStatusBar.tsx::EditorStatusBar (calls, medium)
 - -> src/components/editor/EditorToolbar.tsx::EditorToolbar (calls, medium)
@@ -72,6 +73,7 @@ Orchestrate the full editor shell: toolbar, resizable sidebar/preview panels, mo
 - -> src/store/ui-store.ts (calls, medium)
 - -> src/components/editor/AddSectionDialog.tsx (imports, medium)
 - -> src/components/editor/BackupRecoveryDialog.tsx (imports, medium)
+- -> src/components/editor/EditorErrorBoundary.tsx (imports, medium)
 - -> src/components/editor/EditorSidebar.tsx (imports, medium)
 - -> src/components/editor/EditorStatusBar.tsx (imports, medium)
 - -> src/components/editor/EditorToolbar.tsx (imports, medium)
@@ -80,9 +82,7 @@ Orchestrate the full editor shell: toolbar, resizable sidebar/preview panels, mo
 - -> src/components/ui/resizable.tsx (imports, medium)
 - -> src/components/ui/sheet.tsx (imports, medium)
 - -> src/contexts/EditorLanguageContext.tsx (imports, medium)
-- -> src/hooks/editor/use-auto-backup.ts (imports, medium)
-- -> src/hooks/editor/use-before-unload.ts (imports, medium)
-- …and 9 more — query the graph parts for the full list
+- …and 11 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -108,8 +108,9 @@ Orchestrate the full editor shell: toolbar, resizable sidebar/preview panels, mo
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- On mount, capture skipBackupRecovery and flush the surviving page with triggerBackup only when recovery was already resolved. This replaces the write canceled by a shell crash without overwriting unresolved startup backups or flushing on ordinary parent re-renders.
 - Publish flow always saves before exporting: savePage() must succeed (return truthy) or the export is aborted with a toast error. Unsaved changes are never silently excluded.
-- Backup recovery check runs once per page load (page?.id dependency) and is skipped when backup content matches saved content (both full and legacy normalized paths).
+- Backup recovery checks run on page load and skip only when the surviving boundary reports recovery already resolved. Call onBackupRecoveryResolved when no newer differing candidate exists, or after Restore/Discard; leave it pending while the dialog is open so shell retries reopen it. Do not infer user edits from saveStatus: initial page migrations can be dirty. Full and legacy backups remain supported.
 - Sidebar width is persisted to localStorage under key 'editorSidebarWidth', clamped to [15, 50] percent.
 - handleSidebarResize is wrapped in v8 ignore start/end — it is intentionally excluded from coverage because ResizablePanelGroup callbacks are hard to trigger in jsdom.
 - EditorLanguageProvider is keyed on page?.id so language context resets fully when the user switches pages.
@@ -128,8 +129,10 @@ Orchestrate the full editor shell: toolbar, resizable sidebar/preview panels, mo
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/__tests__/EditorLayout.test.tsx
+- src/components/editor/__tests__/EditorRecovery.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+- EditorRecovery.test.tsx uses real backup hooks and migrations to cover pending writes, quota failures, unresolved recovery across initial/interrupted crashes, restore/discard resolution, migration-only reload, and late-mounted fullscreen preview reload.
 - Test file: `src/components/editor/__tests__/EditorLayout.test.tsx`
 - Run: `npx vitest run src/components/editor/__tests__/EditorLayout.test.tsx`
 - Key cases: publish flow (save then export), backup recovery (restore merges, discard clears), undo/redo state propagation, keyboard shortcut wiring, tab title updates.

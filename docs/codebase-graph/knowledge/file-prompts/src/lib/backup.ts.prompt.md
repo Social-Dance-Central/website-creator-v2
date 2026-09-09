@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/backup.ts" language="ts" loc="138" blast_radius="medium" current_hash="0156243d235d" review_status="verified">
+<file_context path="src/lib/backup.ts" language="ts" loc="138" blast_radius="high" current_hash="0156243d235d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -87,10 +87,12 @@ Persist and retrieve rotating full-page snapshots in localStorage, with legacy s
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/EditorErrorBoundary.tsx::EditorErrorBoundary (calls, medium)
 - <- src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
 - <- src/hooks/editor/use-auto-backup.ts::useAutoBackup (calls, medium)
 - <- src/hooks/editor/use-backup-recovery.ts::useBackupRecovery (calls, medium)
 - <- src/components/editor/BackupRecoveryDialog.tsx (imports, medium)
+- <- src/components/editor/EditorErrorBoundary.tsx (imports, medium)
 - <- src/components/editor/EditorLayout.tsx (imports, medium)
 - <- src/hooks/editor/use-auto-backup.ts (imports, medium)
 - <- src/hooks/editor/use-backup-recovery.ts (imports, medium)
@@ -132,6 +134,7 @@ Persist and retrieve rotating full-page snapshots in localStorage, with legacy s
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/__tests__/BackupRecoveryDialog.test.tsx
 - src/components/editor/__tests__/EditorLayout.test.tsx
+- src/components/editor/__tests__/EditorRecovery.test.tsx
 - src/hooks/editor/__tests__/use-backup-recovery.test.ts
 - src/lib/__tests__/backup.test.ts
 <!-- AUTO:END test-files -->

@@ -62,6 +62,7 @@ Client-side (browser) structured logger: emits one parseable JSON line per call 
 - <- src/lib/backup.ts::saveBackup (calls, medium)
 - <- src/lib/media-upload.ts::enqueueImageVariants (calls, medium)
 - <- src/lib/media-upload.ts::enqueueTranscode (calls, medium)
+- <- src/lib/report-error.ts::reportError (calls, medium)
 - <- src/lib/supabase/queries.ts::addCollaborator (calls, medium)
 - <- src/lib/supabase/queries.ts::createPage (calls, medium)
 - <- src/lib/supabase/queries.ts::deleteBlogPost (calls, medium)
@@ -83,6 +84,7 @@ Client-side (browser) structured logger: emits one parseable JSON line per call 
 - <- src/hooks/editor/use-page-crud.ts (imports, medium)
 - <- src/lib/backup.ts (imports, medium)
 - <- src/lib/media-upload.ts (imports, medium)
+- <- src/lib/report-error.ts (imports, medium)
 - <- src/lib/supabase/queries.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>

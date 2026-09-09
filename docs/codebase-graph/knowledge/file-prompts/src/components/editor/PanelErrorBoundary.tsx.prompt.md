@@ -6,7 +6,7 @@
   "path": "src/components/editor/PanelErrorBoundary.tsx",
   "purpose": "Provide a React class error boundary that catches panel render errors and displays an inline error message instead of crashing the editor.",
   "confidence": "verified",
-  "reviewed_hash": "e8422d0ba6e6",
+  "reviewed_hash": "6e17b0feef05",
   "symbols": {
     "PanelErrorBoundary": {
       "purpose": "React.Component error boundary; renders destructive-styled error message on uncaught panel error",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/PanelErrorBoundary.tsx" language="tsx" loc="28" blast_radius="medium" current_hash="e8422d0ba6e6" review_status="verified">
+<file_context path="src/components/editor/PanelErrorBoundary.tsx" language="tsx" loc="33" blast_radius="medium" current_hash="6e17b0feef05" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,13 +31,14 @@ Provide a React class error boundary that catches panel render errors and displa
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [class] PanelErrorBoundary (line 7, exported) — React.Component error boundary; renders destructive-styled error message on uncaught panel error [verified]
+- [class] PanelErrorBoundary (line 8, exported) — React.Component error boundary; renders destructive-styled error message on uncaught panel error [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> src/lib/report-error.ts::reportError (calls, medium)
+- -> src/lib/report-error.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -57,15 +58,15 @@ Provide a React class error boundary that catches panel render errors and displa
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Uses getDerivedStateFromError (not componentDidCatch) — error is captured but not logged anywhere; add componentDidCatch if error reporting is needed.
-- Once an error is caught, the boundary stays in error state for the lifetime of the component instance; there is no reset/retry mechanism. A parent re-mount is required to recover.
+- Panel-scoped (sidebar TabsContent). For coverage OUTSIDE the panels (toolbar, preview, status bar, dialogs) see [[EditorErrorBoundary]].
+- Uses getDerivedStateFromError to render the inline fallback AND componentDidCatch to report the error via reportError (src/lib/report-error.ts) — panel crashes are no longer silent.
+- Once an error is caught, the boundary stays in error state for the lifetime of the component instance; there is no reset/retry mechanism. In practice it recovers when the user switches sidebar tabs (the broken TabsContent unmounts).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- lines 13-15: getDerivedStateFromError — errors are swallowed silently with no logging or Sentry reporting; production errors in panels will be invisible in observability tools.
-- No retry/reset: if the wrapped panel's error is transient (e.g., network-dependent), the user must reload the page.
+- No retry/reset button: if the wrapped panel's error is transient (e.g., network-dependent), recovery relies on a tab switch or a page reload. Unlike EditorErrorBoundary, this boundary intentionally keeps a minimal inline fallback.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

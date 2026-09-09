@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/use-auto-backup.ts",
   "purpose": "Debounce-and-save full page snapshots to localStorage on every store change, exposing backup status and an imperative triggerBackup for pre-save flushes.",
   "confidence": "verified",
-  "reviewed_hash": "cd8ce594ad74",
+  "reviewed_hash": "091c19e22ea2",
   "symbols": {
     "useAutoBackup": {
       "purpose": "Hook(store: EditorStoreApi, debounceMs?: number): UseAutoBackupResult — subscribes to store, debounces backup writes, skips initial page load to avoid spurious recovery prompts.",
@@ -36,7 +36,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-auto-backup.ts" language="ts" loc="110" blast_radius="high" current_hash="cd8ce594ad74" review_status="verified">
+<file_context path="src/hooks/editor/use-auto-backup.ts" language="ts" loc="115" blast_radius="high" current_hash="091c19e22ea2" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -79,6 +79,7 @@ Debounce-and-save full page snapshots to localStorage on every store change, exp
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Initialize the page id and full-page JSON baseline from the store when subscribing, including when the page was loaded before mount. This does not write a backup; it ensures the first subsequent edit schedules one. EditorLayout explicitly flushes recovered edits on resolved shell retries.
 localStorage key format: slot keys are `sdc_backup_<pageId>_<index>` (index 0..MAX_BACKUPS_PER_PAGE-1); index key is `sdc_backup_index_<pageId>`. The ring buffer rotates via modulo MAX_BACKUPS_PER_PAGE (5). Debounce contract: the timer is reset on every store change; backup only writes after debounceMs (default 2000 ms) of silence. Page-switch invariant: when pageId changes, currentPageIdRef and previousPageRef are reset and NO backup is written for the newly loaded page — this prevents a spurious recovery dialog on every open. The hook compares the full page JSON (not just sections) so palette/hero/SEO edits also trigger backups. triggerBackup() flushes immediately, cancels any pending debounce, and is intended for pre-save use.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

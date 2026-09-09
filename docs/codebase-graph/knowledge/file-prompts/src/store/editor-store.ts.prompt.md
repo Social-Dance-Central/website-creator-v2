@@ -89,6 +89,7 @@ Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (creat
 - <- src/hooks/editor/use-page-crud.ts::usePageCrud (calls, medium)
 - <- src/pages/DevEditorPreview.tsx::DevEditorPreview (calls, medium)
 - <- src/pages/Edit.tsx::Edit (calls, medium)
+- <- src/components/editor/EditorErrorBoundary.tsx (imports, medium)
 - <- src/hooks/editor/use-auto-backup.ts (imports, medium)
 - <- src/hooks/editor/use-backup-recovery.ts (imports, medium)
 - <- src/hooks/editor/use-before-unload.ts (imports, medium)
@@ -145,7 +146,9 @@ Define the per-mount vanilla Zustand + Immer + Zundo editor store factory (creat
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/__tests__/EditorErrorBoundary.test.tsx
 - src/components/editor/__tests__/EditorLayout.test.tsx
+- src/components/editor/__tests__/EditorRecovery.test.tsx
 - src/components/editor/panels/__tests__/PagesPanel.delete.test.tsx
 - src/components/editor/panels/__tests__/SectionsPanel.test.tsx
 - src/hooks/editor/__tests__/use-auto-backup.coverage.test.ts

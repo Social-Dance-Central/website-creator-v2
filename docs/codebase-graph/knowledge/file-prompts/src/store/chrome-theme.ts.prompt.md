@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/chrome-theme.ts" language="ts" loc="61" blast_radius="medium" current_hash="b97f9461f63e" review_status="verified">
+<file_context path="src/store/chrome-theme.ts" language="ts" loc="61" blast_radius="high" current_hash="b97f9461f63e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,9 +39,11 @@ Zustand store for the editor chrome theme (light | dark, default light, persiste
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/EditorErrorBoundary.tsx::EditorErrorFallback (calls, medium)
 - <- src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
 - <- src/components/editor/EditorToolbar.tsx::EditorToolbar (calls, medium)
 - <- src/pages/DevEditorPreview.tsx::DevEditorPreview (calls, medium)
+- <- src/components/editor/EditorErrorBoundary.tsx (imports, medium)
 - <- src/store/index.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
@@ -49,6 +51,7 @@ Zustand store for the editor chrome theme (light | dark, default light, persiste
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
 - global: zustand:useChromeThemeStore
+- shares_data_with <- src/components/editor/EditorErrorBoundary.tsx (medium)
 - shares_data_with <- src/components/editor/EditorLayout.tsx (medium)
 - shares_data_with <- src/components/editor/EditorToolbar.tsx (medium)
 - shares_data_with <- src/pages/DevEditorPreview.tsx (medium)
