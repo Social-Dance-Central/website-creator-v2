@@ -36,6 +36,9 @@ const envSchema = z.object({
   // client DSN so it's recorded here even though Vite reads it via import.meta.env.
   SENTRY_TRACES_SAMPLE_RATE: z.coerce.number().min(0).max(1).optional(),
   VITE_SENTRY_DSN: optionalUrl,
+  // Structured-log verbosity. Defaults to `debug` in dev / `info` in prod (see
+  // server/shared/logger.ts); set explicitly to override on a deploy.
+  LOG_LEVEL: z.enum(["trace", "debug", "info", "warn", "error", "fatal"]).optional(),
 });
 
 export type WebEnv = z.infer<typeof envSchema>;

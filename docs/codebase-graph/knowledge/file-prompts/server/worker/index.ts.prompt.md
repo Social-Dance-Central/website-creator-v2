@@ -6,7 +6,7 @@
   "path": "server/worker/index.ts",
   "purpose": "Bootstrap the pg-boss background worker: start a liveness HTTP server, validate env, and lazily register three job queues or enter stub mode if env is invalid.",
   "confidence": "verified",
-  "reviewed_hash": "4bfdef5a25e2",
+  "reviewed_hash": "51b8bf34573b",
   "symbols": {
     "job:generate-export": {
       "purpose": "pg-boss worker for 'generate-export' queue: calls handleGenerateExport(jobId) per job, swallows errors so pg-boss does not retry.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/index.ts" language="ts" loc="213" blast_radius="high" current_hash="4bfdef5a25e2" review_status="verified">
+<file_context path="server/worker/index.ts" language="ts" loc="227" blast_radius="high" current_hash="51b8bf34573b" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -43,17 +43,21 @@ Bootstrap the pg-boss background worker: start a liveness HTTP server, validate 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] startHealthServer (line 28) — Bind an HTTP server on PORT (default 8080) that responds 200 to GET /api/v1/health; logs and continues if the port is already taken. [verified]
+- [fn] startHealthServer (line 30) — Bind an HTTP server on PORT (default 8080) that responds 200 to GET /api/v1/health; logs and continues if the port is already taken. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/logger.ts::runWithLogger (calls, medium)
+- -> server/shared/logger.ts::setRootLogger (calls, medium)
 - -> server/worker/jobs/generate-export.ts::handleGenerateExport (calls, medium)
 - -> server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants (calls, medium)
 - -> server/worker/jobs/push-to-github.ts::handlePushToGitHub (calls, medium)
 - -> server/worker/jobs/transcode-video.ts::handleTranscodeVideo (calls, medium)
 - -> server/shared/env.ts (imports, medium)
+- -> server/shared/logger.ts (imports, medium)
 - -> server/worker/instrument.ts (imports, medium)
 - -> server/worker/jobs/generate-export.ts (imports, medium)
 - -> server/worker/jobs/generate-image-variants.ts (imports, medium)
@@ -79,10 +83,10 @@ Bootstrap the pg-boss background worker: start a liveness HTTP server, validate 
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- job:generate-export (line 102) — pg-boss worker for 'generate-export' queue: calls handleGenerateExport(jobId) per job, swallows errors so pg-boss does not retry.
-- job:push-to-github (line 124) — pg-boss worker for 'push-to-github' queue: calls handlePushToGitHub(jobId, targetRepo, files) per job, swallows errors.
-- job:transcode-video (line 140) — pg-boss worker for 'transcode-video' queue: calls handleTranscodeVideo(key) per job and rethrows errors so pg-boss retries (retryLimit=3, retryDelay=30s).
-- job:generate-image-variants (line 170) — (purpose not filled)
+- job:generate-export (line 105) — pg-boss worker for 'generate-export' queue: calls handleGenerateExport(jobId) per job, swallows errors so pg-boss does not retry.
+- job:push-to-github (line 129) — pg-boss worker for 'push-to-github' queue: calls handlePushToGitHub(jobId, targetRepo, files) per job, swallows errors.
+- job:transcode-video (line 147) — pg-boss worker for 'transcode-video' queue: calls handleTranscodeVideo(key) per job and rethrows errors so pg-boss retries (retryLimit=3, retryDelay=30s).
+- job:generate-image-variants (line 179) — (purpose not filled)
 <!-- AUTO:END endpoints -->
 </endpoints>
 

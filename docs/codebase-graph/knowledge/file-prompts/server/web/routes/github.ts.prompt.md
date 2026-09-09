@@ -6,7 +6,7 @@
   "path": "server/web/routes/github.ts",
   "purpose": "Expose a GitHub App repo-existence check endpoint used by the editor's Advanced panel to validate a target repository name before export.",
   "confidence": "verified",
-  "reviewed_hash": "e5bb1ee0fa9a",
+  "reviewed_hash": "c89fa2488efc",
   "symbols": {
     "POST /api/v1/check-repo": {
       "purpose": "Verify repo exists: requireAuth → validate(checkRepoSchema) → GitHub App installation token → GET /repos/{owner}/{repo}; degrades to {exists:false} if creds absent",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/github.ts" language="ts" loc="64" blast_radius="medium" current_hash="e5bb1ee0fa9a" review_status="verified">
+<file_context path="server/web/routes/github.ts" language="ts" loc="65" blast_radius="medium" current_hash="c89fa2488efc" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -41,7 +41,9 @@ Expose a GitHub App repo-existence check endpoint used by the editor's Advanced 
 - -> server/web/middleware/validate.ts::validate (calls, high)
 - -> server/shared/github-auth.ts::getInstallationAccessToken (calls, medium)
 - -> server/shared/github-auth.ts::getInstallationOwner (calls, medium)
+- -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/github-auth.ts (imports, medium)
+- -> server/shared/logger.ts (imports, medium)
 - -> server/web/config/env.ts (imports, medium)
 - -> server/web/middleware/auth.ts (imports, medium)
 - -> server/web/middleware/validate.ts (imports, medium)
@@ -63,7 +65,7 @@ Expose a GitHub App repo-existence check endpoint used by the editor's Advanced 
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/check-repo (line 29) — Verify repo exists: requireAuth → validate(checkRepoSchema) → GitHub App installation token → GET /repos/{owner}/{repo}; degrades to {exists:false} if creds absent
+- POST /api/v1/check-repo (line 30) — Verify repo exists: requireAuth → validate(checkRepoSchema) → GitHub App installation token → GET /repos/{owner}/{repo}; degrades to {exists:false} if creds absent
 <!-- AUTO:END endpoints -->
 </endpoints>
 

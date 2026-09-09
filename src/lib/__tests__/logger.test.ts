@@ -2,8 +2,14 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { logger } from "@/lib/logger";
 
 // ---------------------------------------------------------------------------
-// logger — covers all four methods and their format/branch behaviour
+// logger — emits one parseable JSON object per call: { level, time, msg, ... }
 // ---------------------------------------------------------------------------
+
+/** Parse the single string argument the console method was called with. */
+function parseCall(spy: ReturnType<typeof vi.spyOn>): Record<string, unknown> {
+  const arg = spy.mock.calls[0]?.[0] as string;
+  return JSON.parse(arg) as Record<string, unknown>;
+}
 
 describe("logger.info", () => {
   beforeEach(() => {
@@ -13,21 +19,24 @@ describe("logger.info", () => {
     vi.restoreAllMocks();
   });
 
-  it("calls console.info with [INFO] prefix and the message", () => {
+  it("emits a JSON object with level, msg and an ISO timestamp", () => {
     logger.info("hello world");
-    expect(console.info).toHaveBeenCalledWith("[INFO] hello world");
+    const record = parseCall(console.info as ReturnType<typeof vi.spyOn>);
+    expect(record).toMatchObject({ level: "info", msg: "hello world" });
+    expect(typeof record.time).toBe("string");
+    expect(() => new Date(record.time as string).toISOString()).not.toThrow();
   });
 
-  it("appends JSON-serialised context when provided", () => {
+  it("merges context fields into the JSON object", () => {
     logger.info("hello", { key: "value" });
-    expect(console.info).toHaveBeenCalledWith('[INFO] hello {"key":"value"}');
+    const record = parseCall(console.info as ReturnType<typeof vi.spyOn>);
+    expect(record).toMatchObject({ level: "info", msg: "hello", key: "value" });
   });
 
-  it("omits the context suffix when context is undefined", () => {
+  it("omits context keys when no context is provided", () => {
     logger.info("no context");
-    const call = (console.info as ReturnType<typeof vi.spyOn>).mock.calls[0][0] as string;
-    expect(call).toBe("[INFO] no context");
-    expect(call).not.toContain("{");
+    const record = parseCall(console.info as ReturnType<typeof vi.spyOn>);
+    expect(Object.keys(record).sort()).toEqual(["level", "msg", "time"]);
   });
 });
 
@@ -39,14 +48,16 @@ describe("logger.warn", () => {
     vi.restoreAllMocks();
   });
 
-  it("calls console.warn with [WARN] prefix", () => {
+  it("emits level warn", () => {
     logger.warn("something odd");
-    expect(console.warn).toHaveBeenCalledWith("[WARN] something odd");
+    const record = parseCall(console.warn as ReturnType<typeof vi.spyOn>);
+    expect(record).toMatchObject({ level: "warn", msg: "something odd" });
   });
 
-  it("includes serialised context", () => {
+  it("includes context fields", () => {
     logger.warn("bad state", { code: 42 });
-    expect(console.warn).toHaveBeenCalledWith('[WARN] bad state {"code":42}');
+    const record = parseCall(console.warn as ReturnType<typeof vi.spyOn>);
+    expect(record).toMatchObject({ level: "warn", msg: "bad state", code: 42 });
   });
 });
 
@@ -58,23 +69,26 @@ describe("logger.error", () => {
     vi.restoreAllMocks();
   });
 
-  it("calls console.error with [ERROR] prefix", () => {
+  it("emits level error", () => {
     logger.error("it broke");
-    expect(console.error).toHaveBeenCalledWith("[ERROR] it broke");
+    const record = parseCall(console.error as ReturnType<typeof vi.spyOn>);
+    expect(record).toMatchObject({ level: "error", msg: "it broke" });
   });
 
-  it("includes serialised context", () => {
+  it("includes context fields", () => {
     logger.error("db error", { error: "unique violation" });
-    expect(console.error).toHaveBeenCalledWith('[ERROR] db error {"error":"unique violation"}');
+    const record = parseCall(console.error as ReturnType<typeof vi.spyOn>);
+    expect(record).toMatchObject({ level: "error", msg: "db error", error: "unique violation" });
   });
 
-  it("serialises Error values with their message instead of an empty object", () => {
+  it("serialises Error values with their message and stack instead of {}", () => {
     logger.error("Image upload failed", { error: new Error("Upload failed (HTTP 403).") });
-    const call = (console.error as ReturnType<typeof vi.spyOn>).mock.calls[0][0] as string;
+    const record = parseCall(console.error as ReturnType<typeof vi.spyOn>);
     // Regression: JSON.stringify(new Error()) is "{}" (message/stack are
     // non-enumerable) — the replacer must surface the real message.
-    expect(call).toContain('"message":"Upload failed (HTTP 403)."');
-    expect(call).not.toBe("[ERROR] Image upload failed {\"error\":{}}");
+    const err = record.error as { message: string; name: string };
+    expect(err.message).toBe("Upload failed (HTTP 403).");
+    expect(err.name).toBe("Error");
   });
 });
 
@@ -83,16 +97,16 @@ describe("logger.debug", () => {
     vi.restoreAllMocks();
   });
 
-  it("calls console.debug in DEV mode", () => {
+  it("emits level debug in DEV mode", () => {
     // Vitest sets import.meta.env.DEV = true by default in test mode
     vi.spyOn(console, "debug").mockImplementation(() => undefined);
 
     logger.debug("trace point");
 
-    // In a DEV environment the call should have been made
     const debugSpy = console.debug as ReturnType<typeof vi.spyOn>;
     if (import.meta.env.DEV) {
-      expect(debugSpy).toHaveBeenCalledWith("[DEBUG] trace point");
+      const record = parseCall(debugSpy);
+      expect(record).toMatchObject({ level: "debug", msg: "trace point" });
     } else {
       expect(debugSpy).not.toHaveBeenCalled();
     }
@@ -105,7 +119,8 @@ describe("logger.debug", () => {
 
     const debugSpy = console.debug as ReturnType<typeof vi.spyOn>;
     if (import.meta.env.DEV) {
-      expect(debugSpy).toHaveBeenCalledWith('[DEBUG] trace point {"step":1}');
+      const record = parseCall(debugSpy);
+      expect(record).toMatchObject({ level: "debug", msg: "trace point", step: 1 });
     }
   });
 });

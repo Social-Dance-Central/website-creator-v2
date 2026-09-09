@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/__tests__/generate-export.test.ts",
   "purpose": "Exercise handleGenerateExport authorization, RPC/generation failures, success paths, GitHub hand-off, R2 upload errors, and media handling.",
   "confidence": "verified",
-  "reviewed_hash": "cb33a04a56cb",
+  "reviewed_hash": "38fa4fac0486",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/__tests__/generate-export.test.ts" language="ts" loc="413" blast_radius="low" current_hash="cb33a04a56cb" review_status="verified" template="light">
+<file_context path="server/worker/jobs/__tests__/generate-export.test.ts" language="ts" loc="431" blast_radius="low" current_hash="38fa4fac0486" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

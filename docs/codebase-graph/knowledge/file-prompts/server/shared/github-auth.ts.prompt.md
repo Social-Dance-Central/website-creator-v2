@@ -6,7 +6,7 @@
   "path": "server/shared/github-auth.ts",
   "purpose": "Provide GitHub App authentication utilities — JWT generation and installation access token exchange — shared by the web server and export worker.",
   "confidence": "verified",
-  "reviewed_hash": "b2a986be09e7",
+  "reviewed_hash": "93fdd0c335dc",
   "symbols": {
     "asn1": {
       "purpose": "Encode a tag-length-value ASN.1 TLV structure.",
@@ -55,7 +55,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/github-auth.ts" language="ts" loc="248" blast_radius="medium" current_hash="b2a986be09e7" review_status="verified">
+<file_context path="server/shared/github-auth.ts" language="ts" loc="249" blast_radius="medium" current_hash="93fdd0c335dc" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -68,22 +68,23 @@ The typical call chain is `getInstallationAccessToken` → `generateGitHubAppJWT
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] pemNormalize (line 34) — Normalize a PEM string by stripping surrounding quotes and normalizing line endings. [verified]
-- [fn] pemToDer (line 45) — Strip PEM headers and decode base64 body to raw DER bytes. [verified]
-- [fn] derToPem (line 54) — Encode a DER byte array to PEM format with the given header label. [verified]
-- [fn] asn1Len (line 60) — Encode an ASN.1 length field in DER form. [verified]
-- [fn] asn1 (line 71) — Encode a tag-length-value ASN.1 TLV structure. [verified]
-- [fn] concatBytes (line 80) — Concatenate multiple Uint8Array buffers into one. [verified]
-- [fn] pkcs1DerToPkcs8Der (line 91) — Wrap a PKCS#1 RSA DER key in a PKCS#8 container for use with the Web Crypto API. [verified]
-- [fn] generateGitHubAppJWT (line 107, exported) — Generate a signed RS256 JWT for GitHub App authentication using GITHUB_APP_ID and GITHUB_APP_PRIVATE_KEY. [verified]
-- [fn] getInstallationAccessToken (line 171, exported) — Exchange a GitHub App JWT for a short-lived installation access token using GITHUB_APP_INSTALLATION_ID. [verified]
-- [fn] getInstallationOwner (line 215, exported) — Fetch the GitHub login of the installation owner from the first listed repository. [verified]
+- [fn] pemNormalize (line 35) — Normalize a PEM string by stripping surrounding quotes and normalizing line endings. [verified]
+- [fn] pemToDer (line 46) — Strip PEM headers and decode base64 body to raw DER bytes. [verified]
+- [fn] derToPem (line 55) — Encode a DER byte array to PEM format with the given header label. [verified]
+- [fn] asn1Len (line 61) — Encode an ASN.1 length field in DER form. [verified]
+- [fn] asn1 (line 72) — Encode a tag-length-value ASN.1 TLV structure. [verified]
+- [fn] concatBytes (line 81) — Concatenate multiple Uint8Array buffers into one. [verified]
+- [fn] pkcs1DerToPkcs8Der (line 92) — Wrap a PKCS#1 RSA DER key in a PKCS#8 container for use with the Web Crypto API. [verified]
+- [fn] generateGitHubAppJWT (line 108, exported) — Generate a signed RS256 JWT for GitHub App authentication using GITHUB_APP_ID and GITHUB_APP_PRIVATE_KEY. [verified]
+- [fn] getInstallationAccessToken (line 172, exported) — Exchange a GitHub App JWT for a short-lived installation access token using GITHUB_APP_INSTALLATION_ID. [verified]
+- [fn] getInstallationOwner (line 216, exported) — Fetch the GitHub login of the installation owner from the first listed repository. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/logger.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

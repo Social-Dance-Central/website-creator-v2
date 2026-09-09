@@ -6,7 +6,7 @@
   "path": "server/worker/services/file-collector.ts",
   "purpose": "Collect convention-based public sources and manifest-declared export exceptions into transformed InMemoryFile arrays.",
   "confidence": "verified",
-  "reviewed_hash": "45c9543d08d9",
+  "reviewed_hash": "8bc268dc2089",
   "symbols": {
     "applyImportTransforms": {
       "purpose": "Apply regex transforms to file content: strip Supabase imports, rewrite @shared/→@/shared/, inject JSX type import for React 19",
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/file-collector.ts" language="ts" loc="468" blast_radius="medium" current_hash="45c9543d08d9" review_status="verified">
+<file_context path="server/worker/services/file-collector.ts" language="ts" loc="472" blast_radius="medium" current_hash="8bc268dc2089" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -79,25 +79,27 @@ Collect convention-based public sources and manifest-declared export exceptions 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] applyImportTransforms (line 35, exported) — Apply regex transforms to file content: strip Supabase imports, rewrite @shared/→@/shared/, inject JSX type import for React 19 [verified]
-- [fn] collectFilesRecursive (line 54) — Recursively collect .ts/.tsx (or specified extensions) files under a directory, skipping __tests__/test/node_modules [verified]
-- [fn] collectPublicComponentFiles (line 88, exported) — Collect src/components/public/ files, applying manifest-declared component swaps and import transforms [verified]
-- [fn] collectUIComponentFiles (line 148, exported) — Collect src/components/ui/ files, swapping sonner.tsx→sonner-static.tsx and calendar.tsx→calendar-export.tsx [verified]
-- [fn] collectLibFiles (line 182, exported) — Collect src/lib/public/ files with import transforms [verified]
-- [fn] collectRootLibFiles (line 210, exported) — Collect export-safe root src/lib files declared by EXPORT_MANIFEST [verified]
-- [fn] collectSchemaFiles (line 239, exported) — Collect export-safe schema files (src/schemas/*.ts) that carry runtime helpers. [docstring]
-- [fn] collectSharedRegistryFiles (line 270, exported) — Collect frontend-safe server/shared modules declared by EXPORT_MANIFEST and emit them under src/shared/ [verified]
-- [fn] collectConstantFiles (line 292, exported) — Collect src/constants/ files with import transforms [verified]
-- [fn] collectSharedComponentFiles (line 314, exported) — Collect src/components/shared/ files with import transforms [verified]
-- [fn] collectHookFiles (line 336, exported) — Collect src/hooks/public/ files and apply the static replacements declared by EXPORT_MANIFEST [verified]
-- [fn] collectTypeFiles (line 374, exported) — Collect src/types/ files plus src/vite-env.d.ts (synthesized if absent) [verified]
-- [fn] collectStaticAssets (line 414, exported) — Read manifest-declared static branding assets as base64 InMemoryFiles [verified]
-- [fn] collectFontAssets (line 441, exported) — Read public/fonts/*.ttf/.woff/.woff2 as base64 InMemoryFiles [verified]
+- [fn] applyImportTransforms (line 36, exported) — Apply regex transforms to file content: strip Supabase imports, rewrite @shared/→@/shared/, inject JSX type import for React 19 [verified]
+- [fn] collectFilesRecursive (line 55) — Recursively collect .ts/.tsx (or specified extensions) files under a directory, skipping __tests__/test/node_modules [verified]
+- [fn] collectPublicComponentFiles (line 89, exported) — Collect src/components/public/ files, applying manifest-declared component swaps and import transforms [verified]
+- [fn] collectUIComponentFiles (line 149, exported) — Collect src/components/ui/ files, swapping sonner.tsx→sonner-static.tsx and calendar.tsx→calendar-export.tsx [verified]
+- [fn] collectLibFiles (line 183, exported) — Collect src/lib/public/ files with import transforms [verified]
+- [fn] collectRootLibFiles (line 211, exported) — Collect export-safe root src/lib files declared by EXPORT_MANIFEST [verified]
+- [fn] collectSchemaFiles (line 240, exported) — Collect export-safe schema files (src/schemas/*.ts) that carry runtime helpers. [docstring]
+- [fn] collectSharedRegistryFiles (line 271, exported) — Collect frontend-safe server/shared modules declared by EXPORT_MANIFEST and emit them under src/shared/ [verified]
+- [fn] collectConstantFiles (line 293, exported) — Collect src/constants/ files with import transforms [verified]
+- [fn] collectSharedComponentFiles (line 315, exported) — Collect src/components/shared/ files with import transforms [verified]
+- [fn] collectHookFiles (line 337, exported) — Collect src/hooks/public/ files and apply the static replacements declared by EXPORT_MANIFEST [verified]
+- [fn] collectTypeFiles (line 378, exported) — Collect src/types/ files plus src/vite-env.d.ts (synthesized if absent) [verified]
+- [fn] collectStaticAssets (line 418, exported) — Read manifest-declared static branding assets as base64 InMemoryFiles [verified]
+- [fn] collectFontAssets (line 445, exported) — Read public/fonts/*.ttf/.woff/.woff2 as base64 InMemoryFiles [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/logger.ts (imports, medium)
 - -> server/shared/types.ts (imports, medium)
 - -> server/worker/config/export-manifest.ts (imports, medium)
 <!-- AUTO:END depends_on -->

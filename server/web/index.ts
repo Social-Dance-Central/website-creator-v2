@@ -8,8 +8,11 @@ import { fileURLToPath } from "node:url";
 import helmet from "helmet";
 import cors from "cors";
 import { env } from "./config/env.js";
+import { setRootLogger, getLogger } from "../shared/logger.js";
 import { buildAllowedOrigins } from "./config/cors-origins.js";
 import { requestId } from "./middleware/request-id.js";
+import { requestContext } from "./middleware/request-context.js";
+import { requestLogger } from "./middleware/request-logger.js";
 import { globalLimiter } from "./middleware/rate-limit.js";
 import { errorHandler } from "./middleware/error-handler.js";
 import { healthRoutes } from "./routes/health.js";
@@ -20,6 +23,7 @@ import { githubRoutes } from "./routes/github.js";
 import { stopWebBoss } from "./services/job-queue.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+setRootLogger("web");
 const app = express();
 const isDev = env.NODE_ENV !== "production";
 
@@ -38,6 +42,8 @@ app.use(cors({ origin: isDev ? true : buildAllowedOrigins(env) }));
 
 // Core middleware
 app.use(requestId);
+app.use(requestContext); // bind a requestId-scoped logger for the rest of the chain
+app.use(requestLogger); // one structured access-log line per request
 app.use(express.json({ limit: "10mb" }));
 
 // API routes (rate-limited; static assets are excluded)
@@ -71,12 +77,12 @@ async function start() {
   }
 
   const server = app.listen(env.PORT, () => {
-    console.log(`[web] ${isDev ? "Dev" : "Prod"} server running on http://localhost:${String(env.PORT)}`);
+    getLogger().info({ port: env.PORT, mode: isDev ? "dev" : "prod" }, "web server listening");
   });
 
   // Graceful shutdown
   const shutdown = async (signal: string) => {
-    console.log(`[web] ${signal} received, shutting down gracefully`);
+    getLogger().info({ signal }, "shutting down gracefully");
     // Release the shared pg-boss pool's Postgres connections before exiting so a
     // redeploy doesn't briefly stack old + new replicas against the session pooler.
     void stopWebBoss();
@@ -93,4 +99,4 @@ async function start() {
   process.on("SIGINT", () => { void shutdown("SIGINT"); });
 }
 
-start().catch((err: unknown) => { console.error(err); process.exit(1); });
+start().catch((err: unknown) => { getLogger().fatal({ err }, "web server failed to start"); process.exit(1); });

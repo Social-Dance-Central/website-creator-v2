@@ -6,7 +6,7 @@
   "path": "server/web/routes/exports.ts",
   "purpose": "Expose REST endpoints for creating and polling page-export jobs, inserting rows into export_jobs and enqueuing a pg-boss generate-export task.",
   "confidence": "verified",
-  "reviewed_hash": "087a3587ced1",
+  "reviewed_hash": "004e53b61804",
   "symbols": {
     "GET /api/v1/exports/:id": {
       "purpose": "Poll export job status: requireAuth → fetch export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error",
@@ -40,7 +40,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/exports.ts" language="ts" loc="136" blast_radius="medium" current_hash="087a3587ced1" review_status="verified">
+<file_context path="server/web/routes/exports.ts" language="ts" loc="137" blast_radius="medium" current_hash="004e53b61804" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -52,7 +52,7 @@ Expose REST endpoints for creating and polling page-export jobs, inserting rows 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getSupabaseServiceClient (line 19) — Factory that builds a Supabase service-role client from env; throws if not configured [verified]
+- [fn] getSupabaseServiceClient (line 20) — Factory that builds a Supabase service-role client from env; throws if not configured [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -62,8 +62,10 @@ Expose REST endpoints for creating and polling page-export jobs, inserting rows 
 - -> server/web/middleware/rate-limit.ts (calls, high)
 - -> server/web/middleware/validate.ts::validate (calls, high)
 - -> server/worker/index.ts::job:generate-export (calls, high)
+- -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/web/services/job-queue.ts::enqueue (calls, medium)
 - -> server/web/services/job-queue.ts::isQueueConfigured (calls, medium)
+- -> server/shared/logger.ts (imports, medium)
 - -> server/web/config/env.ts (imports, medium)
 - -> server/web/middleware/auth.ts (imports, medium)
 - -> server/web/middleware/rate-limit.ts (imports, medium)
@@ -88,8 +90,8 @@ Expose REST endpoints for creating and polling page-export jobs, inserting rows 
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/exports (line 26) — Create export job: requireAuth → exportLimiter → validate(createExportSchema) → authorize pageId via user_can_edit_page RPC (403 if not) → insert export_jobs row → enqueue pg-boss job; returns 202 {jobId}
-- GET /api/v1/exports/:id (line 96) — Poll export job status: requireAuth → fetch export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error
+- POST /api/v1/exports (line 27) — Create export job: requireAuth → exportLimiter → validate(createExportSchema) → authorize pageId via user_can_edit_page RPC (403 if not) → insert export_jobs row → enqueue pg-boss job; returns 202 {jobId}
+- GET /api/v1/exports/:id (line 97) — Poll export job status: requireAuth → fetch export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error
 <!-- AUTO:END endpoints -->
 </endpoints>
 

@@ -6,6 +6,7 @@ import { requireAuth } from "../middleware/auth.js";
 import { validate } from "../middleware/validate.js";
 import { exportLimiter } from "../middleware/rate-limit.js";
 import { enqueue, isQueueConfigured } from "../services/job-queue.js";
+import { getLogger } from "../../shared/logger.js";
 
 const router = Router();
 
@@ -53,7 +54,7 @@ router.post(
       })) as { data: boolean | null; error: { message: string } | null };
 
       if (authzError) {
-        console.error("[exports] Page authorization check failed:", authzError);
+        getLogger().error({ err: authzError }, "page authorization check failed");
         res.status(500).json({ error: "Failed to create export job" });
         return;
       }
@@ -73,7 +74,7 @@ router.post(
       });
 
       if (insertError) {
-        console.error("[exports] Failed to insert export_jobs row:", insertError);
+        getLogger().error({ err: insertError }, "failed to insert export_jobs row");
         res.status(500).json({ error: "Failed to create export job" });
         return;
       }
@@ -84,10 +85,10 @@ router.post(
         await enqueue("generate-export", { jobId });
       }
 
-      console.log(`[exports] Job ${jobId} created for page ${pageId} by user ${userId}`);
+      getLogger().info({ jobId, pageId, userId }, "export job created");
       res.status(202).json({ jobId });
     } catch (error) {
-      console.error("[exports] Error creating export job:", error);
+      getLogger().error({ err: error }, "error creating export job");
       res.status(500).json({ error: "Failed to create export job" });
     }
   },
@@ -127,7 +128,7 @@ router.get("/exports/:id", requireAuth, async (req, res) => {
       updated_at: data.updated_at as string,
     });
   } catch (error) {
-    console.error("[exports] Error fetching export job:", error);
+    getLogger().error({ err: error }, "error fetching export job");
     res.status(500).json({ error: "Failed to fetch export job" });
   }
 });

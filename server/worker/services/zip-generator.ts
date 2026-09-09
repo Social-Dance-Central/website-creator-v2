@@ -14,6 +14,7 @@
 import { readFileSync, statSync } from "node:fs";
 import JSZip from "jszip";
 import { env } from "../config/env.js";
+import { getLogger } from "../../shared/logger.js";
 import type { InMemoryFile, DiskFile } from "../../shared/types.js";
 
 /**
@@ -49,8 +50,13 @@ export async function createZipFromFiles(
     }
   }
   if (totalBytes > MAX_ZIP_INPUT_BYTES) {
-    console.warn(
-      `[zip-generator] Skipping site.zip for job ${jobId}: inputs ~${String(Math.round(totalBytes / 1048576))}MB exceed ${String(MAX_ZIP_INPUT_BYTES / 1048576)}MB cap`,
+    getLogger().warn(
+      {
+        jobId,
+        totalMb: Math.round(totalBytes / 1048576),
+        capMb: MAX_ZIP_INPUT_BYTES / 1048576,
+      },
+      "skipping site.zip: inputs exceed cap",
     );
     return null;
   }
