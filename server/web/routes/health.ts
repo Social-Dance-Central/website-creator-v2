@@ -2,6 +2,7 @@ import { Router } from "express";
 import { r2MediaStatus } from "../../shared/r2-media.js";
 import { requireAuth, requireAdmin } from "../middleware/auth.js";
 import { runReadinessChecks } from "../services/health-checks.js";
+import { getLogger } from "../../shared/logger.js";
 
 const router = Router();
 
@@ -44,11 +45,16 @@ router.get("/health/diagnostics", requireAuth, requireAdmin, (_req, res) => {
 // can actually serve it, without restarting the pod on transient dependency blips.
 router.get("/readiness", async (_req, res) => {
   const { ready, checks } = await runReadinessChecks();
+  if (!ready) {
+    getLogger().warn({ checks }, "readiness check failed");
+  }
   res.status(ready ? 200 : 503).json({
     status: ready ? "ready" : "not_ready",
     service: "web",
     timestamp: new Date().toISOString(),
-    checks,
+    // Allow-list public fields: dependency exceptions can contain internal
+    // hostnames, addresses, and database usernames. Keep them in logs only.
+    checks: checks.map(({ name, status, gating, latencyMs }) => ({ name, status, gating, latencyMs })),
   });
 });
 

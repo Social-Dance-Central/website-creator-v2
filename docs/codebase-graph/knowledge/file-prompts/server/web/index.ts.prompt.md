@@ -6,7 +6,7 @@
   "path": "server/web/index.ts",
   "purpose": "Bootstrap the Express server with ordered security, routing, and SPA-fallback middleware, then start listening.",
   "confidence": "verified",
-  "reviewed_hash": "1097102e0f3c",
+  "reviewed_hash": "301ea604b313",
   "symbols": {
     "start": {
       "purpose": "fn",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/index.ts" language="ts" loc="115" blast_radius="low" current_hash="1097102e0f3c" review_status="verified">
+<file_context path="server/web/index.ts" language="ts" loc="115" blast_radius="low" current_hash="301ea604b313" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -77,7 +77,7 @@ The bootstrap integration test exercises actual router and middleware ordering w
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Middleware order is load-bearing: helmet → requestId → Cloudflare origin guard → cors → health router → one globalLimiter at /api/v1 → express.json (10 MB) → remaining API routers → Sentry error handler → JSON error handler → static assets / SPA fallback. Origin verification precedes CORS preflight handling and body parsing; health bypasses the API quota; the global limiter counts each request once.
-- Sentry is initialized by the first import, `./instrument.js` (must stay the very first statement so @sentry/node v9 can auto-instrument express/http). Both the init and `setupExpressErrorHandler` are no-ops without `SENTRY_DSN`. Graceful shutdown awaits HTTP server closure and `Sentry.flush(2000)` together before exiting so buffered events are delivered.
+- Startup commands preload `./instrument.js` with `node --import` before the ESM application graph loads. The static import supports direct callers but cannot install ESM instrumentation early enough by itself. Both the init and `setupExpressErrorHandler` are no-ops without `SENTRY_DSN`. Graceful shutdown awaits HTTP server closure and `Sentry.flush(2000)` together before exiting so buffered events are delivered.
 - CSP is disabled entirely (`contentSecurityPolicy: false`) in all environments — owner-authored embeds run arbitrary third-party scripts/iframes, so a host allow-list only broke legitimate widgets. Do NOT reintroduce a CSP expecting the sanitizer to enforce hosts; both were deliberately opened together (see src/lib/sanitize.ts).
 - Rate limiter (`globalLimiter`) is mounted once at `/api/v1` before the application routers; health and static file serving are excluded. Do not attach the same limiter separately to each router: fallthrough requests would be counted repeatedly.
 - When `CLOUDFLARE_ORIGIN_SECRET` is configured, `enforceCloudflareOrigin` protects both API and static editor routes; `/api/v1/health` remains available to Railway directly.

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/instrument.ts",
-  "purpose": "Side-effect entry module that initializes Sentry for the worker service before any other import.",
-  "confidence": "heuristic",
-  "reviewed_hash": "5066de37b5cb",
+  "purpose": "Initialize worker Sentry through a Node ESM preload before the application module graph loads.",
+  "confidence": "verified",
+  "reviewed_hash": "d5ab5828215a",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/instrument.ts" language="ts" loc="7" blast_radius="medium" current_hash="5066de37b5cb" review_status="verified">
+<file_context path="server/worker/instrument.ts" language="ts" loc="6" blast_radius="medium" current_hash="d5ab5828215a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Side-effect entry module that initializes Sentry for the worker service before any other import.
+Initialize worker Sentry through a Node ESM preload before the application module graph loads.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -52,6 +52,8 @@ Side-effect entry module that initializes Sentry for the worker service before a
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Launch with node --import (after --import tsx in development); a static import from the application entrypoint runs too late for ESM auto-instrumentation.
+- npm development/production scripts and start-all child commands preload the matching service initializer. An absent SENTRY_DSN leaves telemetry disabled.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -65,6 +67,7 @@ Side-effect entry module that initializes Sentry for the worker service before a
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run npx vitest run server/__tests__/start-all.test.ts server/shared/__tests__/sentry.test.ts. Real Node subprocesses check Express wrapping and service tags with the actual launch flags.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

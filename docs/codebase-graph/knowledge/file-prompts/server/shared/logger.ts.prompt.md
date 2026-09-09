@@ -58,6 +58,7 @@ Provide structured server logs with request/job correlation, blank-level default
 - <- server/web/routes/exports.ts (calls, medium)
 - <- server/web/routes/forms.ts (calls, medium)
 - <- server/web/routes/github.ts (calls, medium)
+- <- server/web/routes/health.ts (calls, medium)
 - <- server/web/routes/media.ts (calls, medium)
 - <- server/web/services/job-queue.ts::getBoss (calls, medium)
 - <- server/web/services/job-queue.ts::stopWebBoss (calls, medium)
@@ -86,8 +87,7 @@ Provide structured server logs with request/job correlation, blank-level default
 - <- server/worker/services/github-push.ts::pushToGitHub (calls, medium)
 - <- server/worker/services/job-status.ts::updateJobStatus (calls, medium)
 - <- server/worker/services/media-embedder.ts::addUrlToMap (calls, medium)
-- <- server/worker/services/media-embedder.ts::downloadMediaFiles (calls, medium)
-- …and 29 more — query the graph parts for the full list
+- …and 31 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -122,6 +122,7 @@ Provide structured server logs with request/job correlation, blank-level default
 <!-- AUTO:BEGIN test-files -->
 - server/shared/__tests__/logger.test.ts
 - server/web/middleware/__tests__/request-correlation.test.ts
+- server/web/routes/__tests__/readiness.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run npm test -- server/shared/__tests__/logger.test.ts server/web/middleware/__tests__/request-correlation.test.ts; covers import-time defaults and real parser-error body redaction.

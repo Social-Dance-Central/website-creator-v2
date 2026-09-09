@@ -6,7 +6,7 @@
   "path": "server/web/routes/health.ts",
   "purpose": "Serve minimal public liveness, admin-only process and R2 configuration diagnostics, and dependency-gated readiness responses.",
   "confidence": "verified",
-  "reviewed_hash": "c6b90ed553c7",
+  "reviewed_hash": "084c1988fad8",
   "symbols": {
     "GET /api/v1/health": {
       "purpose": "Return only status, service, and timestamp for unauthenticated liveness probes.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/health.ts" language="ts" loc="56" blast_radius="high" current_hash="c6b90ed553c7" review_status="verified">
+<file_context path="server/web/routes/health.ts" language="ts" loc="62" blast_radius="high" current_hash="084c1988fad8" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -47,8 +47,10 @@ Serve minimal public liveness, admin-only process and R2 configuration diagnosti
 <!-- AUTO:BEGIN depends_on -->
 - -> server/web/middleware/auth.ts::requireAdmin (calls, high)
 - -> server/web/middleware/auth.ts::requireAuth (calls, high)
+- -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/r2-media.ts::r2MediaStatus (calls, medium)
 - -> server/web/services/health-checks.ts::runReadinessChecks (calls, medium)
+- -> server/shared/logger.ts (imports, medium)
 - -> server/shared/r2-media.ts (imports, medium)
 - -> server/web/middleware/auth.ts (imports, medium)
 - -> server/web/services/health-checks.ts (imports, medium)
@@ -71,9 +73,9 @@ Serve minimal public liveness, admin-only process and R2 configuration diagnosti
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- GET /api/v1/health (line 12) — Return only status, service, and timestamp for unauthenticated liveness probes.
-- GET /api/v1/health/diagnostics (line 25) — Require an authenticated admin before returning process memory, uptime, and R2 configuration.
-- GET /api/v1/readiness (line 45) — Return 200 ready or 503 not_ready with per-dependency status and latency.
+- GET /api/v1/health (line 13) — Return only status, service, and timestamp for unauthenticated liveness probes.
+- GET /api/v1/health/diagnostics (line 26) — Require an authenticated admin before returning process memory, uptime, and R2 configuration.
+- GET /api/v1/readiness (line 46) — Return 200 ready or 503 not_ready with per-dependency status and latency.
 <!-- AUTO:END endpoints -->
 </endpoints>
 
@@ -90,6 +92,7 @@ Serve minimal public liveness, admin-only process and R2 configuration diagnosti
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Keep process and R2 details out of the public liveness payload.
+- Public readiness explicitly selects name/status/gating/latencyMs; never serialize raw dependency exceptions, which can disclose internal hosts or database users. Failed check details go to the request-scoped server logger.
 - Keep both authentication and admin authorization on the diagnostics route; ordinary authenticated users must receive 403.
 - Removing or renaming diagnostic fields can break MediaMigrationSection.handleRepair.
 - Keep dependency probes on `/readiness` only; `/health` must stay a pure, dependency-free liveness check.

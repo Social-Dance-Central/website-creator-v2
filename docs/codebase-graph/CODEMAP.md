@@ -13,9 +13,9 @@
 | GET | `/exports/:id` | requireAuth | server/web/routes/exports.ts:97 |
 | POST | `/submit-form` | formLimiter, validate(…) | server/web/routes/forms.ts:122 |
 | POST | `/check-repo` | requireAuth, validate(…) | server/web/routes/github.ts:30 |
-| GET | `/health` | — | server/web/routes/health.ts:12 |
-| GET | `/health/diagnostics` | requireAuth, requireAdmin | server/web/routes/health.ts:25 |
-| GET | `/readiness` | — | server/web/routes/health.ts:45 |
+| GET | `/health` | — | server/web/routes/health.ts:13 |
+| GET | `/health/diagnostics` | requireAuth, requireAdmin | server/web/routes/health.ts:26 |
+| GET | `/readiness` | — | server/web/routes/health.ts:46 |
 | POST | `/upload-url` | requireAuth, uploadLimiter, validate(…) | server/web/routes/media.ts:85 |
 | POST | `/delete-media` | requireAuth, validate(…) | server/web/routes/media.ts:115 |
 | POST | `/transcode-video` | requireAuth, uploadLimiter, validate(…) | server/web/routes/media.ts:143 |
@@ -120,7 +120,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/__tests__/
 
-- start-all.test.ts 🧪 — 20 LOC — (no exports)
+- start-all.test.ts 🧪 — 103 LOC — (no exports)
 
 ### server/shared/
 
@@ -151,7 +151,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### server/web/
 
 - index.ts — 115 LOC — (no exports)
-- instrument.ts — 7 LOC — (no exports)
+- instrument.ts — 6 LOC — (no exports)
 
 ### server/web/__tests__/
 
@@ -202,7 +202,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - exports.ts — 137 LOC — exportRoutes
 - forms.ts — 189 LOC — formRoutes
 - github.ts — 65 LOC — githubRoutes
-- health.ts — 56 LOC — healthRoutes
+- health.ts — 62 LOC — healthRoutes
 - media.ts — 332 LOC — mediaRoutes
 
 ### server/web/routes/__tests__/
@@ -213,7 +213,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - health.test.ts 🧪 — 112 LOC — (no exports)
 - media-transcode.test.ts 🧪 — 256 LOC — (no exports)
 - media.test.ts 🧪 — 254 LOC — (no exports)
-- readiness.test.ts 🧪 — 186 LOC — (no exports)
+- readiness.test.ts 🧪 — 211 LOC — (no exports)
 
 ### server/web/services/
 
@@ -228,7 +228,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### server/worker/
 
 - index.ts — 260 LOC — (no exports)
-- instrument.ts — 7 LOC — (no exports)
+- instrument.ts — 6 LOC — (no exports)
 
 ### server/worker/__tests__/
 
