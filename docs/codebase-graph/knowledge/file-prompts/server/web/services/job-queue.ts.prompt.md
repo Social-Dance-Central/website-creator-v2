@@ -6,7 +6,7 @@
   "path": "server/web/services/job-queue.ts",
   "purpose": "Reuse one pool-capped pg-boss client for queue writes and readiness, with finite connection and query deadlines.",
   "confidence": "verified",
-  "reviewed_hash": "9384d69697c4",
+  "reviewed_hash": "f59ca184e948",
   "symbols": {
     "checkQueueConnection": {
       "purpose": "Check SELECT 1 on the shared pool; skip work if aborted before or after lazy startup.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/services/job-queue.ts" language="ts" loc="130" blast_radius="medium" current_hash="9384d69697c4" review_status="verified">
+<file_context path="server/web/services/job-queue.ts" language="ts" loc="131" blast_radius="medium" current_hash="f59ca184e948" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -47,17 +47,18 @@ Reuse one pool-capped pg-boss client for queue writes and readiness, with finite
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isQueueConfigured (line 35, exported) — True when DATABASE_URL is set (a queue backend is available); routes use it to skip enqueue instead of throwing. [verified]
-- [fn] getBoss (line 44) — Lazily construct + start the one pg-boss instance (pool capped at WEB_DB_POOL_MAX), memoized via bossPromise; resets the memo on start failure so a later request retries. [verified]
-- [fn] enqueue (line 78, exported) — Send a job on the shared instance, createQueue-ing on first use (tracked in ensuredQueues); forwards optional retry options. [verified]
-- [fn] checkQueueConnection (line 105, exported) — Check SELECT 1 on the shared pool; skip work if aborted before or after lazy startup. [verified]
-- [fn] stopWebBoss (line 118, exported) — Gracefully stop the shared instance on web shutdown so pooled Postgres connections are released. [verified]
+- [fn] isQueueConfigured (line 36, exported) — True when DATABASE_URL is set (a queue backend is available); routes use it to skip enqueue instead of throwing. [verified]
+- [fn] getBoss (line 45) — Lazily construct + start the one pg-boss instance (pool capped at WEB_DB_POOL_MAX), memoized via bossPromise; resets the memo on start failure so a later request retries. [verified]
+- [fn] enqueue (line 79, exported) — Send a job on the shared instance, createQueue-ing on first use (tracked in ensuredQueues); forwards optional retry options. [verified]
+- [fn] checkQueueConnection (line 106, exported) — Check SELECT 1 on the shared pool; skip work if aborted before or after lazy startup. [verified]
+- [fn] stopWebBoss (line 119, exported) — Gracefully stop the shared instance on web shutdown so pooled Postgres connections are released. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/logger.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

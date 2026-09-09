@@ -10,6 +10,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, relative, extname } from "node:path";
 import type { InMemoryFile } from "../../shared/types.js";
 import { EXPORT_MANIFEST } from "../config/export-manifest.js";
+import { getLogger } from "../../shared/logger.js";
 
 // ── Import transforms ─────────────────────────────────────────────────────────
 
@@ -122,7 +123,7 @@ export function collectPublicComponentFiles(projectRoot: string): InMemoryFile[]
         encoding: "utf8",
       });
     } catch (error) {
-      console.warn(`Failed to read: ${absolutePath}`, error);
+      getLogger().warn({ err: error, absolutePath }, "failed to read component file");
     }
   }
 
@@ -134,7 +135,7 @@ export function collectPublicComponentFiles(projectRoot: string): InMemoryFile[]
         content = applyImportTransforms(content);
         files.push({ path: filePath, content, encoding: "utf8" });
       } catch (error) {
-        console.warn(`Failed to read root component: ${fullPath}`, error);
+        getLogger().warn({ err: error, fullPath }, "failed to read root component file");
       }
     }
   }
@@ -169,7 +170,7 @@ export function collectUIComponentFiles(projectRoot: string): InMemoryFile[] {
       const content = readFileSync(absolutePath, "utf8");
       files.push({ path: `src/${relativePath}`, content, encoding: "utf8" });
     } catch (error) {
-      console.warn(`Failed to read UI component: ${absolutePath}`, error);
+      getLogger().warn({ err: error, absolutePath }, "failed to read UI component file");
     }
   }
 
@@ -191,7 +192,7 @@ export function collectLibFiles(projectRoot: string): InMemoryFile[] {
       content = applyImportTransforms(content);
       files.push({ path: `src/${relativePath}`, content, encoding: "utf8" });
     } catch (error) {
-      console.warn(`Failed to read lib file: ${absolutePath}`, error);
+      getLogger().warn({ err: error, absolutePath }, "failed to read lib file");
     }
   }
 
@@ -218,7 +219,7 @@ export function collectRootLibFiles(projectRoot: string): InMemoryFile[] {
         content = applyImportTransforms(content);
         files.push({ path: libFile, content, encoding: "utf8" });
       } catch (error) {
-        console.warn(`Failed to read root lib file: ${fullPath}`, error);
+        getLogger().warn({ err: error, fullPath }, "failed to read root lib file");
       }
     }
   }
@@ -247,7 +248,7 @@ export function collectSchemaFiles(projectRoot: string): InMemoryFile[] {
         content = applyImportTransforms(content);
         files.push({ path: schemaFile, content, encoding: "utf8" });
       } catch (error) {
-        console.warn(`Failed to read schema file: ${fullPath}`, error);
+        getLogger().warn({ err: error, fullPath }, "failed to read schema file");
       }
     }
   }
@@ -278,7 +279,7 @@ export function collectSharedRegistryFiles(projectRoot: string): InMemoryFile[] 
         content = applyImportTransforms(content);
         files.push({ path: `src/shared/${name}`, content, encoding: "utf8" });
       } catch (error) {
-        console.warn(`Failed to read shared registry file: ${fullPath}`, error);
+        getLogger().warn({ err: error, fullPath }, "failed to read shared registry file");
       }
     }
   }
@@ -301,7 +302,7 @@ export function collectConstantFiles(projectRoot: string): InMemoryFile[] {
       content = applyImportTransforms(content);
       files.push({ path: `src/${relativePath}`, content, encoding: "utf8" });
     } catch (error) {
-      console.warn(`Failed to read constant file: ${absolutePath}`, error);
+      getLogger().warn({ err: error, absolutePath }, "failed to read constant file");
     }
   }
 
@@ -323,7 +324,7 @@ export function collectSharedComponentFiles(projectRoot: string): InMemoryFile[]
       content = applyImportTransforms(content);
       files.push({ path: `src/${relativePath}`, content, encoding: "utf8" });
     } catch (error) {
-      console.warn(`Failed to read shared component file: ${absolutePath}`, error);
+      getLogger().warn({ err: error, absolutePath }, "failed to read shared component file");
     }
   }
 
@@ -347,7 +348,7 @@ export function collectHookFiles(projectRoot: string): InMemoryFile[] {
       content = applyImportTransforms(content);
       files.push({ path: `src/${relativePath}`, content, encoding: "utf8" });
     } catch (error) {
-      console.warn(`Failed to read hook file: ${absolutePath}`, error);
+      getLogger().warn({ err: error, absolutePath }, "failed to read hook file");
     }
   }
 
@@ -360,7 +361,10 @@ export function collectHookFiles(projectRoot: string): InMemoryFile[] {
         if ("renameFrom" in swap) content = content.replaceAll(swap.renameFrom, swap.renameTo);
         files.push({ path: swap.output, content, encoding: "utf8" });
       } catch (error) {
-        console.warn(`Failed to read hook replacement: ${swap.replacement}`, error);
+        getLogger().warn(
+          { err: error, replacement: swap.replacement },
+          "failed to read hook replacement",
+        );
       }
     }
   }
@@ -385,7 +389,7 @@ export function collectTypeFiles(projectRoot: string): InMemoryFile[] {
       content = applyImportTransforms(content);
       files.push({ path: `src/${relativePath}`, content, encoding: "utf8" });
     } catch (error) {
-      console.warn(`Failed to read type file: ${absolutePath}`, error);
+      getLogger().warn({ err: error, absolutePath }, "failed to read type file");
     }
   }
 
@@ -395,7 +399,7 @@ export function collectTypeFiles(projectRoot: string): InMemoryFile[] {
       const content = readFileSync(viteEnvPath, "utf8");
       files.push({ path: "src/vite-env.d.ts", content, encoding: "utf8" });
     } catch (error) {
-      console.warn("Failed to read vite-env.d.ts", error);
+      getLogger().warn({ err: error }, "failed to read vite-env.d.ts");
     }
   } else {
     files.push({
@@ -425,7 +429,7 @@ export function collectStaticAssets(projectRoot: string): InMemoryFile[] {
           encoding: "base64",
         });
       } catch (error) {
-        console.warn(`Failed to read static asset: ${fullPath}`, error);
+        getLogger().warn({ err: error, fullPath }, "failed to read static asset");
       }
     }
   }
@@ -459,7 +463,7 @@ export function collectFontAssets(projectRoot: string): InMemoryFile[] {
         encoding: "base64",
       });
     } catch (error) {
-      console.warn(`Failed to read font asset: ${absolutePath}`, error);
+      getLogger().warn({ err: error, absolutePath }, "failed to read font asset");
     }
   }
 

@@ -21,6 +21,7 @@ import {
   ListObjectsV2Command,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { getLogger } from "./logger.js";
 
 // ── Environment ──────────────────────────────────────────────────────────────
 
@@ -387,8 +388,8 @@ export async function purgeMediaCdnCache(urls: string[]): Promise<void> {
   const token = process.env.CLOUDFLARE_API_TOKEN;
   const zoneId = process.env.CLOUDFLARE_ZONE_ID;
   if (!token || !zoneId) {
-    console.warn(
-      "[r2-media] CDN purge skipped (CLOUDFLARE_API_TOKEN / CLOUDFLARE_ZONE_ID unset); " +
+    getLogger().warn(
+      "CDN purge skipped (CLOUDFLARE_API_TOKEN / CLOUDFLARE_ZONE_ID unset); " +
         "overwritten objects may serve a stale cached copy until TTL expiry.",
     );
     return;
@@ -406,12 +407,13 @@ export async function purgeMediaCdnCache(urls: string[]): Promise<void> {
       },
     );
     if (!res.ok) {
-      console.warn(
-        `[r2-media] CDN purge returned HTTP ${String(res.status)}: ${await res.text()}`,
+      getLogger().warn(
+        { status: res.status, body: await res.text() },
+        "CDN purge returned non-OK response",
       );
     }
   } catch (error) {
-    console.warn("[r2-media] CDN purge failed:", error);
+    getLogger().warn({ err: error }, "CDN purge failed");
   }
 }
 

@@ -13,6 +13,7 @@ import {
 } from "../../shared/r2-media.js";
 import { isRasterKey } from "../../shared/image-variants.js";
 import { enqueue, isQueueConfigured } from "../services/job-queue.js";
+import { getLogger } from "../../shared/logger.js";
 
 const router = Router();
 
@@ -105,7 +106,7 @@ router.post(
         key: out.key,
       });
     } catch (error) {
-      console.error("[media] Failed to create upload URL:", error);
+      getLogger().error({ err: error }, "failed to create upload URL");
       res.status(500).json({ error: "Failed to create upload URL" });
     }
   },
@@ -127,7 +128,7 @@ router.post(
       const deleted = await deleteMediaObjects(keys);
       res.json({ deleted });
     } catch (error) {
-      console.error("[media] Failed to delete media:", error);
+      getLogger().error({ err: error }, "failed to delete media");
       res.status(500).json({ error: "Failed to delete media" });
     }
   },
@@ -173,7 +174,7 @@ router.post(
 
       res.json({ enqueued: true });
     } catch (error) {
-      console.error("[media] Failed to enqueue transcode-video job:", error);
+      getLogger().error({ err: error }, "failed to enqueue transcode-video job");
       res.status(500).json({ error: "Failed to enqueue transcode" });
     }
   },
@@ -239,7 +240,7 @@ router.post(
 
       res.json({ enqueued: keys.length });
     } catch (error) {
-      console.error("[media] Failed to enqueue generate-image-variants jobs:", error);
+      getLogger().error({ err: error }, "failed to enqueue generate-image-variants jobs");
       res.status(500).json({ error: "Failed to enqueue image variants" });
     }
   },
@@ -271,7 +272,7 @@ router.post(
       );
       res.json({ success: true, deleted });
     } catch (error) {
-      console.error("[media] Failed to clean up page media:", error);
+      getLogger().error({ err: error }, "failed to clean up page media");
       res.status(500).json({ error: "Failed to clean up page media" });
     }
   },
@@ -308,9 +309,9 @@ router.post(
       if (errors.length > 0) {
         // Per-file failures are otherwise swallowed; log the reasons (e.g.
         // NoSuchBucket, AccessDenied, HTTP 403) so they're visible in web logs.
-        console.error(
-          `[media] migrate-media-to-r2: ${String(errors.length)} of ${String(items.length)} failed:`,
-          errors,
+        getLogger().error(
+          { failedCount: errors.length, totalCount: items.length, errors },
+          "migrate-media-to-r2: some files failed",
         );
       }
 
@@ -321,7 +322,7 @@ router.post(
         migrated: Object.keys(urlMapping).length,
       });
     } catch (error) {
-      console.error("[media] Failed to migrate media to R2:", error);
+      getLogger().error({ err: error }, "failed to migrate media to R2");
       res.status(500).json({ error: "Migration failed" });
     }
   },

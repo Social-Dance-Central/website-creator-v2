@@ -6,7 +6,7 @@
   "path": "server/worker/services/job-status.ts",
   "purpose": "Update the export_jobs Supabase table row with a new status and optional error_message or metadata payload; swallows DB errors so job handlers never fail due to status-write failures.",
   "confidence": "verified",
-  "reviewed_hash": "ad8c704f6144",
+  "reviewed_hash": "e9828f58b721",
   "symbols": {
     "getSupabaseServiceClient": {
       "purpose": "Return a Supabase service-role client from env; throws if VITE_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY absent",
@@ -40,7 +40,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/job-status.ts" language="ts" loc="40" blast_radius="high" current_hash="ad8c704f6144" review_status="verified">
+<file_context path="server/worker/services/job-status.ts" language="ts" loc="41" blast_radius="high" current_hash="e9828f58b721" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -52,13 +52,15 @@ Update the export_jobs Supabase table row with a new status and optional error_m
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getSupabaseServiceClient (line 6) — Return a Supabase service-role client from env; throws if VITE_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY absent [verified]
-- [fn] updateJobStatus (line 13, exported) — Update export_jobs row by jobId: set status, optionally error_message (from extra.error) and metadata (from extra.result); logs but never throws on DB error [verified]
+- [fn] getSupabaseServiceClient (line 7) — Return a Supabase service-role client from env; throws if VITE_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY absent [verified]
+- [fn] updateJobStatus (line 14, exported) — Update export_jobs row by jobId: set status, optionally error_message (from extra.error) and metadata (from extra.result); logs but never throws on DB error [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/logger.ts (imports, medium)
 - -> server/worker/config/env.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -78,7 +80,7 @@ Update the export_jobs Supabase table row with a new status and optional error_m
 - shares_data_with -> server/worker/jobs/generate-export.ts (high) — Both operate on the export_jobs table; generate-export drives queued→generating→generated→failed transitions
 - shares_data_with -> server/worker/jobs/push-to-github.ts (high) — push-to-github drives pushing→done→failed transitions on the same export_jobs row
 - shares_data_with <- server/web/routes/exports.ts (high) — Cross-process coupling via the export_jobs Supabase table: GET /api/v1/exports/:id polls the status/metadata/error_message columns that updateJobStatus writes (queued→generating→generated→pushing→done|failed).
-- shares_data_with <- server/worker/jobs/generate-export.ts (high) — Both read/write the export_jobs Supabase table; status column transitions: queued→generating→generated→done|failed
+- shares_data_with <- server/worker/jobs/generate-export.ts (high) — Both read/write export_jobs; generate-export treats page_id+user_id as an authorization pair and drives queued→generating→generated→done|failed
 - shares_data_with <- server/worker/jobs/push-to-github.ts (high) — Writes pushing and done|failed states to the export_jobs table; done payload includes commitUrl, repoUrl, commitSha, fileCount stored in metadata column
 <!-- AUTO:END shared_state -->
 </shared_state>

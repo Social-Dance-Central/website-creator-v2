@@ -4,6 +4,7 @@ import { Resend } from "resend";
 import { validate } from "../middleware/validate.js";
 import { formLimiter } from "../middleware/rate-limit.js";
 import { escapeHtml, formatFieldValue } from "../lib/html-utils.js";
+import { getLogger } from "../../shared/logger.js";
 
 const router = Router();
 
@@ -128,8 +129,9 @@ router.post(
 
     // v1 parity: with no recipient configured, log and succeed (no email sent).
     if (!notificationEmail) {
-      console.log(
-        `[forms] Submission for page ${pageId}: no notification email configured, skipping send`,
+      getLogger().info(
+        { pageId },
+        "submission received: no notification email configured, skipping send",
       );
       res.json({ success: true, message: "Form received (no email configured)" });
       return;
@@ -142,8 +144,8 @@ router.post(
     const resendApiKey = process.env.RESEND_API_KEY;
     const fromEmail = process.env.RESEND_FROM_EMAIL ?? DEFAULT_FROM_EMAIL;
     if (!resendApiKey) {
-      console.warn(
-        "[forms] RESEND_API_KEY not configured - form submission logged only, email not sent",
+      getLogger().warn(
+        "RESEND_API_KEY not configured - form submission logged only, email not sent",
       );
       res.json({ success: true, warning: "Email not sent (no API key)" });
       return;
@@ -158,7 +160,7 @@ router.post(
       const subject =
         emailSubject ?? `New Form Submission${escapedFormTitle ? `: ${escapedFormTitle}` : ""}`;
 
-      console.log(`[forms] Sending submission email for page ${pageId}`);
+      getLogger().info({ pageId }, "sending submission email");
 
       const { error } = await resend.emails.send({
         from: `Form Notification <${fromEmail}>`,
@@ -168,16 +170,16 @@ router.post(
       });
 
       if (error) {
-        console.error("[forms] Resend returned an error:", error);
+        getLogger().error({ err: error }, "resend returned an error");
         res.status(500).json({ success: false, error: "Failed to send notification email" });
         return;
       }
 
-      console.log("[forms] Submission email sent successfully");
+      getLogger().info("submission email sent successfully");
       res.json({ success: true });
     } catch (err) {
       // Don't leak secrets/internal detail to the client.
-      console.error("[forms] Error sending submission email:", err);
+      getLogger().error({ err }, "error sending submission email");
       res.status(500).json({ success: false, error: "Failed to send notification email" });
     }
   },
