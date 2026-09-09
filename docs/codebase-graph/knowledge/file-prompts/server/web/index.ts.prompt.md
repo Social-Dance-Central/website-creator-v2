@@ -6,7 +6,7 @@
   "path": "server/web/index.ts",
   "purpose": "Bootstrap the Express server with ordered security, routing, and SPA-fallback middleware, then start listening.",
   "confidence": "verified",
-  "reviewed_hash": "0d23ab80051e",
+  "reviewed_hash": "f150f6df3937",
   "symbols": {
     "start": {
       "purpose": "fn",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/index.ts" language="ts" loc="100" blast_radius="low" current_hash="0d23ab80051e" review_status="verified">
+<file_context path="server/web/index.ts" language="ts" loc="103" blast_radius="low" current_hash="f150f6df3937" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -69,7 +69,7 @@ No tests cover this file directly (integration/e2e would be required). CSP is in
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Middleware registration ORDER is load-bearing and must not be reordered: (1) helmet → (2) cors → (3) requestId → (4) express.json (10 MB limit) → (5) API routers at /api/v1 with globalLimiter → (6) `Sentry.setupExpressErrorHandler(app)` → (7) errorHandler → (8) static assets / SPA fallback. Placing errorHandler before routers silently swallows errors; placing static before errorHandler causes 500s to serve HTML. The Sentry handler must sit after all routes and before the JSON errorHandler — it captures then falls through so the JSON response is still sent.
-- Sentry is initialized by the first import, `./instrument.js` (must stay the very first statement so @sentry/node v9 can auto-instrument express/http). Both the init and `setupExpressErrorHandler` are no-ops without `SENTRY_DSN`. `Sentry.flush(2000)` runs in graceful shutdown so buffered events are delivered before exit.
+- Sentry is initialized by the first import, `./instrument.js` (must stay the very first statement so @sentry/node v9 can auto-instrument express/http). Both the init and `setupExpressErrorHandler` are no-ops without `SENTRY_DSN`. Graceful shutdown awaits HTTP server closure and `Sentry.flush(2000)` together before exiting so buffered events are delivered.
 - CSP is disabled entirely (`contentSecurityPolicy: false`) in all environments — owner-authored embeds run arbitrary third-party scripts/iframes, so a host allow-list only broke legitimate widgets. Do NOT reintroduce a CSP expecting the sanitizer to enforce hosts; both were deliberately opened together (see src/lib/sanitize.ts).
 - Rate limiter (`globalLimiter`) is applied only to `/api/v1` routes; static file serving is intentionally excluded to avoid penalising asset fetches.
 - Graceful shutdown: SIGTERM/SIGINT close the HTTP server cleanly, with a 10 s hard-kill timeout to prevent zombie processes on Railway.

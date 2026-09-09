@@ -81,19 +81,22 @@ async function start() {
   });
 
   // Graceful shutdown
-  const shutdown = (signal: string) => {
+  const shutdown = async (signal: string) => {
     console.log(`[web] ${signal} received, shutting down gracefully`);
     // Release the shared pg-boss pool's Postgres connections before exiting so a
     // redeploy doesn't briefly stack old + new replicas against the session pooler.
     void stopWebBoss();
-    // Flush any buffered Sentry events before the process exits (no-op without a DSN).
-    void Sentry.flush(2000);
-    server.close(() => { process.exit(0); });
+    const closeServer = new Promise<void>((resolve) => {
+      server.close(() => { resolve(); });
+    });
     setTimeout(() => { process.exit(1); }, 10_000);
+    // Wait for both HTTP connections and buffered Sentry events before exiting.
+    await Promise.all([closeServer, Sentry.flush(2000)]);
+    process.exit(0);
   };
 
-  process.on("SIGTERM", () => { shutdown("SIGTERM"); });
-  process.on("SIGINT", () => { shutdown("SIGINT"); });
+  process.on("SIGTERM", () => { void shutdown("SIGTERM"); });
+  process.on("SIGINT", () => { void shutdown("SIGINT"); });
 }
 
 start().catch((err: unknown) => { console.error(err); process.exit(1); });
