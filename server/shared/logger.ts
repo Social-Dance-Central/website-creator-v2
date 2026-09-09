@@ -20,6 +20,8 @@ const isProd = process.env.NODE_ENV === "production";
 
 /** Fields whose values must never reach the logs. Pino redacts these in place. */
 const REDACT_PATHS = [
+  // express.json() attaches the raw request body to parsing errors.
+  "err.body",
   "req.headers.authorization",
   "req.headers.cookie",
   "authorization",
@@ -34,7 +36,7 @@ const REDACT_PATHS = [
 function baseOptions(service: string): LoggerOptions {
   return {
     // `debug` in dev, `info` in prod, overridable via LOG_LEVEL.
-    level: process.env.LOG_LEVEL ?? (isProd ? "info" : "debug"),
+    level: process.env.LOG_LEVEL || (isProd ? "info" : "debug"),
     base: { service },
     // ISO timestamps (human-scannable in Railway) instead of epoch millis.
     timestamp: pino.stdTimeFunctions.isoTime,

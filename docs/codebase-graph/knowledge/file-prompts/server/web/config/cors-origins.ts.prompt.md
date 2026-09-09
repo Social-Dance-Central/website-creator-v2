@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/config/cors-origins.ts",
-  "purpose": "Builds the production CORS allow-list: the canonical APP_ORIGIN plus an anchored, https-only Railway origin matcher, deliberately excluding localhost.",
+  "purpose": "Builds the production CORS allow-list: just the canonical APP_ORIGIN when set, deliberately excluding localhost and Railway's shared *.up.railway.app domain.",
   "confidence": "heuristic",
-  "reviewed_hash": "5763cd53d405",
+  "reviewed_hash": "62034452c1db",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/config/cors-origins.ts" language="ts" loc="20" blast_radius="medium" current_hash="5763cd53d405" review_status="verified">
+<file_context path="server/web/config/cors-origins.ts" language="ts" loc="22" blast_radius="medium" current_hash="62034452c1db" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Builds the production CORS allow-list: the canonical APP_ORIGIN plus an anchored, https-only Railway origin matcher, deliberately excluding localhost.
+Builds the production CORS allow-list: just the canonical APP_ORIGIN when set, deliberately excluding localhost and Railway's shared *.up.railway.app domain.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +26,7 @@ Builds the production CORS allow-list: the canonical APP_ORIGIN plus an anchored
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] buildAllowedOrigins (line 15, exported) — Builds the production CORS allow-list. [docstring]
+- [fn] buildAllowedOrigins (line 17, exported) — Builds the production CORS allow-list. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 

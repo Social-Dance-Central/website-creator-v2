@@ -4,12 +4,12 @@
 ```json
 {
   "path": "server/web/middleware/request-logger.ts",
-  "purpose": "Express middleware emitting one structured access-log line per request on response finish (method/path/status/durationMs, level by status); captures the requestId-scoped logger synchronously and skips the health path. Must run after requestContext.",
-  "confidence": "heuristic",
-  "reviewed_hash": "e5acf5739521",
+  "purpose": "Emit correlated access logs with the full path captured before routing, excluding query strings and liveness probes.",
+  "confidence": "verified",
+  "reviewed_hash": "97462ac9050b",
   "symbols": {
     "requestLogger": {
-      "purpose": "The access-log middleware: capture the scoped logger, then on res 'finish' log method/path/status/durationMs at a status-derived level; skips SKIP_PATHS (health).",
+      "purpose": "Capture the scoped logger and full path before routing, then log status and duration on finish; skip liveness probes.",
       "confidence": "verified"
     }
   },
@@ -19,11 +19,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/request-logger.ts" language="ts" loc="43" blast_radius="medium" current_hash="e5acf5739521" review_status="verified">
+<file_context path="server/web/middleware/request-logger.ts" language="ts" loc="45" blast_radius="medium" current_hash="97462ac9050b" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Express middleware emitting one structured access-log line per request on response finish (method/path/status/durationMs, level by status); captures the requestId-scoped logger synchronously and skips the health path. Must run after requestContext.
+Emit correlated access logs with the full path captured before routing, excluding query strings and liveness probes.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -31,7 +31,7 @@ Express middleware emitting one structured access-log line per request on respon
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] requestLogger (line 19, exported) — The access-log middleware: capture the scoped logger, then on res 'finish' log method/path/status/durationMs at a status-derived level; skips SKIP_PATHS (health). [verified]
+- [fn] requestLogger (line 19, exported) — Capture the scoped logger and full path before routing, then log status and duration on finish; skip liveness probes. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -57,6 +57,8 @@ Express middleware emitting one structured access-log line per request on respon
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Capture req.path synchronously before calling next; mounted routers can strip its prefix before response finish.
+- Mount at the app level after requestContext and before API routers. Query strings never enter the logged path.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -70,6 +72,7 @@ Express middleware emitting one structured access-log line per request on respon
 - server/web/middleware/__tests__/request-correlation.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run npm test -- server/web/middleware/__tests__/request-correlation.test.ts; tests mount /api/v1 and assert the logged path retains it without query values.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

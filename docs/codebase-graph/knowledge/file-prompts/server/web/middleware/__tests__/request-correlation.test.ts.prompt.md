@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/middleware/__tests__/request-correlation.test.ts",
-  "purpose": "End-to-end supertest proof that a client x-request-id is echoed on the response and stamped on both the access log and the error log (with stack) through the real middleware chain, including Express's async error path.",
-  "confidence": "heuristic",
-  "reviewed_hash": "0244a041b529",
+  "purpose": "Verify request/error log correlation, mounted route paths without queries, and redaction of raw malformed JSON bodies.",
+  "confidence": "verified",
+  "reviewed_hash": "b1a7b30efb58",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/__tests__/request-correlation.test.ts" language="ts" loc="93" blast_radius="low" current_hash="0244a041b529" review_status="verified" template="light">
+<file_context path="server/web/middleware/__tests__/request-correlation.test.ts" language="ts" loc="128" blast_radius="low" current_hash="b1a7b30efb58" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-End-to-end supertest proof that a client x-request-id is echoed on the response and stamped on both the access log and the error log (with stack) through the real middleware chain, including Express's async error path.
+Verify request/error log correlation, mounted route paths without queries, and redaction of raw malformed JSON bodies.
 <!-- AUTO:END purpose -->
 </purpose>
 

@@ -17,7 +17,9 @@ import { getLogger } from "../../shared/logger.js";
 const SKIP_PATHS = new Set(["/api/v1/health"]);
 
 export function requestLogger(req: Request, res: Response, next: NextFunction): void {
-  if (SKIP_PATHS.has(req.path)) {
+  // Capture before mounted routers temporarily strip the prefix from req.path.
+  const path = req.path;
+  if (SKIP_PATHS.has(path)) {
     next();
     return;
   }
@@ -29,7 +31,7 @@ export function requestLogger(req: Request, res: Response, next: NextFunction): 
     const durationMs = Math.round(Number(process.hrtime.bigint() - start) / 1e6);
     const fields = {
       method: req.method,
-      path: req.path,
+      path,
       statusCode: res.statusCode,
       durationMs,
     };

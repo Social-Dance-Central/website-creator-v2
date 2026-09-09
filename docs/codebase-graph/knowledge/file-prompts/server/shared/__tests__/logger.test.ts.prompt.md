@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/shared/__tests__/logger.test.ts",
-  "purpose": "Unit tests for server/shared/logger.ts: AsyncLocalStorage correlation (runWithLogger binds/merges/restores bindings, propagates across await, no leak to root) and setRootLogger service tagging.",
-  "confidence": "heuristic",
-  "reviewed_hash": "7d7565e91c48",
+  "purpose": "Verify server logger correlation, service tagging, and import-time development/production defaults with blank LOG_LEVEL.",
+  "confidence": "verified",
+  "reviewed_hash": "c442ca997b55",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/__tests__/logger.test.ts" language="ts" loc="53" blast_radius="low" current_hash="7d7565e91c48" review_status="verified" template="light">
+<file_context path="server/shared/__tests__/logger.test.ts" language="ts" loc="72" blast_radius="low" current_hash="c442ca997b55" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Unit tests for server/shared/logger.ts: AsyncLocalStorage correlation (runWithLogger binds/merges/restores bindings, propagates across await, no leak to root) and setRootLogger service tagging.
+Verify server logger correlation, service tagging, and import-time development/production defaults with blank LOG_LEVEL.
 <!-- AUTO:END purpose -->
 </purpose>
 
