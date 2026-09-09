@@ -1005,6 +1005,16 @@ describe("generateServerJs", () => {
     expect(js).toContain("immutable");
   });
 
+  it("sets security headers on every response (helmet is not an export dependency)", () => {
+    const js = generateServerJs("www.example.com");
+    expect(js).toContain('res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");');
+    expect(js).toContain('res.setHeader("X-Content-Type-Options", "nosniff");');
+    expect(js).toContain('res.setHeader("X-Frame-Options", "SAMEORIGIN");');
+    expect(js).toContain('res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");');
+    // CSP is intentionally omitted so third-party embeds keep working.
+    expect(js).not.toContain("Content-Security-Policy");
+  });
+
   it("bakes the canonical host as the default, overridable by CANONICAL_HOST env", () => {
     const js = generateServerJs("www.example.com");
     expect(js).toContain('const CANONICAL_HOST = process.env.CANONICAL_HOST || "www.example.com";');
