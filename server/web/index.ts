@@ -29,12 +29,18 @@ app.use(helmet({
 }));
 
 // CORS
-const allowedOrigins: (string | RegExp)[] = [
+// The editor SPA is served by this same process and calls the API via relative
+// paths (`/api/v1/...`), so editor → API traffic is same-origin and never
+// consults this allow-list. It only governs genuine cross-origin browser
+// callers, so we keep it to origins we control: localhost for dev and the
+// editor's own origin (APP_ORIGIN). We deliberately do NOT allow all of
+// `*.up.railway.app` — that is Railway's shared platform domain, so a wildcard
+// would grant CORS access to every app anyone deploys on Railway.
+const allowedOrigins: string[] = [
   "http://localhost:8080",
   "http://localhost:5173",
 ];
 if (env.APP_ORIGIN) allowedOrigins.push(env.APP_ORIGIN);
-allowedOrigins.push(/\.up\.railway\.app$/);
 
 app.use(cors({ origin: isDev ? true : allowedOrigins }));
 
