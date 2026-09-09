@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/public/coerce.ts",
-  "purpose": "",
+  "purpose": "Shared never-throw runtime type-coercers (str/num/bool/arr/toStr/toStringArray) for reading loosely-typed section `content` and page fields in the public renderers.",
   "confidence": "heuristic",
   "reviewed_hash": "b53917885506",
   "symbols": {},
@@ -18,7 +18,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Shared never-throw runtime type-coercers (str/num/bool/arr/toStr/toStringArray) for reading loosely-typed section `content` and page fields in the public renderers.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -76,11 +76,16 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Canonical never-throw coercers for loosely-typed `unknown` content — reuse these before hand-rolling a `typeof` guard anywhere in the public renderers/schemas. Consolidated from byte-identical copies that had drifted across SectionRenderer, HeroBlockSection, schemas/button.ts, DetailsSection and route-head.ts.
+- Contract: `str`/`num`/`bool`/`arr` return the value only when it matches, else `undefined` (never coerce across types, never throw); `toStr` returns `fallback` (default "") instead of undefined; `toStringArray` filters an array down to its string members. Keep them pure with no deps.
+- Export-safe: lives under `src/lib/public` (auto-collected into exported sites) — do not import editor-only or Node modules here.
+- `v1-import.ts` intentionally keeps its own `str` (it also stringifies numbers/booleans); do NOT consolidate that one into here.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- High blast radius (used across public renderers + schemas): changing a coercer's return semantics (e.g. making `num` parse numeric strings, or `toStr` stringify non-strings) silently shifts rendered output everywhere. Add a new helper instead of altering these.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

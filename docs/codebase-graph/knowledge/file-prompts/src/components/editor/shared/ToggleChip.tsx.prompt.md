@@ -55,6 +55,8 @@ Accessible binary on/off chip for the editor sidebar (hero display toggles etc.)
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Shared kit: a small binary on/off chip for the sidebar (hero display toggles, and any chip-set of booleans). Reuse this before hand-rolling a toggle chip. See docs/editor-chrome-design-system.md.
+- State is signalled by THREE cues, never colour alone (WCAG 1.4.1): a leading check icon when on, a solid-accent fill vs a transparent outline, AND `aria-pressed`. Chrome-only tokens.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

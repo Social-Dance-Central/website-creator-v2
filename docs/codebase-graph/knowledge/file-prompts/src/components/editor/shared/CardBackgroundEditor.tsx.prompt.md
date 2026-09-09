@@ -84,6 +84,8 @@ background" accordion for `card` and card-grid layouts (hidden for full-width).
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Shared kit: editor for a section's CARD background (the fill of the card box itself), independent of the section/line background behind it. Reuse this before hand-rolling card-fill controls. See docs/editor-chrome-design-system.md.
+- Mirrors SectionBackgroundEditor but writes the `card_*` field set, adds a "Transparent" type (see-through card), relabels the default as the theme card color, and omits the divider (dividers are a line-level concern).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

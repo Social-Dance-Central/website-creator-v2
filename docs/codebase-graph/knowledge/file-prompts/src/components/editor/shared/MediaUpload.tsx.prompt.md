@@ -69,6 +69,8 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Shared kit: the one image/video upload field for the sidebar (§3.4), parameterized by `kind` ("image" | "video"). `ImageUpload`/`VideoUpload` are thin wrappers over this — reuse those call-site wrappers before duplicating drop-box logic. See docs/editor-chrome-design-system.md.
+- The kind differences are only the icon/preview, accept/help copy, and the upload call (image also fire-and-forgets `enqueueImageVariants`). 44px drop box with Upload|URL segmented in FieldRow's action slot, inline error, drag-drop. Chrome-only tokens.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

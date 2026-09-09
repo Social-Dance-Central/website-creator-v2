@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/HeroSectionEditor.tsx",
   "purpose": "Render the accordion-based editor panel for hero-block sections, writing layout, display toggles, text content, color overrides, and CTA button config into section content using heroContentSchema field names.",
   "confidence": "verified",
-  "reviewed_hash": "ca84df68ca2f",
+  "reviewed_hash": "eaee52516fac",
   "symbols": {
     "CtaTargetInput": {
       "purpose": "Internal input that renders either a URL input, a phone input, or a section picker depending on ctaType.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/HeroSectionEditor.tsx" language="tsx" loc="260" blast_radius="medium" current_hash="ca84df68ca2f" review_status="verified">
+<file_context path="src/components/editor/section-editors/HeroSectionEditor.tsx" language="tsx" loc="260" blast_radius="medium" current_hash="eaee52516fac" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

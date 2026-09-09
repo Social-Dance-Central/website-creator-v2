@@ -39,6 +39,7 @@
 - src/components/editor/panels/SectionsPanel.tsx :: SortableSectionCard
 - src/components/editor/section-editors/HeroSectionEditor.tsx :: CtaTargetInput
 - src/components/editor/section-editors/HeroSectionEditor.tsx :: ToggleRow
+- src/components/editor/shared/KineticDecor.tsx :: KineticDecorRow
 - src/components/public/CardGridRow.tsx :: getAlignmentClasses
 - src/components/public/PublicLanding.tsx :: getAlignmentClasses
 - src/components/public/PublicLanding.tsx :: renderContent

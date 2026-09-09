@@ -55,6 +55,9 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Shared kit: a lightweight MULTI-open disclosure group for stacking several collapsible field groups INSIDE a single `PanelGroup` body (e.g. a section editor's "Content" panel). Reuse this before reaching for `ui/accordion` inside a panel. See docs/editor-chrome-design-system.md.
+- Deliberately NOT a `PanelGroup`: no card border, no icon tile, no required summary, no shared single-open context — a PanelGroup here would be a card-in-a-card (EPS §9.1). It stays one flat, hairline-divided visual level.
+- Multi-open by design (uncontrolled `defaultOpen`, or controlled `open`/`onToggle`) — the ONE sanctioned exception to the sidebar's single-open rule (panel-system.md §2/§11). Header is a real `<button aria-expanded aria-controls>`; the chevron SWAPS glyph (no rotate); the body UNMOUNTS when closed. Chrome-only tokens.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

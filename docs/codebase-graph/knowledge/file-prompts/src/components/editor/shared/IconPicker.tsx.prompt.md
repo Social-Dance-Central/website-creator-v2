@@ -58,6 +58,8 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Shared kit: the shared icon-grid body used inside the editors' icon-picker popovers (Attributes, Highlights). Reuse this before hand-rolling an `AVAILABLE_ICONS.map` grid. See docs/editor-chrome-design-system.md.
+- Per-site differences (column count, button/icon size, optional scroll) are passed as *literal* class strings so Tailwind statically sees `grid-cols-8/6/7` etc. — do NOT template them. The trigger stays at each call site. Chrome-only.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

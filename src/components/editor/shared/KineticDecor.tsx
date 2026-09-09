@@ -2,10 +2,8 @@
  * @file KineticDecor.tsx
  * @description Kinetic Flow geometric watermark accents — outlined square w/
  * diagonal, circle + plus, and a filled triangle, in the brand colors at low
- * opacity. Purely cosmetic. Two presentations share the same shapes:
- *  - `KineticDecorBackground` — scattered, optionally floating, behind a screen
- *    (used by the Owner Access sign-in).
- *  - `KineticDecorRow` — a small inline row of shapes (used in the sidebar footer).
+ * opacity. Purely cosmetic. `KineticDecorBackground` scatters them (optionally
+ * floating) behind a screen — used by the Owner Access sign-in.
  *
  * Brand hexes are used directly here because these are decorative marks tied to
  * the Kinetic Flow palette (energy blue / shine teal / emotion pink), not
@@ -71,17 +69,6 @@ export function KineticDecorBackground({ floating = true }: { floating?: boolean
       <div className={`absolute top-1/2 left-10 opacity-5 ${float}`} style={{ animationDelay: "1s" }}>
         <TriangleMark size={100} />
       </div>
-    </div>
-  );
-}
-
-/** Small inline row of brand shapes — used as a sidebar footer accent. */
-export function KineticDecorRow({ className = "" }: { className?: string }) {
-  return (
-    <div className={`flex items-center justify-center gap-4 ${className}`} aria-hidden="true">
-      <div className="h-3 w-3 rotate-45 bg-chrome-secondary opacity-20" />
-      <div className="h-3 w-3 rounded-full bg-chrome-surface-3 opacity-20" />
-      <div className="h-3 w-3 border-2 border-primary opacity-20" />
     </div>
   );
 }

@@ -15,7 +15,7 @@ import { toast } from "sonner";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { FieldRow, fieldLabelClass } from "@/components/editor/shared/FieldRow";
 import { DatePair, toDateInputValue } from "@/components/editor/shared/DatePair";
 import {
   Select,
@@ -156,7 +156,7 @@ export function HeroMainFields({ page, storeApi }: HeroFieldsProps) {
           (11.5px/semibold/ink-2 + label gap) so it stays consistent with every
           other field title. */}
       <div className="flex flex-col gap-[var(--chrome-label-gap)]">
-        <Label className="text-[length:var(--chrome-label-size)] font-semibold text-chrome-ink-2">
+        <Label className={fieldLabelClass}>
           Tagline
         </Label>
         <RichTextEditor

@@ -78,6 +78,9 @@ The one in-body switch (control-set §3.2): 34px box with On/Off state word left
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Shared kit: the one boolean row for the editor (control-set §3.2 / board 31a). Reuse this for any on/off setting — never render a bare `Switch` beside a heading in a panel body (the only exception is `PanelGroup`'s own header switch). See docs/editor-chrome-design-system.md.
+- No bordered box, no restated "On/Off" word: just the setting name (12.5px/600) with optional helper beneath, left; the switch, right. The WHOLE row is a `<label>` wrapping both (min 44px hit target) and is min-height, not fixed, so a wrapping helper just grows the row.
+- The label always names the setting, so colour is never the only state cue (WCAG 1.4.1). Chrome-only tokens.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

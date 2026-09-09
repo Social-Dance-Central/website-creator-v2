@@ -432,17 +432,17 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - ChromeSegmented.tsx — 109 LOC — SegmentedOption, ChromeSegmentedProps, ChromeSegmented
 - ChromeSlider.tsx — 88 LOC — ChromeSliderProps, ChromeSlider
 - ChromeSwitchRow.tsx — 60 LOC — ChromeSwitchRowProps, ChromeSwitchRow
-- ChromeUpload.tsx — 148 LOC — ChromeUploadProps, ChromeUpload
-- ColorField.tsx — 153 LOC — ColorField
+- ChromeUpload.tsx — 150 LOC — ChromeUploadProps, ChromeUpload
+- ColorField.tsx — 154 LOC — ColorField
 - ColorPickerPopover.tsx — 106 LOC — ColorPickerPopover
 - DatePair.tsx — 164 LOC — toDateInputValue, DateBoxProps, DateBox, DatePairProps, DatePair
 - DividerSelector.tsx — 295 LOC — DividerSelector
 - EditorLanguageChip.tsx — 124 LOC — EditorLanguageChip
-- FieldRow.tsx — 113 LOC — FieldRowProps, FieldRow
+- FieldRow.tsx — 115 LOC — fieldLabelClass, FieldRowProps, FieldRow
 - IconPicker.tsx — 49 LOC — IconPickerProps, IconPicker
 - ImageUpload.tsx — 20 LOC — ImageUploadProps, ImageUpload
 - InlineTitleInput.tsx — 21 LOC — InlineTitleInput
-- KineticDecor.tsx — 88 LOC — KineticDecorBackground, KineticDecorRow
+- KineticDecor.tsx — 75 LOC — KineticDecorBackground
 - LinkTargetField.tsx — 164 LOC — LinkTargetOption, LinkTargetField
 - MediaUpload.tsx — 223 LOC — MediaKind, MediaUploadProps, MediaUpload
 - NavigationModeSelector.tsx — 315 LOC — NavigationModeSelectorProps, NavigationModeSelector

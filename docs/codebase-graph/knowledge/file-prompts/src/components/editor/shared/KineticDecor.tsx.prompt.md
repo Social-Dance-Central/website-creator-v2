@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/KineticDecor.tsx",
   "purpose": "Provide purely decorative Kinetic Flow brand-geometry SVG marks in two layouts: a full-bleed floating background and a compact inline row.",
   "confidence": "verified",
-  "reviewed_hash": "544127c98fe9",
+  "reviewed_hash": "94e8dff0e291",
   "symbols": {
     "CirclePlusMark": {
       "purpose": "Internal SVG: circle with plus, emotion-pink.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/KineticDecor.tsx" language="tsx" loc="88" blast_radius="medium" current_hash="544127c98fe9" review_status="verified">
+<file_context path="src/components/editor/shared/KineticDecor.tsx" language="tsx" loc="75" blast_radius="medium" current_hash="94e8dff0e291" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -48,11 +48,10 @@ Brand hexes (#1B62F3, #37DBE0, #E992F0) are hard-coded intentionally — these a
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SquareMark (line 20) — Internal SVG: outlined square with diagonal cross, energy-blue. [verified]
-- [fn] CirclePlusMark (line 29) — Internal SVG: circle with plus, emotion-pink. [verified]
-- [fn] TriangleMark (line 38) — Internal SVG: filled triangle, shine-teal. [verified]
-- [fn] KineticDecorBackground (line 50, exported) — Full-bleed fixed layer with scattered floating marks and ambient gradient glows, used behind sign-in screen. [verified]
-- [fn] KineticDecorRow (line 79, exported) — Small inline row of CSS-shaped brand accents, used in sidebar footer. [verified]
+- [fn] SquareMark (line 18) — Internal SVG: outlined square with diagonal cross, energy-blue. [verified]
+- [fn] CirclePlusMark (line 27) — Internal SVG: circle with plus, emotion-pink. [verified]
+- [fn] TriangleMark (line 36) — Internal SVG: filled triangle, shine-teal. [verified]
+- [fn] KineticDecorBackground (line 48, exported) — Full-bleed fixed layer with scattered floating marks and ambient gradient glows, used behind sign-in screen. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
