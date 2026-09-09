@@ -43,7 +43,7 @@ interface GeneratedFormLimiter {
 
 function loadGeneratedFormLimiter(js: string): GeneratedFormLimiter {
   const start = js.indexOf("const FORM_WINDOW_MS");
-  const end = js.indexOf('app.post("/api/submit-form"');
+  const end = js.indexOf('app.post("/api/v1/submit-form"');
   if (start < 0 || end < 0) throw new Error("Generated form limiter not found");
 
   return runInNewContext(
@@ -1030,7 +1030,7 @@ describe("generateServerJs", () => {
   it("keeps the core server contract (health route, form API, SPA fallback, start)", () => {
     const js = generateServerJs("www.example.com");
     expect(js).toContain('app.get("/api/health"');
-    expect(js).toContain('app.post("/api/submit-form"');
+    expect(js).toContain('app.post("/api/v1/submit-form"');
     expect(js).toContain("app.listen(PORT");
     // catch-all + immutable asset cache policy must survive
     expect(js).toContain('app.get("*"');
@@ -1042,6 +1042,16 @@ describe("generateServerJs", () => {
     // "1" (not "true") → req.ip is the address Railway appends to X-Forwarded-For,
     // un-spoofable past the single trusted hop.
     expect(js).toContain('app.set("trust proxy", 1)');
+  });
+
+  it("sets security headers on every response (helmet is not an export dependency)", () => {
+    const js = generateServerJs("www.example.com");
+    expect(js).toContain('res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");');
+    expect(js).toContain('res.setHeader("X-Content-Type-Options", "nosniff");');
+    expect(js).toContain('res.setHeader("X-Frame-Options", "SAMEORIGIN");');
+    expect(js).toContain('res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");');
+    // CSP is intentionally omitted so third-party embeds keep working.
+    expect(js).not.toContain("Content-Security-Policy");
   });
 
   it("bakes the canonical host as the default, overridable by CANONICAL_HOST env", () => {

@@ -50,6 +50,9 @@ vi.mock("@aws-sdk/client-s3", () => {
   function PutObjectCommandMock(args: unknown) {
     return { _cmd: "PutObject", ...(args as object) };
   }
+  function HeadBucketCommandMock(args: unknown) {
+    return { _cmd: "HeadBucket", ...(args as object) };
+  }
   function DeleteObjectsCommandMock(args: unknown) {
     return { _cmd: "DeleteObjects", ...(args as object) };
   }
@@ -59,6 +62,7 @@ vi.mock("@aws-sdk/client-s3", () => {
   return {
     S3Client: S3ClientMock,
     PutObjectCommand: PutObjectCommandMock,
+    HeadBucketCommand: HeadBucketCommandMock,
     DeleteObjectsCommand: DeleteObjectsCommandMock,
     ListObjectsV2Command: ListObjectsV2CommandMock,
   };
@@ -79,10 +83,30 @@ import {
   migrateUrlsToR2,
   listKeysByPrefix,
   deleteMediaObjects,
+  checkR2Connection,
 } from "../r2-media.js";
 
 beforeEach(() => {
   vi.clearAllMocks();
+});
+
+describe("checkR2Connection", () => {
+  it("passes cancellation to the bucket request and propagates failures", async () => {
+    const controller = new AbortController();
+    s3SendMock.mockImplementationOnce((_command: unknown, { abortSignal }: { abortSignal: AbortSignal }) =>
+      new Promise((_resolve, reject) => {
+        abortSignal.addEventListener("abort", () => { reject(new Error("aborted")); }, { once: true });
+      }),
+    );
+    const pending = checkR2Connection(controller.signal);
+    const assertion = expect(pending).rejects.toThrow("aborted");
+    controller.abort();
+    await assertion;
+    expect(s3SendMock).toHaveBeenCalledWith(
+      { _cmd: "HeadBucket", Bucket: "test-bucket" },
+      { abortSignal: controller.signal },
+    );
+  });
 });
 
 // ── isR2MediaConfigured ───────────────────────────────────────────────────────

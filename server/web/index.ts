@@ -38,6 +38,11 @@ app.use(helmet({
   strictTransportSecurity: { maxAge: 31536000, includeSubDomains: true },
 }));
 
+// Core middleware
+app.use(requestId);
+app.use(requestContext); // bind a requestId-scoped logger for the rest of the chain
+app.use(requestLogger); // one structured access-log line per request
+
 // Cloudflare origin enforcement: once CLOUDFLARE_ORIGIN_SECRET is set, reject
 // direct Railway-origin requests before CORS can answer a preflight and before
 // body parsing. This also makes CF-Connecting-IP safe for the rate limiters.
@@ -45,11 +50,6 @@ app.use(enforceCloudflareOrigin);
 
 // CORS
 app.use(cors({ origin: isDev ? true : buildAllowedOrigins(env) }));
-
-// Core middleware
-app.use(requestId);
-app.use(requestContext); // bind a requestId-scoped logger for the rest of the chain
-app.use(requestLogger); // one structured access-log line per request
 
 // Health checks must remain available even when a client's API quota is spent,
 // so mount them before the limiter.

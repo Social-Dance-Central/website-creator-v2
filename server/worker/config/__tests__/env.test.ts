@@ -24,6 +24,21 @@ function makeValidWorkerEnv(): Record<string, string> {
 }
 
 describe("server/worker/config/env.ts", () => {
+  it.each(["", undefined, "warn"])("accepts LOG_LEVEL=%s at startup", async (level) => {
+    for (const [k, v] of Object.entries(makeValidWorkerEnv())) vi.stubEnv(k, v);
+    vi.stubEnv("LOG_LEVEL", level);
+    vi.resetModules();
+    const mod = await import("../env.js");
+    expect(mod.env.LOG_LEVEL).toBe(level || undefined);
+  });
+
+  it("rejects an invalid nonempty LOG_LEVEL", async () => {
+    for (const [k, v] of Object.entries(makeValidWorkerEnv())) vi.stubEnv(k, v);
+    vi.stubEnv("LOG_LEVEL", "verbose");
+    vi.resetModules();
+    await expect(import("../env.js")).rejects.toThrow(/LOG_LEVEL/);
+  });
+
   it("parses and exports a valid env object when required vars are set", async () => {
     for (const [k, v] of Object.entries(makeValidWorkerEnv())) vi.stubEnv(k, v);
 

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/public/sections/FormSection.tsx",
-  "purpose": "Render a configurable contact/enquiry form with honeypot+time-check spam protection, client-side validation, and submission to POST /api/submit-form.",
+  "purpose": "Render a configurable contact/enquiry form with honeypot+time-check spam protection, client-side validation, and submission to POST /api/v1/submit-form.",
   "confidence": "verified",
-  "reviewed_hash": "4a88294bd7d7",
+  "reviewed_hash": "9e878a18113d",
   "symbols": {
     "cls": {
       "purpose": "Joins truthy class strings into a single className string.",
@@ -31,11 +31,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" loc="486" blast_radius="medium" current_hash="4a88294bd7d7" review_status="verified">
+<file_context path="src/components/public/sections/FormSection.tsx" language="tsx" loc="486" blast_radius="medium" current_hash="9e878a18113d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Render a configurable contact/enquiry form with honeypot+time-check spam protection, client-side validation, and submission to POST /api/submit-form.
+Render a configurable contact/enquiry form with honeypot+time-check spam protection, client-side validation, and submission to POST /api/v1/submit-form.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -93,7 +93,7 @@ Render a configurable contact/enquiry form with honeypot+time-check spam protect
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Consumes content fields: `formTitle`, `formDescription`, `fields` (FormField[]: id, label, type, required, options, acceptedFileTypes), `submitLabel`, `successMessage`, `notificationEmail`, `emailSubject`, `pageId`, `sectionId`, `pageTitle`, `spamProtection` ({enableHoneypot, enableTimeCheck, minimumTime, maxSubmissionsPerHour}). Submits to `POST /api/submit-form` (NOT /api/v1/submit-form — note path). Security invariant: `notificationEmail` is currently client-supplied in the payload and NOT validated server-side against the page config (see inline TODO at line 136 — this is a known open security issue: arbitrary email redirect). File inputs read as data-URL via FileReader and embedded in JSON payload. `usePreviewDocument()` used to click hidden file inputs inside the preview iframe. No paired editor recorded in CODEMAP matrix.
+Consumes content fields: `formTitle`, `formDescription`, `fields` (FormField[]: id, label, type, required, options, acceptedFileTypes), `submitLabel`, `successMessage`, `notificationEmail`, `emailSubject`, `pageId`, `sectionId`, `pageTitle`, `spamProtection` ({enableHoneypot, enableTimeCheck, minimumTime, maxSubmissionsPerHour}). Submits to `POST /api/v1/submit-form` — the same versioned path the editor/web server mounts form routes under (server/web/index.ts) AND the path the exported-site scaffold serves (server/worker/templates/scaffold.ts). Keep all three in sync: a bare `/api/submit-form` would 404 into the SPA catch-all in the editor preview. Security invariant: `notificationEmail` is currently client-supplied in the payload and NOT validated server-side against the page config (see inline TODO at line 136 — this is a known open security issue: arbitrary email redirect). File inputs read as data-URL via FileReader and embedded in JSON payload. `usePreviewDocument()` used to click hidden file inputs inside the preview iframe. No paired editor recorded in CODEMAP matrix.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -102,11 +102,6 @@ const single = vi.fn();
 const selectInserted = vi.fn(() => ({ single }));
 const insert = vi.fn(() => ({ select: selectInserted }));
 const insertSettings = vi.fn();
-const getPublicUrl = vi.fn();
-const storageFrom = vi.fn(() => ({
-  upload: vi.fn(),
-  getPublicUrl,
-}));
 
 const from = vi.fn((table: string) => {
   if (table === "pages_v2") return { select: selectPages, insert };
@@ -126,7 +121,6 @@ vi.mock("../client", () => ({
     from,
     rpc,
     auth: { getUser, getSession },
-    storage: { from: storageFrom },
   }),
 }));
 

@@ -6,7 +6,7 @@
   "path": "server/web/index.ts",
   "purpose": "Bootstrap the Express server with ordered security, routing, and SPA-fallback middleware, then start listening.",
   "confidence": "verified",
-  "reviewed_hash": "380a179779d6",
+  "reviewed_hash": "1097102e0f3c",
   "symbols": {
     "start": {
       "purpose": "fn",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/index.ts" language="ts" loc="115" blast_radius="low" current_hash="380a179779d6" review_status="verified">
+<file_context path="server/web/index.ts" language="ts" loc="115" blast_radius="low" current_hash="1097102e0f3c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

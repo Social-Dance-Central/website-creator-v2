@@ -45,7 +45,10 @@ const envSchema = z.object({
   VITE_SENTRY_DSN: optionalUrl,
   // Structured-log verbosity. Defaults to `debug` in dev / `info` in prod (see
   // server/shared/logger.ts); set explicitly to override on a deploy.
-  LOG_LEVEL: z.enum(["trace", "debug", "info", "warn", "error", "fatal"]).optional(),
+  LOG_LEVEL: z.preprocess(
+    (v) => (v === "" ? undefined : v),
+    z.enum(["trace", "debug", "info", "warn", "error", "fatal"]).optional(),
+  ),
 });
 
 export type WebEnv = z.infer<typeof envSchema>;

@@ -13,13 +13,14 @@
 | GET | `/exports/:id` | requireAuth | server/web/routes/exports.ts:97 |
 | POST | `/submit-form` | formLimiter, validate(…) | server/web/routes/forms.ts:122 |
 | POST | `/check-repo` | requireAuth, validate(…) | server/web/routes/github.ts:30 |
-| GET | `/health` | — | server/web/routes/health.ts:6 |
+| GET | `/health` | — | server/web/routes/health.ts:7 |
+| GET | `/readiness` | — | server/web/routes/health.ts:28 |
 | POST | `/upload-url` | requireAuth, uploadLimiter, validate(…) | server/web/routes/media.ts:85 |
-| POST | `/delete-media` | requireAuth, validate(…) | server/web/routes/media.ts:114 |
-| POST | `/transcode-video` | requireAuth, uploadLimiter, validate(…) | server/web/routes/media.ts:142 |
-| POST | `/generate-image-variants` | requireAuth, uploadLimiter, validate(…) | server/web/routes/media.ts:196 |
-| POST | `/cleanup-page-media` | requireAuth, requireAdmin, validate(…) | server/web/routes/media.ts:252 |
-| POST | `/migrate-media-to-r2` | requireAuth, requireAdmin, uploadLimiter, validate(…) | server/web/routes/media.ts:285 |
+| POST | `/delete-media` | requireAuth, validate(…) | server/web/routes/media.ts:115 |
+| POST | `/transcode-video` | requireAuth, uploadLimiter, validate(…) | server/web/routes/media.ts:143 |
+| POST | `/generate-image-variants` | requireAuth, uploadLimiter, validate(…) | server/web/routes/media.ts:197 |
+| POST | `/cleanup-page-media` | requireAuth, requireAdmin, validate(…) | server/web/routes/media.ts:253 |
+| POST | `/migrate-media-to-r2` | requireAuth, requireAdmin, uploadLimiter, validate(…) | server/web/routes/media.ts:286 |
 
 ## Section renderer ↔ editor matrix
 
@@ -123,12 +124,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### server/shared/
 
 - color-tokens.ts — 66 LOC — ColorTokenDescriptor, COLOR_TOKENS, COLOR_DB_KEYS
-- env.ts — 44 LOC — baseEnvSchema, workerEnvSchema, WorkerEnv
+- env.ts — 47 LOC — baseEnvSchema, workerEnvSchema, WorkerEnv
 - github-auth.ts — 249 LOC — generateGitHubAppJWT, getInstallationAccessToken, getInstallationOwner
 - image-variants.ts — 201 LOC — VARIANT_WIDTHS, NEAR_LOSSLESS_WIDTHS, VariantProfile, VariantFormat, VARIANT_VERSION, RASTER_EXT, VARIANT_SUFFIX, isRasterKey, isVariantKey, isRasterUrl, +5 more
-- logger.ts — 85 LOC — setRootLogger, getLogger, runWithLogger
+- logger.ts — 87 LOC — setRootLogger, getLogger, runWithLogger
 - page-adapter.ts — 387 LOC — DbSection, RpcPageRow, RpcSettingsRow, RpcSectionEntry, RpcTranslationRow, RpcBlogPost, RpcFullPage, HERO_CONTENT_FIELDS, SETTINGS_JSONB_FIELDS, dbSectionToApp, +1 more
-- r2-media.ts — 468 LOC — isR2MediaConfigured, r2MediaStatus, generateMediaUploadUrl, migrateUrlsToR2, mediaPublicUrlForKey, mediaKeyFromPublicUrl, getMediaObject, mediaObjectExists, putMediaObject, purgeMediaCdnCache, +2 more
+- r2-media.ts — 479 LOC — isR2MediaConfigured, r2MediaStatus, checkR2Connection, generateMediaUploadUrl, migrateUrlsToR2, mediaPublicUrlForKey, mediaKeyFromPublicUrl, getMediaObject, mediaObjectExists, putMediaObject, +3 more
 - sentry.ts — 49 LOC — initSentry
 - types.ts — 61 LOC — InMemoryFile, DiskFile, OutputFile, isDiskFile, MediaMapping, GenerateWebappInput, GenerateWebappOutput
 
@@ -136,10 +137,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - github-auth.test.ts 🧪 — 225 LOC — (no exports)
 - image-variants.test.ts 🧪 — 244 LOC — (no exports)
-- logger.test.ts 🧪 — 53 LOC — (no exports)
+- logger.test.ts 🧪 — 72 LOC — (no exports)
 - page-adapter.test.ts 🧪 — 397 LOC — (no exports)
 - r2-media-extended.test.ts 🧪 — 388 LOC — (no exports)
-- r2-media.test.ts 🧪 — 332 LOC — (no exports)
+- r2-media.test.ts 🧪 — 356 LOC — (no exports)
 - sentry.test.ts 🧪 — 53 LOC — (no exports)
 
 ### server/test/
@@ -157,13 +158,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/web/config/
 
-- cors-origins.ts — 20 LOC — RAILWAY_ORIGIN, buildAllowedOrigins
-- env.ts — 66 LOC — WebEnv, env
+- cors-origins.ts — 22 LOC — buildAllowedOrigins
+- env.ts — 69 LOC — WebEnv, env
 
 ### server/web/config/__tests__/
 
-- cors-origins.test.ts 🧪 — 71 LOC — (no exports)
-- env.test.ts 🧪 — 109 LOC — (no exports)
+- cors-origins.test.ts 🧪 — 52 LOC — (no exports)
+- env.test.ts 🧪 — 124 LOC — (no exports)
 
 ### server/web/lib/
 
@@ -182,7 +183,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - rate-limit.ts — 68 LOC — globalLimiter, formLimiter, exportLimiter, uploadLimiter
 - request-context.ts — 14 LOC — requestContext
 - request-id.ts — 10 LOC — requestId
-- request-logger.ts — 43 LOC — requestLogger
+- request-logger.ts — 45 LOC — requestLogger
 - validate.ts — 19 LOC — validate
 
 ### server/web/middleware/__tests__/
@@ -192,7 +193,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - cloudflare-origin.test.ts 🧪 — 121 LOC — (no exports)
 - error-handler.test.ts 🧪 — 109 LOC — (no exports)
 - rate-limit.test.ts 🧪 — 214 LOC — (no exports)
-- request-correlation.test.ts 🧪 — 93 LOC — (no exports)
+- request-correlation.test.ts 🧪 — 128 LOC — (no exports)
 - request-id.test.ts 🧪 — 65 LOC — (no exports)
 
 ### server/web/routes/
@@ -200,8 +201,8 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - exports.ts — 137 LOC — exportRoutes
 - forms.ts — 189 LOC — formRoutes
 - github.ts — 65 LOC — githubRoutes
-- health.ts — 24 LOC — healthRoutes
-- media.ts — 331 LOC — mediaRoutes
+- health.ts — 39 LOC — healthRoutes
+- media.ts — 332 LOC — mediaRoutes
 
 ### server/web/routes/__tests__/
 
@@ -210,10 +211,17 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - github.test.ts 🧪 — 122 LOC — (no exports)
 - media-transcode.test.ts 🧪 — 256 LOC — (no exports)
 - media.test.ts 🧪 — 254 LOC — (no exports)
+- readiness.test.ts 🧪 — 184 LOC — (no exports)
 
 ### server/web/services/
 
-- job-queue.ts — 102 LOC — isQueueConfigured, enqueue, stopWebBoss
+- health-checks.ts — 142 LOC — CheckStatus, CheckResult, ReadinessResult, runReadinessChecks
+- job-queue.ts — 131 LOC — isQueueConfigured, enqueue, checkQueueConnection, stopWebBoss
+
+### server/web/services/__tests__/
+
+- health-checks.test.ts 🧪 — 64 LOC — (no exports)
+- job-queue.test.ts 🧪 — 43 LOC — (no exports)
 
 ### server/worker/
 
@@ -232,7 +240,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/config/__tests__/
 
-- env.test.ts 🧪 — 88 LOC — (no exports)
+- env.test.ts 🧪 — 103 LOC — (no exports)
 
 ### server/worker/jobs/
 
@@ -274,12 +282,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/templates/
 
-- scaffold.ts — 1916 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, canonicalHostFromUrl, generateServerJs, +14 more
+- scaffold.ts — 1935 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, canonicalHostFromUrl, generateServerJs, +14 more
 
 ### server/worker/templates/__tests__/
 
 - export-route-parity.test.ts 🧪 — 74 LOC — (no exports)
-- scaffold.test.ts 🧪 — 1256 LOC — (no exports)
+- scaffold.test.ts 🧪 — 1266 LOC — (no exports)
 
 ### src/
 
@@ -920,7 +928,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - adapters.test.ts 🧪 — 1205 LOC — (no exports)
 - collaborators.test.ts 🧪 — 120 LOC — (no exports)
 - ownership.test.ts 🧪 — 83 LOC — (no exports)
-- queries.test.ts 🧪 — 728 LOC — (no exports)
+- queries.test.ts 🧪 — 722 LOC — (no exports)
 
 ### src/pages/
 

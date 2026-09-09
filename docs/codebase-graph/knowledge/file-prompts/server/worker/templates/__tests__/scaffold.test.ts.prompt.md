@@ -6,7 +6,7 @@
   "path": "server/worker/templates/__tests__/scaffold.test.ts",
   "purpose": "Verify exported scaffold outputs, dependency filtering, SEO files, app templates, and hardened form handling in server.js.",
   "confidence": "verified",
-  "reviewed_hash": "1695936393d8",
+  "reviewed_hash": "3060864f3549",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/__tests__/scaffold.test.ts" language="ts" loc="1256" blast_radius="low" current_hash="1695936393d8" review_status="verified" template="light">
+<file_context path="server/worker/templates/__tests__/scaffold.test.ts" language="ts" loc="1266" blast_radius="low" current_hash="3060864f3549" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -30,7 +30,8 @@ Verify exported scaffold outputs, dependency filtering, SEO files, app templates
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-Run: `npx vitest run server/worker/templates/__tests__/scaffold.test.ts`
+- The generateServerJs security-header test checks that the generated source contains all four header assignments and omits Content-Security-Policy. These are template assertions, not HTTP response integration tests.
+- Run: `npx vitest run server/worker/templates/__tests__/scaffold.test.ts`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

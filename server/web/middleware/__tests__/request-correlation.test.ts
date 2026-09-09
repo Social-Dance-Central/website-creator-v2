@@ -33,6 +33,10 @@ function makeApp() {
   app.use(requestId);
   app.use(requestContext);
   app.use(requestLogger);
+  app.use(express.json());
+  const api = express.Router();
+  api.get("/readiness", (_req, res) => { res.json({ ok: true }); });
+  app.use("/api/v1", api);
   app.get("/ok", (_req, res) => { res.json({ ok: true }); });
   // Async throw → Express 5 forwards the rejection to the error handler; the
   // AsyncLocalStorage request context must survive that hop for correlation.
@@ -50,6 +54,37 @@ describe("request-id log correlation (e2e)", () => {
   });
   afterAll(() => {
     setRootLogger("web-test"); // detach the capture stream
+  });
+
+  it("keeps mounted route prefixes and excludes query strings in access logs", async () => {
+    lines.length = 0;
+    const res = await request(makeApp()).get("/api/v1/readiness?token=private-query");
+
+    expect(res.status).toBe(200);
+    expect(lines.find((line) => line.msg === "request completed")).toMatchObject({
+      path: "/api/v1/readiness", statusCode: 200,
+    });
+    expect(JSON.stringify(lines)).not.toContain("private-query");
+  });
+
+  it("redacts the raw body attached to malformed JSON errors", async () => {
+    lines.length = 0;
+    // Truncation produces a parser error without echoing the private value in
+    // its message, letting this check isolate the attached raw body regression.
+    const body = JSON.stringify({
+      formData: { notes: "private-form-value", padding: "x".repeat(100) },
+    }).slice(0, -1);
+    const res = await request(makeApp()).post("/api/v1/submit-form")
+      .set("Content-Type", "application/json").send(body);
+
+    expect(res.status).toBe(400);
+    const errorLine = lines.find((line) => line.msg === "request failed");
+    expect(errorLine).toMatchObject({
+      requestId: res.headers["x-request-id"], statusCode: 400,
+      err: { body: "[Redacted]" },
+    });
+    expect((errorLine?.err as { stack: string }).stack).toContain("SyntaxError");
+    expect(JSON.stringify(lines)).not.toContain("private-form-value");
   });
 
   it("echoes the client x-request-id and stamps it on the error + access logs with a stack", async () => {
