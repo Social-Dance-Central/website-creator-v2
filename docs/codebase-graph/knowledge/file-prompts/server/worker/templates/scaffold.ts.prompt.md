@@ -162,7 +162,7 @@
 Emit all static scaffold files for the exported Vite/React site: package.json, configs, index.html, App.tsx, page templates, the static-prerender inputs (entry-server.tsx + prerender.mjs), sitemap, and robots.txt. The exported build prerenders each route's HTML into #root then hydrates on the client.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
-- Tracked as improvement-plan item C1 (god-file): 1149 LOC with template strings that must stay in sync with their live source counterparts in src/. Any structural change to the real App.tsx, Blog page, BlogPost page, SectionPage, NotFound, or server.js requires mirroring the change here.
+- This remains a decomposition target: many large template strings must stay in sync with their live source counterparts in `src/`. Structural changes to App, Blog, BlogPost, SectionPage, NotFound, or server behavior may require a corresponding template change here.
 - Dependency filtering (EDITOR_ONLY_DEPENDENCIES) is inlined from oldeditor; keeping it in sync with actual package.json additions is a manual responsibility.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>

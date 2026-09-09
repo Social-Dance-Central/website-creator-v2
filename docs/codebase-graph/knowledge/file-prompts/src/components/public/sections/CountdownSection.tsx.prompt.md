@@ -50,7 +50,7 @@ Renders a live countdown timer section in six visual styles (cards, simple, flip
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/sections/SectionRenderer.tsx (imports, medium)
+- <- src/components/public/sections/section-loaders.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -1,4 +1,6 @@
 {
-  "max_stale": 15,
-  "max_unreviewed": 0
+  "max_stale": 0,
+  "max_unreviewed": 0,
+  "max_empty_purpose": 102,
+  "max_import_cycles": 0
 }

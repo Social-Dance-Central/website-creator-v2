@@ -4,16 +4,20 @@
 ```json
 {
   "path": "src/components/editor/panels/ContentPanel.tsx",
-  "purpose": "Renders the Content tab accordion for editing hero layout, display toggles, text content, media, and effects fields on the page record with i18n support.",
+  "purpose": "Provide reusable hero-content, layout, and media field groups for the editor Content tab, with page updates and translation-aware text editing.",
   "confidence": "verified",
   "reviewed_hash": "79c8e1f53a8f",
   "symbols": {
-    "ContentPanel": {
-      "purpose": "Editor accordion panel that writes hero layout/height, display toggles, translatable text fields, hero image/video, blur, overlay, and shadow to the page via EditorStoreApi and EditorLanguageContext.",
+    "HeroLayoutFields": {
+      "purpose": "Render hero layout, height, visibility, date, and per-text color controls.",
       "confidence": "verified"
     },
-    "ToggleRow": {
-      "purpose": "Local helper component rendering a labelled Switch row with optional description in a muted rounded container.",
+    "HeroMainFields": {
+      "purpose": "Render translation-aware hero title, tagline, location, and supporting text controls.",
+      "confidence": "verified"
+    },
+    "HeroMediaFields": {
+      "purpose": "Render hero background image/video, alternative text, blur, overlay, and shadow controls.",
       "confidence": "verified"
     }
   },
@@ -27,7 +31,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Renders the Content tab accordion for editing hero layout, display toggles, text content, media, and effects fields on the page record with i18n support.
+Provide reusable hero-content, layout, and media field groups for the editor Content tab, with page updates and translation-aware text editing.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Translatable fields (`title`, `tagline`, `location_text`, `main_cta_label`, etc.) are read via `getTranslatedValue` and written via `setT` which dispatches to `updatePage({ [field]: value })` on the default language or to `updatePage({ translations: ... })` on non-default languages. Non-translatable fields (`hero_layout`, `hero_height`, booleans, media URLs, numeric sliders) always write directly to the page record. The `show_media_card` toggle is only rendered for layouts that support a media card: `split`, `right`, `stacked`.
@@ -38,9 +42,9 @@ Translatable fields (`title`, `tagline`, `location_text`, `main_cta_label`, etc.
 <!-- AUTO:BEGIN owns -->
 - [fn] useHeroFields (line 76) — Shared hero read/write helpers (translatable text + page-level fields + colors). [docstring]
 - [fn] DisplayChips (line 97) — The six hero display toggles (plus an optional media-card chip) as a wrapping chip set: on = accent chip, off = surface-3 chip. [docstring]
-- [fn] HeroMainFields (line 123, exported) — (purpose not filled) [heuristic]
-- [fn] HeroLayoutFields (line 246, exported) — (purpose not filled) [heuristic]
-- [fn] HeroMediaFields (line 292, exported) — (purpose not filled) [heuristic]
+- [fn] HeroMainFields (line 123, exported) — Render translation-aware hero title, tagline, location, and supporting text controls. [verified]
+- [fn] HeroLayoutFields (line 246, exported) — Render hero layout, height, visibility, date, and per-text color controls. [verified]
+- [fn] HeroMediaFields (line 292, exported) — Render hero background image/video, alternative text, blur, overlay, and shadow controls. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

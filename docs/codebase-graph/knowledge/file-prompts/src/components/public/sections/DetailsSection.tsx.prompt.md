@@ -15,10 +15,6 @@
     "toDetailItems": {
       "purpose": "Filters an unknown[] to DetailItem[] via object type guard.",
       "confidence": "verified"
-    },
-    "toStringArray": {
-      "purpose": "Filters an unknown[] to string[] via type guard.",
-      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -54,7 +50,7 @@ Render event detail cards (dance styles, instructors, DJs, dress code, custom de
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/sections/SectionRenderer.tsx (imports, medium)
+- <- src/components/public/sections/section-loaders.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

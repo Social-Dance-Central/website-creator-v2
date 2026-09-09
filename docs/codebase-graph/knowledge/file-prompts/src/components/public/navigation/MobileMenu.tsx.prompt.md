@@ -6,7 +6,7 @@
   "path": "src/components/public/navigation/MobileMenu.tsx",
   "purpose": "Renders the collapsible mobile navigation drawer with accordion sub-menus, scroll-anchor links, and preview-mode intercept support.",
   "confidence": "verified",
-  "reviewed_hash": "09b518288131",
+  "reviewed_hash": "a18aa56e7ecb",
   "symbols": {
     "MobileMenu": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/MobileMenu.tsx" language="tsx" loc="191" blast_radius="medium" current_hash="09b518288131" review_status="verified">
+<file_context path="src/components/public/navigation/MobileMenu.tsx" language="tsx" loc="191" blast_radius="medium" current_hash="a18aa56e7ecb" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -40,7 +40,7 @@ Handles three NavItem link types: "scroll" (hash anchor `/#section-{target}`), "
 <!-- AUTO:BEGIN depends_on -->
 - -> src/lib/colors.ts::toCSS (calls, medium)
 - -> src/lib/public/section-navigation.ts::sectionHref (calls, medium)
-- -> src/components/public/navigation/NavigationHeader.tsx (imports, medium)
+- -> src/components/public/navigation/navigation-types.ts (imports, medium)
 - -> src/lib/colors.ts (imports, medium)
 - -> src/lib/public/section-navigation.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
@@ -63,8 +63,7 @@ Handles three NavItem link types: "scroll" (hash anchor `/#section-{target}`), "
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- KNOWN IMPORT CYCLE (tracked in improvement plan, do NOT fix here): MobileMenu imports the NavItem type from NavigationHeader.tsx, while NavigationHeader imports and renders MobileMenu. This is a deliberate type-only cross-import; the cycle is tracked in docs/improvement-plan.md.
-- NavItem type is imported from NavigationHeader.tsx (type-only cross-import); do not duplicate the type definition here.
+- NavItem is imported from the neutral navigation-types.ts module so this leaf component never imports NavigationHeader.
 - onClose() must be called on every navigation action (link click, preview navigate, label click) to close the drawer.
 - Preview mode: when isPreview && onPreviewNavigate are both truthy, all "page" nav items render as buttons that call onPreviewNavigate(slug) instead of React Router Links.
 - target.replace("/", "") strips the leading slash before passing to onPreviewNavigate — this must match PreviewNavContext slug convention.
@@ -75,7 +74,7 @@ Handles three NavItem link types: "scroll" (hash anchor `/#section-{target}`), "
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 4-5: `import type { NavItem } from "./NavigationHeader"` — type-only cross-import that forms the known cycle with NavigationHeader; do not convert to a value import.
+- Keep NavItem as a type-only import from navigation-types.ts.
 - Lines 55-82 (parent label rendering): scroll vs page vs link branch must stay in sync with the leaf-node branch (lines 117-174) for consistent behaviour.
 - Lines 88-101 (chevron toggle): e.stopPropagation() is required to prevent the accordion toggle from also triggering the label's navigation handler.
 <!-- SEMANTIC:END danger-zones -->

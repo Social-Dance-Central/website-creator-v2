@@ -11,6 +11,9 @@ import { goToSection, sectionHref } from "@/lib/public/section-navigation";
 import { cdnImage, handleImgVariantError } from "@/lib/public/image-cdn";
 import { isSpacerSection } from "@/lib/section-layout-matrix";
 import type { Section } from "@/types";
+import type { NavItem } from "./navigation-types";
+
+export type { NavItem } from "./navigation-types";
 
 interface NavigationHeaderProps {
   logo?: string;
@@ -29,14 +32,6 @@ interface NavigationHeaderProps {
   /** Optional custom colors for the navbar switcher; fall back to nav text/background. */
   languageSwitcherTextColor?: string;
   languageSwitcherBgColor?: string;
-}
-
-export interface NavItem {
-  id: string;
-  label: string;
-  type: "scroll" | "page";
-  target: string;
-  children?: NavItem[];
 }
 
 /**

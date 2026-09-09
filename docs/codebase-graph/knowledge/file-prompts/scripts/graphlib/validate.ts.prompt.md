@@ -4,9 +4,9 @@
 ```json
 {
   "path": "scripts/graphlib/validate.ts",
-  "purpose": "Validate knowledge-graph nodes and edges for schema correctness (errors) and semantic completeness (warnings), including import-cycle detection.",
+  "purpose": "Validate graph schema and return deterministic empty-purpose and import-cycle debt for committed ratchet enforcement.",
   "confidence": "verified",
-  "reviewed_hash": "b9edacf8a8b2",
+  "reviewed_hash": "f8aef127c247",
   "symbols": {
     "findCycles": {
       "purpose": "Detect import cycles among file nodes using deterministic DFS over the imports adjacency map.",
@@ -23,21 +23,21 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/validate.ts" language="ts" loc="99" blast_radius="medium" current_hash="b9edacf8a8b2" review_status="verified">
+<file_context path="scripts/graphlib/validate.ts" language="ts" loc="101" blast_radius="medium" current_hash="f8aef127c247" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Validate knowledge-graph nodes and edges for schema correctness (errors) and semantic completeness (warnings), including import-cycle detection.
+Validate graph schema and return deterministic empty-purpose and import-cycle debt for committed ratchet enforcement.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Schema violations (duplicate ids, invalid types/relationships/criticalities, dangling edge endpoints, parent mismatch) are hard errors that fail `graph:check`. Semantic gaps (unfilled purposes on substantive nodes, import cycles) are warnings — reported but not fatal, so the repo owns fixing them incrementally.
+Schema violations are hard errors. Empty purposes and import cycles are returned as structured counts and warnings; knowledge-emit compares them with committed non-increasing ratchets.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] validateKnowledge (line 19, exported) — Validate all KGNode and KGEdge records, returning categorized errors and warnings. [verified]
-- [fn] findCycles (line 72, exported) — Detect import cycles among file nodes using deterministic DFS over the imports adjacency map. [verified]
+- [fn] validateKnowledge (line 21, exported) — Validate all KGNode and KGEdge records, returning categorized errors and warnings. [verified]
+- [fn] findCycles (line 74, exported) — Detect import cycles among file nodes using deterministic DFS over the imports adjacency map. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -66,7 +66,7 @@ Schema violations (duplicate ids, invalid types/relationships/criticalities, dan
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - Schema errors are hard: duplicate node ids, invalid `type`/`relationship`/`criticality` values, dangling edge endpoints (source or target not in node id set), and symbol node `parent` mismatches all go to `errors[]`.
-- Semantic warnings are soft: unfilled `purpose` strings on substantive (non-test) nodes go to `warnings[]`; import cycles go to `warnings[]` (capped at 10 shown, remainder counted).
+- Empty substantive purposes and import cycles are returned as structured debt in addition to human-readable warnings; the emitter enforces their ratchets.
 - `findCycles` uses WHITE/GRAY/BLACK DFS with sorted adjacency lists for deterministic output. It only traverses file-level import edges (no `::` in source or target).
 - `validateKnowledge` does not modify the input arrays — it is a pure read-only validation pass.
 <!-- SEMANTIC:END invariants -->
@@ -81,10 +81,10 @@ Schema violations (duplicate ids, invalid types/relationships/criticalities, dan
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- scripts/graphlib/__tests__/validate.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-No dedicated test file currently covers this file directly (see AUTO test-files span). Exercise via integration: `npx vitest run scripts/graphlib/__tests__/` runs the full graphlib suite which invokes `validateKnowledge` through `knowledge-emit.ts`.
+Run `npx vitest run scripts/graphlib/__tests__/validate.test.ts scripts/graphlib/__tests__/` and `npm run graph:check`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

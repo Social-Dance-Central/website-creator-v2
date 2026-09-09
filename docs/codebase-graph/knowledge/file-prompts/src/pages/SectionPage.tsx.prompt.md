@@ -8,10 +8,6 @@
   "confidence": "verified",
   "reviewed_hash": "e47961a990d0",
   "symbols": {
-    "getAlignmentClasses": {
-      "purpose": "title alignment helper",
-      "confidence": "verified"
-    },
     "SectionPage": {
       "purpose": "default export section sub-page renderer",
       "confidence": "verified"

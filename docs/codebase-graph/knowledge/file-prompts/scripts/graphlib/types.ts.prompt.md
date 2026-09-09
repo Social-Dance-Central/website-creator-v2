@@ -73,6 +73,7 @@ Zero-dependency pure-types module consumed by every graphlib sub-module (scan, p
 - scripts/graphlib/__tests__/prompts.test.ts
 - scripts/graphlib/__tests__/scan.test.ts
 - scripts/graphlib/__tests__/shared-state.test.ts
+- scripts/graphlib/__tests__/validate.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 `npx vitest run scripts/graphlib/__tests__/prompts.test.ts scripts/graphlib/__tests__/scan.test.ts scripts/graphlib/__tests__/shared-state.test.ts`

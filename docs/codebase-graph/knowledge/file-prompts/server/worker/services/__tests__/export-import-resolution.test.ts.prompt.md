@@ -6,7 +6,7 @@
   "path": "server/worker/services/__tests__/export-import-resolution.test.ts",
   "purpose": "Guard against uncollected-dependency export bugs by running the real webapp generator and asserting every runtime @/ import in exported TS/TSX files resolves to a collected file.",
   "confidence": "verified",
-  "reviewed_hash": "9f423cf67fe0",
+  "reviewed_hash": "97378fe7f479",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/__tests__/export-import-resolution.test.ts" language="ts" loc="187" blast_radius="low" current_hash="9f423cf67fe0" review_status="verified" template="light">
+<file_context path="server/worker/services/__tests__/export-import-resolution.test.ts" language="ts" loc="187" blast_radius="low" current_hash="97378fe7f479" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

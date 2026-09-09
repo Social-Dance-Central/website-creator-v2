@@ -11,10 +11,6 @@
     "SectionsPanel": {
       "purpose": "Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list.",
       "confidence": "verified"
-    },
-    "SortableSectionCard": {
-      "purpose": "Inner sortable card rendering one section's controls (label, type, layout, background, content editor, navigation badge, up/down arrows).",
-      "confidence": "verified"
     }
   },
   "edges_extra": [],
@@ -30,7 +26,7 @@
 Render the editor's Sections tab: drag-and-drop sortable section list with per-section inline editor, visibility toggle, type/layout selectors, Import JSON, and Export JSON.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Known god-file (improvement-plan C1). SortableSectionCard is the inner workhorse (~570 LOC); SectionsPanel is the outer shell (~310 LOC). Both live in the same file because they share tight prop contracts and no other consumer needs either in isolation.
+Known high-cognitive-load file. `SortableSectionRow` owns most per-section editing behavior while `SectionsPanel` owns filtering, drag-and-drop coordination, and import/export. Splitting those responsibilities remains an improvement backlog item.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -125,7 +121,7 @@ Known god-file (improvement-plan C1). SortableSectionCard is the inner workhorse
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 1–708 (SortableSectionCard): God-file C1. Any edit here touches section content, background, navigation, type-change confirmation, and translation routing simultaneously — high regression surface.
+- `SortableSectionRow` combines section content, background, navigation, type-change confirmation, and translation routing, so edits have a broad regression surface.
 - Lines 176–191 (handleContentChange): Translation branching — the `isDefaultLanguage` guard is load-bearing; removing or inverting it would silently corrupt default content when editing a secondary language.
 - Lines 825–845 (handleImportFile): Import appends (merge), not replaces; the `parseSectionsFromJson` parser is the sole validation gate — invalid JSON surfaces as a toast error only, no schema enforcement beyond what the parser does.
 - Lines 860–878 (handleDragEnd): Reorders against the full store snapshot (not React state) to avoid stale-closure bugs — do not switch to local `sections` state here.

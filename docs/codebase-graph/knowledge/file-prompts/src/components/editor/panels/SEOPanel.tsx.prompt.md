@@ -8,10 +8,6 @@
   "confidence": "verified",
   "reviewed_hash": "b3f447c132e1",
   "symbols": {
-    "isValidCanonicalUrl": {
-      "purpose": "Validate that a canonical URL string is a well-formed http/https URL; used to show an amber warning when unset or malformed.",
-      "confidence": "verified"
-    },
     "SEOPanel": {
       "purpose": "Exported panel component: reads/writes seo_title and seo_description through the active editing language; non-translatable fields write directly to page.",
       "confidence": "verified"

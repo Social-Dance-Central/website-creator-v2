@@ -11,7 +11,7 @@
  * This module is deliberately dependency-free and browser-safe (only `URL` and
  * string ops) so it can be imported by BOTH the worker (relative import) and the
  * renderer (via the `@shared/*` alias → collected into exported sites under
- * `src/shared/` by file-collector's SHARED_REGISTRY_FILES). Never add a runtime
+ * `src/shared/` through `EXPORT_MANIFEST.sharedRegistryFiles`). Never add a runtime
  * dependency or Node built-in here.
  */
 

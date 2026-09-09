@@ -13,17 +13,19 @@ The new editor for Social Dance Central — a full-stack website builder for dan
 
 ## Getting started
 
+Prerequisites: Node 22, Docker, and the Supabase CLI.
+
 ```bash
 npm install
-npm run dev      # development server
-npm run test     # run tests
-npm run build    # production build
-npm run lint     # lint
+npm run setup:local  # start and seed the local Supabase stack
+npm run dev:local    # development server at http://localhost:8080
 ```
+
+Run `npm test`, `npm run typecheck`, `npm run build`, and `npm run lint` before submitting changes.
 
 ## Documentation
 
-- [`CLAUDE.md`](CLAUDE.md) — agent/contributor guide: running locally, querying the committed
+- [`AGENTS.md`](AGENTS.md) — agent/contributor guide: running locally, querying the committed
   codebase graph, reusing the shared editor-chrome kit, and the "Adding a new section type" runbook.
 - [Codebase graph + knowledge layer](docs/codebase-graph/knowledge/HANDOFF.md) — how to traverse the
   committed semantic graph; [`INSIGHTS.md`](docs/codebase-graph/knowledge/INSIGHTS.md) is the

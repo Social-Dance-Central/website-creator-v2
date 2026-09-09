@@ -255,6 +255,7 @@ export const heroContentSchema = z.object({
   cta4_style: z.string().optional(),
 }).passthrough();
 
+// section-scaffold:content-schema
 export const emptyContentSchema = z.object({});
 
 /**
@@ -317,6 +318,7 @@ export const sectionContentSchemaMap: Record<SectionTypeValue, z.ZodTypeAny> = {
   script: scriptContentSchema,
   shortcode: shortcodeContentSchema,
   hero: heroContentSchema,
+  // section-scaffold:content-map
   empty: emptyContentSchema,
   metadata: metadataContentSchema,
 } as const;

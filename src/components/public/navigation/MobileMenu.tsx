@@ -4,7 +4,7 @@ import { ChevronDown } from "lucide-react";
 import { toCSS } from "@/lib/colors";
 import { sectionHref } from "@/lib/public/section-navigation";
 import type { Section } from "@/types";
-import type { NavItem } from "./NavigationHeader";
+import type { NavItem } from "./navigation-types";
 
 interface MobileMenuProps {
   navItems: NavItem[];

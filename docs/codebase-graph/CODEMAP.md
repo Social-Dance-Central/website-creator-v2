@@ -91,27 +91,30 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - export-local.ts — 75 LOC — (no exports)
 - graphify.ts — 67 LOC — (no exports)
 - migrate-media-prefixes.ts — 1048 LOC — escapeRegExp, extractMediaUrls, KeyClass, classifyKey, basenameOf, dirOf, shortHash, deriveNewKey, disambiguateKey, PlannedMove, +15 more
-- new-section.ts — 174 LOC — (no exports)
+- new-section.ts — 33 LOC — (no exports)
+- section-scaffold.ts — 234 LOC — SectionScaffoldOptions, PlannedFile, SectionScaffoldPlan, parseSectionScaffoldArgs, createSectionScaffoldPlan, applySectionScaffoldPlan
 
 ### scripts/__tests__/
 
 - migrate-media-prefixes.test.ts 🧪 — 482 LOC — (no exports)
+- section-scaffold.test.ts 🧪 — 89 LOC — (no exports)
 
 ### scripts/graphlib/
 
-- knowledge-emit.ts — 610 LOC — BuildOptions, BuildOutcome, buildKnowledge
+- knowledge-emit.ts — 653 LOC — BuildOptions, BuildOutcome, buildKnowledge
 - prompts.ts — 490 LOC — KNOWLEDGE_DIR_REL, PROMPTS_DIR_REL, promptPathFor, scaffoldMeta, normalizeMeta, serializeMeta, ParsedPrompt, parsePromptFile, AutoSections, renderPromptFile, +4 more
 - scan.ts — 606 LOC — createPrograms, extractSymbolNodes, detectGlobals, extractFileEdges, extractEndpoints, scanKnowledge
 - shared-state.ts — 104 LOC — SharedStateEntry, SHARED_STATE_REGISTRY, DetectedGlobal, SharedStateResult, deriveSharedState
 - structural.ts — 410 LOC — ROOT, OUT_DIR, ExportEntry, ImportEntry, FileNode, rel, getOrCreate, collectFiles, resolveSpecifier, lineOf, +8 more
 - types.ts — 103 LOC — NodeType, Relationship, Criticality, Confidence, KGNode, KGEdge, ReviewStatus, PromptMeta, SEMANTIC_SPAN_IDS, SemanticSpanId, +2 more
-- validate.ts — 99 LOC — ValidationResult, validateKnowledge, findCycles
+- validate.ts — 101 LOC — ValidationResult, validateKnowledge, findCycles
 
 ### scripts/graphlib/__tests__/
 
 - prompts.test.ts 🧪 — 165 LOC — (no exports)
 - scan.test.ts 🧪 — 365 LOC — (no exports)
 - shared-state.test.ts 🧪 — 75 LOC — (no exports)
+- validate.test.ts 🧪 — 33 LOC — (no exports)
 
 ### server/__tests__/
 
@@ -211,6 +214,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### server/worker/config/
 
 - env.ts — 17 LOC — env
+- export-manifest.ts — 51 LOC — EXPORT_MANIFEST
 
 ### server/worker/config/__tests__/
 
@@ -232,7 +236,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/services/
 
-- file-collector.ts — 541 LOC — applyImportTransforms, collectPublicComponentFiles, collectUIComponentFiles, collectLibFiles, collectRootLibFiles, collectSchemaFiles, collectSharedRegistryFiles, collectConstantFiles, collectSharedComponentFiles, collectHookFiles, +3 more
+- file-collector.ts — 468 LOC — applyImportTransforms, collectPublicComponentFiles, collectUIComponentFiles, collectLibFiles, collectRootLibFiles, collectSchemaFiles, collectSharedRegistryFiles, collectConstantFiles, collectSharedComponentFiles, collectHookFiles, +3 more
 - github-push.ts — 621 LOC — ExportFile, GitHubPushInput, GitHubPushResult, getExistingTree, createBlobs, createTree, createCommit, updateBranchRef, pushToGitHub
 - job-status.ts — 40 LOC — JobStatus, updateJobStatus
 - local-fs-sink.ts — 84 LOC — getLocalSinkDir, isLocalSinkEnabled, writeGeneratedFilesToLocalDir, writeExportFilesToLocalDir
@@ -244,7 +248,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - chrome-export-safety.test.ts 🧪 — 135 LOC — (no exports)
 - export-import-resolution.test.ts 🧪 — 187 LOC — (no exports)
-- file-collector.test.ts 🧪 — 452 LOC — (no exports)
+- file-collector.test.ts 🧪 — 469 LOC — (no exports)
 - github-push.test.ts 🧪 — 1243 LOC — (no exports)
 - job-status.test.ts 🧪 — 73 LOC — (no exports)
 - local-fs-sink.test.ts 🧪 — 80 LOC — (no exports)
@@ -390,7 +394,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LocationEditor.tsx — 52 LOC — LocationEditor
 - PricingEditor.tsx — 196 LOC — PricingEditor
 - ScriptEditor.tsx — 59 LOC — ScriptEditor
-- SectionEditorRegistry.tsx — 113 LOC — EditorProps, SectionEditorRegistry
+- SectionEditorRegistry.tsx — 83 LOC — EditorProps, SectionEditorRegistry
 - ShortcodeEditor.tsx — 59 LOC — ShortcodeEditor
 - TestimonialsEditor.tsx — 115 LOC — TestimonialsEditor
 - TicketTailorEditor.tsx — 84 LOC — TicketTailorEditor
@@ -417,7 +421,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - PricingEditor.test.tsx 🧪 — 202 LOC — (no exports)
 - registry-exhaustiveness.test.tsx 🧪 — 62 LOC — (no exports)
 - ScriptEditor.test.tsx 🧪 — 87 LOC — (no exports)
-- SectionEditorRegistry.test.tsx 🧪 — 118 LOC — (no exports)
+- SectionEditorRegistry.test.tsx 🧪 — 125 LOC — (no exports)
 - ShortcodeEditor.test.tsx 🧪 — 99 LOC — (no exports)
 - TestimonialsEditor.test.tsx 🧪 — 186 LOC — (no exports)
 - TicketTailorEditor.test.tsx 🧪 — 108 LOC — (no exports)
@@ -579,7 +583,8 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - language-switcher-slots.tsx — 154 LOC — SwitcherPlacement, SwitcherColors, NavbarSwitcherProps, LanguageSwitcherSlots, resolveSwitcherPlacement, buildLanguageSwitcherSlots
 - LanguageSwitcher.tsx — 202 LOC — LanguageSwitcherStyle, LanguageSwitcher
 - MobileMenu.tsx — 191 LOC — MobileMenu
-- NavigationHeader.tsx — 481 LOC — NavItem, NavigationHeader
+- navigation-types.ts — 8 LOC — NavItem
+- NavigationHeader.tsx — 476 LOC — NavItem, NavigationHeader
 
 ### src/components/public/navigation/__tests__/
 
@@ -611,7 +616,8 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LocationSection.tsx — 36 LOC — LocationSection
 - PricingSection.tsx — 200 LOC — PricingSection
 - ScriptSection.tsx — 83 LOC — ScriptSection
-- SectionRenderer.tsx — 419 LOC — SectionRenderer
+- section-loaders.ts — 83 LOC — SECTION_LOADERS, AboutSection, HighlightsSection, InfoSection, AttributesSection, TestimonialsSection, BlogSection, CountdownSection, ImageSection, VideoSection, +14 more
+- SectionRenderer.tsx — 362 LOC — SectionRenderer
 - ShortcodeSection.tsx — 83 LOC — ShortcodeSection
 - TestimonialsSection.tsx — 168 LOC — TestimonialsSection
 - TicketTailorSection.tsx — 191 LOC — TicketTailorSection
@@ -699,12 +705,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/constants/
 
 - colors.ts — 23 LOC — DEFAULT_COLORS, DEFAULT_ASSETS
-- defaults.ts — 50 LOC — DEFAULT_FONT_HEADING, DEFAULT_FONT_BODY, DEFAULT_ANIMATION_STYLE, DEFAULT_ANIMATION_SPEED, DEFAULT_CTA_ANIMATION, DEFAULT_SECTION_ANIMATION, DEFAULT_CARD_BORDER_RADIUS, DEFAULT_CARD_SHADOW_INTENSITY, DEFAULT_GRADIENT_DIRECTION, DEFAULT_BUTTON_STYLE, +8 more
+- defaults.ts — 51 LOC — DEFAULT_FONT_HEADING, DEFAULT_FONT_BODY, DEFAULT_ANIMATION_STYLE, DEFAULT_ANIMATION_SPEED, DEFAULT_CTA_ANIMATION, DEFAULT_SECTION_ANIMATION, DEFAULT_CARD_BORDER_RADIUS, DEFAULT_CARD_SHADOW_INTENSITY, DEFAULT_GRADIENT_DIRECTION, DEFAULT_BUTTON_STYLE, +8 more
 - hero-layouts.ts — 20 LOC — HERO_LAYOUT, HeroLayoutValue, HERO_LAYOUTS
 - index.ts — 7 LOC — * from ./section-types, * from ./hero-layouts, * from ./navigation, * from ./colors, * from ./limits, * from ./defaults
 - limits.ts — 14 LOC — MAX_HISTORY, MAX_SECTIONS, MAX_BACKUPS_PER_PAGE, MAX_FILE_UPLOAD_SIZE, MAX_IMAGE_UPLOAD_SIZE, MAX_VIDEO_UPLOAD_SIZE, MAX_BLOG_POSTS, BACKUP_DEBOUNCE_MS, SAVE_DEBOUNCE_MS, BACKUP_RECOVERY_THRESHOLD_MS, +3 more
 - navigation.ts — 16 LOC — NAV_MODE, NavModeValue, NAV_MODES
-- section-types.ts — 92 LOC — SECTION_TYPE, SectionTypeValue, SECTION_CATEGORY, SectionTypeConfig, SECTION_TYPES, SECTION_TYPES_BY_CATEGORY
+- section-types.ts — 94 LOC — SECTION_TYPE, SectionTypeValue, SECTION_CATEGORY, SectionTypeConfig, SECTION_TYPES, SECTION_TYPES_BY_CATEGORY
 
 ### src/constants/__tests__/
 
@@ -781,7 +787,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - meta-pixel.ts — 115 LOC — getMetaPixelId, isMetaPixelConfigured, getMetaPixel, applyMetaPixelConsent, trackMetaPixelEvent
 - page-nodes.ts — 303 LOC — sectionOwnsPageUrl, MAIN_PAGE_ID, PageNodeKind, isPageNodeSection, pageNodeKind, getDescendantIds, getParentCandidates, getHiddenParentCandidates, makeUniquePageSlug, newPageNodeOverrides, +7 more
 - sanitize.ts — 79 LOC — sanitizeStrict, sanitizePermissive, sanitizeEmbed
-- section-layout-matrix.ts — 214 LOC — CARD_GRID_COLUMNS, LAYOUT_LABELS, getCardGridColumns, isCardGridLayout, getCardSpan, supportsCardSpan, ALLOWED_LAYOUTS, isSpacerSection, getLineSectionIds, ALL_LAYOUTS, +3 more
+- section-layout-matrix.ts — 218 LOC — CARD_GRID_COLUMNS, LAYOUT_LABELS, getCardGridColumns, isCardGridLayout, getCardSpan, supportsCardSpan, ALLOWED_LAYOUTS, isSpacerSection, getLineSectionIds, ALL_LAYOUTS, +3 more
 - section-transfer.ts — 190 LOC — SectionExportPayload, exportSectionsToJson, remapReferences, remapReferencesWithIdMap, parseSectionsFromJson, finalizeSections, finalizeSectionsWithIdMap
 - site-name.ts — 18 LOC — defaultSiteTitleFromEmail
 - slug.ts — 18 LOC — RESERVED_SLUGS, isReservedSlug, generateSlug
@@ -936,8 +942,8 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - common.ts — 112 LOC — socialLinkSchema, footerLinkSchema, galleryImageSchema, downloadFileSchema, formFieldSchema, spamProtectionSchema, highlightItemSchema, faqItemSchema, attributeItemSchema, linkItemSchema, +5 more
 - index.ts — 7 LOC — * from ./common, * from ./section-content, * from ./section, * from ./page, * from ./blog, * from ./translation
 - page.ts — 246 LOC — pageSchema, lenientPageSchema
-- section-content.ts — 323 LOC — aboutContentSchema, highlightsContentSchema, infoContentSchema, attributesContentSchema, testimonialsContentSchema, blogContentSchema, countdownContentSchema, imageContentSchema, videoContentSchema, downloadsContentSchema, +16 more
-- section.ts — 175 LOC — sectionTypeSchema, sectionLayoutSchema, backgroundTypeSchema, cardBackgroundTypeSchema, navigationModeSchema, sectionSchema, unknownSectionSchema, parseSection
+- section-content.ts — 325 LOC — aboutContentSchema, highlightsContentSchema, infoContentSchema, attributesContentSchema, testimonialsContentSchema, blogContentSchema, countdownContentSchema, imageContentSchema, videoContentSchema, downloadsContentSchema, +16 more
+- section.ts — 178 LOC — sectionTypeSchema, sectionLayoutSchema, backgroundTypeSchema, cardBackgroundTypeSchema, navigationModeSchema, sectionSchema, unknownSectionSchema, parseSection
 - translation.ts — 25 LOC — translationSchema
 
 ### src/schemas/__tests__/

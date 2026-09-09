@@ -11,10 +11,6 @@
     "EditorStatusBar": {
       "purpose": "Footer bar component; accepts saveStatus + lastSavedAt, renders dot indicator and shortcut keys",
       "confidence": "verified"
-    },
-    "formatTime": {
-      "purpose": "Format a Date to HH:MM locale string",
-      "confidence": "verified"
     }
   },
   "edges_extra": [],

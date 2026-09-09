@@ -8,27 +8,13 @@
   "confidence": "verified",
   "reviewed_hash": "939309abe5fa",
   "symbols": {
-    "getAlignmentClasses": {
-      "purpose": "verified",
-      "confidence": "verified"
-    },
-    "renderSectionContent": {
-      "purpose": "verified",
-      "confidence": "verified"
-    },
     "SectionPagePreview": {
       "purpose": "verified",
       "confidence": "verified"
     }
   },
   "edges_extra": [],
-  "edge_overrides": [
-    {
-      "target": "src/lib/public/theme-vars.ts::buildThemeVars",
-      "relationship": "calls",
-      "criticality": "high"
-    }
-  ]
+  "edge_overrides": []
 }
 ```
 <!-- META:END -->

@@ -4,24 +4,12 @@
 ```json
 {
   "path": "src/components/public/sections/SectionRenderer.tsx",
-  "purpose": "Dispatch every known SECTION_TYPE to its React.lazy-loaded component wrapped in Suspense for code splitting.",
+  "purpose": "Adapt section content and render environment into props for the typed lazy public section components.",
   "confidence": "verified",
-  "reviewed_hash": "d0d214f76cce",
+  "reviewed_hash": "4649d7a19917",
   "symbols": {
-    "arr": {
-      "purpose": "type-narrowing helper: unknown -> unknown[]|undefined",
-      "confidence": "verified"
-    },
-    "bool": {
-      "purpose": "type-narrowing helper: unknown -> boolean|undefined",
-      "confidence": "verified"
-    },
     "getContent": {
       "purpose": "safely extracts section.content as Record<string,unknown>",
-      "confidence": "verified"
-    },
-    "num": {
-      "purpose": "type-narrowing helper: unknown -> number|undefined",
       "confidence": "verified"
     },
     "SectionFallback": {
@@ -29,19 +17,11 @@
       "confidence": "verified"
     },
     "SectionRenderer": {
-      "purpose": "exported named component; the sole section dispatch hub — all SECTION_TYPE cases must have a case here",
-      "confidence": "verified"
-    },
-    "str": {
-      "purpose": "type-narrowing helper: unknown -> string|undefined",
+      "purpose": "Adapt section records into concrete public component props and structural or unknown fallbacks.",
       "confidence": "verified"
     },
     "UnknownSectionFallback": {
       "purpose": "renders italic error text for unrecognized section types",
-      "confidence": "verified"
-    },
-    "warmSectionChunks": {
-      "purpose": "Prefetch every lazy section chunk once at idle (published only) so a later SPA navigation avoids the Suspense-skeleton height jump.",
       "confidence": "verified"
     }
   },
@@ -51,55 +31,35 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" loc="419" blast_radius="medium" current_hash="d0d214f76cce" review_status="verified">
+<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" loc="362" blast_radius="medium" current_hash="4649d7a19917" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Dispatch every known SECTION_TYPE to its React.lazy-loaded component wrapped in Suspense for code splitting.
+Adapt section content and render environment into props for the typed lazy public section components.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+Lazy imports and chunk warming are owned by `section-loaders.ts`; this file owns only content/environment adaptation and fallback behavior.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] lazySection (line 17) — (purpose not filled) [heuristic]
-- [fn] warmSectionChunks (line 73) — Prefetch every lazy section chunk once at idle (published only) so a later SPA navigation avoids the Suspense-skeleton height jump. [verified]
-- [fn] UnknownSectionFallback (line 104) — renders italic error text for unrecognized section types [verified]
-- [fn] SectionFallback (line 112) — Suspense skeleton (animate-pulse) shown while lazy chunk loads [verified]
-- [fn] getContent (line 118) — safely extracts section.content as Record<string,unknown> [verified]
-- [fn] SectionRenderer (line 126, exported) — exported named component; the sole section dispatch hub — all SECTION_TYPE cases must have a case here [verified]
+- [fn] UnknownSectionFallback (line 46) — renders italic error text for unrecognized section types [verified]
+- [fn] SectionFallback (line 54) — Suspense skeleton (animate-pulse) shown while lazy chunk loads [verified]
+- [fn] getContent (line 60) — safely extracts section.content as Record<string,unknown> [verified]
+- [fn] SectionRenderer (line 68, exported) — Adapt section records into concrete public component props and structural or unknown fallbacks. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/public/sections/section-loaders.ts (calls, medium)
+- -> src/components/public/sections/section-loaders.ts::warmSectionChunks (calls, medium)
 - -> src/lib/public/coerce.ts::arr (calls, medium)
 - -> src/lib/public/coerce.ts::bool (calls, medium)
 - -> src/lib/public/coerce.ts::num (calls, medium)
 - -> src/lib/public/coerce.ts::str (calls, medium)
-- -> src/components/public/sections/AboutSection.tsx (imports, medium)
-- -> src/components/public/sections/AttributesSection.tsx (imports, medium)
-- -> src/components/public/sections/BlogSection.tsx (imports, medium)
-- -> src/components/public/sections/ButtonSection.tsx (imports, medium)
-- -> src/components/public/sections/CountdownSection.tsx (imports, medium)
-- -> src/components/public/sections/DetailsSection.tsx (imports, medium)
-- -> src/components/public/sections/DownloadsSection.tsx (imports, medium)
-- -> src/components/public/sections/EnhancedGallerySection.tsx (imports, medium)
-- -> src/components/public/sections/FormSection.tsx (imports, medium)
-- -> src/components/public/sections/HeroBlockSection.tsx (imports, medium)
-- -> src/components/public/sections/HighlightsSection.tsx (imports, medium)
-- -> src/components/public/sections/HtmlBlockSection.tsx (imports, medium)
-- -> src/components/public/sections/ImageSection.tsx (imports, medium)
-- -> src/components/public/sections/InfoSection.tsx (imports, medium)
-- -> src/components/public/sections/LinksSection.tsx (imports, medium)
-- -> src/components/public/sections/LocationSection.tsx (imports, medium)
-- -> src/components/public/sections/PricingSection.tsx (imports, medium)
-- -> src/components/public/sections/ScriptSection.tsx (imports, medium)
-- -> src/components/public/sections/ShortcodeSection.tsx (imports, medium)
-- -> src/components/public/sections/TestimonialsSection.tsx (imports, medium)
-- -> src/components/public/sections/TicketTailorSection.tsx (imports, medium)
-- -> src/components/public/sections/VideoSection.tsx (imports, medium)
+- -> src/components/public/sections/section-loaders.ts (imports, medium)
 - -> src/constants/section-types.ts (imports, medium)
 - -> src/lib/public/coerce.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
@@ -134,15 +94,15 @@ Dispatch every known SECTION_TYPE to its React.lazy-loaded component wrapped in 
 - Helper functions `str/num/bool/arr` are pure type-narrowing utilities; they never throw.
 - Pricing "Most Popular" and period labels auto-translate inside PricingSection via `t()` + `PublicLanguageContext` — no translation logic lives here.
 - ScriptSection and ShortcodeSection execute live scripts; shadow DOM isolates styles only.
-- The lazy imports are declared in a single `loadSection` map (the source of truth); the `lazy(...)` components AND `warmSectionChunks()` both derive from it — keep them in sync (adding a section = one entry in the map + its `const X = lazy(loadSection.X)`).
-- `warmSectionChunks()` prefetches every section chunk once at idle (requestIdleCallback, published only via `!isPreview`) so a later client-side (SPA) navigation renders its sections without the Suspense skeleton → full-height jump. Best-effort: import failures are swallowed; Vite dedupes already-loaded chunks.
+- Typed lazy imports and warming are declared in `section-loaders.ts`; imported components keep their concrete prop types, so JSX here is checked against the real module contract.
+- `warmSectionChunks()` is invoked only for published rendering (`!isPreview`).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Lines 103-338: the `renderContent` switch — every SECTION_TYPE must be explicitly cased; the `default` falls through to `UnknownSectionFallback` with no error, so a missing case is invisible at runtime.
-- Lines 7-29: all lazy imports — adding a new section component here without a corresponding `case` in the switch is a dead import.
+- New types require both an exhaustive loader entry in `section-loaders.ts` and a content-adaptation case here; the validation-first section generator updates both.
 - Lines 319-330: HERO case — silently renders null when `page` prop is absent; callers (PublicLanding, SectionPage) must always pass `page` for hero sections.
 - Lines 95-100: `isHalfWidth` derived from `cardColumns != null` — changing this derivation affects overflow behavior of all card-grid section types.
 <!-- SEMANTIC:END danger-zones -->

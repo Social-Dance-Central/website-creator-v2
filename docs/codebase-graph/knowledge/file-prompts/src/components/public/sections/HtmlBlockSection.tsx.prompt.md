@@ -45,7 +45,7 @@ Render arbitrary user HTML through SafeHtml in embed (shadow-DOM isolated) mode 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/sections/SectionRenderer.tsx (imports, medium)
+- <- src/components/public/sections/section-loaders.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

@@ -12,16 +12,8 @@
       "purpose": "Top toolbar component; receives all editor action callbacks as props",
       "confidence": "verified"
     },
-    "formatTime": {
-      "purpose": "Format a Date to HH:MM locale string (local duplicate of EditorStatusBar's copy)",
-      "confidence": "verified"
-    },
     "handleLogout": {
       "purpose": "Sign out via Supabase, reset auth store, redirect to /sign-in",
-      "confidence": "verified"
-    },
-    "openAIAssistant": {
-      "purpose": "Open external AI assistant URL in new tab",
       "confidence": "verified"
     }
   },

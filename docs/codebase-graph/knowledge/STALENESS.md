@@ -4,23 +4,12 @@
 > and **unreviewed** when no agent has verified it yet. Re-verify a file's `.prompt.md` semantics, then stamp it:
 > `npm run graph:build -- --stamp <path…>`. CI fails when counts exceed `ratchet.json`.
 
-**627** verified · **13** stale (allowed 15) · **0** unreviewed (allowed 0) · 640 files total
+**646** verified · **0** stale (allowed 0) · **0** unreviewed (allowed 0) · 646 files total
+**Semantic debt:** 102 empty purposes (allowed 102) · 0 import cycles (allowed 0)
 
 ## Stale
 
-- server/worker/services/__tests__/chrome-export-safety.test.ts (reviewed ec9832af1806 ≠ current c121418bdca4)
-- src/components/editor/section-editors/__tests__/SectionEditorRegistry.test.tsx (reviewed c1a77462b04c ≠ current dc19e450157c)
-- src/components/editor/section-editors/__tests__/TestimonialsEditor.test.tsx (reviewed c9fc8cd2ce97 ≠ current 16399d3f5e77)
-- src/components/editor/section-editors/SectionEditorRegistry.tsx (reviewed 376952532ff9 ≠ current 0ce2863df675)
-- src/components/public/sections/__tests__/EnhancedGallerySection.progressive.test.tsx (reviewed 53fd718fed41 ≠ current eaa70e9729dc)
-- src/components/public/sections/__tests__/SectionRenderer.test.tsx (reviewed 8e9c0f58cb31 ≠ current 774555122e62)
-- src/constants/defaults.ts (reviewed b736adbd1a24 ≠ current 1d5daa706b08)
-- src/lib/__tests__/v1-import.coverage.test.ts (reviewed 53cad34d5e52 ≠ current b69343bbf949)
-- src/lib/editor/__tests__/panel-summaries.test.ts (reviewed dea486aa90a5 ≠ current a77c6392416b)
-- src/lib/v1-import.ts (reviewed 03f850ce5597 ≠ current 4ce30630eb2a)
-- src/schemas/section-content.ts (reviewed 463517089c21 ≠ current 9027e030f7b9)
-- src/schemas/section.ts (reviewed 33dc09f97adf ≠ current d01139338dcb)
-- src/types/index.ts (reviewed 2beae912b836 ≠ current 120110fa02de)
+(none)
 
 ## Unreviewed
 
@@ -28,42 +17,8 @@
 
 ## Orphaned META.symbols entries (symbol no longer in scan)
 
-- src/components/editor/EditorStatusBar.tsx :: formatTime
-- src/components/editor/EditorToolbar.tsx :: formatTime
-- src/components/editor/EditorToolbar.tsx :: openAIAssistant
-- src/components/editor/panels/AnimationEditor.tsx :: CTA_ANIMATION_OPTIONS
-- src/components/editor/panels/CTAPanel.tsx :: TargetInput
-- src/components/editor/panels/ContentPanel.tsx :: ContentPanel
-- src/components/editor/panels/ContentPanel.tsx :: ToggleRow
-- src/components/editor/panels/SEOPanel.tsx :: isValidCanonicalUrl
-- src/components/editor/panels/SectionsPanel.tsx :: SortableSectionCard
-- src/components/editor/section-editors/HeroSectionEditor.tsx :: CtaTargetInput
-- src/components/editor/section-editors/HeroSectionEditor.tsx :: ToggleRow
-- src/components/editor/shared/KineticDecor.tsx :: KineticDecorRow
-- src/components/public/CardGridRow.tsx :: getAlignmentClasses
-- src/components/public/PublicLanding.tsx :: getAlignmentClasses
-- src/components/public/PublicLanding.tsx :: renderContent
-- src/components/public/SectionPagePreview.tsx :: getAlignmentClasses
-- src/components/public/SectionPagePreview.tsx :: renderSectionContent
-- src/components/public/sections/DetailsSection.tsx :: toStringArray
-- src/components/public/sections/EnhancedGallerySection.tsx :: normalizeImages
-- src/components/public/sections/HeroBlockSection.tsx :: bool
-- src/components/public/sections/HeroBlockSection.tsx :: str
-- src/components/public/sections/SectionRenderer.tsx :: arr
-- src/components/public/sections/SectionRenderer.tsx :: bool
-- src/components/public/sections/SectionRenderer.tsx :: num
-- src/components/public/sections/SectionRenderer.tsx :: str
-- src/hooks/editor/use-backup-recovery.ts :: BACKUP_BUFFER_MS
-- src/hooks/editor/use-export.ts :: CreateExportResponse
-- src/hooks/editor/use-export.ts :: ExportJobResponse
-- src/hooks/editor/use-export.ts :: ExportJobResult
-- src/hooks/editor/use-export.ts :: ExportStatus
-- src/hooks/editor/use-export.ts :: IN_PROGRESS_STATUSES
-- src/pages/DevEditorPreview.tsx :: SAMPLE_PAGE
-- src/pages/SectionPage.tsx :: getAlignmentClasses
-- src/schemas/section-content.ts :: galleryContentSchema
+(none)
 
 ## edge_overrides that matched no edge
 
-- src/components/public/PublicLanding.tsx: calls -> src/lib/public/theme-vars.ts::buildThemeVars
-- src/components/public/SectionPagePreview.tsx: calls -> src/lib/public/theme-vars.ts::buildThemeVars
+(none)

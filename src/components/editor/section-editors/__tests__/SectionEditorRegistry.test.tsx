@@ -35,6 +35,7 @@ vi.mock("../HtmlBlockEditor", () => ({ default: () => <div data-testid="editor-h
 vi.mock("../ScriptEditor", () => ({ default: () => <div data-testid="editor-script" /> }));
 vi.mock("../ShortcodeEditor", () => ({ default: () => <div data-testid="editor-shortcode" /> }));
 vi.mock("../TicketTailorEditor", () => ({ default: () => <div data-testid="editor-ticket_tailor" /> }));
+vi.mock("../HeroSectionEditor", () => ({ default: () => <div data-testid="editor-hero" /> }));
 
 const COMMON_PROPS = {
   sectionId: "s1",
@@ -69,6 +70,7 @@ describe("SectionEditorRegistry", () => {
     { type: SECTION_TYPE.SCRIPT, testId: "editor-script" },
     { type: SECTION_TYPE.SHORTCODE, testId: "editor-shortcode" },
     { type: SECTION_TYPE.TICKET_TAILOR, testId: "editor-ticket_tailor" },
+    { type: SECTION_TYPE.HERO, testId: "editor-hero" },
   ];
 
   it.each(TABLE)("renders $testId for sectionType=$type", async ({ type, testId }) => {
@@ -84,6 +86,11 @@ describe("SectionEditorRegistry", () => {
     await waitFor(() => {
       expect(container.querySelector("[data-testid]")).toBeNull();
     });
+  });
+
+  it("renders nothing for the metadata page-node type", () => {
+    const { container } = renderRegistry(SECTION_TYPE.METADATA);
+    expect(container).toBeEmptyDOMElement();
   });
 
   it("shows an UnknownEditor message for an unrecognised type", async () => {

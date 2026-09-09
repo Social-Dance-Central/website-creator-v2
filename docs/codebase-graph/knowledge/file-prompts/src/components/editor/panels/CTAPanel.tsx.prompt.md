@@ -11,10 +11,6 @@
     "CTAPanel": {
       "purpose": "Editor panel managing all three CTA variants (hero main + up to 3 extra buttons, bottom section, floating button) with translatable labels and targets via EditorLanguageContext.",
       "confidence": "verified"
-    },
-    "TargetInput": {
-      "purpose": "Renders either a section-picker Select or a plain URL/phone Input depending on the ctaType prop.",
-      "confidence": "verified"
     }
   },
   "edges_extra": [],

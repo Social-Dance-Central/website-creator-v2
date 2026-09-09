@@ -8,16 +8,8 @@
   "confidence": "verified",
   "reviewed_hash": "eaee52516fac",
   "symbols": {
-    "CtaTargetInput": {
-      "purpose": "Internal input that renders either a URL input, a phone input, or a section picker depending on ctaType.",
-      "confidence": "verified"
-    },
     "HeroSectionEditor": {
       "purpose": "Default-exported editor component for the hero-block section type.",
-      "confidence": "verified"
-    },
-    "ToggleRow": {
-      "purpose": "Internal labelled Switch row used for show/hide display toggles.",
       "confidence": "verified"
     }
   },

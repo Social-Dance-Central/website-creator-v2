@@ -89,7 +89,7 @@ Consent-gated runtime for Google tags (GA4 + Google Ads) on the exported site: l
 - gtag.js has no reliable post-hoc "revoke" like fbq. The guarantee here is "never load without
   consent" — do NOT add a load path that bypasses the `marketing === true` check.
 - Keep this file export-safe: only import from export-collected modules (currently
-  `@/lib/cookie-consent`). It ships via `ROOT_LIB_FILES` in
+  `@/lib/cookie-consent`). It ships via `EXPORT_MANIFEST.rootLibFiles` in
   `server/worker/services/file-collector.ts` — a new editor-only import (supabase/zustand/store)
   would break the exported bundle.
 <!-- SEMANTIC:END danger-zones -->
