@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/__tests__/queries.test.ts",
   "purpose": "Tests mapRowToPageSummary and async query functions (listMyPages, createPage, fetchPage, savePage, blog CRUD, checkIsAdmin, ownership) against a mocked Supabase client.",
   "confidence": "verified",
-  "reviewed_hash": "a4152effaf75",
+  "reviewed_hash": "53a54ae15d3b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/__tests__/queries.test.ts" language="ts" loc="726" blast_radius="low" current_hash="a4152effaf75" review_status="verified" template="light">
+<file_context path="src/lib/supabase/__tests__/queries.test.ts" language="ts" loc="728" blast_radius="low" current_hash="53a54ae15d3b" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

@@ -896,7 +896,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - adapters.test.ts 🧪 — 1205 LOC — (no exports)
 - collaborators.test.ts 🧪 — 120 LOC — (no exports)
 - ownership.test.ts 🧪 — 83 LOC — (no exports)
-- queries.test.ts 🧪 — 726 LOC — (no exports)
+- queries.test.ts 🧪 — 728 LOC — (no exports)
 
 ### src/pages/
 
