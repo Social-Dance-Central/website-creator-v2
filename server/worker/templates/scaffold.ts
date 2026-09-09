@@ -395,7 +395,7 @@ app.use(function (req, res, next) {
 
 app.use(express.json({ limit: "10mb" }));
 
-app.post("/api/submit-form", async (req, res) => {
+app.post("/api/v1/submit-form", async (req, res) => {
   try {
     const { notificationEmail, emailSubject, formTitle, formData, fields, pageTitle } = req.body;
 
