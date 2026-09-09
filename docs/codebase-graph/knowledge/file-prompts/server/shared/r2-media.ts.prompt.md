@@ -6,8 +6,12 @@
   "path": "server/shared/r2-media.ts",
   "purpose": "Provide the Cloudflare R2 media layer: presigned upload URLs, server-side migrate/get/put/delete, CDN purge, and configuration probes.",
   "confidence": "verified",
-  "reviewed_hash": "8daf948664f7",
+  "reviewed_hash": "2e50dc4e75d9",
   "symbols": {
+    "checkR2Connection": {
+      "purpose": "Probe the configured media bucket with HeadBucket, forwarding the readiness AbortSignal to the S3 transport.",
+      "confidence": "verified"
+    },
     "deleteMediaObjects": {
       "purpose": "Chunk-delete R2 objects in batches of 1000 (S3 DeleteObjects limit) and return the count submitted.",
       "confidence": "verified"
@@ -67,7 +71,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/r2-media.ts" language="ts" loc="468" blast_radius="high" current_hash="8daf948664f7" review_status="verified">
+<file_context path="server/shared/r2-media.ts" language="ts" loc="479" blast_radius="high" current_hash="2e50dc4e75d9" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -80,22 +84,23 @@ Reads env vars at module-load time into module-level consts; the lazy S3Client s
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isR2MediaConfigured (line 47, exported) — Return true only when R2_ENDPOINT, R2_ACCESS_KEY, and R2_SECRET_KEY are all set. [verified]
-- [fn] r2MediaStatus (line 59, exported) — Return a non-secret diagnostics snapshot (configured flag, bucket name, publicUrl, per-var booleans) for the /health endpoint. [verified]
-- [fn] getClient (line 81) — Lazily create and cache the module-level S3 client for R2 (singleton). [verified]
-- [fn] sanitizeFilename (line 101) — Replace any character outside [a-zA-Z0-9._-] to form an R2-safe object-key segment. [verified]
-- [fn] generateMediaUploadUrl (line 113, exported) — Generate a 600-second presigned PUT URL for a direct browser-to-R2 upload, returning uploadUrl, publicUrl, and key. [verified]
-- [fn] isAllowedMigrateContentType (line 151) — True for a MIME type we're willing to store. [docstring]
-- [fn] ssrfBlockReason (line 169) — Reject non-`https` URLs and hosts that resolve to the local machine or a private network. [docstring]
-- [fn] migrateUrlsToR2 (line 216, exported) — Download external URLs and re-upload them to R2 under pages/{pageId}/media/, collecting per-item errors without aborting the batch. [verified]
-- [fn] mediaPublicUrlForKey (line 282, exported) — Construct the public CDN URL for a given R2 object key. [verified]
-- [fn] mediaKeyFromPublicUrl (line 292, exported) — Extract the R2 object key from a public media URL, returning null for non-R2 URLs. [verified]
-- [fn] getMediaObject (line 302, exported) — Download an R2 object into memory as a Buffer plus optional content-type. [verified]
-- [fn] mediaObjectExists (line 326, exported) — True when an object exists at `key`. [docstring]
-- [fn] putMediaObject (line 347, exported) — Overwrite an R2 object in place (used by the transcode job to swap in a web-safe re-encode). [verified]
-- [fn] purgeMediaCdnCache (line 375, exported) — Best-effort Cloudflare cache purge; silently no-ops when CLOUDFLARE_API_TOKEN or CLOUDFLARE_ZONE_ID are absent. [verified]
-- [fn] listKeysByPrefix (line 417, exported) — Page through S3 ListObjectsV2 continuation tokens to return all keys under a prefix. [verified]
-- [fn] deleteMediaObjects (line 450, exported) — Chunk-delete R2 objects in batches of 1000 (S3 DeleteObjects limit) and return the count submitted. [verified]
+- [fn] isR2MediaConfigured (line 48, exported) — Return true only when R2_ENDPOINT, R2_ACCESS_KEY, and R2_SECRET_KEY are all set. [verified]
+- [fn] r2MediaStatus (line 60, exported) — Return a non-secret diagnostics snapshot (configured flag, bucket name, publicUrl, per-var booleans) for the /health endpoint. [verified]
+- [fn] checkR2Connection (line 84, exported) — Probe the configured media bucket with HeadBucket, forwarding the readiness AbortSignal to the S3 transport. [verified]
+- [fn] getClient (line 92) — Lazily create and cache the module-level S3 client for R2 (singleton). [verified]
+- [fn] sanitizeFilename (line 112) — Replace any character outside [a-zA-Z0-9._-] to form an R2-safe object-key segment. [verified]
+- [fn] generateMediaUploadUrl (line 124, exported) — Generate a 600-second presigned PUT URL for a direct browser-to-R2 upload, returning uploadUrl, publicUrl, and key. [verified]
+- [fn] isAllowedMigrateContentType (line 162) — True for a MIME type we're willing to store. [docstring]
+- [fn] ssrfBlockReason (line 180) — Reject non-`https` URLs and hosts that resolve to the local machine or a private network. [docstring]
+- [fn] migrateUrlsToR2 (line 227, exported) — Download external URLs and re-upload them to R2 under pages/{pageId}/media/, collecting per-item errors without aborting the batch. [verified]
+- [fn] mediaPublicUrlForKey (line 293, exported) — Construct the public CDN URL for a given R2 object key. [verified]
+- [fn] mediaKeyFromPublicUrl (line 303, exported) — Extract the R2 object key from a public media URL, returning null for non-R2 URLs. [verified]
+- [fn] getMediaObject (line 313, exported) — Download an R2 object into memory as a Buffer plus optional content-type. [verified]
+- [fn] mediaObjectExists (line 337, exported) — True when an object exists at `key`. [docstring]
+- [fn] putMediaObject (line 358, exported) — Overwrite an R2 object in place (used by the transcode job to swap in a web-safe re-encode). [verified]
+- [fn] purgeMediaCdnCache (line 386, exported) — Best-effort Cloudflare cache purge; silently no-ops when CLOUDFLARE_API_TOKEN or CLOUDFLARE_ZONE_ID are absent. [verified]
+- [fn] listKeysByPrefix (line 428, exported) — Page through S3 ListObjectsV2 continuation tokens to return all keys under a prefix. [verified]
+- [fn] deleteMediaObjects (line 461, exported) — Chunk-delete R2 objects in batches of 1000 (S3 DeleteObjects limit) and return the count submitted. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -115,12 +120,14 @@ Reads env vars at module-load time into module-level consts; the lazy S3Client s
 - <- scripts/migrate-media-prefixes.ts::runMigrate (calls, medium)
 - <- server/web/routes/health.ts (calls, medium)
 - <- server/web/routes/media.ts (calls, medium)
+- <- server/web/services/health-checks.ts::runReadinessChecks (calls, medium)
 - <- server/worker/jobs/generate-image-variants.ts::handleGenerateImageVariants (calls, medium)
 - <- server/worker/jobs/transcode-video.ts::handleTranscodeVideo (calls, medium)
 - <- scripts/backfill-image-variants.ts (imports, medium)
 - <- scripts/migrate-media-prefixes.ts (imports, medium)
 - <- server/web/routes/health.ts (imports, medium)
 - <- server/web/routes/media.ts (imports, medium)
+- <- server/web/services/health-checks.ts (imports, medium)
 - <- server/worker/jobs/generate-image-variants.ts (imports, medium)
 - <- server/worker/jobs/transcode-video.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
@@ -133,6 +140,7 @@ Reads env vars at module-load time into module-level consts; the lazy S3Client s
 - shares_data_with <- scripts/migrate-media-prefixes.ts (high)
 - shares_data_with <- server/web/routes/health.ts (high)
 - shares_data_with <- server/web/routes/media.ts (high)
+- shares_data_with <- server/web/services/health-checks.ts (high)
 - shares_data_with <- server/worker/jobs/generate-image-variants.ts (high)
 - shares_data_with <- server/worker/jobs/transcode-video.ts (high) — Reads and overwrites the same R2 media object (media bucket) identified by key; uses getMediaObject, putMediaObject, mediaPublicUrlForKey, purgeMediaCdnCache
 <!-- AUTO:END shared_state -->
@@ -148,6 +156,7 @@ Reads env vars at module-load time into module-level consts; the lazy S3Client s
 - `ssrfBlockReason` only allows `https:` protocol and rejects RFC-1918, link-local, and loopback ranges — never relax these checks.
 - `listKeysByPrefix` follows S3 continuation tokens until `IsTruncated` is false; callers must not assume a single page.
 - `deleteMediaObjects` chunks in batches of exactly 1000 (S3 `DeleteObjects` hard limit); returned count is keys submitted, not confirmed-deleted.
+- checkR2Connection forwards the caller AbortSignal to the HEAD request without changing upload/download behavior on the shared S3 client.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

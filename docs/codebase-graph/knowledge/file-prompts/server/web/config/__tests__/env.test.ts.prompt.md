@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/config/__tests__/env.test.ts",
-  "purpose": "Verify web env loader parses valid env, defaults PORT, and throws formatted errors for missing keys and empty-string URLs.",
+  "purpose": "Verify web environment startup validation, defaults, and absent, blank, explicit, and invalid log levels.",
   "confidence": "verified",
-  "reviewed_hash": "3057576f9fbf",
+  "reviewed_hash": "14da89e5bdc3",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/config/__tests__/env.test.ts" language="ts" loc="90" blast_radius="low" current_hash="3057576f9fbf" review_status="verified" template="light">
+<file_context path="server/web/config/__tests__/env.test.ts" language="ts" loc="105" blast_radius="low" current_hash="14da89e5bdc3" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Verify web env loader parses valid env, defaults PORT, and throws formatted errors for missing keys and empty-string URLs.
+Verify web environment startup validation, defaults, and absent, blank, explicit, and invalid log levels.
 <!-- AUTO:END purpose -->
 </purpose>
 

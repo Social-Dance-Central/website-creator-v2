@@ -46,7 +46,17 @@ function getBoss(): Promise<PgBoss> {
   const url = process.env.DATABASE_URL;
   if (!url) return Promise.reject(new Error("DATABASE_URL is not set"));
   if (!bossPromise) {
-    const boss = new PgBoss({ connectionString: url, max: WEB_DB_POOL_MAX });
+    // pg-boss forwards these options to node-postgres, although its published
+    // types omit the timeout fields. Bound pool acquisition, socket stalls, and
+    // server execution for both readiness and normal queue operations.
+    const options = {
+      connectionString: url,
+      max: WEB_DB_POOL_MAX,
+      connectionTimeoutMillis: 5_000,
+      query_timeout: 10_000,
+      statement_timeout: 10_000,
+    };
+    const boss = new PgBoss(options);
     boss.on("error", (err) => {
       getLogger().error({ err }, "pg-boss error");
     });
@@ -81,6 +91,25 @@ export async function enqueue(
   } else {
     await boss.send(queue, data);
   }
+}
+
+/**
+ * Liveness probe for the Postgres backend, reusing the shared pg-boss pool.
+ *
+ * pg-boss is the only thing that opens raw Postgres connections here, and it
+ * exposes `executeSql` on its already-warmed, budget-capped pool — so a `SELECT 1`
+ * is a true round-trip that opens no new sockets (respecting the session-pooler
+ * cap). Rejects if the DB is unreachable. Used by the /readiness endpoint; callers
+ * should treat a missing `DATABASE_URL` (see `isQueueConfigured`) as not-configured
+ * rather than calling this.
+ */
+export async function checkQueueConnection(signal?: AbortSignal): Promise<void> {
+  signal?.throwIfAborted();
+  const boss = await getBoss();
+  // Startup may finish after the readiness deadline. Do not enqueue a stale
+  // SELECT behind real work when the caller has already timed out.
+  signal?.throwIfAborted();
+  await boss.getDb().executeSql("SELECT 1", []);
 }
 
 /**

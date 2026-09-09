@@ -4,12 +4,16 @@
 ```json
 {
   "path": "server/web/routes/health.ts",
-  "purpose": "Serve an unauthenticated health-check endpoint that reports process memory, uptime, and R2 configuration status for the web server.",
+  "purpose": "Serve public liveness diagnostics and dependency-gated readiness responses.",
   "confidence": "verified",
-  "reviewed_hash": "42c66cd190eb",
+  "reviewed_hash": "03f8042f6aa3",
   "symbols": {
     "GET /api/v1/health": {
       "purpose": "Returns JSON with status, service name, timestamp, memory (RSS/heap), uptime seconds, and r2MediaStatus snapshot",
+      "confidence": "verified"
+    },
+    "GET /api/v1/readiness": {
+      "purpose": "Return 200 ready or 503 not_ready with per-dependency status and latency.",
       "confidence": "verified"
     }
   },
@@ -19,11 +23,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/health.ts" language="ts" loc="24" blast_radius="medium" current_hash="42c66cd190eb" review_status="verified">
+<file_context path="server/web/routes/health.ts" language="ts" loc="39" blast_radius="medium" current_hash="03f8042f6aa3" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Serve an unauthenticated health-check endpoint that reports process memory, uptime, and R2 configuration status for the web server.
+Serve public liveness diagnostics and dependency-gated readiness responses.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -38,7 +42,9 @@ Serve an unauthenticated health-check endpoint that reports process memory, upti
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/r2-media.ts::r2MediaStatus (calls, medium)
+- -> server/web/services/health-checks.ts::runReadinessChecks (calls, medium)
 - -> server/shared/r2-media.ts (imports, medium)
+- -> server/web/services/health-checks.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -57,7 +63,8 @@ Serve an unauthenticated health-check endpoint that reports process memory, upti
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- GET /api/v1/health (line 6) — Returns JSON with status, service name, timestamp, memory (RSS/heap), uptime seconds, and r2MediaStatus snapshot
+- GET /api/v1/health (line 7) — Returns JSON with status, service name, timestamp, memory (RSS/heap), uptime seconds, and r2MediaStatus snapshot
+- GET /api/v1/readiness (line 28) — Return 200 ready or 503 not_ready with per-dependency status and latency.
 <!-- AUTO:END endpoints -->
 </endpoints>
 
@@ -77,11 +84,10 @@ Serve an unauthenticated health-check endpoint that reports process memory, upti
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- server/web/routes/__tests__/readiness.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-- No dedicated test file. Can be exercised via: `curl http://localhost:PORT/api/v1/health`
-- Integration-level: `npx vitest run server/web/__tests__/index.test.ts`
+Run npx vitest run server/web/routes/__tests__/readiness.test.ts. Verify health never invokes dependency probes and readiness reflects missing, failed, or stalled dependencies.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
