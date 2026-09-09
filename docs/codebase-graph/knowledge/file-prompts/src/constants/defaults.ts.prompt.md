@@ -112,7 +112,6 @@ Define editor-wide scalar defaults for fonts, animations, layouts, statuses, and
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/constants/index.ts (imports, medium)
 - <- src/store/editor-store.ts (imports, medium)
 - <- src/test/fixtures/all-sections-page.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

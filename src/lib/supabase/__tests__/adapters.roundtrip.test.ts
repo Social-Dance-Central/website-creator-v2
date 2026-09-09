@@ -11,11 +11,32 @@
  * save → (reconstructed DB rows) → load cycle, and asserts every field survives —
  * catching the exact class of data-loss bug this repo has hit repeatedly (cta3/cta4,
  * and the hero scroll-indicator fields that were written but never read back).
+ *
+ * A second block guards the other half of that class at the ITEM level: anything
+ * `pageSchema.parse` strips is gone from the editor store's next save, so the
+ * item schemas in src/schemas/common.ts must declare `animate`/`ctaAnimate` and
+ * stay `.passthrough()`.
  */
 import { describe, it, expect } from "vitest";
 import { appPageToDbWrites, rpcResponseToAppPage } from "@/lib/supabase/adapters";
 import type { RpcFullPage } from "@/lib/supabase/adapters";
 import { HERO_CONTENT_FIELDS, SETTINGS_JSONB_FIELDS } from "@shared/page-adapter";
+import { pageSchema } from "@/schemas/page";
+import {
+  attributeItemSchema,
+  customDetailSchema,
+  downloadFileSchema,
+  faqItemSchema,
+  footerLinkSchema,
+  formFieldSchema,
+  galleryImageSchema,
+  highlightItemSchema,
+  linkItemSchema,
+  pricingTierSchema,
+  socialLinkSchema,
+  spamProtectionSchema,
+  testimonialItemSchema,
+} from "@/schemas/common";
 import type { Page } from "@/types";
 
 const REGISTRY_FIELDS = [...HERO_CONTENT_FIELDS, ...SETTINGS_JSONB_FIELDS];
@@ -78,5 +99,131 @@ describe("page adapter round-trip: every registry field survives save → load",
 
   it.each([...REGISTRY_FIELDS])("round-trips %s", (field) => {
     expect(roundTripped[field]).toBe(`val::${field}`);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Item-level survival through the strict page parse.
+//
+// `fetchPage` (src/lib/supabase/queries.ts) hands the *parsed* page to the
+// editor store, so anything `pageSchema.parse` strips is gone from the next
+// save — while the export worker never parses and keeps it. That asymmetry is
+// what made per-button `animate`/`ctaAnimate` (written by LinksEditor /
+// PricingEditor via src/schemas/button.ts) vanish on reload. The item schemas in
+// src/schemas/common.ts now declare those fields AND are `.passthrough()`, so
+// unknown future keys survive too.
+// ---------------------------------------------------------------------------
+
+const SECTION_BASE = {
+  id: "sect-1",
+  label: "Section",
+  show: true,
+  sort_order: 0,
+  layout: "card",
+} as const;
+
+/** Minimal valid page carrying a single section. */
+function pageWithSection(section: Record<string, unknown>): Record<string, unknown> {
+  return {
+    id: "page-1",
+    owner_id: "owner-1",
+    slug: "test-slug",
+    social_links: [],
+    sections: [section],
+  };
+}
+
+/** Parse through the real strict schema and hand back the single section. */
+function parseSingleSection(section: Record<string, unknown>): Record<string, unknown> {
+  const parsed = pageSchema.parse(pageWithSection(section));
+  return (parsed.sections as unknown as Record<string, unknown>[])[0]!;
+}
+
+describe("item schemas survive the strict page parse", () => {
+  it("keeps a pricing tier's ctaAnimate (and unknown future keys)", () => {
+    const section = parseSingleSection({
+      ...SECTION_BASE,
+      type: "pricing",
+      content: {
+        tiers: [
+          {
+            name: "Pro",
+            price: 10,
+            features: ["a"],
+            ctaLabel: "Buy",
+            ctaType: "url",
+            ctaTarget: "https://example.com",
+            ctaStyle: "solid",
+            ctaAnimate: "on",
+            ctaFutureField: "keep-me",
+          },
+        ],
+      },
+    });
+
+    const tier = (section.content as Record<string, unknown[]>).tiers![0] as Record<string, unknown>;
+    expect(tier.ctaAnimate).toBe("on");
+    expect(tier.ctaFutureField).toBe("keep-me");
+  });
+
+  it("keeps a link item's animate (and unknown future keys)", () => {
+    const section = parseSingleSection({
+      ...SECTION_BASE,
+      type: "links",
+      content: {
+        links: [
+          {
+            label: "Book",
+            target: "https://example.com",
+            type: "url",
+            style: "outline",
+            animate: "off",
+            linkFutureField: "keep-me",
+          },
+        ],
+      },
+    });
+
+    const link = (section.content as Record<string, unknown[]>).links![0] as Record<string, unknown>;
+    expect(link.animate).toBe("off");
+    expect(link.linkFutureField).toBe("keep-me");
+  });
+
+  it("keeps a button section's buttonAnimate", () => {
+    const section = parseSingleSection({
+      ...SECTION_BASE,
+      type: "button",
+      content: {
+        buttonLabel: "Go",
+        buttonType: "url",
+        buttonTarget: "https://example.com",
+        buttonAnimate: "on",
+      },
+    });
+
+    expect((section.content as Record<string, unknown>).buttonAnimate).toBe("on");
+  });
+
+  it.each([
+    ["socialLinkSchema", socialLinkSchema, { platform: "instagram", url: "https://x.test" }],
+    ["footerLinkSchema", footerLinkSchema, { label: "Legal", type: "url", target: "/legal" }],
+    ["galleryImageSchema", galleryImageSchema, { url: "https://x.test/a.jpg" }],
+    [
+      "downloadFileSchema",
+      downloadFileSchema,
+      { url: "https://x.test/a.pdf", name: "A", fileName: "a.pdf" },
+    ],
+    ["formFieldSchema", formFieldSchema, { id: "f1", label: "Name", type: "text" }],
+    ["spamProtectionSchema", spamProtectionSchema, {}],
+    ["highlightItemSchema", highlightItemSchema, { text: "Hi" }],
+    ["faqItemSchema", faqItemSchema, { title: "Q", content: "A" }],
+    ["attributeItemSchema", attributeItemSchema, { label: "Salsa" }],
+    ["linkItemSchema", linkItemSchema, { label: "Book", target: "/x", type: "url" }],
+    ["testimonialItemSchema", testimonialItemSchema, { quote: "Great" }],
+    ["pricingTierSchema", pricingTierSchema, { name: "Pro", price: 1, features: [] }],
+    ["customDetailSchema", customDetailSchema, {}],
+  ])("%s is passthrough — an unknown future key is not stripped", (_label, schema, minimal) => {
+    const parsed = schema.parse({ ...minimal, futureField: "keep-me" }) as Record<string, unknown>;
+    expect(parsed.futureField).toBe("keep-me");
   });
 });

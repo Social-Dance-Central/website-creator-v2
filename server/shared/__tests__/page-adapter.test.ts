@@ -1,13 +1,14 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
 
-import { rpcResponseToAppPage, dbSectionToApp } from "../page-adapter.js";
+import { rpcResponseToAppPage, dbSectionToApp, migrateCardGridBackground } from "../page-adapter.js";
 import type {
   DbSection,
   RpcFullPage,
   RpcSectionEntry,
   RpcPageRow,
   RpcSettingsRow,
+  SectionBackgroundSlots,
 } from "../page-adapter.js";
 
 // ---------------------------------------------------------------------------
@@ -206,7 +207,95 @@ describe("dbSectionToApp", () => {
 });
 
 // ---------------------------------------------------------------------------
-// Card-grid background migration (idempotent, page-adapter.ts ~210-231)
+// migrateCardGridBackground — the extracted pure function, tested directly.
+// (dbSectionToApp's behaviour through the migration is covered separately below.)
+// ---------------------------------------------------------------------------
+
+/** All-empty slots; spread an override on top for the case under test. */
+function makeSlots(overrides: Partial<SectionBackgroundSlots> = {}): SectionBackgroundSlots {
+  return {
+    background_type: undefined,
+    background_color: undefined,
+    background_image: undefined,
+    background_video: undefined,
+    gradient_start: undefined,
+    gradient_end: undefined,
+    overlay_opacity: undefined,
+    card_background_type: undefined,
+    card_background_color: undefined,
+    card_gradient_start: undefined,
+    card_gradient_end: undefined,
+    card_background_image: undefined,
+    card_background_video: undefined,
+    card_overlay_opacity: undefined,
+    ...overrides,
+  };
+}
+
+describe("migrateCardGridBackground", () => {
+  const legacy = makeSlots({
+    background_type: "gradient",
+    background_color: "#101010",
+    gradient_start: "#101010",
+    gradient_end: "#f0f0f0",
+    overlay_opacity: 40,
+  });
+
+  it("moves every line-background field onto the card slot and clears the line", () => {
+    expect(migrateCardGridBackground("card-half", legacy)).toEqual(
+      makeSlots({
+        card_background_type: "gradient",
+        card_background_color: "#101010",
+        card_gradient_start: "#101010",
+        card_gradient_end: "#f0f0f0",
+        card_overlay_opacity: 40,
+      }),
+    );
+  });
+
+  it.each(["card-half", "card-third", "card-quarter"])("migrates the %s layout", (layout) => {
+    expect(migrateCardGridBackground(layout, legacy).card_background_type).toBe("gradient");
+  });
+
+  it.each(["card", "full-width", "", "unknown-layout"])(
+    "leaves the %s layout untouched",
+    (layout) => {
+      expect(migrateCardGridBackground(layout, legacy)).toEqual(legacy);
+    },
+  );
+
+  it("is a no-op when the card background is already set", () => {
+    const already = makeSlots({ ...legacy, card_background_type: "solid" });
+    expect(migrateCardGridBackground("card-third", already)).toEqual(already);
+  });
+
+  it("is a no-op when there is no line background", () => {
+    const none = makeSlots({ gradient_start: "#fff" });
+    expect(migrateCardGridBackground("card-third", none)).toEqual(none);
+    // The literal string "default" is treated as "no background", same as null.
+    const explicitDefault = makeSlots({ background_type: "default" });
+    expect(migrateCardGridBackground("card-third", explicitDefault)).toEqual(explicitDefault);
+  });
+
+  it("is idempotent — a second pass over its own output changes nothing", () => {
+    const once = migrateCardGridBackground("card-half", legacy);
+    expect(migrateCardGridBackground("card-half", once)).toEqual(once);
+  });
+
+  it("is pure — it never mutates its input and always returns a fresh object", () => {
+    const input = makeSlots({ ...legacy });
+    const snapshot = { ...input };
+    const migrated = migrateCardGridBackground("card-half", input);
+    expect(input).toEqual(snapshot);
+    expect(migrated).not.toBe(input);
+
+    const passthroughInput = makeSlots({ background_type: "solid" });
+    expect(migrateCardGridBackground("full-width", passthroughInput)).not.toBe(passthroughInput);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Card-grid background migration, through dbSectionToApp (idempotent, read-time)
 // ---------------------------------------------------------------------------
 
 describe("dbSectionToApp — card-grid background migration", () => {
@@ -274,6 +363,55 @@ describe("dbSectionToApp — card-grid background migration", () => {
     const app = dbSectionToApp(makeDbSection({ layout: "card-quarter", bg_type: "default" }));
     expect(app.background_type).toBeUndefined();
     expect(app.card_background_type).toBeUndefined();
+  });
+
+  // Byte-identical lock on the whole migrated shape. The other cases in this
+  // block assert individual fields; this one pins the ENTIRE output object for a
+  // fully-loaded legacy card-grid row (gradient line background + overlay +
+  // unrelated design keys), so any refactor of the migration that changes which
+  // keys are produced — or their order-independent values — fails here.
+  it("produces the exact migrated object for a fully-loaded legacy card-grid row", () => {
+    const app = dbSectionToApp(
+      makeDbSection({
+        id: "legacy-1",
+        type: "about",
+        layout: "card-half",
+        label: "Legacy card grid",
+        bg_type: "gradient",
+        bg_value: "#101010",
+        content: { bio: "legacy" },
+        design: {
+          gradient_start: "#101010",
+          gradient_end: "#f0f0f0",
+          overlay_opacity: 40,
+          // Unrelated design keys must pass through untouched by the migration.
+          title_alignment: "center",
+          card_hide_border: true,
+          spacing_to_next: "large",
+        },
+      }),
+    );
+
+    expect(app).toEqual({
+      id: "legacy-1",
+      type: "about",
+      layout: "card-half",
+      sort_order: 0,
+      show: true,
+      label: "Legacy card grid",
+      content: { bio: "legacy" },
+      // Line background fully cleared by the migration...
+      // ...and re-homed onto the card slot, values preserved verbatim.
+      card_background_type: "gradient",
+      card_background_color: "#101010",
+      card_gradient_start: "#101010",
+      card_gradient_end: "#f0f0f0",
+      card_overlay_opacity: 40,
+      // Untouched design passthrough.
+      title_alignment: "center",
+      card_hide_border: true,
+      spacing_to_next: "large",
+    });
   });
 });
 
