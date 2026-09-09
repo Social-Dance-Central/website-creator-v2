@@ -1,0 +1,168 @@
+// @vitest-environment node
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+
+// Controllable probe mocks. The route + orchestrator run for real; only the
+// per-dependency probes (and the env they read) are stubbed.
+const { queueMock, r2Mock, envMock, supabaseMock } = vi.hoisted(() => ({
+  queueMock: {
+    checkQueueConnection: vi.fn(),
+    isQueueConfigured: vi.fn(() => true),
+    // stopWebBoss/enqueue are unused here but keep the module shape complete.
+    stopWebBoss: vi.fn(),
+    enqueue: vi.fn(),
+  },
+  r2Mock: {
+    checkR2Connection: vi.fn(),
+    isR2MediaConfigured: vi.fn(() => true),
+    r2MediaStatus: vi.fn(() => ({
+      configured: true,
+      bucket: "sdc-media",
+      publicUrl: "https://media.example.com",
+      vars: { endpoint: true, accessKey: true, secretKey: true },
+    })),
+  },
+  envMock: {
+    VITE_SUPABASE_URL: "https://proj.supabase.co",
+    SUPABASE_SERVICE_ROLE_KEY: "svc",
+  } as Record<string, string | undefined>,
+  supabaseMock: { limit: vi.fn() },
+}));
+
+vi.mock("../../services/job-queue.js", () => queueMock);
+vi.mock("../../../shared/r2-media.js", () => r2Mock);
+vi.mock("../../config/env.js", () => ({ env: envMock }));
+vi.mock("@supabase/supabase-js", () => ({
+  createClient: () => ({
+    from: () => ({ select: () => ({ limit: supabaseMock.limit }) }),
+  }),
+}));
+
+import express from "express";
+import request from "supertest";
+import { healthRoutes } from "../health.js";
+import { runReadinessChecks } from "../../services/health-checks.js";
+
+function makeApp() {
+  const app = express();
+  app.use(express.json());
+  app.use("/api/v1", healthRoutes);
+  return app;
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  queueMock.isQueueConfigured.mockReturnValue(true);
+  queueMock.checkQueueConnection.mockResolvedValue(undefined);
+  r2Mock.isR2MediaConfigured.mockReturnValue(true);
+  r2Mock.checkR2Connection.mockResolvedValue(undefined);
+  r2Mock.r2MediaStatus.mockReturnValue({
+    configured: true,
+    bucket: "sdc-media",
+    publicUrl: "https://media.example.com",
+    vars: { endpoint: true, accessKey: true, secretKey: true },
+  });
+  envMock.VITE_SUPABASE_URL = "https://proj.supabase.co";
+  envMock.SUPABASE_SERVICE_ROLE_KEY = "svc";
+  supabaseMock.limit.mockResolvedValue({ error: null });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("GET /readiness", () => {
+  it("returns 200 ready when every dependency is up", async () => {
+    const res = await request(makeApp()).get("/api/v1/readiness");
+
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe("ready");
+    expect(res.body.service).toBe("web");
+    const byName = Object.fromEntries(
+      (res.body.checks as { name: string; status: string }[]).map((c) => [c.name, c.status]),
+    );
+    expect(byName).toEqual({ postgres: "up", supabase: "up", r2: "up" });
+  });
+
+  it("returns 503 not_ready when Postgres is unreachable", async () => {
+    queueMock.checkQueueConnection.mockRejectedValue(new Error("ECONNREFUSED"));
+
+    const res = await request(makeApp()).get("/api/v1/readiness");
+
+    expect(res.status).toBe(503);
+    expect(res.body.status).toBe("not_ready");
+    const pg = (res.body.checks as { name: string; status: string; error?: string }[]).find(
+      (c) => c.name === "postgres",
+    );
+    expect(pg?.status).toBe("down");
+    expect(pg?.error).toContain("ECONNREFUSED");
+  });
+
+  it("returns 503 when R2 is unreachable (R2 gates readiness — no fallback store)", async () => {
+    r2Mock.checkR2Connection.mockRejectedValue(new Error("NoSuchBucket"));
+
+    const res = await request(makeApp()).get("/api/v1/readiness");
+
+    expect(res.status).toBe(503);
+    expect(res.body.status).toBe("not_ready");
+    const r2 = (res.body.checks as { name: string; status: string }[]).find((c) => c.name === "r2");
+    expect(r2?.status).toBe("down");
+  });
+
+  it("returns 503 when Supabase returns a query error", async () => {
+    supabaseMock.limit.mockResolvedValue({ error: { message: "relation missing" } });
+
+    const res = await request(makeApp()).get("/api/v1/readiness");
+
+    expect(res.status).toBe(503);
+    const supa = (res.body.checks as { name: string; status: string; error?: string }[]).find(
+      (c) => c.name === "supabase",
+    );
+    expect(supa?.status).toBe("down");
+    expect(supa?.error).toContain("relation missing");
+  });
+
+  it("reports a gating dependency as not_configured (and 503) when its config is absent", async () => {
+    queueMock.isQueueConfigured.mockReturnValue(false);
+
+    const res = await request(makeApp()).get("/api/v1/readiness");
+
+    expect(res.status).toBe(503);
+    const pg = (res.body.checks as { name: string; status: string }[]).find(
+      (c) => c.name === "postgres",
+    );
+    expect(pg?.status).toBe("not_configured");
+    // A not_configured probe must not attempt a live round-trip.
+    expect(queueMock.checkQueueConnection).not.toHaveBeenCalled();
+  });
+});
+
+describe("runReadinessChecks timeout", () => {
+  it("marks a probe that never settles as down once the timeout elapses", async () => {
+    vi.useFakeTimers();
+    queueMock.checkQueueConnection.mockReturnValue(new Promise<void>(() => { /* never settles */ }));
+
+    const pending = runReadinessChecks();
+    await vi.advanceTimersByTimeAsync(3_000);
+    const { ready, checks } = await pending;
+
+    expect(ready).toBe(false);
+    const pg = checks.find((c) => c.name === "postgres");
+    expect(pg?.status).toBe("down");
+    expect(pg?.error).toMatch(/timed out/);
+  });
+});
+
+describe("GET /health (liveness — unchanged)", () => {
+  it("still returns 200 with the liveness payload and never runs dependency probes", async () => {
+    const res = await request(makeApp()).get("/api/v1/health");
+
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe("ok");
+    expect(res.body.service).toBe("web");
+    expect(res.body).toHaveProperty("memory");
+    expect(res.body).toHaveProperty("uptime");
+    expect(res.body).toHaveProperty("r2Media");
+    expect(queueMock.checkQueueConnection).not.toHaveBeenCalled();
+    expect(r2Mock.checkR2Connection).not.toHaveBeenCalled();
+  });
+});

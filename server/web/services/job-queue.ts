@@ -83,6 +83,21 @@ export async function enqueue(
 }
 
 /**
+ * Liveness probe for the Postgres backend, reusing the shared pg-boss pool.
+ *
+ * pg-boss is the only thing that opens raw Postgres connections here, and it
+ * exposes `executeSql` on its already-warmed, budget-capped pool — so a `SELECT 1`
+ * is a true round-trip that opens no new sockets (respecting the session-pooler
+ * cap). Rejects if the DB is unreachable. Used by the /readiness endpoint; callers
+ * should treat a missing `DATABASE_URL` (see `isQueueConfigured`) as not-configured
+ * rather than calling this.
+ */
+export async function checkQueueConnection(): Promise<void> {
+  const boss = await getBoss();
+  await boss.getDb().executeSql("SELECT 1", []);
+}
+
+/**
  * Stop the shared instance (graceful) if it was ever started. Called from the
  * web server's shutdown handler so connections are released cleanly on redeploy.
  */
