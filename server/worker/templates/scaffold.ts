@@ -56,6 +56,12 @@ const EDITOR_ONLY_DEPENDENCIES = new Set([
   // Worker-only: resizes uploaded images into WebP variants. Never used by the
   // exported static site (a heavy native/libvips dep), so keep it out of exports.
   "sharp",
+  // Worker-only: consumed solely by server/worker/jobs/transcode-video.ts to
+  // re-encode uploaded videos. Each ships a large platform-specific native binary
+  // (~80 MB combined) via postinstall. The exported static site never invokes
+  // ffmpeg, so keep them out of exports (same rationale as sharp above).
+  "ffmpeg-static",
+  "ffprobe-static",
 ]);
 
 const EXPORT_DEV_DEPENDENCIES = [
