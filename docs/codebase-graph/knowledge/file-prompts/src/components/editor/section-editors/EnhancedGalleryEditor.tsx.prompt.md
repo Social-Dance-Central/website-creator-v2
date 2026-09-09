@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/EnhancedGalleryEditor.tsx",
   "purpose": "Render the editor panel for enhanced-gallery sections, managing image list and all display settings (layout, columns, gap, hover effect, roundness, captions, border, glow) via upload or URL.",
   "confidence": "verified",
-  "reviewed_hash": "2143de20d884",
+  "reviewed_hash": "e85fe14c01e0",
   "symbols": {
     "EnhancedGalleryEditor": {
       "purpose": "Default-exported editor component for the enhanced-gallery section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/EnhancedGalleryEditor.tsx" language="tsx" loc="257" blast_radius="medium" current_hash="2143de20d884" review_status="verified">
+<file_context path="src/components/editor/section-editors/EnhancedGalleryEditor.tsx" language="tsx" loc="250" blast_radius="medium" current_hash="e85fe14c01e0" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,8 @@ Render the editor panel for enhanced-gallery sections, managing image list and a
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] normalizeImages (line 27) — Coerces legacy string-URL array items into GalleryImage objects. [verified]
-- [fn] EnhancedGalleryEditor (line 34, exported) — Default-exported editor component for the enhanced-gallery section type. [verified]
+- [fn] normalizeImages (line 20) — Coerces legacy string-URL array items into GalleryImage objects. [verified]
+- [fn] EnhancedGalleryEditor (line 27, exported) — Default-exported editor component for the enhanced-gallery section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -62,6 +62,7 @@ Render the editor panel for enhanced-gallery sections, managing image list and a
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

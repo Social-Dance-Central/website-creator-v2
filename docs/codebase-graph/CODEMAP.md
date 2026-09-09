@@ -371,14 +371,14 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/components/editor/section-editors/
 
 - AboutEditor.tsx — 23 LOC — AboutEditor
-- AttributesEditor.tsx — 191 LOC — AttributesEditor
+- AttributesEditor.tsx — 186 LOC — AttributesEditor
 - BlogSectionEditor.tsx — 73 LOC — BlogSectionEditor
 - ButtonEditor.tsx — 46 LOC — ButtonEditor
 - CountdownEditor.tsx — 105 LOC — CountdownEditor
-- DetailsEditor.tsx — 166 LOC — DetailsEditor
-- DownloadsEditor.tsx — 234 LOC — DownloadsEditor
-- EnhancedGalleryEditor.tsx — 257 LOC — EnhancedGalleryEditor
-- FormEditor.tsx — 389 LOC — FormEditor
+- DetailsEditor.tsx — 162 LOC — DetailsEditor
+- DownloadsEditor.tsx — 226 LOC — DownloadsEditor
+- EnhancedGalleryEditor.tsx — 250 LOC — EnhancedGalleryEditor
+- FormEditor.tsx — 381 LOC — FormEditor
 - GalleryUploadTile.tsx — 112 LOC — GalleryUploadTileProps, GalleryUploadTile
 - HeroSectionEditor.tsx — 260 LOC — HeroSectionEditor
 - HighlightsEditor.tsx — 134 LOC — HighlightsEditor
@@ -386,9 +386,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - iconUtils.ts — 128 LOC — AVAILABLE_ICONS, getIconComponent
 - ImageSectionEditor.tsx — 61 LOC — ImageSectionEditor
 - InfoEditor.tsx — 88 LOC — InfoEditor
-- LinksEditor.tsx — 70 LOC — LinksEditor
+- LinksEditor.tsx — 64 LOC — LinksEditor
 - LocationEditor.tsx — 52 LOC — LocationEditor
-- PricingEditor.tsx — 208 LOC — PricingEditor
+- PricingEditor.tsx — 196 LOC — PricingEditor
 - ScriptEditor.tsx — 59 LOC — ScriptEditor
 - SectionEditorRegistry.tsx — 113 LOC — EditorProps, SectionEditorRegistry
 - ShortcodeEditor.tsx — 59 LOC — ShortcodeEditor

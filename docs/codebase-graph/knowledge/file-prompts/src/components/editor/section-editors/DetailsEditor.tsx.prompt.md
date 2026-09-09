@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/DetailsEditor.tsx",
   "purpose": "Render the editor panel for event-details sections, writing dance styles, instructors, DJs, dress code, and custom detail pairs into section content.",
   "confidence": "verified",
-  "reviewed_hash": "7d8675293905",
+  "reviewed_hash": "395af5a26572",
   "symbols": {
     "DetailsEditor": {
       "purpose": "Default-exported editor component for the details section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/DetailsEditor.tsx" language="tsx" loc="166" blast_radius="medium" current_hash="7d8675293905" review_status="verified">
+<file_context path="src/components/editor/section-editors/DetailsEditor.tsx" language="tsx" loc="162" blast_radius="medium" current_hash="395af5a26572" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,8 @@ Render the editor panel for event-details sections, writing dance styles, instru
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] StringList (line 20) — Internal reusable controlled list widget for adding/removing string items. [verified]
-- [fn] DetailsEditor (line 72, exported) — Default-exported editor component for the details section type. [verified]
+- [fn] StringList (line 16) — Internal reusable controlled list widget for adding/removing string items. [verified]
+- [fn] DetailsEditor (line 68, exported) — Default-exported editor component for the details section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -54,6 +54,7 @@ Render the editor panel for event-details sections, writing dance styles, instru
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

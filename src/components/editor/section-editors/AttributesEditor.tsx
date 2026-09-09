@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { AttributeItem } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
@@ -14,12 +15,6 @@ const ALIGNMENT_OPTIONS: { value: string; label: string }[] = [
   { value: "center", label: "Center" },
   { value: "right", label: "Right" },
 ];
-
-interface AttributeItem {
-  icon?: string;
-  label: string;
-  url?: string;
-}
 
 interface AttributesEditorProps {
   sectionId: string;

@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import type { PricingTier } from "@/types";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -10,19 +11,6 @@ import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
-
-interface PricingTier {
-  name: string;
-  price: number;
-  currency: string;
-  period: string;
-  features: string[];
-  ctaLabel: string;
-  ctaType?: string;
-  ctaTarget?: string;
-  ctaStyle?: string;
-  highlighted?: boolean;
-}
 
 interface PricingEditorProps {
   sectionId: string;

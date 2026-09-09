@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/DownloadsEditor.tsx",
   "purpose": "Render the editor panel for downloads sections, managing a list of downloadable files via upload or URL and writing them into section content.",
   "confidence": "verified",
-  "reviewed_hash": "3717f2797b3f",
+  "reviewed_hash": "c28d731b0dd2",
   "symbols": {
     "DownloadsEditor": {
       "purpose": "Default-exported editor component for the downloads section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/DownloadsEditor.tsx" language="tsx" loc="234" blast_radius="medium" current_hash="3717f2797b3f" review_status="verified">
+<file_context path="src/components/editor/section-editors/DownloadsEditor.tsx" language="tsx" loc="226" blast_radius="medium" current_hash="c28d731b0dd2" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,8 @@ Render the editor panel for downloads sections, managing a list of downloadable 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] formatFileSize (line 36) — Utility that formats a byte count into a human-readable string (B/KB/MB/GB). [verified]
-- [fn] DownloadsEditor (line 44, exported) — Default-exported editor component for the downloads section type. [verified]
+- [fn] formatFileSize (line 28) — Utility that formats a byte count into a human-readable string (B/KB/MB/GB). [verified]
+- [fn] DownloadsEditor (line 36, exported) — Default-exported editor component for the downloads section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -65,6 +65,7 @@ Render the editor panel for downloads sections, managing a list of downloadable 
 - -> src/lib/logger.ts (imports, medium)
 - -> src/lib/media-upload.ts (imports, medium)
 - -> src/lib/utils.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

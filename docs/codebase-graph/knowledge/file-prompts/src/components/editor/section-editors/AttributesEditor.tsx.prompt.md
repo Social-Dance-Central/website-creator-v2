@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/AttributesEditor.tsx",
   "purpose": "Edits the 'attributes' section's badge list and alignment, writing content.attributes (AttributeItem[]) and content.alignment consumed by AttributesSection renderer.",
   "confidence": "verified",
-  "reviewed_hash": "82828c8c554f",
+  "reviewed_hash": "b2a3f0b1eb42",
   "symbols": {
     "AttributesEditor": {
       "purpose": "Full CRUD UI for icon-labelled attribute badges with optional URLs; handles alignment toggle; normalises bare URLs to https://.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/AttributesEditor.tsx" language="tsx" loc="191" blast_radius="medium" current_hash="82828c8c554f" review_status="verified">
+<file_context path="src/components/editor/section-editors/AttributesEditor.tsx" language="tsx" loc="186" blast_radius="medium" current_hash="b2a3f0b1eb42" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,8 @@ Edits the 'attributes' section's badge list and alignment, writing content.attri
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] normalizeAttributes (line 30) — Coerces legacy string-array or object-array attributes to AttributeItem[]; defaults missing icon to 'check'. [verified]
-- [fn] AttributesEditor (line 39, exported) — Full CRUD UI for icon-labelled attribute badges with optional URLs; handles alignment toggle; normalises bare URLs to https://. [verified]
+- [fn] normalizeAttributes (line 25) — Coerces legacy string-array or object-array attributes to AttributeItem[]; defaults missing icon to 'check'. [verified]
+- [fn] AttributesEditor (line 34, exported) — Full CRUD UI for icon-labelled attribute badges with optional URLs; handles alignment toggle; normalises bare URLs to https://. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -60,6 +60,7 @@ Edits the 'attributes' section's badge list and alignment, writing content.attri
 - -> src/components/ui/button.tsx (imports, medium)
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/popover.tsx (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

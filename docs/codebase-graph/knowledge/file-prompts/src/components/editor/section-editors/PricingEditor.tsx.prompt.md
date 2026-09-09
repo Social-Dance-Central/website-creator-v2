@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/PricingEditor.tsx",
   "purpose": "Render the editor panel for pricing sections, managing the tiers array and pricingColumns layout field.",
   "confidence": "verified",
-  "reviewed_hash": "db306d696ced",
+  "reviewed_hash": "a47a4401c9f8",
   "symbols": {
     "PricingEditor": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/PricingEditor.tsx" language="tsx" loc="208" blast_radius="medium" current_hash="db306d696ced" review_status="verified">
+<file_context path="src/components/editor/section-editors/PricingEditor.tsx" language="tsx" loc="196" blast_radius="medium" current_hash="a47a4401c9f8" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,7 +31,7 @@ Render the editor panel for pricing sections, managing the tiers array and prici
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PricingEditor (line 44, exported) — verified [verified]
+- [fn] PricingEditor (line 32, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -64,6 +64,7 @@ Render the editor panel for pricing sections, managing the tiers array and prici
 - -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/schemas/button.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/LinksEditor.tsx",
   "purpose": "Render the editor panel for links sections, managing a list of link items each with label, type, and target fields.",
   "confidence": "verified",
-  "reviewed_hash": "efe23c3588e8",
+  "reviewed_hash": "2b562330bb61",
   "symbols": {
     "LinksEditor": {
       "purpose": "verified",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/LinksEditor.tsx" language="tsx" loc="70" blast_radius="medium" current_hash="efe23c3588e8" review_status="verified">
+<file_context path="src/components/editor/section-editors/LinksEditor.tsx" language="tsx" loc="64" blast_radius="medium" current_hash="2b562330bb61" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,7 +31,7 @@ Render the editor panel for links sections, managing a list of link items each w
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] LinksEditor (line 21, exported) — verified [verified]
+- [fn] LinksEditor (line 15, exported) — verified [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -46,6 +46,7 @@ Render the editor panel for links sections, managing a list of link items each w
 - -> src/components/editor/shared/ChromeItemList.tsx (imports, medium)
 - -> src/components/editor/shared/PanelGroup.tsx (imports, medium)
 - -> src/schemas/button.ts (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
