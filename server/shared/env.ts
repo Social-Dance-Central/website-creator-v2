@@ -11,6 +11,15 @@ export const baseEnvSchema = z.object({
   // Anon/publishable key — safe to embed in exported sites (never the service role key).
   VITE_SUPABASE_PUBLISHABLE_KEY: z.string().optional(),
   SENTRY_DSN: optionalUrl,
+  // Errors-only by default (0). Init in server/shared/sentry.ts reads process.env
+  // directly; this entry documents + validates the var.
+  SENTRY_TRACES_SAMPLE_RATE: z.coerce.number().min(0).max(1).optional(),
+  // Structured-log verbosity. Defaults to `debug` in dev / `info` in prod (see
+  // server/shared/logger.ts); set explicitly to override on a deploy.
+  LOG_LEVEL: z.preprocess(
+    (v) => (v === "" ? undefined : v),
+    z.enum(["trace", "debug", "info", "warn", "error", "fatal"]).optional(),
+  ),
 });
 
 export const workerEnvSchema = baseEnvSchema.extend({

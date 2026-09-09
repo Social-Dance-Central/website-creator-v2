@@ -1,12 +1,18 @@
+// Must be first: initializes Sentry before node:http / job machinery are
+// imported so @sentry/node v9 can auto-instrument them. No-ops without SENTRY_DSN.
+import "./instrument.js";
+import * as Sentry from "@sentry/node";
 import { createServer } from "node:http";
 import { workerEnvSchema } from "../shared/env.js";
+import { setRootLogger, getLogger, runWithLogger } from "../shared/logger.js";
 // Job handlers are imported lazily inside startWorker() (the env-valid branch).
 // They transitively load config/env.js, which THROWS on invalid env — importing
 // them statically would crash the process before the stub-mode fallback below
 // can run, defeating it. Type-only import is erased and does not trigger that.
 import type { ExportFile } from "./services/github-push.js";
 
-console.log("[worker] Starting worker service...");
+setRootLogger("worker");
+getLogger().info("starting worker service");
 
 /**
  * Per-replica cap on pg-boss's raw Postgres pool. See the note at the `new
@@ -52,10 +58,10 @@ function startHealthServer(): void {
     res.end();
   });
   server.on("error", (err: NodeJS.ErrnoException) => {
-    console.warn(`[worker] Health server could not bind :${String(port)} (${err.code ?? err.message}) — continuing without it`);
+    getLogger().warn({ err, port }, "health server could not bind — continuing without it");
   });
   server.listen(port, () => {
-    console.log(`[worker] Health server listening on :${String(port)} (/api/v1/health)`);
+    getLogger().info({ port }, "health server listening (/api/v1/health)");
   });
 }
 
@@ -66,9 +72,10 @@ const envResult = workerEnvSchema.safeParse(process.env);
 
 if (!envResult.success) {
   const missing = Object.keys(envResult.error.flatten().fieldErrors);
-  console.warn("[worker] Environment validation failed — worker features disabled");
-  console.warn("[worker] Missing:", missing.join(", "));
-  console.log("[worker] Worker running in stub mode (no job processing)");
+  getLogger().warn(
+    { missing },
+    "environment validation failed — worker running in stub mode (no job processing)",
+  );
 
   // Stay NOT ready: the healthcheck reports 503 with the missing keys so a
   // production deploy stuck in stub mode is surfaced instead of silently
@@ -105,11 +112,12 @@ if (!envResult.success) {
     });
 
     boss.on("error", (error) => {
-      console.error("[worker] pg-boss error:", error);
+      getLogger().error({ err: error }, "pg-boss error");
+      Sentry.captureException(error, { tags: { source: "pg-boss" } });
     });
 
     await boss.start();
-    console.log("[worker] pg-boss connected and started");
+    getLogger().info("pg-boss connected and started");
 
     // pg-boss v10 requires queues to exist before work()/send() — they are no
     // longer auto-created. createQueue is idempotent.
@@ -124,18 +132,21 @@ if (!envResult.success) {
       async (jobs) => {
         for (const job of jobs) {
           const data = job.data as { jobId: string };
-          console.log(`[worker] Processing generate-export job: ${data.jobId}`);
-          try {
-            // Reuse THIS worker's already-open pg-boss pool to enqueue the
-            // push-to-github hand-off, instead of the job opening a second pool
-            // (of up to 10 connections) mid-run. The "push-to-github" queue is
-            // already created above.
-            await handleGenerateExport(data.jobId, (payload) =>
-              boss.send("push-to-github", payload),
-            );
-          } catch (err) {
-            console.error(`[worker] generate-export job ${data.jobId} failed:`, err);
-          }
+          await runWithLogger({ jobId: data.jobId, queue: "generate-export" }, async () => {
+            getLogger().info("processing generate-export job");
+            try {
+              // Reuse THIS worker's already-open pg-boss pool to enqueue the
+              // push-to-github hand-off, instead of the job opening a second pool
+              // (of up to 10 connections) mid-run. The "push-to-github" queue is
+              // already created above.
+              await handleGenerateExport(data.jobId, (payload) =>
+                boss.send("push-to-github", payload),
+              );
+            } catch (err) {
+              getLogger().error({ err }, "generate-export job failed");
+              Sentry.captureException(err, { tags: { job: "generate-export", jobId: data.jobId } });
+            }
+          });
         }
       },
     );
@@ -145,12 +156,15 @@ if (!envResult.success) {
       async (jobs) => {
         for (const job of jobs) {
           const data = job.data as { jobId: string; targetRepo: string; files: ExportFile[] };
-          console.log(`[worker] Processing push-to-github job: ${data.jobId}`);
-          try {
-            await handlePushToGitHub(data.jobId, data.targetRepo, data.files);
-          } catch (err) {
-            console.error(`[worker] push-to-github job ${data.jobId} failed:`, err);
-          }
+          await runWithLogger({ jobId: data.jobId, queue: "push-to-github" }, async () => {
+            getLogger().info({ targetRepo: data.targetRepo }, "processing push-to-github job");
+            try {
+              await handlePushToGitHub(data.jobId, data.targetRepo, data.files);
+            } catch (err) {
+              getLogger().error({ err }, "push-to-github job failed");
+              Sentry.captureException(err, { tags: { job: "push-to-github", jobId: data.jobId } });
+            }
+          });
         }
       },
     );
@@ -160,16 +174,19 @@ if (!envResult.success) {
       async (jobs) => {
         for (const job of jobs) {
           const data = job.data as { key: string };
-          console.log(`[worker] Processing transcode-video job: ${data.key}`);
-          try {
-            await handleTranscodeVideo(data.key);
-          } catch (err) {
-            console.error(`[worker] transcode-video job for ${data.key} failed:`, err);
-            // Rethrow so pg-boss marks the job failed and applies the retry
-            // policy — a swallowed transient error (R2 hiccup, ffmpeg failure)
-            // would otherwise permanently leave the unplayable original in place.
-            throw err;
-          }
+          await runWithLogger({ jobId: data.key, queue: "transcode-video" }, async () => {
+            getLogger().info({ key: data.key }, "processing transcode-video job");
+            try {
+              await handleTranscodeVideo(data.key);
+            } catch (err) {
+              getLogger().error({ err, key: data.key }, "transcode-video job failed");
+              Sentry.captureException(err, { tags: { job: "transcode-video", key: data.key } });
+              // Rethrow so pg-boss marks the job failed and applies the retry
+              // policy — a swallowed transient error (R2 hiccup, ffmpeg failure)
+              // would otherwise permanently leave the unplayable original in place.
+              throw err;
+            }
+          });
         }
       },
     );
@@ -189,23 +206,29 @@ if (!envResult.success) {
         async (jobs) => {
           for (const job of jobs) {
             const data = job.data as { key: string };
-            console.log(`[worker] Processing generate-image-variants job: ${data.key}`);
-            try {
-              await handleGenerateImageVariants(data.key);
-            } catch (err) {
-              console.error(`[worker] generate-image-variants job for ${data.key} failed:`, err);
-              // Rethrow so pg-boss marks the job failed and applies the retry
-              // policy — a swallowed transient error (R2 hiccup, sharp failure)
-              // would otherwise leave the image without its precomputed variants.
-              throw err;
-            }
+            await runWithLogger({ jobId: data.key, queue: "generate-image-variants" }, async () => {
+              getLogger().info({ key: data.key }, "processing generate-image-variants job");
+              try {
+                await handleGenerateImageVariants(data.key);
+              } catch (err) {
+                getLogger().error({ err, key: data.key }, "generate-image-variants job failed");
+                Sentry.captureException(err, { tags: { job: "generate-image-variants", key: data.key } });
+                // Rethrow so pg-boss marks the job failed and applies the retry
+                // policy — a swallowed transient error (R2 hiccup, sharp failure)
+                // would otherwise leave the image without its precomputed variants.
+                throw err;
+              }
+            });
           }
         },
       );
     }
-    console.log(`[worker] generate-image-variants concurrency: ${String(variantConcurrency)}`);
+    getLogger().info({ variantConcurrency }, "generate-image-variants concurrency set");
 
-    console.log("[worker] Listening for jobs: generate-export, push-to-github, transcode-video, generate-image-variants");
+    getLogger().info(
+      { queues: ["generate-export", "push-to-github", "transcode-video", "generate-image-variants"] },
+      "listening for jobs",
+    );
 
     // Fully wired up: pg-boss connected and every handler registered. Flip the
     // healthcheck to 200 — only now can this replica actually drain the queue.
@@ -213,12 +236,14 @@ if (!envResult.success) {
 
     // Graceful shutdown — wait for in-flight jobs
     const shutdown = async (signal: string) => {
-      console.log(`[worker] ${signal} received, shutting down gracefully`);
+      getLogger().info({ signal }, "shutting down gracefully");
       // Fail the healthcheck immediately so the platform stops considering this
       // replica ready while it drains in-flight jobs.
       workerReady = false;
       notReadyStatus = { status: "shutting-down" };
       await boss.stop({ graceful: true, timeout: 10_000 });
+      // Flush buffered Sentry events before exit (no-op without a DSN).
+      await Sentry.flush(2000);
       process.exit(0);
     };
 
@@ -227,7 +252,8 @@ if (!envResult.success) {
   }
 
   startWorker().catch((err: unknown) => {
-    console.error("[worker] Failed to start:", err);
-    process.exit(1);
+    getLogger().fatal({ err }, "worker failed to start");
+    Sentry.captureException(err, { tags: { source: "worker-startup" } });
+    void Sentry.flush(2000).finally(() => { process.exit(1); });
   });
 }

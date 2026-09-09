@@ -6,7 +6,7 @@
   "path": "server/worker/templates/__tests__/scaffold.test.ts",
   "purpose": "Verify scaffold generators produce valid package.json, HTML, sitemap, robots.txt, and App.tsx templates for exported websites.",
   "confidence": "verified",
-  "reviewed_hash": "a5e660451b41",
+  "reviewed_hash": "61024a3e8f6f",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/__tests__/scaffold.test.ts" language="ts" loc="1147" blast_radius="low" current_hash="a5e660451b41" review_status="verified" template="light">
+<file_context path="server/worker/templates/__tests__/scaffold.test.ts" language="ts" loc="1172" blast_radius="low" current_hash="61024a3e8f6f" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -30,6 +30,8 @@ Verify scaffold generators produce valid package.json, HTML, sitemap, robots.txt
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+- The generateServerJs security-header test checks that the generated source contains all four header assignments and omits Content-Security-Policy. These are template assertions, not HTTP response integration tests.
+- Run: `npx vitest run server/worker/templates/__tests__/scaffold.test.ts`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

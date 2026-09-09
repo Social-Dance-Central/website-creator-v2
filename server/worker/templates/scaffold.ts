@@ -8,6 +8,7 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { getLogger } from "../../shared/logger.js";
 
 // ── Dependency lists (inlined from oldeditor/server/config/sharedDependencies.ts) ────
 
@@ -56,6 +57,12 @@ const EDITOR_ONLY_DEPENDENCIES = new Set([
   // Worker-only: resizes uploaded images into WebP variants. Never used by the
   // exported static site (a heavy native/libvips dep), so keep it out of exports.
   "sharp",
+  // Worker-only: consumed solely by server/worker/jobs/transcode-video.ts to
+  // re-encode uploaded videos. Each ships a large platform-specific native binary
+  // (~80 MB combined) via postinstall. The exported static site never invokes
+  // ffmpeg, so keep them out of exports (same rationale as sharp above).
+  "ffmpeg-static",
+  "ffprobe-static",
 ]);
 
 const EXPORT_DEV_DEPENDENCIES = [
@@ -88,7 +95,7 @@ function getMainPackageJson(): {
       devDependencies: Record<string, string>;
     };
   } catch {
-    console.warn("[scaffold] Could not read main package.json, using fallback versions");
+    getLogger().warn("could not read main package.json, using fallback versions");
     return { dependencies: {}, devDependencies: {} };
   }
 }
@@ -355,6 +362,25 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Security headers, set on EVERY response (static assets, API, canonical redirects,
+// 404s) since this runs first and just decorates res before calling next(). helmet is
+// deliberately kept out of exported sites (it's an editor-only dependency), so these are
+// set by hand — the same protections the editor/API server gets from helmet, minus CSP.
+// CSP is intentionally omitted: site owners paste arbitrary third-party embeds
+// (TicketTailor, Billetweb, maps, analytics, custom HTML/Script blocks) that can already
+// run JS, so a host allow-list only broke legitimate widgets (matches server/web).
+app.use(function (req, res, next) {
+  // Force HTTPS for a year; Railway terminates TLS at the edge and serves HTTPS.
+  res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  // Stop browsers MIME-sniffing a response away from its declared Content-Type.
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  // Clickjacking guard: only same-origin pages may frame this site.
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  // Don't leak full URLs (path + query) as the Referer to other origins.
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  next();
+});
+
 // Canonical-host 301 redirect. When a canonical host is configured, any request that
 // arrives on a DIFFERENT host is permanently redirected to it, so search engines and
 // AI crawlers index a single URL (e.g. apex -> www, or .com -> .es) instead of treating
@@ -395,7 +421,7 @@ app.use(function (req, res, next) {
 
 app.use(express.json({ limit: "10mb" }));
 
-app.post("/api/submit-form", async (req, res) => {
+app.post("/api/v1/submit-form", async (req, res) => {
   try {
     const { notificationEmail, emailSubject, formTitle, formData, fields, pageTitle } = req.body;
 
@@ -949,8 +975,8 @@ export function generateSitemapXml(
   // No usable absolute base — never emit relative or `https:/`-single-slash <loc>s
   // (Google discards them). Emit an empty urlset + warn, consistent with robots.txt.
   if (!domain) {
-    console.warn(
-      "[scaffold] No absolute canonical_url — emitting an empty sitemap (relative <loc>s are invalid)",
+    getLogger().warn(
+      "no absolute canonical_url — emitting an empty sitemap (relative <loc>s are invalid)",
     );
     return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { getLogger } from "../../shared/logger.js";
 import { env } from "../config/env.js";
 import { getInstallationAccessToken, getInstallationOwner } from "../../shared/github-auth.js";
 import { pushToGitHub } from "../services/github-push.js";
@@ -11,7 +12,7 @@ export async function handlePushToGitHub(
   targetRepo: string,
   files: ExportFile[]
 ): Promise<string> {
-  console.log(`[push-to-github] Starting push for job: ${jobId} to repo: ${targetRepo}`);
+  getLogger().info({ targetRepo }, "starting push");
 
   await updateJobStatus(jobId, "pushing");
 
@@ -27,8 +28,9 @@ export async function handlePushToGitHub(
       await updateJobStatus(jobId, "done", {
         result: { commitUrl, repoUrl: commitUrl, fileCount, mock: "local-fs" },
       });
-      console.log(
-        `[push-to-github] LOCAL sink: wrote ${fileCount.toString()} files to ${repoDir}`,
+      getLogger().info(
+        { fileCount, dir: repoDir },
+        "local sink: wrote files",
       );
       return commitUrl;
     }
@@ -42,7 +44,7 @@ export async function handlePushToGitHub(
     }
 
     // Get installation access token
-    console.log("[push-to-github] Getting installation access token...");
+    getLogger().info("getting installation access token");
     const token = await getInstallationAccessToken(
       GITHUB_APP_ID,
       GITHUB_APP_PRIVATE_KEY,
@@ -50,7 +52,7 @@ export async function handlePushToGitHub(
     );
 
     // Get owner from installation
-    console.log("[push-to-github] Getting installation owner...");
+    getLogger().info("getting installation owner");
     const owner = await getInstallationOwner(token);
 
     // Push files to GitHub
@@ -76,11 +78,11 @@ export async function handlePushToGitHub(
       },
     });
 
-    console.log(`[push-to-github] Push completed: ${commitUrl}`);
+    getLogger().info({ commitUrl }, "push completed");
     return commitUrl;
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
-    console.error(`[push-to-github] Push failed for job ${jobId}:`, error);
+    getLogger().error({ err: error }, "push failed");
     await updateJobStatus(jobId, "failed", { error: msg });
     throw error;
   }

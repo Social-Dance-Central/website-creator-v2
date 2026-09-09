@@ -88,6 +88,21 @@ describe("generatePackageJson", () => {
     expect(pkg.dependencies["jose"]).toBeUndefined();
   });
 
+  it("excludes heavy worker-only native deps (sharp, ffmpeg/ffprobe) from exports", () => {
+    const pkg = JSON.parse(generatePackageJson()) as {
+      dependencies: Record<string, string>;
+    };
+    // Worker-only native binaries — never used by the exported static site. They must
+    // stay out of the customer manifest so Railway does not download ~80 MB of ffmpeg
+    // binaries (and libvips) at build time. Regression guard for the denylist.
+    expect(pkg.dependencies["sharp"]).toBeUndefined();
+    expect(pkg.dependencies["ffmpeg-static"]).toBeUndefined();
+    expect(pkg.dependencies["ffprobe-static"]).toBeUndefined();
+    // Sanity: genuine runtime deps still ship, so we're not asserting an empty set.
+    expect(pkg.dependencies["react"]).toBeDefined();
+    expect(pkg.dependencies["react-router"]).toBeDefined();
+  });
+
   it("matches the PACKAGE_JSON constant", () => {
     expect(generatePackageJson()).toBe(PACKAGE_JSON);
   });
@@ -998,11 +1013,21 @@ describe("generateServerJs", () => {
   it("keeps the core server contract (health route, form API, SPA fallback, start)", () => {
     const js = generateServerJs("www.example.com");
     expect(js).toContain('app.get("/api/health"');
-    expect(js).toContain('app.post("/api/submit-form"');
+    expect(js).toContain('app.post("/api/v1/submit-form"');
     expect(js).toContain("app.listen(PORT");
     // catch-all + immutable asset cache policy must survive
     expect(js).toContain('app.get("*"');
     expect(js).toContain("immutable");
+  });
+
+  it("sets security headers on every response (helmet is not an export dependency)", () => {
+    const js = generateServerJs("www.example.com");
+    expect(js).toContain('res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");');
+    expect(js).toContain('res.setHeader("X-Content-Type-Options", "nosniff");');
+    expect(js).toContain('res.setHeader("X-Frame-Options", "SAMEORIGIN");');
+    expect(js).toContain('res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");');
+    // CSP is intentionally omitted so third-party embeds keep working.
+    expect(js).not.toContain("Content-Security-Policy");
   });
 
   it("bakes the canonical host as the default, overridable by CANONICAL_HOST env", () => {

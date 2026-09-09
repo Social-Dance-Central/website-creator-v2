@@ -4,30 +4,35 @@
 ```json
 {
   "path": "server/web/middleware/rate-limit.ts",
-  "purpose": "Export four express-rate-limit middleware instances (global, form, export, upload) with distinct windows and per-user or per-IP keying.",
+  "purpose": "Export four rate-limit middleware instances, keying anonymous Railway traffic by verified edge client IP and other traffic by direct peer.",
   "confidence": "verified",
-  "reviewed_hash": "1cc4f7813b26",
-  "symbols": {},
+  "reviewed_hash": "d4a84fca77a9",
+  "symbols": {
+    "clientIpKey": {
+      "purpose": "Derive a non-spoofable anonymous rate-limit key from Railway's edge header or the direct socket peer.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/rate-limit.ts" language="ts" loc="43" blast_radius="high" current_hash="1cc4f7813b26" review_status="verified">
+<file_context path="server/web/middleware/rate-limit.ts" language="ts" loc="61" blast_radius="high" current_hash="d4a84fca77a9" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Export four express-rate-limit middleware instances (global, form, export, upload) with distinct windows and per-user or per-IP keying.
+Export four rate-limit middleware instances, keying anonymous Railway traffic by verified edge client IP and other traffic by direct peer.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Four pre-configured `express-rate-limit` instances with different windows and limits: `globalLimiter` (100 req/min, IP-keyed, applied at server level), `formLimiter` (5 req/15 min, explicit IP key), `exportLimiter` (10 req/hr, user-id or IP), `uploadLimiter` (30 req/hr, user-id or IP). Export/upload limiters prefer `req.user.id` so authenticated users share a per-account quota rather than per-IP.
+Four pre-configured `express-rate-limit` instances with different windows and limits: `globalLimiter` (500 req/min, client-keyed, applied at server level), `formLimiter` (5 req/15 min, client-keyed), `exportLimiter` (10 req/hr, user-id or client key), and `uploadLimiter` (1000 req/hr, user-id or client key). Railway deployments use the edge-overwritten `X-Real-IP` header only when `RAILWAY_ENVIRONMENT_ID` confirms the runtime; other environments use the direct socket peer. Export/upload limiters prefer `req.user.id` so authenticated users share a per-account quota rather than per-IP.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-(none detected)
+- [fn] clientIpKey (line 10) — Derive a non-spoofable anonymous rate-limit key from Railway's edge header or the direct socket peer. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -62,14 +67,16 @@ Four pre-configured `express-rate-limit` instances with different windows and li
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - All four limiters use `standardHeaders: true, legacyHeaders: false` — clients receive `RateLimit-*` headers (RFC 6585 draft) not deprecated `X-RateLimit-*`.
-- `exportLimiter` and `uploadLimiter` key on `req.user?.id ?? req.ip ?? "unknown"` — `requireAuth` must run before these limiters in the middleware chain so `req.user.id` is populated; otherwise all unauthenticated requests collapse to a single IP bucket.
-- `formLimiter` explicitly keys on `req.ip ?? "unknown"` (not user ID) — it applies to public form submission which has no auth.
+- `clientIpKey` trusts `X-Real-IP` only when `RAILWAY_ENVIRONMENT_ID` is present and the header contains a valid IP; otherwise it keys on `req.socket.remoteAddress`. Do not replace this with a numeric Express `trust proxy` setting because Railway's CDN/internal hop count can vary.
+- `exportLimiter` and `uploadLimiter` prefer `req.user.id` — `requireAuth` must run before these limiters in the middleware chain so authenticated quotas remain per-account.
+- `globalLimiter` and `formLimiter` always use `clientIpKey`; public form submission has no authenticated identity.
 - Error response shapes are plain objects `{ error: "..." }` — do not change the key name; clients parse this shape.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Missing or invalid `X-Real-IP` on Railway intentionally falls back to the direct proxy peer, grouping clients into a shared bucket instead of accepting an attacker-controlled identity.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -78,7 +85,7 @@ Four pre-configured `express-rate-limit` instances with different windows and li
 - server/web/middleware/__tests__/rate-limit.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-NO TESTS COVER THIS FILE directly. Manual verification: use `curl` or a load-testing tool (e.g. `autocannon`) against a local server instance and confirm HTTP 429 responses with `RateLimit-*` headers appear after the configured request counts within the window.
+Run `npm test -- --run server/web/middleware/__tests__/rate-limit.test.ts`. The suite covers quota exhaustion, headers, authenticated keys, variable-hop Railway forwarding, and rejection of spoofed `X-Real-IP` outside Railway.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

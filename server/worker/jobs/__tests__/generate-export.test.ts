@@ -28,6 +28,24 @@ const { enqueuePushMock } = vi.hoisted(() => ({
   enqueuePushMock: vi.fn().mockResolvedValue(undefined),
 }));
 
+// Capture structured logger calls (the job logs via getLogger(), not console).
+const { loggerMock } = vi.hoisted(() => {
+  const l = {
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn(),
+    debug: vi.fn(),
+    fatal: vi.fn(),
+    child: () => l,
+  };
+  return { loggerMock: l };
+});
+vi.mock("../../../shared/logger.js", () => ({
+  getLogger: () => loggerMock,
+  setRootLogger: () => loggerMock,
+  runWithLogger: (_bindings: unknown, fn: () => unknown) => fn(),
+}));
+
 vi.mock("../../../worker/config/env.js", () => ({ env: envMock }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: createClientMock }));
 vi.mock("../../services/job-status.js", () => ({ updateJobStatus: updateJobStatusMock }));
@@ -82,25 +100,36 @@ function makeInMemoryFile(
 }
 
 function makeDefaultSupabase({
-  jobRow = { page_id: "page-1", target_repo: null },
+  jobRow = { page_id: "page-1", target_repo: null, user_id: "user-1" },
   jobErr = null,
+  authzData = true,
+  authzError = null,
   rpcData = FULL_PAGE_DATA,
   rpcError = null,
   blogRows = [] as unknown[],
 }: {
-  jobRow?: { page_id: string; target_repo: string | null } | null;
+  jobRow?: { page_id: string; target_repo: string | null; user_id: string } | null;
   jobErr?: { message: string } | null;
+  authzData?: boolean | null;
+  authzError?: { message: string } | null;
   rpcData?: unknown;
   rpcError?: { message: string } | null;
   blogRows?: unknown[];
 } = {}) {
-  return makeSupabaseClient({
+  const supabase = makeSupabaseClient({
     tableResults: {
       export_jobs: { data: jobRow, error: jobErr },
       blog_posts: { data: blogRows, error: null },
     },
-    rpcResult: { data: rpcData, error: rpcError },
   });
+  supabase.rpc.mockImplementation((...args: unknown[]) =>
+    Promise.resolve(
+      args[0] === "user_can_edit_page"
+        ? { data: authzData, error: authzError }
+        : { data: rpcData, error: rpcError },
+    ),
+  );
+  return supabase;
 }
 
 function makeWebappResult(
@@ -138,6 +167,54 @@ describe("handleGenerateExport: job row not found", () => {
     const lastCall = calls[calls.length - 1];
     expect(lastCall?.[1]).toBe("failed");
     expect(lastCall?.[2]).toMatchObject({ error: expect.stringContaining("not found") as unknown });
+  });
+});
+
+describe("handleGenerateExport: authorization", () => {
+  it("fails before reading page data when the queued job page is not editable by its user", async () => {
+    const supabase = makeDefaultSupabase({
+      jobRow: { page_id: "victim-page", target_repo: "attacker/repo", user_id: "attacker" },
+      authzData: false,
+    });
+    createClientMock.mockReturnValue(supabase);
+    generateWebappMock.mockResolvedValue(makeWebappResult());
+
+    await handleGenerateExport("job-mutated", enqueuePushMock);
+
+    expect(supabase.rpc).toHaveBeenCalledWith("user_can_edit_page", {
+      p_page_id: "victim-page",
+      p_user_id: "attacker",
+    });
+    expect(supabase.rpc).not.toHaveBeenCalledWith("get_full_page_service", expect.anything());
+    expect(generateWebappMock).not.toHaveBeenCalled();
+    expect(updateJobStatusMock).toHaveBeenLastCalledWith(
+      "job-mutated",
+      "failed",
+      expect.objectContaining({
+        error: expect.stringContaining("authorization denied") as unknown,
+      }),
+    );
+  });
+
+  it("fails closed when the worker authorization RPC errors", async () => {
+    const supabase = makeDefaultSupabase({
+      authzData: null,
+      authzError: { message: "authorization unavailable" },
+    });
+    createClientMock.mockReturnValue(supabase);
+    generateWebappMock.mockResolvedValue(makeWebappResult());
+
+    await handleGenerateExport("job-authz-error");
+
+    expect(supabase.rpc).not.toHaveBeenCalledWith("get_full_page_service", expect.anything());
+    expect(generateWebappMock).not.toHaveBeenCalled();
+    expect(updateJobStatusMock).toHaveBeenLastCalledWith(
+      "job-authz-error",
+      "failed",
+      expect.objectContaining({
+        error: expect.stringContaining("authorization unavailable") as unknown,
+      }),
+    );
   });
 });
 
@@ -190,7 +267,11 @@ describe("handleGenerateExport: webapp generation failure", () => {
 
 describe("handleGenerateExport: success without target_repo", () => {
   it("marks job as generated and does not enqueue a push-to-github job", async () => {
-    createClientMock.mockReturnValue(makeDefaultSupabase({ jobRow: { page_id: "page-1", target_repo: null } }));
+    createClientMock.mockReturnValue(
+      makeDefaultSupabase({
+        jobRow: { page_id: "page-1", target_repo: null, user_id: "user-1" },
+      }),
+    );
     generateWebappMock.mockResolvedValue(makeWebappResult({ files: [makeInMemoryFile()] }));
 
     await handleGenerateExport("job-ok-no-repo", enqueuePushMock);
@@ -236,7 +317,9 @@ describe("handleGenerateExport: success without target_repo", () => {
 describe("handleGenerateExport: success with target_repo", () => {
   it("invokes the injected enqueue callback when target_repo is set", async () => {
     createClientMock.mockReturnValue(
-      makeDefaultSupabase({ jobRow: { page_id: "page-1", target_repo: "owner/repo" } }),
+      makeDefaultSupabase({
+        jobRow: { page_id: "page-1", target_repo: "owner/repo", user_id: "user-1" },
+      }),
     );
     generateWebappMock.mockResolvedValue(makeWebappResult({ files: [makeInMemoryFile()] }));
 
@@ -249,10 +332,12 @@ describe("handleGenerateExport: success with target_repo", () => {
 
   it("logs an error and skips the hand-off when no enqueue callback is injected", async () => {
     createClientMock.mockReturnValue(
-      makeDefaultSupabase({ jobRow: { page_id: "page-1", target_repo: "owner/repo" } }),
+      makeDefaultSupabase({
+        jobRow: { page_id: "page-1", target_repo: "owner/repo", user_id: "user-1" },
+      }),
     );
     generateWebappMock.mockResolvedValue(makeWebappResult({ files: [makeInMemoryFile()] }));
-    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    loggerMock.error.mockClear();
 
     // Called without the second arg — the job should still reach "generated"
     // (never throw) but must not silently pretend it enqueued the push.
@@ -261,10 +346,10 @@ describe("handleGenerateExport: success with target_repo", () => {
     const calls = updateJobStatusMock.mock.calls;
     const generatedCall = calls.find((c) => c[1] === "generated");
     expect(generatedCall).toBeDefined();
-    expect(errorSpy).toHaveBeenCalledWith(
+    expect(loggerMock.error).toHaveBeenCalledWith(
+      expect.objectContaining({ targetRepo: "owner/repo" }),
       expect.stringContaining("no enqueue function was provided"),
     );
-    errorSpy.mockRestore();
   });
 });
 

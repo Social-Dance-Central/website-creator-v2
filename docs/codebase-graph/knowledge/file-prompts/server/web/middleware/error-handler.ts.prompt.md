@@ -6,7 +6,7 @@
   "path": "server/web/middleware/error-handler.ts",
   "purpose": "Provide Express 4-argument error-handling middleware that normalises thrown errors into JSON responses with statusCode and requestId.",
   "confidence": "verified",
-  "reviewed_hash": "85cc01a610f4",
+  "reviewed_hash": "a31e571db60e",
   "symbols": {
     "errorHandler": {
       "purpose": "Express error-handler middleware; maps Error.statusCode → HTTP status, hides 5xx detail, echoes requestId",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/error-handler.ts" language="ts" loc="15" blast_radius="medium" current_hash="85cc01a610f4" review_status="verified">
+<file_context path="server/web/middleware/error-handler.ts" language="ts" loc="23" blast_radius="medium" current_hash="a31e571db60e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,13 +31,14 @@ Provide Express 4-argument error-handling middleware that normalises thrown erro
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] errorHandler (line 3, exported) — Express error-handler middleware; maps Error.statusCode → HTTP status, hides 5xx detail, echoes requestId [verified]
+- [fn] errorHandler (line 4, exported) — Express error-handler middleware; maps Error.statusCode → HTTP status, hides 5xx detail, echoes requestId [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/logger.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -72,6 +73,7 @@ Provide Express 4-argument error-handling middleware that normalises thrown erro
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - server/web/middleware/__tests__/error-handler.test.ts
+- server/web/middleware/__tests__/request-correlation.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No dedicated test file exists. Covered indirectly via integration tests in server/web/__tests__/index.test.ts.

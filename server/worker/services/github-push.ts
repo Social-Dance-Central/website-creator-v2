@@ -5,6 +5,7 @@
  */
 
 import { createHash } from "crypto";
+import { getLogger } from "../../shared/logger.js";
 
 // =============================================================================
 // Types
@@ -132,9 +133,10 @@ async function fetchWithRetry(
       if (err instanceof DOMException && err.name === "AbortError") {
         if (attempt < MAX_RETRIES) {
           const backoff = BASE_DELAY_MS * Math.pow(2, attempt);
-          const secs = String(Math.round(backoff / 1000));
-          console.log(
-            `[github-push] Retry ${String(attempt + 1)}/${String(MAX_RETRIES)} for ${label} (timeout), waiting ${secs}s...`
+          const secs = Math.round(backoff / 1000);
+          getLogger().info(
+            { attempt: attempt + 1, maxRetries: MAX_RETRIES, label, reason: "timeout", waitSecs: secs },
+            "retrying request",
           );
           await delay(backoff);
           continue;
@@ -163,8 +165,9 @@ async function fetchWithRetry(
     }
 
     const reason = isRateLimited ? "rate limited" : `HTTP ${String(status)}`;
-    console.log(
-      `[github-push] Retry ${String(attempt + 1)}/${String(MAX_RETRIES)} for ${label} (${reason}), waiting ${String(Math.round(backoff / 1000))}s...`
+    getLogger().info(
+      { attempt: attempt + 1, maxRetries: MAX_RETRIES, label, reason, waitSecs: Math.round(backoff / 1000) },
+      "retrying request",
     );
     await response.text().catch(() => undefined);
     await delay(backoff);
@@ -224,10 +227,10 @@ export async function getExistingTree(
       }
     }
 
-    console.info(`[github-push] Existing tree: ${String(entries.size)} files found`);
+    getLogger().info({ fileCount: entries.size }, "existing tree fetched");
     return { treeSha, entries };
   } catch {
-    console.log("[github-push] Could not fetch existing tree, will upload all files");
+    getLogger().info("could not fetch existing tree, will upload all files");
     return empty;
   }
 }
@@ -254,8 +257,9 @@ export async function createBlobs(
         toUpload.push(file);
       }
     }
-    console.log(
-      `[github-push] Blobs: ${String(skipped.length)} unchanged, ${String(toUpload.length)} to upload of ${String(files.length)} total`
+    getLogger().info(
+      { unchanged: skipped.length, toUpload: toUpload.length, total: files.length },
+      "blob delta computed",
     );
   } else {
     toUpload.push(...files);
@@ -264,7 +268,10 @@ export async function createBlobs(
   const uploaded: { path: string; mode: "100644"; type: "blob"; sha: string }[] = [];
 
   if (toUpload.length > 0) {
-    console.log(`[github-push] Creating ${String(toUpload.length)} blobs (concurrency: ${String(BLOB_CONCURRENCY)})...`);
+    getLogger().info(
+      { count: toUpload.length, concurrency: BLOB_CONCURRENCY },
+      "creating blobs",
+    );
 
     for (let i = 0; i < toUpload.length; i += BLOB_CONCURRENCY) {
       const batch = toUpload.slice(i, i + BLOB_CONCURRENCY);
@@ -298,7 +305,10 @@ export async function createBlobs(
       );
 
       uploaded.push(...batchResults);
-      console.log(`[github-push] Blobs created: ${String(uploaded.length)}/${String(toUpload.length)}`);
+      getLogger().info(
+        { created: uploaded.length, total: toUpload.length },
+        "blobs created",
+      );
 
       if (i + BLOB_CONCURRENCY < toUpload.length) {
         await delay(BATCH_DELAY_MS);
@@ -327,8 +337,9 @@ export async function createTree(
   for (let treeAttempt = 0; treeAttempt <= TREE_MAX_RETRIES; treeAttempt++) {
     if (treeAttempt > 0) {
       const retryDelay = TREE_RETRY_BASE_DELAY_MS * Math.pow(2, treeAttempt - 1);
-      console.log(
-        `[github-push] createTree retry ${String(treeAttempt)}/${String(TREE_MAX_RETRIES)}, waiting ${String(retryDelay / 1000)}s...`
+      getLogger().info(
+        { attempt: treeAttempt, maxRetries: TREE_MAX_RETRIES, waitSecs: retryDelay / 1000 },
+        "createTree retry",
       );
       await delay(retryDelay);
     }
@@ -350,9 +361,9 @@ export async function createTree(
         const { status } = response;
         const msg = error.message ?? response.statusText;
 
-        console.error(
-          `[github-push] createTree failed (HTTP ${String(status)}, attempt ${String(treeAttempt + 1)}/${String(TREE_MAX_RETRIES + 1)}):`,
-          error
+        getLogger().error(
+          { err: error, status, attempt: treeAttempt + 1, maxAttempts: TREE_MAX_RETRIES + 1 },
+          "createTree failed",
         );
 
         if (status === 422 || status >= 500) {
@@ -373,15 +384,16 @@ export async function createTree(
       }
 
       if (treeAttempt > 0) {
-        console.log(`[github-push] createTree succeeded on retry ${String(treeAttempt)}`);
+        getLogger().info({ attempt: treeAttempt }, "createTree succeeded on retry");
       }
 
       return treeData;
     } catch (err) {
       if (err instanceof Error && err.message.includes("timed out")) {
         lastError = err;
-        console.error(
-          `[github-push] createTree timed out (attempt ${String(treeAttempt + 1)}/${String(TREE_MAX_RETRIES + 1)})`
+        getLogger().error(
+          { attempt: treeAttempt + 1, maxAttempts: TREE_MAX_RETRIES + 1 },
+          "createTree timed out",
         );
         continue;
       }
@@ -504,13 +516,14 @@ export async function pushToGitHub(input: GitHubPushInput): Promise<GitHubPushRe
   }
 
   if (files.length > TREE_ENTRY_WARNING) {
-    console.warn(
-      `[github-push] Large export: ${String(files.length)} files (warning threshold: ${String(TREE_ENTRY_WARNING)})`
+    getLogger().warn(
+      { fileCount: files.length, warningThreshold: TREE_ENTRY_WARNING },
+      "large export",
     );
   }
 
   const repoFullName = `${owner}/${repoName}`;
-  console.log(`[github-push] Pushing ${String(files.length)} files to ${repoFullName}/${branch}`);
+  getLogger().info({ fileCount: files.length, repoFullName, branch }, "pushing files");
 
   try {
     // Repos are NOT created automatically — the GitHub App lacks Administration
@@ -523,13 +536,13 @@ export async function pushToGitHub(input: GitHubPushInput): Promise<GitHubPushRe
       };
     }
 
-    console.log(`[github-push] Getting branch ${branch}...`);
+    getLogger().info({ branch }, "getting branch");
     const parentSha = await getBranchParentSha(token, repoFullName, branch);
 
     const { treeSha: baseTreeSha, entries: existingEntries } =
       await getExistingTree(token, repoFullName, parentSha);
 
-    console.log(`[github-push] Processing ${String(files.length)} files...`);
+    getLogger().info({ fileCount: files.length }, "processing files");
     const blobs = await createBlobs(token, repoFullName, files, existingEntries);
 
     let treeEntries: TreeEntry[];
@@ -545,17 +558,18 @@ export async function pushToGitHub(input: GitHubPushInput): Promise<GitHubPushRe
         }
       }
       treeEntries = [...changedEntries, ...deletions];
-      console.log(
-        `[github-push] Tree delta: ${String(changedEntries.length)} changed + ${String(deletions.length)} deleted (base_tree=${baseTreeSha.slice(0, 7)})`
+      getLogger().info(
+        { changed: changedEntries.length, deleted: deletions.length, baseTree: baseTreeSha.slice(0, 7) },
+        "tree delta computed",
       );
     } else {
       treeEntries = blobs;
-      console.log(`[github-push] Full tree: ${String(treeEntries.length)} entries (no base_tree)`);
+      getLogger().info({ entryCount: treeEntries.length }, "full tree (no base_tree)");
     }
 
     if (treeEntries.length === 0) {
-      console.log(
-        "[github-push] No changes — branch already matches generated output; skipping commit."
+      getLogger().info(
+        "no changes — branch already matches generated output; skipping commit",
       );
       return {
         success: true,
@@ -577,16 +591,18 @@ export async function pushToGitHub(input: GitHubPushInput): Promise<GitHubPushRe
     let finalTreeSha: string;
     if (baseTreeSha !== null && treeEntries.length > TREE_CHUNK_SIZE) {
       const chunkCount = Math.ceil(treeEntries.length / TREE_CHUNK_SIZE);
-      console.log(
-        `[github-push] Stacking tree: ${String(treeEntries.length)} entries across ${String(chunkCount)} chunks of ≤${String(TREE_CHUNK_SIZE)}`
+      getLogger().info(
+        { entryCount: treeEntries.length, chunkCount, chunkSize: TREE_CHUNK_SIZE },
+        "stacking tree",
       );
       let currentBase = baseTreeSha;
       for (let i = 0; i < treeEntries.length; i += TREE_CHUNK_SIZE) {
         const chunk = treeEntries.slice(i, i + TREE_CHUNK_SIZE);
         const chunkIdx = Math.floor(i / TREE_CHUNK_SIZE) + 1;
         const chunkTree = await createTree(token, repoFullName, chunk, currentBase);
-        console.log(
-          `[github-push] Tree chunk ${String(chunkIdx)}/${String(chunkCount)} ok (${String(chunk.length)} entries, tree=${chunkTree.sha.slice(0, 7)})`
+        getLogger().info(
+          { chunkIdx, chunkCount, entryCount: chunk.length, tree: chunkTree.sha.slice(0, 7) },
+          "tree chunk ok",
         );
         currentBase = chunkTree.sha;
       }
@@ -597,13 +613,16 @@ export async function pushToGitHub(input: GitHubPushInput): Promise<GitHubPushRe
     }
 
     const message = commitMessage ?? `Update site - ${new Date().toISOString()}`;
-    console.log(`[github-push] Creating commit: ${message}`);
+    getLogger().info({ message }, "creating commit");
     const commit = await createCommit(token, repoFullName, message, finalTreeSha, parentSha);
 
-    console.log("[github-push] Updating branch reference...");
+    getLogger().info("updating branch reference");
     await updateBranchRef(token, repoFullName, branch, commit.sha);
 
-    console.log(`[github-push] Success! Commit: ${commit.sha} (${String(blobs.length)} files)`);
+    getLogger().info(
+      { commitSha: commit.sha, fileCount: blobs.length },
+      "push succeeded",
+    );
 
     return {
       success: true,
@@ -613,7 +632,7 @@ export async function pushToGitHub(input: GitHubPushInput): Promise<GitHubPushRe
       fileCount: blobs.length,
     };
   } catch (error) {
-    console.error("[github-push] Error:", error);
+    getLogger().error({ err: error }, "push failed");
     const rawMessage = error instanceof Error ? error.message : String(error);
     return { success: false, fileCount: files.length, error: rawMessage };
   }

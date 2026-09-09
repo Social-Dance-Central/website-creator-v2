@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/lib/supabase/__tests__/queries.test.ts",
-  "purpose": "Tests mapRowToPageSummary and async query functions (listMyPages, createPage, fetchPage, savePage, blog CRUD, checkIsAdmin, ownership) against a mocked Supabase client.",
+  "purpose": "Test page queries, blog CRUD, admin checks, and ownership using a mocked Supabase database/auth client.",
   "confidence": "verified",
-  "reviewed_hash": "53a54ae15d3b",
+  "reviewed_hash": "6c641b8a51db",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/__tests__/queries.test.ts" language="ts" loc="728" blast_radius="low" current_hash="53a54ae15d3b" review_status="verified" template="light">
+<file_context path="src/lib/supabase/__tests__/queries.test.ts" language="ts" loc="722" blast_radius="low" current_hash="6c641b8a51db" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Tests mapRowToPageSummary and async query functions (listMyPages, createPage, fetchPage, savePage, blog CRUD, checkIsAdmin, ownership) against a mocked Supabase client.
+Test page queries, blog CRUD, admin checks, and ownership using a mocked Supabase database/auth client.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -30,7 +30,7 @@ Tests mapRowToPageSummary and async query functions (listMyPages, createPage, fe
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-Uses a table-dispatching from() stub to serve different chainable builders per table name; createPage asserts the generated slug matches /^page-[0-9a-f]{8}$/ when no slug is provided; settings insert errors are intentionally non-fatal (id still returned).
+Uses table-dispatched query builders and auth mocks; no Supabase Storage mock remains because media uploads use R2. Run npx vitest run src/lib/supabase/__tests__/queries.test.ts.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
