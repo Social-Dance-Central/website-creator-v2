@@ -148,6 +148,7 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/worker/jobs/__tests__/generate-export.e2e.test.ts
 - server/worker/jobs/__tests__/generate-export.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
