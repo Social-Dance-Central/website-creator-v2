@@ -108,6 +108,45 @@ describe("useCTAHandlers — handleCTA url", () => {
   });
 });
 
+describe("useCTAHandlers — handleCTA url scheme safety (shared normalizeUrl)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("opens mailto: targets without mangling them into https://", () => {
+    const page = makePage({ main_cta_type: "url", main_cta_target: "mailto:hi@example.com" });
+    const { result } = renderHook(() => useCTAHandlers({ page }));
+
+    act(() => {
+      result.current.handleCTA();
+    });
+
+    expect(mockWindowOpen).toHaveBeenCalledWith("mailto:hi@example.com", "_blank");
+  });
+
+  it("opens tel: targets unchanged", () => {
+    const page = makePage({ main_cta_type: "url", main_cta_target: "tel:+15551234567" });
+    const { result } = renderHook(() => useCTAHandlers({ page }));
+
+    act(() => {
+      result.current.handleCTA();
+    });
+
+    expect(mockWindowOpen).toHaveBeenCalledWith("tel:+15551234567", "_blank");
+  });
+
+  it("neutralizes a javascript: target to '#'", () => {
+    const page = makePage({ main_cta_type: "url", main_cta_target: "javascript:alert(1)" });
+    const { result } = renderHook(() => useCTAHandlers({ page }));
+
+    act(() => {
+      result.current.handleCTA();
+    });
+
+    expect(mockWindowOpen).toHaveBeenCalledWith("#", "_blank");
+  });
+});
+
 describe("useCTAHandlers — preview internal-path navigation", () => {
   beforeEach(() => {
     vi.clearAllMocks();

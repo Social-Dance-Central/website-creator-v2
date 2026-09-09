@@ -91,7 +91,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - export-local.ts — 75 LOC — (no exports)
 - graphify.ts — 67 LOC — (no exports)
 - migrate-media-prefixes.ts — 1048 LOC — escapeRegExp, extractMediaUrls, KeyClass, classifyKey, basenameOf, dirOf, shortHash, deriveNewKey, disambiguateKey, PlannedMove, +15 more
-- new-section.ts — 148 LOC — (no exports)
+- new-section.ts — 174 LOC — (no exports)
 
 ### scripts/__tests__/
 
@@ -373,21 +373,21 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - AboutEditor.tsx — 23 LOC — AboutEditor
 - AttributesEditor.tsx — 191 LOC — AttributesEditor
 - BlogSectionEditor.tsx — 73 LOC — BlogSectionEditor
-- ButtonEditor.tsx — 48 LOC — ButtonEditor
+- ButtonEditor.tsx — 46 LOC — ButtonEditor
 - CountdownEditor.tsx — 105 LOC — CountdownEditor
 - DetailsEditor.tsx — 166 LOC — DetailsEditor
 - DownloadsEditor.tsx — 234 LOC — DownloadsEditor
 - EnhancedGalleryEditor.tsx — 257 LOC — EnhancedGalleryEditor
 - FormEditor.tsx — 389 LOC — FormEditor
 - GalleryUploadTile.tsx — 112 LOC — GalleryUploadTileProps, GalleryUploadTile
-- HeroSectionEditor.tsx — 259 LOC — HeroSectionEditor
+- HeroSectionEditor.tsx — 260 LOC — HeroSectionEditor
 - HighlightsEditor.tsx — 134 LOC — HighlightsEditor
 - HtmlBlockEditor.tsx — 69 LOC — HtmlBlockEditor
 - iconUtils.ts — 128 LOC — AVAILABLE_ICONS, getIconComponent
-- ImageSectionEditor.tsx — 63 LOC — ImageSectionEditor
+- ImageSectionEditor.tsx — 61 LOC — ImageSectionEditor
 - InfoEditor.tsx — 88 LOC — InfoEditor
 - LinksEditor.tsx — 70 LOC — LinksEditor
-- LocationEditor.tsx — 54 LOC — LocationEditor
+- LocationEditor.tsx — 52 LOC — LocationEditor
 - PricingEditor.tsx — 208 LOC — PricingEditor
 - ScriptEditor.tsx — 59 LOC — ScriptEditor
 - SectionEditorRegistry.tsx — 113 LOC — EditorProps, SectionEditorRegistry
@@ -415,6 +415,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LinksEditor.test.tsx 🧪 — 149 LOC — (no exports)
 - LocationEditor.test.tsx 🧪 — 102 LOC — (no exports)
 - PricingEditor.test.tsx 🧪 — 202 LOC — (no exports)
+- registry-exhaustiveness.test.tsx 🧪 — 62 LOC — (no exports)
 - ScriptEditor.test.tsx 🧪 — 87 LOC — (no exports)
 - SectionEditorRegistry.test.tsx 🧪 — 118 LOC — (no exports)
 - ShortcodeEditor.test.tsx 🧪 — 99 LOC — (no exports)
@@ -424,7 +425,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/editor/shared/
 
-- ButtonConfigEditor.tsx — 154 LOC — ButtonStyleField, ButtonConfigEditor
+- ButtonConfigEditor.tsx — 162 LOC — ButtonStyleField, ButtonConfigEditor
 - CardBackgroundEditor.tsx — 210 LOC — CardBackgroundEditor
 - ChromeItemList.tsx — 341 LOC — ChromeItemRenderResult, ChromeItemListProps, ChromeItem, ChromeItemList
 - ChromeSearchField.tsx — 46 LOC — ChromeSearchFieldProps, ChromeSearchField
@@ -444,14 +445,14 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - KineticDecor.tsx — 88 LOC — KineticDecorBackground, KineticDecorRow
 - LinkTargetField.tsx — 164 LOC — LinkTargetOption, LinkTargetField
 - MediaUpload.tsx — 223 LOC — MediaKind, MediaUploadProps, MediaUpload
-- NavigationModeSelector.tsx — 308 LOC — NavigationModeSelectorProps, NavigationModeSelector
+- NavigationModeSelector.tsx — 315 LOC — NavigationModeSelectorProps, NavigationModeSelector
 - ObjectRow.tsx — 341 LOC — ObjectRowRelationship, ObjectRowProps, ObjectRow, ObjectRowMenuItem
 - panel-list-context.ts — 16 LOC — PanelGroupContextValue, PanelGroupContext
 - PanelDivision.tsx — 92 LOC — PanelDivisionProps, PanelDivision
 - PanelGroup.tsx — 225 LOC — PanelGroupTone, BadgeTone, PanelGroupProps, PanelGroup, PanelEyebrow, PanelFieldLabel
 - PanelList.tsx — 201 LOC — PanelListProps, PanelList
 - PanelSection.tsx — 45 LOC — EmptyState
-- RichTextEditor.tsx — 552 LOC — RichTextEditor
+- RichTextEditor.tsx — 560 LOC — RichTextEditor
 - RoleBadge.tsx — 98 LOC — Role, RoleBadgeProps, RoleBadge
 - SectionBackgroundEditor.tsx — 245 LOC — SectionBackgroundEditor
 - ToggleChip.tsx — 38 LOC — ToggleChipProps, ToggleChip
@@ -738,7 +739,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/hooks/public/
 
-- use-cta-handlers.ts — 81 LOC — useCTAHandlers
+- use-cta-handlers.ts — 73 LOC — useCTAHandlers
 - use-document-head.ts — 238 LOC — useDocumentHead
 - use-effective-colors.ts — 38 LOC — useEffectiveColors
 - use-hash-scroll.ts — 80 LOC — useHashScroll
@@ -753,7 +754,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/hooks/public/__tests__/
 
-- use-cta-handlers.test.ts 🧪 — 296 LOC — (no exports)
+- use-cta-handlers.test.ts 🧪 — 335 LOC — (no exports)
 - use-document-head.test.ts 🧪 — 235 LOC — (no exports)
 - use-effective-colors.test.ts 🧪 — 118 LOC — (no exports)
 - use-hash-scroll.test.ts 🧪 — 110 LOC — (no exports)
@@ -770,18 +771,17 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - backup.ts — 138 LOC — BackupEntry, saveBackup, getLatestBackup, getAllBackups, clearBackups, isBackupNewer
 - card-background-migration.ts — 55 LOC — migrateAppSectionCardBackground, migrateAppSectionsCardBackground
-- colors.ts — 83 LOC — toCSS, hslToHex, hexToHSLValues, isHexColor, sanitizeHex, normalizeToHSL, toHSLValues
+- colors.ts — 90 LOC — toCSS, hslToHex, hexToHSLValues, isHexColor, sanitizeHex, normalizeToHSL, toHSLValues
 - cookie-consent.ts — 127 LOC — STORAGE_KEY, BANNER_SEEN_KEY, CONSENT_TTL_DAYS, cookiePrefsSchema, CookiePreferences, getPosthog, getCookiePreferences, getActiveCookiePreferences, saveCookiePreferences, hasBannerBeenSeen, +3 more
 - errors.ts — 29 LOC — AppError, isAppError, getErrorMessage
 - full-page-transfer.ts — 204 LOC — FULL_PAGE_EXPORT_KIND, FullPageExportPayload, FullPageImportResult, exportFullPageToJson, convertFullPage
 - google-tags.ts — 135 LOC — getGa4Id, getGoogleAdsId, getGoogleAdsConversionLabel, isGoogleTagsConfigured, getGtag, applyGoogleTagsConsent, trackGoogleEvent, trackGoogleAdsConversion
 - logger.ts — 44 LOC — logger
-- markdown.ts — 37 LOC — parseSimpleMarkdown
 - media-upload.ts — 301 LOC — UploadError, uploadErrorMessage, UploadResult, enqueueImageVariants, uploadImage, uploadVideo, uploadFile, isAllowedFileType, isAllowedImageType
 - meta-pixel.ts — 115 LOC — getMetaPixelId, isMetaPixelConfigured, getMetaPixel, applyMetaPixelConsent, trackMetaPixelEvent
 - page-nodes.ts — 303 LOC — sectionOwnsPageUrl, MAIN_PAGE_ID, PageNodeKind, isPageNodeSection, pageNodeKind, getDescendantIds, getParentCandidates, getHiddenParentCandidates, makeUniquePageSlug, newPageNodeOverrides, +7 more
 - sanitize.ts — 79 LOC — sanitizeStrict, sanitizePermissive, sanitizeEmbed
-- section-layout-matrix.ts — 210 LOC — CARD_GRID_COLUMNS, LAYOUT_LABELS, getCardGridColumns, isCardGridLayout, getCardSpan, supportsCardSpan, ALLOWED_LAYOUTS, isSpacerSection, getLineSectionIds, ALL_LAYOUTS, +3 more
+- section-layout-matrix.ts — 214 LOC — CARD_GRID_COLUMNS, LAYOUT_LABELS, getCardGridColumns, isCardGridLayout, getCardSpan, supportsCardSpan, ALLOWED_LAYOUTS, isSpacerSection, getLineSectionIds, ALL_LAYOUTS, +3 more
 - section-transfer.ts — 190 LOC — SectionExportPayload, exportSectionsToJson, remapReferences, remapReferencesWithIdMap, parseSectionsFromJson, finalizeSections, finalizeSectionsWithIdMap
 - site-name.ts — 18 LOC — defaultSiteTitleFromEmail
 - slug.ts — 18 LOC — RESERVED_SLUGS, isReservedSlug, generateSlug
@@ -797,7 +797,6 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - full-page-transfer.test.ts 🧪 — 167 LOC — (no exports)
 - google-tags.test.ts 🧪 — 171 LOC — (no exports)
 - logger.test.ts 🧪 — 112 LOC — (no exports)
-- markdown.test.ts 🧪 — 37 LOC — (no exports)
 - media-upload.test.ts 🧪 — 415 LOC — (no exports)
 - meta-pixel.test.ts 🧪 — 122 LOC — (no exports)
 - page-nodes.test.ts 🧪 — 302 LOC — (no exports)
@@ -897,7 +896,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - adapters.test.ts 🧪 — 1205 LOC — (no exports)
 - collaborators.test.ts 🧪 — 120 LOC — (no exports)
 - ownership.test.ts 🧪 — 83 LOC — (no exports)
-- queries.test.ts 🧪 — 726 LOC — (no exports)
+- queries.test.ts 🧪 — 728 LOC — (no exports)
 
 ### src/pages/
 

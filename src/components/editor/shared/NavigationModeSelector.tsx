@@ -1,3 +1,10 @@
+/**
+ * @file NavigationModeSelector.tsx
+ * @description Shared control for a section's navigation mode (menu item / page /
+ * submenu child / hidden) plus the page-slug and parent wiring, with reserved-slug
+ * validation. The single place a section's nav placement is edited — reuse it rather
+ * than re-deriving nav_mode logic. See docs/editor-chrome-design-system.md.
+ */
 import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import {

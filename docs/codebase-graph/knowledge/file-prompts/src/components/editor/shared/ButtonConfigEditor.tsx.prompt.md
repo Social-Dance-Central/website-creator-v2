@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ButtonConfigEditor.tsx",
   "purpose": "Shared per-button editor controls (Label / Action Type / Target / Style / optional Subtitle) used by ButtonEditor, HeroSectionEditor, and CTAPanel. Emits partial ButtonConfig patches via onChange; alignment is intentionally NOT here (stays section-level). idPrefix keeps input ids unique when multiple render on one panel.",
   "confidence": "heuristic",
-  "reviewed_hash": "5c835ce02d5d",
+  "reviewed_hash": "315774a7353a",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ButtonConfigEditor.tsx" language="tsx" loc="154" blast_radius="high" current_hash="5c835ce02d5d" review_status="verified">
+<file_context path="src/components/editor/shared/ButtonConfigEditor.tsx" language="tsx" loc="162" blast_radius="high" current_hash="315774a7353a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,8 +26,8 @@ Shared per-button editor controls (Label / Action Type / Target / Style / option
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ButtonStyleField (line 51, exported) — Standalone Button Style radio (the 4 canonical styles + a "Page default" sentinel). [docstring]
-- [fn] ButtonConfigEditor (line 84, exported) — Shared per-button editor controls (Label / Action Type / Target / Style / Subtitle) used by the Button section editor, the Hero section editor, and the CTA panel. [docstring]
+- [fn] ButtonStyleField (line 59, exported) — Standalone Button Style radio (the 4 canonical styles + a "Page default" sentinel). [docstring]
+- [fn] ButtonConfigEditor (line 92, exported) — Shared per-button editor controls (Label / Action Type / Target / Style / Subtitle) used by the Button section editor, the Hero section editor, and the CTA panel. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 

@@ -3,7 +3,7 @@ import type { Page } from "@/types";
 import { usePreviewDocument } from "@/components/public/PreviewDocumentContext";
 import { goToSection } from "@/lib/public/section-navigation";
 import { resolveInheritedCta } from "@/lib/public/cta-link";
-import { internalPathSlug } from "@/lib/public/url-utils";
+import { internalPathSlug, normalizeUrl } from "@/lib/public/url-utils";
 
 interface UseCTAHandlersProps {
   page: Page;
@@ -16,14 +16,6 @@ export function useCTAHandlers({ page, isPreview = false, onPreviewNavigate }: U
   // The page may render inside the editor preview <iframe>; resolve scroll
   // targets in that document, not the global one.
   const previewDoc = usePreviewDocument();
-
-  const normalizeUrl = (url: string): string => {
-    if (!url) return "#";
-    if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("/")) {
-      return url;
-    }
-    return `https://${url}`;
-  };
 
   const handleCTA = useCallback((type?: string, target?: string) => {
     const ctaType = type || page.main_cta_type;

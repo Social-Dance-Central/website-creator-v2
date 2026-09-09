@@ -6,7 +6,7 @@
   "path": "src/lib/colors.ts",
   "purpose": "Convert colors between hex and the `H S% L%` HSL-triple token format used by theme CSS vars and color pickers.",
   "confidence": "verified",
-  "reviewed_hash": "ee0902e4ee7d",
+  "reviewed_hash": "1e6e5c6fb679",
   "symbols": {
     "hexToHSLValues": {
       "purpose": "Convert #rrggbb to the space-separated `H S% L%` triple used by theme CSS vars.",
@@ -43,7 +43,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/colors.ts" language="ts" loc="83" blast_radius="high" current_hash="ee0902e4ee7d" review_status="verified">
+<file_context path="src/lib/colors.ts" language="ts" loc="90" blast_radius="high" current_hash="1e6e5c6fb679" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -55,13 +55,13 @@ Convert colors between hex and the `H S% L%` HSL-triple token format used by the
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] toCSS (line 1, exported) — Render a stored color (hex string or HSL triple) as a usable CSS color value, defaulting to transparent. [verified]
-- [fn] hslToHex (line 7, exported) — Convert an `H S% L%` triple to a lowercase #rrggbb hex string. [verified]
-- [fn] hexToHSLValues (line 23, exported) — Convert #rrggbb to the space-separated `H S% L%` triple used by theme CSS vars. [verified]
-- [fn] isHexColor (line 48, exported) — Test whether a string is a 3- or 6-digit hex color (leading # optional). [verified]
-- [fn] sanitizeHex (line 61, exported) — Normalize any color-ish string to a lowercase 6-digit #rrggbb (expanding #rgb), or null when it cannot be one. [verified]
-- [fn] normalizeToHSL (line 72, exported) — Coerce hex values to the HSL triple, pass HSL triples through, and fall back when empty. [verified]
-- [fn] toHSLValues (line 78, exported) — Convert hex to the HSL triple, pass non-hex strings through, or undefined when empty. [verified]
+- [fn] toCSS (line 8, exported) — Render a stored color (hex string or HSL triple) as a usable CSS color value, defaulting to transparent. [verified]
+- [fn] hslToHex (line 14, exported) — Convert an `H S% L%` triple to a lowercase #rrggbb hex string. [verified]
+- [fn] hexToHSLValues (line 30, exported) — Convert #rrggbb to the space-separated `H S% L%` triple used by theme CSS vars. [verified]
+- [fn] isHexColor (line 55, exported) — Test whether a string is a 3- or 6-digit hex color (leading # optional). [verified]
+- [fn] sanitizeHex (line 68, exported) — Normalize any color-ish string to a lowercase 6-digit #rrggbb (expanding #rgb), or null when it cannot be one. [verified]
+- [fn] normalizeToHSL (line 79, exported) — Coerce hex values to the HSL triple, pass HSL triples through, and fall back when empty. [verified]
+- [fn] toHSLValues (line 85, exported) — Convert hex to the HSL triple, pass non-hex strings through, or undefined when empty. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

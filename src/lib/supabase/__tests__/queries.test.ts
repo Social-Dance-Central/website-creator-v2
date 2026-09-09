@@ -579,12 +579,14 @@ describe("fetchBlogPosts", () => {
 // ---------------------------------------------------------------------------
 
 describe("saveBlogPost", () => {
-  it("calls upsert with onConflict page_id,slug and returns true on success", async () => {
+  it("calls upsert with onConflict id and returns true on success", async () => {
     upsert.mockResolvedValueOnce({ error: null });
 
     const ok = await saveBlogPost(validPost);
 
-    expect(upsert).toHaveBeenCalledWith(validPost, { onConflict: "page_id,slug" });
+    // #356 hardened saveBlogPost to upsert on the primary key `id` (not the
+    // natural key page_id,slug) so renaming a post's slug still updates in place.
+    expect(upsert).toHaveBeenCalledWith(validPost, { onConflict: "id" });
     expect(ok).toBe(true);
   });
 

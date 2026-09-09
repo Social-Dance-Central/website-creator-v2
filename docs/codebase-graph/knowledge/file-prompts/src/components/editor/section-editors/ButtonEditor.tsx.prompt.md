@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/ButtonEditor.tsx",
   "purpose": "Edits button-section fields, writing content.buttonLabel, buttonType, buttonTarget, buttonAlignment, buttonStyle, and buttonSubtitle consumed by ButtonSection renderer.",
   "confidence": "verified",
-  "reviewed_hash": "6f692e26c0e6",
+  "reviewed_hash": "fd81d0d27879",
   "symbols": {
     "ButtonEditor": {
       "purpose": "Section editor for the standalone CTA button; supports url/whatsapp/scroll action types; scroll mode shows a section-picker Select when sections prop is provided.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/ButtonEditor.tsx" language="tsx" loc="48" blast_radius="medium" current_hash="6f692e26c0e6" review_status="verified">
+<file_context path="src/components/editor/section-editors/ButtonEditor.tsx" language="tsx" loc="46" blast_radius="medium" current_hash="fd81d0d27879" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,7 +31,7 @@ Edits button-section fields, writing content.buttonLabel, buttonType, buttonTarg
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ButtonEditor (line 19, exported) — Section editor for the standalone CTA button; supports url/whatsapp/scroll action types; scroll mode shows a section-picker Select when sections prop is provided. [verified]
+- [fn] ButtonEditor (line 20, exported) — Section editor for the standalone CTA button; supports url/whatsapp/scroll action types; scroll mode shows a section-picker Select when sections prop is provided. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -40,11 +40,13 @@ Edits button-section fields, writing content.buttonLabel, buttonType, buttonTarg
 - -> src/components/editor/shared/ButtonConfigEditor.tsx::ButtonConfigEditor (calls, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx::ChromeSegmented (calls, medium)
 - -> src/components/editor/shared/FieldRow.tsx::FieldRow (calls, medium)
+- -> src/lib/public/coerce.ts::toStr (calls, medium)
 - -> src/schemas/button.ts::buttonConfigFromButtonSection (calls, medium)
 - -> src/schemas/button.ts::buttonConfigToButtonSection (calls, medium)
 - -> src/components/editor/shared/ButtonConfigEditor.tsx (imports, medium)
 - -> src/components/editor/shared/ChromeSegmented.tsx (imports, medium)
 - -> src/components/editor/shared/FieldRow.tsx (imports, medium)
+- -> src/lib/public/coerce.ts (imports, medium)
 - -> src/schemas/button.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

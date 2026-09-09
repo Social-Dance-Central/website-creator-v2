@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/HeroSectionEditor.tsx",
   "purpose": "Render the accordion-based editor panel for hero-block sections, writing layout, display toggles, text content, color overrides, and CTA button config into section content using heroContentSchema field names.",
   "confidence": "verified",
-  "reviewed_hash": "13926e0a0e0b",
+  "reviewed_hash": "ca84df68ca2f",
   "symbols": {
     "CtaTargetInput": {
       "purpose": "Internal input that renders either a URL input, a phone input, or a section picker depending on ctaType.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/HeroSectionEditor.tsx" language="tsx" loc="259" blast_radius="medium" current_hash="13926e0a0e0b" review_status="verified">
+<file_context path="src/components/editor/section-editors/HeroSectionEditor.tsx" language="tsx" loc="260" blast_radius="medium" current_hash="ca84df68ca2f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,7 +39,7 @@ Render the accordion-based editor panel for hero-block sections, writing layout,
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] HeroSectionEditor (line 59, exported) — Default-exported editor component for the hero-block section type. [verified]
+- [fn] HeroSectionEditor (line 60, exported) — Default-exported editor component for the hero-block section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -62,6 +62,7 @@ Render the accordion-based editor panel for hero-block sections, writing layout,
 - -> src/components/ui/select.tsx::SelectItem (calls, medium)
 - -> src/components/ui/select.tsx::SelectTrigger (calls, medium)
 - -> src/components/ui/select.tsx::SelectValue (calls, medium)
+- -> src/lib/public/coerce.ts::toStr (calls, medium)
 - -> src/schemas/button.ts::heroButtonConfigFromPage (calls, medium)
 - -> src/schemas/button.ts::heroButtonToPageFields (calls, medium)
 - -> src/components/editor/shared/ButtonConfigEditor.tsx (imports, medium)
@@ -77,6 +78,7 @@ Render the accordion-based editor panel for hero-block sections, writing layout,
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/label.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
+- -> src/lib/public/coerce.ts (imports, medium)
 - -> src/schemas/button.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

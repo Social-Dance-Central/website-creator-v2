@@ -73,6 +73,19 @@ g. After editing: update the touched files' META/SEMANTIC prompt content if beha
   `imports` edges only — their coverage relationship is surfaced in each subject file's
   `<testing>` section instead.
 
+## Common change recipes
+
+The canonical step-by-step runbooks live in the repo `CLAUDE.md` (kept next to the code, so
+they're the single source and can't drift out of this file):
+
+- **Add a new section type** → `CLAUDE.md` → "Adding a new section type". Fans out across ~7 files
+  (constants, two schemas, the renderer + editor `switch` registries, the layout matrix); the two
+  switches are NOT type-checked, so `ssg-prerender.test.tsx` (renderer) and
+  `SectionEditorRegistry` `registry-exhaustiveness.test.tsx` (editor) are the fail-fast net. Scaffold
+  with `npm run new:section <type> "<Label>"`.
+- **Editor sidebar/panel UI** → reuse the shared chrome kit first (`CLAUDE.md` → "Editing editor …
+  UI"); `docs/editor-chrome-design-system.md` has the "to build X, use Y" catalog.
+
 ## Example queries to try first
 
 - "Trace the execution path from `server/web/routes/exports.ts::POST /api/v1/exports` to the

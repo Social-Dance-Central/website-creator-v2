@@ -2,6 +2,7 @@ import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeSegmented } from "@/components/editor/shared/ChromeSegmented";
 import { ButtonConfigEditor } from "@/components/editor/shared/ButtonConfigEditor";
 import { buttonConfigFromButtonSection, buttonConfigToButtonSection } from "@/schemas/button";
+import { toStr } from "@/lib/public/coerce";
 
 const ALIGNMENT_OPTIONS: { value: string; label: string }[] = [
   { value: "left", label: "Left" },
@@ -17,10 +18,7 @@ interface ButtonEditorProps {
 }
 
 export default function ButtonEditor({ content, onContentChange, sections }: ButtonEditorProps) {
-  const str = (key: string, fallback = "") => {
-    const val = content[key];
-    return typeof val === "string" ? val : fallback;
-  };
+  const str = (key: string, fallback = "") => toStr(content[key], fallback);
 
   const buttonAlignment = str("buttonAlignment", "center");
 
