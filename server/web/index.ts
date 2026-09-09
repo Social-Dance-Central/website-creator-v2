@@ -9,6 +9,7 @@ import helmet from "helmet";
 import cors from "cors";
 import { env } from "./config/env.js";
 import { buildAllowedOrigins } from "./config/cors-origins.js";
+import { enforceCloudflareOrigin } from "./middleware/cloudflare-origin.js";
 import { requestId } from "./middleware/request-id.js";
 import { globalLimiter } from "./middleware/rate-limit.js";
 import { errorHandler } from "./middleware/error-handler.js";
@@ -33,19 +34,26 @@ app.use(helmet({
   strictTransportSecurity: { maxAge: 31536000, includeSubDomains: true },
 }));
 
-// CORS
-app.use(cors({ origin: isDev ? true : buildAllowedOrigins(env) }));
-
 // Core middleware
 app.use(requestId);
+// When CLOUDFLARE_ORIGIN_SECRET is configured, require Cloudflare's injected
+// secret before parsing bodies. This blocks direct Railway-origin bypasses and
+// makes CF-Connecting-IP safe to use for the rate limiters below.
+app.use(enforceCloudflareOrigin);
+// Verify the origin before CORS can short-circuit OPTIONS requests.
+app.use(cors({ origin: isDev ? true : buildAllowedOrigins(env) }));
+// Health checks must remain available even when a client's API quota is spent.
+app.use("/api/v1", healthRoutes);
+// Mount once: putting the same limiter before each router counts fallthrough
+// requests repeatedly. Static assets are outside this API-only quota.
+app.use("/api/v1", globalLimiter);
 app.use(express.json({ limit: "10mb" }));
 
-// API routes (rate-limited; static assets are excluded)
-app.use("/api/v1", globalLimiter, healthRoutes);
-app.use("/api/v1", globalLimiter, formRoutes);
-app.use("/api/v1", globalLimiter, exportRoutes);
-app.use("/api/v1", globalLimiter, mediaRoutes);
-app.use("/api/v1", globalLimiter, githubRoutes);
+// API routes
+app.use("/api/v1", formRoutes);
+app.use("/api/v1", exportRoutes);
+app.use("/api/v1", mediaRoutes);
+app.use("/api/v1", githubRoutes);
 
 // Capture unhandled route errors in Sentry (no-op without a DSN). Must sit after
 // all routes and before our JSON error handler; it captures then falls through.

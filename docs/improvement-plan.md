@@ -80,8 +80,9 @@ the IDs below match that document. Ordered by remediation sequence, not by ID.
   place; add an ownership check, an `isVideoKey` guard, and queue concurrency.
 - [ ] **A-32 — Wire up `authorizeOwnership`:** it is written and unit-tested with zero call sites.
   Extend it to collaborators and admins, then apply it uniformly rather than adding a fifth pattern.
-- [ ] **A-2 — Set `app.set("trust proxy", 1)`:** without it every IP-keyed limiter is one shared
-  bucket, so `formLimiter` is 5 requests per 15 minutes platform-wide. Re-tune the limits after.
+- [x] **A-2 — Resolve editor client IPs across Cloudflare → Railway:** rate limiters use
+  `CF-Connecting-IP` only behind a verified Cloudflare origin secret, fall back to Railway's
+  edge-overwritten `X-Real-IP`, and never assume a fixed proxy-hop count.
 - [ ] **B-1 — Close the exported-site email relay:** bake the recipient at export time, escape every
   field, add a limiter. Fix `server/web/routes/forms.ts` in the same change — both are live.
 - [ ] **A-19 — Split the collaborator RLS policies:** `FOR ALL USING (user_can_access_page(...))`

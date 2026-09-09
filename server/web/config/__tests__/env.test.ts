@@ -86,4 +86,23 @@ describe("server/web/config/env.ts", () => {
     const mod = await import("../env.js");
     expect(mod.env.VITE_SUPABASE_URL).toBe("https://proj.supabase.co");
   });
+
+  it("accepts a 32+ character Cloudflare origin secret", async () => {
+    const vars = makeValidWebEnv();
+    for (const [k, v] of Object.entries(vars)) vi.stubEnv(k, v);
+    vi.stubEnv("CLOUDFLARE_ORIGIN_SECRET", "test-cloudflare-origin-secret-123456789");
+
+    vi.resetModules();
+    const mod = await import("../env.js");
+    expect(mod.env.CLOUDFLARE_ORIGIN_SECRET).toBe("test-cloudflare-origin-secret-123456789");
+  });
+
+  it("rejects a short Cloudflare origin secret", async () => {
+    const vars = makeValidWebEnv();
+    for (const [k, v] of Object.entries(vars)) vi.stubEnv(k, v);
+    vi.stubEnv("CLOUDFLARE_ORIGIN_SECRET", "too-short");
+
+    vi.resetModules();
+    await expect(import("../env.js")).rejects.toThrow(/CLOUDFLARE_ORIGIN_SECRET/);
+  });
 });

@@ -6,7 +6,7 @@
   "path": "server/web/index.ts",
   "purpose": "Bootstrap the Express server with ordered security, routing, and SPA-fallback middleware, then start listening.",
   "confidence": "verified",
-  "reviewed_hash": "3aa02c60080b",
+  "reviewed_hash": "d69a59407b22",
   "symbols": {
     "start": {
       "purpose": "fn",
@@ -19,20 +19,20 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/index.ts" language="ts" loc="97" blast_radius="low" current_hash="3aa02c60080b" review_status="verified">
+<file_context path="server/web/index.ts" language="ts" loc="105" blast_radius="low" current_hash="d69a59407b22" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
 Bootstrap the Express server with ordered security, routing, and SPA-fallback middleware, then start listening.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
-No tests cover this file directly (integration/e2e would be required). CSP is intentionally disabled (`contentSecurityPolicy: false`) so owners can paste arbitrary third-party embeds (Billetweb, TicketTailor, maps, …) into Script/Shortcode/HTML-Block sections. Other helmet protections (HSTS, frameguard) remain on. Exported/published sites never had a CSP.
+The bootstrap integration test exercises actual router and middleware ordering with the production listener intercepted. CSP is intentionally disabled (`contentSecurityPolicy: false`) so owners can paste arbitrary third-party embeds (Billetweb, TicketTailor, maps, …) into Script/Shortcode/HTML-Block sections. Other helmet protections (HSTS, frameguard) remain on. Exported/published sites never had a CSP.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] start (line 57) — fn [verified]
+- [fn] start (line 65) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -43,6 +43,7 @@ No tests cover this file directly (integration/e2e would be required). CSP is in
 - -> server/web/config/cors-origins.ts (imports, medium)
 - -> server/web/config/env.ts (imports, medium)
 - -> server/web/instrument.ts (imports, medium)
+- -> server/web/middleware/cloudflare-origin.ts (imports, medium)
 - -> server/web/middleware/error-handler.ts (imports, medium)
 - -> server/web/middleware/rate-limit.ts (imports, medium)
 - -> server/web/middleware/request-id.ts (imports, medium)
@@ -70,10 +71,11 @@ No tests cover this file directly (integration/e2e would be required). CSP is in
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Middleware registration ORDER is load-bearing and must not be reordered: (1) helmet → (2) cors → (3) requestId → (4) express.json (10 MB limit) → (5) API routers at /api/v1 with globalLimiter → (6) `Sentry.setupExpressErrorHandler(app)` → (7) errorHandler → (8) static assets / SPA fallback. Placing errorHandler before routers silently swallows errors; placing static before errorHandler causes 500s to serve HTML. The Sentry handler must sit after all routes and before the JSON errorHandler — it captures then falls through so the JSON response is still sent.
+- Middleware order is load-bearing: helmet → requestId → Cloudflare origin guard → cors → health router → one globalLimiter at /api/v1 → express.json (10 MB) → remaining API routers → Sentry error handler → JSON error handler → static assets / SPA fallback. Origin verification precedes CORS preflight handling and body parsing; health bypasses the API quota; the global limiter counts each request once.
 - Sentry is initialized by the first import, `./instrument.js` (must stay the very first statement so @sentry/node v9 can auto-instrument express/http). Both the init and `setupExpressErrorHandler` are no-ops without `SENTRY_DSN`. Graceful shutdown awaits HTTP server closure and `Sentry.flush(2000)` together before exiting so buffered events are delivered.
 - CSP is disabled entirely (`contentSecurityPolicy: false`) in all environments — owner-authored embeds run arbitrary third-party scripts/iframes, so a host allow-list only broke legitimate widgets. Do NOT reintroduce a CSP expecting the sanitizer to enforce hosts; both were deliberately opened together (see src/lib/sanitize.ts).
-- Rate limiter (`globalLimiter`) is applied only to `/api/v1` routes; static file serving is intentionally excluded to avoid penalising asset fetches.
+- Rate limiter (`globalLimiter`) is mounted once at `/api/v1` before the application routers; health and static file serving are excluded. Do not attach the same limiter separately to each router: fallthrough requests would be counted repeatedly.
+- When `CLOUDFLARE_ORIGIN_SECRET` is configured, `enforceCloudflareOrigin` protects both API and static editor routes; `/api/v1/health` remains available to Railway directly.
 - Graceful shutdown: SIGTERM/SIGINT close the HTTP server cleanly, with a 10 s hard-kill timeout to prevent zombie processes on Railway.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
@@ -81,16 +83,17 @@ No tests cover this file directly (integration/e2e would be required). CSP is in
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 - helmet CSP is intentionally OFF (`contentSecurityPolicy: false`). This removes XSS defense-in-depth for the app server; it is acceptable only because content is owner-authored (owners can already execute arbitrary JS via Script/Shortcode sections). Never point this server at untrusted/multi-tenant content without restoring a CSP.
-- Lines 67–71 (router registration): adding a new router at `/api/v1` must include `globalLimiter`; omitting it creates an unthrottled endpoint.
+- Register new application routers after the single `/api/v1` limiter; routers before it must be deliberately exempt, as health is.
 - Lines 97–104 (graceful shutdown): the 10 s hard-kill timeout (`setTimeout → process.exit(1)`) is not cleared on successful close — in practice this is fine but the timer reference is leaked.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- server/web/__tests__/index.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npx vitest run server/web/__tests__/index.test.ts`. It covers actual bootstrap ordering, quota counting, health during quota exhaustion, rejection before body parsing, and verified CORS preflights without opening the production listener.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/middleware/__tests__/rate-limit.test.ts",
-  "purpose": "Verify limiter quotas, headers, authenticated keys, Railway client-IP separation, and rejection of spoofed proxy headers off Railway.",
+  "purpose": "Verify limiter quotas, authenticated keys, Cloudflare/Railway visitor separation, and rejection of spoofed proxy headers.",
   "confidence": "verified",
-  "reviewed_hash": "392faaa117c3",
+  "reviewed_hash": "d3803c826c09",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/__tests__/rate-limit.test.ts" language="ts" loc="176" blast_radius="low" current_hash="392faaa117c3" review_status="verified" template="light">
+<file_context path="server/web/middleware/__tests__/rate-limit.test.ts" language="ts" loc="214" blast_radius="low" current_hash="d3803c826c09" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Verify limiter quotas, headers, authenticated keys, Railway client-IP separation, and rejection of spoofed proxy headers off Railway.
+Verify limiter quotas, authenticated keys, Cloudflare/Railway visitor separation, and rejection of spoofed proxy headers.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -30,7 +30,7 @@ Verify limiter quotas, headers, authenticated keys, Railway client-IP separation
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-Run `npm test -- --run server/web/middleware/__tests__/rate-limit.test.ts`.
+Run `npx vitest run server/web/middleware/__tests__/rate-limit.test.ts`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

@@ -18,6 +18,13 @@ const envSchema = z.object({
 
   APP_ORIGIN: z.string().optional(),
 
+  // Optional during rollout. Once set in Railway, Cloudflare must overwrite
+  // X-SDC-Origin-Verify with the same 32+ character value on origin requests.
+  CLOUDFLARE_ORIGIN_SECRET: z.preprocess(
+    (v) => (v === "" ? undefined : v),
+    z.string().min(32).optional(),
+  ),
+
   // GitHub App — optional on the web server; only used by the repo-existence
   // check (/api/v1/check-repo). The worker requires these for the actual push.
   GITHUB_APP_ID: z.string().optional(),

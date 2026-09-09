@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/templates/__tests__/scaffold.test.ts",
-  "purpose": "Verify exported scaffold outputs, including package/config, SEO files, app templates, and hardened form handling in server.js.",
+  "purpose": "Verify exported scaffold outputs, dependency filtering, SEO files, app templates, and hardened form handling in server.js.",
   "confidence": "verified",
-  "reviewed_hash": "3de8d282cf9e",
+  "reviewed_hash": "1695936393d8",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/__tests__/scaffold.test.ts" language="ts" loc="1241" blast_radius="low" current_hash="3de8d282cf9e" review_status="verified" template="light">
+<file_context path="server/worker/templates/__tests__/scaffold.test.ts" language="ts" loc="1256" blast_radius="low" current_hash="1695936393d8" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Verify exported scaffold outputs, including package/config, SEO files, app templates, and hardened form handling in server.js.
+Verify exported scaffold outputs, dependency filtering, SEO files, app templates, and hardened form handling in server.js.
 <!-- AUTO:END purpose -->
 </purpose>
 

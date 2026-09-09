@@ -128,7 +128,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - image-variants.ts — 201 LOC — VARIANT_WIDTHS, NEAR_LOSSLESS_WIDTHS, VariantProfile, VariantFormat, VARIANT_VERSION, RASTER_EXT, VARIANT_SUFFIX, isRasterKey, isVariantKey, isRasterUrl, +5 more
 - page-adapter.ts — 387 LOC — DbSection, RpcPageRow, RpcSettingsRow, RpcSectionEntry, RpcTranslationRow, RpcBlogPost, RpcFullPage, HERO_CONTENT_FIELDS, SETTINGS_JSONB_FIELDS, dbSectionToApp, +1 more
 - r2-media.ts — 466 LOC — isR2MediaConfigured, r2MediaStatus, generateMediaUploadUrl, migrateUrlsToR2, mediaPublicUrlForKey, mediaKeyFromPublicUrl, getMediaObject, mediaObjectExists, putMediaObject, purgeMediaCdnCache, +2 more
-- sentry.ts — 34 LOC — initSentry
+- sentry.ts — 49 LOC — initSentry
 - types.ts — 61 LOC — InMemoryFile, DiskFile, OutputFile, isDiskFile, MediaMapping, GenerateWebappInput, GenerateWebappOutput
 
 ### server/shared/__tests__/
@@ -137,6 +137,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - image-variants.test.ts 🧪 — 244 LOC — (no exports)
 - r2-media-extended.test.ts 🧪 — 388 LOC — (no exports)
 - r2-media.test.ts 🧪 — 332 LOC — (no exports)
+- sentry.test.ts 🧪 — 53 LOC — (no exports)
 
 ### server/test/
 
@@ -144,22 +145,22 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/web/
 
-- index.ts — 97 LOC — (no exports)
+- index.ts — 105 LOC — (no exports)
 - instrument.ts — 7 LOC — (no exports)
 
 ### server/web/__tests__/
 
-- index.test.ts 🧪 — 22 LOC — (no exports)
+- index.test.ts 🧪 — 108 LOC — (no exports)
 
 ### server/web/config/
 
 - cors-origins.ts — 20 LOC — RAILWAY_ORIGIN, buildAllowedOrigins
-- env.ts — 56 LOC — WebEnv, env
+- env.ts — 63 LOC — WebEnv, env
 
 ### server/web/config/__tests__/
 
 - cors-origins.test.ts 🧪 — 71 LOC — (no exports)
-- env.test.ts 🧪 — 90 LOC — (no exports)
+- env.test.ts 🧪 — 109 LOC — (no exports)
 
 ### server/web/lib/
 
@@ -173,8 +174,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - auth.ts — 90 LOC — requireAuth, requireAdmin
 - authorize.ts — 50 LOC — authorizeOwnership
+- cloudflare-origin.ts — 59 LOC — CLOUDFLARE_ORIGIN_HEADER, validIp, trustedCloudflareClientIp, enforceCloudflareOrigin
 - error-handler.ts — 15 LOC — errorHandler
-- rate-limit.ts — 61 LOC — globalLimiter, formLimiter, exportLimiter, uploadLimiter
+- rate-limit.ts — 68 LOC — globalLimiter, formLimiter, exportLimiter, uploadLimiter
 - request-id.ts — 10 LOC — requestId
 - validate.ts — 19 LOC — validate
 
@@ -182,8 +184,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - auth.test.ts 🧪 — 208 LOC — (no exports)
 - authorize.test.ts 🧪 — 138 LOC — (no exports)
+- cloudflare-origin.test.ts 🧪 — 121 LOC — (no exports)
 - error-handler.test.ts 🧪 — 87 LOC — (no exports)
-- rate-limit.test.ts 🧪 — 176 LOC — (no exports)
+- rate-limit.test.ts 🧪 — 214 LOC — (no exports)
 - request-id.test.ts 🧪 — 65 LOC — (no exports)
 
 ### server/web/routes/
@@ -264,12 +267,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/templates/
 
-- scaffold.ts — 1909 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, canonicalHostFromUrl, generateServerJs, +14 more
+- scaffold.ts — 1915 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, canonicalHostFromUrl, generateServerJs, +14 more
 
 ### server/worker/templates/__tests__/
 
 - export-route-parity.test.ts 🧪 — 74 LOC — (no exports)
-- scaffold.test.ts 🧪 — 1241 LOC — (no exports)
+- scaffold.test.ts 🧪 — 1256 LOC — (no exports)
 
 ### src/
 
