@@ -6,7 +6,7 @@
   "path": "server/worker/services/zip-generator.ts",
   "purpose": "Pack in-memory export files and on-disk media into a site.zip archive and upload it to the public R2 media bucket.",
   "confidence": "verified",
-  "reviewed_hash": "62ff7d898172",
+  "reviewed_hash": "ddf732a7eb27",
   "symbols": {
     "createZipFromFiles": {
       "purpose": "Builds a JSZip archive from InMemoryFile + DiskFile inputs, guards against OOM via 200 MB cap, uploads to R2 under exports/{jobId}/site.zip, returns the key or null when cap exceeded.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/zip-generator.ts" language="ts" loc="100" blast_radius="medium" current_hash="62ff7d898172" review_status="verified">
+<file_context path="server/worker/services/zip-generator.ts" language="ts" loc="106" blast_radius="medium" current_hash="ddf732a7eb27" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,12 +31,14 @@ Pack in-memory export files and on-disk media into a site.zip archive and upload
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] createZipFromFiles (line 31, exported) — Builds a JSZip archive from InMemoryFile + DiskFile inputs, guards against OOM via 200 MB cap, uploads to R2 under exports/{jobId}/site.zip, returns the key or null when cap exceeded. [verified]
+- [fn] createZipFromFiles (line 32, exported) — Builds a JSZip archive from InMemoryFile + DiskFile inputs, guards against OOM via 200 MB cap, uploads to R2 under exports/{jobId}/site.zip, returns the key or null when cap exceeded. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/logger.ts (imports, medium)
 - -> server/shared/types.ts (imports, medium)
 - -> server/worker/config/env.ts (imports, medium)
 <!-- AUTO:END depends_on -->

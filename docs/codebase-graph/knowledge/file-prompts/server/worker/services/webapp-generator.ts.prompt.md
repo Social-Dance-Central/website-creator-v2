@@ -6,7 +6,7 @@
   "path": "server/worker/services/webapp-generator.ts",
   "purpose": "Assemble all InMemoryFile and DiskFile outputs for a standalone Vite webapp export: scaffold, data files, media, components, libs, hooks, types, assets, and index.css.",
   "confidence": "verified",
-  "reviewed_hash": "15bb79f21bc8",
+  "reviewed_hash": "561ef47ceac3",
   "symbols": {
     "collectIndexCss": {
       "purpose": "Read src/index.css from project root into an InMemoryFile, or return null if absent",
@@ -47,7 +47,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/webapp-generator.ts" language="ts" loc="409" blast_radius="medium" current_hash="15bb79f21bc8" review_status="verified">
+<file_context path="server/worker/services/webapp-generator.ts" language="ts" loc="415" blast_radius="medium" current_hash="561ef47ceac3" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -59,19 +59,20 @@ Assemble all InMemoryFile and DiskFile outputs for a standalone Vite webapp expo
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getProjectRoot (line 52) — Return process.cwd() as the project root for all file-collector calls [verified]
-- [fn] sanitizeForExport (line 60, exported) — Recursively convert null→undefined and strip undefined keys from objects/arrays for clean JSON serialization [verified]
-- [fn] extractChildPages (line 80, exported) — Collect sections with navigation_mode='page' (or hidden+hidden_location='page') and show!==false into child page descriptors (id, slug, title, label, section) [verified]
-- [fn] generatePageDataFile (line 135) — Emit src/data/pageData.ts with sanitized page data typed as Page [verified]
-- [fn] generateBlogDataFile (line 145) — Emit src/data/blogData.ts with sanitized blog posts typed as BlogPost[] plus blogData alias [verified]
-- [fn] collectIndexCss (line 158) — Read src/index.css from project root into an InMemoryFile, or return null if absent [verified]
-- [fn] isR2Available (line 169) — Return true when R2_ENDPOINT, R2_ACCESS_KEY, R2_SECRET_KEY env vars are all set [verified]
-- [fn] generateWebapp (line 183, exported) — Main entry point: run 12 ordered steps to produce GenerateWebappOutput (files[], mediaFiles[], errors[], success) [verified]
+- [fn] getProjectRoot (line 53) — Return process.cwd() as the project root for all file-collector calls [verified]
+- [fn] sanitizeForExport (line 61, exported) — Recursively convert null→undefined and strip undefined keys from objects/arrays for clean JSON serialization [verified]
+- [fn] extractChildPages (line 81, exported) — Collect sections with navigation_mode='page' (or hidden+hidden_location='page') and show!==false into child page descriptors (id, slug, title, label, section) [verified]
+- [fn] generatePageDataFile (line 139) — Emit src/data/pageData.ts with sanitized page data typed as Page [verified]
+- [fn] generateBlogDataFile (line 149) — Emit src/data/blogData.ts with sanitized blog posts typed as BlogPost[] plus blogData alias [verified]
+- [fn] collectIndexCss (line 162) — Read src/index.css from project root into an InMemoryFile, or return null if absent [verified]
+- [fn] isR2Available (line 173) — Return true when R2_ENDPOINT, R2_ACCESS_KEY, R2_SECRET_KEY env vars are all set [verified]
+- [fn] generateWebapp (line 187, exported) — Main entry point: run 12 ordered steps to produce GenerateWebappOutput (files[], mediaFiles[], errors[], success) [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/worker/services/file-collector.ts::collectConstantFiles (calls, medium)
 - -> server/worker/services/file-collector.ts::collectFontAssets (calls, medium)
 - -> server/worker/services/file-collector.ts::collectHookFiles (calls, medium)
@@ -92,6 +93,7 @@ Assemble all InMemoryFile and DiskFile outputs for a standalone Vite webapp expo
 - -> server/worker/templates/scaffold.ts::generateRobotsTxt (calls, medium)
 - -> server/worker/templates/scaffold.ts::generateServerJs (calls, medium)
 - -> server/worker/templates/scaffold.ts::generateSitemapXml (calls, medium)
+- -> server/shared/logger.ts (imports, medium)
 - -> server/shared/types.ts (imports, medium)
 - -> server/worker/services/file-collector.ts (imports, medium)
 - -> server/worker/services/media-embedder.ts (imports, medium)
@@ -139,6 +141,7 @@ Assemble all InMemoryFile and DiskFile outputs for a standalone Vite webapp expo
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - server/worker/services/__tests__/export-import-resolution.test.ts
+- server/worker/services/__tests__/sentry-export-safety.test.ts
 - server/worker/services/__tests__/webapp-generator.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

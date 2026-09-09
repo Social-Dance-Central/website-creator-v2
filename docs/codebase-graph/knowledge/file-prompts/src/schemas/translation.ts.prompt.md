@@ -70,7 +70,7 @@ Lines 3–31 (translationSchema fields): adding a top-level translatable field r
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/schemas/__tests__/translation.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No direct test file. Validate with `npx tsc --noEmit`; integration-test translation roundtrips manually via the language editor in the editor UI.

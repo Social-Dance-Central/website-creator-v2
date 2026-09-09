@@ -13,7 +13,7 @@ The new editor for Social Dance Central — a full-stack website builder for dan
 
 ## Getting started
 
-Prerequisites: Node 22, Docker, and the Supabase CLI.
+Prerequisites: Node 24, Docker, and the Supabase CLI.
 
 ```bash
 npm install

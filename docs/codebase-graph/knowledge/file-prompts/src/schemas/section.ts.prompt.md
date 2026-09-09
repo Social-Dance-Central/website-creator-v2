@@ -80,6 +80,7 @@ Define the exhaustive Zod section discriminated union, shared base fields, and t
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/sections/__tests__/HeroBlockSection.test.tsx
+- src/schemas/__tests__/section.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - `npx vitest run src/components/public/sections/__tests__/HeroBlockSection.test.tsx`

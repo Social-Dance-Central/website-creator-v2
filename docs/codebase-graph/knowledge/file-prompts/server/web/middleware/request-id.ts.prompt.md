@@ -69,6 +69,7 @@ Assign a unique request-ID to every inbound HTTP request, honoring x-request-id 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/web/middleware/__tests__/request-correlation.test.ts
 - server/web/middleware/__tests__/request-id.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

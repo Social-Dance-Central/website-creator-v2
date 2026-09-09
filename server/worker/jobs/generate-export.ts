@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
+import { getLogger } from "../../shared/logger.js";
 import { env } from "../config/env.js";
 import { updateJobStatus } from "../services/job-status.js";
 import { generateWebapp } from "../services/webapp-generator.js";
@@ -184,7 +185,7 @@ export async function handleGenerateExport(
   jobId: string,
   enqueuePushToGitHub?: EnqueuePushToGitHub,
 ): Promise<void> {
-  console.log(`[generate-export] Starting job: ${jobId}`);
+  getLogger().info("starting generate-export job");
 
   // 1. Update status → generating
   await updateJobStatus(jobId, "generating");
@@ -192,10 +193,13 @@ export async function handleGenerateExport(
   try {
     const supabase = getSupabaseServiceClient();
 
-    // 2. Fetch the export job row to get page_id
+    // 2. Fetch the export job row, including the user whose authorization must
+    // be revalidated. Authenticated clients can update their own export_jobs
+    // rows under RLS, so the route's enqueue-time check is not sufficient by
+    // itself; authorize the exact page_id snapshot consumed by this worker.
     const { data: jobRow, error: jobErr } = await supabase
       .from("export_jobs")
-      .select("page_id, target_repo")
+      .select("page_id, target_repo, user_id")
       .eq("id", jobId)
       .single();
 
@@ -204,8 +208,25 @@ export async function handleGenerateExport(
     }
 
     const pageId = jobRow.page_id as string;
+    const userId = jobRow.user_id as string;
     const targetRepo = (jobRow.target_repo as string | null) ?? null;
-    console.log(`[generate-export] Fetching page data for page: ${pageId}`);
+    if (!userId) {
+      throw new Error(`Export job ${jobId} is missing user_id`);
+    }
+
+    const { data: canEdit, error: authzError } = (await supabase.rpc("user_can_edit_page", {
+      p_page_id: pageId,
+      p_user_id: userId,
+    })) as { data: boolean | null; error: { message: string } | null };
+
+    if (authzError) {
+      throw new Error(`user_can_edit_page failed for ${pageId}: ${authzError.message}`);
+    }
+    if (!canEdit) {
+      throw new Error(`Export authorization denied for page ${pageId}`);
+    }
+
+    getLogger().info({ pageId }, "fetching page data");
 
     // 3. Fetch the assembled full page via the ungated, service-role-only RPC
     //    (get_full_page_service → shared _build_full_page — the SAME assembly SQL
@@ -228,7 +249,7 @@ export async function handleGenerateExport(
 
     const pageData: Record<string, unknown> = rpcResponseToAppPage(rpc);
     const sectionCount = (pageData.sections as unknown[] | undefined)?.length ?? 0;
-    console.log(`[generate-export] Assembled page with ${sectionCount.toString()} sections`);
+    getLogger().info({ sectionCount }, "assembled page");
 
     // 4. Fetch blog data (optional — empty if no blog table or no posts)
     let blogData: Array<Record<string, unknown>> = [];
@@ -240,7 +261,7 @@ export async function handleGenerateExport(
         .eq("published", true);
       if (blogRows) blogData = blogRows as Array<Record<string, unknown>>;
     } catch {
-      console.warn(`[generate-export] Could not fetch blog posts for page ${pageId}`);
+      getLogger().warn({ pageId }, "could not fetch blog posts");
     }
 
     // 5. Create a temp export directory for media files
@@ -248,7 +269,7 @@ export async function handleGenerateExport(
     mkdirSync(exportDir, { recursive: true });
 
     // 6. Generate all webapp files
-    console.log(`[generate-export] Generating webapp for job ${jobId}...`);
+    getLogger().info("generating webapp");
     const result = await generateWebapp(
       {
         pageData,
@@ -265,8 +286,9 @@ export async function handleGenerateExport(
       throw new Error(errMsg);
     }
 
-    console.log(
-      `[generate-export] Generated ${result.files.length.toString()} files, ${result.mediaFiles.length.toString()} media files`,
+    getLogger().info(
+      { fileCount: result.files.length, mediaFileCount: result.mediaFiles.length },
+      "generated files",
     );
 
     // 7. Sink the generated files.
@@ -280,11 +302,12 @@ export async function handleGenerateExport(
       localSiteDir = join(localSinkDir, jobId, "site");
       const written = writeGeneratedFilesToLocalDir(localSiteDir, result.files, result.mediaFiles);
       uploadedKeys.push(...result.files.map((f) => f.path));
-      console.log(
-        `[generate-export] LOCAL sink: wrote ${written.toString()} files to ${localSiteDir}`,
+      getLogger().info(
+        { fileCount: written, dir: localSiteDir },
+        "local sink: wrote files",
       );
     } else if (isR2Available()) {
-      console.log(`[generate-export] Uploading ${result.files.length.toString()} files to R2...`);
+      getLogger().info({ fileCount: result.files.length }, "uploading files to R2");
 
       const BATCH_SIZE = 10;
       for (let i = 0; i < result.files.length; i += BATCH_SIZE) {
@@ -295,15 +318,16 @@ export async function handleGenerateExport(
               const key = await uploadFileToR2(jobId, file);
               uploadedKeys.push(key);
             } catch (err) {
-              console.error(`[generate-export] Failed to upload ${file.path}:`, err);
+              getLogger().error({ err, path: file.path }, "failed to upload file");
             }
           }),
         );
       }
 
       if (result.mediaFiles.length > 0) {
-        console.log(
-          `[generate-export] Uploading ${result.mediaFiles.length.toString()} media files to R2...`,
+        getLogger().info(
+          { fileCount: result.mediaFiles.length },
+          "uploading media files to R2",
         );
         await Promise.all(
           result.mediaFiles.map(async (file) => {
@@ -311,16 +335,17 @@ export async function handleGenerateExport(
               const key = await uploadDiskFileToR2(jobId, file);
               uploadedKeys.push(key);
             } catch (err) {
-              console.error(`[generate-export] Failed to upload media ${file.path}:`, err);
+              getLogger().error({ err, path: file.path }, "failed to upload media file");
             }
           }),
         );
       }
 
-      console.log(`[generate-export] Uploaded ${uploadedKeys.length.toString()} files to R2`);
+      getLogger().info({ fileCount: uploadedKeys.length }, "uploaded files to R2");
     } else {
-      console.log(
-        `[generate-export] R2 not configured — files generated in memory (${result.files.length.toString()} files)`,
+      getLogger().info(
+        { fileCount: result.files.length },
+        "R2 not configured — files generated in memory",
       );
       uploadedKeys.push(...result.files.map((f) => f.path));
     }
@@ -333,12 +358,12 @@ export async function handleGenerateExport(
         const zipKey = await createZipFromFiles(jobId, result.files, result.mediaFiles);
         if (zipKey) {
           downloadUrl = `${getR2PublicUrl()}/${zipKey}`;
-          console.log(`[generate-export] Created downloadable ZIP at ${zipKey}`);
+          getLogger().info({ zipKey }, "created downloadable zip");
         } else {
-          console.log(`[generate-export] Skipped site.zip (inputs too large) for job ${jobId}`);
+          getLogger().info("skipped site.zip (inputs too large)");
         }
       } catch (err) {
-        console.error(`[generate-export] Failed to create site.zip:`, err);
+        getLogger().error({ err }, "failed to create site.zip");
       }
     }
 
@@ -353,7 +378,7 @@ export async function handleGenerateExport(
     };
 
     await updateJobStatus(jobId, "generated", { result: manifest });
-    console.log(`[generate-export] Job ${jobId} generated successfully`);
+    getLogger().info("job generated successfully");
 
     // 9. If a target repo is set, hand off to the push-to-github job.
     //    Otherwise `generated` is the terminal success state.
@@ -362,22 +387,24 @@ export async function handleGenerateExport(
       if (enqueuePushToGitHub) {
         // Reuse the worker's shared pg-boss pool (no per-job connection).
         await enqueuePushToGitHub({ jobId, targetRepo, files });
-        console.log(
-          `[generate-export] Job ${jobId} enqueued push-to-github → ${targetRepo} (${files.length.toString()} files)`,
+        getLogger().info(
+          { targetRepo, fileCount: files.length },
+          "enqueued push-to-github",
         );
       } else {
         // No enqueue function injected (shouldn't happen in the worker runtime).
         // Fail loudly rather than silently dropping the repo hand-off.
-        console.error(
-          `[generate-export] Job ${jobId} has target repo ${targetRepo} but no enqueue function was provided — push-to-github NOT enqueued`,
+        getLogger().error(
+          { targetRepo },
+          "job has target repo but no enqueue function was provided — push-to-github not enqueued",
         );
       }
     } else {
-      console.log(`[generate-export] Job ${jobId} has no target repo — done at "generated"`);
+      getLogger().info("job has no target repo — done at generated");
     }
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    console.error(`[generate-export] Job ${jobId} failed:`, errMsg);
+    getLogger().error({ err: error }, "job failed");
     await updateJobStatus(jobId, "failed", { error: errMsg });
   }
 }

@@ -95,6 +95,7 @@ Not a *.test.ts file so it is held to full strict TypeScript rules (no `any`). F
 - server/web/middleware/__tests__/auth.test.ts
 - server/web/middleware/__tests__/authorize.test.ts
 - server/web/routes/__tests__/exports.test.ts
+- server/worker/jobs/__tests__/generate-export.e2e.test.ts
 - server/worker/jobs/__tests__/generate-export.test.ts
 - server/worker/services/__tests__/job-status.test.ts
 <!-- AUTO:END test-files -->
