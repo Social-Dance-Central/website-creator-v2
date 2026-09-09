@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/services/__tests__/webapp-generator.test.ts",
-  "purpose": "Verify sanitizeForExport prunes null keys recursively and extractChildPages filters page-mode sections correctly.",
+  "purpose": "Verify export sanitization, child-page extraction, and base/translated form-recipient collection.",
   "confidence": "verified",
-  "reviewed_hash": "7c2eab61aca4",
+  "reviewed_hash": "e34704b545a9",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/__tests__/webapp-generator.test.ts" language="ts" loc="102" blast_radius="low" current_hash="7c2eab61aca4" review_status="verified" template="light">
+<file_context path="server/worker/services/__tests__/webapp-generator.test.ts" language="ts" loc="153" blast_radius="low" current_hash="e34704b545a9" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Verify sanitizeForExport prunes null keys recursively and extractChildPages filters page-mode sections correctly.
+Verify export sanitization, child-page extraction, and base/translated form-recipient collection.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -30,6 +30,7 @@ Verify sanitizeForExport prunes null keys recursively and extractChildPages filt
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run: `npx vitest run server/worker/services/__tests__/webapp-generator.test.ts`
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

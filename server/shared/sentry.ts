@@ -1,5 +1,16 @@
 import * as Sentry from "@sentry/node";
 
+function stripEditorOriginSecret<T extends Sentry.Event>(event: T): T {
+  // sendDefaultPii:false does not remove arbitrary request headers. Keep the
+  // editor's origin credential out of both error and transaction payloads.
+  if (event.request?.headers) {
+    event.request.headers = Object.fromEntries(
+      Object.entries(event.request.headers).filter(([name]) => name.toLowerCase() !== "x-sdc-origin-verify"),
+    );
+  }
+  return event;
+}
+
 /**
  * Shared Sentry initializer for the Node services (web + worker).
  *
@@ -29,5 +40,9 @@ export function initSentry(component: "web" | "worker"): void {
     tracesSampleRate: Number(process.env.SENTRY_TRACES_SAMPLE_RATE ?? "0"),
     sendDefaultPii: false,
     initialScope: { tags: { component } },
+    ...(component === "web" ? {
+      beforeSend: stripEditorOriginSecret,
+      beforeSendTransaction: stripEditorOriginSecret,
+    } : {}),
   });
 }

@@ -6,7 +6,7 @@
   "path": "server/web/config/env.ts",
   "purpose": "Validate and freeze the web server's environment variables via Zod at boot time, throwing on any invalid or missing required values.",
   "confidence": "verified",
-  "reviewed_hash": "f99b57f234ad",
+  "reviewed_hash": "648393a0a45b",
   "symbols": {
     "loadEnv": {
       "purpose": "Parse process.env against the Zod envSchema and throw a descriptive Error listing all field failures if validation fails.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/config/env.ts" language="ts" loc="62" blast_radius="high" current_hash="f99b57f234ad" review_status="verified">
+<file_context path="server/web/config/env.ts" language="ts" loc="69" blast_radius="high" current_hash="648393a0a45b" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,7 +31,7 @@ Validate and freeze the web server's environment variables via Zod at boot time,
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] loadEnv (line 49) — Parse process.env against the Zod envSchema and throw a descriptive Error listing all field failures if validation fails. [verified]
+- [fn] loadEnv (line 56) — Parse process.env against the Zod envSchema and throw a descriptive Error listing all field failures if validation fails. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -48,6 +48,7 @@ Validate and freeze the web server's environment variables via Zod at boot time,
 - <- server/web/index.ts (imports, medium)
 - <- server/web/middleware/auth.ts (imports, medium)
 - <- server/web/middleware/authorize.ts (imports, medium)
+- <- server/web/middleware/cloudflare-origin.ts (imports, medium)
 - <- server/web/routes/exports.ts (imports, medium)
 - <- server/web/routes/github.ts (imports, medium)
 - <- server/web/services/health-checks.ts (imports, medium)
@@ -66,6 +67,7 @@ Validate and freeze the web server's environment variables via Zod at boot time,
 - `SUPABASE_SERVICE_ROLE_KEY` is the only truly required string (`.min(1)`); all other vars are optional or have defaults (`NODE_ENV` defaults to `"development"`, `PORT` defaults to `8080`).
 - `optionalUrl` preprocesses empty string to `undefined` before URL validation — never set an env var to `""` expecting it to be ignored; it will be.
 - `RESEND_FROM_EMAIL` uses the same empty-string-to-undefined preprocess and must be a valid email when set.
+- `CLOUDFLARE_ORIGIN_SECRET` is optional during rollout, but when set it must contain at least 32 characters; the editor origin guard then requires Cloudflare to overwrite `X-SDC-Origin-Verify` with the same value.
 - `WebEnv` is exported as a type alias of `z.infer<typeof envSchema>` — consumers must import `env` (the value) not re-parse `process.env` themselves.
 - LOG_LEVEL normalizes empty strings to undefined; nonempty values must be a supported log level.
 <!-- SEMANTIC:END invariants -->
@@ -83,7 +85,7 @@ Validate and freeze the web server's environment variables via Zod at boot time,
 - server/web/config/__tests__/env.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-Run npm test -- server/web/config/__tests__/env.test.ts for required keys, defaults, URLs, and blank/explicit/invalid log levels.
+Run `npx vitest run server/web/config/__tests__/env.test.ts`. The suite imports fresh modules under controlled environment values to cover defaults, required credentials, optional URLs, minimum origin-secret length, and blank/explicit/invalid log levels. Consumers mock this module independently.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

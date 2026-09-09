@@ -4,12 +4,12 @@
 ```json
 {
   "path": "server/web/middleware/rate-limit.ts",
-  "purpose": "Export four rate-limit middleware instances, keying anonymous Railway traffic by verified edge client IP and other traffic by direct peer.",
+  "purpose": "Export four editor rate limiters keyed by authenticated user, verified Cloudflare visitor IP, Railway client IP, or direct peer.",
   "confidence": "verified",
-  "reviewed_hash": "d4a84fca77a9",
+  "reviewed_hash": "76b498a573d0",
   "symbols": {
     "clientIpKey": {
-      "purpose": "Derive a non-spoofable anonymous rate-limit key from Railway's edge header or the direct socket peer.",
+      "purpose": "Derive a non-spoofable anonymous key from verified Cloudflare IP, Railway client IP, or the direct socket peer.",
       "confidence": "verified"
     }
   },
@@ -19,26 +19,27 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/rate-limit.ts" language="ts" loc="61" blast_radius="high" current_hash="d4a84fca77a9" review_status="verified">
+<file_context path="server/web/middleware/rate-limit.ts" language="ts" loc="68" blast_radius="high" current_hash="76b498a573d0" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Export four rate-limit middleware instances, keying anonymous Railway traffic by verified edge client IP and other traffic by direct peer.
+Export four editor rate limiters keyed by authenticated user, verified Cloudflare visitor IP, Railway client IP, or direct peer.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Four pre-configured `express-rate-limit` instances with different windows and limits: `globalLimiter` (500 req/min, client-keyed, applied at server level), `formLimiter` (5 req/15 min, client-keyed), `exportLimiter` (10 req/hr, user-id or client key), and `uploadLimiter` (1000 req/hr, user-id or client key). Railway deployments use the edge-overwritten `X-Real-IP` header only when `RAILWAY_ENVIRONMENT_ID` confirms the runtime; other environments use the direct socket peer. Export/upload limiters prefer `req.user.id` so authenticated users share a per-account quota rather than per-IP.
+Four pre-configured `express-rate-limit` instances with different windows and limits: `globalLimiter` (500 req/min, client-keyed, applied at server level), `formLimiter` (5 req/15 min, client-keyed), `exportLimiter` (10 req/hr, user-id or client key), and `uploadLimiter` (1000 req/hr, user-id or client key). In the editor's Cloudflare → Railway topology, a matching origin secret authenticates `CF-Connecting-IP`; direct Railway deployments use edge-overwritten `X-Real-IP` only when `RAILWAY_ENVIRONMENT_ID` confirms the runtime; other environments use the direct socket peer. Export/upload limiters prefer `req.user.id`.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] clientIpKey (line 10) — Derive a non-spoofable anonymous rate-limit key from Railway's edge header or the direct socket peer. [verified]
+- [fn] clientIpKey (line 11) — Derive a non-spoofable anonymous key from verified Cloudflare IP, Railway client IP, or the direct socket peer. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> server/web/middleware/cloudflare-origin.ts::trustedCloudflareClientIp (calls, medium)
+- -> server/web/middleware/cloudflare-origin.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -68,6 +69,7 @@ Four pre-configured `express-rate-limit` instances with different windows and li
 <!-- SEMANTIC:BEGIN invariants -->
 - All four limiters use `standardHeaders: true, legacyHeaders: false` — clients receive `RateLimit-*` headers (RFC 6585 draft) not deprecated `X-RateLimit-*`.
 - `clientIpKey` trusts `X-Real-IP` only when `RAILWAY_ENVIRONMENT_ID` is present and the header contains a valid IP; otherwise it keys on `req.socket.remoteAddress`. Do not replace this with a numeric Express `trust proxy` setting because Railway's CDN/internal hop count can vary.
+- `clientIpKey` prefers `CF-Connecting-IP` only when `trustedCloudflareClientIp` has verified the shared origin secret; this is required because Railway otherwise sees a Cloudflare edge as its client.
 - `exportLimiter` and `uploadLimiter` prefer `req.user.id` — `requireAuth` must run before these limiters in the middleware chain so authenticated quotas remain per-account.
 - `globalLimiter` and `formLimiter` always use `clientIpKey`; public form submission has no authenticated identity.
 - Error response shapes are plain objects `{ error: "..." }` — do not change the key name; clients parse this shape.
@@ -76,7 +78,7 @@ Four pre-configured `express-rate-limit` instances with different windows and li
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Missing or invalid `X-Real-IP` on Railway intentionally falls back to the direct proxy peer, grouping clients into a shared bucket instead of accepting an attacker-controlled identity.
+- Missing/invalid trusted Cloudflare identity falls back to Railway `X-Real-IP`; missing/invalid Railway identity falls back to the direct peer. Either failure may group clients under infrastructure, which is safer than accepting an attacker-controlled key.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -85,7 +87,7 @@ Four pre-configured `express-rate-limit` instances with different windows and li
 - server/web/middleware/__tests__/rate-limit.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-Run `npm test -- --run server/web/middleware/__tests__/rate-limit.test.ts`. The suite covers quota exhaustion, headers, authenticated keys, variable-hop Railway forwarding, and rejection of spoofed `X-Real-IP` outside Railway.
+Run `npx vitest run server/web/middleware/__tests__/rate-limit.test.ts`. The suite covers quota exhaustion, authenticated keys, Cloudflare visitor separation, variable-hop Railway forwarding, and rejection of spoofed `X-Real-IP` outside Railway.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

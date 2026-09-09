@@ -11,6 +11,12 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import express from "express";
 import request from "supertest";
 
+const { envMock } = vi.hoisted(() => ({
+  envMock: { CLOUDFLARE_ORIGIN_SECRET: undefined as string | undefined },
+}));
+
+vi.mock("../../config/env.js", () => ({ env: envMock }));
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 type RateLimitMiddleware = (req: express.Request, res: express.Response, next: express.NextFunction) => void;
@@ -52,6 +58,7 @@ describe("rate-limit middleware", () => {
     savedNodeEnv = process.env.NODE_ENV;
     savedRailwayEnvironmentId = process.env.RAILWAY_ENVIRONMENT_ID;
     delete process.env.RAILWAY_ENVIRONMENT_ID;
+    envMock.CLOUDFLARE_ORIGIN_SECRET = undefined;
   });
 
   afterEach(() => {
@@ -59,6 +66,7 @@ describe("rate-limit middleware", () => {
     else process.env.NODE_ENV = savedNodeEnv;
     if (savedRailwayEnvironmentId === undefined) delete process.env.RAILWAY_ENVIRONMENT_ID;
     else process.env.RAILWAY_ENVIRONMENT_ID = savedRailwayEnvironmentId;
+    envMock.CLOUDFLARE_ORIGIN_SECRET = undefined;
   });
 
   describe("globalLimiter", () => {
@@ -121,6 +129,36 @@ describe("rate-limit middleware", () => {
         .get("/test")
         .set("x-forwarded-for", forwardedFor)
         .set("x-real-ip", "198.51.100.10");
+      expect(limitedClient.status).toBe(429);
+    });
+
+    it("keys Cloudflare-proxied Railway requests by CF-Connecting-IP", async () => {
+      process.env.RAILWAY_ENVIRONMENT_ID = "environment-id";
+      envMock.CLOUDFLARE_ORIGIN_SECRET = "test-cloudflare-origin-secret-123456789";
+      const { formLimiter } = await freshModule();
+      const app = makeApp(formLimiter);
+
+      for (let i = 0; i < 5; i++) {
+        const res = await request(app)
+          .get("/test")
+          .set("x-sdc-origin-verify", "test-cloudflare-origin-secret-123456789")
+          .set("cf-connecting-ip", "198.51.100.10")
+          .set("x-real-ip", "172.64.32.10");
+        expect(res.status).toBe(200);
+      }
+
+      const otherClient = await request(app)
+        .get("/test")
+        .set("x-sdc-origin-verify", "test-cloudflare-origin-secret-123456789")
+        .set("cf-connecting-ip", "203.0.113.20")
+        .set("x-real-ip", "172.64.32.10");
+      expect(otherClient.status).toBe(200);
+
+      const limitedClient = await request(app)
+        .get("/test")
+        .set("x-sdc-origin-verify", "test-cloudflare-origin-secret-123456789")
+        .set("cf-connecting-ip", "198.51.100.10")
+        .set("x-real-ip", "172.64.32.10");
       expect(limitedClient.status).toBe(429);
     });
 

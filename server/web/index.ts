@@ -10,6 +10,7 @@ import cors from "cors";
 import { env } from "./config/env.js";
 import { setRootLogger, getLogger } from "../shared/logger.js";
 import { buildAllowedOrigins } from "./config/cors-origins.js";
+import { enforceCloudflareOrigin } from "./middleware/cloudflare-origin.js";
 import { requestId } from "./middleware/request-id.js";
 import { requestContext } from "./middleware/request-context.js";
 import { requestLogger } from "./middleware/request-logger.js";
@@ -37,21 +38,32 @@ app.use(helmet({
   strictTransportSecurity: { maxAge: 31536000, includeSubDomains: true },
 }));
 
-// CORS
-app.use(cors({ origin: isDev ? true : buildAllowedOrigins(env) }));
-
 // Core middleware
 app.use(requestId);
 app.use(requestContext); // bind a requestId-scoped logger for the rest of the chain
 app.use(requestLogger); // one structured access-log line per request
+
+// Cloudflare origin enforcement: once CLOUDFLARE_ORIGIN_SECRET is set, reject
+// direct Railway-origin requests before CORS can answer a preflight and before
+// body parsing. This also makes CF-Connecting-IP safe for the rate limiters.
+app.use(enforceCloudflareOrigin);
+
+// CORS
+app.use(cors({ origin: isDev ? true : buildAllowedOrigins(env) }));
+
+// Health checks must remain available even when a client's API quota is spent,
+// so mount them before the limiter.
+app.use("/api/v1", healthRoutes);
+// Mount the global limiter once: placing it before each router would charge a
+// single fallthrough request repeatedly. Static assets are outside this quota.
+app.use("/api/v1", globalLimiter);
 app.use(express.json({ limit: "10mb" }));
 
-// API routes (rate-limited; static assets are excluded)
-app.use("/api/v1", globalLimiter, healthRoutes);
-app.use("/api/v1", globalLimiter, formRoutes);
-app.use("/api/v1", globalLimiter, exportRoutes);
-app.use("/api/v1", globalLimiter, mediaRoutes);
-app.use("/api/v1", globalLimiter, githubRoutes);
+// API routes
+app.use("/api/v1", formRoutes);
+app.use("/api/v1", exportRoutes);
+app.use("/api/v1", mediaRoutes);
+app.use("/api/v1", githubRoutes);
 
 // Capture unhandled route errors in Sentry (no-op without a DSN). Must sit after
 // all routes and before our JSON error handler; it captures then falls through.
