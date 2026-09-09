@@ -6,7 +6,7 @@
   "path": "server/web/routes/exports.ts",
   "purpose": "Expose REST endpoints for creating and polling page-export jobs, inserting rows into export_jobs and enqueuing a pg-boss generate-export task.",
   "confidence": "verified",
-  "reviewed_hash": "c7f4d9d3a569",
+  "reviewed_hash": "087a3587ced1",
   "symbols": {
     "GET /api/v1/exports/:id": {
       "purpose": "Poll export job status: requireAuth → fetch export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error",
@@ -17,7 +17,7 @@
       "confidence": "verified"
     },
     "POST /api/v1/exports": {
-      "purpose": "Create export job: requireAuth → exportLimiter → validate(createExportSchema) → insert export_jobs row → enqueue pg-boss job; returns 202 {jobId}",
+      "purpose": "Create export job: requireAuth → exportLimiter → validate(createExportSchema) → authorize pageId via user_can_edit_page RPC (403 if not) → insert export_jobs row → enqueue pg-boss job; returns 202 {jobId}",
       "confidence": "verified"
     }
   },
@@ -26,7 +26,7 @@
       "target": "server/worker/jobs/generate-export.ts",
       "relationship": "shares_data_with",
       "criticality": "high",
-      "note": "Cross-process coupling via the export_jobs Supabase table: POST inserts the queued row (id/user_id/page_id/target_repo) that handleGenerateExport reads back (page_id, target_repo) to drive the export."
+      "note": "Cross-process coupling via export_jobs: POST authorizes and inserts id/user_id/page_id/target_repo; handleGenerateExport reads page_id+user_id together and reauthorizes that snapshot before export."
     },
     {
       "target": "server/worker/services/job-status.ts",
@@ -40,7 +40,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/exports.ts" language="ts" loc="115" blast_radius="medium" current_hash="c7f4d9d3a569" review_status="verified">
+<file_context path="server/web/routes/exports.ts" language="ts" loc="136" blast_radius="medium" current_hash="087a3587ced1" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -81,15 +81,15 @@ Expose REST endpoints for creating and polling page-export jobs, inserting rows 
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-- shares_data_with -> server/worker/jobs/generate-export.ts (high) — Cross-process coupling via the export_jobs Supabase table: POST inserts the queued row (id/user_id/page_id/target_repo) that handleGenerateExport reads back (page_id, target_repo) to drive the export.
+- shares_data_with -> server/worker/jobs/generate-export.ts (high) — Cross-process coupling via export_jobs: POST authorizes and inserts id/user_id/page_id/target_repo; handleGenerateExport reads page_id+user_id together and reauthorizes that snapshot before export.
 - shares_data_with -> server/worker/services/job-status.ts (high) — Cross-process coupling via the export_jobs Supabase table: GET /api/v1/exports/:id polls the status/metadata/error_message columns that updateJobStatus writes (queued→generating→generated→pushing→done|failed).
 <!-- AUTO:END shared_state -->
 </shared_state>
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/exports (line 26) — Create export job: requireAuth → exportLimiter → validate(createExportSchema) → insert export_jobs row → enqueue pg-boss job; returns 202 {jobId}
-- GET /api/v1/exports/:id (line 75) — Poll export job status: requireAuth → fetch export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error
+- POST /api/v1/exports (line 26) — Create export job: requireAuth → exportLimiter → validate(createExportSchema) → authorize pageId via user_can_edit_page RPC (403 if not) → insert export_jobs row → enqueue pg-boss job; returns 202 {jobId}
+- GET /api/v1/exports/:id (line 96) — Poll export job status: requireAuth → fetch export_jobs row filtered by id AND user_id; maps DB columns metadata/error_message to result/error
 <!-- AUTO:END endpoints -->
 </endpoints>
 
@@ -97,7 +97,7 @@ Expose REST endpoints for creating and polling page-export jobs, inserting rows 
 <!-- SEMANTIC:BEGIN invariants -->
 - POST /api/v1/exports chain: requireAuth → exportLimiter → validate(createExportSchema) → handler. Auth is enforced before rate-limiting.
 - GET /api/v1/exports/:id chain: requireAuth → handler. The DB query filters `.eq("user_id", userId)` so the status poll is ownership-safe.
-- POST /api/v1/exports does NOT verify that the authenticated user owns the pageId — any authenticated user can trigger an export for any pageId (IDOR, tracked as S1).
+- POST /api/v1/exports verifies the caller may edit the pageId BEFORE inserting the export_jobs row, via the `user_can_edit_page(p_page_id, p_user_id)` SECURITY DEFINER RPC (owner + accepted owner/editor collaborator + admin). The worker repeats this check against the exact page_id+user_id snapshot it consumes, preventing client-side mutation of a queued row from bypassing the route gate.
 - pg-boss enqueue is gated on `isQueueConfigured()` (DATABASE_URL set). If DATABASE_URL is absent, the export_jobs row is inserted but no worker job is enqueued; the handler still returns 202. This is the B1 silent-skip issue.
 - Enqueue goes through the shared web pg-boss singleton (`enqueue` from server/web/services/job-queue.ts) — one pool-capped instance per process, NOT a `new PgBoss` per request. This replaced the old B2 per-request instantiation that leaked pools and exhausted the session pooler.
 <!-- SEMANTIC:END invariants -->
@@ -105,8 +105,8 @@ Expose REST endpoints for creating and polling page-export jobs, inserting rows 
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 25-79 (POST /api/v1/exports): IDOR — pageId is accepted without ownership verification against Supabase; any authenticated user can queue an export for any page. Tracked as S1 in docs/improvement-plan.md.
-- Lines 62-69: Silent skip — if DATABASE_URL is unset, the code path skips pg-boss enqueue entirely and falls through to return 202 with a jobId. The export_jobs row exists but no worker will process it (B1).
+- S1 (IDOR) is FIXED with defense in depth: the route gates job creation and the worker reauthorizes the queued page_id+user_id snapshot before its RLS-bypassing `get_full_page_service` read. Keep both checks; a route-only check is vulnerable because authenticated clients can mutate their own export_jobs rows, while owner-only authorization would regress collaborators/admins.
+- Lines 83-88: Silent skip — if DATABASE_URL is unset, the code path skips pg-boss enqueue entirely and falls through to return 202 with a jobId. The export_jobs row exists but no worker will process it (B1).
 - B2 (per-request PgBoss instantiation) is FIXED: enqueue now uses the shared `job-queue` singleton. Do NOT reintroduce `new PgBoss()` in this handler — under load it exhausts the Supabase session pooler (EMAXCONNSESSION).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
