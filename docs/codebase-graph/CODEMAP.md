@@ -777,7 +777,6 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - full-page-transfer.ts — 204 LOC — FULL_PAGE_EXPORT_KIND, FullPageExportPayload, FullPageImportResult, exportFullPageToJson, convertFullPage
 - google-tags.ts — 135 LOC — getGa4Id, getGoogleAdsId, getGoogleAdsConversionLabel, isGoogleTagsConfigured, getGtag, applyGoogleTagsConsent, trackGoogleEvent, trackGoogleAdsConversion
 - logger.ts — 44 LOC — logger
-- markdown.ts — 37 LOC — parseSimpleMarkdown
 - media-upload.ts — 301 LOC — UploadError, uploadErrorMessage, UploadResult, enqueueImageVariants, uploadImage, uploadVideo, uploadFile, isAllowedFileType, isAllowedImageType
 - meta-pixel.ts — 115 LOC — getMetaPixelId, isMetaPixelConfigured, getMetaPixel, applyMetaPixelConsent, trackMetaPixelEvent
 - page-nodes.ts — 303 LOC — sectionOwnsPageUrl, MAIN_PAGE_ID, PageNodeKind, isPageNodeSection, pageNodeKind, getDescendantIds, getParentCandidates, getHiddenParentCandidates, makeUniquePageSlug, newPageNodeOverrides, +7 more
@@ -798,7 +797,6 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - full-page-transfer.test.ts 🧪 — 167 LOC — (no exports)
 - google-tags.test.ts 🧪 — 171 LOC — (no exports)
 - logger.test.ts 🧪 — 112 LOC — (no exports)
-- markdown.test.ts 🧪 — 37 LOC — (no exports)
 - media-upload.test.ts 🧪 — 415 LOC — (no exports)
 - meta-pixel.test.ts 🧪 — 122 LOC — (no exports)
 - page-nodes.test.ts 🧪 — 302 LOC — (no exports)
