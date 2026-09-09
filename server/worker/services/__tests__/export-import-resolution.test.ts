@@ -5,13 +5,13 @@
  *
  * The export pipeline copies a hand-picked subset of `src/` into each generated
  * site (see file-collector.ts: recursive scans of src/components/public, src/lib/public,
- * src/constants, src/hooks/public, src/types, plus the `ROOT_LIB_FILES` allowlist for
+ * src/constants, src/hooks/public, src/types, plus the manifest allowlist for
  * root-level src/lib/*.ts). If a collected file imports a module that is NOT itself
  * collected, the export ships a dangling `@/...` import and the Vite/rolldown build
  * dies at deploy time with `[UNLOADABLE_DEPENDENCY] Could not load ...`.
  *
  * This happened when `src/lib/section-layout-matrix.ts` was added and imported by
- * public components but left off the `ROOT_LIB_FILES` allowlist.
+ * public components but left off `EXPORT_MANIFEST.rootLibFiles`.
  *
  * This test runs the REAL generator and asserts every `@/...` specifier in every
  * exported .ts/.tsx file resolves to a file that is ALSO in the export — so the
@@ -151,7 +151,7 @@ describe("export import resolution guard", () => {
       `Exported files import modules that are NOT collected into the export.\n` +
         `Each line is "<importing file>  →  <unresolved specifier>".\n` +
         `Fix by collecting the missing module (e.g. add a root-level src/lib/*.ts to ` +
-        `ROOT_LIB_FILES in file-collector.ts, or move it under a recursively-scanned dir ` +
+        `EXPORT_MANIFEST.rootLibFiles, or move it under a recursively-scanned dir ` +
         `like src/lib/public/).\n\n` +
         problems.join("\n"),
     ).toEqual([]);

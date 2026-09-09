@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/schemas/section.ts",
-  "purpose": "Define the Zod discriminated-union sectionSchema (24 variants), shared base fields, and the two-pass parseSection helper used for lenient DB recovery.",
+  "purpose": "Define the exhaustive Zod section discriminated union, shared base fields, and two-pass parseSection helper used for lenient DB recovery.",
   "confidence": "verified",
-  "reviewed_hash": "33dc09f97adf",
+  "reviewed_hash": "25978f612b47",
   "symbols": {
     "parseSection": {
       "purpose": "Parse raw unknown data: try strict sectionSchema first, fall back to unknownSectionSchema (preserving the row) rather than throwing.",
@@ -19,11 +19,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/section.ts" language="ts" loc="175" blast_radius="high" current_hash="d01139338dcb" review_status="stale">
+<file_context path="src/schemas/section.ts" language="ts" loc="178" blast_radius="high" current_hash="25978f612b47" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Define the Zod discriminated-union sectionSchema (24 variants), shared base fields, and the two-pass parseSection helper used for lenient DB recovery.
+Define the exhaustive Zod section discriminated union, shared base fields, and two-pass parseSection helper used for lenient DB recovery.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -31,7 +31,7 @@ Define the Zod discriminated-union sectionSchema (24 variants), shared base fiel
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] parseSection (line 168, exported) — Parse raw unknown data: try strict sectionSchema first, fall back to unknownSectionSchema (preserving the row) rather than throwing. [verified]
+- [fn] parseSection (line 171, exported) — Parse raw unknown data: try strict sectionSchema first, fall back to unknownSectionSchema (preserving the row) rather than throwing. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -63,10 +63,10 @@ Define the Zod discriminated-union sectionSchema (24 variants), shared base fiel
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- `sectionSchema` is a `z.discriminatedUnion("type", [...])` with exactly 24 variants (one per entry in `sectionTypeSchema`); every entry in `sectionTypeSchema` must have a corresponding discriminated branch in `sectionSchema`.
-- Adding a new section type requires: (1) adding the string to `sectionTypeSchema`, (2) adding its content schema import and discriminated branch to `sectionSchema`, and (3) for the "hero" type specifically, new fields must also be added to `heroContentSchema` in `section-content.ts` AND to the HeroBlockSection spread in the renderer.
+- Every entry in `sectionTypeSchema` must have a corresponding discriminated branch in `sectionSchema`; the section generator updates the import, enum, and union markers together.
+- For the "hero" type specifically, new fields must also be added to `heroContentSchema` in `section-content.ts` and the HeroBlockSection adaptation.
 - `parseSection` never throws: it tries strict `sectionSchema.safeParse` then falls back to `unknownSectionSchema.parse` (which will throw only if the row lacks the base fields — id, label, show, sort_order, layout, type).
-- `baseSectionFields` is a plain object spread (not a Zod schema), so each discriminated branch includes an independent copy; changing a base field requires updating all 24 branches via the shared spread.
+- `baseSectionFields` is a plain object spread (not a Zod schema), so every discriminated branch receives the same fields.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

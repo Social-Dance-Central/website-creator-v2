@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/__tests__/TestimonialsEditor.test.tsx",
   "purpose": "Tests TestimonialsEditor CRUD: empty state, rendering cards, adding/removing testimonials, authorName/authorTitle field updates, star-rating selection, and toggle-off deselection.",
   "confidence": "verified",
-  "reviewed_hash": "c9fc8cd2ce97",
+  "reviewed_hash": "16399d3f5e77",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/__tests__/TestimonialsEditor.test.tsx" language="tsx" loc="186" blast_radius="low" current_hash="16399d3f5e77" review_status="stale" template="light">
+<file_context path="src/components/editor/section-editors/__tests__/TestimonialsEditor.test.tsx" language="tsx" loc="186" blast_radius="low" current_hash="16399d3f5e77" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

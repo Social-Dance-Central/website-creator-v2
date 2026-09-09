@@ -4,9 +4,9 @@
 ```json
 {
   "path": "scripts/graphlib/knowledge-emit.ts",
-  "purpose": "Compile the final knowledge graph from structural scan results and agent-authored prompt META/SEMANTIC, then emit sharded graph JSON, prompt files, STALENESS.md, and ratchet.json under docs/codebase-graph/knowledge/.",
+  "purpose": "Compile structural and semantic graph data, enforce freshness and semantic-debt ratchets, and emit deterministic knowledge artifacts.",
   "confidence": "verified",
-  "reviewed_hash": "63805d1164d9",
+  "reviewed_hash": "d67b92f16f6c",
   "symbols": {
     "buildKnowledge": {
       "purpose": "Orchestrate the 8-phase knowledge build: load prompts, compile nodes, merge edges, validate, render prompts, delete orphans, emit graph parts + index, and write staleness report + ratchet.",
@@ -51,11 +51,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/knowledge-emit.ts" language="ts" loc="610" blast_radius="medium" current_hash="63805d1164d9" review_status="verified">
+<file_context path="scripts/graphlib/knowledge-emit.ts" language="ts" loc="653" blast_radius="medium" current_hash="d67b92f16f6c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Compile the final knowledge graph from structural scan results and agent-authored prompt META/SEMANTIC, then emit sharded graph JSON, prompt files, STALENESS.md, and ratchet.json under docs/codebase-graph/knowledge/.
+Compile structural and semantic graph data, enforce freshness and semantic-debt ratchets, and emit deterministic knowledge artifacts.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -63,15 +63,15 @@ Compile the final knowledge graph from structural scan results and agent-authore
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] fileOf (line 74) — Extract the file path from a node id by splitting at '::' and taking the first segment. [verified]
-- [fn] buildKnowledge (line 81, exported) — Orchestrate the 8-phase knowledge build: load prompts, compile nodes, merge edges, validate, render prompts, delete orphans, emit graph parts + index, and write staleness report + ratchet. [verified]
-- [fn] edgeLines (line 435) — Render sorted, deduplicated edge bullets for a prompt's depends_on or depended_on_by section, truncating at 40 lines. [verified]
-- [fn] computeAutoSections (line 461) — Derive all AUTO span content (owns, dependsOn, dependedOnBy, sharedState, testFiles, etc.) for a single file node from its scan results. [verified]
-- [fn] serializeNode (line 520) — Serialize a KGNode to a JSON string with fixed key order for deterministic committed output. [verified]
-- [fn] serializeEdge (line 531) — Serialize a KGEdge to a JSON string with fixed key order for deterministic committed output. [verified]
-- [fn] countBy (line 542) — Group an array by a string key function and return sorted count map. [verified]
-- [fn] normalizeStampPath (line 551) — Resolve a --stamp argument to a repo-relative POSIX path regardless of whether it was passed as absolute or relative. [verified]
-- [fn] renderStaleness (line 571) — Render the STALENESS.md markdown report from stale/unreviewed/orphan counts and ratchet allowances. [verified]
+- [fn] fileOf (line 81) — Extract the file path from a node id by splitting at '::' and taking the first segment. [verified]
+- [fn] buildKnowledge (line 88, exported) — Orchestrate the 8-phase knowledge build: load prompts, compile nodes, merge edges, validate, render prompts, delete orphans, emit graph parts + index, and write staleness report + ratchet. [verified]
+- [fn] edgeLines (line 473) — Render sorted, deduplicated edge bullets for a prompt's depends_on or depended_on_by section, truncating at 40 lines. [verified]
+- [fn] computeAutoSections (line 499) — Derive all AUTO span content (owns, dependsOn, dependedOnBy, sharedState, testFiles, etc.) for a single file node from its scan results. [verified]
+- [fn] serializeNode (line 558) — Serialize a KGNode to a JSON string with fixed key order for deterministic committed output. [verified]
+- [fn] serializeEdge (line 569) — Serialize a KGEdge to a JSON string with fixed key order for deterministic committed output. [verified]
+- [fn] countBy (line 580) — Group an array by a string key function and return sorted count map. [verified]
+- [fn] normalizeStampPath (line 589) — Resolve a --stamp argument to a repo-relative POSIX path regardless of whether it was passed as absolute or relative. [verified]
+- [fn] renderStaleness (line 611) — Render the STALENESS.md markdown report from stale/unreviewed/orphan counts and ratchet allowances. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -112,7 +112,7 @@ Compile the final knowledge graph from structural scan results and agent-authore
 - All output files (graph.part-NN.json, graph.index.json, STALENESS.md, ratchet.json, prompt files) are written deterministically: nodes and edges are sorted by id/source/target/relationship before serialization; `serializeNode` and `serializeEdge` use fixed key order so committed bytes are stable across runs.
 - `buildKnowledge` never rewrites a prompt file if (a) it is `frozen` (parse errors), (b) the rendered text is unchanged, or (c) stray content would be dropped — protecting agent-authored META/SEMANTIC content.
 - `edges_extra` entries from agent prompt files beat scanner-derived edges on collision (same source+target+relationship key).
-- `ratchet.json` is created with current counts if missing; once committed, CI fails if `staleFiles.length > ratchet.max_stale` or `unreviewedFiles.length > ratchet.max_unreviewed`.
+- `ratchet.json` enforces maximum stale, unreviewed, empty-purpose, and import-cycle counts. Orphaned META symbols and unmatched edge overrides are hard errors rather than ratcheted debt.
 - The `PART_SCOPES` array defines shard assignment by longest-prefix match; files not matching any scope fall into the last part (graph.part-07.json).
 - Undo history and `temporal` undo are unrelated to this file — this is a build-time Node.js script, not a browser module.
 <!-- SEMANTIC:END invariants -->
@@ -121,7 +121,7 @@ Compile the final knowledge graph from structural scan results and agent-authore
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
 - Lines 259–265 — stray-content check: if `strayContentErrors` detects content outside AUTO/SEMANTIC/META markers it adds errors and skips rewriting that prompt; a malformed prompt file can silently block its own update until manually fixed.
-- Lines 375–385 — ratchet enforcement: raising `max_unreviewed` in ratchet.json is a deliberate allowance; never auto-raise it programmatically or the gate becomes meaningless.
+- Ratchet enforcement: never auto-raise committed allowances. Lower empty-purpose debt as nodes are documented; stale, unreviewed, and import-cycle allowances remain zero.
 - Lines 300–328 — graph part emission: the PART_SCOPES order matters for longest-prefix matching; reordering or overlapping scopes will silently reassign files to different shards, breaking grep-by-path assumptions.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>

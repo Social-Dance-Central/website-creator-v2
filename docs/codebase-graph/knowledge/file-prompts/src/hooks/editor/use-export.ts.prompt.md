@@ -8,28 +8,8 @@
   "confidence": "verified",
   "reviewed_hash": "7141ec3c888e",
   "symbols": {
-    "CreateExportResponse": {
-      "purpose": "Interface: { jobId } — shape of POST /api/v1/exports response.",
-      "confidence": "verified"
-    },
-    "ExportJobResponse": {
-      "purpose": "Interface: { id, status, result, error, updated_at } — shape of GET /api/v1/exports/:jobId response.",
-      "confidence": "verified"
-    },
-    "ExportJobResult": {
-      "purpose": "Interface: { commitUrl?, repoUrl?, commitSha?, fileCount?, downloadUrl? }.",
-      "confidence": "verified"
-    },
-    "ExportStatus": {
-      "purpose": "Union type: 'idle' | 'queued' | 'generating' | 'generated' | 'pushing' | 'done' | 'failed'.",
-      "confidence": "verified"
-    },
     "getAuthHeader": {
       "purpose": "Async helper: fetches Supabase session access token and returns 'Bearer <token>' string; throws if unauthenticated.",
-      "confidence": "verified"
-    },
-    "IN_PROGRESS_STATUSES": {
-      "purpose": "Array of ExportStatus values considered in-progress; drives React Query polling enablement.",
       "confidence": "verified"
     },
     "isInProgress": {

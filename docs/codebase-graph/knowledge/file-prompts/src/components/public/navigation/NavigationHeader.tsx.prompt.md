@@ -6,14 +6,14 @@
   "path": "src/components/public/navigation/NavigationHeader.tsx",
   "purpose": "Render the sticky navigation bar with logo, desktop/mobile nav tree, scroll-progress bar, and optional language switcher, handling both preview-iframe and published-site scroll contexts.",
   "confidence": "verified",
-  "reviewed_hash": "170e97de7b1d",
+  "reviewed_hash": "355211bfb616",
   "symbols": {
     "NavigationHeader": {
       "purpose": "Sticky nav component that builds a NavItem tree from sections via useMemo, tracks scroll progress via usePreviewDocument, and delegates mobile rendering to MobileMenu.",
       "confidence": "verified"
     },
     "NavItem": {
-      "purpose": "Exported interface describing one navigation entry: id, label, scroll/page type, target, and optional children for submenus.",
+      "purpose": "Compatibility type re-export from navigation-types.ts.",
       "confidence": "verified"
     }
   },
@@ -23,21 +23,21 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/navigation/NavigationHeader.tsx" language="tsx" loc="481" blast_radius="high" current_hash="170e97de7b1d" review_status="verified">
+<file_context path="src/components/public/navigation/NavigationHeader.tsx" language="tsx" loc="476" blast_radius="medium" current_hash="355211bfb616" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
 Render the sticky navigation bar with logo, desktop/mobile nav tree, scroll-progress bar, and optional language switcher, handling both preview-iframe and published-site scroll contexts.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
-navItems is built via useMemo purely from sections — no external state. Scroll tracking targets previewDoc (the iframe document in editor mode) not window, so the progress bar works in both contexts. MobileMenu is imported from the same navigation/ directory, creating a known circular import (NavigationHeader imports MobileMenu; MobileMenu imports NavigationHeader types/NavItem) — tracked in improvement plan.
+navItems is built via useMemo purely from sections — no external state. Scroll tracking targets previewDoc (the iframe document in editor mode) not window, so the progress bar works in both contexts. NavItem is defined in navigation-types.ts and re-exported here for compatibility.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] NavFlyoutGroup (line 51) — A hover-revealed dropdown/flyout for a nav item that has children. [docstring]
-- [fn] NavigationHeader (line 103, exported) — Sticky nav component that builds a NavItem tree from sections via useMemo, tracks scroll progress via usePreviewDocument, and delegates mobile rendering to MobileMenu. [verified]
+- [fn] NavFlyoutGroup (line 46) — A hover-revealed dropdown/flyout for a nav item that has children. [docstring]
+- [fn] NavigationHeader (line 98, exported) — Sticky nav component that builds a NavItem tree from sections via useMemo, tracks scroll progress via usePreviewDocument, and delegates mobile rendering to MobileMenu. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -56,6 +56,7 @@ navItems is built via useMemo purely from sections — no external state. Scroll
 - -> src/lib/section-layout-matrix.ts::isSpacerSection (calls, medium)
 - -> src/components/public/navigation/LanguageSwitcher.tsx (imports, medium)
 - -> src/components/public/navigation/MobileMenu.tsx (imports, medium)
+- -> src/components/public/navigation/navigation-types.ts (imports, medium)
 - -> src/components/public/PreviewDocumentContext.tsx (imports, medium)
 - -> src/components/public/SiteNavigateContext.tsx (imports, medium)
 - -> src/components/ui/button.tsx (imports, medium)
@@ -74,7 +75,6 @@ navItems is built via useMemo purely from sections — no external state. Scroll
 - <- src/pages/Blog.tsx::Blog (calls, medium)
 - <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
 - <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
-- <- src/components/public/navigation/MobileMenu.tsx (imports, medium)
 - <- src/components/public/PageChrome.tsx (imports, medium)
 - <- src/pages/Blog.tsx (imports, medium)
 - <- src/pages/BlogPost.tsx (imports, medium)
@@ -102,7 +102,7 @@ navItems is built via useMemo purely from sections — no external state. Scroll
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- KNOWN IMPORT CYCLE (tracked in improvement plan): NavigationHeader.tsx imports MobileMenu.tsx, and MobileMenu.tsx imports the NavItem type from NavigationHeader.tsx (see depended_on_by: MobileMenu imports NavigationHeader). Do not worsen this cycle; the fix is to extract NavItem into a separate types file.
+- Keep the shared NavItem definition in navigation-types.ts; importing it from MobileMenu through this component would recreate the former component cycle.
 - Lines 318–348: logo click in non-preview uses window.location.pathname check to decide whether to scrollToTop or follow the router Link — this relies on the published site using "/" as the root path, which breaks if the app is hosted under a subpath.
 - Double-rAF in logo preview click (lines 320–323): `requestAnimationFrame(() => { requestAnimationFrame(...) })` is a workaround for navigation timing; fragile if router navigation latency changes.
 <!-- SEMANTIC:END danger-zones -->

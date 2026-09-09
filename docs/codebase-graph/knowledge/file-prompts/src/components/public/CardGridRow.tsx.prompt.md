@@ -12,10 +12,6 @@
       "purpose": "Public component that lays out N card sections in a responsive row and wires CardSpanHandle for editor preview resize.",
       "confidence": "verified"
     },
-    "getAlignmentClasses": {
-      "purpose": "Map optional alignment prop to Tailwind text-alignment class.",
-      "confidence": "verified"
-    },
     "getContainerMaxWidth": {
       "purpose": "Return container max-width class based on column count (4→7xl, 3→6xl, 2→5xl).",
       "confidence": "verified"

@@ -6,7 +6,7 @@
   "path": "src/types/index.ts",
   "purpose": "Export all application TypeScript types as z.infer<> derivations from Zod schemas, plus two hand-authored interfaces (EffectiveColors, StyleSettings); contains zero runtime values.",
   "confidence": "verified",
-  "reviewed_hash": "2beae912b836",
+  "reviewed_hash": "120110fa02de",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/types/index.ts" language="ts" loc="134" blast_radius="high" current_hash="120110fa02de" review_status="stale">
+<file_context path="src/types/index.ts" language="ts" loc="134" blast_radius="high" current_hash="120110fa02de" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -97,7 +97,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- This file must remain a type-only barrel: every export uses `type` or is derived via `z.infer<typeof …>`. Adding any runtime value would create real import edges in all 143+ consumers.
+- This file must remain a type-only barrel: every export uses `type` or is derived via `z.infer<typeof …>`. Adding a runtime value would create real import edges across its many consumers.
 - `EffectiveColors` keys are driven by `COLOR_TOKENS[number]["eff"]` from `server/shared/color-tokens.ts` — changing that registry automatically changes this type.
 - `StyleSettings` interface documents the shape passed to public style helpers; it must stay in sync with the page schema's style fields.
 <!-- SEMANTIC:END invariants -->

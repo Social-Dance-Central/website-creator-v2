@@ -6,7 +6,7 @@
   "path": "src/lib/__tests__/v1-import.coverage.test.ts",
   "purpose": "Extend v1-import branch coverage testing isV1Export edge cases and convertV1Export splits for info/about/gallery/highlights/unknown types and blank-HTML detection.",
   "confidence": "verified",
-  "reviewed_hash": "53cad34d5e52",
+  "reviewed_hash": "b69343bbf949",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/__tests__/v1-import.coverage.test.ts" language="ts" loc="349" blast_radius="low" current_hash="b69343bbf949" review_status="stale" template="light">
+<file_context path="src/lib/__tests__/v1-import.coverage.test.ts" language="ts" loc="349" blast_radius="low" current_hash="b69343bbf949" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

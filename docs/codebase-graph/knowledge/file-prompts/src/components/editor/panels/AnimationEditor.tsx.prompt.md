@@ -11,10 +11,6 @@
     "AnimationEditor": {
       "purpose": "Editor panel component that renders animation intensity, speed, section entrance, and CTA animation selectors with a live preview.",
       "confidence": "verified"
-    },
-    "CTA_ANIMATION_OPTIONS": {
-      "purpose": "Shared static option list used for every CTA animation Select control.",
-      "confidence": "verified"
     }
   },
   "edges_extra": [],

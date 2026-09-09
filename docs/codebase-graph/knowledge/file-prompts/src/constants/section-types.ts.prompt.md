@@ -6,7 +6,7 @@
   "path": "src/constants/section-types.ts",
   "purpose": "Define the canonical section-type registry (enum, config list, category map) that drives renderer↔editor dispatch and the Add Section dialog.",
   "confidence": "verified",
-  "reviewed_hash": "b5aaa66cc23c",
+  "reviewed_hash": "866e3a9eaa40",
   "symbols": {
     "SECTION_CATEGORY": {
       "purpose": "Const-enum of the six section categories (content/media/venue/commerce/embed/layout).",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/section-types.ts" language="ts" loc="92" blast_radius="high" current_hash="b5aaa66cc23c" review_status="verified">
+<file_context path="src/constants/section-types.ts" language="ts" loc="94" blast_radius="high" current_hash="866e3a9eaa40" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -69,6 +69,7 @@ Define the canonical section-type registry (enum, config list, category map) tha
 - <- src/components/editor/panels/sectionTypeIcon.ts (imports, medium)
 - <- src/components/editor/panels/sectionVisual.ts (imports, medium)
 - <- src/components/editor/section-editors/SectionEditorRegistry.tsx (imports, medium)
+- <- src/components/public/sections/section-loaders.ts (imports, medium)
 - <- src/components/public/sections/SectionRenderer.tsx (imports, medium)
 - <- src/constants/defaults.ts (imports, medium)
 - <- src/constants/index.ts (imports, medium)
@@ -84,11 +85,11 @@ Define the canonical section-type registry (enum, config list, category map) tha
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Adding a section type requires ALL FOUR of: (1) a new key in `SECTION_TYPE`, (2) a `SectionTypeConfig` entry in `SECTION_TYPES`, (3) a renderer case in `SectionRenderer.tsx`, and (4) an editor case in `SectionEditorRegistry.tsx` — omitting any one causes a silent no-op or runtime crash.
+- Add section types through `npm run new:section`; its validated insertion markers update this registry and every schema/renderer/editor/layout registration together.
 - `SectionTypeValue` is a derived union; it must not be declared manually — it auto-widens when `SECTION_TYPE` grows.
 - `SECTION_TYPES_BY_CATEGORY` is computed at module load time; its keys are the string values of `SECTION_CATEGORY`, not the enum keys.
 - The `"hero"` type is categorized as `"layout"` and must not produce a second `<h1>` (uses synthetic Page + `titleAs` prop in its renderer).
-- A type marked `deprecated: true` stays in `SECTION_TYPES` (so existing sections keep rendering, editing, and resolving their icon/label via `sectionTypeIcon.ts`) but is filtered out of `SECTION_TYPES_BY_CATEGORY`, hiding it from all pickers so it can no longer be created. `gallery` is deprecated in favor of `enhanced_gallery`; do not remove its `SECTION_TYPE`/`SECTION_TYPES` entry or renderer/editor (breaking data migration).
+- A type marked `deprecated: true` stays in `SECTION_TYPES` so existing sections keep rendering and editing, but is filtered out of `SECTION_TYPES_BY_CATEGORY` so it cannot be newly created.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

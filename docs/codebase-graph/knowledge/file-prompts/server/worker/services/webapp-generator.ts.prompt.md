@@ -132,7 +132,7 @@ Assemble all InMemoryFile and DiskFile outputs for a standalone Vite webapp expo
 - Lines 198–208 (isR2Available branch): when R2 is configured, media URLs in the export data still point to the live Supabase/R2 CDN; if those URLs become unavailable (e.g. bucket policy change), the exported site breaks without any local media fallback.
 - Lines 248–249 (hasBlog check): uses `input.blogData?.length ?? 0`; if blogData is undefined (not just empty), blog pages are omitted even if the page has a blog section — callers must pass an empty array rather than undefined to get correct behavior.
 - Lines 328–336 (BLOCKED_FILES filter): filter runs after all collectors have pushed files; duplicate paths between scaffold and collector outputs (e.g. if a collector emits src/main.tsx) are not detected — the last writer wins silently.
-- Line 286 (collectSharedRegistryFiles): only color-tokens.ts is registered in SHARED_REGISTRY_FILES; any new server/shared module needed by exported components must be manually added there or exports fail at Vite build time (the @shared/color-tokens export incident pattern — see file-collector.ts change-protocol).
+- `collectSharedRegistryFiles`: every browser-safe `server/shared` module needed by exported components must be declared in `EXPORT_MANIFEST.sharedRegistryFiles`, or export import-resolution fails (see the file-collector change protocol).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

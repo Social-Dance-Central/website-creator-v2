@@ -6,7 +6,7 @@
   "path": "server/shared/image-variants.ts",
   "purpose": "Dependency-free pure helpers for the resize-at-upload image-variant pipeline: derive precomputed WebP variant keys/URLs (append `__w{width}.webp`, or `.nl.webp` for the nearLossless logo profile, to the full key, extension retained) and srcset strings from an original raster key/URL, plus isVariantKey detection and the lossy per-width WebP quality (webpQualityForWidth: >=2560 → 90, else 85); shared by the worker job and the public renderer.",
   "confidence": "verified",
-  "reviewed_hash": "9143a939972e",
+  "reviewed_hash": "bb0a431c1f87",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/image-variants.ts" language="ts" loc="201" blast_radius="high" current_hash="9143a939972e" review_status="verified">
+<file_context path="server/shared/image-variants.ts" language="ts" loc="201" blast_radius="high" current_hash="bb0a431c1f87" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -74,7 +74,7 @@ Dependency-free pure helpers for the resize-at-upload image-variant pipeline: de
 <!-- SEMANTIC:BEGIN invariants -->
 - MUST stay dependency-free and browser-safe (only `URL` + string ops): imported
   by the worker (relative) AND collected into exported sites via file-collector's
-  `SHARED_REGISTRY_FILES` (emitted as `src/shared/image-variants.ts`, `@shared/`
+  `EXPORT_MANIFEST.sharedRegistryFiles` (emitted as `src/shared/image-variants.ts`, `@shared/`
   → `@/shared/`). Adding any import/Node built-in breaks the export build.
 - `VARIANT_WIDTHS` is the single source of truth for the ladder — the worker
   writes EVERY rung key (rungs wider than the original reuse the full-size image;

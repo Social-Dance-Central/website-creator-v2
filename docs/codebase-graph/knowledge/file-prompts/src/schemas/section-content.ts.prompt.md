@@ -6,7 +6,7 @@
   "path": "src/schemas/section-content.ts",
   "purpose": "Define per-section-type Zod content schemas and export the sectionContentSchemaMap registry keyed by all SectionTypeValue values.",
   "confidence": "verified",
-  "reviewed_hash": "463517089c21",
+  "reviewed_hash": "7356a7583fdc",
   "symbols": {
     "aboutContentSchema": {
       "purpose": "Zod schema for 'about' section: optional text, title, alignment.",
@@ -46,10 +46,6 @@
     },
     "formContentSchema": {
       "purpose": "Zod schema for 'form' section: optional formTitle/Description, fields array, submitLabel, successMessage, notificationEmail (email or empty), emailSubject, spamProtection, title, alignment.",
-      "confidence": "verified"
-    },
-    "galleryContentSchema": {
-      "purpose": "Zod schema for 'gallery' section: images array with string→object preprocess migration, title, alignment.",
       "confidence": "verified"
     },
     "heroContentSchema": {
@@ -119,7 +115,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/schemas/section-content.ts" language="ts" loc="323" blast_radius="medium" current_hash="9027e030f7b9" review_status="stale">
+<file_context path="src/schemas/section-content.ts" language="ts" loc="325" blast_radius="medium" current_hash="7356a7583fdc" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

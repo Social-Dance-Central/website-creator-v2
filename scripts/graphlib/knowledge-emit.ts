@@ -56,10 +56,17 @@ export interface BuildOutcome {
   fileCount: number;
   staleCount: number;
   unreviewedCount: number;
-  ratchet: { max_stale: number; max_unreviewed: number };
+  ratchet: KnowledgeRatchet;
   ratchetViolations: string[];
   promptsWritten: number;
   promptsDeleted: number;
+}
+
+interface KnowledgeRatchet {
+  max_stale: number;
+  max_unreviewed: number;
+  max_empty_purpose: number;
+  max_import_cycles: number;
 }
 
 interface PromptState {
@@ -169,7 +176,7 @@ export function buildKnowledge(structural: StructuralResult, scan: ScanResult, o
   }
   orphanSymbols.sort();
   if (orphanSymbols.length) {
-    warnings.push(`${String(orphanSymbols.length)} META.symbols entr(y/ies) no longer match a scanned symbol (see STALENESS.md)`);
+    errors.push(`${String(orphanSymbols.length)} META.symbols entr(y/ies) no longer match a scanned symbol (see STALENESS.md)`);
   }
 
   const allNodes = [...fileNodes, ...symbolNodes, ...endpointNodes].sort((a, b) => a.id.localeCompare(b.id));
@@ -212,7 +219,7 @@ export function buildKnowledge(structural: StructuralResult, scan: ScanResult, o
   }
   unmatchedOverrides.sort();
   if (unmatchedOverrides.length) {
-    warnings.push(`${String(unmatchedOverrides.length)} edge_override(s) matched no edge (see STALENESS.md)`);
+    errors.push(`${String(unmatchedOverrides.length)} edge_override(s) matched no edge (see STALENESS.md)`);
   }
   const allEdges = [...edgeMap.values()].sort(
     (a, b) =>
@@ -357,19 +364,38 @@ export function buildKnowledge(structural: StructuralResult, scan: ScanResult, o
       nodes_by_type: nodesByType,
       edges_by_relationship: edgesByRel,
       review_status: reviewCounts,
+      semantic_debt: {
+        empty_purposes: validation.emptyPurposeCount,
+        import_cycles: validation.importCycles.length,
+        orphaned_symbols: orphanSymbols.length,
+        unmatched_edge_overrides: unmatchedOverrides.length,
+      },
     },
   };
   writeFileSync(path.join(knowledgeAbs, "graph.index.json"), JSON.stringify(index, null, 2) + "\n");
 
   // ---- Phase 8: staleness report + ratchet ----------------------------------
   const ratchetPath = path.join(knowledgeAbs, "ratchet.json");
-  let ratchet = { max_stale: 0, max_unreviewed: unreviewedFiles.length };
+  let ratchet: KnowledgeRatchet = {
+    max_stale: 0,
+    max_unreviewed: unreviewedFiles.length,
+    max_empty_purpose: validation.emptyPurposeCount,
+    max_import_cycles: validation.importCycles.length,
+  };
   if (existsSync(ratchetPath)) {
     try {
-      const raw = JSON.parse(readFileSync(ratchetPath, "utf8")) as { max_stale?: number; max_unreviewed?: number };
+      const raw = JSON.parse(readFileSync(ratchetPath, "utf8")) as Partial<KnowledgeRatchet>;
       ratchet = {
         max_stale: typeof raw.max_stale === "number" ? raw.max_stale : 0,
         max_unreviewed: typeof raw.max_unreviewed === "number" ? raw.max_unreviewed : 0,
+        max_empty_purpose:
+          typeof raw.max_empty_purpose === "number"
+            ? raw.max_empty_purpose
+            : validation.emptyPurposeCount,
+        max_import_cycles:
+          typeof raw.max_import_cycles === "number"
+            ? raw.max_import_cycles
+            : validation.importCycles.length,
       };
     } catch {
       errors.push(`${KNOWLEDGE_DIR_REL}/ratchet.json: invalid JSON`);
@@ -388,6 +414,16 @@ export function buildKnowledge(structural: StructuralResult, scan: ScanResult, o
       `unreviewed prompts: ${String(unreviewedFiles.length)} > allowed ${String(ratchet.max_unreviewed)}`,
     );
   }
+  if (validation.emptyPurposeCount > ratchet.max_empty_purpose) {
+    ratchetViolations.push(
+      `empty purposes: ${String(validation.emptyPurposeCount)} > allowed ${String(ratchet.max_empty_purpose)} — document new substantive nodes before merging`,
+    );
+  }
+  if (validation.importCycles.length > ratchet.max_import_cycles) {
+    ratchetViolations.push(
+      `import cycles: ${String(validation.importCycles.length)} > allowed ${String(ratchet.max_import_cycles)} — extract the shared dependency instead`,
+    );
+  }
 
   writeFileSync(
     path.join(knowledgeAbs, "STALENESS.md"),
@@ -397,6 +433,8 @@ export function buildKnowledge(structural: StructuralResult, scan: ScanResult, o
       orphanSymbols,
       unmatchedOverrides,
       ratchet,
+      emptyPurposeCount: validation.emptyPurposeCount,
+      importCycleCount: validation.importCycles.length,
       reviewedHashOf: (p) => prompts.get(p)?.meta.reviewed_hash ?? "unreviewed",
       currentHashOf: (p) => scan.hashes.get(p) ?? "unknown",
       totalFiles: structural.nodes.length,
@@ -562,7 +600,9 @@ interface StalenessInputs {
   unreviewedFiles: string[];
   orphanSymbols: string[];
   unmatchedOverrides: string[];
-  ratchet: { max_stale: number; max_unreviewed: number };
+  ratchet: KnowledgeRatchet;
+  emptyPurposeCount: number;
+  importCycleCount: number;
   reviewedHashOf: (p: string) => string;
   currentHashOf: (p: string) => string;
   totalFiles: number;
@@ -583,6 +623,9 @@ function renderStaleness(s: StalenessInputs): string {
   const verified = s.totalFiles - s.staleFiles.length - s.unreviewedFiles.length;
   lines.push(
     `**${String(verified)}** verified · **${String(s.staleFiles.length)}** stale (allowed ${String(s.ratchet.max_stale)}) · **${String(s.unreviewedFiles.length)}** unreviewed (allowed ${String(s.ratchet.max_unreviewed)}) · ${String(s.totalFiles)} files total`,
+  );
+  lines.push(
+    `**Semantic debt:** ${String(s.emptyPurposeCount)} empty purposes (allowed ${String(s.ratchet.max_empty_purpose)}) · ${String(s.importCycleCount)} import cycles (allowed ${String(s.ratchet.max_import_cycles)})`,
   );
   lines.push("");
   lines.push("## Stale");

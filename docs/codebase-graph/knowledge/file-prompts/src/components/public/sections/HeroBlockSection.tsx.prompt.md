@@ -8,16 +8,8 @@
   "confidence": "verified",
   "reviewed_hash": "3b64bc0df37e",
   "symbols": {
-    "bool": {
-      "purpose": "Type-guards unknown to boolean | undefined.",
-      "confidence": "verified"
-    },
     "HeroBlockSection": {
       "purpose": "Public section renderer for the 'hero' section type; consumes title, tagline, location_text, start_date, end_date, hero_layout, hero_height, hero_title_color, hero_tagline_color, hero_info_color, show_hero_* flags, CTA fields; inherits colors/fonts/logo from page; renders HeroSection with titleAs (default h2), showScrollIndicator=false, showBackground=false.",
-      "confidence": "verified"
-    },
-    "str": {
-      "purpose": "Type-guards unknown to string | undefined.",
       "confidence": "verified"
     }
   },
@@ -59,7 +51,7 @@ Render a mid-page hero band by building a synthetic Page from section content an
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
-- <- src/components/public/sections/SectionRenderer.tsx (imports, medium)
+- <- src/components/public/sections/section-loaders.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

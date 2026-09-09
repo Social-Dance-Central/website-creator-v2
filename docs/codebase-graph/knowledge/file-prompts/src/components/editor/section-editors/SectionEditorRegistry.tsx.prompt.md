@@ -4,16 +4,16 @@
 ```json
 {
   "path": "src/components/editor/section-editors/SectionEditorRegistry.tsx",
-  "purpose": "Dispatch a section-type string to its lazy-loaded editor component, wrapping it in a Suspense boundary for code splitting.",
+  "purpose": "Resolve every editable section type through an exhaustive typed lazy-editor registry and render unknown or structural fallbacks.",
   "confidence": "verified",
-  "reviewed_hash": "376952532ff9",
+  "reviewed_hash": "89ca8d0c947d",
   "symbols": {
     "EditorFallback": {
       "purpose": "Pulse skeleton shown while a lazy editor chunk loads.",
       "confidence": "verified"
     },
     "SectionEditorRegistry": {
-      "purpose": "Top-level switch that maps every SECTION_TYPE constant to the correct editor component.",
+      "purpose": "Resolve known editable section types through the exhaustive SECTION_EDITORS map.",
       "confidence": "verified"
     },
     "UnknownEditor": {
@@ -27,22 +27,23 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/SectionEditorRegistry.tsx" language="tsx" loc="113" blast_radius="medium" current_hash="0ce2863df675" review_status="stale">
+<file_context path="src/components/editor/section-editors/SectionEditorRegistry.tsx" language="tsx" loc="83" blast_radius="medium" current_hash="89ca8d0c947d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Dispatch a section-type string to its lazy-loaded editor component, wrapping it in a Suspense boundary for code splitting.
+Resolve every editable section type through an exhaustive typed lazy-editor registry and render unknown or structural fallbacks.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
-This is the single source of truth for which editor UI renders for each section type. Every new section type added to SECTION_TYPE constants must also get a case here, or that section type will fall through to UnknownEditor and be uneditable in the editor panel.
+SECTION_EDITORS is the single source of truth for editable section UI. Its `satisfies Record<EditableSectionType, RegisteredEditor>` contract makes a newly-added type or incompatible editor props fail typecheck. EMPTY and METADATA are explicit structural exceptions.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] EditorFallback (line 37) — Pulse skeleton shown while a lazy editor chunk loads. [verified]
-- [fn] UnknownEditor (line 41) — Fallback displayed when sectionType has no registered case. [verified]
-- [fn] SectionEditorRegistry (line 53, exported) — Top-level switch that maps every SECTION_TYPE constant to the correct editor component. [verified]
+- [fn] isEditableSectionType (line 48) — (purpose not filled) [heuristic]
+- [fn] EditorFallback (line 52) — Pulse skeleton shown while a lazy editor chunk loads. [verified]
+- [fn] UnknownEditor (line 56) — Fallback displayed when sectionType has no registered case. [verified]
+- [fn] SectionEditorRegistry (line 68, exported) — Resolve known editable section types through the exhaustive SECTION_EDITORS map. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -90,13 +91,13 @@ This is the single source of truth for which editor UI renders for each section 
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Dispatch contract: every value in SECTION_TYPE constants must have a matching `case` in the `renderEditor` switch or that section type becomes uneditable (falls through to UnknownEditor). SECTION_TYPE.EMPTY is the only valid case that intentionally returns null. Adding a new section type always requires two coordinated changes: (1) add the constant to src/constants/section-types.ts, (2) add the case here with a corresponding lazy-loaded editor component.
+Every SectionTypeValue except EMPTY and METADATA must be a key in SECTION_EDITORS. Each lazy module's default component must accept EditorProps. Unknown strings still render UnknownEditor; structural types return null.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Lines 53–111: The switch block — adding a case without a lazy import or removing a case silently breaks editability for that section type. All editor imports at lines 5–27 must remain lazy (`React.lazy`) to preserve code splitting; converting any to eager imports will bloat the initial editor bundle.
+Do not cast editor modules to generic components: the registry's structural assignment is what catches prop drift. Keep every editor lazy-loaded. Preserve the section-scaffold marker inside the map.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -107,7 +108,7 @@ Lines 53–111: The switch block — adding a case without a lazy import or remo
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run: `npx vitest run src/components/editor/section-editors/__tests__/SectionEditorRegistry.test.tsx`
-Tests verify that each SECTION_TYPE renders the correct editor and that unknown types render the fallback message.
+Tests verify dispatch and fallbacks; `npm run typecheck` verifies exhaustive keys and real editor prop compatibility.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

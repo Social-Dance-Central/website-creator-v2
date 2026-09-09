@@ -1,0 +1,82 @@
+import { lazy } from "react";
+import { SECTION_TYPE } from "@/constants/section-types";
+import type { SectionTypeValue } from "@/constants/section-types";
+
+type NonRenderedSectionType =
+  | typeof SECTION_TYPE.EMPTY
+  | typeof SECTION_TYPE.METADATA;
+type RenderedSectionType = Exclude<SectionTypeValue, NonRenderedSectionType>;
+
+/**
+ * Exhaustive source of truth for public section chunks. `satisfies` preserves each
+ * module's concrete prop type while making a newly-added section type fail typecheck
+ * until its loader is registered here.
+ */
+export const SECTION_LOADERS = {
+  [SECTION_TYPE.ABOUT]: () => import("./AboutSection"),
+  [SECTION_TYPE.HIGHLIGHTS]: () => import("./HighlightsSection"),
+  [SECTION_TYPE.INFO]: () => import("./InfoSection"),
+  [SECTION_TYPE.ATTRIBUTES]: () => import("./AttributesSection"),
+  [SECTION_TYPE.TESTIMONIALS]: () => import("./TestimonialsSection"),
+  [SECTION_TYPE.BLOG]: () => import("./BlogSection"),
+  [SECTION_TYPE.COUNTDOWN]: () => import("./CountdownSection"),
+  [SECTION_TYPE.IMAGE]: () => import("./ImageSection"),
+  [SECTION_TYPE.VIDEO]: () => import("./VideoSection"),
+  [SECTION_TYPE.DOWNLOADS]: () => import("./DownloadsSection"),
+  [SECTION_TYPE.LINKS]: () => import("./LinksSection"),
+  [SECTION_TYPE.BUTTON]: () => import("./ButtonSection"),
+  [SECTION_TYPE.ENHANCED_GALLERY]: () => import("./EnhancedGallerySection"),
+  [SECTION_TYPE.LOCATION]: () => import("./LocationSection"),
+  [SECTION_TYPE.DETAILS]: () => import("./DetailsSection"),
+  [SECTION_TYPE.PRICING]: () => import("./PricingSection"),
+  [SECTION_TYPE.FORM]: () => import("./FormSection"),
+  [SECTION_TYPE.TICKET_TAILOR]: () => import("./TicketTailorSection"),
+  [SECTION_TYPE.HTML_BLOCK]: () => import("./HtmlBlockSection"),
+  [SECTION_TYPE.SCRIPT]: () => import("./ScriptSection"),
+  [SECTION_TYPE.SHORTCODE]: () => import("./ShortcodeSection"),
+  [SECTION_TYPE.HERO]: () => import("./HeroBlockSection"),
+  // section-scaffold:public-loader
+} satisfies Record<RenderedSectionType, () => Promise<unknown>>;
+
+export const AboutSection = lazy(SECTION_LOADERS[SECTION_TYPE.ABOUT]);
+export const HighlightsSection = lazy(SECTION_LOADERS[SECTION_TYPE.HIGHLIGHTS]);
+export const InfoSection = lazy(SECTION_LOADERS[SECTION_TYPE.INFO]);
+export const AttributesSection = lazy(SECTION_LOADERS[SECTION_TYPE.ATTRIBUTES]);
+export const TestimonialsSection = lazy(SECTION_LOADERS[SECTION_TYPE.TESTIMONIALS]);
+export const BlogSection = lazy(SECTION_LOADERS[SECTION_TYPE.BLOG]);
+export const CountdownSection = lazy(SECTION_LOADERS[SECTION_TYPE.COUNTDOWN]);
+export const ImageSection = lazy(SECTION_LOADERS[SECTION_TYPE.IMAGE]);
+export const VideoSection = lazy(SECTION_LOADERS[SECTION_TYPE.VIDEO]);
+export const DownloadsSection = lazy(SECTION_LOADERS[SECTION_TYPE.DOWNLOADS]);
+export const LinksSection = lazy(SECTION_LOADERS[SECTION_TYPE.LINKS]);
+export const ButtonSection = lazy(SECTION_LOADERS[SECTION_TYPE.BUTTON]);
+export const EnhancedGallerySection = lazy(SECTION_LOADERS[SECTION_TYPE.ENHANCED_GALLERY]);
+export const LocationSection = lazy(SECTION_LOADERS[SECTION_TYPE.LOCATION]);
+export const DetailsSection = lazy(SECTION_LOADERS[SECTION_TYPE.DETAILS]);
+export const PricingSection = lazy(SECTION_LOADERS[SECTION_TYPE.PRICING]);
+export const FormSection = lazy(SECTION_LOADERS[SECTION_TYPE.FORM]);
+export const TicketTailorSection = lazy(SECTION_LOADERS[SECTION_TYPE.TICKET_TAILOR]);
+export const HtmlBlockSection = lazy(SECTION_LOADERS[SECTION_TYPE.HTML_BLOCK]);
+export const ScriptSection = lazy(SECTION_LOADERS[SECTION_TYPE.SCRIPT]);
+export const ShortcodeSection = lazy(SECTION_LOADERS[SECTION_TYPE.SHORTCODE]);
+export const HeroBlockSection = lazy(SECTION_LOADERS[SECTION_TYPE.HERO]);
+// section-scaffold:public-component
+
+let sectionChunksWarmed = false;
+
+/** Prefetch every public section chunk once during browser idle time. */
+export function warmSectionChunks(): void {
+  if (sectionChunksWarmed || typeof window === "undefined") return;
+  sectionChunksWarmed = true;
+  const ric = (window as unknown as {
+    requestIdleCallback?: (cb: () => void) => number;
+  }).requestIdleCallback;
+  const schedule = ric
+    ? ric.bind(window)
+    : (cb: () => void) => window.setTimeout(cb, 200);
+  schedule(() => {
+    for (const load of Object.values(SECTION_LOADERS)) {
+      void load().catch(() => { /* prefetch is best-effort */ });
+    }
+  });
+}

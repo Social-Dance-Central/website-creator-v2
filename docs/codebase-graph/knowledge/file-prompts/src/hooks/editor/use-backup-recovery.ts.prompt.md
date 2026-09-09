@@ -8,10 +8,6 @@
   "confidence": "verified",
   "reviewed_hash": "c7136090e355",
   "symbols": {
-    "BACKUP_BUFFER_MS": {
-      "purpose": "const",
-      "confidence": "verified"
-    },
     "useBackupRecovery": {
       "purpose": "fn",
       "confidence": "verified"

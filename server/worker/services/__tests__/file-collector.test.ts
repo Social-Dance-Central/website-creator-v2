@@ -18,6 +18,7 @@ import {
   collectFontAssets,
   collectSharedRegistryFiles,
 } from "../file-collector.js";
+import { EXPORT_MANIFEST } from "../../config/export-manifest.js";
 
 let root: string;
 
@@ -183,6 +184,22 @@ describe("collectRootLibFiles", () => {
     expect(paths).toContain("src/lib/utils.ts");
     expect(paths).toContain("src/lib/colors.ts");
     expect(paths).not.toContain("src/lib/secret.ts");
+  });
+});
+
+describe("EXPORT_MANIFEST", () => {
+  it("keeps every exceptional export classification in one discoverable registry", () => {
+    expect(EXPORT_MANIFEST.rootLibFiles).toContain("src/lib/section-layout-matrix.ts");
+    expect(EXPORT_MANIFEST.rootSchemaFiles).toContain("src/schemas/button.ts");
+    expect(EXPORT_MANIFEST.sharedRegistryFiles).toEqual(
+      expect.arrayContaining(["color-tokens.ts", "image-variants.ts"]),
+    );
+    expect(EXPORT_MANIFEST.hookSwaps.map((swap) => swap.output)).toEqual(
+      expect.arrayContaining([
+        "src/hooks/public/useFormSubmit.ts",
+        "src/hooks/public/use-mobile.tsx",
+      ]),
+    );
   });
 });
 

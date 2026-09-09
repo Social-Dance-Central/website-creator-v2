@@ -11,10 +11,6 @@
     "DevEditorPreview": {
       "purpose": "default export dev harness component",
       "confidence": "verified"
-    },
-    "SAMPLE_PAGE": {
-      "purpose": "in-memory fixture page",
-      "confidence": "verified"
     }
   },
   "edges_extra": [],

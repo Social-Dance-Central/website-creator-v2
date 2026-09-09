@@ -14,6 +14,8 @@ const CONFIDENCE = new Set(["docstring", "heuristic", "verified", "inferred"]);
 export interface ValidationResult {
   errors: string[];
   warnings: string[];
+  emptyPurposeCount: number;
+  importCycles: string[][];
 }
 
 export function validateKnowledge(nodes: KGNode[], edges: KGEdge[]): ValidationResult {
@@ -60,12 +62,12 @@ export function validateKnowledge(nodes: KGNode[], edges: KGEdge[]): ValidationR
   }
   if (unfilled > 0) warnings.push(`${String(unfilled)} substantive node(s) still have an empty purpose`);
 
-  // Import cycles among file nodes (reported, not fatal — the repo owns fixing them).
+  // Import cycles among file nodes are returned for the committed semantic-debt ratchet.
   const cycles = findCycles(importsAdj);
   for (const c of cycles.slice(0, 10)) warnings.push(`import cycle: ${c.join(" -> ")}`);
   if (cycles.length > 10) warnings.push(`…and ${String(cycles.length - 10)} more import cycles`);
 
-  return { errors, warnings };
+  return { errors, warnings, emptyPurposeCount: unfilled, importCycles: cycles };
 }
 
 /** DFS cycle detection over the imports adjacency (deterministic order). */

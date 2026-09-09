@@ -9,19 +9,7 @@
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, relative, extname } from "node:path";
 import type { InMemoryFile } from "../../shared/types.js";
-
-// ── Static assets ─────────────────────────────────────────────────────────────
-
-const STATIC_BRANDING_ASSETS = [
-  { source: "public/branding/sdc-symbol.png", output: "public/branding/sdc-symbol.png" },
-  { source: "public/branding/sdc-logo.png", output: "public/branding/sdc-logo.png" },
-  { source: "public/branding/sdc-favicon.png", output: "public/branding/sdc-favicon.png" },
-  // Ship a root /favicon.ico too, so crawlers' implicit /favicon.ico probe returns 200
-  // instead of the SPA 404 fallback (the <link rel="icon"> in the <head> is resolved
-  // separately, but some crawlers still hit /favicon.ico directly). PNG bytes under an
-  // .ico name are accepted by all modern browsers/crawlers.
-  { source: "public/branding/sdc-favicon.png", output: "public/favicon.ico" },
-];
+import { EXPORT_MANIFEST } from "../config/export-manifest.js";
 
 // ── Import transforms ─────────────────────────────────────────────────────────
 
@@ -92,24 +80,6 @@ function collectFilesRecursive(
   return results;
 }
 
-// ── Root-level component files ────────────────────────────────────────────────
-
-const ROOT_COMPONENT_FILES: string[] = [];
-
-// ── Component swaps ───────────────────────────────────────────────────────────
-
-const COMPONENT_SWAPS: Record<string, string> = {
-  "src/components/public/sections/BlogSection.tsx":
-    "src/components/public/sections/BlogSectionExport.tsx",
-};
-
-// ── Excluded UI components ────────────────────────────────────────────────────
-
-const EXCLUDED_UI_COMPONENTS = [
-  "sonner-static.tsx",
-  "calendar-export.tsx",
-];
-
 // ── Public exports ────────────────────────────────────────────────────────────
 
 /**
@@ -123,7 +93,7 @@ export function collectPublicComponentFiles(projectRoot: string): InMemoryFile[]
   for (const { relativePath, absolutePath } of collected) {
     try {
       const fullSourcePath = `src/${relativePath}`;
-      const swapTarget = COMPONENT_SWAPS[fullSourcePath];
+      const swapTarget = EXPORT_MANIFEST.componentSwaps[fullSourcePath];
 
       let content: string;
 
@@ -156,7 +126,7 @@ export function collectPublicComponentFiles(projectRoot: string): InMemoryFile[]
     }
   }
 
-  for (const filePath of ROOT_COMPONENT_FILES) {
+  for (const filePath of EXPORT_MANIFEST.rootComponentFiles) {
     const fullPath = join(projectRoot, filePath);
     if (existsSync(fullPath)) {
       try {
@@ -184,22 +154,14 @@ export function collectUIComponentFiles(projectRoot: string): InMemoryFile[] {
     try {
       const fileName = relativePath.split("/").pop() ?? "";
 
-      if (EXCLUDED_UI_COMPONENTS.includes(fileName)) continue;
+      if ((EXPORT_MANIFEST.excludedUiComponents as readonly string[]).includes(fileName)) continue;
 
-      if (relativePath.endsWith("sonner.tsx")) {
-        const staticSonnerPath = join(projectRoot, "src/components/ui/sonner-static.tsx");
-        if (existsSync(staticSonnerPath)) {
-          const content = readFileSync(staticSonnerPath, "utf8");
-          files.push({ path: "src/components/ui/sonner.tsx", content, encoding: "utf8" });
-        }
-        continue;
-      }
-
-      if (relativePath.endsWith("calendar.tsx")) {
-        const exportCalendarPath = join(projectRoot, "src/components/ui/calendar-export.tsx");
-        if (existsSync(exportCalendarPath)) {
-          const content = readFileSync(exportCalendarPath, "utf8");
-          files.push({ path: "src/components/ui/calendar.tsx", content, encoding: "utf8" });
+      const swapSource = EXPORT_MANIFEST.uiSwaps[fileName];
+      if (swapSource) {
+        const swapPath = join(projectRoot, swapSource);
+        if (existsSync(swapPath)) {
+          const content = readFileSync(swapPath, "utf8");
+          files.push({ path: `src/${relativePath}`, content, encoding: "utf8" });
         }
         continue;
       }
@@ -242,25 +204,13 @@ export function collectLibFiles(projectRoot: string): InMemoryFile[] {
  * tanstack, @/store, etc.). zod/dompurify are export deps; clsx/tailwind-merge
  * are runtime deps already present in the export.
  */
-const ROOT_LIB_FILES = [
-  "src/lib/utils.ts",
-  "src/lib/colors.ts",
-  "src/lib/logger.ts",
-  "src/lib/storage.ts",
-  "src/lib/cookie-consent.ts",
-  "src/lib/meta-pixel.ts",
-  "src/lib/google-tags.ts",
-  "src/lib/sanitize.ts",
-  "src/lib/section-layout-matrix.ts",
-];
-
 /**
  * Collect export-safe root-level lib files (src/lib/*.ts).
  */
 export function collectRootLibFiles(projectRoot: string): InMemoryFile[] {
   const files: InMemoryFile[] = [];
 
-  for (const libFile of ROOT_LIB_FILES) {
+  for (const libFile of EXPORT_MANIFEST.rootLibFiles) {
     const fullPath = join(projectRoot, libFile);
     if (existsSync(fullPath)) {
       try {
@@ -283,15 +233,13 @@ export function collectRootLibFiles(projectRoot: string): InMemoryFile[] {
  * config vocabulary + normalizers) is imported at runtime by ButtonSection.
  * Each listed file must be export-safe (zod is an export dep; no editor-only deps).
  */
-const ROOT_SCHEMA_FILES = ["src/schemas/button.ts"];
-
 /**
  * Collect export-safe schema files (src/schemas/*.ts) that carry runtime helpers.
  */
 export function collectSchemaFiles(projectRoot: string): InMemoryFile[] {
   const files: InMemoryFile[] = [];
 
-  for (const schemaFile of ROOT_SCHEMA_FILES) {
+  for (const schemaFile of EXPORT_MANIFEST.rootSchemaFiles) {
     const fullPath = join(projectRoot, schemaFile);
     if (existsSync(fullPath)) {
       try {
@@ -316,15 +264,13 @@ export function collectSchemaFiles(projectRoot: string): InMemoryFile[] {
  * types with server deps). color-tokens.ts is pure data (no imports);
  * image-variants.ts is pure URL/string helpers (no imports) used by image-cdn.ts.
  */
-const SHARED_REGISTRY_FILES = ["color-tokens.ts", "image-variants.ts"];
-
 /**
  * Collect frontend-safe server/shared modules, emitting them under src/shared/.
  */
 export function collectSharedRegistryFiles(projectRoot: string): InMemoryFile[] {
   const files: InMemoryFile[] = [];
 
-  for (const name of SHARED_REGISTRY_FILES) {
+  for (const name of EXPORT_MANIFEST.sharedRegistryFiles) {
     const fullPath = join(projectRoot, "server/shared", name);
     if (existsSync(fullPath)) {
       try {
@@ -395,8 +341,7 @@ export function collectHookFiles(projectRoot: string): InMemoryFile[] {
 
   for (const { relativePath, absolutePath } of collected) {
     try {
-      if (relativePath === "hooks/public/useFormSubmit.ts") continue;
-      if (relativePath === "hooks/public/use-mobile.tsx") continue;
+      if (EXPORT_MANIFEST.hookSwaps.some((swap) => swap.sourceRelative === relativePath)) continue;
 
       let content = readFileSync(absolutePath, "utf8");
       content = applyImportTransforms(content);
@@ -406,35 +351,17 @@ export function collectHookFiles(projectRoot: string): InMemoryFile[] {
     }
   }
 
-  const staticFormSubmitPath = join(
-    projectRoot,
-    "src/hooks/export-swaps/useFormSubmitStatic.ts",
-  );
-  if (existsSync(staticFormSubmitPath)) {
-    try {
-      let content = readFileSync(staticFormSubmitPath, "utf8");
-      content = applyImportTransforms(content);
-      files.push({
-        path: "src/hooks/public/useFormSubmit.ts",
-        content: content.replace(/useFormSubmitStatic/g, "useFormSubmit"),
-        encoding: "utf8",
-      });
-    } catch (error) {
-      console.warn("Failed to read static form submit hook", error);
-    }
-  }
-
-  const staticMobilePath = join(
-    projectRoot,
-    "src/hooks/export-swaps/use-mobile-static.tsx",
-  );
-  if (existsSync(staticMobilePath)) {
-    try {
-      let content = readFileSync(staticMobilePath, "utf8");
-      content = applyImportTransforms(content);
-      files.push({ path: "src/hooks/public/use-mobile.tsx", content, encoding: "utf8" });
-    } catch (error) {
-      console.warn("Failed to read static use-mobile hook", error);
+  for (const swap of EXPORT_MANIFEST.hookSwaps) {
+    const replacementPath = join(projectRoot, swap.replacement);
+    if (existsSync(replacementPath)) {
+      try {
+        let content = readFileSync(replacementPath, "utf8");
+        content = applyImportTransforms(content);
+        if ("renameFrom" in swap) content = content.replaceAll(swap.renameFrom, swap.renameTo);
+        files.push({ path: swap.output, content, encoding: "utf8" });
+      } catch (error) {
+        console.warn(`Failed to read hook replacement: ${swap.replacement}`, error);
+      }
     }
   }
 
@@ -487,7 +414,7 @@ export function collectTypeFiles(projectRoot: string): InMemoryFile[] {
 export function collectStaticAssets(projectRoot: string): InMemoryFile[] {
   const files: InMemoryFile[] = [];
 
-  for (const asset of STATIC_BRANDING_ASSETS) {
+  for (const asset of EXPORT_MANIFEST.staticAssets) {
     const fullPath = join(projectRoot, asset.source);
     if (existsSync(fullPath)) {
       try {

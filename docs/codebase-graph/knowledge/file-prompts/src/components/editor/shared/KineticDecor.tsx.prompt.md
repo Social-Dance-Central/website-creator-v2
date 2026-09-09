@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/components/editor/shared/KineticDecor.tsx",
-  "purpose": "Provide purely decorative Kinetic Flow brand-geometry SVG marks in two layouts: a full-bleed floating background and a compact inline row.",
+  "purpose": "Provide the full-bleed decorative Kinetic Flow brand-geometry background used by authentication screens.",
   "confidence": "verified",
   "reviewed_hash": "94e8dff0e291",
   "symbols": {
@@ -14,10 +14,6 @@
     },
     "KineticDecorBackground": {
       "purpose": "Full-bleed fixed layer with scattered floating marks and ambient gradient glows, used behind sign-in screen.",
-      "confidence": "verified"
-    },
-    "KineticDecorRow": {
-      "purpose": "Small inline row of CSS-shaped brand accents, used in sidebar footer.",
       "confidence": "verified"
     },
     "SquareMark": {
@@ -39,7 +35,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Provide purely decorative Kinetic Flow brand-geometry SVG marks in two layouts: a full-bleed floating background and a compact inline row.
+Provide the full-bleed decorative Kinetic Flow brand-geometry background used by authentication screens.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Brand hexes (#1B62F3, #37DBE0, #E992F0) are hard-coded intentionally — these are decorative marks tied to the Kinetic Flow identity palette, not theme-driven surfaces. Changing them requires a brand decision, not a token wiring update. The float animation is controlled by the `kinetic-float` CSS class defined in index.css and respects `prefers-reduced-motion`.

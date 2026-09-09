@@ -4,9 +4,9 @@
 ```json
 {
   "path": "scripts/new-section.ts",
-  "purpose": "Scaffold a new section type by generating three stub files (editor, renderer, test) and printing the full manual wiring checklist (the canonical add-a-section runbook lives in CLAUDE.md).",
+  "purpose": "Run the section-scaffold CLI, applying a fully validated registration plan and printing focused customization and verification steps.",
   "confidence": "verified",
-  "reviewed_hash": "5fed11d4ed4e",
+  "reviewed_hash": "9709802eac87",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +14,14 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/new-section.ts" language="ts" loc="174" blast_radius="low" current_hash="5fed11d4ed4e" review_status="verified">
+<file_context path="scripts/new-section.ts" language="ts" loc="33" blast_radius="low" current_hash="9709802eac87" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Scaffold a new section type by generating three stub files (editor, renderer, test) and printing the full manual wiring checklist (the canonical add-a-section runbook lives in CLAUDE.md).
+Run the section-scaffold CLI, applying a fully validated registration plan and printing focused customization and verification steps.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+The implementation is now a thin wrapper around `section-scaffold.ts`: it applies a completely validated registration plan and prints focused customization and verification steps. The canonical runbook is in `AGENTS.md`.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -32,7 +33,10 @@ Scaffold a new section type by generating three stub files (editor, renderer, te
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> scripts/section-scaffold.ts::applySectionScaffoldPlan (calls, medium)
+- -> scripts/section-scaffold.ts::createSectionScaffoldPlan (calls, medium)
+- -> scripts/section-scaffold.ts::parseSectionScaffoldArgs (calls, medium)
+- -> scripts/section-scaffold.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -51,13 +55,13 @@ Scaffold a new section type by generating three stub files (editor, renderer, te
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Generates exactly 3 files: `src/components/editor/section-editors/{Pascal}Editor.tsx`, `src/components/public/sections/{Pascal}Section.tsx`, `src/test/sections/{Pascal}Section.test.tsx`. The scaffold is a stub only — manual wiring remains: section-types.ts (SECTION_TYPE + SECTION_TYPES), defaults.ts DEFAULT_SECTION_LABELS, section-content.ts schema + sectionContentSchemaMap entry, section.ts enum + union, the two **not-type-checked** switch registries `SectionRenderer.tsx` (renderer) and `SectionEditorRegistry.tsx` (editor), and a section-layout-matrix.ts ALLOWED_LAYOUTS entry. The printed checklist is the source of truth for the steps — keep it in sync with CLAUDE.md → "Adding a new section type". Refuses to overwrite existing files without --force.
+This file is a thin CLI only. `section-scaffold.ts` validates and plans every change before this entrypoint writes anything. Errors set a non-zero exit code and print one actionable message. Successful output lists only newly created files and the remaining content-customization checks.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Lines 37–43 (target paths): hardcoded to section-editors/, sections/, test/sections/ — if these directories are ever reorganised the scaffolder silently writes to wrong locations. Lines 46–54 (--force guard): without --force, existing files are never overwritten; with --force all 3 are unconditionally replaced.
+Keep this entrypoint side-effect free until `createSectionScaffoldPlan` succeeds. Do not add partial writes here.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -66,7 +70,7 @@ Lines 37–43 (target paths): hardcoded to section-editors/, sections/, test/sec
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-No automated tests. Validate manually: `npx tsx scripts/new-section.ts smoke_test 'Smoke Test'` — confirm 3 files created, then delete them. Run with an existing type to confirm --force guard works.
+Run `npx vitest run scripts/__tests__/section-scaffold.test.ts` and `npm run typecheck`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -81,7 +85,7 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
-If the manual wiring steps change (e.g. a new required registration file), update the printed checklist at lines 124–147. If directory conventions change, update the path constants at lines 37–39. Run `npm run graph:build -- --stamp scripts/new-section.ts` after changes.
+Registration behavior belongs in `section-scaffold.ts`; keep this file limited to CLI orchestration and output.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

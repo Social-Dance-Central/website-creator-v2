@@ -17,7 +17,7 @@
 
 ## 0. Before you write anything
 
-1. Read `CLAUDE.md` at the repo root.
+1. Read `AGENTS.md` at the repo root.
 2. Query `docs/codebase-graph/knowledge/INSIGHTS.md`, then each target file's
    `docs/codebase-graph/knowledge/file-prompts/<path>.prompt.md` **before**
    editing it. Don't read whole source files when the graph answers the question.

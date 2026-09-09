@@ -1,91 +1,33 @@
-import { lazy, Suspense, useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import type { Section, UnknownSection, EffectiveColors, StyleSettings, Page } from "@/types";
 import { str, num, bool, arr } from "@/lib/public/coerce";
 import { SECTION_TYPE } from "@/constants/section-types";
-
-// Single source of truth for the code-split section chunks: used both to build the
-// lazy components below AND to warm them after hydration (see warmSectionChunks),
-// so a client-side navigation renders the destination sections without the
-// skeleton → full-content height jump. The `as [unknown as] Promise<…>` casts
-// avoid unsafe-any member access on the wildcard module shapes.
-type SectionModule = { default: React.ComponentType<Record<string, unknown>> };
-
-// Each section component has its own props shape, so the wildcard `import()` module
-// types don't all line up with SectionModule. Funnel every loader through this one
-// helper so the (unavoidable) cast lives in exactly ONE place, instead of being
-// sprinkled — inconsistently `as Promise` vs `as unknown as Promise` — across the map.
-const lazySection = (load: () => Promise<unknown>) =>
-  lazy(load as () => Promise<SectionModule>);
-
-const loadSection = {
-  AboutSection: () => import("./AboutSection"),
-  HighlightsSection: () => import("./HighlightsSection"),
-  InfoSection: () => import("./InfoSection"),
-  AttributesSection: () => import("./AttributesSection"),
-  TestimonialsSection: () => import("./TestimonialsSection"),
-  BlogSection: () => import("./BlogSection"),
-  CountdownSection: () => import("./CountdownSection"),
-  ImageSection: () => import("./ImageSection"),
-  VideoSection: () => import("./VideoSection"),
-  DownloadsSection: () => import("./DownloadsSection"),
-  LinksSection: () => import("./LinksSection"),
-  ButtonSection: () => import("./ButtonSection"),
-  EnhancedGallerySection: () => import("./EnhancedGallerySection"),
-  LocationSection: () => import("./LocationSection"),
-  DetailsSection: () => import("./DetailsSection"),
-  PricingSection: () => import("./PricingSection"),
-  FormSection: () => import("./FormSection"),
-  TicketTailorSection: () => import("./TicketTailorSection"),
-  HtmlBlockSection: () => import("./HtmlBlockSection"),
-  ScriptSection: () => import("./ScriptSection"),
-  ShortcodeSection: () => import("./ShortcodeSection"),
-  HeroBlockSection: () => import("./HeroBlockSection"),
-} as const;
-
-const AboutSection = lazySection(loadSection.AboutSection);
-const HighlightsSection = lazySection(loadSection.HighlightsSection);
-const InfoSection = lazySection(loadSection.InfoSection);
-const AttributesSection = lazySection(loadSection.AttributesSection);
-const TestimonialsSection = lazySection(loadSection.TestimonialsSection);
-const BlogSection = lazySection(loadSection.BlogSection);
-const CountdownSection = lazySection(loadSection.CountdownSection);
-const ImageSection = lazySection(loadSection.ImageSection);
-const VideoSection = lazySection(loadSection.VideoSection);
-const DownloadsSection = lazySection(loadSection.DownloadsSection);
-const LinksSection = lazySection(loadSection.LinksSection);
-const ButtonSection = lazySection(loadSection.ButtonSection);
-const EnhancedGallerySection = lazySection(loadSection.EnhancedGallerySection);
-const LocationSection = lazySection(loadSection.LocationSection);
-const DetailsSection = lazySection(loadSection.DetailsSection);
-const PricingSection = lazySection(loadSection.PricingSection);
-const FormSection = lazySection(loadSection.FormSection);
-const TicketTailorSection = lazySection(loadSection.TicketTailorSection);
-const HtmlBlockSection = lazySection(loadSection.HtmlBlockSection);
-const ScriptSection = lazySection(loadSection.ScriptSection);
-const ShortcodeSection = lazySection(loadSection.ShortcodeSection);
-const HeroBlockSection = lazySection(loadSection.HeroBlockSection);
-
-// Warm every section chunk once, at idle after the first render, so a subsequent
-// client-side (SPA) navigation to another page renders its sections immediately
-// instead of showing the Suspense skeleton then expanding to full height. Vite
-// dedupes: a chunk already fetched by the current page resolves instantly.
-let sectionChunksWarmed = false;
-function warmSectionChunks(): void {
-  if (sectionChunksWarmed || typeof window === "undefined") return;
-  sectionChunksWarmed = true;
-  // requestIdleCallback isn't in every browser (e.g. older Safari); fall back to
-  // a short timeout. Cast via `unknown` so the method is genuinely optional (the
-  // lib.dom Window types it as required), otherwise the fallback reads as dead code.
-  const ric = (window as unknown as {
-    requestIdleCallback?: (cb: () => void) => number;
-  }).requestIdleCallback;
-  const schedule = ric ? ric.bind(window) : (cb: () => void) => window.setTimeout(cb, 200);
-  schedule(() => {
-    for (const load of Object.values(loadSection)) {
-      void load().catch(() => { /* prefetch is best-effort */ });
-    }
-  });
-}
+import {
+  AboutSection,
+  AttributesSection,
+  BlogSection,
+  ButtonSection,
+  CountdownSection,
+  DetailsSection,
+  DownloadsSection,
+  EnhancedGallerySection,
+  FormSection,
+  HeroBlockSection,
+  HighlightsSection,
+  HtmlBlockSection,
+  ImageSection,
+  InfoSection,
+  LinksSection,
+  LocationSection,
+  PricingSection,
+  ScriptSection,
+  ShortcodeSection,
+  TestimonialsSection,
+  TicketTailorSection,
+  VideoSection,
+  warmSectionChunks,
+  // section-scaffold:public-import
+} from "./section-loaders";
 
 interface SectionRendererProps {
   section: Section | UnknownSection;
@@ -399,6 +341,7 @@ export function SectionRenderer({
           />
         ) : null;
 
+      // section-scaffold:render-case
       case SECTION_TYPE.EMPTY:
         // Spacer card: renders no content — just an empty borderless slot.
         return null;

@@ -79,11 +79,10 @@ const WIDE_ONLY: readonly SectionLayout[] = ["card", "full-width"];
  *   suitable for complex/wide content
  * - "full-width": Edge-to-edge layout without card styling
  *
- * Keyed by `SectionType` (not bare `string`) so a mistyped key is a compile error;
- * `Partial` because omission is intentional — a type with no entry is treated as
- * "all layouts allowed" by `getAllowedLayouts`/`isLayoutAllowed` below.
+ * Exhaustively keyed by `SectionType`: adding a section without explicitly choosing
+ * its supported layouts is a compile error.
  */
-export const ALLOWED_LAYOUTS: Partial<Record<SectionType, readonly SectionLayout[]>> = {
+export const ALLOWED_LAYOUTS: Record<SectionType, readonly SectionLayout[]> = {
   // Content sections - most support all layouts
   about: NARROW_OK,
   highlights: NARROW_OK,
@@ -120,7 +119,10 @@ export const ALLOWED_LAYOUTS: Partial<Record<SectionType, readonly SectionLayout
   blog: WIDE_ONLY, // Post grid needs space
 
   // Layout helpers
+  hero: WIDE_ONLY,
   empty: NARROW_OK, // Blank spacer works at any card width
+  metadata: WIDE_ONLY,
+  // section-scaffold:allowed-layout
 };
 
 /** True for the borderless, contentless spacer card used for grid alignment. */
@@ -180,19 +182,21 @@ export const ALL_LAYOUTS: readonly SectionLayout[] = [
   "full-width",
 ];
 
+function isKnownSectionType(sectionType: string): sectionType is SectionType {
+  return Object.hasOwn(ALLOWED_LAYOUTS, sectionType);
+}
+
 /**
  * Check if a layout is allowed for a given section type.
  * Returns true if the section type is unknown (permissive for future types).
  */
 export function isLayoutAllowed(sectionType: string, layout: string): boolean {
-  const allowedLayouts = ALLOWED_LAYOUTS[sectionType as SectionType];
-
   // If section type is unknown, allow all layouts (future-proof)
-  if (!allowedLayouts) {
+  if (!isKnownSectionType(sectionType)) {
     return true;
   }
 
-  return allowedLayouts.includes(layout as SectionLayout);
+  return ALLOWED_LAYOUTS[sectionType].includes(layout as SectionLayout);
 }
 
 /**
@@ -200,7 +204,7 @@ export function isLayoutAllowed(sectionType: string, layout: string): boolean {
  * Returns all layouts if section type is unknown.
  */
 export function getAllowedLayouts(sectionType: string): readonly SectionLayout[] {
-  return ALLOWED_LAYOUTS[sectionType as SectionType] ?? ALL_LAYOUTS;
+  return isKnownSectionType(sectionType) ? ALLOWED_LAYOUTS[sectionType] : ALL_LAYOUTS;
 }
 
 /**
