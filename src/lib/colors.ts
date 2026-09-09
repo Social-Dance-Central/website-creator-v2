@@ -1,3 +1,10 @@
+/**
+ * @file colors.ts
+ * @description Shared color helpers for the editor and public renderers: `toCSS`
+ * (token/hex/HSL string → a CSS color; the ~26-importer hub), `hslToHex`/HSL↔hex
+ * conversions, and hex sanitization. Route inline color handling through here (and
+ * the `ColorField` control for the UI) rather than re-implementing hex/HSL parsing.
+ */
 export function toCSS(color: unknown): string {
   if (typeof color !== "string" || !color) return "transparent";
   if (color.startsWith("#")) return color;

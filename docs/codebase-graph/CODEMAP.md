@@ -425,7 +425,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/components/editor/shared/
 
-- ButtonConfigEditor.tsx — 154 LOC — ButtonStyleField, ButtonConfigEditor
+- ButtonConfigEditor.tsx — 162 LOC — ButtonStyleField, ButtonConfigEditor
 - CardBackgroundEditor.tsx — 210 LOC — CardBackgroundEditor
 - ChromeItemList.tsx — 341 LOC — ChromeItemRenderResult, ChromeItemListProps, ChromeItem, ChromeItemList
 - ChromeSearchField.tsx — 46 LOC — ChromeSearchFieldProps, ChromeSearchField
@@ -445,14 +445,14 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - KineticDecor.tsx — 88 LOC — KineticDecorBackground, KineticDecorRow
 - LinkTargetField.tsx — 164 LOC — LinkTargetOption, LinkTargetField
 - MediaUpload.tsx — 223 LOC — MediaKind, MediaUploadProps, MediaUpload
-- NavigationModeSelector.tsx — 308 LOC — NavigationModeSelectorProps, NavigationModeSelector
+- NavigationModeSelector.tsx — 315 LOC — NavigationModeSelectorProps, NavigationModeSelector
 - ObjectRow.tsx — 341 LOC — ObjectRowRelationship, ObjectRowProps, ObjectRow, ObjectRowMenuItem
 - panel-list-context.ts — 16 LOC — PanelGroupContextValue, PanelGroupContext
 - PanelDivision.tsx — 92 LOC — PanelDivisionProps, PanelDivision
 - PanelGroup.tsx — 225 LOC — PanelGroupTone, BadgeTone, PanelGroupProps, PanelGroup, PanelEyebrow, PanelFieldLabel
 - PanelList.tsx — 201 LOC — PanelListProps, PanelList
 - PanelSection.tsx — 45 LOC — EmptyState
-- RichTextEditor.tsx — 552 LOC — RichTextEditor
+- RichTextEditor.tsx — 560 LOC — RichTextEditor
 - RoleBadge.tsx — 98 LOC — Role, RoleBadgeProps, RoleBadge
 - SectionBackgroundEditor.tsx — 245 LOC — SectionBackgroundEditor
 - ToggleChip.tsx — 38 LOC — ToggleChipProps, ToggleChip
@@ -771,7 +771,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - backup.ts — 138 LOC — BackupEntry, saveBackup, getLatestBackup, getAllBackups, clearBackups, isBackupNewer
 - card-background-migration.ts — 55 LOC — migrateAppSectionCardBackground, migrateAppSectionsCardBackground
-- colors.ts — 83 LOC — toCSS, hslToHex, hexToHSLValues, isHexColor, sanitizeHex, normalizeToHSL, toHSLValues
+- colors.ts — 90 LOC — toCSS, hslToHex, hexToHSLValues, isHexColor, sanitizeHex, normalizeToHSL, toHSLValues
 - cookie-consent.ts — 127 LOC — STORAGE_KEY, BANNER_SEEN_KEY, CONSENT_TTL_DAYS, cookiePrefsSchema, CookiePreferences, getPosthog, getCookiePreferences, getActiveCookiePreferences, saveCookiePreferences, hasBannerBeenSeen, +3 more
 - errors.ts — 29 LOC — AppError, isAppError, getErrorMessage
 - full-page-transfer.ts — 204 LOC — FULL_PAGE_EXPORT_KIND, FullPageExportPayload, FullPageImportResult, exportFullPageToJson, convertFullPage

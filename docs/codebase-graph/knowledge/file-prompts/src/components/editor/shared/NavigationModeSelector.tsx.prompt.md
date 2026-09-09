@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/NavigationModeSelector.tsx",
   "purpose": "Render a section-level navigation-mode picker (menu/submenu/page/hidden) with conditional slug input and parent-section selectors.",
   "confidence": "verified",
-  "reviewed_hash": "db4f9e4446c3",
+  "reviewed_hash": "2de300c0a4dd",
   "symbols": {
     "NavigationModeSelector": {
       "purpose": "Editor control that lets the user set a section's navigation_mode and its associated parent/slug/hidden fields.",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/NavigationModeSelector.tsx" language="tsx" loc="308" blast_radius="low" current_hash="db4f9e4446c3" review_status="verified">
+<file_context path="src/components/editor/shared/NavigationModeSelector.tsx" language="tsx" loc="315" blast_radius="low" current_hash="2de300c0a4dd" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -40,8 +40,8 @@ Handles four navigation modes: "menu" (scroll-to anchor on main page), "submenu"
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PageSlugInput (line 24) — Internal slug input with reserved-slug validation and lowercase-alphanumeric sanitization. [verified]
-- [fn] NavigationModeSelector (line 72, exported) — Editor control that lets the user set a section's navigation_mode and its associated parent/slug/hidden fields. [verified]
+- [fn] PageSlugInput (line 31) — Internal slug input with reserved-slug validation and lowercase-alphanumeric sanitization. [verified]
+- [fn] NavigationModeSelector (line 79, exported) — Editor control that lets the user set a section's navigation_mode and its associated parent/slug/hidden fields. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

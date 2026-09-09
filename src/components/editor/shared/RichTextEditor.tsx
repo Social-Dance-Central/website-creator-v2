@@ -1,3 +1,11 @@
+/**
+ * @file RichTextEditor.tsx
+ * @description The shared Tiptap rich-text editor (bold/italic/underline/strike,
+ * alignment, lists + indent, links, color, inline images, blockquote/hr). The single
+ * sanctioned rich-text input for the editor sidebar; renders through the canonical
+ * `.rich-text` class so editor and published output match. Reuse this rather than
+ * wiring Tiptap directly — see docs/editor-chrome-design-system.md.
+ */
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import TextAlign from "@tiptap/extension-text-align";

@@ -1,3 +1,11 @@
+/**
+ * @file ButtonConfigEditor.tsx
+ * @description Shared editor for a button/CTA config — label, action type + target
+ * (via LinkTargetField), style, optional subtitle, and optional animate tri-state.
+ * The one control for editing a `ButtonConfig`; reused by the Button section editor
+ * and the hero / Bottom / Floating CTAs so their button UIs can't drift. Reuse this
+ * before hand-rolling button fields — see docs/editor-chrome-design-system.md.
+ */
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
