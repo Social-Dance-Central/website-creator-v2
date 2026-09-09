@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/config/__tests__/cors-origins.test.ts",
-  "purpose": "Unit-tests buildAllowedOrigins and the RAILWAY_ORIGIN regex: APP_ORIGIN inclusion, localhost exclusion, and https/anchor enforcement on Railway origins.",
+  "purpose": "Unit-tests buildAllowedOrigins: APP_ORIGIN inclusion, empty list when unset, and exclusion of both localhost and Railway's shared *.up.railway.app domain.",
   "confidence": "heuristic",
-  "reviewed_hash": "a70ef38cf750",
+  "reviewed_hash": "f6534c8a0118",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/config/__tests__/cors-origins.test.ts" language="ts" loc="71" blast_radius="low" current_hash="a70ef38cf750" review_status="verified" template="light">
+<file_context path="server/web/config/__tests__/cors-origins.test.ts" language="ts" loc="52" blast_radius="low" current_hash="f6534c8a0118" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Unit-tests buildAllowedOrigins and the RAILWAY_ORIGIN regex: APP_ORIGIN inclusion, localhost exclusion, and https/anchor enforcement on Railway origins.
+Unit-tests buildAllowedOrigins: APP_ORIGIN inclusion, empty list when unset, and exclusion of both localhost and Railway's shared *.up.railway.app domain.
 <!-- AUTO:END purpose -->
 </purpose>
 

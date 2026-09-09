@@ -157,12 +157,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/web/config/
 
-- cors-origins.ts — 20 LOC — RAILWAY_ORIGIN, buildAllowedOrigins
+- cors-origins.ts — 22 LOC — buildAllowedOrigins
 - env.ts — 62 LOC — WebEnv, env
 
 ### server/web/config/__tests__/
 
-- cors-origins.test.ts 🧪 — 71 LOC — (no exports)
+- cors-origins.test.ts 🧪 — 52 LOC — (no exports)
 - env.test.ts 🧪 — 105 LOC — (no exports)
 
 ### server/web/lib/
