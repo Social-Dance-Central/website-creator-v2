@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/middleware/__tests__/rate-limit.test.ts",
-  "purpose": "Verify rate-limit middlewares set RateLimit headers, return 429 past formLimiter max, and key by req.user id when present.",
+  "purpose": "Verify limiter quotas, headers, authenticated keys, Railway client-IP separation, and rejection of spoofed proxy headers off Railway.",
   "confidence": "verified",
-  "reviewed_hash": "7256236cc9ad",
+  "reviewed_hash": "392faaa117c3",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/__tests__/rate-limit.test.ts" language="ts" loc="129" blast_radius="low" current_hash="7256236cc9ad" review_status="verified" template="light">
+<file_context path="server/web/middleware/__tests__/rate-limit.test.ts" language="ts" loc="176" blast_radius="low" current_hash="392faaa117c3" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Verify rate-limit middlewares set RateLimit headers, return 429 past formLimiter max, and key by req.user id when present.
+Verify limiter quotas, headers, authenticated keys, Railway client-IP separation, and rejection of spoofed proxy headers off Railway.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -30,6 +30,7 @@ Verify rate-limit middlewares set RateLimit headers, return 429 past formLimiter
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npm test -- --run server/web/middleware/__tests__/rate-limit.test.ts`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

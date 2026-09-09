@@ -105,6 +105,21 @@ describe("generatePackageJson", () => {
     expect(pkg.dependencies["jose"]).toBeUndefined();
   });
 
+  it("excludes heavy worker-only native deps (sharp, ffmpeg/ffprobe) from exports", () => {
+    const pkg = JSON.parse(generatePackageJson()) as {
+      dependencies: Record<string, string>;
+    };
+    // Worker-only native binaries — never used by the exported static site. They must
+    // stay out of the customer manifest so Railway does not download ~80 MB of ffmpeg
+    // binaries (and libvips) at build time. Regression guard for the denylist.
+    expect(pkg.dependencies["sharp"]).toBeUndefined();
+    expect(pkg.dependencies["ffmpeg-static"]).toBeUndefined();
+    expect(pkg.dependencies["ffprobe-static"]).toBeUndefined();
+    // Sanity: genuine runtime deps still ship, so we're not asserting an empty set.
+    expect(pkg.dependencies["react"]).toBeDefined();
+    expect(pkg.dependencies["react-router"]).toBeDefined();
+  });
+
   it("matches the PACKAGE_JSON constant", () => {
     expect(generatePackageJson()).toBe(PACKAGE_JSON);
   });
