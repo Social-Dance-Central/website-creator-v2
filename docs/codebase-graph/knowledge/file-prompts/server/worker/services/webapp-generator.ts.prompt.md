@@ -141,6 +141,7 @@ Assemble all InMemoryFile and DiskFile outputs for a standalone Vite webapp expo
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - server/worker/services/__tests__/export-import-resolution.test.ts
+- server/worker/services/__tests__/sentry-export-safety.test.ts
 - server/worker/services/__tests__/webapp-generator.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

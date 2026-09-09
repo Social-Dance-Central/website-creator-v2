@@ -43,6 +43,27 @@ router.post(
     try {
       const supabase = getSupabaseServiceClient();
 
+      // IDOR guard: verify the caller may edit this page before the worker reads
+      // it with the RLS-bypassing service role. Mirrors the editor's save/publish
+      // authorization (owner + accepted owner/editor collaborator + admin) via the
+      // shared user_can_edit_page SECURITY DEFINER function, which authorizes its
+      // p_user_id argument (so it stays correct under the service-role client).
+      const { data: canEdit, error: authzError } = (await supabase.rpc("user_can_edit_page", {
+        p_page_id: pageId,
+        p_user_id: userId,
+      })) as { data: boolean | null; error: { message: string } | null };
+
+      if (authzError) {
+        getLogger().error({ err: authzError }, "page authorization check failed");
+        res.status(500).json({ error: "Failed to create export job" });
+        return;
+      }
+
+      if (!canEdit) {
+        res.status(403).json({ error: "Access denied" });
+        return;
+      }
+
       // Insert job row
       const { error: insertError } = await supabase.from("export_jobs").insert({
         id: jobId,

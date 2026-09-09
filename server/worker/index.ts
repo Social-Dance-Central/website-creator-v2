@@ -1,3 +1,7 @@
+// Must be first: initializes Sentry before node:http / job machinery are
+// imported so @sentry/node v9 can auto-instrument them. No-ops without SENTRY_DSN.
+import "./instrument.js";
+import * as Sentry from "@sentry/node";
 import { createServer } from "node:http";
 import { workerEnvSchema } from "../shared/env.js";
 import { setRootLogger, getLogger, runWithLogger } from "../shared/logger.js";
@@ -84,6 +88,7 @@ if (!envResult.success) {
 
     boss.on("error", (error) => {
       getLogger().error({ err: error }, "pg-boss error");
+      Sentry.captureException(error, { tags: { source: "pg-boss" } });
     });
 
     await boss.start();
@@ -114,6 +119,7 @@ if (!envResult.success) {
               );
             } catch (err) {
               getLogger().error({ err }, "generate-export job failed");
+              Sentry.captureException(err, { tags: { job: "generate-export", jobId: data.jobId } });
             }
           });
         }
@@ -131,6 +137,7 @@ if (!envResult.success) {
               await handlePushToGitHub(data.jobId, data.targetRepo, data.files);
             } catch (err) {
               getLogger().error({ err }, "push-to-github job failed");
+              Sentry.captureException(err, { tags: { job: "push-to-github", jobId: data.jobId } });
             }
           });
         }
@@ -148,6 +155,7 @@ if (!envResult.success) {
               await handleTranscodeVideo(data.key);
             } catch (err) {
               getLogger().error({ err, key: data.key }, "transcode-video job failed");
+              Sentry.captureException(err, { tags: { job: "transcode-video", key: data.key } });
               // Rethrow so pg-boss marks the job failed and applies the retry
               // policy — a swallowed transient error (R2 hiccup, ffmpeg failure)
               // would otherwise permanently leave the unplayable original in place.
@@ -179,6 +187,7 @@ if (!envResult.success) {
                 await handleGenerateImageVariants(data.key);
               } catch (err) {
                 getLogger().error({ err, key: data.key }, "generate-image-variants job failed");
+                Sentry.captureException(err, { tags: { job: "generate-image-variants", key: data.key } });
                 // Rethrow so pg-boss marks the job failed and applies the retry
                 // policy — a swallowed transient error (R2 hiccup, sharp failure)
                 // would otherwise leave the image without its precomputed variants.
@@ -200,6 +209,8 @@ if (!envResult.success) {
     const shutdown = async (signal: string) => {
       getLogger().info({ signal }, "shutting down gracefully");
       await boss.stop({ graceful: true, timeout: 10_000 });
+      // Flush buffered Sentry events before exit (no-op without a DSN).
+      await Sentry.flush(2000);
       process.exit(0);
     };
 
@@ -209,6 +220,7 @@ if (!envResult.success) {
 
   startWorker().catch((err: unknown) => {
     getLogger().fatal({ err }, "worker failed to start");
-    process.exit(1);
+    Sentry.captureException(err, { tags: { source: "worker-startup" } });
+    void Sentry.flush(2000).finally(() => { process.exit(1); });
   });
 }

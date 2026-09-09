@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/jobs/__tests__/generate-export.test.ts",
-  "purpose": "Exercise handleGenerateExport orchestration covering job-not-found, RPC failure, webapp-generation failure, success with/without target_repo, R2 upload errors, and media-file handling.",
+  "purpose": "Exercise handleGenerateExport authorization, RPC/generation failures, success paths, GitHub hand-off, R2 upload errors, and media handling.",
   "confidence": "verified",
-  "reviewed_hash": "cf0938b49baa",
+  "reviewed_hash": "38fa4fac0486",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/__tests__/generate-export.test.ts" language="ts" loc="364" blast_radius="low" current_hash="cf0938b49baa" review_status="verified" template="light">
+<file_context path="server/worker/jobs/__tests__/generate-export.test.ts" language="ts" loc="431" blast_radius="low" current_hash="38fa4fac0486" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Exercise handleGenerateExport orchestration covering job-not-found, RPC failure, webapp-generation failure, success with/without target_repo, R2 upload errors, and media-file handling.
+Exercise handleGenerateExport authorization, RPC/generation failures, success paths, GitHub hand-off, R2 upload errors, and media handling.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -31,6 +31,7 @@ Exercise handleGenerateExport orchestration covering job-not-found, RPC failure,
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Verifies a queued row mutated to an unauthorized page fails before `get_full_page_service` or webapp generation, and authorization RPC errors fail closed.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

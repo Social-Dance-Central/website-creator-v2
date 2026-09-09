@@ -10,7 +10,7 @@
 | Method | Path | Middleware | File |
 |---|---|---|---|
 | POST | `/exports` | requireAuth, exportLimiter, validate(…) | server/web/routes/exports.ts:27 |
-| GET | `/exports/:id` | requireAuth | server/web/routes/exports.ts:76 |
+| GET | `/exports/:id` | requireAuth | server/web/routes/exports.ts:97 |
 | POST | `/submit-form` | formLimiter, validate(…) | server/web/routes/forms.ts:122 |
 | POST | `/check-repo` | requireAuth, validate(…) | server/web/routes/github.ts:30 |
 | GET | `/health` | — | server/web/routes/health.ts:6 |
@@ -123,12 +123,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### server/shared/
 
 - color-tokens.ts — 66 LOC — ColorTokenDescriptor, COLOR_TOKENS, COLOR_DB_KEYS
-- env.ts — 41 LOC — baseEnvSchema, workerEnvSchema, WorkerEnv
+- env.ts — 44 LOC — baseEnvSchema, workerEnvSchema, WorkerEnv
 - github-auth.ts — 249 LOC — generateGitHubAppJWT, getInstallationAccessToken, getInstallationOwner
 - image-variants.ts — 201 LOC — VARIANT_WIDTHS, NEAR_LOSSLESS_WIDTHS, VariantProfile, VariantFormat, VARIANT_VERSION, RASTER_EXT, VARIANT_SUFFIX, isRasterKey, isVariantKey, isRasterUrl, +5 more
 - logger.ts — 85 LOC — setRootLogger, getLogger, runWithLogger
 - page-adapter.ts — 387 LOC — DbSection, RpcPageRow, RpcSettingsRow, RpcSectionEntry, RpcTranslationRow, RpcBlogPost, RpcFullPage, HERO_CONTENT_FIELDS, SETTINGS_JSONB_FIELDS, dbSectionToApp, +1 more
 - r2-media.ts — 468 LOC — isR2MediaConfigured, r2MediaStatus, generateMediaUploadUrl, migrateUrlsToR2, mediaPublicUrlForKey, mediaKeyFromPublicUrl, getMediaObject, mediaObjectExists, putMediaObject, purgeMediaCdnCache, +2 more
+- sentry.ts — 34 LOC — initSentry
 - types.ts — 61 LOC — InMemoryFile, DiskFile, OutputFile, isDiskFile, MediaMapping, GenerateWebappInput, GenerateWebappOutput
 
 ### server/shared/__tests__/
@@ -145,7 +146,8 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/web/
 
-- index.ts — 96 LOC — (no exports)
+- index.ts — 103 LOC — (no exports)
+- instrument.ts — 7 LOC — (no exports)
 
 ### server/web/__tests__/
 
@@ -153,10 +155,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/web/config/
 
-- env.ts — 54 LOC — WebEnv, env
+- cors-origins.ts — 20 LOC — RAILWAY_ORIGIN, buildAllowedOrigins
+- env.ts — 59 LOC — WebEnv, env
 
 ### server/web/config/__tests__/
 
+- cors-origins.test.ts 🧪 — 71 LOC — (no exports)
 - env.test.ts 🧪 — 90 LOC — (no exports)
 
 ### server/web/lib/
@@ -172,7 +176,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - auth.ts — 90 LOC — requireAuth, requireAdmin
 - authorize.ts — 50 LOC — authorizeOwnership
 - error-handler.ts — 23 LOC — errorHandler
-- rate-limit.ts — 43 LOC — globalLimiter, formLimiter, exportLimiter, uploadLimiter
+- rate-limit.ts — 61 LOC — globalLimiter, formLimiter, exportLimiter, uploadLimiter
 - request-context.ts — 14 LOC — requestContext
 - request-id.ts — 10 LOC — requestId
 - request-logger.ts — 43 LOC — requestLogger
@@ -183,13 +187,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - auth.test.ts 🧪 — 208 LOC — (no exports)
 - authorize.test.ts 🧪 — 138 LOC — (no exports)
 - error-handler.test.ts 🧪 — 109 LOC — (no exports)
-- rate-limit.test.ts 🧪 — 129 LOC — (no exports)
+- rate-limit.test.ts 🧪 — 176 LOC — (no exports)
 - request-correlation.test.ts 🧪 — 93 LOC — (no exports)
 - request-id.test.ts 🧪 — 65 LOC — (no exports)
 
 ### server/web/routes/
 
-- exports.ts — 116 LOC — exportRoutes
+- exports.ts — 137 LOC — exportRoutes
 - forms.ts — 189 LOC — formRoutes
 - github.ts — 65 LOC — githubRoutes
 - health.ts — 24 LOC — healthRoutes
@@ -197,7 +201,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/web/routes/__tests__/
 
-- exports.test.ts 🧪 — 218 LOC — (no exports)
+- exports.test.ts 🧪 — 255 LOC — (no exports)
 - forms.test.ts 🧪 — 126 LOC — (no exports)
 - github.test.ts 🧪 — 122 LOC — (no exports)
 - media-transcode.test.ts 🧪 — 256 LOC — (no exports)
@@ -209,7 +213,8 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/
 
-- index.ts — 215 LOC — (no exports)
+- index.ts — 227 LOC — (no exports)
+- instrument.ts — 7 LOC — (no exports)
 
 ### server/worker/__tests__/
 
@@ -227,14 +232,14 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/jobs/
 
-- generate-export.ts — 391 LOC — PushToGitHubPayload, EnqueuePushToGitHub, handleGenerateExport
+- generate-export.ts — 411 LOC — PushToGitHubPayload, EnqueuePushToGitHub, handleGenerateExport
 - generate-image-variants.ts — 232 LOC — handleGenerateImageVariants
 - push-to-github.ts — 90 LOC — handlePushToGitHub
 - transcode-video.ts — 140 LOC — handleTranscodeVideo
 
 ### server/worker/jobs/__tests__/
 
-- generate-export.test.ts 🧪 — 364 LOC — (no exports)
+- generate-export.test.ts 🧪 — 431 LOC — (no exports)
 - generate-image-variants.test.ts 🧪 — 287 LOC — (no exports)
 - push-to-github.test.ts 🧪 — 235 LOC — (no exports)
 - transcode-video.test.ts 🧪 — 230 LOC — (no exports)
@@ -258,22 +263,24 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - job-status.test.ts 🧪 — 73 LOC — (no exports)
 - local-fs-sink.test.ts 🧪 — 80 LOC — (no exports)
 - media-embedder.test.ts 🧪 — 489 LOC — (no exports)
+- sentry-export-safety.test.ts 🧪 — 80 LOC — (no exports)
 - webapp-generator.test.ts 🧪 — 102 LOC — (no exports)
 - zip-generator.test.ts 🧪 — 100 LOC — (no exports)
 
 ### server/worker/templates/
 
-- scaffold.ts — 1819 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, canonicalHostFromUrl, generateServerJs, +14 more
+- scaffold.ts — 1825 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, canonicalHostFromUrl, generateServerJs, +14 more
 
 ### server/worker/templates/__tests__/
 
 - export-route-parity.test.ts 🧪 — 74 LOC — (no exports)
-- scaffold.test.ts 🧪 — 1147 LOC — (no exports)
+- scaffold.test.ts 🧪 — 1162 LOC — (no exports)
 
 ### src/
 
 - App.tsx — 45 LOC — App
-- main.tsx — 16 LOC — (no exports)
+- main.tsx — 30 LOC — (no exports)
+- sentry.client.ts — 29 LOC — initSentryClient
 
 ### src/components/editor/
 

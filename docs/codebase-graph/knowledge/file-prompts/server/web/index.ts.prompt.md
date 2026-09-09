@@ -6,7 +6,7 @@
   "path": "server/web/index.ts",
   "purpose": "Bootstrap the Express server with ordered security, routing, and SPA-fallback middleware, then start listening.",
   "confidence": "verified",
-  "reviewed_hash": "b052e2a6fb9d",
+  "reviewed_hash": "87fa5f913435",
   "symbols": {
     "start": {
       "purpose": "fn",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/index.ts" language="ts" loc="96" blast_radius="low" current_hash="b052e2a6fb9d" review_status="verified">
+<file_context path="server/web/index.ts" language="ts" loc="103" blast_radius="low" current_hash="87fa5f913435" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -32,7 +32,7 @@ No tests cover this file directly (integration/e2e would be required). CSP is in
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] start (line 61) — fn [verified]
+- [fn] start (line 63) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -40,9 +40,12 @@ No tests cover this file directly (integration/e2e would be required). CSP is in
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/logger.ts::setRootLogger (calls, medium)
+- -> server/web/config/cors-origins.ts::buildAllowedOrigins (calls, medium)
 - -> server/web/services/job-queue.ts::stopWebBoss (calls, medium)
 - -> server/shared/logger.ts (imports, medium)
+- -> server/web/config/cors-origins.ts (imports, medium)
 - -> server/web/config/env.ts (imports, medium)
+- -> server/web/instrument.ts (imports, medium)
 - -> server/web/middleware/error-handler.ts (imports, medium)
 - -> server/web/middleware/rate-limit.ts (imports, medium)
 - -> server/web/middleware/request-context.ts (imports, medium)
@@ -72,7 +75,8 @@ No tests cover this file directly (integration/e2e would be required). CSP is in
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Middleware registration ORDER is load-bearing and must not be reordered: (1) helmet → (2) cors → (3) requestId → (4) express.json (10 MB limit) → (5) API routers at /api/v1 with globalLimiter → (6) errorHandler → (7) static assets / SPA fallback. Placing errorHandler before routers silently swallows errors; placing static before errorHandler causes 500s to serve HTML.
+- Middleware registration ORDER is load-bearing and must not be reordered: (1) helmet → (2) cors → (3) requestId → (4) express.json (10 MB limit) → (5) API routers at /api/v1 with globalLimiter → (6) `Sentry.setupExpressErrorHandler(app)` → (7) errorHandler → (8) static assets / SPA fallback. Placing errorHandler before routers silently swallows errors; placing static before errorHandler causes 500s to serve HTML. The Sentry handler must sit after all routes and before the JSON errorHandler — it captures then falls through so the JSON response is still sent.
+- Sentry is initialized by the first import, `./instrument.js` (must stay the very first statement so @sentry/node v9 can auto-instrument express/http). Both the init and `setupExpressErrorHandler` are no-ops without `SENTRY_DSN`. Graceful shutdown awaits HTTP server closure and `Sentry.flush(2000)` together before exiting so buffered events are delivered.
 - CSP is disabled entirely (`contentSecurityPolicy: false`) in all environments — owner-authored embeds run arbitrary third-party scripts/iframes, so a host allow-list only broke legitimate widgets. Do NOT reintroduce a CSP expecting the sanitizer to enforce hosts; both were deliberately opened together (see src/lib/sanitize.ts).
 - Rate limiter (`globalLimiter`) is applied only to `/api/v1` routes; static file serving is intentionally excluded to avoid penalising asset fetches.
 - Graceful shutdown: SIGTERM/SIGINT close the HTTP server cleanly, with a 10 s hard-kill timeout to prevent zombie processes on Railway.
