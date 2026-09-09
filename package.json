@@ -72,6 +72,7 @@
     "jszip": "^3.10.1",
     "lucide-react": "^0.514.0",
     "pg-boss": "^10.1.5",
+    "pino": "^10.3.1",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "react-resizable-panels": "^2.1.9",
@@ -86,7 +87,7 @@
     "zustand": "^5.0.5"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=24"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.1",

@@ -6,7 +6,7 @@
   "path": "server/worker/services/github-push.ts",
   "purpose": "Implement the GitHub Git Data API push flow: delta-compare blobs, create tree with chunked stacking, commit, update branch ref, with exponential-backoff retry throughout.",
   "confidence": "verified",
-  "reviewed_hash": "871c1b94aba8",
+  "reviewed_hash": "eaa81764578b",
   "symbols": {
     "checkRepoExists": {
       "purpose": "GET /repos/{owner}/{repo} and return true if HTTP 200",
@@ -75,7 +75,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/github-push.ts" language="ts" loc="621" blast_radius="medium" current_hash="871c1b94aba8" review_status="verified">
+<file_context path="server/worker/services/github-push.ts" language="ts" loc="640" blast_radius="medium" current_hash="eaa81764578b" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -87,24 +87,25 @@ Implement the GitHub Git Data API push flow: delta-compare blobs, create tree wi
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] githubHeaders (line 100) — Return standard GitHub API request headers (Bearer token, Accept v3, Content-Type, User-Agent) [verified]
-- [fn] delay (line 109) — Promise-based sleep helper [verified]
-- [fn] fetchWithRetry (line 117) — Fetch with per-request AbortController timeout and exponential backoff on 5xx/429/403+Retry-After [verified]
-- [fn] computeGitBlobSha (line 180) — Compute Git blob SHA-1 locally (sha1('blob {len}\0{bytes}')) for delta skip comparison [verified]
-- [fn] getExistingTree (line 196, exported) — Fetch the recursive tree for a commit SHA; returns treeSha + Map<path,sha> for delta comparison [verified]
-- [fn] createBlobs (line 238, exported) — Upload only changed files as GitHub blobs (skip unchanged via local SHA comparison); returns full blob list [verified]
-- [fn] createTree (line 315, exported) — POST a Git tree to GitHub with dedicated retry loop (TREE_MAX_RETRIES=3, TREE_FETCH_TIMEOUT_MS=60s); supports chunked stacking when entry count > TREE_CHUNK_SIZE [verified]
-- [fn] createCommit (line 398, exported) — POST a Git commit object referencing tree SHA and parent SHA [verified]
-- [fn] updateBranchRef (line 431, exported) — PATCH branch ref to point to new commit SHA (no retry — uses plain fetch) [verified]
-- [fn] checkRepoExists (line 456) — GET /repos/{owner}/{repo} and return true if HTTP 200 [verified]
-- [fn] getBranchParentSha (line 463) — GET branch data and return current HEAD commit SHA [verified]
-- [fn] pushToGitHub (line 486, exported) — Main orchestrator: validate inputs, check repo, get branch SHA, delta-compare, create blobs+tree+commit, update ref [verified]
+- [fn] githubHeaders (line 101) — Return standard GitHub API request headers (Bearer token, Accept v3, Content-Type, User-Agent) [verified]
+- [fn] delay (line 110) — Promise-based sleep helper [verified]
+- [fn] fetchWithRetry (line 118) — Fetch with per-request AbortController timeout and exponential backoff on 5xx/429/403+Retry-After [verified]
+- [fn] computeGitBlobSha (line 183) — Compute Git blob SHA-1 locally (sha1('blob {len}\0{bytes}')) for delta skip comparison [verified]
+- [fn] getExistingTree (line 199, exported) — Fetch the recursive tree for a commit SHA; returns treeSha + Map<path,sha> for delta comparison [verified]
+- [fn] createBlobs (line 241, exported) — Upload only changed files as GitHub blobs (skip unchanged via local SHA comparison); returns full blob list [verified]
+- [fn] createTree (line 325, exported) — POST a Git tree to GitHub with dedicated retry loop (TREE_MAX_RETRIES=3, TREE_FETCH_TIMEOUT_MS=60s); supports chunked stacking when entry count > TREE_CHUNK_SIZE [verified]
+- [fn] createCommit (line 410, exported) — POST a Git commit object referencing tree SHA and parent SHA [verified]
+- [fn] updateBranchRef (line 443, exported) — PATCH branch ref to point to new commit SHA (no retry — uses plain fetch) [verified]
+- [fn] checkRepoExists (line 468) — GET /repos/{owner}/{repo} and return true if HTTP 200 [verified]
+- [fn] getBranchParentSha (line 475) — GET branch data and return current HEAD commit SHA [verified]
+- [fn] pushToGitHub (line 498, exported) — Main orchestrator: validate inputs, check repo, get branch SHA, delta-compare, create blobs+tree+commit, update ref [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/logger.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 

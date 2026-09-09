@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/transcode-video.ts",
   "purpose": "Transcode an uploaded hero/background video in R2 to web-safe H.264+faststart via ffmpeg, overwriting the same key in place and purging the CDN cache.",
   "confidence": "verified",
-  "reviewed_hash": "e893b66fd0bc",
+  "reviewed_hash": "dc42900babe1",
   "symbols": {
     "handleTranscodeVideo": {
       "purpose": "pg-boss job handler: download R2 object by key, probe codec, remux (stream-copy) or re-encode to H.264/yuv420p/AAC+faststart, overwrite R2 key, purge CDN cache, clean up tempdir",
@@ -30,7 +30,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/transcode-video.ts" language="ts" loc="134" blast_radius="medium" current_hash="e893b66fd0bc" review_status="verified">
+<file_context path="server/worker/jobs/transcode-video.ts" language="ts" loc="140" blast_radius="medium" current_hash="dc42900babe1" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -42,17 +42,19 @@ Transcode an uploaded hero/background video in R2 to web-safe H.264+faststart vi
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] probeVideo (line 44) — Run ffprobe on a local file and return the first video stream's codec_name and pix_fmt [verified]
-- [fn] handleTranscodeVideo (line 71, exported) — pg-boss job handler: download R2 object by key, probe codec, remux (stream-copy) or re-encode to H.264/yuv420p/AAC+faststart, overwrite R2 key, purge CDN cache, clean up tempdir [verified]
+- [fn] probeVideo (line 45) — Run ffprobe on a local file and return the first video stream's codec_name and pix_fmt [verified]
+- [fn] handleTranscodeVideo (line 72, exported) — pg-boss job handler: download R2 object by key, probe codec, remux (stream-copy) or re-encode to H.264/yuv420p/AAC+faststart, overwrite R2 key, purge CDN cache, clean up tempdir [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/r2-media.ts::getMediaObject (calls, medium)
 - -> server/shared/r2-media.ts::mediaPublicUrlForKey (calls, medium)
 - -> server/shared/r2-media.ts::purgeMediaCdnCache (calls, medium)
 - -> server/shared/r2-media.ts::putMediaObject (calls, medium)
+- -> server/shared/logger.ts (imports, medium)
 - -> server/shared/r2-media.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

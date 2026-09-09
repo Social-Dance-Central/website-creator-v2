@@ -7,6 +7,7 @@ import {
   getInstallationAccessToken,
   getInstallationOwner,
 } from "../../shared/github-auth.js";
+import { getLogger } from "../../shared/logger.js";
 
 const router = Router();
 
@@ -52,10 +53,10 @@ router.post("/check-repo", requireAuth, validate(checkRepoSchema), async (req, r
     });
 
     const exists = response.ok;
-    console.log(`[check-repo] ${owner}/${repoName} exists: ${String(exists)}`);
+    getLogger().info({ owner, repoName, exists }, "check-repo result");
     res.json({ exists, owner });
   } catch (error) {
-    console.error("[check-repo] Error:", error);
+    getLogger().error({ err: error }, "check-repo failed");
     res.json({ exists: false, error: error instanceof Error ? error.message : String(error) });
   }
 });
