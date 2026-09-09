@@ -276,7 +276,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BackupIndicator.tsx — 68 LOC — BackupIndicator
 - BackupRecoveryDialog.tsx — 123 LOC — BackupRecoveryDialog
 - EditorErrorBoundary.tsx — 242 LOC — EditorErrorBoundary
-- EditorLayout.tsx — 518 LOC — EditorLayout
+- EditorLayout.tsx — 524 LOC — EditorLayout
 - EditorSidebar.tsx — 335 LOC — EditorSidebar
 - EditorStatusBar.tsx — 130 LOC — EditorStatusBar
 - EditorToolbar.tsx — 309 LOC — EditorToolbar
@@ -292,7 +292,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - BackupRecoveryDialog.test.tsx 🧪 — 163 LOC — (no exports)
 - EditorErrorBoundary.test.tsx 🧪 — 150 LOC — (no exports)
 - EditorLayout.test.tsx 🧪 — 358 LOC — (no exports)
-- EditorRecovery.test.tsx 🧪 — 300 LOC — (no exports)
+- EditorRecovery.test.tsx 🧪 — 306 LOC — (no exports)
 - EditorSidebar.test.tsx 🧪 — 244 LOC — (no exports)
 - EditorStatusBar.test.tsx 🧪 — 102 LOC — (no exports)
 - EditorToolbar.test.tsx 🧪 — 256 LOC — (no exports)
@@ -729,7 +729,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/hooks/editor/
 
-- use-auto-backup.ts — 110 LOC — UseAutoBackupResult, useAutoBackup
+- use-auto-backup.ts — 115 LOC — UseAutoBackupResult, useAutoBackup
 - use-backup-recovery.ts — 71 LOC — UseBackupRecoveryResult, useBackupRecovery
 - use-before-unload.ts — 29 LOC — useBeforeUnload
 - use-export.ts — 158 LOC — UseExportResult, useExport

@@ -6,7 +6,7 @@
   "path": "src/components/editor/EditorLayout.tsx",
   "purpose": "Orchestrate the full editor shell: toolbar, resizable sidebar/preview panels, mobile sheet, backup recovery dialog, keyboard shortcuts, publish flow, and undo/redo.",
   "confidence": "verified",
-  "reviewed_hash": "64566cd548a6",
+  "reviewed_hash": "722a27c8db28",
   "symbols": {
     "EditorLayout": {
       "purpose": "Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" loc="518" blast_radius="high" current_hash="64566cd548a6" review_status="verified">
+<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" loc="524" blast_radius="high" current_hash="722a27c8db28" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -108,6 +108,7 @@ Orchestrate the full editor shell: toolbar, resizable sidebar/preview panels, mo
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- On mount, capture skipBackupRecovery and flush the surviving page with triggerBackup only when recovery was already resolved. This replaces the write canceled by a shell crash without overwriting unresolved startup backups or flushing on ordinary parent re-renders.
 - Publish flow always saves before exporting: savePage() must succeed (return truthy) or the export is aborted with a toast error. Unsaved changes are never silently excluded.
 - Backup recovery checks run on page load and skip only when the surviving boundary reports recovery already resolved. Call onBackupRecoveryResolved when no newer differing candidate exists, or after Restore/Discard; leave it pending while the dialog is open so shell retries reopen it. Do not infer user edits from saveStatus: initial page migrations can be dirty. Full and legacy backups remain supported.
 - Sidebar width is persisted to localStorage under key 'editorSidebarWidth', clamped to [15, 50] percent.

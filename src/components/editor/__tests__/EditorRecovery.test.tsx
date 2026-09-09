@@ -54,8 +54,6 @@ function renderEditor(dirtyOnLoad = false) {
       )}
     </EditorErrorBoundary>,
   );
-  // Establish the mounted backup hook's baseline before editing.
-  act(() => { store.setState({}); });
   return store;
 }
 
@@ -185,7 +183,13 @@ describe("editor crash recovery", () => {
     expect(screen.queryByText("Unsaved Work Found")).not.toBeInTheDocument();
     expect(store.getState().page?.title).toBe("Latest unsaved title");
     expect(store.getState().saveStatus).toBe("dirty");
-    expect(getLatestBackup("recovery-page")?.page.title).toBe("Earlier unsaved title");
+    act(() => { vi.advanceTimersByTime(10000); });
+    expect(getLatestBackup("recovery-page")?.page.title).toBe("Latest unsaved title");
+
+    // The first edit after remount must schedule a new backup too.
+    act(() => { store.getState().updatePage({ title: "First edit after retry" }); });
+    act(() => { vi.advanceTimersByTime(2100); });
+    expect(getLatestBackup("recovery-page")?.page.title).toBe("First edit after retry");
   });
 
   it.each([false, true])("offers a previous session backup on initial load (migrated: %s)", (dirtyOnLoad) => {
@@ -234,6 +238,8 @@ describe("editor crash recovery", () => {
     const store = renderEditor(dirtyOnLoad);
     crashToolbar = false;
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    act(() => { vi.advanceTimersByTime(10000); });
+    expect(getLatestBackup("recovery-page")?.page.title).toBe("Previous session");
     expect(screen.getByText("Unsaved Work Found")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Restore Backup" }));
     expect(store.getState().page?.title).toBe("Previous session");

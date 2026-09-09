@@ -34,6 +34,11 @@ export function useAutoBackup(
 
   // Watch sections and debounce backup
   useEffect(() => {
+    // The editor can mount with a loaded page, including after an error retry.
+    // Establish its baseline now so the first subsequent edit is backed up.
+    const initialPage = store.getState().page;
+    currentPageIdRef.current = initialPage?.id ?? null;
+    previousPageRef.current = initialPage ? JSON.stringify(initialPage) : "";
     const unsubscribe = store.subscribe((state) => {
       const pageId = state.page?.id;
       const page = state.page;

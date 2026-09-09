@@ -119,7 +119,13 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skip
   const { startExport, isExporting, status: exportStatus, result: exportResult } = useExport();
 
   // Auto-backup (replaces inline setInterval)
-  const { lastBackupTime } = useAutoBackup(storeApi);
+  const { lastBackupTime, triggerBackup } = useAutoBackup(storeApi);
+  // A shell retry canceled the old hook's pending write. Flush the surviving
+  // page on remount only after startup recovery has already been resolved.
+  const [resumeBackupOnMount] = useState(skipBackupRecovery);
+  useEffect(() => {
+    if (resumeBackupOnMount) triggerBackup();
+  }, [resumeBackupOnMount, triggerBackup]);
 
   // Subscribe to editor store directly
   const [page, setPageState] = useState<Page | null>(

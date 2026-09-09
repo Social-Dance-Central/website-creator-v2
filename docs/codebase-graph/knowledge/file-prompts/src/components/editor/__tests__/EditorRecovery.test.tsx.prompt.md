@@ -6,7 +6,7 @@
   "path": "src/components/editor/__tests__/EditorRecovery.test.tsx",
   "purpose": "Verify reload snapshots, failed storage protection, preview edits, and retry without stale backup recovery using the real editor backup hooks.",
   "confidence": "verified",
-  "reviewed_hash": "bbc48acc5ea5",
+  "reviewed_hash": "3f2e648a48f1",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/__tests__/EditorRecovery.test.tsx" language="tsx" loc="300" blast_radius="low" current_hash="bbc48acc5ea5" review_status="verified" template="light">
+<file_context path="src/components/editor/__tests__/EditorRecovery.test.tsx" language="tsx" loc="306" blast_radius="low" current_hash="3f2e648a48f1" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,6 +35,7 @@ Verify reload snapshots, failed storage protection, preview edits, and retry wit
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+- Retry regression: wait without store mutations and verify recovered edits are persisted, then verify the first edit after remount is backed up. Do not artificially seed the hook baseline with an empty store mutation. Initial clean and migrated retries must retain unresolved previous-session snapshots even after the debounce period.
 - Run: npx vitest run src/components/editor/__tests__/EditorRecovery.test.tsx.
 - Keep useAutoBackup, useBeforeUnload, BackupRecoveryDialog, and localStorage real. A controlled toolbar crash cancels a pending two-second write; assert persistence before the mocked reload and retention on quota failure.
 - Exercise undo and redo after saving with the real temporal store, which leaves saveStatus clean. Verify reload snapshots the restored page both when a shell crash cancels auto-backup and when a preview reload precedes the debounce.
