@@ -4,12 +4,12 @@
 ```json
 {
   "path": "server/shared/logger.ts",
-  "purpose": "Shared structured (pino, JSON) server logger with AsyncLocalStorage request/job correlation: getLogger() returns the scoped child so requestId/jobId auto-attach to every line.",
-  "confidence": "heuristic",
-  "reviewed_hash": "bf41830a8a25",
+  "purpose": "Provide structured server logs with request/job correlation, blank-level defaults, error stacks, and secret/body redaction.",
+  "confidence": "verified",
+  "reviewed_hash": "8e659558bb77",
   "symbols": {
     "baseOptions": {
-      "purpose": "Build the pino LoggerOptions for a service: level (LOG_LEVEL or env default), ISO timestamps, err serializer (keeps stacks), and secret redaction.",
+      "purpose": "Build logger options with blank-level defaults, ISO timestamps, error stacks, and secret/body redaction.",
       "confidence": "verified"
     }
   },
@@ -19,11 +19,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/logger.ts" language="ts" loc="85" blast_radius="high" current_hash="bf41830a8a25" review_status="verified">
+<file_context path="server/shared/logger.ts" language="ts" loc="87" blast_radius="high" current_hash="8e659558bb77" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Shared structured (pino, JSON) server logger with AsyncLocalStorage request/job correlation: getLogger() returns the scoped child so requestId/jobId auto-attach to every line.
+Provide structured server logs with request/job correlation, blank-level defaults, error stacks, and secret/body redaction.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -31,10 +31,10 @@ Shared structured (pino, JSON) server logger with AsyncLocalStorage request/job 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] baseOptions (line 34) — Build the pino LoggerOptions for a service: level (LOG_LEVEL or env default), ISO timestamps, err serializer (keeps stacks), and secret redaction. [verified]
-- [fn] setRootLogger (line 62, exported) — Install the process root logger tagged with `service`. [docstring]
-- [fn] getLogger (line 72, exported) — The active request/job-scoped logger, or the process root outside any scope. [docstring]
-- [fn] runWithLogger (line 82, exported) — Run `fn` with a child logger bound to `bindings` (e.g. [docstring]
+- [fn] baseOptions (line 36) — Build logger options with blank-level defaults, ISO timestamps, error stacks, and secret/body redaction. [verified]
+- [fn] setRootLogger (line 64, exported) — Install the process root logger tagged with `service`. [docstring]
+- [fn] getLogger (line 74, exported) — The active request/job-scoped logger, or the process root outside any scope. [docstring]
+- [fn] runWithLogger (line 84, exported) — Run `fn` with a child logger bound to `bindings` (e.g. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -105,6 +105,8 @@ Shared structured (pino, JSON) server logger with AsyncLocalStorage request/job 
   or you capture the root logger and lose request/job correlation.
 - Entrypoints call `setRootLogger("web"|"worker")` once at boot; everything else only reads.
 - Pass errors as `{ err }` so pino's serializer keeps the stack; a bare object drops it.
+- Blank LOG_LEVEL uses the same development/production default as an absent value.
+- Redact err.body after error serialization: Express parser errors attach the raw request payload there.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -122,6 +124,7 @@ Shared structured (pino, JSON) server logger with AsyncLocalStorage request/job 
 - server/web/middleware/__tests__/request-correlation.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run npm test -- server/shared/__tests__/logger.test.ts server/web/middleware/__tests__/request-correlation.test.ts; covers import-time defaults and real parser-error body redaction.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

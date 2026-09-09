@@ -3,8 +3,27 @@
  * Tests for server/shared/logger.ts — the AsyncLocalStorage correlation that
  * makes `getLogger()` return a request/job-scoped child carrying its bindings.
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { getLogger, runWithLogger, setRootLogger } from "../logger.js";
+
+describe("logger startup", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  it.each([
+    ["development", "debug"],
+    ["production", "info"],
+  ])("uses the %s default when LOG_LEVEL is blank", async (mode, level) => {
+    vi.stubEnv("NODE_ENV", mode);
+    vi.stubEnv("LOG_LEVEL", "");
+    vi.resetModules();
+    const mod = await import("../logger.js");
+    expect(mod.getLogger().level).toBe(level);
+    expect(mod.setRootLogger("test").level).toBe(level);
+  });
+});
 
 describe("shared logger", () => {
   it("getLogger() returns the process root outside any scope", () => {

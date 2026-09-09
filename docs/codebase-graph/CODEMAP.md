@@ -124,10 +124,10 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### server/shared/
 
 - color-tokens.ts — 66 LOC — ColorTokenDescriptor, COLOR_TOKENS, COLOR_DB_KEYS
-- env.ts — 44 LOC — baseEnvSchema, workerEnvSchema, WorkerEnv
+- env.ts — 47 LOC — baseEnvSchema, workerEnvSchema, WorkerEnv
 - github-auth.ts — 249 LOC — generateGitHubAppJWT, getInstallationAccessToken, getInstallationOwner
 - image-variants.ts — 201 LOC — VARIANT_WIDTHS, NEAR_LOSSLESS_WIDTHS, VariantProfile, VariantFormat, VARIANT_VERSION, RASTER_EXT, VARIANT_SUFFIX, isRasterKey, isVariantKey, isRasterUrl, +5 more
-- logger.ts — 85 LOC — setRootLogger, getLogger, runWithLogger
+- logger.ts — 87 LOC — setRootLogger, getLogger, runWithLogger
 - page-adapter.ts — 387 LOC — DbSection, RpcPageRow, RpcSettingsRow, RpcSectionEntry, RpcTranslationRow, RpcBlogPost, RpcFullPage, HERO_CONTENT_FIELDS, SETTINGS_JSONB_FIELDS, dbSectionToApp, +1 more
 - r2-media.ts — 479 LOC — isR2MediaConfigured, r2MediaStatus, checkR2Connection, generateMediaUploadUrl, migrateUrlsToR2, mediaPublicUrlForKey, mediaKeyFromPublicUrl, getMediaObject, mediaObjectExists, putMediaObject, +3 more
 - sentry.ts — 34 LOC — initSentry
@@ -137,7 +137,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - github-auth.test.ts 🧪 — 225 LOC — (no exports)
 - image-variants.test.ts 🧪 — 244 LOC — (no exports)
-- logger.test.ts 🧪 — 53 LOC — (no exports)
+- logger.test.ts 🧪 — 72 LOC — (no exports)
 - page-adapter.test.ts 🧪 — 397 LOC — (no exports)
 - r2-media-extended.test.ts 🧪 — 388 LOC — (no exports)
 - r2-media.test.ts 🧪 — 356 LOC — (no exports)
@@ -158,12 +158,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### server/web/config/
 
 - cors-origins.ts — 20 LOC — RAILWAY_ORIGIN, buildAllowedOrigins
-- env.ts — 59 LOC — WebEnv, env
+- env.ts — 62 LOC — WebEnv, env
 
 ### server/web/config/__tests__/
 
 - cors-origins.test.ts 🧪 — 71 LOC — (no exports)
-- env.test.ts 🧪 — 90 LOC — (no exports)
+- env.test.ts 🧪 — 105 LOC — (no exports)
 
 ### server/web/lib/
 
@@ -181,7 +181,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - rate-limit.ts — 61 LOC — globalLimiter, formLimiter, exportLimiter, uploadLimiter
 - request-context.ts — 14 LOC — requestContext
 - request-id.ts — 10 LOC — requestId
-- request-logger.ts — 43 LOC — requestLogger
+- request-logger.ts — 45 LOC — requestLogger
 - validate.ts — 19 LOC — validate
 
 ### server/web/middleware/__tests__/
@@ -190,7 +190,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - authorize.test.ts 🧪 — 138 LOC — (no exports)
 - error-handler.test.ts 🧪 — 109 LOC — (no exports)
 - rate-limit.test.ts 🧪 — 176 LOC — (no exports)
-- request-correlation.test.ts 🧪 — 93 LOC — (no exports)
+- request-correlation.test.ts 🧪 — 128 LOC — (no exports)
 - request-id.test.ts 🧪 — 65 LOC — (no exports)
 
 ### server/web/routes/
@@ -237,7 +237,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/config/__tests__/
 
-- env.test.ts 🧪 — 88 LOC — (no exports)
+- env.test.ts 🧪 — 103 LOC — (no exports)
 
 ### server/worker/jobs/
 
