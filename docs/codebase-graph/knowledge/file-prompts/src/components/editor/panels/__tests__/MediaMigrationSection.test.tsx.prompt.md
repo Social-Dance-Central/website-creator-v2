@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/components/editor/panels/__tests__/MediaMigrationSection.test.tsx",
-  "purpose": "Test MediaMigrationSection scan, migrate-to-R2, and fix-media-links flows including toast feedback for success, error, warning, and info outcomes.",
+  "purpose": "Test media migration and authenticated link repair, including saved URL rewrites, missing sessions, diagnostics failures, and toast feedback.",
   "confidence": "verified",
-  "reviewed_hash": "6a627b1f19ff",
+  "reviewed_hash": "7ee6699fd14e",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/__tests__/MediaMigrationSection.test.tsx" language="tsx" loc="330" blast_radius="low" current_hash="6a627b1f19ff" review_status="verified" template="light">
+<file_context path="src/components/editor/panels/__tests__/MediaMigrationSection.test.tsx" language="tsx" loc="378" blast_radius="low" current_hash="7ee6699fd14e" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Test MediaMigrationSection scan, migrate-to-R2, and fix-media-links flows including toast feedback for success, error, warning, and info outcomes.
+Test media migration and authenticated link repair, including saved URL rewrites, missing sessions, diagnostics failures, and toast feedback.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -32,6 +32,7 @@ Test MediaMigrationSection scan, migrate-to-R2, and fix-media-links flows includ
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Use a stable store mock so setPage calls and the page saved after repair can be observed. Session and fetch mocks cover authenticated diagnostics and failures.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

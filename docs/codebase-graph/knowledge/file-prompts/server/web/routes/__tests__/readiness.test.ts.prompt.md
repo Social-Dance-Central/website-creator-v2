@@ -6,7 +6,7 @@
   "path": "server/web/routes/__tests__/readiness.test.ts",
   "purpose": "Test readiness status, concurrent polling, timeout retention, recovery, and independent liveness.",
   "confidence": "verified",
-  "reviewed_hash": "9312ff3312b8",
+  "reviewed_hash": "fa414edf10ab",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/readiness.test.ts" language="ts" loc="184" blast_radius="low" current_hash="9312ff3312b8" review_status="verified" template="light">
+<file_context path="server/web/routes/__tests__/readiness.test.ts" language="ts" loc="186" blast_radius="low" current_hash="fa414edf10ab" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

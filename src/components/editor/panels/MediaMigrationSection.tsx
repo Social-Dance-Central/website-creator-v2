@@ -14,7 +14,7 @@
  *
  * Also provides a "Fix media links" repair: re-points this page's R2 media
  * objects (key `pages/<id>/media/...`) to the server's current public base
- * (read from /health). Heals references left on a wrong/stale base — e.g. when
+ * (read from /health/diagnostics). Heals references left on a wrong/stale base — e.g. when
  * a migration ran while R2_MEDIA_BUCKET_PUBLIC_URL was misconfigured. The R2
  * objects already exist; only the URL prefix in the page is rewritten.
  */
@@ -144,9 +144,19 @@ export function MediaMigrationSection({ page, storeApi }: MediaMigrationSectionP
 
     setIsRepairing(true);
     try {
+      const supabase = getSupabaseClient();
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+      if (!token) {
+        toast.error("You must be signed in to repair media links");
+        return;
+      }
+
       // The canonical public base for migrated media (non-secret) is reported
-      // by the web /health endpoint as r2Media.publicUrl.
-      const res = await fetch("/api/v1/health");
+      // by the admin-only diagnostics endpoint as r2Media.publicUrl.
+      const res = await fetch("/api/v1/health/diagnostics", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       if (!res.ok) throw new Error(`HTTP ${String(res.status)}`);
       const health = (await res.json()) as { r2Media?: { publicUrl?: string } };
       const base = (health.r2Media?.publicUrl ?? "").replace(/\/+$/, "");

@@ -51,8 +51,9 @@ export function isR2MediaConfigured(): boolean {
 
 /**
  * Non-secret snapshot of the R2 media configuration for diagnostics (exposed
- * via the web /health endpoint). Credentials are reported only as booleans
- * (never their values); the resolved bucket name and public URL are surfaced
+ * via the admin-only web /health/diagnostics endpoint). Credentials are reported
+ * only as booleans (never their values); the resolved bucket name and public URL
+ * are surfaced
  * directly — they aren't secrets and are the usual culprits (a wrong/absent
  * `R2_MEDIA_BUCKET` defaults to `sdc-media`, which fails uploads with
  * NoSuchBucket; the public URL must point at that same bucket's domain).

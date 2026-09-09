@@ -167,16 +167,18 @@ describe("runReadinessChecks timeout", () => {
   });
 });
 
-describe("GET /health (liveness — unchanged)", () => {
-  it("still returns 200 with the liveness payload and never runs dependency probes", async () => {
+describe("GET /health (liveness)", () => {
+  it("returns 200 with a minimal liveness payload and never runs dependency probes", async () => {
     const res = await request(makeApp()).get("/api/v1/health");
 
     expect(res.status).toBe(200);
     expect(res.body.status).toBe("ok");
     expect(res.body.service).toBe("web");
-    expect(res.body).toHaveProperty("memory");
-    expect(res.body).toHaveProperty("uptime");
-    expect(res.body).toHaveProperty("r2Media");
+    // Infra detail (memory/uptime/r2Media) lives behind the admin-only
+    // /health/diagnostics endpoint — it must not leak from public liveness.
+    expect(res.body).not.toHaveProperty("memory");
+    expect(res.body).not.toHaveProperty("uptime");
+    expect(res.body).not.toHaveProperty("r2Media");
     expect(queueMock.checkQueueConnection).not.toHaveBeenCalled();
     expect(r2Mock.checkR2Connection).not.toHaveBeenCalled();
   });

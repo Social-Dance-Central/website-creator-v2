@@ -12,12 +12,12 @@ import type { EditorStoreApi } from "@/store";
 
 // ── Mocks ──────────────────────────────────────────────────────────────────
 
+const { mockGetSession } = vi.hoisted(() => ({ mockGetSession: vi.fn() }));
+
 vi.mock("@/lib/supabase/client", () => ({
   getSupabaseClient: () => ({
     auth: {
-      getSession: vi.fn().mockResolvedValue({
-        data: { session: { access_token: "tok-123" } },
-      }),
+      getSession: mockGetSession,
     },
   }),
 }));
@@ -47,15 +47,16 @@ function makePage(overrides: Partial<Page> = {}): Page {
 }
 
 function makeStore(page: Page): EditorStoreApi {
+  const state = {
+    page,
+    setPage: vi.fn((next: Page) => { state.page = next; }),
+    updatePage: vi.fn(),
+    markSaving: vi.fn(),
+    markSaved: vi.fn(),
+    markError: vi.fn(),
+  };
   return {
-    getState: () => ({
-      page,
-      setPage: vi.fn(),
-      updatePage: vi.fn(),
-      markSaving: vi.fn(),
-      markSaved: vi.fn(),
-      markError: vi.fn(),
-    }),
+    getState: () => state,
   } as unknown as EditorStoreApi;
 }
 
@@ -70,6 +71,9 @@ function renderSection(page: Page = makePage()) {
 describe("MediaMigrationSection", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockGetSession.mockResolvedValue({
+      data: { session: { access_token: "tok-123" } },
+    });
   });
 
   describe("initial render", () => {
@@ -124,7 +128,49 @@ describe("MediaMigrationSection", () => {
   });
 
   describe("fix media links (repair flow)", () => {
-    it("calls /api/v1/health and toasts error when R2 public URL is missing", async () => {
+    it("authenticates the diagnostics request and saves repaired media links", async () => {
+      const page = makePage({
+        hero_image: "https://stale.example.com/pages/page-1/media/img.jpg",
+      });
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve({ r2Media: { publicUrl: "https://media.example.com/" } }),
+      });
+      const user = userEvent.setup();
+      const { store } = renderSection(page);
+
+      await user.click(screen.getByRole("button", { name: /Fix media links/i }));
+
+      await waitFor(() => {
+        expect(mockSavePage).toHaveBeenCalledOnce();
+      });
+      expect(mockFetch).toHaveBeenCalledExactlyOnceWith("/api/v1/health/diagnostics", {
+        headers: { Authorization: "Bearer tok-123" },
+      });
+      expect(store.getState().setPage).toHaveBeenCalledWith({
+        ...page,
+        hero_image: "https://media.example.com/pages/page-1/media/img.jpg",
+      });
+    });
+
+    it("requires a session before requesting diagnostics or changing the page", async () => {
+      const { toast } = await import("sonner");
+      mockGetSession.mockResolvedValueOnce({ data: { session: null } });
+      const user = userEvent.setup();
+      const { store } = renderSection();
+
+      await user.click(screen.getByRole("button", { name: /Fix media links/i }));
+
+      await waitFor(() => {
+        expect(toast.error).toHaveBeenCalledWith("You must be signed in to repair media links");
+      });
+      expect(mockFetch).not.toHaveBeenCalled();
+      expect(store.getState().setPage).not.toHaveBeenCalled();
+      expect(mockSavePage).not.toHaveBeenCalled();
+      expect(screen.getByRole("button", { name: /Fix media links/i })).toBeEnabled();
+    });
+
+    it("toasts error when diagnostics reports a missing R2 public URL", async () => {
       const { toast } = await import("sonner");
       mockFetch.mockResolvedValueOnce({
         ok: true,
@@ -140,15 +186,17 @@ describe("MediaMigrationSection", () => {
       });
     });
 
-    it("toasts error when /health endpoint fails", async () => {
+    it.each([401, 403, 500])("leaves the page unchanged when diagnostics returns %s", async (status) => {
       const { toast } = await import("sonner");
-      mockFetch.mockResolvedValueOnce({ ok: false, status: 500 });
+      mockFetch.mockResolvedValueOnce({ ok: false, status });
       const user = userEvent.setup();
-      renderSection();
+      const { store } = renderSection();
       await user.click(screen.getByRole("button", { name: /Fix media links/i }));
       await waitFor(() => {
-        expect(toast.error).toHaveBeenCalled();
+        expect(toast.error).toHaveBeenCalledWith(`HTTP ${String(status)}`);
       });
+      expect(store.getState().setPage).not.toHaveBeenCalled();
+      expect(mockSavePage).not.toHaveBeenCalled();
     });
   });
 
