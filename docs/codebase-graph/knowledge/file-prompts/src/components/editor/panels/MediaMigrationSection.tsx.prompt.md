@@ -4,16 +4,22 @@
 ```json
 {
   "path": "src/components/editor/panels/MediaMigrationSection.tsx",
-  "purpose": "Scan a page for external media URLs, migrate them to Cloudflare R2 via POST /api/v1/migrate-media-to-r2, and rewrite all page URL references; also repairs stale R2 URL prefixes via /api/v1/health.",
+  "purpose": "Migrate external page media to R2 and repair stale R2 URL prefixes using authenticated admin diagnostics.",
   "confidence": "verified",
-  "reviewed_hash": "8d8241cbd2fc",
+  "reviewed_hash": "0e65780a360c",
   "symbols": {
     "MediaMigrationSection": {
-      "purpose": "Admin panel card orchestrating external-media scan, R2 migration (POST /api/v1/migrate-media-to-r2), URL rewrite across full serialized page JSON, and stale-prefix repair via /api/v1/health",
+      "purpose": "Scan and migrate page media to R2, or repair stale URL prefixes using authenticated GET /api/v1/health/diagnostics.",
       "confidence": "verified"
     }
   },
   "edges_extra": [
+    {
+      "target": "server/web/routes/health.ts",
+      "relationship": "calls",
+      "criticality": "high",
+      "note": "Fetches /api/v1/health/diagnostics with the session bearer token; repair requires r2Media.publicUrl."
+    },
     {
       "target": "server/web/routes/media.ts",
       "relationship": "calls",
@@ -26,11 +32,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/MediaMigrationSection.tsx" language="tsx" loc="279" blast_radius="medium" current_hash="8d8241cbd2fc" review_status="verified">
+<file_context path="src/components/editor/panels/MediaMigrationSection.tsx" language="tsx" loc="289" blast_radius="medium" current_hash="0e65780a360c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Scan a page for external media URLs, migrate them to Cloudflare R2 via POST /api/v1/migrate-media-to-r2, and rewrite all page URL references; also repairs stale R2 URL prefixes via /api/v1/health.
+Migrate external page media to R2 and repair stale R2 URL prefixes using authenticated admin diagnostics.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -38,12 +44,13 @@ Scan a page for external media URLs, migrate them to Cloudflare R2 via POST /api
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] MediaMigrationSection (line 52, exported) — Admin panel card orchestrating external-media scan, R2 migration (POST /api/v1/migrate-media-to-r2), URL rewrite across full serialized page JSON, and stale-prefix repair via /api/v1/health [verified]
+- [fn] MediaMigrationSection (line 52, exported) — Scan and migrate page media to R2, or repair stale URL prefixes using authenticated GET /api/v1/health/diagnostics. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/web/routes/health.ts (calls, high) — Fetches /api/v1/health/diagnostics with the session bearer token; repair requires r2Media.publicUrl.
 - -> server/web/routes/media.ts (calls, high) — POSTs to /api/v1/migrate-media-to-r2 handled by this server route
 - -> src/components/ui/button.tsx::Button (calls, medium)
 - -> src/components/ui/card.tsx::Card (calls, medium)
@@ -84,12 +91,13 @@ Scan a page for external media URLs, migrate them to Cloudflare R2 via POST /api
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Migration flow: scan (`scanExternalMediaUrls`) → POST `/api/v1/migrate-media-to-r2` with `{ pageId, urls }` and Supabase Bearer token → receive `{ configured, urlMapping, errors, migrated }` → if `migrated > 0`, apply URL mapping via full string-replace across `JSON.stringify(page)` → call `storeApi.getState().setPage(next)` then `savePage()`.
-- If `result.configured === false`, the migration is aborted with a toast; no page writes occur.
-- Repair flow: GET `/api/v1/health` → read `r2Media.publicUrl` → regex-replace all `pages/<id>/media/...` key occurrences in the serialized page to point to the current base → `setPage` + `savePage`.
-- Both operations are guarded against concurrent execution via `isMigrating`/`isRepairing` flags; the buttons are disabled while either is active.
-- `isMigrating` and `isRepairing` are independent flags — repair is blocked while migrating, and migration is blocked while repairing.
-- URL scan state (`urls`) is initialized from `scanExternalMediaUrls(page)` on mount and refreshed after each migrate/repair via `rescan()` which reads from the live store (not the stale prop).
+- Migration flow: scan (`scanExternalMediaUrls`) → POST `/api/v1/migrate-media-to-r2` with `{ pageId, urls }` and Supabase Bearer token → receive `{ configured, urlMapping, errors, migrated }` → if `migrated > 0`, apply URL mapping across `JSON.stringify(page)` → `setPage(next)` then `savePage()`.
+- If `result.configured === false`, migration aborts with a toast and no page writes.
+- Repair obtains the Supabase session bearer token and GETs `/api/v1/health/diagnostics`; the server requires an admin role. Never read configuration from the minimal public `/api/v1/health` probe.
+- Missing sessions, failed diagnostics responses, or invalid `r2Media.publicUrl` values abort repair before page writes and reset the busy state.
+- Successful repair replaces this page's `pages/<id>/media/...` URL prefixes with the diagnostic public base, then calls `setPage` and `savePage`.
+- Migration and repair buttons are disabled while either operation is active.
+- URL scan state is initialized from the page prop and refreshed after migration/repair from the live store.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -106,8 +114,8 @@ Scan a page for external media URLs, migrate them to Cloudflare R2 via POST /api
 - src/components/editor/panels/__tests__/MediaMigrationSection.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-Test file: `src/components/editor/panels/__tests__/MediaMigrationSection.test.tsx`
 Run: `npx vitest run src/components/editor/panels/__tests__/MediaMigrationSection.test.tsx`
+Regression coverage checks the diagnostics URL and bearer token, repaired page persistence, signed-out rejection, and 401/403/500 responses without page writes.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

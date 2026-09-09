@@ -13,7 +13,8 @@
 | GET | `/exports/:id` | requireAuth | server/web/routes/exports.ts:75 |
 | POST | `/submit-form` | formLimiter, validate(…) | server/web/routes/forms.ts:121 |
 | POST | `/check-repo` | requireAuth, validate(…) | server/web/routes/github.ts:29 |
-| GET | `/health` | — | server/web/routes/health.ts:6 |
+| GET | `/health` | — | server/web/routes/health.ts:11 |
+| GET | `/health/diagnostics` | requireAuth, requireAdmin | server/web/routes/health.ts:24 |
 | POST | `/upload-url` | requireAuth, uploadLimiter, validate(…) | server/web/routes/media.ts:84 |
 | POST | `/delete-media` | requireAuth, validate(…) | server/web/routes/media.ts:113 |
 | POST | `/transcode-video` | requireAuth, uploadLimiter, validate(…) | server/web/routes/media.ts:141 |
@@ -127,7 +128,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - github-auth.ts — 248 LOC — generateGitHubAppJWT, getInstallationAccessToken, getInstallationOwner
 - image-variants.ts — 201 LOC — VARIANT_WIDTHS, NEAR_LOSSLESS_WIDTHS, VariantProfile, VariantFormat, VARIANT_VERSION, RASTER_EXT, VARIANT_SUFFIX, isRasterKey, isVariantKey, isRasterUrl, +5 more
 - page-adapter.ts — 387 LOC — DbSection, RpcPageRow, RpcSettingsRow, RpcSectionEntry, RpcTranslationRow, RpcBlogPost, RpcFullPage, HERO_CONTENT_FIELDS, SETTINGS_JSONB_FIELDS, dbSectionToApp, +1 more
-- r2-media.ts — 466 LOC — isR2MediaConfigured, r2MediaStatus, generateMediaUploadUrl, migrateUrlsToR2, mediaPublicUrlForKey, mediaKeyFromPublicUrl, getMediaObject, mediaObjectExists, putMediaObject, purgeMediaCdnCache, +2 more
+- r2-media.ts — 467 LOC — isR2MediaConfigured, r2MediaStatus, generateMediaUploadUrl, migrateUrlsToR2, mediaPublicUrlForKey, mediaKeyFromPublicUrl, getMediaObject, mediaObjectExists, putMediaObject, purgeMediaCdnCache, +2 more
 - types.ts — 61 LOC — InMemoryFile, DiskFile, OutputFile, isDiskFile, MediaMapping, GenerateWebappInput, GenerateWebappOutput
 
 ### server/shared/__tests__/
@@ -187,7 +188,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - exports.ts — 115 LOC — exportRoutes
 - forms.ts — 187 LOC — formRoutes
 - github.ts — 64 LOC — githubRoutes
-- health.ts — 24 LOC — healthRoutes
+- health.ts — 41 LOC — healthRoutes
 - media.ts — 330 LOC — mediaRoutes
 
 ### server/web/routes/__tests__/
@@ -195,6 +196,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - exports.test.ts 🧪 — 218 LOC — (no exports)
 - forms.test.ts 🧪 — 126 LOC — (no exports)
 - github.test.ts 🧪 — 122 LOC — (no exports)
+- health.test.ts 🧪 — 112 LOC — (no exports)
 - media-transcode.test.ts 🧪 — 256 LOC — (no exports)
 - media.test.ts 🧪 — 254 LOC — (no exports)
 
@@ -316,7 +318,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - FooterLinksEditor.tsx — 186 LOC — FooterLinksEditor
 - LanguageEditor.tsx — 203 LOC — LanguageEditor
 - LanguageSwitcherAppearance.tsx — 171 LOC — LanguageSwitcherAppearance
-- MediaMigrationSection.tsx — 279 LOC — MediaMigrationSection
+- MediaMigrationSection.tsx — 289 LOC — MediaMigrationSection
 - PagesPanel.tsx — 1134 LOC — PagesPanel
 - SectionsPanel.tsx — 1394 LOC — SectionsPanel
 - sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
@@ -350,7 +352,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LanguageEditor.test.tsx 🧪 — 189 LOC — (no exports)
 - LanguageSwitcherAppearance.test.tsx 🧪 — 153 LOC — (no exports)
 - LinkEditors.a11y.test.tsx 🧪 — 69 LOC — (no exports)
-- MediaMigrationSection.test.tsx 🧪 — 330 LOC — (no exports)
+- MediaMigrationSection.test.tsx 🧪 — 378 LOC — (no exports)
 - PagesPanel.delete.test.tsx 🧪 — 101 LOC — (no exports)
 - PagesPanel.projection.test.ts 🧪 — 168 LOC — (no exports)
 - SectionsPanel.test.tsx 🧪 — 264 LOC — (no exports)

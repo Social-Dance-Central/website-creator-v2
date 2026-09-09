@@ -6,7 +6,7 @@
   "path": "server/shared/r2-media.ts",
   "purpose": "Provide the Cloudflare R2 media layer: presigned upload URLs, server-side migrate/get/put/delete, CDN purge, and configuration probes.",
   "confidence": "verified",
-  "reviewed_hash": "5e3c9d4c5447",
+  "reviewed_hash": "c5413a11ed2a",
   "symbols": {
     "deleteMediaObjects": {
       "purpose": "Chunk-delete R2 objects in batches of 1000 (S3 DeleteObjects limit) and return the count submitted.",
@@ -53,7 +53,7 @@
       "confidence": "verified"
     },
     "r2MediaStatus": {
-      "purpose": "Return a non-secret diagnostics snapshot (configured flag, bucket name, publicUrl, per-var booleans) for the /health endpoint.",
+      "purpose": "Return non-secret R2 diagnostics (configured flag, bucket, public URL, credential presence) for admin-only /health/diagnostics.",
       "confidence": "verified"
     },
     "sanitizeFilename": {
@@ -67,7 +67,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/r2-media.ts" language="ts" loc="466" blast_radius="high" current_hash="5e3c9d4c5447" review_status="verified">
+<file_context path="server/shared/r2-media.ts" language="ts" loc="467" blast_radius="high" current_hash="c5413a11ed2a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -81,21 +81,21 @@ Reads env vars at module-load time into module-level consts; the lazy S3Client s
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] isR2MediaConfigured (line 46, exported) — Return true only when R2_ENDPOINT, R2_ACCESS_KEY, and R2_SECRET_KEY are all set. [verified]
-- [fn] r2MediaStatus (line 58, exported) — Return a non-secret diagnostics snapshot (configured flag, bucket name, publicUrl, per-var booleans) for the /health endpoint. [verified]
-- [fn] getClient (line 80) — Lazily create and cache the module-level S3 client for R2 (singleton). [verified]
-- [fn] sanitizeFilename (line 100) — Replace any character outside [a-zA-Z0-9._-] to form an R2-safe object-key segment. [verified]
-- [fn] generateMediaUploadUrl (line 112, exported) — Generate a 600-second presigned PUT URL for a direct browser-to-R2 upload, returning uploadUrl, publicUrl, and key. [verified]
-- [fn] isAllowedMigrateContentType (line 150) — True for a MIME type we're willing to store. [docstring]
-- [fn] ssrfBlockReason (line 168) — Reject non-`https` URLs and hosts that resolve to the local machine or a private network. [docstring]
-- [fn] migrateUrlsToR2 (line 215, exported) — Download external URLs and re-upload them to R2 under pages/{pageId}/media/, collecting per-item errors without aborting the batch. [verified]
-- [fn] mediaPublicUrlForKey (line 281, exported) — Construct the public CDN URL for a given R2 object key. [verified]
-- [fn] mediaKeyFromPublicUrl (line 291, exported) — Extract the R2 object key from a public media URL, returning null for non-R2 URLs. [verified]
-- [fn] getMediaObject (line 301, exported) — Download an R2 object into memory as a Buffer plus optional content-type. [verified]
-- [fn] mediaObjectExists (line 325, exported) — True when an object exists at `key`. [docstring]
-- [fn] putMediaObject (line 346, exported) — Overwrite an R2 object in place (used by the transcode job to swap in a web-safe re-encode). [verified]
-- [fn] purgeMediaCdnCache (line 374, exported) — Best-effort Cloudflare cache purge; silently no-ops when CLOUDFLARE_API_TOKEN or CLOUDFLARE_ZONE_ID are absent. [verified]
-- [fn] listKeysByPrefix (line 415, exported) — Page through S3 ListObjectsV2 continuation tokens to return all keys under a prefix. [verified]
-- [fn] deleteMediaObjects (line 448, exported) — Chunk-delete R2 objects in batches of 1000 (S3 DeleteObjects limit) and return the count submitted. [verified]
+- [fn] r2MediaStatus (line 59, exported) — Return non-secret R2 diagnostics (configured flag, bucket, public URL, credential presence) for admin-only /health/diagnostics. [verified]
+- [fn] getClient (line 81) — Lazily create and cache the module-level S3 client for R2 (singleton). [verified]
+- [fn] sanitizeFilename (line 101) — Replace any character outside [a-zA-Z0-9._-] to form an R2-safe object-key segment. [verified]
+- [fn] generateMediaUploadUrl (line 113, exported) — Generate a 600-second presigned PUT URL for a direct browser-to-R2 upload, returning uploadUrl, publicUrl, and key. [verified]
+- [fn] isAllowedMigrateContentType (line 151) — True for a MIME type we're willing to store. [docstring]
+- [fn] ssrfBlockReason (line 169) — Reject non-`https` URLs and hosts that resolve to the local machine or a private network. [docstring]
+- [fn] migrateUrlsToR2 (line 216, exported) — Download external URLs and re-upload them to R2 under pages/{pageId}/media/, collecting per-item errors without aborting the batch. [verified]
+- [fn] mediaPublicUrlForKey (line 282, exported) — Construct the public CDN URL for a given R2 object key. [verified]
+- [fn] mediaKeyFromPublicUrl (line 292, exported) — Extract the R2 object key from a public media URL, returning null for non-R2 URLs. [verified]
+- [fn] getMediaObject (line 302, exported) — Download an R2 object into memory as a Buffer plus optional content-type. [verified]
+- [fn] mediaObjectExists (line 326, exported) — True when an object exists at `key`. [docstring]
+- [fn] putMediaObject (line 347, exported) — Overwrite an R2 object in place (used by the transcode job to swap in a web-safe re-encode). [verified]
+- [fn] purgeMediaCdnCache (line 375, exported) — Best-effort Cloudflare cache purge; silently no-ops when CLOUDFLARE_API_TOKEN or CLOUDFLARE_ZONE_ID are absent. [verified]
+- [fn] listKeysByPrefix (line 416, exported) — Page through S3 ListObjectsV2 continuation tokens to return all keys under a prefix. [verified]
+- [fn] deleteMediaObjects (line 449, exported) — Chunk-delete R2 objects in batches of 1000 (S3 DeleteObjects limit) and return the count submitted. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -164,6 +164,7 @@ Reads env vars at module-load time into module-level consts; the lazy S3Client s
 <!-- AUTO:BEGIN test-files -->
 - server/shared/__tests__/r2-media-extended.test.ts
 - server/shared/__tests__/r2-media.test.ts
+- server/web/routes/__tests__/health.test.ts
 - server/web/routes/__tests__/media-transcode.test.ts
 - server/web/routes/__tests__/media.test.ts
 <!-- AUTO:END test-files -->
