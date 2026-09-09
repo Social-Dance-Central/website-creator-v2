@@ -74,7 +74,7 @@ Lines 10–12 (colorFields): generated from COLOR_TOKENS; any change to the toke
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/schemas/__tests__/page.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No direct test file. Validate with `npx tsc --noEmit` after changes. Integration-test by loading a page in the editor and confirming all fields round-trip through the Supabase query in queries.ts.
