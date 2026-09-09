@@ -16,6 +16,7 @@ import { usePageCrud } from "@/hooks/editor/use-page-crud";
 import { checkIsAdmin, createPage, listMyPages } from "@/lib/supabase/queries";
 import type { PageSummary } from "@/lib/supabase/queries";
 import { EditorLayout } from "@/components/editor/EditorLayout";
+import { EditorErrorBoundary } from "@/components/editor/EditorErrorBoundary";
 import { LoadingScreen } from "@/components/shared/LoadingScreen";
 import type { EditorStoreApi } from "@/store";
 
@@ -153,12 +154,19 @@ export default function Edit() {
     );
   }
 
+  const storeApi = storeApiRef.current;
   return (
-    <EditorLayout
-      storeApi={storeApiRef.current}
-      pages={pages}
-      onSelectPage={handleSelectPage}
-      onCreatePage={() => { void handleCreatePage(); }}
-    />
+    <EditorErrorBoundary storeApi={storeApi} variant="screen">
+      {(skipBackupRecovery, onBackupRecoveryResolved) => (
+        <EditorLayout
+          storeApi={storeApi}
+          pages={pages}
+          onSelectPage={handleSelectPage}
+          onCreatePage={() => { void handleCreatePage(); }}
+          skipBackupRecovery={skipBackupRecovery}
+          onBackupRecoveryResolved={onBackupRecoveryResolved}
+        />
+      )}
+    </EditorErrorBoundary>
   );
 }

@@ -49,6 +49,7 @@ Wrap @base-ui/react/button with cva-driven variant/size system (6 variants × 8 
 <depended_on_by>
 <!-- Everything below can break if this file's contracts change. -->
 <!-- AUTO:BEGIN depended_on_by -->
+- <- src/components/editor/EditorErrorBoundary.tsx::EditorErrorFallback (calls, medium)
 - <- src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
 - <- src/components/editor/EditorToolbar.tsx::EditorToolbar (calls, medium)
 - <- src/components/editor/EditorToolbar.tsx::TipButton (calls, medium)
@@ -88,8 +89,7 @@ Wrap @base-ui/react/button with cva-driven variant/size system (6 variants × 8 
 - <- src/components/public/sections/FormSection.tsx::FormSection (calls, medium)
 - <- src/components/public/shared/CtaButton.tsx::CtaButtonView (calls, medium)
 - <- src/components/ui/alert-dialog.tsx::AlertDialogAction (calls, medium)
-- <- src/components/ui/alert-dialog.tsx::AlertDialogCancel (calls, medium)
-- …and 47 more — query the graph parts for the full list
+- …and 49 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

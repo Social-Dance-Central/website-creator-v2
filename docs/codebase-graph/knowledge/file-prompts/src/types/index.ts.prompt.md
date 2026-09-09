@@ -47,6 +47,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/AddSectionDialog.tsx (imports, medium)
 - <- src/components/editor/BackupRecoveryDialog.tsx (imports, medium)
+- <- src/components/editor/EditorErrorBoundary.tsx (imports, medium)
 - <- src/components/editor/EditorLayout.tsx (imports, medium)
 - <- src/components/editor/EditorSidebar.tsx (imports, medium)
 - <- src/components/editor/LivePreview.tsx (imports, medium)
@@ -84,8 +85,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - <- src/components/editor/shared/NavigationModeSelector.tsx (imports, medium)
 - <- src/components/public/blog/BlogIndexContent.tsx (imports, medium)
 - <- src/components/public/blog/BlogPostCard.tsx (imports, medium)
-- <- src/components/public/blog/BlogPostContent.tsx (imports, medium)
-- …and 67 more — query the graph parts for the full list
+- …and 68 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -112,6 +112,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/__tests__/BackupRecoveryDialog.test.tsx
 - src/components/editor/__tests__/EditorLayout.test.tsx
+- src/components/editor/__tests__/EditorRecovery.test.tsx
 - src/components/editor/__tests__/EditorSidebar.test.tsx
 - src/components/editor/__tests__/LivePreview.test.tsx
 - src/components/editor/panels/__tests__/AdvancedPanel.a11y.test.tsx

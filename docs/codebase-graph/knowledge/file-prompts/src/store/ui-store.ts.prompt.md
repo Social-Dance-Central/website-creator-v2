@@ -92,6 +92,7 @@ Define the global Zustand UI store (useUIStore) that persists editor sidebar wid
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/__tests__/EditorLayout.test.tsx
+- src/components/editor/__tests__/EditorRecovery.test.tsx
 - src/components/editor/__tests__/LivePreview.test.tsx
 - src/hooks/editor/__tests__/use-keyboard-shortcuts.test.ts
 - src/store/__tests__/ui-store.test.ts

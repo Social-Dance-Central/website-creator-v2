@@ -25,6 +25,7 @@ import { useKeyboardShortcuts } from "@/hooks/editor/use-keyboard-shortcuts";
 import { useAutoBackup } from "@/hooks/editor/use-auto-backup";
 import { EditorToolbar } from "./EditorToolbar";
 import { EditorSidebar } from "./EditorSidebar";
+import { EditorErrorBoundary } from "./EditorErrorBoundary";
 import { LivePreview } from "./LivePreview";
 import { EditorStatusBar } from "./EditorStatusBar";
 import { BackupRecoveryDialog } from "./BackupRecoveryDialog";
@@ -69,9 +70,13 @@ interface EditorLayoutProps {
   onSelectPage: (id: string) => void;
   /** Create a new page and navigate to it. */
   onCreatePage: () => void;
+  /** Startup recovery was already resolved in the surviving shell session. */
+  skipBackupRecovery?: boolean;
+  /** No candidate needs recovery, or the user has restored/discarded it. */
+  onBackupRecoveryResolved?: () => void;
 }
 
-export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: EditorLayoutProps) {
+export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage, skipBackupRecovery = false, onBackupRecoveryResolved }: EditorLayoutProps) {
   const { isFullScreenPreview, toggleFullScreenPreview, setActiveSectionId, activeSectionId } =
     useUIStore();
   // Chrome light/dark theme (§3.4D). Read synchronously from the persisted store so
@@ -187,9 +192,13 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
   // Backup recovery: check once when page loads
   useEffect(() => {
     if (!page?.id) return;
+    // A retry must still offer any unresolved previous-session backup.
+    if (skipBackupRecovery) return;
     const backup = getLatestBackup(page.id);
-    if (!backup) return;
-    if (!isBackupNewer(backup, page.updated_at ?? null)) return;
+    if (!backup || !isBackupNewer(backup, page.updated_at ?? null)) {
+      onBackupRecoveryResolved?.();
+      return;
+    }
     // Skip when the backup's content matches the saved version — there are no
     // real changes to recover, so showing the dialog would just be noise. Full
     // backups compare the whole page (palette/hero/SEO + sections); normalized
@@ -198,9 +207,12 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
     const matchesSaved = isLegacy
       ? JSON.stringify(backup.page.sections ?? []) === JSON.stringify(page.sections ?? [])
       : JSON.stringify(backup.page) === JSON.stringify(page);
-    if (matchesSaved) return;
+    if (matchesSaved) {
+      onBackupRecoveryResolved?.();
+      return;
+    }
     setRecoverableBackup(backup);
-  }, [page?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [page?.id, skipBackupRecovery]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* v8 ignore start */
   const handleSidebarResize = (sizes: number[]) => {
@@ -334,13 +346,15 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
       ...(page ?? ({} as Page)),
       ...recoverableBackup.page,
     });
+    onBackupRecoveryResolved?.();
     setRecoverableBackup(null);
-  }, [recoverableBackup, page, storeApi]);
+  }, [recoverableBackup, page, storeApi, onBackupRecoveryResolved]);
 
   const handleDiscardBackup = useCallback(() => {
     if (page?.id) clearBackups(page.id);
+    onBackupRecoveryResolved?.();
     setRecoverableBackup(null);
-  }, [page?.id]);
+  }, [page?.id, onBackupRecoveryResolved]);
 
   const sidebarProps = {
     page,
@@ -424,28 +438,32 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
               defaultSize={100 - sidebarSize}
               className="h-full min-w-0 overflow-hidden"
             >
-              <LivePreview
-                key={page?.id}
-                page={page}
-                activeSectionId={activeSectionId}
-                onSectionClick={handlePreviewSectionClick}
-                onAddSectionAfter={handleAddSectionAfter}
-                onCardSpanChange={handleCardSpanChange}
-              />
+              <EditorErrorBoundary storeApi={storeApi} variant="region" label="preview">
+                <LivePreview
+                  key={page?.id}
+                  page={page}
+                  activeSectionId={activeSectionId}
+                  onSectionClick={handlePreviewSectionClick}
+                  onAddSectionAfter={handleAddSectionAfter}
+                  onCardSpanChange={handleCardSpanChange}
+                />
+              </EditorErrorBoundary>
             </ResizablePanel>
           </ResizablePanelGroup>
         </div>
 
         {/* Mobile: preview only (sidebar is in Sheet above) */}
         <div className="lg:hidden flex-1 h-full">
-          <LivePreview
-            key={page?.id}
-            page={page}
-            activeSectionId={activeSectionId}
-            onSectionClick={handlePreviewSectionClick}
-            onAddSectionAfter={handleAddSectionAfter}
-            onCardSpanChange={handleCardSpanChange}
-          />
+          <EditorErrorBoundary storeApi={storeApi} variant="region" label="preview">
+            <LivePreview
+              key={page?.id}
+              page={page}
+              activeSectionId={activeSectionId}
+              onSectionClick={handlePreviewSectionClick}
+              onAddSectionAfter={handleAddSectionAfter}
+              onCardSpanChange={handleCardSpanChange}
+            />
+          </EditorErrorBoundary>
         </div>
       </div>
 
@@ -488,7 +506,9 @@ export function EditorLayout({ storeApi, pages, onSelectPage, onCreatePage }: Ed
               <X className="h-5 w-5" />
             </Button>
           </div>
-          <LivePreview key={page?.id} page={page} activeSectionId={null} isFullScreen />
+          <EditorErrorBoundary storeApi={storeApi} variant="region" label="preview">
+            <LivePreview key={page?.id} page={page} activeSectionId={null} isFullScreen />
+          </EditorErrorBoundary>
         </div>
       )}
       </div>

@@ -275,13 +275,14 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - AddSectionDialog.tsx — 126 LOC — AddSectionDialog
 - BackupIndicator.tsx — 68 LOC — BackupIndicator
 - BackupRecoveryDialog.tsx — 123 LOC — BackupRecoveryDialog
-- EditorLayout.tsx — 498 LOC — EditorLayout
+- EditorErrorBoundary.tsx — 242 LOC — EditorErrorBoundary
+- EditorLayout.tsx — 518 LOC — EditorLayout
 - EditorSidebar.tsx — 335 LOC — EditorSidebar
 - EditorStatusBar.tsx — 130 LOC — EditorStatusBar
 - EditorToolbar.tsx — 309 LOC — EditorToolbar
 - LivePreview.tsx — 271 LOC — LivePreview
 - PageSelector.tsx — 153 LOC — PageSelector
-- PanelErrorBoundary.tsx — 28 LOC — PanelErrorBoundary
+- PanelErrorBoundary.tsx — 33 LOC — PanelErrorBoundary
 - PreviewIframe.tsx — 172 LOC — PreviewSize, PreviewIframe
 
 ### src/components/editor/__tests__/
@@ -289,7 +290,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - AddSectionDialog.test.tsx 🧪 — 103 LOC — (no exports)
 - BackupIndicator.test.tsx 🧪 — 62 LOC — (no exports)
 - BackupRecoveryDialog.test.tsx 🧪 — 163 LOC — (no exports)
+- EditorErrorBoundary.test.tsx 🧪 — 150 LOC — (no exports)
 - EditorLayout.test.tsx 🧪 — 358 LOC — (no exports)
+- EditorRecovery.test.tsx 🧪 — 300 LOC — (no exports)
 - EditorSidebar.test.tsx 🧪 — 244 LOC — (no exports)
 - EditorStatusBar.test.tsx 🧪 — 102 LOC — (no exports)
 - EditorToolbar.test.tsx 🧪 — 256 LOC — (no exports)
@@ -786,6 +789,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - media-upload.ts — 301 LOC — UploadError, uploadErrorMessage, UploadResult, enqueueImageVariants, uploadImage, uploadVideo, uploadFile, isAllowedFileType, isAllowedImageType
 - meta-pixel.ts — 115 LOC — getMetaPixelId, isMetaPixelConfigured, getMetaPixel, applyMetaPixelConsent, trackMetaPixelEvent
 - page-nodes.ts — 303 LOC — sectionOwnsPageUrl, MAIN_PAGE_ID, PageNodeKind, isPageNodeSection, pageNodeKind, getDescendantIds, getParentCandidates, getHiddenParentCandidates, makeUniquePageSlug, newPageNodeOverrides, +7 more
+- report-error.ts — 32 LOC — reportError
 - sanitize.ts — 79 LOC — sanitizeStrict, sanitizePermissive, sanitizeEmbed
 - section-layout-matrix.ts — 218 LOC — CARD_GRID_COLUMNS, LAYOUT_LABELS, getCardGridColumns, isCardGridLayout, getCardSpan, supportsCardSpan, ALLOWED_LAYOUTS, isSpacerSection, getLineSectionIds, ALL_LAYOUTS, +3 more
 - section-transfer.ts — 190 LOC — SectionExportPayload, exportSectionsToJson, remapReferences, remapReferencesWithIdMap, parseSectionsFromJson, finalizeSections, finalizeSectionsWithIdMap
@@ -911,7 +915,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - Blog.tsx — 152 LOC — Blog
 - BlogPost.tsx — 253 LOC — BlogPost
 - DevEditorPreview.tsx — 286 LOC — DevEditorPreview
-- Edit.tsx — 165 LOC — Edit
+- Edit.tsx — 173 LOC — Edit
 - Index.tsx — 144 LOC — Index
 - NotFound.tsx — 46 LOC — NotFound
 - PagePreview.tsx — 77 LOC — PagePreview

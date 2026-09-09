@@ -6,7 +6,7 @@
   "path": "src/pages/Edit.tsx",
   "purpose": "Guard the editor behind Supabase magic-link auth, create the per-mount EditorStore, and render EditorLayout with multi-page support.",
   "confidence": "verified",
-  "reviewed_hash": "7f84f73f546e",
+  "reviewed_hash": "465cb6963f32",
   "symbols": {
     "Edit": {
       "purpose": "default export editor route component",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/Edit.tsx" language="tsx" loc="165" blast_radius="medium" current_hash="7f84f73f546e" review_status="verified">
+<file_context path="src/pages/Edit.tsx" language="tsx" loc="173" blast_radius="medium" current_hash="465cb6963f32" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -33,12 +33,13 @@ Guard the editor behind Supabase magic-link auth, create the per-mount EditorSto
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Edit (line 22, exported) — default export editor route component [verified]
+- [fn] Edit (line 23, exported) — default export editor route component [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> src/components/editor/EditorErrorBoundary.tsx::EditorErrorBoundary (calls, medium)
 - -> src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
 - -> src/components/shared/LoadingScreen.tsx::LoadingScreen (calls, medium)
 - -> src/hooks/editor/use-page-crud.ts::usePageCrud (calls, medium)
@@ -48,6 +49,7 @@ Guard the editor behind Supabase magic-link auth, create the per-mount EditorSto
 - -> src/lib/supabase/queries.ts::listMyPages (calls, medium)
 - -> src/store/auth-store.ts (calls, medium)
 - -> src/store/editor-store.ts::createEditorStore (calls, medium)
+- -> src/components/editor/EditorErrorBoundary.tsx (imports, medium)
 - -> src/components/editor/EditorLayout.tsx (imports, medium)
 - -> src/components/shared/LoadingScreen.tsx (imports, medium)
 - -> src/hooks/editor/use-page-crud.ts (imports, medium)
@@ -75,6 +77,7 @@ Guard the editor behind Supabase magic-link auth, create the per-mount EditorSto
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Pass the surviving store to EditorErrorBoundary. Forward both render-function arguments (skipBackupRecovery and onBackupRecoveryResolved) to EditorLayout so recovery is skipped only after startup recovery is resolved, not merely after a retry. The loading branch unmounts the boundary during page loads, resetting recovery for the next page.
 - `createEditorStore()` is called once per mount via `useRef` guard — this is THE store-lifetime contract. The store must NOT be re-created on re-render; all editor state lives in this single instance for the duration of the page visit.
 - Editor is behind magic-link auth: unauthenticated users are redirected to `/sign-in` both on initial check and on any subsequent auth-state-change event (subscription wired in the same effect).
 - The `:pageId` URL param is the source of truth; navigating to `/edit/:id` triggers `loadPageById` independently of the already-loaded page, making deep links and browser refresh safe.

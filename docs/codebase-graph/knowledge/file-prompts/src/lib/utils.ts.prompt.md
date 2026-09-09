@@ -46,6 +46,7 @@ Export the cn() class-name merge helper (clsx + tailwind-merge) used across all 
 <!-- AUTO:BEGIN depended_on_by -->
 - <- src/components/editor/AddSectionDialog.tsx::AddSectionDialog (calls, medium)
 - <- src/components/editor/BackupIndicator.tsx::BackupIndicator (calls, medium)
+- <- src/components/editor/EditorErrorBoundary.tsx::EditorErrorFallback (calls, medium)
 - <- src/components/editor/EditorLayout.tsx::EditorLayout (calls, medium)
 - <- src/components/editor/panels/BlogPanel.tsx::BlogPostDetail (calls, medium)
 - <- src/components/editor/panels/DesignPanel.tsx::DesignPanel (calls, medium)
@@ -83,8 +84,7 @@ Export the cn() class-name merge helper (clsx + tailwind-merge) used across all 
 - <- src/components/ui/alert-dialog.tsx::AlertDialogAction (calls, medium)
 - <- src/components/ui/alert-dialog.tsx::AlertDialogCancel (calls, medium)
 - <- src/components/ui/alert-dialog.tsx::AlertDialogContent (calls, medium)
-- <- src/components/ui/alert-dialog.tsx::AlertDialogDescription (calls, medium)
-- …and 125 more — query the graph parts for the full list
+- …and 127 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
