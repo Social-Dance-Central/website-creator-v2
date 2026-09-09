@@ -222,14 +222,14 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/jobs/
 
-- generate-export.ts — 384 LOC — PushToGitHubPayload, EnqueuePushToGitHub, handleGenerateExport
+- generate-export.ts — 405 LOC — PushToGitHubPayload, EnqueuePushToGitHub, handleGenerateExport
 - generate-image-variants.ts — 231 LOC — handleGenerateImageVariants
 - push-to-github.ts — 88 LOC — handlePushToGitHub
 - transcode-video.ts — 134 LOC — handleTranscodeVideo
 
 ### server/worker/jobs/__tests__/
 
-- generate-export.test.ts 🧪 — 346 LOC — (no exports)
+- generate-export.test.ts 🧪 — 413 LOC — (no exports)
 - generate-image-variants.test.ts 🧪 — 287 LOC — (no exports)
 - push-to-github.test.ts 🧪 — 235 LOC — (no exports)
 - transcode-video.test.ts 🧪 — 230 LOC — (no exports)

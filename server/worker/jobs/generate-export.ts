@@ -192,10 +192,13 @@ export async function handleGenerateExport(
   try {
     const supabase = getSupabaseServiceClient();
 
-    // 2. Fetch the export job row to get page_id
+    // 2. Fetch the export job row, including the user whose authorization must
+    // be revalidated. Authenticated clients can update their own export_jobs
+    // rows under RLS, so the route's enqueue-time check is not sufficient by
+    // itself; authorize the exact page_id snapshot consumed by this worker.
     const { data: jobRow, error: jobErr } = await supabase
       .from("export_jobs")
-      .select("page_id, target_repo")
+      .select("page_id, target_repo, user_id")
       .eq("id", jobId)
       .single();
 
@@ -204,7 +207,25 @@ export async function handleGenerateExport(
     }
 
     const pageId = jobRow.page_id as string;
+    const userId = jobRow.user_id as string;
     const targetRepo = (jobRow.target_repo as string | null) ?? null;
+
+    if (!userId) {
+      throw new Error(`Export job ${jobId} is missing user_id`);
+    }
+
+    const { data: canEdit, error: authzError } = (await supabase.rpc("user_can_edit_page", {
+      p_page_id: pageId,
+      p_user_id: userId,
+    })) as { data: boolean | null; error: { message: string } | null };
+
+    if (authzError) {
+      throw new Error(`user_can_edit_page failed for ${pageId}: ${authzError.message}`);
+    }
+    if (!canEdit) {
+      throw new Error(`Export authorization denied for page ${pageId}`);
+    }
+
     console.log(`[generate-export] Fetching page data for page: ${pageId}`);
 
     // 3. Fetch the assembled full page via the ungated, service-role-only RPC
