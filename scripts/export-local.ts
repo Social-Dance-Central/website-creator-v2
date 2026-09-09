@@ -15,6 +15,7 @@
 /* eslint-disable @typescript-eslint/no-unnecessary-condition -- Supabase single() responses are defensively null-checked; strict types over-narrow them. */
 import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
+import { releasePgBoss } from "../server/shared/pg-boss-lifecycle.js";
 
 async function main(): Promise<void> {
   const [pageId, targetRepo] = process.argv.slice(2);
@@ -60,11 +61,26 @@ async function main(): Promise<void> {
   }
 
   const PgBoss = (await import("pg-boss")).default;
-  const boss = new PgBoss({ connectionString: databaseUrl });
-  await boss.start();
-  await boss.createQueue("generate-export");
-  await boss.send("generate-export", { jobId });
-  await boss.stop();
+  // One-shot enqueue: a single client is enough, and this run shares the
+  // Supabase session pooler with the deployed web + worker (budget in
+  // railway.worker.toml). No cron/maintenance either — the worker owns those.
+  const bossOptions = {
+    connectionString: databaseUrl,
+    max: 1,
+    schedule: false,
+    supervise: false,
+    connectionTimeoutMillis: 10_000,
+  };
+  const boss = new PgBoss(bossOptions);
+  try {
+    await boss.start();
+    await boss.createQueue("generate-export");
+    await boss.send("generate-export", { jobId });
+  } finally {
+    // Also runs on a failed start()/send(): pg-boss's own stop() is a no-op
+    // after a failed start, so this closes the pool directly (bounded).
+    await releasePgBoss(boss);
+  }
 
   console.log(`Enqueued generate-export job ${jobId} for page ${pageId}`);
   console.log(`Target repo: ${targetRepo ?? "(none — terminal at 'generated')"}`);

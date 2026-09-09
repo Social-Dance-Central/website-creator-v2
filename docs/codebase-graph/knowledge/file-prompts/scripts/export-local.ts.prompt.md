@@ -6,7 +6,7 @@
   "path": "scripts/export-local.ts",
   "purpose": "CLI equivalent of POST /api/v1/exports: inserts an export_jobs row (attributed to the page owner) and enqueues a generate-export pg-boss job so the local worker can generate a page. Pairs with dev:worker:local (EXPORT_LOCAL_DIR) to write the site + mocked GitHub push to disk.",
   "confidence": "heuristic",
-  "reviewed_hash": "0e87987e8013",
+  "reviewed_hash": "0a791aa257d4",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/export-local.ts" language="ts" loc="75" blast_radius="low" current_hash="0e87987e8013" review_status="verified">
+<file_context path="scripts/export-local.ts" language="ts" loc="91" blast_radius="low" current_hash="0a791aa257d4" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,13 +26,14 @@ CLI equivalent of POST /api/v1/exports: inserts an export_jobs row (attributed t
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] main (line 19) — (purpose not filled) [heuristic]
+- [fn] main (line 20) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> server/shared/pg-boss-lifecycle.ts::releasePgBoss (calls, medium)
+- -> server/shared/pg-boss-lifecycle.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -51,6 +52,7 @@ CLI equivalent of POST /api/v1/exports: inserts an export_jobs row (attributed t
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- The pg-boss instance is built with `max: 1, schedule: false, supervise: false, connectionTimeoutMillis: 10_000` (plain `bossOptions` const): a one-shot enqueue needs one client, and this run shares the Supabase session pooler's ~15 slots with the deployed web + worker (overlap-aware budget in railway.worker.toml leaves ~3 spare — never run two such scripts during a deploy). Do not drop `max` (pg-pool defaults to 10). The start/createQueue/send sequence runs in `try { … } finally { await releasePgBoss(boss) }` (server/shared/pg-boss-lifecycle.ts) so a failure mid-way still closes the pool — pg-boss's own `stop()` is a no-op after a failed `start()`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

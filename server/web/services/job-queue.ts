@@ -1,5 +1,6 @@
 import PgBoss from "pg-boss";
 import { getLogger } from "../../shared/logger.js";
+import { releasePgBoss } from "../../shared/pg-boss-lifecycle.js";
 
 /**
  * Shared web-side pg-boss instance.
@@ -18,17 +19,26 @@ import { getLogger } from "../../shared/logger.js";
  * This module keeps ONE lazily-started pg-boss instance for the whole web process
  * and reuses it across all requests, with an explicit small pool cap.
  *
- * Connection budget (must stay under the pooler `pool_size`): worker replicas ×
- * its per-replica `max` (see server/worker/index.ts) + WEB_DB_POOL_MAX. Keep the
- * total comfortably below the pooler cap when changing replica counts or these
- * numbers.
+ * Connection budget (must stay under the pooler `pool_size`) — and it must
+ * account for DEPLOY OVERLAP: Railway keeps old replicas serving until the new
+ * ones pass their healthcheck, so both generations hold pools at once:
+ *
+ *   2 × (WORKER_DB_POOL_MAX × worker numReplicas + WEB_DB_POOL_MAX × web numReplicas)
+ *     + headroom (psql / one ad-hoc script)  ≤  pooler pool_size
+ *   2 × (2 × 2 + 2 × 1) = 12 ≤ 15
+ *
+ * Two connections is plenty here: this instance only `send()`s and answers the
+ * readiness `SELECT 1`. Re-run the sum before raising this, WORKER_DB_POOL_MAX
+ * (server/worker/index.ts) or either service's numReplicas (railway*.toml).
  */
-const WEB_DB_POOL_MAX = 3;
+const WEB_DB_POOL_MAX = 2;
 
 /** Options we forward to pg-boss `send` (subset actually used by the routes). */
 type EnqueueOptions = Pick<PgBoss.SendOptions, "retryLimit" | "retryDelay">;
 
 let bossPromise: Promise<PgBoss> | null = null;
+/** Set by stopWebBoss(): refuse to build a new pool while the process is exiting. */
+let shuttingDown = false;
 /** Queues already created this process — createQueue is idempotent but a no-op round-trip is wasteful. */
 const ensuredQueues = new Set<string>();
 
@@ -45,6 +55,9 @@ export function isQueueConfigured(): boolean {
 function getBoss(): Promise<PgBoss> {
   const url = process.env.DATABASE_URL;
   if (!url) return Promise.reject(new Error("DATABASE_URL is not set"));
+  // A readiness probe or enqueue landing between stopWebBoss() and process.exit
+  // must not open a fresh pool against the session pooler moments before exit.
+  if (shuttingDown) return Promise.reject(new Error("web queue is shutting down"));
   if (!bossPromise) {
     // pg-boss forwards these options to node-postgres, although its published
     // types omit the timeout fields. Bound pool acquisition, socket stalls, and
@@ -53,8 +66,18 @@ function getBoss(): Promise<PgBoss> {
       connectionString: url,
       max: WEB_DB_POOL_MAX,
       connectionTimeoutMillis: 5_000,
+      idleTimeoutMillis: 10_000,
       query_timeout: 10_000,
       statement_timeout: 10_000,
+      // Distinguish web vs worker sessions in pg_stat_activity (default: "pgboss").
+      application_name: "pgboss-web",
+      // The web side only enqueues. Nothing here schedules cron jobs (pg-boss's
+      // default `schedule: true` adds an internal __pgboss__send-it poller +
+      // cron/clock-skew intervals), and queue maintenance (expire/archive/drop)
+      // is the worker's job — its 10 s statement_timeout above would be the
+      // wrong bound for those sweeps anyway.
+      schedule: false,
+      supervise: false,
     };
     const boss = new PgBoss(options);
     boss.on("error", (err) => {
@@ -63,8 +86,12 @@ function getBoss(): Promise<PgBoss> {
     bossPromise = boss
       .start()
       .then(() => boss)
-      .catch((err: unknown) => {
+      .catch(async (err: unknown) => {
         bossPromise = null;
+        // A failed start() leaves pg-boss permanently "starting" and makes its
+        // stop() a no-op — the pool it opened would leak (and every readiness
+        // poll / enqueue would stack another one) unless closed directly.
+        await releasePgBoss(boss, (e, msg) => { getLogger().warn({ err: e }, msg); });
         throw err;
       });
   }
@@ -117,14 +144,24 @@ export async function checkQueueConnection(signal?: AbortSignal): Promise<void> 
  * web server's shutdown handler so connections are released cleanly on redeploy.
  */
 export async function stopWebBoss(): Promise<void> {
+  shuttingDown = true;
   if (!bossPromise) return;
   const pending = bossPromise;
   bossPromise = null;
   ensuredQueues.clear();
+  let boss: PgBoss;
   try {
-    const boss = await pending;
+    boss = await pending;
+  } catch {
+    // start() failed: its catch above already released the pool.
+    return;
+  }
+  try {
     await boss.stop({ graceful: true, timeout: 5_000 });
   } catch (err) {
     getLogger().warn({ err }, "pg-boss stop during shutdown failed");
   }
+  // Belt and braces: if graceful stop rejected before reaching its pool close
+  // (e.g. failWip() threw), close the pool directly. No-op after a clean stop.
+  await releasePgBoss(boss, (e, msg) => { getLogger().warn({ err: e }, msg); });
 }

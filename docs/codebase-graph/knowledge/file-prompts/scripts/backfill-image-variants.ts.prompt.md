@@ -6,7 +6,7 @@
   "path": "scripts/backfill-image-variants.ts",
   "purpose": "One-off manual CLI (never in CI): list existing R2 raster keys under pages/ + uploads/ (skipping variant keys) and enqueue a generate-image-variants job per key, so pre-pipeline images get precomputed WebP variants. Idempotent via the job's skip-existing.",
   "confidence": "verified",
-  "reviewed_hash": "980b93910bf5",
+  "reviewed_hash": "fc372d7b01f4",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/backfill-image-variants.ts" language="ts" loc="77" blast_radius="low" current_hash="980b93910bf5" review_status="verified">
+<file_context path="scripts/backfill-image-variants.ts" language="ts" loc="93" blast_radius="low" current_hash="fc372d7b01f4" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,7 +26,7 @@ One-off manual CLI (never in CI): list existing R2 raster keys under pages/ + up
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] main (line 23) — (purpose not filled) [heuristic]
+- [fn] main (line 24) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -34,9 +34,11 @@ One-off manual CLI (never in CI): list existing R2 raster keys under pages/ + up
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/image-variants.ts::isRasterKey (calls, medium)
 - -> server/shared/image-variants.ts::isVariantKey (calls, medium)
+- -> server/shared/pg-boss-lifecycle.ts::releasePgBoss (calls, medium)
 - -> server/shared/r2-media.ts::isR2MediaConfigured (calls, medium)
 - -> server/shared/r2-media.ts::listKeysByPrefix (calls, medium)
 - -> server/shared/image-variants.ts (imports, medium)
+- -> server/shared/pg-boss-lifecycle.ts (imports, medium)
 - -> server/shared/r2-media.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
@@ -56,6 +58,7 @@ One-off manual CLI (never in CI): list existing R2 raster keys under pages/ + up
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- The pg-boss instance is built with `max: 1, schedule: false, supervise: false, connectionTimeoutMillis: 10_000` (plain `bossOptions` const): a one-shot enqueue needs one client, and this run shares the Supabase session pooler's ~15 slots with the deployed web + worker (overlap-aware budget in railway.worker.toml leaves ~3 spare — never run two such scripts during a deploy). Do not drop `max` (pg-pool defaults to 10). The start/createQueue/send sequence runs in `try { … } finally { await releasePgBoss(boss) }` (server/shared/pg-boss-lifecycle.ts) so a failure mid-way still closes the pool — pg-boss's own `stop()` is a no-op after a failed `start()`.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

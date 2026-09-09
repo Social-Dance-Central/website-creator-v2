@@ -6,6 +6,7 @@
  *   - Health server 404 path (non-/api/v1/health requests)
  *   - Port-bind 'error' handler (EADDRINUSE / other bind errors)
  *   - startWorker().catch path (pg-boss.start() throws → process.exit(1))
+ *   - Startup connect retry (transient pooler errors → backoff → success/exit)
  *   - SIGTERM / SIGINT shutdown path with boss.stop()
  *   - transcode-video queue registration and job handler
  *
@@ -13,6 +14,8 @@
  * so this file is self-contained and does not share module state.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import type * as Lifecycle from "../../shared/pg-boss-lifecycle.js";
+import { STARTUP_BACKOFF } from "../../shared/pg-boss-lifecycle.js";
 
 // ── Hoisted mocks ─────────────────────────────────────────────────────────────
 
@@ -21,12 +24,52 @@ const {
   pgBossStopMock,
   pgBossCreateQueueMock,
   pgBossWorkMock,
+  pgBossDbCloseMock,
+  pgBossCtorMock,
 } = vi.hoisted(() => ({
   pgBossStartMock: vi.fn().mockResolvedValue(undefined),
   pgBossStopMock: vi.fn().mockResolvedValue(undefined),
   pgBossCreateQueueMock: vi.fn().mockResolvedValue(undefined),
   pgBossWorkMock: vi.fn().mockResolvedValue(undefined),
+  // releasePgBoss (shared/pg-boss-lifecycle) closes the pool via getDb().close()
+  pgBossDbCloseMock: vi.fn().mockResolvedValue(undefined),
+  // Captures constructor options so the pool budget/timeouts are asserted.
+  pgBossCtorMock: vi.fn(),
 }));
+
+// The retry loop sleeps between attempts. Instead of fake timers (fragile with
+// vitest's async module re-imports), keep the REAL lifecycle helpers but make
+// the sleep a gate the test opens explicitly: each pending sleep pushes its
+// resolver here, so a test can inspect mid-retry state (503 "connecting", pool
+// released) before letting the next attempt run.
+const { retrySleeps } = vi.hoisted(() => ({
+  retrySleeps: [] as Array<() => void>,
+}));
+vi.mock("../../shared/pg-boss-lifecycle.js", async (importOriginal) => {
+  const mod = await importOriginal<typeof Lifecycle>();
+  return {
+    ...mod,
+    connectWithRetry: <T,>(opts: Parameters<typeof mod.connectWithRetry<T>>[0]) =>
+      mod.connectWithRetry<T>({
+        ...opts,
+        sleep: () => new Promise<void>((resolve) => { retrySleeps.push(resolve); }),
+      }),
+  };
+});
+
+/** Wait for the retry loop to park on its next sleep, then release it. */
+async function releaseNextRetrySleep(): Promise<void> {
+  await vi.waitFor(() => { expect(retrySleeps.length).toBeGreaterThan(0); });
+  retrySleeps.shift()?.();
+}
+
+/** The Supavisor session-pooler cap error, as pg surfaces it. */
+function poolerExhausted(): Error {
+  return Object.assign(
+    new Error("(EMAXCONNSESSION) max clients reached in session mode - max clients are limited to pool_size: 15"),
+    { code: "XX000" },
+  );
+}
 
 const { handleGenerateExportMock } = vi.hoisted(() => ({
   handleGenerateExportMock: vi.fn().mockResolvedValue(undefined),
@@ -69,13 +112,33 @@ vi.mock("node:http", () => ({
   createServer: createServerMock,
 }));
 
+// Models pg-boss's real lifecycle: start() flips `started`; stop() only closes
+// the pool when started (after a FAILED start it is a no-op, which is why
+// releasePgBoss closes the db directly); Db.close() flips `opened` false so a
+// second close is skipped. Keeps the release-path assertions honest.
 vi.mock("pg-boss", () => ({
   default: class PgBossMock {
+    started = false;
+    db = {
+      opened: true,
+      close: async () => {
+        this.db.opened = false;
+        await pgBossDbCloseMock();
+      },
+    };
+    constructor(options: unknown) { pgBossCtorMock(options); }
     on = vi.fn();
-    start = pgBossStartMock;
-    stop = pgBossStopMock;
+    start = async () => {
+      await pgBossStartMock();
+      this.started = true;
+    };
+    stop = async (options?: unknown) => {
+      await pgBossStopMock(options);
+      if (this.started && this.db.opened) await this.db.close();
+    };
     createQueue = pgBossCreateQueueMock;
     work = pgBossWorkMock;
+    getDb = () => this.db;
   },
 }));
 
@@ -149,6 +212,8 @@ let sigintBefore: NodeJS.SignalsListener[] = [];
 beforeEach(() => {
   sigtermBefore = process.listeners("SIGTERM");
   sigintBefore = process.listeners("SIGINT");
+  // Never let a pending backoff gate from an earlier test satisfy a later one.
+  retrySleeps.length = 0;
 });
 
 afterEach(() => {
@@ -248,6 +313,8 @@ describe("worker/index coverage: health server error handler (port-bind failure)
 
 describe("worker/index coverage: startWorker failure path", () => {
   let savedEnv: Record<string, string | undefined>;
+  let exitStub: ReturnType<typeof vi.spyOn>;
+  let errorSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
     savedEnv = Object.fromEntries(WORKER_ENV_KEYS.map((k) => [k, process.env[k]]));
@@ -256,24 +323,162 @@ describe("worker/index coverage: startWorker failure path", () => {
     vi.resetModules();
     capturedHandlers.requestHandler = undefined;
     capturedHandlers.errorHandler = undefined;
+    exitStub = vi.spyOn(process, "exit").mockImplementation((() => undefined) as () => never);
+    errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
   });
 
   afterEach(() => {
+    // Restore in afterEach so a failing assertion cannot leave process.exit
+    // stubbed (or a rejecting start()) for every later test in the file.
+    exitStub.mockRestore();
+    errorSpy.mockRestore();
     setProcessEnv(savedEnv);
   });
 
   it("calls process.exit(1) when startWorker() rejects (pg-boss.start throws)", async () => {
     pgBossStartMock.mockRejectedValueOnce(new Error("DB connection failed"));
-    const exitStub = vi.spyOn(process, "exit").mockImplementation((() => undefined) as () => never);
-    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
     await import("../index.js");
     await new Promise((r) => setTimeout(r, 50));
 
     expect(exitStub).toHaveBeenCalledWith(1);
+    // A non-transient error is NOT retried — one attempt, then exit — and the
+    // pool of the failed instance is released before the process goes down
+    // (start() failed → pg-boss stop() is a no-op → closed directly).
+    expect(pgBossStartMock).toHaveBeenCalledTimes(1);
+    expect(pgBossDbCloseMock).toHaveBeenCalledTimes(1);
+    expect(retrySleeps).toHaveLength(0);
+  });
 
+  it("releases the pool and exits when a handler registration fails after connect", async () => {
+    pgBossWorkMock.mockRejectedValueOnce(new Error("work registration failed"));
+
+    await import("../index.js");
+    await vi.waitFor(() => { expect(exitStub).toHaveBeenCalledWith(1); });
+
+    // Started instance → stop({graceful:false}) is what closes the pool; the
+    // direct close is skipped because stop already flipped db.opened.
+    expect(pgBossStopMock).toHaveBeenCalledWith(expect.objectContaining({ graceful: false }));
+    expect(pgBossDbCloseMock).toHaveBeenCalledTimes(1);
+    expect(capturedHandlers.requestHandler).toBeDefined();
+    const res = {
+      statusCode: 0,
+      body: "",
+      writeHead(code: number) { this.statusCode = code; },
+      end(chunk?: string) { this.body = chunk ?? ""; },
+    };
+    capturedHandlers.requestHandler?.({ url: "/api/v1/health" }, res);
+    expect(res.statusCode).toBe(503);
+    expect(JSON.parse(res.body)).toMatchObject({ ready: false, status: "startup-failed" });
+  });
+});
+
+describe("worker/index coverage: startup connect retry (session pooler exhausted)", () => {
+  let savedEnv: Record<string, string | undefined>;
+  let exitStub: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    savedEnv = Object.fromEntries(WORKER_ENV_KEYS.map((k) => [k, process.env[k]]));
+    setProcessEnv(makeValidWorkerEnv());
+    vi.clearAllMocks();
+    vi.resetModules();
+    capturedHandlers.requestHandler = undefined;
+    capturedHandlers.errorHandler = undefined;
+    exitStub = vi.spyOn(process, "exit").mockImplementation((() => undefined) as () => never);
+  });
+
+  afterEach(() => {
+    // Cleanup here (not at the end of a test body) so one failed assertion
+    // cannot cascade into every later test via a still-rejecting start().
     exitStub.mockRestore();
-    errorSpy.mockRestore();
+    pgBossStartMock.mockReset();
+    pgBossStartMock.mockResolvedValue(undefined);
+    setProcessEnv(savedEnv);
+  });
+
+  function health(): { statusCode: number; body: Record<string, unknown> } {
+    const res = {
+      statusCode: 0,
+      body: "",
+      writeHead(code: number) { this.statusCode = code; },
+      end(chunk?: string) { this.body = chunk ?? ""; },
+    };
+    capturedHandlers.requestHandler?.({ url: "/api/v1/health" }, res);
+    return { statusCode: res.statusCode, body: res.body ? (JSON.parse(res.body) as Record<string, unknown>) : {} };
+  }
+
+  it("constructs pg-boss with the budgeted pool cap, timeouts and no cron scheduler", async () => {
+    await import("../index.js");
+    await vi.waitFor(() => { expect(pgBossWorkMock).toHaveBeenCalled(); });
+
+    expect(pgBossCtorMock).toHaveBeenCalledTimes(1);
+    expect(pgBossCtorMock).toHaveBeenCalledWith(expect.objectContaining({
+      connectionString: "postgresql://localhost/test",
+      max: 2,
+      connectionTimeoutMillis: 10_000,
+      idleTimeoutMillis: 10_000,
+      query_timeout: 60_000,
+      statement_timeout: 60_000,
+      keepAlive: true,
+      application_name: "pgboss-worker",
+      schedule: false,
+    }));
+  });
+
+  it("retries a transient createQueue failure with a fresh instance and reports 'connecting' meanwhile", async () => {
+    // start() succeeds, then the first createQueue hits the pooler cap — the
+    // exact production frame from Sentry issue 146037164.
+    pgBossCreateQueueMock.mockRejectedValueOnce(poolerExhausted());
+
+    await import("../index.js");
+
+    // Parked on the backoff sleep: not ready, attempt 2 announced, pool released.
+    await vi.waitFor(() => { expect(retrySleeps.length).toBe(1); });
+    const parked = health();
+    expect(parked.statusCode).toBe(503);
+    expect(parked.body).toMatchObject({ service: "worker", ready: false, status: "connecting", attempt: 2 });
+    expect(parked.body.retryInMs).toBeGreaterThan(0);
+    // start() had succeeded, so the started-instance path releases the pool
+    // via stop({graceful:false}) — exactly once, no double close.
+    expect(pgBossStopMock).toHaveBeenCalledWith(expect.objectContaining({ graceful: false }));
+    expect(pgBossDbCloseMock).toHaveBeenCalledTimes(1);
+    expect(loggerMock.warn).toHaveBeenCalledWith(
+      expect.objectContaining({ attempt: 1 }),
+      expect.stringMatching(/retrying/),
+    );
+
+    retrySleeps.shift()?.();
+
+    await vi.waitFor(() => { expect(health().statusCode).toBe(200); });
+    // Second attempt used a brand-new instance (never start() the same one twice).
+    expect(pgBossCtorMock).toHaveBeenCalledTimes(2);
+    expect(pgBossStartMock).toHaveBeenCalledTimes(2);
+    expect(pgBossCreateQueueMock).toHaveBeenCalledTimes(1 + 4);
+    expect(exitStub).not.toHaveBeenCalled();
+  });
+
+  it("gives up after the bounded retry budget, releasing every pool, then exits 1", async () => {
+    pgBossStartMock.mockRejectedValue(poolerExhausted());
+    const { maxAttempts } = STARTUP_BACKOFF;
+
+    await import("../index.js");
+
+    // The loop parks once per retry: maxAttempts − 1 gates before it gives up.
+    for (let i = 0; i < maxAttempts - 1; i++) {
+      await releaseNextRetrySleep();
+    }
+    await vi.waitFor(() => { expect(exitStub).toHaveBeenCalledWith(1); });
+
+    expect(exitStub).toHaveBeenCalledTimes(1);
+    expect(pgBossStartMock).toHaveBeenCalledTimes(maxAttempts);
+    expect(pgBossCtorMock).toHaveBeenCalledTimes(maxAttempts);
+    // Every attempt failed in start() → stop() is a no-op → closed directly.
+    expect(pgBossDbCloseMock).toHaveBeenCalledTimes(maxAttempts);
+    expect(retrySleeps).toHaveLength(0);
+    expect(loggerMock.fatal).toHaveBeenCalledWith(
+      expect.objectContaining({ err: expect.objectContaining({ message: expect.stringMatching(/max clients/) }) }),
+      "worker failed to start",
+    );
   });
 });
 

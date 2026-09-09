@@ -56,6 +56,7 @@ import {
   purgeMediaCdnCache,
 } from "../server/shared/r2-media.js";
 import { isVariantKey } from "../server/shared/image-variants.js";
+import { releasePgBoss } from "../server/shared/pg-boss-lifecycle.js";
 
 // ── Pure helpers (exported for unit tests) ───────────────────────────────────
 
@@ -784,17 +785,32 @@ async function runMigrate(
   // Phase C: enqueue variant regeneration for every destination key.
   console.log("Enqueuing generate-image-variants jobs…");
   const PgBoss = (await import("pg-boss")).default;
-  const boss = new PgBoss({ connectionString: databaseUrl });
-  await boss.start();
-  await boss.createQueue("generate-image-variants");
-  for (const m of resolved) {
-    await boss.send(
-      "generate-image-variants",
-      { key: m.newKey },
-      { retryLimit: 3, retryDelay: 60 },
-    );
+  // One-shot enqueue: a single client is enough, and this run shares the
+  // Supabase session pooler with the deployed web + worker (budget in
+  // railway.worker.toml). No cron/maintenance either — the worker owns those.
+  const bossOptions = {
+    connectionString: databaseUrl,
+    max: 1,
+    schedule: false,
+    supervise: false,
+    connectionTimeoutMillis: 10_000,
+  };
+  const boss = new PgBoss(bossOptions);
+  try {
+    await boss.start();
+    await boss.createQueue("generate-image-variants");
+    for (const m of resolved) {
+      await boss.send(
+        "generate-image-variants",
+        { key: m.newKey },
+        { retryLimit: 3, retryDelay: 60 },
+      );
+    }
+  } finally {
+    // Also runs on a failed start()/send(): pg-boss's own stop() is a no-op
+    // after a failed start, so this closes the pool directly (bounded).
+    await releasePgBoss(boss);
   }
-  await boss.stop();
 
   if (skipDelete) {
     // Phase E (skip-delete): purge only the NEW urls — the OLD objects stay put

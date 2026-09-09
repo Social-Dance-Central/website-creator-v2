@@ -17,9 +17,21 @@ healthcheckTimeout = 120
 # CONNECTION BUDGET: DATABASE_URL is the Supabase SESSION-mode pooler, capped at a
 # small client count (pool_size: 15 — see docs/publish-export-pipeline.md). pg-boss
 # is the ONLY raw-PG consumer. Its per-replica pool is capped at WORKER_DB_POOL_MAX
-# (server/worker/index.ts). Keep (WORKER_DB_POOL_MAX × numReplicas) + the web pool
-# (WEB_DB_POOL_MAX in server/web/services/job-queue.ts) UNDER the pooler pool_size
-# before raising numReplicas — currently 4×2 + 3 = 11 < 15.
+# (server/worker/index.ts); the web pool at WEB_DB_POOL_MAX (server/web/services/
+# job-queue.ts). The budget MUST account for DEPLOY OVERLAP: Railway keeps the old
+# replicas running (and polling, so their sockets never idle out) until the new
+# ones pass /api/v1/health — which only turns 200 once pg-boss is connected — so
+# both generations hold their pools at the same time:
+#
+#   2 × (WORKER_DB_POOL_MAX × numReplicas + WEB_DB_POOL_MAX × web numReplicas)
+#     + headroom (psql / one ad-hoc script)  ≤  pool_size
+#   2 × (2×2 + 2×1) = 12 ≤ 15
+#
+# Re-run that sum before raising numReplicas or either pool cap. (The earlier
+# 4×2 + 3 = 11 budget ignored overlap; at 19 during a deploy it exhausted the
+# pooler — "max clients reached in session mode".) Startup also retries transient
+# pooler errors in-process for up to ~75 s (server/shared/pg-boss-lifecycle.ts,
+# under healthcheckTimeout) before exiting and handing over to the restart policy.
 numReplicas = 2
 restartPolicyType = "ON_FAILURE"
 restartPolicyMaxRetries = 5
