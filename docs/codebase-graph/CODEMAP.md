@@ -222,13 +222,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/
 
-- index.ts — 227 LOC — (no exports)
+- index.ts — 260 LOC — (no exports)
 - instrument.ts — 7 LOC — (no exports)
 
 ### server/worker/__tests__/
 
 - index.coverage.test.ts 🧪 — 397 LOC — (no exports)
-- index.test.ts 🧪 — 281 LOC — (no exports)
+- index.test.ts 🧪 — 330 LOC — (no exports)
 
 ### server/worker/config/
 
