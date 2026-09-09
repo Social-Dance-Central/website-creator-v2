@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import type { DownloadFile } from "@/types";
 import { Input } from "@/components/ui/input";
 import { InlineTitleInput } from "@/components/editor/shared/InlineTitleInput";
 import { Textarea } from "@/components/ui/textarea";
@@ -17,15 +18,6 @@ import { logger } from "@/lib/logger";
 // picker but be rejected at upload.
 const FILE_UPLOAD_ACCEPT =
   "image/jpeg,image/png,image/gif,image/webp,image/svg+xml,video/mp4,video/webm,audio/mpeg,audio/wav,.pdf,.zip,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv";
-
-interface DownloadFile {
-  name: string;
-  url: string;
-  fileName: string;
-  fileSize: number;
-  fileType: string;
-  description?: string;
-}
 
 interface DownloadsEditorProps {
   sectionId: string;
@@ -119,7 +111,7 @@ export default function DownloadsEditor({ sectionId, content, onContentChange }:
             control: (
               <div className="space-y-1.5">
                 <p className="truncate text-[11px] text-chrome-ink-3">{file.fileName}</p>
-                {file.fileSize > 0 && (
+                {file.fileSize != null && file.fileSize > 0 && (
                   <p className="text-[11px] text-chrome-ink-3">{formatFileSize(file.fileSize)}</p>
                 )}
                 <Textarea

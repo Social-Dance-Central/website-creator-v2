@@ -1,15 +1,11 @@
 import { Input } from "@/components/ui/input";
+import type { CustomDetail } from "@/types";
 import { InlineTitleInput } from "@/components/editor/shared/InlineTitleInput";
 import { Textarea } from "@/components/ui/textarea";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
 import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { Music, Users, Disc3, FileText, type LucideIcon } from "lucide-react";
-
-interface CustomDetail {
-  title?: string;
-  description?: string;
-}
 
 interface DetailsEditorProps {
   sectionId: string;

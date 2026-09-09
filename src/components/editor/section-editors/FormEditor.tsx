@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import type { FormField } from "@/types";
 import { Input } from "@/components/ui/input";
 import { InlineTitleInput } from "@/components/editor/shared/InlineTitleInput";
 import { Textarea } from "@/components/ui/textarea";
@@ -25,15 +26,6 @@ import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
 
 type FieldType = "text" | "email" | "phone" | "textarea" | "select" | "date" | "checkbox" | "file";
-
-interface FormField {
-  id: string;
-  label: string;
-  type: FieldType;
-  required: boolean;
-  options?: string[];
-  acceptedFileTypes?: string;
-}
 
 interface SpamProtection {
   enableHoneypot?: boolean;
@@ -111,7 +103,7 @@ function SortableField({ field, index, onUpdate, onRemove, onAddOption, onUpdate
 
       <ChromeSwitchRow
         label="Required"
-        checked={field.required}
+        checked={field.required ?? false}
         onChange={(v) => { onUpdate(index, "required", v); }}
       />
 

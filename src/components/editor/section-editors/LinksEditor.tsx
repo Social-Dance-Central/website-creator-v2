@@ -1,15 +1,9 @@
 import { Link } from "lucide-react";
+import type { LinkItem } from "@/types";
 import { ButtonConfigEditor } from "@/components/editor/shared/ButtonConfigEditor";
 import { buttonConfigFromLinkItem, linkItemFromButtonConfig } from "@/schemas/button";
 import { ChromeItemList } from "@/components/editor/shared/ChromeItemList";
 import { PanelFieldLabel } from "@/components/editor/shared/PanelGroup";
-
-interface LinkItem {
-  label: string;
-  type: string;
-  target: string;
-  style?: string;
-}
 
 interface LinksEditorProps {
   sectionId: string;

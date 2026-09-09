@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { GalleryImage } from "@/types";
 import { GalleryUploadTile } from "./GalleryUploadTile";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,14 +9,6 @@ import { FieldRow } from "@/components/editor/shared/FieldRow";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { PanelDivision } from "@/components/editor/shared/PanelDivision";
 import { Plus, Trash2, ChevronUp, ChevronDown } from "lucide-react";
-
-interface GalleryImage {
-  url: string;
-  altText?: string;
-  caption?: string;
-  width?: number;
-  height?: number;
-}
 
 interface EnhancedGalleryEditorProps {
   sectionId: string;

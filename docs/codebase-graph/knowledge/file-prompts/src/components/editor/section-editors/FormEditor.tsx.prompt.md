@@ -6,7 +6,7 @@
   "path": "src/components/editor/section-editors/FormEditor.tsx",
   "purpose": "Render the editor panel for form sections, managing drag-sortable field definitions, submission settings, and spam-protection config written into section content.",
   "confidence": "verified",
-  "reviewed_hash": "7ba72d956448",
+  "reviewed_hash": "de2cf549df5a",
   "symbols": {
     "FormEditor": {
       "purpose": "Default-exported editor component for the form section type.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/section-editors/FormEditor.tsx" language="tsx" loc="389" blast_radius="medium" current_hash="7ba72d956448" review_status="verified">
+<file_context path="src/components/editor/section-editors/FormEditor.tsx" language="tsx" loc="381" blast_radius="medium" current_hash="de2cf549df5a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,8 @@ Render the editor panel for form sections, managing drag-sortable field definiti
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SortableField (line 62) — Internal dnd-kit sortable card that renders controls for a single form field. [verified]
-- [fn] FormEditor (line 176, exported) — Default-exported editor component for the form section type. [verified]
+- [fn] SortableField (line 54) — Internal dnd-kit sortable card that renders controls for a single form field. [verified]
+- [fn] FormEditor (line 168, exported) — Default-exported editor component for the form section type. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -64,6 +64,7 @@ Render the editor panel for form sections, managing drag-sortable field definiti
 - -> src/components/ui/input.tsx (imports, medium)
 - -> src/components/ui/select.tsx (imports, medium)
 - -> src/components/ui/textarea.tsx (imports, medium)
+- -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
