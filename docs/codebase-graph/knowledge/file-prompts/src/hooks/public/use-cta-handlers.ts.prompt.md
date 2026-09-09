@@ -6,7 +6,7 @@
   "path": "src/hooks/public/use-cta-handlers.ts",
   "purpose": "Produces memoized click handlers for main, bottom, and floating CTAs, routing whatsapp/url/scroll-to-section actions with preview-mode guards.",
   "confidence": "verified",
-  "reviewed_hash": "c9c64fcd8465",
+  "reviewed_hash": "fc6879a8f3b3",
   "symbols": {
     "useCTAHandlers": {
       "purpose": "returns handleCTA, handleBottomCTA, handleFloatingCTA; bottom/floating CTAs inherit from main via resolveInheritedCta; scroll targets use previewDoc for in-iframe accuracy",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/public/use-cta-handlers.ts" language="ts" loc="81" blast_radius="medium" current_hash="c9c64fcd8465" review_status="verified">
+<file_context path="src/hooks/public/use-cta-handlers.ts" language="ts" loc="73" blast_radius="medium" current_hash="fc6879a8f3b3" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -41,6 +41,7 @@ Produces memoized click handlers for main, bottom, and floating CTAs, routing wh
 - -> src/lib/public/cta-link.ts::resolveInheritedCta (calls, medium)
 - -> src/lib/public/section-navigation.ts::goToSection (calls, medium)
 - -> src/lib/public/url-utils.ts::internalPathSlug (calls, medium)
+- -> src/lib/public/url-utils.ts::normalizeUrl (calls, medium)
 - -> src/components/public/PreviewDocumentContext.tsx (imports, medium)
 - -> src/lib/public/cta-link.ts (imports, medium)
 - -> src/lib/public/section-navigation.ts (imports, medium)

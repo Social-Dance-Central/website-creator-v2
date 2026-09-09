@@ -739,7 +739,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/hooks/public/
 
-- use-cta-handlers.ts — 81 LOC — useCTAHandlers
+- use-cta-handlers.ts — 73 LOC — useCTAHandlers
 - use-document-head.ts — 238 LOC — useDocumentHead
 - use-effective-colors.ts — 38 LOC — useEffectiveColors
 - use-hash-scroll.ts — 80 LOC — useHashScroll
@@ -754,7 +754,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/hooks/public/__tests__/
 
-- use-cta-handlers.test.ts 🧪 — 296 LOC — (no exports)
+- use-cta-handlers.test.ts 🧪 — 335 LOC — (no exports)
 - use-document-head.test.ts 🧪 — 235 LOC — (no exports)
 - use-effective-colors.test.ts 🧪 — 118 LOC — (no exports)
 - use-hash-scroll.test.ts 🧪 — 110 LOC — (no exports)
