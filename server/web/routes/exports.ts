@@ -6,6 +6,7 @@ import { requireAuth } from "../middleware/auth.js";
 import { validate } from "../middleware/validate.js";
 import { exportLimiter } from "../middleware/rate-limit.js";
 import { enqueue, isQueueConfigured } from "../services/job-queue.js";
+import { getLogger } from "../../shared/logger.js";
 
 const router = Router();
 
@@ -42,6 +43,27 @@ router.post(
     try {
       const supabase = getSupabaseServiceClient();
 
+      // IDOR guard: verify the caller may edit this page before the worker reads
+      // it with the RLS-bypassing service role. Mirrors the editor's save/publish
+      // authorization (owner + accepted owner/editor collaborator + admin) via the
+      // shared user_can_edit_page SECURITY DEFINER function, which authorizes its
+      // p_user_id argument (so it stays correct under the service-role client).
+      const { data: canEdit, error: authzError } = (await supabase.rpc("user_can_edit_page", {
+        p_page_id: pageId,
+        p_user_id: userId,
+      })) as { data: boolean | null; error: { message: string } | null };
+
+      if (authzError) {
+        getLogger().error({ err: authzError }, "page authorization check failed");
+        res.status(500).json({ error: "Failed to create export job" });
+        return;
+      }
+
+      if (!canEdit) {
+        res.status(403).json({ error: "Access denied" });
+        return;
+      }
+
       // Insert job row
       const { error: insertError } = await supabase.from("export_jobs").insert({
         id: jobId,
@@ -52,7 +74,7 @@ router.post(
       });
 
       if (insertError) {
-        console.error("[exports] Failed to insert export_jobs row:", insertError);
+        getLogger().error({ err: insertError }, "failed to insert export_jobs row");
         res.status(500).json({ error: "Failed to create export job" });
         return;
       }
@@ -63,10 +85,10 @@ router.post(
         await enqueue("generate-export", { jobId });
       }
 
-      console.log(`[exports] Job ${jobId} created for page ${pageId} by user ${userId}`);
+      getLogger().info({ jobId, pageId, userId }, "export job created");
       res.status(202).json({ jobId });
     } catch (error) {
-      console.error("[exports] Error creating export job:", error);
+      getLogger().error({ err: error }, "error creating export job");
       res.status(500).json({ error: "Failed to create export job" });
     }
   },
@@ -106,7 +128,7 @@ router.get("/exports/:id", requireAuth, async (req, res) => {
       updated_at: data.updated_at as string,
     });
   } catch (error) {
-    console.error("[exports] Error fetching export job:", error);
+    getLogger().error({ err: error }, "error fetching export job");
     res.status(500).json({ error: "Failed to fetch export job" });
   }
 });

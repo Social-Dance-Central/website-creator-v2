@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/lib/logger.ts",
-  "purpose": "Expose a structured console logger that gates debug output to DEV mode and formats all levels as [LEVEL] message {context}.",
+  "purpose": "Client-side (browser) structured logger: emits one parseable JSON line per call ({ level, time, msg, ...context }) via console.*, gating debug to DEV. Separate from the server's pino logger (server/shared/logger.ts).",
   "confidence": "verified",
-  "reviewed_hash": "e7a30c631293",
+  "reviewed_hash": "002d3048169e",
   "symbols": {
-    "formatMessage": {
-      "purpose": "Format a log line as `[LEVEL] message {json context}` — the shape log-scraping relies on.",
+    "emit": {
+      "purpose": "Build one JSON log record `{ level, time, msg, ...context }` (with the Error replacer) to hand to console.*.",
       "confidence": "verified"
     },
     "logger": {
@@ -23,11 +23,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/logger.ts" language="ts" loc="44" blast_radius="high" current_hash="e7a30c631293" review_status="verified">
+<file_context path="src/lib/logger.ts" language="ts" loc="54" blast_radius="high" current_hash="002d3048169e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Expose a structured console logger that gates debug output to DEV mode and formats all levels as [LEVEL] message {context}.
+Client-side (browser) structured logger: emits one parseable JSON line per call ({ level, time, msg, ...context }) via console.*, gating debug to DEV. Separate from the server's pino logger (server/shared/logger.ts).
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -36,7 +36,7 @@ Expose a structured console logger that gates debug output to DEV mode and forma
 <owns>
 <!-- AUTO:BEGIN owns -->
 - [fn] errorReplacer (line 11) — `JSON.stringify` replacer that makes `Error` values legible. [docstring]
-- [fn] formatMessage (line 18) — Format a log line as `[LEVEL] message {json context}` — the shape log-scraping relies on. [verified]
+- [fn] emit (line 24) — Build one JSON log record `{ level, time, msg, ...context }` (with the Error replacer) to hand to console.*. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -96,14 +96,14 @@ Expose a structured console logger that gates debug output to DEV mode and forma
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 - `logger.debug` is stripped to a no-op in production builds (gated on `import.meta.env.DEV`); `info`, `warn`, and `error` always emit — do not use `debug` for messages that operators need in production.
-- All levels format as `[LEVEL] message {"key":"val"}` via `formatMessage` — the shape is relied on by any log-scraping tooling; do not change the bracket/space format.
-- This file imports nothing and exports only `logger` — keep it a leaf module.
+- Every call emits ONE `JSON.stringify`'d object `{ level, time, msg, ...context }` (via `emit`), so each console line is independently parseable. Keep it a single JSON object — do not revert to a `[LEVEL] …` prefix string.
+- Browser-only sibling of the server's pino logger (`server/shared/logger.ts`); the two are intentionally separate (no shared code). This file imports nothing and exports only `logger` — keep it a leaf module.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- `formatMessage` is not exported and is implicitly tested only via `logger.*` — if extracted or renamed, update the test file `src/lib/__tests__/logger.test.ts`.
+- `emit` is not exported and is implicitly tested only via `logger.*` — if extracted or renamed, update the test file `src/lib/__tests__/logger.test.ts` (which parses the emitted JSON).
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

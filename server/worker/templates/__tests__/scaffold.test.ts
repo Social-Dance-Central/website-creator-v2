@@ -70,6 +70,26 @@ describe("generatePackageJson", () => {
     expect(pkg.devDependencies["jsdom"]).toBe("26.1.0");
   });
 
+  it("pins EVERY dependency and devDependency to an exact version (no ^/~ ranges)", () => {
+    // Exported repos install lockfile-less on Railway (`npm install`, no lockfile in
+    // the build context — see docs/publish-export-pipeline.md), so any range would
+    // float to the newest published version at each build. Every generated version
+    // string must be exact. This guards both the verbatim copies from the root
+    // package.json and the hardcoded overrides (express, @types/express, jsdom).
+    const pkg = JSON.parse(generatePackageJson()) as {
+      dependencies: Record<string, string>;
+      devDependencies: Record<string, string>;
+    };
+    const exact = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
+    const offenders: string[] = [];
+    for (const map of [pkg.dependencies, pkg.devDependencies]) {
+      for (const [name, version] of Object.entries(map)) {
+        if (!exact.test(version)) offenders.push(`${name}@${version}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
   it("always includes express in dependencies", () => {
     const pkg = JSON.parse(generatePackageJson()) as {
       dependencies: Record<string, string>;
@@ -86,6 +106,21 @@ describe("generatePackageJson", () => {
     expect(pkg.dependencies["@tiptap/react"]).toBeUndefined();
     expect(pkg.dependencies["pg-boss"]).toBeUndefined();
     expect(pkg.dependencies["jose"]).toBeUndefined();
+  });
+
+  it("excludes heavy worker-only native deps (sharp, ffmpeg/ffprobe) from exports", () => {
+    const pkg = JSON.parse(generatePackageJson()) as {
+      dependencies: Record<string, string>;
+    };
+    // Worker-only native binaries — never used by the exported static site. They must
+    // stay out of the customer manifest so Railway does not download ~80 MB of ffmpeg
+    // binaries (and libvips) at build time. Regression guard for the denylist.
+    expect(pkg.dependencies["sharp"]).toBeUndefined();
+    expect(pkg.dependencies["ffmpeg-static"]).toBeUndefined();
+    expect(pkg.dependencies["ffprobe-static"]).toBeUndefined();
+    // Sanity: genuine runtime deps still ship, so we're not asserting an empty set.
+    expect(pkg.dependencies["react"]).toBeDefined();
+    expect(pkg.dependencies["react-router"]).toBeDefined();
   });
 
   it("matches the PACKAGE_JSON constant", () => {
@@ -998,11 +1033,21 @@ describe("generateServerJs", () => {
   it("keeps the core server contract (health route, form API, SPA fallback, start)", () => {
     const js = generateServerJs("www.example.com");
     expect(js).toContain('app.get("/api/health"');
-    expect(js).toContain('app.post("/api/submit-form"');
+    expect(js).toContain('app.post("/api/v1/submit-form"');
     expect(js).toContain("app.listen(PORT");
     // catch-all + immutable asset cache policy must survive
     expect(js).toContain('app.get("*"');
     expect(js).toContain("immutable");
+  });
+
+  it("sets security headers on every response (helmet is not an export dependency)", () => {
+    const js = generateServerJs("www.example.com");
+    expect(js).toContain('res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");');
+    expect(js).toContain('res.setHeader("X-Content-Type-Options", "nosniff");');
+    expect(js).toContain('res.setHeader("X-Frame-Options", "SAMEORIGIN");');
+    expect(js).toContain('res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");');
+    // CSP is intentionally omitted so third-party embeds keep working.
+    expect(js).not.toContain("Content-Security-Policy");
   });
 
   it("bakes the canonical host as the default, overridable by CANONICAL_HOST env", () => {

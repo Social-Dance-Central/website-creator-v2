@@ -127,7 +127,7 @@ Lines 81–90 (pricingTierSchema): price uses z.coerce.number() — removing coe
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/schemas/__tests__/common.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No direct test file. Validate via `npx tsc --noEmit` (catches type drift) and `npx vitest run` (section/form tests indirectly exercise these schemas).

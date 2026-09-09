@@ -114,6 +114,8 @@ This file is intentionally loosely typed (returns `Record<string, unknown>`) so 
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/shared/__tests__/page-adapter.test.ts
+- server/worker/jobs/__tests__/generate-export.e2e.test.ts
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx
 - src/lib/supabase/__tests__/adapters.roundtrip.test.ts
 <!-- AUTO:END test-files -->

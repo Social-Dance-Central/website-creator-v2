@@ -6,7 +6,7 @@
   "path": "server/shared/env.ts",
   "purpose": "Declare and export Zod schemas for server environment variables shared by the web server and export worker.",
   "confidence": "verified",
-  "reviewed_hash": "17e1eb14dacf",
+  "reviewed_hash": "b67691d464bf",
   "symbols": {
     "baseEnvSchema": {
       "purpose": "Zod schema for environment variables common to all server processes (NODE_ENV, Supabase, Sentry).",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/env.ts" language="ts" loc="38" blast_radius="medium" current_hash="17e1eb14dacf" review_status="verified">
+<file_context path="server/shared/env.ts" language="ts" loc="47" blast_radius="medium" current_hash="b67691d464bf" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -72,6 +72,7 @@ Declare and export Zod schemas for server environment variables shared by the we
 - `optionalUrl` preprocesses empty strings to `undefined` before URL validation, so `""` does not fail the `z.string().url()` check (required for Railway/Docker environments that set env vars to empty strings by default).
 - `workerEnvSchema` extends `baseEnvSchema` — all base fields are present in the worker's parsed env. Adding a new shared field belongs in `baseEnvSchema`; worker-only fields go in the `.extend({})` block.
 - GitHub App env vars are `.optional()` intentionally: the worker boots and runs exports without them; presence is checked at call time in `github-auth.ts`.
+- LOG_LEVEL normalizes empty strings to undefined; nonempty values must be a supported log level.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -85,7 +86,7 @@ Declare and export Zod schemas for server environment variables shared by the we
 NO TESTS COVER THIS FILE (no test file imports it directly)
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-No dedicated test file covers this file directly. Validate env parsing changes by running the worker startup locally with a representative `.env` and confirming Zod parse succeeds. Schema regressions surface immediately at worker boot.
+Run npm test -- server/worker/config/__tests__/env.test.ts to exercise the shared schema through the real worker environment loader, including blank LOG_LEVEL.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

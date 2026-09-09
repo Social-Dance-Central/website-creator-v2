@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/jobs/generate-export.ts",
-  "purpose": "Orchestrate the full export pipeline for a page: fetch page data via service-role RPC, generate a Vite webapp, upload files to R2, zip them, and optionally chain a push-to-github job.",
+  "purpose": "Orchestrate authorized page exports: revalidate queued user/page access, generate a Vite webapp, upload and zip files, and optionally enqueue GitHub push.",
   "confidence": "verified",
-  "reviewed_hash": "22da2ccfba83",
+  "reviewed_hash": "5328d2ebee74",
   "symbols": {
     "getR2PublicUrl": {
       "purpose": "Resolve the public base URL for R2 download links (R2_MEDIA_BUCKET_PUBLIC_URL → R2_PUBLIC_URL → SDC default)",
@@ -17,7 +17,7 @@
       "confidence": "verified"
     },
     "handleGenerateExport": {
-      "purpose": "pg-boss job handler: queued → generating → generated (→ push-to-github if targetRepo set) or failed",
+      "purpose": "pg-boss handler: load job → reauthorize its user/page pair → generate export → optionally enqueue GitHub push, or mark failed",
       "confidence": "verified"
     },
     "isR2Available": {
@@ -42,7 +42,7 @@
       "target": "server/worker/services/job-status.ts",
       "relationship": "shares_data_with",
       "criticality": "high",
-      "note": "Both read/write the export_jobs Supabase table; status column transitions: queued→generating→generated→done|failed"
+      "note": "Both read/write export_jobs; generate-export treats page_id+user_id as an authorization pair and drives queued→generating→generated→done|failed"
     },
     {
       "target": "server/worker/services/zip-generator.ts",
@@ -62,38 +62,40 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-export.ts" language="ts" loc="384" blast_radius="high" current_hash="22da2ccfba83" review_status="verified">
+<file_context path="server/worker/jobs/generate-export.ts" language="ts" loc="411" blast_radius="high" current_hash="5328d2ebee74" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Orchestrate the full export pipeline for a page: fetch page data via service-role RPC, generate a Vite webapp, upload files to R2, zip them, and optionally chain a push-to-github job.
+Orchestrate authorized page exports: revalidate queued user/page access, generate a Vite webapp, upload and zip files, and optionally enqueue GitHub push.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
-Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_jobs row for page_id+target_repo, (3) call get_full_page_service RPC (service-role bypasses RLS), (4) fetch published blog_posts (optional, caught), (5) generateWebapp into tmpdir, (6) batch-upload InMemoryFiles to R2 (BATCH_SIZE=10), (7) batch-upload DiskFiles (media) to R2, (7b) createZipFromFiles → site.zip key → downloadUrl, (8) updateJobStatus→generated with manifest, (9) if targetRepo: invoke the injected `enqueuePushToGitHub` callback (worker's shared pg-boss pool) to hand off push-to-github.
+Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_jobs row for page_id+target_repo+user_id, (3) revalidate that user_can_edit_page(page_id,user_id), (4) call get_full_page_service RPC (service-role bypasses RLS), (5) fetch published blog_posts (optional, caught), (6) generateWebapp into tmpdir, (7) upload files/media, (7b) createZipFromFiles → site.zip key → downloadUrl, (8) updateJobStatus→generated with manifest, (9) if targetRepo: invoke the injected `enqueuePushToGitHub` callback (worker's shared pg-boss pool).
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getSupabaseServiceClient (line 31) — Return a Supabase service-role client from env; throws if not configured [verified]
-- [fn] isR2Available (line 40) — Return true when R2_ENDPOINT, R2_ACCESS_KEY, and R2_SECRET_KEY are all set [verified]
-- [fn] getR2PublicUrl (line 49) — Resolve the public base URL for R2 download links (R2_MEDIA_BUCKET_PUBLIC_URL → R2_PUBLIC_URL → SDC default) [verified]
-- [fn] uploadFileToR2 (line 63) — Stream a single InMemoryFile to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
-- [fn] uploadDiskFileToR2 (line 117) — Read a DiskFile from disk and PUT it to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
-- [fn] toExportFiles (line 165) — Convert InMemoryFile[] + DiskFile[] to ExportFile[] (base64-encodes media from disk) for the GitHub push job [verified]
-- [fn] handleGenerateExport (line 183, exported) — pg-boss job handler: queued → generating → generated (→ push-to-github if targetRepo set) or failed [verified]
+- [fn] getSupabaseServiceClient (line 32) — Return a Supabase service-role client from env; throws if not configured [verified]
+- [fn] isR2Available (line 41) — Return true when R2_ENDPOINT, R2_ACCESS_KEY, and R2_SECRET_KEY are all set [verified]
+- [fn] getR2PublicUrl (line 50) — Resolve the public base URL for R2 download links (R2_MEDIA_BUCKET_PUBLIC_URL → R2_PUBLIC_URL → SDC default) [verified]
+- [fn] uploadFileToR2 (line 64) — Stream a single InMemoryFile to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
+- [fn] uploadDiskFileToR2 (line 118) — Read a DiskFile from disk and PUT it to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
+- [fn] toExportFiles (line 166) — Convert InMemoryFile[] + DiskFile[] to ExportFile[] (base64-encodes media from disk) for the GitHub push job [verified]
+- [fn] handleGenerateExport (line 184, exported) — pg-boss handler: load job → reauthorize its user/page pair → generate export → optionally enqueue GitHub push, or mark failed [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/page-adapter.ts::rpcResponseToAppPage (calls, high)
+- -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/worker/services/job-status.ts::updateJobStatus (calls, medium)
 - -> server/worker/services/local-fs-sink.ts::getLocalSinkDir (calls, medium)
 - -> server/worker/services/local-fs-sink.ts::writeGeneratedFilesToLocalDir (calls, medium)
 - -> server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
 - -> server/worker/services/zip-generator.ts (calls, medium) — createZipFromFiles produces site.zip at exports/{jobId}/site.zip in R2; download URL stored in manifest.downloadUrl
 - -> server/worker/services/zip-generator.ts::createZipFromFiles (calls, medium)
+- -> server/shared/logger.ts (imports, medium)
 - -> server/shared/page-adapter.ts (imports, medium)
 - -> server/shared/types.ts (imports, medium)
 - -> server/worker/config/env.ts (imports, medium)
@@ -115,14 +117,15 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 
 <shared_state>
 <!-- AUTO:BEGIN shared_state -->
-- shares_data_with -> server/worker/services/job-status.ts (high) — Both read/write the export_jobs Supabase table; status column transitions: queued→generating→generated→done|failed
-- shares_data_with <- server/web/routes/exports.ts (high) — Cross-process coupling via the export_jobs Supabase table: POST inserts the queued row (id/user_id/page_id/target_repo) that handleGenerateExport reads back (page_id, target_repo) to drive the export.
+- shares_data_with -> server/worker/services/job-status.ts (high) — Both read/write export_jobs; generate-export treats page_id+user_id as an authorization pair and drives queued→generating→generated→done|failed
+- shares_data_with <- server/web/routes/exports.ts (high) — Cross-process coupling via export_jobs: POST authorizes and inserts id/user_id/page_id/target_repo; handleGenerateExport reads page_id+user_id together and reauthorizes that snapshot before export.
 - shares_data_with <- server/worker/services/job-status.ts (high) — Both operate on the export_jobs table; generate-export drives queued→generating→generated→failed transitions
 <!-- AUTO:END shared_state -->
 </shared_state>
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Before `get_full_page_service`, the worker must call `user_can_edit_page` with the `page_id` and `user_id` read together from the queued row. It then uses that same local `pageId` snapshot, closing the route-to-worker mutation window created by client-writable export_jobs rows.
 - R2 key format: `exports/{jobId}/{file.path}` for both InMemoryFiles and DiskFiles; zip key: `exports/{jobId}/site.zip`.
 - Status machine (export_jobs table): queued → generating → generated → done|failed. The `pushing` state is written by the downstream push-to-github job, not here.
 - `supabaseAnonKey` (VITE_SUPABASE_PUBLISHABLE_KEY) is embedded in the exported site; the service-role key MUST NOT be passed to generateWebapp.
@@ -134,16 +137,18 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 263–270 (upload loop): per-file upload errors are caught and swallowed — a partially-uploaded export will still reach `generated` status, giving no signal that files are missing (improvement-plan B6).
+- Lines 199–237 (authorization + page fetch): `get_full_page_service` deliberately bypasses RLS. Do not remove the worker-side `user_can_edit_page` check or authorize a different page/user snapshot; authenticated clients can mutate their own queued export_jobs rows.
+- Lines 311–323 (upload loop): per-file upload errors are caught and swallowed — a partially-uploaded export will still reach `generated` status, giving no signal that files are missing (improvement-plan B6).
 - Lines 101–140 (uploadDiskFileToR2): `readFileSync(file.diskPath)` is synchronous I/O on the event loop inside an async function; for large media files this blocks the Node.js thread (improvement-plan B4).
-- Lines 118–140 (uploadFileToR2, line 63–66): base64 content is decoded into a Buffer in memory before upload; very large files could spike RSS.
+- Lines 79–81 (uploadFileToR2): base64 content is decoded into a Buffer in memory before upload; very large files could spike RSS.
 - push-to-github hand-off: reuses the worker's shared pg-boss pool via the injected `enqueuePushToGitHub` callback. Do NOT revert to a fresh `new PgBoss` per job — that stacked a second pool on the worker's and helped exhaust the Supabase session pooler (EMAXCONNSESSION).
-- Line 183 (jobErr): `jobErr` is accessed unconditionally in the error string but TypeScript types it as `{ message: string } | null` — if `jobErr` is null (which is possible when data is missing for other reasons), this will throw a secondary TypeError and obscure the root cause.
+- Line 206 (jobErr): `jobErr` is accessed unconditionally in the error string but TypeScript types it as `{ message: string } | null` — if `jobErr` is null (which is possible when data is missing for other reasons), this will throw a secondary TypeError and obscure the root cause.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- server/worker/jobs/__tests__/generate-export.e2e.test.ts
 - server/worker/jobs/__tests__/generate-export.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

@@ -78,6 +78,7 @@ Define the shared output file types (InMemoryFile, DiskFile, OutputFile, MediaMa
 <!-- AUTO:BEGIN test-files -->
 - server/worker/services/__tests__/export-import-resolution.test.ts
 - server/worker/services/__tests__/media-embedder.test.ts
+- server/worker/services/__tests__/sentry-export-safety.test.ts
 - server/worker/services/__tests__/zip-generator.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

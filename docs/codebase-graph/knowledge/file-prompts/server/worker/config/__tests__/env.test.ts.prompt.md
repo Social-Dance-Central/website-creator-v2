@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/config/__tests__/env.test.ts",
-  "purpose": "Verify worker env loader parses valid env, applies the R2 exports bucket default, and throws formatted errors for missing keys.",
+  "purpose": "Verify worker environment startup validation, defaults, and absent, blank, explicit, and invalid log levels.",
   "confidence": "verified",
-  "reviewed_hash": "1b256f00b24c",
+  "reviewed_hash": "de466d3f58fd",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/config/__tests__/env.test.ts" language="ts" loc="88" blast_radius="low" current_hash="1b256f00b24c" review_status="verified" template="light">
+<file_context path="server/worker/config/__tests__/env.test.ts" language="ts" loc="103" blast_radius="low" current_hash="de466d3f58fd" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Verify worker env loader parses valid env, applies the R2 exports bucket default, and throws formatted errors for missing keys.
+Verify worker environment startup validation, defaults, and absent, blank, explicit, and invalid log levels.
 <!-- AUTO:END purpose -->
 </purpose>
 

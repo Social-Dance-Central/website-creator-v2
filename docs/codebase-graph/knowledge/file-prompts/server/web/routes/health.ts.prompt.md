@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/routes/health.ts",
-  "purpose": "Serve minimal public liveness and admin-only process and R2 configuration diagnostics.",
+  "purpose": "Serve minimal public liveness, admin-only process and R2 configuration diagnostics, and dependency-gated readiness responses.",
   "confidence": "verified",
-  "reviewed_hash": "18a0195854b4",
+  "reviewed_hash": "c6b90ed553c7",
   "symbols": {
     "GET /api/v1/health": {
       "purpose": "Return only status, service, and timestamp for unauthenticated liveness probes.",
@@ -14,6 +14,10 @@
     },
     "GET /api/v1/health/diagnostics": {
       "purpose": "Require an authenticated admin before returning process memory, uptime, and R2 configuration.",
+      "confidence": "verified"
+    },
+    "GET /api/v1/readiness": {
+      "purpose": "Return 200 ready or 503 not_ready with per-dependency status and latency.",
       "confidence": "verified"
     }
   },
@@ -23,11 +27,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/health.ts" language="ts" loc="41" blast_radius="high" current_hash="18a0195854b4" review_status="verified">
+<file_context path="server/web/routes/health.ts" language="ts" loc="56" blast_radius="high" current_hash="c6b90ed553c7" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Serve minimal public liveness and admin-only process and R2 configuration diagnostics.
+Serve minimal public liveness, admin-only process and R2 configuration diagnostics, and dependency-gated readiness responses.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -44,8 +48,10 @@ Serve minimal public liveness and admin-only process and R2 configuration diagno
 - -> server/web/middleware/auth.ts::requireAdmin (calls, high)
 - -> server/web/middleware/auth.ts::requireAuth (calls, high)
 - -> server/shared/r2-media.ts::r2MediaStatus (calls, medium)
+- -> server/web/services/health-checks.ts::runReadinessChecks (calls, medium)
 - -> server/shared/r2-media.ts (imports, medium)
 - -> server/web/middleware/auth.ts (imports, medium)
+- -> server/web/services/health-checks.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -65,8 +71,9 @@ Serve minimal public liveness and admin-only process and R2 configuration diagno
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- GET /api/v1/health (line 11) — Return only status, service, and timestamp for unauthenticated liveness probes.
-- GET /api/v1/health/diagnostics (line 24) — Require an authenticated admin before returning process memory, uptime, and R2 configuration.
+- GET /api/v1/health (line 12) — Return only status, service, and timestamp for unauthenticated liveness probes.
+- GET /api/v1/health/diagnostics (line 25) — Require an authenticated admin before returning process memory, uptime, and R2 configuration.
+- GET /api/v1/readiness (line 45) — Return 200 ready or 503 not_ready with per-dependency status and latency.
 <!-- AUTO:END endpoints -->
 </endpoints>
 
@@ -74,6 +81,7 @@ Serve minimal public liveness and admin-only process and R2 configuration diagno
 <!-- SEMANTIC:BEGIN invariants -->
 - GET `/api/v1/health` is unauthenticated and returns only status, service, and timestamp for platform health checks.
 - GET `/api/v1/health/diagnostics` runs requireAuth followed by requireAdmin before exposing memory, uptime, and r2MediaStatus().
+- GET `/api/v1/readiness` performs live dependency round-trips (Postgres, Supabase, R2) and returns 503 when a gating dependency is unreachable; it must never restart on transient blips.
 - `r2MediaStatus()` reports credential presence booleans rather than secret values.
 - The editor media-repair action consumes diagnostics `r2Media.publicUrl` with a bearer token.
 <!-- SEMANTIC:END invariants -->
@@ -84,15 +92,17 @@ Serve minimal public liveness and admin-only process and R2 configuration diagno
 - Keep process and R2 details out of the public liveness payload.
 - Keep both authentication and admin authorization on the diagnostics route; ordinary authenticated users must receive 403.
 - Removing or renaming diagnostic fields can break MediaMigrationSection.handleRepair.
+- Keep dependency probes on `/readiness` only; `/health` must stay a pure, dependency-free liveness check.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - server/web/routes/__tests__/health.test.ts
+- server/web/routes/__tests__/readiness.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-Run: `npx vitest run server/web/routes/__tests__/health.test.ts server/web/middleware/__tests__/auth.test.ts`. Tests cover minimal public output, anonymous rejection, non-admin rejection, and admin diagnostics.
+Run: `npx vitest run server/web/routes/__tests__/health.test.ts server/web/routes/__tests__/readiness.test.ts server/web/middleware/__tests__/auth.test.ts`. Health tests cover minimal public output, anonymous rejection, non-admin rejection, and admin diagnostics; readiness tests verify health never invokes dependency probes and readiness reflects missing, failed, or stalled dependencies.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
