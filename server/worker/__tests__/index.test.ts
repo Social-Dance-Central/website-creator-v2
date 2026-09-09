@@ -30,18 +30,45 @@ const { handlePushToGitHubMock } = vi.hoisted(() => ({
   handlePushToGitHubMock: vi.fn().mockResolvedValue(undefined),
 }));
 
-// http.createServer — capture listen calls, never bind a real port
-const { serverListenMock, serverOnMock } = vi.hoisted(() => ({
+// http.createServer — capture listen calls + the request handler, never bind a
+// real port. requestHandlerRef lets tests drive the /api/v1/health route with a
+// fake req/res and assert the status code (readiness gating).
+const { serverListenMock, serverOnMock, requestHandlerRef } = vi.hoisted(() => ({
   serverListenMock: vi.fn((_port: number, cb?: () => void) => { cb?.(); }),
   serverOnMock: vi.fn(),
+  requestHandlerRef: { current: undefined as
+    | ((req: { url: string }, res: FakeRes) => void)
+    | undefined },
 }));
 
 vi.mock("node:http", () => ({
-  createServer: vi.fn(() => ({
-    listen: serverListenMock,
-    on: serverOnMock,
-  })),
+  createServer: vi.fn((handler: (req: { url: string }, res: FakeRes) => void) => {
+    requestHandlerRef.current = handler;
+    return { listen: serverListenMock, on: serverOnMock };
+  }),
 }));
+
+/** Minimal ServerResponse stand-in capturing status + JSON body. */
+interface FakeRes {
+  statusCode?: number;
+  body?: string;
+  writeHead: (code: number, headers?: Record<string, string>) => void;
+  end: (chunk?: string) => void;
+}
+
+/** Invoke the captured health handler against a fresh fake response. */
+function callHealth(url = "/api/v1/health"): { statusCode: number; body: unknown } {
+  const res: FakeRes = {
+    writeHead(code) { this.statusCode = code; },
+    end(chunk) { this.body = chunk; },
+  };
+  if (!requestHandlerRef.current) throw new Error("health handler not registered");
+  requestHandlerRef.current({ url }, res);
+  return {
+    statusCode: res.statusCode ?? 0,
+    body: res.body ? JSON.parse(res.body) : undefined,
+  };
+}
 
 vi.mock("pg-boss", () => ({
   default: class PgBossMock {
@@ -167,6 +194,19 @@ describe("worker/index: stub mode (invalid env)", () => {
     // serverListenMock should have been called (health server)
     expect(serverListenMock).toHaveBeenCalled();
   });
+
+  it("reports 503 (not ready) on /api/v1/health in stub mode, naming missing env", async () => {
+    await import("../index.js");
+    await new Promise((r) => setTimeout(r, 0));
+
+    const { statusCode, body } = callHealth();
+    expect(statusCode).toBe(503);
+    expect(body).toMatchObject({ service: "worker", ready: false, status: "stub" });
+    // The missing required keys are surfaced so the stall is diagnosable.
+    expect((body as { missing: string[] }).missing).toEqual(
+      expect.arrayContaining(["DATABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"]),
+    );
+  });
 });
 
 describe("worker/index: full mode (valid env)", () => {
@@ -202,6 +242,15 @@ describe("worker/index: full mode (valid env)", () => {
     const queueNames = pgBossWorkMock.mock.calls.map((c) => c[0] as string);
     expect(queueNames).toContain("generate-export");
     expect(queueNames).toContain("push-to-github");
+  });
+
+  it("reports 200 (ready) on /api/v1/health only after startWorker completes", async () => {
+    await import("../index.js");
+    await new Promise((r) => setTimeout(r, 10));
+
+    const { statusCode, body } = callHealth();
+    expect(statusCode).toBe(200);
+    expect(body).toMatchObject({ status: "ok", service: "worker", ready: true });
   });
 
   it("dispatches generate-export job handler and swallows errors from handleGenerateExport", async () => {

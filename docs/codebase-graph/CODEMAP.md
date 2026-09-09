@@ -204,12 +204,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/
 
-- index.ts — 201 LOC — (no exports)
+- index.ts — 234 LOC — (no exports)
 
 ### server/worker/__tests__/
 
 - index.coverage.test.ts 🧪 — 376 LOC — (no exports)
-- index.test.ts 🧪 — 281 LOC — (no exports)
+- index.test.ts 🧪 — 330 LOC — (no exports)
 
 ### server/worker/config/
 
