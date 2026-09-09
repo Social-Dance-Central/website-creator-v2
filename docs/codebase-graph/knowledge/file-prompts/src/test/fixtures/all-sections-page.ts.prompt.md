@@ -65,6 +65,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/components/editor/section-editors/__tests__/registry-exhaustiveness.test.tsx
 - src/components/public/__tests__/ssg-prerender.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

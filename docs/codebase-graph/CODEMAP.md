@@ -415,6 +415,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - LinksEditor.test.tsx 🧪 — 149 LOC — (no exports)
 - LocationEditor.test.tsx 🧪 — 102 LOC — (no exports)
 - PricingEditor.test.tsx 🧪 — 202 LOC — (no exports)
+- registry-exhaustiveness.test.tsx 🧪 — 62 LOC — (no exports)
 - ScriptEditor.test.tsx 🧪 — 87 LOC — (no exports)
 - SectionEditorRegistry.test.tsx 🧪 — 118 LOC — (no exports)
 - ShortcodeEditor.test.tsx 🧪 — 99 LOC — (no exports)

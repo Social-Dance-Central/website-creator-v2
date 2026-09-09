@@ -103,6 +103,7 @@ Lines 53–111: The switch block — adding a case without a lazy import or remo
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/editor/section-editors/__tests__/SectionEditorRegistry.test.tsx
+- src/components/editor/section-editors/__tests__/registry-exhaustiveness.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run: `npx vitest run src/components/editor/section-editors/__tests__/SectionEditorRegistry.test.tsx`
