@@ -1,19 +1,21 @@
 import type { WebEnv } from "./env.js";
 
-// Railway-hosted origins: https + a single-label subdomain of up.railway.app.
-// Left-anchored on the scheme so cors's `.test(origin)` can't match a substring,
-// and https-only so a plaintext origin can't slip through.
-export const RAILWAY_ORIGIN = /^https:\/\/[a-z0-9-]+\.up\.railway\.app$/;
-
 /**
  * Builds the production CORS allow-list. Not used in dev — index.ts passes
  * `origin: true` to reflect any origin when NODE_ENV !== "production".
  *
- * Deliberately excludes localhost: dev already reflects every origin, so
- * localhost entries would only ever widen the production allow-list.
+ * The editor SPA is served by this same process and calls the API via relative
+ * paths (`/api/v1/...`), so editor → API traffic is same-origin and never
+ * consults this list. It only governs genuine cross-origin browser callers, so
+ * we keep it to the one origin we control: the editor's own origin (APP_ORIGIN).
+ *
+ * We deliberately do NOT allow `*.up.railway.app`: that is Railway's shared
+ * platform domain, so any such entry would grant CORS access to every app
+ * anyone deploys on Railway. Localhost is likewise excluded — dev already
+ * reflects every origin, so a localhost entry would only widen production.
  */
-export function buildAllowedOrigins(env: Pick<WebEnv, "APP_ORIGIN">): (string | RegExp)[] {
-  const origins: (string | RegExp)[] = [RAILWAY_ORIGIN];
+export function buildAllowedOrigins(env: Pick<WebEnv, "APP_ORIGIN">): string[] {
+  const origins: string[] = [];
   if (env.APP_ORIGIN) origins.push(env.APP_ORIGIN);
   return origins;
 }
