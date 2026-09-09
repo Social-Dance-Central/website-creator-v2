@@ -9,53 +9,61 @@ import { SECTION_TYPE } from "@/constants/section-types";
 // skeleton → full-content height jump. The `as [unknown as] Promise<…>` casts
 // avoid unsafe-any member access on the wildcard module shapes.
 type SectionModule = { default: React.ComponentType<Record<string, unknown>> };
+
+// Each section component has its own props shape, so the wildcard `import()` module
+// types don't all line up with SectionModule. Funnel every loader through this one
+// helper so the (unavoidable) cast lives in exactly ONE place, instead of being
+// sprinkled — inconsistently `as Promise` vs `as unknown as Promise` — across the map.
+const lazySection = (load: () => Promise<unknown>) =>
+  lazy(load as () => Promise<SectionModule>);
+
 const loadSection = {
-  AboutSection: () => import("./AboutSection") as Promise<SectionModule>,
-  HighlightsSection: () => import("./HighlightsSection") as Promise<SectionModule>,
-  InfoSection: () => import("./InfoSection") as Promise<SectionModule>,
-  AttributesSection: () => import("./AttributesSection") as Promise<SectionModule>,
-  TestimonialsSection: () => import("./TestimonialsSection") as Promise<SectionModule>,
-  BlogSection: () => import("./BlogSection") as unknown as Promise<SectionModule>,
-  CountdownSection: () => import("./CountdownSection") as Promise<SectionModule>,
-  ImageSection: () => import("./ImageSection") as Promise<SectionModule>,
-  VideoSection: () => import("./VideoSection") as Promise<SectionModule>,
-  DownloadsSection: () => import("./DownloadsSection") as Promise<SectionModule>,
-  LinksSection: () => import("./LinksSection") as unknown as Promise<SectionModule>,
-  ButtonSection: () => import("./ButtonSection") as unknown as Promise<SectionModule>,
-  EnhancedGallerySection: () => import("./EnhancedGallerySection") as Promise<SectionModule>,
-  LocationSection: () => import("./LocationSection") as Promise<SectionModule>,
-  DetailsSection: () => import("./DetailsSection") as Promise<SectionModule>,
-  PricingSection: () => import("./PricingSection") as unknown as Promise<SectionModule>,
-  FormSection: () => import("./FormSection") as Promise<SectionModule>,
-  TicketTailorSection: () => import("./TicketTailorSection") as Promise<SectionModule>,
-  HtmlBlockSection: () => import("./HtmlBlockSection") as Promise<SectionModule>,
-  ScriptSection: () => import("./ScriptSection") as Promise<SectionModule>,
-  ShortcodeSection: () => import("./ShortcodeSection") as Promise<SectionModule>,
-  HeroBlockSection: () => import("./HeroBlockSection") as unknown as Promise<SectionModule>,
+  AboutSection: () => import("./AboutSection"),
+  HighlightsSection: () => import("./HighlightsSection"),
+  InfoSection: () => import("./InfoSection"),
+  AttributesSection: () => import("./AttributesSection"),
+  TestimonialsSection: () => import("./TestimonialsSection"),
+  BlogSection: () => import("./BlogSection"),
+  CountdownSection: () => import("./CountdownSection"),
+  ImageSection: () => import("./ImageSection"),
+  VideoSection: () => import("./VideoSection"),
+  DownloadsSection: () => import("./DownloadsSection"),
+  LinksSection: () => import("./LinksSection"),
+  ButtonSection: () => import("./ButtonSection"),
+  EnhancedGallerySection: () => import("./EnhancedGallerySection"),
+  LocationSection: () => import("./LocationSection"),
+  DetailsSection: () => import("./DetailsSection"),
+  PricingSection: () => import("./PricingSection"),
+  FormSection: () => import("./FormSection"),
+  TicketTailorSection: () => import("./TicketTailorSection"),
+  HtmlBlockSection: () => import("./HtmlBlockSection"),
+  ScriptSection: () => import("./ScriptSection"),
+  ShortcodeSection: () => import("./ShortcodeSection"),
+  HeroBlockSection: () => import("./HeroBlockSection"),
 } as const;
 
-const AboutSection = lazy(loadSection.AboutSection);
-const HighlightsSection = lazy(loadSection.HighlightsSection);
-const InfoSection = lazy(loadSection.InfoSection);
-const AttributesSection = lazy(loadSection.AttributesSection);
-const TestimonialsSection = lazy(loadSection.TestimonialsSection);
-const BlogSection = lazy(loadSection.BlogSection);
-const CountdownSection = lazy(loadSection.CountdownSection);
-const ImageSection = lazy(loadSection.ImageSection);
-const VideoSection = lazy(loadSection.VideoSection);
-const DownloadsSection = lazy(loadSection.DownloadsSection);
-const LinksSection = lazy(loadSection.LinksSection);
-const ButtonSection = lazy(loadSection.ButtonSection);
-const EnhancedGallerySection = lazy(loadSection.EnhancedGallerySection);
-const LocationSection = lazy(loadSection.LocationSection);
-const DetailsSection = lazy(loadSection.DetailsSection);
-const PricingSection = lazy(loadSection.PricingSection);
-const FormSection = lazy(loadSection.FormSection);
-const TicketTailorSection = lazy(loadSection.TicketTailorSection);
-const HtmlBlockSection = lazy(loadSection.HtmlBlockSection);
-const ScriptSection = lazy(loadSection.ScriptSection);
-const ShortcodeSection = lazy(loadSection.ShortcodeSection);
-const HeroBlockSection = lazy(loadSection.HeroBlockSection);
+const AboutSection = lazySection(loadSection.AboutSection);
+const HighlightsSection = lazySection(loadSection.HighlightsSection);
+const InfoSection = lazySection(loadSection.InfoSection);
+const AttributesSection = lazySection(loadSection.AttributesSection);
+const TestimonialsSection = lazySection(loadSection.TestimonialsSection);
+const BlogSection = lazySection(loadSection.BlogSection);
+const CountdownSection = lazySection(loadSection.CountdownSection);
+const ImageSection = lazySection(loadSection.ImageSection);
+const VideoSection = lazySection(loadSection.VideoSection);
+const DownloadsSection = lazySection(loadSection.DownloadsSection);
+const LinksSection = lazySection(loadSection.LinksSection);
+const ButtonSection = lazySection(loadSection.ButtonSection);
+const EnhancedGallerySection = lazySection(loadSection.EnhancedGallerySection);
+const LocationSection = lazySection(loadSection.LocationSection);
+const DetailsSection = lazySection(loadSection.DetailsSection);
+const PricingSection = lazySection(loadSection.PricingSection);
+const FormSection = lazySection(loadSection.FormSection);
+const TicketTailorSection = lazySection(loadSection.TicketTailorSection);
+const HtmlBlockSection = lazySection(loadSection.HtmlBlockSection);
+const ScriptSection = lazySection(loadSection.ScriptSection);
+const ShortcodeSection = lazySection(loadSection.ShortcodeSection);
+const HeroBlockSection = lazySection(loadSection.HeroBlockSection);
 
 // Warm every section chunk once, at idle after the first render, so a subsequent
 // client-side (SPA) navigation to another page renders its sections immediately
