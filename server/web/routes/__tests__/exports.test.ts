@@ -78,9 +78,42 @@ describe("POST /exports", () => {
     expect(res.status).toBe(400);
   });
 
+  it("403s when the caller cannot edit the page (IDOR guard)", async () => {
+    createClientMock.mockReturnValue(
+      makeSupabaseClient({
+        rpcResult: { data: false, error: null },
+        tableResults: { export_jobs: { data: null, error: null } },
+      }),
+    );
+    const res = await request(makeApp())
+      .post("/api/v1/exports")
+      .send({ pageId: VALID_UUID });
+
+    expect(res.status).toBe(403);
+    expect(res.body).toEqual({ error: "Access denied" });
+    expect(sendSpy).not.toHaveBeenCalled();
+  });
+
+  it("500s when the page authorization RPC errors", async () => {
+    createClientMock.mockReturnValue(
+      makeSupabaseClient({
+        rpcResult: { data: null, error: { message: "boom" } },
+        tableResults: { export_jobs: { data: null, error: null } },
+      }),
+    );
+    const res = await request(makeApp())
+      .post("/api/v1/exports")
+      .send({ pageId: VALID_UUID });
+
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({ error: "Failed to create export job" });
+    expect(sendSpy).not.toHaveBeenCalled();
+  });
+
   it("500s when the supabase insert returns an error", async () => {
     createClientMock.mockReturnValue(
       makeSupabaseClient({
+        rpcResult: { data: true, error: null },
         tableResults: { export_jobs: { data: null, error: { message: "x" } } },
       }),
     );
@@ -96,6 +129,7 @@ describe("POST /exports", () => {
     delete process.env.DATABASE_URL;
     createClientMock.mockReturnValue(
       makeSupabaseClient({
+        rpcResult: { data: true, error: null },
         tableResults: { export_jobs: { data: null, error: null } },
       }),
     );
@@ -113,6 +147,7 @@ describe("POST /exports", () => {
     process.env.DATABASE_URL = "postgres://localhost/test";
     createClientMock.mockReturnValue(
       makeSupabaseClient({
+        rpcResult: { data: true, error: null },
         tableResults: { export_jobs: { data: null, error: null } },
       }),
     );
@@ -186,6 +221,7 @@ describe("POST /exports: with targetRepo field", () => {
     delete process.env.DATABASE_URL;
     createClientMock.mockReturnValue(
       makeSupabaseClient({
+        rpcResult: { data: true, error: null },
         tableResults: { export_jobs: { data: null, error: null } },
       }),
     );
@@ -203,6 +239,7 @@ describe("POST /exports: with targetRepo field", () => {
     process.env.DATABASE_URL = "postgres://localhost/test";
     createClientMock.mockReturnValue(
       makeSupabaseClient({
+        rpcResult: { data: true, error: null },
         tableResults: { export_jobs: { data: null, error: null } },
       }),
     );
