@@ -6,7 +6,7 @@
   "path": "src/components/public/sections/SectionRenderer.tsx",
   "purpose": "Dispatch every known SECTION_TYPE to its React.lazy-loaded component wrapped in Suspense for code splitting.",
   "confidence": "verified",
-  "reviewed_hash": "a874743cbdfc",
+  "reviewed_hash": "d0d214f76cce",
   "symbols": {
     "arr": {
       "purpose": "type-narrowing helper: unknown -> unknown[]|undefined",
@@ -51,7 +51,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" loc="411" blast_radius="medium" current_hash="c025d8ea57e9" review_status="stale">
+<file_context path="src/components/public/sections/SectionRenderer.tsx" language="tsx" loc="419" blast_radius="medium" current_hash="d0d214f76cce" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -63,11 +63,12 @@ Dispatch every known SECTION_TYPE to its React.lazy-loaded component wrapped in 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] warmSectionChunks (line 65) — Prefetch every lazy section chunk once at idle (published only) so a later SPA navigation avoids the Suspense-skeleton height jump. [verified]
-- [fn] UnknownSectionFallback (line 96) — renders italic error text for unrecognized section types [verified]
-- [fn] SectionFallback (line 104) — Suspense skeleton (animate-pulse) shown while lazy chunk loads [verified]
-- [fn] getContent (line 110) — safely extracts section.content as Record<string,unknown> [verified]
-- [fn] SectionRenderer (line 118, exported) — exported named component; the sole section dispatch hub — all SECTION_TYPE cases must have a case here [verified]
+- [fn] lazySection (line 17) — (purpose not filled) [heuristic]
+- [fn] warmSectionChunks (line 73) — Prefetch every lazy section chunk once at idle (published only) so a later SPA navigation avoids the Suspense-skeleton height jump. [verified]
+- [fn] UnknownSectionFallback (line 104) — renders italic error text for unrecognized section types [verified]
+- [fn] SectionFallback (line 112) — Suspense skeleton (animate-pulse) shown while lazy chunk loads [verified]
+- [fn] getContent (line 118) — safely extracts section.content as Record<string,unknown> [verified]
+- [fn] SectionRenderer (line 126, exported) — exported named component; the sole section dispatch hub — all SECTION_TYPE cases must have a case here [verified]
 <!-- AUTO:END owns -->
 </owns>
 
