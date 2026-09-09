@@ -72,7 +72,7 @@ Lines 3–21 (blogPostSchema): renaming any field breaks queries.ts and the type
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- src/schemas/__tests__/blog.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No direct test coverage. Changes should be validated by running `npx vitest run` and confirming queries.ts consumers still type-check: `npx tsc --noEmit`.

@@ -8,6 +8,7 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { getLogger } from "../../shared/logger.js";
 
 // ── Dependency lists (inlined from oldeditor/server/config/sharedDependencies.ts) ────
 
@@ -56,6 +57,12 @@ const EDITOR_ONLY_DEPENDENCIES = new Set([
   // Worker-only: resizes uploaded images into WebP variants. Never used by the
   // exported static site (a heavy native/libvips dep), so keep it out of exports.
   "sharp",
+  // Worker-only: consumed solely by server/worker/jobs/transcode-video.ts to
+  // re-encode uploaded videos. Each ships a large platform-specific native binary
+  // (~80 MB combined) via postinstall. The exported static site never invokes
+  // ffmpeg, so keep them out of exports (same rationale as sharp above).
+  "ffmpeg-static",
+  "ffprobe-static",
 ]);
 
 const EXPORT_DEV_DEPENDENCIES = [
@@ -88,7 +95,7 @@ function getMainPackageJson(): {
       devDependencies: Record<string, string>;
     };
   } catch {
-    console.warn("[scaffold] Could not read main package.json, using fallback versions");
+    getLogger().warn("could not read main package.json, using fallback versions");
     return { dependencies: {}, devDependencies: {} };
   }
 }
@@ -968,8 +975,8 @@ export function generateSitemapXml(
   // No usable absolute base — never emit relative or `https:/`-single-slash <loc>s
   // (Google discards them). Emit an empty urlset + warn, consistent with robots.txt.
   if (!domain) {
-    console.warn(
-      "[scaffold] No absolute canonical_url — emitting an empty sitemap (relative <loc>s are invalid)",
+    getLogger().warn(
+      "no absolute canonical_url — emitting an empty sitemap (relative <loc>s are invalid)",
     );
     return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

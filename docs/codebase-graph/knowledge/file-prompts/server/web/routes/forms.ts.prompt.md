@@ -6,7 +6,7 @@
   "path": "server/web/routes/forms.ts",
   "purpose": "Handle public form submissions by building an HTML notification email and dispatching it via Resend, with graceful no-op degradation when the API key is absent.",
   "confidence": "verified",
-  "reviewed_hash": "1d7dad82aff0",
+  "reviewed_hash": "c7a09f11e474",
   "symbols": {
     "buildEmailHtml": {
       "purpose": "Assembles the full notification email HTML from field rows plus optional form/page titles",
@@ -27,7 +27,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/forms.ts" language="ts" loc="187" blast_radius="medium" current_hash="1d7dad82aff0" review_status="verified">
+<file_context path="server/web/routes/forms.ts" language="ts" loc="189" blast_radius="medium" current_hash="c7a09f11e474" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -39,8 +39,8 @@ Handle public form submissions by building an HTML notification email and dispat
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] buildFieldRows (line 44) — Renders labeled HTML table rows from explicit fields metadata or formData key-value pairs, escaping all values [verified]
-- [fn] buildEmailHtml (line 75) — Assembles the full notification email HTML from field rows plus optional form/page titles [verified]
+- [fn] buildFieldRows (line 45) — Renders labeled HTML table rows from explicit fields metadata or formData key-value pairs, escaping all values [verified]
+- [fn] buildEmailHtml (line 76) — Assembles the full notification email HTML from field rows plus optional form/page titles [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -48,8 +48,10 @@ Handle public form submissions by building an HTML notification email and dispat
 <!-- AUTO:BEGIN depends_on -->
 - -> server/web/middleware/rate-limit.ts (calls, high)
 - -> server/web/middleware/validate.ts::validate (calls, high)
+- -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/web/lib/html-utils.ts::escapeHtml (calls, medium)
 - -> server/web/lib/html-utils.ts::formatFieldValue (calls, medium)
+- -> server/shared/logger.ts (imports, medium)
 - -> server/web/lib/html-utils.ts (imports, medium)
 - -> server/web/middleware/rate-limit.ts (imports, medium)
 - -> server/web/middleware/validate.ts (imports, medium)
@@ -71,7 +73,7 @@ Handle public form submissions by building an HTML notification email and dispat
 
 <endpoints>
 <!-- AUTO:BEGIN endpoints -->
-- POST /api/v1/submit-form (line 121) — Accept form submission: formLimiter → validate(submitFormSchema) → send Resend email; no-ops if notificationEmail or RESEND_API_KEY absent
+- POST /api/v1/submit-form (line 122) — Accept form submission: formLimiter → validate(submitFormSchema) → send Resend email; no-ops if notificationEmail or RESEND_API_KEY absent
 <!-- AUTO:END endpoints -->
 </endpoints>
 

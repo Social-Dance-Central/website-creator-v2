@@ -77,7 +77,12 @@ export default tseslint.config(
       globals: { ...globals.node },
     },
     rules: {
-      "no-console": "off",
+      // Server logging goes through the shared structured pino logger
+      // (server/shared/logger.ts via getLogger()), never raw console — keeps
+      // every line JSON + request/job-correlated. Enforced so regressions fail
+      // CI. The logger module itself uses pino (not console); start-all.mjs is a
+      // pre-logger process supervisor and is globally ignored above.
+      "no-console": "error",
     },
   },
   {

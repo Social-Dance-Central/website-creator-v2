@@ -13,6 +13,7 @@ import {
 } from "../../shared/r2-media.js";
 import { isRasterKey } from "../../shared/image-variants.js";
 import { enqueue, isQueueConfigured } from "../services/job-queue.js";
+import { getLogger } from "../../shared/logger.js";
 
 const router = Router();
 
@@ -77,7 +78,7 @@ const deleteMediaSchema = z.object({
 
 const transcodeVideoSchema = z.object({
   // Public CDN URL returned by the upload flow; the worker resolves it to an R2
-  // key. Non-R2 URLs (Supabase fallback) are accepted but no-op.
+  // key. Non-R2 (foreign/legacy) URLs are accepted but no-op.
   url: z.string().url(),
 });
 
@@ -90,7 +91,8 @@ router.post(
     const { path, filename, contentType } = req.body as z.infer<typeof uploadUrlSchema>;
 
     if (!isR2MediaConfigured()) {
-      // Signal the client to fall back to Supabase Storage.
+      // Signal the client that media storage is unavailable; it surfaces an error
+      // (there is no fallback store).
       res.json({ configured: false });
       return;
     }
@@ -104,7 +106,7 @@ router.post(
         key: out.key,
       });
     } catch (error) {
-      console.error("[media] Failed to create upload URL:", error);
+      getLogger().error({ err: error }, "failed to create upload URL");
       res.status(500).json({ error: "Failed to create upload URL" });
     }
   },
@@ -126,7 +128,7 @@ router.post(
       const deleted = await deleteMediaObjects(keys);
       res.json({ deleted });
     } catch (error) {
-      console.error("[media] Failed to delete media:", error);
+      getLogger().error({ err: error }, "failed to delete media");
       res.status(500).json({ error: "Failed to delete media" });
     }
   },
@@ -153,7 +155,7 @@ router.post(
 
     const key = mediaKeyFromPublicUrl(url);
     if (!key) {
-      // Supabase-hosted (fallback) or foreign URL — can't overwrite in R2.
+      // Foreign or legacy externally-hosted URL — can't overwrite in R2.
       res.json({ enqueued: false, reason: "not-an-r2-object" });
       return;
     }
@@ -172,7 +174,7 @@ router.post(
 
       res.json({ enqueued: true });
     } catch (error) {
-      console.error("[media] Failed to enqueue transcode-video job:", error);
+      getLogger().error({ err: error }, "failed to enqueue transcode-video job");
       res.status(500).json({ error: "Failed to enqueue transcode" });
     }
   },
@@ -189,8 +191,8 @@ const generateVariantsSchema = z.object({
  * Enqueue background jobs to generate resized WebP variants for just-uploaded
  * images. Fire-and-forget from the client (batched once per drop): a
  * missing/failed enqueue only means the public renderer falls back to
- * Cloudflare runtime transforms, never a failed upload. Non-R2 (Supabase
- * fallback) and non-raster (svg/gif) URLs are silently dropped.
+ * Cloudflare runtime transforms, never a failed upload. Non-R2 (foreign/legacy)
+ * and non-raster (svg/gif) URLs are silently dropped.
  */
 router.post(
   "/generate-image-variants",
@@ -238,7 +240,7 @@ router.post(
 
       res.json({ enqueued: keys.length });
     } catch (error) {
-      console.error("[media] Failed to enqueue generate-image-variants jobs:", error);
+      getLogger().error({ err: error }, "failed to enqueue generate-image-variants jobs");
       res.status(500).json({ error: "Failed to enqueue image variants" });
     }
   },
@@ -270,7 +272,7 @@ router.post(
       );
       res.json({ success: true, deleted });
     } catch (error) {
-      console.error("[media] Failed to clean up page media:", error);
+      getLogger().error({ err: error }, "failed to clean up page media");
       res.status(500).json({ error: "Failed to clean up page media" });
     }
   },
@@ -307,9 +309,9 @@ router.post(
       if (errors.length > 0) {
         // Per-file failures are otherwise swallowed; log the reasons (e.g.
         // NoSuchBucket, AccessDenied, HTTP 403) so they're visible in web logs.
-        console.error(
-          `[media] migrate-media-to-r2: ${String(errors.length)} of ${String(items.length)} failed:`,
-          errors,
+        getLogger().error(
+          { failedCount: errors.length, totalCount: items.length, errors },
+          "migrate-media-to-r2: some files failed",
         );
       }
 
@@ -320,7 +322,7 @@ router.post(
         migrated: Object.keys(urlMapping).length,
       });
     } catch (error) {
-      console.error("[media] Failed to migrate media to R2:", error);
+      getLogger().error({ err: error }, "failed to migrate media to R2");
       res.status(500).json({ error: "Migration failed" });
     }
   },

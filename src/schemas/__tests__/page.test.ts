@@ -1,0 +1,75 @@
+import { describe, it, expect } from "vitest";
+import { pageSchema, lenientPageSchema } from "../page";
+import { buildSection } from "@/test/fixtures/all-sections-page";
+
+function minimalPage(overrides: Record<string, unknown> = {}) {
+  return {
+    id: "page-1",
+    owner_id: "owner-1",
+    ...overrides,
+  };
+}
+
+describe("pageSchema", () => {
+  it("round-trips a fully valid page", () => {
+    const raw = minimalPage({
+      title: "My Page",
+      sections: [buildSection("about", 0)],
+      social_links: [{ platform: "instagram", url: "https://instagram.com/x" }],
+    });
+
+    const result = pageSchema.parse(raw);
+    expect(result.id).toBe("page-1");
+    expect(result.owner_id).toBe("owner-1");
+    expect(result.title).toBe("My Page");
+    expect(result.sections).toHaveLength(1);
+    expect(result.sections?.[0]?.type).toBe("about");
+  });
+
+  it("fails the whole page when a section is malformed", () => {
+    const raw = minimalPage({
+      sections: [{ id: "bad", type: "totally_new_type", content: {} }], // missing base fields (label/show/sort_order/layout)
+    });
+
+    const result = pageSchema.safeParse(raw);
+    expect(result.success).toBe(false);
+  });
+});
+
+describe("lenientPageSchema", () => {
+  it("degrades a single malformed/unknown-type section instead of failing the whole page", () => {
+    const goodSection = buildSection("about", 0);
+    const unknownSection = {
+      id: "sec-unknown",
+      label: "Mystery",
+      show: true,
+      sort_order: 1,
+      layout: "card",
+      type: "totally_new_type",
+      content: { foo: "bar" },
+    };
+
+    const raw = minimalPage({
+      title: "Degraded Page",
+      sections: [goodSection, unknownSection],
+    });
+
+    const result = lenientPageSchema.parse(raw);
+    expect(result.sections).toHaveLength(2);
+    expect(result.sections?.[0]?.type).toBe("about");
+
+    const degraded = result.sections?.[1];
+    expect(degraded?.type).toBe("totally_new_type");
+    expect(degraded?.id).toBe("sec-unknown");
+    expect(degraded?.content).toEqual({ foo: "bar" });
+  });
+
+  it("still fails when the degraded section is missing required base fields", () => {
+    const raw = minimalPage({
+      sections: [{ type: "totally_new_type", content: {} }], // no id/label/show/sort_order/layout
+    });
+
+    const result = lenientPageSchema.safeParse(raw);
+    expect(result.success).toBe(false);
+  });
+});

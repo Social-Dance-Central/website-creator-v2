@@ -12,7 +12,7 @@ npm run setup:local   # idempotent: starts Supabase, writes .env, seeds demo dat
 npm run dev:local     # Express + Vite on http://localhost:8080
 ```
 
-- Prerequisites: Node 22, Docker, and the Supabase CLI (`brew install supabase/tap/supabase`).
+- Prerequisites: Node 24, Docker, and the Supabase CLI (`brew install supabase/tap/supabase`).
 - Check an existing stack with `supabase status`; rerun `npm run setup:local` after a database reset.
 - For headless readiness checks, poll `http://localhost:8080/api/v1/health`.
 - Local sign-in links are captured by Mailpit at `http://127.0.0.1:54324`; headless clients can
