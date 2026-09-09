@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import helmet from "helmet";
 import cors from "cors";
 import { env } from "./config/env.js";
+import { buildAllowedOrigins } from "./config/cors-origins.js";
 import { requestId } from "./middleware/request-id.js";
 import { globalLimiter } from "./middleware/rate-limit.js";
 import { errorHandler } from "./middleware/error-handler.js";
@@ -29,14 +30,7 @@ app.use(helmet({
 }));
 
 // CORS
-const allowedOrigins: (string | RegExp)[] = [
-  "http://localhost:8080",
-  "http://localhost:5173",
-];
-if (env.APP_ORIGIN) allowedOrigins.push(env.APP_ORIGIN);
-allowedOrigins.push(/\.up\.railway\.app$/);
-
-app.use(cors({ origin: isDev ? true : allowedOrigins }));
+app.use(cors({ origin: isDev ? true : buildAllowedOrigins(env) }));
 
 // Core middleware
 app.use(requestId);
