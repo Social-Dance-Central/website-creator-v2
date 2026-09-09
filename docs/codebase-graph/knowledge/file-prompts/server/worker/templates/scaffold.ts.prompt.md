@@ -6,7 +6,7 @@
   "path": "server/worker/templates/scaffold.ts",
   "purpose": "Emit all static scaffold files for the exported Vite/React site: package.json, configs, index.html, App.tsx, page templates, the static-prerender inputs (entry-server.tsx + prerender.mjs), sitemap, and robots.txt. The exported build prerenders each route's HTML into #root then hydrates on the client.",
   "confidence": "verified",
-  "reviewed_hash": "f1fe08db79a3",
+  "reviewed_hash": "793789f4fa6c",
   "symbols": {
     "BLOG_PAGE": {
       "purpose": "src/pages/Blog.tsx template string with useEffectiveColors wiring (exported constant).",
@@ -57,7 +57,7 @@
       "confidence": "verified"
     },
     "generateServerJs": {
-      "purpose": "Builds the exported site's Express server.js (was the SERVER_JS constant). Takes a canonicalHost baked in as the default target for a canonical-host 301 redirect (apex↔www or .com→.es consolidation) plus excludePaths baked into a CANONICAL_HOST_EXCLUDE set (paths kept on the requesting host, e.g. an ads landing; env-overridable); still has /api/submit-form + /api/health routes and the wildcard nested-prerender/SPA fallback.",
+      "purpose": "Builds the exported site's Express server.js (was the SERVER_JS constant). Takes a canonicalHost baked in as the default target for a canonical-host 301 redirect (apex↔www or .com→.es consolidation) plus excludePaths baked into a CANONICAL_HOST_EXCLUDE set (paths kept on the requesting host, e.g. an ads landing; env-overridable); still has /api/v1/submit-form + /api/health routes and the wildcard nested-prerender/SPA fallback.",
       "confidence": "verified"
     },
     "generateSitemapXml": {
@@ -155,7 +155,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/templates/scaffold.ts" language="ts" loc="1844" blast_radius="medium" current_hash="f1fe08db79a3" review_status="verified">
+<file_context path="server/worker/templates/scaffold.ts" language="ts" loc="1844" blast_radius="medium" current_hash="793789f4fa6c" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -175,7 +175,7 @@ Emit all static scaffold files for the exported Vite/React site: package.json, c
 - [fn] getExportDevDependencies (line 119) — Picks only EXPORT_DEV_DEPENDENCIES from workspace devDeps. [verified]
 - [fn] generatePackageJson (line 141, exported) — Generates the exported site's package.json string with filtered deps. [verified]
 - [fn] canonicalHostFromUrl (line 337, exported) — Parses a site's canonical URL into its hostname (or '' for missing/relative/invalid); used to bake generateServerJs's redirect target. [verified]
-- [fn] generateServerJs (line 355, exported) — Builds the exported site's Express server.js (was the SERVER_JS constant). Takes a canonicalHost baked in as the default target for a canonical-host 301 redirect (apex↔www or .com→.es consolidation) plus excludePaths baked into a CANONICAL_HOST_EXCLUDE set (paths kept on the requesting host, e.g. an ads landing; env-overridable); still has /api/submit-form + /api/health routes and the wildcard nested-prerender/SPA fallback. [verified]
+- [fn] generateServerJs (line 355, exported) — Builds the exported site's Express server.js (was the SERVER_JS constant). Takes a canonicalHost baked in as the default target for a canonical-host 301 redirect (apex↔www or .com→.es consolidation) plus excludePaths baked into a CANONICAL_HOST_EXCLUDE set (paths kept on the requesting host, e.g. an ads landing; env-overridable); still has /api/v1/submit-form + /api/health routes and the wildcard nested-prerender/SPA fallback. [verified]
 - [fn] escapeHtml (line 752) — HTML-escapes a string for safe attribute/text injection. [verified]
 - [fn] sanitizePosthogKey (line 767) — PostHog project keys look like `phc_<token>`; allow only safe token chars so the value cannot break out of the inline JS string context. [docstring]
 - [fn] sanitizePosthogHost (line 774) — Only accept a valid https URL; strip trailing slashes. [docstring]

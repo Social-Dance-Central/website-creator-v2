@@ -1013,7 +1013,7 @@ describe("generateServerJs", () => {
   it("keeps the core server contract (health route, form API, SPA fallback, start)", () => {
     const js = generateServerJs("www.example.com");
     expect(js).toContain('app.get("/api/health"');
-    expect(js).toContain('app.post("/api/submit-form"');
+    expect(js).toContain('app.post("/api/v1/submit-form"');
     expect(js).toContain("app.listen(PORT");
     // catch-all + immutable asset cache policy must survive
     expect(js).toContain('app.get("*"');
