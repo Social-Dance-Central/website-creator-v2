@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/generate-export.ts",
   "purpose": "Orchestrate the full export pipeline for a page: fetch page data via service-role RPC, generate a Vite webapp, upload files to R2, zip them, and optionally chain a push-to-github job.",
   "confidence": "verified",
-  "reviewed_hash": "22da2ccfba83",
+  "reviewed_hash": "ec1623af3310",
   "symbols": {
     "getR2PublicUrl": {
       "purpose": "Resolve the public base URL for R2 download links (R2_MEDIA_BUCKET_PUBLIC_URL → R2_PUBLIC_URL → SDC default)",
@@ -62,7 +62,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-export.ts" language="ts" loc="384" blast_radius="high" current_hash="22da2ccfba83" review_status="verified">
+<file_context path="server/worker/jobs/generate-export.ts" language="ts" loc="391" blast_radius="high" current_hash="ec1623af3310" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -75,25 +75,27 @@ Pipeline stages in order: (1) updateJobStatus→generating, (2) fetch export_job
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getSupabaseServiceClient (line 31) — Return a Supabase service-role client from env; throws if not configured [verified]
-- [fn] isR2Available (line 40) — Return true when R2_ENDPOINT, R2_ACCESS_KEY, and R2_SECRET_KEY are all set [verified]
-- [fn] getR2PublicUrl (line 49) — Resolve the public base URL for R2 download links (R2_MEDIA_BUCKET_PUBLIC_URL → R2_PUBLIC_URL → SDC default) [verified]
-- [fn] uploadFileToR2 (line 63) — Stream a single InMemoryFile to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
-- [fn] uploadDiskFileToR2 (line 117) — Read a DiskFile from disk and PUT it to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
-- [fn] toExportFiles (line 165) — Convert InMemoryFile[] + DiskFile[] to ExportFile[] (base64-encodes media from disk) for the GitHub push job [verified]
-- [fn] handleGenerateExport (line 183, exported) — pg-boss job handler: queued → generating → generated (→ push-to-github if targetRepo set) or failed [verified]
+- [fn] getSupabaseServiceClient (line 32) — Return a Supabase service-role client from env; throws if not configured [verified]
+- [fn] isR2Available (line 41) — Return true when R2_ENDPOINT, R2_ACCESS_KEY, and R2_SECRET_KEY are all set [verified]
+- [fn] getR2PublicUrl (line 50) — Resolve the public base URL for R2 download links (R2_MEDIA_BUCKET_PUBLIC_URL → R2_PUBLIC_URL → SDC default) [verified]
+- [fn] uploadFileToR2 (line 64) — Stream a single InMemoryFile to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
+- [fn] uploadDiskFileToR2 (line 118) — Read a DiskFile from disk and PUT it to R2 under exports/{jobId}/{path}; returns the R2 key [verified]
+- [fn] toExportFiles (line 166) — Convert InMemoryFile[] + DiskFile[] to ExportFile[] (base64-encodes media from disk) for the GitHub push job [verified]
+- [fn] handleGenerateExport (line 184, exported) — pg-boss job handler: queued → generating → generated (→ push-to-github if targetRepo set) or failed [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/page-adapter.ts::rpcResponseToAppPage (calls, high)
+- -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/worker/services/job-status.ts::updateJobStatus (calls, medium)
 - -> server/worker/services/local-fs-sink.ts::getLocalSinkDir (calls, medium)
 - -> server/worker/services/local-fs-sink.ts::writeGeneratedFilesToLocalDir (calls, medium)
 - -> server/worker/services/webapp-generator.ts::generateWebapp (calls, medium)
 - -> server/worker/services/zip-generator.ts (calls, medium) — createZipFromFiles produces site.zip at exports/{jobId}/site.zip in R2; download URL stored in manifest.downloadUrl
 - -> server/worker/services/zip-generator.ts::createZipFromFiles (calls, medium)
+- -> server/shared/logger.ts (imports, medium)
 - -> server/shared/page-adapter.ts (imports, medium)
 - -> server/shared/types.ts (imports, medium)
 - -> server/worker/config/env.ts (imports, medium)

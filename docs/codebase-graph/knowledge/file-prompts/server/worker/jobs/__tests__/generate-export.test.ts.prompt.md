@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/__tests__/generate-export.test.ts",
   "purpose": "Exercise handleGenerateExport orchestration covering job-not-found, RPC failure, webapp-generation failure, success with/without target_repo, R2 upload errors, and media-file handling.",
   "confidence": "verified",
-  "reviewed_hash": "2057353a0ac8",
+  "reviewed_hash": "cf0938b49baa",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/__tests__/generate-export.test.ts" language="ts" loc="346" blast_radius="low" current_hash="2057353a0ac8" review_status="verified" template="light">
+<file_context path="server/worker/jobs/__tests__/generate-export.test.ts" language="ts" loc="364" blast_radius="low" current_hash="cf0938b49baa" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

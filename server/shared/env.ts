@@ -11,6 +11,9 @@ export const baseEnvSchema = z.object({
   // Anon/publishable key — safe to embed in exported sites (never the service role key).
   VITE_SUPABASE_PUBLISHABLE_KEY: z.string().optional(),
   SENTRY_DSN: optionalUrl,
+  // Structured-log verbosity. Defaults to `debug` in dev / `info` in prod (see
+  // server/shared/logger.ts); set explicitly to override on a deploy.
+  LOG_LEVEL: z.enum(["trace", "debug", "info", "warn", "error", "fatal"]).optional(),
 });
 
 export const workerEnvSchema = baseEnvSchema.extend({

@@ -28,6 +28,24 @@ const { enqueuePushMock } = vi.hoisted(() => ({
   enqueuePushMock: vi.fn().mockResolvedValue(undefined),
 }));
 
+// Capture structured logger calls (the job logs via getLogger(), not console).
+const { loggerMock } = vi.hoisted(() => {
+  const l = {
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn(),
+    debug: vi.fn(),
+    fatal: vi.fn(),
+    child: () => l,
+  };
+  return { loggerMock: l };
+});
+vi.mock("../../../shared/logger.js", () => ({
+  getLogger: () => loggerMock,
+  setRootLogger: () => loggerMock,
+  runWithLogger: (_bindings: unknown, fn: () => unknown) => fn(),
+}));
+
 vi.mock("../../../worker/config/env.js", () => ({ env: envMock }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: createClientMock }));
 vi.mock("../../services/job-status.js", () => ({ updateJobStatus: updateJobStatusMock }));
@@ -252,7 +270,7 @@ describe("handleGenerateExport: success with target_repo", () => {
       makeDefaultSupabase({ jobRow: { page_id: "page-1", target_repo: "owner/repo" } }),
     );
     generateWebappMock.mockResolvedValue(makeWebappResult({ files: [makeInMemoryFile()] }));
-    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    loggerMock.error.mockClear();
 
     // Called without the second arg — the job should still reach "generated"
     // (never throw) but must not silently pretend it enqueued the push.
@@ -261,10 +279,10 @@ describe("handleGenerateExport: success with target_repo", () => {
     const calls = updateJobStatusMock.mock.calls;
     const generatedCall = calls.find((c) => c[1] === "generated");
     expect(generatedCall).toBeDefined();
-    expect(errorSpy).toHaveBeenCalledWith(
+    expect(loggerMock.error).toHaveBeenCalledWith(
+      expect.objectContaining({ targetRepo: "owner/repo" }),
       expect.stringContaining("no enqueue function was provided"),
     );
-    errorSpy.mockRestore();
   });
 });
 

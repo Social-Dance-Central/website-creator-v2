@@ -11,6 +11,7 @@ import { Readable } from "node:stream";
 import type { ReadableStream as WebReadableStream } from "node:stream/web";
 import { join } from "node:path";
 import type { DiskFile, MediaMapping } from "../../shared/types.js";
+import { getLogger } from "../../shared/logger.js";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -135,7 +136,10 @@ function addUrlToMap(url: string, urls: Map<string, MediaMapping>, isGalleryImag
       mapping.thumbnailLocalPath = `/media/t/${filename}`;
       mapping.galleryImage = true;
     } else {
-      console.warn(`[media-embedder] Gallery image NOT Supabase URL, no thumbnail: ${url.substring(0, 80)}`);
+      getLogger().warn(
+        { url: url.substring(0, 80) },
+        "gallery image not a Supabase URL, no thumbnail",
+      );
     }
   }
 
@@ -357,8 +361,9 @@ export async function downloadMediaFiles(
               size: thumbSize,
             });
           } catch (thumbErr) {
-            console.error(
-              `[media-embedder] Thumbnail download FAILED for ${mapping.filename}: ${String(thumbErr)}`,
+            getLogger().error(
+              { err: thumbErr, filename: mapping.filename },
+              "thumbnail download failed",
             );
           }
         }
@@ -417,16 +422,18 @@ export async function embedMedia(
 
   const galleryCount = mediaUrls.filter((m) => m.galleryImage).length;
   const withThumb = mediaUrls.filter((m) => m.thumbnailDownloadUrl).length;
-  console.log(
-    `[media-embedder] Found ${mediaUrls.length.toString()} media URLs (${galleryCount.toString()} gallery, ${withThumb.toString()} with thumbnail URL)`,
+  getLogger().info(
+    { total: mediaUrls.length, galleryCount, withThumb },
+    "found media URLs",
   );
 
   const { files: mediaFiles, errors } = await downloadMediaFiles(mediaUrls, exportDir);
 
   const thumbCount = mediaFiles.filter((f) => f.path.includes("/media/t/")).length;
   const fullCount = mediaFiles.length - thumbCount;
-  console.log(
-    `[media-embedder] Downloaded ${fullCount.toString()} full-size + ${thumbCount.toString()} thumbnails, ${errors.length.toString()} errors`,
+  getLogger().info(
+    { fullCount, thumbCount, errorCount: errors.length },
+    "downloaded media files",
   );
 
   const urlMapping = new Map<string, string>();

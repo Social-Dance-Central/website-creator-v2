@@ -6,7 +6,7 @@
   "path": "server/web/index.ts",
   "purpose": "Bootstrap the Express server with ordered security, routing, and SPA-fallback middleware, then start listening.",
   "confidence": "verified",
-  "reviewed_hash": "c9477b59ae6a",
+  "reviewed_hash": "b052e2a6fb9d",
   "symbols": {
     "start": {
       "purpose": "fn",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/index.ts" language="ts" loc="90" blast_radius="low" current_hash="c9477b59ae6a" review_status="verified">
+<file_context path="server/web/index.ts" language="ts" loc="96" blast_radius="low" current_hash="b052e2a6fb9d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -32,17 +32,22 @@ No tests cover this file directly (integration/e2e would be required). CSP is in
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] start (line 55) — fn [verified]
+- [fn] start (line 61) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/logger.ts::setRootLogger (calls, medium)
 - -> server/web/services/job-queue.ts::stopWebBoss (calls, medium)
+- -> server/shared/logger.ts (imports, medium)
 - -> server/web/config/env.ts (imports, medium)
 - -> server/web/middleware/error-handler.ts (imports, medium)
 - -> server/web/middleware/rate-limit.ts (imports, medium)
+- -> server/web/middleware/request-context.ts (imports, medium)
 - -> server/web/middleware/request-id.ts (imports, medium)
+- -> server/web/middleware/request-logger.ts (imports, medium)
 - -> server/web/routes/exports.ts (imports, medium)
 - -> server/web/routes/forms.ts (imports, medium)
 - -> server/web/routes/github.ts (imports, medium)

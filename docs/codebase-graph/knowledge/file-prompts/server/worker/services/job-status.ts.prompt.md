@@ -6,7 +6,7 @@
   "path": "server/worker/services/job-status.ts",
   "purpose": "Update the export_jobs Supabase table row with a new status and optional error_message or metadata payload; swallows DB errors so job handlers never fail due to status-write failures.",
   "confidence": "verified",
-  "reviewed_hash": "ad8c704f6144",
+  "reviewed_hash": "e9828f58b721",
   "symbols": {
     "getSupabaseServiceClient": {
       "purpose": "Return a Supabase service-role client from env; throws if VITE_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY absent",
@@ -40,7 +40,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/services/job-status.ts" language="ts" loc="40" blast_radius="high" current_hash="ad8c704f6144" review_status="verified">
+<file_context path="server/worker/services/job-status.ts" language="ts" loc="41" blast_radius="high" current_hash="e9828f58b721" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -52,13 +52,15 @@ Update the export_jobs Supabase table row with a new status and optional error_m
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getSupabaseServiceClient (line 6) — Return a Supabase service-role client from env; throws if VITE_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY absent [verified]
-- [fn] updateJobStatus (line 13, exported) — Update export_jobs row by jobId: set status, optionally error_message (from extra.error) and metadata (from extra.result); logs but never throws on DB error [verified]
+- [fn] getSupabaseServiceClient (line 7) — Return a Supabase service-role client from env; throws if VITE_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY absent [verified]
+- [fn] updateJobStatus (line 14, exported) — Update export_jobs row by jobId: set status, optionally error_message (from extra.error) and metadata (from extra.result); logs but never throws on DB error [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/logger.ts (imports, medium)
 - -> server/worker/config/env.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>

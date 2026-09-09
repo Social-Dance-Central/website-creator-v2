@@ -5,6 +5,7 @@
  */
 
 import * as jose from "jose";
+import { getLogger } from "./logger.js";
 
 // =============================================================================
 // GitHub API Response Types
@@ -114,8 +115,8 @@ export async function generateGitHubAppJWT(
   const lines = pemKey.split("\n");
   const header = (lines[0] ?? "").trim();
 
-  console.log("[github-auth] Importing private key for GitHub App JWT...");
-  console.log("[github-auth] Private key header:", header);
+  getLogger().info("importing private key for GitHub App JWT");
+  getLogger().info({ header }, "private key header");
 
   if (header.includes("BEGIN OPENSSH PRIVATE KEY")) {
     throw new Error(
@@ -137,7 +138,7 @@ export async function generateGitHubAppJWT(
 
   let pkcs8Pem = pemKey;
   if (header.includes("BEGIN RSA PRIVATE KEY")) {
-    console.log("[github-auth] Detected PKCS#1 RSA private key; converting to PKCS#8...");
+    getLogger().info("detected PKCS#1 RSA private key; converting to PKCS#8");
     const pkcs1Der = pemToDer(pemKey);
     const pkcs8Der = pkcs1DerToPkcs8Der(pkcs1Der);
     pkcs8Pem = derToPem(pkcs8Der, "PRIVATE KEY");
@@ -154,10 +155,10 @@ export async function generateGitHubAppJWT(
       .setIssuer(appId)
       .sign(privateKeyObj);
 
-    console.log("[github-auth] GitHub App JWT generated successfully");
+    getLogger().info("GitHub App JWT generated successfully");
     return jwt;
   } catch (err) {
-    console.error("[github-auth] Failed to import private key:", err);
+    getLogger().error({ err }, "failed to import private key");
     throw new Error(
       `GITHUB_APP_PRIVATE_KEY could not be parsed as PKCS#8. Header was: ${header}`
     );
@@ -198,7 +199,7 @@ export async function getInstallationAccessToken(
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({})) as GitHubErrorResponse;
-    console.error("[github-auth] Failed to get installation token:", error);
+    getLogger().error({ err: error }, "failed to get installation token");
     throw new Error(
       `Failed to get GitHub installation token: ${error.message ?? response.statusText}`
     );

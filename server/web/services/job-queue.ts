@@ -1,4 +1,5 @@
 import PgBoss from "pg-boss";
+import { getLogger } from "../../shared/logger.js";
 
 /**
  * Shared web-side pg-boss instance.
@@ -47,7 +48,7 @@ function getBoss(): Promise<PgBoss> {
   if (!bossPromise) {
     const boss = new PgBoss({ connectionString: url, max: WEB_DB_POOL_MAX });
     boss.on("error", (err) => {
-      console.error("[web] pg-boss error:", err);
+      getLogger().error({ err }, "pg-boss error");
     });
     bossPromise = boss
       .start()
@@ -95,6 +96,6 @@ export async function stopWebBoss(): Promise<void> {
     const boss = await pending;
     await boss.stop({ graceful: true, timeout: 5_000 });
   } catch (err) {
-    console.warn("[web] pg-boss stop during shutdown failed:", err);
+    getLogger().warn({ err }, "pg-boss stop during shutdown failed");
   }
 }

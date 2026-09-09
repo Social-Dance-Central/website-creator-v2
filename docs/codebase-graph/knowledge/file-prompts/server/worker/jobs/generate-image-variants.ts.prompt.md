@@ -6,7 +6,7 @@
   "path": "server/worker/jobs/generate-image-variants.ts",
   "purpose": "pg-boss job handler: download an uploaded raster image from R2 and write a resized WebP variant for EVERY lossy ladder rung (quality per webpQualityForWidth: q90 for 2560/3840, q85 otherwise) PLUS a near-lossless `.nl.webp` copy at the small logo widths [200,400,800], each to a derivable key (rungs wider than the original reuse the full-size image — no upscaling; idempotent, skipping existing variants). Powers the precomputed srcset served by the public renderer.",
   "confidence": "verified",
-  "reviewed_hash": "89280135ba00",
+  "reviewed_hash": "e58e6efa5b09",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/jobs/generate-image-variants.ts" language="ts" loc="231" blast_radius="medium" current_hash="89280135ba00" review_status="verified">
+<file_context path="server/worker/jobs/generate-image-variants.ts" language="ts" loc="232" blast_radius="medium" current_hash="e58e6efa5b09" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,9 +26,9 @@ pg-boss job handler: download an uploaded raster image from R2 and write a resiz
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] isMissingObjectError (line 51) — True for an S3/R2 "object does not exist" error (deleted / re-homed source). [docstring]
-- [fn] isSkippableContentType (line 63) — Content types we refuse to rasterize (vector / animated). [docstring]
-- [fn] handleGenerateImageVariants (line 96, exported) — Generate + upload WebP variants for the raster object at `key`. [docstring]
+- [fn] isMissingObjectError (line 52) — True for an S3/R2 "object does not exist" error (deleted / re-homed source). [docstring]
+- [fn] isSkippableContentType (line 64) — Content types we refuse to rasterize (vector / animated). [docstring]
+- [fn] handleGenerateImageVariants (line 97, exported) — Generate + upload WebP variants for the raster object at `key`. [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -39,10 +39,12 @@ pg-boss job handler: download an uploaded raster image from R2 and write a resiz
 - -> server/shared/image-variants.ts::isVariantKey (calls, medium)
 - -> server/shared/image-variants.ts::variantKeyForKey (calls, medium)
 - -> server/shared/image-variants.ts::webpQualityForWidth (calls, medium)
+- -> server/shared/logger.ts::getLogger (calls, medium)
 - -> server/shared/r2-media.ts::getMediaObject (calls, medium)
 - -> server/shared/r2-media.ts::mediaObjectExists (calls, medium)
 - -> server/shared/r2-media.ts::putMediaObject (calls, medium)
 - -> server/shared/image-variants.ts (imports, medium)
+- -> server/shared/logger.ts (imports, medium)
 - -> server/shared/r2-media.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
