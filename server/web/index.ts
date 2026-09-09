@@ -1,3 +1,7 @@
+// Must be first: initializes Sentry before express/http are imported so
+// @sentry/node v9 can auto-instrument them. No-ops without SENTRY_DSN.
+import "./instrument.js";
+import * as Sentry from "@sentry/node";
 import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -49,6 +53,10 @@ app.use("/api/v1", globalLimiter, exportRoutes);
 app.use("/api/v1", globalLimiter, mediaRoutes);
 app.use("/api/v1", globalLimiter, githubRoutes);
 
+// Capture unhandled route errors in Sentry (no-op without a DSN). Must sit after
+// all routes and before our JSON error handler; it captures then falls through.
+Sentry.setupExpressErrorHandler(app);
+
 // Error handler (must be last before static/SPA)
 app.use(errorHandler);
 
@@ -78,6 +86,8 @@ async function start() {
     // Release the shared pg-boss pool's Postgres connections before exiting so a
     // redeploy doesn't briefly stack old + new replicas against the session pooler.
     void stopWebBoss();
+    // Flush any buffered Sentry events before the process exits (no-op without a DSN).
+    void Sentry.flush(2000);
     server.close(() => { process.exit(0); });
     setTimeout(() => { process.exit(1); }, 10_000);
   };
