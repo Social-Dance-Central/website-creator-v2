@@ -108,7 +108,7 @@ Wrap @base-ui/react/popover primitives into styled Popover, PopoverTrigger, Popo
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No automated tests. Manual: open ColorPickerPopover or AttributesEditor popover in editor, verify open/close animation and positioning.

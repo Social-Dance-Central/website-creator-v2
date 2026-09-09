@@ -5,8 +5,8 @@
 {
   "path": "src/lib/editor/history.ts",
   "purpose": "Session-local read model over the zundo temporal store (§2.6, turn 17b): unsavedCount (since a save marker), historyCount, changesSince, rollbackTo (one redoable temporal.undo(n)). Not a second undo model or source of truth.",
-  "confidence": "heuristic",
-  "reviewed_hash": "c67fc4d3328f",
+  "confidence": "verified",
+  "reviewed_hash": "9df1a03e53bb",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,13 +14,15 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/editor/history.ts" language="ts" loc="192" blast_radius="medium" current_hash="c67fc4d3328f" review_status="verified">
+<file_context path="src/lib/editor/history.ts" language="ts" loc="192" blast_radius="medium" current_hash="9df1a03e53bb" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
 Session-local read model over the zundo temporal store (§2.6, turn 17b): unsavedCount (since a save marker), historyCount, changesSince, rollbackTo (one redoable temporal.undo(n)). Not a second undo model or source of truth.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+- summarizeChange reads sections and known Page keys through their inferred types. Hero detection uses actual app fields (title, tagline, location_text, hero_image and hero_video), not the database-only hero_content or nonexistent hero_media_url keys. Generic record access remains only for dynamic branding-key detection.
+- Save-marker arithmetic is unchanged: this read model is not an exact revision-distance model after history eviction or rollback before a save marker.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 

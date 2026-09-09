@@ -4,8 +4,8 @@
 ```json
 {
   "path": "src/lib/public/translatable-fields.ts",
-  "purpose": "",
-  "confidence": "heuristic",
+  "purpose": "Define dependency-free page translation keys shared by schemas, editor seeding and exported language merging.",
+  "confidence": "verified",
   "reviewed_hash": "c9f9d336b4a8",
   "symbols": {},
   "edges_extra": [],
@@ -18,7 +18,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Define dependency-free page translation keys shared by schemas, editor seeding and exported language merging.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->

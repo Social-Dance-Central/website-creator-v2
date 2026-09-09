@@ -75,7 +75,7 @@ Lines 53-91: synthetic `heroPage` spread — any new Page hero field added to He
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No direct test file. Manual: add a "hero" section in the editor preview and verify title renders as h2 (not h1), page hero media does not appear, and section SectionWrapper background is used as backdrop.

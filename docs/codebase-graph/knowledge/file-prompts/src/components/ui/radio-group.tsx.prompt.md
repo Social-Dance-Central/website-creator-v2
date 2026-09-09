@@ -85,7 +85,7 @@ Compose @base-ui/react/radio and radio-group primitives into styled RadioGroup a
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No automated tests. Manual check: open ButtonEditor or DividerSelector in the editor and verify checked state fills circle with primary colour, unchecked shows border only, and disabled state reduces opacity.

@@ -466,16 +466,14 @@ import { getExistingTree, createBlobs, createCommit, updateBranchRef, createTree
 describe("getExistingTree", () => {
   beforeEach(() => { vi.clearAllMocks(); });
 
-  it("returns empty entries when the commit fetch is not ok", async () => {
+  it("rejects when the commit fetch is not ok", async () => {
     mockFetch.mockResolvedValueOnce({ ok: false } as Response);
 
-    const result = await getExistingTree("tok", "owner/repo", "sha-abc");
-
-    expect(result.treeSha).toBeNull();
-    expect(result.entries.size).toBe(0);
+    await expect(getExistingTree("tok", "owner/repo", "sha-abc"))
+      .rejects.toThrow("Failed to read existing commit");
   });
 
-  it("returns treeSha with empty entries when tree fetch is not ok", async () => {
+  it("rejects when tree fetch is not ok", async () => {
     mockFetch
       .mockResolvedValueOnce({
         ok: true,
@@ -483,10 +481,8 @@ describe("getExistingTree", () => {
       } as unknown as Response)
       .mockResolvedValueOnce({ ok: false } as Response);
 
-    const result = await getExistingTree("tok", "owner/repo", "sha-abc");
-
-    expect(result.treeSha).toBe("t-sha");
-    expect(result.entries.size).toBe(0);
+    await expect(getExistingTree("tok", "owner/repo", "sha-abc"))
+      .rejects.toThrow("Failed to read existing tree");
   });
 
   it("populates entries map from blob tree entries only", async () => {
@@ -512,13 +508,59 @@ describe("getExistingTree", () => {
     expect(result.entries.get("index.html")).toBe("sha-a");
   });
 
-  it("returns empty entries when an exception is thrown", async () => {
+  it("propagates network errors", async () => {
     mockFetch.mockRejectedValueOnce(new Error("network error"));
 
-    const result = await getExistingTree("tok", "owner/repo", "sha-abc");
+    await expect(getExistingTree("tok", "owner/repo", "sha-abc"))
+      .rejects.toThrow("network error");
+  });
 
-    expect(result.treeSha).toBeNull();
+  it("accepts an empty complete tree", async () => {
+    mockFetch
+      .mockResolvedValueOnce(Response.json({ tree: { sha: "t-sha" } }))
+      .mockResolvedValueOnce(Response.json({ tree: [], truncated: false }));
+
+    const result = await getExistingTree("tok", "owner/repo", "sha-abc");
+    expect(result.treeSha).toBe("t-sha");
     expect(result.entries.size).toBe(0);
+  });
+
+  it.each([
+    ["commit failure", new Response(null, { status: 503 }), null],
+    ["tree failure", Response.json({ tree: { sha: "base" } }), new Response(null, { status: 503 })],
+    ["missing tree SHA", Response.json({ tree: {} }), null],
+    ["malformed tree", Response.json({ tree: { sha: "base" } }), Response.json({ tree: null })],
+    ["truncated tree", Response.json({ tree: { sha: "base" } }), Response.json({ tree: [], truncated: true })],
+  ])("stops publishing before writes on %s", async (_name, commitResponse, treeResponse) => {
+    mockFetch
+      .mockResolvedValueOnce(Response.json({}))
+      .mockResolvedValueOnce(Response.json({ commit: { sha: "parent" } }))
+      .mockResolvedValueOnce(commitResponse);
+    if (treeResponse) mockFetch.mockResolvedValueOnce(treeResponse);
+
+    const result = await pushToGitHub({
+      files: makeFiles(1), repoName: "repo", owner: "owner", token: "tok",
+    });
+    expect(result.success).toBe(false);
+    expect(mockFetch.mock.calls.every(([, init]) => !(init as RequestInit | undefined)?.method)).toBe(true);
+  });
+
+  it("supplies deadlines for both existing-state reads and propagates abortion", async () => {
+    const controller = new AbortController();
+    const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(controller.signal);
+    mockFetch
+      .mockResolvedValueOnce(Response.json({ tree: { sha: "base" } }))
+      .mockImplementationOnce((_url: string, init: RequestInit) => new Promise((_resolve, reject) => {
+        init.signal?.addEventListener("abort", () => { reject(new Error("read deadline")); });
+        controller.abort();
+      }));
+    try {
+      await expect(getExistingTree("tok", "owner/repo", "parent")).rejects.toThrow("read deadline");
+      expect(timeout.mock.calls).toEqual([[30_000], [60_000]]);
+      expect(mockFetch.mock.calls.every(([, init]) => (init as RequestInit).signal === controller.signal)).toBe(true);
+    } finally {
+      timeout.mockRestore();
+    }
   });
 });
 

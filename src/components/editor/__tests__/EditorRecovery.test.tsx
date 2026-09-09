@@ -159,8 +159,8 @@ describe("editor crash recovery", () => {
     act(() => { store.temporal.getState()[action](); });
     const expectedTitle = action === "undo" ? "Saved title" : "Edited title";
     expect(store.getState().page?.title).toBe(expectedTitle);
-    // The temporal store tracks only page, so undo/redo leaves this stale.
-    expect(store.getState().saveStatus).toBe("clean");
+    // History mutations now retain the same unsaved protection as direct edits.
+    expect(store.getState().saveStatus).toBe("dirty");
     expect(screen.getByRole("alert")).toBeInTheDocument();
     if (crash === "shell") {
       act(() => { vi.advanceTimersByTime(10000); });

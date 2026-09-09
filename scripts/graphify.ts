@@ -40,13 +40,20 @@ function main() {
     }
   }
 
+  if (check && stampPaths.length > 0) {
+    process.stderr.write("graphify: --check cannot be combined with --stamp\n");
+    process.exitCode = 1;
+    return;
+  }
+
   const structural = runStructural();
-  emitStructural(structural);
+  const structuralDifferences = emitStructural(structural, check);
   const scan = scanKnowledge(structural);
-  const outcome = buildKnowledge(structural, scan, { stampPaths });
+  const outcome = buildKnowledge(structural, scan, { stampPaths, check });
+  const differences = [...structuralDifferences, ...outcome.differences];
 
   process.stdout.write(
-    `graphify: wrote ${String(structural.nodes.length)} file nodes and ${String(structural.routes.length)} routes to ${rel(OUT_DIR)}/\n`,
+    `graphify: ${check ? "checked" : "wrote"} ${String(structural.nodes.length)} file nodes and ${String(structural.routes.length)} routes in ${rel(OUT_DIR)}/\n`,
   );
   process.stdout.write(
     `knowledge: ${String(outcome.nodeCount)} nodes, ${String(outcome.edgeCount)} edges; prompts written ${String(outcome.promptsWritten)}, deleted ${String(outcome.promptsDeleted)}; review: ${String(outcome.fileCount - outcome.staleCount - outcome.unreviewedCount)} verified / ${String(outcome.staleCount)} stale / ${String(outcome.unreviewedCount)} unreviewed\n`,
@@ -57,8 +64,11 @@ function main() {
   }
   for (const e of outcome.errors) process.stderr.write(`ERROR: ${e}\n`);
   for (const v of outcome.ratchetViolations) process.stderr.write(`RATCHET: ${v}\n`);
+  if (check) {
+    for (const file of differences) process.stderr.write(`STALE ARTIFACT: ${file}\n`);
+  }
 
-  if (check && (outcome.errors.length > 0 || outcome.ratchetViolations.length > 0)) {
+  if (outcome.errors.length > 0 || (check && (outcome.ratchetViolations.length > 0 || differences.length > 0))) {
     process.exitCode = 1;
   }
 }

@@ -70,7 +70,7 @@ Intentionally dependency-free so it is importable from both the Vite (src/) buil
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 NO TESTS COVER THIS FILE directly. Manual verification: add a token entry, run `npx tsc --noEmit` from the repo root to confirm the `satisfies` constraint compiles, then check that `use-effective-colors.ts` and `page-adapter.ts` pick up the new key without manual edits (they iterate `COLOR_TOKENS`).

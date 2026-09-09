@@ -77,7 +77,7 @@ Export the shared Tailwind-class string that styles Tiptap HTML output using the
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No automated tests. Manual verification: author a rich-text field with nested lists (bullet > circle > square, ordered > lower-alpha > lower-roman), links, h1–h3, blockquotes, and images in the editor; confirm identical rendering on the public page and in export.

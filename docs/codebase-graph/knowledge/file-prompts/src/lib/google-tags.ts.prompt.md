@@ -7,7 +7,12 @@
   "purpose": "Consent-gated runtime for Google tags (GA4 + Google Ads) on the exported site: loads gtag.js directly (no GTM) and fires GA4 events + a single Ads conversion only after marketing consent.",
   "confidence": "heuristic",
   "reviewed_hash": "e6affb2e98ed",
-  "symbols": {},
+  "symbols": {
+    "googleWindow": {
+      "purpose": "Return the browser window with the local Google-tags shape, or undefined during server rendering.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -26,7 +31,7 @@ Consent-gated runtime for Google tags (GA4 + Google Ads) on the exported site: l
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] googleWindow (line 35) — (purpose not filled) [heuristic]
+- [fn] googleWindow (line 35) — Return the browser window with the local Google-tags shape, or undefined during server rendering. [verified]
 - [fn] getGa4Id (line 42, exported) — The configured GA4 measurement id (`G-…`), injected into the exported `<head>`. [docstring]
 - [fn] getGoogleAdsId (line 47, exported) — The configured Google Ads id (`AW-…`), injected into the exported `<head>`. [docstring]
 - [fn] getGoogleAdsConversionLabel (line 52, exported) — The configured Google Ads conversion label (the `<label>` in `AW-XXXX/<label>`). [docstring]

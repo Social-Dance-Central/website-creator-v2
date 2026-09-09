@@ -4,12 +4,32 @@
 ```json
 {
   "path": "src/components/editor/panels/BlogPanel.tsx",
-  "purpose": "Renders the Blog tab panel listing all posts for a page with create, publish/unpublish, and delete actions, delegating to BlogPostEditor for editing.",
+  "purpose": "Manage a blog post list and inline detail editor with persistence, publishing state, metadata and SEO fields.",
   "confidence": "verified",
   "reviewed_hash": "07743fe23eb2",
   "symbols": {
     "BlogPanel": {
       "purpose": "Tab panel component that fetches, lists, and manages blog posts for a given pageId, mounting BlogPostEditor inline for create/edit flows.",
+      "confidence": "verified"
+    },
+    "BlogPostDetail": {
+      "purpose": "Edit and save one blog post through grouped content, image, metadata and SEO fields.",
+      "confidence": "verified"
+    },
+    "emptyForm": {
+      "purpose": "Create the empty draft values used when editing a new blog post.",
+      "confidence": "verified"
+    },
+    "generateSlug": {
+      "purpose": "Normalize a blog title into a lowercase ASCII slug separated by hyphens.",
+      "confidence": "verified"
+    },
+    "postRowMeta": {
+      "purpose": "Format a blog post’s tags and valid publication or update date for its list row.",
+      "confidence": "verified"
+    },
+    "postToForm": {
+      "purpose": "Convert a stored blog post to editable form values, including comma-separated tags.",
       "confidence": "verified"
     }
   },
@@ -23,7 +43,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Renders the Blog tab panel listing all posts for a page with create, publish/unpublish, and delete actions, delegating to BlogPostEditor for editing.
+Manage a blog post list and inline detail editor with persistence, publishing state, metadata and SEO fields.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 State machine for the panel view: `editingPost === null` shows the list, `"new"` creates a new post, and a `BlogPost` object edits an existing one. The component owns no EditorStore state — all mutations go directly to Supabase via `saveBlogPost` / `deleteBlogPost` / `fetchBlogPosts`.
@@ -32,11 +52,11 @@ State machine for the panel view: `editingPost === null` shows the list, `"new"`
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] generateSlug (line 61) — (purpose not filled) [heuristic]
-- [fn] emptyForm (line 68) — (purpose not filled) [heuristic]
-- [fn] postToForm (line 87) — (purpose not filled) [heuristic]
-- [fn] postRowMeta (line 106) — (purpose not filled) [heuristic]
-- [fn] BlogPostDetail (line 125) — (purpose not filled) [heuristic]
+- [fn] generateSlug (line 61) — Normalize a blog title into a lowercase ASCII slug separated by hyphens. [verified]
+- [fn] emptyForm (line 68) — Create the empty draft values used when editing a new blog post. [verified]
+- [fn] postToForm (line 87) — Convert a stored blog post to editable form values, including comma-separated tags. [verified]
+- [fn] postRowMeta (line 106) — Format a blog post’s tags and valid publication or update date for its list row. [verified]
+- [fn] BlogPostDetail (line 125) — Edit and save one blog post through grouped content, image, metadata and SEO fields. [verified]
 - [fn] BlogPanel (line 384, exported) — Tab panel component that fetches, lists, and manages blog posts for a given pageId, mounting BlogPostEditor inline for create/edit flows. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -109,7 +129,8 @@ Does not write to the EditorStore or Page record. Blog post data flows exclusive
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Lines 49–63: `handleTogglePublish` performs an optimistic local update before confirming success — if `saveBlogPost` returns false, the UI is reverted via toast error but the state array is NOT rolled back (the updated object was already spliced in at line 57 inside the `if (ok)` branch, so the rollback is correct). Verify this branch stays inside the `if (ok)` guard on any refactor.
+- Blog posts persist independently of the editor Page store. Update the local post list only after saveBlogPost or deleteBlogPost reports success; failures keep existing data and surface a toast.
+- BlogPostDetail holds form state initialized from its selected post. Keep selection/remount behavior consistent when changing master/detail navigation.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

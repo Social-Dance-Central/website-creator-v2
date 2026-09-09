@@ -93,7 +93,7 @@ Define the editor app's root React component: wraps all routes in QueryClientPro
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No direct test file covers App.tsx. Integration tests that mount the full app should use a MemoryRouter wrapper rather than BrowserRouter to avoid history side effects.

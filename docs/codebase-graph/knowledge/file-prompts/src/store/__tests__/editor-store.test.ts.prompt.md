@@ -6,7 +6,7 @@
   "path": "src/store/__tests__/editor-store.test.ts",
   "purpose": "Test editor-store section CRUD, reorder, undo/redo (limit=30), save lifecycle, and layout-clamping on section type changes.",
   "confidence": "verified",
-  "reviewed_hash": "c1507b2cef49",
+  "reviewed_hash": "0494aa140614",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/store/__tests__/editor-store.test.ts" language="ts" loc="693" blast_radius="low" current_hash="c1507b2cef49" review_status="verified" template="light">
+<file_context path="src/store/__tests__/editor-store.test.ts" language="ts" loc="714" blast_radius="low" current_hash="0494aa140614" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -32,6 +32,7 @@ Test editor-store section CRUD, reorder, undo/redo (limit=30), save lifecycle, a
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Verify temporal undo/redo mark actual document changes dirty after saving without adding history entries; no-op redo remains clean.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

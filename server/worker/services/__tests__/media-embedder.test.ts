@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { mkdtempSync, rmSync, existsSync } from "node:fs";
+import { mkdtempSync, rmSync, existsSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
@@ -12,6 +12,120 @@ import {
   embedMedia,
 } from "../media-embedder.js";
 import type { MediaMapping } from "../../../shared/types.js";
+
+describe("download limits and deadlines", () => {
+  let dir: string | undefined;
+  const mapping: MediaMapping = {
+    originalUrl: "https://cdn.test/limited.jpg", filename: "limited.jpg", localPath: "/media/limited.jpg",
+  };
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    if (dir) rmSync(dir, { recursive: true, force: true });
+    dir = undefined;
+  });
+
+  it.each([null, "1"])("stops oversized streaming bodies with Content-Length %s", async (contentLength) => {
+    dir = mkdtempSync(join(tmpdir(), "media-limit-"));
+    let chunksRead = 0;
+    const canceled = vi.fn();
+    vi.stubGlobal("fetch", vi.fn((_url: string, init?: RequestInit) => {
+      if (init?.method === "HEAD") return Promise.resolve(new Response(null));
+      const body = new ReadableStream<Uint8Array>({
+        pull(controller) {
+          if (chunksRead === 16) { controller.close(); return; }
+          chunksRead++;
+          controller.enqueue(new Uint8Array(1024 * 1024));
+        },
+        cancel: canceled,
+      });
+      return Promise.resolve(new Response(body, {
+        headers: contentLength ? { "content-length": contentLength } : {},
+      }));
+    }));
+
+    const result = await downloadMediaFiles([mapping], dir);
+    expect(result.files).toEqual([]);
+    expect(result.errors).toEqual(["File exceeds the 10MB download limit"]);
+    expect(chunksRead).toBeLessThan(16);
+    expect(canceled).toHaveBeenCalled();
+    expect(existsSync(join(dir, "media", "limited.jpg.tmp"))).toBe(false);
+    expect(existsSync(join(dir, "media", "limited.jpg"))).toBe(false);
+  });
+
+  it("accepts exactly 10MB", async () => {
+    dir = mkdtempSync(join(tmpdir(), "media-limit-"));
+    vi.stubGlobal("fetch", vi.fn((_url: string, init?: RequestInit) => Promise.resolve(
+      init?.method === "HEAD" ? new Response(null) : new Response(new Uint8Array(10 * 1024 * 1024)),
+    )));
+    const result = await downloadMediaFiles([mapping], dir);
+    expect(result.errors).toEqual([]);
+    expect(result.files).toHaveLength(1);
+    expect(statSync(join(dir, "media", "limited.jpg")).size).toBe(10 * 1024 * 1024);
+  });
+
+  it("cancels an advertised oversized body before writing and keeps other downloads working", async () => {
+    dir = mkdtempSync(join(tmpdir(), "media-limit-"));
+    const canceled = vi.fn();
+    vi.stubGlobal("fetch", vi.fn((url: string, init?: RequestInit) => {
+      if (init?.method === "HEAD") return Promise.resolve(new Response(null));
+      if (url.endsWith("good.jpg")) return Promise.resolve(new Response("small image"));
+      return Promise.resolve(new Response(new ReadableStream({ cancel: canceled }), {
+        headers: { "content-length": String(11 * 1024 * 1024) },
+      }));
+    }));
+    const result = await downloadMediaFiles([
+      mapping,
+      { originalUrl: "https://cdn.test/good.jpg", filename: "good.jpg", localPath: "/media/good.jpg" },
+    ], dir);
+    expect(result.errors).toHaveLength(1);
+    expect(result.files.map((file) => file.path)).toEqual(["public/media/good.jpg"]);
+    expect(canceled).toHaveBeenCalled();
+    expect(existsSync(join(dir, "media", "limited.jpg.tmp"))).toBe(false);
+  });
+
+  it.each(["HEAD", "GET", "body"])("bounds a stalled %s and cleans up its body", async (stage) => {
+    dir = mkdtempSync(join(tmpdir(), "media-deadline-"));
+    const controllers: AbortController[] = [];
+    const timeout = vi.spyOn(AbortSignal, "timeout").mockImplementation(() => {
+      const controller = new AbortController();
+      controllers.push(controller);
+      return controller.signal;
+    });
+    const canceled = vi.fn();
+    vi.stubGlobal("fetch", vi.fn((_url: string, init: RequestInit) => {
+      const method = init.method ?? "GET";
+      const controller = controllers.find((candidate) => candidate.signal === init.signal);
+      if (!controller) throw new Error("Missing request deadline");
+      if (method === stage) {
+        return new Promise<Response>((_resolve, reject) => {
+          controller.signal.addEventListener("abort", () => { reject(new Error("request deadline")); });
+          queueMicrotask(() => { controller.abort(); });
+        });
+      }
+      if (method === "HEAD") return Promise.resolve(new Response(null));
+      if (stage === "body") {
+        const response = new Response(new ReadableStream<Uint8Array>({
+          start(stream) {
+            stream.enqueue(new Uint8Array(8));
+            setTimeout(() => { controller.abort(); }, 0);
+          },
+          cancel: canceled,
+        }));
+        return Promise.resolve(response);
+      }
+      return Promise.resolve(new Response("image"));
+    }));
+
+    const result = await downloadMediaFiles([mapping], dir);
+    expect(timeout.mock.calls.every(([ms]) => ms === 30_000)).toBe(true);
+    expect(result.files).toHaveLength(stage === "HEAD" ? 1 : 0);
+    expect(result.errors).toHaveLength(stage === "HEAD" ? 0 : 1);
+    if (stage === "body") expect(canceled).toHaveBeenCalled();
+    expect(existsSync(join(dir, "media", "limited.jpg.tmp"))).toBe(false);
+  });
+});
 
 // ── extractMediaUrls (pure) ─────────────────────────────────────────────────
 

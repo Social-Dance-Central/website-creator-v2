@@ -44,6 +44,18 @@ describe("useBeforeUnload", () => {
     expect(beforeunloadCalls).toHaveLength(0);
   });
 
+  it.each(["saving", "error"] as const)("protects unsaved content in the %s state", (saveStatus) => {
+    const store = createEditorStore({ saveStatus });
+    renderHook(() => { useBeforeUnload(store); });
+    const event = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+    act(() => { store.getState().markSaved(); });
+    const savedEvent = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(savedEvent);
+    expect(savedEvent.defaultPrevented).toBe(false);
+  });
+
   it("registers beforeunload immediately when store starts dirty", () => {
     const store = makeStore(true);
     renderHook(() => { useBeforeUnload(store); });

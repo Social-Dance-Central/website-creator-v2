@@ -7,7 +7,12 @@
   "purpose": "The one segmented picker (control-set 3.3): 26px role=radiogroup with roving tabindex + arrow keys, rides FieldRow action slot for Upload vs URL.",
   "confidence": "heuristic",
   "reviewed_hash": "0630c380cd04",
-  "symbols": {},
+  "symbols": {
+    "ChromeSegmented": {
+      "purpose": "Render a controlled radio-style segmented picker with roving focus and arrow-key selection.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -26,7 +31,7 @@ The one segmented picker (control-set 3.3): 26px role=radiogroup with roving tab
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ChromeSegmented (line 32, exported) — (purpose not filled) [heuristic]
+- [fn] ChromeSegmented (line 32, exported) — Render a controlled radio-style segmented picker with roving focus and arrow-key selection. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

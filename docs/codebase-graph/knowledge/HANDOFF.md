@@ -58,10 +58,20 @@ e. Only then propose the change, updating every caller/importer from (b), and ru
 f. Never introduce an import cycle (the validator reports them); if a change requires one,
    restructure instead.
 g. After editing: update the touched files' META/SEMANTIC prompt content if behavior changed,
-   `npm run graph:build -- --stamp <path…>`, and commit `docs/codebase-graph/` with the code.
+   `npm run graph:build -- --stamp <path…>`, run `npm run graph:check`, and commit
+   `docs/codebase-graph/` with the code. Check mode is read-only: it compares planned artifact
+   bytes (including missing files and orphan deletions) and never rewrites the worktree.
 
 ## Repo facts
 
+- Coverage boundary: SQL migrations, database grants/RLS, and programs embedded
+  inside template strings, and native `.mjs` export programs are not fully represented
+  by this TypeScript graph.
+  For persistence or authorization changes, inspect the latest applicable SQL
+  definitions and their callers. For exported behavior, inspect generated output
+  and parity tests as well as the template generator.
+- A current reviewed_hash establishes source freshness. Check META confidence
+  and semantic content separately before relying on a behavioral claim.
 - Entry points: `src/main.tsx` → `src/App.tsx` (editor SPA + public renderers),
   `server/web/index.ts` (Express, routers mounted at `/api/v1`),
   `server/worker/index.ts` (pg-boss jobs: `generate-export`, `push-to-github`, `transcode-video`).

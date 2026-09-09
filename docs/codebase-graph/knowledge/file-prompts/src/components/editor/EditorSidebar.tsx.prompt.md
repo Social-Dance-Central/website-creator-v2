@@ -8,12 +8,32 @@
   "confidence": "verified",
   "reviewed_hash": "799a0e32f2bb",
   "symbols": {
+    "ctaSummary": {
+      "purpose": "Count enabled hero, footer and floating CTA placements for the sidebar summary.",
+      "confidence": "verified"
+    },
     "EditorSidebar": {
       "purpose": "6-tab sidebar component: shows language indicator bar, horizontally scrollable tab list, ScrollArea per tab; handles focusSectionId by switching to Sections tab and scrolling to the matching section card via double-rAF.",
       "confidence": "verified"
     },
+    "heroDisplaySummary": {
+      "purpose": "Summarize the enabled hero display elements for the collapsed sidebar group.",
+      "confidence": "verified"
+    },
+    "heroLayoutSummary": {
+      "purpose": "Format the selected hero layout and height into a collapsed-group summary.",
+      "confidence": "verified"
+    },
+    "heroMediaSummary": {
+      "purpose": "Summarize the configured hero image or video and its blur amount.",
+      "confidence": "verified"
+    },
     "PlaceholderPanel": {
       "purpose": "Empty-state fallback rendered inside any tab when page is null.",
+      "confidence": "verified"
+    },
+    "socialSummary": {
+      "purpose": "Format the number of configured social links for the sidebar summary.",
       "confidence": "verified"
     }
   },
@@ -35,11 +55,11 @@ Render the multi-tab editor sidebar with Personalise (hero/CTA/social/footer lin
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] heroDisplaySummary (line 64) — (purpose not filled) [heuristic]
-- [fn] heroLayoutSummary (line 75) — (purpose not filled) [heuristic]
-- [fn] heroMediaSummary (line 81) — (purpose not filled) [heuristic]
-- [fn] ctaSummary (line 89) — (purpose not filled) [heuristic]
-- [fn] socialSummary (line 97) — (purpose not filled) [heuristic]
+- [fn] heroDisplaySummary (line 64) — Summarize the enabled hero display elements for the collapsed sidebar group. [verified]
+- [fn] heroLayoutSummary (line 75) — Format the selected hero layout and height into a collapsed-group summary. [verified]
+- [fn] heroMediaSummary (line 81) — Summarize the configured hero image or video and its blur amount. [verified]
+- [fn] ctaSummary (line 89) — Count enabled hero, footer and floating CTA placements for the sidebar summary. [verified]
+- [fn] socialSummary (line 97) — Format the number of configured social links for the sidebar summary. [verified]
 - [fn] PlaceholderPanel (line 122) — Empty-state fallback rendered inside any tab when page is null. [verified]
 - [fn] EditorSidebar (line 131, exported) — 6-tab sidebar component: shows language indicator bar, horizontally scrollable tab list, ScrollArea per tab; handles focusSectionId by switching to Sections tab and scrolling to the matching section card via double-rAF. [verified]
 <!-- AUTO:END owns -->

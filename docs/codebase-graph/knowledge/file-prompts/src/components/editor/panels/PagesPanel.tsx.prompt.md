@@ -7,7 +7,32 @@
   "purpose": "The editor 'Pages' tab: renders the virtual Main page plus each page node (metadata section / auto-adopted legacy anchor), and lets the user add, edit, reorder, and delete sub-pages, submenus, and hidden pages by writing their structural nav fields through the store. Content-to-page assignment lives in the Sections tab, not here.",
   "confidence": "heuristic",
   "reviewed_hash": "fae3b0d98d1c",
-  "symbols": {},
+  "symbols": {
+    "AddPageDialog": {
+      "purpose": "Let the user select a sub-page, submenu or hidden-page kind to create.",
+      "confidence": "verified"
+    },
+    "levelTileFor": {
+      "purpose": "Resolve depth-clamped chrome background and ink variables for a page-tree icon tile.",
+      "confidence": "verified"
+    },
+    "moveTo": {
+      "purpose": "Move a page node to the beginning or end of the full section order through the editor store.",
+      "confidence": "verified"
+    },
+    "NodeSlugInput": {
+      "purpose": "Edit a normalized page slug and display required, reserved-name and duplicate-slug validation.",
+      "confidence": "verified"
+    },
+    "PageDetail": {
+      "purpose": "Edit a page node’s navigation, translated SEO and display overrides, with duplicate and confirmed-delete actions.",
+      "confidence": "verified"
+    },
+    "PagesPanel": {
+      "purpose": "Manage the page-node tree, including filtering, creation, selection, drag reparenting and page detail editing.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -26,14 +51,14 @@ The editor 'Pages' tab: renders the virtual Main page plus each page node (metad
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] levelTileFor (line 130) — (purpose not filled) [heuristic]
+- [fn] levelTileFor (line 130) — Resolve depth-clamped chrome background and ink variables for a page-tree icon tile. [verified]
 - [fn] pageRowPresentation (line 137) — Title / meta / icon for a page-node row — shared by the list row and the drag overlay clone so both render identically. [docstring]
-- [fn] moveTo (line 146) — (purpose not filled) [heuristic]
-- [fn] NodeSlugInput (line 158) — (purpose not filled) [heuristic]
+- [fn] moveTo (line 146) — Move a page node to the beginning or end of the full section order through the editor store. [verified]
+- [fn] NodeSlugInput (line 158) — Edit a normalized page slug and display required, reserved-name and duplicate-slug validation. [verified]
 - [fn] PageDeleteDialog (line 206) — Controlled delete-confirmation dialog for a page node, shared by the list-row kebab and the detail view so both delete paths behave identically. [docstring]
-- [fn] PageDetail (line 375) — (purpose not filled) [heuristic]
-- [fn] AddPageDialog (line 688) — (purpose not filled) [heuristic]
-- [fn] PagesPanel (line 740, exported) — (purpose not filled) [heuristic]
+- [fn] PageDetail (line 375) — Edit a page node’s navigation, translated SEO and display overrides, with duplicate and confirmed-delete actions. [verified]
+- [fn] AddPageDialog (line 688) — Let the user select a sub-page, submenu or hidden-page kind to create. [verified]
+- [fn] PagesPanel (line 740, exported) — Manage the page-node tree, including filtering, creation, selection, drag reparenting and page detail editing. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

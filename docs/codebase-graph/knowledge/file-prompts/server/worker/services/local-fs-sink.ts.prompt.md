@@ -4,10 +4,15 @@
 ```json
 {
   "path": "server/worker/services/local-fs-sink.ts",
-  "purpose": "",
-  "confidence": "heuristic",
+  "purpose": "Write generated site and GitHub export files to a configured local directory while rejecting lexical path traversal.",
+  "confidence": "verified",
   "reviewed_hash": "e9887d20cce1",
-  "symbols": {},
+  "symbols": {
+    "writeOne": {
+      "purpose": "Resolve a file beneath the sink directory, create parent directories and write UTF-8 or decoded base64 bytes.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -18,9 +23,10 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Write generated site and GitHub export files to a configured local directory while rejecting lexical path traversal.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+- EXPORT_LOCAL_DIR enables the local sink. Callers control the destination; this helper writes files and copies media, but does not clear stale contents or perform remote publishing.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
@@ -29,7 +35,7 @@
 - [fn] getLocalSinkDir (line 19, exported) — Resolved absolute path of the local export sink, or null when disabled. [docstring]
 - [fn] isLocalSinkEnabled (line 25, exported) — True when the local-filesystem sink is enabled (mocks R2 + GitHub). [docstring]
 - [fn] safeJoin (line 34) — Join `relPath` under `destDir`, refusing to escape it. [docstring]
-- [fn] writeOne (line 43) — (purpose not filled) [heuristic]
+- [fn] writeOne (line 43) — Resolve a file beneath the sink directory, create parent directories and write UTF-8 or decoded base64 bytes. [verified]
 - [fn] writeGeneratedFilesToLocalDir (line 53, exported) — Write a generated webapp (in-memory text files + disk-backed media) to `destDir`. [docstring]
 - [fn] writeExportFilesToLocalDir (line 76, exported) — Write the `ExportFile[]` that the GitHub push would commit to `destDir` instead. [docstring]
 <!-- AUTO:END owns -->
@@ -71,6 +77,7 @@
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - server/worker/services/__tests__/local-fs-sink.test.ts
+- server/worker/templates/__tests__/generated-project.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

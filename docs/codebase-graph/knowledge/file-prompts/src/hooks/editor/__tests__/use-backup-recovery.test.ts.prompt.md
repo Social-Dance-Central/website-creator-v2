@@ -6,7 +6,7 @@
   "path": "src/hooks/editor/__tests__/use-backup-recovery.test.ts",
   "purpose": "Test useBackupRecovery: recovery banner visibility rules (stale, matching-content, newer-and-different), handleRestore merges backup into store, handleDiscard clears storage, and legacy section-only backup compat.",
   "confidence": "verified",
-  "reviewed_hash": "7ba7ef663492",
+  "reviewed_hash": "10d4fb5a2456",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/__tests__/use-backup-recovery.test.ts" language="ts" loc="211" blast_radius="low" current_hash="7ba7ef663492" review_status="verified" template="light">
+<file_context path="src/hooks/editor/__tests__/use-backup-recovery.test.ts" language="ts" loc="286" blast_radius="low" current_hash="10d4fb5a2456" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -33,6 +33,7 @@ Test useBackupRecovery: recovery banner visibility rules (stale, matching-conten
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Keep isBackupNewer real while mocking storage access. Cover live no-buffer policy, full/legacy dirty restore, resolution callbacks, late loads, and stale callbacks after navigation.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

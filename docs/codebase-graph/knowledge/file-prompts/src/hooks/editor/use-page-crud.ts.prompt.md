@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/hooks/editor/use-page-crud.ts",
-  "purpose": "Provides loadPage, loadPageById, and savePage operations against Supabase, wiring auth/admin branching and editor-store state updates.",
+  "purpose": "Load editor pages with latest-request ordering and save only the submitted immutable snapshot, coordinating concurrent saves per store.",
   "confidence": "verified",
-  "reviewed_hash": "233d07bf099f",
+  "reviewed_hash": "cd5c4c2c2dd9",
   "symbols": {
     "usePageCrud": {
-      "purpose": "hook exposing isLoading, isSaving, error, loadPage, loadPageById, savePage; loadPage has owner→admin→random fallback logic; savePage drives markSaving/markSaved/markError on the editor store",
+      "purpose": "Load the latest requested page and coordinate snapshot-safe saves across hook instances sharing an editor store.",
       "confidence": "verified"
     }
   },
@@ -30,11 +30,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" loc="164" blast_radius="medium" current_hash="233d07bf099f" review_status="verified">
+<file_context path="src/hooks/editor/use-page-crud.ts" language="ts" loc="178" blast_radius="medium" current_hash="cd5c4c2c2dd9" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Provides loadPage, loadPageById, and savePage operations against Supabase, wiring auth/admin branching and editor-store state updates.
+Load editor pages with latest-request ordering and save only the submitted immutable snapshot, coordinating concurrent saves per store.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -42,7 +42,7 @@ Provides loadPage, loadPageById, and savePage operations against Supabase, wirin
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] usePageCrud (line 18, exported) — hook exposing isLoading, isSaving, error, loadPage, loadPageById, savePage; loadPage has owner→admin→random fallback logic; savePage drives markSaving/markSaved/markError on the editor store [verified]
+- [fn] usePageCrud (line 21, exported) — Load the latest requested page and coordinate snapshot-safe saves across hook instances sharing an editor store. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -85,23 +85,29 @@ Provides loadPage, loadPageById, and savePage operations against Supabase, wirin
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-loadPage branching (lines 30-88): first queries owned pages (limit 10, most-recent first); if found, loads rows[0]. If no owned pages and not admin, shows friendly empty-state error — no auto-create. If admin, falls back to random page from any (limit 100). isLoadingRef guards against concurrent calls. savePage (lines 121-142): calls markSaving before query, markSaved/markError after; always sets isSaving=false in finally. loadPageById (lines 99-119) has no admin branching — caller is responsible for passing a valid ID.
+- loadPage queries recently updated owned pages first. Non-admins without owned pages receive an empty state; admins can fall back to a random existing page among at most 100 rows. Neither branch creates pages.
+- Each load increments a request generation. Only the latest generation may load a page, report errors, or clear isLoading; unmount invalidates pending loads. loadPage and loadPageById share this ordering.
+- Loading calls setPage, clears temporal history after the page mutation, and resets previewSlug to Main.
+- A WeakSet keyed by EditorStoreApi coordinates save RPCs across all hook instances. A concurrent save returns false without another RPC. The lock is released in finally.
+- savePage returns true and marks clean only when the successfully submitted immutable Page remains current. Completion or failure from another snapshot never changes current save state. A newer edit remains dirty, and callers must check the boolean before publishing.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Lines 55-60: useAuthStore.getState().isAdmin read inside async callback (not a hook call) — correct, but admin gate logic must be kept in sync with RLS policy changes. Lines 67-76: admin random-page query capped at 100 rows; a system with >100 pages gives non-uniform random distribution skewed to first 100 rows.
+- Save outcomes intentionally remain boolean: false includes RPC failure, concurrent save, missing page, or a superseded snapshot. useEditorPublish shows its existing save-failure toast and aborts export; manual-save callers observe the store status.
+- Request generations prevent stale state commits; they do not cancel already-issued Supabase requests. Admin branching must stay consistent with RLS.
+- The admin random fallback samples only the first 100 available rows.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/hooks/editor/__tests__/use-editor-publish.test.ts
 - src/hooks/editor/__tests__/use-page-crud.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-Run: `npx vitest run src/hooks/editor/__tests__/use-page-crud.test.ts`
-Supabase client and queries are fully mocked via vi.mock. Covers: savePage success/failure/throw/no-page; loadPage owned found, fetchPage null; loadPageById found/null/throw/isLoading lifecycle; loadPage non-admin empty state, admin random fallback, admin no pages anywhere.
+Run: `npx vitest run src/hooks/editor/__tests__/use-page-crud.test.ts`. Covers baseline CRUD/auth/admin paths, two hook instances sharing the save lock, edits during save, stale success/failure/rejection after navigation, both load resolution orders, stale errors, default lookup supersession, and unmount.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

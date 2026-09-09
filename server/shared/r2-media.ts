@@ -21,6 +21,7 @@ import {
   ListObjectsV2Command,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { randomUUID } from "node:crypto";
 import { getLogger } from "./logger.js";
 
 // ── Environment ──────────────────────────────────────────────────────────────
@@ -129,7 +130,8 @@ export async function generateMediaUploadUrl(
 ): Promise<{ uploadUrl: string; publicUrl: string; key: string }> {
   const s3 = getClient();
   const safeName = sanitizeFilename(filename);
-  const key = `${path}/${safeName}`;
+  // A caller can name a new upload, but cannot mint a PUT for an existing key.
+  const key = `${path}/${randomUUID()}-${safeName}`;
 
   // NB: only `ContentType` is bound here. Every header set on a presigned
   // PutObjectCommand becomes a *signed* header the browser must replay exactly,

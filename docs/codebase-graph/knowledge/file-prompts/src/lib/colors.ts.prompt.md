@@ -104,6 +104,7 @@ Convert colors between hex and the `H S% L%` HSL-triple token format used by the
 - <- src/lib/public/theme-vars.ts::buildThemeVars (calls, medium)
 - <- src/pages/Blog.tsx::Blog (calls, medium)
 - <- src/pages/BlogPost.tsx::BlogPost (calls, medium)
+- <- src/pages/section-page/use-section-page-head.ts::useSectionPageHead (calls, medium)
 - <- src/pages/SectionPage.tsx::SectionPage (calls, medium)
 - <- src/components/editor/panels/AdvancedPanel.tsx (imports, medium)
 - <- src/components/editor/panels/AnimationEditor.tsx (imports, medium)
@@ -113,8 +114,7 @@ Convert colors between hex and the `H S% L%` HSL-triple token format used by the
 - <- src/components/editor/shared/ColorField.tsx (imports, medium)
 - <- src/components/editor/shared/ColorPickerPopover.tsx (imports, medium)
 - <- src/components/public/build-section-blocks.tsx (imports, medium)
-- <- src/components/public/CardGridRow.tsx (imports, medium)
-- …and 19 more — query the graph parts for the full list
+- …and 21 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 

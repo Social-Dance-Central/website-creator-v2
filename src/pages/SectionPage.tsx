@@ -1,7 +1,5 @@
 import { useParams } from "react-router";
-import { useState, useEffect, useMemo, useCallback } from "react";
-import { getSupabaseClient } from "@/lib/supabase/client";
-import { fetchPage as fetchFullPage } from "@/lib/supabase/queries";
+import { useMemo, useCallback } from "react";
 import { getAlignmentClasses } from "@/lib/public/alignment-classes";
 import { LoadingScreen } from "@/components/shared/LoadingScreen";
 import NotFound from "./NotFound";
@@ -14,13 +12,10 @@ import { SafeHtml } from "@/components/shared/SafeHtml";
 import { useEffectiveColors } from "@/hooks/public/use-effective-colors";
 import { useStyleSettings } from "@/hooks/public/use-style-settings";
 import { usePublicStyles } from "@/hooks/public/use-public-styles";
-import { useDocumentHead } from "@/hooks/public/use-document-head";
-import { useSchemaOrg } from "@/hooks/public/use-schema-org";
 import { useHashScroll } from "@/hooks/public/use-hash-scroll";
 import { usePublicLanguage } from "@/hooks/public/use-public-language";
 import { useCTAHandlers } from "@/hooks/public/use-cta-handlers";
 import { resolveInheritedCta } from "@/lib/public/cta-link";
-import { subPageHeadFields, isAdvancedSeoEnabled, resolveSubPageCanonical } from "@/lib/public/subpage-head";
 import { SectionWrapper } from "@/components/public/SectionWrapper";
 import { SectionRenderer } from "@/components/public/sections/SectionRenderer";
 import { CardGridRow } from "@/components/public/CardGridRow";
@@ -36,6 +31,8 @@ import { FloatingCTA } from "@/components/public/FloatingCTA";
 import { buildLanguageSwitcherSlots } from "@/components/public/navigation/language-switcher-slots";
 import { normalizeButtonStyle } from "@/schemas/button";
 import type { Page, Section } from "@/types";
+import { useSectionPageData } from "./section-page/use-section-page-data";
+import { useSectionPageHead } from "./section-page/use-section-page-head";
 
 interface SectionPageProps {
   page?: Page;
@@ -58,55 +55,7 @@ const SectionPage = ({
 }: SectionPageProps) => {
   const params = useParams<{ slug: string }>();
   const slug = previewSlug || params.slug;
-  const [fetchedPage, setFetchedPage] = useState<Page | null>(null);
-  const [loading, setLoading] = useState(!pageProp);
-  const [notFound, setNotFound] = useState(false);
-
-  const page = pageProp || fetchedPage;
-
-  useEffect(() => {
-    if (pageProp) return;
-    const supabase = getSupabaseClient();
-
-    const loadPage = async () => {
-      setLoading(true);
-
-      // Resolve the OWNING page from the section whose page_slug matches the URL.
-      // page_slug lives inside the section's `design` jsonb, so we filter on
-      // `design->>page_slug`. A plain limit(1) on pages_v2 returned an arbitrary
-      // page (wrong whenever more than one page exists); resolving via the section
-      // loads the page that actually contains this sub-page. We then hydrate via
-      // the get_full_page RPC + adapter so the section nav fields are unpacked and
-      // the sections are joined.
-      const idResult = await supabase
-        .from("sections")
-        .select("page_id")
-        .eq("design->>page_slug", slug)
-        .limit(1)
-        .single();
-      const pageId = (idResult.data as { page_id?: string } | null)?.page_id;
-
-      if (idResult.error || !pageId) {
-        setNotFound(true);
-        setLoading(false);
-        return;
-      }
-
-      const hydrated = await fetchFullPage(pageId);
-      if (!hydrated) {
-        setNotFound(true);
-        setLoading(false);
-        return;
-      }
-
-      setFetchedPage(hydrated);
-      setLoading(false);
-    };
-
-    void loadPage();
-    // `slug` drives the section lookup, so re-fetch when it changes (e.g. a
-    // client-side navigation between sub-pages keeps this component mounted).
-  }, [pageProp, slug]);
+  const { page, loading, notFound } = useSectionPageData(pageProp, slug);
 
   const sections = useMemo(() => page?.sections ?? [], [page]);
 
@@ -145,24 +94,6 @@ const SectionPage = ({
   } = usePublicLanguage({ page, forcedLanguage: previewLanguage });
 
   const translatedPage = page ? getTranslatedPage() : null;
-  const defaultLanguage = page?.default_language || "en";
-
-  // Per-sub-page SEO: prefer the page-node's own seo_title / seo_description
-  // (translation-merged via translatedPage), then the synthesized label/description,
-  // then the global page SEO. Resolve the main section from the *translated* page so
-  // the label/description used in the head respect the current language.
-  const translatedMainSection = translatedPage?.sections?.find(
-    (s) =>
-      s.page_slug === slug &&
-      s.show &&
-      (s.navigation_mode === "page" ||
-        (s.navigation_mode === "hidden" && s.hidden_location === "page")),
-  );
-  const headFields = subPageHeadFields(
-    translatedPage ?? ({} as Page),
-    translatedMainSection,
-  );
-
   const colors = useEffectiveColors(page ?? {});
 
   // Single source of truth for the language picker placement (see language-switcher-slots).
@@ -208,44 +139,9 @@ const SectionPage = ({
     page?.floating_cta_type, page?.floating_cta_target, page?.main_cta_type, page?.main_cta_target,
   );
 
-  // A sub-page can opt out of indexing on its own route via the metadata page-node's
-  // `noindex` flag (campaign/ads landings), overriding the site-wide `robots_index`.
-  // Only honored when Advanced SEO is enabled for the page.
-  const mainSectionContent =
-    mainSection?.type === "metadata"
-      ? (mainSection.content as Record<string, unknown> | undefined)
-      : undefined;
-  const subPageNoindex =
-    isAdvancedSeoEnabled(mainSectionContent) && mainSectionContent?.noindex === true;
-
-  useDocumentHead({
-    title: headFields.title,
-    description: headFields.description,
-    favicon: page?.favicon,
-    ogTitle: headFields.ogTitle,
-    ogDescription: headFields.ogDescription,
-    ogImage: translatedPage?.seo_image,
-    ogImageAlt: translatedPage?.og_image_alt,
-    canonicalUrl: resolveSubPageCanonical(page ?? undefined, mainSectionContent, slug),
-    robotsIndex: subPageNoindex
-      ? false
-      : page != null ? (page as unknown as Record<string, unknown>).robots_index as boolean | undefined : undefined,
-    robotsFollow: page != null ? (page as unknown as Record<string, unknown>).robots_follow as boolean | undefined : undefined,
-    twitterCardType: page?.twitter_card_type,
-    enabledLanguages,
-    defaultLanguage,
-    currentLanguage,
-    fontHeading: styleSettings.fontHeading,
-    fontBody: styleSettings.fontBody,
-    themeColor: toCSS(colors.background),
-  });
-
-  useSchemaOrg({
-    page: translatedPage,
-    logo: colors.logo,
-    currentLanguage,
-    enabledLanguages,
-    enabled: !isPreview,
+  useSectionPageHead({
+    page, translatedPage, mainSection, slug, currentLanguage,
+    enabledLanguages, colors, styleSettings, isPreview,
   });
 
   const allVisibleSections = useMemo(

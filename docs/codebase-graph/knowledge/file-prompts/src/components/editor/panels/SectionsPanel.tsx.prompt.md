@@ -4,12 +4,48 @@
 ```json
 {
   "path": "src/components/editor/panels/SectionsPanel.tsx",
-  "purpose": "Render the editor's Sections tab: drag-and-drop sortable section list with per-section inline editor, visibility toggle, type/layout selectors, Import JSON, and Export JSON.",
+  "purpose": "Manage grouped sections and their detail editor, including translations, appearance, page assignment, import/export and reordering.",
   "confidence": "verified",
   "reviewed_hash": "01576e631f3f",
   "symbols": {
+    "buildGroups": {
+      "purpose": "Build section-list groups for Main and eligible page nodes, including empty targetable pages.",
+      "confidence": "verified"
+    },
+    "DetailView": {
+      "purpose": "Edit section content, translations, layout, appearance and page assignment through grouped controls.",
+      "confidence": "verified"
+    },
+    "moveByOne": {
+      "purpose": "Swap a section with its adjacent global-order neighbor for keyboard reordering.",
+      "confidence": "verified"
+    },
+    "moveTo": {
+      "purpose": "Move a section to the beginning or end of the full editor section order.",
+      "confidence": "verified"
+    },
+    "NavigationAssign": {
+      "purpose": "Assign a content section to Main, a routable sub-page or a hidden page through store actions.",
+      "confidence": "verified"
+    },
+    "navSummary": {
+      "purpose": "Describe whether a section belongs to the main menu, main page or an assigned page node.",
+      "confidence": "verified"
+    },
+    "sectionPageSlug": {
+      "purpose": "Resolve the slug of a content section’s assigned parent page, or null for Main.",
+      "confidence": "verified"
+    },
     "SectionsPanel": {
       "purpose": "Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list.",
+      "confidence": "verified"
+    },
+    "Segmented": {
+      "purpose": "Render the compact icon or label choice buttons used in section-style popovers.",
+      "confidence": "verified"
+    },
+    "SortableSectionRow": {
+      "purpose": "Render a sortable section row with identity, placement, visibility and edit actions.",
       "confidence": "verified"
     }
   },
@@ -23,7 +59,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Render the editor's Sections tab: drag-and-drop sortable section list with per-section inline editor, visibility toggle, type/layout selectors, Import JSON, and Export JSON.
+Manage grouped sections and their detail editor, including translations, appearance, page assignment, import/export and reordering.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 Known high-cognitive-load file. `SortableSectionRow` owns most per-section editing behavior while `SectionsPanel` owns filtering, drag-and-drop coordination, and import/export. Splitting those responsibilities remains an improvement backlog item.
@@ -32,15 +68,15 @@ Known high-cognitive-load file. `SortableSectionRow` owns most per-section editi
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] SortableSectionRow (line 167) — (purpose not filled) [heuristic]
-- [fn] moveTo (line 254) — (purpose not filled) [heuristic]
-- [fn] moveByOne (line 266) — (purpose not filled) [heuristic]
-- [fn] DetailView (line 291) — (purpose not filled) [heuristic]
-- [fn] Segmented (line 881) — (purpose not filled) [heuristic]
-- [fn] navSummary (line 920) — (purpose not filled) [heuristic]
-- [fn] NavigationAssign (line 930) — (purpose not filled) [heuristic]
-- [fn] buildGroups (line 1019) — (purpose not filled) [heuristic]
-- [fn] sectionPageSlug (line 1048) — (purpose not filled) [heuristic]
+- [fn] SortableSectionRow (line 167) — Render a sortable section row with identity, placement, visibility and edit actions. [verified]
+- [fn] moveTo (line 254) — Move a section to the beginning or end of the full editor section order. [verified]
+- [fn] moveByOne (line 266) — Swap a section with its adjacent global-order neighbor for keyboard reordering. [verified]
+- [fn] DetailView (line 291) — Edit section content, translations, layout, appearance and page assignment through grouped controls. [verified]
+- [fn] Segmented (line 881) — Render the compact icon or label choice buttons used in section-style popovers. [verified]
+- [fn] navSummary (line 920) — Describe whether a section belongs to the main menu, main page or an assigned page node. [verified]
+- [fn] NavigationAssign (line 930) — Assign a content section to Main, a routable sub-page or a hidden page through store actions. [verified]
+- [fn] buildGroups (line 1019) — Build section-list groups for Main and eligible page nodes, including empty targetable pages. [verified]
+- [fn] sectionPageSlug (line 1048) — Resolve the slug of a content section’s assigned parent page, or null for Main. [verified]
 - [fn] SectionsPanel (line 1062, exported) — Main exported panel: subscribes to editor store, owns filter/expand state, DnD context, import/export handlers, and renders the sorted section list. [verified]
 <!-- AUTO:END owns -->
 </owns>
@@ -109,23 +145,20 @@ Known high-cognitive-load file. `SortableSectionRow` owns most per-section editi
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- Import JSON contract: `parseSectionsFromJson` expects `{version:1, sections:[]}` shape; imported sections are appended (not replaced) with sort_order = existing.length + i.
-- `section.label` is the editable heading shown in the card title Input — it is NOT `section.content.title`; callers of Import JSON must populate `label` not `content.title` for the panel header to reflect the section name.
-- Non-default language content writes ONLY to `page.translations` (via `updateSectionTranslation`); it never touches `section.content` so the default language content is always preserved.
-- Background fields (background_type, background_color, gradient_start, etc.) live on the section root, NOT in `section.content`; `handleBackgroundChange` calls `updateSection` (root write), `handleContentChange` calls `updateSectionContent` (content write) — mixing these up is a silent no-op bug.
-- Page-filter select values are namespaced with the `page:` prefix (PAGE_FILTER_PREFIX constant) so a user page slug of "all" or "main" can never collide with the built-in filter sentinels.
-- DnD `handleDragEnd` reorders against the FULL section list (`storeApi.getState().page.sections`), not the filtered visible list, to preserve the global order when a filter is active.
-- Up/down arrows operate on `visibleSectionIds` (filtered list), so move targets are relative to what is currently shown, not global neighbours.
+- Content and page-node structure are distinct: sections are grouped under Main or eligible page nodes. Submenus have no content group.
+- Default-language content edits call updateSectionContent; non-default edits write translations only. Section label/description and background fields are root fields with their own update paths.
+- Import validates the section-transfer format and appends imported sections; it does not replace the page.
+- Drag, move-to-top/bottom and keyboard moveByOne actions reorder the full store section sequence, preserving global order outside the filtered view.
+- DetailView owns content, appearance, type/layout and navigation controls; SortableSectionRow owns the list row and its actions.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- `SortableSectionRow` combines section content, background, navigation, type-change confirmation, and translation routing, so edits have a broad regression surface.
-- Lines 176–191 (handleContentChange): Translation branching — the `isDefaultLanguage` guard is load-bearing; removing or inverting it would silently corrupt default content when editing a secondary language.
-- Lines 825–845 (handleImportFile): Import appends (merge), not replaces; the `parseSectionsFromJson` parser is the sole validation gate — invalid JSON surfaces as a toast error only, no schema enforcement beyond what the parser does.
-- Lines 860–878 (handleDragEnd): Reorders against the full store snapshot (not React state) to avoid stale-closure bugs — do not switch to local `sections` state here.
-- Line 364 (`useUIStore.getState().setPreviewSlug`): Direct singleton call inside a JSX onClick — bypasses React data flow; changing the ui-store shape breaks this silently.
+- Preserve the default-language guard so translated edits cannot overwrite the default content.
+- Import validation belongs to parseSectionsFromJson; invalid input should leave the existing document intact.
+- Reorder against the current full store snapshot, not only the visible filtered sections.
+- Shared card-grid line backgrounds are written to the row’s first card; divider fields remain on the current section.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

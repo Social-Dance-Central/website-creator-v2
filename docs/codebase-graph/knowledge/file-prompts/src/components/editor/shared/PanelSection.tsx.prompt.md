@@ -70,7 +70,7 @@ Only `EmptyState` remains after the Editor Panel System refactor; the old headin
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No dedicated test file. EmptyState is exercised indirectly via EditorSidebar's PlaceholderPanel. If adding tests: `npx vitest run src/components/editor/shared/` covers the shared directory.

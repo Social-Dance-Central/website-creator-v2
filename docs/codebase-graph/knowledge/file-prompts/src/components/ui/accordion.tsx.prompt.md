@@ -89,7 +89,7 @@ Wrap @base-ui/react/accordion primitives with project design tokens, exposing Ac
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No automated tests. Manual verification: render InfoSection (the public consumer) with FAQ content; confirm open/close animation, ChevronDown/Up swap, and focus-visible ring on trigger. Editor consumers (AdvancedPanel, ContentPanel, CTAPanel, DesignPanel, HeroSectionEditor) can be tested in the editor UI.

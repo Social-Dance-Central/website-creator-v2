@@ -6,7 +6,7 @@
   "path": "src/pages/Edit.tsx",
   "purpose": "Guard the editor behind Supabase magic-link auth, create the per-mount EditorStore, and render EditorLayout with multi-page support.",
   "confidence": "verified",
-  "reviewed_hash": "465cb6963f32",
+  "reviewed_hash": "cc2d8ed5071a",
   "symbols": {
     "Edit": {
       "purpose": "default export editor route component",
@@ -19,21 +19,21 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/pages/Edit.tsx" language="tsx" loc="173" blast_radius="medium" current_hash="465cb6963f32" review_status="verified">
+<file_context path="src/pages/Edit.tsx" language="tsx" loc="174" blast_radius="medium" current_hash="cc2d8ed5071a" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
 Guard the editor behind Supabase magic-link auth, create the per-mount EditorStore, and render EditorLayout with multi-page support.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
-- Supports both `/edit` (loads most-recent page or auto-creates first) and `/edit/:pageId` (deep-link to a specific page).
-- URL is the source of truth for which page is loaded; changing `:pageId` param re-triggers the load effect.
+- `/edit` loads the most-recent owned page; admins without owned pages can fall back to an existing page. Empty accounts receive an explicit empty state rather than automatic creation.
+- `/edit/:pageId` is the source of truth; load generations prevent stale requests replacing the latest navigation.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] Edit (line 23, exported) — default export editor route component [verified]
+- [fn] Edit (line 24, exported) — default export editor route component [verified]
 <!-- AUTO:END owns -->
 </owns>
 

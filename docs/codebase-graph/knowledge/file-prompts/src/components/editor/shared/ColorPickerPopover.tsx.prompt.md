@@ -86,7 +86,7 @@ Line 85: `sanitizeHex(effectiveColor) ?? "#000000"` — if sanitizeHex returns n
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No test file covers this component. Manual verification: open any editor panel that includes a color picker (e.g., SectionsPanel section card, HeroSectionEditor, RichTextEditor toolbar), confirm preset swatches call onChange, native picker and hex input call onChange, and "Reset to default" calls onReset and hides itself.

@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/components/editor/EditorLayout.tsx",
-  "purpose": "Orchestrate the full editor shell: toolbar, resizable sidebar/preview panels, mobile sheet, backup recovery dialog, keyboard shortcuts, publish flow, and undo/redo.",
+  "purpose": "Compose editor chrome and preview layout, delegating page persistence, publishing, backup recovery, and keyboard behavior to focused hooks.",
   "confidence": "verified",
-  "reviewed_hash": "722a27c8db28",
+  "reviewed_hash": "4541b9a05a17",
   "symbols": {
     "EditorLayout": {
-      "purpose": "Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout.",
+      "purpose": "Compose editor chrome, preview, subscriptions and dialogs, delegating persistence, publishing and recovery policy to focused hooks.",
       "confidence": "verified"
     },
     "getInitialSidebarSize": {
@@ -23,11 +23,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" loc="524" blast_radius="high" current_hash="722a27c8db28" review_status="verified">
+<file_context path="src/components/editor/EditorLayout.tsx" language="tsx" loc="432" blast_radius="high" current_hash="4541b9a05a17" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Orchestrate the full editor shell: toolbar, resizable sidebar/preview panels, mobile sheet, backup recovery dialog, keyboard shortcuts, publish flow, and undo/redo.
+Compose editor chrome and preview layout, delegating page persistence, publishing, backup recovery, and keyboard behavior to focused hooks.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -35,8 +35,8 @@ Orchestrate the full editor shell: toolbar, resizable sidebar/preview panels, mo
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getInitialSidebarSize (line 45) — Reads persisted sidebar width from localStorage (key 'editorSidebarWidth'), clamped to [15,50], defaults to 25. [verified]
-- [fn] EditorLayout (line 79, exported) — Root editor layout component: wires storeApi subscriptions, useAutoBackup, useExport, useBeforeUnload, useKeyboardShortcuts, backup recovery check, publish-then-export flow, gap-insertion AddSectionDialog, fullscreen preview overlay, and responsive desktop/mobile layout. [verified]
+- [fn] getInitialSidebarSize (line 43) — Reads persisted sidebar width from localStorage (key 'editorSidebarWidth'), clamped to [15,50], defaults to 25. [verified]
+- [fn] EditorLayout (line 77, exported) — Compose editor chrome, preview, subscriptions and dialogs, delegating persistence, publishing and recovery policy to focused hooks. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -58,13 +58,11 @@ Orchestrate the full editor shell: toolbar, resizable sidebar/preview panels, mo
 - -> src/components/ui/sheet.tsx::SheetTrigger (calls, medium)
 - -> src/contexts/EditorLanguageContext.tsx::EditorLanguageProvider (calls, medium)
 - -> src/hooks/editor/use-auto-backup.ts::useAutoBackup (calls, medium)
+- -> src/hooks/editor/use-backup-recovery.ts::useBackupRecovery (calls, medium)
 - -> src/hooks/editor/use-before-unload.ts::useBeforeUnload (calls, medium)
-- -> src/hooks/editor/use-export.ts::useExport (calls, medium)
+- -> src/hooks/editor/use-editor-publish.ts::useEditorPublish (calls, medium)
 - -> src/hooks/editor/use-keyboard-shortcuts.ts::useKeyboardShortcuts (calls, medium)
 - -> src/hooks/editor/use-page-crud.ts::usePageCrud (calls, medium)
-- -> src/lib/backup.ts::clearBackups (calls, medium)
-- -> src/lib/backup.ts::getLatestBackup (calls, medium)
-- -> src/lib/backup.ts::isBackupNewer (calls, medium)
 - -> src/lib/editor/history.ts::trackSaveMarker (calls, medium)
 - -> src/lib/editor/history.ts::unsavedCount (calls, medium)
 - -> src/lib/utils.ts::cn (calls, medium)
@@ -82,7 +80,9 @@ Orchestrate the full editor shell: toolbar, resizable sidebar/preview panels, mo
 - -> src/components/ui/resizable.tsx (imports, medium)
 - -> src/components/ui/sheet.tsx (imports, medium)
 - -> src/contexts/EditorLanguageContext.tsx (imports, medium)
-- …and 11 more — query the graph parts for the full list
+- -> src/hooks/editor/use-auto-backup.ts (imports, medium)
+- -> src/hooks/editor/use-backup-recovery.ts (imports, medium)
+- …and 9 more — query the graph parts for the full list
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -108,21 +108,19 @@ Orchestrate the full editor shell: toolbar, resizable sidebar/preview panels, mo
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- On mount, capture skipBackupRecovery and flush the surviving page with triggerBackup only when recovery was already resolved. This replaces the write canceled by a shell crash without overwriting unresolved startup backups or flushing on ordinary parent re-renders.
-- Publish flow always saves before exporting: savePage() must succeed (return truthy) or the export is aborted with a toast error. Unsaved changes are never silently excluded.
-- Backup recovery checks run on page load and skip only when the surviving boundary reports recovery already resolved. Call onBackupRecoveryResolved when no newer differing candidate exists, or after Restore/Discard; leave it pending while the dialog is open so shell retries reopen it. Do not infer user edits from saveStatus: initial page migrations can be dirty. Full and legacy backups remain supported.
-- Sidebar width is persisted to localStorage under key 'editorSidebarWidth', clamped to [15, 50] percent.
-- handleSidebarResize is wrapped in v8 ignore start/end — it is intentionally excluded from coverage because ResizablePanelGroup callbacks are hard to trigger in jsdom.
-- EditorLanguageProvider is keyed on page?.id so language context resets fully when the user switches pages.
+- useEditorPublish owns save-before-export ordering, busy state, and publishing notifications. A false save result prevents export.
+- useBackupRecovery owns eligibility and restore/discard policy. Forward skipBackupRecovery/onBackupRecoveryResolved from the surviving boundary and wire its candidate/actions to the dialog.
+- On shell retry after recovery was resolved, flush the surviving page through triggerBackup once on mount. Never overwrite an unresolved startup candidate.
+- Store subscriptions drive document/save state and temporal controls. Undo/redo use the factory-wrapped temporal actions, which mark changed snapshots dirty.
+- EditorLanguageProvider is keyed by page ID. Chrome theme and sidebar width remain editor-only, and sidebar width is clamped to [15,50] percent.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 151-167 (backup recovery useEffect): eslint-disable-line react-hooks/exhaustive-deps suppresses the dep on page — intentional (run once per page load), but if page content is updated server-side between sessions and page.id stays the same, the check won't re-run and a stale backup could go undetected.
-- Lines 290-305 (handleRestoreBackup): Merges backup.page over the current page object with spread. A full backup includes palette/hero/SEO; a legacy backup (no .id) only has sections. The merge `{...page, ...recoverableBackup.page}` means a legacy backup that happens to carry any extra key will silently overwrite that key on the page.
-- Lines 244-262 (handlePublish): setIsPublishing is set false in finally — if startExport throws synchronously (not just rejects), the state is still cleaned up correctly, but the toast error branch is not reached.
-- Lines 267-288 (export toast useEffect): Both exportStatus and exportResult are in the dependency array; if exportResult changes independently of exportStatus (unlikely but possible), a duplicate toast could fire.
+- Backup recovery and publishing logic live in their hooks; duplicating policy in the shell would create independently testable but divergent implementations.
+- The surviving boundary must receive startup resolution before a later retry may flush the current document. Keep the mount-only resumeBackupOnMount behavior.
+- History count arithmetic remains the existing session-local read model; save-state safety is controlled by editor-store and the unload/page-selector guards.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -132,10 +130,7 @@ Orchestrate the full editor shell: toolbar, resizable sidebar/preview panels, mo
 - src/components/editor/__tests__/EditorRecovery.test.tsx
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-- EditorRecovery.test.tsx uses real backup hooks and migrations to cover pending writes, quota failures, unresolved recovery across initial/interrupted crashes, restore/discard resolution, migration-only reload, and late-mounted fullscreen preview reload.
-- Test file: `src/components/editor/__tests__/EditorLayout.test.tsx`
-- Run: `npx vitest run src/components/editor/__tests__/EditorLayout.test.tsx`
-- Key cases: publish flow (save then export), backup recovery (restore merges, discard clears), undo/redo state propagation, keyboard shortcut wiring, tab title updates.
+Run: `npx vitest run src/components/editor/__tests__/EditorLayout.test.tsx src/components/editor/__tests__/EditorRecovery.test.tsx src/hooks/editor/__tests__/use-editor-publish.test.ts src/hooks/editor/__tests__/use-backup-recovery.test.ts`. Keep crash/recovery tests on real backup hooks; publishing tests include real snapshot-safe page saves.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
@@ -150,11 +145,7 @@ update this prompt's META/SEMANTIC content if behavior changed, re-stamp with
 If a change would introduce an import cycle, stop and restructure instead.
 <!-- AUTO:END change-protocol-default -->
 <!-- SEMANTIC:BEGIN change-protocol -->
-- This is the root editor shell; changes here affect all editor pages (Edit.tsx and DevEditorPreview.tsx).
-- Adding a new editor-wide hook or dialog: mount it here alongside the existing pattern (useAutoBackup, useBeforeUnload, etc.).
-- Changing the publish flow (save-then-export sequence) must preserve the invariant that savePage() is awaited and checked before startExport() is called.
-- Changing the backup recovery logic requires reviewing src/lib/backup.ts (getLatestBackup, isBackupNewer, clearBackups) for contract changes.
-- The shared_state edges to editor-store and ui-store are high criticality — any change to store action signatures must be reflected here.
+The shell composes existing chrome components and focused lifecycle hooks. Update use-editor-publish for publishing behavior and use-backup-recovery for recovery policy. Preserve the boundary startup-resolution contract.
 <!-- SEMANTIC:END change-protocol -->
 </change_protocol>
 

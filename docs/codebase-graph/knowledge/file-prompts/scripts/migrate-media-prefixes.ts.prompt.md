@@ -4,10 +4,31 @@
 ```json
 {
   "path": "scripts/migrate-media-prefixes.ts",
-  "purpose": "One-off manual CLI (dry-run by default; --apply to mutate) with two modes. MIGRATE (--page): re-home a page's foreign-prefix media (keys under another page's pages/{id}/ or uploads/) into the target page's own pages/{targetPageId}/ folder — copy object → rewrite+persist URLs across ALL media-bearing surfaces (pages_v2 hero_content/custom_css/custom_head_html, page_settings settings/og_image_url/favicon_url, sections content/design/bg_value, page_translations hero_content, section_translations content) → enqueue variant regen → delete old original+its own variants ONLY when not referenced by any other page (same full surface set scanned) → purge CDN. `--skip-delete` runs copy+rewrite+enqueue+purge-new only (no delete) and prints a base64 DELETE-AFTER-REPUBLISH block. DELETE (--delete-keys-b64): standalone deferred-delete mode run AFTER re-publish — decodes the key list, RE-SCANS all pages, refuses any key still referenced anywhere, and deletes only the safe originals+their variants. Longest-first URL rewrite avoids prefix/variant corruption; delete selects only oldKey + `{oldKey}__w…` variants. Exports pure string/plan/base64 helpers for tests.",
+  "purpose": "Plan or apply R2 media relocation, rewrite stored URLs, and defer deletion until references are rechecked.",
   "confidence": "verified",
   "reviewed_hash": "e04ffbf062ae",
-  "symbols": {},
+  "symbols": {
+    "main": {
+      "purpose": "Validate CLI/environment configuration and dispatch migration or deferred deletion; migration also requires the job queue.",
+      "confidence": "inferred"
+    },
+    "makeClient": {
+      "purpose": "Create an untyped Supabase client and anchor DbClient inference for service-role migration queries.",
+      "confidence": "inferred"
+    },
+    "parseArgs": {
+      "purpose": "Parse migration/deferred-delete modes, dry-run/apply flags, and optional skip-delete; deferred-delete mode takes precedence.",
+      "confidence": "verified"
+    },
+    "rewriteJsonValue": {
+      "purpose": "Replace media URLs longest-first in serialized JSON and return parsed content plus whether anything changed.",
+      "confidence": "verified"
+    },
+    "rewriteStringValue": {
+      "purpose": "Replace media URLs longest-first in nullable text and report whether the result changed.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -18,7 +39,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-One-off manual CLI (dry-run by default; --apply to mutate) with two modes. MIGRATE (--page): re-home a page's foreign-prefix media (keys under another page's pages/{id}/ or uploads/) into the target page's own pages/{targetPageId}/ folder — copy object → rewrite+persist URLs across ALL media-bearing surfaces (pages_v2 hero_content/custom_css/custom_head_html, page_settings settings/og_image_url/favicon_url, sections content/design/bg_value, page_translations hero_content, section_translations content) → enqueue variant regen → delete old original+its own variants ONLY when not referenced by any other page (same full surface set scanned) → purge CDN. `--skip-delete` runs copy+rewrite+enqueue+purge-new only (no delete) and prints a base64 DELETE-AFTER-REPUBLISH block. DELETE (--delete-keys-b64): standalone deferred-delete mode run AFTER re-publish — decodes the key list, RE-SCANS all pages, refuses any key still referenced anywhere, and deletes only the safe originals+their variants. Longest-first URL rewrite avoids prefix/variant corruption; delete selects only oldKey + `{oldKey}__w…` variants. Exports pure string/plan/base64 helpers for tests.
+Plan or apply R2 media relocation, rewrite stored URLs, and defer deletion until references are rechecked.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -37,7 +58,7 @@ One-off manual CLI (dry-run by default; --apply to mutate) with two modes. MIGRA
 - [fn] buildMovePlan (line 161, exported) — Classify keys and build the foreign → own move plan, resolving in-batch basename collisions (two distinct foreign keys mapping to the same `newKey`) by hash-disambiguating all but the first. [docstring]
 - [fn] withCounter (line 190, exported) — Append a numeric suffix before the extension (`a.jpg` → `a.2.jpg`) — the last-resort disambiguator when even the hashed key is already taken. [docstring]
 - [fn] isKeySharedByOtherPage (line 206, exported) — True when `oldKey` appears in the content of any page OTHER than the target — i.e. [docstring]
-- [fn] makeClient (line 225) — (purpose not filled) [heuristic]
+- [fn] makeClient (line 225) — Create an untyped Supabase client and anchor DbClient inference for service-role migration queries. [inferred]
 - [fn] resolveFreeDestKey (line 281, exported) — Resolve a destination key that is free both in `reserved` (keys already claimed by this run) and in R2 (`exists`). [docstring]
 - [fn] variantDeletionKeys (line 309, exported) — From the objects listed under an old original's key prefix, select ONLY the old original itself plus its OWN generated variants (`{oldKey}__w{n}.webp` / `.nl.webp`). [docstring]
 - [fn] deletableOldKeys (line 323, exported) — The old keys that phase D would delete: exactly the EXCLUSIVE (non-shared) originals that were actually migrated. [docstring]
@@ -46,10 +67,10 @@ One-off manual CLI (dry-run by default; --apply to mutate) with two modes. MIGRA
 - [fn] formatDeleteAfterRepublishBlock (line 356, exported) — Render the machine-readable block printed after a `--skip-delete` (and after a full `--apply`, for records) run: the delimited instructions plus the base64 of the old keys to delete once the site has been re-published. [docstring]
 - [fn] partitionKeysBySharing (line 373, exported) — Split candidate delete keys into `safe` (referenced by NO page in `pageBlobs`) and `kept` (still referenced somewhere → must not be deleted). [docstring]
 - [fn] orderedMappingEntries (line 394, exported) — Order a URL mapping's entries by DESCENDING old-URL length so a URL that is a string prefix of another (e.g. [docstring]
-- [fn] rewriteJsonValue (line 400, exported) — (purpose not filled) [heuristic]
-- [fn] rewriteStringValue (line 414, exported) — (purpose not filled) [heuristic]
-- [fn] parseArgs (line 432, exported) — (purpose not filled) [heuristic]
-- [fn] main (line 472) — (purpose not filled) [heuristic]
+- [fn] rewriteJsonValue (line 400, exported) — Replace media URLs longest-first in serialized JSON and return parsed content plus whether anything changed. [verified]
+- [fn] rewriteStringValue (line 414, exported) — Replace media URLs longest-first in nullable text and report whether the result changed. [verified]
+- [fn] parseArgs (line 432, exported) — Parse migration/deferred-delete modes, dry-run/apply flags, and optional skip-delete; deferred-delete mode takes precedence. [verified]
+- [fn] main (line 472) — Validate CLI/environment configuration and dispatch migration or deferred deletion; migration also requires the job queue. [inferred]
 - [fn] runDelete (line 526) — Deferred delete mode (`--delete-keys-b64`). [docstring]
 - [fn] runMigrate (line 583) — Migrate mode (`--page`). [docstring]
 - [fn] printDeleteAfterRepublish (line 854) — Print the DELETE-AFTER-REPUBLISH block, or a note when nothing is deletable. [docstring]
@@ -104,6 +125,7 @@ One-off manual CLI (dry-run by default; --apply to mutate) with two modes. MIGRA
 - scripts/__tests__/migrate-media-prefixes.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+`npx vitest run scripts/__tests__/migrate-media-prefixes.test.ts` covers pure URL rewrites, collision/sharing/deletion plans, and CLI parsing. Runtime main/client purposes are inferred from source; tests do not execute real Supabase/R2 mutations.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

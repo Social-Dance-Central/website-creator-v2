@@ -4,10 +4,15 @@
 ```json
 {
   "path": "src/components/public/CookieBanner.tsx",
-  "purpose": "First-visit cookie consent banner for the published site with two choices: Accept all (analytics + marketing) or Necessary only (declines both; Escape does the same). PostHog runs cookieless/held until acceptance; the Meta Pixel loads only on Accept all. Renders only when a tracker is present (getPosthog() or isMetaPixelConfigured()) and no still-valid decision exists, so it never shows in the editor preview. Sits on the footer background and derives its text color via resolveFooterTextColors so it auto-contrasts like the footer.",
-  "confidence": "heuristic",
+  "purpose": "Collect published-site analytics and marketing consent, persist the decision and reconcile PostHog, Meta Pixel and Google tags.",
+  "confidence": "verified",
   "reviewed_hash": "5683a12a26ea",
-  "symbols": {},
+  "symbols": {
+    "CookieBanner": {
+      "purpose": "Show a localized tracker-gated cookie notice, accept all or reject optional tracking, and support keyboard dismissal.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -18,15 +23,16 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-First-visit cookie consent banner for the published site with two choices: Accept all (analytics + marketing) or Necessary only (declines both; Escape does the same). PostHog runs cookieless/held until acceptance; the Meta Pixel loads only on Accept all. Renders only when a tracker is present (getPosthog() or isMetaPixelConfigured()) and no still-valid decision exists, so it never shows in the editor preview. Sits on the footer background and derives its text color via resolveFooterTextColors so it auto-contrasts like the footer.
+Collect published-site analytics and marketing consent, persist the decision and reconcile PostHog, Meta Pixel and Google tags.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+- Tracker presence includes Google tags as well as PostHog/Meta. Escape records Necessary only; visibility, persistence and consent expiry are delegated to cookie-consent helpers.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] CookieBanner (line 47, exported) — (purpose not filled) [heuristic]
+- [fn] CookieBanner (line 47, exported) — Show a localized tracker-gated cookie notice, accept all or reject optional tracking, and support keyboard dismissal. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

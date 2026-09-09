@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/routes/__tests__/forms.test.ts",
-  "purpose": "Exercise the /submit-form route covering missing formData, absent notificationEmail, missing RESEND_API_KEY, Resend error/throw, and success paths.",
+  "purpose": "Verify published-form lookup, trusted notification metadata, fail-closed delivery, missing recipient/key behavior, and Resend failures.",
   "confidence": "verified",
-  "reviewed_hash": "e42daa24bd92",
+  "reviewed_hash": "ea66d44f0661",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,16 +14,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/forms.test.ts" language="ts" loc="126" blast_radius="low" current_hash="e42daa24bd92" review_status="verified" template="light">
+<file_context path="server/web/routes/__tests__/forms.test.ts" language="ts" loc="209" blast_radius="low" current_hash="ea66d44f0661" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Exercise the /submit-form route covering missing formData, absent notificationEmail, missing RESEND_API_KEY, Resend error/throw, and success paths.
+Verify published-form lookup, trusted notification metadata, fail-closed delivery, missing recipient/key behavior, and Resend failures.
 <!-- AUTO:END purpose -->
 </purpose>
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- server/test/supabase-mock.ts
 - server/web/routes/forms.ts
 <!-- AUTO:END covers -->
 </covers>

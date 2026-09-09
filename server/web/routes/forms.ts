@@ -5,42 +5,27 @@ import { validate } from "../middleware/validate.js";
 import { formLimiter } from "../middleware/rate-limit.js";
 import { escapeHtml, formatFieldValue } from "../lib/html-utils.js";
 import { getLogger } from "../../shared/logger.js";
+import { loadPublishedFormConfig, type FormField } from "../services/form-config.js";
 
 const router = Router();
 
-const formFieldSchema = z.object({
-  id: z.string(),
-  label: z.string(),
-  type: z.string(),
-});
-
-// Backward compatible with the live FormSection client payload
-// (src/components/public/sections/FormSection.tsx): it always sends pageId,
-// formData, notificationEmail, emailSubject, sectionId, pageTitle, formTitle.
-// `fields` is accepted too so the v1 email template can render labeled rows
-// when a caller supplies them; when absent we fall back to formData entries.
+// Legacy clients may still send email metadata; Zod strips it. The stored
+// published form is the authority for recipients, subjects, titles, and labels.
 const submitFormSchema = z.object({
-  pageId: z.string(),
+  pageId: z.string().uuid(),
+  sectionId: z.string().uuid(),
   formData: z.record(z.string(), z.unknown()),
-  notificationEmail: z.string().email().optional(),
-  emailSubject: z.string().optional(),
-  formTitle: z.string().optional(),
-  pageTitle: z.string().optional(),
-  sectionId: z.string().optional(),
-  fields: z.array(formFieldSchema).optional(),
 });
 
 type SubmitFormBody = z.infer<typeof submitFormSchema>;
-type FormField = z.infer<typeof formFieldSchema>;
 
 const DEFAULT_FROM_EMAIL = "noreply@socialdancecentral.com";
 
 /**
  * Build the field-row HTML for the notification email.
  *
- * Ports v1's logic: when explicit `fields` metadata is provided, render one row
- * per field using its label and formatted value. The v2 live client does not
- * send `fields`, so fall back to rendering each submitted formData entry.
+ * Render labels from the stored form configuration. Legacy stored forms without
+ * field metadata fall back to submitted keys; every label/value is HTML-escaped.
  */
 function buildFieldRows(
   fields: FormField[] | undefined,
@@ -124,8 +109,20 @@ router.post(
   formLimiter,
   validate(submitFormSchema),
   async (req, res) => {
-    const { pageId, notificationEmail, emailSubject, formTitle, pageTitle, fields, formData } =
-      req.body as SubmitFormBody;
+    const { pageId, sectionId, formData } = req.body as SubmitFormBody;
+    let config;
+    try {
+      config = await loadPublishedFormConfig(pageId, sectionId);
+    } catch (err) {
+      getLogger().error({ err }, "failed to resolve form configuration");
+      res.status(500).json({ success: false, error: "Form unavailable" });
+      return;
+    }
+    if (!config) {
+      res.status(404).json({ success: false, error: "Form not available" });
+      return;
+    }
+    const { notificationEmail, emailSubject, formTitle, fields } = config;
 
     // v1 parity: with no recipient configured, log and succeed (no email sent).
     if (!notificationEmail) {
@@ -156,7 +153,7 @@ router.post(
 
       const fieldRows = buildFieldRows(fields, formData);
       const escapedFormTitle = formTitle ? escapeHtml(formTitle) : "";
-      const htmlContent = buildEmailHtml({ fieldRows, formTitle, pageTitle });
+      const htmlContent = buildEmailHtml({ fieldRows, formTitle });
       const subject =
         emailSubject ?? `New Form Submission${escapedFormTitle ? `: ${escapedFormTitle}` : ""}`;
 

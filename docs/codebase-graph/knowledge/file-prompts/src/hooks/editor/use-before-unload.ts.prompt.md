@@ -4,12 +4,12 @@
 ```json
 {
   "path": "src/hooks/editor/use-before-unload.ts",
-  "purpose": "Attach and remove a beforeunload guard on the window whenever the editor store's saveStatus transitions to or from 'dirty'.",
+  "purpose": "Guard browser unload for every editor save state except a confirmed clean snapshot.",
   "confidence": "verified",
-  "reviewed_hash": "a8a079f3fec3",
+  "reviewed_hash": "576c71d453db",
   "symbols": {
     "useBeforeUnload": {
-      "purpose": "Hook(store: EditorStoreApi): void — subscribes to saveStatus; adds beforeunload listener when dirty, removes it otherwise; cleanup removes listener unconditionally.",
+      "purpose": "Subscribe to save state and prevent browser unload until the editor is clean.",
       "confidence": "verified"
     }
   },
@@ -19,11 +19,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/hooks/editor/use-before-unload.ts" language="ts" loc="29" blast_radius="medium" current_hash="a8a079f3fec3" review_status="verified">
+<file_context path="src/hooks/editor/use-before-unload.ts" language="ts" loc="29" blast_radius="medium" current_hash="576c71d453db" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Attach and remove a beforeunload guard on the window whenever the editor store's saveStatus transitions to or from 'dirty'.
+Guard browser unload for every editor save state except a confirmed clean snapshot.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -31,7 +31,7 @@ Attach and remove a beforeunload guard on the window whenever the editor store's
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] useBeforeUnload (line 4, exported) — Hook(store: EditorStoreApi): void — subscribes to saveStatus; adds beforeunload listener when dirty, removes it otherwise; cleanup removes listener unconditionally. [verified]
+- [fn] useBeforeUnload (line 4, exported) — Subscribe to save state and prevent browser unload until the editor is clean. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -57,13 +57,13 @@ Attach and remove a beforeunload guard on the window whenever the editor store's
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-The beforeunload handler calls e.preventDefault() but does NOT set e.returnValue — modern browsers show a generic "Leave site?" dialog regardless of returnValue; this is intentional (browsers no longer honour custom messages). The listener is added/removed reactively on every store state change, not just on saveStatus transitions, so it correctly tracks the current dirty state even if saveStatus changes multiple times before unmount. Cleanup unconditionally removes the listener to avoid leaks if the component unmounts while dirty.
+- Dirty, saving, and error states all retain the beforeunload handler. Only clean removes it. The handler uses preventDefault; subscription cleanup removes the listener on unmount.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Lines 10–16 (subscribe callback): addEventListener is called inside the subscribe callback on every state emission — if the store fires rapidly, duplicate listeners accumulate. This is safe only because addEventListener deduplicates identical listener+options combos on the same target; any change to the handler function reference would break deduplication and leak listeners.
+- Browser beforeunload protects document exit, not SPA navigation. EditorToolbar must also pass saveStatus !== clean to PageSelector. addEventListener deduplicates the stable handler reference.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
@@ -72,7 +72,7 @@ Lines 10–16 (subscribe callback): addEventListener is called inside the subscr
 - src/hooks/editor/__tests__/use-before-unload.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
-No test coverage. Behaviour requires a browser-like environment with window.addEventListener and BeforeUnloadEvent; add tests using jsdom and a mock EditorStoreApi that emits saveStatus changes.
+Run: `npx vitest run src/hooks/editor/__tests__/use-before-unload.test.ts`. Tests cover initial clean/dirty states, subscription transitions, cleanup, event cancellation, and saving/error protection until markSaved.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

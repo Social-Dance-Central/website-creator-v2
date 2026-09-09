@@ -4,10 +4,15 @@
 ```json
 {
   "path": "scripts/export-local.ts",
-  "purpose": "CLI equivalent of POST /api/v1/exports: inserts an export_jobs row (attributed to the page owner) and enqueues a generate-export pg-boss job so the local worker can generate a page. Pairs with dev:worker:local (EXPORT_LOCAL_DIR) to write the site + mocked GitHub push to disk.",
-  "confidence": "heuristic",
+  "purpose": "Create an owner-attributed export job and enqueue local generation through pg-boss.",
+  "confidence": "inferred",
   "reviewed_hash": "0e87987e8013",
-  "symbols": {},
+  "symbols": {
+    "main": {
+      "purpose": "Read page/repository CLI arguments, resolve the page owner, insert export_jobs, and enqueue generate-export using configured Supabase/Postgres.",
+      "confidence": "inferred"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -18,7 +23,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-CLI equivalent of POST /api/v1/exports: inserts an export_jobs row (attributed to the page owner) and enqueues a generate-export pg-boss job so the local worker can generate a page. Pairs with dev:worker:local (EXPORT_LOCAL_DIR) to write the site + mocked GitHub push to disk.
+Create an owner-attributed export job and enqueue local generation through pg-boss.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,7 @@ CLI equivalent of POST /api/v1/exports: inserts an export_jobs row (attributed t
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] main (line 19) — (purpose not filled) [heuristic]
+- [fn] main (line 19) — Read page/repository CLI arguments, resolve the page owner, insert export_jobs, and enqueue generate-export using configured Supabase/Postgres. [inferred]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -51,6 +56,7 @@ CLI equivalent of POST /api/v1/exports: inserts an export_jobs row (attributed t
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+Requires Supabase service credentials and DATABASE_URL. Attributes the job to the selected page owner. Worker authorization still checks page access and the protected repository column, including local filesystem mode.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
@@ -61,9 +67,10 @@ CLI equivalent of POST /api/v1/exports: inserts an export_jobs row (attributed t
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+No direct CLI tests were found. Main purpose is inferred from source; the CLI writes database/queue state and is not a read-only verification step.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

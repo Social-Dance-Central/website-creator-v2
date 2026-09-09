@@ -4,8 +4,8 @@
 ```json
 {
   "path": "src/components/editor/panels/__tests__/PagesPanel.delete.test.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
+  "purpose": "Verify page-node deletion requires confirmation and that canceling preserves the node.",
+  "confidence": "verified",
   "reviewed_hash": "f8d2f5a2e6e8",
   "symbols": {},
   "edges_extra": [],
@@ -18,7 +18,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Verify page-node deletion requires confirmation and that canceling preserves the node.
 <!-- AUTO:END purpose -->
 </purpose>
 

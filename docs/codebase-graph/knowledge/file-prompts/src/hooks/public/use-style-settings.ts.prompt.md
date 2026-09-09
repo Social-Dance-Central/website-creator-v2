@@ -79,7 +79,7 @@ Derive a typed StyleSettings object from a partial Page, applying sensible defau
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No dedicated test file. Covered implicitly by callers' integration tests.

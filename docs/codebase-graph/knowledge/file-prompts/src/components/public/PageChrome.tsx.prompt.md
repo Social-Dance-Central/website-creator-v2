@@ -4,10 +4,15 @@
 ```json
 {
   "path": "src/components/public/PageChrome.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
+  "purpose": "Compose public-page providers, theme variables, navigation, one main landmark, footer, language controls and tracker-gated consent UI.",
+  "confidence": "verified",
   "reviewed_hash": "468c2ff8ff95",
-  "symbols": {},
+  "symbols": {
+    "PageChrome": {
+      "purpose": "Render the shared public-page shell around host-owned content and CTA slots, preserving supplied navigation and language context.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -18,15 +23,16 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Compose public-page providers, theme variables, navigation, one main landmark, footer, language controls and tracker-gated consent UI.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
+- previewNavValue is used verbatim. The host controls preview navigation safety, CTA placement and hideNav/hideFooter; consent UI is excluded during preview.
 <!-- SEMANTIC:END purpose-notes -->
 </purpose>
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] PageChrome (line 66, exported) — (purpose not filled) [heuristic]
+- [fn] PageChrome (line 66, exported) — Render the shared public-page shell around host-owned content and CTA slots, preserving supplied navigation and language context. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -85,7 +91,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

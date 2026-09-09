@@ -84,6 +84,7 @@ import { handleGenerateExport } from "../generate-export.js";
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 const FULL_PAGE_DATA = {
+  page: { github_repo_name: "repo" },
   id: "page-1",
   title: "Test Page",
   sections: [],
@@ -171,9 +172,43 @@ describe("handleGenerateExport: job row not found", () => {
 });
 
 describe("handleGenerateExport: authorization", () => {
+  it.each(["other-repo", null, undefined])(
+    "rejects tampered targets and ignores JSONB repository settings (%j)", async (protectedRepo) => {
+      createClientMock.mockReturnValue(makeDefaultSupabase({
+        jobRow: { page_id: "page-1", user_id: "user-1", target_repo: "repo" },
+        rpcData: {
+          ...FULL_PAGE_DATA,
+          page: { github_repo_name: protectedRepo },
+          settings: { settings: { github_repo_name: "repo" } },
+        },
+      }));
+      await handleGenerateExport("job-tampered-target", enqueuePushMock);
+      expect(generateWebappMock).not.toHaveBeenCalled();
+      expect(S3SendMock).not.toHaveBeenCalled();
+      expect(enqueuePushMock).not.toHaveBeenCalled();
+      expect(updateJobStatusMock).toHaveBeenLastCalledWith(
+        "job-tampered-target", "failed", { error: "Repository is not configured for this page" },
+      );
+    },
+  );
+
+  it.each(["owner/repo", "../repo", "repo?x=1", ""])(
+    "rejects an invalid queued repository value %j before generation", async (targetRepo) => {
+      createClientMock.mockReturnValue(makeDefaultSupabase({
+        jobRow: { page_id: "page-1", user_id: "user-1", target_repo: targetRepo },
+      }));
+      await handleGenerateExport("job-invalid-target", enqueuePushMock);
+      expect(generateWebappMock).not.toHaveBeenCalled();
+      expect(enqueuePushMock).not.toHaveBeenCalled();
+      expect(updateJobStatusMock).toHaveBeenLastCalledWith(
+        "job-invalid-target", "failed", expect.objectContaining({ error: expect.any(String) }),
+      );
+    },
+  );
+
   it("fails before reading page data when the queued job page is not editable by its user", async () => {
     const supabase = makeDefaultSupabase({
-      jobRow: { page_id: "victim-page", target_repo: "attacker/repo", user_id: "attacker" },
+      jobRow: { page_id: "victim-page", target_repo: "attacker-repo", user_id: "attacker" },
       authzData: false,
     });
     createClientMock.mockReturnValue(supabase);
@@ -318,7 +353,7 @@ describe("handleGenerateExport: success with target_repo", () => {
   it("invokes the injected enqueue callback when target_repo is set", async () => {
     createClientMock.mockReturnValue(
       makeDefaultSupabase({
-        jobRow: { page_id: "page-1", target_repo: "owner/repo", user_id: "user-1" },
+        jobRow: { page_id: "page-1", target_repo: "repo", user_id: "user-1" },
       }),
     );
     generateWebappMock.mockResolvedValue(makeWebappResult({ files: [makeInMemoryFile()] }));
@@ -326,14 +361,14 @@ describe("handleGenerateExport: success with target_repo", () => {
     await handleGenerateExport("job-push", enqueuePushMock);
 
     expect(enqueuePushMock).toHaveBeenCalledWith(
-      expect.objectContaining({ jobId: "job-push", targetRepo: "owner/repo" }),
+      expect.objectContaining({ jobId: "job-push", targetRepo: "repo" }),
     );
   });
 
   it("logs an error and skips the hand-off when no enqueue callback is injected", async () => {
     createClientMock.mockReturnValue(
       makeDefaultSupabase({
-        jobRow: { page_id: "page-1", target_repo: "owner/repo", user_id: "user-1" },
+        jobRow: { page_id: "page-1", target_repo: "repo", user_id: "user-1" },
       }),
     );
     generateWebappMock.mockResolvedValue(makeWebappResult({ files: [makeInMemoryFile()] }));
@@ -347,7 +382,7 @@ describe("handleGenerateExport: success with target_repo", () => {
     const generatedCall = calls.find((c) => c[1] === "generated");
     expect(generatedCall).toBeDefined();
     expect(loggerMock.error).toHaveBeenCalledWith(
-      expect.objectContaining({ targetRepo: "owner/repo" }),
+      expect.objectContaining({ targetRepo: "repo" }),
       expect.stringContaining("no enqueue function was provided"),
     );
   });

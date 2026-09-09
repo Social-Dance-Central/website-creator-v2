@@ -4,8 +4,8 @@
 ```json
 {
   "path": "src/components/editor/shared/PanelDivision.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
+  "purpose": "Render an independent collapsible group inside an editor panel, supporting controlled or local multi-open state.",
+  "confidence": "verified",
   "reviewed_hash": "a8b470d63943",
   "symbols": {},
   "edges_extra": [],
@@ -18,7 +18,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Render an independent collapsible group inside an editor panel, supporting controlled or local multi-open state.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->

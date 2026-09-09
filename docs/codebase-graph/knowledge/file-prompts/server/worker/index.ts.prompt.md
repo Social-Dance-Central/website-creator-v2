@@ -4,13 +4,17 @@
 ```json
 {
   "path": "server/worker/index.ts",
-  "purpose": "Bootstrap the pg-boss background worker: start a readiness HTTP server (503 until fully wired, 200 once handlers are registered), validate env, and lazily register three job queues or enter stub mode if env is invalid.",
+  "purpose": "Bootstrap worker readiness and four pg-boss job queues; validate environment, register handlers and manage graceful shutdown or stub mode.",
   "confidence": "verified",
   "reviewed_hash": "1bb41e6bb064",
   "symbols": {
     "job:generate-export": {
       "purpose": "pg-boss worker for 'generate-export' queue: calls handleGenerateExport(jobId) per job, swallows errors so pg-boss does not retry.",
       "confidence": "verified"
+    },
+    "job:generate-image-variants": {
+      "purpose": "Generate precomputed image variants for each queued R2 key with bounded worker concurrency; report failures and rethrow for pg-boss retries.",
+      "confidence": "inferred"
     },
     "job:push-to-github": {
       "purpose": "pg-boss worker for 'push-to-github' queue: calls handlePushToGitHub(jobId, targetRepo, files) per job, swallows errors.",
@@ -35,7 +39,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Bootstrap the pg-boss background worker: start a readiness HTTP server (503 until fully wired, 200 once handlers are registered), validate env, and lazily register three job queues or enter stub mode if env is invalid.
+Bootstrap worker readiness and four pg-boss job queues; validate environment, register handlers and manage graceful shutdown or stub mode.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -86,7 +90,7 @@ Bootstrap the pg-boss background worker: start a readiness HTTP server (503 unti
 - job:generate-export (line 130) — pg-boss worker for 'generate-export' queue: calls handleGenerateExport(jobId) per job, swallows errors so pg-boss does not retry.
 - job:push-to-github (line 154) — pg-boss worker for 'push-to-github' queue: calls handlePushToGitHub(jobId, targetRepo, files) per job, swallows errors.
 - job:transcode-video (line 172) — pg-boss worker for 'transcode-video' queue: calls handleTranscodeVideo(key) per job and rethrows errors so pg-boss retries (retryLimit=3, retryDelay=30s).
-- job:generate-image-variants (line 204) — (purpose not filled)
+- job:generate-image-variants (line 204) — Generate precomputed image variants for each queued R2 key with bounded worker concurrency; report failures and rethrow for pg-boss retries.
 <!-- AUTO:END endpoints -->
 </endpoints>
 
@@ -95,7 +99,7 @@ Bootstrap the pg-boss background worker: start a readiness HTTP server (503 unti
 - Startup commands preload the worker instrument module with node --import before loading the ESM graph; a static import alone is insufficient for auto-instrumentation.
 - `startHealthServer()` runs unconditionally before env validation — it must never depend on env vars so it can bind the port and answer during startup and in stub mode. It reports 200 ONLY when the module-level `workerReady` flag is true (set after all `boss.work()` registrations); otherwise 503. `workerReady` must NOT be flipped true anywhere except the end of `startWorker()` after handlers register — reporting ready before the queue can drain is the silent-stall bug this guards against.
 - Job handler modules (`generate-export.js`, `push-to-github.js`, `transcode-video.js`) must remain lazy `await import(...)` inside `startWorker()`; static imports would cause `config/env.js` to throw before stub-mode can engage (see comment lines 3–6).
-- All three pg-boss queues must be created with `boss.createQueue()` before `boss.work()` is called; pg-boss v10 does not auto-create queues.
+- All four pg-boss queues must be created with `boss.createQueue()` before `boss.work()` is called; pg-boss v10 does not auto-create queues.
 - The pg-boss pool is capped at WORKER_DB_POOL_MAX (module const). pg-boss is the only raw-PG consumer and DATABASE_URL is the Supabase SESSION-mode pooler (pool_size ~15). CONNECTION BUDGET: (WORKER_DB_POOL_MAX × railway.worker.toml numReplicas) + the web pool (WEB_DB_POOL_MAX) must stay under the pooler cap. Do not raise the cap or replica count without re-checking it.
 - The generate-export handler passes an enqueue callback (`boss.send("push-to-github", …)`) into handleGenerateExport so the job reuses THIS boss's pool instead of opening its own. Keep threading the shared boss rather than letting jobs construct their own PgBoss.
 - `generate-export` and `push-to-github` handlers swallow errors (no rethrow); `transcode-video` rethrows so pg-boss applies the retry policy (retryLimit=3). Do not change this asymmetry without understanding retry implications.

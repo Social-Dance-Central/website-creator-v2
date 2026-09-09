@@ -8,7 +8,7 @@ export function useBeforeUnload(store: EditorStoreApi): void {
     }
 
     const unsubscribe = store.subscribe((state) => {
-      if (state.saveStatus === "dirty") {
+      if (state.saveStatus !== "clean") {
         window.addEventListener("beforeunload", handleBeforeUnload);
       } else {
         window.removeEventListener("beforeunload", handleBeforeUnload);
@@ -16,7 +16,7 @@ export function useBeforeUnload(store: EditorStoreApi): void {
     });
 
     // Check initial state
-    if (store.getState().saveStatus === "dirty") {
+    if (store.getState().saveStatus !== "clean") {
       window.addEventListener("beforeunload", handleBeforeUnload);
     }
 

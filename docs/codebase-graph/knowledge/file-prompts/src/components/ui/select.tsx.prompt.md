@@ -164,7 +164,7 @@ Wrap @base-ui/react/select primitives into a fully styled dropdown with position
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No automated tests. Manual check: open a Select in TypographyEditor or ContentPanel; verify dropdown positions correctly (alignItemWithTrigger), scroll arrows appear on long lists, selected item shows CheckIcon, and keyboard navigation works.

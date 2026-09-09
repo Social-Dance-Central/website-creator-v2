@@ -146,6 +146,16 @@ describe("r2MediaStatus", () => {
 // ── generateMediaUploadUrl ────────────────────────────────────────────────────
 
 describe("generateMediaUploadUrl", () => {
+  it("mints distinct keys instead of signing a requested existing object", async () => {
+    const first = await generateMediaUploadUrl("pages/victim", "logo.png", "image/png");
+    const second = await generateMediaUploadUrl("pages/victim", "logo.png", "image/png");
+    expect(first.key).not.toBe(second.key);
+    expect(first.key).not.toBe("pages/victim/logo.png");
+    expect(second.key).not.toBe("pages/victim/logo.png");
+    expect(first.key.startsWith("pages/victim/")).toBe(true);
+    expect(first.publicUrl).toBe(`https://cdn.example.com/${first.key}`);
+  });
+
   it("returns uploadUrl, publicUrl, and key", async () => {
     getSignedUrlMock.mockResolvedValueOnce("https://r2.example.com/presigned-put");
 
@@ -153,8 +163,8 @@ describe("generateMediaUploadUrl", () => {
 
     expect(result.uploadUrl).toBe("https://r2.example.com/presigned-put");
     // space → underscore via sanitizeFilename
-    expect(result.key).toBe("pages/pg-1/My_Photo.jpg");
-    expect(result.publicUrl).toBe("https://cdn.example.com/pages/pg-1/My_Photo.jpg");
+    expect(result.key).toMatch(/^pages\/pg-1\/[0-9a-f-]{36}-My_Photo\.jpg$/);
+    expect(result.publicUrl).toBe(`https://cdn.example.com/${result.key}`);
   });
 
   it("sanitizes special characters in filename (only a-z A-Z 0-9 . _ - allowed)", async () => {
@@ -168,7 +178,7 @@ describe("generateMediaUploadUrl", () => {
   it("passes the correct bucket, key, and ContentType to the presigner", async () => {
     getSignedUrlMock.mockResolvedValueOnce("https://signed");
 
-    await generateMediaUploadUrl("media", "photo.jpg", "image/jpeg");
+    const result = await generateMediaUploadUrl("media", "photo.jpg", "image/jpeg");
 
     expect(getSignedUrlMock).toHaveBeenCalledOnce();
     // Second arg is the PutObjectCommand — check its properties
@@ -179,7 +189,8 @@ describe("generateMediaUploadUrl", () => {
       CacheControl?: string;
     };
     expect(cmd.Bucket).toBe("test-bucket");
-    expect(cmd.Key).toBe("media/photo.jpg");
+    expect(cmd.Key).toBe(result.key);
+    expect(cmd.Key).not.toBe("media/photo.jpg");
     expect(cmd.ContentType).toBe("image/jpeg");
     // Regression: CacheControl must NOT be bound to the *presigned* command.
     // Every header set here becomes a signed header the browser must replay,

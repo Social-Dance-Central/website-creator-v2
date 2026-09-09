@@ -63,7 +63,7 @@ NavItem targets are either in-page scroll anchors or application page paths. Chi
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Covered through NavigationHeader and MobileMenu tests.

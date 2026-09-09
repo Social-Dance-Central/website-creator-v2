@@ -7,7 +7,12 @@
   "purpose": "The one editor slider (control-set §3.1): base-ui Slider in the 34px field-model box, 3px line-soft track + accent fill + 13px ringed knob, live value inside the box (aria-hidden, right-aligned). Never a bare input type=range.",
   "confidence": "heuristic",
   "reviewed_hash": "22ff6aab5c6d",
-  "symbols": {},
+  "symbols": {
+    "ChromeSlider": {
+      "purpose": "Render a labeled numeric slider with configurable bounds, visible formatting and spoken units.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -26,7 +31,7 @@ The one editor slider (control-set §3.1): base-ui Slider in the 34px field-mode
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] ChromeSlider (line 34, exported) — (purpose not filled) [heuristic]
+- [fn] ChromeSlider (line 34, exported) — Render a labeled numeric slider with configurable bounds, visible formatting and spoken units. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

@@ -4,10 +4,19 @@
 ```json
 {
   "path": "src/components/editor/shared/MediaUpload.tsx",
-  "purpose": "",
-  "confidence": "heuristic",
+  "purpose": "Own the shared image/video upload field, URL mode, upload errors and image-variant requests for editor media controls.",
+  "confidence": "inferred",
   "reviewed_hash": "8c72ef4ba435",
-  "symbols": {},
+  "symbols": {
+    "filenameOf": {
+      "purpose": "Extract and decode a media URL’s final path segment for display, falling back safely on malformed escapes.",
+      "confidence": "inferred"
+    },
+    "MediaUpload": {
+      "purpose": "Upload or replace image/video media, report friendly errors and emit the resulting URL to its caller.",
+      "confidence": "inferred"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
@@ -18,7 +27,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Own the shared image/video upload field, URL mode, upload errors and image-variant requests for editor media controls.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,8 +35,8 @@
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] filenameOf (line 60) — (purpose not filled) [heuristic]
-- [fn] MediaUpload (line 69, exported) — (purpose not filled) [heuristic]
+- [fn] filenameOf (line 60) — Extract and decode a media URL’s final path segment for display, falling back safely on malformed escapes. [inferred]
+- [fn] MediaUpload (line 69, exported) — Upload or replace image/video media, report friendly errors and emit the resulting URL to its caller. [inferred]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -81,7 +90,7 @@
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 <!-- SEMANTIC:END testing-notes -->

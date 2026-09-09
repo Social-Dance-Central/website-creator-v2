@@ -78,7 +78,7 @@ Render an ordered list of hero CTA buttons (up to 4) as real anchor elements via
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 - No dedicated test file (covered via HeroBlockSection/PublicLanding integration tests). Test manually: CTA with anchor target (verify `<a href>`), CTA with no anchor (verify plain button), up to 4 buttons rendered in order, empty-label slots skipped, centered vs left-aligned layout.

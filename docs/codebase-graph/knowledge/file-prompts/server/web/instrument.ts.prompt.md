@@ -64,7 +64,7 @@ Initialize web Sentry through a Node ESM preload before the application module g
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 Run npx vitest run server/__tests__/start-all.test.ts server/shared/__tests__/sentry.test.ts. Real Node subprocesses check Express wrapping and service tags with the actual launch flags.

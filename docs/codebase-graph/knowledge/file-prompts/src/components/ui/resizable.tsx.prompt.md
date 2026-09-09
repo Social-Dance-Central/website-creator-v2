@@ -83,7 +83,7 @@ Wrap react-resizable-panels (pinned v2.x) into styled ResizablePanelGroup, Resiz
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+No direct test imports detected; transitive coverage is not measured here.
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No automated tests. Manual: open editor, drag the panel resize handle between sidebar and canvas, verify resize works in both orientations.

@@ -6,11 +6,11 @@ How the **Publish** button turns a page into a standalone website and pushes it 
 
 ```
 Browser (editor)
-  │  click "Publish Changes"  (src/components/editor/EditorLayout.tsx → useExport)
+  │  click "Publish Changes"  (EditorLayout → useEditorPublish → useExport)
   ▼
 POST /api/v1/exports                         [WEB service]
-  │  1. insert row into export_jobs (Supabase, via service-role client)
-  │  2. pgboss.send("generate-export", { jobId })
+  │  1. authorize page editing and the protected repository destination
+  │  2. insert export_jobs row, then enqueue generate-export
   ▼
 ┌──────────────────────────────────────────────┐
 │  POSTGRES (Supabase)  ← the ONLY link between │
@@ -32,6 +32,28 @@ Browser polls GET /api/v1/exports/:id  →  "Published successfully" toast
 ```
 
 Status lifecycle: `queued → generating → generated → pushing → done` (or `failed`). If the page has **no** target repo, `generated` is the terminal success state.
+
+## Authorization and consistency boundaries
+
+- `useEditorPublish` saves before requesting an export. `usePageCrud` serializes saves per
+  editor store and only acknowledges the submitted page snapshot. Edits made while a save
+  is pending remain unsaved and stop that publish attempt. Blank repository fields produce
+  a download-only request.
+- The export route and generation worker both authorize the caller's page-edit access and
+  compare a requested bare repository name against **`pages_v2.github_repo_name`**. The
+  worker repeats the check because queued job rows are client-writable. Writable settings
+  JSONB and the adapted page are not repository authorization sources. Administrators must
+  approve and populate the protected column for legacy JSONB-only configurations.
+- Publishing requires a complete read of the current GitHub commit/tree. Read failures,
+  deadlines, missing tree SHAs, and truncated recursive trees fail the job before tree writes.
+- Fallback media embedding enforces its 10 MiB limit during streaming and applies 30-second
+  deadlines separately to HEAD and GET/body operations. Failed temporary files are removed;
+  other batch members may still succeed. R2-configured generation bypasses this embedding
+  path. These bounds do not implement a destination/redirect egress policy.
+- Metadata JSON-LD escapes `<` before entering an HTML script element, including in the
+  initial shell before per-route head replacement. Intentional script sections remain a
+  separate author capability.
+
 
 ## Deployment topology (Railway, two services, same repo)
 
@@ -149,6 +171,11 @@ Published sites are **statically prerendered** at build time (the export's `npm 
   - `scaffold.test.ts` → "Exported page wrappers delegate to shared renderers" — fails if a wrapper forks section-rendering logic instead of delegating to `PublicLanding`/`SectionPagePreview`.
   - `export-import-resolution.test.ts` — the collected-import net (above).
   - The committed **codebase-graph** staleness gate flags when a shared renderer or `scaffold.ts` changes without its prompt being re-reviewed (advisory backstop).
+- **Generated-project build test**: `server/worker/templates/__tests__/generated-project.test.ts`
+  builds client and SSR bundles and executes the native `templates/prerender.mjs` against
+  home, child, blog and 404 routes. It reuses installed dependencies without network access.
+  The root `npm run build` copies this native asset beside compiled `scaffold.js`; keep that
+  packaging step whenever changing worker compilation.
 - **Manual, before merging a change that touches the render path or scaffold** (highest-fidelity — real Rolldown build + real hydration): run the full-build harness above, then serve `dist/` (`node server.js`) and load `/`, a child page, and a blog post in a real browser. Confirm the browser console shows **zero** React hydration errors (`Hydration failed`, `Text content did not match`) and the error boundary is not tripped — a hydration mismatch is the definitive signal that the static render diverged from the dynamic one.
 
 ## Troubleshooting

@@ -1,10 +1,16 @@
-import { useState, useEffect, useCallback } from "react";
-import { getLatestBackup, clearBackups } from "@/lib/backup";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { useStore } from "zustand";
+import { getLatestBackup, clearBackups, isBackupNewer } from "@/lib/backup";
 import type { BackupEntry } from "@/lib/backup";
 import type { Page } from "@/types";
 import type { EditorStoreApi } from "@/store/editor-store";
 
-const BACKUP_BUFFER_MS = 30_000;
+export interface BackupRecoveryOptions {
+  /** The surviving editor boundary already resolved startup recovery. */
+  skipRecovery?: boolean;
+  /** No recovery candidate exists, or the user restored/discarded it. */
+  onResolved?: () => void;
+}
 
 export interface UseBackupRecoveryResult {
   showRecovery: boolean;
@@ -13,21 +19,32 @@ export interface UseBackupRecoveryResult {
   handleDiscard: () => void;
 }
 
-export function useBackupRecovery(store: EditorStoreApi): UseBackupRecoveryResult {
+export function useBackupRecovery(
+  store: EditorStoreApi,
+  { skipRecovery = false, onResolved }: BackupRecoveryOptions = {},
+): UseBackupRecoveryResult {
+  const pageId = useStore(store, (state) => state.page?.id);
   const [backup, setBackup] = useState<BackupEntry | null>(null);
-  const [dismissed, setDismissed] = useState(false);
+  const checkedPageRef = useRef<string | null>(null);
 
   useEffect(() => {
+    if (!pageId) {
+      checkedPageRef.current = null;
+      setBackup(null);
+      return;
+    }
+    if (skipRecovery || checkedPageRef.current === pageId) return;
+    checkedPageRef.current = pageId;
     const { page } = store.getState();
-    if (!page?.id || dismissed) return;
-
-    const found = getLatestBackup(page.id);
-    if (!found) return;
-
-    const backupTime = new Date(found.timestamp).getTime();
-    const dbTime = page.updated_at ? new Date(page.updated_at).getTime() : 0;
-
-    if (backupTime <= dbTime + BACKUP_BUFFER_MS) return;
+    if (!page) return;
+    const found = getLatestBackup(pageId);
+    // Preserve the live editor's recovery rule: every newer differing backup
+    // is eligible, including edits less than 30 seconds after the saved page.
+    if (!found || !isBackupNewer(found, page.updated_at ?? null)) {
+      setBackup(null);
+      onResolved?.();
+      return;
+    }
 
     // Skip if the backup content matches the saved version. Full backups compare
     // the whole page (palette/hero/SEO + sections); normalized legacy backups
@@ -36,34 +53,39 @@ export function useBackupRecovery(store: EditorStoreApi): UseBackupRecoveryResul
     const matchesSaved = isLegacy
       ? JSON.stringify(found.page.sections ?? []) === JSON.stringify(page.sections ?? [])
       : JSON.stringify(found.page) === JSON.stringify(page);
-    if (matchesSaved) return;
+    if (matchesSaved) {
+      setBackup(null);
+      onResolved?.();
+      return;
+    }
 
     setBackup(found);
-  }, [store, dismissed]);
+  }, [store, pageId, skipRecovery, onResolved]);
 
   const handleRestore = useCallback(() => {
-    if (!backup) return;
+    if (!backup || skipRecovery) return;
     const { page, setPage } = store.getState();
-    if (!page) return;
+    if (!page || page.id !== backup.pageId) return;
     // Merge the snapshot onto the current page: a full backup restores
     // palette/hero/SEO + sections; a normalized legacy backup restores sections.
     setPage({ ...page, ...backup.page });
-    setDismissed(true);
+    store.getState().markDirty();
     setBackup(null);
-  }, [backup, store]);
+    onResolved?.();
+  }, [backup, store, skipRecovery, onResolved]);
 
   const handleDiscard = useCallback(() => {
     const { page } = store.getState();
-    if (page?.id) {
-      clearBackups(page.id);
-    }
-    setDismissed(true);
+    if (!backup || skipRecovery || page?.id !== backup.pageId) return;
+    clearBackups(backup.pageId);
     setBackup(null);
-  }, [store]);
+    onResolved?.();
+  }, [backup, store, skipRecovery, onResolved]);
 
+  const candidate = !skipRecovery && backup?.pageId === pageId ? backup : null;
   return {
-    showRecovery: backup !== null && !dismissed,
-    backup,
+    showRecovery: candidate !== null,
+    backup: candidate,
     handleRestore,
     handleDiscard,
   };
