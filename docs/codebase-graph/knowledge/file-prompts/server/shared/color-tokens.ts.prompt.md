@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/color-tokens.ts" language="ts" loc="66" blast_radius="high" current_hash="700a00f51816" review_status="verified">
+<file_context path="server/shared/color-tokens.ts" language="ts" loc="66" blast_radius="medium" current_hash="700a00f51816" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -42,7 +42,6 @@ Intentionally dependency-free so it is importable from both the Vite (src/) buil
 <!-- AUTO:BEGIN depended_on_by -->
 - <- server/shared/page-adapter.ts (imports, medium)
 - <- src/hooks/public/use-effective-colors.ts (imports, medium)
-- <- src/lib/supabase/adapters.ts (imports, medium)
 - <- src/schemas/page.ts (imports, medium)
 - <- src/types/index.ts (imports, medium)
 <!-- AUTO:END depended_on_by -->

@@ -3,9 +3,10 @@ import type { Page } from "@/types";
 import {
   dbSectionToApp as sharedDbSectionToApp,
   rpcResponseToAppPage as sharedRpcResponseToAppPage,
+  HERO_CONTENT_FIELDS,
+  SETTINGS_JSONB_FIELDS,
 } from "@shared/page-adapter";
 import type { DbSection, RpcFullPage } from "@shared/page-adapter";
-import { COLOR_DB_KEYS } from "@shared/color-tokens";
 
 // Re-export the DB-side interfaces so existing editor importers keep working.
 // The implementation + types are single-sourced in server/shared/page-adapter.ts.
@@ -156,61 +157,22 @@ interface PageDbWrites {
 }
 
 export function appPageToDbWrites(appPage: Page): PageDbWrites {
-  // Pack hero fields back into hero_content jsonb
+  // Pack hero fields into hero_content jsonb. Field list = the shared
+  // HERO_CONTENT_FIELDS registry; the read side (rpcResponseToAppPage) unpacks from
+  // the same list, so the two halves cannot drift.
   const heroContent: Record<string, unknown> = {};
-  const heroFields = [
-    "title", "tagline", "location_text", "start_date", "end_date", "attributes",
-    "logo", "favicon", "banner", "hero_image", "hero_image_mobile", "hero_video", "hero_image_alt", "hero_background_type",
-    "hero_height", "show_hero_scroll_indicator", "hero_scroll_icon",
-    "show_media_card", "show_hero_logo", "show_hero_title",
-    "show_hero_tagline", "show_hero_location", "show_hero_dates", "hero_blur",
-    "hero_overlay_opacity", "hero_shadow_enabled", "hero_shadow_intensity",
-    "hero_title_color", "hero_tagline_color", "hero_info_color",
-  ] as const;
-  for (const field of heroFields) {
+  for (const field of HERO_CONTENT_FIELDS) {
     const val = (appPage as Record<string, unknown>)[field];
     if (val !== undefined) {
       heroContent[field] = val;
     }
   }
 
-  // Pack settings jsonb
+  // Pack settings jsonb. Field list = the shared SETTINGS_JSONB_FIELDS registry
+  // (which itself spreads the COLOR_DB_KEYS color registry); the read side unpacks
+  // from the same list, so the two halves cannot drift.
   const settingsJsonb: Record<string, unknown> = {};
-  const settingsFields = [
-    // Color keys come from the shared color-token registry (single source of truth).
-    ...COLOR_DB_KEYS,
-    "font_heading", "font_body",
-    "animation_style", "animation_speed", "cta_animation_type",
-    "floating_cta_animation_type", "bottom_cta_animation_type", "section_animation_type",
-    "page_transition",
-    "card_border_radius", "card_shadow_intensity", "card_glow_enabled", "card_effect_style",
-    "gradient_direction", "button_style", "button_animation_type", "button_animation_default",
-    "button_gradient_start", "button_gradient_end",
-    "main_cta_label", "main_cta_target", "main_cta_type", "main_cta_style",
-    "secondary_cta_label", "secondary_cta_target", "secondary_cta_type", "secondary_cta_style",
-    "cta3_label", "cta3_target", "cta3_type", "cta3_style",
-    "cta4_label", "cta4_target", "cta4_type", "cta4_style", "show_hero_buttons",
-    "show_bottom_cta", "bottom_cta_label", "bottom_cta_target", "bottom_cta_type",
-    "bottom_cta_style", "bottom_cta_heading", "bottom_cta_description", "bottom_cta_bg_type",
-    "bottom_cta_bg_color", "bottom_cta_bg_gradient_start", "bottom_cta_bg_gradient_end",
-    "bottom_cta_bg_image", "bottom_cta_all_pages",
-    "show_floating_cta", "floating_cta_label", "floating_cta_target",
-    "floating_cta_type", "floating_cta_style", "floating_cta_all_pages",
-    "business_name", "business_tagline", "business_description", "business_email",
-    "business_phone", "business_address", "business_website", "show_footer_branding",
-    "color_footer_text",
-    "enabled_languages", "enable_language_picker",
-    "language_switcher_position", "language_switcher_style",
-    "language_switcher_text_color", "language_switcher_bg_color",
-    "github_repo_name", "footer_links", "seo_keywords", "logo_alt", "page_views",
-    "robots_index", "cookie_consent_enabled", "cookie_banner_text", "privacy_policy_url",
-    "posthog_enabled", "posthog_api_key", "posthog_api_host", "posthog_consent_mode",
-    "meta_pixel_enabled", "meta_pixel_id",
-    "google_tags_enabled", "ga4_measurement_id", "google_ads_id", "google_ads_conversion_label",
-    "focus_keyword", "canonical_url", "robots_follow",
-    "og_title", "og_description", "og_image_alt", "twitter_card_type",
-  ] as const;
-  for (const field of settingsFields) {
+  for (const field of SETTINGS_JSONB_FIELDS) {
     const val = (appPage as Record<string, unknown>)[field];
     if (val !== undefined) {
       settingsJsonb[field] = val;
