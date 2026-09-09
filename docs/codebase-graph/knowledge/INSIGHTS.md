@@ -8,9 +8,9 @@
 **Shape.** One repo, three runtimes: a React/TypeScript SPA (editor + public page renderers, Vite),
 an Express web API (`server/web/index.ts`), and a pg-boss job worker (`server/worker/index.ts`).
 Supabase (Postgres + auth + RLS + RPCs) is the system of record; Cloudflare R2 holds media and
-export artifacts; a GitHub App pushes published sites to repos. Graph stats: 477 files, 1,350 import
-edges, 1,265 call edges, 13 endpoint nodes (10 HTTP routes + 3 pg-boss queues) —
-`docs/codebase-graph/knowledge/graph.index.json`.
+export artifacts; a GitHub App pushes published sites to repos. Graph stats (live counts always in
+`docs/codebase-graph/knowledge/graph.index.json` → `stats`; approximate here because they drift):
+~640 files, ~1,800 import edges, ~1,650 call edges, 15 endpoint nodes (HTTP routes + pg-boss queues).
 
 **Client entry & routing.** `src/main.tsx` mounts `src/App.tsx`: react-router v7 (`react-router`,
 not `react-router-dom`), a TanStack `QueryClientProvider`, and sonner `Toaster`
@@ -202,9 +202,9 @@ Type-only, but it is the codebase's only cycle (tracked as **C5**; fix = move `N
 hubs: `ui/button.tsx` (50), `ui/label.tsx` (47), `store/index.ts` (36), `lib/utils.ts` (27),
 `lib/colors.ts` (26).
 
-**God files (>800 LOC, non-test):** `server/worker/templates/scaffold.ts` (1,149 — the entire
-exported-site scaffold as string constants, plus 8+ `(pageData as any)` casts, **C2**) and
-`src/components/editor/panels/SectionsPanel.tsx` (1,022). A dense 400–620 tier follows:
+**God files (>800 LOC, non-test):** `server/worker/templates/scaffold.ts` (~1,820 — the entire
+exported-site scaffold as untyped string constants, plus 30+ `(pageData as any)` casts, **C2**) and
+`src/components/editor/panels/SectionsPanel.tsx` (~1,390). A dense 400–620 tier follows:
 `github-push.ts` 621, `AdvancedPanel.tsx` 512, `RichTextEditor.tsx` 500, `file-collector.ts` 501,
 `PublicLanding.tsx` 493, `FormSection.tsx` 479, `CTAPanel.tsx` 471, `SectionPage.tsx` 469,
 `queries.ts` 464 (all tracked as **C1**).
@@ -232,10 +232,11 @@ dimensions/lazy-loading (**P5**).
 
 **Other:** Sentry SDKs installed but never initialized server-side (**O1**, PR #163). Orphan dead
 code: `src/components/public/ScrollIndicator.tsx` and `src/contexts/PreviewViewportContext.tsx` are
-imported by nothing (**DC4**), plus dead exports (**DC5/DC6**). The knowledge layer is fully
-reviewed as of the wave-2 enrichment campaign (477/477 `verified` in `graph.index.json`
-`review_status`); the `ratchet.json` gate keeps it that way — re-verify + re-stamp files you change. `FormSection.tsx` carries a documented TODO that the server trusts
-client-supplied form config (**B3**).
+imported by nothing (**DC4**), plus dead exports (**DC5/DC6**). The knowledge layer is
+near-fully reviewed (live tally in `graph.index.json` → `stats.review_status`); the
+`ratchet.json` gate keeps it that way — re-verify + re-stamp files you change (the stale count
+sits near its `max_stale` cap, so an unstamped edit reds CI). `FormSection.tsx` carries a
+documented TODO that the server trusts client-supplied form config (**B3**).
 
 ## 4. Codebase Wikipedia
 
@@ -244,7 +245,7 @@ client-supplied form config (**B3**).
 preview, backup-recovery dialog, undo/redo wired to the zundo temporal store, and the publish flow
 via `useExport`. `EditorSidebar.tsx` hosts the tabbed panels in `panels/` (`ContentPanel`,
 `DesignPanel` + `ThemesEditor`/`ColorsEditor`/`TypographyEditor`/effects editors, `CTAPanel`,
-`SEOPanel` + `seo/` score widgets, `AdvancedPanel`, `SectionsPanel` — the 1,022-LOC section
+`SEOPanel` + `seo/` score widgets, `AdvancedPanel`, `SectionsPanel` — the ~1,390-LOC section
 list/reorder/import-export hub — `BlogPanel`, `LanguageEditor`). `section-editors/` has one editor
 per section type, dispatched by `SectionEditorRegistry.tsx`; `shared/` holds reusable editor inputs
 (`ColorField` — the mandated color control, `ImageUpload`/`VideoUpload`, `RichTextEditor` (tiptap),
