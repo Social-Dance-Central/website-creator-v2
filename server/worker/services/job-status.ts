@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { env } from "../config/env.js";
+import { getLogger } from "../../shared/logger.js";
 
 export type JobStatus = "queued" | "generating" | "generated" | "pushing" | "done" | "failed";
 
@@ -15,7 +16,7 @@ export async function updateJobStatus(
   status: JobStatus,
   extra?: { error?: string; result?: Record<string, unknown> },
 ): Promise<void> {
-  console.log(`[job-status] Job ${jobId} → ${status}`, extra ?? "");
+  getLogger().info({ jobId, status, ...extra }, "job status updated");
 
   try {
     const supabase = getSupabaseServiceClient();
@@ -31,9 +32,9 @@ export async function updateJobStatus(
       .eq("id", jobId);
 
     if (error) {
-      console.error(`[job-status] Failed to update job ${jobId}:`, error);
+      getLogger().error({ jobId, err: error }, "failed to update job");
     }
   } catch (err) {
-    console.error(`[job-status] Unexpected error updating job ${jobId}:`, err);
+    getLogger().error({ jobId, err }, "unexpected error updating job");
   }
 }

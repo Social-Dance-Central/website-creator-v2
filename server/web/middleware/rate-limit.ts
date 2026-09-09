@@ -1,4 +1,28 @@
+import { isIP } from "node:net";
+import type { Request } from "express";
 import rateLimit from "express-rate-limit";
+import { trustedCloudflareClientIp } from "./cloudflare-origin.js";
+
+/**
+ * Railway overwrites X-Real-IP at its edge, but its X-Forwarded-For chain may
+ * contain a variable number of CDN/internal hops. Only trust the former when a
+ * Railway-provided environment marker confirms that the process runs there.
+ */
+function clientIpKey(req: Request): string {
+  // In the production Cloudflare -> Railway topology, Railway sees a Cloudflare
+  // edge as its remote client. Prefer Cloudflare's single-value visitor header,
+  // but only after the origin-secret middleware has made it non-spoofable.
+  const cloudflareClientIp = trustedCloudflareClientIp(req);
+  if (cloudflareClientIp) return cloudflareClientIp;
+
+  if (process.env.RAILWAY_ENVIRONMENT_ID) {
+    const railwayClientIp = req.get("x-real-ip")?.trim();
+    if (railwayClientIp && isIP(railwayClientIp)) return railwayClientIp;
+  }
+
+  // Fail closed on the direct peer instead of trusting client-supplied headers.
+  return req.socket.remoteAddress ?? "unknown";
+}
 
 export const globalLimiter = rateLimit({
   windowMs: 60 * 1000,
@@ -8,6 +32,7 @@ export const globalLimiter = rateLimit({
   max: 500,
   standardHeaders: true,
   legacyHeaders: false,
+  keyGenerator: clientIpKey,
   message: { error: "Too many requests" },
 });
 
@@ -16,7 +41,7 @@ export const formLimiter = rateLimit({
   max: 5,
   standardHeaders: true,
   legacyHeaders: false,
-  keyGenerator: (req) => req.ip ?? "unknown",
+  keyGenerator: clientIpKey,
   message: { error: "Too many form submissions" },
 });
 
@@ -25,7 +50,7 @@ export const exportLimiter = rateLimit({
   max: 10,
   standardHeaders: true,
   legacyHeaders: false,
-  keyGenerator: (req) => req.user?.id ?? req.ip ?? "unknown",
+  keyGenerator: (req) => req.user?.id ?? clientIpKey(req),
   message: { error: "Export rate limit exceeded" },
 });
 
@@ -37,6 +62,6 @@ export const uploadLimiter = rateLimit({
   max: 1000,
   standardHeaders: true,
   legacyHeaders: false,
-  keyGenerator: (req) => req.user?.id ?? req.ip ?? "unknown",
+  keyGenerator: (req) => req.user?.id ?? clientIpKey(req),
   message: { error: "Upload rate limit exceeded" },
 });

@@ -1,10 +1,19 @@
+// Startup commands preload this with node --import before the ESM graph loads.
+// Keep the import for direct callers; a static import alone cannot instrument ESM.
+import "./instrument.js";
+import * as Sentry from "@sentry/node";
 import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import helmet from "helmet";
 import cors from "cors";
 import { env } from "./config/env.js";
+import { setRootLogger, getLogger } from "../shared/logger.js";
+import { buildAllowedOrigins } from "./config/cors-origins.js";
+import { enforceCloudflareOrigin } from "./middleware/cloudflare-origin.js";
 import { requestId } from "./middleware/request-id.js";
+import { requestContext } from "./middleware/request-context.js";
+import { requestLogger } from "./middleware/request-logger.js";
 import { globalLimiter } from "./middleware/rate-limit.js";
 import { errorHandler } from "./middleware/error-handler.js";
 import { healthRoutes } from "./routes/health.js";
@@ -15,6 +24,7 @@ import { githubRoutes } from "./routes/github.js";
 import { stopWebBoss } from "./services/job-queue.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+setRootLogger("web");
 const app = express();
 const isDev = env.NODE_ENV !== "production";
 
@@ -28,26 +38,36 @@ app.use(helmet({
   strictTransportSecurity: { maxAge: 31536000, includeSubDomains: true },
 }));
 
-// CORS
-const allowedOrigins: (string | RegExp)[] = [
-  "http://localhost:8080",
-  "http://localhost:5173",
-];
-if (env.APP_ORIGIN) allowedOrigins.push(env.APP_ORIGIN);
-allowedOrigins.push(/\.up\.railway\.app$/);
-
-app.use(cors({ origin: isDev ? true : allowedOrigins }));
-
 // Core middleware
 app.use(requestId);
+app.use(requestContext); // bind a requestId-scoped logger for the rest of the chain
+app.use(requestLogger); // one structured access-log line per request
+
+// Cloudflare origin enforcement: once CLOUDFLARE_ORIGIN_SECRET is set, reject
+// direct Railway-origin requests before CORS can answer a preflight and before
+// body parsing. This also makes CF-Connecting-IP safe for the rate limiters.
+app.use(enforceCloudflareOrigin);
+
+// CORS
+app.use(cors({ origin: isDev ? true : buildAllowedOrigins(env) }));
+
+// Health checks must remain available even when a client's API quota is spent,
+// so mount them before the limiter.
+app.use("/api/v1", healthRoutes);
+// Mount the global limiter once: placing it before each router would charge a
+// single fallthrough request repeatedly. Static assets are outside this quota.
+app.use("/api/v1", globalLimiter);
 app.use(express.json({ limit: "10mb" }));
 
-// API routes (rate-limited; static assets are excluded)
-app.use("/api/v1", globalLimiter, healthRoutes);
-app.use("/api/v1", globalLimiter, formRoutes);
-app.use("/api/v1", globalLimiter, exportRoutes);
-app.use("/api/v1", globalLimiter, mediaRoutes);
-app.use("/api/v1", globalLimiter, githubRoutes);
+// API routes
+app.use("/api/v1", formRoutes);
+app.use("/api/v1", exportRoutes);
+app.use("/api/v1", mediaRoutes);
+app.use("/api/v1", githubRoutes);
+
+// Capture unhandled route errors in Sentry (no-op without a DSN). Must sit after
+// all routes and before our JSON error handler; it captures then falls through.
+Sentry.setupExpressErrorHandler(app);
 
 // Error handler (must be last before static/SPA)
 app.use(errorHandler);
@@ -69,21 +89,26 @@ async function start() {
   }
 
   const server = app.listen(env.PORT, () => {
-    console.log(`[web] ${isDev ? "Dev" : "Prod"} server running on http://localhost:${String(env.PORT)}`);
+    getLogger().info({ port: env.PORT, mode: isDev ? "dev" : "prod" }, "web server listening");
   });
 
   // Graceful shutdown
-  const shutdown = (signal: string) => {
-    console.log(`[web] ${signal} received, shutting down gracefully`);
+  const shutdown = async (signal: string) => {
+    getLogger().info({ signal }, "shutting down gracefully");
     // Release the shared pg-boss pool's Postgres connections before exiting so a
     // redeploy doesn't briefly stack old + new replicas against the session pooler.
     void stopWebBoss();
-    server.close(() => { process.exit(0); });
+    const closeServer = new Promise<void>((resolve) => {
+      server.close(() => { resolve(); });
+    });
     setTimeout(() => { process.exit(1); }, 10_000);
+    // Wait for both HTTP connections and buffered Sentry events before exiting.
+    await Promise.all([closeServer, Sentry.flush(2000)]);
+    process.exit(0);
   };
 
-  process.on("SIGTERM", () => { shutdown("SIGTERM"); });
-  process.on("SIGINT", () => { shutdown("SIGINT"); });
+  process.on("SIGTERM", () => { void shutdown("SIGTERM"); });
+  process.on("SIGINT", () => { void shutdown("SIGINT"); });
 }
 
-start().catch((err: unknown) => { console.error(err); process.exit(1); });
+start().catch((err: unknown) => { getLogger().fatal({ err }, "web server failed to start"); process.exit(1); });

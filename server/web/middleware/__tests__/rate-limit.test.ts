@@ -11,6 +11,12 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import express from "express";
 import request from "supertest";
 
+const { envMock } = vi.hoisted(() => ({
+  envMock: { CLOUDFLARE_ORIGIN_SECRET: undefined as string | undefined },
+}));
+
+vi.mock("../../config/env.js", () => ({ env: envMock }));
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 type RateLimitMiddleware = (req: express.Request, res: express.Response, next: express.NextFunction) => void;
@@ -46,14 +52,21 @@ function makeApp(limiter: RateLimitMiddleware, injectUser?: { id: string }) {
 
 describe("rate-limit middleware", () => {
   let savedNodeEnv: string | undefined;
+  let savedRailwayEnvironmentId: string | undefined;
 
   beforeEach(() => {
     savedNodeEnv = process.env.NODE_ENV;
+    savedRailwayEnvironmentId = process.env.RAILWAY_ENVIRONMENT_ID;
+    delete process.env.RAILWAY_ENVIRONMENT_ID;
+    envMock.CLOUDFLARE_ORIGIN_SECRET = undefined;
   });
 
   afterEach(() => {
     if (savedNodeEnv === undefined) delete process.env.NODE_ENV;
     else process.env.NODE_ENV = savedNodeEnv;
+    if (savedRailwayEnvironmentId === undefined) delete process.env.RAILWAY_ENVIRONMENT_ID;
+    else process.env.RAILWAY_ENVIRONMENT_ID = savedRailwayEnvironmentId;
+    envMock.CLOUDFLARE_ORIGIN_SECRET = undefined;
   });
 
   describe("globalLimiter", () => {
@@ -90,6 +103,78 @@ describe("rate-limit middleware", () => {
       const res = await request(app).get("/test").set("x-forwarded-for", IP);
       expect(res.status).toBe(429);
       expect(res.body).toMatchObject({ error: "Too many form submissions" });
+    });
+
+    it("keeps Railway clients separate when X-Forwarded-For contains multiple proxy hops", async () => {
+      process.env.RAILWAY_ENVIRONMENT_ID = "environment-id";
+      const { formLimiter } = await freshModule();
+      const app = makeApp(formLimiter);
+      const forwardedFor = "198.51.100.10, 157.52.116.77, 100.64.0.2";
+
+      for (let i = 0; i < 5; i++) {
+        const res = await request(app)
+          .get("/test")
+          .set("x-forwarded-for", forwardedFor)
+          .set("x-real-ip", "198.51.100.10");
+        expect(res.status).toBe(200);
+      }
+
+      const otherClient = await request(app)
+        .get("/test")
+        .set("x-forwarded-for", "203.0.113.20, 157.52.116.77, 100.64.0.2")
+        .set("x-real-ip", "203.0.113.20");
+      expect(otherClient.status).toBe(200);
+
+      const limitedClient = await request(app)
+        .get("/test")
+        .set("x-forwarded-for", forwardedFor)
+        .set("x-real-ip", "198.51.100.10");
+      expect(limitedClient.status).toBe(429);
+    });
+
+    it("keys Cloudflare-proxied Railway requests by CF-Connecting-IP", async () => {
+      process.env.RAILWAY_ENVIRONMENT_ID = "environment-id";
+      envMock.CLOUDFLARE_ORIGIN_SECRET = "test-cloudflare-origin-secret-123456789";
+      const { formLimiter } = await freshModule();
+      const app = makeApp(formLimiter);
+
+      for (let i = 0; i < 5; i++) {
+        const res = await request(app)
+          .get("/test")
+          .set("x-sdc-origin-verify", "test-cloudflare-origin-secret-123456789")
+          .set("cf-connecting-ip", "198.51.100.10")
+          .set("x-real-ip", "172.64.32.10");
+        expect(res.status).toBe(200);
+      }
+
+      const otherClient = await request(app)
+        .get("/test")
+        .set("x-sdc-origin-verify", "test-cloudflare-origin-secret-123456789")
+        .set("cf-connecting-ip", "203.0.113.20")
+        .set("x-real-ip", "172.64.32.10");
+      expect(otherClient.status).toBe(200);
+
+      const limitedClient = await request(app)
+        .get("/test")
+        .set("x-sdc-origin-verify", "test-cloudflare-origin-secret-123456789")
+        .set("cf-connecting-ip", "198.51.100.10")
+        .set("x-real-ip", "172.64.32.10");
+      expect(limitedClient.status).toBe(429);
+    });
+
+    it("ignores client-supplied X-Real-IP outside Railway", async () => {
+      const { formLimiter } = await freshModule();
+      const app = makeApp(formLimiter);
+
+      for (let i = 0; i < 5; i++) {
+        const res = await request(app)
+          .get("/test")
+          .set("x-real-ip", `198.51.100.${String(i + 1)}`);
+        expect(res.status).toBe(200);
+      }
+
+      const res = await request(app).get("/test").set("x-real-ip", "203.0.113.20");
+      expect(res.status).toBe(429);
     });
 
     it("sets legacyHeaders false (no X-RateLimit-* headers)", async () => {

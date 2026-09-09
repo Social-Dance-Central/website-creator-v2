@@ -18,6 +18,13 @@ const envSchema = z.object({
 
   APP_ORIGIN: z.string().optional(),
 
+  // Optional during rollout. Once set in Railway, Cloudflare must overwrite
+  // X-SDC-Origin-Verify with the same 32+ character value on origin requests.
+  CLOUDFLARE_ORIGIN_SECRET: z.preprocess(
+    (v) => (v === "" ? undefined : v),
+    z.string().min(32).optional(),
+  ),
+
   // GitHub App — optional on the web server; only used by the repo-existence
   // check (/api/v1/check-repo). The worker requires these for the actual push.
   GITHUB_APP_ID: z.string().optional(),
@@ -31,6 +38,17 @@ const envSchema = z.object({
   ),
 
   SENTRY_DSN: optionalUrl,
+  // Errors-only by default (0). Init in server/shared/sentry.ts reads process.env
+  // directly; this entry documents + validates the var. Also exposes the public
+  // client DSN so it's recorded here even though Vite reads it via import.meta.env.
+  SENTRY_TRACES_SAMPLE_RATE: z.coerce.number().min(0).max(1).optional(),
+  VITE_SENTRY_DSN: optionalUrl,
+  // Structured-log verbosity. Defaults to `debug` in dev / `info` in prod (see
+  // server/shared/logger.ts); set explicitly to override on a deploy.
+  LOG_LEVEL: z.preprocess(
+    (v) => (v === "" ? undefined : v),
+    z.enum(["trace", "debug", "info", "warn", "error", "fatal"]).optional(),
+  ),
 });
 
 export type WebEnv = z.infer<typeof envSchema>;

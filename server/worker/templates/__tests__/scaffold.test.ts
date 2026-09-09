@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { runInNewContext } from "node:vm";
 import { describe, it, expect, vi } from "vitest";
 
 // Mock env that webapp-generator / scaffold might transitively need
@@ -35,6 +36,22 @@ import {
   generateLlmsTxt,
 } from "../scaffold.js";
 
+interface GeneratedFormLimiter {
+  formRateLimited: (ip?: string) => boolean;
+  formHits: Map<string, { count: number; resetAt: number }>;
+}
+
+function loadGeneratedFormLimiter(js: string): GeneratedFormLimiter {
+  const start = js.indexOf("const FORM_WINDOW_MS");
+  const end = js.indexOf('app.post("/api/v1/submit-form"');
+  if (start < 0 || end < 0) throw new Error("Generated form limiter not found");
+
+  return runInNewContext(
+    `${js.slice(start, end)}\n({ formRateLimited, formHits });`,
+    { Date },
+  ) as GeneratedFormLimiter;
+}
+
 // ── generatePackageJson ───────────────────────────────────────────────────────
 
 describe("generatePackageJson", () => {
@@ -70,6 +87,26 @@ describe("generatePackageJson", () => {
     expect(pkg.devDependencies["jsdom"]).toBe("26.1.0");
   });
 
+  it("pins EVERY dependency and devDependency to an exact version (no ^/~ ranges)", () => {
+    // Exported repos install lockfile-less on Railway (`npm install`, no lockfile in
+    // the build context — see docs/publish-export-pipeline.md), so any range would
+    // float to the newest published version at each build. Every generated version
+    // string must be exact. This guards both the verbatim copies from the root
+    // package.json and the hardcoded overrides (express, @types/express, jsdom).
+    const pkg = JSON.parse(generatePackageJson()) as {
+      dependencies: Record<string, string>;
+      devDependencies: Record<string, string>;
+    };
+    const exact = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
+    const offenders: string[] = [];
+    for (const map of [pkg.dependencies, pkg.devDependencies]) {
+      for (const [name, version] of Object.entries(map)) {
+        if (!exact.test(version)) offenders.push(`${name}@${version}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
   it("always includes express in dependencies", () => {
     const pkg = JSON.parse(generatePackageJson()) as {
       dependencies: Record<string, string>;
@@ -86,6 +123,21 @@ describe("generatePackageJson", () => {
     expect(pkg.dependencies["@tiptap/react"]).toBeUndefined();
     expect(pkg.dependencies["pg-boss"]).toBeUndefined();
     expect(pkg.dependencies["jose"]).toBeUndefined();
+  });
+
+  it("excludes heavy worker-only native deps (sharp, ffmpeg/ffprobe) from exports", () => {
+    const pkg = JSON.parse(generatePackageJson()) as {
+      dependencies: Record<string, string>;
+    };
+    // Worker-only native binaries — never used by the exported static site. They must
+    // stay out of the customer manifest so Railway does not download ~80 MB of ffmpeg
+    // binaries (and libvips) at build time. Regression guard for the denylist.
+    expect(pkg.dependencies["sharp"]).toBeUndefined();
+    expect(pkg.dependencies["ffmpeg-static"]).toBeUndefined();
+    expect(pkg.dependencies["ffprobe-static"]).toBeUndefined();
+    // Sanity: genuine runtime deps still ship, so we're not asserting an empty set.
+    expect(pkg.dependencies["react"]).toBeDefined();
+    expect(pkg.dependencies["react-router"]).toBeDefined();
   });
 
   it("matches the PACKAGE_JSON constant", () => {
@@ -998,11 +1050,28 @@ describe("generateServerJs", () => {
   it("keeps the core server contract (health route, form API, SPA fallback, start)", () => {
     const js = generateServerJs("www.example.com");
     expect(js).toContain('app.get("/api/health"');
-    expect(js).toContain('app.post("/api/submit-form"');
+    expect(js).toContain('app.post("/api/v1/submit-form"');
     expect(js).toContain("app.listen(PORT");
     // catch-all + immutable asset cache policy must survive
     expect(js).toContain('app.get("*"');
     expect(js).toContain("immutable");
+  });
+
+  it("trusts exactly one proxy hop so the form rate limiter buckets by real visitor IP", () => {
+    const js = generateServerJs("www.example.com");
+    // "1" (not "true") → req.ip is the address Railway appends to X-Forwarded-For,
+    // un-spoofable past the single trusted hop.
+    expect(js).toContain('app.set("trust proxy", 1)');
+  });
+
+  it("sets security headers on every response (helmet is not an export dependency)", () => {
+    const js = generateServerJs("www.example.com");
+    expect(js).toContain('res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");');
+    expect(js).toContain('res.setHeader("X-Content-Type-Options", "nosniff");');
+    expect(js).toContain('res.setHeader("X-Frame-Options", "SAMEORIGIN");');
+    expect(js).toContain('res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");');
+    // CSP is intentionally omitted so third-party embeds keep working.
+    expect(js).not.toContain("Content-Security-Policy");
   });
 
   it("bakes the canonical host as the default, overridable by CANONICAL_HOST env", () => {
@@ -1064,6 +1133,76 @@ describe("generateServerJs", () => {
     const js = generateServerJs("clinicaando.es", ['/evil"]);attack']);
     // JSON.stringify keeps the array a single safe literal
     expect(js).toContain('["/evil\\"]);attack"]');
+  });
+
+  it("bakes the configured recipients into an allowlist (normalized, deduped)", () => {
+    const js = generateServerJs("www.example.com", [], ["  Owner@Example.com ", "owner@example.com"]);
+    // normalized to a single lowercased entry
+    expect(js).toContain('const ALLOWED_RECIPIENTS = new Set(["owner@example.com"]);');
+  });
+
+  it("rejects a client-supplied recipient that is not on the allowlist (no open relay)", () => {
+    const js = generateServerJs("www.example.com", [], ["owner@example.com"]);
+    expect(js).toContain("if (!ALLOWED_RECIPIENTS.has(recipient))");
+    expect(js).toContain('res.status(403).json({ error: "Recipient not allowed" })');
+    // the mail target is the validated recipient, never the raw request field
+    expect(js).toContain("to: recipient,");
+    expect(js).not.toContain("to: notificationEmail,");
+  });
+
+  it("escapes user-controlled field label/value and the form title in the email HTML", () => {
+    const js = generateServerJs("www.example.com", [], ["owner@example.com"]);
+    expect(js).toContain("function escapeHtml(value)");
+    expect(js).toContain("escapeHtml(label)");
+    expect(js).toContain("escapeHtml(displayValue)");
+    expect(js).toContain("const safeFormTitle = escapeHtml(");
+    // the old unescaped concatenation must be gone
+    expect(js).not.toContain('"<p><strong>" + label + ":</strong> " + displayValue');
+  });
+
+  it("rate-limits form submissions per IP and validates the body shape", () => {
+    const js = generateServerJs("www.example.com", [], ["owner@example.com"]);
+    expect(js).toContain("function formRateLimited(ip)");
+    expect(js).toContain("function sweepExpiredFormHits(now)");
+    expect(js).toContain("if (entry.count >= FORM_MAX) return true");
+    expect(js).toContain("if (entry.resetAt <= now) formHits.delete(key)");
+    expect(js).not.toContain("hits.push(now)");
+    expect(js).toContain("if (formRateLimited(req.ip))");
+    expect(js).toContain('res.status(429).json({ error: "Too many form submissions" })');
+    expect(js).toContain('res.status(400).json({ error: "Invalid form data" })');
+  });
+
+  it("keeps limiter state bounded when an IP continues after reaching the limit", () => {
+    const limiter = loadGeneratedFormLimiter(generateServerJs("www.example.com"));
+
+    for (let request = 0; request < 5; request += 1) {
+      expect(limiter.formRateLimited("203.0.113.1")).toBe(false);
+    }
+    for (let request = 0; request < 1_000; request += 1) {
+      expect(limiter.formRateLimited("203.0.113.1")).toBe(true);
+    }
+
+    expect(limiter.formHits.get("203.0.113.1")?.count).toBe(5);
+  });
+
+  it("sweeps expired limiter entries for visitors that never return", () => {
+    const now = vi.spyOn(Date, "now").mockReturnValue(1_000);
+    const limiter = loadGeneratedFormLimiter(generateServerJs("www.example.com"));
+    expect(limiter.formRateLimited("203.0.113.1")).toBe(false);
+
+    now.mockReturnValue(15 * 60 * 1_000 + 1_001);
+    for (let request = 0; request < 99; request += 1) {
+      limiter.formRateLimited(`198.51.100.${request.toString()}`);
+    }
+
+    expect(limiter.formHits.has("203.0.113.1")).toBe(false);
+    now.mockRestore();
+  });
+
+  it("logs and succeeds without sending when no recipient is configured (empty allowlist)", () => {
+    const js = generateServerJs("www.example.com");
+    expect(js).toContain("const ALLOWED_RECIPIENTS = new Set([]);");
+    expect(js).toContain("ALLOWED_RECIPIENTS.size === 0");
   });
 });
 

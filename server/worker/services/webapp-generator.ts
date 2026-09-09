@@ -8,6 +8,7 @@
 import { join } from "node:path";
 import { readFileSync, existsSync } from "node:fs";
 import type { GenerateWebappInput, GenerateWebappOutput, InMemoryFile, DiskFile } from "../../shared/types.js";
+import { getLogger } from "../../shared/logger.js";
 import {
   collectPublicComponentFiles,
   collectUIComponentFiles,
@@ -80,16 +81,16 @@ export function sanitizeForExport(obj: unknown): unknown {
 export function extractChildPages(
   pageData: Record<string, unknown>,
 ): Array<{ id: number; slug: string; title: string; label: string; noindex: boolean; section: unknown }> {
-  console.log("[extractChildPages] Starting extraction...");
+  getLogger().info("starting child page extraction");
 
   const sections = pageData.sections as Array<Record<string, unknown>> | undefined;
 
   if (!sections) {
-    console.log("[extractChildPages] No sections array found");
+    getLogger().info("no sections array found");
     return [];
   }
 
-  console.log("[extractChildPages] Total sections:", sections.length);
+  getLogger().info({ sectionCount: sections.length }, "total sections");
 
   const childPages = sections
     .filter(
@@ -125,9 +126,65 @@ export function extractChildPages(
       };
     });
 
-  console.log("[extractChildPages] Extracted child pages:", childPages.map((p) => p.slug));
+  getLogger().info(
+    { slugs: childPages.map((p) => p.slug) },
+    "extracted child pages",
+  );
 
   return childPages;
+}
+
+/**
+ * Collect the site's configured form-notification recipients — one per form section's
+ * `content.notificationEmail`. Baked into the exported server.js as an allowlist so the
+ * submit-form handler only ever sends to an address the site owner configured (closing the
+ * open-relay hole). Includes per-language overrides for each form section because the public
+ * renderer merges translated section content before submitting. Normalized
+ * (trimmed/lowercased) and deduped; child-page sections are already part of the sections array.
+ */
+export function extractFormRecipients(pageData: Record<string, unknown>): string[] {
+  const sections = pageData.sections as Array<Record<string, unknown>> | undefined;
+  if (!Array.isArray(sections)) return [];
+
+  const recipients = new Set<string>();
+  const formSectionIds = new Set<string>();
+  const addRecipient = (value: unknown) => {
+    if (typeof value === "string" && value.trim()) {
+      recipients.add(value.trim().toLowerCase());
+    }
+  };
+
+  for (const section of sections) {
+    if (section.type !== "form") continue;
+    const sectionId = section.id;
+    if (typeof sectionId === "string" || typeof sectionId === "number") {
+      formSectionIds.add(sectionId.toString());
+    }
+    const content = section.content as Record<string, unknown> | undefined;
+    addRecipient(content?.notificationEmail);
+  }
+
+  const translations = pageData.translations;
+  if (translations && typeof translations === "object" && !Array.isArray(translations)) {
+    for (const translation of Object.values(translations)) {
+      if (!translation || typeof translation !== "object" || Array.isArray(translation)) continue;
+      const translatedSections = (translation as Record<string, unknown>).sections;
+      if (!translatedSections || typeof translatedSections !== "object" || Array.isArray(translatedSections)) {
+        continue;
+      }
+      for (const [sectionId, translatedSection] of Object.entries(translatedSections)) {
+        if (!formSectionIds.has(sectionId) || !translatedSection || typeof translatedSection !== "object") {
+          continue;
+        }
+        const content = (translatedSection as Record<string, unknown>).content;
+        if (content && typeof content === "object" && !Array.isArray(content)) {
+          addRecipient((content as Record<string, unknown>).notificationEmail);
+        }
+      }
+    }
+  }
+
+  return Array.from(recipients);
 }
 
 // ── Data file generators ──────────────────────────────────────────────────────
@@ -188,11 +245,11 @@ export async function generateWebapp(
   const errors: string[] = [];
   const projectRoot = getProjectRoot();
 
-  console.log(`[webapp-generator] Starting generation from ${projectRoot}`);
+  getLogger().info({ projectRoot }, "starting generation");
 
   try {
     // ── Step 1: Scaffold files ────────────────────────────────────────────────
-    console.log("[webapp-generator] Step 1: Adding scaffold files...");
+    getLogger().info("step 1: adding scaffold files");
 
     // Bake the canonical host into server.js so it 301-redirects apex↔www onto the
     // single URL the editor's Canonical URL points at (same precedence as index.html:
@@ -221,11 +278,11 @@ export async function generateWebapp(
     let mediaFiles: DiskFile[] = [];
 
     if (isR2Available()) {
-      console.log("[webapp-generator] Step 2: R2 configured — skipping media download");
+      getLogger().info("step 2: R2 configured, skipping media download");
       rewrittenPageData = input.pageData;
       rewrittenBlogData = input.blogData ?? [];
     } else {
-      console.log("[webapp-generator] Step 2: Processing media (disk fallback)...");
+      getLogger().info("step 2: processing media (disk fallback)");
       const embedResult = await embedMedia(input.pageData, input.blogData ?? [], exportDir);
       rewrittenPageData = embedResult.rewrittenPageData;
       rewrittenBlogData = embedResult.rewrittenBlogData;
@@ -234,12 +291,13 @@ export async function generateWebapp(
     }
 
     // ── Step 2b: Extract child pages ──────────────────────────────────────────
-    console.log("[webapp-generator] Step 2b: Extracting child pages...");
+    getLogger().info("step 2b: extracting child pages");
 
     const childPages = extractChildPages(rewrittenPageData);
     const pageDataWithChildren = { ...rewrittenPageData, child_pages: childPages };
-    console.log(
-      `  - Found ${childPages.length.toString()} child pages: ${childPages.map((p) => p.slug).join(", ") || "(none)"}`,
+    getLogger().info(
+      { count: childPages.length, slugs: childPages.map((p) => p.slug) },
+      "found child pages",
     );
 
     // server.js is generated here (not in Step 1) because its canonical-host redirect
@@ -250,26 +308,29 @@ export async function generateWebapp(
     const canonicalHostExclude = childPages
       .filter((p) => p.noindex)
       .map((p) => `/${p.slug}`);
+    // The submit-form handler will only send to one of these baked-in recipients (from each
+    // form section's notificationEmail), so it cannot be abused as an open relay.
+    const allowedRecipients = extractFormRecipients(pageDataWithChildren);
     files.push({
       path: "server.js",
-      content: generateServerJs(canonicalHost, canonicalHostExclude),
+      content: generateServerJs(canonicalHost, canonicalHostExclude, allowedRecipients),
       encoding: "utf8",
     });
 
     // ── Step 3: Data files ────────────────────────────────────────────────────
-    console.log("[webapp-generator] Step 3: Generating data files...");
+    getLogger().info("step 3: generating data files");
 
     files.push(generatePageDataFile(pageDataWithChildren));
     files.push(generateBlogDataFile(rewrittenBlogData));
 
     // ── Step 4: index.html ────────────────────────────────────────────────────
-    console.log("[webapp-generator] Step 4: Generating index.html...");
+    getLogger().info("step 4: generating index.html");
 
     const indexHtml = generateIndexHtml(pageDataWithChildren, input.siteConfig ?? {});
     files.push({ path: "index.html", content: indexHtml, encoding: "utf8" });
 
     // ── Step 4b: Sitemap + robots.txt ─────────────────────────────────────────
-    console.log("[webapp-generator] Step 4b: Generating sitemap.xml and robots.txt...");
+    getLogger().info("step 4b: generating sitemap.xml and robots.txt");
 
     const sitemapXml = generateSitemapXml(
       pageDataWithChildren,
@@ -278,19 +339,19 @@ export async function generateWebapp(
     );
     if (sitemapXml) {
       files.push({ path: "public/sitemap.xml", content: sitemapXml, encoding: "utf8" });
-      console.log("  - Generated sitemap.xml");
+      getLogger().info("generated sitemap.xml");
     }
 
     const robotsTxt = generateRobotsTxt(pageDataWithChildren, input.siteConfig ?? {});
     files.push({ path: "public/robots.txt", content: robotsTxt, encoding: "utf8" });
-    console.log("  - Generated robots.txt");
+    getLogger().info("generated robots.txt");
 
     const llmsTxt = generateLlmsTxt(pageDataWithChildren, rewrittenBlogData);
     files.push({ path: "public/llms.txt", content: llmsTxt, encoding: "utf8" });
-    console.log("  - Generated llms.txt");
+    getLogger().info("generated llms.txt");
 
     // ── Step 5: App.tsx + pages ───────────────────────────────────────────────
-    console.log("[webapp-generator] Step 5: Generating App and pages...");
+    getLogger().info("step 5: generating App and pages");
 
     const hasBlog = (input.blogData?.length ?? 0) > 0;
     const appTsx = generateAppTsx(rewrittenPageData, hasBlog);
@@ -305,89 +366,90 @@ export async function generateWebapp(
     }
 
     // ── Step 6: Public components ─────────────────────────────────────────────
-    console.log("[webapp-generator] Step 6: Collecting component files...");
+    getLogger().info("step 6: collecting component files");
 
     const publicComponents = collectPublicComponentFiles(projectRoot);
     files.push(...publicComponents);
-    console.log(`  - Collected ${publicComponents.length.toString()} public components`);
+    getLogger().info({ count: publicComponents.length }, "collected public components");
 
     const uiComponents = collectUIComponentFiles(projectRoot);
     files.push(...uiComponents);
-    console.log(`  - Collected ${uiComponents.length.toString()} UI components`);
+    getLogger().info({ count: uiComponents.length }, "collected UI components");
 
     const sharedComponents = collectSharedComponentFiles(projectRoot);
     files.push(...sharedComponents);
-    console.log(`  - Collected ${sharedComponents.length.toString()} shared components`);
+    getLogger().info({ count: sharedComponents.length }, "collected shared components");
 
     // ── Step 7: Lib files ─────────────────────────────────────────────────────
-    console.log("[webapp-generator] Step 7: Collecting lib files...");
+    getLogger().info("step 7: collecting lib files");
 
     const libFiles = collectLibFiles(projectRoot);
     files.push(...libFiles);
-    console.log(`  - Collected ${libFiles.length.toString()} lib files`);
+    getLogger().info({ count: libFiles.length }, "collected lib files");
 
     const rootLibFiles = collectRootLibFiles(projectRoot);
     files.push(...rootLibFiles);
-    console.log(`  - Collected ${rootLibFiles.length.toString()} root lib files`);
+    getLogger().info({ count: rootLibFiles.length }, "collected root lib files");
 
     const sharedRegistryFiles = collectSharedRegistryFiles(projectRoot);
     files.push(...sharedRegistryFiles);
-    console.log(`  - Collected ${sharedRegistryFiles.length.toString()} shared registry files`);
+    getLogger().info({ count: sharedRegistryFiles.length }, "collected shared registry files");
 
     const schemaFiles = collectSchemaFiles(projectRoot);
     files.push(...schemaFiles);
-    console.log(`  - Collected ${schemaFiles.length.toString()} schema files`);
+    getLogger().info({ count: schemaFiles.length }, "collected schema files");
 
     const constantFiles = collectConstantFiles(projectRoot);
     files.push(...constantFiles);
-    console.log(`  - Collected ${constantFiles.length.toString()} constant files`);
+    getLogger().info({ count: constantFiles.length }, "collected constant files");
 
     // ── Step 8: Hook files ────────────────────────────────────────────────────
-    console.log("[webapp-generator] Step 8: Collecting hook files...");
+    getLogger().info("step 8: collecting hook files");
 
     const hookFiles = collectHookFiles(projectRoot);
     files.push(...hookFiles);
-    console.log(`  - Collected ${hookFiles.length.toString()} hook files`);
+    getLogger().info({ count: hookFiles.length }, "collected hook files");
 
     // ── Step 9: Type files ────────────────────────────────────────────────────
-    console.log("[webapp-generator] Step 9: Collecting type files...");
+    getLogger().info("step 9: collecting type files");
 
     const typeFiles = collectTypeFiles(projectRoot);
     files.push(...typeFiles);
-    console.log(`  - Collected ${typeFiles.length.toString()} type files`);
+    getLogger().info({ count: typeFiles.length }, "collected type files");
 
     // ── Step 10: index.css ────────────────────────────────────────────────────
-    console.log("[webapp-generator] Step 10: Copying index.css...");
+    getLogger().info("step 10: copying index.css");
 
     const indexCss = collectIndexCss(projectRoot);
     if (indexCss) files.push(indexCss);
 
     // ── Step 11: Static branding assets ───────────────────────────────────────
-    console.log("[webapp-generator] Step 11: Collecting static branding assets...");
+    getLogger().info("step 11: collecting static branding assets");
 
     const staticAssets = collectStaticAssets(projectRoot);
     files.push(...staticAssets);
-    console.log(`  - Collected ${staticAssets.length.toString()} branding assets`);
+    getLogger().info({ count: staticAssets.length }, "collected branding assets");
 
     const fontAssets = collectFontAssets(projectRoot);
     files.push(...fontAssets);
-    console.log(`  - Collected ${fontAssets.length.toString()} font assets`);
+    getLogger().info({ count: fontAssets.length }, "collected font assets");
 
     // ── Step 12: Filter blocked files ─────────────────────────────────────────
-    console.log("[webapp-generator] Step 12: Filtering blocked files...");
+    getLogger().info("step 12: filtering blocked files");
 
     const BLOCKED_FILES = ["src/hooks/index.tsx", "src/hooks/index.ts"];
 
     const filteredFiles = files.filter((f) => {
       if (BLOCKED_FILES.includes(f.path)) {
-        console.log("[webapp-generator] BLOCKING file:", f.path);
+        getLogger().info({ path: f.path }, "blocking file");
         return false;
       }
       return true;
     });
 
-    console.log(
-      `[webapp-generator] Complete: ${filteredFiles.length.toString()} files, ${mediaFiles.length.toString()} media files`,
+    getLogger().info(
+      { fileCount: filteredFiles.length, mediaFileCount: mediaFiles.length },
+      "generation complete",
     );
 
     return {
@@ -397,7 +459,7 @@ export async function generateWebapp(
       errors: errors.length > 0 ? errors : undefined,
     };
   } catch (error) {
-    console.error("[webapp-generator] Fatal error:", error);
+    getLogger().error({ err: error }, "fatal error");
     return {
       success: false,
       files: [],

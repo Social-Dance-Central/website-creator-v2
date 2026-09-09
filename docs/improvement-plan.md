@@ -58,6 +58,101 @@ in Git history and merged PRs, not in a second status ledger. Generated counts b
 - [ ] **KG5 — Generated fact blocks:** add generated, replaceable fact blocks if mutable metrics are
   ever needed in architecture prose; never hand-maintain counts.
 
+## Production readiness
+
+Findings from the 2026-09-09 production-readiness audit. Full evidence, attack scenarios and
+example fixes for every item are in [`production-readiness-audit.md`](production-readiness-audit.md);
+the IDs below match that document. Ordered by remediation sequence, not by ID.
+
+### Blockers — tenant isolation and abuse (must land before paying customers)
+
+- [ ] **A-33 — Verify the bootstrap-admin path first:** `maybe_assign_initial_admin` grants global
+  admin by hardcoded email string with no `email_confirmed_at` check. Confirm the hosted project's
+  Auth "Confirm email" setting before anything else; if it is off, this is a global-admin backdoor
+  and reorders the rest of this list.
+- [ ] **A-1 — Authorize `pageId` on `POST /api/v1/exports`:** the handler never checks page access,
+  and the worker then reads the page with the service-role client (RLS bypassed).
+- [ ] **A-15 — Scope `POST /delete-media`:** `keys: z.array(z.string())` with `requireAuth` as the
+  only gate deletes anything in the shared R2 bucket. Bound the array and require an owned prefix.
+- [ ] **A-16 — Derive the upload key prefix server-side:** `POST /upload-url` takes the R2 prefix
+  from the client, so a presigned PUT can overwrite any tenant's media.
+- [ ] **A-17 — Scope `POST /transcode-video`:** arbitrary keys are re-encoded and overwritten in
+  place; add an ownership check, an `isVideoKey` guard, and queue concurrency.
+- [ ] **A-32 — Wire up `authorizeOwnership`:** it is written and unit-tested with zero call sites.
+  Extend it to collaborators and admins, then apply it uniformly rather than adding a fifth pattern.
+- [x] **A-2 — Resolve editor client IPs across Cloudflare → Railway:** rate limiters use
+  `CF-Connecting-IP` only behind a verified Cloudflare origin secret, fall back to Railway's
+  edge-overwritten `X-Real-IP`, and never assume a fixed proxy-hop count.
+- [ ] **B-1 — Close the exported-site email relay:** bake the recipient at export time, escape every
+  field, add a limiter. Fix `server/web/routes/forms.ts` in the same change — both are live.
+- [ ] **A-19 — Split the collaborator RLS policies:** `FOR ALL USING (user_can_access_page(...))`
+  lets `viewer` collaborators write every page table. Read tier uses access, write tier uses
+  `user_can_edit_page`.
+- [ ] **A-20 — Scope the section upsert:** add `WHERE sections.page_id = p_page_id` to
+  `save_full_page`'s `ON CONFLICT (id) DO UPDATE`.
+- [ ] **A-22 — Drop `import_full_page`:** `SECURITY DEFINER`, `PUBLIC`-executable, never dropped,
+  and it bypasses the admin-only page-creation policy.
+- [ ] **A-18 — Guard the export-pipeline SSRF:** `media-embedder`'s `streamToDisk` has no allow-list,
+  no timeout, and follows redirects; the results are exfiltrated over a public URL. Reuse
+  `ssrfBlockReason` and re-validate every hop.
+
+### Observability — required to detect the above
+
+- [ ] **A-3 — Initialize Sentry:** both SDKs are dependencies and `SENTRY_DSN` is in both env
+  schemas, but `Sentry.init` is called nowhere.
+- [ ] **A-6 — Structured logging:** emit JSON with `requestId`, `userId` and stacks; the request id
+  is returned to clients but never reaches a log line.
+- [ ] **A-5 — Split worker liveness from readiness:** stub mode reports healthy while processing
+  zero jobs. Alert on readiness and on `export_jobs` stuck in `queued`/`generating`.
+- [ ] **A-28 — Backup and restore runbook:** none exists in-repo. Enable R2 object versioning, which
+  is what makes A-15/A-16 recoverable.
+
+### Data integrity and durability
+
+- [ ] **A-21 — Guard the full-replace save:** `save_full_page` deletes every section absent from
+  `p_sections`, and the load path silently drops sections that fail even the lenient parse.
+- [ ] **A-26 — Optimistic concurrency:** no version column and no `updated_at` comparison, so
+  concurrent saves destroy each other's additions. Collaborator editing is a shipped feature.
+- [ ] **A-27 — Save UX:** no autosave, failures are console-only, and the unload guard ignores
+  `saveStatus === "error"` and in-app navigation.
+- [ ] **A-4 — Root and canvas error boundaries:** the only boundary is panel-scoped.
+- [ ] **A-23 — Rethrow in the export handlers:** `generate-export` and `push-to-github` swallow
+  exceptions, so publish has zero retries. The two media handlers already do this correctly.
+- [ ] **A-24 — Explicit queue options at every `send()`:** instance defaults do not apply to three of
+  four queues. Add dead-letter queues and write `started_at`/`completed_at` so a reaper is possible.
+- [ ] **A-25 — Stop inlining media in the job payload:** `push-to-github` carries every file
+  base64-encoded through a Postgres `jsonb` row. Pass the R2 artifact key instead, and clean up the
+  leaked export tmpdir.
+
+### Export surface — each fix needs a re-publish sweep of every live site
+
+- [ ] **B-2 — Invert the export dependency denylist to an allowlist:** it currently ships 379 MB of
+  unused ffmpeg binaries plus a build-time GitHub download into every customer site.
+- [ ] **B-3 — Pin exact versions and ship a lockfile in exports:** they install lockfile-less, so
+  every customer rebuild floats.
+- [ ] **B-4 — Add `helmet` to the export scaffold:** customer sites send no security headers.
+- [ ] **A-11 — Reconcile the `/api/submit-form` path:** the client posts to `/api/submit-form` while
+  the editor mounts `/api/v1`; add it to the route-parity test.
+
+### Build, CI and configuration
+
+- [ ] **A-14 — Pin build-critical deps exactly:** Railway builds with `npm install` and no lockfile,
+  so CI validates a tree that never deploys.
+- [ ] **A-12 — Align the Node version:** `railpack.json` pins 24 while `.nvmrc` and CI use 22 and
+  `engines` says `>=20`.
+- [ ] **A-7 — Gate pull requests on lint and a fast test pass:** both are currently push-only. See
+  the note under Intentional constraints — this revisits that tradeoff rather than ignoring it.
+- [ ] **A-13 — Lower the `npm audit` gate to `moderate`** with a reviewed allowlist; 48 moderates are
+  currently invisible, including a Tiptap `mergeAttributes` prototype-pollution advisory.
+- [ ] **A-29 / A-30 — Migration application and rollback:** migrations apply manually with no drift
+  check and there are no down-migrations.
+
+### Remaining
+
+- [ ] **A-8 to A-48 (unlisted) — 18 Minor findings** tracked in the audit document: CORS scope,
+  health-endpoint disclosure, un-indexed FK columns, dead columns, SVG upload XSS primitive,
+  unsandboxed iframes, `react-query` used once, and others.
+
 ## Intentional constraints
 
 - Pull-request CI remains limited to conserve GitHub Actions budget; run the full validation suite

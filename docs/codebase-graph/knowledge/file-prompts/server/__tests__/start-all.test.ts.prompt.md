@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/__tests__/start-all.test.ts",
-  "purpose": "Document why server/start-all.mjs (process bootstrap spawning web+worker children) is intentionally untested (skip marker).",
+  "purpose": "Verify Sentry ESM instrumentation and service tags using real Node processes and the development, production, and combined startup flags.",
   "confidence": "verified",
-  "reviewed_hash": "1682a86c16a9",
+  "reviewed_hash": "02f84da6698c",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/__tests__/start-all.test.ts" language="ts" loc="20" blast_radius="low" current_hash="1682a86c16a9" review_status="verified" template="light">
+<file_context path="server/__tests__/start-all.test.ts" language="ts" loc="103" blast_radius="low" current_hash="02f84da6698c" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Document why server/start-all.mjs (process bootstrap spawning web+worker children) is intentionally untested (skip marker).
+Verify Sentry ESM instrumentation and service tags using real Node processes and the development, production, and combined startup flags.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -30,6 +30,7 @@ Document why server/start-all.mjs (process bootstrap spawning web+worker childre
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run npx vitest run server/__tests__/start-all.test.ts. Compile actual preload modules into a temporary directory for production commands; development uses tsx. Intercept start-all child spawning to capture its real arguments, then exercise each preload with static Express imports in isolated Node processes. No production listener or database is started.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

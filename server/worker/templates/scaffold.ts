@@ -8,6 +8,7 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { getLogger } from "../../shared/logger.js";
 
 // ── Dependency lists (inlined from oldeditor/server/config/sharedDependencies.ts) ────
 
@@ -56,6 +57,12 @@ const EDITOR_ONLY_DEPENDENCIES = new Set([
   // Worker-only: resizes uploaded images into WebP variants. Never used by the
   // exported static site (a heavy native/libvips dep), so keep it out of exports.
   "sharp",
+  // Worker-only: consumed solely by server/worker/jobs/transcode-video.ts to
+  // re-encode uploaded videos. Each ships a large platform-specific native binary
+  // (~80 MB combined) via postinstall. The exported static site never invokes
+  // ffmpeg, so keep them out of exports (same rationale as sharp above).
+  "ffmpeg-static",
+  "ffprobe-static",
 ]);
 
 const EXPORT_DEV_DEPENDENCIES = [
@@ -88,7 +95,7 @@ function getMainPackageJson(): {
       devDependencies: Record<string, string>;
     };
   } catch {
-    console.warn("[scaffold] Could not read main package.json, using fallback versions");
+    getLogger().warn("could not read main package.json, using fallback versions");
     return { dependencies: {}, devDependencies: {} };
   }
 }
@@ -103,8 +110,11 @@ function getExportDependencies(): Record<string, string> {
     }
   }
 
-  // Add express for the static server
-  deps["express"] = "^4.18.2";
+  // Add express for the static server. Pinned EXACT (not a caret) because exported
+  // repos install lockfile-less on Railway — a range floats to the newest published
+  // version at each build. Express 4.x line (the exported server.js targets v4, not
+  // the editor's v5). Bump this deliberately.
+  deps["express"] = "4.22.2";
 
   return deps;
 }
@@ -120,7 +130,8 @@ function getExportDevDependencies(): Record<string, string> {
     }
   }
 
-  deps["@types/express"] = "^4.17.21";
+  // Exact-pinned for the same lockfile-less reason as express/jsdom below.
+  deps["@types/express"] = "4.17.25";
 
   // jsdom powers the build-time prerender pass (prerender.mjs). Pinned EXACT because
   // exported repos install lockfile-less on Railway (a caret would float to the
@@ -344,8 +355,20 @@ export function canonicalHostFromUrl(url: unknown): string {
  * `excludePaths` are paths that must NOT be redirected to the canonical host (e.g. an
  * ads landing that has to keep serving on its campaign domain); baked as the default,
  * overridable at runtime via the CANONICAL_HOST_EXCLUDE env var (comma-separated).
+ * `allowedRecipients` is the site's own set of configured form-notification emails (from
+ * each form section's `notificationEmail`). It is baked in so the submit-form handler can
+ * REJECT any client-supplied recipient that is not one of them — closing the open-relay
+ * hole (an attacker could otherwise send mail from the customer's verified domain to any
+ * address). An empty list means the site has no form recipient configured (no mail sent).
  */
-export function generateServerJs(canonicalHost = "", excludePaths: string[] = []): string {
+export function generateServerJs(
+  canonicalHost = "",
+  excludePaths: string[] = [],
+  allowedRecipients: string[] = [],
+): string {
+  const normalizedRecipients = Array.from(
+    new Set(allowedRecipients.map((e) => e.trim().toLowerCase()).filter(Boolean)),
+  );
   return `import express from "express";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -353,7 +376,31 @@ import { fileURLToPath } from "url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const app = express();
+// Behind Railway's reverse proxy: trust exactly one hop so req.ip resolves to the real
+// visitor address (the entry Railway appends to X-Forwarded-For) rather than the proxy
+// socket. Required for the per-IP form rate limiter below to bucket visitors individually;
+// "1" (not "true") prevents a client from spoofing X-Forwarded-For to evade the limiter.
+app.set("trust proxy", 1);
 const PORT = process.env.PORT || 3000;
+
+// Security headers, set on EVERY response (static assets, API, canonical redirects,
+// 404s) since this runs first and just decorates res before calling next(). helmet is
+// deliberately kept out of exported sites (it's an editor-only dependency), so these are
+// set by hand — the same protections the editor/API server gets from helmet, minus CSP.
+// CSP is intentionally omitted: site owners paste arbitrary third-party embeds
+// (TicketTailor, Billetweb, maps, analytics, custom HTML/Script blocks) that can already
+// run JS, so a host allow-list only broke legitimate widgets (matches server/web).
+app.use(function (req, res, next) {
+  // Force HTTPS for a year; Railway terminates TLS at the edge and serves HTTPS.
+  res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  // Stop browsers MIME-sniffing a response away from its declared Content-Type.
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  // Clickjacking guard: only same-origin pages may frame this site.
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  // Don't leak full URLs (path + query) as the Referer to other origins.
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  next();
+});
 
 // Canonical-host 301 redirect. When a canonical host is configured, any request that
 // arrives on a DIFFERENT host is permanently redirected to it, so search engines and
@@ -395,13 +442,84 @@ app.use(function (req, res, next) {
 
 app.use(express.json({ limit: "10mb" }));
 
-app.post("/api/submit-form", async (req, res) => {
-  try {
-    const { notificationEmail, emailSubject, formTitle, formData, fields, pageTitle } = req.body;
+// The set of email addresses this site is allowed to notify — one per form section's
+// configured recipient, baked in at export time. The submit-form handler will only send to
+// an address in this set, so a crafted request cannot turn the customer's verified sending
+// domain into an open relay to an arbitrary recipient. Empty = no form recipient configured.
+const ALLOWED_RECIPIENTS = new Set(${JSON.stringify(normalizedRecipients)});
 
-    if (!notificationEmail) {
+// Escape user-controlled text before interpolating it into the notification email HTML, so a
+// submitted field label/value (or the form/page title) cannot inject markup into the mail.
+function escapeHtml(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+// Minimal in-memory per-IP rate limiter (5 submissions / 15 min fixed window), mirroring
+// the editor server's formLimiter. Store one bounded counter per active IP and periodically
+// discard expired entries so blocked requests and one-time visitors cannot grow memory forever.
+const FORM_WINDOW_MS = 15 * 60 * 1000;
+const FORM_MAX = 5;
+const formHits = new Map();
+let formRequestsSinceSweep = 0;
+
+function sweepExpiredFormHits(now) {
+  formRequestsSinceSweep += 1;
+  if (formRequestsSinceSweep < 100) return;
+
+  formRequestsSinceSweep = 0;
+  for (const [key, entry] of formHits) {
+    if (entry.resetAt <= now) formHits.delete(key);
+  }
+}
+
+function formRateLimited(ip) {
+  const key = ip || "unknown";
+  const now = Date.now();
+  sweepExpiredFormHits(now);
+
+  const entry = formHits.get(key);
+  if (!entry || entry.resetAt <= now) {
+    formHits.set(key, { count: 1, resetAt: now + FORM_WINDOW_MS });
+    return false;
+  }
+
+  if (entry.count >= FORM_MAX) return true;
+
+  entry.count += 1;
+  return false;
+}
+
+app.post("/api/v1/submit-form", async (req, res) => {
+  try {
+    if (formRateLimited(req.ip)) {
+      return res.status(429).json({ error: "Too many form submissions" });
+    }
+
+    const { notificationEmail, emailSubject, formTitle, formData, fields, pageTitle } = req.body || {};
+
+    // Reject malformed payloads before doing any work.
+    if (typeof formData !== "object" || formData === null || Array.isArray(formData)) {
+      return res.status(400).json({ error: "Invalid form data" });
+    }
+    if (fields != null && !Array.isArray(fields)) {
+      return res.status(400).json({ error: "Invalid fields" });
+    }
+
+    // Only ever send to an address this site configured. An empty allowlist means no form
+    // recipient is configured, so we log and succeed without sending (same as before).
+    const recipient = typeof notificationEmail === "string" ? notificationEmail.trim().toLowerCase() : "";
+    if (!recipient || ALLOWED_RECIPIENTS.size === 0) {
       console.log("Form data (no email configured):", formData);
       return res.json({ success: true });
+    }
+    if (!ALLOWED_RECIPIENTS.has(recipient)) {
+      console.warn("Rejected form submission to non-allowlisted recipient");
+      return res.status(403).json({ error: "Recipient not allowed" });
     }
 
     const RESEND_API_KEY = process.env.RESEND_API_KEY;
@@ -419,10 +537,13 @@ app.post("/api/submit-form", async (req, res) => {
     const emailBody = rows
       .map(({ label, value }) => {
         const displayValue = Array.isArray(value) ? value.join(", ") : (value || "N/A");
-        return "<p><strong>" + label + ":</strong> " + displayValue + "</p>";
+        return "<p><strong>" + escapeHtml(label) + ":</strong> " + escapeHtml(displayValue) + "</p>";
       })
       .join("");
 
+    // The subject is a plain-text mail header (not HTML), so it is used unescaped; only the
+    // HTML body below is escaped.
+    const safeFormTitle = escapeHtml(formTitle || "Form Submission");
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
@@ -431,9 +552,9 @@ app.post("/api/submit-form", async (req, res) => {
       },
       body: JSON.stringify({
         from: RESEND_FROM_EMAIL,
-        to: notificationEmail,
-        subject: emailSubject || ("New submission: " + (formTitle || pageTitle || "Contact Form")),
-        html: "<h2>" + (formTitle || "Form Submission") + "</h2>" +
+        to: recipient,
+        subject: (typeof emailSubject === "string" && emailSubject) ? emailSubject : ("New submission: " + (formTitle || pageTitle || "Contact Form")),
+        html: "<h2>" + safeFormTitle + "</h2>" +
           "<p>A new form submission was received:</p>" +
           emailBody +
           "<hr />" +
@@ -949,8 +1070,8 @@ export function generateSitemapXml(
   // No usable absolute base — never emit relative or `https:/`-single-slash <loc>s
   // (Google discards them). Emit an empty urlset + warn, consistent with robots.txt.
   if (!domain) {
-    console.warn(
-      "[scaffold] No absolute canonical_url — emitting an empty sitemap (relative <loc>s are invalid)",
+    getLogger().warn(
+      "no absolute canonical_url — emitting an empty sitemap (relative <loc>s are invalid)",
     );
     return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

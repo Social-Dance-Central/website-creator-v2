@@ -22,6 +22,21 @@ function makeValidWebEnv(): Record<string, string> {
 }
 
 describe("server/web/config/env.ts", () => {
+  it.each(["", undefined, "warn"])("accepts LOG_LEVEL=%s at startup", async (level) => {
+    for (const [k, v] of Object.entries(makeValidWebEnv())) vi.stubEnv(k, v);
+    vi.stubEnv("LOG_LEVEL", level);
+    vi.resetModules();
+    const mod = await import("../env.js");
+    expect(mod.env.LOG_LEVEL).toBe(level || undefined);
+  });
+
+  it("rejects an invalid nonempty LOG_LEVEL", async () => {
+    for (const [k, v] of Object.entries(makeValidWebEnv())) vi.stubEnv(k, v);
+    vi.stubEnv("LOG_LEVEL", "verbose");
+    vi.resetModules();
+    await expect(import("../env.js")).rejects.toThrow(/LOG_LEVEL/);
+  });
+
   it("parses and exports a valid env object when required vars are set", async () => {
     const vars = makeValidWebEnv();
     for (const [k, v] of Object.entries(vars)) vi.stubEnv(k, v);
@@ -85,5 +100,24 @@ describe("server/web/config/env.ts", () => {
     vi.resetModules();
     const mod = await import("../env.js");
     expect(mod.env.VITE_SUPABASE_URL).toBe("https://proj.supabase.co");
+  });
+
+  it("accepts a 32+ character Cloudflare origin secret", async () => {
+    const vars = makeValidWebEnv();
+    for (const [k, v] of Object.entries(vars)) vi.stubEnv(k, v);
+    vi.stubEnv("CLOUDFLARE_ORIGIN_SECRET", "test-cloudflare-origin-secret-123456789");
+
+    vi.resetModules();
+    const mod = await import("../env.js");
+    expect(mod.env.CLOUDFLARE_ORIGIN_SECRET).toBe("test-cloudflare-origin-secret-123456789");
+  });
+
+  it("rejects a short Cloudflare origin secret", async () => {
+    const vars = makeValidWebEnv();
+    for (const [k, v] of Object.entries(vars)) vi.stubEnv(k, v);
+    vi.stubEnv("CLOUDFLARE_ORIGIN_SECRET", "too-short");
+
+    vi.resetModules();
+    await expect(import("../env.js")).rejects.toThrow(/CLOUDFLARE_ORIGIN_SECRET/);
   });
 });

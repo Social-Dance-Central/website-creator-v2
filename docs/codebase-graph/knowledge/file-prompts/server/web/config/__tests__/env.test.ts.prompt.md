@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/config/__tests__/env.test.ts",
-  "purpose": "Verify web env loader parses valid env, defaults PORT, and throws formatted errors for missing keys and empty-string URLs.",
+  "purpose": "Verify web env parsing, defaults, required keys, URL preprocessing, Cloudflare origin-secret length validation, and absent/blank/explicit/invalid log levels.",
   "confidence": "verified",
-  "reviewed_hash": "3057576f9fbf",
+  "reviewed_hash": "b2badaa44000",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/config/__tests__/env.test.ts" language="ts" loc="90" blast_radius="low" current_hash="3057576f9fbf" review_status="verified" template="light">
+<file_context path="server/web/config/__tests__/env.test.ts" language="ts" loc="124" blast_radius="low" current_hash="b2badaa44000" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Verify web env loader parses valid env, defaults PORT, and throws formatted errors for missing keys and empty-string URLs.
+Verify web env parsing, defaults, required keys, URL preprocessing, Cloudflare origin-secret length validation, and absent/blank/explicit/invalid log levels.
 <!-- AUTO:END purpose -->
 </purpose>
 
@@ -30,6 +30,7 @@ Verify web env loader parses valid env, defaults PORT, and throws formatted erro
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npx vitest run server/web/config/__tests__/env.test.ts`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 
