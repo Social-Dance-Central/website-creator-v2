@@ -57,6 +57,8 @@ The one editor slider (control-set §3.1): base-ui Slider in the 34px field-mode
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Shared kit: the one slider for the editor (control-set §3.1). Reuse this before a bare `<input type="range">`. Wraps base-ui's Slider in the 34px field-model box. See docs/editor-chrome-design-system.md.
+- The live value lives INSIDE the box, right-aligned with a 30px min-width so it doesn't jitter, and is `aria-hidden` (it duplicates the slider's `aria-valuetext`). At value 0 the knob sits flush left with no filled track. Chrome-only tokens.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { FieldRow, fieldLabelClass } from "@/components/editor/shared/FieldRow";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import {
   AlertDialog,
@@ -349,7 +349,7 @@ export function AdvancedPanel({ page, updatePage, storeApi }: AdvancedPanelProps
         {/* Ownership */}
         <PanelGroup title="Ownership" summary="Transfer to another account" icon={UserCog}>
           <div className="flex flex-col gap-[var(--chrome-label-gap)]">
-            <Label className="text-[length:var(--chrome-label-size)] font-semibold text-chrome-ink-2">Current owner</Label>
+            <Label className={fieldLabelClass}>Current owner</Label>
             <p className="text-sm text-chrome-ink-3">
               {ownerLoading ? (
                 <span className="flex items-center gap-1.5">

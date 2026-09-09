@@ -60,11 +60,19 @@ Session-local read model over the zundo temporal store (§2.6, turn 17b): unsave
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Read model only — NOT a second undo model and NOT a second source of truth. Every count is derived from `storeApi.temporal` (the one zundo store); `rollbackTo` is a plain `temporal.undo(n)`, which zundo keeps redoable for exactly one step (so the result toast's "Undo" works).
+- `editLog` (per-index `{at, summary}`) and `savedMarker` are `WeakMap`s keyed by the `temporal` store object, so a discarded store is garbage-collectable. `editLog` is kept length-synced to `pastStates`: growth appends, undo/rollback truncates.
+- Timestamps are captured live in `trackHistory` because zundo snapshots don't record them; indices with no captured meta pre-date tracking (initial load before the temporal store was cleared) and are skipped as non-edits.
+- Single-user store (a page carries one `userRole`): entries have no actor column; `count` merges a burst of adjacent same-summary edits within `GROUP_MS` (30s).
+- `unsavedCount` returns 0 whenever `saveStatus === "clean"`, else `pastStates.length - savedMarker`, never negative.
+- Nothing here is persisted server-side; server audit history is a separate product decision.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- `trackHistory`/`trackSaveMarker` must each be called once (they are idempotent per store, e.g. in EditorLayout); double-subscribing leaks and double-counts.
+- Coupling to zundo internals: `pastStates`, `temporal.undo/subscribe`, and the `saveStatus` clean-transition are the contract. A zundo upgrade or a change to how the store clears history on page load can silently desync the edit log length and break rollback counts.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

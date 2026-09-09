@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/ChromeUpload.tsx",
   "purpose": "The one image control (control-set 3.4): 44px box with 28px preview + drop target, sr-only native file input, Upload/URL segmented on the label row; URL mode swaps to a 34px text control. Accept/limit render once.",
   "confidence": "heuristic",
-  "reviewed_hash": "66450688f316",
+  "reviewed_hash": "ba97f9dc8674",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/ChromeUpload.tsx" language="tsx" loc="148" blast_radius="medium" current_hash="66450688f316" review_status="verified">
+<file_context path="src/components/editor/shared/ChromeUpload.tsx" language="tsx" loc="150" blast_radius="medium" current_hash="ba97f9dc8674" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,8 +26,8 @@ The one image control (control-set 3.4): 44px box with 28px preview + drop targe
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] filenameOf (line 36) — (purpose not filled) [heuristic]
-- [fn] ChromeUpload (line 45, exported) — (purpose not filled) [heuristic]
+- [fn] filenameOf (line 38) — (purpose not filled) [heuristic]
+- [fn] ChromeUpload (line 47, exported) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -60,6 +60,8 @@ The one image control (control-set 3.4): 44px box with 28px preview + drop targe
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Shared kit: the one image upload control for the editor (control-set §3.4). Reuse this before hand-rolling any file input. See docs/editor-chrome-design-system.md.
+- 44px box that is itself the drop target; the native `<input type=file>` is `sr-only` and triggered by the box click — NEVER render "Browse… No file selected." An Upload | URL segmented rides the label row (FieldRow `action`); URL mode swaps in a text control at the same width (height change ok, control-type change not). accept + size limit render once as the `help` line. Chrome-only tokens.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

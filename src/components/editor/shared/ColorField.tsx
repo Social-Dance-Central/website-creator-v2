@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { sanitizeHex } from "@/lib/colors";
+import { fieldLabelClass } from "./FieldRow";
 
 interface ColorFieldProps {
   /** Current value (hex). Empty/undefined/invalid falls back to `defaultValue`. */
@@ -108,7 +109,7 @@ export function ColorField({
       {label && (
         <Label
           htmlFor={id}
-          className="text-[length:var(--chrome-label-size)] font-semibold text-chrome-ink-2"
+          className={fieldLabelClass}
         >
           {label}
         </Label>

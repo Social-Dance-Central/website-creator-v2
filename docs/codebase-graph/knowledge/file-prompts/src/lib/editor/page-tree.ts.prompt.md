@@ -4,7 +4,7 @@
 ```json
 {
   "path": "src/lib/editor/page-tree.ts",
-  "purpose": "",
+  "purpose": "Pure, React-free tree helpers for the Pages panel's drag-to-nest: orderTree renders the parent_section_id adjacency list into a depth-carrying flat list; getProjection/computeDropOrder resolve a horizontal drag into a new nested order (depth capped at MAX_DEPTH=4); getIndentTargetId/getOutdentTarget drive the arrow controls.",
   "confidence": "heuristic",
   "reviewed_hash": "c0ba195e8fc4",
   "symbols": {},
@@ -18,7 +18,7 @@
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-[FILL: one verb-first sentence — what does this file do?]
+Pure, React-free tree helpers for the Pages panel's drag-to-nest: orderTree renders the parent_section_id adjacency list into a depth-carrying flat list; getProjection/computeDropOrder resolve a horizontal drag into a new nested order (depth capped at MAX_DEPTH=4); getIndentTargetId/getOutdentTarget drive the arrow controls.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -58,11 +58,21 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Pure functions only — no React, no store, no DOM. This keeps them unit-testable and preserves Fast Refresh in PagesPanel (a component module that also exports plain fns loses it), which is why they live here.
+- Hierarchy is an adjacency list on `parent_section_id` (there is NO depth/path column). `orderTree` is the single place that derives depth; a parent is always immediately followed by its subtree, ordered by `sort_order`.
+- `MAX_DEPTH = 4` (0-indexed) → five nesting levels total; both `getProjection` and `getIndentTargetId` must enforce it.
+- `INDENT_WIDTH = 14` MUST stay equal to ObjectRow's `INDENT_PX`, or the drag projection no longer lines up with the rendered indentation.
+- A node can never be dropped inside its own subtree: `getProjection`/`computeDropOrder` collapse the dragged node's descendants out first, so dropping onto a descendant yields `null`.
+- `computeDropOrder` re-derives every row's `parentId` from the resulting flat order + depths (`parent = nearest preceding row at depth-1`); this re-derivation is what produces "adoption" of a following subtree.
+- `orderTree` is cycle-safe: anything unreachable from a root (dangling/circular `parent_section_id`) is appended at depth 0 rather than lost.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- Changing `INDENT_WIDTH` here without updating ObjectRow's `INDENT_PX` silently desyncs drag math from the visual grid.
+- The `minDepth` clamp in `getProjection` intentionally allows one level SHALLOWER than the row below (enables adoption); widening it further would let a row jump out of a subtree entirely.
+- These are the drag-nesting source of truth — a subtle off-by-one in depth/parent derivation corrupts page hierarchy on save. Cover changes with the projection test.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

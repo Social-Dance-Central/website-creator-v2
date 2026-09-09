@@ -15,6 +15,11 @@ import { cloneElement, isValidElement, useId, type ReactNode } from "react";
 import { AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+/** The one chrome field-label styling (§9.2 label size, semibold, chrome-ink-2).
+ *  FieldRow uses it internally; standalone labels outside a FieldRow should reuse
+ *  this rather than re-typing the class cluster. */
+export const fieldLabelClass = "text-[length:var(--chrome-label-size)] font-semibold text-chrome-ink-2";
+
 export interface FieldRowProps {
   /** Sentence case. Persistent and visible — never a placeholder-as-label. */
   label: string;
@@ -73,7 +78,7 @@ export function FieldRow({
         <div className="flex min-h-[26px] items-center justify-between gap-2">
           <label
             htmlFor={controlId}
-            className="text-[length:var(--chrome-label-size)] font-semibold text-chrome-ink-2"
+            className={fieldLabelClass}
           >
             {label}
           </label>
@@ -82,10 +87,7 @@ export function FieldRow({
       ) : (
         <label
           htmlFor={controlId}
-          className={cn(
-            "text-[length:var(--chrome-label-size)] font-semibold text-chrome-ink-2",
-            labelSrOnly && "sr-only",
-          )}
+          className={cn(fieldLabelClass, labelSrOnly && "sr-only")}
         >
           {label}
         </label>

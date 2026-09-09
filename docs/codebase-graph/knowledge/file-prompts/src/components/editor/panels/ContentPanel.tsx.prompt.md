@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/ContentPanel.tsx",
   "purpose": "Renders the Content tab accordion for editing hero layout, display toggles, text content, media, and effects fields on the page record with i18n support.",
   "confidence": "verified",
-  "reviewed_hash": "72c31504ff65",
+  "reviewed_hash": "79c8e1f53a8f",
   "symbols": {
     "ContentPanel": {
       "purpose": "Editor accordion panel that writes hero layout/height, display toggles, translatable text fields, hero image/video, blur, overlay, and shadow to the page via EditorStoreApi and EditorLanguageContext.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" loc="411" blast_radius="medium" current_hash="72c31504ff65" review_status="verified">
+<file_context path="src/components/editor/panels/ContentPanel.tsx" language="tsx" loc="411" blast_radius="medium" current_hash="79c8e1f53a8f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

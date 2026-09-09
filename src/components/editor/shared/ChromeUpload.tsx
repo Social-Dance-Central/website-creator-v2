@@ -1,6 +1,8 @@
 /**
  * @file ChromeUpload.tsx
- * @description The one image control for the editor (control-set §3.4). A 44px box
+ * @description A lower-level single-image upload primitive (control-set §3.4); for
+ * most fields prefer ImageUpload/VideoUpload (thin wrappers over the shared
+ * MediaUpload body). Only ~1 call site remains (hero media in ContentPanel). A 44px box
  * with a 28px preview tile then either "Drop an image or **browse**" (empty) or the
  * filename + a `Replace` accent button (set). The whole box is a drop target
  * (1px `--chrome-accent` border + `--chrome-accent-bg` fill on drag-over). The

@@ -65,6 +65,9 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Shared kit: the one "where does this link go?" control (Image, Button, Links, page CTA, Hero CTA). Reuse this before hand-rolling a link/CTA target input. See docs/editor-chrome-design-system.md.
+- Value is `{ type, target }`, controlled by the host. For a page/section target, `target` is the section id — the same shape `resolveCtaLink` understands (page-mode id → `/<slug>`, any other id → page-aware `#section` anchor).
+- Hosts differ only in the token stored for the "go to" type ("scroll" for section editors, "scroll-to-section" for CTA/Hero); pass it via `scrollType` so stored data stays byte-compatible (no migration).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

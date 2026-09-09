@@ -144,8 +144,13 @@ components should follow this split.
 | On/off boolean row | **`ChromeSwitchRow`** (§3.2) | a bare `Switch` beside a heading |
 | Segmented / small radio picker | **`ChromeSegmented`** (§3.3) | hand-rolled tab/segment toggles (e.g. Upload\|URL) |
 | Slider | **`ChromeSlider`** (§3.1) | bare `<input type="range">` |
-| Single image field | **`ChromeUpload`** (§3.4) / **`ImageUpload`** | native "Browse… No file selected" |
-| Video field | **`VideoUpload`** | native file input |
+| Single image field | **`ImageUpload`** (built on **`MediaUpload`**, §3.4) | native "Browse… No file selected" |
+| Video field | **`VideoUpload`** (built on **`MediaUpload`**) | native file input |
+| Shared image/video upload body (build new upload wrappers on this) | **`MediaUpload`** (§3.4) | duplicated ImageUpload/VideoUpload bodies |
+| Low-level single-image box (legacy, ~1 call site) | **`ChromeUpload`** (§3.4) | — prefer **`ImageUpload`** for new fields |
+| Icon-grid picker (inside a popover) | **`IconPicker`** | duplicated `AVAILABLE_ICONS` button grids |
+| Borderless inline title/label field in a list row | **`InlineTitleInput`** | hand-rolled borderless `Input` class clusters |
+| Member role marker (owner/admin/editor/viewer) | **`RoleBadge`** | ad-hoc coloured role pills |
 | Repeatable add/remove/reorder list | **`ChromeItemList`** (§3.5, board 18c) | "eight boxes + red trash + floating Add" |
 | Small on/off chip | **`ToggleChip`** | bespoke on/off pill buttons |
 | Any inline color control | **`ColorField`** | raw `<input type="color">` (renders black on bad hex) |

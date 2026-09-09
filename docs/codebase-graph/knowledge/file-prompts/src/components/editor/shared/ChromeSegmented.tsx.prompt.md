@@ -75,6 +75,8 @@ The one segmented picker (control-set 3.3): 26px role=radiogroup with roving tab
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Shared kit: the one segmented picker for the editor (control-set §3.3). Reuse this before hand-rolling a toggle-button group. See docs/editor-chrome-design-system.md.
+- 26px tall so it rides the label row via `FieldRow`'s `action` slot — used to change what the control below *is* (e.g. Upload | URL) without changing its height. It is a real `role="radiogroup"` with one tab stop and arrow-key navigation (§5). Chrome-only tokens.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -107,6 +107,31 @@ sections deviate (`BlogSectionEditor`, `HeroSectionEditor`, `HeroBlockSection`) 
 convention above for new types. Build the editor UI from the shared chrome kit (see the section
 above), not hand-rolled controls.
 
+## Adding a new color / theme token
+
+Color tokens fan out from one registry — start at **`server/shared/color-tokens.ts`**. Most of the
+chain is registry-driven and updates automatically, but two links are manual and a miss is a
+**silent no-op**: the value round-trips through save/load and type-checks green, yet never paints
+(a documented past failure mode).
+
+1. `server/shared/color-tokens.ts` — add one entry to `COLOR_TOKENS` (`eff` camelCase name, `db`
+   `color_*` key, `def` default-value key, optional `fb` fallback chain). This single source
+   **auto-drives** the next four:
+   - `src/schemas/page.ts` — the page schema's `color_*` fields (`...colorFields`).
+   - `src/types/index.ts` — the `EffectiveColors` type keys.
+   - `src/lib/supabase/adapters.ts` (write) + `server/shared/page-adapter.ts` (read) — the
+     save/load round-trip, via `SETTINGS_JSONB_FIELDS` (spreads `COLOR_DB_KEYS`).
+   - `src/hooks/public/use-effective-colors.ts` — resolution (page value → `fb` chain → default).
+2. `src/lib/public/branding-defaults.ts` — add the `def` key's value to `SDC_DEFAULTS.colors`.
+   **Compiler-enforced**: the hook indexes `SDC_DEFAULTS.colors[t.def]`, so a missing/typo'd `def`
+   fails to compile.
+3. **`src/lib/public/theme-vars.ts`** — if the token needs a dedicated CSS variable, add it to
+   `buildThemeVars` (e.g. `"--x": toCSS(colors.eff)`). *Not automatic.*
+4. **Renderers / `index.css`** — consume the new `--x` var wherever it should paint. *Not automatic.*
+
+Steps 1–2 make the token round-trip and type-check green; **skipping 3–4 is the silent no-op** — the
+token saves and loads but never affects the rendered page.
+
 ## Other conventions
 
 - The improvement backlog with stable task IDs (S1, D2, R1…) is in `docs/improvement-plan.md`;

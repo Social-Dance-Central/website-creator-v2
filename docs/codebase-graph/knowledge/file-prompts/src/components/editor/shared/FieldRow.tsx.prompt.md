@@ -6,7 +6,7 @@
   "path": "src/components/editor/shared/FieldRow.tsx",
   "purpose": "The one labelled-control wrapper for the editor sidebar (§9 field model): label + control + help/error, stacked, with aria-describedby wiring and a generated id. Every panel field goes through it.",
   "confidence": "heuristic",
-  "reviewed_hash": "fccfd3665ab1",
+  "reviewed_hash": "b3a415624d0b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/shared/FieldRow.tsx" language="tsx" loc="113" blast_radius="high" current_hash="fccfd3665ab1" review_status="verified">
+<file_context path="src/components/editor/shared/FieldRow.tsx" language="tsx" loc="115" blast_radius="high" current_hash="b3a415624d0b" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -26,7 +26,7 @@ The one labelled-control wrapper for the editor sidebar (§9 field model): label
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] FieldRow (line 36, exported) — (purpose not filled) [heuristic]
+- [fn] FieldRow (line 41, exported) — (purpose not filled) [heuristic]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -80,7 +80,7 @@ The one labelled-control wrapper for the editor sidebar (§9 field model): label
 - <- src/components/editor/shared/ButtonConfigEditor.tsx::ButtonStyleField (calls, medium)
 - <- src/components/editor/shared/CardBackgroundEditor.tsx::CardBackgroundEditor (calls, medium)
 - <- src/components/editor/shared/ChromeSlider.tsx::ChromeSlider (calls, medium)
-- …and 46 more — query the graph parts for the full list
+- …and 47 more — query the graph parts for the full list
 <!-- AUTO:END depended_on_by -->
 </depended_on_by>
 
@@ -92,6 +92,8 @@ The one labelled-control wrapper for the editor sidebar (§9 field model): label
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Shared kit: the one wrapper for a labelled control in the sidebar (§9.2 "field model") — label + control + help/error, stacked. Every field in every panel goes through it; reuse this before hand-rolling a `<Label>` + control pair. See docs/editor-chrome-design-system.md.
+- The persistent visible label is tied to the control by id (a generated id when `htmlFor` is omitted; if you pass `htmlFor`, the call site must match it to its own control's `id`). help/error are ALWAYS wired onto the control via `aria-describedby` regardless of `htmlFor`, so the control is always programmatically labelled and described (§10 rules 3, 10). Chrome-only tokens.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

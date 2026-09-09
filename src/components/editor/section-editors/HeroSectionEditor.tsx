@@ -26,7 +26,7 @@ import { ColorPickerPopover } from "@/components/editor/shared/ColorPickerPopove
 import { RichTextEditor } from "@/components/editor/shared/RichTextEditor";
 import { ButtonConfigEditor } from "@/components/editor/shared/ButtonConfigEditor";
 import { heroButtonConfigFromPage, heroButtonToPageFields } from "@/schemas/button";
-import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { FieldRow, fieldLabelClass } from "@/components/editor/shared/FieldRow";
 import { ChromeSwitchRow } from "@/components/editor/shared/ChromeSwitchRow";
 import { ToggleChip } from "@/components/editor/shared/ToggleChip";
 import { DatePair, toDateInputValue } from "@/components/editor/shared/DatePair";
@@ -226,7 +226,7 @@ export default function HeroSectionEditor({
                 return (
                   <div key={slot.label} className="space-y-3 pt-3 border-t border-chrome-line">
                     <div className="flex items-center justify-between">
-                      <Label className="text-[length:var(--chrome-label-size)] font-semibold text-chrome-ink-2">{slot.ordinal} Button</Label>
+                      <Label className={fieldLabelClass}>{slot.ordinal} Button</Label>
                       <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${slot.ordinal.toLowerCase()} button`}
                         className="text-chrome-danger hover:text-chrome-danger"
                         onClick={() => { set({ [slot.label]: undefined, [slot.type]: undefined, [slot.target]: undefined, [`${prefix}_style`]: undefined }); }}>

@@ -64,6 +64,8 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Shared kit: the borderless, bold, 26px inline title/label input for repeatable-list rows (Details items, Downloads files, Form options, Footer links). Reuse this before inlining the class cluster again. See docs/editor-chrome-design-system.md.
+- Forwards every `Input` prop (value/onChange/placeholder/aria-label/onKeyDown/onPaste/…); the fixed chrome styling is baked in and merged AHEAD of any caller `className`, so rendering stays unchanged. Chrome-only.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

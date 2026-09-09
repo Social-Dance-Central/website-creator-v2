@@ -55,6 +55,9 @@ The editor role marker (§1, turn 17a): tinted-fill + coloured-dot sentence-case
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Shared kit: the editor's role marker (owner / admin / editor / viewer). Reuse this before hand-rolling a role pill; it is the ONLY thing that renders the tinted-fill + coloured-dot form. See docs/editor-chrome-design-system.md.
+- Deliberately unlike a STATE badge (`LIVE`/`DRAFT`): a role badge is a tinted fill + dot in sentence case with NO border; a state badge is a bordered, fill-less UPPERCASE chip — they must never be confusable.
+- NOT interactive (no hover/focus/button). Changing a role is a `Select` next to the badge, not the badge. Permissions ALWAYS come from the store — never gate UI on this badge's presence. Reads `--chrome-role-*` tokens (scoped to [data-editor], never exported).
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

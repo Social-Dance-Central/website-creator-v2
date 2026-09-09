@@ -59,6 +59,9 @@ The field-model date control (§9.3): DatePair renders two 34px boxes + an arrow
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Shared kit: the field-model date control (§9.3). Reuse this before a raw `<input type="date">`. `DatePair` composes two `DateBox`es with a `→`; `DateBox` is the single-date primitive (used by Countdown). See docs/editor-chrome-design-system.md.
+- A real native date input still sits underneath (OS picker, keyboard entry, a11y keep working); when empty it paints an "Add start"/"Add end" affordance over the `mm/dd/yyyy` mask.
+- Value contract: `value` is a `YYYY-MM-DD` string (or "" when unset) and `onChange` emits the same; callers map to/from their stored ISO timestamp. Chrome-only tokens.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

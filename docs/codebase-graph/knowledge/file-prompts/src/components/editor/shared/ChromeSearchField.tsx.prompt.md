@@ -61,6 +61,8 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Shared kit: the one search/filter input for the editor's master lists (Blog, Pages, Sections). Reuse this before hand-rolling a filter input; it matches the `<PanelList>` filter row. See docs/editor-chrome-design-system.md.
+- 36px field with a leading search glyph; callers own the query state and filter their list by title. Chrome-only tokens.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

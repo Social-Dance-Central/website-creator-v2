@@ -75,6 +75,9 @@
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Shared kit: the editing-language control as a compact two-state chip for a `<PanelList>` toolbar row (search · language · collapse-all) on the four translatable tabs. Reuse this before hand-rolling a language indicator/banner. See docs/editor-chrome-design-system.md.
+- Two states: default language = quiet secondary chip (flag + UPPERCASE code); a live translation = accent-tinted chip widened to the native name (impossible to miss). The caret menu switches language and (while translating) seeds from the default.
+- Renders NOTHING when the page has a single language. Chrome-only tokens on the trigger; the menu uses the shared dropdown primitive.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
