@@ -191,9 +191,10 @@ describe("handleGenerateExport: REAL end-to-end (adapter → generator → local
     createClientMock.mockReturnValue(
       makeSupabaseClient({
         tableResults: {
-          // export_jobs row → page_id + no target repo (so `generated` is terminal).
+          // export_jobs row → page_id, owner user_id (tenant scope), no target
+          // repo (so `generated` is terminal).
           export_jobs: {
-            data: { page_id: PAGE_ID, target_repo: null },
+            data: { page_id: PAGE_ID, target_repo: null, user_id: OWNER_ID },
             error: null,
           },
           // published blog fetch → none.

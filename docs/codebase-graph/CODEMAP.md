@@ -235,7 +235,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/jobs/__tests__/
 
-- generate-export.e2e.test.ts 🧪 — 258 LOC — (no exports)
+- generate-export.e2e.test.ts 🧪 — 259 LOC — (no exports)
 - generate-export.test.ts 🧪 — 413 LOC — (no exports)
 - generate-image-variants.test.ts 🧪 — 287 LOC — (no exports)
 - push-to-github.test.ts 🧪 — 235 LOC — (no exports)
