@@ -130,7 +130,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - logger.ts — 87 LOC — setRootLogger, getLogger, runWithLogger
 - page-adapter.ts — 387 LOC — DbSection, RpcPageRow, RpcSettingsRow, RpcSectionEntry, RpcTranslationRow, RpcBlogPost, RpcFullPage, HERO_CONTENT_FIELDS, SETTINGS_JSONB_FIELDS, dbSectionToApp, +1 more
 - r2-media.ts — 479 LOC — isR2MediaConfigured, r2MediaStatus, checkR2Connection, generateMediaUploadUrl, migrateUrlsToR2, mediaPublicUrlForKey, mediaKeyFromPublicUrl, getMediaObject, mediaObjectExists, putMediaObject, +3 more
-- sentry.ts — 34 LOC — initSentry
+- sentry.ts — 49 LOC — initSentry
 - types.ts — 61 LOC — InMemoryFile, DiskFile, OutputFile, isDiskFile, MediaMapping, GenerateWebappInput, GenerateWebappOutput
 
 ### server/shared/__tests__/
@@ -141,6 +141,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - page-adapter.test.ts 🧪 — 397 LOC — (no exports)
 - r2-media-extended.test.ts 🧪 — 388 LOC — (no exports)
 - r2-media.test.ts 🧪 — 356 LOC — (no exports)
+- sentry.test.ts 🧪 — 53 LOC — (no exports)
 
 ### server/test/
 
@@ -148,22 +149,22 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/web/
 
-- index.ts — 103 LOC — (no exports)
+- index.ts — 115 LOC — (no exports)
 - instrument.ts — 7 LOC — (no exports)
 
 ### server/web/__tests__/
 
-- index.test.ts 🧪 — 22 LOC — (no exports)
+- index.test.ts 🧪 — 108 LOC — (no exports)
 
 ### server/web/config/
 
 - cors-origins.ts — 22 LOC — buildAllowedOrigins
-- env.ts — 62 LOC — WebEnv, env
+- env.ts — 69 LOC — WebEnv, env
 
 ### server/web/config/__tests__/
 
 - cors-origins.test.ts 🧪 — 52 LOC — (no exports)
-- env.test.ts 🧪 — 105 LOC — (no exports)
+- env.test.ts 🧪 — 124 LOC — (no exports)
 
 ### server/web/lib/
 
@@ -177,8 +178,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - auth.ts — 90 LOC — requireAuth, requireAdmin
 - authorize.ts — 50 LOC — authorizeOwnership
+- cloudflare-origin.ts — 59 LOC — CLOUDFLARE_ORIGIN_HEADER, validIp, trustedCloudflareClientIp, enforceCloudflareOrigin
 - error-handler.ts — 23 LOC — errorHandler
-- rate-limit.ts — 61 LOC — globalLimiter, formLimiter, exportLimiter, uploadLimiter
+- rate-limit.ts — 68 LOC — globalLimiter, formLimiter, exportLimiter, uploadLimiter
 - request-context.ts — 14 LOC — requestContext
 - request-id.ts — 10 LOC — requestId
 - request-logger.ts — 45 LOC — requestLogger
@@ -188,8 +190,9 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - auth.test.ts 🧪 — 208 LOC — (no exports)
 - authorize.test.ts 🧪 — 138 LOC — (no exports)
+- cloudflare-origin.test.ts 🧪 — 121 LOC — (no exports)
 - error-handler.test.ts 🧪 — 109 LOC — (no exports)
-- rate-limit.test.ts 🧪 — 176 LOC — (no exports)
+- rate-limit.test.ts 🧪 — 214 LOC — (no exports)
 - request-correlation.test.ts 🧪 — 128 LOC — (no exports)
 - request-id.test.ts 🧪 — 65 LOC — (no exports)
 
@@ -261,7 +264,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - job-status.ts — 41 LOC — JobStatus, updateJobStatus
 - local-fs-sink.ts — 84 LOC — getLocalSinkDir, isLocalSinkEnabled, writeGeneratedFilesToLocalDir, writeExportFilesToLocalDir
 - media-embedder.ts — 452 LOC — extractMediaUrls, rewriteMediaUrls, downloadMediaFiles, embedMedia
-- webapp-generator.ts — 415 LOC — sanitizeForExport, extractChildPages, generateWebapp
+- webapp-generator.ts — 471 LOC — sanitizeForExport, extractChildPages, extractFormRecipients, generateWebapp
 - zip-generator.ts — 106 LOC — createZipFromFiles
 
 ### server/worker/services/__tests__/
@@ -274,17 +277,17 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - local-fs-sink.test.ts 🧪 — 80 LOC — (no exports)
 - media-embedder.test.ts 🧪 — 489 LOC — (no exports)
 - sentry-export-safety.test.ts 🧪 — 80 LOC — (no exports)
-- webapp-generator.test.ts 🧪 — 102 LOC — (no exports)
+- webapp-generator.test.ts 🧪 — 153 LOC — (no exports)
 - zip-generator.test.ts 🧪 — 100 LOC — (no exports)
 
 ### server/worker/templates/
 
-- scaffold.ts — 1848 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, canonicalHostFromUrl, generateServerJs, +14 more
+- scaffold.ts — 1939 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, canonicalHostFromUrl, generateServerJs, +14 more
 
 ### server/worker/templates/__tests__/
 
 - export-route-parity.test.ts 🧪 — 74 LOC — (no exports)
-- scaffold.test.ts 🧪 — 1192 LOC — (no exports)
+- scaffold.test.ts 🧪 — 1286 LOC — (no exports)
 
 ### src/
 

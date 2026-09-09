@@ -521,7 +521,7 @@ audit every handler that takes an id from the request for the same shape.**
 
 ---
 
-## 🔴 A-2 — All IP-based rate limiting is inert behind Railway's proxy
+## ✅ A-2 — Editor rate limiting resolves client IPs across Cloudflare and Railway
 
 **File:** `server/web/index.ts` (no `app.set("trust proxy", …)` anywhere), `server/web/middleware/rate-limit.ts:3-21`
 **Severity:** 🔴 Critical
@@ -589,18 +589,17 @@ done
 
 ### Recommended Fix
 
-One line, before the rate-limit middleware. Use a specific hop count rather than `true` — `trust
-proxy: true` makes `X-Forwarded-For` fully client-spoofable, which trades a broken limiter for a
-bypassable one.
+The production path is Cloudflare → Railway, and Railway may use a variable number of edge/CDN
+hops, so a numeric Express `trust proxy` value is not safe. Key rate limits from
+`CF-Connecting-IP` only after verifying a secret header that Cloudflare overwrites, reject direct
+origin traffic once that secret is configured, and use Railway's edge-overwritten `X-Real-IP` as
+the fallback for direct Railway deployments and health checks.
 
 ### Example Fix
 
-```ts
-// server/web/index.ts — immediately after `const app = express();`
-// Railway terminates TLS at a single edge proxy, so exactly one hop is trusted.
-// NOT `true`: that would let a client forge X-Forwarded-For and evade every limiter.
-app.set("trust proxy", 1);
-```
+Implemented in `server/web/middleware/cloudflare-origin.ts`,
+`server/web/middleware/rate-limit.ts`, and `server/web/index.ts`. Deployment settings and rollout
+checks are documented in `docs/cloudflare-railway-editor.md`.
 
 Then re-tune `formLimiter` — 5 per 15 min is a *per-IP* number that was never actually per-IP.
 
@@ -2289,7 +2288,7 @@ Sorted by impact ÷ effort. The first six are hours of work and remove four Crit
 
 | # | Fix | Effort | Impact |
 |---|---|---|---|
-| 1 | `app.set("trust proxy", 1)` in `server/web/index.ts` | **1 line** | Restores all IP rate limiting (A-2) |
+| 1 | Verified Cloudflare origin + proxy-aware editor client-IP resolver | **~80 lines** | Restores IP rate limiting without trusting a variable proxy-hop count (A-2) |
 | 2 | Ownership check before the `export_jobs` insert | **~10 lines** | Closes the cross-tenant read (A-1) |
 | 3 | Scope `delete-media` to an owned page prefix + cap the array | **~12 lines** | Closes bucket-wide deletion (A-15) |
 | 4 | Derive the upload key prefix from a validated `pageId` | **~8 lines** | Closes cross-tenant overwrite (A-16) |
@@ -2344,7 +2343,8 @@ close the breach, then build the ability to see what is happening before changin
   client with the caller's bearer token so RLS does the work, and apply it to all four routes. Fix
   `authorizeOwnership` (A-32) to cover collaborators and admins, and use *that* rather than adding a
   fifth pattern.
-- A-2: `app.set("trust proxy", 1)`, then re-tune `formLimiter` now that it is genuinely per-IP.
+- A-2: verify the Cloudflare origin secret and key editor limits from `CF-Connecting-IP`, with
+  Railway `X-Real-IP` as the non-Cloudflare fallback; then re-tune `formLimiter` from production data.
 - A-20, A-21, A-22: three small migrations — scope the upsert, guard the empty payload, drop
   `import_full_page`.
 - B-1: fix the scaffold's form endpoint **and** `server/web/routes/forms.ts` in the same change; both

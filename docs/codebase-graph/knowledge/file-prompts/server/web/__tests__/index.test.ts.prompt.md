@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/__tests__/index.test.ts",
-  "purpose": "Document that server/web/index.ts is intentionally skipped because it is a process-entry-point calling process.exit and is not feasible to unit-test.",
+  "purpose": "Verify actual editor bootstrap ordering, single-count API quotas, health availability, origin rejection, and CORS preflights.",
   "confidence": "verified",
-  "reviewed_hash": "3aca4ca2849e",
+  "reviewed_hash": "b24b02ee1d19",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,22 +14,23 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/__tests__/index.test.ts" language="ts" loc="22" blast_radius="low" current_hash="3aca4ca2849e" review_status="verified" template="light">
+<file_context path="server/web/__tests__/index.test.ts" language="ts" loc="108" blast_radius="low" current_hash="b24b02ee1d19" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Document that server/web/index.ts is intentionally skipped because it is a process-entry-point calling process.exit and is not feasible to unit-test.
+Verify actual editor bootstrap ordering, single-count API quotas, health availability, origin rejection, and CORS preflights.
 <!-- AUTO:END purpose -->
 </purpose>
 
 <covers>
 <!-- AUTO:BEGIN covers -->
-(none detected)
+- server/web/index.ts
 <!-- AUTO:END covers -->
 </covers>
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npx vitest run server/web/__tests__/index.test.ts`. Intercept Express listen to capture the assembled app and use Supertest; preserve existing process signal listeners when cleaning up bootstrap hooks.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

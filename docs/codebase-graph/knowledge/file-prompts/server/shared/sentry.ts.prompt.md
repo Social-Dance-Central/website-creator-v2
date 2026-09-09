@@ -4,21 +4,26 @@
 ```json
 {
   "path": "server/shared/sentry.ts",
-  "purpose": "Initialize @sentry/node for a Node service (web or worker), reading process.env directly and no-opping without SENTRY_DSN.",
-  "confidence": "heuristic",
-  "reviewed_hash": "96a6ffcbdb6e",
-  "symbols": {},
+  "purpose": "Initialize Node Sentry for web or worker, removing the editor origin secret from web telemetry and no-opping without a DSN.",
+  "confidence": "verified",
+  "reviewed_hash": "cd5a7a84dea9",
+  "symbols": {
+    "stripEditorOriginSecret": {
+      "purpose": "Remove the case-insensitive editor origin-secret header from outgoing error and transaction events.",
+      "confidence": "verified"
+    }
+  },
   "edges_extra": [],
   "edge_overrides": []
 }
 ```
 <!-- META:END -->
 
-<file_context path="server/shared/sentry.ts" language="ts" loc="34" blast_radius="medium" current_hash="96a6ffcbdb6e" review_status="verified">
+<file_context path="server/shared/sentry.ts" language="ts" loc="49" blast_radius="medium" current_hash="cd5a7a84dea9" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Initialize @sentry/node for a Node service (web or worker), reading process.env directly and no-opping without SENTRY_DSN.
+Initialize Node Sentry for web or worker, removing the editor origin secret from web telemetry and no-opping without a DSN.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -26,7 +31,8 @@ Initialize @sentry/node for a Node service (web or worker), reading process.env 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] initSentry (line 18, exported) — Shared Sentry initializer for the Node services (web + worker). [docstring]
+- [fn] stripEditorOriginSecret (line 3) — Remove the case-insensitive editor origin-secret header from outgoing error and transaction events. [verified]
+- [fn] initSentry (line 29, exported) — Shared Sentry initializer for the Node services (web + worker). [docstring]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -54,19 +60,25 @@ Initialize @sentry/node for a Node service (web or worker), reading process.env 
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Read process.env directly: this initializer runs before Express and before validated service config; it must still report boot errors.
+- No DSN means no Sentry initialization. Only web config installs origin-secret redaction hooks; worker event processing is unchanged.
+- Both beforeSend and beforeSendTransaction remove every case variant of `x-sdc-origin-verify` while preserving unrelated request headers.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
+- `sendDefaultPii: false` does not remove arbitrary headers in the installed SDK. Preserve both hooks when changing web telemetry settings or the origin-header name.
+- Do not import editor middleware or env here: that would load the application before Sentry instrumentation is initialized.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
-NO TESTS COVER THIS FILE (no test file imports it directly)
+- server/shared/__tests__/sentry.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
+Run `npx vitest run server/shared/__tests__/sentry.test.ts`.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

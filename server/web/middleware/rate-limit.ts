@@ -1,6 +1,7 @@
 import { isIP } from "node:net";
 import type { Request } from "express";
 import rateLimit from "express-rate-limit";
+import { trustedCloudflareClientIp } from "./cloudflare-origin.js";
 
 /**
  * Railway overwrites X-Real-IP at its edge, but its X-Forwarded-For chain may
@@ -8,6 +9,12 @@ import rateLimit from "express-rate-limit";
  * Railway-provided environment marker confirms that the process runs there.
  */
 function clientIpKey(req: Request): string {
+  // In the production Cloudflare -> Railway topology, Railway sees a Cloudflare
+  // edge as its remote client. Prefer Cloudflare's single-value visitor header,
+  // but only after the origin-secret middleware has made it non-spoofable.
+  const cloudflareClientIp = trustedCloudflareClientIp(req);
+  if (cloudflareClientIp) return cloudflareClientIp;
+
   if (process.env.RAILWAY_ENVIRONMENT_ID) {
     const railwayClientIp = req.get("x-real-ip")?.trim();
     if (railwayClientIp && isIP(railwayClientIp)) return railwayClientIp;
