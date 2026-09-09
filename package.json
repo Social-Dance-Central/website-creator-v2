@@ -86,7 +86,7 @@
     "zustand": "^5.0.5"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=24"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.1",
