@@ -6,7 +6,7 @@
   "path": "scripts/export-local.ts",
   "purpose": "Create an owner-attributed export job and enqueue local generation through pg-boss.",
   "confidence": "inferred",
-  "reviewed_hash": "0e87987e8013",
+  "reviewed_hash": "0a791aa257d4",
   "symbols": {
     "main": {
       "purpose": "Read page/repository CLI arguments, resolve the page owner, insert export_jobs, and enqueue generate-export using configured Supabase/Postgres.",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/export-local.ts" language="ts" loc="75" blast_radius="low" current_hash="0e87987e8013" review_status="verified">
+<file_context path="scripts/export-local.ts" language="ts" loc="91" blast_radius="low" current_hash="0a791aa257d4" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -31,13 +31,14 @@ Create an owner-attributed export job and enqueue local generation through pg-bo
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] main (line 19) — Read page/repository CLI arguments, resolve the page owner, insert export_jobs, and enqueue generate-export using configured Supabase/Postgres. [inferred]
+- [fn] main (line 20) — Read page/repository CLI arguments, resolve the page owner, insert export_jobs, and enqueue generate-export using configured Supabase/Postgres. [inferred]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
-(none detected)
+- -> server/shared/pg-boss-lifecycle.ts::releasePgBoss (calls, medium)
+- -> server/shared/pg-boss-lifecycle.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -56,6 +57,8 @@ Create an owner-attributed export job and enqueue local generation through pg-bo
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- The pg-boss instance is built with `max: 1, schedule: false, supervise: false, connectionTimeoutMillis: 10_000` (plain `bossOptions` const): a one-shot enqueue needs one client, and this run shares the Supabase session pooler's ~15 slots with the deployed web + worker (overlap-aware budget in railway.worker.toml leaves ~3 spare — never run two such scripts during a deploy). Do not drop `max` (pg-pool defaults to 10). The start/createQueue/send sequence runs in `try { … } finally { await releasePgBoss(boss) }` (server/shared/pg-boss-lifecycle.ts) so a failure mid-way still closes the pool — pg-boss's own `stop()` is a no-op after a failed `start()`.
+
 Requires Supabase service credentials and DATABASE_URL. Attributes the job to the selected page owner. Worker authorization still checks page access and the protected repository column, including local filesystem mode.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>

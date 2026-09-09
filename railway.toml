@@ -8,6 +8,9 @@ buildCommand = "npm run build"
 # share the SAME DATABASE_URL — that Postgres DB (pg-boss queue) is how they
 # communicate. (server/start-all.mjs / "npm run start:all" remains available for
 # a single-container setup, but is not used in this two-service layout.)
+# numReplicas below is part of the Postgres CONNECTION BUDGET documented in
+# railway.worker.toml (2 × (worker pools + WEB_DB_POOL_MAX × numReplicas) + headroom ≤ 15);
+# re-run that sum before scaling the web service out.
 startCommand = "npm run start:web"
 healthcheckPath = "/api/v1/health"
 healthcheckTimeout = 300

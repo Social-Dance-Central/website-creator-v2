@@ -5,21 +5,67 @@ import * as Sentry from "@sentry/node";
 import { createServer } from "node:http";
 import { workerEnvSchema } from "../shared/env.js";
 import { setRootLogger, getLogger, runWithLogger } from "../shared/logger.js";
+import { connectWithRetry, releasePgBoss } from "../shared/pg-boss-lifecycle.js";
 // Job handlers are imported lazily inside startWorker() (the env-valid branch).
 // They transitively load config/env.js, which THROWS on invalid env — importing
 // them statically would crash the process before the stub-mode fallback below
 // can run, defeating it. Type-only import is erased and does not trigger that.
 import type { ExportFile } from "./services/github-push.js";
+import type PgBoss from "pg-boss";
 
 setRootLogger("worker");
 getLogger().info("starting worker service");
 
 /**
- * Per-replica cap on pg-boss's raw Postgres pool. See the note at the `new
- * PgBoss` call below for the pooler-budget rationale. Keep (this × numReplicas)
- * + the web pool under the Supabase session pooler's client cap.
+ * Per-replica cap on pg-boss's raw Postgres pool.
+ *
+ * pg-boss is the ONLY thing opening PG sockets (supabase-js is HTTP) and
+ * DATABASE_URL is the Supabase SESSION-mode pooler, capped at a small client
+ * count (observed pool_size: 15 — see docs/publish-export-pipeline.md).
+ *
+ * CONNECTION BUDGET must account for DEPLOY OVERLAP: Railway keeps the old
+ * replicas running (and polling, so their sockets never go idle) until the new
+ * ones pass /api/v1/health, which only turns 200 once pg-boss is connected. So
+ * both generations hold pools at once:
+ *
+ *   2 × (WORKER_DB_POOL_MAX × worker numReplicas + WEB_DB_POOL_MAX × web numReplicas)
+ *     + headroom (psql / one ad-hoc script)  ≤  pooler pool_size
+ *   2 × (2 × 2 + 2 × 1) = 12 ≤ 15
+ *
+ * The previous 4-per-replica cap (4×2 old + 4×2 new + web 3 = 19) exhausted the
+ * pooler on every worker deploy ("max clients reached in session mode"). Two is
+ * plenty: handlers hold no client (they talk to Supabase over HTTP); only the
+ * ms-fast fetch/complete/fail/send queries and the 120 s maintenance sweep use
+ * the pool. Do not raise this, WEB_DB_POOL_MAX (server/web/services/
+ * job-queue.ts) or numReplicas (railway.worker.toml) without re-running the sum.
+ *
+ * VARIANT_WORKER_CONCURRENCY adds one poller per unit against this SAME pool
+ * (pollers share clients; checkouts just queue for milliseconds), so the
+ * budget is unaffected — but at high values (≥ 8) many pollers can wait on two
+ * clients during the 120 s maintenance sweep and trip the checkout timeout
+ * below. Raise this cap (and re-run the sum) before going that high.
  */
-const WORKER_DB_POOL_MAX = 4;
+const WORKER_DB_POOL_MAX = 2;
+/** Bound pool checkout (queued or dialing) so a stalled pooler surfaces as an error, not a hang. */
+const WORKER_DB_CONNECT_TIMEOUT_MS = 10_000;
+/** Hand idle sockets back to the pooler promptly (pg default is also 10 s; pinned so it's explicit). */
+const WORKER_DB_IDLE_TIMEOUT_MS = 10_000;
+/**
+ * Bound each query too — connectionTimeoutMillis only covers acquiring a
+ * client. Without this a black-holed socket mid-fetch never returns its client
+ * and permanently halves a 2-client pool. Sized above the maintenance sweep,
+ * whose locked transactions self-cap at 30 s (pg-boss plans.locked), not at
+ * the web's 10 s.
+ */
+const WORKER_DB_QUERY_TIMEOUT_MS = 60_000;
+
+/** Every queue this worker drains. Created (idempotently) before any work() call. */
+const WORKER_QUEUES = [
+  "generate-export",
+  "push-to-github",
+  "transcode-video",
+  "generate-image-variants",
+] as const;
 
 // Readiness state for the healthcheck below. The worker is "ready" only once
 // pg-boss is connected AND every job handler is registered — i.e. it can
@@ -27,7 +73,13 @@ const WORKER_DB_POOL_MAX = 4;
 // mode on incomplete env) must report NOT ready so the platform surfaces it.
 let workerReady = false;
 // Explains a non-ready health response (shown in the body + platform logs).
-let notReadyStatus: { status: string; missing?: string[] } = { status: "starting" };
+let notReadyStatus: {
+  status: string;
+  missing?: string[];
+  /** Next connect attempt number while status is "connecting". */
+  attempt?: number;
+  retryInMs?: number;
+} = { status: "starting" };
 
 // Liveness/readiness HTTP server so platform healthchecks (Railway
 // /api/v1/health) have a surface — the worker has no other HTTP endpoint.
@@ -87,146 +139,202 @@ if (!envResult.success) {
 } else {
   const env = envResult.data;
 
+  const logRelease = (err: unknown, msg: string) => { getLogger().warn({ err }, msg); };
+
+  /**
+   * Build a FRESH pg-boss instance. One instance owns one pg.Pool, and an
+   * instance whose start() failed is unusable forever (pg-boss leaves it in a
+   * permanent "starting" state and stop() becomes a no-op) — so every connect
+   * attempt constructs a new one and releases the previous via releasePgBoss.
+   */
+  async function createBoss(): Promise<PgBoss> {
+    const PgBossCtor = (await import("pg-boss")).default;
+    // Plain const (not an inline literal): pg-boss forwards the whole object to
+    // node-postgres, but its published types omit the pool timeout fields.
+    const options = {
+      connectionString: env.DATABASE_URL,
+      // See the WORKER_DB_POOL_MAX doc comment for the connection budget.
+      max: WORKER_DB_POOL_MAX,
+      connectionTimeoutMillis: WORKER_DB_CONNECT_TIMEOUT_MS,
+      idleTimeoutMillis: WORKER_DB_IDLE_TIMEOUT_MS,
+      query_timeout: WORKER_DB_QUERY_TIMEOUT_MS,
+      statement_timeout: WORKER_DB_QUERY_TIMEOUT_MS,
+      // Sockets sit idle behind the pooler between polls; keepalive surfaces a
+      // silently dropped connection instead of letting it wedge a client.
+      keepAlive: true,
+      // Distinguish worker vs web sessions in pg_stat_activity (default: "pgboss").
+      application_name: "pgboss-worker",
+      // No cron jobs are scheduled anywhere in this app; pg-boss's default
+      // `schedule: true` would register an extra internal __pgboss__send-it
+      // poller plus cron + clock-skew intervals on the same small pool.
+      schedule: false,
+      retryLimit: 3,
+      retryDelay: 30,
+      expireInSeconds: 600,
+      archiveCompletedAfterSeconds: 86400,
+    };
+    const boss = new PgBossCtor(options);
+    boss.on("error", (error) => {
+      getLogger().error({ err: error }, "pg-boss error");
+      Sentry.captureException(error, { tags: { source: "pg-boss" } });
+    });
+    return boss;
+  }
+
+  /**
+   * One connect attempt: start pg-boss and make sure every queue exists
+   * (pg-boss v10 no longer auto-creates them; createQueue is idempotent). On
+   * ANY failure the instance's pool is released before the error propagates,
+   * so a retry (or the final process.exit) never leaves sockets behind on the
+   * session pooler.
+   */
+  async function connectBoss(): Promise<PgBoss> {
+    const boss = await createBoss();
+    try {
+      await boss.start();
+      for (const queue of WORKER_QUEUES) {
+        await boss.createQueue(queue);
+      }
+      return boss;
+    } catch (err) {
+      await releasePgBoss(boss, logRelease);
+      throw err;
+    }
+  }
+
   async function startWorker() {
-    const PgBoss = (await import("pg-boss")).default;
     const { handleGenerateExport } = await import("./jobs/generate-export.js");
     const { handlePushToGitHub } = await import("./jobs/push-to-github.js");
     const { handleTranscodeVideo } = await import("./jobs/transcode-video.js");
     const { handleGenerateImageVariants } = await import("./jobs/generate-image-variants.js");
 
-    const boss = new PgBoss({
-      connectionString: env.DATABASE_URL,
-      // Cap the raw Postgres pool. pg-boss is the ONLY thing opening PG sockets
-      // (supabase-js is HTTP) and DATABASE_URL is the Supabase SESSION-mode
-      // pooler, capped at a small client count (observed pool_size: 15 — see
-      // docs/publish-export-pipeline.md). pg-boss's default max is 10, so 2
-      // replicas alone (railway.worker.toml) would demand 20 > 15 and exhaust
-      // the pooler ("max clients reached in session mode"). Budget: this max ×
-      // numReplicas + the web pool (server/web/services/job-queue.ts) must stay
-      // under the pooler cap. 4 × 2 replicas = 8, + web 3 = 11, leaving headroom.
-      max: WORKER_DB_POOL_MAX,
-      retryLimit: 3,
-      retryDelay: 30,
-      expireInSeconds: 600,
-      archiveCompletedAfterSeconds: 86400,
+    // Deploy overlap (old replicas still polling while this one boots) can hit
+    // the pooler's client cap for a few seconds. That is transient: retry with
+    // bounded backoff (< Railway's healthcheckTimeout) instead of exiting and
+    // letting the platform crash-loop us — each restart used to open MORE
+    // sessions before the old ones were reclaimed. Non-transient errors (bad
+    // credentials, migration failure) still fail fast on the first attempt.
+    const boss = await connectWithRetry({
+      attempt: connectBoss,
+      onRetry: ({ attempt, delayMs, err }) => {
+        notReadyStatus = { status: "connecting", attempt: attempt + 1, retryInMs: delayMs };
+        getLogger().warn(
+          { err, attempt, delayMs },
+          "pg-boss connect failed (transient) — retrying after backoff",
+        );
+      },
     });
-
-    boss.on("error", (error) => {
-      getLogger().error({ err: error }, "pg-boss error");
-      Sentry.captureException(error, { tags: { source: "pg-boss" } });
-    });
-
-    await boss.start();
     getLogger().info("pg-boss connected and started");
 
-    // pg-boss v10 requires queues to exist before work()/send() — they are no
-    // longer auto-created. createQueue is idempotent.
-    await boss.createQueue("generate-export");
-    await boss.createQueue("push-to-github");
-    await boss.createQueue("transcode-video");
-    await boss.createQueue("generate-image-variants");
-
-    // Register job handlers
-    await boss.work(
-      "generate-export",
-      async (jobs) => {
-        for (const job of jobs) {
-          const data = job.data as { jobId: string };
-          await runWithLogger({ jobId: data.jobId, queue: "generate-export" }, async () => {
-            getLogger().info("processing generate-export job");
-            try {
-              // Reuse THIS worker's already-open pg-boss pool to enqueue the
-              // push-to-github hand-off, instead of the job opening a second pool
-              // (of up to 10 connections) mid-run. The "push-to-github" queue is
-              // already created above.
-              await handleGenerateExport(data.jobId, (payload) =>
-                boss.send("push-to-github", payload),
-              );
-            } catch (err) {
-              getLogger().error({ err }, "generate-export job failed");
-              Sentry.captureException(err, { tags: { job: "generate-export", jobId: data.jobId } });
-            }
-          });
-        }
-      },
-    );
-
-    await boss.work(
-      "push-to-github",
-      async (jobs) => {
-        for (const job of jobs) {
-          const data = job.data as { jobId: string; targetRepo: string; files: ExportFile[] };
-          await runWithLogger({ jobId: data.jobId, queue: "push-to-github" }, async () => {
-            getLogger().info({ targetRepo: data.targetRepo }, "processing push-to-github job");
-            try {
-              await handlePushToGitHub(data.jobId, data.targetRepo, data.files);
-            } catch (err) {
-              getLogger().error({ err }, "push-to-github job failed");
-              Sentry.captureException(err, { tags: { job: "push-to-github", jobId: data.jobId } });
-            }
-          });
-        }
-      },
-    );
-
-    await boss.work(
-      "transcode-video",
-      async (jobs) => {
-        for (const job of jobs) {
-          const data = job.data as { key: string };
-          await runWithLogger({ jobId: data.key, queue: "transcode-video" }, async () => {
-            getLogger().info({ key: data.key }, "processing transcode-video job");
-            try {
-              await handleTranscodeVideo(data.key);
-            } catch (err) {
-              getLogger().error({ err, key: data.key }, "transcode-video job failed");
-              Sentry.captureException(err, { tags: { job: "transcode-video", key: data.key } });
-              // Rethrow so pg-boss marks the job failed and applies the retry
-              // policy — a swallowed transient error (R2 hiccup, ffmpeg failure)
-              // would otherwise permanently leave the unplayable original in place.
-              throw err;
-            }
-          });
-        }
-      },
-    );
-
-    // Concurrency for the variant encoder: register N independent workers on the
-    // same queue (pg-boss fetches with SKIP LOCKED, so they process distinct jobs
-    // and each keeps proper per-job retry semantics). Tunable via
-    // VARIANT_WORKER_CONCURRENCY (default 1); clamped to [1, 16] since each worker
-    // holds a full-resolution image in memory while encoding ~12 WebP variants.
-    const variantConcurrency = Math.min(
-      16,
-      Math.max(1, Number(process.env.VARIANT_WORKER_CONCURRENCY ?? "1") || 1),
-    );
-    for (let i = 0; i < variantConcurrency; i++) {
+    try {
+      // Register job handlers
       await boss.work(
-        "generate-image-variants",
+        "generate-export",
+        async (jobs) => {
+          for (const job of jobs) {
+            const data = job.data as { jobId: string };
+            await runWithLogger({ jobId: data.jobId, queue: "generate-export" }, async () => {
+              getLogger().info("processing generate-export job");
+              try {
+                // Reuse THIS worker's already-open pg-boss pool to enqueue the
+                // push-to-github hand-off, instead of the job opening a second pool
+                // (of up to 10 connections) mid-run. The "push-to-github" queue is
+                // already created above.
+                await handleGenerateExport(data.jobId, (payload) =>
+                  boss.send("push-to-github", payload),
+                );
+              } catch (err) {
+                getLogger().error({ err }, "generate-export job failed");
+                Sentry.captureException(err, { tags: { job: "generate-export", jobId: data.jobId } });
+              }
+            });
+          }
+        },
+      );
+
+      await boss.work(
+        "push-to-github",
+        async (jobs) => {
+          for (const job of jobs) {
+            const data = job.data as { jobId: string; targetRepo: string; files: ExportFile[] };
+            await runWithLogger({ jobId: data.jobId, queue: "push-to-github" }, async () => {
+              getLogger().info({ targetRepo: data.targetRepo }, "processing push-to-github job");
+              try {
+                await handlePushToGitHub(data.jobId, data.targetRepo, data.files);
+              } catch (err) {
+                getLogger().error({ err }, "push-to-github job failed");
+                Sentry.captureException(err, { tags: { job: "push-to-github", jobId: data.jobId } });
+              }
+            });
+          }
+        },
+      );
+
+      await boss.work(
+        "transcode-video",
         async (jobs) => {
           for (const job of jobs) {
             const data = job.data as { key: string };
-            await runWithLogger({ jobId: data.key, queue: "generate-image-variants" }, async () => {
-              getLogger().info({ key: data.key }, "processing generate-image-variants job");
+            await runWithLogger({ jobId: data.key, queue: "transcode-video" }, async () => {
+              getLogger().info({ key: data.key }, "processing transcode-video job");
               try {
-                await handleGenerateImageVariants(data.key);
+                await handleTranscodeVideo(data.key);
               } catch (err) {
-                getLogger().error({ err, key: data.key }, "generate-image-variants job failed");
-                Sentry.captureException(err, { tags: { job: "generate-image-variants", key: data.key } });
+                getLogger().error({ err, key: data.key }, "transcode-video job failed");
+                Sentry.captureException(err, { tags: { job: "transcode-video", key: data.key } });
                 // Rethrow so pg-boss marks the job failed and applies the retry
-                // policy — a swallowed transient error (R2 hiccup, sharp failure)
-                // would otherwise leave the image without its precomputed variants.
+                // policy — a swallowed transient error (R2 hiccup, ffmpeg failure)
+                // would otherwise permanently leave the unplayable original in place.
                 throw err;
               }
             });
           }
         },
       );
+
+      // Concurrency for the variant encoder: register N independent workers on the
+      // same queue (pg-boss fetches with SKIP LOCKED, so they process distinct jobs
+      // and each keeps proper per-job retry semantics). Tunable via
+      // VARIANT_WORKER_CONCURRENCY (default 1); clamped to [1, 16] since each worker
+      // holds a full-resolution image in memory while encoding ~12 WebP variants.
+      const variantConcurrency = Math.min(
+        16,
+        Math.max(1, Number(process.env.VARIANT_WORKER_CONCURRENCY ?? "1") || 1),
+      );
+      for (let i = 0; i < variantConcurrency; i++) {
+        await boss.work(
+          "generate-image-variants",
+          async (jobs) => {
+            for (const job of jobs) {
+              const data = job.data as { key: string };
+              await runWithLogger({ jobId: data.key, queue: "generate-image-variants" }, async () => {
+                getLogger().info({ key: data.key }, "processing generate-image-variants job");
+                try {
+                  await handleGenerateImageVariants(data.key);
+                } catch (err) {
+                  getLogger().error({ err, key: data.key }, "generate-image-variants job failed");
+                  Sentry.captureException(err, { tags: { job: "generate-image-variants", key: data.key } });
+                  // Rethrow so pg-boss marks the job failed and applies the retry
+                  // policy — a swallowed transient error (R2 hiccup, sharp failure)
+                  // would otherwise leave the image without its precomputed variants.
+                  throw err;
+                }
+              });
+            }
+          },
+        );
+      }
+      getLogger().info({ variantConcurrency }, "generate-image-variants concurrency set");
+    } catch (err) {
+      // A half-registered worker must not keep its pool open while the
+      // process exits — release before the outer catch reports + exits.
+      notReadyStatus = { status: "startup-failed" };
+      await releasePgBoss(boss, logRelease);
+      throw err;
     }
-    getLogger().info({ variantConcurrency }, "generate-image-variants concurrency set");
 
     getLogger().info(
-      { queues: ["generate-export", "push-to-github", "transcode-video", "generate-image-variants"] },
+      { queues: WORKER_QUEUES },
       "listening for jobs",
     );
 
