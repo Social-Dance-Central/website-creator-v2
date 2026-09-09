@@ -135,6 +135,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - github-auth.test.ts 🧪 — 225 LOC — (no exports)
 - image-variants.test.ts 🧪 — 244 LOC — (no exports)
+- page-adapter.test.ts 🧪 — 397 LOC — (no exports)
 - r2-media-extended.test.ts 🧪 — 388 LOC — (no exports)
 - r2-media.test.ts 🧪 — 332 LOC — (no exports)
 
@@ -234,6 +235,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/jobs/__tests__/
 
+- generate-export.e2e.test.ts 🧪 — 259 LOC — (no exports)
 - generate-export.test.ts 🧪 — 413 LOC — (no exports)
 - generate-image-variants.test.ts 🧪 — 287 LOC — (no exports)
 - push-to-github.test.ts 🧪 — 235 LOC — (no exports)
@@ -264,12 +266,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/templates/
 
-- scaffold.ts — 1818 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, canonicalHostFromUrl, generateServerJs, +14 more
+- scaffold.ts — 1824 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, canonicalHostFromUrl, generateServerJs, +14 more
 
 ### server/worker/templates/__tests__/
 
 - export-route-parity.test.ts 🧪 — 74 LOC — (no exports)
-- scaffold.test.ts 🧪 — 1147 LOC — (no exports)
+- scaffold.test.ts 🧪 — 1162 LOC — (no exports)
 
 ### src/
 
@@ -955,8 +957,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/schemas/__tests__/
 
+- blog.test.ts 🧪 — 49 LOC — (no exports)
 - button.test.ts 🧪 — 286 LOC — (no exports)
+- common.test.ts 🧪 — 66 LOC — (no exports)
+- page.test.ts 🧪 — 76 LOC — (no exports)
 - section-content.test.ts 🧪 — 57 LOC — (no exports)
+- section.test.ts 🧪 — 85 LOC — (no exports)
+- translation.test.ts 🧪 — 48 LOC — (no exports)
 
 ### src/store/
 
