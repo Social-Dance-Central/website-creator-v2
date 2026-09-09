@@ -123,11 +123,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### server/shared/
 
 - color-tokens.ts — 66 LOC — ColorTokenDescriptor, COLOR_TOKENS, COLOR_DB_KEYS
-- env.ts — 38 LOC — baseEnvSchema, workerEnvSchema, WorkerEnv
+- env.ts — 41 LOC — baseEnvSchema, workerEnvSchema, WorkerEnv
 - github-auth.ts — 248 LOC — generateGitHubAppJWT, getInstallationAccessToken, getInstallationOwner
 - image-variants.ts — 201 LOC — VARIANT_WIDTHS, NEAR_LOSSLESS_WIDTHS, VariantProfile, VariantFormat, VARIANT_VERSION, RASTER_EXT, VARIANT_SUFFIX, isRasterKey, isVariantKey, isRasterUrl, +5 more
 - page-adapter.ts — 387 LOC — DbSection, RpcPageRow, RpcSettingsRow, RpcSectionEntry, RpcTranslationRow, RpcBlogPost, RpcFullPage, HERO_CONTENT_FIELDS, SETTINGS_JSONB_FIELDS, dbSectionToApp, +1 more
 - r2-media.ts — 466 LOC — isR2MediaConfigured, r2MediaStatus, generateMediaUploadUrl, migrateUrlsToR2, mediaPublicUrlForKey, mediaKeyFromPublicUrl, getMediaObject, mediaObjectExists, putMediaObject, purgeMediaCdnCache, +2 more
+- sentry.ts — 34 LOC — initSentry
 - types.ts — 61 LOC — InMemoryFile, DiskFile, OutputFile, isDiskFile, MediaMapping, GenerateWebappInput, GenerateWebappOutput
 
 ### server/shared/__tests__/
@@ -143,7 +144,8 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/web/
 
-- index.ts — 84 LOC — (no exports)
+- index.ts — 97 LOC — (no exports)
+- instrument.ts — 7 LOC — (no exports)
 
 ### server/web/__tests__/
 
@@ -152,7 +154,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### server/web/config/
 
 - cors-origins.ts — 20 LOC — RAILWAY_ORIGIN, buildAllowedOrigins
-- env.ts — 51 LOC — WebEnv, env
+- env.ts — 56 LOC — WebEnv, env
 
 ### server/web/config/__tests__/
 
@@ -206,7 +208,8 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/
 
-- index.ts — 201 LOC — (no exports)
+- index.ts — 213 LOC — (no exports)
+- instrument.ts — 7 LOC — (no exports)
 
 ### server/worker/__tests__/
 
@@ -255,6 +258,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - job-status.test.ts 🧪 — 73 LOC — (no exports)
 - local-fs-sink.test.ts 🧪 — 80 LOC — (no exports)
 - media-embedder.test.ts 🧪 — 489 LOC — (no exports)
+- sentry-export-safety.test.ts 🧪 — 80 LOC — (no exports)
 - webapp-generator.test.ts 🧪 — 102 LOC — (no exports)
 - zip-generator.test.ts 🧪 — 100 LOC — (no exports)
 
@@ -270,7 +274,8 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### src/
 
 - App.tsx — 45 LOC — App
-- main.tsx — 16 LOC — (no exports)
+- main.tsx — 30 LOC — (no exports)
+- sentry.client.ts — 29 LOC — initSentryClient
 
 ### src/components/editor/
 

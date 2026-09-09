@@ -4,9 +4,9 @@
 ```json
 {
   "path": "src/main.tsx",
-  "purpose": "Mount the React application root into the DOM under StrictMode.",
+  "purpose": "Mount the React application root into the DOM under StrictMode, wrapped in a Sentry error boundary, after initializing editor-only Sentry.",
   "confidence": "verified",
-  "reviewed_hash": "efe4e78c7515",
+  "reviewed_hash": "a2182fe775e7",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/main.tsx" language="tsx" loc="16" blast_radius="low" current_hash="efe4e78c7515" review_status="verified">
+<file_context path="src/main.tsx" language="tsx" loc="30" blast_radius="low" current_hash="a2182fe775e7" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Mount the React application root into the DOM under StrictMode.
+Mount the React application root into the DOM under StrictMode, wrapped in a Sentry error boundary, after initializing editor-only Sentry.
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 No tests cover this file and none are expected — it is the Vite entry point. No depended_on_by entries; nothing imports this file.
@@ -34,7 +34,9 @@ No tests cover this file and none are expected — it is the Vite entry point. N
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
 - -> src/App.tsx::App (calls, medium)
+- -> src/sentry.client.ts::initSentryClient (calls, medium)
 - -> src/App.tsx (imports, medium)
+- -> src/sentry.client.ts (imports, medium)
 <!-- AUTO:END depends_on -->
 </depends_on>
 
@@ -55,6 +57,8 @@ No tests cover this file and none are expected — it is the Vite entry point. N
 <!-- SEMANTIC:BEGIN invariants -->
 - Throws immediately if `#root` element is not found — the HTML template must contain `<div id="root">`.
 - Wrapped in React `StrictMode`, which double-invokes effects in development to surface side-effect bugs.
+- `initSentryClient()` (from `./sentry.client`) runs before render; it is a no-op unless `VITE_SENTRY_DSN` is set. `@sentry/react` here is EDITOR-ONLY — this file is the Vite entry and is never collected into exported customer sites. Do not move Sentry init into any export-collected module.
+- The app is wrapped in `<Sentry.ErrorBoundary>` — the only app-wide React error boundary; it both renders a fallback and reports the crash. The pre-existing `PanelErrorBoundary` remains editor-panel-scoped and silent.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
