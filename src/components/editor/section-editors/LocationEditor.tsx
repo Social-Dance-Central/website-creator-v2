@@ -1,5 +1,6 @@
 import { Input } from "@/components/ui/input";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { toStr } from "@/lib/public/coerce";
 
 interface LocationEditorProps {
   sectionId: string;
@@ -8,10 +9,7 @@ interface LocationEditorProps {
 }
 
 export default function LocationEditor({ content, onContentChange }: LocationEditorProps) {
-  const str = (key: string): string => {
-    const val = content[key];
-    return typeof val === "string" ? val : "";
-  };
+  const str = (key: string): string => toStr(content[key]);
 
   return (
     <div className="space-y-4">

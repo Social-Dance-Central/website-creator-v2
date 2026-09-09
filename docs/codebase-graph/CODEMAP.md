@@ -373,21 +373,21 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - AboutEditor.tsx — 23 LOC — AboutEditor
 - AttributesEditor.tsx — 191 LOC — AttributesEditor
 - BlogSectionEditor.tsx — 73 LOC — BlogSectionEditor
-- ButtonEditor.tsx — 48 LOC — ButtonEditor
+- ButtonEditor.tsx — 46 LOC — ButtonEditor
 - CountdownEditor.tsx — 105 LOC — CountdownEditor
 - DetailsEditor.tsx — 166 LOC — DetailsEditor
 - DownloadsEditor.tsx — 234 LOC — DownloadsEditor
 - EnhancedGalleryEditor.tsx — 257 LOC — EnhancedGalleryEditor
 - FormEditor.tsx — 389 LOC — FormEditor
 - GalleryUploadTile.tsx — 112 LOC — GalleryUploadTileProps, GalleryUploadTile
-- HeroSectionEditor.tsx — 259 LOC — HeroSectionEditor
+- HeroSectionEditor.tsx — 260 LOC — HeroSectionEditor
 - HighlightsEditor.tsx — 134 LOC — HighlightsEditor
 - HtmlBlockEditor.tsx — 69 LOC — HtmlBlockEditor
 - iconUtils.ts — 128 LOC — AVAILABLE_ICONS, getIconComponent
-- ImageSectionEditor.tsx — 63 LOC — ImageSectionEditor
+- ImageSectionEditor.tsx — 61 LOC — ImageSectionEditor
 - InfoEditor.tsx — 88 LOC — InfoEditor
 - LinksEditor.tsx — 70 LOC — LinksEditor
-- LocationEditor.tsx — 54 LOC — LocationEditor
+- LocationEditor.tsx — 52 LOC — LocationEditor
 - PricingEditor.tsx — 208 LOC — PricingEditor
 - ScriptEditor.tsx — 59 LOC — ScriptEditor
 - SectionEditorRegistry.tsx — 113 LOC — EditorProps, SectionEditorRegistry

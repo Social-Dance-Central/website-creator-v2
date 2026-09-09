@@ -10,6 +10,7 @@
 
 import { PanelDivision } from "@/components/editor/shared/PanelDivision";
 import { Input } from "@/components/ui/input";
+import { toStr } from "@/lib/public/coerce";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -64,7 +65,7 @@ export default function HeroSectionEditor({
   sections = [],
 }: HeroSectionEditorProps) {
   const uploadPageId = pageId ?? sectionId;
-  const str = (k: string): string => (typeof content[k] === "string" ? content[k] : "");
+  const str = (k: string): string => toStr(content[k]);
   const boolV = (k: string, d: boolean): boolean => (typeof content[k] === "boolean" ? content[k] : d);
 
   const set = (updates: Record<string, unknown>) => { onContentChange(updates); };

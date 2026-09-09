@@ -2,6 +2,7 @@ import { Input } from "@/components/ui/input";
 import { ImageUpload } from "@/components/editor/shared/ImageUpload";
 import { LinkTargetField, type LinkTargetOption } from "@/components/editor/shared/LinkTargetField";
 import { FieldRow } from "@/components/editor/shared/FieldRow";
+import { toStr } from "@/lib/public/coerce";
 
 interface ImageSectionEditorProps {
   sectionId: string;
@@ -11,10 +12,7 @@ interface ImageSectionEditorProps {
 }
 
 export default function ImageSectionEditor({ sectionId, content, onContentChange, sections }: ImageSectionEditorProps) {
-  const str = (key: string): string => {
-    const val = content[key];
-    return typeof val === "string" ? val : "";
-  };
+  const str = (key: string): string => toStr(content[key]);
 
   return (
     <div className="space-y-4">
