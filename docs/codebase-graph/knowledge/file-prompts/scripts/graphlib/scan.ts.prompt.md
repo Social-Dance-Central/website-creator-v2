@@ -6,7 +6,7 @@
   "path": "scripts/graphlib/scan.ts",
   "purpose": "Extract symbol nodes, call/inherit/instantiate edges, endpoints, and shared-state globals from TypeScript source files via the TypeChecker.",
   "confidence": "verified",
-  "reviewed_hash": "9fe5ad03a9fb",
+  "reviewed_hash": "0241c9c9fab6",
   "symbols": {
     "bundleFor": {
       "purpose": "Return the ProgramBundle whose tsconfig owns a given repo-relative path.",
@@ -87,7 +87,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/graphlib/scan.ts" language="ts" loc="606" blast_radius="medium" current_hash="9fe5ad03a9fb" review_status="verified">
+<file_context path="scripts/graphlib/scan.ts" language="ts" loc="607" blast_radius="medium" current_hash="0241c9c9fab6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -102,22 +102,22 @@ Extract symbol nodes, call/inherit/instantiate edges, endpoints, and shared-stat
 <!-- AUTO:BEGIN owns -->
 - [fn] parseTsconfig (line 41) — Parse a tsconfig file into a ParsedCommandLine using the TypeScript compiler API. [verified]
 - [fn] createPrograms (line 51, exported) — Build and return app, server, and scripts TypeScript ProgramBundles from their tsconfigs. [verified]
-- [fn] bundleFor (line 79) — Return the ProgramBundle whose tsconfig owns a given repo-relative path. [verified]
-- [fn] hasModifier (line 92) — Return true when an AST node has a given modifier kind. [verified]
-- [fn] jsdocPurpose (line 98) — Extract the first sentence of a node's JSDoc comment, whitespace-collapsed. [verified]
-- [fn] languageOf (line 111) — Return 'tsx' for .tsx paths, 'ts' otherwise. [verified]
-- [fn] sha12 (line 115) — Return the first 12 hex characters of a SHA-256 digest. [verified]
-- [fn] isFunctionLike (line 121) — Return true when an expression initializer is an arrow or function expression. [verified]
-- [fn] extractSymbolNodes (line 125, exported) — Extract top-level function and class symbol nodes from a source file. [verified]
-- [fn] detectGlobals (line 160, exported) — Detect top-level zustand stores and React createContext calls in a source file. [verified]
-- [fn] ownerIdOf (line 204) — Return the knowledge-graph id of the top-level declaration that contains a node. [verified]
-- [fn] declToNodeId (line 228) — Map a resolved TypeScript declaration to its existing knowledge-graph node id. [verified]
-- [fn] resolveTargetId (line 266) — Resolve an AST expression to a repo-internal knowledge-graph node id via the TypeChecker. [verified]
-- [fn] resolveDynamicImportBinding (line 291) — Resolve a dynamic-import binding element to its target module node id. [verified]
-- [fn] extractFileEdges (line 311, exported) — Walk a source file's AST and emit calls/instantiates/inherits edges via the TypeChecker. [verified]
-- [fn] collectMountPrefixes (line 363) — Collect Express app.use mount-prefix strings per router module path. [verified]
-- [fn] extractEndpoints (line 395, exported) — Extract Express route nodes and pg-boss job nodes/edges from server source files. [verified]
-- [fn] scanKnowledge (line 519, exported) — Orchestrate all scan passes and return the complete ScanResult for the repo. [verified]
+- [fn] bundleFor (line 80) — Return the ProgramBundle whose tsconfig owns a given repo-relative path. [verified]
+- [fn] hasModifier (line 93) — Return true when an AST node has a given modifier kind. [verified]
+- [fn] jsdocPurpose (line 99) — Extract the first sentence of a node's JSDoc comment, whitespace-collapsed. [verified]
+- [fn] languageOf (line 112) — Return 'tsx' for .tsx paths, 'ts' otherwise. [verified]
+- [fn] sha12 (line 116) — Return the first 12 hex characters of a SHA-256 digest. [verified]
+- [fn] isFunctionLike (line 122) — Return true when an expression initializer is an arrow or function expression. [verified]
+- [fn] extractSymbolNodes (line 126, exported) — Extract top-level function and class symbol nodes from a source file. [verified]
+- [fn] detectGlobals (line 161, exported) — Detect top-level zustand stores and React createContext calls in a source file. [verified]
+- [fn] ownerIdOf (line 205) — Return the knowledge-graph id of the top-level declaration that contains a node. [verified]
+- [fn] declToNodeId (line 229) — Map a resolved TypeScript declaration to its existing knowledge-graph node id. [verified]
+- [fn] resolveTargetId (line 267) — Resolve an AST expression to a repo-internal knowledge-graph node id via the TypeChecker. [verified]
+- [fn] resolveDynamicImportBinding (line 292) — Resolve a dynamic-import binding element to its target module node id. [verified]
+- [fn] extractFileEdges (line 312, exported) — Walk a source file's AST and emit calls/instantiates/inherits edges via the TypeChecker. [verified]
+- [fn] collectMountPrefixes (line 364) — Collect Express app.use mount-prefix strings per router module path. [verified]
+- [fn] extractEndpoints (line 396, exported) — Extract Express route nodes and pg-boss job nodes/edges from server source files. [verified]
+- [fn] scanKnowledge (line 520, exported) — Orchestrate all scan passes and return the complete ScanResult for the repo. [verified]
 <!-- AUTO:END owns -->
 </owns>
 

@@ -56,7 +56,14 @@ export interface SectionTypeConfig {
   deprecated?: boolean;
 }
 
-export const SECTION_TYPES: SectionTypeConfig[] = [
+/**
+ * `as const satisfies` (rather than a plain `SectionTypeConfig[]` annotation) so the
+ * `icon` strings keep their literal types. `sectionTypeIcon.ts` derives its
+ * `SectionIconName` union from them, which makes its ICON_MAP compile-time
+ * exhaustive — a new section type whose icon is missing from the map is a type
+ * error instead of a silent FileText fallback.
+ */
+export const SECTION_TYPES = [
   { value: "about", label: "About", icon: "FileText", description: "Rich text content", category: "content" },
   { value: "highlights", label: "Highlights", icon: "Star", description: "Key points list", category: "content" },
   { value: "info", label: "FAQ", icon: "HelpCircle", description: "Accordion Q&A", category: "content" },
@@ -81,11 +88,18 @@ export const SECTION_TYPES: SectionTypeConfig[] = [
   { value: "hero", label: "Hero", icon: "Presentation", description: "Hero banner (no extra H1)", category: "layout" },
   { value: "empty", label: "Empty Card", icon: "SquareDashed", description: "Blank borderless spacer for alignment", category: "layout" },
   // section-scaffold:type-config
-];
+] as const satisfies readonly SectionTypeConfig[];
+
+/**
+ * Widened view of {@link SECTION_TYPES}. The `as const` literal type above drops the
+ * *optional* fields nobody currently sets (`deprecated`), so read those through this
+ * alias; read `SECTION_TYPES` when you need the literal `value`/`icon` unions.
+ */
+export const SECTION_TYPE_CONFIGS: readonly SectionTypeConfig[] = SECTION_TYPES;
 
 // Drives the add/change-section pickers. Deprecated types are filtered out here so they
 // can no longer be created, while remaining present in SECTION_TYPES for existing sections.
-export const SECTION_TYPES_BY_CATEGORY: Record<string, SectionTypeConfig[]> = SECTION_TYPES.filter((s) => !s.deprecated).reduce<Record<string, SectionTypeConfig[]>>((acc, s) => {
+export const SECTION_TYPES_BY_CATEGORY: Record<string, SectionTypeConfig[]> = SECTION_TYPE_CONFIGS.filter((s) => !s.deprecated).reduce<Record<string, SectionTypeConfig[]>>((acc, s) => {
   const key = s.category;
   if (!acc[key]) acc[key] = [];
   acc[key].push(s);

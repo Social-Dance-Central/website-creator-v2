@@ -6,7 +6,7 @@
   "path": "server/worker/config/export-manifest.ts",
   "purpose": "Declare every exceptional static-export allowlist, exclusion, source swap, and output-path rewrite in one registry.",
   "confidence": "verified",
-  "reviewed_hash": "038c2b999fda",
+  "reviewed_hash": "fdb72aef021f",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/config/export-manifest.ts" language="ts" loc="51" blast_radius="medium" current_hash="038c2b999fda" review_status="verified">
+<file_context path="server/worker/config/export-manifest.ts" language="ts" loc="54" blast_radius="medium" current_hash="fdb72aef021f" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -52,12 +52,16 @@ Declare every exceptional static-export allowlist, exclusion, source swap, and o
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
 Convention-based public directories are collected recursively and do not belong here. Every exceptional root file, browser-safe server/shared file, excluded variant, or replacement path must be represented exactly once in EXPORT_MANIFEST.
+
+EVERY declared filesystem path must exist. `file-collector.ts` throws (naming the manifest key and the path) instead of skipping a dangling entry, and `file-collector.test.ts` ("every EXPORT_MANIFEST path exists on disk") asserts the whole manifest resolves against the repo. Delete an entry whose file is gone rather than leaving it dangling.
+
+`componentSwaps`, `uiSwaps`, `excludedUiComponents` and `hookSwaps` are currently EMPTY: their former entries (BlogSectionExport.tsx, sonner-static.tsx, calendar-export.tsx, src/hooks/export-swaps/*) pointed at files deleted long ago and had been silently no-oping. The keys (and their `Record<string, string>` / `HookSwap[]` casts) stay so a future swap type-checks.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-Entries are filesystem paths interpreted relative to the project root. A browser-unsafe shared module or missing replacement can break generated-site builds; run both collector and export-import-resolution tests after changes.
+Entries are filesystem paths interpreted relative to the project root (`sharedRegistryFiles` are bare names resolved under `server/shared/`; `uiSwaps` keys are bare names under `src/components/ui/`). A browser-unsafe shared module can break generated-site builds; a missing path now hard-fails the export job instead of degrading it. Run both collector and export-import-resolution tests after changes.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

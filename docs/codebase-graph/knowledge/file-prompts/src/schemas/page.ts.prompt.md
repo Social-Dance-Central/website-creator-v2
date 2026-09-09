@@ -74,6 +74,7 @@ Lines 10–12 (colorFields): generated from COLOR_TOKENS; any change to the toke
 
 <testing>
 <!-- AUTO:BEGIN test-files -->
+- src/lib/supabase/__tests__/page-field-registry.test.ts
 - src/schemas/__tests__/page.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

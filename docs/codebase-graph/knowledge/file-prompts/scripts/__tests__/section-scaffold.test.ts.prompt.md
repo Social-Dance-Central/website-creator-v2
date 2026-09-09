@@ -6,7 +6,7 @@
   "path": "scripts/__tests__/section-scaffold.test.ts",
   "purpose": "Verify section scaffolding argument validation, complete registration output, and no-write behavior on invalid markers.",
   "confidence": "verified",
-  "reviewed_hash": "922b15afdae8",
+  "reviewed_hash": "6151e3065357",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/__tests__/section-scaffold.test.ts" language="ts" loc="89" blast_radius="low" current_hash="922b15afdae8" review_status="verified" template="light">
+<file_context path="scripts/__tests__/section-scaffold.test.ts" language="ts" loc="115" blast_radius="low" current_hash="6151e3065357" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->

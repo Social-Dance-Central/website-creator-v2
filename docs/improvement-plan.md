@@ -60,8 +60,10 @@ in Git history and merged PRs, not in a second status ledger. Generated counts b
 ## Production readiness
 
 Findings from the 2026-09-09 production-readiness audit. Full evidence, attack scenarios and
-example fixes for every item are in [`production-readiness-audit.md`](production-readiness-audit.md);
-the IDs below match that document. Ordered by remediation sequence, not by ID.
+example fixes for every item are in
+[`docs/history/2026-09-production-readiness-audit.md`](history/2026-09-production-readiness-audit.md)
+(historical — many items are already fixed, see the banner at the top of that file); the IDs below
+match that document. Ordered by remediation sequence, not by ID.
 
 ### Blockers — tenant isolation and abuse (must land before paying customers)
 

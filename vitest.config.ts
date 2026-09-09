@@ -33,7 +33,12 @@ export default defineConfig({
     // only applies to the experimental vm pools, not the default forks pool.
     execArgv: ["--max-old-space-size=5120"],
     css: true,
-    passWithNoTests: true,
+    // A run that matched zero test files is a mistake, not a pass: a typo'd
+    // path, a renamed file or a bad filter would otherwise exit 0 and read as
+    // green. The one legitimate empty run is a CI shard that gets no files, so
+    // the sharded job in .github/workflows/ci.yml opts back in with an explicit
+    // `--passWithNoTests` flag.
+    passWithNoTests: false,
   },
   resolve: {
     alias: {

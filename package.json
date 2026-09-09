@@ -18,6 +18,7 @@
     "build": "vite build && tsc -p tsconfig.server.json && cp server/worker/templates/prerender.mjs server-dist/worker/templates/prerender.mjs",
     "lint": "eslint .",
     "test": "vitest run",
+    "test:changed": "vitest run --changed origin/main",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc -b",
@@ -26,6 +27,9 @@
     "graph:build": "tsx scripts/graphify.ts",
     "graph:check": "tsx scripts/graphify.ts --check",
     "test:db:security": "bash scripts/test-db-security.sh"
+  },
+  "simple-git-hooks": {
+    "pre-push": "bash ./scripts/pre-push.sh"
   },
   "size-limit": [
     {
@@ -115,6 +119,7 @@
     "globals": "17.5.0",
     "jsdom": "26.1.0",
     "shadcn": "4.3.0",
+    "simple-git-hooks": "2.14.0",
     "size-limit": "11.2.0",
     "supertest": "7.2.2",
     "tailwindcss": "4.2.2",

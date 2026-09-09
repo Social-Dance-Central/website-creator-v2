@@ -6,7 +6,7 @@
   "path": "src/constants/section-types.ts",
   "purpose": "Define the canonical section-type registry (enum, config list, category map) that drives renderer↔editor dispatch and the Add Section dialog.",
   "confidence": "verified",
-  "reviewed_hash": "866e3a9eaa40",
+  "reviewed_hash": "5217766535f5",
   "symbols": {
     "SECTION_CATEGORY": {
       "purpose": "Const-enum of the six section categories (content/media/venue/commerce/embed/layout).",
@@ -39,7 +39,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/constants/section-types.ts" language="ts" loc="94" blast_radius="high" current_hash="866e3a9eaa40" review_status="verified">
+<file_context path="src/constants/section-types.ts" language="ts" loc="108" blast_radius="high" current_hash="5217766535f5" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -87,6 +87,8 @@ Define the canonical section-type registry (enum, config list, category map) tha
 <!-- SEMANTIC:BEGIN invariants -->
 - Add section types through `npm run new:section`; its validated insertion markers update this registry and every schema/renderer/editor/layout registration together.
 - `SectionTypeValue` is a derived union; it must not be declared manually — it auto-widens when `SECTION_TYPE` grows.
+- `SECTION_TYPES` is declared `as const satisfies readonly SectionTypeConfig[]` (NOT `: SectionTypeConfig[]`) so the `icon`/`value` strings keep literal types. `src/components/editor/panels/sectionTypeIcon.ts` derives `SectionIconName` from them to make its ICON_MAP compile-time exhaustive; re-adding a plain annotation silently disables that guard.
+- Because the `as const` element type drops fields no entry sets, read the OPTIONAL `deprecated` flag through the widened `SECTION_TYPE_CONFIGS` alias (same array, typed `readonly SectionTypeConfig[]`).
 - `SECTION_TYPES_BY_CATEGORY` is computed at module load time; its keys are the string values of `SECTION_CATEGORY`, not the enum keys.
 - The `"hero"` type is categorized as `"layout"` and must not produce a second `<h1>` (uses synthetic Page + `titleAs` prop in its renderer).
 - A type marked `deprecated: true` stays in `SECTION_TYPES` so existing sections keep rendering and editing, but is filtered out of `SECTION_TYPES_BY_CATEGORY` so it cannot be newly created.

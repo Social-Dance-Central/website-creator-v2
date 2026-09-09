@@ -54,7 +54,8 @@ export function createPrograms(scriptFiles: string[]): {
   scripts: ProgramBundle;
 } {
   const app = parseTsconfig("tsconfig.app.json");
-  const server = parseTsconfig("tsconfig.server.json");
+  // The check-only twin re-includes server tests, which the emitting config excludes.
+  const server = parseTsconfig("tsconfig.server.check.json");
   const mk = (program: ts.Program): ProgramBundle => ({ program, checker: program.getTypeChecker() });
   return {
     app: mk(ts.createProgram({ rootNames: app.fileNames, options: app.options })),

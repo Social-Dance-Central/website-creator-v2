@@ -6,7 +6,7 @@
   "path": "src/components/editor/panels/sectionTypeIcon.ts",
   "purpose": "Map a section-type string to its Lucide icon component and human-readable label by looking up SECTION_TYPES, falling back to FileText / raw type string.",
   "confidence": "verified",
-  "reviewed_hash": "906ad968cac5",
+  "reviewed_hash": "17116301b9c0",
   "symbols": {
     "getSectionTypeIcon": {
       "purpose": "Return the LucideIcon for a section type value; falls back to FileText when the type is unknown.",
@@ -23,7 +23,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/components/editor/panels/sectionTypeIcon.ts" language="ts" loc="75" blast_radius="medium" current_hash="906ad968cac5" review_status="verified">
+<file_context path="src/components/editor/panels/sectionTypeIcon.ts" language="ts" loc="85" blast_radius="medium" current_hash="17116301b9c0" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -35,8 +35,8 @@ Map a section-type string to its Lucide icon component and human-readable label 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] getSectionTypeIcon (line 63, exported) — Return the LucideIcon for a section type value; falls back to FileText when the type is unknown. [verified]
-- [fn] getSectionTypeLabel (line 71, exported) — Return the display label for a section type value; falls back to the raw type string. [verified]
+- [fn] getSectionTypeIcon (line 72, exported) — Return the LucideIcon for a section type value; falls back to FileText when the type is unknown. [verified]
+- [fn] getSectionTypeLabel (line 81, exported) — Return the display label for a section type value; falls back to the raw type string. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -70,14 +70,16 @@ Map a section-type string to its Lucide icon component and human-readable label 
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-- ICON_MAP keys must match the `icon` field values used in SECTION_TYPES constant exactly (string literal, case-sensitive); any mismatch silently falls back to FileText rather than throwing.
-- Adding a new section type requires both adding its icon to ICON_MAP and adding the entry to SECTION_TYPES in `src/constants/section-types.ts`; updating only one side produces a FileText fallback with no runtime error.
+- ICON_MAP is COMPILE-TIME EXHAUSTIVE: `SectionIconName = (typeof SECTION_TYPES)[number]["icon"]` and the map is written `{...} satisfies Record<SectionIconName, LucideIcon>`. A missing icon is a type error, and an unused extra key is a type error too. (This is what surfaced `hero`'s `Presentation` icon never being mapped — it had been rendering FileText — and the dead `Image` key.)
+- The exhaustiveness depends on `SECTION_TYPES` in `src/constants/section-types.ts` being declared `as const satisfies readonly SectionTypeConfig[]`; a plain `SectionTypeConfig[]` annotation widens `icon` back to `string` and silently disables the check.
+- `npm run new:section` inserts the icon import + map entry via the `// section-scaffold:icon-import` / `icon-entry` markers (skipping an icon that is already registered). Keep exactly one of each marker.
+- The FileText fallback now only covers section-type strings absent from SECTION_TYPES entirely; the ICON_MAP lookup itself cannot miss. `Files` is imported for the METADATA page node, which is resolved before the map lookup and is deliberately not in SECTION_TYPES.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 
 <danger_zones>
 <!-- SEMANTIC:BEGIN danger-zones -->
-- Lines 35–58 (ICON_MAP): Static map that must stay in sync with SECTION_TYPES `icon` strings; silently degrades to FileText on mismatch with no type error because the map is keyed by `string`.
+- ICON_MAP: keep it keyed by `SectionIconName` via `satisfies`. Re-typing it as `Record<string, LucideIcon>` (or restoring the `?? FileText` on the lookup) reinstates the silent-fallback bug this file was rewritten to eliminate.
 <!-- SEMANTIC:END danger-zones -->
 </danger_zones>
 

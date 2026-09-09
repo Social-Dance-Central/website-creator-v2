@@ -95,12 +95,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - graphify.ts — 77 LOC — (no exports)
 - migrate-media-prefixes.ts — 1064 LOC — escapeRegExp, extractMediaUrls, KeyClass, classifyKey, basenameOf, dirOf, shortHash, deriveNewKey, disambiguateKey, PlannedMove, +15 more
 - new-section.ts — 33 LOC — (no exports)
-- section-scaffold.ts — 234 LOC — SectionScaffoldOptions, PlannedFile, SectionScaffoldPlan, parseSectionScaffoldArgs, createSectionScaffoldPlan, applySectionScaffoldPlan
+- section-scaffold.ts — 247 LOC — SectionScaffoldOptions, PlannedFile, SectionScaffoldPlan, parseSectionScaffoldArgs, createSectionScaffoldPlan, applySectionScaffoldPlan
 
 ### scripts/__tests__/
 
 - migrate-media-prefixes.test.ts 🧪 — 482 LOC — (no exports)
-- section-scaffold.test.ts 🧪 — 89 LOC — (no exports)
+- section-scaffold.test.ts 🧪 — 115 LOC — (no exports)
 
 ### scripts/graphlib/
 
@@ -108,7 +108,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - knowledge-compile.ts — 651 LOC — BuildOptions, BuildOutcome, KnowledgeInputs, KnowledgeCompilation, compileKnowledge
 - knowledge-emit.ts — 40 LOC — readKnowledgeInputs, buildKnowledge
 - prompts.ts — 490 LOC — KNOWLEDGE_DIR_REL, PROMPTS_DIR_REL, promptPathFor, scaffoldMeta, normalizeMeta, serializeMeta, ParsedPrompt, parsePromptFile, AutoSections, renderPromptFile, +4 more
-- scan.ts — 606 LOC — createPrograms, extractSymbolNodes, detectGlobals, extractFileEdges, extractEndpoints, scanKnowledge
+- scan.ts — 607 LOC — createPrograms, extractSymbolNodes, detectGlobals, extractFileEdges, extractEndpoints, scanKnowledge
 - shared-state.ts — 104 LOC — SharedStateEntry, SHARED_STATE_REGISTRY, DetectedGlobal, SharedStateResult, deriveSharedState
 - structural.ts — 416 LOC — ROOT, OUT_DIR, ExportEntry, ImportEntry, FileNode, rel, getOrCreate, collectFiles, resolveSpecifier, lineOf, +9 more
 - types.ts — 103 LOC — NodeType, Relationship, Criticality, Confidence, KGNode, KGEdge, ReviewStatus, PromptMeta, SEMANTIC_SPAN_IDS, SemanticSpanId, +2 more
@@ -248,7 +248,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### server/worker/config/
 
 - env.ts — 17 LOC — env
-- export-manifest.ts — 51 LOC — EXPORT_MANIFEST
+- export-manifest.ts — 54 LOC — HookSwap, EXPORT_MANIFEST
 
 ### server/worker/config/__tests__/
 
@@ -271,7 +271,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/services/
 
-- file-collector.ts — 472 LOC — applyImportTransforms, collectPublicComponentFiles, collectUIComponentFiles, collectLibFiles, collectRootLibFiles, collectSchemaFiles, collectSharedRegistryFiles, collectConstantFiles, collectSharedComponentFiles, collectHookFiles, +3 more
+- file-collector.ts — 497 LOC — applyImportTransforms, collectPublicComponentFiles, collectUIComponentFiles, collectLibFiles, collectRootLibFiles, collectSchemaFiles, collectSharedRegistryFiles, collectConstantFiles, collectSharedComponentFiles, collectHookFiles, +3 more
 - github-push.ts — 644 LOC — ExportFile, GitHubPushInput, GitHubPushResult, getExistingTree, createBlobs, createTree, createCommit, updateBranchRef, pushToGitHub
 - job-status.ts — 41 LOC — JobStatus, updateJobStatus
 - local-fs-sink.ts — 84 LOC — getLocalSinkDir, isLocalSinkEnabled, writeGeneratedFilesToLocalDir, writeExportFilesToLocalDir
@@ -283,7 +283,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - chrome-export-safety.test.ts 🧪 — 135 LOC — (no exports)
 - export-import-resolution.test.ts 🧪 — 187 LOC — (no exports)
-- file-collector.test.ts 🧪 — 469 LOC — (no exports)
+- file-collector.test.ts 🧪 — 421 LOC — (no exports)
 - github-push.test.ts 🧪 — 1285 LOC — (no exports)
 - job-status.test.ts 🧪 — 73 LOC — (no exports)
 - local-fs-sink.test.ts 🧪 — 80 LOC — (no exports)
@@ -360,7 +360,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - MediaMigrationSection.tsx — 289 LOC — MediaMigrationSection
 - PagesPanel.tsx — 1134 LOC — PagesPanel
 - SectionsPanel.tsx — 1394 LOC — SectionsPanel
-- sectionTypeIcon.ts — 75 LOC — getSectionTypeIcon, getSectionTypeLabel
+- sectionTypeIcon.ts — 85 LOC — SectionIconName, getSectionTypeIcon, getSectionTypeLabel
 - sectionVisual.ts — 57 LOC — getSectionCategory, NEUTRAL_TILE_CLASS, getCategoryTileClass, getSectionTileClass
 - SEOPanel.tsx — 304 LOC — SEOPanel
 - SettingsPanel.tsx — 87 LOC — SettingsPanel
@@ -755,7 +755,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - index.ts — 7 LOC — * from ./section-types, * from ./hero-layouts, * from ./navigation, * from ./colors, * from ./limits, * from ./defaults
 - limits.ts — 14 LOC — MAX_HISTORY, MAX_SECTIONS, MAX_BACKUPS_PER_PAGE, MAX_FILE_UPLOAD_SIZE, MAX_IMAGE_UPLOAD_SIZE, MAX_VIDEO_UPLOAD_SIZE, MAX_BLOG_POSTS, BACKUP_DEBOUNCE_MS, SAVE_DEBOUNCE_MS, BACKUP_RECOVERY_THRESHOLD_MS, +3 more
 - navigation.ts — 16 LOC — NAV_MODE, NavModeValue, NAV_MODES
-- section-types.ts — 94 LOC — SECTION_TYPE, SectionTypeValue, SECTION_CATEGORY, SectionTypeConfig, SECTION_TYPES, SECTION_TYPES_BY_CATEGORY
+- section-types.ts — 108 LOC — SECTION_TYPE, SectionTypeValue, SECTION_CATEGORY, SectionTypeConfig, SECTION_TYPES, SECTION_TYPE_CONFIGS, SECTION_TYPES_BY_CATEGORY
 
 ### src/constants/__tests__/
 
@@ -951,6 +951,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - adapters.test.ts 🧪 — 1205 LOC — (no exports)
 - collaborators.test.ts 🧪 — 120 LOC — (no exports)
 - ownership.test.ts 🧪 — 83 LOC — (no exports)
+- page-field-registry.test.ts 🧪 — 86 LOC — (no exports)
 - queries.test.ts 🧪 — 722 LOC — (no exports)
 
 ### src/pages/

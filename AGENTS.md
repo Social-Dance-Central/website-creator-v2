@@ -3,6 +3,9 @@
 This is the canonical contributor guide for every coding agent. Agent-specific files such as
 `CLAUDE.md` must point here instead of duplicating these instructions.
 
+See [`docs/GLOSSARY.md`](docs/GLOSSARY.md) for terms used throughout this guide (chrome vs site
+tokens, Surface A/B, panels, sections, and more).
+
 ## Running the app locally
 
 The editor runs against a local Supabase stack (Postgres, Auth, Storage, Studio, and Mailpit):
@@ -38,7 +41,8 @@ npm run graph:check
 ```
 
 Never edit generated AUTO spans. The maintenance contract is in
-`.agents/skills/codebase-knowledge-graph/SKILL.md`.
+`.claude/skills/codebase-knowledge-graph/SKILL.md` (`.agents/skills` is a symlink alias to
+`.claude/skills`).
 
 ## Reuse the editor-chrome kit
 
@@ -78,10 +82,55 @@ The last two steps are manual: a token can save, load, and typecheck without pai
 Keep `server/shared/color-tokens.ts` dependency-free and browser-safe because editor, server, and
 static-export code all consume it.
 
+## Verify a UI change visually
+
+Use the dev-only harness instead of standing up the full local stack when you just need to look at
+editor chrome. `src/pages/DevEditorPreview.tsx` mounts `EditorLayout` against an in-memory sample
+page with an admin session already set — no Supabase and no auth required for this route.
+
+```bash
+npm run dev   # Express + Vite on http://localhost:8080; no Supabase/.env needed for /dev/editor
+```
+
+Open `http://localhost:8080/dev/editor?tab=design&chrome-theme=dark` and screenshot it with the
+chrome-devtools tools. Query params (read the file for the exact list):
+
+- `?tab=<content|pages|sections|blog|design|analytics|settings|advanced>` — deep-link a sidebar tab
+- `?chrome-theme=dark|light` — preview the chrome dark/light toggle
+- `?open=<scope>:<groupId>` — pre-open one `PanelList` group, e.g. `?open=personalise:Main hero section`
+- `?gallery=N&layout=&fit=` — inject a large enhanced-gallery section to eyeball progressive loading
+- `?tickettailor=1` — inject a below-the-fold TicketTailor section (override with `&tt_url=`)
+
+The sample page is intentionally Forest-green themed but keeps a stale blue `color_glow`, so any
+accidental fallback to a default/blue token is immediately visible as a color that doesn't belong.
+The route only exists when `import.meta.env.DEV` is true and is never reachable in production.
+
 ## General conventions
 
 - Preserve user changes in a dirty worktree and avoid unrelated edits.
 - Prefer narrow domain imports over adding more dependencies on broad barrel files.
 - Keep public/export code free of editor/server-only dependencies.
+- Module boundaries are lint-enforced: `src/` may import only `@shared/color-tokens`,
+  `@shared/image-variants`, or `@shared/page-adapter` from `server/shared`; public/export-safe
+  directories (`src/components/public`, `src/lib/public`, `src/hooks/public`,
+  `src/components/shared`) may not import the store, editor code, Supabase, zustand/zundo/immer, or
+  tanstack.
+- `npm run test:changed` runs only the tests affected versus `origin/main`. A mistyped path now
+  fails instead of silently passing (`passWithNoTests` is off for this script).
 - Add or update tests with behavioral changes.
 - Keep current architecture documentation separate from completed implementation history.
+
+## Before you push
+
+Run, in order:
+
+```bash
+npm run typecheck
+npm run lint
+npm run graph:check
+npx vitest run <changed-test-files>   # targeted run while iterating
+npm test                              # full suite before opening the PR
+```
+
+The `pre-push` git hook (`npx simple-git-hooks`, run once after cloning) runs `graph:check`,
+`typecheck`, and `eslint` on changed files automatically.
