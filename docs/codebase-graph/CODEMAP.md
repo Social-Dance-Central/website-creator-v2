@@ -175,7 +175,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - auth.ts — 90 LOC — requireAuth, requireAdmin
 - authorize.ts — 50 LOC — authorizeOwnership
 - error-handler.ts — 15 LOC — errorHandler
-- rate-limit.ts — 43 LOC — globalLimiter, formLimiter, exportLimiter, uploadLimiter
+- rate-limit.ts — 61 LOC — globalLimiter, formLimiter, exportLimiter, uploadLimiter
 - request-id.ts — 10 LOC — requestId
 - validate.ts — 19 LOC — validate
 
@@ -184,7 +184,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - auth.test.ts 🧪 — 208 LOC — (no exports)
 - authorize.test.ts 🧪 — 138 LOC — (no exports)
 - error-handler.test.ts 🧪 — 87 LOC — (no exports)
-- rate-limit.test.ts 🧪 — 129 LOC — (no exports)
+- rate-limit.test.ts 🧪 — 176 LOC — (no exports)
 - request-id.test.ts 🧪 — 65 LOC — (no exports)
 
 ### server/web/routes/
