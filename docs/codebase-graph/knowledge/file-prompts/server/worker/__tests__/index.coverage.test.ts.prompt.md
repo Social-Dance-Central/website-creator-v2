@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/worker/__tests__/index.coverage.test.ts",
-  "purpose": "Cover worker bootstrap gaps: health-server 200/404, port-bind error handler, startWorker failure exit, transcode queue registration, SIGINT shutdown.",
+  "purpose": "Cover worker bootstrap gaps: health-server 200/404, port-bind error handler, startWorker failure exits (non-transient start, handler registration) with pool release, transcode queue registration, SIGINT shutdown, and the startup connect retry against a transient session-pooler error (fresh instance per attempt, 503 'connecting' meanwhile, bounded budget then exit 1).",
   "confidence": "verified",
-  "reviewed_hash": "9dbeefd2e781",
+  "reviewed_hash": "4e9dd7677e3b",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,16 +14,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/__tests__/index.coverage.test.ts" language="ts" loc="397" blast_radius="low" current_hash="9dbeefd2e781" review_status="verified" template="light">
+<file_context path="server/worker/__tests__/index.coverage.test.ts" language="ts" loc="602" blast_radius="low" current_hash="4e9dd7677e3b" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Cover worker bootstrap gaps: health-server 200/404, port-bind error handler, startWorker failure exit, transcode queue registration, SIGINT shutdown.
+Cover worker bootstrap gaps: health-server 200/404, port-bind error handler, startWorker failure exits (non-transient start, handler registration) with pool release, transcode queue registration, SIGINT shutdown, and the startup connect retry against a transient session-pooler error (fresh instance per attempt, 503 'connecting' meanwhile, bounded budget then exit 1).
 <!-- AUTO:END purpose -->
 </purpose>
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- server/shared/pg-boss-lifecycle.ts
 - server/worker/index.ts
 <!-- AUTO:END covers -->
 </covers>

@@ -95,15 +95,25 @@ async function start() {
   // Graceful shutdown
   const shutdown = async (signal: string) => {
     getLogger().info({ signal }, "shutting down gracefully");
-    // Release the shared pg-boss pool's Postgres connections before exiting so a
-    // redeploy doesn't briefly stack old + new replicas against the session pooler.
-    void stopWebBoss();
     const closeServer = new Promise<void>((resolve) => {
       server.close(() => { resolve(); });
     });
     setTimeout(() => { process.exit(1); }, 10_000);
-    // Wait for both HTTP connections and buffered Sentry events before exiting.
-    await Promise.all([closeServer, Sentry.flush(2000)]);
+    // Drain in-flight HTTP requests first (they may still enqueue on the shared
+    // pg-boss pool). On Node ≥ 19 server.close() also destroys idle keep-alive
+    // sockets, so this normally resolves in milliseconds; the 5 s cap only
+    // bites with a genuinely in-flight request. THEN release the pool's
+    // Postgres connections so a redeploy doesn't stack old + new replicas
+    // against the session pooler, and flush buffered Sentry events — also
+    // bounded, so the whole sequence always finishes before the hard exit.
+    await Promise.race([
+      closeServer,
+      new Promise<void>((resolve) => { setTimeout(resolve, 5_000); }),
+    ]);
+    await Promise.race([
+      Promise.all([stopWebBoss(), Sentry.flush(2000)]),
+      new Promise<void>((resolve) => { setTimeout(resolve, 4_000); }),
+    ]);
     process.exit(0);
   };
 
