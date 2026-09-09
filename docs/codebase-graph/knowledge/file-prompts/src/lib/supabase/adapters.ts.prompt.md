@@ -6,7 +6,7 @@
   "path": "src/lib/supabase/adapters.ts",
   "purpose": "Translate between DB rows/RPC responses and app-model types for sections and pages, wrapping the single-sourced shared/page-adapter.",
   "confidence": "verified",
-  "reviewed_hash": "d9e95a5a1895",
+  "reviewed_hash": "7e376c69648d",
   "symbols": {
     "appPageToDbWrites": {
       "purpose": "Decompose a Page app model into page/settings/sections DB write payloads for save_full_page RPC.",
@@ -35,7 +35,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="src/lib/supabase/adapters.ts" language="ts" loc="291" blast_radius="medium" current_hash="d9e95a5a1895" review_status="verified">
+<file_context path="src/lib/supabase/adapters.ts" language="ts" loc="253" blast_radius="medium" current_hash="7e376c69648d" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -48,10 +48,10 @@ This file is the DB ↔ app model boundary for the editor save path. The shared 
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] dbSectionToApp (line 45, exported) — Convert a DbSection row to a Section app model (delegates to shared adapter). [verified]
-- [fn] appSectionToDb (line 53, exported) — Convert a Section app model to DbSectionForSave for editor saves. [verified]
-- [fn] rpcResponseToAppPage (line 129, exported) — Convert an RpcFullPage RPC response to a Page app model, patching github_repo_name from the column. [verified]
-- [fn] appPageToDbWrites (line 158, exported) — Decompose a Page app model into page/settings/sections DB write payloads for save_full_page RPC. [verified]
+- [fn] dbSectionToApp (line 46, exported) — Convert a DbSection row to a Section app model (delegates to shared adapter). [verified]
+- [fn] appSectionToDb (line 54, exported) — Convert a Section app model to DbSectionForSave for editor saves. [verified]
+- [fn] rpcResponseToAppPage (line 130, exported) — Convert an RpcFullPage RPC response to a Page app model, patching github_repo_name from the column. [verified]
+- [fn] appPageToDbWrites (line 159, exported) — Decompose a Page app model into page/settings/sections DB write payloads for save_full_page RPC. [verified]
 <!-- AUTO:END owns -->
 </owns>
 
@@ -59,7 +59,6 @@ This file is the DB ↔ app model boundary for the editor save path. The shared 
 <!-- AUTO:BEGIN depends_on -->
 - -> server/shared/page-adapter.ts::dbSectionToApp (calls, medium)
 - -> server/shared/page-adapter.ts::rpcResponseToAppPage (calls, medium)
-- -> server/shared/color-tokens.ts (imports, medium)
 - -> server/shared/page-adapter.ts (imports, medium)
 - -> src/types/index.ts (imports, medium)
 <!-- AUTO:END depends_on -->
@@ -101,6 +100,7 @@ This file is the DB ↔ app model boundary for the editor save path. The shared 
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/components/public/hero/__tests__/hero-text-colors.test.tsx
+- src/lib/supabase/__tests__/adapters.roundtrip.test.ts
 - src/lib/supabase/__tests__/adapters.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->

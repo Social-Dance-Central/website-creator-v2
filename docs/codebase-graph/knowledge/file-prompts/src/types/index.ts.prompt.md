@@ -196,6 +196,7 @@ Export all application TypeScript types as z.infer<> derivations from Zod schema
 - src/lib/public/__tests__/section-navigation.test.ts
 - src/lib/public/__tests__/subpage-head.test.ts
 - src/lib/public/__tests__/theme-vars.test.ts
+- src/lib/supabase/__tests__/adapters.roundtrip.test.ts
 - src/lib/supabase/__tests__/adapters.test.ts
 - src/pages/__tests__/BlogPost.test.tsx
 - src/pages/__tests__/PagePreview.test.tsx

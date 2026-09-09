@@ -106,6 +106,65 @@ export interface RpcFullPage {
 }
 
 // ---------------------------------------------------------------------------
+// Page-field registries — the SINGLE SOURCE OF TRUTH for which flat `Page`
+// fields live in the `hero_content` jsonb vs the `page_settings.settings` jsonb.
+// BOTH the read side (rpcResponseToAppPage, below) and the write side
+// (appPageToDbWrites in src/lib/supabase/adapters.ts) drive their pack/unpack
+// loops from these arrays, so the two halves can never drift — adding a field in
+// one place makes it round-trip automatically. A round-trip guard test
+// (src/lib/supabase/__tests__/adapters.roundtrip.test.ts) enforces the invariant.
+// (Colors are their own registry, COLOR_DB_KEYS, and are spread in below.)
+// ---------------------------------------------------------------------------
+
+/** Flat `Page` fields packed into the `pages_v2.hero_content` jsonb. */
+export const HERO_CONTENT_FIELDS = [
+  "title", "tagline", "location_text", "start_date", "end_date", "attributes",
+  "logo", "favicon", "banner", "hero_image", "hero_image_mobile", "hero_video",
+  "hero_image_alt", "hero_background_type", "hero_height",
+  "show_hero_scroll_indicator", "hero_scroll_icon",
+  "show_media_card", "show_hero_logo", "show_hero_title", "show_hero_tagline",
+  "show_hero_location", "show_hero_dates", "hero_blur", "hero_overlay_opacity",
+  "hero_shadow_enabled", "hero_shadow_intensity",
+  "hero_title_color", "hero_tagline_color", "hero_info_color",
+] as const;
+
+/** Flat `Page` fields packed into the `page_settings.settings` jsonb. */
+export const SETTINGS_JSONB_FIELDS = [
+  // Color keys come from the shared color-token registry (single source of truth).
+  ...COLOR_DB_KEYS,
+  "font_heading", "font_body",
+  "animation_style", "animation_speed", "cta_animation_type",
+  "floating_cta_animation_type", "bottom_cta_animation_type", "section_animation_type",
+  "page_transition",
+  "card_border_radius", "card_shadow_intensity", "card_glow_enabled", "card_effect_style",
+  "gradient_direction", "button_style", "button_animation_type", "button_animation_default",
+  "button_gradient_start", "button_gradient_end",
+  "main_cta_label", "main_cta_target", "main_cta_type", "main_cta_style",
+  "secondary_cta_label", "secondary_cta_target", "secondary_cta_type", "secondary_cta_style",
+  "cta3_label", "cta3_target", "cta3_type", "cta3_style",
+  "cta4_label", "cta4_target", "cta4_type", "cta4_style", "show_hero_buttons",
+  "show_bottom_cta", "bottom_cta_label", "bottom_cta_target", "bottom_cta_type",
+  "bottom_cta_style", "bottom_cta_heading", "bottom_cta_description", "bottom_cta_bg_type",
+  "bottom_cta_bg_color", "bottom_cta_bg_gradient_start", "bottom_cta_bg_gradient_end",
+  "bottom_cta_bg_image", "bottom_cta_all_pages",
+  "show_floating_cta", "floating_cta_label", "floating_cta_target",
+  "floating_cta_type", "floating_cta_style", "floating_cta_all_pages",
+  "business_name", "business_tagline", "business_description", "business_email",
+  "business_phone", "business_address", "business_website", "show_footer_branding",
+  "color_footer_text",
+  "enabled_languages", "enable_language_picker",
+  "language_switcher_position", "language_switcher_style",
+  "language_switcher_text_color", "language_switcher_bg_color",
+  "github_repo_name", "footer_links", "seo_keywords", "logo_alt", "page_views",
+  "robots_index", "cookie_consent_enabled", "cookie_banner_text", "privacy_policy_url",
+  "posthog_enabled", "posthog_api_key", "posthog_api_host", "posthog_consent_mode",
+  "meta_pixel_enabled", "meta_pixel_id",
+  "google_tags_enabled", "ga4_measurement_id", "google_ads_id", "google_ads_conversion_label",
+  "focus_keyword", "canonical_url", "robots_follow",
+  "og_title", "og_description", "og_image_alt", "twitter_card_type",
+] as const;
+
+// ---------------------------------------------------------------------------
 // Section DB → App
 // ---------------------------------------------------------------------------
 
@@ -290,36 +349,14 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     created_at: page.created_at,
     updated_at: page.updated_at,
 
-    // Hero / branding (from hero_content jsonb)
+    // Hero layout (dedicated column)
     hero_layout: page.hero_layout,
-    title: heroContent["title"] as string | undefined,
-    tagline: heroContent["tagline"] as string | undefined,
-    location_text: heroContent["location_text"] as string | undefined,
-    start_date: heroContent["start_date"] as string | undefined,
-    end_date: heroContent["end_date"] as string | undefined,
-    attributes: heroContent["attributes"] as string[] | undefined,
-    logo: heroContent["logo"] as string | undefined,
-    favicon: heroContent["favicon"] as string | undefined,
-    banner: heroContent["banner"] as string | undefined,
-    hero_image: heroContent["hero_image"] as string | undefined,
-    hero_image_mobile: heroContent["hero_image_mobile"] as string | undefined,
-    hero_video: heroContent["hero_video"] as string | undefined,
-    hero_image_alt: heroContent["hero_image_alt"] as string | undefined,
-    hero_background_type: heroContent["hero_background_type"] as string | undefined,
-    hero_height: heroContent["hero_height"] as string | undefined,
-    show_media_card: heroContent["show_media_card"] as boolean | undefined,
-    show_hero_logo: heroContent["show_hero_logo"] as boolean | undefined,
-    show_hero_title: heroContent["show_hero_title"] as boolean | undefined,
-    show_hero_tagline: heroContent["show_hero_tagline"] as boolean | undefined,
-    show_hero_location: heroContent["show_hero_location"] as boolean | undefined,
-    show_hero_dates: heroContent["show_hero_dates"] as boolean | undefined,
-    hero_blur: heroContent["hero_blur"] as number | undefined,
-    hero_overlay_opacity: heroContent["hero_overlay_opacity"] as number | undefined,
-    hero_shadow_enabled: heroContent["hero_shadow_enabled"] as boolean | undefined,
-    hero_shadow_intensity: heroContent["hero_shadow_intensity"] as string | undefined,
-    hero_title_color: heroContent["hero_title_color"] as string | undefined,
-    hero_tagline_color: heroContent["hero_tagline_color"] as string | undefined,
-    hero_info_color: heroContent["hero_info_color"] as string | undefined,
+
+    // Hero / branding — every field in the hero_content jsonb, driven by the shared
+    // HERO_CONTENT_FIELDS registry so this stays symmetric with the write side
+    // (appPageToDbWrites) and no field can silently drop. (This block previously
+    // lost show_hero_scroll_indicator / hero_scroll_icon — written but never read.)
+    ...Object.fromEntries(HERO_CONTENT_FIELDS.map((k) => [k, heroContent[k]])),
 
     // Social links
     social_links: page.social_links,
@@ -329,142 +366,14 @@ export function rpcResponseToAppPage(rpc: RpcFullPage): Record<string, unknown> 
     seo_description: settings?.meta_description ?? undefined,
     seo_image: settings?.og_image_url ?? undefined,
 
-    // Settings jsonb — colors (keys from the shared color-token registry)
-    ...Object.fromEntries(
-      COLOR_DB_KEYS.map((k) => [k, settingsJsonb[k] as string | undefined]),
-    ),
+    // Settings jsonb — every flat field stored in page_settings.settings (colors,
+    // typography, effects, CTAs, business, language switcher, GitHub, footer, SEO
+    // extras, analytics), driven by the shared SETTINGS_JSONB_FIELDS registry so it
+    // stays symmetric with the write side (appPageToDbWrites) and none can drop.
+    ...Object.fromEntries(SETTINGS_JSONB_FIELDS.map((k) => [k, settingsJsonb[k]])),
 
-    // Typography
-    font_heading: settingsJsonb["font_heading"] as string | undefined,
-    font_body: settingsJsonb["font_body"] as string | undefined,
-
-    // Animation / effects
-    animation_style: settingsJsonb["animation_style"] as string | undefined,
-    animation_speed: settingsJsonb["animation_speed"] as string | undefined,
-    cta_animation_type: settingsJsonb["cta_animation_type"] as string | undefined,
-    floating_cta_animation_type: settingsJsonb["floating_cta_animation_type"] as string | undefined,
-    bottom_cta_animation_type: settingsJsonb["bottom_cta_animation_type"] as string | undefined,
-    section_animation_type: settingsJsonb["section_animation_type"] as string | undefined,
-    page_transition: settingsJsonb["page_transition"] as
-      | "relaxing"
-      | "sharp"
-      | "none"
-      | undefined,
-    card_border_radius: settingsJsonb["card_border_radius"] as string | undefined,
-    card_shadow_intensity: settingsJsonb["card_shadow_intensity"] as string | undefined,
-    card_glow_enabled: settingsJsonb["card_glow_enabled"] as boolean | undefined,
-    card_effect_style: settingsJsonb["card_effect_style"] as string | undefined,
-    gradient_direction: settingsJsonb["gradient_direction"] as string | undefined,
-    button_style: settingsJsonb["button_style"] as string | undefined,
-    button_animation_type: settingsJsonb["button_animation_type"] as string | undefined,
-    button_animation_default: settingsJsonb["button_animation_default"] as string | undefined,
-    button_gradient_start: settingsJsonb["button_gradient_start"] as string | undefined,
-    button_gradient_end: settingsJsonb["button_gradient_end"] as string | undefined,
-
-    // Main CTA
-    main_cta_label: settingsJsonb["main_cta_label"] as string | undefined,
-    main_cta_target: settingsJsonb["main_cta_target"] as string | undefined,
-    main_cta_type: settingsJsonb["main_cta_type"] as string | undefined,
-    main_cta_style: settingsJsonb["main_cta_style"] as string | undefined,
-
-    // Secondary hero CTA
-    secondary_cta_label: settingsJsonb["secondary_cta_label"] as string | undefined,
-    secondary_cta_target: settingsJsonb["secondary_cta_target"] as string | undefined,
-    secondary_cta_type: settingsJsonb["secondary_cta_type"] as string | undefined,
-    secondary_cta_style: settingsJsonb["secondary_cta_style"] as string | undefined,
-    // Optional 3rd + 4th hero CTAs (label/target/type + per-button style).
-    cta3_label: settingsJsonb["cta3_label"] as string | undefined,
-    cta3_target: settingsJsonb["cta3_target"] as string | undefined,
-    cta3_type: settingsJsonb["cta3_type"] as string | undefined,
-    cta3_style: settingsJsonb["cta3_style"] as string | undefined,
-    cta4_label: settingsJsonb["cta4_label"] as string | undefined,
-    cta4_target: settingsJsonb["cta4_target"] as string | undefined,
-    cta4_type: settingsJsonb["cta4_type"] as string | undefined,
-    cta4_style: settingsJsonb["cta4_style"] as string | undefined,
-    show_hero_buttons: settingsJsonb["show_hero_buttons"] as boolean | undefined,
-
-    // Bottom CTA
-    show_bottom_cta: settingsJsonb["show_bottom_cta"] as boolean | undefined,
-    bottom_cta_label: settingsJsonb["bottom_cta_label"] as string | undefined,
-    bottom_cta_target: settingsJsonb["bottom_cta_target"] as string | undefined,
-    bottom_cta_type: settingsJsonb["bottom_cta_type"] as string | undefined,
-    bottom_cta_style: settingsJsonb["bottom_cta_style"] as string | undefined,
-    bottom_cta_heading: settingsJsonb["bottom_cta_heading"] as string | undefined,
-    bottom_cta_description: settingsJsonb["bottom_cta_description"] as string | undefined,
-    bottom_cta_bg_type: settingsJsonb["bottom_cta_bg_type"] as string | undefined,
-    bottom_cta_bg_color: settingsJsonb["bottom_cta_bg_color"] as string | undefined,
-    bottom_cta_bg_gradient_start: settingsJsonb["bottom_cta_bg_gradient_start"] as string | undefined,
-    bottom_cta_bg_gradient_end: settingsJsonb["bottom_cta_bg_gradient_end"] as string | undefined,
-    bottom_cta_bg_image: settingsJsonb["bottom_cta_bg_image"] as string | undefined,
-    bottom_cta_all_pages: settingsJsonb["bottom_cta_all_pages"] as boolean | undefined,
-
-    // Floating CTA
-    show_floating_cta: settingsJsonb["show_floating_cta"] as boolean | undefined,
-    floating_cta_label: settingsJsonb["floating_cta_label"] as string | undefined,
-    floating_cta_target: settingsJsonb["floating_cta_target"] as string | undefined,
-    floating_cta_type: settingsJsonb["floating_cta_type"] as string | undefined,
-    floating_cta_style: settingsJsonb["floating_cta_style"] as string | undefined,
-    floating_cta_all_pages: settingsJsonb["floating_cta_all_pages"] as boolean | undefined,
-
-    // Business
-    business_name: settingsJsonb["business_name"] as string | undefined,
-    business_tagline: settingsJsonb["business_tagline"] as string | undefined,
-    business_description: settingsJsonb["business_description"] as string | undefined,
-    business_email: settingsJsonb["business_email"] as string | undefined,
-    business_phone: settingsJsonb["business_phone"] as string | undefined,
-    business_address: settingsJsonb["business_address"] as string | undefined,
-    business_website: settingsJsonb["business_website"] as string | undefined,
-    show_footer_branding: settingsJsonb["show_footer_branding"] as boolean | undefined,
-    // Optional explicit footer text color; when unset the footer auto-contrasts.
-    color_footer_text: settingsJsonb["color_footer_text"] as string | undefined,
-
-    // Language
+    // Language default (dedicated pages_v2 column, not the settings jsonb)
     default_language: page.default_locale,
-    enabled_languages: settingsJsonb["enabled_languages"] as string[] | undefined,
-    enable_language_picker: settingsJsonb["enable_language_picker"] as boolean | undefined,
-    language_switcher_position: settingsJsonb["language_switcher_position"] as string | undefined,
-    language_switcher_style: settingsJsonb["language_switcher_style"] as string | undefined,
-    language_switcher_text_color: settingsJsonb["language_switcher_text_color"] as string | undefined,
-    language_switcher_bg_color: settingsJsonb["language_switcher_bg_color"] as string | undefined,
-
-    // GitHub
-    github_repo_name: settingsJsonb["github_repo_name"] as string | undefined,
-
-    // Footer / SEO extras
-    footer_links: settingsJsonb["footer_links"],
-    seo_keywords: settingsJsonb["seo_keywords"] as string | undefined,
-    logo_alt: settingsJsonb["logo_alt"] as string | undefined,
-    page_views: settingsJsonb["page_views"] as number | undefined,
-    robots_index: settingsJsonb["robots_index"] as boolean | undefined,
-    focus_keyword: settingsJsonb["focus_keyword"] as string | undefined,
-    canonical_url: settingsJsonb["canonical_url"] as string | undefined,
-    robots_follow: settingsJsonb["robots_follow"] as boolean | undefined,
-    og_title: settingsJsonb["og_title"] as string | undefined,
-    og_description: settingsJsonb["og_description"] as string | undefined,
-    og_image_alt: settingsJsonb["og_image_alt"] as string | undefined,
-    twitter_card_type: settingsJsonb["twitter_card_type"] as string | undefined,
-    cookie_consent_enabled: settingsJsonb["cookie_consent_enabled"] as boolean | undefined,
-    privacy_policy_url: settingsJsonb["privacy_policy_url"] as string | undefined,
-    cookie_banner_text: settingsJsonb["cookie_banner_text"] as string | undefined,
-
-    // Analytics (PostHog)
-    posthog_enabled: settingsJsonb["posthog_enabled"] as boolean | undefined,
-    posthog_api_key: settingsJsonb["posthog_api_key"] as string | undefined,
-    posthog_api_host: settingsJsonb["posthog_api_host"] as string | undefined,
-    posthog_consent_mode: settingsJsonb["posthog_consent_mode"] as
-      | "cookieless-default"
-      | "consent-first"
-      | undefined,
-
-    // Marketing (Meta Pixel)
-    meta_pixel_enabled: settingsJsonb["meta_pixel_enabled"] as boolean | undefined,
-    meta_pixel_id: settingsJsonb["meta_pixel_id"] as string | undefined,
-
-    // Google tags (GA4 + Google Ads)
-    google_tags_enabled: settingsJsonb["google_tags_enabled"] as boolean | undefined,
-    ga4_measurement_id: settingsJsonb["ga4_measurement_id"] as string | undefined,
-    google_ads_id: settingsJsonb["google_ads_id"] as string | undefined,
-    google_ads_conversion_label: settingsJsonb["google_ads_conversion_label"] as string | undefined,
 
     // Sections
     sections: sections.map((entry) => dbSectionToApp(entry.section)),
