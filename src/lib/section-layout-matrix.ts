@@ -7,7 +7,7 @@
  * exact section `type` strings (see `src/constants/section-types.ts`).
  */
 
-import type { Section, SectionLayout } from "@/types";
+import type { Section, SectionLayout, SectionType } from "@/types";
 
 /**
  * Card-grid layouts render N equal-width cards side-by-side in one row.
@@ -78,8 +78,12 @@ const WIDE_ONLY: readonly SectionLayout[] = ["card", "full-width"];
  * - "card-half" / "card-third" / "card-quarter": 2/3/4 cards per row - NOT
  *   suitable for complex/wide content
  * - "full-width": Edge-to-edge layout without card styling
+ *
+ * Keyed by `SectionType` (not bare `string`) so a mistyped key is a compile error;
+ * `Partial` because omission is intentional — a type with no entry is treated as
+ * "all layouts allowed" by `getAllowedLayouts`/`isLayoutAllowed` below.
  */
-export const ALLOWED_LAYOUTS: Record<string, readonly SectionLayout[]> = {
+export const ALLOWED_LAYOUTS: Partial<Record<SectionType, readonly SectionLayout[]>> = {
   // Content sections - most support all layouts
   about: NARROW_OK,
   highlights: NARROW_OK,
@@ -181,7 +185,7 @@ export const ALL_LAYOUTS: readonly SectionLayout[] = [
  * Returns true if the section type is unknown (permissive for future types).
  */
 export function isLayoutAllowed(sectionType: string, layout: string): boolean {
-  const allowedLayouts = ALLOWED_LAYOUTS[sectionType];
+  const allowedLayouts = ALLOWED_LAYOUTS[sectionType as SectionType];
 
   // If section type is unknown, allow all layouts (future-proof)
   if (!allowedLayouts) {
@@ -196,7 +200,7 @@ export function isLayoutAllowed(sectionType: string, layout: string): boolean {
  * Returns all layouts if section type is unknown.
  */
 export function getAllowedLayouts(sectionType: string): readonly SectionLayout[] {
-  return ALLOWED_LAYOUTS[sectionType] ?? ALL_LAYOUTS;
+  return ALLOWED_LAYOUTS[sectionType as SectionType] ?? ALL_LAYOUTS;
 }
 
 /**

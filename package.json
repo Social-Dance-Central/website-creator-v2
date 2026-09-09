@@ -21,6 +21,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc -b",
+    "new:section": "tsx scripts/new-section.ts",
     "size": "size-limit",
     "graph:build": "tsx scripts/graphify.ts",
     "graph:check": "tsx scripts/graphify.ts --check && git diff --exit-code -- docs/codebase-graph && test -z \"$(git status --porcelain -- docs/codebase-graph)\""

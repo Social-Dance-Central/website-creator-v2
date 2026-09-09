@@ -122,26 +122,52 @@ console.log(`  Renderer: src/components/public/sections/${pascal}Section.tsx`);
 console.log(`  Test:     src/test/sections/${pascal}Section.test.tsx`);
 
 console.log(`
-Manual steps required:
+Manual wiring — ALL required. Full runbook: CLAUDE.md → "Adding a new section type".
+Steps 5 & 6 are switch statements that are NOT type-checked: a forgotten case compiles
+green and renders an "Unknown …" fallback at runtime, so TESTS (not tsc) are the net.
+
 1. src/constants/section-types.ts — add to SECTION_TYPE and SECTION_TYPES:
    ${sectionType.toUpperCase()}: "${sectionType}",
    { value: "${sectionType}", label: "${label}", icon: "...", description: "...", category: "..." },
 
-2. src/constants/defaults.ts — add to DEFAULT_SECTION_LABELS:
+2. src/constants/defaults.ts — add to DEFAULT_SECTION_LABELS (compiler-enforced complete):
    [SECTION_TYPE.${sectionType.toUpperCase()}]: "${label}",
 
-3. src/schemas/section-content.ts — define and register the content schema:
+3. src/schemas/section-content.ts — define + register the content schema
+   (sectionContentSchemaMap is compiler-enforced complete):
    export const ${sectionType}ContentSchema = z.object({
-     // TODO: define content fields
+     // TODO: define content fields (all-optional, like the sibling schemas)
    });
-   // then add to sectionContentSchemaMap:
+   // add to sectionContentSchemaMap:
    ${sectionType}: ${sectionType}ContentSchema,
 
 4. src/schemas/section.ts — add to sectionTypeSchema enum and sectionSchema union:
    "${sectionType}",
    z.object({ ...baseSectionFields, type: z.literal("${sectionType}"), content: ${sectionType}ContentSchema }),
 
-5. (Optional, once registry files exist) Register the editor and renderer:
-   src/components/editor/section-editors/index.ts → ${sectionType}: ${pascal}Editor
-   src/components/public/sections/index.ts → ${sectionType}: ${pascal}Section
+5. src/components/public/sections/SectionRenderer.tsx — REQUIRED (public renderer switch).
+   Add the loader to \`loadSection\`, the matching \`lazy()\` const, and a case:
+     case SECTION_TYPE.${sectionType.toUpperCase()}:
+       return <${pascal}Section ... />;   // wire real content props via str()/num()/…, not {section}
+   Omit it → "Unknown section type" on the published site (caught by
+   src/components/public/__tests__/ssg-prerender.test.tsx).
+
+6. src/components/editor/section-editors/SectionEditorRegistry.tsx — REQUIRED (editor switch).
+   Add the lazy import and a case:
+     case SECTION_TYPE.${sectionType.toUpperCase()}:
+       return <${pascal}Editor {...props} />;
+   Omit it → "No editor available" in the inspector (caught by
+   src/components/editor/section-editors/__tests__/registry-exhaustiveness.test.tsx).
+
+7. src/lib/section-layout-matrix.ts — add an ALLOWED_LAYOUTS entry (omitting it silently
+   permits ALL layouts):
+   ${sectionType}: NARROW_OK,   // or WIDE_ONLY for wide/complex content
+
+8. Verify + refresh the knowledge graph:
+   npm test        # ssg-prerender + registry-exhaustiveness fail fast on missing 5/6
+   npm run graph:build -- --stamp src/components/public/sections/${pascal}Section.tsx src/components/editor/section-editors/${pascal}Editor.tsx
+
+Naming: this scaffolder emits ${pascal}Section / ${pascal}Editor (the majority convention);
+a few older sections deviate (BlogSectionEditor, HeroSectionEditor, HeroBlockSection) — follow
+the convention above for new types.
 `);

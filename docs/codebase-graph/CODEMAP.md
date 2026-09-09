@@ -91,7 +91,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - export-local.ts — 75 LOC — (no exports)
 - graphify.ts — 67 LOC — (no exports)
 - migrate-media-prefixes.ts — 1048 LOC — escapeRegExp, extractMediaUrls, KeyClass, classifyKey, basenameOf, dirOf, shortHash, deriveNewKey, disambiguateKey, PlannedMove, +15 more
-- new-section.ts — 148 LOC — (no exports)
+- new-section.ts — 174 LOC — (no exports)
 
 ### scripts/__tests__/
 
@@ -782,7 +782,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - meta-pixel.ts — 115 LOC — getMetaPixelId, isMetaPixelConfigured, getMetaPixel, applyMetaPixelConsent, trackMetaPixelEvent
 - page-nodes.ts — 303 LOC — sectionOwnsPageUrl, MAIN_PAGE_ID, PageNodeKind, isPageNodeSection, pageNodeKind, getDescendantIds, getParentCandidates, getHiddenParentCandidates, makeUniquePageSlug, newPageNodeOverrides, +7 more
 - sanitize.ts — 79 LOC — sanitizeStrict, sanitizePermissive, sanitizeEmbed
-- section-layout-matrix.ts — 210 LOC — CARD_GRID_COLUMNS, LAYOUT_LABELS, getCardGridColumns, isCardGridLayout, getCardSpan, supportsCardSpan, ALLOWED_LAYOUTS, isSpacerSection, getLineSectionIds, ALL_LAYOUTS, +3 more
+- section-layout-matrix.ts — 214 LOC — CARD_GRID_COLUMNS, LAYOUT_LABELS, getCardGridColumns, isCardGridLayout, getCardSpan, supportsCardSpan, ALLOWED_LAYOUTS, isSpacerSection, getLineSectionIds, ALL_LAYOUTS, +3 more
 - section-transfer.ts — 190 LOC — SectionExportPayload, exportSectionsToJson, remapReferences, remapReferencesWithIdMap, parseSectionsFromJson, finalizeSections, finalizeSectionsWithIdMap
 - site-name.ts — 18 LOC — defaultSiteTitleFromEmail
 - slug.ts — 18 LOC — RESERVED_SLUGS, isReservedSlug, generateSlug

@@ -4,9 +4,9 @@
 ```json
 {
   "path": "scripts/new-section.ts",
-  "purpose": "Scaffold a new section type by generating three stub files (editor, renderer, test) and printing the 5-step manual wiring checklist.",
+  "purpose": "Scaffold a new section type by generating three stub files (editor, renderer, test) and printing the full manual wiring checklist (the canonical add-a-section runbook lives in CLAUDE.md).",
   "confidence": "verified",
-  "reviewed_hash": "28ab6195248b",
+  "reviewed_hash": "5fed11d4ed4e",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,11 +14,11 @@
 ```
 <!-- META:END -->
 
-<file_context path="scripts/new-section.ts" language="ts" loc="148" blast_radius="low" current_hash="28ab6195248b" review_status="verified">
+<file_context path="scripts/new-section.ts" language="ts" loc="174" blast_radius="low" current_hash="5fed11d4ed4e" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Scaffold a new section type by generating three stub files (editor, renderer, test) and printing the 5-step manual wiring checklist.
+Scaffold a new section type by generating three stub files (editor, renderer, test) and printing the full manual wiring checklist (the canonical add-a-section runbook lives in CLAUDE.md).
 <!-- AUTO:END purpose -->
 <!-- SEMANTIC:BEGIN purpose-notes -->
 <!-- SEMANTIC:END purpose-notes -->
@@ -51,7 +51,7 @@ Scaffold a new section type by generating three stub files (editor, renderer, te
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
-Generates exactly 3 files: `src/components/editor/section-editors/{Pascal}Editor.tsx`, `src/components/public/sections/{Pascal}Section.tsx`, `src/test/sections/{Pascal}Section.test.tsx`. The scaffold is a stub only — 5 manual wiring steps remain (section-types.ts constant + SECTION_TYPES array, defaults.ts DEFAULT_SECTION_LABELS, section-content.ts schema + sectionContentSchemaMap entry, section.ts union + enum, index.ts registrations). Refuses to overwrite existing files without --force.
+Generates exactly 3 files: `src/components/editor/section-editors/{Pascal}Editor.tsx`, `src/components/public/sections/{Pascal}Section.tsx`, `src/test/sections/{Pascal}Section.test.tsx`. The scaffold is a stub only — manual wiring remains: section-types.ts (SECTION_TYPE + SECTION_TYPES), defaults.ts DEFAULT_SECTION_LABELS, section-content.ts schema + sectionContentSchemaMap entry, section.ts enum + union, the two **not-type-checked** switch registries `SectionRenderer.tsx` (renderer) and `SectionEditorRegistry.tsx` (editor), and a section-layout-matrix.ts ALLOWED_LAYOUTS entry. The printed checklist is the source of truth for the steps — keep it in sync with CLAUDE.md → "Adding a new section type". Refuses to overwrite existing files without --force.
 <!-- SEMANTIC:END invariants -->
 </invariants_and_conventions>
 

@@ -77,6 +77,36 @@ field, list, or disclosure group. Before writing editor UI, read, in order:
 `PagesPanel`/`SectionsPanel` are the reference implementations. There is no barrel — deep-import each
 component by path.
 
+## Adding a new section type
+
+Section types fan out across ~7 files. Scaffold the two component files first, then do
+the wiring — **`npm run new:section <type> "<Label>"`** creates the renderer + editor +
+test stubs and prints this same checklist. Two of the steps are `switch` statements that
+are **not** type-checked (a missing `case` compiles green and renders an "Unknown …"
+fallback at runtime), so the tests below — not `tsc` — are the safety net.
+
+1. `src/constants/section-types.ts` — add to `SECTION_TYPE` **and** `SECTION_TYPES`.
+2. `src/constants/defaults.ts` — add to `DEFAULT_SECTION_LABELS` (`Record<SectionType,…>`,
+   compiler-enforced — a miss is a build error).
+3. `src/schemas/section-content.ts` — define `<type>ContentSchema` (all-optional fields) **and**
+   register it in `sectionContentSchemaMap` (compiler-enforced complete).
+4. `src/schemas/section.ts` — add to `sectionTypeSchema` enum **and** the `sectionSchema` union.
+5. **`src/components/public/sections/SectionRenderer.tsx`** — add the `loadSection` loader, the
+   `lazy()` const, and a `case` wiring real content props (via `str()`/`num()`/`arr()`), **not**
+   `{section}`. *Not type-checked* → omission renders "Unknown section type" on the published
+   site; caught by `src/components/public/__tests__/ssg-prerender.test.tsx`.
+6. **`src/components/editor/section-editors/SectionEditorRegistry.tsx`** — add the lazy import and
+   a `case`. *Not type-checked* → omission shows "No editor available" in the inspector; caught by
+   `src/components/editor/section-editors/__tests__/registry-exhaustiveness.test.tsx`.
+7. `src/lib/section-layout-matrix.ts` — add an `ALLOWED_LAYOUTS` entry (`NARROW_OK`/`WIDE_ONLY`).
+   Omitting it silently permits **all** layouts.
+8. Verify + restamp: `npm test`, then `npm run graph:build -- --stamp <the two new component files>`.
+
+Naming convention: `<Pascal>Section.tsx` (renderer) + `<Pascal>Editor.tsx` (editor). A few older
+sections deviate (`BlogSectionEditor`, `HeroSectionEditor`, `HeroBlockSection`) — follow the
+convention above for new types. Build the editor UI from the shared chrome kit (see the section
+above), not hand-rolled controls.
+
 ## Other conventions
 
 - The improvement backlog with stable task IDs (S1, D2, R1…) is in `docs/improvement-plan.md`;
