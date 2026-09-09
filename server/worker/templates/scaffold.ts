@@ -110,8 +110,11 @@ function getExportDependencies(): Record<string, string> {
     }
   }
 
-  // Add express for the static server
-  deps["express"] = "^4.18.2";
+  // Add express for the static server. Pinned EXACT (not a caret) because exported
+  // repos install lockfile-less on Railway — a range floats to the newest published
+  // version at each build. Express 4.x line (the exported server.js targets v4, not
+  // the editor's v5). Bump this deliberately.
+  deps["express"] = "4.22.2";
 
   return deps;
 }
@@ -127,7 +130,8 @@ function getExportDevDependencies(): Record<string, string> {
     }
   }
 
-  deps["@types/express"] = "^4.17.21";
+  // Exact-pinned for the same lockfile-less reason as express/jsdom below.
+  deps["@types/express"] = "4.17.25";
 
   // jsdom powers the build-time prerender pass (prerender.mjs). Pinned EXACT because
   // exported repos install lockfile-less on Railway (a caret would float to the
