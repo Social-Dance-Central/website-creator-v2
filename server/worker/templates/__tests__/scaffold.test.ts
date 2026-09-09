@@ -87,6 +87,26 @@ describe("generatePackageJson", () => {
     expect(pkg.devDependencies["jsdom"]).toBe("26.1.0");
   });
 
+  it("pins EVERY dependency and devDependency to an exact version (no ^/~ ranges)", () => {
+    // Exported repos install lockfile-less on Railway (`npm install`, no lockfile in
+    // the build context — see docs/publish-export-pipeline.md), so any range would
+    // float to the newest published version at each build. Every generated version
+    // string must be exact. This guards both the verbatim copies from the root
+    // package.json and the hardcoded overrides (express, @types/express, jsdom).
+    const pkg = JSON.parse(generatePackageJson()) as {
+      dependencies: Record<string, string>;
+      devDependencies: Record<string, string>;
+    };
+    const exact = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
+    const offenders: string[] = [];
+    for (const map of [pkg.dependencies, pkg.devDependencies]) {
+      for (const [name, version] of Object.entries(map)) {
+        if (!exact.test(version)) offenders.push(`${name}@${version}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
   it("always includes express in dependencies", () => {
     const pkg = JSON.parse(generatePackageJson()) as {
       dependencies: Record<string, string>;
