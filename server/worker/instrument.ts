@@ -1,6 +1,5 @@
-// Side-effect module: initialize Sentry BEFORE anything else in the worker.
-// `server/worker/index.ts` imports this as its first statement so @sentry/node
-// v9 can auto-instrument node:http and the job machinery imported afterwards.
+// Preload with node --import before loading the worker entrypoint's ESM graph.
+// A first static import in index.ts runs too late to install ESM hooks.
 import { initSentry } from "../shared/sentry.js";
 
 initSentry("worker");

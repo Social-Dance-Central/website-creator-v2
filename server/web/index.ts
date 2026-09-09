@@ -1,5 +1,5 @@
-// Must be first: initializes Sentry before express/http are imported so
-// @sentry/node v9 can auto-instrument them. No-ops without SENTRY_DSN.
+// Startup commands preload this with node --import before the ESM graph loads.
+// Keep the import for direct callers; a static import alone cannot instrument ESM.
 import "./instrument.js";
 import * as Sentry from "@sentry/node";
 import express from "express";

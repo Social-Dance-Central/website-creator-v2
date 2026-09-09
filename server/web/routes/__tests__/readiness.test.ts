@@ -41,6 +41,7 @@ import express from "express";
 import request from "supertest";
 import { healthRoutes } from "../health.js";
 import { runReadinessChecks } from "../../services/health-checks.js";
+import { getLogger } from "../../../shared/logger.js";
 
 function makeApp() {
   const app = express();
@@ -50,6 +51,7 @@ function makeApp() {
 }
 
 beforeEach(() => {
+  vi.spyOn(getLogger(), "warn").mockImplementation(() => {});
   vi.clearAllMocks();
   queueMock.isQueueConfigured.mockReturnValue(true);
   queueMock.checkQueueConnection.mockResolvedValue(undefined);
@@ -68,6 +70,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 describe("GET /readiness", () => {
@@ -94,7 +97,7 @@ describe("GET /readiness", () => {
       (c) => c.name === "postgres",
     );
     expect(pg?.status).toBe("down");
-    expect(pg?.error).toContain("ECONNREFUSED");
+    expect(pg).not.toHaveProperty("error");
   });
 
   it("returns 503 when R2 is unreachable (R2 gates readiness — no fallback store)", async () => {
@@ -118,7 +121,29 @@ describe("GET /readiness", () => {
       (c) => c.name === "supabase",
     );
     expect(supa?.status).toBe("down");
-    expect(supa?.error).toContain("relation missing");
+    expect(supa).not.toHaveProperty("error");
+  });
+
+  it("keeps dependency error details in logs and out of the public response", async () => {
+    const errors = [
+      "getaddrinfo ENOTFOUND private-db.example.invalid",
+      'password authentication failed for user "private_admin"',
+      "connect ECONNREFUSED 10.20.30.40:443",
+    ];
+    queueMock.checkQueueConnection.mockRejectedValue(new Error(errors[0]));
+    supabaseMock.abortSignal.mockResolvedValue({ error: { message: errors[1] } });
+    r2Mock.checkR2Connection.mockRejectedValue(new Error(errors[2]));
+
+    const res = await request(makeApp()).get("/api/v1/readiness");
+
+    expect(res.status).toBe(503);
+    expect(res.body.checks).toEqual(["postgres", "supabase", "r2"].map((name) => ({
+      name, status: "down", gating: true, latencyMs: expect.any(Number),
+    })));
+    for (const error of errors) expect(res.text).not.toContain(error);
+    expect(getLogger().warn).toHaveBeenCalledWith({
+      checks: expect.arrayContaining(errors.map((error) => expect.objectContaining({ error }))),
+    }, "readiness check failed");
   });
 
   it("reports a gating dependency as not_configured (and 503) when its config is absent", async () => {

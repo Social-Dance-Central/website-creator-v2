@@ -4,9 +4,9 @@
 ```json
 {
   "path": "server/web/routes/__tests__/readiness.test.ts",
-  "purpose": "Test readiness status, concurrent polling, timeout retention, recovery, and independent liveness.",
+  "purpose": "Test public readiness redaction, private error logging, dependency status, concurrent polling, timeouts, recovery, and liveness.",
   "confidence": "verified",
-  "reviewed_hash": "fa414edf10ab",
+  "reviewed_hash": "45e444819e0d",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,16 +14,17 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/routes/__tests__/readiness.test.ts" language="ts" loc="186" blast_radius="low" current_hash="fa414edf10ab" review_status="verified" template="light">
+<file_context path="server/web/routes/__tests__/readiness.test.ts" language="ts" loc="211" blast_radius="low" current_hash="45e444819e0d" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
-Test readiness status, concurrent polling, timeout retention, recovery, and independent liveness.
+Test public readiness redaction, private error logging, dependency status, concurrent polling, timeouts, recovery, and liveness.
 <!-- AUTO:END purpose -->
 </purpose>
 
 <covers>
 <!-- AUTO:BEGIN covers -->
+- server/shared/logger.ts
 - server/web/routes/health.ts
 - server/web/services/health-checks.ts
 <!-- AUTO:END covers -->
@@ -31,7 +32,7 @@ Test readiness status, concurrent polling, timeout retention, recovery, and inde
 
 <testing>
 <!-- SEMANTIC:BEGIN testing-notes -->
-Probe mocks isolate route/orchestrator behavior. Deferred queue work is explicitly settled so the shared activeProbes map cannot leak across tests.
+Probe mocks isolate route/orchestrator behavior. Assert that internal hostnames, IPs, and database usernames stay in logs and never appear in public readiness responses. Deferred queue work is explicitly settled so activeProbes cannot leak across tests.
 <!-- SEMANTIC:END testing-notes -->
 </testing>
 

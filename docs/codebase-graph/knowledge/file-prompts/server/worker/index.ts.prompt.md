@@ -6,7 +6,7 @@
   "path": "server/worker/index.ts",
   "purpose": "Bootstrap the pg-boss background worker: start a readiness HTTP server (503 until fully wired, 200 once handlers are registered), validate env, and lazily register three job queues or enter stub mode if env is invalid.",
   "confidence": "verified",
-  "reviewed_hash": "3fbc978cd781",
+  "reviewed_hash": "1bb41e6bb064",
   "symbols": {
     "job:generate-export": {
       "purpose": "pg-boss worker for 'generate-export' queue: calls handleGenerateExport(jobId) per job, swallows errors so pg-boss does not retry.",
@@ -31,7 +31,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/worker/index.ts" language="ts" loc="260" blast_radius="high" current_hash="3fbc978cd781" review_status="verified">
+<file_context path="server/worker/index.ts" language="ts" loc="260" blast_radius="high" current_hash="1bb41e6bb064" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -92,6 +92,7 @@ Bootstrap the pg-boss background worker: start a readiness HTTP server (503 unti
 
 <invariants_and_conventions>
 <!-- SEMANTIC:BEGIN invariants -->
+- Startup commands preload the worker instrument module with node --import before loading the ESM graph; a static import alone is insufficient for auto-instrumentation.
 - `startHealthServer()` runs unconditionally before env validation — it must never depend on env vars so it can bind the port and answer during startup and in stub mode. It reports 200 ONLY when the module-level `workerReady` flag is true (set after all `boss.work()` registrations); otherwise 503. `workerReady` must NOT be flipped true anywhere except the end of `startWorker()` after handlers register — reporting ready before the queue can drain is the silent-stall bug this guards against.
 - Job handler modules (`generate-export.js`, `push-to-github.js`, `transcode-video.js`) must remain lazy `await import(...)` inside `startWorker()`; static imports would cause `config/env.js` to throw before stub-mode can engage (see comment lines 3–6).
 - All three pg-boss queues must be created with `boss.createQueue()` before `boss.work()` is called; pg-boss v10 does not auto-create queues.

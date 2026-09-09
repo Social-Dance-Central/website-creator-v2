@@ -33,7 +33,8 @@ function shutdown(code) {
 }
 
 for (const [name, entry] of ENTRIES) {
-  const child = spawn("node", [entry], { stdio: "inherit", env: process.env });
+  // Each child must install Sentry's ESM hooks before loading its entrypoint.
+  const child = spawn("node", ["--import", `./server-dist/${name}/instrument.js`, entry], { stdio: "inherit", env: process.env });
   child.on("exit", (code, signal) => {
     const detail = `code=${code ?? "null"}, signal=${signal ?? "null"}`;
     if (name === "web") {
