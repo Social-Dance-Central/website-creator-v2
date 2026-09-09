@@ -1,0 +1,52 @@
+// @vitest-environment node
+/**
+ * Tests for server/shared/logger.ts — the AsyncLocalStorage correlation that
+ * makes `getLogger()` return a request/job-scoped child carrying its bindings.
+ */
+import { describe, it, expect } from "vitest";
+import { getLogger, runWithLogger, setRootLogger } from "../logger.js";
+
+describe("shared logger", () => {
+  it("getLogger() returns the process root outside any scope", () => {
+    const log = getLogger();
+    expect(typeof log.info).toBe("function");
+  });
+
+  it("runWithLogger binds fields onto the scoped child logger", () => {
+    runWithLogger({ requestId: "req-1" }, () => {
+      const child = getLogger();
+      // pino exposes the accumulated child bindings on `.bindings()`.
+      expect(child.bindings()).toMatchObject({ requestId: "req-1" });
+    });
+  });
+
+  it("propagates the scoped logger across await boundaries", async () => {
+    await runWithLogger({ jobId: "job-9" }, async () => {
+      await Promise.resolve();
+      expect(getLogger().bindings()).toMatchObject({ jobId: "job-9" });
+    });
+  });
+
+  it("nested scopes merge bindings and restore the outer scope on exit", () => {
+    runWithLogger({ requestId: "outer" }, () => {
+      runWithLogger({ sub: "inner" }, () => {
+        expect(getLogger().bindings()).toMatchObject({ requestId: "outer", sub: "inner" });
+      });
+      // Inner scope has unwound; only the outer binding remains.
+      expect(getLogger().bindings()).toMatchObject({ requestId: "outer" });
+      expect(getLogger().bindings().sub).toBeUndefined();
+    });
+  });
+
+  it("does not leak scoped bindings back to the root logger", () => {
+    runWithLogger({ requestId: "scoped" }, () => {
+      /* inside scope */
+    });
+    expect(getLogger().bindings().requestId).toBeUndefined();
+  });
+
+  it("setRootLogger tags the root logger with the service name", () => {
+    const log = setRootLogger("test-service");
+    expect(log.bindings()).toMatchObject({ service: "test-service" });
+  });
+});

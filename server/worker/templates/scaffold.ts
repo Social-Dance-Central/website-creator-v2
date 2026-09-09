@@ -8,6 +8,7 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { getLogger } from "../../shared/logger.js";
 
 // ── Dependency lists (inlined from oldeditor/server/config/sharedDependencies.ts) ────
 
@@ -94,7 +95,7 @@ function getMainPackageJson(): {
       devDependencies: Record<string, string>;
     };
   } catch {
-    console.warn("[scaffold] Could not read main package.json, using fallback versions");
+    getLogger().warn("could not read main package.json, using fallback versions");
     return { dependencies: {}, devDependencies: {} };
   }
 }
@@ -1046,8 +1047,8 @@ export function generateSitemapXml(
   // No usable absolute base — never emit relative or `https:/`-single-slash <loc>s
   // (Google discards them). Emit an empty urlset + warn, consistent with robots.txt.
   if (!domain) {
-    console.warn(
-      "[scaffold] No absolute canonical_url — emitting an empty sitemap (relative <loc>s are invalid)",
+    getLogger().warn(
+      "no absolute canonical_url — emitting an empty sitemap (relative <loc>s are invalid)",
     );
     return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

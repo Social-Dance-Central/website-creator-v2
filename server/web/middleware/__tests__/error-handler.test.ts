@@ -4,6 +4,15 @@
  */
 import { describe, it, expect, vi } from "vitest";
 import type { Request, Response, NextFunction } from "express";
+
+// Spy on the shared logger so we can assert the structured error line. The
+// handler resolves the logger via getLogger() at call time, so a mocked module
+// return value is what it uses.
+const errorLog = vi.fn();
+vi.mock("../../../shared/logger.js", () => ({
+  getLogger: () => ({ error: errorLog }),
+}));
+
 import { errorHandler } from "../error-handler.js";
 
 function makeResMock() {
@@ -82,5 +91,18 @@ describe("errorHandler middleware", () => {
     expect(jsonArg).toMatchObject({
       requestId: "custom-id",
     });
+  });
+
+  it("logs a structured error line with the error, status, method and path", () => {
+    errorLog.mockClear();
+    const res = makeResMock();
+    const req = makeReqMock({ method: "POST", path: "/api/v1/forms" } as Partial<Request>);
+    const err = new Error("boom");
+    errorHandler(err, req, res as unknown as Response, next);
+    expect(errorLog).toHaveBeenCalledTimes(1);
+    const [fields, msg] = errorLog.mock.calls[0] as [Record<string, unknown>, string];
+    // The raw Error is passed as `err` so pino's serializer preserves the stack.
+    expect(fields).toMatchObject({ err, statusCode: 500, method: "POST", path: "/api/v1/forms" });
+    expect(msg).toBe("request failed");
   });
 });

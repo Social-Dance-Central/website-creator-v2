@@ -6,7 +6,7 @@
   "path": "server/web/index.ts",
   "purpose": "Bootstrap the Express server with ordered security, routing, and SPA-fallback middleware, then start listening.",
   "confidence": "verified",
-  "reviewed_hash": "d69a59407b22",
+  "reviewed_hash": "380a179779d6",
   "symbols": {
     "start": {
       "purpose": "fn",
@@ -19,7 +19,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/index.ts" language="ts" loc="105" blast_radius="low" current_hash="d69a59407b22" review_status="verified">
+<file_context path="server/web/index.ts" language="ts" loc="115" blast_radius="low" current_hash="380a179779d6" review_status="verified">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
@@ -32,21 +32,26 @@ The bootstrap integration test exercises actual router and middleware ordering w
 
 <owns>
 <!-- AUTO:BEGIN owns -->
-- [fn] start (line 65) — fn [verified]
+- [fn] start (line 75) — fn [verified]
 <!-- AUTO:END owns -->
 </owns>
 
 <depends_on>
 <!-- AUTO:BEGIN depends_on -->
+- -> server/shared/logger.ts::getLogger (calls, medium)
+- -> server/shared/logger.ts::setRootLogger (calls, medium)
 - -> server/web/config/cors-origins.ts::buildAllowedOrigins (calls, medium)
 - -> server/web/services/job-queue.ts::stopWebBoss (calls, medium)
+- -> server/shared/logger.ts (imports, medium)
 - -> server/web/config/cors-origins.ts (imports, medium)
 - -> server/web/config/env.ts (imports, medium)
 - -> server/web/instrument.ts (imports, medium)
 - -> server/web/middleware/cloudflare-origin.ts (imports, medium)
 - -> server/web/middleware/error-handler.ts (imports, medium)
 - -> server/web/middleware/rate-limit.ts (imports, medium)
+- -> server/web/middleware/request-context.ts (imports, medium)
 - -> server/web/middleware/request-id.ts (imports, medium)
+- -> server/web/middleware/request-logger.ts (imports, medium)
 - -> server/web/routes/exports.ts (imports, medium)
 - -> server/web/routes/forms.ts (imports, medium)
 - -> server/web/routes/github.ts (imports, medium)

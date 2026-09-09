@@ -9,17 +9,17 @@
 
 | Method | Path | Middleware | File |
 |---|---|---|---|
-| POST | `/exports` | requireAuth, exportLimiter, validate(…) | server/web/routes/exports.ts:26 |
-| GET | `/exports/:id` | requireAuth | server/web/routes/exports.ts:96 |
-| POST | `/submit-form` | formLimiter, validate(…) | server/web/routes/forms.ts:121 |
-| POST | `/check-repo` | requireAuth, validate(…) | server/web/routes/github.ts:29 |
+| POST | `/exports` | requireAuth, exportLimiter, validate(…) | server/web/routes/exports.ts:27 |
+| GET | `/exports/:id` | requireAuth | server/web/routes/exports.ts:97 |
+| POST | `/submit-form` | formLimiter, validate(…) | server/web/routes/forms.ts:122 |
+| POST | `/check-repo` | requireAuth, validate(…) | server/web/routes/github.ts:30 |
 | GET | `/health` | — | server/web/routes/health.ts:6 |
-| POST | `/upload-url` | requireAuth, uploadLimiter, validate(…) | server/web/routes/media.ts:84 |
-| POST | `/delete-media` | requireAuth, validate(…) | server/web/routes/media.ts:113 |
-| POST | `/transcode-video` | requireAuth, uploadLimiter, validate(…) | server/web/routes/media.ts:141 |
-| POST | `/generate-image-variants` | requireAuth, uploadLimiter, validate(…) | server/web/routes/media.ts:195 |
-| POST | `/cleanup-page-media` | requireAuth, requireAdmin, validate(…) | server/web/routes/media.ts:251 |
-| POST | `/migrate-media-to-r2` | requireAuth, requireAdmin, uploadLimiter, validate(…) | server/web/routes/media.ts:284 |
+| POST | `/upload-url` | requireAuth, uploadLimiter, validate(…) | server/web/routes/media.ts:85 |
+| POST | `/delete-media` | requireAuth, validate(…) | server/web/routes/media.ts:114 |
+| POST | `/transcode-video` | requireAuth, uploadLimiter, validate(…) | server/web/routes/media.ts:142 |
+| POST | `/generate-image-variants` | requireAuth, uploadLimiter, validate(…) | server/web/routes/media.ts:196 |
+| POST | `/cleanup-page-media` | requireAuth, requireAdmin, validate(…) | server/web/routes/media.ts:252 |
+| POST | `/migrate-media-to-r2` | requireAuth, requireAdmin, uploadLimiter, validate(…) | server/web/routes/media.ts:285 |
 
 ## Section renderer ↔ editor matrix
 
@@ -123,11 +123,12 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### server/shared/
 
 - color-tokens.ts — 66 LOC — ColorTokenDescriptor, COLOR_TOKENS, COLOR_DB_KEYS
-- env.ts — 41 LOC — baseEnvSchema, workerEnvSchema, WorkerEnv
-- github-auth.ts — 248 LOC — generateGitHubAppJWT, getInstallationAccessToken, getInstallationOwner
+- env.ts — 44 LOC — baseEnvSchema, workerEnvSchema, WorkerEnv
+- github-auth.ts — 249 LOC — generateGitHubAppJWT, getInstallationAccessToken, getInstallationOwner
 - image-variants.ts — 201 LOC — VARIANT_WIDTHS, NEAR_LOSSLESS_WIDTHS, VariantProfile, VariantFormat, VARIANT_VERSION, RASTER_EXT, VARIANT_SUFFIX, isRasterKey, isVariantKey, isRasterUrl, +5 more
+- logger.ts — 85 LOC — setRootLogger, getLogger, runWithLogger
 - page-adapter.ts — 387 LOC — DbSection, RpcPageRow, RpcSettingsRow, RpcSectionEntry, RpcTranslationRow, RpcBlogPost, RpcFullPage, HERO_CONTENT_FIELDS, SETTINGS_JSONB_FIELDS, dbSectionToApp, +1 more
-- r2-media.ts — 466 LOC — isR2MediaConfigured, r2MediaStatus, generateMediaUploadUrl, migrateUrlsToR2, mediaPublicUrlForKey, mediaKeyFromPublicUrl, getMediaObject, mediaObjectExists, putMediaObject, purgeMediaCdnCache, +2 more
+- r2-media.ts — 468 LOC — isR2MediaConfigured, r2MediaStatus, generateMediaUploadUrl, migrateUrlsToR2, mediaPublicUrlForKey, mediaKeyFromPublicUrl, getMediaObject, mediaObjectExists, putMediaObject, purgeMediaCdnCache, +2 more
 - sentry.ts — 49 LOC — initSentry
 - types.ts — 61 LOC — InMemoryFile, DiskFile, OutputFile, isDiskFile, MediaMapping, GenerateWebappInput, GenerateWebappOutput
 
@@ -135,6 +136,8 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 - github-auth.test.ts 🧪 — 225 LOC — (no exports)
 - image-variants.test.ts 🧪 — 244 LOC — (no exports)
+- logger.test.ts 🧪 — 53 LOC — (no exports)
+- page-adapter.test.ts 🧪 — 397 LOC — (no exports)
 - r2-media-extended.test.ts 🧪 — 388 LOC — (no exports)
 - r2-media.test.ts 🧪 — 332 LOC — (no exports)
 - sentry.test.ts 🧪 — 53 LOC — (no exports)
@@ -145,7 +148,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/web/
 
-- index.ts — 105 LOC — (no exports)
+- index.ts — 115 LOC — (no exports)
 - instrument.ts — 7 LOC — (no exports)
 
 ### server/web/__tests__/
@@ -155,7 +158,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 ### server/web/config/
 
 - cors-origins.ts — 20 LOC — RAILWAY_ORIGIN, buildAllowedOrigins
-- env.ts — 63 LOC — WebEnv, env
+- env.ts — 66 LOC — WebEnv, env
 
 ### server/web/config/__tests__/
 
@@ -175,9 +178,11 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - auth.ts — 90 LOC — requireAuth, requireAdmin
 - authorize.ts — 50 LOC — authorizeOwnership
 - cloudflare-origin.ts — 59 LOC — CLOUDFLARE_ORIGIN_HEADER, validIp, trustedCloudflareClientIp, enforceCloudflareOrigin
-- error-handler.ts — 15 LOC — errorHandler
+- error-handler.ts — 23 LOC — errorHandler
 - rate-limit.ts — 68 LOC — globalLimiter, formLimiter, exportLimiter, uploadLimiter
+- request-context.ts — 14 LOC — requestContext
 - request-id.ts — 10 LOC — requestId
+- request-logger.ts — 43 LOC — requestLogger
 - validate.ts — 19 LOC — validate
 
 ### server/web/middleware/__tests__/
@@ -185,17 +190,18 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - auth.test.ts 🧪 — 208 LOC — (no exports)
 - authorize.test.ts 🧪 — 138 LOC — (no exports)
 - cloudflare-origin.test.ts 🧪 — 121 LOC — (no exports)
-- error-handler.test.ts 🧪 — 87 LOC — (no exports)
+- error-handler.test.ts 🧪 — 109 LOC — (no exports)
 - rate-limit.test.ts 🧪 — 214 LOC — (no exports)
+- request-correlation.test.ts 🧪 — 93 LOC — (no exports)
 - request-id.test.ts 🧪 — 65 LOC — (no exports)
 
 ### server/web/routes/
 
-- exports.ts — 136 LOC — exportRoutes
-- forms.ts — 187 LOC — formRoutes
-- github.ts — 64 LOC — githubRoutes
+- exports.ts — 137 LOC — exportRoutes
+- forms.ts — 189 LOC — formRoutes
+- github.ts — 65 LOC — githubRoutes
 - health.ts — 24 LOC — healthRoutes
-- media.ts — 330 LOC — mediaRoutes
+- media.ts — 331 LOC — mediaRoutes
 
 ### server/web/routes/__tests__/
 
@@ -207,16 +213,16 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/web/services/
 
-- job-queue.ts — 101 LOC — isQueueConfigured, enqueue, stopWebBoss
+- job-queue.ts — 102 LOC — isQueueConfigured, enqueue, stopWebBoss
 
 ### server/worker/
 
-- index.ts — 213 LOC — (no exports)
+- index.ts — 227 LOC — (no exports)
 - instrument.ts — 7 LOC — (no exports)
 
 ### server/worker/__tests__/
 
-- index.coverage.test.ts 🧪 — 376 LOC — (no exports)
+- index.coverage.test.ts 🧪 — 397 LOC — (no exports)
 - index.test.ts 🧪 — 281 LOC — (no exports)
 
 ### server/worker/config/
@@ -230,27 +236,28 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/jobs/
 
-- generate-export.ts — 405 LOC — PushToGitHubPayload, EnqueuePushToGitHub, handleGenerateExport
-- generate-image-variants.ts — 231 LOC — handleGenerateImageVariants
-- push-to-github.ts — 88 LOC — handlePushToGitHub
-- transcode-video.ts — 134 LOC — handleTranscodeVideo
+- generate-export.ts — 411 LOC — PushToGitHubPayload, EnqueuePushToGitHub, handleGenerateExport
+- generate-image-variants.ts — 232 LOC — handleGenerateImageVariants
+- push-to-github.ts — 90 LOC — handlePushToGitHub
+- transcode-video.ts — 140 LOC — handleTranscodeVideo
 
 ### server/worker/jobs/__tests__/
 
-- generate-export.test.ts 🧪 — 413 LOC — (no exports)
+- generate-export.e2e.test.ts 🧪 — 259 LOC — (no exports)
+- generate-export.test.ts 🧪 — 431 LOC — (no exports)
 - generate-image-variants.test.ts 🧪 — 287 LOC — (no exports)
 - push-to-github.test.ts 🧪 — 235 LOC — (no exports)
 - transcode-video.test.ts 🧪 — 230 LOC — (no exports)
 
 ### server/worker/services/
 
-- file-collector.ts — 468 LOC — applyImportTransforms, collectPublicComponentFiles, collectUIComponentFiles, collectLibFiles, collectRootLibFiles, collectSchemaFiles, collectSharedRegistryFiles, collectConstantFiles, collectSharedComponentFiles, collectHookFiles, +3 more
-- github-push.ts — 621 LOC — ExportFile, GitHubPushInput, GitHubPushResult, getExistingTree, createBlobs, createTree, createCommit, updateBranchRef, pushToGitHub
-- job-status.ts — 40 LOC — JobStatus, updateJobStatus
+- file-collector.ts — 472 LOC — applyImportTransforms, collectPublicComponentFiles, collectUIComponentFiles, collectLibFiles, collectRootLibFiles, collectSchemaFiles, collectSharedRegistryFiles, collectConstantFiles, collectSharedComponentFiles, collectHookFiles, +3 more
+- github-push.ts — 640 LOC — ExportFile, GitHubPushInput, GitHubPushResult, getExistingTree, createBlobs, createTree, createCommit, updateBranchRef, pushToGitHub
+- job-status.ts — 41 LOC — JobStatus, updateJobStatus
 - local-fs-sink.ts — 84 LOC — getLocalSinkDir, isLocalSinkEnabled, writeGeneratedFilesToLocalDir, writeExportFilesToLocalDir
-- media-embedder.ts — 445 LOC — extractMediaUrls, rewriteMediaUrls, downloadMediaFiles, embedMedia
-- webapp-generator.ts — 465 LOC — sanitizeForExport, extractChildPages, extractFormRecipients, generateWebapp
-- zip-generator.ts — 100 LOC — createZipFromFiles
+- media-embedder.ts — 452 LOC — extractMediaUrls, rewriteMediaUrls, downloadMediaFiles, embedMedia
+- webapp-generator.ts — 471 LOC — sanitizeForExport, extractChildPages, extractFormRecipients, generateWebapp
+- zip-generator.ts — 106 LOC — createZipFromFiles
 
 ### server/worker/services/__tests__/
 
@@ -267,7 +274,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### server/worker/templates/
 
-- scaffold.ts — 1915 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, canonicalHostFromUrl, generateServerJs, +14 more
+- scaffold.ts — 1916 LOC — generatePackageJson, PACKAGE_JSON, RAILPACK_JSON, VITE_CONFIG, TSCONFIG, TSCONFIG_NODE, POSTCSS_CONFIG, TAILWIND_CONFIG, canonicalHostFromUrl, generateServerJs, +14 more
 
 ### server/worker/templates/__tests__/
 
@@ -792,7 +799,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - errors.ts — 29 LOC — AppError, isAppError, getErrorMessage
 - full-page-transfer.ts — 204 LOC — FULL_PAGE_EXPORT_KIND, FullPageExportPayload, FullPageImportResult, exportFullPageToJson, convertFullPage
 - google-tags.ts — 135 LOC — getGa4Id, getGoogleAdsId, getGoogleAdsConversionLabel, isGoogleTagsConfigured, getGtag, applyGoogleTagsConsent, trackGoogleEvent, trackGoogleAdsConversion
-- logger.ts — 44 LOC — logger
+- logger.ts — 54 LOC — logger
 - media-upload.ts — 301 LOC — UploadError, uploadErrorMessage, UploadResult, enqueueImageVariants, uploadImage, uploadVideo, uploadFile, isAllowedFileType, isAllowedImageType
 - meta-pixel.ts — 115 LOC — getMetaPixelId, isMetaPixelConfigured, getMetaPixel, applyMetaPixelConsent, trackMetaPixelEvent
 - page-nodes.ts — 303 LOC — sectionOwnsPageUrl, MAIN_PAGE_ID, PageNodeKind, isPageNodeSection, pageNodeKind, getDescendantIds, getParentCandidates, getHiddenParentCandidates, makeUniquePageSlug, newPageNodeOverrides, +7 more
@@ -812,7 +819,7 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 - errors.test.ts 🧪 — 53 LOC — (no exports)
 - full-page-transfer.test.ts 🧪 — 167 LOC — (no exports)
 - google-tags.test.ts 🧪 — 171 LOC — (no exports)
-- logger.test.ts 🧪 — 112 LOC — (no exports)
+- logger.test.ts 🧪 — 127 LOC — (no exports)
 - media-upload.test.ts 🧪 — 415 LOC — (no exports)
 - meta-pixel.test.ts 🧪 — 122 LOC — (no exports)
 - page-nodes.test.ts 🧪 — 302 LOC — (no exports)
@@ -958,8 +965,13 @@ Format: `file — LOC — exports`. Test files marked with 🧪.
 
 ### src/schemas/__tests__/
 
+- blog.test.ts 🧪 — 49 LOC — (no exports)
 - button.test.ts 🧪 — 286 LOC — (no exports)
+- common.test.ts 🧪 — 66 LOC — (no exports)
+- page.test.ts 🧪 — 76 LOC — (no exports)
 - section-content.test.ts 🧪 — 57 LOC — (no exports)
+- section.test.ts 🧪 — 85 LOC — (no exports)
+- translation.test.ts 🧪 — 48 LOC — (no exports)
 
 ### src/store/
 

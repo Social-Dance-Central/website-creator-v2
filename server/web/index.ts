@@ -8,9 +8,12 @@ import { fileURLToPath } from "node:url";
 import helmet from "helmet";
 import cors from "cors";
 import { env } from "./config/env.js";
+import { setRootLogger, getLogger } from "../shared/logger.js";
 import { buildAllowedOrigins } from "./config/cors-origins.js";
 import { enforceCloudflareOrigin } from "./middleware/cloudflare-origin.js";
 import { requestId } from "./middleware/request-id.js";
+import { requestContext } from "./middleware/request-context.js";
+import { requestLogger } from "./middleware/request-logger.js";
 import { globalLimiter } from "./middleware/rate-limit.js";
 import { errorHandler } from "./middleware/error-handler.js";
 import { healthRoutes } from "./routes/health.js";
@@ -21,6 +24,7 @@ import { githubRoutes } from "./routes/github.js";
 import { stopWebBoss } from "./services/job-queue.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+setRootLogger("web");
 const app = express();
 const isDev = env.NODE_ENV !== "production";
 
@@ -34,18 +38,24 @@ app.use(helmet({
   strictTransportSecurity: { maxAge: 31536000, includeSubDomains: true },
 }));
 
+// Cloudflare origin enforcement: once CLOUDFLARE_ORIGIN_SECRET is set, reject
+// direct Railway-origin requests before CORS can answer a preflight and before
+// body parsing. This also makes CF-Connecting-IP safe for the rate limiters.
+app.use(enforceCloudflareOrigin);
+
+// CORS
+app.use(cors({ origin: isDev ? true : buildAllowedOrigins(env) }));
+
 // Core middleware
 app.use(requestId);
-// When CLOUDFLARE_ORIGIN_SECRET is configured, require Cloudflare's injected
-// secret before parsing bodies. This blocks direct Railway-origin bypasses and
-// makes CF-Connecting-IP safe to use for the rate limiters below.
-app.use(enforceCloudflareOrigin);
-// Verify the origin before CORS can short-circuit OPTIONS requests.
-app.use(cors({ origin: isDev ? true : buildAllowedOrigins(env) }));
-// Health checks must remain available even when a client's API quota is spent.
+app.use(requestContext); // bind a requestId-scoped logger for the rest of the chain
+app.use(requestLogger); // one structured access-log line per request
+
+// Health checks must remain available even when a client's API quota is spent,
+// so mount them before the limiter.
 app.use("/api/v1", healthRoutes);
-// Mount once: putting the same limiter before each router counts fallthrough
-// requests repeatedly. Static assets are outside this API-only quota.
+// Mount the global limiter once: placing it before each router would charge a
+// single fallthrough request repeatedly. Static assets are outside this quota.
 app.use("/api/v1", globalLimiter);
 app.use(express.json({ limit: "10mb" }));
 
@@ -79,12 +89,12 @@ async function start() {
   }
 
   const server = app.listen(env.PORT, () => {
-    console.log(`[web] ${isDev ? "Dev" : "Prod"} server running on http://localhost:${String(env.PORT)}`);
+    getLogger().info({ port: env.PORT, mode: isDev ? "dev" : "prod" }, "web server listening");
   });
 
   // Graceful shutdown
   const shutdown = async (signal: string) => {
-    console.log(`[web] ${signal} received, shutting down gracefully`);
+    getLogger().info({ signal }, "shutting down gracefully");
     // Release the shared pg-boss pool's Postgres connections before exiting so a
     // redeploy doesn't briefly stack old + new replicas against the session pooler.
     void stopWebBoss();
@@ -101,4 +111,4 @@ async function start() {
   process.on("SIGINT", () => { void shutdown("SIGINT"); });
 }
 
-start().catch((err: unknown) => { console.error(err); process.exit(1); });
+start().catch((err: unknown) => { getLogger().fatal({ err }, "web server failed to start"); process.exit(1); });
