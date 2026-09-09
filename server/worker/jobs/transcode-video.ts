@@ -19,6 +19,7 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { promisify } from "node:util";
+import { getLogger } from "../../shared/logger.js";
 import {
   getMediaObject,
   putMediaObject,
@@ -78,15 +79,20 @@ export async function handleTranscodeVideo(key: string): Promise<void> {
   const outputPath = join(workDir, "output.mp4");
 
   try {
-    console.log(`[transcode-video] Downloading ${key}`);
+    getLogger().info({ key }, "downloading video");
     const { body } = await getMediaObject(key);
     writeFileSync(inputPath, body);
 
     const { codec, pixFmt } = await probeVideo(inputPath);
     const alreadyWebSafe = codec === "h264" && pixFmt === "yuv420p";
-    console.log(
-      `[transcode-video] ${key} codec=${codec ?? "?"} pix_fmt=${pixFmt ?? "?"} ` +
-        `→ ${alreadyWebSafe ? "remux (faststart only)" : "full re-encode"}`,
+    getLogger().info(
+      {
+        key,
+        codec: codec ?? "?",
+        pixFmt: pixFmt ?? "?",
+        mode: alreadyWebSafe ? "remux (faststart only)" : "full re-encode",
+      },
+      "probed video",
     );
 
     const args = alreadyWebSafe
@@ -124,7 +130,7 @@ export async function handleTranscodeVideo(key: string): Promise<void> {
 
     const out = readFileSync(outputPath);
     await putMediaObject(key, out, "video/mp4");
-    console.log(`[transcode-video] Overwrote ${key} (${String(out.length)} bytes)`);
+    getLogger().info({ key, bytes: out.length }, "overwrote video object");
 
     await purgeMediaCdnCache([mediaPublicUrlForKey(key)]);
   } finally {

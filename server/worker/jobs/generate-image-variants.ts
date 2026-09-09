@@ -17,6 +17,7 @@
  */
 
 import sharp from "sharp";
+import { getLogger } from "../../shared/logger.js";
 import {
   getMediaObject,
   putMediaObject,
@@ -95,11 +96,11 @@ type EncodeKind = "webp" | "avif" | "nl";
  */
 export async function handleGenerateImageVariants(key: string): Promise<void> {
   if (!isRasterKey(key) || isVariantKey(key)) {
-    console.log(`[generate-image-variants] Skipping non-raster/variant key: ${key}`);
+    getLogger().info({ key }, "skipping non-raster/variant key");
     return;
   }
 
-  console.log(`[generate-image-variants] Downloading ${key}`);
+  getLogger().info({ key }, "downloading image");
   let object: Awaited<ReturnType<typeof getMediaObject>>;
   try {
     object = await getMediaObject(key);
@@ -108,14 +109,14 @@ export async function handleGenerateImageVariants(key: string): Promise<void> {
       // Source object no longer exists (deleted, or a stale job for a key the
       // media-prefix migration re-homed). Permanent — skip without throwing so
       // pg-boss doesn't retry it 3× to no avail.
-      console.warn(`[generate-image-variants] Skipping ${key}: source object not found`);
+      getLogger().warn({ key }, "skipping: source object not found");
       return;
     }
     throw err; // transient R2 error → let pg-boss retry
   }
   const { body, contentType } = object;
   if (isSkippableContentType(contentType)) {
-    console.log(`[generate-image-variants] Skipping ${key} (contentType=${contentType ?? "?"})`);
+    getLogger().info({ key, contentType: contentType ?? "?" }, "skipping: unsupported content type");
     return;
   }
 
@@ -129,11 +130,11 @@ export async function handleGenerateImageVariants(key: string): Promise<void> {
     // covers a degenerate 0/negative from an unexpected decode.
     origWidth = metadata.width;
   } catch (error) {
-    console.warn(`[generate-image-variants] Skipping ${key}: cannot read image metadata`, error);
+    getLogger().warn({ key, err: error }, "skipping: cannot read image metadata");
     return;
   }
   if (origWidth <= 0) {
-    console.warn(`[generate-image-variants] Skipping ${key}: invalid image width ${String(origWidth)}`);
+    getLogger().warn({ key, origWidth }, "skipping: invalid image width");
     return;
   }
 
@@ -223,8 +224,8 @@ export async function handleGenerateImageVariants(key: string): Promise<void> {
     }),
   );
 
-  console.log(
-    `[generate-image-variants] ${key}: origWidth=${String(origWidth)} ` +
-      `wrote=${String(todo.length)} skipped=${String(skipped)}`,
+  getLogger().info(
+    { key, origWidth, wrote: todo.length, skipped },
+    "generated image variants",
   );
 }

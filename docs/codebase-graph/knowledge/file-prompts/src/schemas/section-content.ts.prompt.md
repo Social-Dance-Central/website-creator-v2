@@ -168,6 +168,7 @@ Lines 71–82 (galleryContentSchema preprocess): removes the legacy string-URL m
 <testing>
 <!-- AUTO:BEGIN test-files -->
 - src/schemas/__tests__/section-content.test.ts
+- src/schemas/__tests__/section.test.ts
 <!-- AUTO:END test-files -->
 <!-- SEMANTIC:BEGIN testing-notes -->
 No direct test file imports this module. Validate with `npx tsc --noEmit` (catches missing sectionContentSchemaMap entries) and `npx vitest run` (section renderer tests exercise parse paths indirectly). Adding a new section type: confirm the schema parses a minimal content object without throwing.

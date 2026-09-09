@@ -97,6 +97,25 @@ vi.mock("../jobs/generate-image-variants.js", () => ({
   handleGenerateImageVariants: handleGenerateImageVariantsMock,
 }));
 
+// Capture structured logger calls (index.ts logs via getLogger(), not console)
+// and make runWithLogger a passthrough so wrapped job handlers still execute.
+const { loggerMock } = vi.hoisted(() => {
+  const l = {
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn(),
+    debug: vi.fn(),
+    fatal: vi.fn(),
+    child: () => l,
+  };
+  return { loggerMock: l };
+});
+vi.mock("../../shared/logger.js", () => ({
+  getLogger: () => loggerMock,
+  setRootLogger: () => loggerMock,
+  runWithLogger: (_bindings: unknown, fn: () => unknown) => fn(),
+}));
+
 // ── Env helpers ───────────────────────────────────────────────────────────────
 
 function makeValidWorkerEnv(): Record<string, string> {
@@ -216,12 +235,14 @@ describe("worker/index coverage: health server error handler (port-bind failure)
 
     expect(capturedHandlers.errorHandler).toBeDefined();
 
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    loggerMock.warn.mockClear();
     const err = Object.assign(new Error("EADDRINUSE"), { code: "EADDRINUSE" }) as NodeJS.ErrnoException;
 
     expect(() => { capturedHandlers.errorHandler!(err); }).not.toThrow();
-    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("Health server could not bind"));
-    warnSpy.mockRestore();
+    expect(loggerMock.warn).toHaveBeenCalledWith(
+      expect.objectContaining({ err }),
+      expect.stringContaining("could not bind"),
+    );
   });
 });
 

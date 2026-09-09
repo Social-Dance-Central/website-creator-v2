@@ -6,7 +6,7 @@
   "path": "server/web/middleware/__tests__/error-handler.test.ts",
   "purpose": "Verify errorHandler maps Error/statusCode/non-Error inputs to status+JSON with requestId and hides internal messages.",
   "confidence": "verified",
-  "reviewed_hash": "5c0505e94f89",
+  "reviewed_hash": "e1a758e88143",
   "symbols": {},
   "edges_extra": [],
   "edge_overrides": []
@@ -14,7 +14,7 @@
 ```
 <!-- META:END -->
 
-<file_context path="server/web/middleware/__tests__/error-handler.test.ts" language="ts" loc="87" blast_radius="low" current_hash="5c0505e94f89" review_status="verified" template="light">
+<file_context path="server/web/middleware/__tests__/error-handler.test.ts" language="ts" loc="109" blast_radius="low" current_hash="e1a758e88143" review_status="verified" template="light">
 
 <purpose>
 <!-- AUTO:BEGIN purpose -->
